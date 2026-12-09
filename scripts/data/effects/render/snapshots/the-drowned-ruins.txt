@@ -270,7 +270,7 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
 12103:A:1 (front): While Sunken Temple is the active location, treat each attachment as if its printed text box is blank (except for Traits).
   12103:constant:1: Constant
     only if this card is the active location
-    - each attachment (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each attachment (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 12103:A:2 (front): Forced: If Sunken Temple is the active location at the end of the quest phase, discard 1 resource from each objective-ally and each hero's resource pool. Then, you may flip Sunken Temple to its Grotto side.
   12103:forced:1: Forced at the end of the phase

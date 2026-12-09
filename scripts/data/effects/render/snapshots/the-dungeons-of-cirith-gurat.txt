@@ -6,7 +6,7 @@ Scenario piles that place cards with no record (staging: 17125 Dungeon Cell; que
 17119:A:1 (front): While a character is attached to an encounter card, it is considered to be a guarded objective with a blank text box.
   17119:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each card (in play, controlled by no player) or in the staging area or the active location, that is a Captive (held by an enemy or lying free): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each card (in play, controlled by no player) or in the staging area or the active location, that is a Captive (held by an enemy or lying free): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
     - the table: stat announcesCaptives (held by the table: a capture, a rescue and the freeing of Abaan are announced, so the banner and the log say them) 1, while this card is in play
 
 17119:A:2 (front): Forced: When a character is attached to an encounter card, discard each token and attachment on that character.

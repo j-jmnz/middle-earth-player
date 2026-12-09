@@ -190,7 +190,7 @@ Scenario piles that place cards with no record (quest: 21080 The Forgotten Templ
 
 21064:A:2 (front): When Revealed: Until the end of the round, treat the printed text box of each character as if it were blank (except for Traits).
   21064:whenRevealed:1: When revealed
-    - every character in play, now and entering later: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - every character in play, now and entering later: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
 
 21064:A:3 (shadow): Shadow: Defending character cannot ready until the end of the round.
   21064:shadow:1: Shadow

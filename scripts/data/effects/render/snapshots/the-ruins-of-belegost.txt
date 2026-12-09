@@ -438,7 +438,9 @@ Scenario piles that place cards with no record (quest: 50601 Ruins of the First 
     - the Discover 5 keyword: the first player looks at the top 5 cards of the encounter deck (the discard pile is shuffled into it when it holds fewer), attaches one looked-at Loot objective to the active location as a guarded objective (the first player chooses among several), reveals a random looked-at card with the Hazard trait, and puts the rest in the encounter discard pile (ignored while a card in play ignores the keyword)
 
 50621:A:2: Immune to player card effects.
-  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+  (keyword line: the card's keywords own it; the records below say how the engine reads it)
+  50621:constant:2: Constant
+    - this card: stat immuneToPlayerCards 1, while this card is in play
 
 50621:A:3 (front): Forced: When Naurlhûg's Lair is explored, add the Loot objective from underneath Stalking the Ruins to the staging area faceup.
   50621:forced:2: Forced after a card leaves play (heard about this card)
@@ -449,10 +451,6 @@ Scenario piles that place cards with no record (quest: 50601 Ruins of the First 
 50621:A:4 (front): Travel: Place X resources on Stalking the Ruins, where X is the number of players.
   50621:travel:1: Travel
     - place the number of players resource tokens on the card in play with code 50608 (when it is not in play, on the card that holds redirectResources, else nowhere)
-
-RECORD NAMING NO LINE OF THIS CARD (50621:A:2)
-  50621:constant:2: Constant
-    - this card: stat immuneToPlayerCards 1, while this card is in play
 
 ## 50622 Abandoned Mine
 (the scenario deals it into the staging pile, 1 copy for each player, the other copies stay in the encounter deck; the piles place it, no record does)

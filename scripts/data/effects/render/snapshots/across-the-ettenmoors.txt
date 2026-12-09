@@ -96,7 +96,7 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
     - the table: stat treacheryRevealIgnored (the When Revealed effects of treachery cards are ignored; the treachery is still revealed and keeps its keywords) 1, while this card is in play
   10068:constant:4: Constant
     only if this card is the active location
-    - each card (any player controls) or in the staging area or the active location, of card type encounter-side-quest: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each card (any player controls) or in the staging area or the active location, of card type encounter-side-quest: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
   10068:forced:1: Forced after the players travel (heard about this card only: with no subject, an event about one card is heard by that card alone)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - return every enemy engaged with a player to the staging area
@@ -129,7 +129,7 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
     - the table: stat treacheryRevealIgnored (the When Revealed effects of treachery cards are ignored; the treachery is still revealed and keeps its keywords) 1, while this card is in play
   10069:constant:4: Constant
     only if this card is the active location
-    - each card (any player controls) or in the staging area or the active location, of card type encounter-side-quest: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each card (any player controls) or in the staging area or the active location, of card type encounter-side-quest: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
   10069:forced:1: Forced after the players travel (heard about this card only: with no subject, an event about one card is heard by that card alone)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - return every enemy engaged with a player to the staging area
@@ -162,7 +162,7 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
     - the table: stat treacheryRevealIgnored (the When Revealed effects of treachery cards are ignored; the treachery is still revealed and keeps its keywords) 1, while this card is in play
   10070:constant:4: Constant
     only if this card is the active location
-    - each card (any player controls) or in the staging area or the active location, of card type encounter-side-quest: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each card (any player controls) or in the staging area or the active location, of card type encounter-side-quest: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
   10070:forced:1: Forced after the players travel (heard about this card only: with no subject, an event about one card is heard by that card alone)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - return every enemy engaged with a player to the staging area
@@ -199,7 +199,7 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
     - the table: stat treacheryRevealIgnored (the When Revealed effects of treachery cards are ignored; the treachery is still revealed and keeps its keywords) 1, while this card is in play
   10071:constant:4: Constant
     only if this card is the active location
-    - each card (any player controls) or in the staging area or the active location, of card type encounter-side-quest: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each card (any player controls) or in the staging area or the active location, of card type encounter-side-quest: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
   10071:forced:1: Forced after the players travel (heard about this card only: with no subject, an event about one card is heard by that card alone)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - return every enemy engaged with a player to the staging area

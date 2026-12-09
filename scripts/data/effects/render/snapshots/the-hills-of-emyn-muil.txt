@@ -44,7 +44,7 @@ Scenario piles that place cards with no record (quest: 02082 The Hills of Emyn M
   02084:constant:2: Constant
     only if this card is the active location
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each attachment (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each attachment (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
     - each attachment (any player controls): stat blanksTraits 1, while this card is in play
 
 ## 02085 The East Wall of Rohan

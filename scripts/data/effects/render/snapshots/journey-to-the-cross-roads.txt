@@ -403,7 +403,7 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
 907104:A:1 (front): While Wooded Glade is the active location, treat each non-objective attachment's text box as if it were blank.
   907104:constant:1: Constant
     only if this card is the active location
-    - each attachment (any player controls) that is not an objective: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each attachment (any player controls) that is not an objective: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 907104:A:2 (shadow): Shadow: Discard a non-objective attachment you control.
   907104:shadow:1: Shadow

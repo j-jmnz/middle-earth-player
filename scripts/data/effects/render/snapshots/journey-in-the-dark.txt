@@ -329,7 +329,7 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
 
 142085:A:2 (front): When Revealed: Treat the printed text box of each character in play as blank (except for Traits) until the end of the round.
   142085:whenRevealed:1: When revealed
-    - each character (any player controls) (only the cards that match now: one that arrives later does not get it): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - each character (any player controls) (only the cards that match now: one that arrives later does not get it): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
 
 142085:A:3 (shadow): Shadow: Defending character does not count its Defense.
   142085:shadow:1: Shadow

@@ -45,7 +45,7 @@ Scenario piles that place cards with no record (quest: 03069 A Presence in the D
     - this attachment may be attached to a hero (limit 1 of it per host)
     - its host: stat cannotExhaust 1, while this card is in play
     - its host: stat cannotReady 1, while this card is in play
-    - its host: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - its host: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
   03027:action:1: Action (cost: pay 3 resource(s) from the host's pool; any player may use it)
     - discard this card
 

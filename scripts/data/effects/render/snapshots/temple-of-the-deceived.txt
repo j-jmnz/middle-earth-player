@@ -198,7 +198,9 @@ Scenario piles that place cards with no record (quest: 12067 Searching the Islan
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 12068:B:2: Immune to player card effects.
-  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+  (keyword line: the card's keywords own it; the records below say how the engine reads it)
+  12068:constant:2: Constant
+    - this card: stat immuneToPlayerCards 1, while this card is in play
 
 12068:B:3 (back): Travel: Exhaust the Gate Key to travel here.
   12068:travel:1: Travel
@@ -209,10 +211,6 @@ Scenario piles that place cards with no record (quest: 12067 Searching the Islan
   12068:forced:2: Forced after this location becomes the active location (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
-
-RECORD NAMING NO LINE OF THIS CARD (12068:B:2)
-  12068:constant:2: Constant
-    - this card: stat immuneToPlayerCards 1, while this card is in play
 
 ## 12069 Temple Halls
 (the scenario deals it into the islandMap pile; the piles place it, no record does)
@@ -234,7 +232,9 @@ RECORD NAMING NO LINE OF THIS CARD (12068:B:2)
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 12069:B:2: Immune to player card effects.
-  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+  (keyword line: the card's keywords own it; the records below say how the engine reads it)
+  12069:constant:2: Constant
+    - this card: stat immuneToPlayerCards 1, while this card is in play
 
 12069:B:3 (back): Travel: Exhaust the Gate Key to travel here.
   12069:travel:1: Travel
@@ -245,10 +245,6 @@ RECORD NAMING NO LINE OF THIS CARD (12068:B:2)
   12069:forced:2: Forced after this location becomes the active location (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - this card turns to its other side and loses all its progress; it is announced as flipped over, which "After this card is flipped over while active" Forced effects hear
-
-RECORD NAMING NO LINE OF THIS CARD (12069:B:2)
-  12069:constant:2: Constant
-    - this card: stat immuneToPlayerCards 1, while this card is in play
 
 ## 12070 Temple Guardian
 (the scenario deals it into the staging pile; the piles place it, no record does)

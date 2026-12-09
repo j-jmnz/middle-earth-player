@@ -227,7 +227,7 @@ Scenario piles that place cards with no record (quest: 16068 The Desert of Harad
 
 16053:A:1 (front): Treat the printed text box of each damaged character as if it were blank (except for Traits).
   16053:constant:1: Constant
-    - each damaged character (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each damaged character (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 16053:A:2 (front): Response: When this stage is defeated, heal 1 damage from each character in play.
   16053:response:1: Response after a side quest is defeated (its progress reached its quest points) (heard about this card)

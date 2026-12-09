@@ -10,7 +10,7 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
 303084:A:2 (front): When the last time counter is removed from Gálmód, the players lose the game.
   303084:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the players lose the game
+    - the players lose the game (The last time counter left Gálmód)
 
 ## 303085 Gálmód’s Escort
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -88,7 +88,8 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
 
 303089:A:2 (front): Travel: Deal 1 damage to each exhausted character controlled by the first player.
   303089:travel:1: Travel
-    - deal 1 damage to each exhausted character (you control)
+    who acts: the acting player is the first player, who takes the travel opportunity; the damage is a cost of the Travel, so the players cannot travel here while the first player controls no exhausted character
+    - deal 1 damage to each exhausted character (any player controls) controlled by the first player
 
 ## 303090 Frozen Lake
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -96,7 +97,7 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
 303090:A:1 (front): While Frozen Lake is the active location, treat the text box of each copy of Snowbank in the staging area as if it were blank.
   303090:constant:1: Constant
     only if this card is the active location
-    - each location (any player controls) in the staging area only, named "Snowbank": stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each location (any player controls) in the staging area only, named "Snowbank": stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 303090:A:2 (front): Forced: After Frozen Lake leaves play as an explored location, discard the top card of the encounter deck. If that card is a treachery, each player discards an ally they control.
   303090:forced:1: Forced after a card leaves play (heard about this card)
@@ -138,7 +139,7 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
     (steps run in order; a step depends on an earlier one only through its own condition)
     - if not (there is a ready attachment (any player controls) that a player controls (not an encounter attachment) to choose): this card gains surge (one more encounter card is revealed when it has been resolved)
     - exhaust each attachment (any player controls) that a player controls (not an encounter attachment)
-    - each attachment (any player controls) (only the cards that match now: one that arrives later does not get it): stat cannotReady 1, until the end of the round
+    - every attachment a player controls (an encounter attachment is not held), wherever it is attached, now and entering play later while the effect lasts: stat cannotReady 1, until the end of the round
 
 ## 303094 Stumble in the Snow
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -170,7 +171,7 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
         - exhaust the card the event is about
       * option "damage":
         - deal 1 damage to the card the event is about
-  303095:forced:2: Forced after a card enters play (heard about enemy (any player controls) or in the staging area)
+  303095:forced:2: Forced after an encounter card is added to the staging area (heard about enemy (any player controls) or in the staging area)
     only if this card is attached to a card
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - deal 1 damage to the card the event is about
@@ -203,18 +204,16 @@ Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per 
     - the printed Time X number of time counter(s) go on the card in play with the code 303084 (an objective that is added, never revealed, so the keyword put none on it)
 
 303097:B:1: Frostbite 1.
-  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+  (keyword line: the card's keywords own it; the records below say how the engine reads it)
+  303097:forced:1: Forced when a phase begins (a keyword's effect: it resolves before the other Forced effects of the same moment, with no order to choose)
+    only if it is the Resource phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready). Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included
 
 303097:B:2 (back): Characters cannot be readied by player card effects.
   303097:constant:1: Constant
     - each character (any player controls): stat cannotReadyByPlayerCard 1, while this card is in play
-
-RECORD NAMING NO LINE OF THIS CARD (303097:B:1)
-  303097:forced:1: Forced when a phase begins
-    only if it is the Resource phase
-    who acts: the acting player is the first player (a phase has no player of its own)
-    - for each player, first player first:
-      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)
 
 ## 303098 A Dangerous Pursuit
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -227,20 +226,18 @@ RECORD NAMING NO LINE OF THIS CARD (303097:B:1)
     - discard from the top of the encounter deck until 1 enemy for each player is discarded; add those enemies to the staging area
 
 303098:B:1: Frostbite 2.
-  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+  (keyword line: the card's keywords own it; the records below say how the engine reads it)
+  303098:forced:1: Forced when a phase begins (a keyword's effect: it resolves before the other Forced effects of the same moment, with no order to choose)
+    only if it is the Resource phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready). Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included
 
 303098:B:2 (back): Forced: At the beginning of the quest phase, deal 1 damage to each exhausted character.
   303098:forced:2: Forced when a phase begins
     only if it is the Quest phase
     who acts: the acting player is the first player (a phase has no player of its own)
     - deal 1 damage to each exhausted character (any player controls)
-
-RECORD NAMING NO LINE OF THIS CARD (303098:B:1)
-  303098:forced:1: Forced when a phase begins
-    only if it is the Resource phase
-    who acts: the acting player is the first player (a phase has no player of its own)
-    - for each player, first player first:
-      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)
 
 ## 303099 Biting Winds
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -255,24 +252,22 @@ RECORD NAMING NO LINE OF THIS CARD (303098:B:1)
       - if not (the actor holds the first player token): the acting player reveals an encounter card
 
 303099:B:1: Frostbite 2.
-  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+  (keyword line: the card's keywords own it; the records below say how the engine reads it)
+  303099:forced:1: Forced when a phase begins (a keyword's effect: it resolves before the other Forced effects of the same moment, with no order to choose)
+    only if it is the Resource phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready). Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included
 
 303099:B:2 (back): Treat the text box of each damaged character as if it were blank (except for Traits).
   303099:constant:1: Constant
-    - each damaged character (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each damaged character (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 303099:B:3 (back): Unnatural Cold is immune to player card effects and gains surge.
   303099:constant:2: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - each card (any player controls) or in the staging area or the active location, named "Unnatural Cold", in play, attachments on any card (quest cards, enemies, characters) and the staging area and active location included, shadow cards not: stat immuneToPlayerCards 1, while this card is in play
     - each card (any player controls) or in the staging area or the active location, named "Unnatural Cold", in play, attachments on any card (quest cards, enemies, characters) and the staging area and active location included, shadow cards not: stat gainsSurge (it has the Surge keyword as it is revealed) 1, while this card is in play
-
-RECORD NAMING NO LINE OF THIS CARD (303099:B:1)
-  303099:forced:1: Forced when a phase begins
-    only if it is the Resource phase
-    who acts: the acting player is the first player (a phase has no player of its own)
-    - for each player, first player first:
-      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)
 
 ## 303100 Recapture the Traitor
 (the scenario deals it into the quest pile; the piles place it, no record does)
@@ -290,7 +285,12 @@ RECORD NAMING NO LINE OF THIS CARD (303099:B:1)
     - shuffle the encounter deck
 
 303100:B:1: Frostbite 3.
-  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+  (keyword line: the card's keywords own it; the records below say how the engine reads it)
+  303100:forced:1: Forced when a phase begins (a keyword's effect: it resolves before the other Forced effects of the same moment, with no order to choose)
+    only if it is the Resource phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready). Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included
 
 303100:B:2 (back): Gálmód's Escort cannot take damage until Recapture the Traitor has at least 6 progress on it.
   303100:constant:1: Constant
@@ -306,11 +306,4 @@ RECORD NAMING NO LINE OF THIS CARD (303099:B:1)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-RECORD NAMING NO LINE OF THIS CARD (303100:B:1)
-  303100:forced:1: Forced when a phase begins
-    only if it is the Resource phase
-    who acts: the acting player is the first player (a phase has no player of its own)
-    - for each player, first player first:
-      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)
-
-(rendered pieces: 206 by template, 0 as JSON)
+(rendered pieces: 205 by template, 0 as JSON)

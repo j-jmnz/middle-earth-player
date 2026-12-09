@@ -397,7 +397,7 @@ Scenario piles that place cards with no record (quest: 132067 Into Mirkwood; que
 905806:A:1 (front): While Patch of Midnight is the active location, treat the text box of each poisoned character as if it were blank (except for Traits).
   905806:constant:1: Constant
     only if this card is the active location
-    - each character (any player controls) at the acting player's staging area (every area before they are separate), with any poison attached (poisoned): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each character (any player controls) at the acting player's staging area (every area before they are separate), with any poison attached (poisoned): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 905806:A:2 (shadow): Shadow: Raise your threat by 1 for each poisoned character you control.
   905806:shadow:1: Shadow

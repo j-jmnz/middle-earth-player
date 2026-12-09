@@ -113,7 +113,7 @@ Scenario piles that place cards with no record (quest: 131026 A Short Rest; ques
   131066:action:1: Action (cost: pay 2 baggins resource(s))
     only if the actor holds the first player token
     who acts: any player may trigger it; the acting player is the one who does
-    - this card: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - this card: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
 
 ## 131067 Great Cavern Room
 (the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)

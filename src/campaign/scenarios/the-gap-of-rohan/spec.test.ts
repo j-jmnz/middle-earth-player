@@ -62,6 +62,8 @@ const ROWS: readonly Row[] = [
   { line: "303099:A:1", name: "When Revealed: Gálmód gets a time counter and Unnatural Cold from the discard pile is attached to the main quest", layout: { stage: "303099", side: "A", staging: [GALMOD(5)], discard: ["303095"] }, act: resolve("303099", "whenRevealed"), expect: [resourcesOn("303084", 6), attachedTo("303095", "303099")] },
   { line: "303099:B:2", name: "the text box of a damaged character is blank", layout: { stage: "303099", staging: [GALMOD(5)], play: [{ code: "ally", damage: 1 }] }, act: [], expect: [stat("ally", "blankText", 1), stat("dh1", "blankText", 0)] },
 
+  { line: "303099:B:3", name: "while this stage is in play Unnatural Cold is immune to player card effects", layout: { stage: "303099", staging: [GALMOD(5)], attached: [{ code: "303095", to: "303099", encounter: true }] }, act: [], expect: flag("303095", "immuneToPlayerCards") },
+
   // 303100 Recapture the Traitor.
   { line: "303100:A:1", name: "When Revealed: Gálmód gets a time counter, the Escort joins the staging area and Gálmód is attached to it as a guarded objective", layout: { stage: "303100", side: "A", staging: [GALMOD(5)], setAside: ["303085"] }, act: resolve("303100", "whenRevealed"), expect: [resourcesOn("303084", 6), zone("303085", "staging"), attachedTo("303085", "303084")] },
 ];

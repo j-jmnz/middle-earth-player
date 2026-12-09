@@ -454,12 +454,12 @@ Scenario piles that place cards with no record (quest: 51301 Out of the Depths; 
 
 51329:A:1 (front): When Revealed: Until the end of the round, treat each character's text box as if it were blank, except for Traits.
   51329:whenRevealed:1: When revealed
-    - every character in play, now and entering later: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - every character in play, now and entering later: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
 
 51329:A:2 (shadow): Shadow: Until the end of the phase, treat the defending character's text box as blank, except for Traits.
   51329:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the defender: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the phase
+    - the defender: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the phase
 
 ## 51330 Unspeakable Thing
 (the scenario deals it into the encounter pile; the piles place it, no record does)

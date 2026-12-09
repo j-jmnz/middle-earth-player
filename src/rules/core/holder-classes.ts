@@ -121,7 +121,8 @@ export function readyBarred(state: ScenarioState, id: string, byPlayer?: Readonl
   const card = state.cards[id];
   if (byPlayer == null || card == null) return false;
   const printed = printedOf(byPlayer, card.code);
-  return flaggedByClass(state, card, printed, "cannotReadyByPlayerCard", has);
+  // "Attachments cannot ready until the end of the round" (303093:A:1) is held by the class of the attachments the players control, now and entering play later.
+  return flaggedByClass(state, card, printed, "cannotReadyByPlayerCard", has) || flaggedByClass(state, card, printed, "cannotReady", has);
 }
 
 /** A flag modifier the card holds by its id or by a class it belongs to (`cannotQuest` on every character one seat controls, 00018:B:3). */

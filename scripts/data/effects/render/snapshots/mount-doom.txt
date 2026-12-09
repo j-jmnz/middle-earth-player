@@ -252,7 +252,7 @@ Scenario piles that place cards with no record (staging: 146044 Orc-hold; stagin
     - for each player, first player first:
       - the acting player makes a Fortitude test: exhausts any number of ready heroes to commit them, discards the top X cards of the encounter deck (X the tens digit of their threat), counts the Sauron's Eye icons on them, the players take actions, and the committed heroes' total Willpower must be greater than the icons to pass (equal or fewer fails)
       - then, if the last Fortitude test the running effect made was failed (false before it has made one) (checked when this step runs, after the steps above; not tied to whether they did anything): deal 1 damage to each character (you control)
-    - damagedCharacters: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - damagedCharacters: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
 
 146056:A:2 (shadow): Shadow: If you failed a Fortitude test this round, this attack is considered undefended.
   146056:shadow:1: Shadow

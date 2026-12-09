@@ -311,7 +311,7 @@ Scenario piles that place cards with no record (staging: 147012 Misleading Path;
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Condition attachment while it is attached
     - this attachment may be attached to a hero (limit 1 of it per host)
-    - its host: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - its host: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
     - its host: stat cannotReady 1, while this card is in play
 
 ## 147020 Lost and Witless

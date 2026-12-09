@@ -56,7 +56,7 @@ Scenario piles that place cards with no record (quest: 146072 Embassy from the D
 146027:A:1 (front): While Waste of Dagorlad is the active location, treat the printed text box of each ally as if it were blank (except for Traits).
   146027:constant:1: Constant
     only if this card is the active location
-    - each ally (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each ally (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 ## 146028 Slopes of Cirith Gorgor
 (the scenario deals it into the encounter pile; the piles place it, no record does)

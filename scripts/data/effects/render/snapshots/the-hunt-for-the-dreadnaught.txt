@@ -909,7 +909,7 @@ Scenario piles that place cards with no record (quest: 40004 Searching the High 
 40044:A:1 (front): When Revealed: Until the end of the round, treat the text box of each non-Ship ally as blank, except for Traits. If a player controls 7 or more allies, Overworked gains surge.
   40044:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each ally (any player controls) without Ship (only the cards that match now: one that arrives later does not get it): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - each ally (any player controls) without Ship (only the cards that match now: one that arrives later does not get it): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
     - for each player, first player first:
       - if the number of ally (you control) is at least 7: this card gains surge (one more encounter card is revealed when it has been resolved)
 

@@ -476,7 +476,7 @@ Scenario piles that place cards with no record (quest: 50803 Rebuild the Defense
       - choose hero (you control)
       - deal 1 damage to the picked card
       - then, if the picked card is a hero (any player controls) committed to the quest (checked when this step runs, after the steps above; not tied to whether they did anything): the last picked character is removed from the quest (it stays exhausted)
-    - damagedCharacters: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - damagedCharacters: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
 
 50832:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defender is damaged).
   50832:shadow:1: Shadow

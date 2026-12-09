@@ -79,7 +79,7 @@ Scenario piles that place cards with no record (activeLocation: 143027 Eastemnet
 
 143022:A:1 (front): Treat each Captive's text box as blank. Captives are in play but are not under any player's control. If there are no Captives in play, the players lose the game.
   143022:constant:1: Constant
-    - each hero (in play, controlled by no player) that is a Captive (held by an enemy or lying free): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each hero (in play, controlled by no player) that is a Captive (held by an enemy or lying free): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
   143022:constant:2: Constant
     only if the number of Captives in play is at most 0
     - the players lose the game (No Captive is left in play)

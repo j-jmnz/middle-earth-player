@@ -20,7 +20,7 @@ const SNOWBANK_PICK: PickSpec = { type: "location", control: "any", stagingOnly:
 // A copy of Snowbank in the encounter discard pile.
 const SNOWBANK_IN_DISCARD: PickSpec = { type: "location", control: "any", from: "encounterDiscard", names: ["Snowbank"] };
 const COLD_ATTACHED: PickSpec = { type: "card", control: "any", allInPlay: true, attached: true, names: ["Unnatural Cold"] };
-// "Attach to the main quest": the ally or the enemy that entered play is dealt 1 damage; an ally's controller may exhaust it to cancel that effect (303095:A:1).
+// "Attach to the main quest": the ally that entered play (enteredPlay) or the enemy that was revealed, added to the staging area or put into play engaged (addedToStaging, which every such enemy announces); it is dealt 1 damage; an ally's controller may exhaust it to cancel that effect (303095:A:1).
 const COLD_DAMAGE: Instruction = { verb: "DamageCard", amount: 1, target: "subject" };
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
@@ -154,7 +154,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     condition: { kind: "sourceIn", zone: "attached" },
     instructions: [{ verb: "Choose", who: "actor", options: [{ id: "exhaust", requires: { kind: "matches", card: "subject", pick: { type: "ally", control: "any", state: "ready" } }, instructions: [{ verb: "Exhaust", target: { kind: "ref", ref: "subject" } }] }, { id: "damage", instructions: [COLD_DAMAGE] }] }],
   },
-  { id: "303095:forced:2", cardCode: UNNATURAL_COLD, lines: ["303095:A:1"], timing: "forced", trigger: "enteredPlay", subject: { type: "enemy", control: "any", staging: true }, condition: { kind: "sourceIn", zone: "attached" }, instructions: [COLD_DAMAGE] },
+  { id: "303095:forced:2", cardCode: UNNATURAL_COLD, lines: ["303095:A:1"], timing: "forced", trigger: "addedToStaging", subject: { type: "enemy", control: "any", staging: true }, condition: { kind: "sourceIn", zone: "attached" }, instructions: [COLD_DAMAGE] },
   { id: "303095:whenRevealed:1", cardCode: UNNATURAL_COLD, lines: ["303095:A:2"], timing: "whenRevealed", instructions: [{ verb: "AttachToQuest", main: true, when: { kind: "not", condition: { kind: "count", pick: COLD_ATTACHED, min: 1 } } }] },
 
   // 303096 White Wall (Surge is the keyword; a side quest with no printed quest points). A:2: +4 quest points for each player. A:3 Forced: at the beginning of the quest phase a copy of Snowbank from the encounter discard pile is added to the staging area.
