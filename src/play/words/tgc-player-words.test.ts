@@ -38,7 +38,7 @@ describe("the words of the Glittering Caves player cards", () => {
     expect(judged.branches).toEqual([]);
   });
 
-  // The sentence the player sees for each pick and branch of the ten cards (src/play/words/choice.ts, deck.ts, eorl.ts, havens.ts).
+  // The sentence the player sees for each pick and branch of the ten cards (src/play/words/choice.ts, deck.ts, eorl.ts).
   it("words each pick and branch in the sentence that names its result", () => {
     const sentences = new Set(lines);
     for (const expected of [

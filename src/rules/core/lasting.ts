@@ -11,6 +11,8 @@ import type { ScenarioState } from "./state.ts";
 
 // Marks kept when the holder leaves play. Each says which rule or card reads it, and when.
 export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
+  // A hero gained resources from a player card this round (`resourceGained`, eorl/havens/gains.ts): Salvaged Supplies reads it at the end of the refresh phase, also for a hero that has since left play.
+  "resourceGained",
   // A seat's token moved to another cave this round (`movedThisRound`, eorl/caves/move.ts): set on the seat, read at the end of the round by the Forgotten Shades, Small Stream and Alluring Paths.
   "movedThisRound",
   // The Key a stage 2A marked as the current trial's (08036:A:1, `trialKey`): the Key lies on a Guardian or Barrow, and is read after its host leaves play and the Key goes back to the staging area.

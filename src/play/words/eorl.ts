@@ -4,7 +4,6 @@ import type { RowStat } from "./asks.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { shufflesIntoTopFor } from "../../rules/families/eorl/top-shuffle.ts";
 import { lastPicked } from "../../rules/interpret/player-verbs.ts";
-import { havensBranchWords } from "./havens.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
 /** What an eorl instruction that asks for a card is asking, or null when it is not one of them. */
@@ -124,5 +123,19 @@ export function eorlPickSentence(pick: Extract<Instruction, { verb: "Pick" }>, n
   // Wandering Spirit (304107:A:2): the Noldor ally right above or right below it in the discard pile.
   if (pick.pick.nextToSource === true && next != null) return { verb: "Put into play", prompt: "Choose the Noldor ally of cost 2 or less right above or below this card in your discard pile to put into play." };
   if (pick.pick.type === "character" && pick.pick.control === "you" && pick.pick.damaged === true && next?.verb === "Heal" && next.amount === 1) return { verb: "Heal", prompt: "Choose a character you control to heal 1 damage from." };
+  return null;
+}
+
+// Wandering Spirit (304107:A:2) and Legacy of Gondolin (304110:A:3): how far the Spirit moves in the discard pile, whether it pays to put the ally beside it into play, and the draw row.
+/** The row of a branch of Wandering Spirit's two questions, or null when the choice is not one of them. */
+export function havensBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string): string | null {
+  const option = choose.options.find((entry) => entry.id === optionId);
+  const first = option?.instructions[0];
+  if (first?.verb === "ShiftInDiscard") return `Move it ${first.steps > 0 ? "up" : "down"} ${Math.abs(first.steps)} card${Math.abs(first.steps) === 1 ? "" : "s"} in your discard pile`;
+  const pays = option?.instructions.find((instruction) => instruction.verb === "SpendResources");
+  if (pays?.verb === "SpendResources" && option?.instructions.some((instruction) => instruction.verb === "MoveCard" && instruction.to === "removed")) return `Spend ${pays.amount} ${pays.sphere ? `${pays.sphere[0]?.toUpperCase()}${pays.sphere.slice(1)} ` : ""}resource to put the ally beside it into play`;
+  if (option?.instructions.length === 0 && choose.options.some((entry) => entry.instructions.some((instruction) => instruction.verb === "MoveCard" && instruction.to === "removed"))) return "Keep it in your discard pile";
+  // Legacy of Gondolin (304110:A:3): the card stays in play on the draw, so the row says only what it draws.
+  if (first?.verb === "Draw" && option?.instructions.length === 1 && typeof first.amount === "number" && choose.options.some((entry) => entry.instructions.some((instruction) => instruction.verb === "Discard" && instruction.target.kind === "self"))) return `Draw ${first.amount} card${first.amount === 1 ? "" : "s"}`;
   return null;
 }
