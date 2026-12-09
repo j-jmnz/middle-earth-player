@@ -2,6 +2,7 @@
 import type { Instruction } from "../../catalog/boundary.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { shufflesIntoTopFor } from "../../rules/families/eorl/top-shuffle.ts";
+import { lastPicked } from "../../rules/interpret/player-verbs.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
 /** What an eorl instruction that asks for a card is asking, or null when it is not one of them. */
@@ -43,16 +44,15 @@ export function eorlStayWords(choose: Extract<Instruction, { verb: "Choose" }>, 
   if (choose.options.find((option) => option.id === optionId)?.instructions.length !== 0) return null;
   const others = choose.options.filter((option) => option.id !== optionId).flatMap((option) => option.instructions);
   if (others.some((instruction) => instruction.verb === "CommitToQuest")) {
-    const data = topFrame(game)?.data;
-    const id = data?.kind === "effect" ? data.picked?.at(-1) : undefined;
-    return `Keep ${id && game.cards[id] ? name(id) : "the ally"} ready`;
+    const id = lastPicked(game);
+    return `Keep ${game.cards[id] ? name(id) : "the ally"} ready`;
   }
   if (others.some((instruction) => instruction.verb === "ChangeControl" && (instruction.card === undefined || instruction.card === "self"))) return `Keep control of ${sourceId ? name(sourceId) : "this card"}`;
   return null;
 }
 
 /** The two options of the Vast Response (alep.vast, optional by rr.triggered-ability) and of a pile card, or null when the choice is not one of them. */
-export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string, game: ScenarioState, name: (id: string) => string, codeName: (code: string) => string = (code) => code): string | null {
+export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string, game: ScenarioState, name: (id: string) => string, codeName: (code: string) => string): string | null {
   const loot = lootBranchWords(choose, optionId, game, name);
   if (loot) return loot;
   // There and Back Again (301005:A:2): the copy comes from the hand or from the discard pile.
@@ -89,10 +89,8 @@ export function eorlPickSentence(pick: Extract<Instruction, { verb: "Pick" }>, n
   if (pick.pick.type === "ally" && pick.pick.owned === true && next?.verb === "ReturnToHand") return { verb: "Return", prompt: "Choose an Eagle ally you own to return to your hand, then put into play." };
   if (pick.pick.from === "deck" && pick.pick.trait === "Creature" && next?.verb === "MovePicked") return { verb: "Take", prompt: "Choose a Creature ally from your deck to add to your hand." };
   if (pick.pick.type === "hero" && pick.pick.controlledBy === "eventSeat" && next?.verb === "AddResources") return { verb: "Add", prompt: "Choose a hero of the player whose ally entered play to add 1 resource to." };
-  // The enemy Faunith's ally damages is in the staging area (302039:A:2); Box of Earth's location also gains a trait (302043:A:3); Chieftain of the Skies readies an ally its controller has (302042:A:3).
-  if (pick.pick.type === "enemy" && pick.pick.stagingOnly === true && next?.verb === "DamageCard" && typeof next.amount === "number") return { verb: "Assign", prompt: `Choose ${pick.pick.nonUnique === true ? "a non-unique" : "an"} enemy in the staging area to take ${next.amount} damage.` };
+  // Box of Earth's location also gains a trait (302043:A:3).
   if (pick.pick.type === "location" && next?.verb === "PlaceProgressOn" && typeof next.amount === "number" && after[0]?.verb === "GrantTraitUntil" && after[0].until === "endOfRound") return { verb: "Place", prompt: `Choose a location to place ${next.amount} progress on and give it the ${after[0].trait} trait until the end of the round.` };
-  if (pick.pick.type === "ally" && pick.pick.control === "you" && pick.pick.state === "exhausted" && next?.verb === "Ready") return { verb: "Ready", prompt: "Choose an ally you control to ready." };
   if (pick.pick.type === "hero" && pick.pick.traits?.includes("Noble") === true && next?.verb === "ModifyStat") return { verb: "Boost", prompt: "Choose an Eagle or Noble hero you control to give 1 willpower until the end of the round." };
   if (pick.pick.type === "character" && pick.pick.control === "you" && pick.pick.damaged === true && next?.verb === "Heal" && next.amount === 1) return { verb: "Heal", prompt: "Choose a character you control to heal 1 damage from." };
   return null;

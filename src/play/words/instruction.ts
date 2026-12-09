@@ -50,7 +50,7 @@ export const PICK_NOUNS: Readonly<Record<string, string>> = { hero: "hero", ally
 const PILE_NAMES = { caves: "Caves", evilCreatures: "Evil Creatures", spiders: "Spiders of Mirkwood", orcs: "Orcs", sideQuests: "side quest", harad: "Harad", greatSpider: "Great Spider", angmarOrcs: "Orc", powerOfMordor: "Power of Mordor", smaug: "Smaug", raven: "Raven", investigation: "Investigation" } as const;
 
 export function article(noun: string): string {
-  return /^[aeiou]/.test(noun) ? `an ${noun}` : `a ${noun}`;
+  return /^[aeiou]/i.test(noun) ? `an ${noun}` : `a ${noun}`;
 }
 
 // A record's amount in words: its number, or X when the engine reads it.

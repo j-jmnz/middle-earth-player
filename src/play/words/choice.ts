@@ -107,7 +107,8 @@ export function branchWords(choose: ChooseInstruction, optionId: string, game: S
   );
   const leaves = cavesLeavesWords(option.instructions, (instruction) => instructionWords(instruction, game, names, sourceId));
   if (leaves) return leaves;
-  const words = resolved.map((instruction) => instructionWords(instruction, game, names, sourceId)).filter((text): text is string => text != null);
+  // An "Exhaust picked" after the option's own Pick exhausts that pick, which the table does not hold yet: the sentence says "the chosen card", not the card an earlier answer of another player picked.
+  const words = resolved.map((instruction, index) => (instruction.verb === "Exhaust" && instruction.target?.kind === "picked" && resolved.slice(0, index).some((earlier) => earlier.verb === "Pick") ? "exhaust the chosen card" : instructionWords(instruction, game, names, sourceId))).filter((text): text is string => text != null);
   return words.length > 0 ? capital(words.join(", then ")) : capital(optionId);
 }
 
@@ -139,7 +140,7 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
   }
   // The costs family's verbs that ask for a card: which card to play, which pool pays the next resource, the new host.
   // A card kind and a trait the card names are said ("an Eagle ally"); a filter that holds neither keeps the plain words.
-  if (pick.verb === "PlayFromHand") return { verb: "Play", prompt: pick.pick.cardType && pick.pick.trait ? `Choose ${/^[aeiou]/i.test(pick.pick.trait) ? "an" : "a"} ${pick.pick.trait} ${pick.pick.cardType} to play from your hand.` : "Choose a card to play from your hand." };
+  if (pick.verb === "PlayFromHand") return { verb: "Play", prompt: pick.pick.cardType && pick.pick.trait ? `Choose ${article(`${pick.pick.trait} ${pick.pick.cardType}`)} to play${pick.onSelf === true && sourceId ? ` on ${names.card(sourceId)}` : ""} from your hand${pick.free === true ? ", for no cost" : ""}.` : "Choose a card to play from your hand." };
   if (pick.verb === "PayToPlay" || pick.verb === "SpendResources") return { verb: "Pay", prompt: "Choose whose pool pays 1 resource." };
   if (pick.verb === "Reattach") return reattachWords(pick, pick.card === "picked" ? (game && game.cards[lastPicked(game)] ? names.card(lastPicked(game)) : null) : sourceId ? names.card(sourceId) : null);
   if (pick.verb === "ChooseAmount") return { verb: "Choose", prompt: "Choose X." };
@@ -180,7 +181,8 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
     case "Exhaust":
       return { verb: "Exhaust", prompt: `Choose ${pick.pick.trait === "Ship" ? "a Ship objective" : one} to exhaust.` };
     case "Ready":
-      return { verb: "Ready", prompt: `Choose ${one} to ready.` };
+      // An exhausted ally its controller has (Chieftain of the Skies, 302042:A:3): the filter's own words.
+      return { verb: "Ready", prompt: `Choose ${pick.pick.type === "ally" && pick.pick.control === "you" && pick.pick.state === "exhausted" ? "an ally you control" : one} to ready.` };
     case "DiscardResources": {
       // The number is the one the table holds now (Command's X), and a non-unique filter is said.
       const count = amountNow ?? next.amount;
@@ -217,8 +219,11 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
       return { verb: down ? "Weaken" : "Boost", prompt: `Choose ${one} to ${down ? "weaken" : "boost"}${until}.` };
     }
     case "DamageCard":
-    case "DamageCardThenSetX":
-      return { verb: "Assign", prompt: `Choose ${one} to take ${amountNow != null ? amountNow : amountWords(next.amount)} damage.` };
+    case "DamageCardThenSetX": {
+      // An enemy only the staging area holds (Faunith's ally, 302039:A:2) is said with where it is.
+      const staged = pick.pick.type === "enemy" && pick.pick.stagingOnly === true && typeof next.amount === "number";
+      return { verb: "Assign", prompt: `Choose ${staged ? `${pick.pick.nonUnique === true ? "a non-unique" : "an"} enemy in the staging area` : one} to take ${amountNow != null ? amountNow : amountWords(next.amount)} damage.` };
+    }
     // The Oath's Adaptations (41044:A:3, 41046:A:3) and Abandoned Camp (41015:A:1): the hero healed, the location that takes progress, the ally put into play.
     case "Heal":
       return { verb: "Heal", prompt: `Choose ${one} to heal${next.all ? " all damage from" : ""}.` };

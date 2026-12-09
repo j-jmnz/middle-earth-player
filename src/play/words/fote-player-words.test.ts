@@ -7,13 +7,14 @@ import type { Instruction } from "../../catalog/boundary.ts";
 import type { ReduceContext } from "../../rules/interpret/interpret.ts";
 import { scenarioDefinition } from "../../catalog/scenario-data.ts";
 import { EFFECTS } from "../../effects/index.ts";
-import { blankScenario } from "../../rules/core/state.ts";
+import { blankScenario, type ScenarioState } from "../../rules/core/state.ts";
 import { spawn } from "../../rules/core/zones.ts";
 import { loadCards } from "../../../scripts/data/load-cards.ts";
 import { loadAnyScenario, loadCampaigns } from "../../../scripts/data/load-scenarios.ts";
 import { judgeRecords } from "../../../test/harness/words-judge.ts";
 
 import type { ChoiceNames } from "./choice.ts";
+import { branchWords } from "./choice.ts";
 import { eorlBranchWords } from "./eorl.ts";
 
 const CODES = new Set(Array.from({ length: 14 }, (_, index) => String(302038 + index)));
@@ -23,6 +24,16 @@ const scenario = loadAnyScenario("fire-on-the-eastemnet");
 const campaign = loadCampaigns().find((one) => one.scenarios.includes("fire-on-the-eastemnet")) ?? loadCampaigns()[0]!;
 const game = blankScenario({ seatCount: 2, seed: 1, definition: scenarioDefinition(scenario, campaign, EFFECTS) });
 const ctx: ReduceContext = { effects: EFFECTS, cards: new Map() };
+type ChooseRecord = Extract<Instruction, { verb: "Choose" }>;
+// The first Choose of a record's instructions, at any depth.
+function findChoose(instructions: readonly Instruction[]): ChooseRecord | undefined {
+  for (const instruction of instructions) {
+    if (instruction.verb === "Choose") return instruction;
+    const inner = "instructions" in instruction && Array.isArray(instruction.instructions) ? findChoose(instruction.instructions as Instruction[]) : undefined;
+    if (inner) return inner;
+  }
+  return undefined;
+}
 const records = EFFECTS.filter((effect) => CODES.has(effect.cardCode));
 const lines: string[] = [];
 
@@ -74,6 +85,43 @@ describe("the words of the Fire on the Eastemnet player cards", () => {
     expect(pick("04033:action:1")).toContain("Choose another player to give control of this card to.");
     expect(pick("08006:action:1")).toContain("Choose another player to give control of this card to.");
     expect(sentences.filter((line) => line.startsWith("132010:action:1 @1")).join("\n")).not.toContain("give control of this card");
+  });
+
+  // The generic Pick words (choice.ts) the cards of other boxes share with Fire on the Eastemnet: each is checked on the sentence it words.
+  it("words the shared picks of the older cards in the sentence that names their filter", () => {
+    const sentences: string[] = [];
+    judgeRecords({ game, ctx, names }, EFFECTS.filter((effect) => ["22142", "06088", "02075", "08087", "144002", "19056", "12196", "19027", "22036", "12058"].includes(effect.cardCode)), sentences);
+    const said = (id: string) => sentences.filter((line) => line.startsWith(`${id} @`)).join("\n");
+    expect(said("22142:response:1")).toContain("Choose a non-unique enemy in the staging area to take 2 damage.");
+    expect(said("06088:action:1")).toContain("Choose an enemy in the staging area to take 1 damage.");
+    expect(said("02075:response:1")).toContain("Choose an enemy in the staging area to take 2 damage.");
+    expect(said("08087:response:1")).toContain("Choose an enemy in the staging area to take 1 damage.");
+    expect(said("144002:response:1")).toContain("Choose an ally you control to ready.");
+    expect(said("19056:action:1")).toContain("Choose a Silvan ally to play from your hand.");
+    expect(said("22036:action:1")).toContain("Choose a Silvan ally to play from your hand, for no cost.");
+    expect(said("12196:action:1")).toContain("Choose an Item attachment to play from your hand.");
+    expect(said("19027:response:1")).toContain("Choose an Item attachment to play on Wiglaf from your hand, for no cost.");
+    expect(said("12058:action:1")).toContain("Keep control of Ceorl");
+  });
+
+  // 902707 White-flowered Fields: ForEachPlayer expands in one frame, so after the first player's hero was exhausted the second player's row must not name that hero (the frame's last pick).
+  it("does not name another player's card in a row that picks its own card to exhaust", () => {
+    const fields = EFFECTS.find((effect) => effect.id === "902707:forced:1");
+    const choose = findChoose(fields?.instructions ?? []);
+    expect(choose, "the record has a Choose").toBeDefined();
+    const table = { ...game, cards: { dh1: { id: "dh1" } }, stack: [{ id: "f0", frame: "effect", step: 0, data: { kind: "effect", picked: ["dh1"], queue: [] } }] } as unknown as ScenarioState;
+    const named: ChoiceNames = { card: (id) => (id === "dh1" ? "Aragorn" : id), code: (code) => code };
+    const rows = (choose?.options ?? []).map((option) => branchWords(choose as never, option.id, table, named, null));
+    expect(rows.join("\n")).not.toContain("Aragorn");
+    expect(rows.join("\n")).toContain("exhaust the chosen card");
+  });
+
+  // Faunith's ally (302039:A:2) is picked in an earlier step, so its row names the card.
+  it("names the ally Faunith's commit row exhausts, which an earlier step picked", () => {
+    const faunith = EFFECTS.find((effect) => effect.id === "302039:action:1");
+    const choose = findChoose(faunith?.instructions ?? []);
+    const table = { ...game, cards: { al1: { id: "al1" } }, stack: [{ id: "f0", frame: "effect", step: 0, data: { kind: "effect", picked: ["al1"], queue: [] } }] } as unknown as ScenarioState;
+    expect(branchWords(choose as never, "commit", table, { card: (id) => (id === "al1" ? "Eagle Scout" : id), code: (code) => code }, null)).toBe("Exhaust Eagle Scout, then commit it to the quest");
   });
 
   // Guided by Fate (302051:A:2) opens its own Choose when a set-aside card would be shuffled in: the two answers are worded here, not by a record, and name the card.
