@@ -161,7 +161,7 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
   const noun = `${pick.pick.committed === true ? "questing " : ""}${PICK_NOUNS[pick.pick.type] ?? "card"}`;
   const one = article(noun);
   // A card kind and the traits the filter names ("a Mount or Pony card", "an Item attachment"), and the pile a filter takes the card from (deck, discard pile).
-  const described = [pick.pick.committed === true ? "questing" : "", (pick.pick.traits ?? (pick.pick.trait ? [pick.pick.trait] : [])).join(" or "), pick.pick.cardType ?? (PICK_NOUNS[pick.pick.type] ?? "card")].filter((part) => part !== "").join(" ");
+  const described = [pick.pick.committed === true ? "questing" : "", pick.pick.defending === true ? "defending" : "", (pick.pick.traits ?? (pick.pick.trait ? [pick.pick.trait] : [])).join(" or "), pick.pick.cardType ?? (PICK_NOUNS[pick.pick.type] ?? "card")].filter((part) => part !== "").join(" ");
   const pile = pick.pick.from === "deck" ? " from your deck" : pick.pick.from === "discard" ? " from your discard pile" : "";
   if (next?.verb === "PutOnDeck" && next.position === "top") return { verb: "Put", prompt: `Choose ${article(described)}${pile} to put on top of your deck.` };
   switch (next?.verb) {
@@ -170,7 +170,7 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
     case "DiscardPicked":
       return { verb: "Discard", prompt: `Choose ${one} to discard.` };
     case "MovePicked":
-      if (next.to === "hand" && pick.pick.from === "deck" && pick.pick.traits != null) return { verb: "Take", prompt: `Choose ${article(described)}${pile} to add to your hand.` };
+      if (next.to === "hand" && pick.pick.from === "deck" && (pick.pick.traits != null || pick.pick.trait != null)) return { verb: "Take", prompt: `Choose ${article(described)}${pile} to add to your hand.` };
       return next.to === "play" ? { verb: "Put into play", prompt: `Choose ${one} to put into play from your hand.` } : { verb: "Take", prompt: `Choose ${one} to put into your hand.` };
     case "PlaceUnderSelf":
       return { verb: "Place", prompt: `Choose ${one} to place facedown under ${sourceId ? names.card(sourceId) : "the location"}.` };
@@ -187,7 +187,7 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
       return { verb: "Exhaust", prompt: `Choose ${pick.pick.trait === "Ship" ? "a Ship objective" : one} to exhaust.` };
     case "Ready":
       // An exhausted ally its controller has (Chieftain of the Skies, 302042:A:3): the filter's own words.
-      return { verb: "Ready", prompt: `Choose ${pick.pick.type === "ally" && pick.pick.control === "you" && pick.pick.state === "exhausted" ? "an ally you control" : pick.pick.type === "character" && pick.pick.trait ? article(described) : one} to ready.` };
+      return { verb: "Ready", prompt: `Choose ${pick.pick.type === "ally" && pick.pick.control === "you" && pick.pick.state === "exhausted" ? "an ally you control" : pick.pick.type === "character" && pick.pick.trait ? `${article(described)}${pick.pick.control === "you" ? " you control" : ""}` : one} to ready.` };
     case "DiscardResources": {
       // The number is the one the table holds now (Command's X), and a non-unique filter is said.
       const count = amountNow ?? next.amount;

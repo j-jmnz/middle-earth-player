@@ -64,16 +64,18 @@ describe("the words of the The Gap of Rohan player cards", () => {
   // The generic Pick words (choice.ts) the cards of other boxes share with The Gap of Rohan: each is checked on the sentence it words (a filter that names a trait, a kind or a pile).
   it("words the shared picks of the older cards in the sentence that names their filter", () => {
     const sentences: string[] = [];
-    judgeRecords({ game, ctx, names }, EFFECTS.filter((effect) => ["03011", "05008", "08146", "10030", "10146", "12036", "17001", "22141", "06141", "17010", "302045"].includes(effect.cardCode)), sentences);
+    judgeRecords({ game, ctx, names }, EFFECTS.filter((effect) => ["03011", "05008", "08146", "10030", "10146", "12036", "17001", "22141", "06141", "17010", "302045", "300007"].includes(effect.cardCode)), sentences);
     const said = (id: string) => sentences.filter((line) => line.startsWith(`${id} @`)).join("\n");
     expect(said("03011:action:1")).toContain("Choose a Dwarf character to ready.");
-    expect(said("05008:action:1")).toContain("Choose a Gondor character to ready.");
+    expect(said("05008:action:1")).toContain("Choose a defending Gondor character to ready.");
     expect(said("08146:action:1")).toContain("Choose an Ent character to ready.");
-    expect(said("10030:triggered:1")).toContain("Choose a Dúnedain character to ready.");
+    expect(said("10030:triggered:1")).toContain("Choose a Dúnedain character you control to ready.");
     expect(said("10146:action:1")).toContain("Choose a Noldor character to ready.");
-    expect(said("12036:action:1")).toContain("Choose a questing Hobbit character to ready.");
+    expect(said("12036:action:1")).toContain("Choose a questing Hobbit character you control to ready.");
     expect(said("17001:action:1")).toContain("Choose a Harad character to ready.");
-    expect(said("22141:action:1")).toContain("Choose a Woodman character to ready.");
+    expect(said("22141:action:1")).toContain("Choose a Woodman character you control to ready.");
+    // A search of the deck for a card with a single trait is worded as one that names several (`trait`, not only `traits`).
+    expect(said("300007:action:1")).toContain("Choose a Skill card from your deck to add to your hand.");
     // A card that shuffles instead of putting on top keeps its own words; the Creature ally Roving Herbmaster takes keeps the eorl words.
     expect(said("06141:response:1")).not.toContain("on top of your deck");
     expect(said("17010:action:1")).not.toContain("on top of your deck");
