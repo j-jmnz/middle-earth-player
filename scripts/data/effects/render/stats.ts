@@ -74,6 +74,8 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   blankText: " (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay)",
   engagedThreatSeat: " (each enemy engaged with that player adds its Threat to the staging area's total, counted live: an enemy that engages later counts too)",
   shufflesIntoTop: " (when its controller shuffles a set-aside card with the encounter keyword into the encounter deck, they may choose to shuffle it into the top cards instead, as many as the amount; the card shuffled in is one of the cards shuffled)",
+  progressToSnowbank: " (progress that would be placed on a quest card or the active location goes on a copy of Snowbank in the staging area instead: the first player chooses the copy at the quest, one placement goes whole on one copy, and what exceeds its quest points is lost)",
+  damageToSnowbank: " (damage that would be dealt to it is dealt as progress to a copy of Snowbank in the staging area first: the player who deals it chooses the copy, one dealing goes whole on one copy, and what exceeds its quest points is lost)",
   cannotHaveTreachery: " (no treachery card can be attached to it)",
   skipDraw: " (no player draws in the draw cards step of the resource phase, extra draws included; a card effect that draws still works)",
   alliesCannotAttack: " (allies cannot be declared as attackers against it)",

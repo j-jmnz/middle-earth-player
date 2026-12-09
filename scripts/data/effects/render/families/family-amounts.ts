@@ -15,6 +15,7 @@ const CAPTURED: Readonly<Record<string, string>> = {
 /** The value of an amount expression that only a family reads, or null when the expression is none of them. */
 export function familyAmount(expr: Obj): Made | null {
   if (expr.loot != null && typeof expr.loot === "object") return { text: lootAmountText(expr), read: ["loot"] };
+  if (expr.frostbite === true) return { text: "the Frostbite value printed on the main quest stage in play (0 when it has none)", read: ["frostbite"] };
   if (typeof expr.steeds === "string") return { text: steedsAmountText(expr.steeds), read: ["steeds"] };
   if (typeof expr.captured === "string") return { text: CAPTURED[expr.captured] ?? str(expr.captured), read: ["captured"] };
   if (expr.excessOf === "subject") return { text: "the damage the card the event is about took beyond its remaining hit points when it was dealt (its hit points as the table shows them, a boost counts)", read: ["excessOf"] };

@@ -45,6 +45,10 @@ export function steedsPickNotes(pick: Obj): { hasSteeds: string | null; awaitsSt
 }
 
 export const EORL_TEMPLATES: Templates = {
+  ExhaustCharacters: (i, ctx) => ({ text: `the acting player exhausts ${amt(i.amount, ctx)} ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)`, read: ["amount"] }),
+  AddTimeCounters: (i, ctx) => ({ text: `${i.amount == null ? "the printed Time X number of" : amt(i.amount, ctx)} time counter(s) go on the card in play with the code ${str(i.code)} (an objective that is added, never revealed, so the keyword put none on it)`, read: ["code", "amount"] }),
+  AttachFoundToQuest: (i) => ({ text: `the first player searches the encounter deck, the encounter discard pile and the victory display, in that order, for a copy of ${str(i.title)} and attaches the first found to the main quest faceup, not revealed (nothing when none is found)`, read: ["title"] }),
+  PlaceSnowbankProgress: (i, ctx) => ({ text: `the acting player chooses the copy of Snowbank in the staging area that takes ${amt(i.amount, ctx)} progress${i.damage === true ? " (the damage the Escort would take); the progress goes whole on that copy and what exceeds its quest points is lost" : ""}`, read: ["amount", "damage"] }),
   MoveSteeds: (i, ctx) => ({
     text: `${i.all === true ? "every steed" : i.amount == null ? "1 steed" : `${amt(i.amount, ctx)} steed(s)`} moves from ${STEED_HOLDER[str(i.from)] ?? str(i.from)} to ${i.to === "eachEnemy" ? "each enemy in play, staged or engaged, the oldest first, 1 steed each while the source holds any (when it holds fewer steeds than there are enemies, the first player chooses which enemy is next, one at a time)" : (STEED_HOLDER[str(i.to)] ?? str(i.to))}; as many move as the source holds, none is no failure${i.entering === true ? "; it is the steed the enemy takes as it enters play, so the enemy is noted as having taken it and takes none when it engages from the staging area afterwards" : ""}; a steed on a card is no resource`,
     read: ["from", "to", "amount", "all", "entering"],
@@ -104,5 +108,9 @@ export const EORL_SAMPLES: Samples = {
   TravelAsSecond: [{ verb: "TravelAsSecond" }],
   GrantNoResourceMatch: [{ verb: "GrantNoResourceMatch", until: "endOfPhase" }],
   GrantTraitUntil: [{ verb: "GrantTraitUntil", trait: "Forest", until: "endOfRound" }],
+  ExhaustCharacters: [{ verb: "ExhaustCharacters", amount: 1 }, { verb: "ExhaustCharacters", amount: { frostbite: true } }],
+  AddTimeCounters: [{ verb: "AddTimeCounters", code: "303084" }, { verb: "AddTimeCounters", code: "303084", amount: 2 }],
+  AttachFoundToQuest: [{ verb: "AttachFoundToQuest", title: "Unnatural Cold" }],
+  PlaceSnowbankProgress: [{ verb: "PlaceSnowbankProgress", amount: 2 }, { verb: "PlaceSnowbankProgress", amount: 2, damage: true }],
   ShuffleDiscardIntoTop: [{ verb: "ShuffleDiscardIntoTop", top: 5 }],
 };

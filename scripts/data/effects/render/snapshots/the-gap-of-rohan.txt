@@ -1,0 +1,316 @@
+Scenario piles that place cards with no record (staging: 303088 Snowbank (1 per player); quest: 303097 Giving Chase; quest: 303098 A Dangerous Pursuit; quest: 303099 Biting Winds; quest: 303100 Recapture the Traitor; staging: 303084 Gálmód; setAside: 303085 Gálmód’s Escort)
+
+## 303084 Gálmód
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+303084:A:1 (front): Time 7.
+  303084:constant:1: Constant
+    - Time 7: when this card is revealed, 7 resource tokens (time counters) are put on it, and one comes off at the end of each refresh phase
+
+303084:A:2 (front): When the last time counter is removed from Gálmód, the players lose the game.
+  303084:forced:1: Forced after the last time counter is removed from a card, at the end of the refresh phase or by a card effect (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+## 303085 Gálmód’s Escort
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+303085:A:1 (front): Immune to player card effects. Cannot leave the staging area (except by being destroyed), but is considered to be engaged with each player.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot leave the staging area (except by being destroyed), but is considered to be engaged with each player.)
+  303085:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - this card: stat leavesStagingWhenDefeated (it cannot leave the staging area, except that damage that destroys it discards it) 1, while this card is in play
+    - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
+
+303085:A:2 (front): Damage that would be dealt to Gálmód's Escort must first be dealt as progress to copies of Snowbank in the staging area, if able.
+  303085:constant:2: Constant
+    - this card: stat damageToSnowbank (damage that would be dealt to it is dealt as progress to a copy of Snowbank in the staging area first: the player who deals it chooses the copy, one dealing goes whole on one copy, and what exceeds its quest points is lost) 1, while this card is in play
+
+## 303086 Frantic Dunlending
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303086:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+303086:A:2 (front): Forced: At the end of the round, return Frantic Dunlending to the staging area.
+  303086:forced:1: Forced at the end of the round
+    only if this card is engaged with a player (that player is who "you" means in this record)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - return this card to the staging area
+
+303086:A:3 (shadow): Shadow: Attacking enemy gets +X Attack for this attack. X is the Frostbite value on the main quest.
+  303086:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack the Frostbite value printed on the main quest stage in play (0 when it has none) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+
+## 303087 Dunlending Rearguard
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303087:A:1 (front): Forced: At the end of the encounter phase, if Dunlending Rearguard is in the staging area, remove 1 time counter from Gálmód.
+  303087:forced:1: Forced at the end of the phase
+    only if all of: (it is the Encounter phase) and (this card is in the staging area)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose objective (any player controls) in the staging area only, named "Gálmód", with the Time keyword and a time counter on it
+    - 1 time counter come off the last picked card (an enemy with Time X; a card with no Time loses none), one at a time, stopping when none is left; a card whose last counter goes hears it once
+
+## 303088 Snowbank
+(the scenario deals it into the staging pile, 1 copy for each player, the other copies stay in the encounter deck; the piles place it, no record does)
+
+303088:A:1 (front): Forced: When progress would be placed on a quest card or on the active location, place it on a copy of Snowbank instead.
+  303088:constant:1: Constant
+    - this card: stat progressToSnowbank (progress that would be placed on a quest card or the active location goes on a copy of Snowbank in the staging area instead: the first player chooses the copy at the quest, one placement goes whole on one copy, and what exceeds its quest points is lost) 1, while this card is in play
+
+303088:A:2 (front): Quest Action: Exhaust a hero you control to place X progress on this location, where X is the exhausted hero's printed Attack.
+  303088:action:1: Action
+    only if all of: (it is the Quest phase) and (there is a ready hero (you control) that can exhaust (not held by a rule that stops it exhausting) to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready hero (you control) that can exhaust (not held by a rule that stops it exhausting)
+    - exhaust the picked card
+    - place printed attack of the picked card progress on this card
+
+303088:A:3 (shadow): Shadow: Add Snowbank to the staging area.
+  303088:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - this card goes to the staging area (it is not revealed)
+
+## 303089 Exposed Ridge
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303089:A:1 (front): While Exposed Ridge is in the staging area, progress cannot be placed here.
+  303089:constant:1: Constant
+    only if this card is in the staging area
+    - this card: stat noProgressPlaced 1, while this card is in play
+
+303089:A:2 (front): Travel: Deal 1 damage to each exhausted character controlled by the first player.
+  303089:travel:1: Travel
+    - deal 1 damage to each exhausted character (you control)
+
+## 303090 Frozen Lake
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303090:A:1 (front): While Frozen Lake is the active location, treat the text box of each copy of Snowbank in the staging area as if it were blank.
+  303090:constant:1: Constant
+    only if this card is the active location
+    - each location (any player controls) in the staging area only, named "Snowbank": stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+
+303090:A:2 (front): Forced: After Frozen Lake leaves play as an explored location, discard the top card of the encounter deck. If that card is a treachery, each player discards an ally they control.
+  303090:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - discard 1 card(s) from the top of the encounter deck (a deck that runs out in the quest phase is reset from the discard pile and the discard goes on)
+    - for each player, first player first:
+      - if 0 is less than the number of cards this effect discarded from the top of the encounter deck, still in the discard pile, that are treachery (any player controls): choose ally (you control)
+      - then, if all of: (0 is less than the number of cards this effect discarded from the top of the encounter deck, still in the discard pile, that are treachery (any player controls)) and (there is a ally (you control) to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+
+## 303091 Slippery Hill
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303091:A:1 (front): X is 1 more than the number of allies controlled by the player with the most allies.
+  303091:constant:1: Constant
+    - this card: stat questPoints the most ally (you control) any one player controls, each player counted from their own side + 1, while this card is in play
+
+## 303092 Snow Squall
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303092:A:1 (front): When Revealed: Add 2 copies of Snowbank from the encounter discard pile to the staging area. If fewer than 2 copies of Snowbank were added to the staging area as a result of this effect, Snow Squall gains surge.
+  303092:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of location in the encounter discard pile, named "Snowbank" is less than 2: this card gains surge (one more encounter card is revealed when it has been resolved)
+    - the acting player finds one location titled "Snowbank" in the encounter discard pile (the deck is not searched) and adds it to the staging area (it is not revealed)
+    - the acting player finds one location titled "Snowbank" in the encounter discard pile (the deck is not searched) and adds it to the staging area (it is not revealed)
+
+303092:A:2 (shadow): Shadow: Search the encounter discard pile for 1 copy of Snowbank and add it to the staging area.
+  303092:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player finds one location titled "Snowbank" in the encounter discard pile (the deck is not searched) and adds it to the staging area (it is not revealed)
+
+## 303093 Frozen Solid
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303093:A:1 (front): When Revealed: Exhaust all attachments the players control. Attachments cannot ready until the end of the round. If no attachments were exhausted this way, Frozen Solid gains surge.
+  303093:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (there is a ready attachment (any player controls) that a player controls (not an encounter attachment) to choose): this card gains surge (one more encounter card is revealed when it has been resolved)
+    - exhaust each attachment (any player controls) that a player controls (not an encounter attachment)
+    - each attachment (any player controls) (only the cards that match now: one that arrives later does not get it): stat cannotReady 1, until the end of the round
+
+## 303094 Stumble in the Snow
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303094:A:1 (front): When Revealed: Each player exhausts a character they control and deals X damage to it, where X is the Frostbite value on the main quest.
+  303094:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - choose ready character (you control)
+      - then, if not (there is a ready character (you control) to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): choose character (you control)
+      - exhaust the picked card
+      - deal the Frostbite value printed on the main quest stage in play (0 when it has none) damage to the picked card
+
+303094:A:2 (shadow): Shadow: Defending character cannot ready until the end of the round.
+  303094:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the defender: stat cannotReady 1, until the end of the round
+
+## 303095 Unnatural Cold
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303095:A:1 (front): While attached to a quest, counts as a Condition attachment with the text: "Forced: After an ally or enemy enters play, deal 1 damage to it. If it is an ally, its controller may exhaust it to cancel this effect."
+  303095:constant:1: Constant
+    - this card counts as a Condition attachment while it is attached
+  303095:forced:1: Forced after a card enters play (heard about ally (any player controls))
+    only if this card is attached to a card
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "exhaust" (only if the card the event is about is a ready ally (any player controls)):
+        - exhaust the card the event is about
+      * option "damage":
+        - deal 1 damage to the card the event is about
+  303095:forced:2: Forced after a card enters play (heard about enemy (any player controls) or in the staging area)
+    only if this card is attached to a card
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 1 damage to the card the event is about
+
+303095:A:2 (front): When Revealed: Attach to the main quest if it does not have a copy of Unnatural Cold attached.
+  303095:whenRevealed:1: When revealed
+    - if not (the number of card (any player controls) or in the staging area or the active location, named "Unnatural Cold", that is attached to another card, in play, attachments on any card (quest cards, enemies, characters) and the staging area and active location included, shadow cards not is at least 1): this card is attached to the main quest card (never a side quest) and leaves with it
+
+## 303096 White Wall
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+303096:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+303096:A:2 (front): White Wall gets +4 Per Player quest points.
+  303096:constant:1: Constant
+    - this card: stat questPoints the number of players x 4, while this card is in play
+
+303096:A:3 (front): Forced: At the beginning of the quest phase, search the encounter discard pile for 1 copy of Snowbank and add it to the staging area.
+  303096:forced:1: Forced when a phase begins
+    only if all of: (it is the Quest phase) and (this card is in the staging area)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the acting player finds one location titled "Snowbank" in the encounter discard pile (the deck is not searched) and adds it to the staging area (it is not revealed)
+
+## 303097 Giving Chase
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+303097:A:1 (front): Setup: Set Gálmód's Escort aside, out of play. Add Gálmód and 1 Per Player copies of Snowbank to the staging area.
+  303097:setup:1: Setup
+    - the printed Time X number of time counter(s) go on the card in play with the code 303084 (an objective that is added, never revealed, so the keyword put none on it)
+
+303097:B:1: Frostbite 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+303097:B:2 (back): Characters cannot be readied by player card effects.
+  303097:constant:1: Constant
+    - each character (any player controls): stat cannotReadyByPlayerCard 1, while this card is in play
+
+RECORD NAMING NO LINE OF THIS CARD (303097:B:1)
+  303097:forced:1: Forced when a phase begins
+    only if it is the Resource phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)
+
+## 303098 A Dangerous Pursuit
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+303098:A:1 (front): When Revealed: Add 1 time counter to Gálmód. Shuffle the encounter discard pile into the encounter deck. Discard cards from the top of the encounter deck until 1 Per Player enemies are discarded. Add each discarded enemy to the staging area.
+  303098:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 1 time counter(s) go on the card in play with the code 303084 (an objective that is added, never revealed, so the keyword put none on it)
+    - shuffle the encounter discard pile into the encounter deck
+    - discard from the top of the encounter deck until 1 enemy for each player is discarded; add those enemies to the staging area
+
+303098:B:1: Frostbite 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+303098:B:2 (back): Forced: At the beginning of the quest phase, deal 1 damage to each exhausted character.
+  303098:forced:2: Forced when a phase begins
+    only if it is the Quest phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - deal 1 damage to each exhausted character (any player controls)
+
+RECORD NAMING NO LINE OF THIS CARD (303098:B:1)
+  303098:forced:1: Forced when a phase begins
+    only if it is the Resource phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)
+
+## 303099 Biting Winds
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+303099:A:1 (front): When Revealed: Add 1 time counter to Gálmód. The first player searches the encounter deck, encounter discard pile, and victory display for a copy of Unnatural Cold and attaches it to the main quest. Shuffle the encounter deck. Each other player reveals an encounter card.
+  303099:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 1 time counter(s) go on the card in play with the code 303084 (an objective that is added, never revealed, so the keyword put none on it)
+    - the first player searches the encounter deck, the encounter discard pile and the victory display, in that order, for a copy of Unnatural Cold and attaches the first found to the main quest faceup, not revealed (nothing when none is found)
+    - shuffle the encounter deck
+    - for each player, first player first:
+      - if not (the actor holds the first player token): the acting player reveals an encounter card
+
+303099:B:1: Frostbite 2.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+303099:B:2 (back): Treat the text box of each damaged character as if it were blank (except for Traits).
+  303099:constant:1: Constant
+    - each damaged character (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+
+303099:B:3 (back): Unnatural Cold is immune to player card effects and gains surge.
+  303099:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each card (any player controls) or in the staging area or the active location, named "Unnatural Cold", in play, attachments on any card (quest cards, enemies, characters) and the staging area and active location included, shadow cards not: stat immuneToPlayerCards 1, while this card is in play
+    - each card (any player controls) or in the staging area or the active location, named "Unnatural Cold", in play, attachments on any card (quest cards, enemies, characters) and the staging area and active location included, shadow cards not: stat gainsSurge (it has the Surge keyword as it is revealed) 1, while this card is in play
+
+RECORD NAMING NO LINE OF THIS CARD (303099:B:1)
+  303099:forced:1: Forced when a phase begins
+    only if it is the Resource phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)
+
+## 303100 Recapture the Traitor
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+303100:A:1 (front): When Revealed: Add 1 time counter to Gálmód. The first player adds Gálmód's Escort to the staging area and attaches Gálmód to it as a guarded objective. Each other player searches the encounter deck, encounter discard pile, and victory display for a copy of Snowbank and adds it to the staging area. Shuffle the encounter deck.
+  303100:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 1 time counter(s) go on the card in play with the code 303084 (an objective that is added, never revealed, so the keyword put none on it)
+    - one set-aside card with code 303085 joins the staging area (it is not revealed)
+    - choose enemy (any player controls) in the staging area only, named "Gálmód’s Escort"
+    - choose objective (any player controls) in the staging area only, named "Gálmód"
+    - the card picked before becomes the guard of the picked card, attached to it in the staging area
+    - for each player, first player first:
+      - if not (the actor holds the first player token): the acting player finds one location titled "Snowbank" in the encounter deck or its discard pile or the victory display and adds it to the staging area (it is not revealed)
+    - shuffle the encounter deck
+
+303100:B:1: Frostbite 3.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+303100:B:2 (back): Gálmód's Escort cannot take damage until Recapture the Traitor has at least 6 progress on it.
+  303100:constant:1: Constant
+    only if not (the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 6 progress)
+    - each enemy (any player controls) or in the staging area, named "Gálmód’s Escort": stat cannotTakeDamage 1, while this card is in play
+
+303100:B:3 (back): The players cannot defeat this stage while Gálmód is guarded by an enemy. When Gálmód is free of encounters, he is captured and the players win the game.
+  303100:constant:2: Constant
+    only if the number of objective (any player controls) in the staging area only, named "Gálmód", that has an encounter card attached as its guard is at least 1
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+  303100:triggered:1: Triggered (mandatory, not printed as Forced) after an enemy is destroyed (heard about enemy (any player controls) or in the staging area, named "Gálmód’s Escort")
+    only if the number of objective (any player controls) in the staging area only, named "Gálmód", that has no encounter card attached (free of encounters) is at least 1
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players win the game
+
+RECORD NAMING NO LINE OF THIS CARD (303100:B:1)
+  303100:forced:1: Forced when a phase begins
+    only if it is the Resource phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the acting player exhausts the Frostbite value printed on the main quest stage in play (0 when it has none) ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)
+
+(rendered pieces: 206 by template, 0 as JSON)

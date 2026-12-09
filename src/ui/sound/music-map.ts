@@ -72,6 +72,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "the-aldburg-plot": { calm: "shadow", combat: "uruk" },
   // An Orc host raiding the Eastemnet plains for the horses of Rohan: the plains theme, and the Uruk-hai theme for its attacks.
   "fire-on-the-eastemnet": { calm: "rohan", combat: "uruk" },
+  "the-gap-of-rohan": { calm: "rohan", combat: "uruk" },
   "helms-deep": { calm: "rohan", combat: "helmsdeep" },
   "the-road-to-isengard": { calm: "fangorn", combat: "ents" },
   "the-passage-of-the-marshes": { calm: "marshes", combat: "blackgate" },
