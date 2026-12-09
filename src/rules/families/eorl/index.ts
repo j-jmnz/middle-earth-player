@@ -37,6 +37,8 @@ import { addTimeCounters } from "./gap/time-gal.ts";
 import { placeSnowbankProgress } from "./gap/snowbank.ts";
 import { attachFoundToQuest } from "./gap/attach-found.ts";
 import { ridgeTravelUnpayable } from "./gap/ridge.ts";
+import { drawAndPick, pickOther, returnIfNoDamage } from "./bree/verbs.ts";
+import { undefendedDamaged } from "./bree/undefended.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -92,6 +94,12 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return attachFoundToQuest(state, instruction, focus, ctx);
     case "PlaceSnowbankProgress":
       return placeSnowbankProgress(state, instruction, focus, ctx, steps);
+    case "DrawAndPick":
+      return drawAndPick(state, focus, ctx, steps);
+    case "ReturnIfNoDamage":
+      return returnIfNoDamage(state, instruction, focus, ctx, steps);
+    case "PickOther":
+      return pickOther(state, focus);
     default:
       return null;
   }
@@ -105,11 +113,11 @@ function settleBefore(state: ScenarioState, ctx: ReduceContext, steps: EngineSte
 
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress"],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther"],
   run,
   settle: { before: settleBefore },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx) || ridgeTravelUnpayable(state, instruction, ctx, locationId), forced: nonVastTravel, second: takesSecondSlot },
-  combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: defenseLimitReason },
+  combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: defenseLimitReason, damaged: undefendedDamaged },
   pool: lootPool,
   pick: (state, id, spec, at, ctx) => eorlPick(state, id, spec, ctx, at.seat, at.sourceId),
   amount: (state, amount, scope, ctx) => lootAmount(state, amount, scope, ctx) ?? steedsAmount(state, amount, scope) ?? frostbiteAmount(state, amount, ctx),

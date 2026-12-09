@@ -88,7 +88,8 @@ function placeDamageHere(state: ScenarioState, assigned: string, amount: number,
   // A character it would destroy is destroyed by the sweep once they have had their chance (destroyOverwhelmed, damageHeld).
   // An enemy whose own Forced effect answers the damage dealt to it (Patrol Leader, 03014:A:1) is offered it the same way (families/encounter/patrol.ts markEnemyDamage).
   if (hurt && (isCharacterType(printed) || (printed.type === "enemy" && state.enemyDamageHeard?.includes(instance.code) === true))) {
-    next = queueEvent(next, { trigger: "damageDealt", seat: instance.controller, cardId: id, subject: id, amount: dealt });
+    // The enemy whose attack dealt combat damage is the event's other card: "combat damage just dealt" (Harry Goatleaf, 303073:A:1) and "damage from an undefended attack" (Bree Pony, 303075:A:3) read it.
+    next = queueEvent(next, { trigger: "damageDealt", seat: instance.controller, cardId: id, subject: id, amount: dealt, ...(source === "combat" && state.pendingAttack ? { other: state.pendingAttack.enemyId } : {}) });
     if (lethal && state.holdLethal) return next;
   }
   if (lethal) {

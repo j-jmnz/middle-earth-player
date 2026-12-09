@@ -60,6 +60,7 @@ import * as packTFoN from "./TFoN.ts";
 import * as packTFoW from "./TFoW.ts";
 import * as packTGH from "./TGH.ts";
 import * as packTGoF from "./TGoF.ts";
+import * as packTGoR from "./TGoR.ts";
 import * as packTHftD from "./THftD.ts";
 import * as packTLD from "./TLD.ts";
 import * as packTLR from "./TLR.ts";
@@ -145,6 +146,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packTFoW,
   packTGH,
   packTGoF,
+  packTGoR,
   packTHftD,
   packTLD,
   packTLR,

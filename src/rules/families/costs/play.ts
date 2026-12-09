@@ -114,6 +114,8 @@ export function afterPlay(before: ScenarioState, state: ScenarioState, intent: P
   const played = next.played ?? [];
   const last = played.at(-1);
   if (last?.id === intent.cardId && paid.length > 0 && gameReads(next, ctx, '"paidFor"')) next = { ...next, played: [...played.slice(0, -1), { ...last, paid }] };
+  // An attachment's host, for "the first Item attachment you play on another Bree or Hobbit character each round" (families/eorl/bree/discount.ts).
+  if (last?.id === intent.cardId && intent.hostId != null && gameReads(next, ctx, '"ReduceFirstOnOtherHost"')) next = { ...next, played: [...(next.played ?? []).slice(0, -1), { ...last, host: intent.hostId }] };
   const discount = discountFor(before, intent.cardId, seat, ctx);
   // "That card gains Doomed 1": each player raises their threat as it is played (rr.doomed-x, rr.keywords: it stacks).
   if (discount?.doomed) for (const index of livingSeats(next)) next = raiseThreat(next, index, discount.doomed, steps, ruleCause("rr.doomed-x"));

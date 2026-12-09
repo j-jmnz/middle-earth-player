@@ -16,6 +16,7 @@ import { allyOneHero } from "../families/eorl/single-pool.ts";
 import { seatThreat } from "../families/play/hooks.ts";
 import { spendsAsSphere } from "../families/misc/cost.ts";
 import { hostDiscount } from "../families/sidequests/contract.ts";
+import { firstOnOtherDiscount } from "../families/eorl/bree/discount.ts";
 import { matchesPick } from "../interpret/pick.ts";
 import { printedOf } from "../core/printed.ts";
 import type { Discount, ScenarioState } from "../core/state.ts";
@@ -87,7 +88,7 @@ export function costReduction(state: ScenarioState, cardId: string, seat: number
     min = Math.max(min, rule.min ?? 0);
   }
   // The first card played on each hero each round (the sidequests family's ReduceFirstOnEachHero).
-  amount += hostDiscount(state, cardId, seat, ctx, hostId);
+  amount += hostDiscount(state, cardId, seat, ctx, hostId) + firstOnOtherDiscount(state, cardId, seat, ctx, hostId);
   return { amount, min };
 }
 

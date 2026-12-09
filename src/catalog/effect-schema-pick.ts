@@ -442,6 +442,10 @@ export const pickSchema = z.strictObject({
   // The steeds of Fire on the Eastemnet (alep.steeds): `hasSteeds` a card holding at least one steed (`false`: none). `awaitsSteed` an enemy that has not taken its entering steed (302052:A:1; eorl/steeds-reads.ts).
   hasSteeds: z.boolean().optional(),
   awaitsSteed: z.literal(true).optional(),
+  // The player cards of The Gap of Rohan (eorl/bree/pick.ts). `lacksFlag`: a card that holds no lasting effect of this stat on it ("Limit once per round per hero": the hero the cancel was used for holds `goatleafCover` until the end of the round, 303073:A:1).
+  // `printedWillpower`: a character whose printed Willpower is at least this, whatever modifies it now ("a hero with at least 2 printed Willpower", 303082:A:1).
+  lacksFlag: z.enum(["goatleafCover"]).optional(),
+  printedWillpower: z.number().int().min(0).optional(),
   // Among the allies the card's controller controls (the card itself counting), the one with the `lowest` or `highest` printed cost (an X cost or none counts 0); cards that tie all match, and the player who picks chooses among them (301018:A:2, 301029:A:1).
   printedCost: z.enum(["lowest", "highest"]).optional(),
   // Among the ready characters the card's controller controls, the one with the highest current `defense` or `willpower`; cards that tie all match (301024:A:2, 301032:A:1, 301034:A:1).

@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { CatalogFamily } from "../family-manifest.ts";
 import { positiveAmountSchema, cardRefSchema } from "../effect-schema-amount.ts";
 import { when } from "../effect-schema-conditions.ts";
+import { pickSchema } from "../effect-schema-pick.ts";
 import { verbFlags } from "../verb-flags.ts";
 
 // The cards a steed move names (alep.steeds): Wild Steeds and Captured Steeds are the two objectives of the scenario.
@@ -71,6 +72,14 @@ const VERBS = [
   z.strictObject({ verb: z.literal("AttachFoundToQuest"), title: z.string().min(1), ...when }),
   // Engine use, in the frame the replacement of Snowbank pushes (eorl/gap/snowbank.ts): the actor chooses the copy of Snowbank in the staging area that takes `amount` progress; `damage`: the progress is the damage the Escort would take (303085:A:2).
   z.strictObject({ verb: z.literal("PlaceSnowbankProgress"), amount: z.number().int().positive(), damage: z.literal(true).optional() }),
+  // The player cards of The Gap of Rohan (docs/brief.md, The Gap of Rohan player card readings; eorl/bree/). "Draw a card. If that card is an Item attachment, ..." (303072:A:2): the actor draws 1 card and it is the card picked last, so a `when` that matches `picked` reads it; nothing is picked with an empty deck.
+  z.strictObject({ verb: z.literal("DrawAndPick"), ...when }),
+  // "Reduce the cost of the first Item attachment you play on another Bree or Hobbit character each round by 1" (303072:A:1), a constant: `pick` the card played, `host` the character it goes on, any but the source itself; the first such play of the round only (eorl/bree/discount.ts).
+  z.strictObject({ verb: z.literal("ReduceFirstOnOtherHost"), pick: pickSchema, host: pickSchema, amount: z.number().int().positive(), ...when }),
+  // "If this attack deals no damage, return Bree-land Protector to its owner's hand after the attack" (303080:A:2): run in the Response, it waits on the attack in progress and names the source as `of`; run after the attack with `of`, it returns that card to its owner's hand when the attack's combat damage was 0 (eorl/bree/return.ts). `of` is the engine's.
+  z.strictObject({ verb: z.literal("ReturnIfNoDamage"), of: z.string().min(1).optional(), ...when }),
+  // The card the running effect answers as the other card (the hero an attack damaged, in an AfterAttack effect) is the card picked last ("the controller of that hero may spend 1 resource from its pool", 303081:A:1; eorl/bree/other.ts).
+  z.strictObject({ verb: z.literal("PickOther"), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -78,7 +87,8 @@ const VERBS = [
 // `blankShadowRevealed`: a shadow card with no shadow effect was revealed in an attack; the subject is the attacking enemy, the other card the defending character (none when undefended; 301020:A:1, eorl/blank-shadow.ts).
 // `guardLeftPlay`: the guard of an objective leaves play, heard by the objective (the event's card; the guard is its subject, `explored` set for a location explored): Spreading Inferno flips when its guard location is explored (301018:A:3, eorl/clue-flip.ts).
 // `enteredPlayArea`: a card entered a player's play area, by entering play or by a change of control; the seat is that player ("After an Eagle ally enters a player's play area", 302038:A:2; the word "play area", not "play", docs/brief.md, Fire on the Eastemnet player card readings).
-const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay", "enteredPlayArea"] as const;
+// `undefendedDamaged`: a character took combat damage from an undefended attack (the damage was above 0); the subject is the character, the other card the attacking enemy ("After an undefended attack damages a hero you control", 303079:A:1; eorl/bree/undefended.ts).
+const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay", "enteredPlayArea", "undefendedDamaged"] as const;
 
 const FLAGS = [
   // On the objective Erelas Beacon (300059:A:2): the card the beacon's verbs and the loss check find, so the core names no card code (eorl/beacon-held.ts).
@@ -137,6 +147,8 @@ const FLAGS = [
   // `damageToSnowbank`: on Gálmód's Escort, its constant (303085:A:2): damage that would be dealt to it is dealt as progress to a copy of Snowbank in the staging area first (core/damage.ts, eorl/gap/snowbank.ts).
   "progressToSnowbank",
   "damageToSnowbank",
+  // The Gap of Rohan's player cards. On a hero until the end of the round: Harry Goatleaf's cancel was used for it ("Limit once per round per hero", 303073:A:1; read by the pick filter `lacksFlag`, eorl/bree/pick.ts).
+  "goatleafCover",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;
