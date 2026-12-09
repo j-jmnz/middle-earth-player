@@ -9,7 +9,7 @@ import { caveOfSeat, cellOf, distance } from "../../../../rules/families/eorl/ca
 import type { ReduceContext } from "../../../../rules/interpret/interpret.ts";
 import type { AskedWords } from "../../asks.ts";
 import type { ChoiceNames } from "../../choice.ts";
-import { plural } from "../../list.ts";
+import { capital, plural } from "../../list.ts";
 import { seatSays } from "../../seat.ts";
 import { arrivalLine, arrivalThreat, eliminationCaution, stepsFrom } from "./arrival.ts";
 
@@ -27,7 +27,6 @@ export function tokensOn(game: ScenarioState, id: string): string {
   return [...names, ...(caves.helm === id ? ["Helm"] : [])].join(" and ");
 }
 
-const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 type Row = { label: string; detail: string | null; confirm?: string };
 const rowOf = (label: string, detail: string | null, confirm?: string): Row => ({ label, detail, ...(confirm ? { confirm } : {}) });
 
@@ -60,7 +59,7 @@ function swapAsk(game: ScenarioState, options: readonly string[], names: ChoiceN
 }
 
 // The cave a token moves to: how far it may go, what a move there brings and what each cave holds. A move that raises the threat to the elimination level arms the confirm.
-function moveAsk(game: ScenarioState, options: readonly string[], names: ChoiceNames, to: string): AskedWords {
+function moveAsk(game: ScenarioState, ctx: ReduceContext, options: readonly string[], names: ChoiceNames, to: string): AskedWords {
   const says = seatSays(game);
   const here = caveOfSeat(game, says.seat);
   const from = here ? names.card(here) : "your cave";
@@ -70,7 +69,7 @@ function moveAsk(game: ScenarioState, options: readonly string[], names: ChoiceN
     return [to === "connected" || steps == null ? "" : stepsFrom(steps, from), arrivalLine(game, id)].filter((part) => part !== "").join(" ");
   };
   const cautions = Object.fromEntries(options.flatMap((id) => {
-    const caution = eliminationCaution(game, says.seat, arrivalThreat(game, id));
+    const caution = eliminationCaution(game, says.seat, arrivalThreat(game, ctx, id));
     return caution ? [[id, caution]] : [];
   }));
   return { verb: "Move", title: "Move your token", prompt: says.say(`choose ${reach} to move your token to.`), ...says.owned, ...(Object.keys(cautions).length > 0 ? { cautions } : {}), rows: caveRows(game, options, names, detail) };
@@ -107,7 +106,7 @@ export function cavesAsk(instruction: Instruction, options: readonly string[], g
     case "SetUpCavesMap":
       return swapAsk(game, options, names);
     case "MovePlayerToken":
-      return moveAsk(game, options, names, instruction.to);
+      return moveAsk(game, ctx, options, names, instruction.to);
     case "PlaceProgressOnCave":
     case "DistributeCaveProgress":
       return progressAsk(game, options, names, instruction);
@@ -157,7 +156,7 @@ export function cavesAsk(instruction: Instruction, options: readonly string[], g
       const rows = Object.fromEntries(
         options.map((id) => {
           const near = awayFromPlayers(game, id);
-          const far = near ? `${capital(plural(near.steps, "step"))} from ${game.seatCount > 1 ? `Player ${near.seat + 1}` : "the player"}.` : "";
+          const far = near ? stepsFrom(near.steps, game.seatCount > 1 ? `Player ${near.seat + 1}` : "the player") : "";
           return [id, rowOf(`Helm to ${names.card(id)}, ${placeOf(game, id)}`, [far, holds(game, id)].filter((part) => part !== "").join(" ") || null)];
         }),
       );

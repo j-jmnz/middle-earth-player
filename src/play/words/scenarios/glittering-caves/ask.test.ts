@@ -56,6 +56,12 @@ describe("a move that raises the threat (304135:A:1)", () => {
     expect(ask(safe, { verb: "MovePlayerToken", to: "connected" }, [idOf(safe.state, "304135")])?.cautions).toBeUndefined();
   });
 
+  it("tells the whole line of 304136, the removal from the game too", () => {
+    const t = at({ caves: { at: ["304138"] } });
+    const dark = idOf(t.state, "304136");
+    expect(ask(t, { verb: "MovePlayerToken", to: "connected" }, [dark])?.rows?.[dark]?.detail).toContain("and are removed from the game when they leave play");
+  });
+
   it("calls a cave with a damage token damaged, never searched", () => {
     const t = at({ caves: { at: ["304138"], damage: ["304130"] } });
     const fork = idOf(t.state, "304130");

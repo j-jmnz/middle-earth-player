@@ -100,7 +100,7 @@ export function triggerOptions(game: ScenarioState, ctx: ReduceContext, legal: r
     const effect = effectById(ctx, intent.effectId);
     const card = game.cards[intent.cardId];
     if (!effect || !card) continue;
-    const caution = framsburgActionCaution(game, effect) ?? cancelOfferCaution(game, effect) ?? searchCaution(game, intent.cardId);
+    const caution = framsburgActionCaution(game, effect) ?? cancelOfferCaution(game, effect) ?? searchCaution(game, ctx, intent.cardId);
     const capture = captureRow(game, ctx, names.card, intent.cardId);
     options.push({
       id: `${intent.cardId}|${intent.effectId}`,

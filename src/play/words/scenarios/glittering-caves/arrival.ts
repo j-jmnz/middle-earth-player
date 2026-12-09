@@ -3,9 +3,12 @@
 // the stage's move, and the warning when a threat raise takes the player to the elimination level. Read from the caves' printed lines; nothing here changes a fact. Pure.
 import type { ScenarioState } from "../../../../rules/core/state.ts";
 import { eliminationLevel } from "../../../../rules/core/eliminate.ts";
-import { cluesOn } from "../../../../rules/families/eorl/caves/condition.ts";
+import type { Effect } from "../../../../catalog/boundary.ts";
+import { cavesAmount } from "../../../../rules/families/eorl/caves/amount.ts";
 import { caveOfSeat } from "../../../../rules/families/eorl/caves/map.ts";
-import { plural } from "../../list.ts";
+import type { ReduceContext } from "../../../../rules/interpret/interpret.ts";
+import { effectsOf } from "../../../../rules/windows/listen.ts";
+import { capital, plural } from "../../list.ts";
 
 // A cave's Forced line after a move there (`arrive`), or the line that holds while a player is there (`here`); `search` is the cost of its Travel Action.
 const CAVES: Readonly<Record<string, { arrive?: string; here?: string; search: string }>> = {
@@ -15,7 +18,7 @@ const CAVES: Readonly<Record<string, { arrive?: string; here?: string; search: s
   "304133": { here: "the cards you play cost 1 more", search: "discard heroes' resources" },
   "304134": { here: "characters here cannot be readied by player card effects", search: "remove its 8 progress" },
   "304135": { arrive: "raise your threat by 3", search: "raise your threat by 3" },
-  "304136": { here: "characters get -1 Attack and -1 Defense", search: "reveal an encounter card" },
+  "304136": { here: "characters get -1 Attack and -1 Defense and are removed from the game when they leave play", search: "reveal an encounter card" },
   "304137": { arrive: "exhaust 2 characters", search: "name a type and sphere" },
   "304138": { arrive: "reveal a treachery from the discard pile", search: "remove 6 progress" },
   "304139": { here: "engaged enemies are dealt an extra shadow card", search: "engage a discarded enemy" },
@@ -23,7 +26,6 @@ const CAVES: Readonly<Record<string, { arrive?: string; here?: string; search: s
   "304141": { arrive: "discard an ally or attachment of cost 2 or more", search: "raise threat by 1 per clue" },
 };
 
-const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 const codeOf = (game: ScenarioState, id: string): string => game.cards[id]?.code ?? "";
 
 /** What a move to the cave brings, as a row's line: "Arrive: raise your threat by 3", "While there: ..." for a standing line. */
@@ -33,16 +35,16 @@ export function arrivalLine(game: ScenarioState, id: string): string {
   return cave?.here ? `While there: ${cave.here}.` : "";
 }
 
-/** How many threat a move to the cave raises: 3 at Crossroads, else 0. */
-export function arrivalThreat(game: ScenarioState, id: string): number {
-  return codeOf(game, id) === "304135" ? 3 : 0;
+// The threat the cave's record of that timing raises ("forced": after a move there, "action": its Travel Action): the amount its `RaiseThreat` holds, counted for one that reads the clues in play (Cave Opening). 0 when the record raises none.
+function raisedBy(game: ScenarioState, ctx: ReduceContext, code: string, timing: Effect["timing"]): number {
+  const raise = effectsOf(ctx, code).find((effect) => effect.timing === timing)?.instructions.find((instruction) => instruction.verb === "RaiseThreat");
+  const amount = raise?.verb === "RaiseThreat" ? raise.amount : undefined;
+  if (amount == null) return 0;
+  return typeof amount === "number" ? amount : (cavesAmount(game, amount, { actor: game.activeSeat, sourceId: null }, ctx) ?? 0);
 }
 
-/** The threat a Travel Action that searches the cave raises: 3 at Crossroads, 1 for each clue in play at Cave Opening. */
-function searchThreat(game: ScenarioState, code: string): number {
-  if (code === "304135") return 3;
-  return code === "304141" ? (game.caves?.cells ?? []).reduce((sum, id) => sum + cluesOn(game, id).length, 0) : 0;
-}
+/** How many threat a move to the cave raises, from the cave's Forced record (3 at Crossroads, else 0). */
+export const arrivalThreat = (game: ScenarioState, ctx: ReduceContext, id: string): number => raisedBy(game, ctx, codeOf(game, id), "forced");
 
 /** The armed line when a threat raise of `amount` takes the seat to its elimination level; null when it does not. */
 export function eliminationCaution(game: ScenarioState, seat: number, amount: number): string | null {
@@ -58,7 +60,7 @@ export function caveActionLabel(game: ScenarioState, id: string, nameOf: (id: st
   if (cave) return code === "304138" ? `${nameOf(id)}: search or move (${cave.search})` : `Search ${nameOf(id)} (${cave.search})`;
   if (code === "304142" || code === "304143") {
     const there = here ? (game.cards[here]?.progress ?? 0) : 0;
-    return `Move to a connected cave (4 of ${there} progress)`;
+    return `Move to a connected cave (remove 4 of ${there} progress)`;
   }
   if (code === "304114") return "Move to a cave next to yours (remove it)";
   const host = game.cards[id]?.host;
@@ -66,8 +68,8 @@ export function caveActionLabel(game: ScenarioState, id: string, nameOf: (id: st
 }
 
 /** The armed line of a Travel Action that raises the acting player's threat to the elimination level, or null. */
-export function searchCaution(game: ScenarioState, id: string): string | null {
-  return eliminationCaution(game, game.activeSeat, searchThreat(game, codeOf(game, id)));
+export function searchCaution(game: ScenarioState, ctx: ReduceContext, id: string): string | null {
+  return eliminationCaution(game, game.activeSeat, raisedBy(game, ctx, codeOf(game, id), "action"));
 }
 
 /** "2 steps from Fork" in a row about a cave that is some steps from another. */

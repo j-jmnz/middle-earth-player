@@ -47,7 +47,7 @@ describe("the Travel phase's Actions (304142:B:2, 304138:A:2)", () => {
   it("names each Action for what it does and what it costs", () => {
     const sheet = windowOf(start());
     const labels = sheet.triggers.map((row) => row.label);
-    expect(labels).toContain("Move to a connected cave (4 of 6 progress)");
+    expect(labels).toContain("Move to a connected cave (remove 4 of 6 progress)");
     expect(labels).toContain("Secret Passage: search or move (remove 6 progress)");
     expect(labels.every((label) => label.length <= 52)).toBe(true);
   });
