@@ -23,6 +23,14 @@ describe("release.yml account server jobs", () => {
     expect(/^ {4}env:\n(?: {6}.*\n)+/m.exec(accounts)?.[0] ?? "").not.toContain("secrets.");
   });
 
+  it("checks its settings first and installs only when they are set, so a release with no account token waits for no install", () => {
+    const names = [...accounts.matchAll(/^ {6}- (?:id|if|uses|name): .*$/gm)].map((match) => match[0]);
+    expect(names[0]).toContain("id: settings");
+    expect(accounts).toMatch(/- if: \$\{\{ steps\.settings\.outputs\.ready == 'true' \}\}\n\s+uses: actions\/checkout@/);
+    expect(accounts).toMatch(/- if: \$\{\{ steps\.settings\.outputs\.ready == 'true' \}\}\n\s+uses: \.\/\.github\/actions\/install/);
+    expect(accounts.indexOf("id: settings")).toBeLessThan(accounts.indexOf("actions/checkout@"));
+  });
+
   it("is gated on the checks and the builds, and reads only its token and the account id", () => {
     const cond = /^\s*if: (.*)$/m.exec(accounts)?.[1] ?? "";
     for (const part of ["!cancelled()", "needs.checks.result == 'success'"]) expect(cond, part).toContain(part);

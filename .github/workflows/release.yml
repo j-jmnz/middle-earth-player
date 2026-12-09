@@ -121,9 +121,6 @@ jobs:
       # The pack lists for download each official picture the public site serves, and writes the scan map of the rest beside the pictures (docs/development.md, Official pictures in a build): the
       # phone and desktop builds apply both with `pnpm assets thin` and bundle only the pictures the site lacks. When the site does not answer, every picture stays bundled.
       PACK_DOWNLOADS: "1"
-      # The pack reads the fan-made files from that bucket through Wrangler, so the builds list them before this release's web deploy makes the site serve them. Without the secrets it asks the site.
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     # The cache keys this job used, which the cleanup job keeps.
     outputs:
       caches: ${{ steps.pack.outputs.caches }}
@@ -132,8 +129,13 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The pack reads the fan-made files from that bucket through Wrangler, so the builds list them before this release's web deploy makes the site serve them. Without the secrets it asks the site.
+      # The token goes to the pack step alone: the install step and every other step of the job never hold it (docs/releasing.md, Web app).
       - id: pack
         uses: ./.github/actions/pack-assets
+        with:
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: assets
@@ -783,8 +785,7 @@ jobs:
       TAG: ${{ needs.plan.outputs.tag }}
       LIVE: ${{ needs.plan.outputs.accounts_live }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/install
+      # The settings come first, so a release with no account token waits for no checkout and no install.
       - id: settings
         name: Check that the account server's settings are set
         env:
@@ -799,6 +800,10 @@ jobs:
             exit 1
           fi
           echo "::notice::The account server was not deployed: ACCOUNTS_CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set (docs/releasing.md, Account server)."
+      - if: ${{ steps.settings.outputs.ready == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: ${{ steps.settings.outputs.ready == 'true' }}
+        uses: ./.github/actions/install
       - id: gate
         name: Check that this is the highest released version
         if: ${{ !inputs.dry_run && steps.settings.outputs.ready == 'true' }}

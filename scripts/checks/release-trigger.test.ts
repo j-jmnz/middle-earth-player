@@ -358,6 +358,21 @@ describe("release.yml web app jobs", () => {
     for (const file of workflows(GITHUB).filter((entry) => path.basename(entry) !== "release.yml")) expect(readFileSync(file, "utf8")).not.toContain("CLOUDFLARE_");
   });
 
+  // A job-level `env` is in every step, `pnpm install` and its lifecycle scripts included (docs/releasing.md, Web app). The token goes to the step that calls Cloudflare, or to the pack action's input.
+  it("holds no Cloudflare token in a job's env or in an install step, only in the steps that call Cloudflare", () => {
+    for (const [name, body] of all) {
+      const jobEnv = /^ {4}env:\n((?: {6}.*\n)+)/m.exec(body)?.[1] ?? "";
+      expect(jobEnv, name).not.toMatch(/CLOUDFLARE|secrets\.CLOUDFLARE_/);
+      const steps = body.split(/\n {6}- /).slice(1);
+      for (const step of steps) if (/actions\/install|pnpm install/.test(step)) expect(step, name).not.toMatch(/CLOUDFLARE/);
+    }
+    const pack = readFileSync(path.join(ROOT, ".github", "actions", "pack-assets", "action.yml"), "utf8");
+    const parts = pack.split(/\n {4}(?:- )?(?=id:|if:|shell:|uses:)/);
+    const holders = parts.filter((part) => /CLOUDFLARE_API_TOKEN: \$\{\{ inputs\./.test(part));
+    expect(holders).toHaveLength(1);
+    expect(holders[0]).toContain("pnpm assets --quiet");
+  });
+
   it("is run for the public site by release.yml alone", () => {
     for (const file of workflows(GITHUB).filter((entry) => path.basename(entry) !== "release.yml")) expect(readFileSync(file, "utf8")).not.toMatch(/webapp deploy|wrangler/);
   });
