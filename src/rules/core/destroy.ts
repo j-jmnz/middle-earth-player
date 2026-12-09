@@ -53,7 +53,7 @@ export function destroyOverwhelmed(state: ScenarioState, cards: ReadonlyMap<stri
     if (instance.damage <= 0 || !inPlay(instance.zone)) continue;
     const printed = printedOf(cards, instance.code);
     // A card turned to a side that prints hit points of its own (Host of Rohan, the flipped Assassin at Edoras) has them too (printedStat reads the side).
-    if ((printed.health == null && !(instance.face === "B" && printed.upgraded != null)) || indestructible(state, instance.id, printed)) continue;
+    if ((printed.health == null && !(instance.face === "B" && (printed.upgraded?.health ?? 0) > 0)) || indestructible(state, instance.id, printed)) continue;
     const current = next.cards[instance.id];
     if (!current || !inPlay(current.zone) || current.damage < modifiedStat(next, current, "hitPoints", cards)) continue;
     if (held(next, instance.id)) continue;

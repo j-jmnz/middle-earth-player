@@ -10,7 +10,7 @@ import { flipCard } from "../../sidequests/contract.ts";
 
 // A staging enemy considered engaged with the seat counts as engaged (rr.engaged: the Watcher in the Water).
 function consideredEngaged(state: ScenarioState, seat: number): boolean {
-  return Object.values(state.cards).some((card) => card.zone === "staging" && engagedAs(state, card.id, "you", seat));
+  return state.staging.some((id) => engagedAs(state, id, "you", seat));
 }
 
 /** The cards whose constant `FlipWhenUnengaged` holds (the side that carries it is face up) and whose controller has no enemy engaged flip over, one pass; a flipped card no longer holds the record, so the sweep ends. */
