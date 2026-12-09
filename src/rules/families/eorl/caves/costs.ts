@@ -24,10 +24,14 @@ const discard = (state: ScenarioState, id: string): ScenarioState => moveCard(st
 const ask = (state: ScenarioState, instruction: Instruction, focus: Focus, steps: EngineStep[], options: readonly string[]): ScenarioState =>
   askTarget(state, { instruction, seat: focus.seat, chosen: null, cause: currentCause(steps, ruleCause("rr.effects")) }, options);
 
+/** The attachments on a card, in play (a player's attachment lies in `play`, an encounter card attached to it in `attached`; both are on the host's list). */
+function attachmentsOn(state: ScenarioState, host: string): string[] {
+  return (state.cards[host]?.attachments ?? []).filter((id) => state.cards[id]?.zone === "play" || state.cards[id]?.zone === "attached");
+}
+
 /** The attachments on the characters of the seat that has more than `max` of them, whoever controls them: the ones a discard may take. */
 function crowded(state: ScenarioState, seat: number, cards: Cards, max: number): string[] {
-  const hosts = characters(state, seat, cards).filter((host) => Object.values(state.cards).filter((card) => card.zone === "attached" && card.host === host).length > max);
-  return Object.values(state.cards).filter((card) => card.zone === "attached" && card.host != null && hosts.includes(card.host) && card.controller === seat).map((card) => card.id);
+  return characters(state, seat, cards).filter((host) => attachmentsOn(state, host).length > max).flatMap((host) => attachmentsOn(state, host).filter((id) => state.cards[id]?.controller === seat));
 }
 
 /** DiscardCostly: the actor discards the ally or attachment they control with the highest printed cost (`highest`, 304130:A:2) or one with a printed cost of 2 or more (`twoOrMore`, 304141:A:1); they choose among equal ones. Nothing without such a card. */
@@ -89,9 +93,9 @@ export function discardOneAttachmentEach(state: ScenarioState, instruction: Inst
   let chosen = focus.chosen;
   let done = instruction.done ?? [];
   for (let guard = 0; guard < 40; guard += 1) {
-    const host = characters(next, focus.seat, ctx.cards).find((id) => !done.includes(id) && Object.values(next.cards).some((card) => card.zone === "attached" && card.host === id));
+    const host = characters(next, focus.seat, ctx.cards).find((id) => !done.includes(id) && attachmentsOn(next, id).length > 0);
     if (!host) return next;
-    const options = Object.values(next.cards).filter((card) => card.zone === "attached" && card.host === host).map((card) => card.id);
+    const options = attachmentsOn(next, host);
     const pick = chosen && options.includes(chosen) ? chosen : options.length === 1 ? options[0] : undefined;
     if (!pick) return ask(next, { ...instruction, done }, focus, steps, options);
     next = discard(next, pick);
