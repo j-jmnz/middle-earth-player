@@ -99,6 +99,8 @@ export const pickSchema = z.strictObject({
   hostForPicked: z.boolean().optional(),
   // The card is going to be put into play: a unique card already in play cannot be chosen.
   intoPlay: z.boolean().optional(),
+  // The card lies in a discard pile right above or right below the source card ("if it is next to a Noldor ally", 304107:A:2; eorl/havens/discard.ts).
+  nextToSource: z.literal(true).optional(),
   // The printed cost must be the X the event was played for (Stand and Fight).
   costIsX: z.boolean().optional(),
   // Only the topmost card of each discard pile that matches (Erebor Hammersmith); of the encounter discard pile, the topmost card of the pick's type (the words of 17079:A:1).

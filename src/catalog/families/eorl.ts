@@ -118,6 +118,12 @@ const VERBS = [
   z.strictObject({ verb: z.literal("AttachToCave"), ...when }),
   z.strictObject({ verb: z.literal("SwapCaves"), ...when }),
   z.strictObject({ verb: z.literal("MovePlayerToken"), to: z.enum(["connected", "adjacent", "within2"]), ...when }),
+  // The player cards of The Glittering Caves (docs/brief.md, The Glittering Caves player card readings; eorl/havens/). `CannotEnterPlay`, a marker of a constant on the card itself (Wandering Spirit, 304107:A:1): the card is not played and no effect puts it into play (rr.cannot).
+  // `LimitHandPlays`, a constant of a card in play (Legacy of Gondolin, 304110:A:2): its controller cannot play cards of these types from the hand while the hand holds more than `max` cards, the card being played counted (a card put into play is not played, rr.play-and-put-into-play).
+  // `ShiftInDiscard`, the source card (Wandering Spirit) moves in its owner's discard pile by `steps` cards, up (toward the top, the card put there last) when positive and down when negative; a move past either end is not made (304107:A:2).
+  z.strictObject({ verb: z.literal("CannotEnterPlay"), ...when }),
+  z.strictObject({ verb: z.literal("LimitHandPlays"), cardTypes: z.array(z.enum(["ally", "attachment", "event"])).min(1), max: z.number().int().min(0), ...when }),
+  z.strictObject({ verb: z.literal("ShiftInDiscard"), steps: z.number().int().refine((steps) => steps !== 0), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -203,6 +209,8 @@ const FLAGS = [
   "searchNeedsAllPlayers",
   // On Helm Hammerhand side A (304112:A:2): the players at other caves cannot use sentinel characters to defend his attacks (eorl/caves/helm.ts, read where defenders are legal). On a shadow card: its shadow effect is canceled and does not resolve (304112:B:2; combat/shadow.ts).
   "sentinelBarOtherCaves",
+  // On a hero until the end of the round: a player card's effect added resources to its pool, or moved them to it, this round (eorl/havens/gains.ts, noted only in a game with a record that reads it; read by the condition `resourcesGained`, Salvaged Supplies, 304105:A:1).
+  "resourceGained",
   "shadowCanceled",
 ] as const;
 

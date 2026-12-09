@@ -369,6 +369,8 @@ export const effectSchema = z.strictObject({
   // This Action, Response or Forced effect of a card that is not an event is used from its owner's hand, and only there ("put ~ into play
   // from your hand", rr.in-play-and-out-of-play: an ability that refers to being used from an out-of-play area; Lost in the Wild's Forced effect, 18026:A:1).
   fromHand: z.literal(true).optional(),
+  // This Action of a card is used from its owner's discard pile and only there ("Action: ... return ~ from your discard pile", 304105:A:2): the card is not played, so an event's Action with this field is no part of its play from the hand.
+  fromDiscard: z.literal(true).optional(),
   // This Forced effect, or Response (windows/responses.ts; Shores of Anduin, 302055:A:2), of a card works from the victory display and only there ("While Louis is in the victory display, each Troll enemy gains: Forced: ...", 900504:A:2; rr.in-play-and-out-of-play: an ability that refers to the out-of-play area it works from).
   fromVictory: z.literal(true).optional(),
   // A "revealed" event is heard only when the encounter deck itself revealed the card (staging, a surge, the top card;

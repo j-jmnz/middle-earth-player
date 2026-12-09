@@ -9,6 +9,7 @@ import type { Instruction, PickSpec, InstructionOf } from "../../../catalog/boun
 
 import type { Cause } from "../../core/cause.ts";
 import { grantedIcons, holds } from "../../interpret/conditions.ts";
+import { noteGain } from "../eorl/havens/gains.ts";
 import { gameReads } from "../../core/game-reads.ts";
 import type { EngineStep, Payment } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -175,6 +176,8 @@ export function spentThisRound(state: ScenarioState, id: string): boolean {
 // Responses are offered), whose quest succeeded ("If you quest successfully this phase", "After Hirgon quests successfully") and, in a game that reads
 // `questFailed`, whose quest failed ("If you quested unsuccessfully this round", 12169:A:2).
 export function noteEvent(state: ScenarioState, event: GameEvent, ctx: ReduceContext): ScenarioState {
+  // A player card's effect added resources to a hero's pool or moved them there: the hero's gain is noted for the round, in a game that reads it (families/eorl/havens/gains.ts).
+  if (event.trigger === "resourcesAdded" || event.trigger === "resourcesMoved") return event.cardId ? noteGain(state, event.cardId, event.other ?? null, ctx) : state;
   if ((event.trigger !== "questSucceeded" && event.trigger !== "committed" && event.trigger !== "questFailed") || event.seat == null) return state;
   const now = state.quested?.round === state.round ? state.quested : { round: state.round, committed: [], succeeded: [] };
   if (event.trigger === "questFailed") {

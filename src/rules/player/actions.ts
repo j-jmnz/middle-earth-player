@@ -43,12 +43,13 @@ function actionEffect(state: ScenarioState, ctx: ReduceContext, cardId: string, 
   // A revealed card carries its revealing seat as controller, so "controlled" means in a player's play area, not a set controller.
   const controlledAlly = isAllyLike(printed) && inPlayerArea(instance);
   const shared = inPlay(instance.zone) && !controlledAlly && (SHARED_TYPES.has(printed.type) || instance.zone === "campaign" || instance.zone === "modeCard");
-  // An Action used from the hand ("put ~ into play from your hand", effect.fromHand) is used there; any other in play.
+  // An Action used from the hand ("put ~ into play from your hand", effect.fromHand) is used there, one used from the discard pile (effect.fromDiscard, "return ~ from your discard pile") from there; any other in play.
   // An enemy engaged with a player is in that player's area and gives its Action to that player (Prison Guard's gained Planning Action, 904103:A:2).
-  if (effect?.fromHand ? instance.zone !== "hand" : instance.zone !== "heroes" && instance.zone !== "play" && instance.zone !== "attached" && instance.zone !== "engaged" && !shared) return undefined;
+  const outOfPlay = effect?.fromHand ? "hand" : effect?.fromDiscard ? "discard" : null;
+  if (outOfPlay ? instance.zone !== outOfPlay : instance.zone !== "heroes" && instance.zone !== "play" && instance.zone !== "attached" && instance.zone !== "engaged" && !shared) return undefined;
   // Only the card's controller uses its Action, unless any player may (Éowyn's once a round each, "Any player may trigger").
   // An encounter card attached to a hero belongs to no player: the hero's controller uses its Action (41043:A:2, Guilty Conscience).
-  const holder = instance.controller ?? (instance.zone === "attached" && instance.host ? (state.cards[instance.host]?.controller ?? null) : null);
+  const holder = instance.controller ?? (instance.zone === "discard" ? instance.owner : null) ?? (instance.zone === "attached" && instance.host ? (state.cards[instance.host]?.controller ?? null) : null);
   if (!effect || (holder !== state.activeSeat && !shared && effect.limit !== "oncePerRoundEachPlayer" && !effect.anyPlayer)) return undefined;
   // Only players that share a staging area interact (hob.staging-area-creating, mec108.create-staging-area): the Action of a card in another area is out of reach, a quest stage, a location or an enemy of that area, and a player card its controller's area holds.
   const home = isolatedAreas(state) ? (stageSeat(state, cardId) ?? areaHeadOf(state, cardId) ?? holder) : null;

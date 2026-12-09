@@ -5,3 +5,10 @@ export function withPlayed(state: ScenarioState, id: string, code: string, seat:
   const entry = { id, code, seat, round: state.round, ...(state.phase === "Planning" ? {} : { phase: state.phase }) };
   return { ...state, played: [...(state.played ?? []).filter((held) => held.round === state.round), entry] };
 }
+
+/** The card just played came from its owner's discard pile: its entry says so, for a card that may be played from there once a round (`PlayFromDiscard` with `oncePerRound`). */
+export function markFromDiscard(state: ScenarioState, id: string): ScenarioState {
+  const played = state.played ?? [];
+  const last = played.at(-1);
+  return last?.id === id ? { ...state, played: [...played.slice(0, -1), { ...last, discard: true }] } : state;
+}

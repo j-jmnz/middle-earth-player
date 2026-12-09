@@ -365,7 +365,8 @@ export const simpleVerbs = [
   // Constants on a card in hand, read when it would be played: it can only be played while the condition holds; it can be
   // played from its owner's discard pile (`only`: and from nowhere else); an ally or attachment enters play exhausted.
   z.strictObject({ verb: z.literal("PlayOnlyIf"), condition: conditionSchema, ...when }),
-  z.strictObject({ verb: z.literal("PlayFromDiscard"), only: z.boolean().optional(), ...when }),
+  // `oncePerRound`: each copy may be played from the discard pile once a round ("can be played from your discard pile once per round", 304108:A:1); a play from the hand is not counted.
+  z.strictObject({ verb: z.literal("PlayFromDiscard"), only: z.boolean().optional(), oncePerRound: z.literal(true).optional(), ...when }),
   verb("EntersPlayExhausted"),
   // The next card the actor (or the picked player) plays that matches costs less, once, until the phase or round ends ("Reduce
   // the cost of the next Silvan ally you play this phase by 1"). `min`: not below this ("to a minimum of 1").

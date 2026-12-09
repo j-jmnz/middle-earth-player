@@ -163,7 +163,7 @@ export function heroesGain(state: ScenarioState, instruction: Extract<Instructio
     const hero = next.cards[id];
     if (!hero || amount <= 0 || (instruction.unspent && spentThisRound(state, id)) || !mayGainResources(state, id, focus.sourceId, ctx)) continue;
     for (let added = 0; added < amount; added += 1) steps.push({ kind: "gainResource", seat, heroId: id, cause: currentCause(steps, UNATTRIBUTED) });
-    next = queueEvent(updateCard(next, id, { resources: hero.resources + amount }), { trigger: "resourcesAdded", seat, cardId: id });
+    next = queueEvent(updateCard(next, id, { resources: hero.resources + amount }), { trigger: "resourcesAdded", seat, cardId: id, ...(focus.sourceId ? { other: focus.sourceId } : {}) });
   }
   return next;
 }

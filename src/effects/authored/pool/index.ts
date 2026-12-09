@@ -58,6 +58,7 @@ import * as packTDR from "./TDR.ts";
 import * as packTDT from "./TDT.ts";
 import * as packTFoN from "./TFoN.ts";
 import * as packTFoW from "./TFoW.ts";
+import * as packTGC from "./TGC.ts";
 import * as packTGH from "./TGH.ts";
 import * as packTGoF from "./TGoF.ts";
 import * as packTGoR from "./TGoR.ts";
@@ -144,6 +145,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packTDT,
   packTFoN,
   packTFoW,
+  packTGC,
   packTGH,
   packTGoF,
   packTGoR,

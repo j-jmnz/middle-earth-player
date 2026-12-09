@@ -1,6 +1,7 @@
 // Rules: rr.planning-phase, rr.step-2-2, rr.step-2-3, rr.resource-match, ltp.planning-order, rr.triggered-ability, ltp.paying-costs-multiple,
 // ltp.unique-cards, ltp.neutral-cards (data/rules/entries.json).
-import { withPlayed } from "../core/played.ts";
+import { markFromDiscard, withPlayed } from "../core/played.ts";
+import { gameReads } from "../core/game-reads.ts";
 import type { Effect } from "../../catalog/boundary.ts";
 
 import { enforceRestricted, hostTakesControl, playCost } from "./attach.ts";
@@ -61,6 +62,7 @@ export function playCard(
     instance = next.cards[intent.cardId] ?? instance;
   }
   // A card its text lets its owner play from the discard pile is played from there as if it were in the hand.
+  const fromDiscard = instance.zone === "discard";
   if (instance.zone === "discard") {
     // The permission an attachment came from the discard pile on is used up with it.
     if (!discardPlay(ctx, instance.code).allowed && intent.hostId) next = spendDiscardGrant(next, intent.hostId);
@@ -70,6 +72,7 @@ export function playCard(
   // The discount it used is spent, and the card joins this round's plays.
   next = spendDiscount(next, intent.cardId, seat, ctx);
   next = withPlayed(next, intent.cardId, instance.code, seat);
+  if (fromDiscard && gameReads(next, ctx, '"PlayFromDiscard","oncePerRound":true')) next = markFromDiscard(next, intent.cardId);
   // Doomed X: each player raises their threat by X when the card is played (rr.doomed-x), less a reduction the seat holds for
   // its next Doomed event (families/deck/rules.ts).
   const doomed = doomedRaise(next, seat, printed, gainedDoomed(next, intent.cardId, seat, ctx));
@@ -101,8 +104,9 @@ export function playCard(
   return queueEvent(next, { trigger: "enteredPlay", seat, cardId: intent.cardId });
 }
 
+// An Action used from the discard pile (`fromDiscard`) is an ability of the card, not a part of its play from the hand.
 function actionRecords(ctx: ReduceContext, code: string): Effect[] {
-  return effectsOf(ctx, code).filter((effect) => effect.timing === "action");
+  return effectsOf(ctx, code).filter((effect) => effect.timing === "action" && effect.fromDiscard !== true);
 }
 
 // The effects of an event whose condition holds now.
@@ -181,16 +185,22 @@ export function entersExhausted(state: ScenarioState, ctx: ReduceContext, code: 
 }
 
 // The card may be played from its owner's discard pile; `only`: and from nowhere else.
-function discardPlay(ctx: ReduceContext, code: string): { allowed: boolean; only: boolean } {
+function discardPlay(ctx: ReduceContext, code: string): { allowed: boolean; only: boolean; once: boolean } {
   const rule = playRules(ctx, code).find((instruction): instruction is Extract<typeof instruction, { verb: "PlayFromDiscard" }> => instruction.verb === "PlayFromDiscard");
-  return { allowed: rule != null, only: rule?.only === true };
+  return { allowed: rule != null, only: rule?.only === true, once: rule?.oncePerRound === true };
+}
+
+// `oncePerRound` on PlayFromDiscard: this copy was already played from the discard pile this round (its entry in `state.played` says so, rr.limits).
+function discardSpent(state: ScenarioState, cardId: string, ctx: ReduceContext): boolean {
+  const card = state.cards[cardId];
+  return card != null && discardPlay(ctx, card.code).once && (state.played ?? []).some((entry) => entry.id === cardId && entry.round === state.round && entry.discard === true);
 }
 
 // The cards of the seat's discard pile its text lets it play from there.
 export function discardPlayable(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
   // The Power of Angmar: a card's own text cannot take it out of the discard pile (families/angmar/lock.ts).
   if (discardsLocked(state)) return [];
-  const own = (state.seats[seat]?.discard ?? []).filter((id) => discardPlay(ctx, state.cards[id]?.code ?? "").allowed);
+  const own = (state.seats[seat]?.discard ?? []).filter((id) => discardPlay(ctx, state.cards[id]?.code ?? "").allowed && !discardSpent(state, id, ctx));
   // An attachment Stalwart lets its hero's controller play from the discard pile (families/angmar/discard-play.ts).
   const granted = discardGranted(state, seat, ctx).filter((id) => !own.includes(id));
   return granted.length > 0 ? [...own, ...granted] : own;
@@ -201,7 +211,7 @@ export function playWindowReason(state: ScenarioState, cardId: string, ctx: Redu
   if (state.window?.kind !== "pass" && state.window?.kind !== "frameAction") return "That intent is not legal in this window";
   const instance = state.cards[cardId];
   const fromDeck = instance?.zone === "deck" && playableFromDeck(state, cardId, state.activeSeat, ctx);
-  const fromDiscard = instance?.zone === "discard" && !discardsLocked(state) && (discardPlay(ctx, instance.code).allowed || discardGranted(state, state.activeSeat, ctx).includes(instance.id));
+  const fromDiscard = instance?.zone === "discard" && !discardsLocked(state) && !discardSpent(state, instance.id, ctx) && (discardPlay(ctx, instance.code).allowed || discardGranted(state, state.activeSeat, ctx).includes(instance.id));
   // The faceup top card of the deck whose once-per-phase play is spent (142002:A:1) says so, not that it is out of the hand.
   const spentTop = instance?.zone === "deck" && !fromDeck && state.seats[state.activeSeat]?.deck[0] === cardId && deckTopFaceUp(state, state.activeSeat, ctx);
   if (spentTop && instance.controller === state.activeSeat) return "The top card of the deck was already played from this phase";
