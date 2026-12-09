@@ -9,14 +9,19 @@ Sections 1 to 7 are run by `orchestrator` in order. Section 8 is one run for eac
 - **An account may hold achievements and feats** (user instruction, 2026-12-08; `docs/brief.md`, Persistence and shipping). Sign-in stays on Settings, Saves.
 - The rest are the agent's recommendations of 2026-12-09, from the research under Sources:
   - **Two words, two things.** An *achievement* is an entry of a list a booklet prints, with its printed name and text. A *feat* is the app's own. A screen never shows a feat as printed.
-  - **One screen, Feats**, with the feats first and the printed lists under them.
+  - **One screen, Feats**, with two parts: the feats, and the printed lists.
   - **No points, no ranks between players, no share of players who earned it.** The app has one player and no server in the play loop; a rarity figure would need one.
   - **Nothing is hidden.** Every feat shows its name and its full condition before it is earned. A printed achievement that names a late card shows only after its scenario is reached, as the booklet's own page would be read.
-  - **No feat for a loss, for luck or for a bare count.** A count is of wins the player would play anyway, shows its progress and has marks on the way.
+  - **No feat for a loss, for luck or for repetition.** No feat counts games or wins. A counted feat counts different things (scenarios, heroes, decks), so each step is a new way to play.
   - **Nothing can be missed.** A feat can always be earned by another game; no save or campaign choice closes one.
   - **Easy counts.** A feat is earned on any difficulty unless its condition names one, and a Nightmare win counts wherever a Normal win does.
   - **An earned feat is kept.** A restore, a sync or a new set never takes one away. Only Undo of the move that earned it does.
-  - **Feats are told at the end of a game**, on the Resolution and the standalone outcome, never during play. A setting turns the telling off; feats are still recorded.
+  - **Feats are told at the end of a game**, on the Resolution and the standalone outcome, never during play, once and with no more motion than the score has.
+  - **The player is in control.** A Feats setting has On, Quiet (nothing is told; the screen stays) and Off (the way in is hidden too). Feats are recorded in each, so nothing is lost. A line of progress at the end of a game is a second setting that starts off.
+  - **No clock and no calendar.** No feat reads the date or the time of day: no streak, no daily or weekly task, no event, nothing that ends. The date a feat was earned is only shown.
+  - **A feat is a record and nothing else.** It unlocks no card, scenario, deck slot, setting or look, and changes nothing in play.
+  - **The app never calls the player back.** No notification, no dot, no count and no badge outside the Feats screen, and no words about what is left to do.
+  - **Progress is true.** It starts at nothing and moves only by the player's games. The screen says how many feats are earned and gives no total and no percentage of the whole.
   - **A released set is closed.** New scenarios bring a new set; a set a player completed stays complete.
 
 ## Sources
@@ -38,9 +43,38 @@ Read online on 2026-12-09. A page that could not be opened is not listed.
 | Ered Mithrin and Dream-chaser campaign booklets (`data/rules/emce.md`, `data/rules/dcce.md`) | The two printed Achievement Lists, each with a Campaign-only part. Their pattern: one twist for each scenario, feats across scenarios, campaign-long limits, a small-pool win, an Expert win, names that are jokes. The other booklets in `data/rules/` print no list. |
 | Vision of the Palantír, Quest of the Week, https://visionofthepalantir.com/2024/07/27/qotw-lost-in-mirkwood-results/ | The community writes a twist for each quest in the booklets' pattern; section 8 does the same. |
 
+## What players do and why
+
+Read online on 2026-12-09. The user's rule for the system (2026-12-09): engaging and satisfying, never predatory, with no obscure mechanics and nothing based on time. Each row says how strong the finding is, since several well-known ones are weak.
+
+| Finding | Source | Strength | What the plan does |
+| --- | --- | --- | --- |
+| Enjoyment of a game comes from competence, autonomy and relatedness. | Ryan, Rigby and Przybylski 2006, https://selfdeterminationtheory.org/SDT/documents/2006_RyanRigbyPrzybylski_MandE.pdf | Strong, repeated | A feat marks a skill or a choice of the player's. The settings give the player the last word. |
+| A reward that is expected and tied to doing a task lowers the wish to do it for itself; feedback that informs does not. | Deci, Koestner and Ryan 1999, https://leeds-faculty.colorado.edu/dahe7472/deci%201999.pdf | Strong for the direction; the size is disputed | A feat is worded as a record of what happened, not as a prize to work for, and gives nothing. |
+| Counting an activity raises how much people do and lowers how much they enjoy it. | Etkin 2016, https://marketing.wharton.upenn.edu/wp-content/uploads/2016/10/Etkin-Jordan-11-12-15-Hidden-Cost.pdf | Good, one research group | Counts stay inside the Feats screen. The progress line at the end of a game starts off. |
+| Effort rises near a goal, and also near a goal that was made to look near. | Kivetz and others 2006, https://business.columbia.edu/sites/default/files-efs/pubfiles/1200/goalgradient.pdf; Nunes and Drèze, endowed progress | Good; endowed progress repeats less well | Long feats have near steps that are real (a cycle before the set). Progress is never filled in advance. |
+| An unfinished task pulls a person back to it. That it is remembered better is not supported. | Zeigarnik and Ovsiankina meta-analysis 2025, https://ideas.repec.org/a/pal/palcom/v12y2025i1d10.1057_s41599-025-05000-w.html | Return: good. Memory: not supported | The app shows no open list outside the Feats screen and never says what is left. |
+| An experience is judged by its best moment and its end. | Peak-end meta-analysis, https://ideas.repec.org/a/eee/jobhdp/v170y2022ics0749597822000334.html | Good | Feats are told at the end of a game, after the score, also after a loss when one was earned. |
+| Rich feedback raises felt competence and does not raise play time much. | Kao and others, https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d | Mixed | The telling is modest: the picture, the name, the condition, one haptic. |
+| Completion is one of the main reasons to play, and more so with age. | Quantic Foundry, https://www.gamedeveloper.com/game-platforms/survey-men-play-games-to-compete-women-play-to-complete | Large survey, self-report | The set is small and closed, so it can be finished. |
+| Trophy hunters turn to short, easy games to raise their count. | PlayStation trophy study, https://ar5iv.labs.arxiv.org/html/2205.15163 | One large data set | No points and no total across sets, so no count is worth raising. |
+| Patterns that work against the player: grinding, playing by appointment, daily rewards, invested value, complete the collection. | Zagal, Björk and Lewis 2013, https://gup.ub.gu.se/file/101018; https://www.darkpattern.games/ | A list by designers; the idea is disputed (Deterding and others 2020, https://eprints.whiterose.ac.uk/156460/1/DiGRA_2020_paper_189.pdf) | Each one is closed by a line of Decisions. |
+| A broken streak lowers the wish to go on, most when the break was not the person's fault. | Silverman and Barasch 2023, https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions | Good | No streaks. |
+| Design for engagement is ethical when it serves the player's own aims and has no cost to stop. | Hodent, https://gamesbeat.com/fun-or-addictive-addressing-warranted-concerns-while-avoiding-moral-panics-around-video-games-celia-hodent/; Calm Technology, https://calmtech.com/ | Practice, not a study | Nothing is lost by a pause of a month or a year. The app asks for attention only at the end of a game. |
+
+### The test of a feat
+
+A feat is in a set only when each answer is yes.
+
+- Does it name a skill, a choice or a new way to play, and not an amount of play?
+- Does its description say all of its condition, in the game's own words?
+- Can it be earned at any time, alone, offline, in one year as in one day?
+- Is the game as good to play while the player tries for it?
+- Would the player lose nothing if they never opened the Feats screen?
+
 ## The first set of feats
 
-Four tiers by how long a feat takes, and one family for Nightmare. The numbers in a condition are first values; section 3 tries each against the golden games and the runs of a real save, and a feat that almost every win or almost no win earns is changed there. The picture of each is `assets/images/feats/<id>.png`.
+Four tiers by how long a feat takes, and one family for Nightmare. The time words are the plan's; the screen names the tiers without them (section 4). The numbers in a condition are first values; section 3 tries each against the golden games and the runs of a real save, and a feat that almost every win or almost no win earns is changed there. The picture of each is `assets/images/feats/<id>.png`.
 
 ### Stone, for the first games
 
@@ -85,7 +119,7 @@ Four tiers by how long a feat takes, and one family for Nightmare. The numbers i
 
 | Id | Name | Condition |
 | --- | --- | --- |
-| `a-hundred-victories` | A Hundred Victories | Win 100 games. Marks at 10, 25 and 50. |
+| `a-victory-in-every-land` | A Victory in Every Land | Win one scenario of each cycle and campaign of the set. |
 | `the-free-peoples` | The Free Peoples | Win with 40 different heroes. |
 | `no-one-left-behind` | No One Left Behind | Complete a campaign with no fallen hero. |
 | `faithful-company` | Faithful Company | Complete a campaign with the heroes you began it with. |
@@ -132,7 +166,7 @@ Not built. A run (`RunRecord`, `src/campaign/runs.ts`) says who won, the heroes,
 
 Not built.
 
-- **The catalogue** is one typed list in code: id, set, tier, name, description, the condition as data, the multiplier and its marks, and the picture. A test fails when an id has no picture, two feats share a name, a name is also a printed achievement's name, or a description is longer than two lines at the largest text size.
+- **The catalogue** is one typed list in code: id, set, tier, name, description, the condition as data, the multiplier, and the picture. A test fails when an id has no picture, two feats share a name, a name is also a printed achievement's name, or a description is longer than two lines at the largest text size. A test also fails when a condition reads a date, counts games or wins that are not different, or names something it unlocks.
 - **A condition** is a small closed set of forms, not free code: a test of one run and its facts; a count of distinct runs that pass a test (by scenario, by hero, by deck); a best-of comparison with earlier runs of the same scenario; a test of a campaign log; all of a list earned. `pnpm effects render` is the model: a script prints each condition as English, and a test compares that English with the description, so the words and the logic cannot drift.
 - **The judge** is a pure function from the catalogue, the runs and the campaign logs to the earned feats and each feat's progress. Progress is always derived and never stored.
 - **Exit**: one test for each feat, earned and not earned, on built runs; no test plays a game (`.claude/rules/code-standards.md`, Test cost).
@@ -144,19 +178,49 @@ Not built.
 - **A `feats` table in `user.db`**: the feat's id, when it was earned and the run that earned it. It is in every backup because the backup is the database.
 - **The write**: when a run is written, the judge runs on the runs and adds the new rows in the same deferred work as the run record, flushed as that work is (`.claude/rules/code-standards.md`, Saving). Deleting a run on Undo deletes the rows that name it.
 - **A restore merges and never removes**: `restoreBackup` keeps the union of the device's rows and the file's rows, with the earlier date for a feat in both.
-- **The first award**: the first launch with this build runs the judge over the runs and logs already on the device. Those feats are told once, as one line with their count, not one notice each.
+- **The first award**: the first launch with this build runs the judge over the runs and logs already on the device. Those feats are told once, as one line that names the Feats screen, with no count and not one notice each.
 - **Tuning**: a script in the scratchpad runs the judge over the golden games and a real save and prints the share of wins that earn each feat. The numbers of The first set of feats are set from it, and the result is in the commit body.
 - **Exit**: migration, restore and Undo tests; `PRIVACY.md` says that feats are stored on the device and are part of a backup.
 
 ## 4. The screens
 
-Not built. `designer` writes the design first (section 5), then `implementer` builds, and `ux` reviews.
+Not built. `designer` writes the design first (section 5), then `implementer` builds, and `ux` reviews. The proposal is a design canvas of seven phone screens that the user holds; this section says what they show.
 
-- **Feats** is a pushed route beside History, opened by a pill next to the History pill on Campaigns and Scenarios. Tiers are sections in the order stone, silver, gold, Nightmare, mithril; in a tier, earned feats are in the order earned, then the others in the order of the common path. A row is the picture, the name, the condition, and either the date earned or a progress line with its marks. The printed lists follow, one parchment sheet for each booklet (section 6).
-- **At the end of a game** the Resolution and the standalone outcome show a Feats earned group under the score: the picture, the name and the condition of each, and for a counted feat the progress this game added. It appears when the facts are ready and moves no control that is already on the screen.
-- **Outside a game** (a deck feat, the first award) the toast (`src/screens/kit/toast.ts`) carries one line; the screen reader hears it through the polite live region.
-- **The setting** Feats (On, Off) under Playing hides the group and the toast. The Feats screen stays.
-- **Exit**: `pnpm browser shot` of Feats in both themes, at the largest text size and on a narrow phone; the Resolution with one and with five feats; screen-reader labels say the name, the tier in words, and earned or not earned.
+### How the player opens Feats
+
+- **A Feats capsule beside History** in the header of Campaigns and of Scenarios (`docs/design-system.md`, History). It is words only: no dot, no count, no badge. The dock gets no tab.
+- **A feat in the Feats earned group** at the end of a game opens that feat's sheet, and the sheet's close returns to the outcome.
+- **Settings, Playing** holds the two settings. With Feats set to Off, the capsule and the group are not shown.
+
+### The Feats screen
+
+- A pushed route with Back, and a two-part control: Feats, Printed lists.
+- **Latest** is first: the last feat earned, with its date and scenario. A player with none sees one line that says feats are recorded at the end of a game.
+- **A section for each tier**, in the order stone, silver, gold, Nightmare, mithril, named on the screen First steps, Ways to play, Long roads, For Nightmare games, The last one. Its header says how many are earned, with no total.
+- **Earned feats are a shelf** of pictures with their names, in the order earned. **Feats ahead are rows** under it in the order of the common path: the picture in grey, the name, the full condition, and for a counted feat a true progress line. A section shows its first rows and a Show more control for the rest.
+- A player who has no Nightmare win sees the Nightmare section as one closed row.
+
+### A feat's sheet
+
+- **Earned**: the picture, the tier and Earned, the name, the condition, then the record: the date, the scenario, the decks, the game (decks, difficulty, rounds), and See this game in History. It reads as a journal entry, not as a prize.
+- **Ahead**: the picture in grey, the tier and Not earned, the name, the condition, the progress, then four plain lines: what counts, which of the player's games already count, Time limit: none, Does it unlock anything: no.
+
+### The end of a game
+
+- The Resolution and the standalone outcome show a Feats earned group under the score: the picture, the name and the condition of each. It appears when the facts are ready, moves no control that is already on the screen, and has one haptic with no sound and no full-screen motion.
+- A game that earned none shows no group and no words about feats.
+- With the progress setting on, one line under the group names a counted feat that this game moved.
+- Outside a game (a deck feat, the first award) the toast (`src/screens/kit/toast.ts`) carries one line; the screen reader hears it through the polite live region.
+
+### The settings for feats
+
+- **Feats**: On, Quiet, Off, as Decisions says. Quiet hides the group and the toast. Off hides the capsule too.
+- **Progress at the end of a game**: On, Off. It starts Off.
+- A note under them says that feats never send a notification, never expire, never read the clock and never change anything in play.
+
+### Exit of the screens
+
+`pnpm browser shot` of Feats in both themes, at the largest text size and on a narrow phone; the Resolution with none, one and five feats; each value of the two settings; screen-reader labels say the name, the tier in words, and earned or not earned. `ux` checks each screen against The test of a feat and the Decisions.
 
 ## 5. The pictures
 
@@ -164,7 +228,7 @@ Built: a picture for each feat of the first set and three seals for the printed 
 
 - **The recipe** (user instruction, 2026-12-09: rough, with no glimmer, as if dug out of a lost civilization). Each is one object, front view, centred, with no words, people or faces, so it stays within `docs/design-system.md` (Direction): objects, not scenes. Each looks like a find in a museum: pitted, chipped, with earth in the hollows, matte, with no glow and no shine. Stone is a weathered slate disc with a worn pale inlay and a notched ring. Silver is a corroded hand-struck medallion, black with tarnish and pale where it is rubbed. Gold is the same in dull, dirty gold with a worn beaded rim. Nightmare is a rusted black iron disc with a broken spiked rim and dull red enamel in its grooves; red is the enemy's (`docs/design-system.md`, Direction). Mithril is a pale scuffed disc in an eight-pointed star. A printed list is a dried, cracked wax seal on a scrap of parchment, since parchment is what gets recorded.
 - **A new picture** is made from an earlier one of its tier as the reference image, with the prompt "Same excavated artefact as the reference image … Replace the emblem with: <one object>", so a later set matches.
-- **Tier and state without colour**: the rim's shape tells the tier, and its word is in the row. A feat not earned is its picture in grey at part strength with the words Not earned; a counted feat shows its progress line.
+- **Tier and state without colour**: the rim's shape tells the tier, and its word is in the row. A feat not earned is its picture in grey at part strength with the words Not earned; a counted feat shows its progress line on the Feats screen.
 - **Not built**: a Feats section in `docs/design-system.md` (sizes, the locked treatment, the Resolution group, the Light theme's ground under a dark medallion); a contrast check of each locked picture against both grounds; the pictures' credit line on the About page; smaller files for the list rows if the web export's size test asks for them.
 
 ## 6. The printed achievement lists
@@ -175,7 +239,7 @@ Not built. The text is the booklet's (`.claude/rules/authority.md`, Authority).
 - **Reading**: each achievement is read like a card line. Its condition is a record over the run's facts, the campaign log, or a counter added to the fold for it, with a test from the printed line. A reading the text does not settle is an open point, researched and written in the scenario's or the box's file.
 - **Player counts**: the app has one or two decks, so a line with a number for each count of players uses the first two.
 - **A line the app cannot decide** (it needs a card or a mode the app does not have, or a judgement no state holds) keeps a checkbox the player ticks by hand, as on paper, and the row says so. A test lists these lines; the list only shrinks.
-- **Screen**: one parchment sheet for each booklet with the list's seal, the printed order, a check for each line, and Campaign-only as its own part. A campaign-only line reads the campaign's log, so a second campaign can earn what the first did not.
+- **Screen**: the Printed lists part of Feats holds one parchment sheet for each booklet with the list's seal, the printed order, a check for each line, how many are done with no total, and Campaign-only as its own part. A campaign-only line reads the campaign's log, so a second campaign can earn what the first did not.
 - **Exit**: both lists built; every line is automatic with a test or is in the by-hand list with its reason; `pnpm data check` is green.
 
 ## 7. The account's copy
@@ -194,4 +258,5 @@ Not built. After sections 1 to 7, each campaign and cycle with no printed list g
 ## Open for the user
 
 - **The pictures are machine-made.** They are in the repository so the build can use them; say if a person should redraw them, or if any emblem should change.
+- **A Hundred Victories is out.** It counted wins, which the research names as grinding. A Victory in Every Land has its place and its picture. Say if a count of wins should come back.
 - **The words.** Achievements for the printed lists and Feats for the app's own, on one Feats screen. Say if the screen should have another name.
