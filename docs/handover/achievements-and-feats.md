@@ -20,17 +20,17 @@ The plan is `docs/plans/achievements-and-feats.md` on branch `feat/achievements`
 
 ## How to change a picture
 
-Higgsfield, `generate_image_batch`, model `gpt_image_2_6`, `quality: max`, `resolution: 4k`, `background: transparent`, `aspect_ratio: 1:1`, with one `medias` entry of role `image_references` whose value is the master job of the tier. The prompt is "Same excavated artefact as the reference image … Replace the emblem with one large simple emblem in worn relief: <one object>. Transparent background. No glow, shine, text, people or faces." A picture takes about seven minutes and 12 credits. Then trim it to its alpha box, pad it square by 4 per cent, reduce it to 384 px and quantize it to 256 colours.
+Higgsfield, `generate_image_batch`, model `gpt_image_2_6`, `quality: max`, `resolution: 4k`, `background: transparent`, `aspect_ratio: 1:1`, with one `medias` entry of role `image_references`. For a new emblem the reference is the master job of the tier, and the prompt is "The same <material> as the reference image … Replace the emblem with one large simple emblem in worn relief: <one object>. Change the outline so it is broken differently from the reference: <two edge faults>. Not polished, not new, no mirror reflections, no sparkles, no glow. Transparent background. No text, people or faces." To change only the finish or the edge, the reference is the feat's own job, and the prompt starts "… with exactly the same emblem". The plan's section 5 gives each tier's material. A picture takes about seven minutes and 12 credits. Then trim it to its alpha box, pad it square by 4 per cent, reduce it to 384 px and quantize it to 256 colours.
 
 | Tier or family | Master job |
 | --- | --- |
-| Stone | `17e0defd-b850-459b-827b-c1197c42d8f1` |
-| Silver | `8f4aefc8-3ed5-4c26-8fc5-297ae49e5a94` |
-| Gold | `aae93166-446c-4adc-bf45-d9b369f3d940` |
+| Stone | `e1732738-2102-456f-9356-7d3d26cfa8b5` |
+| Silver | `7bd068d0-fa6d-42ba-b5ba-bc3c86aaf476` |
+| Gold | `891f9caf-7333-4122-a236-b8c7c1a5bf77` |
 | Nightmare | `280af342-c353-4651-830d-eb9c05212e13` |
-| Slayer | `d8447fff-a12d-4010-9415-20a5a5a66891` |
+| Slayer | `b9b2d332-2fdb-447a-aa71-77526341db80` |
 | Kindred | `7ed69e79-b3a5-4514-a8f3-f2318de5f67a` |
-| Mithril | `db04de56-71a3-4679-bc34-d75b48a471a3` |
+| Mithril | `27515ac0-6327-437a-8da8-85f7847e26da` |
 | Seals | `dcd8a7c8-7f8f-4f73-8a7e-babd59a24fee` |
 
 ## How to change an artifact
