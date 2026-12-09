@@ -99,7 +99,7 @@ describe("the order of Forced effects under Chaos and Confusion (306206:A:1)", (
   it("when every row may carry the repeat, says it once in the note and marks no row", () => {
     const made = table({ stage: "306207", side: "A", phase: "Encounter", heroResources: 3, staging: ["306199", "300038", "306206"] });
     const { sheet, rows } = sheetOf(untilChoice(made).state, made);
-    expect(sheet.note).toContain("Chaos and Confusion: the effect you put first resolves twice.");
+    expect(sheet.note).toContain("A card in play makes the effect you put first resolve twice.");
     expect(sheet.note).not.toContain("marked below");
     for (const row of rows) expect(row.detail ?? "", row.label).not.toContain("resolves twice");
   });

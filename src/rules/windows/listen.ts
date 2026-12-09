@@ -2,6 +2,7 @@
 import type { Effect, PickSpec } from "../../catalog/boundary.ts";
 import { effectWithId, recordsOf } from "../../catalog/effect-index.ts";
 
+import { effectCause, type Cause } from "../core/cause.ts";
 import { textBlank } from "../families/attachments/hold.ts";
 import { triggerHears } from "../families/play/hooks.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
@@ -16,6 +17,12 @@ import { areaHeadOf, firstOfArea, isolatedAreas } from "../families/breaking/are
 // records up many times a step, and the list holds every card's.
 export function effectsOf(ctx: { effects: readonly Effect[] }, code: string): readonly Effect[] {
   return recordsOf(ctx.effects, code);
+}
+
+/** The cause a printed line gives its effects: the first record of the card `code` that owns `line`, or null when the game holds none. A verb that runs for a card's line outside its own record names it. */
+export function lineCause(ctx: { effects: readonly Effect[] }, code: string, line: string): Cause | null {
+  const record = recordsOf(ctx.effects, code).find((effect) => effect.lines.includes(line));
+  return record ? effectCause(record) : null;
 }
 
 // A Response offer, a sheet or a log line names its record by id.

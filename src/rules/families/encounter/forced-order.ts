@@ -6,8 +6,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { nextInOrder } from "../../windows/in-order.ts";
 import { topFrame } from "../../windows/windows.ts";
-import { foundOf, orderOptions, pushCounted } from "../../windows/triggers.ts";
-import { repeatFirst } from "../eorl/isen/chaos.ts";
+import { foundOf, orderOptions, pushCounted, repeatFirst } from "../../windows/triggers.ts";
 import type { Focus } from "../index.ts";
 import { effectData } from "./moves.ts";
 

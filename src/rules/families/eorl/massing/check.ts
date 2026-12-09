@@ -5,12 +5,11 @@
 // pile is in docs/scenarios/oaths-of-the-rohirrim/mustering-of-the-rohirrim.md, Readings: Massing at the Isen and the Massing deck). A game whose records hold no `massingCheck` stops at the first check.
 import { gameReads } from "../../../core/game-reads.ts";
 import type { EngineStep } from "../../../core/intents.ts";
-import { effectCause } from "../../../core/cause.ts";
 import { drawRandomSetAside, withTrait } from "../../../core/set-aside-draw.ts";
 import { flagged, updateCard, type ScenarioState } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { startReveal } from "../../../windows/frames.ts";
-import { effectsOf } from "../../../windows/listen.ts";
+import { lineCause } from "../../../windows/listen.ts";
 import { patchTop, topFrame } from "../../../windows/windows.ts";
 
 /** Tokens that bring a Massing card (the table words read it too). */
@@ -29,6 +28,6 @@ export function massingCheck(state: ScenarioState, ctx: ReduceContext, steps: En
   const revealed = startReveal({ ...removed, seedCursor: removed.seedCursor + 1 }, removed.firstPlayer, ctx, steps, drawn);
   // The reveal is the card's own line (305168:A:2), not the staging step's: its step names that record as the cause.
   const top = topFrame(revealed);
-  const record = effectsOf(ctx, massing.code).find((effect) => effect.lines.includes("305168:A:2"));
-  return record != null && top?.data.kind === "reveal" && top.cardId === drawn ? patchTop(revealed, { data: { ...top.data, cause: effectCause(record) } }) : revealed;
+  const cause = lineCause(ctx, massing.code, "305168:A:2");
+  return cause != null && top?.data.kind === "reveal" && top.cardId === drawn ? patchTop(revealed, { data: { ...top.data, cause } }) : revealed;
 }

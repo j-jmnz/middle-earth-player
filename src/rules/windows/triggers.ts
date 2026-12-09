@@ -22,7 +22,7 @@ import { gameReads } from "../core/game-reads.ts";
 import { inPlay } from "../core/state.ts";
 import { patchTop, popFrame, pushFrame } from "./windows.ts";
 import { sideOf } from "../families/breaking/areas.ts";
-import { repeatEngagedForced, repeatFirst } from "../families/eorl/isen/chaos.ts";
+import { repeatEngagedForced } from "../families/eorl/isen/chaos.ts";
 
 export type Found = { effect: Effect; instance: CardInstance };
 
@@ -106,6 +106,12 @@ const entriesOf = (found: readonly Found[]): { effectId: string; sourceId: strin
 function forcedOrderDiffers(found: readonly Found[]): boolean {
   const entries = entriesOf(found);
   return new Set(found.map((one) => bornEffects(entries, one.instance.id))).size >= 2;
+}
+
+/** `found` with the first effect that is also among `repeat` found twice in a row: the one repeat a limit allows (a card that makes a Forced effect resolve again). */
+export function repeatFirst(found: readonly Found[], repeat: readonly { readonly effectId: string; readonly sourceId: string }[]): readonly Found[] {
+  const at = found.findIndex((one) => repeat.some((entry) => entry.effectId === one.effect.id && entry.sourceId === one.instance.id));
+  return at < 0 ? found : [...found.slice(0, at + 1), found[at] as Found, ...found.slice(at + 1)];
 }
 
 /** How many cards among the `entries` print the same card as `sourceId` and bear the same effects: the copies a row of the order window stands for. */

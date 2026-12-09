@@ -1,18 +1,22 @@
 // Rules: rr.effects, rr.replacement-effects, rr.cannot, rr.first-player (data/rules/entries.json); ledger lines 306193:A:1, 306193:B:1, 306194:A:2, 306195:A:2, 306208:B:2, 306192:A:3, 306209:A:1 (docs/scenarios/oaths-of-the-rohirrim/blood-in-the-isen.md, The Fords objective).
 // The tokens of the Fords objective: every placement passes Grimrede's tax and then the cap of side A, every removal from side B is moved to Ealdwulf while he is in play. The records of the scenario use these verbs for every placement and removal, so no other game reads them.
 import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
-import { currentCause, ruleCause } from "../../../core/cause.ts";
+import { currentCause, ruleCause, type Cause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { CardInstance, ScenarioState } from "../../../core/state.ts";
 import { flagged, heldLeast, inPlay, updateCard } from "../../../core/state.ts";
 import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import type { Focus } from "../../index.ts";
+import { lineCause } from "../../../windows/listen.ts";
 import { flipCard } from "../../sidequests/contract.ts";
 import { citeCheck, queueFront } from "./queue.ts";
 
 /** The code of the Fords objective: Narrow Crossing on side A, Hasty Pursuit on side B. */
 export const FORDS = "306193";
+
+/** The effect id of Narrow Crossing's Forced effect at the end of the planning phase (306193:A:1): the tax's question opens in its frame. */
+export const FORDS_FORCED = "306193:forced:1";
 
 /** The Fords objective while it is in play. */
 export function fordsOf(state: ScenarioState): CardInstance | undefined {
@@ -20,7 +24,7 @@ export function fordsOf(state: ScenarioState): CardInstance | undefined {
 }
 
 // The tax is Grimrede's record: the damage it asks for and the placement it reduces cite its line (306194:A:2), not the Forced effect that placed the tokens.
-const TAX_CAUSE = { effect: "306194:constant:2", line: "306194:A:2" } as const;
+const taxCause = (ctx: ReduceContext): Cause => lineCause(ctx, "306194", "306194:A:2") ?? ruleCause("rr.replacement-effects");
 
 const sideB = (card: CardInstance): boolean => card.face === "B";
 
@@ -66,11 +70,11 @@ export function placeFordsTokens(state: ScenarioState, instruction: InstructionO
   const cap = fordsCap(state, card);
   if (instruction.taxed !== true && flagged(state, "table", "placementTax")) {
     // The tax is asked whenever it can be paid (306194:A:2): the damage may matter to a card even when the cap makes both answers place the same tokens, and the rows then say so.
-    return queueFront(state, state.firstPlayer, [taxQuestion(amount)], steps, TAX_CAUSE);
+    return queueFront(state, state.firstPlayer, [taxQuestion(amount)], steps, taxCause(ctx));
   }
   const wanted = instruction.reduced === true ? amount - 1 : amount;
   const arriving = fordsArriving(state, card, wanted);
-  steps.push({ kind: "fordsTokens", cardId: card.id, how: "placed", amount: arriving, asked: amount, ...(instruction.reduced === true ? { reduced: true as const } : {}), ...(cap > 0 && arriving < wanted ? { cap } : {}), cause: instruction.taxed === true ? TAX_CAUSE : currentCause(steps, ruleCause("rr.replacement-effects")) });
+  steps.push({ kind: "fordsTokens", cardId: card.id, how: "placed", amount: arriving, asked: amount, ...(instruction.reduced === true ? { reduced: true as const } : {}), ...(cap > 0 && arriving < wanted ? { cap } : {}), cause: instruction.taxed === true ? taxCause(ctx) : currentCause(steps, ruleCause("rr.replacement-effects")) });
   const placed = arriving > 0 ? updateCard(state, card.id, { resources: card.resources + arriving }) : state;
   return sideB(card) ? placed : citeCheck(placed, "306193:A:2");
 }

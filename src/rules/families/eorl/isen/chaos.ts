@@ -19,9 +19,3 @@ export function repeatEngagedForced(state: ScenarioState, found: readonly Found[
   const marked: ScenarioState = { ...state, modifiers: [...state.modifiers, { instanceId: enemy, sourceId: "table", stat: "chaosRepeated", amount: 1, until: "endOfPhase" }] };
   return { state: marked, found, repeat: own };
 }
-
-/** `found` with the first effect that is also among `repeat` found twice in a row: the one repeat the limit allows. */
-export function repeatFirst(found: readonly Found[], repeat: readonly { readonly effectId: string; readonly sourceId: string }[]): readonly Found[] {
-  const at = found.findIndex((one) => repeat.some((entry) => entry.effectId === one.effect.id && entry.sourceId === one.instance.id));
-  return at < 0 ? found : [...found.slice(0, at + 1), found[at] as Found, ...found.slice(at + 1)];
-}

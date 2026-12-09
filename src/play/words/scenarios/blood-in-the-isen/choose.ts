@@ -7,7 +7,7 @@ import type { ScenarioState } from "../../../../rules/core/state.ts";
 import { flagged, livingSeats } from "../../../../rules/core/state.ts";
 import type { ReduceContext } from "../../../../rules/engine/reduce.ts";
 import { controlledCost } from "../../../../rules/families/eorl/isen/amount.ts";
-import { fordsArriving, fordsOf } from "../../../../rules/families/eorl/isen/fords.ts";
+import { FORDS_FORCED, fordsArriving, fordsOf } from "../../../../rules/families/eorl/isen/fords.ts";
 import { seatSays } from "../../seat.ts";
 
 type Choose = Extract<Instruction, { verb: "Choose" }>;
@@ -46,7 +46,7 @@ export function isenChooseNote(choose: Choose, game: ScenarioState, ctx: ReduceC
   const says = seatSays(game);
   const tax = taxAmount(choose);
   if (tax != null) {
-    const atCheck = effectId === "306193:forced:1";
+    const atCheck = effectId === FORDS_FORCED;
     const threat = atCheck ? ` The check after it: ${taxThreat(game, ctx, tax, true)}; ${taxThreat(game, ctx, tax, false)}.` : "";
     const fords = fordsOf(game);
     const same = fords != null && fordsArriving(game, fords, tax) === fordsArriving(game, fords, tax - 1);

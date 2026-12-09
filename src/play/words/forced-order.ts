@@ -91,11 +91,11 @@ export function orderForcedWords(game: ScenarioState, ctx: ReduceContext, names:
   // What one order decides is what the others do not do, so it is said only when every order was read to its end; with a card left after the first pick, or a hidden order, each row names all its parts.
   const whole = reaches.every((read) => read != null && read !== "hidden" && read.ended);
   const ask = first ? "Choose the one that resolves first." : `Choose the one that resolves next (${left} of ${total} left).`;
-  // An order that holds `repeat` (Chaos and Confusion, 306206:A:1): the first effect resolved among the marked ones resolves twice in a row.
+  // An order that holds `repeat` (a card lets one resolve again; the engine of the scenario sets it): the first effect resolved among the marked ones resolves twice in a row.
   const marked = instruction.repeat ?? [];
   // When every row is marked the mark tells nothing: the note says it once, and no row carries it.
   const allMarked = marked.length > 0 && options.every((id) => marked.some((entry) => entry.sourceId === id));
-  const when = first ? ` ${left} Forced effects trigger ${momentWords(data?.kind === "effect" ? data.orderEvent : undefined)}. ${left === 2 ? "The other resolves after it." : "The rest resolve after it."}${allMarked ? " Chaos and Confusion: the effect you put first resolves twice." : marked.length > 0 ? " The first one marked below that resolves, resolves twice in a row (Chaos and Confusion, once for each enemy in each phase)." : ""}` : "";
+  const when = first ? ` ${left} Forced effects trigger ${momentWords(data?.kind === "effect" ? data.orderEvent : undefined)}. ${left === 2 ? "The other resolves after it." : "The rest resolve after it."}${allMarked ? " A card in play makes the effect you put first resolve twice." : marked.length > 0 ? " A card in play makes the first one marked below that resolves, resolve twice in a row." : ""}` : "";
   const rows = Object.fromEntries(
     options.map((id, at) => {
       const effects = instruction.entries.filter((entry) => entry.sourceId === id).flatMap((entry) => {
