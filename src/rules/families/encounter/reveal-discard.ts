@@ -21,5 +21,5 @@ export function topmostInDiscard(state: ScenarioState, trait: string, ctx: Reduc
 export function revealFromDiscard(state: ScenarioState, instruction: Verb<"RevealFromDiscard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = topmostInDiscard(state, instruction.trait, ctx);
   if (!id || state.seats[focus.seat]?.eliminated) return state;
-  return startReveal(state, focus.seat, ctx, steps, id, undefined, undefined, true);
+  return startReveal(state, focus.seat, ctx, steps, id, { fromDiscard: true });
 }

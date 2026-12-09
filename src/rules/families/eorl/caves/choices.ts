@@ -44,7 +44,7 @@ export function revealChosenTreachery(state: ScenarioState, instruction: Instruc
   if (!only) return state;
   const pick = focus.chosen && options.includes(focus.chosen) ? focus.chosen : options.length === 1 ? only : undefined;
   if (!pick) return askTarget(state, { instruction, seat: focus.seat, chosen: null, cause: currentCause(steps, ruleCause("rr.reveal")) }, options);
-  return startReveal(state, focus.seat, ctx, steps, pick, undefined, undefined, true);
+  return startReveal(state, focus.seat, ctx, steps, pick, { fromDiscard: true });
 }
 
 /** DiscardUntilEngage (304130:A:1): cards are discarded from the top of the encounter deck until an enemy is discarded, and that enemy engages the actor; with no enemy left, all are discarded and nobody engages. */

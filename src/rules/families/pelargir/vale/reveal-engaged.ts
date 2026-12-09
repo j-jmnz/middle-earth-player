@@ -13,5 +13,5 @@ import type { Focus } from "../../index.ts";
 export function revealTopEngaging(state: ScenarioState, _instruction: InstructionOf<"RevealTopEngaging">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const gone = state.seats[focus.seat]?.eliminated === true;
   const seat = gone ? (livingSeats(state)[0] ?? focus.seat) : focus.seat;
-  return startReveal(state, seat, ctx, steps, undefined, undefined, !gone);
+  return startReveal(state, seat, ctx, steps, undefined, { engage: !gone });
 }

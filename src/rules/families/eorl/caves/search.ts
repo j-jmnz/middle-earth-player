@@ -26,7 +26,7 @@ export function searchThisCave(state: ScenarioState, focus: Focus, ctx: ReduceCo
   const cave = searched(state, focus);
   const [clue] = cave ? cluesOn(state, cave) : [];
   if (!clue) return state;
-  return startReveal(pushPicked(state, clue), focus.seat, ctx, steps, clue, undefined, undefined, undefined, true);
+  return startReveal(pushPicked(state, clue), focus.seat, ctx, steps, clue, { cave: true });
 }
 
 /** The staging of a clue a search revealed is done (reveal step 5, before its Surge): a damage token goes on the cave its corner names and the search is announced. The Horn names no cave, so it adds none. */

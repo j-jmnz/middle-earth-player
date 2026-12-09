@@ -26,5 +26,5 @@ export function revealChosenFromDiscard(state: ScenarioState, instruction: Verb<
   const options = distinctChoices(state, found);
   const chosen = focus.chosen != null && found.includes(focus.chosen) ? focus.chosen : options.length === 1 || !effectData(state) ? options[0] : undefined;
   if (chosen == null) return askTarget(state, { instruction, seat: focus.seat, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, options);
-  return startReveal(state, focus.seat, ctx, steps, chosen, undefined, undefined, true);
+  return startReveal(state, focus.seat, ctx, steps, chosen, { fromDiscard: true });
 }

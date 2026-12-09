@@ -39,5 +39,5 @@ export function revealDiscarded(state: ScenarioState, instruction: Verb<"RevealD
   const first = options[0];
   if (first === undefined || state.seats[focus.seat]?.eliminated) return state;
   const more = options.length > 1 ? queueFront(state, [{ instruction, seat: focus.seat, chosen: null }]) : state;
-  return startReveal(more, focus.seat, ctx, steps, first, undefined, undefined, true);
+  return startReveal(more, focus.seat, ctx, steps, first, { fromDiscard: true });
 }

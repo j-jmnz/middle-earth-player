@@ -246,7 +246,7 @@ function applyTargeted(
       return (instruction.different || instruction.remember || instruction.require) && data?.kind === "effect" ? patchTop(next, { data: { ...data, picked: [...(data.picked ?? []), ...moved], found: [...(data.found ?? []), ...moved] } }) : next;
     }
     case "SearchReveal":
-      return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, undefined, instruction.to === "engaged", state.cards[first]?.zone === "encounterDiscard" || state.cards[first]?.zone === "victory") : state;
+      return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, { engage: instruction.to === "engaged", fromDiscard: state.cards[first]?.zone === "encounterDiscard" || state.cards[first]?.zone === "victory" }) : state;
     case "ShuffleIntoDeck":
       // Every copy goes into the deck, which is shuffled once.
       if (instruction.each === true) return ids.length > 0 ? shuffleEncounterDeck(ids.reduce((next, id) => (next.cards[id] ? updateCard(moveCard(next, id, { zone: "encounterDeck" }), id, { face: "down" }) : next), state)) : state;

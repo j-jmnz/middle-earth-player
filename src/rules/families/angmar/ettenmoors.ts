@@ -47,7 +47,7 @@ export function revealCard(state: ScenarioState, instruction: Verb<"RevealCard">
   // Noted only while a Nightmare setup card is in the game, so a standard game's state stays as it was.
   const nightmare = printedOf(ctx.cards, card.code).type === "encounter-side-quest" && focus.sourceId != null && Object.values(state.cards).some((other) => other.zone === "nightmare");
   const noted = nightmare && focus.sourceId ? { ...state, revealedSideQuest: { quest: id, by: focus.sourceId } } : state;
-  return startReveal(noted, focus.seat, ctx, steps, id, undefined, false, card.zone === "encounterDiscard");
+  return startReveal(noted, focus.seat, ctx, steps, id, { engage: false, fromDiscard: card.zone === "encounterDiscard" });
 }
 
 /** ReleaseGuards: the encounter cards that guard the card (attached to it, marked as guards) stay in the staging area and no longer guard it (10075:A:2). */

@@ -71,7 +71,7 @@ function guardObjective(state: ScenarioState, instruction: Extract<Instruction, 
   // The second Guarded card is the first card of the deck behind the guard: the next reveal of this effect is its own.
   const second = at > 0 ? ready.encounterDeck[0] : undefined;
   const queued = second && isGuardedObjective(ready, second, ctx) && effectData(ready) ? queueFront(ready, [{ instruction: { verb: "RevealEncounter" }, seat: focus.seat, chosen: null }]) : ready;
-  return startReveal({ ...queued, encounterDeck: deck }, focus.seat, ctx, steps, undefined, id);
+  return startReveal({ ...queued, encounterDeck: deck }, focus.seat, ctx, steps, undefined, { guards: id });
 }
 
 // Whether the card is an objective whose When Revealed record guards it (the Guarded keyword).

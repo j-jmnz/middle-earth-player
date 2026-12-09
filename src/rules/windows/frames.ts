@@ -62,6 +62,8 @@ export function advanceFrame(state: ScenarioState, ctx: ReduceContext, steps: En
   }
 }
 
+type RevealOptions = { readonly guards?: string; readonly engage?: boolean; readonly fromDiscard?: boolean; readonly cave?: boolean };
+
 // Reveals the top card of the encounter deck, or the card an effect found.
 export function startReveal(
   state: ScenarioState,
@@ -69,14 +71,9 @@ export function startReveal(
   ctx: ReduceContext,
   steps: EngineStep[],
   cardId?: string,
-  // The objective the card guards (families/objectives.ts).
-  guards?: string,
-  // An enemy found by a search is put into play engaged with the revealing seat, not staged (SearchReveal `to: engaged`).
-  engage?: boolean,
-  // The found card lay in the encounter discard pile (SearchReveal): the `revealed` event says so, for "revealed from the encounter deck" (09016:A:3).
-  fromDiscard?: boolean,
-  // A clue a search of The Glittering Caves revealed: its staging done, the frame puts the damage token on the cave and announces the search (`searchRevealed`, 304142:B:3).
-  cave?: boolean,
+  // `guards`: the objective the card guards (families/objectives.ts). `engage`: an enemy found by a search is put into play engaged with the revealing seat, not staged (SearchReveal `to: engaged`). `fromDiscard`: the found card lay in the encounter discard pile
+  // (SearchReveal): the `revealed` event says so, for "revealed from the encounter deck" (09016:A:3). `cave`: a clue a search of The Glittering Caves revealed: its staging done, the frame puts the damage token on the cave and announces the search (`searchRevealed`, 304142:B:3).
+  { guards, engage, fromDiscard, cave }: RevealOptions = {},
 ): ScenarioState {
   // A Loot card on top of the deck is discarded, not revealed (emce.loot).
   const skipped = cardId ? { state, top: cardId } : skipLoot(resetEncounterDeck(state, steps, ctx), ctx, steps);
@@ -271,7 +268,7 @@ function revealAnother(state: ScenarioState, frame: Frame, ctx: ReduceContext, s
       : shuffleBack(popped, id)
     : popped;
   if (returned.seats[frame.seat]?.eliminated) return returned;
-  return startReveal(returned, frame.seat, ctx, steps, undefined, frame.data.kind === "reveal" ? frame.data.guards : undefined);
+  return startReveal(returned, frame.seat, ctx, steps, undefined, frame.data.kind === "reveal" && frame.data.guards ? { guards: frame.data.guards } : {});
 }
 
 function runRevealed(
