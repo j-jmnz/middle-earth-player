@@ -253,7 +253,9 @@ export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: E
     const event = { trigger: "endOfRound", seat: null, phase: ended } as const;
     next = forcedAtEnd(holdingLapsed(next, (held) => offerResponses(held, event, ctx, steps)), event);
   }
-  const fired = forcedAtEnd(next, { trigger: "endOfPhase", seat: null, phase: ended });
+  // The Responses to the end of a phase ("Response: At the end of the refresh phase", 304105:A:1) wait under its Forced effects, as the round's do.
+  const endEvent = { trigger: "endOfPhase", seat: null, phase: ended } as const;
+  const fired = forcedAtEnd(holdingLapsed(next, (held) => offerResponses(held, endEvent, ctx, steps)), endEvent);
   // The effects of the end of the round resolve while the table is still in the End of round phase; the beginning of the round shows again once they are done (machine.ts, beginRound).
   return ended === "End of round" && fired.stack.length > state.stack.length && state.mode === "beginRound" ? { ...fired, phase: "End of round", boundaryPhase: "End of round" } : fired;
 }

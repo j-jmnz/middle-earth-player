@@ -112,14 +112,14 @@ export const RECORDS: readonly Effect[] = [
   { id: "304110:constant:1", cardCode: "304110", lines: ["304110:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", hosts: [{ type: "hero", control: "you", trait: "Noldor" }], limitPerHost: true }] },
   // The bar is read where a card is played (eorl/havens/plays.ts): the hand counts the card being played, and an ally or attachment put into play by an effect or played from the discard pile is not barred.
   { id: "304110:constant:2", cardCode: "304110", lines: ["304110:A:2"], timing: "constant", instructions: [{ verb: "LimitHandPlays", cardTypes: ["ally", "attachment"], max: 2 }] },
-  // Exhausting Legacy is the cost; the choice is made as the effect resolves. The draw is not offered with an empty deck.
+  // Exhausting Legacy is the cost; the choice is made as the effect resolves. The draw is not offered with the actor's deck empty (a card in the deck is counted).
   {
     id: "304110:action:1",
     cardCode: "304110",
     lines: ["304110:A:3"],
     timing: "action",
     cost: { kind: "exhaustSelf" },
-    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "draw", requires: { kind: "not", condition: { kind: "deckEmpty" } }, instructions: [{ verb: "Draw", amount: 1 }] }, { id: "discard", instructions: [{ verb: "Discard", target: { kind: "self" } }] }] }],
+    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "draw", requires: { kind: "count", pick: { type: "card", control: "you", from: "deck" }, min: 1 }, instructions: [{ verb: "Draw", amount: 1 }] }, { id: "discard", instructions: [{ verb: "Discard", target: { kind: "self" } }] }] }],
   },
 ];
 
