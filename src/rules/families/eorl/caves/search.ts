@@ -1,14 +1,14 @@
 // Rules: alep.search-this-cave, alep.clues, rr.reveal, rr.cost (data/rules/entries.json); ledger lines 304130:A:1 to 304141:A:2, 304142:B:3, 304143:A:1 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Clues and the Clue deck). "Search this cave": the clue
 // attached to the cave is revealed as if the encounter deck revealed it (its full staging: When Revealed, Surge, an enemy or a location to the staging area, a treachery to the encounter discard pile), the cost before it paid first. After the clue's staging a damage token
-// goes on the cave named in the corner of the clue (`CompleteSearch`, the next instruction of the record, reading the clue the search picked) and the search is announced (`caveSearched`), which the first stage hears. A cave with no clue cannot be searched.
+// goes on the cave named in the corner of the clue (`searchRevealed`, called by the reveal frame once the clue's staging is done and before its Surge) and the search is announced (`caveSearched`), which the first stage hears. A cave with no clue cannot be searched.
 import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { updateCard, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
-import { frameScope } from "../../../interpret/amounts.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { startReveal } from "../../../windows/frames.ts";
+import { patchTop, topFrame } from "../../../windows/windows.ts";
 import { queueEvent } from "../../../windows/queue.ts";
 import { pushPicked } from "../../encounter/moves.ts";
 import type { Focus } from "../../index.ts";
@@ -22,25 +22,25 @@ function searched(state: ScenarioState, focus: Focus): string | null {
   return focus.sourceId != null && caves.cells.includes(focus.sourceId) ? focus.sourceId : caveOfSeat(state, focus.seat);
 }
 
-/** SearchThisCave: the clue on the cave is picked and revealed by the actor; nothing happens when the cave holds none. */
+/** SearchThisCave: the clue on the cave is picked and revealed by the actor; nothing happens when the cave holds none. The reveal frame is marked `cave`: its staging done, the frame calls `searchRevealed` before any Surge (304142:B:3). */
 export function searchThisCave(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const cave = searched(state, focus);
   const [clue] = cave ? cluesOn(state, cave) : [];
   if (!clue) return state;
-  return startReveal(pushPicked(state, clue), focus.seat, ctx, steps, clue);
+  const started = startReveal(pushPicked(state, clue), focus.seat, ctx, steps, clue);
+  const top = topFrame(started);
+  return top?.cardId === clue && top.data.kind === "reveal" ? patchTop(started, { data: { ...top.data, cave: true } }) : started;
 }
 
-/** CompleteSearch: after the clue's staging, a damage token goes on the cave its corner names, and the search is announced. The Horn names no cave, so it adds none. */
-export function completeSearch(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
-  const clue = frameScope(state, focus.seat, focus.sourceId).picked?.at(-1);
-  const card = clue ? state.cards[clue] : undefined;
+/** The staging of a clue a search revealed is done (reveal step 5, before its Surge): a damage token goes on the cave its corner names and the search is announced. The Horn names no cave, so it adds none. */
+export function searchRevealed(state: ScenarioState, clueId: string, seat: number, ctx: ReduceContext): ScenarioState {
+  const card = state.cards[clueId];
   const printed = card ? printedOf(ctx.cards, card.code) : undefined;
-  // Only a search picked a clue (a Search for the Horn card, or Helm's Horn once attached): a card another step picked (Locked Door's discarded card) is no search.
   if (!card || !printed || (printed.keywords.clueCave == null && !(printed.type === "objective" && state.caves?.horn != null))) return state;
   const named = printed.keywords.clueCave;
   const cave = named ? (state.caves?.cells ?? []).find((id) => state.cards[id]?.code === named) : undefined;
   const marked = cave ? updateCard(state, cave, { damage: (state.cards[cave]?.damage ?? 0) + 1 }) : state;
-  return queueEvent(marked, { trigger: "caveSearched", seat: focus.seat, ...(cave ? { subject: cave } : {}) });
+  return queueEvent(marked, { trigger: "caveSearched", seat, ...(cave ? { subject: cave } : {}) });
 }
 
 /** AttachHornToUndamaged: Helm's Horn, set aside, is attached facedown as a clue to the one undamaged cave (304143:A:1). Nothing happens when it is not set aside or no cave is the only undamaged one. */

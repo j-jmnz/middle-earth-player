@@ -11,11 +11,11 @@ import { discardAttachmentsUntil, discardCharactersUntil, discardCostly, discard
 import { flipHelm, moveHelm } from "./helm.ts";
 import { movePlayerToken } from "./move.ts";
 import { distributeCaveProgress } from "./progress.ts";
-import { attachHorn, completeSearch, removeProgressFromCave, searchThisCave } from "./search.ts";
+import { attachHorn, removeProgressFromCave, searchThisCave } from "./search.ts";
 import { setUpCavesMap } from "./setup.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const CAVES_VERBS = ["SetUpCavesMap", "SetUpClues", "MovePlayerToken", "SearchThisCave", "CompleteSearch", "AttachHornToUndamaged", "RemoveProgressFromCave", "DistributeCaveProgress", "MoveHelm", "FlipHelm", "DiscardCostly", "RemoveEventsFromGame", "DiscardCharactersUntil", "DiscardAttachmentsUntil", "DiscardOneAttachmentEach", "NameAndDiscardMatch", "RevealChosenTreachery", "DiscardUntilEngage", "PlaceProgressOnCave", "DealToHelm", "HelmAttacks", "AttachToCave", "SwapCaves"] as const;
+export const CAVES_VERBS = ["SetUpCavesMap", "SetUpClues", "MovePlayerToken", "SearchThisCave", "AttachHornToUndamaged", "RemoveProgressFromCave", "DistributeCaveProgress", "MoveHelm", "FlipHelm", "DiscardCostly", "RemoveEventsFromGame", "DiscardCharactersUntil", "DiscardAttachmentsUntil", "DiscardOneAttachmentEach", "NameAndDiscardMatch", "RevealChosenTreachery", "DiscardUntilEngage", "PlaceProgressOnCave", "DealToHelm", "HelmAttacks", "AttachToCave", "SwapCaves"] as const;
 
 /** Runs a verb of The Glittering Caves, or returns null when the instruction is not one of them. */
 export function runCaves(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -28,8 +28,6 @@ export function runCaves(state: ScenarioState, instruction: Instruction, focus: 
       return movePlayerToken(state, instruction, focus, ctx, steps);
     case "SearchThisCave":
       return searchThisCave(state, focus, ctx, steps);
-    case "CompleteSearch":
-      return completeSearch(state, focus, ctx);
     case "AttachHornToUndamaged":
       return attachHorn(state, instruction);
     case "RemoveProgressFromCave":
@@ -57,7 +55,7 @@ export function runCaves(state: ScenarioState, instruction: Instruction, focus: 
     case "DealToHelm":
       return dealToHelm(state, instruction, focus);
     case "HelmAttacks":
-      return helmAttacks(state, instruction, ctx, steps);
+      return helmAttacks(state, instruction, focus, ctx, steps);
     case "AttachToCave":
       return attachToCave(state, instruction, focus, steps);
     case "SwapCaves":

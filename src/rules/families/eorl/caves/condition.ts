@@ -7,6 +7,7 @@ import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { stepsToward } from "./helm.ts";
 import { caveOfSeat, distance } from "./map.ts";
+import { ownedCards } from "./costs.ts";
 import { destinations } from "./move.ts";
 
 /** The caves that hold no damage token. */
@@ -53,6 +54,19 @@ function holdsCave(state: ScenarioState, condition: Extract<Condition, { kind: "
       return scope.sourceId != null && livingSeats(state).some((seat) => state.seats[seat]?.engaged.includes(scope.sourceId!) && !flagged(state, `seat:${seat}`, "movedThisRound"));
     case "canMove":
       return destinations(state, scope.actor, "connected", ctx).length > 0;
+    case "canMoveAdjacent":
+      return destinations(state, scope.actor, "adjacent", ctx).length > 0;
+    case "canMoveWithin2":
+      return destinations(state, scope.actor, "within2", ctx).length > 0;
+    case "searchOrMove2":
+      // Secret Passage's choice has an option that can resolve: a clue to search here, or a cave 1 or 2 steps away to move to (304138:A:2).
+      return holdsCave(state, { ...condition, where: "canSearch" }, scope, ctx) || destinations(state, scope.actor, "within2", ctx).length > 0;
+    case "hasCostly":
+      // The actor controls an ally or attachment (with a printed cost of `atLeast` or more): the cost of Fork's Travel Action has a card to discard (304130:A:2).
+      return ownedCards(state, scope.actor, ctx.cards).some((id) => (printedOf(ctx.cards, state.cards[id]?.code ?? "").cost ?? 0) >= (condition.atLeast ?? 0));
+    case "attackerEngaged":
+      // The enemy that attacks (the event's subject) is engaged with the defending player, or is considered engaged with each player (Helm Hammerhand side B); not one that attacks from the staging area on its own (Guarded Hall, 304139:A:1).
+      return scope.subject != null && (state.seats[scope.actor]?.engaged.includes(scope.subject) === true || (state.cards[scope.subject]?.zone === "staging" && flagged(state, scope.subject, "engagedWithAll")));
     case "canSearch": {
       const on = scope.sourceId != null && caves.cells.includes(scope.sourceId) ? scope.sourceId : here;
       if (on == null || cluesOn(state, on).length === 0) return false;

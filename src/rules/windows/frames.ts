@@ -24,6 +24,7 @@ import { discardsAfterReveal } from "../families/sidequests/encounter.ts";
 import { engageWith } from "../quest/quest.ts";
 import { sharing, stagingDest } from "../families/breaking/areas.ts";
 import { grapplesOnReveal, pushGrapple } from "../families/grapple/attach.ts";
+import { searchRevealed } from "../families/eorl/caves/search.ts";
 import { skipLoot } from "../families/wilderland/loot.ts";
 import { familyRevealed } from "../interpret/family-hooks.ts";
 import { syncConstants } from "../interpret/constants.ts";
@@ -223,7 +224,9 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       const resolved = (printed.type === "treachery" || discardsAfterReveal(printed)) && state.cards[id]?.zone === "staging" && !stays ? moveCard(state, id, { zone: "encounterDiscard" }) : state;
       const unlocked = frame.peril && resolved.perilSeat === seat ? { ...resolved, perilSeat: null } : resolved;
       // A card still in play has entered play (rr.staging, step 3): "After a location enters play" (04060:A:1).
-      const next = patchTop(announceEntered(unlocked, id, seat, ctx), { step: 6 });
+      // A clue a search of a cave revealed has its damage token before its Surge (304142:B:3, families/eorl/caves/search.ts).
+      const searched = frame.data.kind === "reveal" && frame.data.cave ? searchRevealed(unlocked, id, seat, ctx) : unlocked;
+      const next = patchTop(announceEntered(searched, id, seat, ctx), { step: 6 });
       const revealing = next.seats[seat];
       // Each separate instance of surge reveals 1 additional card (rr.surge): the printed keyword, each gain from a card in play and each grant made during this reveal.
       // The surge a card gives itself is read before a treachery leaves the staging area, while its constants still hold (Groping Horror, 50324:A:2).

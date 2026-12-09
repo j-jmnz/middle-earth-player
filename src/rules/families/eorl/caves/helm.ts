@@ -1,6 +1,6 @@
 // Rules: alep.caves-movement, rr.move, rr.first-player, rr.next-player (data/rules/entries.json); ledger lines 304112:A:2, 304111:A:2, 304115:A:2, 304116:A:2, 304127:A:1 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Helm Hammerhand and Helm's Horn).
 // Helm's token moves by the cards, never by itself, and is no player's move: it announces nothing. "Toward the nearest player" is one grid step to a neighbour that is closer to a nearest player; no step is taken when a nearest player is at his cave ("if able");
-// the first player chooses among equal steps. `undamagedCave`: directly to the one undamaged cave (the Horn's When Revealed). `nextPlayer`: directly to the cave of the next player in player order after a player on his cave (Alluring Paths, 304116:A:2).
+// the first player chooses among equal steps. `undamagedCave`: directly to the one undamaged cave (the Horn's When Revealed). `nextPlayer`: directly to the cave of the next player in player order after a player on his cave, the first player picking that player among several (Alluring Paths, 304116:A:2).
 import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import { currentCause, ruleCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
@@ -32,15 +32,18 @@ export function stepsToward(state: ScenarioState): string[] {
   return neighbors(caves, helm).filter((id) => near.at.some((target) => (distance(caves, id, target) ?? 99) < near.steps));
 }
 
-/** The seat that is the next player after the first player on Helm's cave, and the cave of that seat; null when none or the same cave. */
-function nextPlayerCave(state: ScenarioState): string | null {
+/** The seats of the players on Helm's cave, in player order. */
+function seatsAtHelm(state: ScenarioState): number[] {
   const helm = state.caves?.helm;
+  return livingSeats(state).filter((seat) => helm != null && caveOfSeat(state, seat) === helm);
+}
+
+/** The cave of the next player in player order after `seat`; null when none or on Helm's own cave. */
+function caveAfter(state: ScenarioState, seat: number): string | null {
   const order = livingSeats(state);
-  const first = order.find((seat) => caveOfSeat(state, seat) === helm);
-  if (first == null) return null;
-  const next = order[(order.indexOf(first) + 1) % order.length];
+  const next = order[(order.indexOf(seat) + 1) % order.length];
   const cave = next != null ? caveOfSeat(state, next) : null;
-  return cave && cave !== helm ? cave : null;
+  return cave && cave !== state.caves?.helm ? cave : null;
 }
 
 /** MoveHelm: Helm's token moves as `to` says. The first player picks among equal steps. */
@@ -50,7 +53,14 @@ export function moveHelm(state: ScenarioState, instruction: InstructionOf<"MoveH
     return only && state.caves?.helm !== only ? setHelm(state, only) : state;
   }
   if (instruction.to === "nextPlayer") {
-    const cave = nextPlayerCave(state);
+    // With several players on his cave the first player decides which one counts (304116:A:2); the options are the seats.
+    const here = seatsAtHelm(state);
+    const options = here.map((seat) => `seat:${seat}`);
+    const [only] = here;
+    if (only == null) return state;
+    const taken = focus.chosen && options.includes(focus.chosen) ? Number(focus.chosen.slice(5)) : here.length === 1 ? only : null;
+    if (taken == null) return askTarget(state, { instruction, seat: state.firstPlayer, chosen: null, cause: currentCause(steps, ruleCause("rr.first-player")) }, options);
+    const cave = caveAfter(state, taken);
     return cave ? setHelm(state, cave) : state;
   }
   const options = stepsToward(state);

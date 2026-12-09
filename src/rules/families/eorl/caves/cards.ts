@@ -6,6 +6,7 @@ import type { EngineStep } from "../../../core/intents.ts";
 import { livingSeats, updateCard, type ScenarioState } from "../../../core/state.ts";
 import { attachTo, moveCard } from "../../../core/zones.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { markSurge } from "../../../interpret/verbs.ts";
 import { askTarget } from "../../../windows/choices.ts";
 import { attackWith } from "../../attack/immediate.ts";
 import type { Focus } from "../../index.ts";
@@ -34,13 +35,21 @@ export function dealToHelm(state: ScenarioState, instruction: InstructionOf<"Dea
   return updateCard(moveCard(state, focus.sourceId, { zone: "shadow", enemyId: helm }), focus.sourceId, { face: "down" });
 }
 
-/** HelmAttacks: after his move, Helm makes an immediate attack against the player at his cave with the highest threat; the first in player order when threats are equal. No attack when no player is at his cave (304127:A:1). */
-export function helmAttacks(state: ScenarioState, instruction: InstructionOf<"HelmAttacks">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+/**
+ * HelmAttacks: after his move, Helm makes an immediate attack against the player at his cave with the highest threat; the first player picks among equal threats. No attack when no player is at his cave (or the attack cannot be made), and then the card
+ * gains Surge (`surgeIfNone`, 304127:A:1).
+ */
+export function helmAttacks(state: ScenarioState, instruction: InstructionOf<"HelmAttacks">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const helm = helmOf(state, instruction.code);
   const here = livingSeats(state).filter((seat) => caveOfSeat(state, seat) != null && caveOfSeat(state, seat) === state.caves?.helm);
   const top = Math.max(...here.map((seat) => state.seats[seat]?.threat ?? 0));
-  const [target] = here.filter((seat) => (state.seats[seat]?.threat ?? 0) === top);
-  return helm && target != null ? attackWith(state, helm, ctx, steps, target) : state;
+  const tied = here.filter((seat) => (state.seats[seat]?.threat ?? 0) === top);
+  const options = tied.map((seat) => `seat:${seat}`);
+  const [only] = tied;
+  const target = focus.chosen && options.includes(focus.chosen) ? Number(focus.chosen.slice(5)) : tied.length === 1 ? only : null;
+  if (helm && only != null && target == null) return askTarget(state, { instruction, seat: state.firstPlayer, chosen: null, cause: currentCause(steps, ruleCause("rr.first-player")) }, options);
+  const attacked = helm && target != null ? attackWith(state, helm, ctx, steps, target) : state;
+  return attacked === state && instruction.surgeIfNone === true ? markSurge(state, focus.sourceId) : attacked;
 }
 
 /** AttachToCave: the first player chooses any cave and the source card is attached to it faceup (304129:A:2). */

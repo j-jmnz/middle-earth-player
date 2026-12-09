@@ -37,6 +37,7 @@ import { addTimeCounters } from "./gap/time-gal.ts";
 import { placeSnowbankProgress } from "./gap/snowbank.ts";
 import { attachFoundToQuest } from "./gap/attach-found.ts";
 import { ridgeTravelUnpayable } from "./gap/ridge.ts";
+import { streamTravelUnpayable } from "./caves/costs.ts";
 import { drawAndPick, pickOther, returnIfNoDamage } from "./bree/verbs.ts";
 import { afterDamageEffect } from "./bree/after-damage.ts";
 import { undefendedDamaged } from "./bree/undefended.ts";
@@ -127,7 +128,7 @@ export const manifest: RulesFamily = {
   verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther", ...CAVES_VERBS, ...HAVENS_VERBS],
   run,
   settle: { before: settleBefore },
-  travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx) || ridgeTravelUnpayable(state, instruction, ctx, locationId), forced: nonVastTravel, second: takesSecondSlot },
+  travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx) || ridgeTravelUnpayable(state, instruction, ctx, locationId) || streamTravelUnpayable(state, instruction), forced: nonVastTravel, second: takesSecondSlot },
   combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: (state, defender, cards, defenderId) => defenseLimitReason(state, defender, cards, defenderId) ?? sentinelBarReason(state, defenderId), damaged: damagedHooks },
   pool: lootPool,
   condition: (state, condition, scope, ctx) => caveCondition(state, condition, scope, ctx) ?? havenCondition(state, condition, scope),

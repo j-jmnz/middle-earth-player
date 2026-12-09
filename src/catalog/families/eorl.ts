@@ -85,9 +85,8 @@ const VERBS = [
   verbFlags(z.strictObject({ verb: z.literal("SetUpCavesMap") }), { setupRuns: "top" }),
   verbFlags(z.strictObject({ verb: z.literal("SetUpClues") }), { setupRuns: "top" }),
   // "Move to a connected cave" and the other moves of a player's token (alep.caves-movement; eorl/caves/move.ts): the actor chooses the destination among the caves connected to their cave (`connected`), next to it (`adjacent`) or up to 2 grid steps away (`within2`).
-  // "Search this cave" (alep.search-this-cave; eorl/caves/search.ts): the clue attached to the cave the record is on (the actor's cave when it is on another card) is revealed as an encounter card; `CompleteSearch` follows it in the record: a damage token on the cave the clue names and the event `caveSearched`.
+  // "Search this cave" (alep.search-this-cave; eorl/caves/search.ts): the clue attached to the cave the record is on (the actor's cave when it is on another card) is revealed as an encounter card; its reveal frame then puts a damage token on the cave the clue names and announces `caveSearched`, before any Surge.
   z.strictObject({ verb: z.literal("SearchThisCave"), ...when }),
-  z.strictObject({ verb: z.literal("CompleteSearch"), ...when }),
   // "Attach Helm's Horn facedown as a clue to the remaining undamaged cave" (304143:A:1): the set-aside card with the code `code` goes under the one undamaged cave.
   z.strictObject({ verb: z.literal("AttachHornToUndamaged"), code: z.string().min(1), ...when }),
   // The cost of a cave's or a stage's Travel Action (304142:B:2, 304137, 304134, 304138): the actor's cave loses `amount` progress; the record's condition `progressHere` says it holds that many.
@@ -114,7 +113,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("PlaceProgressOnCave"), amount: z.number().int().positive(), ...when }),
   z.strictObject({ verb: z.literal("DealToHelm"), code: z.string().min(1), ...when }),
   // Echoes in the Deep (304127:A:1): the card with the code `code`, Helm Hammerhand, makes an immediate attack against the player at his cave with the highest threat. Twisting Paths (304129:A:2): the first player attaches the source to a cave; `SwapCaves` swaps the cave it is attached to with an adjacent cave.
-  z.strictObject({ verb: z.literal("HelmAttacks"), code: z.string().min(1), ...when }),
+  z.strictObject({ verb: z.literal("HelmAttacks"), code: z.string().min(1), surgeIfNone: z.literal(true).optional(), ...when }),
   z.strictObject({ verb: z.literal("AttachToCave"), ...when }),
   z.strictObject({ verb: z.literal("SwapCaves"), ...when }),
   z.strictObject({ verb: z.literal("MovePlayerToken"), to: z.enum(["connected", "adjacent", "within2"]), ...when }),

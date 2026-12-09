@@ -8,8 +8,8 @@ const HOLD = "whileSourceInPlay";
 const stat = (name: string, target: "self" | "table" = "self"): Instruction => ({ verb: "ModifyStat", stat: name as never, amount: 1, until: HOLD, target });
 
 export const HELM_RECORDS: readonly Effect[] = [
-  // Side A (Stalking). A:1: immune to player card effects and cannot be engaged.
-  { id: `${HELM}:constant:1`, cardCode: HELM, lines: [`${HELM}:A:1`], timing: "constant", instructions: [stat("immuneToPlayerCards"), stat("cannotBeEngaged")] },
+  // Side A (Stalking). A:1: immune to player card effects and cannot be engaged. The shadow cards dealt to him (a Radiant Caverns) stay on him until an attack of his uses them: the end of the combat phase keeps them (`keepShadowCards`, rr.step-6-11).
+  { id: `${HELM}:constant:1`, cardCode: HELM, lines: [`${HELM}:A:1`], timing: "constant", instructions: [stat("immuneToPlayerCards"), stat("cannotBeEngaged"), stat("keepShadowCards")] },
   // A:2 Forced, at the end of the combat phase (before the shadow cards of the phase are discarded, rr.step-6-11): Helm moves 1 cave toward the nearest player, if able, then makes an immediate attack against each player at his cave, in player order, each dealt a shadow card of its own.
   {
     id: `${HELM}:forced:1`,
@@ -22,7 +22,7 @@ export const HELM_RECORDS: readonly Effect[] = [
   },
 
   // Side B (Summoned). B:1: immune, cannot leave the staging area (except by being destroyed), considered engaged with each player (no Threat in the staging area, every player may attack him); he is dealt an additional shadow card when he attacks.
-  { id: `${HELM}:constant:3`, cardCode: HELM, lines: [`${HELM}:B:1`], timing: "constant", instructions: [stat("immuneToPlayerCards"), stat("cannotLeaveStaging"), stat("engagedWithAll"), stat("noThreatContribution"), stat("attackableByAny")] },
+  { id: `${HELM}:constant:3`, cardCode: HELM, lines: [`${HELM}:B:1`], timing: "constant", instructions: [stat("immuneToPlayerCards"), stat("cannotLeaveStaging"), stat("engagedWithAll"), stat("noThreatContribution"), stat("attackableByAny"), stat("keepShadowCards")] },
   { id: `${HELM}:forced:2`, cardCode: HELM, lines: [`${HELM}:B:1`], timing: "forced", trigger: "attacks", instructions: [{ verb: "DealShadow", additional: true }] },
   // B:2 Forced: when he is dealt a Dunland enemy as a shadow card, its shadow effect is canceled (it stays on him as a shadow card) and he is dealt another shadow card.
   {

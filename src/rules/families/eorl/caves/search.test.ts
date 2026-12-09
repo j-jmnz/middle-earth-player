@@ -4,7 +4,7 @@ import { openCaves, runRecordSettled } from "../../../../../test/harness/caves/c
 import { idOf } from "../../../../../test/harness/scene-kit.ts";
 
 // Rules: alep.search-this-cave, alep.clues, rr.reveal; ledger lines 304142:B:3, 304143:A:1 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Clues and the Clue deck).
-const SEARCH = [{ verb: "SearchThisCave" }, { verb: "CompleteSearch" }] as never;
+const SEARCH = [{ verb: "SearchThisCave" }] as never;
 const damageOf = (state: ReturnType<typeof openCaves>["state"], code: string): number => state.cards[idOf(state, code)]?.damage ?? 0;
 
 describe("SearchThisCave", () => {

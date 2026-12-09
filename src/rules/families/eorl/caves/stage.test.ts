@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
 
 import { choose, openCaves, optionsOf, runRecordSettled } from "../../../../../test/harness/caves/caves-kit.ts";
-import { idOf, legalIntents, run, send } from "../../../../../test/harness/scene-kit.ts";
+import { idOf, legalIntents, send } from "../../../../../test/harness/scene-kit.ts";
 import { syncConstants } from "../../../interpret/constants.ts";
 import { settle } from "../../../engine/machine.ts";
+import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
+import { placeQuestProgress } from "../../../quest/quest.ts";
 
 // Rules: rr.replacement-effects, rr.first-player, alep.caves-movement, alep.search-this-cave, rr.quest-advancement; ledger lines 304142:B:1 to B:3, 304143:A:1, 304143:B:1, 304143:B:2 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, The Caves Map, Progress).
 const settled = (layout: Record<string, unknown>) => {
   const table = openCaves({ deck: ["304113", "304113"], ...layout });
   return { table, state: settle({ ...syncConstants(table.state, table.ctx), window: null, mode: "stopped" }, table.ctx, []) };
 };
-const place = (table: ReturnType<typeof openCaves>, state: ScenarioState, amount: number): ScenarioState => run(table, state, { verb: "PlaceProgressOn", amount, target: "self" } as never, { sourceId: idOf(state, "304142") });
+// Progress of a successful quest (a framework step, not a card effect: the stage's `noEffectProgress` bars only the card effects).
+const place = (table: ReturnType<typeof openCaves>, state: ScenarioState, amount: number): ScenarioState => {
+  const steps: EngineStep[] = [];
+  return settle({ ...placeQuestProgress(state, amount, table.cards, steps, () => false), window: null, mode: "stopped" }, table.ctx, steps);
+};
 const progress = (state: ScenarioState, code: string): number => state.cards[idOf(state, code)]?.progress ?? 0;
 
 describe("stage 1B progress", () => {
@@ -43,7 +49,7 @@ describe("stage 1B progress", () => {
 describe("stage 2B progress", () => {
   it("is distributed among any caves, tokens or not", () => {
     const { table, state } = settled({ stage: "304143", caves: { at: ["304135"] } });
-    const open = run(table, state, { verb: "PlaceProgressOn", amount: 1, target: "self" } as never, { sourceId: idOf(state, "304143") });
+    const open = place(table, state, 1);
     expect(optionsOf(open)).toHaveLength(12);
     const done = choose(table, open, idOf(state, "304141"));
     expect(progress(done, "304141")).toBe(1);
@@ -76,7 +82,7 @@ describe("stage 1B advance and stage 2A", () => {
   it("advances to stage 2 when a search leaves exactly 1 undamaged cave, and the Horn is attached to it", () => {
     const damaged = Array.from({ length: 12 }, (_, at) => String(304130 + at)).filter((code) => code !== "304139" && code !== "304141");
     const { table, state } = settled({ setAside: ["304111"], caves: { at: ["304130"], damage: damaged, clues: { "304130": "304124" } } });
-    const done = runRecordSettled(table, [{ verb: "SearchThisCave" }, { verb: "CompleteSearch" }] as never, { state });
+    const done = runRecordSettled(table, [{ verb: "SearchThisCave" }] as never, { state });
     expect(done.questStage != null ? done.cards[done.questStage]?.code : null).toBe("304143");
     const horn = done.cards[idOf(done, "304111")];
     expect([horn?.zone, horn?.host, done.caves?.horn]).toEqual(["under", idOf(done, "304141"), idOf(done, "304141")]);

@@ -37,7 +37,7 @@ function fear(code: string): Effect {
   return { id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:A:1`], timing: "whenRevealed", instructions: [FEAR_DAMAGE, { verb: "MoveHelm", to: "nearest" }] };
 }
 function echoes(code: string): Effect {
-  return { id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:A:1`], timing: "whenRevealed", instructions: [{ verb: "MoveHelm", to: "nearest" }, { verb: "HelmAttacks", code: HELM }, { verb: "GainSurge", when: { kind: "cave", where: "helmAtPlayer", is: false } }] };
+  return { id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:A:1`], timing: "whenRevealed", instructions: [{ verb: "MoveHelm", to: "nearest" }, { verb: "HelmAttacks", code: HELM, surgeIfNone: true }] };
 }
 
 export const KIT_RECORDS: readonly Effect[] = [
@@ -45,7 +45,7 @@ export const KIT_RECORDS: readonly Effect[] = [
   { id: "304113:forced:1", cardCode: "304113", lines: ["304113:A:1"], timing: "forced", trigger: "playerMoved", condition: { kind: "sourceIn", zone: "staging" }, limit: "oncePerRound", instructions: [{ verb: "AttackFromStaging", target: "self", who: "eventSeat" }] },
   // 304114 Small Stream. Travel: each player discards a card at random. Travel Action from the victory display: a player at a Stream cave removes it from the game to move to an adjacent cave. Shadow: +1 Attack; no move this round, another shadow card.
   { id: "304114:travel:1", cardCode: "304114", lines: ["304114:A:1"], timing: "travel", instructions: [{ verb: "DiscardRandomFromHand", amount: 1, who: "eachSeat" }] },
-  { id: "304114:action:1", cardCode: "304114", lines: ["304114:A:2"], timing: "action", fromVictory: true, condition: { kind: "all", conditions: [{ kind: "phase", is: "Travel" }, { kind: "cave", where: "atStream" }] } as never, instructions: [{ verb: "MovePlayerToken", to: "adjacent" }, { verb: "RemoveSourceFromGame" }] },
+  { id: "304114:action:1", cardCode: "304114", lines: ["304114:A:2"], timing: "action", fromVictory: true, condition: { kind: "all", conditions: [{ kind: "phase", is: "Travel" }, { kind: "cave", where: "atStream" }, { kind: "cave", where: "canMoveAdjacent" }] } as never, instructions: [{ verb: "MovePlayerToken", to: "adjacent" }, { verb: "RemoveSourceFromGame" }] },
   { id: "304114:shadow:1", cardCode: "304114", lines: ["304114:A:3"], timing: SHADOW_BLOCK, instructions: [ATTACKER_PLUS(1), { verb: "DealShadow", additional: true, when: NOT_MOVED }] },
   // 304115 Wonders of Aglarond. Forced: after it leaves play, 4 progress on a cave with no player token and an encounter card is revealed. Shadow: Helm moves a cave toward the nearest player or the defending player raises their threat by 2.
   { id: "304115:forced:1", cardCode: "304115", lines: ["304115:A:1"], timing: "forced", trigger: "leftPlay", subject: "self", instructions: [{ verb: "PlaceProgressOnCave", amount: 4 }, { verb: "RevealEncounter", who: "firstPlayer" }] },
@@ -55,8 +55,8 @@ export const KIT_RECORDS: readonly Effect[] = [
   { id: "304116:forced:1", cardCode: "304116", lines: ["304116:A:2"], timing: "forced", trigger: "leftPlay", subject: "self", condition: { kind: "cave", where: "helmAtPlayer" }, instructions: [{ verb: "MoveHelm", to: "nextPlayer" }] },
   { id: "304116:shadow:1", cardCode: "304116", lines: ["304116:A:3"], timing: SHADOW_BLOCK, instructions: [{ verb: "ImmediateAttack", afterThis: true, when: NOT_MOVED }] },
   // 304117 Guard the Entrance! When Revealed: each player raises their threat by the number of caves connected to their cave. Shadow: discard a resource from each of your heroes.
-  { id: "304117:whenRevealed:1", cardCode: "304117", lines: ["304117:A:1"], timing: "whenRevealed", instructions: [{ verb: "RaiseThreat", amount: { connectedCaves: true }, who: "eachSeat" }] },
-  { id: "304117:shadow:1", cardCode: "304117", lines: ["304117:A:2"], timing: SHADOW_BLOCK, instructions: [{ verb: "DiscardResources", amount: 1, target: "self" }] },
+  { id: "304117:whenRevealed:1", cardCode: "304117", lines: ["304117:A:1"], timing: "whenRevealed", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "RaiseThreat", amount: { connectedCaves: true }, who: "actor" }] }] },
+  { id: "304117:shadow:1", cardCode: "304117", lines: ["304117:A:2"], timing: SHADOW_BLOCK, instructions: [{ verb: "Each", pick: { type: "hero", control: "you" }, instructions: [{ verb: "DiscardResources", amount: 1, target: "picked" }] }] },
   ...shade("304118"),
   ...shade("304119"),
   ...shade("304120"),
@@ -71,5 +71,5 @@ export const KIT_RECORDS: readonly Effect[] = [
   // 304129 Twisting Paths. When Revealed: attached faceup to a cave; it counts as an attachment with a Travel Action: a player at the cave discards it to swap the cave with an adjacent cave. Shadow: resolve its When Revealed.
   { id: "304129:whenRevealed:1", cardCode: "304129", lines: ["304129:A:2"], timing: "whenRevealed", instructions: [{ verb: "AttachToCave" }] },
   { id: "304129:action:1", cardCode: "304129", lines: ["304129:A:2"], timing: "action", cost: { kind: "discardSelf" }, condition: { kind: "all", conditions: [{ kind: "phase", is: "Travel" }, { kind: "cave", where: "atSource" }] } as never, instructions: [{ verb: "SwapCaves" }] },
-  { id: "304129:shadow:1", cardCode: "304129", lines: ["304129:A:3"], timing: SHADOW_BLOCK, instructions: [{ verb: "ResolveWhenRevealed" }] },
+  { id: "304129:shadow:1", cardCode: "304129", lines: ["304129:A:3"], timing: SHADOW_BLOCK, instructions: [{ verb: "ResolveWhenRevealed", card: "self" }] },
 ];

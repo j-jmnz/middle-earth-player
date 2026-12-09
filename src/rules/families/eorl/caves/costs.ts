@@ -4,7 +4,7 @@ import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts
 import { currentCause, ruleCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { printedOf } from "../../../core/printed.ts";
-import { type ScenarioState } from "../../../core/state.ts";
+import { livingSeats, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { characters } from "../../../combat/combat.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
@@ -14,7 +14,7 @@ import type { Focus } from "../../index.ts";
 type Cards = ReduceContext["cards"];
 
 /** The allies and attachments the seat controls in play (not the heroes), in the order of the cards. */
-function ownedCards(state: ScenarioState, seat: number, cards: Cards): string[] {
+export function ownedCards(state: ScenarioState, seat: number, cards: Cards): string[] {
   return Object.values(state.cards)
     .filter((card) => card.controller === seat && (card.zone === "play" || card.zone === "attached") && ["ally", "attachment"].includes(printedOf(cards, card.code).type))
     .map((card) => card.id);
@@ -99,4 +99,9 @@ export function discardOneAttachmentEach(state: ScenarioState, instruction: Inst
     chosen = undefined;
   }
   return next;
+}
+
+/** Whether this instruction of a Travel line is Small Stream's cost ("each player must discard a card at random from their hand to travel here", 304114:A:1) and a player in the game has no card to discard: the players cannot pay it (rr.travel, rr.cost). */
+export function streamTravelUnpayable(state: ScenarioState, instruction: Instruction): boolean {
+  return instruction.verb === "DiscardRandomFromHand" && instruction.who === "eachSeat" && livingSeats(state).some((seat) => (state.seats[seat]?.hand.length ?? 0) === 0);
 }

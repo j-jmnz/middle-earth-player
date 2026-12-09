@@ -118,7 +118,7 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("discardShift"), steps: z.number().int() }),
   // Some hero the actor controls gained resources from player card effects this round (`is` true), or none did (`is` false; Salvaged Supplies, 304105:A:1, eorl/havens/gains.ts): an effect that added them or moved them to the hero counts, the resource phase's collection does not.
   z.strictObject({ kind: z.literal("resourcesGained"), is: z.boolean() }),
-  z.strictObject({ kind: z.literal("cave"), where: z.enum(["atSource", "oneUndamaged", "helmAtPlayer", "allAtUndamaged", "atStream", "helmHere", "helmNear", "helmCanStep", "canSearch", "progressHere", "canMove", "moved", "engagedUnmoved"]), atLeast: z.number().int().positive().optional(), is: z.boolean().optional() }),
+  z.strictObject({ kind: z.literal("cave"), where: z.enum(["atSource", "oneUndamaged", "helmAtPlayer", "allAtUndamaged", "atStream", "helmHere", "helmNear", "helmCanStep", "canSearch", "progressHere", "canMove", "canMoveAdjacent", "canMoveWithin2", "searchOrMove2", "hasCostly", "moved", "engagedUnmoved", "attackerEngaged"]), atLeast: z.number().int().positive().optional(), is: z.boolean().optional() }),
   // A card with this code is in the victory display (`is`) or is not.
   z.strictObject({ kind: z.literal("inVictory"), code: z.string().min(1), is: z.boolean() }),
   // The victory display holds a copy (a card with the same title) of the source, the card the answered event is about, the last
