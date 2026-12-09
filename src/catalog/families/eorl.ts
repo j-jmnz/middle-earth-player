@@ -123,6 +123,13 @@ const VERBS = [
   z.strictObject({ verb: z.literal("CannotEnterPlay"), ...when }),
   z.strictObject({ verb: z.literal("LimitHandPlays"), cardTypes: z.array(z.enum(["ally", "attachment", "event"])).min(1), max: z.number().int().min(0), ...when }),
   z.strictObject({ verb: z.literal("ShiftInDiscard"), steps: z.number().int().refine((steps) => steps !== 0), ...when }),
+  // The player cards of Mustering of the Rohirrim (docs/brief.md, Mustering of the Rohirrim player card readings; eorl/muster/). `PrintedSphere`, a marker of a constant on a double-sided hero (Osbera, 305145:A:1 and B:1): while the record holds, the card's printed
+  // resource icon is this one, so the side it shows decides what it pays for and which sphere filters it fits (alep.faq-305145). `FlipWhenUnengaged`, a marker of a constant (305145:B:1): the settle sweep flips the source card when the player who controls it has no enemy engaged with them.
+  // `TakeAttachmentFromCollection` (305154:A:2): "search your collection for an attachment. If no copy of that attachment was in your deck during setup, add it to your hand": the actor chooses an attachment of the collection (every deck-legal attachment the game knows; the app tracks no collection);
+  // it is added to their hand only when the title was in their own deck or opening hand at setup (the table keeps them, `setupDecks`), and nothing else happens to a title that was.
+  z.strictObject({ verb: z.literal("PrintedSphere"), sphere: z.enum(["leadership", "tactics", "spirit", "lore"]), ...when }),
+  z.strictObject({ verb: z.literal("FlipWhenUnengaged"), ...when }),
+  verbFlags(z.strictObject({ verb: z.literal("TakeAttachmentFromCollection"), ...when }), { collection: "attachment" }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -132,7 +139,8 @@ const VERBS = [
 // `enteredPlayArea`: a card entered a player's play area, by entering play or by a change of control; the seat is that player ("After an Eagle ally enters a player's play area", 302038:A:2; the word "play area", not "play", docs/brief.md, Fire on the Eastemnet player card readings).
 // `undefendedDamaged`: a character took combat damage from an undefended attack (the damage was above 0); the subject is the character, the other card the attacking enemy ("After an undefended attack damages a hero you control", 303079:A:1; eorl/bree/undefended.ts).
 // The Glittering Caves: `caveSearched`, a player searched a cave and its clue was staged (eorl/caves/search.ts; the first stage hears it). (eorl/caves/move.ts): `playerMoved`, a player's token moved to another cave (the seat is that player, the subject the cave it reached); `movedToCave`, the same event heard by the cave card that was reached ("After you move to Fork", the subject).
-const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay", "enteredPlayArea", "undefendedDamaged", "playerMoved", "movedToCave", "caveSearched"] as const;
+// Mustering of the Rohirrim: `heroPoolSpent`, resources from a hero's pool were spent for anything but paying to play a card (an ability's cost, a spent resource of an effect); the subject is the hero, the seat its controller ("After you spend any resources from attached hero's pool for a purpose other than paying to play a card", 305152:A:2; costs/pay.ts noteSpent).
+const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay", "enteredPlayArea", "undefendedDamaged", "playerMoved", "movedToCave", "caveSearched", "heroPoolSpent"] as const;
 
 const FLAGS = [
   // On the objective Erelas Beacon (300059:A:2): the card the beacon's verbs and the loss check find, so the core names no card code (eorl/beacon-held.ts).
@@ -208,6 +216,8 @@ const FLAGS = [
   "sentinelBarOtherCaves",
   // On a hero until the end of the round: a player card's effect added resources to its pool, or moved them to it, this round (eorl/havens/gains.ts, noted only in a game with a record that reads it; read by the condition `playerCardGains`, Salvaged Supplies, 304105:A:1).
   "resourceGained",
+  // On a seat for the rest of the game: a Rowan gave the first player token to this player, who cannot be chosen again (305144:A:3; read by the pick filter `tokenTarget`, wilderland/seat-pick.ts).
+  "tokenChosen",
   "shadowCanceled",
 ] as const;
 

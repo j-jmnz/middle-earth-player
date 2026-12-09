@@ -30,6 +30,8 @@ const READ_AS_DATA: Record<string, string> = {
   ReduceFirstOnOtherHost: "src/rules/families/eorl/bree/discount.ts",
   CannotEnterPlay: "src/rules/families/eorl/havens/plays.ts",
   LimitHandPlays: "src/rules/families/eorl/havens/plays.ts",
+  PrintedSphere: "src/rules/families/costs/pay.ts",
+  FlipWhenUnengaged: "src/rules/families/eorl/muster/flip.ts",
 };
 
 // Verbs a runner answers that the core schema (src/catalog/effect-schema-verbs.ts) declares, not a family.

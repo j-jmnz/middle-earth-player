@@ -40,6 +40,7 @@ import { cavesXChoice } from "../words/scenarios/caves.ts";
 import { archerySheet, defenseSheet, extraDefender, playerAttackSheet } from "./combat-sheets.ts";
 import { cancelRequest, cancelSheet, triggerRequest } from "./pay.ts";
 import { responseSheet } from "./bar-sheets.ts";
+import { sideChoiceNote } from "../words/eorl.ts";
 import { keepChooseNote } from "../words/keep-or-discard.ts";
 import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
@@ -306,7 +307,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         const asker = askerId ? effectById(ctx, askerId) : undefined;
         const chosen = asksChoose(written);
         const trials = trialsChoice(choose, game);
-        const ask = chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? "Choose one.";
+        const ask = chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? sideChoiceNote(choose, source ? names.card(source) : null) ?? "Choose one.";
         return {
           ...base,
           note: [`${ask}${/^Player \d+[:,] /.test(ask) ? "" : who}`, chosen?.bare ? null : lineOf(asker ?? effect, names)].filter((part) => part != null).join(" "),

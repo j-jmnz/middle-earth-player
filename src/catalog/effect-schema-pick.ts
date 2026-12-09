@@ -454,6 +454,8 @@ export const pickSchema = z.strictObject({
   printedCost: z.enum(["lowest", "highest"]).optional(),
   // Among the ready characters the card's controller controls, the one with the highest current `defense` or `willpower`; cards that tie all match (301024:A:2, 301032:A:1, 301034:A:1).
   mostStat: z.enum(["defense", "willpower"]).optional(),
+  // With `type: player`: a player who can take the first player token from Rowan (305144:A:3): not the one who holds it, and not one a Rowan chose before (the seat flag `tokenChosen`). Read by src/rules/families/wilderland/seat-pick.ts.
+  tokenTarget: z.literal(true).optional(),
 });
 
 export type PickSpec = z.infer<typeof pickSchema>;

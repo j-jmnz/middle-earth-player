@@ -48,6 +48,9 @@ import { CAVES_VERBS, runCaves } from "./caves/index.ts";
 import { havenCondition } from "./havens/condition.ts";
 import { HAVENS_VERBS, runHavens } from "./havens/index.ts";
 import { havenPlayBarred, havenPlayRefusal } from "./havens/plays.ts";
+import { musterAmount } from "./muster/amount.ts";
+import { flipUnengaged } from "./muster/flip.ts";
+import { MUSTER_VERBS, runMuster } from "./muster/index.ts";
 
 // The damage of the attack in progress: the characters it hurt are announced, then the effect an `AfterAttack` with `onDamage` left runs before anyone answers the damage.
 const damagedHooks: NonNullable<CombatHooks["damaged"]> = (before, after, ctx, steps) => afterDamageEffect(before, undefendedDamaged(before, after, ctx, steps), ctx, steps);
@@ -113,19 +116,19 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "PickOther":
       return pickOther(state, focus);
     default:
-      return runCaves(state, instruction, focus, ctx, steps) ?? runHavens(state, instruction, focus);
+      return runCaves(state, instruction, focus, ctx, steps) ?? runHavens(state, instruction, focus) ?? runMuster(state, instruction, focus, ctx);
   }
 }
 
 /** The settle hook: the sweeps and notes of the family's cards, each stopping at its own first check in a game that deals none of them. */
 function settleBefore(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const swept = clueSweep(mountSweep(orphanPiles(vastResponse(flipFullReclaim(state, steps), ctx, steps), ctx, steps), ctx, steps), ctx, steps);
-  return steedsVerdict(steedsSweep(swept, ctx), ctx);
+  return flipUnengaged(steedsVerdict(steedsSweep(swept, ctx), ctx), ctx);
 }
 
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther", ...CAVES_VERBS, ...HAVENS_VERBS],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther", ...CAVES_VERBS, ...HAVENS_VERBS, ...MUSTER_VERBS],
   run,
   settle: { before: settleBefore },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx) || ridgeTravelUnpayable(state, instruction, ctx, locationId) || streamTravelUnpayable(state, instruction), forced: nonVastTravel, second: takesSecondSlot },
@@ -135,5 +138,5 @@ export const manifest: RulesFamily = {
   play: havenPlayBarred,
   playReason: havenPlayRefusal,
   pick: (state, id, spec, at, ctx) => eorlPick(state, id, spec, ctx, at.seat, at.sourceId),
-  amount: (state, amount, scope, ctx) => lootAmount(state, amount, scope, ctx) ?? steedsAmount(state, amount, scope) ?? frostbiteAmount(state, amount, ctx) ?? cavesAmount(state, amount, scope, ctx),
+  amount: (state, amount, scope, ctx) => lootAmount(state, amount, scope, ctx) ?? steedsAmount(state, amount, scope) ?? frostbiteAmount(state, amount, ctx) ?? cavesAmount(state, amount, scope, ctx) ?? musterAmount(state, amount, scope, ctx),
 };

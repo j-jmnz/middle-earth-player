@@ -26,7 +26,7 @@ const ENGINE_ASKING = [
   "RacingTest",
   "RaiseThreatToAttach", "ReleaseStagedHero", "RemoveCommittedToDiscardedCost", "RemoveProgressAmong", "RemoveWillpowerFromQuest", "ResolveBurn", "ResolveDiscover", "ResolveGrapple",
   "RevealChosenFromDiscard", "RiddleStep", "SearchAflame", "SearchNemesis", "SearchQuestDeck", "SearchShips", "ShuffleHighestCostIntoDeck", "ShuffleIntoPlayerDeck",
-  "ShuffleOutOfPlayIntoEncounterDeck", "SpreadHeroResources", "SplitProgress", "StageLooked", "SwapHero", "TakeCardFromCollection", "TakeFromUnderPicked", "TakeObjectiveAlly", "TakeObjectiveHero", "TradeDamageForResources",
+  "ShuffleOutOfPlayIntoEncounterDeck", "SpreadHeroResources", "SplitProgress", "StageLooked", "SwapHero", "TakeAttachmentFromCollection", "TakeCardFromCollection", "TakeFromUnderPicked", "TakeObjectiveAlly", "TakeObjectiveHero", "TradeDamageForResources",
   "TradeDamageForThreat", "TradeShipDamage", "TriggerLost",
   "PickOutOfPlayEnemy", "ResolveGrappleEach", "SwitchActiveLocation", "ExhaustMountOrHero", "PlaceVastProgress"
 ] as const satisfies readonly Instruction["verb"][];

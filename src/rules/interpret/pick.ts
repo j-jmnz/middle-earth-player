@@ -13,7 +13,7 @@ import { countsAsAttachment, hasTrait } from "./conditions.ts";
 import { hungOnEncounter } from "../families/objectives/pick.ts";
 import { attachmentsPickMatches } from "../families/attachments/pick.ts";
 import { costsPickMatches, highestCost } from "../families/costs/pick.ts";
-import { spheresOf } from "../families/costs/pay.ts";
+import { shownSphere, spheresOf } from "../families/costs/pay.ts";
 import { attackPickMatches } from "../families/attack/pick.ts";
 import { miscPickMatches } from "../families/misc/pick.ts";
 import { questCardPool } from "../families/quest/quest-card.ts";
@@ -248,7 +248,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   const spheres = spec.sphere || spec.spheres || spec.nonNeutral || spec.exceptSphere ? spheresOf(state, id, printed.sphere, ctx) : [];
   if (spec.sphere && !spheres.includes(spec.sphere)) return false;
   if (spec.spheres && !spheres.some((sphere) => spec.spheres?.includes(sphere))) return false;
-  if (spec.printedIcon && !(printed.type === "hero" && printed.sphere === spec.printedIcon)) return false;
+  if (spec.printedIcon && !(printed.type === "hero" && printed.sphere != null && shownSphere(state, id, printed.sphere, ctx) === spec.printedIcon)) return false;
   if (spec.nonNeutral && !spheres.some((sphere) => sphere !== "neutral")) return false;
   if (spec.exceptSphere && spheres.some((sphere) => [spec.exceptSphere].flat().includes(sphere))) return false;
   if (spec.cardType && printed.type !== spec.cardType) return false;

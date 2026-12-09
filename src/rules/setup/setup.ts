@@ -6,6 +6,7 @@ import { ruleCause } from "../core/cause.ts";
 import { threatCostCut } from "../families/costs/stats.ts";
 import type { EngineStep } from "../core/intents.ts";
 import { recordStartingThreat } from "../families/quest/threat.ts";
+import { recordSetupDecks } from "../families/eorl/muster/collection.ts";
 import { questStageStart } from "../families/quest/setup.ts";
 import { pushCardEffects } from "../interpret/effect-frames.ts";
 import { timeOnReveal } from "../families/angmar/time.ts";
@@ -192,6 +193,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
   state = stampRoutes(state, ctx.cards, corsairTrait(ctx.effects, input.definition.modeCard?.code));
   // The starting threat level, for a card that reduces threat back to it (04053:A:2).
   state = recordStartingThreat(state, ctx);
+  state = recordSetupDecks(state, ctx);
   // The raises of Setup step 7 come after the initial threat level is recorded.
   for (let index = 0; index < input.seatCount; index += 1) {
     const raise = input.seats[index]?.threatRaise ?? 0;

@@ -57,6 +57,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   progressToQuest: " (progress that a card effect would place on this location goes on the current quest instead, and it is never explored)",
   advancesWhenFreed: " (a stage with no progress and no quest points advances at once when nothing holds it back, with no progress needed)",
   assault: " (Assault: questing and player cards place no progress on this stage; a failed quest raises no threat and deals the shortfall as damage to Minas Tirith; a destroyed enemy's total Threat is kept for the progress its destruction places)",
+  tokenChosen: " (the player was chosen to take the first player token by a card of this kind: the mark lasts the whole game and bars a second choice)",
   // The Clue objectives of The Aldburg Plot (src/rules/families/eorl/clue-flip.ts, clue-sweep.ts, single-pool.ts).
   flipsClue: " (when the card would be explored or defeated it does not leave play: it flips over in place with its progress and damage cleared, keeps its attachments, goes to no discard pile and no victory display, the explored or defeated events are still heard, and its side B is revealed as soon as nothing is resolving)",
   attachesClue: " (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area)",

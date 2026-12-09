@@ -10,7 +10,7 @@ import { destroyCard, placeDamage, raiseThreat } from "../core/keywords.ts";
 import { deckPlayHero, markDeckPlay } from "./deck-play.ts";
 import { hasResourceMatch, heroPays, validatePayments } from "./payments.ts";
 import { distinctHeroesReason } from "./cost-rules.ts";
-import { allyPools, noteSpent } from "../families/costs/pay.ts";
+import { allyPools, noteSpent, noteSpentToPlay } from "../families/costs/pay.ts";
 import { noChangeReason } from "./potential.ts";
 import { addToVictory, victoryFull } from "../families/sidequests/victory.ts";
 import { eventPlayReason } from "../families/costs/play.ts";
@@ -272,7 +272,7 @@ export function payUsage(
           if (permission) next = markDeckPlay(next, permission);
           next = moveCard(next, sourceId, { zone: "hand", seat: source.controller });
         }
-        next = noteSpent(spend(next, payments), payments, ctx);
+        next = noteSpentToPlay(spend(next, payments), payments, ctx);
         break;
       case "resources":
         next = noteSpent(spend(next, payments), payments, ctx);

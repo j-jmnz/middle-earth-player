@@ -24,6 +24,8 @@ export function eorlPickWords(instruction: Instruction): { verb: string; prompt:
   if (instruction.verb === "ExhaustMountOrHero") return { verb: "Exhaust", prompt: "Choose a Mount attachment or a hero you control to exhaust to travel here." };
   if (instruction.verb === "PlaceVastProgress") return { verb: "Place", prompt: `Choose a vast location to place ${instruction.amount} progress token${instruction.amount === 1 ? "" : "s"} on.` };
   if (instruction.verb === "TakeAllyFromCollection") return { verb: "Take", prompt: `Choose a ${instruction.trait} ally from your collection to add to your hand.${instruction.reduceCost == null ? "" : ` It costs ${instruction.reduceCost} less to play in the first round.`}` };
+  // Without My Hat (305154:A:2): the title that was in the player's deck at Setup goes nowhere, so the player is told what the pick leads to.
+  if (instruction.verb === "TakeAttachmentFromCollection") return { verb: "Search", prompt: "Choose an attachment from your collection. If no copy of it was in your deck during setup, it is added to your hand; if one was, nothing is added." };
   return null;
 }
 
@@ -42,6 +44,8 @@ export function eorlWords(instruction: Instruction): string | null {
   switch (instruction.verb) {
     case "TakeAllyFromCollection":
       return `take a ${instruction.trait} ally from your collection into your hand${instruction.reduceCost == null ? "" : `, costing ${instruction.reduceCost} less in the first round`}`;
+    case "TakeAttachmentFromCollection":
+      return "search your collection for an attachment; add it to your hand if no copy of it was in your deck during setup";
     case "GrantNextSecrecy":
       return `the next card you play this phase gains Secrecy ${instruction.amount}`;
     case "TravelAsSecond":
@@ -79,9 +83,21 @@ function breeBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optio
   return `Pay 1 resource from ${hero} to lower your threat by 3`;
 }
 
+type ChooseInstruction = Extract<Instruction, { verb: "Choose" }>;
+
+// Osbera's choice of the side she enters play on (305145, alep.faq-305145): the options "front" and "back", each a FlipCard.
+function isSideChoice(choose: ChooseInstruction): boolean {
+  return choose.options.length === 2 && choose.options[0]?.id === "front" && choose.options[1]?.id === "back" && choose.options.every((option) => option.instructions[0]?.verb === "FlipCard");
+}
+
+/** The sentence over the choice of the side a double-sided hero enters play on, or null for any other Choose. */
+export function sideChoiceNote(choose: ChooseInstruction, card: string | null): string | null {
+  return isSideChoice(choose) ? `Choose the side ${card ?? "this card"} starts on.` : null;
+}
+
 /** The two options of the Vast Response (alep.vast, optional by rr.triggered-ability) and of a pile card, or null when the choice is not one of them. */
 export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string, game: ScenarioState, name: (id: string) => string, codeName: (code: string) => string): string | null {
-  const loot = lootBranchWords(choose, optionId, game, name) ?? breeBranchWords(choose, optionId, game, name) ?? havensBranchWords(choose, optionId);
+  const loot = lootBranchWords(choose, optionId, game, name) ?? breeBranchWords(choose, optionId, game, name) ?? havensBranchWords(choose, optionId) ?? sideBranchWords(choose, optionId) ?? ponyBranchWords(choose, optionId);
   if (loot) return loot;
   // There and Back Again (301005:A:2): the copy comes from the hand or from the discard pile.
   const source = choose.options.find((option) => option.id === optionId)?.instructions[0];
@@ -127,10 +143,31 @@ export function eorlPickSentence(pick: Extract<Instruction, { verb: "Pick" }>, n
     return { verb: "Put into play", prompt: `Choose the ${trait}${pick.pick.cardType ?? "card"}${cost} right above or below this card in your discard pile to put into play.` };
   }
   if (pick.pick.type === "character" && pick.pick.control === "you" && pick.pick.damaged === true && next?.verb === "Heal" && next.amount === 1) return { verb: "Heal", prompt: "Choose a character you control to heal 1 damage from." };
+  // Mustering of the Rohirrim (305144 to 305154): the player Rowan hands the token to, the Beorning Osbera hurts, the Scout Lie of the Land tires, the places and cards the others choose.
+  if (pick.pick.tokenTarget === true && next?.verb === "ModifyStat") return { verb: "Give", prompt: "Choose a player who is not the first player and was not chosen before to take control of the first player token." };
+  if (pick.pick.type === "character" && pick.pick.trait === "Beorning" && pick.pick.control === "you" && next?.verb === "DamageCard" && typeof next.amount === "number") return { verb: "Assign", prompt: `Choose a Beorning character you control to take ${next.amount} damage.` };
+  if (pick.pick.type === "character" && pick.pick.trait === "Scout" && pick.pick.state === "ready" && next?.verb === "Exhaust") return { verb: "Exhaust", prompt: "Choose a ready Scout character you control to exhaust." };
+  if (pick.pick.type === "location" && pick.pick.notHost === true && next?.verb === "AttachSourceTo") return { verb: "Attach", prompt: "Choose a location other than the one this card is attached to, to attach this card to." };
+  if (pick.pick.from === "discard" && pick.pick.looked === true && next?.verb === "MoveCard" && next.to === "hand") return { verb: "Add", prompt: "Choose a card discarded by this effect to add to your hand." };
+  if (pick.pick.type === "card" && pick.pick.trait === "Beorning" && pick.pick.from === "discard" && next?.verb === "PutIntoPlay") return { verb: "Put into play", prompt: "Choose a Beorning ally in your discard pile to put into play." };
+  if (pick.pick.type === "hero" && pick.pick.trait === "Beorning" && next?.verb === "AddResources" && typeof next.amount === "object") return { verb: "Add", prompt: "Choose a Beorning hero to gain 1 resource for each damage on the ally that left play, at most its hit points." };
   return null;
 }
 
 // Wandering Spirit (304107:A:2) and Legacy of Gondolin (304110:A:3): how far the Spirit moves in the discard pile, whether it pays to put the ally beside it into play, and the draw row.
+function sideBranchWords(choose: ChooseInstruction, optionId: string): string | null {
+  if (!isSideChoice(choose)) return null;
+  return optionId === "front" ? "Enter play on side A (Lore): lowers staging Threat" : "Enter play on side B (Tactics): no Restricted";
+}
+
+// Beorning Pony (305149:A:2): the row that pays a Tactics resource to add one of the discarded cards to the hand.
+function ponyBranchWords(choose: ChooseInstruction, optionId: string): string | null {
+  const instructions = choose.options.find((option) => option.id === optionId)?.instructions ?? [];
+  const pays = instructions.find((instruction) => instruction.verb === "SpendResources");
+  if (pays?.verb !== "SpendResources" || !instructions.some((instruction) => instruction.verb === "MoveCard" && instruction.to === "hand" && instruction.from?.includes("discard"))) return null;
+  return `Spend ${pays.amount} ${pays.sphere ? `${pays.sphere[0]?.toUpperCase()}${pays.sphere.slice(1)} ` : ""}resource: add a discarded card to hand`;
+}
+
 /** The row of a branch of Wandering Spirit's two questions, or null when the choice is not one of them. */
 export function havensBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string): string | null {
   const option = choose.options.find((entry) => entry.id === optionId);

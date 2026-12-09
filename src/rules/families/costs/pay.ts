@@ -40,7 +40,12 @@ export function flagIcons(state: ScenarioState, id: string): Sphere[] {
 // (docs/brief.md, Three layers; Song of Wisdom, Narya). A payment allowance (`paysAsLeadership`) is no icon and adds none.
 export function spheresOf(state: ScenarioState, id: string, printed: Sphere | null, ctx: ReduceContext): Sphere[] {
   const gained = state.cards[id] && inPlay(state.cards[id].zone) ? [...grantedIcons(state, id, ctx), ...flagIcons(state, id)] : [];
-  return (printed == null ? gained : [printed, ...gained]).filter((sphere) => !iconLost(state, id, sphere));
+  return (printed == null ? gained : [shownSphere(state, id, printed, ctx), ...gained]).filter((sphere) => !iconLost(state, id, sphere));
+}
+
+// The sphere a card prints on the side it shows: a double-sided hero's `PrintedSphere` replaces its printed one while its record holds ("Osbera has the printed sphere of the side she is currently on", alep.faq-305145).
+export function shownSphere(state: ScenarioState, id: string, printed: Sphere, ctx: ReduceContext): Sphere {
+  return ownRules(state, id, "PrintedSphere", ctx)[0]?.sphere ?? printed;
 }
 
 const LOSABLE: ReadonlySet<Sphere> = new Set(["leadership", "lore", "spirit", "tactics"]);
@@ -136,12 +141,28 @@ export function payerOk(state: ScenarioState, payerId: string, seat: number, car
 // The cards that spent resources this round (Tighten Our Belts), and the seats that did, announced as `resourcesSpent` with the number spent in a game whose cards hear it ("After the engaged player spends any number of
 // resources", 12153:A:2). Each payment is one spend: a card played, an ability paid for, a cancel paid for.
 export function noteSpent(state: ScenarioState, payments: readonly Payment[], ctx: ReduceContext): ScenarioState {
+  return recordSpent(state, payments, ctx, true);
+}
+
+// The payment of a card's play: as noteSpent, without the `heroPoolSpent` event ("for a purpose other than paying to play a card", 305152:A:2).
+export function noteSpentToPlay(state: ScenarioState, payments: readonly Payment[], ctx: ReduceContext): ScenarioState {
+  return recordSpent(state, payments, ctx, false);
+}
+
+// Resources an effect spent from one hero's pool (SpendFromPool): only `heroPoolSpent` is announced, in a game whose cards hear it, so a game with no such card replays as before.
+export function notePoolSpent(state: ScenarioState, heroId: string, amount: number, ctx: ReduceContext): ScenarioState {
+  return amount > 0 && gameReads(state, ctx, '"trigger":"heroPoolSpent"') ? announcePoolSpent(state, [{ heroId, amount }]) : state;
+}
+
+function recordSpent(state: ScenarioState, payments: readonly Payment[], ctx: ReduceContext, announcePool: boolean): ScenarioState {
   const spent = payments.filter((payment) => payment.amount > 0);
   const ids = spent.map((payment) => payment.heroId);
   if (ids.length === 0) return state;
   const seatsHeard = gameReads(state, ctx, '"trigger":"resourcesSpent"') ? announceSpent(state, spent) : state;
   // Forage for Food (10082:A:1) hears each hero whose pool paid, once for the payment.
-  const announced = gameReads(seatsHeard, ctx, '"trigger":"heroResourcesSpent"') ? announceHeroesSpent(seatsHeard, spent) : seatsHeard;
+  const heroesHeard = gameReads(seatsHeard, ctx, '"trigger":"heroResourcesSpent"') ? announceHeroesSpent(seatsHeard, spent) : seatsHeard;
+  // Beorn's Welcome (305152:A:2) hears a hero whose pool paid for anything but playing a card (noteSpentToPlay leaves it out).
+  const announced = announcePool && gameReads(heroesHeard, ctx, '"trigger":"heroPoolSpent"') ? announcePoolSpent(heroesHeard, spent) : heroesHeard;
   if (!gameReads(announced, ctx, '"unspent":true')) return announced;
   const before = announced.spent?.round === announced.round ? announced.spent.ids : [];
   return { ...announced, spent: { round: announced.round, ids: [...new Set([...before, ...ids])] } };
@@ -165,6 +186,13 @@ function announceHeroesSpent(state: ScenarioState, spent: readonly Payment[]): S
   for (const payment of spent) byHero.set(payment.heroId, (byHero.get(payment.heroId) ?? 0) + payment.amount);
   let next = state;
   for (const [heroId, amount] of byHero) next = queueEvent(next, { trigger: "heroResourcesSpent", seat: state.cards[heroId]?.controller ?? null, cardId: heroId, amount });
+  return next;
+}
+
+// One `heroPoolSpent` event for each hero whose pool paid, with the number it spent (eorl/muster; the subject is the hero, the seat its controller).
+function announcePoolSpent(state: ScenarioState, spent: readonly Payment[]): ScenarioState {
+  let next = state;
+  for (const heroId of new Set(spent.map((payment) => payment.heroId))) next = queueEvent(next, { trigger: "heroPoolSpent", seat: state.cards[heroId]?.controller ?? null, cardId: heroId });
   return next;
 }
 

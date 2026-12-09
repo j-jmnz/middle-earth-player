@@ -36,6 +36,7 @@ import * as packM from "./M.ts";
 import * as packMG from "./MG.ts";
 import * as packMoF from "./MoF.ts";
 import * as packMotKA from "./MotKA.ts";
+import * as packMotR from "./MotR.ts";
 import * as packNiE from "./NiE.ts";
 import * as packOHaUH from "./OHaUH.ts";
 import * as packOtD from "./OtD.ts";
@@ -123,6 +124,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packMG,
   packMoF,
   packMotKA,
+  packMotR,
   packNiE,
   packOHaUH,
   packOtD,

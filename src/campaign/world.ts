@@ -140,14 +140,14 @@ function namesCollection(effects: readonly Effect[], codes: ReadonlySet<string>)
   });
 }
 
-// Whether a card among these codes has a record, at any depth, with a verb that chooses an event card from the collection (`collection: "event"`, src/catalog/verb-flags.ts).
-function namesCollectionEvents(effects: readonly Effect[], codes: ReadonlySet<string>): boolean {
-  const eventVerbs = collectionVerbs("event");
+// Whether a card among these codes has a record, at any depth, with a verb that reaches into the collection for this use (`collection: "event"` chooses an event card, `"attachment"` an attachment card; src/catalog/verb-flags.ts).
+function namesCollectionUse(effects: readonly Effect[], codes: ReadonlySet<string>, use: "event" | "attachment"): boolean {
+  const useVerbs = collectionVerbs(use);
   return effects.some((effect) => {
     if (!codes.has(effect.cardCode)) return false;
     let found = false;
     walkInstructions(effect.instructions, (instruction) => {
-      if (typeof instruction.verb === "string" && eventVerbs.has(instruction.verb)) found = true;
+      if (typeof instruction.verb === "string" && useVerbs.has(instruction.verb)) found = true;
     });
     return found;
   });
@@ -204,6 +204,12 @@ function collectionTaken(effects: readonly Effect[], codes: ReadonlySet<string>)
   return taken;
 }
 
+// The rows plus every deck-legal card of the type code the rows do not hold yet: the collection a card of that type searches (the app tracks no collection).
+function withCollection<TRun>(rows: readonly CatalogRow[], catalog: BaseSQLiteDatabase<"sync", TRun>, typeCode: string): CatalogRow[] {
+  const known = new Set(rows.map((row) => row.code));
+  return [...rows, ...catalog.select().from(cards).where(and(eq(cards.typeCode, typeCode), eq(cards.deckLegal, true))).all().filter((row) => !known.has(row.code))];
+}
+
 // Reads the rows a scenario needs from catalog.db, read-only, and builds the world. `extra` is the heroes and deck cards
 // of a loadout and the pool: the codes the screen already holds.
 export function loadWorld<TRun>(
@@ -222,13 +228,15 @@ export function loadWorld<TRun>(
   // A card that names the player's collection (Helm of Secrecy, Thorongil) needs every hero card the player may own: the app
   // tracks no collection, so that is every deck-legal hero (families/misc/collection.ts).
   // A card that chooses an event of the collection (Silent Mist) needs every deck-legal event: the app tracks no collection either.
-  const withEvents = namesCollectionEvents(effects, new Set(codes)) ? [...withTreasures, ...catalog.select().from(cards).where(and(eq(cards.typeCode, "event"), eq(cards.deckLegal, true))).all().filter((row) => !loaded.has(row.code))] : withTreasures;
+  const withEvents = namesCollectionUse(effects, new Set(codes), "event") ? withCollection(withTreasures, catalog, "event") : withTreasures;
   // A card that searches the collection for an ally with a Trait (Widfast) needs every deck-legal ally with it.
   const allyTraits = collectionAllyTraits(effects, new Set(codes));
   const allies = allyTraits.length > 0 ? catalog.select().from(cards).where(and(eq(cards.typeCode, "ally"), eq(cards.deckLegal, true))).all().filter((row) => allyTraits.some((trait) => (row.traits ?? "").includes(`"${trait}"`))) : [];
   const withAllies = allies.length > 0 ? [...withEvents, ...allies.filter((row) => !withEvents.some((other) => other.code === row.code))] : withEvents;
-  if (!namesCollection(effects, new Set(codes))) return worldFrom(campaign, scenario, effects, withAllies);
-  const known = new Set(withAllies.map((row) => row.code));
+  // A card that searches the collection for an attachment (Without My Hat) needs every deck-legal attachment.
+  const withAttachments = namesCollectionUse(effects, new Set(codes), "attachment") ? withCollection(withAllies, catalog, "attachment") : withAllies;
+  if (!namesCollection(effects, new Set(codes))) return worldFrom(campaign, scenario, effects, withAttachments);
+  const known = new Set(withAttachments.map((row) => row.code));
   const heroes = catalog.select().from(cards).where(and(eq(cards.typeCode, "hero"), eq(cards.deckLegal, true))).all();
-  return worldFrom(campaign, scenario, effects, [...withAllies, ...heroes.filter((row) => !known.has(row.code))]);
+  return worldFrom(campaign, scenario, effects, [...withAttachments, ...heroes.filter((row) => !known.has(row.code))]);
 }

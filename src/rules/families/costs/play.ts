@@ -29,7 +29,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { livingSeats } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import { gameReads } from "../../core/game-reads.ts";
-import { allyPools, cannotPay, cardRules, distinctRule, noteSpent, payerOk } from "./pay.ts";
+import { allyPools, cannotPay, cardRules, distinctRule, noteSpentToPlay, payerOk } from "./pay.ts";
 
 type PlayIntent = Extract<PlayerIntent, { type: "PlayCard" }>;
 type PlayFromHand = Extract<Instruction, { verb: "PlayFromHand" }>;
@@ -107,7 +107,7 @@ export function afterPlay(before: ScenarioState, state: ScenarioState, intent: P
   if (!card || state === before) return state;
   const seat = before.activeSeat;
   const printed = printedOf(ctx.cards, card.code);
-  let next = noteSpent(state, intent.payments, ctx);
+  let next = noteSpentToPlay(state, intent.payments, ctx);
   // A card played from the hand counts toward a per-round limit on cards from the hand (LimitHandPlaysPerRound, 00017:B:2); one played from the deck or the discard pile does not.
   if (card.zone === "hand") next = noteHandPlay(next, ctx, seat, intent.cardId);
   const paid = intent.payments.filter((payment) => payment.amount > 0);

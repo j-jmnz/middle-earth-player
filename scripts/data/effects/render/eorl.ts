@@ -24,6 +24,12 @@ const HOLDER: Readonly<Record<string, string>> = { any: "of any enemy or objecti
 /** The words for the pick key `lootPile`. */
 export const lootPileText = (value: unknown): string => `in the loot pile ${HOLDER[str(value)] ?? str(value)} (a card there is faceup, in no player's control and not in play; its text is blank)`;
 
+/** The words for the amount `damageUpToPrinted`: the damage on a card, capped at its printed hit points. */
+export const damageUpToPrintedText = (ref: unknown): string =>
+  ref === "subject"
+    ? "the number of damage tokens that were on the card the event is about as it left play (a \"When\" Response: the damage is still on it when this resolves), at most that card's printed hit points"
+    : `the number of damage tokens on ${cardRef(ref)}, at most its printed hit points`;
+
 const WATCH: Readonly<Record<string, string>> = {
   discard: "the next encounter card revealed is discarded without resolving its effects, not even its keywords or When Revealed, as soon as it is revealed",
   threatZero: "the next such card added to the staging area has Threat 0",
@@ -77,6 +83,12 @@ export const EORL_TEMPLATES: Templates = {
     text: `the acting player chooses a ${str(i.trait)} ally of their collection (every deck-legal one in the card table, any sphere, unique or not, that their deck, hand, discard pile and play area hold fewer copies of than the deck allows) and adds it to their hand outside their deck${i.reduceCost == null ? "" : `; that card costs ${String(i.reduceCost)} less (never below 0) in the round it is added, round 1 for a Setup, and only that card spends the reduction`}`,
     read: ["trait", "reduceCost"],
   }),
+  TakeAttachmentFromCollection: () => ({
+    text: "the acting player chooses an attachment of the player card table (every deck-legal player attachment of any sphere, a title their deck holds too; no boon, treasure or encounter card, in a campaign or a standalone game) and adds it to their hand outside their deck, unless a copy of that title was in their own deck or opening hand at the Setup (or a deck card the Setup put into play): then it leaves the game and nothing goes to the hand",
+    read: [],
+  }),
+  PrintedSphere: (i) => ({ text: `the printed sphere of the side the card shows is ${str(i.sphere)}, in place of its other side's: its resource payments, the resource match of the cards it pays for, and a pick on a sphere or on a printed icon all read it`, read: ["sphere"] }),
+  FlipWhenUnengaged: () => ({ text: "the card flips to its other side as soon as nothing is resolving and its controller has no enemy engaged with them (checked after every step, so a flip needs no player to act)", read: [] }),
   GrantNextSecrecy: (i) => ({ text: `the next card the acting player plays this phase gains Secrecy ${String(i.amount)}: it costs ${String(i.amount)} less while the player's threat is 20 or less, on top of any printed Secrecy; the gain lapses at the end of the phase`, read: ["amount"] }),
   GrantNoResourceMatch: (i) => ({ text: `the card picked last, a card in the acting player's hand, needs no resource match to be played until ${i.until === "endOfPhase" ? "the end of the phase" : str(i.until)}: a hero of any sphere pays its cost (the cost is still paid)`, read: ["until"] }),
   GrantTraitUntil: (i) => ({ text: `the card picked last gains the trait ${str(i.trait)} until ${i.until === "endOfRound" ? "the end of the round" : str(i.until)}, besides its own traits`, read: ["trait", "until"] }),
@@ -112,6 +124,9 @@ export const EORL_SAMPLES: Samples = {
   WatchReveals: [{ verb: "WatchReveals", effect: "discard", type: "location", not: true, until: "endOfPhase" }, { verb: "WatchReveals", effect: "damage", amount: 2, until: "endOfRound" }],
   EngageDiscardedAndAttack: [{ verb: "EngageDiscardedAndAttack", defender: "highestWillpower" }, { verb: "EngageDiscardedAndAttack", enemy: "id" }, { verb: "EngageDiscardedAndAttack", noAttack: true }],
   TakeAllyFromCollection: [{ verb: "TakeAllyFromCollection", trait: "Creature" }, { verb: "TakeAllyFromCollection", trait: "Creature", reduceCost: 2 }],
+  TakeAttachmentFromCollection: [{ verb: "TakeAttachmentFromCollection" }],
+  PrintedSphere: [{ verb: "PrintedSphere", sphere: "tactics" }],
+  FlipWhenUnengaged: [{ verb: "FlipWhenUnengaged" }],
   GrantNextSecrecy: [{ verb: "GrantNextSecrecy", amount: 1 }],
   TravelAsSecond: [{ verb: "TravelAsSecond" }],
   GrantNoResourceMatch: [{ verb: "GrantNoResourceMatch", until: "endOfPhase" }],

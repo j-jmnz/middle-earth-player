@@ -2,7 +2,7 @@
 import type { PickSpec } from "../../../catalog/boundary.ts";
 
 import type { ReduceContext } from "../../interpret/interpret.ts";
-import { livingSeats, type ScenarioState } from "../../core/state.ts";
+import { heldAmount, livingSeats, type ScenarioState } from "../../core/state.ts";
 import { uniqueEnemiesEngaged } from "./engage.ts";
 
 /** `engagedWithUnique` on a player pick: only a player with a unique enemy engaged with them (12191:A:1). Any other player pick keeps every seat. */
@@ -32,6 +32,8 @@ export function seatPickMatches(state: ScenarioState, seat: number, spec: PickSp
     const holds = (state.seats[seat]?.heroes ?? []).some((id) => (state.cards[id]?.attachments ?? []).some((attached) => names.includes(ctx.cards.get(state.cards[attached]?.code ?? "")?.name ?? "")));
     if (!holds) return false;
   }
+  // `tokenTarget`: a player who does not hold the first player token and has not been chosen by a Rowan before (305144:A:3).
+  if (spec.tokenTarget === true && (state.firstPlayer === seat || heldAmount(state, `seat:${seat}`, "tokenChosen") > 0)) return false;
   if (!spec.engagedWithUnique) return true;
   return uniqueEnemiesEngaged(state, seat, ctx.cards).length > 0;
 }

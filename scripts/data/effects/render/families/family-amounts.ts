@@ -2,7 +2,7 @@
 import { str, type Obj } from "../kit.ts";
 import { cardRef } from "../amounts.ts";
 import { cavesAmountText } from "../caves.ts";
-import { lootAmountText, steedsAmountText } from "../eorl.ts";
+import { damageUpToPrintedText, lootAmountText, steedsAmountText } from "../eorl.ts";
 
 type Made = { text: string; read: string[] };
 
@@ -16,6 +16,7 @@ const CAPTURED: Readonly<Record<string, string>> = {
 /** The value of an amount expression that only a family reads, or null when the expression is none of them. */
 export function familyAmount(expr: Obj): Made | null {
   if (expr.loot != null && typeof expr.loot === "object") return { text: lootAmountText(expr), read: ["loot"] };
+  if (expr.damageUpToPrinted != null) return { text: damageUpToPrintedText(expr.damageUpToPrinted), read: ["damageUpToPrinted"] };
   const caves = cavesAmountText(expr);
   if (caves != null) return { text: caves, read: [Object.keys(expr)[0] ?? ""] };
   if (expr.frostbite === true) return { text: "the Frostbite value printed on the main quest stage in play (0 when it has none)", read: ["frostbite"] };
@@ -48,6 +49,7 @@ export function familyAmount(expr: Obj): Made | null {
 }
 
 export const FAMILY_AMOUNT_SAMPLES: readonly Obj[] = [
+  { damageUpToPrinted: "subject" },
   { captured: "under" },
   { loot: { of: "self", measure: "count", staging: true } },
   { loot: { of: "attacker", measure: "distinctSpheres" } },

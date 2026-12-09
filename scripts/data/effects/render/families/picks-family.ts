@@ -38,6 +38,7 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   const steeds = steedsPickNotes(pick);
   note(["hasSteeds"], steeds.hasSteeds);
   note(["awaitsSteed"], steeds.awaitsSteed);
+  note(["tokenTarget"], pick.tokenTarget === true ? "who is not the first player and was not chosen before by this player's effect this game (the list is kept for the whole game)" : null);
   note(["vast"], pick.vast === true ? "that has the Vast keyword" : pick.vast === false ? "that does not have the Vast keyword" : null);
   note(["restrictedRoom"], pick.restrictedRoom === true ? "that holds fewer Restricted attachments than it may (a Mount can be attached to it without discarding another)" : null);
   note(["clue"], pick.clue === true ? "that is a Clue objective" : pick.clue === false ? "that is not a Clue objective" : null);

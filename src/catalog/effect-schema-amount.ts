@@ -112,6 +112,8 @@ export const amountExprSchema = z.strictObject({
   excessOf: z.literal("subject").optional(),
   // The archery total of the cards in play, the source card's own Archery left out ("X is the current archery total", 22127:A:2: the Easterling Guard is not in play while its When Revealed resolves, rr.staging). Read by the mordor family.
   archeryTotal: z.literal("exceptSource").optional(),
+  // The damage tokens on the card the reference names, at most its printed hit points ("for each damage token that was on that ally (up to that ally's printed hit points)", 305151:A:1). Read by the eorl family (src/rules/families/eorl/muster/amount.ts).
+  damageUpToPrinted: cardRefSchema.optional(),
   // The total Threat of the enemies in the staging area, no location or other card: "where X is the total Threat of each enemy in the staging area" (22064:A:2). An enemy that adds no Threat to the staging area is left out. Read by the mordor family.
   stagingEnemyThreat: z.literal(true).optional(),
   // The resource tokens on the cards that match, added up ("+1 quest point for each resource token on a Raider enemy in play", 12042:A:2).

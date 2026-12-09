@@ -75,6 +75,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   becameActive: "after this location becomes the active location",
   orcsStageDefeated: "when the Orcs' stage in play is defeated, checked at once and before the Orcs advance to their next stage (only the defeated stage's own record hears it, so a loss line reads the defeat of its own stage and no other)",
   becameUnconscious: "after a character is made unconscious (heard about that character)",
+  heroPoolSpent: "after resources are spent from a hero's pool for a purpose other than paying to play a card (an ability's cost or an effect's spend: one payment is one spend, however many resources it takes; a move of resources is no spend)",
   lost: "when the \"Lost:\" effects are triggered (only a card effect triggers them; each faceup card in play with a Lost line hears it, a shadow card does not)",
   progressWouldBePlaced: "before progress is placed on this location (the whole placement, the effect's X, waits for this effect)",
   progressPlacedOnSelf: "after progress is placed on this card, the placement that explores it included (X is the amount placed; the card may have left play)",
@@ -142,6 +143,11 @@ function triggerWords(effect: Obj): string {
   return TRIGGER[trigger] ?? `on the event ${trigger}`;
 }
 
+// A location's exploration carries the attachments it held when explored: that count is the X a `x` condition reads in the Response that hears it (Hunting Dogs, 305148:A:3).
+function xOfExplored(effect: Obj): string {
+  return effect.trigger === "locationExplored" && isObj(effect.condition) && effect.condition.kind === "x" ? " (for this event X is the number of attachments the explored location held when it was explored)" : "";
+}
+
 export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   const timing = TIMING[str(effect.timing)] ?? str(effect.timing);
   const trigger = typeof effect.trigger === "string" ? ` ${triggerWords(effect)}` : "";
@@ -172,7 +178,7 @@ export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   if (isObj(effect.uncancelable)) notes.push(`cannot be canceled while ${renderCondition(effect.uncancelable, ctx)}`);
   const head = done(ctx, `${timing}${trigger}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}`, effect, ["id", "cardCode", "lines", "timing", "trigger", "subject", "eventSeat", "limit", "cost", "anyPlayer", "answeredBy", "whenFirst", "holdsEvents", "forcedFirst", "fromHand", "fromVictory", "fromDiscard", "byEncounterDeck", "notFromDiscard", "notCanceled", "byPlay", "afterForcedOn", "cancel", "uncancelable", "condition", "instructions"]);
   const lines = [`${str(effect.id)}: ${head}`];
-  if (effect.condition !== undefined) lines.push(`  only if ${renderCondition(effect.condition, ctx)}`);
+  if (effect.condition !== undefined) lines.push(`  only if ${renderCondition(effect.condition, ctx)}${xOfExplored(effect)}`);
   const instructions = Array.isArray(effect.instructions) ? effect.instructions : [];
   const actor = actorNote(effect, ctx);
   if (actor && instructions.length > 0) lines.push(`  who acts: ${actor}`);
