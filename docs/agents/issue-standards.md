@@ -15,6 +15,7 @@ The report to the user follows Finish. Other wordings of the same request ("tria
 ## Pick it up
 
 - Read the issue, its comments and the open pull requests. When an open pull request already works on the issue, continue on that branch and its pull request; do not start a second one.
+- Check that `main` does not already settle it: the reporter plays a released build. Search the closed issues, the merged pull requests and `git log origin/main` since the last release tag for the card, the scenario or the screen (`gh api -X GET search/issues -f q='repo:<owner>/<repo> <words>'`). When a change on `main` already settles it, comment which change and that the next release carries it, and open no branch (user instruction, 2026-12-09).
 - Read the attachments while they last. A Discord attachment link expires after about a day (`docs/discord-issues.md`, Issue updates). When a link no longer opens, work from the text and say so in the triage comment.
 - One issue is one branch and one pull request. Issues with one cause share a branch, and its description names each of them.
 
@@ -34,6 +35,8 @@ The report to the user follows Finish. Other wordings of the same request ("tria
 - Reproduce the fault before the fix: `pnpm browser shot` or `pnpm browser run` for a screen, `pnpm game show` for a rule or a card, or a test that fails. When the web build cannot show it (a phone-only fault), find the cause in the code and say in the comment and the pull request that no phone checked it.
 - For a rule or a card, read the designer rulings that name each card the fix touches before the cause comment: `pnpm effects render <codes> --rulings`, or `pnpm data query "select id, date, text from rulings where code = '<code>'"`. Read each item whole, question and answer: the reading is what the full answer says, not its first sentence. The cause comment cites the item, or says that no ruling names the card. An item the fix reads gets its row in the rulings ledger (`docs/agents/card-audit.md`, Rulings ledger). A ruling that names no card is found by its words (`where text like '%<words>%'`); the text is a cache, so run `pnpm data sync rulings` when the query warns that it has none.
 - The fix comes with a test that fails without it, where a test can hold it (`.github/PULL_REQUEST_TEMPLATE.md`, Checks).
+- List the other cases the cause reaches before the fix: the cards and rules that go through the same code (the other contracts, not only the one reported), and the screens that show the result. Fix each one that has the same fault, and test at least one case beside the reported one (user instruction, 2026-12-09).
+- A fix that can change how a saved game replays bumps `ENGINE_VERSION` with a note for players (`docs/architecture.md`, Engine; `.claude/agents/implementer.md`, Changes).
 
 ## Sources of the decision
 
