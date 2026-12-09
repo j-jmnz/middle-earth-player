@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { RECORDS } from "../../../effects/authored/families/sidequests.ts";
+import { RECORDS as MISC_RECORDS } from "../../../effects/authored/families/misc.ts";
 import { playCost } from "../../player/attach.ts";
 import { codes, fixtureDefinition } from "../../core/test-fixture.ts";
 import { modifiedStat } from "../../core/keywords.ts";
@@ -84,6 +85,46 @@ describe("Forth, The Three Hunters! (22049)", () => {
     const healed = trigger(hurt, contract.id, "22049:action:2", ctx);
     for (const id of base.heroes) expect(healed.cards[id]?.damage).toBe(1);
     expect(healed.cards[contract.id]?.exhausted).toBe(true);
+  });
+});
+
+// Raiment of War has no Restricted keyword: its text "counts as 2 Restricted attachments" (12034:A:1) makes it a restricted attachment for
+// the contract's discount, its flip and its Willpower count, and it counts twice where the restricted attachments are counted.
+describe("Forth, The Three Hunters! with Raiment of War (22049, 12034:A:1)", () => {
+  const raiment = definePrinted({ code: "12034", name: "Raiment of War", type: "attachment", sphere: "tactics", cost: 2, traits: ["Item", "Armor", "Weapon"] });
+  const raimentCtx = { effects: [...RECORDS, FILLER, ...MISC_RECORDS.filter((effect) => effect.cardCode === "12034")], cards: new Map([...SIDE_CARDS, ["12034", raiment] as const]) };
+  function table() {
+    const base = seat(1, ["gondor", "rohan"]);
+    const contract = withContract(base.state, "22049");
+    return { base, contract, state: synced(contract.state, raimentCtx) };
+  }
+
+  it("side A: the first Raiment of War played on a hero costs 1 less (22049:A:2)", () => {
+    const { base, state } = table();
+    const made = put(state, "12034", "hand");
+    expect(playCost(made.state, made.id, 0, raimentCtx, base.heroes[0])).toBe(1);
+  });
+
+  it("side A: one Raiment of War on each hero lets the Refresh Action flip the card (22049:A:3)", () => {
+    const { base, contract, state } = table();
+    let next = state;
+    for (const hero of base.heroes) {
+      const made = put(next, "12034", "play");
+      next = synced(attachTo(made.state, made.id, hero), raimentCtx);
+    }
+    const refresh = { ...next, phase: "Refresh" as const, mode: "stopped" as const, window: { kind: "pass" as const }, activeSeat: 0 };
+    expect(offered(refresh, raimentCtx).some((intent) => intent.type === "Trigger" && intent.effectId === "22049:action:1")).toBe(true);
+    expect(trigger(refresh, contract.id, "22049:action:1", raimentCtx).cards[contract.id]?.face).toBe("B");
+  });
+
+  it("side B: Raiment of War gives +2 Willpower, as 2 restricted attachments (22049:B:1)", () => {
+    const { base, contract, state } = table();
+    const hero = base.heroes[0] ?? "";
+    const made = put(state, "12034", "play");
+    const sideA = synced(attachTo(made.state, made.id, hero), raimentCtx);
+    const baseWill = modifiedStat(sideA, sideA.cards[hero]!, "willpower", raimentCtx.cards);
+    const sideB = synced(updateCard(sideA, contract.id, { face: "B" }), raimentCtx);
+    expect(modifiedStat(sideB, sideB.cards[hero]!, "willpower", raimentCtx.cards)).toBe(baseWill + 2);
   });
 });
 

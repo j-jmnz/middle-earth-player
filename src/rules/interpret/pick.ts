@@ -20,6 +20,7 @@ import { questCardPool } from "../families/quest/quest-card.ts";
 import { familyPickMatches, familyPool } from "./family-hooks.ts";
 import { immuneToSource } from "../families/misc/guards.ts";
 import { countsExtra } from "../families/misc/traits.ts";
+import { isRestricted, restrictedExtra } from "../families/misc/restricted.ts";
 import { seatThreat } from "../families/play/hooks.ts";
 import { playPickMatches } from "../families/play/pick.ts";
 import { playBlocked } from "../families/sidequests/contract.ts";
@@ -263,7 +264,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   if (spec.nonUnique && printed.isUnique) return false;
   if (spec.unique && !printed.isUnique) return false;
   if (spec.hasShadow && !instance.shadowId) return false;
-  if (spec.keyword && !hasKeyword(state, id, spec.keyword, ctx.cards)) return false;
+  if (spec.keyword && !(spec.keyword === "restricted" ? isRestricted(state, id, ctx) : hasKeyword(state, id, spec.keyword, ctx.cards))) return false;
   if (spec.damaged != null && instance.damage > 0 !== spec.damaged) return false;
   if (spec.hasResources && instance.resources <= 0) return false;
   if (at.spends && resourcesLocked(state, id)) return false;
@@ -492,5 +493,5 @@ export function feedsDiscard(instructions: readonly Instruction[]): boolean {
 export function countMatching(state: ScenarioState, spec: PickSpec, seat: number, sourceId: string | null, ctx: ReduceContext, participants?: readonly string[], picked: readonly string[] = [], event?: { subject?: string | null }): number {
   const found = pickCandidates(state, spec, seat, picked, sourceId, ctx, undefined, participants, true, event);
   // "When counting the number of Dwarf characters you control, Bombur counts as two" (families/misc/traits.ts).
-  return found.length + countsExtra(state, found, spec);
+  return found.length + countsExtra(state, found, spec) + (spec.keyword === "restricted" ? restrictedExtra(state, found, ctx) : 0);
 }
