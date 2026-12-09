@@ -88,7 +88,9 @@ export type EngineStep =
   // The top cards of a player's deck were discarded by a record that names it (`announce` on DiscardFromDeck: the end-of-round discard of Under the Ash Mountains, 22106:B:2): how many cards left the deck (never 0). Only that record pushes it: no other step log changes.
   | { kind: "deckDiscard"; seat: number; count: number; cause: Cause }
   // A double-sided card turned over by a rule of its own (Reclaim the Beacon at X progress, 300070:A:2), not by a card effect that names it: the card, which keeps its place and shows its other side.
-  | { kind: "flipsOver"; cardId: string; cause: Cause };
+  | { kind: "flipsOver"; cardId: string; cause: Cause }
+  // A character a record exhausted as an effect's own step (ExhaustCharacters: Frostbite, 303097:B:1): the character and the seat that controls it. A cost's exhaust and an attacker's are not told.
+  | { kind: "exhaust"; seat: number; cardId: string; cause: Cause };
 
 export type Payment = { heroId: string; amount: number };
 

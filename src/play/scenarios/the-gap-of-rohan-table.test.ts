@@ -9,7 +9,10 @@ import { settle } from "../../rules/engine/machine.ts";
 import { snowbankRedirect } from "../../rules/families/eorl/gap/snowbank.ts";
 import { pushCardEffects } from "../../rules/interpret/effect-frames.ts";
 import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
-import { idOf, start, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
+import { idOf, send, start, tableFromLayout, type Layout, type Run } from "../../../test/harness/scene-kit.ts";
+import { endRound } from "../../../test/harness/card-spec.ts";
+import { playedLayout } from "../../../test/harness/card-spec-play.ts";
+import { EFFECTS } from "../../effects/index.ts";
 
 import { slotNumbers } from "../cards/card-effects.ts";
 import { dungeonDetail } from "../cards/dungeon-preview.ts";
@@ -183,27 +186,35 @@ describe("what one intent changes", () => {
     const t = galmod(2);
     const id = idOf(t.state, GALMOD);
     const less = updateCard(t.state, id, { resources: 1 });
-    expect(gapBeats(t.state, less, cardName(t, less))).toEqual([{ rank: 7, title: "Gálmód", tone: "bad", lines: ["1 time counter left Gálmód: 1 left"] }]);
+    expect(gapBeats(t.state, less, cardName(t, less), [])).toEqual([{ rank: 7, title: "Gálmód", tone: "bad", lines: ["1 time counter left Gálmód: 1 left"] }]);
     const none = updateCard(t.state, id, { resources: 0 });
-    expect(gapBeats(t.state, none, cardName(t, none))[0]?.lines).toEqual(["2 time counters left Gálmód: none left"]);
+    expect(gapBeats(t.state, none, cardName(t, none), [])[0]?.lines).toEqual(["2 time counters left Gálmód: none left"]);
     const more = updateCard(t.state, id, { resources: 3 });
-    expect(gapBeats(t.state, more, cardName(t, more))[0]).toMatchObject({ tone: "good", lines: ["1 time counter added to Gálmód: 3 left"] });
-    expect(gapBeats(t.state, t.state, cardName(t, t.state))).toEqual([]);
+    expect(gapBeats(t.state, more, cardName(t, more), [])[0]).toMatchObject({ tone: "good", lines: ["1 time counter added to Gálmód: 3 left"] });
+    expect(gapBeats(t.state, t.state, cardName(t, t.state), [])).toEqual([]);
   });
 
-  it("303097:B:1 names the characters Frostbite exhausted as the Resource phase opens", () => {
-    const t = at({ phase: "Refresh" });
-    const hero = t.state.seats[0]?.heroes[0] ?? "";
-    const after = { ...updateCard(t.state, hero, { exhausted: true }), phase: "Resource" as const };
-    const beat = gapBeats(t.state, after, cardName(t, after));
-    expect(beat).toHaveLength(1);
-    expect(beat[0]).toMatchObject({ title: "Frostbite", tone: "bad" });
-    expect(beat[0]?.lines[0]).toMatch(/was exhausted$/);
-    expect(gapBeats(after, after, cardName(t, after))).toEqual([]);
+  // The banner reads the engine's own exhaust steps: nothing is told while the choice is open, and each Choose tells the character it exhausted, on the intent that did it.
+  it("303098:B:1 names each character Frostbite exhausted on the intent that exhausted it, by playing the Choose intents", () => {
+    const done = playedLayout(ID, { stage: STAGE_1, staging: [{ code: GALMOD, resources: 5 }], seats: 2 }, endRound, EFFECTS, true);
+    const ctx = done.table.ctx;
+    const named = (state: ScenarioState) => cardName(done.table, state);
+    let run: Run = { state: done.run.state, steps: [] };
+    expect(run.state.window?.kind).toBe("choose");
+    const told: string[] = [];
+    for (let guard = 0; guard < 4 && run.state.window?.kind === "choose"; guard += 1) {
+      const before = run.state;
+      run = send({ state: before, steps: [] }, { type: "Choose", optionId: run.state.window.options[0] ?? "" }, ctx);
+      told.push(...gapBeats(before, run.state, named(run.state), run.steps).flatMap((group) => (group.title === "Frostbite" ? group.lines : [])));
+    }
+    // Frostbite 1: the second player's only character was exhausted with no choice, on the intent that opened the first player's question; the first player's pick is told on its own Choose.
+    expect(told).toEqual(["Player 1 exhausted dh1"]);
+    expect(gapBeats(done.run.state, done.run.state, named(done.run.state), done.run.steps).flatMap((group) => group.lines)).toEqual(["Player 2 exhausted dh3"]);
+    expect(gapBeats(run.state, run.state, named(run.state), [])).toEqual([]);
   });
 
   it("is empty in any other scenario", () => {
     const other = tableFromLayout("the-aldburg-plot", { stage: "301035", phase: "Quest" });
-    expect(gapBeats(other.state, { ...other.state, phase: "Resource" }, (id) => id)).toEqual([]);
+    expect(gapBeats(other.state, { ...other.state, phase: "Resource" }, (id) => id, [])).toEqual([]);
   });
 });

@@ -35,8 +35,12 @@ export function exhaustCharacters(state: ScenarioState, instruction: Instruction
   const wanted = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
   const ready = readyCharacters(state, focus.seat, ctx);
   if (wanted <= 0 || ready.length === 0) return state;
-  if (ready.length <= wanted) return ready.reduce(exhaustCard, state);
+  const exhaust = (from: ScenarioState, id: string): ScenarioState => {
+    steps.push({ kind: "exhaust", seat: focus.seat, cardId: id, cause: currentCause(steps, UNATTRIBUTED) });
+    return exhaustCard(from, id);
+  };
+  if (ready.length <= wanted) return ready.reduce(exhaust, state);
   if (!focus.chosen || !ready.includes(focus.chosen)) return askTarget(state, { instruction: { verb: "ExhaustCharacters", amount: wanted }, seat: focus.seat, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, ready);
-  const next = exhaustCard(state, focus.chosen);
+  const next = exhaust(state, focus.chosen);
   return wanted > 1 ? exhaustCharacters(next, { verb: "ExhaustCharacters", amount: wanted - 1 }, { ...focus, chosen: undefined }, ctx, steps) : next;
 }

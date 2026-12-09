@@ -2,6 +2,7 @@
 // The pieces The Gap of Rohan holds on the table: Gálmód's Time dial, the Escort's gate dial on stage 4B, the Frostbite pill of the stage, the progress pill of each Snowbank, the previews of Gálmód, the Escort and a Snowbank, the armed Attack button against the Escort, the beat of
 // the time counters and the Defeat note. The engine decided every number (`timeOf`, `frostbiteOf`, `stagedSnowbanks`, the `cannotTakeDamage` flag, `freeOfEncounters`); nothing here changes one. Empty in any other scenario. Pure, so a test reads it.
 import { inPlay, flagged, type ScenarioState } from "../../../rules/core/state.ts";
+import type { EngineStep } from "../../../rules/core/intents.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { timeOf } from "../../../rules/families/angmar/time.ts";
 import { frostbiteOf } from "../../../rules/families/eorl/gap/frostbite.ts";
@@ -124,16 +125,10 @@ export function gapLossNote(game: ScenarioState): string | null {
   return live(game) && game.lost && game.lossReason === LOSS_REASON ? timeLossNote : null;
 }
 
-/** The characters of each seat that are exhausted now, by seat. */
-function exhaustedBySeat(game: ScenarioState): readonly { seat: number; ids: readonly string[] }[] {
-  return game.seats.slice(0, game.seatCount).map((seat, index) => ({ seat: index, ids: [...seat.heroes, ...seat.play].filter((id) => game.cards[id]?.exhausted === true) }));
-}
-
 /**
- * The groups one intent tells that no engine step does (rank 7): the time counters that came on or off Gálmód, the characters Frostbite exhausted at the beginning of the round (the refresh phase has readied every character, so those exhausted as the Resource phase opens are
- * the ones it took), and a card found and attached to the main quest (Unnatural Cold, 303099:A:1). None in any other game.
+ * The groups one intent tells that no engine step does (rank 7): the time counters that came on or off Gálmód, the characters Frostbite exhausted (the engine's `exhaust` steps, one line a seat, on the intent that exhausted them), and a card found and attached to the main quest (Unnatural Cold, 303099:A:1). None in any other game.
  */
-export function gapBeats(before: ScenarioState, after: ScenarioState, nameOf: (cardId: string) => string): readonly { rank: number; title: string; tone: "good" | "bad" | "plain"; lines: readonly string[] }[] {
+export function gapBeats(before: ScenarioState, after: ScenarioState, nameOf: (cardId: string) => string, steps: readonly EngineStep[]): readonly { rank: number; title: string; tone: "good" | "bad" | "plain"; lines: readonly string[] }[] {
   if (!live(after)) return [];
   const groups: { rank: number; title: string; tone: "good" | "bad" | "plain"; lines: readonly string[] }[] = [];
   const was = Object.values(before.cards).find((card) => card.code === GALMOD);
@@ -142,10 +137,10 @@ export function gapBeats(before: ScenarioState, after: ScenarioState, nameOf: (c
     const beat = timeBeat(was.resources, now.resources);
     groups.push({ rank: 7, title: nameOf(now.id), tone: beat.tone, lines: [beat.line] });
   }
-  if (after.phase === "Resource" && before.phase !== "Resource") {
-    const lines = exhaustedBySeat(after).filter((one) => one.ids.length > 0).map((one) => frostbiteLineOf(after.seatCount, one.seat, one.ids.map(nameOf)));
-    if (lines.length > 0) groups.push({ rank: 7, title: "Frostbite", tone: "bad", lines });
-  }
+  // The characters the engine's own `exhaust` steps name (ExhaustCharacters: Frostbite), by seat: a character kept exhausted by a cannotReady effect is never told here.
+  const exhausted = steps.flatMap((step) => (step.kind === "exhaust" ? [step] : []));
+  const lines = [...new Set(exhausted.map((step) => step.seat))].sort().map((seat) => frostbiteLineOf(after.seatCount, seat, exhausted.filter((step) => step.seat === seat).map((step) => nameOf(step.cardId))));
+  if (lines.length > 0) groups.push({ rank: 7, title: "Frostbite", tone: "bad", lines });
   const quest = after.questStage;
   const found = quest ? Object.values(after.cards).filter((card) => card.zone === "attached" && card.host === quest && before.cards[card.id]?.host !== quest) : [];
   if (found.length > 0) groups.push({ rank: 7, title: "Attached to the quest", tone: "bad", lines: found.map((card) => attachedLine(nameOf(card.id))) });

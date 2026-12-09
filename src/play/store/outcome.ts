@@ -381,6 +381,8 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
       case "discardedRandom": return void line(discardedRandomWords(names.card(step.cardId), after.seatCount > 1 ? `Player ${step.seat + 1}` : null), null, [step.cardId]);
       case "deckDiscard": return void line(deckDiscardWords(step.count, after.seatCount > 1 ? `Player ${step.seat + 1}` : null), null, []);
       case "flipsOver": return void line(`${names.card(step.cardId)} flips over`, null, [step.cardId]);
+      // The characters Frostbite exhausted are one banner group of the readouts (readouts/eorl/gap.ts gapBeats), not a line each.
+      case "exhaust": return;
       case "unconscious": return void line(unconsciousLine(names.card(step.targetId), step.ready === true), null, [step.targetId]);
       case "resetEncounterDeck":
         line("The encounter discard pile is shuffled into the encounter deck", null, [], true);
@@ -432,7 +434,7 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
   }
 
   // The beats no step tells (the Underworld's takes, the Orcs' advance, a return to stage 3B) read the two states (store/state-beats.ts).
-  groups.push(...stateBeats(before, after, names.card));
+  groups.push(...stateBeats(before, after, names.card, steps));
 
   // The lean telling drops what the table shows, and with it a group that has nothing else to say (its title too: "Staging", "… engages").
   const untold = groups.filter((group) => !group.seen).map((group) => ({ ...group, lines: group.lines.filter((told) => !told.seen), bare: group.lines.length === 0 }));
