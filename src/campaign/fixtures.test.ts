@@ -32,7 +32,7 @@ const STANDALONE_ENTRIES = FIXTURE_REGISTRY.filter((entry) => entry.names.some((
 const WON = hasFixture("won");
 const KNIFE = hasFixture("knife-lost");
 // The only names the registry may hold with no committed game (docs/architecture.md, Tests). `eastemnet-lost` and `rohan-lost` stay here until the Games task of their scenario writes them.
-const OPEN: readonly FixtureName[] = ["won", "knife-lost", "eastemnet-lost", "rohan-lost"];
+const OPEN: readonly FixtureName[] = ["won", "knife-lost", "rohan-lost"];
 
 const campaign = loadCampaign();
 
