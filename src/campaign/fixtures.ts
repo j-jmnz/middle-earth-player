@@ -129,6 +129,7 @@ import beaconFixtures from "./fixtures/the-battle-for-the-beacon.json";
 import ireFixtures from "./fixtures/the-horse-lords-ire.json";
 import plotFixtures from "./fixtures/the-aldburg-plot.json";
 import eastemnetFixtures from "./fixtures/fire-on-the-eastemnet.json";
+import rohanFixtures from "./fixtures/the-gap-of-rohan.json";
 
 import type { PlayerIntent } from "../rules/core/intents.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
@@ -276,6 +277,7 @@ const FILES: Readonly<Record<FixtureScenarioId, unknown>> = {
   "the-horse-lords-ire": ireFixtures,
   "the-aldburg-plot": plotFixtures,
   "fire-on-the-eastemnet": eastemnetFixtures,
+  "the-gap-of-rohan": rohanFixtures,
 };
 
 const STORED: Readonly<Partial<Record<FixtureName, StoredFixture>>> = Object.fromEntries(
