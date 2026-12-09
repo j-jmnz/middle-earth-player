@@ -46,6 +46,8 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   note(["printedCost"], pick.printedCost === "lowest" ? "with the lowest printed cost among the allies its controller controls" : pick.printedCost === "highest" ? "with the highest printed cost among the allies its controller controls" : null);
   note(["mostStat"], typeof pick.mostStat === "string" ? `with the highest ${pick.mostStat === "defense" ? "Defense" : "Willpower"} among the ready characters its controller controls` : null);
   note(["unique"], pick.unique === false ? "(unique: false filters nothing: the engine reads only unique: true)" : null);
+  note(["lacksFlag"], typeof pick.lacksFlag === "string" ? `that holds no lasting ${pick.lacksFlag} stat (Harry Goatleaf cancels once a round for each hero: the hero he covered holds it until the end of the round)` : null);
+  note(["printedWillpower"], typeof pick.printedWillpower === "number" ? `with a printed Willpower of at least ${pick.printedWillpower} (whatever modifies it)` : null);
   note(["lootKeyword"], pick.lootKeyword === true ? "that prints the Loot keyword" : null);
   note(["minProgress"], typeof pick.minProgress === "number" ? `with at least ${pick.minProgress} progress on it` : null);
   note(["island"], typeof pick.island === "string" ? (ISLAND[pick.island] ?? pick.island) : null);

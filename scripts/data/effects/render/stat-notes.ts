@@ -2,6 +2,8 @@
 export const FLAG_NOTES: Readonly<Record<string, string>> = {
   cannotBeOptionallyEngaged: " (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage)",
   commitDiscardsRandom: " (a player who commits characters to the quest first discards 1 card at random from his hand, once for each commit; a player with an empty hand cannot commit)",
+  noPlayerCardResources: " (the hero gains no resources from a player card's effect; the resource phase still collects)",
+  goatleafCover: " (the hero has had 1 point of combat damage canceled by Harry Goatleaf: a hero with it is not offered his Response again; it lapses as the lasting effect says)",
   cannotGainResourcesByPlayerCard: " (a player card's effect gains no resources; the resource phase still collects)",
   cannotDrawByPlayerCard: " (a player card's effect draws no cards; the draw phase still draws)",
   readyDiscards: " (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him: yes discards and readies it, and a card effect that would ready it does nothing, he is never made to discard unasked; with too few cards it stays exhausted)",

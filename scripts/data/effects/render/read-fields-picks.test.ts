@@ -137,6 +137,8 @@ describe("effects render read fields, picks", () => {
     { type: "card", control: "any", lootPile: "any" },
     { type: "location", control: "any", vast: true },
     { type: "hero", control: "you", restrictedRoom: true },
+    { type: "hero", control: "you", lacksFlag: "goatleafCover" },
+    { type: "hero", control: "any", printedWillpower: 2 },
     { type: "objective", control: "any", controlled: true, clue: true },
     { type: "attachment", control: "any", clue: false },
     { type: "hero", control: "any", hasClue: true, fewestClues: true },
