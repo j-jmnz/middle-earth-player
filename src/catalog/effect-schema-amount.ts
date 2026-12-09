@@ -187,6 +187,9 @@ export const amountExprSchema = z.strictObject({
   // The steeds on the card (alep.steeds): the source, the last picked card, the event's subject, the attacking enemy, the active location, Wild Steeds or Captured Steeds. Read by the eorl family (eorl/steeds-reads.ts).
   // The Frostbite value printed on the main quest stage in play, 0 with none ("X is the Frostbite value on the main quest", 303086:A:3, 303094:A:1; alep.frostbite). Read by the eorl family (eorl/gap/frostbite.ts).
   frostbite: z.literal(true).optional(),
+  // The Glittering Caves (eorl/caves/amount.ts): the caves connected to the acting player's cave ("X is the number of caves connected to their cave", 304117:A:1) and the clue cards attached to caves, Helm's Horn included ("for each clue in play", 304141:A:2).
+  connectedCaves: z.literal(true).optional(),
+  cluesInPlay: z.literal(true).optional(),
   steeds: z.enum(["self", "picked", "subject", "attacker", "activeLocation", "wild", "captured"]).optional(),
   loot: z.strictObject({ of: cardRefSchema, measure: z.enum(["count", "highestCost", "distinctCosts", "distinctSpheres", "distinctTypes"]), type: z.enum(["ally", "attachment"]).optional(), staging: z.literal(true).optional() }).optional(),
 });

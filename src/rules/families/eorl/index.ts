@@ -40,6 +40,7 @@ import { ridgeTravelUnpayable } from "./gap/ridge.ts";
 import { drawAndPick, pickOther, returnIfNoDamage } from "./bree/verbs.ts";
 import { afterDamageEffect } from "./bree/after-damage.ts";
 import { undefendedDamaged } from "./bree/undefended.ts";
+import { cavesAmount } from "./caves/amount.ts";
 import { sentinelBarReason } from "./caves/helm.ts";
 import { caveCondition } from "./caves/condition.ts";
 import { CAVES_VERBS, runCaves } from "./caves/index.ts";
@@ -128,5 +129,5 @@ export const manifest: RulesFamily = {
   pool: lootPool,
   condition: caveCondition,
   pick: (state, id, spec, at, ctx) => eorlPick(state, id, spec, ctx, at.seat, at.sourceId),
-  amount: (state, amount, scope, ctx) => lootAmount(state, amount, scope, ctx) ?? steedsAmount(state, amount, scope) ?? frostbiteAmount(state, amount, ctx),
+  amount: (state, amount, scope, ctx) => lootAmount(state, amount, scope, ctx) ?? steedsAmount(state, amount, scope) ?? frostbiteAmount(state, amount, ctx) ?? cavesAmount(state, amount, scope, ctx),
 };

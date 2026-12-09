@@ -43,7 +43,7 @@ export function openPools(state: ScenarioState, seat: number, cardId: string | u
 export function mayGainResources(state: ScenarioState, heroId: string, sourceId: string | null, ctx: ReduceContext): boolean {
   if (state.modifiers.length === 0) return true;
   // "Players cannot gain resources" (143078:B:1): whatever the source.
-  if (flagged(state, "table", "cannotGainResources")) return false;
+  if (flagged(state, "table", "cannotGainResources") || flagged(state, heroId, "cannotGainResources")) return false;
   const source = sourceId ? state.cards[sourceId] : undefined;
   if (!source) return true;
   // "Players cannot gain resources from card effects" (07018:A:1): every hero, whatever the card; the collection in the resource phase has no source card.

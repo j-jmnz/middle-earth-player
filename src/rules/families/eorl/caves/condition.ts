@@ -5,7 +5,8 @@ import { flagged, livingSeats, type ScenarioState } from "../../../core/state.ts
 import { cardsUnder } from "../../../core/zones.ts";
 import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
-import { caveOfSeat } from "./map.ts";
+import { stepsToward } from "./helm.ts";
+import { caveOfSeat, distance } from "./map.ts";
 import { destinations } from "./move.ts";
 
 /** The caves that hold no damage token. */
@@ -24,11 +25,15 @@ function holdsCave(state: ScenarioState, condition: Extract<Condition, { kind: "
   const here = caveOfSeat(state, scope.actor);
   switch (condition.where) {
     case "atSource":
-      return here != null && here === scope.sourceId;
+      return here != null && (here === scope.sourceId || (scope.sourceId != null && here === state.cards[scope.sourceId]?.host));
     case "oneUndamaged":
       return undamagedCaves(state).length === 1;
     case "helmAtPlayer":
       return caves.helm != null && livingSeats(state).some((seat) => caveOfSeat(state, seat) === caves.helm);
+    case "helmNear":
+      return here != null && caves.helm != null && (distance(caves, here, caves.helm) ?? 99) <= 1;
+    case "helmCanStep":
+      return stepsToward(state).length > 0;
     case "helmHere":
       return here != null && caves.helm === here;
     case "allAtUndamaged": {

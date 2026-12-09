@@ -98,6 +98,25 @@ const VERBS = [
   z.strictObject({ verb: z.literal("MoveHelm"), to: z.enum(["nearest", "undamagedCave", "nextPlayer"]), ...when }),
   // The card with this code in the staging area shows its other side, side A to side B and back (304111:A:2: Helm Hammerhand, Stalking to Summoned).
   z.strictObject({ verb: z.literal("FlipHelm"), code: z.string().min(1), ...when }),
+  // The discards and choices of the caves' lines (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, The twelve caves; eorl/caves/costs.ts, choices.ts). `DiscardCostly` the actor discards the ally or attachment they control with the highest printed cost (`highest`) or one costing 2 or more (`twoOrMore`);
+  // `RemoveEventsFromGame` every event of their hand and discard pile; `DiscardCharactersUntil` characters until `max` or fewer are left; `DiscardAttachmentsUntil` attachments until no character has more than `max`; `DiscardOneAttachmentEach` one attachment from each character with one (`done`: the engine's own list of the characters served).
+  z.strictObject({ verb: z.literal("DiscardCostly"), which: z.enum(["highest", "twoOrMore"]), ...when }),
+  z.strictObject({ verb: z.literal("RemoveEventsFromGame"), ...when }),
+  z.strictObject({ verb: z.literal("DiscardCharactersUntil"), max: z.number().int().positive(), ...when }),
+  z.strictObject({ verb: z.literal("DiscardAttachmentsUntil"), max: z.number().int().positive(), ...when }),
+  z.strictObject({ verb: z.literal("DiscardOneAttachmentEach"), done: z.array(z.string()).optional(), ...when }),
+  // Locked Door (304137:A:2): the actor names a card type then a sphere (`type`, `sphere`: the engine's own, the names asked so far), then 1 card is discarded at random from their hand; when it has both, the cave is searched.
+  z.strictObject({ verb: z.literal("NameAndDiscardMatch"), type: z.string().optional(), sphere: z.string().optional(), ...when }),
+  // Secret Passage (304138:A:1): the actor chooses a treachery in the encounter discard pile and reveals it. Fork (304130:A:1): cards go from the top of the encounter deck to the discard pile until an enemy is discarded, and that enemy engages the actor.
+  z.strictObject({ verb: z.literal("RevealChosenTreachery"), ...when }),
+  z.strictObject({ verb: z.literal("DiscardUntilEngage"), ...when }),
+  // Wonders of Aglarond (304115:A:1): the first player places `amount` progress on a cave with no player token. Radiant Caverns (304121:A:2): the source is dealt facedown to the card with the code `code`, Helm Hammerhand, as a shadow card.
+  z.strictObject({ verb: z.literal("PlaceProgressOnCave"), amount: z.number().int().positive(), ...when }),
+  z.strictObject({ verb: z.literal("DealToHelm"), code: z.string().min(1), ...when }),
+  // Echoes in the Deep (304127:A:1): the card with the code `code`, Helm Hammerhand, makes an immediate attack against the player at his cave with the highest threat. Twisting Paths (304129:A:2): the first player attaches the source to a cave; `SwapCaves` swaps the cave it is attached to with an adjacent cave.
+  z.strictObject({ verb: z.literal("HelmAttacks"), code: z.string().min(1), ...when }),
+  z.strictObject({ verb: z.literal("AttachToCave"), ...when }),
+  z.strictObject({ verb: z.literal("SwapCaves"), ...when }),
   z.strictObject({ verb: z.literal("MovePlayerToken"), to: z.enum(["connected", "adjacent", "within2"]), ...when }),
 ] as const;
 

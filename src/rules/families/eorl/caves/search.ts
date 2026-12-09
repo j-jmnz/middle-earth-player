@@ -34,8 +34,10 @@ export function searchThisCave(state: ScenarioState, focus: Focus, ctx: ReduceCo
 export function completeSearch(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {
   const clue = frameScope(state, focus.seat, focus.sourceId).picked?.at(-1);
   const card = clue ? state.cards[clue] : undefined;
-  if (!card) return state;
-  const named = printedOf(ctx.cards, card.code).keywords.clueCave;
+  const printed = card ? printedOf(ctx.cards, card.code) : undefined;
+  // Only a search picked a clue (a Search for the Horn card, or Helm's Horn once attached): a card another step picked (Locked Door's discarded card) is no search.
+  if (!card || !printed || (printed.keywords.clueCave == null && !(printed.type === "objective" && state.caves?.horn != null))) return state;
+  const named = printed.keywords.clueCave;
   const cave = named ? (state.caves?.cells ?? []).find((id) => state.cards[id]?.code === named) : undefined;
   const marked = cave ? updateCard(state, cave, { damage: (state.cards[cave]?.damage ?? 0) + 1 }) : state;
   return queueEvent(marked, { trigger: "caveSearched", seat: focus.seat, ...(cave ? { subject: cave } : {}) });

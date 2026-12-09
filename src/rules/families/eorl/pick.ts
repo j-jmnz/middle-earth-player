@@ -11,6 +11,7 @@ import { printedOf } from "../../core/printed.ts";
 import { traitsOf } from "../misc/traits.ts";
 import { steedsPick } from "./steeds-reads.ts";
 import { playOptions } from "../costs/play.ts";
+import { atCavePick } from "./caves/pick.ts";
 import { breePick } from "./bree/pick.ts";
 
 /** Whether the hero holds fewer Restricted attachments than its limit, so one more is no discard (rr.restricted). */
@@ -30,6 +31,7 @@ export function eorlPick(state: ScenarioState, id: string, spec: PickSpec, ctx: 
     const card = state.cards[id];
     if (!card || (card.owner ?? card.controller) !== seat) return false;
   }
+  if (spec.atCave === true && !atCavePick(state, id, sourceId ?? null)) return false;
   if (spec.vast != null && isVast(state, id, ctx) !== spec.vast) return false;
   if (spec.playable === true) {
     const { playable: _playable, ...pick } = spec;

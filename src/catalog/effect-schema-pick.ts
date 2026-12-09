@@ -250,6 +250,8 @@ export const pickSchema = z.strictObject({
   controlledBy: z.enum(["picked", "host", "actor", "attackers", "source", "firstPlayer", "eventSeat"]).optional(),
   // The eorl family's filters (Fire on the Eastemnet; src/rules/families/eorl/pick.ts, seat-pick.ts). `controlledBy: eventSeat`: a card controlled by the player the answered event happened to ("a hero that player controls", 302038:A:2). `owned`: a card the chooser owns, whoever controls it now (owner, else controller; "an Eagle ally you own under any player's control", 302049:A:1). On a player pick, `notControllerOfPicked`: not the player who controls the card picked last ("give control of that ally to a different player", 302050:A:2).
   owned: z.literal(true).optional(),
+  // The Glittering Caves (eorl/caves/pick.ts): a card whose controller's token is on the cave the source stands on or is attached to ("characters at this cave", 304131:A:1 to 304139:A:1).
+  atCave: z.literal(true).optional(),
   // From a hand: a card the chooser could play now (its cost paid, its resource match met, its play restrictions kept), as a PlayFromHand with the same pick would offer it ("Play an Eagle ally from your hand", 302039:A:2: the Action is not offered while none can be played).
   playable: z.literal(true).optional(),
   notControllerOfPicked: z.literal(true).optional(),
