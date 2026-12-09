@@ -86,7 +86,6 @@ Four tiers by how long a feat takes, and three families: Nightmare, Slayer and K
 | `a-light-in-dark-places` | A Light in Dark Places | Win a scenario. |
 | `gathering-of-the-company` | Gathering of the Company | Win with a deck you built, imported or changed. |
 | `lone-wanderer` | Lone Wanderer | Quest successfully with one character committed. |
-| `stand-together` | Stand Together | Defend an attack against each player with the same character in one combat phase. |
 | `the-tale-begins` | The Tale Begins | Win the first scenario of a campaign. |
 | `onward` | Onward | Quest successfully by 10 or more. |
 | `together-we-strike` | Together We Strike | Destroy an enemy with one attack by three or more characters. |
@@ -110,6 +109,7 @@ Four tiers by how long a feat takes, and three families: Nightmare, Slayer and K
 | `none-shall-fall` | None Shall Fall | Win with no character of yours destroyed. |
 | `last-one-standing` | Last One Standing | Win with one hero left in play. |
 | `swift-as-the-wind` | Swift as the Wind | Win in five rounds or fewer. |
+| `stand-together` | Stand Together | Defend an attack against each player with the same character in one combat phase. |
 | `mighty-blow` | Mighty Blow | Destroy an enemy with one attack of 12 or more. |
 | `a-better-road` | A Better Road | Win a scenario again with a better score than your best. |
 | `back-again` | Back Again | Win a scenario again with no hero of your earlier win. |
