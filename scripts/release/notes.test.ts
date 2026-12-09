@@ -140,14 +140,6 @@ describe("release notes (docs/agents/release-standards.md, Release notes)", () =
     expect(renderNotes(base)).toContain("<summary>Versions</summary>");
   });
 
-  it("says the desktop app is missing, with no desktop install line, when its build did not finish", () => {
-    const notes = renderNotes({ ...base, desktopMissing: true });
-    expect(notes).toContain("the desktop app is not part of this release");
-    for (const gone of ["- Windows: download", "- Mac: download", "- Linux: download", "plays fully offline"]) expect(notes).not.toContain(gone);
-    expect(notes).toContain("- Android: download the `.apk`");
-    expect(notes).toContain("- iPhone and iPad:");
-  });
-
   it("gives the web app's address only when the web app is part of the pipeline", () => {
     expect(renderNotes(base)).not.toContain("Web app");
     const notes = renderNotes({ ...base, webappUrl: WEBAPP_ORIGIN });

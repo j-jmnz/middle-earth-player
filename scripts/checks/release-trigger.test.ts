@@ -35,8 +35,8 @@ describe("release trigger", () => {
 describe("release.yml desktop jobs", () => {
   const all = jobs(path.join(GITHUB, "release.yml"));
 
-  // publish waits on `checks` (test.yml), so a desktop job there would let a desktop failure hold back the phone builds.
-  it("runs no desktop check inside the checks the phone builds wait on", () => {
+  // The release's desktop legs launch the packed app themselves, so `checks` (test.yml) runs no desktop check of its own.
+  it("runs no desktop check inside the checks the release runs", () => {
     const checks = jobs(path.join(GITHUB, "test.yml"));
     expect(all.get("checks")).toContain("uses: ./.github/workflows/test.yml");
     expect(all.get("publish")).toContain("needs.checks.result == 'success'");
@@ -52,24 +52,23 @@ describe("release.yml desktop jobs", () => {
     expect(all.get("publish")).toContain("pattern: desktop-*");
   });
 
-  it("lets a failed desktop build leave the phone release alone, and still cleans up", () => {
+  // docs/agents/release-standards.md, Tags and releases: nothing is released until every client is green.
+  it("releases only when every client built and passed its checks, and still cleans up after a failure", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";
     expect(cond).toContain("!cancelled()");
     expect(cond).toContain("!inputs.dry_run");
-    for (const job of ["plan", "checks", "assets", "android", "ios"]) expect(cond, job).toContain(`needs.${job}.result == 'success'`);
-    expect(cond).not.toMatch(/needs\.(desktop|web)\.result == 'success'/);
-    expect(publish).toContain("needs.desktop.result == 'success'");
-    expect(publish).toContain("--desktop-missing");
+    for (const job of ["plan", "checks", "assets", "android", "ios", "web", "desktop", "webapp"]) {
+      expect(publish, job).toMatch(new RegExp(`needs: \\[[^\\]]*\\b${job}\\b`));
+      expect(cond, job).toContain(`needs.${job}.result == 'success'`);
+    }
+    expect(publish).not.toContain("--desktop-missing");
     expect(all.get("cleanup")).toContain("if: ${{ !cancelled() && inputs.add_desktop_from_run == '' }}");
   });
 
-  // docs/releasing.md, Add the desktop app to a release: a rerun adds the desktop files to the release it finds out, and a run
-  // started with add_desktop_from_run builds nothing and adds them from that release's run.
+  // docs/releasing.md, Add the desktop app to a release: a run started with add_desktop_from_run builds nothing and adds the
+  // desktop files from that release's run.
   it("adds the desktop app to a release that went out without it", () => {
-    const publish = all.get("publish") ?? "";
-    expect(publish).toContain('git rev-parse --verify --quiet "refs/tags/$TAG"');
-    expect(publish).toContain("run: .github/scripts/add-desktop.sh");
     expect(all.get("plan")).toContain("if: ${{ inputs.add_desktop_from_run == '' }}");
     const add = all.get("add-desktop") ?? "";
     expect(add).toContain("if: ${{ inputs.add_desktop_from_run != '' }}");
@@ -285,11 +284,11 @@ describe("release.yml web app jobs", () => {
     for (const body of [webapp, deploy]) expect(body).not.toMatch(/webapp smoke[^\n]*--browser (chromium|webkit)/);
   });
 
-  it("holds nothing back: neither web app job is in publish's needs or condition", () => {
+  it("holds the release for the web app's build and smoke only, never for its deploy, and no other build waits for it", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";
-    expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).not.toMatch(/webapp/);
-    expect(cond).not.toMatch(/webapp/);
+    expect(cond).toContain("needs.webapp.result == 'success'");
+    expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).not.toMatch(/webapp-(deploy|notes)/);
     for (const job of ["android", "ios", "desktop"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*webapp/);
   });
 
