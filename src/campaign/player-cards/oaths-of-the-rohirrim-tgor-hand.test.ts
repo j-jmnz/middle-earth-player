@@ -83,7 +83,7 @@ describe("Nob (303072)", () => {
   });
 
   // "(Limit once per round.)", and an exhausted Nob cannot pay the cost.
-  it("303072:A:2 Nob: once a round", () => {
+  it("303072:A:2 Nob: a second use in the same round is not offered", () => {
     const tab = table(EFFECTS, scene({ playerDeck: [{ code: CHARM, seat: 0 }, ...fillers("card", 3)], hand: [] }));
     const nob = idsOf(tab, NOB);
     const run = used(begin(tab.state), tab, nob, "303072:action:1");

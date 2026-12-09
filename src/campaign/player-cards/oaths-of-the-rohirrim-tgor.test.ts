@@ -111,7 +111,7 @@ describe("Harry Goatleaf (303073:A:1)", () => {
   });
 
   // "Limit once per round per hero": the second hit on the same hero is not offered, a hit on another hero is.
-  it("303073:A:1 Harry: once per round for each hero", () => {
+  it("303073:A:1 Harry: a second hit on the same hero in the round is not covered again, another hero is", () => {
     const tab = table(EFFECTS, scene([BRUTE, BRUTE, BRUTE]));
     const [bree, warden] = [idsOf(tab, BREEHERO), idsOf(tab, WARDEN)];
     let run = cover(undefend(firstDefense(tab), tab, bree), tab);

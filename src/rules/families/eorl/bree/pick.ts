@@ -9,7 +9,7 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 
 /** The family's filters: false takes the card out of the pick; a pick that names neither filter is left to the core. */
 export function breePick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
-  if (spec.lacksFlag != null && flagged(state, id, spec.lacksFlag)) return false;
+  if (spec.lacksFlag === "goatleafCover" && flagged(state, id, "goatleafCover")) return false;
   if (spec.printedWillpower != null && (printedOf(ctx.cards, state.cards[id]?.code ?? "").willpower ?? 0) < spec.printedWillpower) return false;
   return true;
 }

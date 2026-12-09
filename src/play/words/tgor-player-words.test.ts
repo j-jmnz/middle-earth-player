@@ -3,7 +3,6 @@
 // and no fallback sentence). `WORDS_DUMP=tgor-player` prints every sentence.
 import { afterAll, describe, expect, it } from "vitest";
 
-import type { Instruction } from "../../catalog/boundary.ts";
 import type { ReduceContext } from "../../rules/interpret/interpret.ts";
 import { scenarioDefinition } from "../../catalog/scenario-data.ts";
 import { EFFECTS } from "../../effects/index.ts";
@@ -22,16 +21,6 @@ const scenario = loadAnyScenario("the-gap-of-rohan");
 const campaign = loadCampaigns().find((one) => one.scenarios.includes("the-gap-of-rohan")) ?? loadCampaigns()[0]!;
 const game = blankScenario({ seatCount: 2, seed: 1, definition: scenarioDefinition(scenario, campaign, EFFECTS) });
 const ctx: ReduceContext = { effects: EFFECTS, cards: new Map() };
-type ChooseRecord = Extract<Instruction, { verb: "Choose" }>;
-// The first Choose of a record's instructions, at any depth.
-function findChoose(instructions: readonly Instruction[]): ChooseRecord | undefined {
-  for (const instruction of instructions) {
-    if (instruction.verb === "Choose") return instruction;
-    const inner = "instructions" in instruction && Array.isArray(instruction.instructions) ? findChoose(instruction.instructions as Instruction[]) : undefined;
-    if (inner) return inner;
-  }
-  return undefined;
-}
 const records = EFFECTS.filter((effect) => CODES.has(effect.cardCode));
 const lines: string[] = [];
 
@@ -50,7 +39,7 @@ describe("the words of the The Gap of Rohan player cards", () => {
     expect(judged.branches).toEqual([]);
   });
 
-  // The sentence the player sees for each pick and branch of the thirteen cards (src/play/words/choice.ts, pickWords; src/play/words/bree.ts).
+  // The sentence the player sees for each pick and branch of the thirteen cards (src/play/words/choice.ts, pickWords; src/play/words/eorl.ts).
   it("words each pick and branch in the sentence that names its result", () => {
     const sentences = new Set(lines);
     for (const expected of [
@@ -65,7 +54,9 @@ describe("the words of the The Gap of Rohan player cards", () => {
   // The hero the attack damaged is the other card of the effect that runs after the attack: its row names it.
   it("names the hero that pays in A Stout Heart's row", () => {
     const stout = EFFECTS.find((effect) => effect.id === "303081:response:1");
-    const choose = findChoose(stout?.instructions ?? []);
+    const after = stout?.instructions.find((instruction) => instruction.verb === "AfterAttack");
+    const choose = after?.verb === "AfterAttack" ? after.instructions[0] : undefined;
+    expect(choose?.verb).toBe("Choose");
     const table = { ...game, cards: { h1: { id: "h1" } }, stack: [{ id: "f0", frame: "effect", step: 0, data: { kind: "effect", other: "h1", picked: [], queue: [] } }] } as unknown as ScenarioState;
     expect(branchWords(choose as never, "spend", table, { card: (id) => (id === "h1" ? "Harry Goatleaf" : id), code: (code) => code }, null)).toBe("Pay 1 resource from Harry Goatleaf to lower your threat by 3");
   });

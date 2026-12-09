@@ -133,7 +133,7 @@ describe("Scheming Staddler (303079:A:1)", () => {
   });
 
   // The second hit of the phase: the Staddler is used up until the next phase.
-  it("303079:A:1 Staddler: answers only the first hit of the phase", () => {
+  it("303079:A:1 Staddler: a second hit in the same phase is not answered again", () => {
     const tab = table(EFFECTS, { ...scene(), engaged: [{ code: BRUTE, seat: 0 }, { code: BRUTE, seat: 0 }] });
     const bree = idsOf(tab, BREEHERO);
     let run = used(undefend(firstDefense(tab), tab, bree), tab, idsOf(tab, STADDLER), "303079:response:1");

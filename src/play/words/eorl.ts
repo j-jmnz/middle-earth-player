@@ -51,9 +51,20 @@ export function eorlStayWords(choose: Extract<Instruction, { verb: "Choose" }>, 
   return null;
 }
 
+/**
+ * A Stout Heart's answer (303081:A:1): the hero the attack damaged pays 1 resource from its pool, the hero the running effect holds as the other card. Null for any other option.
+ */
+function breeBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string, game: ScenarioState, name: (id: string) => string): string | null {
+  const first = choose.options.find((option) => option.id === optionId)?.instructions[0];
+  if (first?.verb !== "PickOther") return null;
+  const data = topFrame(game)?.data;
+  const hero = data?.kind === "effect" && data.other ? name(data.other) : "the damaged hero";
+  return `Pay 1 resource from ${hero} to lower your threat by 3`;
+}
+
 /** The two options of the Vast Response (alep.vast, optional by rr.triggered-ability) and of a pile card, or null when the choice is not one of them. */
 export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string, game: ScenarioState, name: (id: string) => string, codeName: (code: string) => string): string | null {
-  const loot = lootBranchWords(choose, optionId, game, name);
+  const loot = lootBranchWords(choose, optionId, game, name) ?? breeBranchWords(choose, optionId, game, name);
   if (loot) return loot;
   // There and Back Again (301005:A:2): the copy comes from the hand or from the discard pile.
   const source = choose.options.find((option) => option.id === optionId)?.instructions[0];

@@ -22,9 +22,15 @@ describe("Seasoned Forager (303077)", () => {
   lineSpec("303077:A:1", "Forager: attaches to a hero you control, one per player", (effects) => {
     const tab = table(effects, { seats: 2, heroes: [{ code: HOBBIT, seat: 0 }, { code: WARDEN, seat: 0 }, { code: DWARF, seat: 1 }], hand: [{ code: FORAGER, seat: 0 }] });
     expect(hosts(tab, idsOf(tab, FORAGER))).toEqual([idsOf(tab, HOBBIT), idsOf(tab, WARDEN)].sort());
-    const second = table(effects, { heroes: [{ code: HOBBIT, seat: 0 }], attached: [{ code: FORAGER, host: HOBBIT }], hand: [{ code: FORAGER, seat: 0 }] });
-    const [, inHand] = second.ids[FORAGER] ?? [];
-    expect(canPlay(second.state, second, inHand ?? "")).toBe(false);
+  });
+
+  // "Limit 1 per player": with one in play, a second copy in hand is not played (the control-change discard of alep.faq-303077 is not built).
+  it("303077:A:1 Forager: a second copy is not played while one is in play, a first copy is", () => {
+    const second = table(EFFECTS, { heroes: [{ code: HOBBIT, seat: 0 }], attached: [{ code: FORAGER, host: HOBBIT }], hand: [{ code: FORAGER, seat: 0 }] });
+    const inHand = (second.ids[FORAGER] ?? []).find((id) => second.state.cards[id]?.zone === "hand") ?? "";
+    expect(canPlay(second.state, second, inHand)).toBe(false);
+    const first = table(EFFECTS, { heroes: [{ code: HOBBIT, seat: 0 }], hand: [{ code: FORAGER, seat: 0 }] });
+    expect(canPlay(first.state, first, idsOf(first, FORAGER))).toBe(true);
   });
 
   // "Your heroes cannot gain resources from player card effects.": Steward of Gondor on the Warden would add 2 resources, and with Forager in play the Action would change nothing, so it is not offered.
