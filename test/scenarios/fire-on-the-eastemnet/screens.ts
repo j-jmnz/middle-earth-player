@@ -18,9 +18,9 @@ export const screens: ScreenMoment[] = [
       phase: "Quest",
       staging: [...OBJECTIVES, PASTURE, "302057", "302058"],
       active: STABLES,
-      modified: [held(WILD, 4), held(STABLES, 4, true), held("302057", 1), held("302058", 1)],
+      modified: [held(WILD, 4), held(STAGE_1, 2, true), held(STABLES, 4, true), held("302057", 1), held("302058", 1)],
     },
-    note: '302068:A:1, 302052:A:1, 302062:A:1: the table as the Setup leaves it for one player. The "Steeds" dial reads 4/0 (Wild Steeds against Captured Steeds); Wild Steeds wears "4 steeds", Pillaged Stables (the active location) "4 steeds", and each of the two enemies searched into the staging area "1 steed", the one it took as it entered play.',
+    note: '302068:A:1, 302052:A:1, 302062:A:1: the table as the Setup leaves it for one player. The "Steeds" dial reads 4/0 (Wild Steeds against Captured Steeds); Wild Steeds wears "4 steeds", the stage "2 steeds", Pillaged Stables (the active location) "4 steeds", and each of the two enemies searched into the staging area "1 steed", the one it took as it entered play.',
   },
   {
     name: "enemies-hold-steeds",
@@ -30,9 +30,9 @@ export const screens: ScreenMoment[] = [
       staging: [...OBJECTIVES, "302063"],
       engaged: ["302057", "f3"],
       active: STABLES,
-      modified: [held(WILD, 2), held(CAPTURED, 3), held("302057", 2), held("f3", 1), held("302063", 1, true), held(STABLES, 3, true)],
+      modified: [held(WILD, 2), held(CAPTURED, 3), held(STAGE_2, 2, true), held("302057", 2), held("f3", 1), held("302063", 1, true), held(STABLES, 3, true)],
     },
-    note: '302052:A:2, 302053:A:1, 302057:A:1: two engaged enemies hold steeds ("2 steeds", "1 steed"), so do Hidden Orc Camp in the staging area and the active location. Wild Steeds holds 2 against Captured Steeds 3: the "Steeds" dial reads 2/3 and warms, its panel saying the players lose at the end of the round with none on Wild Steeds. A tap on an enemy says where its steeds go when it leaves.',
+    note: '302052:A:2, 302053:A:1, 302057:A:1: two engaged enemies hold steeds ("2 steeds", "1 steed"), so do the stage, Hidden Orc Camp in the staging area and the active location. Wild Steeds holds 2 against Captured Steeds 3: the "Steeds" dial reads 2/3 and warms, its panel saying the players lose at the end of the round with none on Wild Steeds. A tap on an enemy says where its steeds go when it leaves.',
   },
   {
     name: "scarce-steeds-capture",

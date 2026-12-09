@@ -36,7 +36,7 @@ export const steedsPill = (count: number): { text: string; loses: boolean; speec
 /** The preview of a holder: the steeds it holds and where they go when it leaves play (302053:A:1, 302053:A:2, 302052:A:1). */
 export const holderWords = (count: number, kind: "enemy" | "location" | "stage"): string => {
   const held = `Holds ${plural(count, "steed", "steeds")}.`;
-  if (kind === "enemy") return `${held} If it is defeated they move to Wild Steeds; if it leaves play any other way they move to Captured Steeds. It keeps them in the staging area and when engaged.`;
+  if (kind === "enemy") return `${held} If it is defeated they move to Wild Steeds; if it leaves play any other way they move to Captured Steeds. It keeps them while engaged or in the staging area.`;
   if (kind === "location") return `${held} If it is explored they move to Wild Steeds; if it leaves play any other way they move to Captured Steeds.`;
   return `${held} If the stage is defeated they move to Wild Steeds.`;
 };

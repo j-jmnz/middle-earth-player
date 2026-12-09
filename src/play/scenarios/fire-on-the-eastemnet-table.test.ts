@@ -100,7 +100,7 @@ describe("the steeds on a card", () => {
 
   it("302053:A:1 and 302053:A:2 say where the steeds go when the card leaves: Wild Steeds if it is defeated or explored, otherwise Captured Steeds", () => {
     const t = at({ staging: [...OBJECTIVES, "302057"], active: "302062", modified: [held(WILD, 4), held("302057", 2), held("302062", 3, true), held(STAGE_2, 2, true)] });
-    expect(steedsDetail(t.state, t.ctx, idOf(t.state, "302057"))).toBe("Holds 2 steeds. If it is defeated they move to Wild Steeds; if it leaves play any other way they move to Captured Steeds. It keeps them in the staging area and when engaged.");
+    expect(steedsDetail(t.state, t.ctx, idOf(t.state, "302057"))).toBe("Holds 2 steeds. If it is defeated they move to Wild Steeds; if it leaves play any other way they move to Captured Steeds. It keeps them while engaged or in the staging area.");
     expect(steedsDetail(t.state, t.ctx, idOf(t.state, "302062"))).toBe("Holds 3 steeds. If it is explored they move to Wild Steeds; if it leaves play any other way they move to Captured Steeds.");
     expect(steedsDetail(t.state, t.ctx, idOf(t.state, STAGE_2))).toBe("Holds 2 steeds. If the stage is defeated they move to Wild Steeds.");
   });
