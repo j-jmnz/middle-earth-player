@@ -65,6 +65,58 @@ describe("a sign-in that nobody finishes holds no row", () => {
   });
 });
 
+describe("a state gives one exchange", () => {
+  it("spends the state before the token exchange, so parallel and repeated callbacks reach the provider once", async () => {
+    const calls = stubProviders({ "g-victim": { provider: "google", id: "victim-sub", label: "victim@x" } });
+    const { challenge } = await pkce();
+    const start = await send(kit.env, "GET", `/sign-in/google?challenge=${challenge}&return=web`);
+    const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
+    const before = calls.urls.length;
+    const answers = await Promise.all(Array.from({ length: 20 }, (_, i) => send(kit.env, "GET", `/callback/google?state=${state}&code=${i === 0 ? "g-victim" : `junk-${i}`}`)));
+    expect(calls.urls.length - before).toBe(1);
+    expect(answers.filter((answer) => answer.status !== 400)).toHaveLength(1);
+    expect(rows("spent_states")).toBe(1);
+  });
+
+  it("spends it for a refused code too, so a wrong code cannot be tried again with the same state", async () => {
+    const { challenge } = await pkce();
+    const start = await send(kit.env, "GET", `/sign-in/google?challenge=${challenge}&return=web`);
+    const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
+    await send(kit.env, "GET", `/callback/google?state=${state}&code=wrong-code`);
+    expect((await send(kit.env, "GET", `/callback/google?state=${state}&code=g-victim`)).status).toBe(400);
+  });
+});
+
+describe("the browser routes answer in a page", () => {
+  it("answers a state that expired, a repeated one and a bad sign-in with a page that says what to do, not JSON", async () => {
+    const bad = await send(kit.env, "GET", "/callback/google?state=made-up&code=g-victim");
+    expect(bad.status).toBe(400);
+    expect(bad.headers.get("content-type")).toContain("text/html");
+    expect(bad.text).toContain("This sign-in page expired. Go back to Middle-earth Player and start the sign-in again.");
+    expect(bad.text).not.toContain("bad_request");
+    const start = await send(kit.env, "GET", "/sign-in/google?challenge=short&return=web");
+    expect(start.status).toBe(400);
+    expect(start.headers.get("content-type")).toContain("text/html");
+    const proceeding = await send(kit.env, "POST", "/continue", { body: "value=x", headers: { "content-type": "application/x-www-form-urlencoded" } });
+    expect(proceeding.headers.get("content-type")).toContain("text/html");
+  });
+
+  it("answers a second grant for one challenge with a page", async () => {
+    const { challenge } = await pkce();
+    const states = [];
+    for (let i = 0; i < 2; i++) states.push(new URL((await send(kit.env, "GET", `/sign-in/google?challenge=${challenge}&return=web`)).headers.get("location") ?? "").searchParams.get("state"));
+    await send(kit.env, "GET", `/callback/google?state=${states[0]}&code=g-victim`);
+    const second = await send(kit.env, "GET", `/callback/google?state=${states[1]}&code=g-victim`);
+    expect(second.status).toBe(409);
+    expect(second.headers.get("content-type")).toContain("text/html");
+    expect(second.text).toContain("finished already");
+  });
+
+  it("keeps JSON on the API routes", async () => {
+    expect((await send(kit.env, "GET", "/session")).headers.get("content-type")).toContain("application/json");
+  });
+});
+
 describe("the confirm page", () => {
   it("asks before the phone gets its claim or the desktop shows its code, and says what the sign-in permits", async () => {
     for (const kind of ["app", "poll"]) {
@@ -75,8 +127,11 @@ describe("the confirm page", () => {
       const words = page?.text ?? "";
       expect(words).toContain(kind === "app" ? "app on a phone" : "desktop app");
       expect(words).toContain("read and replace the online save");
-      expect(words).toContain("Never give the code to another person");
-      expect(words).toContain("never continue a sign-in that another person asked you to start");
+      // Only the desktop's page is followed by a code to keep to oneself.
+      if (kind === "poll") expect(words).toContain("Never give the code to another person");
+      else expect(words).not.toContain("give the code");
+      expect(words).toContain(kind === "poll" ? "and never continue a sign-in that another person asked you to start" : "Never continue a sign-in that another person asked you to start");
+      expect(words).toContain("If you did not start it, close this page. Nothing is changed.");
       // The claim is not in the page as text or in an address; only the sealed value is.
       expect(words).not.toContain(flow.claim);
       expect(words).not.toMatch(/class="code"/);
@@ -91,7 +146,7 @@ describe("the confirm page", () => {
     const { token } = await signIn(kit.env, "google", "g-victim");
     const code = String((await send(kit.env, "POST", "/session/link", { token })).at("code"));
     const flow = await browse(kit.env, "discord", "d-1", { kind: "poll", link: code });
-    expect(flow.confirm?.text).toContain("adds your Discord identity to another account");
+    expect(flow.confirm?.text).toContain("adds your Discord sign-in to the account that asked. If your Discord sign-in has its own online save, the app asks which one to keep.");
   });
 
   it("does not ask for the web app, whose claim goes to its own page", async () => {
@@ -128,6 +183,7 @@ describe("the confirm page", () => {
     const flow = await browse(kit.env, "google", "wrong-code", { kind: "poll" });
     expect(flow.confirm).toBeNull();
     expect(flow.claim).toBe("");
+    expect(flow.back.text).toContain("The sign-in did not finish. Go back to Middle-earth Player and start it again.");
   });
 
   it("is answered by Continue with the redirect into the app for the phone", async () => {

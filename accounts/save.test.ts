@@ -165,6 +165,18 @@ describe("PUT /save", () => {
     expect(touched).toBe(false);
   });
 
+  it("does not hold the declared length before the bytes arrive, and still reads a large body whole", async () => {
+    const MiB = 1024 * 1024;
+    const short = new Request(`${HOST}/x`, { method: "PUT", body: new Uint8Array(16), headers: { "content-length": String(32 * MiB) }, duplex: "half" } as RequestInit);
+    const out = await readCapped(short, 32 * MiB);
+    expect(out?.byteLength).toBe(16);
+    expect(out?.buffer.byteLength).toBeLessThanOrEqual(MiB);
+    const big = new Uint8Array(3 * MiB + 5).map((_, i) => i % 251);
+    const whole = await readCapped(new Request(`${HOST}/x`, { method: "PUT", body: big, duplex: "half" } as RequestInit), 8 * MiB);
+    expect(whole?.byteLength).toBe(big.byteLength);
+    expect(whole?.[3 * MiB + 4]).toBe(big[3 * MiB + 4]);
+  });
+
   it("limits the uploads of an account in a window, and counts no address", async () => {
     let revision = "none";
     for (let at = 0; at < RATES.upload.max; at += 1) {

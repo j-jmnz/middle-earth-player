@@ -24,17 +24,20 @@ export function declaredLength(request: Request): number | null {
   return Number(header);
 }
 
+/** The most a body's buffer holds before a byte has arrived to fill it. */
+const FIRST_BUFFER = 1024 * 1024;
+
 /**
  * The body of a request when it is at most `limit` bytes, or null when it is longer. A declared length over the limit is refused before a byte is read, and the stream is read with the cap,
- * so a body that lies stops at it. With a declared length the buffer is made once at that size and each chunk is copied into it, so a large body is in memory once (not as chunks and again
- * as a joined copy); a body that ends short gives the bytes that came.
+ * so a body that lies stops at it. Each chunk is copied into one buffer that starts at the declared length or 1 MiB, whichever is smaller, and doubles up to the limit, so a large body is in
+ * memory about once (not as chunks and again as a joined copy) and a request that declares a large length and sends little holds little; a body that ends short gives the bytes that came.
  */
 export async function readCapped(request: Request, limit: number): Promise<Uint8Array | null> {
   const declared = declaredLength(request);
   if (declared !== null && declared > limit) return null;
   if (!request.body) return new Uint8Array(0);
   const reader = request.body.getReader();
-  const room = declared ?? Math.min(limit, 4096);
+  const room = Math.max(1, Math.min(declared ?? 4096, limit, FIRST_BUFFER));
   let bytes = new Uint8Array(room);
   let total = 0;
   for (;;) {
@@ -45,7 +48,7 @@ export async function readCapped(request: Request, limit: number): Promise<Uint8
       return null;
     }
     if (total + value.byteLength > bytes.byteLength) {
-      // No declared length: the buffer doubles, up to the limit.
+      // The buffer doubles, up to the limit.
       const grown = new Uint8Array(Math.min(limit, Math.max(bytes.byteLength * 2, total + value.byteLength)));
       grown.set(bytes.subarray(0, total));
       bytes = grown;

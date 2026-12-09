@@ -5,6 +5,7 @@ import type { Call } from "./auth.ts";
 import { originAllowed, preflight, withCors } from "./cors.ts";
 import type { Context, Env } from "./env.ts";
 import { fail } from "./http.ts";
+import { errorPage, PAGE_LINES } from "./pages.ts";
 import { isProvider } from "./providers.ts";
 import { purgeRates } from "./rates.ts";
 import { deleteAccount, join } from "./routes-account.ts";
@@ -63,7 +64,8 @@ export default {
       const response = await route(call);
       return BROWSER.test(url.pathname) ? response : withCors(env, request, response);
     } catch {
-      // The cause is not logged (no request logs): a client gets a plain failure and tries again.
+      // The cause is not logged (no request logs): a client gets a plain failure and tries again. A browser route answers in a page.
+      if (BROWSER.test(url.pathname)) return errorPage(503, PAGE_LINES.unavailable);
       return withCors(env, request, fail(500, "internal", "The account server failed: try again"));
     }
   },

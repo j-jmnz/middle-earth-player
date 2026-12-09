@@ -1,4 +1,4 @@
-// What waits between two requests of one sign-in, each with an expiry and one use: the state that goes to the provider and comes back (a sealed value, not a row), the grant the callback
+// What waits between two requests of one sign-in, each with an expiry and one use: the state that goes to the provider and comes back (a sealed value; a row only marks it spent), the grant the callback
 // leaves for the app's verifier, and the ticket of a join the player may confirm (migrations/0001_accounts.sql, 0004_spent_states.sql).
 import type { D1Db } from "./env.ts";
 import { normalizeClaim, randomId, seal, sha256hex, unseal } from "./encode.ts";
@@ -17,16 +17,11 @@ export interface PendingSignIn {
 }
 
 /**
- * The state of a sign-in leaving for the provider: the sign-in's facts and an expiry, sealed with `secret` (AES-GCM, so it cannot be read or changed outside the Worker). Nothing is stored
- * when a sign-in starts, so a flood of `GET /sign-in` fills no table and holds no row for ever; a row appears only when the provider's callback proves a real identity.
+ * The facts of a sealed value, when `value` was sealed here with `secret` (AES-GCM, so it cannot be read or changed outside the Worker) and carries `t: tag`. Null for any other value.
+ * The state and the confirm page's value are both read through it.
  */
-export async function sealState(secret: string, pending: PendingSignIn, now: number): Promise<string> {
-  return seal(secret, JSON.stringify({ t: "state", p: pending.provider, c: pending.challenge, k: pending.returnKind, l: pending.linkAccountId, e: now + STATE_MS }));
-}
-
-/** The sign-in a state belongs to. Null for a state that was not sealed here, was changed, is spent or expired. */
-export async function openState(db: D1Db, secret: string, state: string, now: number): Promise<PendingSignIn | null> {
-  const text = await unseal(secret, state);
+export async function openSealed(secret: string, value: string, tag: string): Promise<Record<string, unknown> | null> {
+  const text = await unseal(secret, value);
   if (text === null) return null;
   let row: unknown;
   try {
@@ -34,16 +29,47 @@ export async function openState(db: D1Db, secret: string, state: string, now: nu
   } catch {
     return null;
   }
-  if (typeof row !== "object" || row === null) return null;
-  const { t, p, c, k, l, e } = row as Record<string, unknown>;
-  if (t !== "state" || typeof p !== "string" || !isProvider(p) || typeof c !== "string" || typeof k !== "string" || !isReturnKind(k) || (l !== null && typeof l !== "string") || typeof e !== "number" || e <= now) return null;
-  const spent = await db.prepare("SELECT 1 AS found FROM spent_states WHERE state_hash = ?").bind(await sha256hex(state)).first<{ found: number }>();
-  return spent ? null : { provider: p, challenge: c, returnKind: k, linkAccountId: l };
+  const facts = typeof row === "object" && row !== null && !Array.isArray(row) ? (row as Record<string, unknown>) : null;
+  return facts && facts["t"] === tag ? facts : null;
 }
 
-/** Marks a state as used, once the provider has proven an identity with it: the same state cannot start a second grant. The row lives as long as the state could. */
-export async function spendState(db: D1Db, state: string, now: number): Promise<void> {
-  await db.prepare("INSERT OR IGNORE INTO spent_states (state_hash, expires_at) VALUES (?, ?)").bind(await sha256hex(state), now + STATE_MS).run();
+/**
+ * The state of a sign-in leaving for the provider: the sign-in's facts and an expiry, sealed with `secret`. Nothing is stored when a sign-in starts, so a flood of `GET /sign-in` fills no
+ * table and holds no row for ever; a row appears only when the provider's callback arrives with the state (`spendState`).
+ */
+export async function sealState(secret: string, pending: PendingSignIn, now: number): Promise<string> {
+  return seal(secret, JSON.stringify({ t: "state", p: pending.provider, c: pending.challenge, k: pending.returnKind, l: pending.linkAccountId, e: now + STATE_MS }));
+}
+
+/** The sign-in a state belongs to. Null for a state that was not sealed here, was changed or expired; `spendState` says whether it was used already. */
+export async function openState(secret: string, state: string, now: number): Promise<PendingSignIn | null> {
+  const row = await openSealed(secret, state, "state");
+  if (!row) return null;
+  const { p, c, k, l, e } = row;
+  if (typeof p !== "string" || !isProvider(p) || typeof c !== "string" || typeof k !== "string" || !isReturnKind(k) || (l !== null && typeof l !== "string") || typeof e !== "number" || e <= now) return null;
+  return { provider: p, challenge: c, returnKind: k, linkAccountId: l };
+}
+
+/**
+ * Spends a state: true for the one callback that spends it, false for every other (one insert that conflicts, so two parallel callbacks cannot both win). The callback spends it before it asks
+ * the provider anything, so one state gives at most one exchange of a code. The row lives as long as the state could, and the scheduled run removes it (`purgePending`).
+ */
+export async function spendState(db: D1Db, state: string, now: number): Promise<boolean> {
+  const written = await db.prepare("INSERT INTO spent_states (state_hash, expires_at) VALUES (?, ?) ON CONFLICT (state_hash) DO NOTHING").bind(await sha256hex(state), now + STATE_MS).run();
+  return written.meta.changes === 1;
+}
+
+/** What the confirm page's Continue button posts: which app asks, the claim, and an expiry, sealed so only a page this server made holds it. */
+export async function sealGo(secret: string, kind: "app" | "poll", claim: string, now: number): Promise<string> {
+  return seal(secret, JSON.stringify({ t: "go", k: kind, c: claim, e: now + GRANT_MS }));
+}
+
+/** The app kind and the claim of a confirm page's value, or null when it is not one, was changed or expired. */
+export async function openGo(secret: string, value: string, now: number): Promise<{ kind: "app" | "poll"; claim: string } | null> {
+  const row = await openSealed(secret, value, "go");
+  if (!row) return null;
+  const { k, c, e } = row;
+  return (k === "app" || k === "poll") && typeof c === "string" && typeof e === "number" && e > now ? { kind: k, claim: c } : null;
 }
 
 /** `link` is a callback of a sign-in that asked to add an identity: nothing is added or joined until the grant is collected. */
