@@ -8,6 +8,7 @@ import type { ReduceContext } from "../../rules/interpret/interpret.ts";
 import { scenarioDefinition } from "../../catalog/scenario-data.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { blankScenario } from "../../rules/core/state.ts";
+import { spawn } from "../../rules/core/zones.ts";
 import { loadCards } from "../../../scripts/data/load-cards.ts";
 import { loadAnyScenario, loadCampaigns } from "../../../scripts/data/load-scenarios.ts";
 import { judgeRecords } from "../../../test/harness/words-judge.ts";
@@ -58,11 +59,26 @@ describe("the words of the Fire on the Eastemnet player cards", () => {
     ]) expect(sentences, expected).toContain(expected);
   });
 
+  // The give-control sentence of eorlPickSentence names the card the verb gives: the other cards that pick a player for ChangeControl keep their own words.
+  it("words the pick of a player for another card's ChangeControl for the card it gives", () => {
+    const sentences: string[] = [];
+    const other = EFFECTS.filter((effect) => ["04033", "08006", "132010"].includes(effect.cardCode));
+    judgeRecords({ game, ctx, names }, other, sentences);
+    const pick = (id: string) => sentences.find((line) => line.startsWith(`${id} @`) && line.includes("Pick") && /player/i.test(line) && !line.includes("hero you"));
+    // 04033 and 08006 give their own card; 132010 gives the hero its first pick chose.
+    expect(pick("04033:action:1")).toContain("Choose another player to give control of this card to.");
+    expect(pick("08006:action:1")).toContain("Choose another player to give control of this card to.");
+    expect(sentences.filter((line) => line.startsWith("132010:action:1 @1")).join("\n")).not.toContain("give control of this card");
+  });
+
   // Guided by Fate (302051:A:2) opens its own Choose when a set-aside card would be shuffled in: the two answers are worded here, not by a record.
   it("words the two answers of Guided by Fate's shuffle", () => {
     const shuffle = { verb: "ShuffleSetAsideIntoEncounterDeck", code: "302038" } as const;
     const choose: Extract<Instruction, { verb: "Choose" }> = { verb: "Choose", who: "actor", options: [{ id: "top", instructions: [{ ...shuffle, into: "top" }] }, { id: "deck", instructions: [{ ...shuffle, into: "deck" }] }] };
-    expect(eorlBranchWords(choose, "top", game, names.card)).toBe("Shuffle it into the top 5 cards of the encounter deck (Guided by Fate)");
-    expect(eorlBranchWords(choose, "deck", game, names.card)).toBe("Shuffle it into the whole encounter deck");
+    // The number is the one the card in play gives (its record's), as the table holds it while the question is asked.
+    const fate = spawn(game, "302051", { zone: "play", seat: 0 });
+    const asking = { ...fate.state, modifiers: [...fate.state.modifiers, { instanceId: fate.id, sourceId: fate.id, stat: "shufflesIntoTop" as const, amount: 5, until: "whileSourceInPlay" as const }], window: { kind: "choose" as const, seat: 0, options: ["top", "deck"] } };
+    expect(eorlBranchWords(choose, "top", asking as never, names.card)).toBe("Shuffle it into the top 5 cards of the encounter deck (Guided by Fate)");
+    expect(eorlBranchWords(choose, "deck", asking as never, names.card)).toBe("Shuffle it into the whole encounter deck");
   });
 });

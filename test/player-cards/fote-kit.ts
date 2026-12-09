@@ -41,7 +41,6 @@ export const CRITTER = "critter";
 export const LURKER = "lurker";
 export const PLACE = "place";
 export const ROAD = "road";
-export const CARD = "card";
 // A Restricted attachment with no "Attach to" line: it may go on any character.
 export const SADDLE = "saddle";
 

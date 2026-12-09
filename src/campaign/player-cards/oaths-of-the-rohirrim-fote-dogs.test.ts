@@ -11,7 +11,7 @@ import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, idsOf } from "../../../test/harness/scene.ts";
 import { CRITTER, EAGLEHERO, FANG, GRIP, HOUND, LURKER, PAL, SADDLE, WOLF, table, used } from "../../../test/player-cards/fote-kit.ts";
-import { canPlay, deckSaveFacts, endRound, fillers, hosts, packRow, play, stat, triggers } from "../../../test/harness/player-table.ts";
+import { canPlay, deckSaveFacts, endRound, fillers, hosts, packRow, passWhile, play, stat, triggers } from "../../../test/harness/player-table.ts";
 
 const DOGS = [GRIP, FANG, WOLF] as const;
 
@@ -63,15 +63,18 @@ describe.each(DOGS)("Dog %s", (dog) => {
     expect(done.state.cards[found]?.zone).toBe("hand");
     expect(canPlay(done.state, tab, found)).toBe(true);
     expect((done.state.discounts ?? []).some((discount) => discount.noMatch && discount.cardId === found)).toBe(true);
-    // The phase ends: the discount is gone, and the Tactics hero cannot pay for the Leadership ally.
-    const next = endRound(done.state, tab);
+    // The Planning phase ends (one phase, not the round): the discount is gone with it.
+    const next = passWhile(done, tab, (current) => current.state.phase === "Planning");
+    expect(next.state.phase).not.toBe("Planning");
     expect(next.state.cards[found]?.zone).toBe("hand");
-    expect(canPlay(next.state, tab, found)).toBe(false);
+    expect((next.state.discounts ?? []).some((discount) => discount.noMatch && discount.cardId === found)).toBe(false);
+    // Played in the planning phase after the round, the Tactics hero cannot pay for the Leadership ally.
+    expect(canPlay(endRound(done.state, tab).state, tab, found)).toBe(false);
   });
 
   // "Shuffle your deck.": the search is offered with no Creature ally in the deck, and the deck is shuffled all the same (the seed moves).
   it(`${dog}:A:2 the search is offered with no Creature ally, and the deck is shuffled`, () => {
-    const { tab, run } = setup(EFFECTS, [...fillers("card", 5), { code: HOUND, seat: 0 }].filter((card) => card.code !== HOUND));
+    const { tab, run } = setup(EFFECTS, fillers("card", 5));
     expect(triggers(run.state, tab)).toContain(`${dog}:response:1`);
     const done = used(run, tab, idsOf(tab, dog), `${dog}:response:1`);
     expect(done.state.seats[0].deck.length).toBe(run.state.seats[0].deck.length);

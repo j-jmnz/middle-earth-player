@@ -14,7 +14,7 @@ import { shuffleIntoEncounterDeck } from "../../interpret/verbs.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 import { lastPickedSeat } from "../play/refs.ts";
-import { shuffleSetAsideIntoTop } from "../eorl/fote.ts";
+import { shuffleIntoTop, shufflesIntoTopFor } from "../eorl/top-shuffle.ts";
 
 // Whether the card prints the Encounter keyword (an `EncounterKeyword` constant).
 export function hasEncounterKeyword(ctx: Pick<ReduceContext, "effects">, code: string): boolean {
@@ -47,11 +47,19 @@ export function copiesAside(state: ScenarioState, instruction: Extract<Instructi
   });
 }
 
+/** A set-aside card with the encounter keyword that `seat` shuffles into the encounter deck: into its top cards while the seat controls Guided by Fate, null when no card says so (the caller shuffles it as usual). */
+function shuffleSetAsideIntoTop(state: ScenarioState, id: string, seat: number, ctx: ReduceContext, into?: "top" | "deck"): ScenarioState | null {
+  const card = state.cards[id];
+  const top = shufflesIntoTopFor(state, seat);
+  if (into === "deck" || !card || top === 0 || !hasEncounterKeyword(ctx, card.code)) return null;
+  return shuffleIntoTop(state, id, top);
+}
+
 // ShuffleSetAsideIntoEncounterDeck: one set-aside copy of the card (every copy with `all`) (the actor's own with `own`) is shuffled into the encounter deck.
 export function shuffleSetAside(state: ScenarioState, instruction: Extract<Instruction, { verb: "ShuffleSetAsideIntoEncounterDeck" }>, focus: Focus, ctx: ReduceContext): ScenarioState {
   const matches = copiesAside(state, instruction, focus.seat);
   // `all`: every set-aside copy ("each copy of Great Barrow", 148003:A:1); otherwise the first.
-  // Guided by Fate (302051:A:2): the card is shuffled into the top cards of the deck instead, when its controller says so (eorl/fote.ts).
+  // Guided by Fate (302051:A:2): the card is shuffled into the top cards of the deck instead, when its controller says so (eorl/top-shuffle.ts).
   return (instruction.all ? matches : matches.slice(0, 1)).reduce((next, id) => shuffleSetAsideIntoTop(next, id, focus.seat, ctx, instruction.into) ?? shuffleIntoEncounterDeck(next, id), state);
 }
 

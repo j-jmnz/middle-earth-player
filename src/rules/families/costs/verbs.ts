@@ -25,6 +25,7 @@ import { updateCard } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import { attachTo } from "../../core/zones.ts";
 import { sharing } from "../breaking/areas.ts";
+import { addDiscount } from "./discounts.ts";
 import { noteSpent, spentThisRound, spheresOf } from "./pay.ts";
 import { chooseXCap } from "../nightmare/hobbit.ts";
 
@@ -55,7 +56,7 @@ export function reduceNextCost(state: ScenarioState, instruction: Extract<Instru
     ...(instruction.noMatch ? { noMatch: true as const } : {}),
     ...(instruction.cannotQuest ? { cannotQuest: true as const } : {}),
   };
-  return { ...state, discounts: [...(state.discounts ?? []), discount] };
+  return addDiscount(state, discount);
 }
 
 // The spheres of influence of the hero a card is attached to: its printed sphere and every resource icon it gained (docs/brief.md, Three layers). A Baggins or Fellowship hero is of that

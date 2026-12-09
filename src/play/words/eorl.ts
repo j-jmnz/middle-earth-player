@@ -1,7 +1,7 @@
 // Rules: alep.vast (data/rules/entries.json). What the choices of the vast keyword ask (src/rules/families/eorl/vast.ts).
 import type { Instruction } from "../../catalog/boundary.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
-import { shufflesIntoTopFor } from "../../rules/families/eorl/fote.ts";
+import { shufflesIntoTopFor } from "../../rules/families/eorl/top-shuffle.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
 /** What an eorl instruction that asks for a card is asking, or null when it is not one of them. */
@@ -46,7 +46,7 @@ export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>
   // Guided by Fate (302051:A:2): where the set-aside card is shuffled in.
   if ((optionId === "top" || optionId === "deck") && source?.verb === "ShuffleSetAsideIntoEncounterDeck") {
     const seat = game.window?.kind === "choose" ? game.window.seat : 0;
-    return optionId === "top" ? `Shuffle it into the top ${shufflesIntoTopFor(game, seat) || 5} cards of the encounter deck (Guided by Fate)` : "Shuffle it into the whole encounter deck";
+    return optionId === "top" ? `Shuffle it into the top ${shufflesIntoTopFor(game, seat)} cards of the encounter deck (Guided by Fate)` : "Shuffle it into the whole encounter deck";
   }
   const place = choose.options.find((option) => option.id === "place")?.instructions[0];
   if (place?.verb !== "PlaceVastProgress") return null;
@@ -65,7 +65,9 @@ export function eorlPickSentence(pick: Extract<Instruction, { verb: "Pick" }>, n
   if (pick.pick.type === "ally" && pick.pick.trait === "Hobbit" && pick.pick.other === true && next?.verb === "Ready") return { verb: "Ready", prompt: "Choose another Hobbit ally you control to ready." };
   if (pick.pick.type === "hero" && pick.pick.trait === "Scout" && next?.verb === "AddResources" && typeof next.amount === "number") return { verb: "Add", prompt: `Choose a Scout hero you control to add ${next.amount} resource${next.amount === 1 ? "" : "s"} to.` };
   // Fire on the Eastemnet (302038 to 302051).
-  if (pick.pick.type === "player" && next?.verb === "ChangeControl") return { verb: "Give", prompt: pick.pick.notControllerOfPicked === true ? "Choose a player other than its controller to give control of the ally to." : "Choose another player to give control of this card to." };
+  // The card given is the one the verb names: the source (no `card`, or "self") or the ally an earlier pick chose. Another card's records (Desperate Alliance gives the picked hero) keep the generic words.
+  if (pick.pick.type === "player" && next?.verb === "ChangeControl" && (next.card === undefined || next.card === "self")) return { verb: "Give", prompt: "Choose another player to give control of this card to." };
+  if (pick.pick.type === "player" && next?.verb === "ChangeControl" && next.card === "picked" && pick.pick.notControllerOfPicked === true) return { verb: "Give", prompt: "Choose a player other than its controller to give control of the ally to." };
   if (pick.pick.type === "ally" && pick.pick.owned === true && next?.verb === "Choose") return { verb: "Choose", prompt: "Choose an Eagle ally you own to discard, or to give to another player." };
   if (pick.pick.type === "ally" && pick.pick.owned === true && next?.verb === "ReturnToHand") return { verb: "Return", prompt: "Choose an Eagle ally you own to return to your hand, then put into play." };
   if (pick.pick.from === "deck" && pick.pick.trait === "Creature" && next?.verb === "MovePicked") return { verb: "Take", prompt: "Choose a Creature ally from your deck to add to your hand." };

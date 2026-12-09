@@ -3,6 +3,7 @@
 // (data/printed/player-cards.json). Box of Earth 302043:A:2 and Guided by Fate 302051:A:1 are in oaths-of-the-rohirrim.test.ts. The table kit is test/player-cards/fote-kit.ts.
 import { describe, expect, it } from "vitest";
 
+import type { Effect } from "../../catalog/boundary.ts";
 import { settle } from "../../rules/engine/machine.ts";
 import { runInstruction } from "../../rules/interpret/interpret.ts";
 import { EFFECTS } from "../../effects/index.ts";
@@ -25,7 +26,7 @@ describe("Box of Earth (302043:A:1; 302043:A:3: the Forest trait ends with the r
     expect(canPlay(none.state, none, idsOf(none, BOX))).toBe(false);
   });
 
-  const withBox = (effects: readonly import("../../catalog/boundary.ts").Effect[], staging: readonly string[]) => {
+  const withBox = (effects: readonly Effect[], staging: readonly string[]) => {
     const tab = table(effects, { heroes: [{ code: SAGE, seat: 0 }], attached: [{ code: BOX, host: SAGE }], staging });
     return { tab, box: idsOf(tab, BOX) };
   };
@@ -59,7 +60,7 @@ describe("Box of Earth (302043:A:1; 302043:A:3: the Forest trait ends with the r
 
 describe("Roving Herbmaster (302044:A:1: the limit once per round holds again after a change of control)", () => {
   // Two players: seat 0 holds the Herbmaster and a damaged Leadership hero, and plays A Lesson in Caution (draw, then lower the threat by 2), which lowers its threat.
-  const lowered = (effects: readonly import("../../catalog/boundary.ts").Effect[], seats: 1 | 2 = 2, damage = 1) => {
+  const lowered = (effects: readonly Effect[], seats: 1 | 2 = 2, damage = 1) => {
     const heroes = [{ code: PAL, seat: 0 }, ...(seats === 2 ? [{ code: NOBLE, seat: 1 }] : [])];
     const made = table(effects, { seats, heroes, allies: [{ code: HERBMASTER, seat: 0 }], hand: [{ code: LESSON, seat: 0 }, { code: LESSON, seat: 0 }], playerDeck: fillers("card", 6) });
     const pal = idsOf(made, PAL);
@@ -105,7 +106,7 @@ describe("Roving Herbmaster (302044:A:1: the limit once per round holds again af
 });
 
 describe("Golden Crown (302050:A:1, A:2)", () => {
-  const crowned = (effects: readonly import("../../catalog/boundary.ts").Effect[], seats: 1 | 2 = 2) => {
+  const crowned = (effects: readonly Effect[], seats: 1 | 2 = 2) => {
     const tab = table(effects, {
       seats,
       heroes: [{ code: PAL, seat: 0 }, { code: EAGLEHERO, seat: 0 }, ...(seats === 2 ? [{ code: NOBLE, seat: 1 }] : [])],
@@ -163,7 +164,7 @@ describe("Golden Crown (302050:A:1, A:2)", () => {
 
 describe("Hidden Roosts (302048:A:1)", () => {
   // The Crown's discard option makes the Eagle ally leave play; seat 0 holds Hidden Roosts, a card to draw and starts at threat 30.
-  const leaving = (effects: readonly import("../../catalog/boundary.ts").Effect[], ally: string) => {
+  const leaving = (effects: readonly Effect[], ally: string) => {
     const made = table(effects, {
       heroes: [{ code: PAL, seat: 0 }, { code: EAGLEHERO, seat: 0 }],
       allies: [{ code: ally, seat: 0 }],
@@ -198,6 +199,25 @@ describe("Hidden Roosts (302048:A:1)", () => {
   });
 });
 
+describe("Hidden Roosts: that ally's controller (302048:A:1)", () => {
+  // Seat 0 holds Roosts and the Crown. It gives its Eagle ally to seat 1, then discards it with the Crown: the ally's controller is seat 1 (at threat 30, with cards to draw), not the owner or the player of Roosts.
+  lineSpec("302048:A:1", "Hidden Roosts: another player's Eagle leaving play lowers that player's threat and draws for that player", (effects) => {
+    const made = table(effects, { seats: 2, heroes: [{ code: PAL, seat: 0 }, { code: EAGLEHERO, seat: 0 }, { code: NOBLE, seat: 1 }], allies: [{ code: EAGLE, seat: 0 }], attached: [{ code: CROWN, host: EAGLEHERO }], hand: [{ code: ROOSTS, seat: 0 }], playerDeck: [...fillers("card", 4, 0), ...fillers("card", 4, 1)] });
+    const tab = { ...made, state: withThreat(withThreat(made.state, 1, 30), 0, 30) };
+    const crown = idsOf(tab, CROWN);
+    const given = answered(used(begin(tab.state), tab, crown, "302050:action:1"), tab, "give");
+    expect(given.state.cards[idsOf(tab, EAGLE)]?.controller).toBe(1);
+    const ready = { ...given, state: updateCard(given.state, crown, { exhausted: false }) };
+    const gone = answered(used(ready, tab, crown, "302050:action:1"), tab, "discard");
+    expect(triggers(gone.state, tab)).toContain("302048:response:1");
+    const hands = [gone.state.seats[0].hand.length, gone.state.seats[1].hand.length];
+    const done = used(gone, tab, idsOf(tab, ROOSTS), "302048:response:1");
+    expect([done.state.seats[0].threat, done.state.seats[1].threat]).toEqual([30, 28]);
+    // Roosts left seat 0's hand; seat 1 drew the card.
+    expect([done.state.seats[0].hand.length, done.state.seats[1].hand.length]).toEqual([hands[0]! - 1, hands[1]! + 1]);
+  });
+});
+
 describe("Hidden Roosts: only an Eagle ally leaving play is heard (302048:A:1)", () => {
   // "When an Eagle ally leaves play": an ally that is not an Eagle is discarded from play and the event is not offered; the same discard of an Eagle ally offers it.
   const discarded = (code: string) => {
@@ -217,7 +237,7 @@ describe("Hidden Roosts: only an Eagle ally leaving play is heard (302048:A:1)",
 
 describe("Breath of Arda (302049:A:1)", () => {
   // Seat 0 owns two Eagles: Eagle Ally under its own control and Big Eagle, which seat 1 controls. Seat 0 pays X for the event in the Encounter phase.
-  const scene = (effects: readonly import("../../catalog/boundary.ts").Effect[]) => {
+  const scene = (effects: readonly Effect[]) => {
     const made = table(effects, { seats: 2, start: "encounter", heroes: [{ code: EAGLEHERO, seat: 0 }, { code: NOBLE, seat: 1 }], allies: [{ code: EAGLE, seat: 0 }, { code: BIGEAGLE, seat: 1 }], hand: [{ code: BREATH, seat: 0 }] });
     const big = idsOf(made, BIGEAGLE);
     // The action window of the Encounter phase: a pass window.
@@ -276,7 +296,7 @@ describe("Breath of Arda (302049:A:1)", () => {
 describe("Guided by Fate (302051:A:2, A:3)", () => {
   // Seat 0 plays Flight of the Eagles with the Eagle of the North set aside, over an encounter deck of 12 cards. `fate` is the seat that holds Guided by Fate (none: no copy in play).
   const deck12 = Array.from({ length: 12 }, () => LURKER);
-  const flown = (effects: readonly import("../../catalog/boundary.ts").Effect[], seed: number, fate: 0 | 1 | null, answer: string | false | null = null) => {
+  const flown = (effects: readonly Effect[], seed: number, fate: 0 | 1 | null, answer: string | false | null = null) => {
     const made = table(effects, {
       seats: 2,
       start: "planning",
@@ -347,7 +367,7 @@ describe("Guided by Fate (302051:A:2, A:3)", () => {
 
 describe("Guided by Fate action (302051:A:3)", () => {
   // Seat 0 holds Guided by Fate, with `deck` cards in the encounter deck and `discard` in the encounter discard pile.
-  const fated = (effects: readonly import("../../catalog/boundary.ts").Effect[], deck: number, discard: number) => {
+  const fated = (effects: readonly Effect[], deck: number, discard: number) => {
     const tab = table(effects, {
       heroes: [{ code: EAGLEHERO, seat: 0 }],
       attached: [{ code: FATE, host: EAGLEHERO }],

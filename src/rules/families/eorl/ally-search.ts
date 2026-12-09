@@ -8,6 +8,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
+import { addDiscount, stackingDiscount } from "../costs/discounts.ts";
 import type { Focus } from "../index.ts";
 import { choose } from "../misc/collection.ts";
 
@@ -38,6 +39,5 @@ export function takeAllyFromCollection(state: ScenarioState, instruction: TakeAl
   if (picked.asked || !picked.chosen) return picked.state;
   const next = moveCard(picked.state, picked.chosen, { zone: "hand", seat });
   if (instruction.reduceCost == null) return next;
-  const discount = { seat, sourceId: focus.sourceId ?? "", pick: { type: "card", control: "you" } as const, amount: instruction.reduceCost, until: "used", round: next.round, cardId: picked.chosen, stacks: true } as const;
-  return { ...next, discounts: [...(next.discounts ?? []), discount] };
+  return addDiscount(next, stackingDiscount(seat, focus.sourceId, { amount: instruction.reduceCost, until: "used", round: next.round, cardId: picked.chosen }));
 }

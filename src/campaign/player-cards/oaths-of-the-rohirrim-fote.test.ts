@@ -12,6 +12,7 @@ import { type Run, begin, idsOf } from "../../../test/harness/scene.ts";
 import { CHARACTERS_CLASS } from "../../rules/core/holder-classes.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { ALAGOS, CHIEFTAIN, EAGLE, EAGLEHERO, FAUNITH, CRITTER, LURKER, MESSENGER, NOBLE, PAL, SADDLE, VETERAN, table, used } from "../../../test/player-cards/fote-kit.ts";
+import { payFor } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { atDefense, choices, endRound, hosts, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 
 // "Cannot have restricted attachments.": a Restricted attachment in hand is offered the heroes and the allies in play, not the card; one that is not Restricted is.
@@ -55,6 +56,21 @@ describe("Alagos (302038:A:2: once per round, a second Eagle in the round is not
     const done = answered(asked, tab, pal);
     expect(done.state.cards[pal]?.resources).toBe((run.state.cards[pal]?.resources ?? 0) + 1);
     expect(done.state.cards[noble]?.resources).toBe(run.state.cards[noble]?.resources);
+  });
+
+  // The Eagle enters seat 1's play area while seat 0 holds Alagos: seat 0 (the controller of Alagos) picks, and the heroes offered are seat 1's, the player the Eagle entered for.
+  lineSpec("302038:A:2", "Alagos: an Eagle that enters another player's play area offers that player's heroes only", (effects) => {
+    const made = table(effects, { seats: 2, heroes: [{ code: ALAGOS, seat: 0 }, { code: PAL, seat: 0 }, { code: NOBLE, seat: 1 }, { code: EAGLEHERO, seat: 1 }], hand: [{ code: EAGLE, seat: 1 }] });
+    const tab = { ...made, state: { ...made.state, activeSeat: 1, planningSeat: 1 } };
+    const [alagos, noble, eagleHero] = [idsOf(tab, ALAGOS), idsOf(tab, NOBLE), idsOf(tab, EAGLEHERO)];
+    const eagle = idsOf(tab, EAGLE);
+    const run = sendUnledgered(begin(tab.state), { type: "PlayCard", cardId: eagle, payments: payFor(tab.state, tab.ctx, eagle, 1) }, tab.ctx);
+    expect(triggers(run.state, tab)).toContain("302038:response:1");
+    const asked = used(run, tab, alagos, "302038:response:1");
+    expect(choices(asked.state, tab).sort()).toEqual([noble, eagleHero].sort());
+    const done = answered(asked, tab, noble);
+    expect(done.state.cards[noble]?.resources).toBe((run.state.cards[noble]?.resources ?? 0) + 1);
+    expect(done.state.cards[idsOf(tab, PAL)]?.resources).toBe(run.state.cards[idsOf(tab, PAL)]?.resources);
   });
 
   // "(Limit once per round.)": after one use a second Eagle that enters is not offered it; the next round it is.

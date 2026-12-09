@@ -123,7 +123,7 @@ const FLAGS = [
   "capturesLeavers",
   "capturesLocations",
   "morgahkDown",
-  // On a card in play (the constant of Guided by Fate, 302051:A:2): its controller shuffles a set-aside card with the encounter keyword into the top 5 cards of the encounter deck, not the whole deck (eorl/fote.ts, read by sidequests/encounter.ts).
+  // On a card in play (the constant of Guided by Fate, 302051:A:2): its controller may shuffle a set-aside card with the encounter keyword into the top 5 cards of the encounter deck instead of the whole deck: the shuffle asks "top" or "deck" (eorl/fote.ts, askShuffleSide) and the amount is the number of cards (eorl/top-shuffle.ts, read by sidequests/encounter.ts).
   "shufflesIntoTop",
 ] as const;
 

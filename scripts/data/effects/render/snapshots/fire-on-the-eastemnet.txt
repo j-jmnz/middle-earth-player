@@ -7,6 +7,7 @@ Scenario piles that place cards with no record (staging: 302061 Eastemnet Pastur
   302052:constant:1: Constant
     - the table: stat claimsSteeds (the table sweeps the steeds once nothing is resolving: each card in play that prints Steeds X and has not placed them places them; the steeds of a quest stage that left play go to Wild Steeds, those of any other card that left play to Captured Steeds) 1, while this card is in play
   302052:forced:1: Forced after an encounter card is added to the staging area (heard about enemy (any player controls))
+    only if the card the event is about is a enemy (any player controls) that has not taken its steed on entering play (an enemy that entered play earlier, or engaged from the staging area, has)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - 1 steed moves from Wild Steeds to the card the event is about; as many move as the source holds, none is no failure; it is the steed the enemy takes as it enters play, so the enemy is noted as having taken it and takes none when it engages from the staging area afterwards; a steed on a card is no resource
   302052:forced:2: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls))
@@ -351,4 +352,4 @@ Scenario piles that place cards with no record (staging: 302061 Eastemnet Pastur
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the table: stat morgahkDown (Morgahk was destroyed: once nothing is resolving and no window is open the players win with more steeds on Wild Steeds than on Captured Steeds, otherwise they lose; noted by the stage's triggered record, cleared by the verdict) 1, while this card is in play
 
-(rendered pieces: 241 by template, 0 as JSON)
+(rendered pieces: 243 by template, 0 as JSON)
