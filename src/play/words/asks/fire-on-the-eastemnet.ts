@@ -7,7 +7,7 @@ import { ELIMINATION_LEVEL } from "../../../rules/core/eliminate.ts";
 // A capture moves every steed of the enemy to Captured Steeds, then one steed from Wild Steeds to the enemy (alep.capturing-steeds). When Wild Steeds holds fewer steeds than there are enemies, the first player chooses the order, one enemy at a time (the enemies still owed are marked), so the last steeds go to the enemies chosen first.
 const ORDER_NOTE = (what: string): string => `Choose the enemy that captures next: it takes a steed from Wild Steeds first. ${what}. Wild Steeds holds too few steeds for every enemy.`;
 // A row's label is its short form, about 50 characters; its detail says the whole sentence (docs/design-system-table.md, Choice tray, Plain words).
-const CAPTURE_LABEL = "Capture: its steeds to Captured Steeds, 1 from Wild Steeds";
+const CAPTURE_LABEL = "Capture its steeds, 1 from Wild Steeds";
 // A shadow row names the attacking enemy that captures (the label stays short for a 667 point phone; the steeds that move are the capture rule, alep.capturing-steeds).
 const CAPTURE_ITSELF = { label: "{attacker} captures its steeds" } as const;
 const RAISE_2 = ELIMINATES_OWNER(ELIMINATED(2, ELIMINATION_LEVEL));
