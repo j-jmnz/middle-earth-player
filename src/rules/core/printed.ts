@@ -37,7 +37,7 @@ export type CardType =
   | "player-side-quest"
   | "contract"
   // An encounter side quest (Fire in the Night, emce.side-quests): a quest card with an encounter card back. It is revealed into the staging area and may be the current quest, as a player side quest in play may (families/sidequests/play.ts) (families/wilderland/night-quest.ts).
-  | "encounter-side-quest";
+  | "encounter-side-quest" | "cave";
 
 export type Keywords = {
   surge: boolean;
@@ -73,7 +73,7 @@ export type Keywords = {
   siegeValue: number | null;
   pillage: number | null;
   // Devoted (alep.devoted), Vast (alep.vast) and Looter X (alep.looter-x; 0 is a keyword, so null means none): the keywords of A Long-extended Party's Oaths of the Rohirrim (families/eorl/).
-  devoted: boolean; vast: boolean; looter: number | null; steeds: number | null; steedsPerPlayer: boolean; frostbite: number | null;
+  devoted: boolean; vast: boolean; looter: number | null; steeds: number | null; steedsPerPlayer: boolean; frostbite: number | null; caveEdges: readonly ("N" | "E" | "S" | "W")[]; clueCave: string | null;
   // Burn X (The Battle of Lake-town): the burn damage a location adds to the pool "resolve all burn damage" deals, null when the card prints none.
   burn: number | null;
   // Grapple (dcce.grapple): the location in the staging area the enemy attaches to, facedown, when it is revealed; null when the card prints none.
@@ -167,7 +167,7 @@ const EMPTY_KEYWORDS: Keywords = {
   burn: null,
   siegeValue: null,
   pillage: null,
-  devoted: false, vast: false, looter: null, steeds: null, steedsPerPlayer: false, frostbite: null,
+  devoted: false, vast: false, looter: null, steeds: null, steedsPerPlayer: false, frostbite: null, caveEdges: [], clueCave: null,
   grapple: null,
   phantom: false,
   spectral: false,
@@ -410,7 +410,7 @@ export function isPlayerCard(printed: PrintedCard): boolean {
   return isPlayerType(printed) && printed.backType !== "encounter";
 }
 
-const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest"];
+const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest", "cave"];
 const SPHERES: readonly Sphere[] = ["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"];
 
 // The engine-facing subset of a data/cards record. A type or sphere the engine does not know fails loudly.
@@ -484,7 +484,7 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
       pillage: keywords.pillage ?? null,
       devoted: keywords.devoted === true,
       vast: keywords.vast === true,
-      looter: keywords.looter ?? null, steeds: keywords.steeds ?? null, steedsPerPlayer: keywords.steedsPerPlayer === true, frostbite: keywords.frostbite ?? null,
+      looter: keywords.looter ?? null, steeds: keywords.steeds ?? null, steedsPerPlayer: keywords.steedsPerPlayer === true, frostbite: keywords.frostbite ?? null, caveEdges: keywords.caveEdges ?? [], clueCave: keywords.clueCave ?? null,
       grapple: keywords.grapple ?? null,
       phantom: keywords.phantom === true,
       spectral: keywords.spectral === true,

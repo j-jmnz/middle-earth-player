@@ -80,6 +80,10 @@ const VERBS = [
   z.strictObject({ verb: z.literal("ReturnIfNoDamage"), of: z.string().min(1).optional(), ...when }),
   // The card the running effect answers as the other card (the hero an attack damaged, in an AfterAttack effect) is the card picked last ("the controller of that hero may spend 1 resource from its pool", 303081:A:1; eorl/bree/verbs.ts).
   z.strictObject({ verb: z.literal("PickOther"), ...when }),
+  // The Setup of The Glittering Caves (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, The Caves Map; alep.caves-map-setup): the 12 caves are shuffled and dealt in a grid of 4 by 3, the players swap two adjacent caves or pass in turn from the first player
+  // (up to 6 swaps), every cave must be reachable from the top-left one (else every threat +1 and a new deal), then the tokens are placed (eorl/caves/setup.ts). Then the Clue deck (alep.clues): the tokens, the removed card, the attached clues and the damage tokens (eorl/caves/clue-setup.ts).
+  verbFlags(z.strictObject({ verb: z.literal("SetUpCavesMap") }), { setupRuns: "top" }),
+  verbFlags(z.strictObject({ verb: z.literal("SetUpClues") }), { setupRuns: "top" }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -149,6 +153,8 @@ const FLAGS = [
   "damageToSnowbank",
   // The Gap of Rohan's player cards. On a hero until the end of the round: Harry Goatleaf's cancel was used for it ("Limit once per round per hero", 303073:A:1; read by the pick filter `lacksFlag`, eorl/bree/pick.ts).
   "goatleafCover",
+  // On the table, set by the Setup when the players play The Glittering Caves in hard mode (alep.hard-mode-the-glittering-caves): the Clue deck's step 1 looks at the top 10 cards (eorl/caves/clue-setup.ts).
+  "cavesHardMode",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

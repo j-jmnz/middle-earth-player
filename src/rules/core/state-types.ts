@@ -8,6 +8,7 @@ import type { CampaignFacts, ResolutionLog } from "./campaign-state.ts";
 import type { SeaState } from "../families/sea/types.ts";
 import type { OrcsArea } from "../families/haradrim/orcs-types.ts";
 import type { UnchartedState } from "../families/uncharted/types.ts";
+import type { CavesState } from "../families/eorl/caves/types.ts";
 import type { PileZone } from "./piles.ts";
 import type { Discount } from "./discount-types.ts";
 import type { ModeName, Phase } from "./mode-types.ts";
@@ -58,7 +59,7 @@ export type ZoneName =
   | "corsairDeck"
   | "corsairDiscard"
   // The Uncharted deck (dcce.uncharted-deck), out of play, every card Lost Island side up; the Stormcaller's area (dcce.stormcallers-area) and the Island Map (dcce.island-map), in play, outside the staging area.
-  | "unchartedDeck" | "stormcallerArea" | "islandMap" | "orcsArea"
+  | "unchartedDeck" | "stormcallerArea" | "islandMap" | "orcsArea" | "cavesMap"
   // The decks beside the encounter deck in Ered Mithrin (emce.caves-deck, emce.evil-creatures-deck), out of play (core/piles.ts): the Caves deck, the Evil Creatures deck and its own discard pile, and the two encounter sets Lost in Mirkwood sets aside.
   | PileZone
   | "victory"
@@ -259,6 +260,8 @@ export type ScenarioState = {
   piles?: Readonly<Partial<Record<PileZone, readonly string[]>>>;
   // The Uncharted deck and the codes of the double-sided locations that go back into it, present once a scenario deals one (families/uncharted.ts).
   uncharted?: UnchartedState;
+  // The Caves Map of The Glittering Caves (alep.cave): the twelve cave cards in a grid and the tokens on them, present once its Setup has laid it out (families/eorl/caves/).
+  caves?: CavesState;
   // What the sea family keeps for a game with ships or the Stormcaller Elite: the heading, the cards that leave play by a route of their own, a Sailing test in progress. Absent in every other game (families/sea/types.ts).
   sea?: SeaState;
   // The Orcs' area of Race Across Harad: the Orcs' quest stage, its deck and the cards of the area (hrd.orcs-area). Absent in every other game (families/haradrim/orcs-types.ts).

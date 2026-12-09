@@ -40,6 +40,7 @@ import { ridgeTravelUnpayable } from "./gap/ridge.ts";
 import { drawAndPick, pickOther, returnIfNoDamage } from "./bree/verbs.ts";
 import { afterDamageEffect } from "./bree/after-damage.ts";
 import { undefendedDamaged } from "./bree/undefended.ts";
+import { CAVES_VERBS, runCaves } from "./caves/index.ts";
 
 // The damage of the attack in progress: the characters it hurt are announced, then the effect an `AfterAttack` with `onDamage` left runs before anyone answers the damage.
 const damagedHooks: NonNullable<CombatHooks["damaged"]> = (before, after, ctx, steps) => afterDamageEffect(before, undefendedDamaged(before, after, ctx, steps), ctx, steps);
@@ -105,7 +106,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "PickOther":
       return pickOther(state, focus);
     default:
-      return null;
+      return runCaves(state, instruction, focus, ctx, steps);
   }
 }
 
@@ -117,7 +118,7 @@ function settleBefore(state: ScenarioState, ctx: ReduceContext, steps: EngineSte
 
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther"],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther", ...CAVES_VERBS],
   run,
   settle: { before: settleBefore },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx) || ridgeTravelUnpayable(state, instruction, ctx, locationId), forced: nonVastTravel, second: takesSecondSlot },

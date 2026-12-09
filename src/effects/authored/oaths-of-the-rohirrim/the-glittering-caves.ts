@@ -1,9 +1,12 @@
 import type { Effect } from "../../../catalog/boundary.ts";
 
-// Records for The Glittering Caves (oaths-of-the-rohirrim cycle part 7, no campaign card). Every line is read from the scan ledger (data/printed/); a line a template already writes (pnpm data build) or another card prints
-// word for word needs no record here. `pnpm effects draft the-glittering-caves` writes the bundle of open lines and the effect-author agent turns it into records.
-// Rules: TODO name the rule ids the records implement (data/rules/entries.json).
-// TODO: wrap the list in withCopies(...) from ../reprint.ts when a card takes the records of another card's identical line.
-export const AUTHORED_EFFECTS: readonly Effect[] = [];
+// Records for The Glittering Caves (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md). Every line is read from the scan ledger (data/printed/oaths-of-the-rohirrim.json). Rules: alep.cave,
+// alep.caves-map-setup, alep.clues, alep.caves-movement, alep.search-this-cave, rr.forced, rr.shadow-effects (data/rules/entries.json).
+const STAGE_1 = "304142";
+
+export const AUTHORED_EFFECTS: readonly Effect[] = [
+  // 304142:A:1 Setup: Helm's Horn is set aside and Helm is added to the staging area, Stalking side up (the scenario's piles place them); the Caves Map and the Clue deck are set up (alep.caves-map-setup, alep.clues).
+  { id: `${STAGE_1}:setup:1`, cardCode: STAGE_1, lines: [`${STAGE_1}:A:1`], timing: "setup", instructions: [{ verb: "SetUpCavesMap" }, { verb: "SetUpClues" }] },
+];
 
 export const AUTHORED_REPLACES: readonly string[] = [];
