@@ -71,8 +71,8 @@ describe("the dense dock's words window", () => {
     expect(plan).toMatchObject({ showLine: false, pillOnTitle: true, titleLines: 1, cut: true });
   });
 
-  it("leaves a taller screen as it was: the title's own lines, the folded line, the pill beside it", () => {
-    expect(planWords({ space: 10, dense: false, title: LONG, textWidth: 168, hasLine: true, foldable: true })).toMatchObject({ titleLines: 2, cut: false, showLine: true, pill: true, pillOnTitle: false });
+  it("leaves a taller screen as it was, where the room holds the title: the title's own lines, the folded line, the pill beside it", () => {
+    expect(planWords({ space: 2 * TITLE_PX + LABEL_PX, dense: false, title: LONG, textWidth: 168, hasLine: true, foldable: true })).toMatchObject({ titleLines: 2, cut: false, showLine: true, pill: true, pillOnTitle: false });
   });
 
   it("counts a long title's lines at the dock's width, two at most, and a line's characters from its width", () => {
@@ -112,6 +112,16 @@ describe("the words window with the choice's rows open", () => {
     expect(used).toBeLessThanOrEqual(room + HAND_SLACK);
     // Unclamped the same dock would pass its column.
     expect(used + TITLE_PX).toBeGreaterThan(room);
+  });
+
+  it("clamps a title the room cannot hold on a taller screen with the rows closed, and leaves it whole where it fits", () => {
+    expect(titleLinesOf(LONG, 168)).toBe(2);
+    const tight = planWords({ space: TITLE_PX + 4, dense: false, title: LONG, textWidth: 168, hasLine: false, foldable: false });
+    expect(tight).toMatchObject({ titleLines: 1, cut: true, pill: true });
+    const roomy = planWords({ space: 2 * TITLE_PX, dense: false, title: LONG, textWidth: 168, hasLine: false, foldable: false });
+    expect(roomy).toMatchObject({ titleLines: 2, cut: false, pill: false });
+    // No measured room yet: the title keeps its lines.
+    expect(planWords({ space: Infinity, dense: false, title: LONG, textWidth: 168, hasLine: false, foldable: false })).toMatchObject({ titleLines: 2, cut: false });
   });
 
   it("leaves a two-line title whole when the room holds it", () => {

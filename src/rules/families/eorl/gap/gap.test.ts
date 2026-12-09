@@ -23,11 +23,18 @@ describe("Frostbite", () => {
     expect(frostbiteOf(state, made.ctx)).toBe(2);
   });
 
-  it("exhausts as many ready characters as the value says, all of them when fewer are ready", () => {
+  it("exhausts as many ready characters as the value says", () => {
     const { made, state } = open();
     const done = run(made, state, { verb: "ExhaustCharacters", amount: { frostbite: true } } as never);
-    const exhausted = done.seats[0]!.heroes.filter((id) => done.cards[id]?.exhausted).length;
-    expect(exhausted).toBe(Math.min(2, done.seats[0]!.heroes.length));
+    expect(done.seats[0]!.heroes.filter((id) => done.cards[id]?.exhausted)).toHaveLength(2);
+  });
+
+  it("exhausts all of them when fewer are ready than the value says", () => {
+    const { made, state } = open({ exhaustedCards: ["dh2"] });
+    expect(frostbiteOf(state, made.ctx)).toBe(2);
+    expect(state.cards[idOf(state, "dh2")]?.exhausted).toBe(true);
+    const done = run(made, state, { verb: "ExhaustCharacters", amount: { frostbite: true } } as never);
+    expect(done.cards[idOf(done, "dh1")]?.exhausted).toBe(true);
   });
 });
 
