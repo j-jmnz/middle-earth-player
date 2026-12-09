@@ -197,6 +197,8 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
       return `${names.card(step.cardId)} flips over`;
     case "exhaust":
       return `${names.card(step.cardId)} is exhausted`;
+    case "caveMove":
+      return `${player(step.seat)} moves from ${names.card(step.from)} to ${names.card(step.to)}`;
     case "resetEncounterDeck":
       return `The encounter discard pile (${step.count}) is shuffled into the encounter deck`;
     case "reshuffleDeck":

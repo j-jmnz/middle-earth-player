@@ -9,7 +9,7 @@ import type { ScenarioState } from "../../../core/state.ts";
 import { allReachable } from "./map.ts";
 import { MAX_SWAPS } from "./setup.ts";
 
-// Rules: alep.caves-map-setup, alep.clues, alep.hard-mode-the-glittering-caves; ledger line 304142:A:1 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, The Caves Map, Clues and the Clue deck).
+// Rules: alep.caves-map-setup, alep.clues; ledger line 304142:A:1 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, The Caves Map, Clues and the Clue deck).
 const CAVES = Array.from({ length: 12 }, (_, at) => String(304130 + at));
 const CLUES = Array.from({ length: 12 }, (_, at) => String(304118 + at));
 // The Setup record of the first stage runs in a frame, which the questions of the map need; the state returned is the one at the first question.
@@ -125,15 +125,6 @@ describe("SetUpClues", () => {
     expect(caves.filter((card) => card.damage === 0)).toHaveLength(3);
     expect(caves.filter((card) => card.damage > 0)).toHaveLength(9);
     expect(count(done, "under")).toBe(2);
-  });
-
-  it("looks at the top 10 cards in hard mode, so 10 clues are attached and 1 is shuffled in", () => {
-    const { made, state } = laid(1);
-    const hard = { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: "table", stat: "cavesHardMode", amount: 1, until: "endOfGame" }] } as ScenarioState;
-    const done = clues(made, hard);
-    expect(count(done, "under")).toBe(10);
-    expect(done.caves!.cells.filter((id) => done.cards[id]!.damage === 0)).toHaveLength(11);
-    expect(idOf(done, "304130")).toBeTruthy();
   });
 });
 

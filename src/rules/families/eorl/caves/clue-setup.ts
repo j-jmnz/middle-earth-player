@@ -1,20 +1,19 @@
-// Rules: alep.clues, alep.hard-mode-the-glittering-caves (data/rules/entries.json); ledger line 304142:A:1 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Clues and the Clue deck). The Clue deck of the Setup, after the map:
-// 1. the 12 Search for the Horn cards are shuffled; the top 2 for each player (hard mode: the top 10) name caves that get a token; when every one of those caves lies in the left half (columns 1 and 2) the step is repeated, the 12 shuffled again.
+// Rules: alep.clues (data/rules/entries.json); ledger line 304142:A:1 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Clues and the Clue deck). The Clue deck of the Setup, after the map:
+// 1. the 12 Search for the Horn cards are shuffled; the top 2 for each player name caves that get a token; when every one of those caves lies in the left half (columns 1 and 2) the step is repeated, the 12 shuffled again.
 // 2. the bottom card is removed from the game, unseen (the cave it names is where Helm's Horn is). 3. The 11 left are shuffled and 1 is attached facedown to each cave with a token. 4. A damage token goes on each cave the rest name, and the rest are
 // shuffled into the encounter deck. Nobody looks at a card: the engine acts, and the table shows only the damage tokens and the clue markers. The clue deck is a list in this function, not a zone.
 import type { EngineStep } from "../../../core/intents.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { shuffleIds } from "../../../core/seed.ts";
-import { heldAmount, updateCard, type ScenarioState } from "../../../core/state.ts";
+import { updateCard, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { shuffleEncounterDeck } from "../../../interpret/verbs.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import type { Focus } from "../../index.ts";
 import { inLeftHalf } from "./map.ts";
 
-/** The cards looked at for each player in step 1 (the icon "2[player]"), and the cards looked at in hard mode. */
+/** The cards looked at for each player in step 1 (the icon "2[player]"). The hard mode of the insert (the top 10) is not offered: docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Hard mode. */
 export const LOOKED_PER_PLAYER = 2;
-export const LOOKED_HARD = 10;
 
 // The Search for the Horn cards: the set-aside cards that print a cave on their corner.
 function clueCards(state: ScenarioState, ctx: ReduceContext): string[] {
@@ -28,7 +27,7 @@ export function setUpClues(state: ScenarioState, _focus: Focus, ctx: ReduceConte
   if (!caves || clues.length === 0) return state;
   const caveOfCode = new Map(caves.cells.map((id) => [state.cards[id]?.code ?? "", id]));
   const named = (clue: string): string => caveOfCode.get(printedOf(ctx.cards, state.cards[clue]?.code ?? "").keywords.clueCave ?? "") ?? "";
-  const looked = heldAmount(state, "table", "cavesHardMode") > 0 ? LOOKED_HARD : LOOKED_PER_PLAYER * state.seatCount;
+  const looked = LOOKED_PER_PLAYER * state.seatCount;
   let deck: string[] = [];
   let cursor = state.seedCursor;
   // Step 1, repeated while every cave named lies in the left half. The deck always holds at least one cave in the right half after enough tries, so the loop ends.

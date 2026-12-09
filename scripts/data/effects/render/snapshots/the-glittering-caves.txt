@@ -502,7 +502,7 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
   304142:setup:1: Setup
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the 12 caves are shuffled and laid out in a grid of 4 columns by 3 rows; in turn from the first player each player swaps 2 adjacent caves or passes, until 6 swaps are made or every player passes in a row; when some cave cannot be reached from the top left cave through connected caves, each player raises their threat by 1 and the caves are dealt and swapped again (no limit); then each player's token goes on the top left cave and Helm Hammerhand's token on the bottom right cave (no move is made)
-    - the Clue deck of the 12 Search for the Horn cards is shuffled; the top 2 cards for each player (in hard mode the top 10) name caves that get a token, repeated while every named cave is in the left half; the bottom card is removed from the game unseen; 1 of the rest is attached facedown to each cave with a player token, a damage token goes on each cave the others name, and those others are shuffled into the encounter deck (no card is shown to a player)
+    - the Clue deck of the 12 Search for the Horn cards is shuffled; the top 2 cards for each player name caves that get a token, repeated while every named cave is in the left half; the bottom card is removed from the game unseen; 1 of the rest is attached facedown to each cave with a player token, a damage token goes on each cave the others name, and those others are shuffled into the encounter deck (no card is shown to a player)
 
 304142:B:1 (back): Progress that would be placed here is instead distributed among caves that contain player tokens.
   304142:constant:1: Constant

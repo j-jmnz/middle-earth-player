@@ -20,10 +20,11 @@ export function destinations(state: ScenarioState, seat: number, to: Instruction
   return to === "adjacent" ? neighbors(caves, here) : within(caves, here, 2);
 }
 
-/** The seat's token moves to the cave: the round's mark, then the events. */
-export function moveToken(state: ScenarioState, seat: number, to: string): ScenarioState {
+/** The seat's token moves to the cave: a step for the log, the round's mark, then the events. */
+export function moveToken(state: ScenarioState, seat: number, to: string, steps: EngineStep[]): ScenarioState {
   const caves = state.caves;
   if (!caves) return state;
+  steps.push({ kind: "caveMove", seat, from: caves.at[seat] ?? "", to, cause: currentCause(steps, ruleCause("alep.caves-movement")) });
   const at = caves.at.map((id, index) => (index === seat ? to : id));
   const marked: ScenarioState = { ...state, caves: { ...caves, at }, modifiers: [...state.modifiers, { instanceId: `seat:${seat}`, sourceId: "table", stat: "movedThisRound", amount: 1, until: "endOfRound" }] };
   return queueEvent(queueEvent(marked, { trigger: "playerMoved", seat, subject: to }), { trigger: "movedToCave", seat, subject: to });
@@ -35,5 +36,5 @@ export function movePlayerToken(state: ScenarioState, instruction: InstructionOf
   if (options.length === 0) return state;
   const pick = focus.chosen && options.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
   if (!pick) return askTarget(state, { instruction, seat: focus.seat, chosen: null, cause: currentCause(steps, ruleCause("alep.caves-movement")) }, options);
-  return moveToken(state, focus.seat, pick);
+  return moveToken(state, focus.seat, pick, steps);
 }

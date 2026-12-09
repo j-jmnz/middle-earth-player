@@ -90,7 +90,9 @@ export type EngineStep =
   // A double-sided card turned over by a rule of its own (Reclaim the Beacon at X progress, 300070:A:2), not by a card effect that names it: the card, which keeps its place and shows its other side.
   | { kind: "flipsOver"; cardId: string; cause: Cause }
   // A character a record exhausted as an effect's own step (ExhaustCharacters: Frostbite, 303097:B:1): the character and the seat that controls it. A cost's exhaust and an attacker's are not told.
-  | { kind: "exhaust"; seat: number; cardId: string; cause: Cause };
+  | { kind: "exhaust"; seat: number; cardId: string; cause: Cause }
+  // A player's token moved from one cave to another on the Caves Map (The Glittering Caves, MovePlayerToken): the seat and the two cave cards. The Setup placing the tokens, a swap of two caves and a move of Helm's token write none.
+  | { kind: "caveMove"; seat: number; from: string; to: string; cause: Cause };
 
 export type Payment = { heroId: string; amount: number };
 

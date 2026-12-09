@@ -193,8 +193,6 @@ const FLAGS = [
   "damageToSnowbank",
   // The Gap of Rohan's player cards. On a hero until the end of the round: Harry Goatleaf's cancel was used for it ("Limit once per round per hero", 303073:A:1; read by the pick filter `lacksFlag`, eorl/bree/pick.ts).
   "goatleafCover",
-  // On the table, set by the Setup when the players play The Glittering Caves in hard mode (alep.hard-mode-the-glittering-caves): the Clue deck's step 1 looks at the top 10 cards (eorl/caves/clue-setup.ts).
-  "cavesHardMode",
   // The Caves Map (alep.caves-movement). On a seat until the end of the round: that player's token moved this round. On the table, the constant of Helm's Horn (304111:A:1): player tokens cannot move.
   "movedThisRound",
   "playerTokensCannotMove",
