@@ -64,7 +64,7 @@ export function escortAttackCaution(copies: number, noDamage: boolean, progress:
 
 /** The note the attackers sheet adds against the Escort. */
 export const escortAttackNote = (copies: number, noDamage: boolean, progress: number): string | null => {
-  if (copies > 1) return `Each point of damage goes to a Snowbank as progress; the player who deals it chooses which one, point by point.`;
+  if (copies > 1) return `Damage goes to a Snowbank: the dealer picks which.`;
   return escortAttackCaution(copies, noDamage, progress) ? `The attack's damage does not reach the Escort yet.` : null;
 };
 

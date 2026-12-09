@@ -142,7 +142,7 @@ describe("the Attack on the Escort (303085:A:2, 303100:B:2)", () => {
     expect(caution({ progress: 6, staging: [SNOWBANK] })?.caution).toBe("Tap again: while 1 Snowbank is in the staging area, the damage goes to it as progress and the Escort takes none");
     const two = caution({ progress: 6, staging: [SNOWBANK, SNOWBANK] });
     expect(two?.caution).toBe("Tap again: while 2 Snowbanks are in the staging area, the damage goes to them as progress and the Escort takes none");
-    expect(two?.note).toContain("Each point of damage goes to a Snowbank as progress; the player who deals it chooses which one, point by point.");
+    expect(two?.note).toContain("Damage goes to a Snowbank: the dealer picks which.");
   });
 
   it("303100:B:2 arms the Attack while stage 4B holds fewer than 6 progress, and not once the Escort can take damage", () => {
