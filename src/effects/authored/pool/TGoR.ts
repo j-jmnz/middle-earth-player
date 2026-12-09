@@ -22,8 +22,8 @@ const HOST_DAMAGED = { kind: "matches", card: "host", pick: { type: "hero", cont
 const OTHER_CAN_SPEND: PickSpec = { type: "hero", control: "any", canSpendResources: 1 };
 
 export const RECORDS: readonly Effect[] = withCopies([
-  // 303071 Barliman Butterbur: the combat damage of an undefended attack placed on him (the trigger `undefendedDamaged`, eorl/bree/undefended.ts) (docs/brief.md, The Gap of Rohan player card readings). Damage reduced to 0 is none taken, and a destroyed hero is out of play: the Response is not heard.
-  { id: "303071:response:1", cardCode: "303071", lines: ["303071:A:1"], timing: "response", trigger: "undefendedDamaged", subject: "self", instructions: [{ verb: "Draw", amount: 1 }] },
+  // 303071 Barliman Butterbur: the combat damage of an undefended attack placed on him (the trigger `undefendedDamaged`, eorl/bree/undefended.ts) (docs/brief.md, The Gap of Rohan player card readings). Damage reduced to 0 is none taken, and a destroyed hero is out of play: the Response is not offered (an event about the card itself is heard from any zone, so the record asks that it is in play).
+  { id: "303071:response:1", cardCode: "303071", lines: ["303071:A:1"], timing: "response", trigger: "undefendedDamaged", subject: "self", condition: { kind: "sourceIn", zone: "play" }, instructions: [{ verb: "Draw", amount: 1 }] },
   // 303072 Nob: the reduction is read where the attachment's cost is set (eorl/bree/discount.ts).
   { id: "303072:constant:1", cardCode: "303072", lines: ["303072:A:1"], timing: "constant", instructions: [{ verb: "ReduceFirstOnOtherHost", pick: ITEM_ATTACHMENT, host: BREE_OR_HOBBIT, amount: 1 }] },
   // Exhausting Nob is the cost. The card drawn is the card picked: an Item attachment lets the actor choose any Bree character in play (any player's, Nob's own card too) and ready it; any other card ends the effect.

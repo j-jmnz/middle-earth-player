@@ -59,7 +59,7 @@ export function holdAttack(state: ScenarioState, ctx: ReduceContext, then: NonNu
 
 // The follow-ups of damage ("After ~ takes damage") wait while the damage they follow is still being answered: its
 // `damageDealt` Responses are offered or one of them is resolving (rr.cancel). The queue waits behind them, in order. It also waits while a When Revealed that holds back its events resolves (families/ring-maker/events.ts).
-const FOLLOW_UPS: ReadonlySet<Trigger> = new Set<Trigger>(["damaged", "damagedByAttack"]);
+const FOLLOW_UPS: ReadonlySet<Trigger> = new Set<Trigger>(["damaged", "damagedByAttack", "undefendedDamaged"]);
 
 export function eventWaits(state: ScenarioState): boolean {
   if (state.pendingEvents?.length && holdsEvents(state)) return true;

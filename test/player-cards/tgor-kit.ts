@@ -1,14 +1,14 @@
 // Rules: rr.response, rr.action, rr.cost, rr.cancel (data/rules/entries.json).
 // The table kit of the player-card tests of The Gap of Rohan (303071 to 303083): the stand-in cards, the table builder and the helpers the test files share. Importing it registers the `beforeAll` that loads the printed cards,
 // so a test file imports it once, at the top.
-import { beforeAll } from "vitest";
+import { beforeAll, expect } from "vitest";
 
 import type { Effect } from "../../src/catalog/boundary.ts";
 import { definePrinted } from "../../src/rules/core/printed.ts";
 import { starterBase } from "../scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../harness/catalog.ts";
 import { type Run, type Table, send } from "../harness/scene.ts";
-import { playerTableFor } from "../harness/player-table.ts";
+import { combat, passAll, playerTableFor, sendUnledgered, triggers } from "../harness/player-table.ts";
 
 export const BARLIMAN = "303071";
 export const NOB = "303072";
@@ -42,6 +42,7 @@ export const MOUNT = "mount";
 export const CARD = "card";
 export const BRUTE = "brute";
 export const LURKER = "lurker";
+export const WEAK = "weak";
 export const BOOST = "boost";
 export const STING = "sting";
 
@@ -71,6 +72,7 @@ beforeAll(async () => {
   cards.set(CHARM, definePrinted({ code: CHARM, name: "Charm", type: "attachment", sphere: "lore", cost: 2, traits: ["Condition"] }));
   cards.set(MOUNT, definePrinted({ code: MOUNT, name: "Steed", type: "attachment", sphere: "lore", cost: 1, traits: ["Mount"] }));
   cards.set(BRUTE, definePrinted({ code: BRUTE, name: "Brute", type: "enemy", threat: 1, engagementCost: 50, attack: 2, defense: 0, health: 9 }));
+  cards.set(WEAK, definePrinted({ code: WEAK, name: "Weakling", type: "enemy", threat: 1, engagementCost: 50, attack: 1, defense: 0, health: 9 }));
   cards.set(LURKER, definePrinted({ code: LURKER, name: "Lurker", type: "enemy", threat: 2, engagementCost: 50, attack: 2, defense: 1, health: 9 }));
   cards.set(BOOST, definePrinted({ code: BOOST, name: "Boost", type: "treachery" }));
   cards.set(STING, definePrinted({ code: STING, name: "Sting", type: "treachery" }));
@@ -78,3 +80,27 @@ beforeAll(async () => {
 });
 
 export const used = (run: Run, tab: Table, cardId: string, effectId: string, payments?: { heroId: string; amount: number }[]): Run => send(run, { type: "Trigger", cardId, effectId, ...(payments ? { payments } : {}) }, tab.ctx);
+
+/** The effect ids offered while the Response windows that follow last, every seat passing in turn (a card offered to any seat is listed); the run ends at the first window that is no Response window. */
+export function offeredLater(run: Run, tab: Table): { offered: string[]; run: Run } {
+  const offered = new Set<string>();
+  let next = run;
+  for (let guard = 0; guard < 12 && next.state.window?.kind === "response"; guard += 1) {
+    for (const id of triggers(next.state, tab)) offered.add(id);
+    next = sendUnledgered(next, { type: "Pass" }, tab.ctx);
+  }
+  return { offered: [...offered], run: next };
+}
+
+/** The run goes on, every window passed, to the defense window of the next enemy attack: the first enemy is chosen when the player is asked which attacks first. */
+export function toDefense(run: Run, tab: Table): Run {
+  let next = passAll(run, tab.ctx, { responses: true });
+  for (let guard = 0; guard < 3 && next.state.window?.kind === "chooseEnemy"; guard += 1) {
+    next = passAll(sendUnledgered(next, { type: "ChooseEnemy", enemyId: next.state.window.options[0] ?? "" }, tab.ctx), tab.ctx, { responses: true });
+  }
+  expect(next.state.window?.kind).toBe("defense");
+  return next;
+}
+
+/** The combat phase of the table up to the defense window of its first attack (`toDefense`). */
+export const firstDefense = (tab: Table, state = tab.state): Run => toDefense(combat(state, tab), tab);
