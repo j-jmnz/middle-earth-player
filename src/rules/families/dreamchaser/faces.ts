@@ -6,8 +6,8 @@ import type { Effect } from "../../../catalog/boundary.ts";
 
 import type { CardInstance } from "../../core/state.ts";
 
-// Cards whose face does not choose between their sides' records: a quest stage shows its side B all game and keeps the A-side lines it
-// was revealed with, and the campaign and Nightmare cards read their sides through their own zones.
+// Cards whose face does not choose between their sides' records here: a quest stage that shows side B keeps the A-side lines it was revealed with (one that
+// still shows side A has only those, families/quest/order.ts `unflippedStage`), and the campaign and Nightmare cards read their sides through their own zones.
 const FACE_FREE: ReadonlySet<string> = new Set(["questStage", "questDeck", "campaign", "nightmare"]);
 
 const SIDES = new WeakMap<Effect, "A" | "B" | null>();

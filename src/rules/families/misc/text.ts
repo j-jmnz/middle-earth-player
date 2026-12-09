@@ -23,7 +23,7 @@ export function lentCard(state: ScenarioState, instance: CardInstance): CardInst
 // The effect records of a card: those of its own code, and those of a hero card its attachments lend it.
 export function effectsOfCard(state: ScenarioState, ctx: { effects: readonly Effect[] }, instance: CardInstance): readonly Effect[] {
   // A card shows one side (families/dreamchaser/faces.ts): the records of the side it does not show do not work.
-  const own = unflippedStage(state, instance, recordsOfFace(instance, effectsOf(ctx, instance.code)));
+  const own = unflippedStage(instance, recordsOfFace(instance, effectsOf(ctx, instance.code)));
   if (instance.attachments.length === 0) return own;
   const lent = lentCard(state, instance);
   return lent ? [...own, ...effectsOf(ctx, lent.code)] : own;

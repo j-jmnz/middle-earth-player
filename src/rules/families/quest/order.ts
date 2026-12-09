@@ -28,13 +28,22 @@ export function deckStage(state: Pick<ScenarioState, "stages">, code: string): b
   return state.stages.some((stage) => stage.code === code && stage.deck === true);
 }
 
+// The side A records of a record list, kept for the list: a list comes from the effect index and is never changed, and the scans ask for each state.
+const SIDE_A = new WeakMap<readonly Effect[], readonly Effect[]>();
+
 /**
- * The records of a stage 2 of Mount Gundabad's quest deck that work now: it shows side A from its reveal until the beginning of the quest phase, and only the text printed on side A works until then (emce.gundabad-quest-deck). Any other card keeps its records;
- * other quests flip a stage as it arrives and keep a stage's side A text beside its side B.
+ * The records of the current quest card that work now. While it shows side A, only the text printed on side A works: the first stage during Setup, which
+ * is flipped once its Setup instructions are done (rr.setup, step 7), and a stage 2 of Mount Gundabad's quest deck from its reveal until the beginning of
+ * the quest phase (emce.gundabad-quest-deck). Any other card keeps its records: a stage that shows side B keeps its side A text beside its side B.
  */
-export function unflippedStage(state: Pick<ScenarioState, "stages">, instance: Pick<CardInstance, "zone" | "face">, records: readonly Effect[]): readonly Effect[] {
-  if (instance.zone !== "questStage" || instance.face !== "A" || !state.stages.some((stage) => stage.deck === true)) return records;
-  return records.filter((effect) => recordSide(effect) !== "B");
+export function unflippedStage(instance: Pick<CardInstance, "zone" | "face">, records: readonly Effect[]): readonly Effect[] {
+  if (instance.zone !== "questStage" || instance.face !== "A") return records;
+  let shown = SIDE_A.get(records);
+  if (!shown) {
+    shown = records.some((effect) => recordSide(effect) === "B") ? records.filter((effect) => recordSide(effect) !== "B") : records;
+    SIDE_A.set(records, shown);
+  }
+  return shown;
 }
 
 /** The side a stage shows as the quest arrives at it: side A for a stage of a quest deck that flips at the quest phase, else side B. */
