@@ -92,11 +92,24 @@ export function deckWords(instruction: Instruction): string | null {
   }
 }
 
+// The cards an effect discarded, chosen one at a time (Lay of the Nauglamír, 304106:A:2): the kind, the traits and the cost the card names, or the shuffle back into the deck.
+function lookedEachWords(asked: Extract<Instruction, { verb: "Each" }>): { verb: string; prompt: string } | null {
+  if (asked.pick.looked !== true || asked.pick.from !== "discard") return null;
+  const count = asked.upTo === "any" ? "any number" : `up to ${asked.upTo}`;
+  if (asked.instructions[0]?.verb === "PutOnDeck") return { verb: "Shuffle in", prompt: `Choose ${count}${asked.upTo === "any" ? " of" : ""} the cards discarded by this effect to shuffle back into your deck, one at a time. Done stops.` };
+  const kind = asked.pick.cardType == null ? "cards" : asked.pick.cardType === "ally" ? "allies" : `${asked.pick.cardType}s`;
+  const traits = (asked.pick.traits ?? []).join(" or ");
+  const cost = asked.pick.maxCost == null ? "" : ` of cost ${asked.pick.maxCost} or less`;
+  return { verb: "Put into play", prompt: `Choose ${count} ${traits === "" ? "" : `${traits} `}${kind}${cost} discarded by this effect to put into play, one at a time. Done stops.` };
+}
+
 /** What one of the family's choosing verbs asks for (the verb for the button and a prompt), or null when it is not one. */
 export function deckPickWords(asked: Instruction, cardName?: (cardId: string) => string): { verb: string; prompt: string } | null {
   switch (asked.verb) {
     case "Each":
       if (asked.upTo == null) return null;
+      const looked = lookedEachWords(asked);
+      if (looked) return looked;
       return { verb: "Choose", prompt: asked.upTo === "any" ? "Choose any number of cards, one at a time. Done stops." : `Choose up to ${asked.upTo} card${asked.upTo === 1 ? "" : "s"}, one at a time. Done stops.` };
     case "PlayFrom":
       if (asked.card) return { verb: "Attach", prompt: `Choose the card to attach ${cardName ? cardName(asked.card) : "it"} to.` };

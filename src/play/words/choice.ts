@@ -127,6 +127,9 @@ export function branchThreat(choose: ChooseInstruction, optionId: string): numbe
 // `title`: the sheet's title when it is not the card that opened the window (the Ring's question, which a riddle card opened).
 export type PickWords = { verb: string; prompt: string; owned?: true; title?: string; bare?: true; rowStats?: readonly RowStat[] };
 
+// An exhausted character of the player's own with no other filter (Harlond Lookout, 304103:A:2): the sentence says both words the card prints.
+const exhaustedOwn = (pick: Extract<Instruction, { verb: "Pick" }>["pick"]): boolean => pick.type === "character" && pick.control === "you" && pick.state === "exhausted" && pick.trait == null && pick.traits == null && pick.who == null && pick.other !== true && pick.participating !== true;
+
 /** What a Pick asks for, from the instruction that uses the picked card: the verb for the button and a prompt sentence. */
 export function pickWords(pick: Instruction, next: Instruction | undefined, names: ChoiceNames, sourceId: string | null, restricted = 2, game?: ScenarioState, amountNow?: number, after?: readonly Instruction[]): PickWords {
   // A hero holding one Restricted attachment too many (rr.restricted): which one leaves. A claimed objective goes back to the staging area.
@@ -188,7 +191,7 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
       return { verb: "Exhaust", prompt: `Choose ${pick.pick.trait === "Ship" ? "a Ship objective" : one} to exhaust.` };
     case "Ready":
       // An exhausted ally its controller has (Chieftain of the Skies, 302042:A:3): the filter's own words.
-      return { verb: "Ready", prompt: `Choose ${pick.pick.type === "ally" && pick.pick.control === "you" && pick.pick.state === "exhausted" ? "an ally you control" : pick.pick.type === "character" && pick.pick.trait ? `${article(described)}${pick.pick.control === "you" ? " you control" : ""}` : one} to ready.` };
+      return { verb: "Ready", prompt: `Choose ${pick.pick.type === "ally" && pick.pick.control === "you" && pick.pick.state === "exhausted" ? "an ally you control" : exhaustedOwn(pick.pick) ? "an exhausted character you control" : pick.pick.type === "character" && pick.pick.trait ? `${article(described)}${pick.pick.control === "you" ? " you control" : ""}` : one} to ready.` };
     case "DiscardResources": {
       // The number is the one the table holds now (Command's X), and a non-unique filter is said.
       const count = amountNow ?? next.amount;

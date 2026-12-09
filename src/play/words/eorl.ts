@@ -4,6 +4,7 @@ import type { RowStat } from "./asks.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { shufflesIntoTopFor } from "../../rules/families/eorl/top-shuffle.ts";
 import { lastPicked } from "../../rules/interpret/player-verbs.ts";
+import { havensBranchWords } from "./havens.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
 /** What an eorl instruction that asks for a card is asking, or null when it is not one of them. */
@@ -81,7 +82,7 @@ function breeBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optio
 
 /** The two options of the Vast Response (alep.vast, optional by rr.triggered-ability) and of a pile card, or null when the choice is not one of them. */
 export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string, game: ScenarioState, name: (id: string) => string, codeName: (code: string) => string): string | null {
-  const loot = lootBranchWords(choose, optionId, game, name) ?? breeBranchWords(choose, optionId, game, name);
+  const loot = lootBranchWords(choose, optionId, game, name) ?? breeBranchWords(choose, optionId, game, name) ?? havensBranchWords(choose, optionId);
   if (loot) return loot;
   // There and Back Again (301005:A:2): the copy comes from the hand or from the discard pile.
   const source = choose.options.find((option) => option.id === optionId)?.instructions[0];
@@ -120,6 +121,8 @@ export function eorlPickSentence(pick: Extract<Instruction, { verb: "Pick" }>, n
   // Box of Earth's location also gains a trait (302043:A:3).
   if (pick.pick.type === "location" && next?.verb === "PlaceProgressOn" && typeof next.amount === "number" && after[0]?.verb === "GrantTraitUntil" && after[0].until === "endOfRound") return { verb: "Place", prompt: `Choose a location to place ${next.amount} progress on and give it the ${after[0].trait} trait until the end of the round.` };
   if (pick.pick.type === "hero" && pick.pick.traits?.includes("Noble") === true && next?.verb === "ModifyStat") return { verb: "Boost", prompt: "Choose an Eagle or Noble hero you control to give 1 willpower until the end of the round." };
+  // Wandering Spirit (304107:A:2): the Noldor ally right above or right below it in the discard pile.
+  if (pick.pick.nextToSource === true && next != null) return { verb: "Put into play", prompt: "Choose the Noldor ally of cost 2 or less right above or below this card in your discard pile to put into play." };
   if (pick.pick.type === "character" && pick.pick.control === "you" && pick.pick.damaged === true && next?.verb === "Heal" && next.amount === 1) return { verb: "Heal", prompt: "Choose a character you control to heal 1 damage from." };
   return null;
 }
