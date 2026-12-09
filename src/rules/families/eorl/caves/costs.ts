@@ -15,9 +15,7 @@ type Cards = ReduceContext["cards"];
 
 /** The allies and attachments the seat controls in play (not the heroes), in the order of the cards. */
 export function ownedCards(state: ScenarioState, seat: number, cards: Cards): string[] {
-  return Object.values(state.cards)
-    .filter((card) => card.controller === seat && (card.zone === "play" || card.zone === "attached") && ["ally", "attachment"].includes(printedOf(cards, card.code).type))
-    .map((card) => card.id);
+  return (state.seats[seat]?.play ?? []).filter((id) => ["ally", "attachment"].includes(printedOf(cards, state.cards[id]?.code ?? "").type));
 }
 
 const discard = (state: ScenarioState, id: string): ScenarioState => moveCard(state, id, { zone: "discard", seat: state.cards[id]?.owner ?? state.cards[id]?.controller ?? 0 });
@@ -105,7 +103,7 @@ export function discardOneAttachmentEach(state: ScenarioState, instruction: Inst
   return next;
 }
 
-/** Whether this instruction of a Travel line is Small Stream's cost ("each player must discard a card at random from their hand to travel here", 304114:A:1) and a player in the game has no card to discard: the players cannot pay it (rr.travel, rr.cost). */
+/** Whether this instruction of a Travel line is Small Stream's cost ("each player must discard a card at random from their hand to travel here", 304114:A:1, the field `travelCost` of its record) and a player in the game has no card to discard: the players cannot pay it (rr.travel, rr.cost). */
 export function streamTravelUnpayable(state: ScenarioState, instruction: Instruction): boolean {
-  return state.caves != null && instruction.verb === "DiscardRandomFromHand" && instruction.who === "eachSeat" && livingSeats(state).some((seat) => (state.seats[seat]?.hand.length ?? 0) === 0);
+  return instruction.verb === "DiscardRandomFromHand" && instruction.travelCost === true && livingSeats(state).some((seat) => (state.seats[seat]?.hand.length ?? 0) === 0);
 }

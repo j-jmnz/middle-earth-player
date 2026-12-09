@@ -142,7 +142,7 @@ export function runExtraVerb(
       // An active location immune to the effect ignores it, and the quest takes none (faq.legolas-immune-location).
       if (immuneBuffer(state, focus.sourceId, ctx)) return state;
       const before = steps.length;
-      const placed = placeEffectProgress(state, questProgressMoved(state, instruction), ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length);
+      const placed = placeEffectProgress(state, questProgressMoved(state, instruction), ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length, focus.sourceId);
       return afterProgress(placed, before, ctx, steps);
     }
     case "DiscardUntilEnemies":

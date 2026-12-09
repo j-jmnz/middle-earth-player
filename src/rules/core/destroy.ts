@@ -79,7 +79,7 @@ export function defeatedDestination(
     return { zone: "victory" };
   }
   // A card put into play for a time leaves the game when it leaves play (PutIntoPlay `then: removeFromGame`, 11212:A:2).
-  if (instance.temporary || flagged(state, instance.id, "removedWhenLeavesPlay")) return { zone: "removed" };
+  if (instance.temporary || (state.caves != null && flagged(state, instance.id, "removedWhenLeavesPlay"))) return { zone: "removed" };
   // A claimed objective whose text returns it (01108:A:2, 12071:A:1) goes back to the staging area when discarded or detached (families/objectives/claimed.ts).
   // A Captive destroyed under To Isengard! or an enemy goes to its owner's discard pile (families/captives).
   const usual: Destination =

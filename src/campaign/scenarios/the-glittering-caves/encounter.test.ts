@@ -58,10 +58,15 @@ describe("Dark Pit", () => {
 
 describe("progress on the stages", () => {
   for (const [stage, line] of [["304142", "304142:B:1"], ["304143", "304143:B:1"]] as const) {
-    lineSpec(line, `progress a card effect would place on stage ${stage} is not placed at all: the stage keeps none and no cave gets it (the progress of a quest is another step)`, (effects) => {
+    lineSpec(line, `progress a player card's effect would place on stage ${stage} is not placed at all, and an encounter card's goes on the caves (the progress of a quest is another step)`, (effects) => {
       const made = tableFromLayout("the-glittering-caves", { stage, caves: { at: ["304130"] } } as Layout, { effects });
-      const done = run(made, syncConstants(made.state, made.ctx), { verb: "ProgressQuest", amount: 3 } as never);
-      expect([done.cards[idOf(done, stage)]?.progress ?? 0, done.cards[idOf(done, "304130")]?.progress ?? 0]).toEqual([0, 0]);
+      const placed = (sourceId: string | null) => {
+        const done = run(made, syncConstants(made.state, made.ctx), { verb: "ProgressQuest", amount: 3 } as never, { sourceId });
+        // Stage 2B lets the first player split it among any caves: the question is open, and nothing is on the stage.
+        return [done.cards[idOf(done, stage)]?.progress ?? 0, done.cards[idOf(done, "304130")]?.progress ?? 0, done.stack.length];
+      };
+      expect(placed(idOf(made.state, "dh1"))).toEqual([0, 0, 0]);
+      expect(placed(idOf(made.state, stage))).toEqual(stage === "304142" ? [0, 3, 0] : [0, 0, 1]);
     });
   }
 });

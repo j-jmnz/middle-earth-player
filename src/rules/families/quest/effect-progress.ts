@@ -5,7 +5,13 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { placeQuestProgress } from "../../quest/quest.ts";
+import { currentQuestBarred } from "../wilderland/night-quest.ts";
 import { flagged } from "../../core/state.ts";
+import { isPlayerCard, printedOf } from "../../core/printed.ts";
+import { askSplit } from "../smaug/split.ts";
+import { progressFirstLocations } from "../attachments/quest.ts";
+import { placeOnActive } from "../south/locations.ts";
+import { stageDropsPlayerProgress } from "../eorl/caves/progress.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
 type Gate = (state: ScenarioState) => boolean;
@@ -20,7 +26,12 @@ export function effectProgressBarredOn(state: ScenarioState, id: string): boolea
   return effectProgressBarred(state) && (id === state.questStage || id === state.activeLocation || id === state.secondActiveLocation);
 }
 
-/** A card effect places progress on the current quest (the active location takes it first): nothing is placed while the stage bars it, otherwise it is placeQuestProgress. */
-export function placeEffectProgress(state: ScenarioState, amount: number, cards: Cards, steps: EngineStep[], canAdvance: Gate): ScenarioState {
-  return effectProgressBarred(state) ? state : placeQuestProgress(state, amount, cards, steps, canAdvance);
+/** A card effect places progress on the current quest (the active location takes it first): nothing is placed while the stage bars it, otherwise it is placeQuestProgress. A player card's effect under a stage that drops it (The Glittering Caves, `stageDropsPlayerProgress`) puts what the
+ * active locations can take on them and nothing on the stage; `sourceId` is the card whose effect places it. */
+export function placeEffectProgress(state: ScenarioState, amount: number, cards: Cards, steps: EngineStep[], canAdvance: Gate, sourceId: string | null = null): ScenarioState {
+  if (effectProgressBarred(state)) return state;
+  const source = sourceId ? state.cards[sourceId] : undefined;
+  if (!stageDropsPlayerProgress(state) || !source || !isPlayerCard(printedOf(cards, source.code)) || currentQuestBarred(state)) return placeQuestProgress(state, amount, cards, steps, canAdvance);
+  const onActive = askSplit(state, amount, cards, steps) ?? placeOnActive(state, amount, cards, steps);
+  return onActive.remaining > 0 ? progressFirstLocations(onActive.state, onActive.remaining, cards, steps, false, state).state : onActive.state;
 }

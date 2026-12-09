@@ -2,6 +2,7 @@
 import { describe, expect } from "vitest";
 
 import { EFFECTS } from "../../../effects/index.ts";
+import { discardShadowOf } from "../../../rules/combat/shadow.ts";
 import { shadowCards } from "../../../rules/core/zones.ts";
 import { flagged } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
@@ -49,6 +50,10 @@ describe("Helm Hammerhand's Stalking side B", () => {
     const dealt = settle(runInstruction({ ...state, window: null }, { verb: "DealShadowInPlay", target: "self" }, { seat: 0, sourceId: helm }, done.table.ctx, []), done.table.ctx, []);
     expect(shadowCards(dealt.cards[helm])).toHaveLength(2);
     expect(flagged(dealt, idOf(dealt, "300033"), "shadowCanceled")).toBe(true);
+    // The cancel ends when the card leaves the shadow zone: discarded, the Dunland enemy is no longer canceled, and a later deal of it to an enemy resolves its shadow effect.
+    const discarded = discardShadowOf(dealt, helm);
+    expect(discarded.cards[idOf(discarded, "300033")]?.zone).toBe("encounterDiscard");
+    expect(flagged(discarded, idOf(discarded, "300033"), "shadowCanceled")).toBe(false);
   });
 });
 

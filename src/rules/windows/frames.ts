@@ -75,6 +75,8 @@ export function startReveal(
   engage?: boolean,
   // The found card lay in the encounter discard pile (SearchReveal): the `revealed` event says so, for "revealed from the encounter deck" (09016:A:3).
   fromDiscard?: boolean,
+  // A clue a search of The Glittering Caves revealed: its staging done, the frame puts the damage token on the cave and announces the search (`searchRevealed`, 304142:B:3).
+  cave?: boolean,
 ): ScenarioState {
   // A Loot card on top of the deck is discarded, not revealed (emce.loot).
   const skipped = cardId ? { state, top: cardId } : skipLoot(resetEncounterDeck(state, steps, ctx), ctx, steps);
@@ -84,7 +86,7 @@ export function startReveal(
   if (!id || !instance) return ready;
   const peril = printedOf(ctx.cards, instance.code).keywords.peril;
   const fromDeck = cardId == null ? { fromDeck: true } : {};
-  return pushFrame(ready, { frame: "reveal", cardId: id, seat, peril, data: { kind: "reveal", hide: null, surge: false, ...fromDeck, ...(fromDiscard ? { fromDiscard: true as const } : {}), ...(guards ? { guards } : {}), ...(engage ? { engage: true as const } : {}) } }, steps);
+  return pushFrame(ready, { frame: "reveal", cardId: id, seat, peril, data: { kind: "reveal", hide: null, surge: false, ...fromDeck, ...(fromDiscard ? { fromDiscard: true as const } : {}), ...(guards ? { guards } : {}), ...(engage ? { engage: true as const } : {}), ...(cave ? { cave: true as const } : {}) } }, steps);
 }
 
 // A reveal started by an effect instruction. It cannot wait for a player, so a Hide test or any other

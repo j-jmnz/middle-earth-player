@@ -5,7 +5,8 @@ import type { Effect, Instruction } from "../../../catalog/boundary.ts";
 export const HELM = "304112";
 export const HORN = "304111";
 const HOLD = "whileSourceInPlay";
-const stat = (name: string, target: "self" | "table" = "self"): Instruction => ({ verb: "ModifyStat", stat: name as never, amount: 1, until: HOLD, target });
+type Stat = Extract<Instruction, { verb: "ModifyStat" }>["stat"];
+const stat = (name: Stat, target: "self" | "table" = "self"): Instruction => ({ verb: "ModifyStat", stat: name, amount: 1, until: HOLD, target });
 
 export const HELM_RECORDS: readonly Effect[] = [
   // Side A (Stalking). A:1: immune to player card effects and cannot be engaged. The shadow cards dealt to him (a Radiant Caverns) stay on him until an attack of his uses them: the end of the combat phase keeps them (`keepShadowCards`, rr.step-6-11).
@@ -18,7 +19,7 @@ export const HELM_RECORDS: readonly Effect[] = [
     timing: "forced",
     trigger: "endOfPhase",
     condition: { kind: "phase", is: "Combat" },
-    instructions: [{ verb: "MoveHelm", to: "nearest" }, { verb: "ModifyStat", stat: "sentinelBarOtherCaves" as never, amount: 1, until: "endOfRound", target: "self" }, { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "AttackFromStaging", target: "self", when: { kind: "cave", where: "helmHere" } }] }],
+    instructions: [{ verb: "MoveHelm", to: "nearest" }, { verb: "ModifyStat", stat: "sentinelBarOtherCaves", amount: 1, until: "endOfRound", target: "self" }, { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "AttackFromStaging", target: "self", when: { kind: "cave", where: "helmHere" } }] }],
   },
 
   // Side B (Summoned). B:1: immune, cannot leave the staging area (except by being destroyed), considered engaged with each player (no Threat in the staging area, every player may attack him); he is dealt an additional shadow card when he attacks.
@@ -33,7 +34,7 @@ export const HELM_RECORDS: readonly Effect[] = [
     trigger: "shadowDealtTo",
     subject: "self",
     condition: { kind: "matches", card: "other", pick: { type: "enemy", trait: "Dunland", control: "any" } },
-    instructions: [{ verb: "ModifyStat", stat: "shadowCanceled" as never, amount: 1, until: "whileSourceInPlay", target: "other" as never }, { verb: "DealShadow", additional: true }],
+    instructions: [{ verb: "ModifyStat", stat: "shadowCanceled", amount: 1, until: "whileSourceInPlay", target: "other" }, { verb: "DealShadow", additional: true }],
   },
 ];
 

@@ -88,3 +88,34 @@ describe("stage 1B advance and stage 2A", () => {
     expect([horn?.zone, horn?.host, done.caves?.horn]).toEqual(["under", idOf(done, "304141"), idOf(done, "304141")]);
   });
 });
+
+describe("progress from a player card under stage 1B", () => {
+  const scene = () => settled({ active: "304114", caves: { at: ["304135"] } });
+
+  it("puts a player card's progress on the active location (a hero's Pick and PlaceProgressOn, the record of Snowbourn Scout)", () => {
+    const { table, state } = scene();
+    const done = runRecordSettled(table, [{ verb: "Pick", pick: { type: "location", control: "any" } }, { verb: "PlaceProgressOn", amount: 1, target: "picked" }], { state, code: "dh1" });
+    expect(progress(done, "304114")).toBe(1);
+  });
+
+  it("puts a player card's progress on the current quest on the active location first and drops what would reach the stage (a hero's ProgressQuest)", () => {
+    const { table, state } = scene();
+    const quest = state.cards[idOf(state, "304114")];
+    expect(quest?.progress).toBe(0);
+    const done = runRecordSettled(table, [{ verb: "ProgressQuest", amount: 2 }], { state, code: "dh1" });
+    expect([progress(done, "304114"), progress(done, "304142"), progress(done, "304135")]).toEqual([2, 0, 0]);
+  });
+
+  it("drops the share that reaches the stage once the active location is full", () => {
+    const { table, state } = settled({ active: { code: "304114", progress: 0 }, caves: { at: ["304135"] } });
+    const points = table.cards.get("304114")?.questPoints ?? 0;
+    const done = runRecordSettled(table, [{ verb: "ProgressQuest", amount: points + 3 }], { state, code: "dh1" });
+    expect([progress(done, "304142"), progress(done, "304135")]).toEqual([0, 0]);
+  });
+
+  it("still places an encounter card's progress on the stage on the caves", () => {
+    const { table, state } = settled({ caves: { at: ["304135"] } });
+    const done = runRecordSettled(table, [{ verb: "ProgressQuest", amount: 2 }], { state, code: "304142" });
+    expect([progress(done, "304142"), progress(done, "304135")]).toEqual([0, 2]);
+  });
+});

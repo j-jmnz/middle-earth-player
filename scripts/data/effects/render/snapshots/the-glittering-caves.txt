@@ -72,7 +72,7 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
 
 304114:A:1 (front): Travel: Each player must discard a card at random from their hand to travel here.
   304114:travel:1: Travel
-    - each player discards 1 random card(s) from hand
+    - each player discards 1 random card(s) from hand [also {"travelCost":true}]
 
 304114:A:2 (front): Travel Action: If this card is in the victory display, a player at a Stream cave may remove this card from the game to move to an adjacent cave.
   304114:action:1: Action (any player may use it; used from the victory display)
@@ -302,7 +302,7 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
 304129:A:2 (front): When Revealed: Attach faceup to a cave in play. Counts as an attachment with the text: "Travel Action: A player at the attached cave may discard Twisting Paths to swap the attached cave (along with its tokens and attachments) with an adjacent cave."
   304129:whenRevealed:1: When revealed
     - the first player chooses any 1 of the 12 caves and this card is attached faceup to it, as an attachment
-  304129:action:1: Action (cost: discard this card)
+  304129:action:1: Action (cost: discard this card; any player may use it)
     only if all of: (it is the Travel phase) and (the acting player's token is on this cave (or on the cave this card is attached to))
     - the acting player chooses a cave next to the cave this card is attached to (connected or not) and the two caves trade places in the grid, each keeping its progress, damage, clues, attachments and the player and Helm tokens on it (no move is made)
 
@@ -507,9 +507,7 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
 
 304142:B:1 (back): Progress that would be placed here is instead distributed among caves that contain player tokens.
   304142:constant:1: Constant
-    (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat progressToCaves 1, while this card is in play
-    - this card: stat noEffectProgress (card effects cannot place progress on this stage or on an active location; the progress a successful quest places is not an effect) 1, while this card is in play
 
 304142:B:2 (back): Travel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.
   304142:action:1: Action
@@ -537,7 +535,6 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the table: stat searchNeedsAllPlayers 1, while this card is in play
     - this card: stat progressToCaves 2, while this card is in play
-    - this card: stat noEffectProgress (card effects cannot place progress on this stage or on an active location; the progress a successful quest places is not an effect) 1, while this card is in play
 
 304143:B:2 (back): Travel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.
   304143:action:1: Action
@@ -552,4 +549,4 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 335 by template, 0 as JSON)
+(rendered pieces: 332 by template, 1 as JSON)

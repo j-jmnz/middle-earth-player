@@ -133,7 +133,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       // An active location immune to the effect ignores it, and the quest takes none (faq.legolas-immune-location; Longbeard Elder, Ravens of the Mountain).
       if (amount <= 0 || immuneBuffer(state, focus.sourceId, ctx)) return state;
       const before = steps.length;
-      const placed = placeEffectProgress(state, amount, ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length);
+      const placed = placeEffectProgress(state, amount, ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length, focus.sourceId);
       return afterProgress(placed, before, ctx, steps);
     }
     case "RaiseThreatTo": {

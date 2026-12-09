@@ -25,7 +25,7 @@ export function nameAndDiscardMatch(state: ScenarioState, instruction: Instructi
   const hand = state.seats[focus.seat]?.hand ?? [];
   if (hand.length === 0) return state;
   const ask = (named: { type?: string; sphere?: string }, options: readonly string[]): ScenarioState =>
-    askTarget(state, { instruction: { ...instruction, ...named } as never, seat: focus.seat, chosen: null, cause: currentCause(steps, ruleCause("rr.the-word-choose")) }, options);
+    askTarget(state, { instruction: { ...instruction, ...named }, seat: focus.seat, chosen: null, cause: currentCause(steps, ruleCause("rr.the-word-choose")) }, options);
   const type = instruction.type ?? (focus.chosen && (TYPES as readonly string[]).includes(focus.chosen) ? focus.chosen : undefined);
   if (!type) return ask({}, TYPES);
   const sphere = instruction.sphere ?? (instruction.type && focus.chosen && (SPHERES as readonly string[]).includes(focus.chosen) ? focus.chosen : undefined);

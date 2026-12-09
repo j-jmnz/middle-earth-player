@@ -27,6 +27,11 @@ function place(state: ScenarioState, cave: string, amount: number, steps: Engine
   return updateCard(state, cave, { progress: (state.cards[cave]?.progress ?? 0) + amount });
 }
 
+/** The current quest stage places its progress on the caves (`progressToCaves`), so the progress a player card's effect would put on the stage is ignored: a cave is immune to player card effects (faq.legolas-immune-location). What an active location takes comes first. */
+export function stageDropsPlayerProgress(state: ScenarioState): boolean {
+  return state.caves != null && state.questStage != null && heldAmount(state, state.questStage, "progressToCaves") > 0;
+}
+
 /**
  * `amount` progress is about to be placed on `targetId` (families/quest/blizzard.ts redirectProgress): the stage that holds `progressToCaves` takes none. With one cave to take it, it is placed at once; with several a frame asks the first player.
  * Returns what still goes on the target: 0 when the caves took it, `amount` when the stage redirects nothing.
@@ -43,12 +48,12 @@ export function cavesRedirect(state: ScenarioState, targetId: string, amount: nu
 }
 
 /** DistributeCaveProgress: the actor (the first player) puts the points one at a time on the caves; a chosen cave takes one, and the question comes back until none is left. */
-export function distributeCaveProgress(state: ScenarioState, instruction: InstructionOf<"DistributeCaveProgress">, focus: Focus, _ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function distributeCaveProgress(state: ScenarioState, instruction: InstructionOf<"DistributeCaveProgress">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const eligible = progressCaves(state, instruction.any === true);
   const [only] = eligible;
   if (eligible.length === 0 || instruction.amount <= 0) return state;
   if (eligible.length === 1 && only) return place(state, only, instruction.amount, steps);
   if (!focus.chosen || !eligible.includes(focus.chosen)) return askTarget(state, { instruction, seat: focus.seat, chosen: null, cause: currentCause(steps, ruleCause("rr.replacement-effects")) }, eligible);
   const next = place(state, focus.chosen, 1, steps);
-  return instruction.amount > 1 ? distributeCaveProgress(next, { ...instruction, amount: instruction.amount - 1 }, { ...focus, chosen: undefined }, _ctx, steps) : next;
+  return instruction.amount > 1 ? distributeCaveProgress(next, { ...instruction, amount: instruction.amount - 1 }, { ...focus, chosen: undefined }, ctx, steps) : next;
 }

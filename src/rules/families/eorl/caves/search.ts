@@ -8,7 +8,6 @@ import { updateCard, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { startReveal } from "../../../windows/frames.ts";
-import { patchTop, topFrame } from "../../../windows/windows.ts";
 import { queueEvent } from "../../../windows/queue.ts";
 import { pushPicked } from "../../encounter/moves.ts";
 import type { Focus } from "../../index.ts";
@@ -27,9 +26,7 @@ export function searchThisCave(state: ScenarioState, focus: Focus, ctx: ReduceCo
   const cave = searched(state, focus);
   const [clue] = cave ? cluesOn(state, cave) : [];
   if (!clue) return state;
-  const started = startReveal(pushPicked(state, clue), focus.seat, ctx, steps, clue);
-  const top = topFrame(started);
-  return top?.cardId === clue && top.data.kind === "reveal" ? patchTop(started, { data: { ...top.data, cave: true } }) : started;
+  return startReveal(pushPicked(state, clue), focus.seat, ctx, steps, clue, undefined, undefined, undefined, true);
 }
 
 /** The staging of a clue a search revealed is done (reveal step 5, before its Surge): a damage token goes on the cave its corner names and the search is announced. The Horn names no cave, so it adds none. */

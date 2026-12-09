@@ -5,6 +5,7 @@ import { currentCause, ruleCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { livingSeats, updateCard, type ScenarioState } from "../../../core/state.ts";
 import { attachTo, moveCard } from "../../../core/zones.ts";
+import { hostOf } from "../../../interpret/amounts.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { markSurge } from "../../../interpret/verbs.ts";
 import { askTarget } from "../../../windows/choices.ts";
@@ -63,7 +64,8 @@ export function attachToCave(state: ScenarioState, instruction: InstructionOf<"A
 /** SwapCaves: the actor chooses a cave next to the cave the source is attached to, and the two cards trade places in the grid: the progress, damage, clues, attachments and every token stay with their cards (304129:A:2). */
 export function swapCaves(state: ScenarioState, instruction: InstructionOf<"SwapCaves">, focus: Focus, steps: EngineStep[]): ScenarioState {
   const caves = state.caves;
-  const host = focus.sourceId ? state.cards[focus.sourceId]?.host : null;
+  // The cave the card was attached to, kept in the frame when its cost (discard) took it off.
+  const host = hostOf(state, focus.sourceId);
   if (!caves || !host) return state;
   const options = neighbors(caves, host);
   if (options.length === 0) return state;

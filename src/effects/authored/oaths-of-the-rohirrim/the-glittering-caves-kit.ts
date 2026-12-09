@@ -5,7 +5,7 @@ const HOLD = "whileSourceInPlay";
 const HELM = "304112";
 const NOT_MOVED: Condition = { kind: "cave", where: "moved", is: false };
 const ATTACKER_PLUS = (amount: Extract<Instruction, { verb: "ModifyStat" }>["amount"]): Instruction => ({ verb: "ModifyStat", stat: "attack", amount, until: "endOfAttack", target: "attacker" });
-const stat = (name: string): Instruction => ({ verb: "ModifyStat", stat: name as never, amount: 1, until: HOLD, target: "self" });
+const stat = (name: Extract<Instruction, { verb: "ModifyStat" }>["stat"]): Instruction => ({ verb: "ModifyStat", stat: name, amount: 1, until: HOLD, target: "self" });
 const SHADOW_BLOCK: Effect["timing"] = "shadow";
 
 function shade(code: string): Effect[] {
@@ -31,7 +31,7 @@ const FEAR_DAMAGE: Instruction = {
     { verb: "Each", pick: { type: "character", control: "you", state: "exhausted" }, instructions: [{ verb: "DamageCard", amount: 1, target: "picked" }], when: { kind: "cave", where: "helmNear" } },
     { verb: "Each", pick: { type: "enemy", control: "any", trait: "Dunland", engaged: "you" }, instructions: [{ verb: "DamageCard", amount: 1, target: "picked" }], when: { kind: "cave", where: "helmNear" } },
   ],
-} as never;
+};
 
 function fear(code: string): Effect {
   return { id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:A:1`], timing: "whenRevealed", instructions: [FEAR_DAMAGE, { verb: "MoveHelm", to: "nearest" }] };
@@ -44,12 +44,12 @@ export const KIT_RECORDS: readonly Effect[] = [
   // 304113 Lurking Ghûl. In the staging area it gains: Forced: after a player moves it makes an immediate attack against that player (limit once per round).
   { id: "304113:forced:1", cardCode: "304113", lines: ["304113:A:1"], timing: "forced", trigger: "playerMoved", condition: { kind: "sourceIn", zone: "staging" }, limit: "oncePerRound", instructions: [{ verb: "AttackFromStaging", target: "self", who: "eventSeat" }] },
   // 304114 Small Stream. Travel: each player discards a card at random. Travel Action from the victory display: a player at a Stream cave removes it from the game to move to an adjacent cave. Shadow: +1 Attack; no move this round, another shadow card.
-  { id: "304114:travel:1", cardCode: "304114", lines: ["304114:A:1"], timing: "travel", instructions: [{ verb: "DiscardRandomFromHand", amount: 1, who: "eachSeat" }] },
-  { id: "304114:action:1", cardCode: "304114", lines: ["304114:A:2"], timing: "action", fromVictory: true, anyPlayer: true, condition: { kind: "all", conditions: [{ kind: "phase", is: "Travel" }, { kind: "cave", where: "atStream" }, { kind: "cave", where: "canMoveAdjacent" }] } as never, instructions: [{ verb: "MovePlayerToken", to: "adjacent" }, { verb: "RemoveSourceFromGame" }] },
+  { id: "304114:travel:1", cardCode: "304114", lines: ["304114:A:1"], timing: "travel", instructions: [{ verb: "DiscardRandomFromHand", amount: 1, who: "eachSeat", travelCost: true }] },
+  { id: "304114:action:1", cardCode: "304114", lines: ["304114:A:2"], timing: "action", fromVictory: true, anyPlayer: true, condition: { kind: "all", conditions: [{ kind: "phase", is: "Travel" }, { kind: "cave", where: "atStream" }, { kind: "cave", where: "canMoveAdjacent" }] }, instructions: [{ verb: "MovePlayerToken", to: "adjacent" }, { verb: "RemoveSourceFromGame" }] },
   { id: "304114:shadow:1", cardCode: "304114", lines: ["304114:A:3"], timing: SHADOW_BLOCK, instructions: [ATTACKER_PLUS(1), { verb: "DealShadow", additional: true, when: NOT_MOVED }] },
   // 304115 Wonders of Aglarond. Forced: after it leaves play, 4 progress on a cave with no player token and an encounter card is revealed. Shadow: Helm moves a cave toward the nearest player or the defending player raises their threat by 2.
   { id: "304115:forced:1", cardCode: "304115", lines: ["304115:A:1"], timing: "forced", trigger: "leftPlay", subject: "self", instructions: [{ verb: "PlaceProgressOnCave", amount: 4 }, { verb: "RevealEncounter", who: "firstPlayer" }] },
-  { id: "304115:shadow:1", cardCode: "304115", lines: ["304115:A:2"], timing: SHADOW_BLOCK, instructions: [{ verb: "Choose", who: "actor", options: [{ id: "helm", requires: { kind: "cave", where: "helmCanStep" }, instructions: [{ verb: "MoveHelm", to: "nearest" }] }, { id: "threat", instructions: [{ verb: "RaiseThreat", amount: 2, who: "actor" }] }] as never }] },
+  { id: "304115:shadow:1", cardCode: "304115", lines: ["304115:A:2"], timing: SHADOW_BLOCK, instructions: [{ verb: "Choose", who: "actor", options: [{ id: "helm", requires: { kind: "cave", where: "helmCanStep" }, instructions: [{ verb: "MoveHelm", to: "nearest" }] }, { id: "threat", instructions: [{ verb: "RaiseThreat", amount: 2, who: "actor" }] }] }] },
   // 304116 Alluring Paths. The players must travel here when no location is active. Forced: after it leaves play Helm, at a player's cave, moves to the next player's cave. Shadow: no move this round, the attacker attacks again after this attack.
   { id: "304116:constant:1", cardCode: "304116", lines: ["304116:A:1"], timing: "constant", instructions: [{ verb: "Restrict", what: "travelOnly" }] },
   { id: "304116:forced:1", cardCode: "304116", lines: ["304116:A:2"], timing: "forced", trigger: "leftPlay", subject: "self", condition: { kind: "cave", where: "helmAtPlayer" }, instructions: [{ verb: "MoveHelm", to: "nextPlayer" }] },
@@ -70,6 +70,6 @@ export const KIT_RECORDS: readonly Effect[] = [
   echoes("304128"),
   // 304129 Twisting Paths. When Revealed: attached faceup to a cave; it counts as an attachment with a Travel Action: a player at the cave discards it to swap the cave with an adjacent cave. Shadow: resolve its When Revealed.
   { id: "304129:whenRevealed:1", cardCode: "304129", lines: ["304129:A:2"], timing: "whenRevealed", instructions: [{ verb: "AttachToCave" }] },
-  { id: "304129:action:1", cardCode: "304129", lines: ["304129:A:2"], timing: "action", cost: { kind: "discardSelf" }, condition: { kind: "all", conditions: [{ kind: "phase", is: "Travel" }, { kind: "cave", where: "atSource" }] } as never, instructions: [{ verb: "SwapCaves" }] },
+  { id: "304129:action:1", cardCode: "304129", lines: ["304129:A:2"], timing: "action", anyPlayer: true, cost: { kind: "discardSelf" }, condition: { kind: "all", conditions: [{ kind: "phase", is: "Travel" }, { kind: "cave", where: "atSource" }] }, instructions: [{ verb: "SwapCaves" }] },
   { id: "304129:shadow:1", cardCode: "304129", lines: ["304129:A:3"], timing: SHADOW_BLOCK, instructions: [{ verb: "ResolveWhenRevealed", card: "self" }] },
 ];

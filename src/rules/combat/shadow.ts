@@ -107,11 +107,17 @@ function resolveShadowCard(state: ScenarioState, shadowId: string, seat: number,
   return resolved;
 }
 
+// A shadow card goes to the encounter discard pile: the cancel of its shadow effect (`shadowCanceled`, Helm Hammerhand 304112:B:2) lapses as it leaves the shadow zone, so a later deal of the same card resolves it.
+function discardShadowCard(state: ScenarioState, id: string): ScenarioState {
+  const moved = moveCard(state, id, { zone: "encounterDiscard" });
+  return moved.modifiers.some((modifier) => modifier.stat === "shadowCanceled" && modifier.instanceId === id) ? { ...moved, modifiers: moved.modifiers.filter((modifier) => modifier.stat !== "shadowCanceled" || modifier.instanceId !== id) } : moved;
+}
+
 // The shadow cards an enemy was dealt for an earlier attack, discarded before it makes another (faq.additional-attacks).
 export function discardShadowOf(state: ScenarioState, enemyId: string): ScenarioState {
   let next = state;
   for (const id of shadowCards(state.cards[enemyId])) {
-    if (next.cards[id]) next = moveCard(next, id, { zone: "encounterDiscard" });
+    if (next.cards[id]) next = discardShadowCard(next, id);
   }
   return next;
 }
@@ -120,7 +126,7 @@ export function discardShadowOf(state: ScenarioState, enemyId: string): Scenario
 export function discardResolvedShadowOf(state: ScenarioState, enemyId: string): ScenarioState {
   let next = state;
   for (const id of shadowCards(state.cards[enemyId])) {
-    if (next.cards[id]?.face === "up") next = moveCard(next, id, { zone: "encounterDiscard" });
+    if (next.cards[id]?.face === "up") next = discardShadowCard(next, id);
   }
   return next;
 }
@@ -139,7 +145,7 @@ export function discardShadows(state: ScenarioState): ScenarioState {
   let next = state;
   for (const instance of Object.values(state.cards)) {
     // Cards a table or an enemy keeps past the combat phase: unresolved shadow cards on stage 1B of The Battle of Carn Dûm (10125:B:2), shadow cards with a shadow effect on Black Númenórean (21032:A:2); `discardableShadow` says which.
-    if (instance.zone === "shadow" && discardableShadow(state, instance.id)) next = moveCard(next, instance.id, { zone: "encounterDiscard" });
+    if (instance.zone === "shadow" && discardableShadow(state, instance.id)) next = discardShadowCard(next, instance.id);
   }
   return next;
 }
