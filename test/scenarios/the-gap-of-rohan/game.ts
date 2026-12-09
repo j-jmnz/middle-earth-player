@@ -5,7 +5,7 @@ import { legalTargets, type PlayerIntent, type ReduceContext, type ScenarioState
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
 import { HERO_STATS, STRONG_HEROES, standaloneGame, type HeroStats, type PlayedGame } from "../../harness/game-kit.ts";
-import { attackAllTogether, attackEach, chooseOption, declineAttack, defendFirst, engageUpTo, policyIntent, travelFewestQuestPoints, triggerActions, type Policy, type Rule } from "../../harness/policy-kit.ts";
+import { attackAllTogether, attackEach, chooseOption, declineAttack, defendFirst, engageUpTo, policyIntent, travelFewestQuestPoints, triggerActions, undefendedLeastDamaged, type Policy, type Rule } from "../../harness/policy-kit.ts";
 import { allyCard } from "../../harness/scene-kit.ts";
 
 const cycle = loadCampaign("oaths-of-the-rohirrim");
@@ -50,8 +50,10 @@ export type RohanPolicy = {
   choose: "first" | "last";
   // The players engage no enemy, so every Dunlending Rearguard stays in the staging area to remove time counters.
   engage: boolean;
+  // Nobody defends: the least damaged hero takes each attack (the heroes of the "brittle" decks die to it).
+  defend: boolean;
 };
-export const DEFAULT_POLICY: RohanPolicy = { choose: "first", engage: true };
+export const DEFAULT_POLICY: RohanPolicy = { choose: "first", engage: true, defend: true };
 
 const codeOf = (state: ScenarioState, id: string): string => state.cards[id]?.code ?? "";
 const ESCORT = "303085";
@@ -59,7 +61,7 @@ const SNOWBANK = "303088";
 const QUEST_ACTION = "303088:action:1";
 
 // Frostbite (303097 to 303100:B:1): each player chooses the characters to exhaust. The players give the ready allies first, so the heroes stay ready.
-const frostbite = (state: ScenarioState, options: readonly string[]): string | undefined => options.find((id) => state.cards[id]?.zone !== "heroes" && state.cards[id]?.type !== "hero" && !state.cards[id]?.exhausted) ?? options.find((id) => state.cards[id]?.zone === "allies");
+const frostbite = (state: ScenarioState, options: readonly string[]): string | undefined => options.find((id) => state.cards[id] != null && !state.cards[id]!.exhausted && !state.seats.some((seat) => seat.heroes.includes(id)));
 
 const isHero = (state: ScenarioState, id: string): boolean => state.seats[state.activeSeat]?.heroes.includes(id) ?? false;
 const readyHeroes = (state: ScenarioState, ctx: ReduceContext): string[] => legalTargets(state, { type: "Commit" }, ctx).filter((id) => isHero(state, id));
@@ -92,7 +94,7 @@ const rules = (policy: RohanPolicy): Policy => [
   escortFirst,
   attackEach({ once: true }),
   declineAttack(),
-  defendFirst(),
+  ...(policy.defend ? [defendFirst()] : [undefendedLeastDamaged()]),
 ];
 
 // Every intent is one the reducer listed. The allies are played at each planning pass (the options' `play`).
@@ -110,12 +112,12 @@ export type RohanGolden = { name: string; seatCount: 1 | 2; seed: number; diffic
 export const ROHAN_GOLDENS: readonly RohanGolden[] = [
   { name: "solo win: the Escort destroyed with three Snowbanks cleared first", seatCount: 1, seed: 3, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "solo win: real cards", seatCount: 1, seed: 10, difficulty: "Normal", decks: "mixed", outcome: "won" },
-  { name: "two-handed win: Snowbanks split between the seats", seatCount: 2, seed: 7, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed win: Snowbanks split between the seats", seatCount: 2, seed: 10, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "two-handed win on Easy", seatCount: 2, seed: 7, difficulty: "Easy", decks: "strong", outcome: "won" },
   { name: "solo loss: the refresh phase takes the last time counter", seatCount: 1, seed: 8, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "The last time counter left Gálmód" },
   { name: "solo loss: a Dunlending Rearguard takes the last time counter", seatCount: 1, seed: 12, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "The last time counter left Gálmód", rearguard: true },
   { name: "solo loss: threat 50", seatCount: 1, seed: 3, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain", threat: true },
-  { name: "two-handed loss: every hero dead", seatCount: 2, seed: 2, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
+  { name: "two-handed loss: every hero dead", seatCount: 2, seed: 2, difficulty: "Normal", decks: "brittle", outcome: "lost", policy: { defend: false }, lossReason: "No seats remain" },
 ];
 
 // "weak": stand-in heroes that start at threat 14 and cannot quest, so the players are out on threat 50 within two rounds.

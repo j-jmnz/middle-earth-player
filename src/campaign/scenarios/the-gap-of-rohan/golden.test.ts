@@ -91,12 +91,20 @@ describe("The Gap of Rohan golden", () => {
           }
         });
       }
-      // A stage reached in the middle of a round (quest resolution) applies its Frostbite from the next round: the flip exhausts nothing, and the next round's choices exhaust the new stage's value.
+      // A stage reached in the middle of a round (quest resolution) applies its Frostbite from the next round: the Planning pass of the flip's own round shows the old stage's value, and the next round's the new stage's.
+      // A character a card effect kept exhausted through the refresh phase (a shadow card of Stumble in the Snow) is no part of Frostbite: it counts from the round's first Resource state.
       for (const golden of ROHAN_GOLDENS.filter((one) => one.outcome === "won")) {
         it(`${golden.name}: a stage reached in the middle of a round applies its Frostbite from the next round`, () => {
           const played = game(golden);
           const cards = world(golden).ctx.cards;
+          const states = [played.kept, ...played.trail!];
           const exhausted = (state: ScenarioState, seat: number) => characters(state, seat, cards).filter((id) => state.cards[id]?.exhausted).length;
+          // What the round's Frostbite exhausted: the first Planning pass less the characters still exhausted when the round opened.
+          const taken = (round: number, seat: number) => {
+            const opening = states.find((state) => state.round === round && state.phase === "Resource")!;
+            const planning = states.find((state) => state.round === round && state.phase === "Planning" && state.window?.kind === "pass")!;
+            return { value: FROSTBITE[codeOf(planning, planning.questStage ?? "")] ?? 0, took: exhausted(planning, seat) - exhausted(opening, seat), ready: characters(opening, seat, cards).length - exhausted(opening, seat) };
+          };
           const flips = played.trail!.flatMap((after, index) => {
             const before = index === 0 ? played.kept : played.trail![index - 1]!;
             return before.questStage !== after.questStage && before.round === after.round && after.phase !== "Resource" ? [index] : [];
@@ -104,15 +112,13 @@ describe("The Gap of Rohan golden", () => {
           expect(flips.length, golden.name).toBeGreaterThanOrEqual(2);
           for (const index of flips) {
             const before = index === 0 ? played.kept : played.trail![index - 1]!;
-            const after = played.trail![index]!;
-            // The first Planning pass of the flip's own round shows the old stage's value, and the next round's shows the new stage's: the refresh phase readied everyone, so what is exhausted is what Frostbite took.
-            const own = played.trail!.find((state) => state.round === after.round && state.phase === "Planning" && state.window?.kind === "pass");
-            expect(own, golden.name).toBeDefined();
-            for (let seat = 0; seat < golden.seatCount; seat += 1) expect(exhausted(own!, seat), `${golden.name} flip at ${index} seat ${seat}`).toBe(Math.min(FROSTBITE[codeOf(before, before.questStage ?? "")] ?? 0, characters(own!, seat, cards).length));
-            const next = played.trail!.slice(index + 1).find((state) => state.round === after.round + 1 && state.phase === "Planning");
-            if (!next) continue;
-            const value = FROSTBITE[codeOf(next, next.questStage ?? "")] ?? 0;
-            for (let seat = 0; seat < golden.seatCount; seat += 1) expect(exhausted(next, seat), `${golden.name} round ${next.round} seat ${seat}`).toBe(Math.min(value, characters(next, seat, cards).length));
+            const round = played.trail![index]!.round;
+            for (let seat = 0; seat < golden.seatCount; seat += 1) {
+              const own = taken(round, seat);
+              expect(own.took, `${golden.name} round ${round} seat ${seat}`).toBe(Math.min(FROSTBITE[codeOf(before, before.questStage ?? "")] ?? 0, own.ready));
+              const next = taken(round + 1, seat);
+              expect(next.took, `${golden.name} round ${round + 1} seat ${seat}`).toBe(Math.min(next.value, next.ready));
+            }
           }
         });
       }
