@@ -6,11 +6,12 @@ import { syncConstants } from "../../../interpret/constants.ts";
 import { settle } from "../../../engine/machine.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
+import { asCurrentQuest } from "../../sidequests/fixture.ts";
 import { placeQuestProgress } from "../../../quest/quest.ts";
 
 // Rules: rr.replacement-effects, rr.first-player, alep.caves-movement, alep.search-this-cave, rr.quest-advancement; ledger lines 304142:B:1 to B:3, 304143:A:1, 304143:B:1, 304143:B:2 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, The Caves Map, Progress).
-const settled = (layout: Record<string, unknown>) => {
-  const table = openCaves({ deck: ["304113", "304113"], ...layout });
+const settled = (layout: Record<string, unknown>, extra: readonly string[] = []) => {
+  const table = openCaves({ deck: ["304113", "304113"], ...layout }, { extra });
   return { table, state: settle({ ...syncConstants(table.state, table.ctx), window: null, mode: "stopped" }, table.ctx, []) };
 };
 // Progress of a successful quest (a framework step, not a card effect: the stage's `noEffectProgress` bars only the card effects).
@@ -110,7 +111,15 @@ describe("progress from a player card under stage 1B", () => {
     const { table, state } = settled({ active: { code: "304114", progress: 0 }, caves: { at: ["304135"] } });
     const points = table.cards.get("304114")?.questPoints ?? 0;
     const done = runRecordSettled(table, [{ verb: "ProgressQuest", amount: points + 3 }], { state, code: "dh1" });
-    expect([progress(done, "304142"), progress(done, "304135")]).toEqual([0, 0]);
+    expect([progress(done, "304114"), progress(done, "304142"), progress(done, "304135")]).toEqual([points, 0, 0]);
+  });
+
+  it("puts a player card's progress on a player side quest that is the current quest, and drops the stage's share (mec108.side-quests-in-play)", () => {
+    const { table, state } = settled({ staging: [{ code: "10058" }], caves: { at: ["304135"] } }, ["10058"]);
+    const quest = idOf(state, "10058");
+    const current = asCurrentQuest({ ...state, sideQuests: true }, quest);
+    const done = runRecordSettled(table, [{ verb: "ProgressQuest", amount: 2 }], { state: current, code: "dh1" });
+    expect([progress(done, "10058"), progress(done, "304142"), progress(done, "304135")]).toEqual([2, 0, 0]);
   });
 
   it("still places an encounter card's progress on the stage on the caves", () => {

@@ -11,8 +11,8 @@ import { idOf, send, tableFromLayout } from "../scene-kit.ts";
 export type CavesTable = { state: ScenarioState; ctx: ReduceContext; cards: ReduceContext["cards"] };
 
 /** A table of the scenario with the caves laid out and the window cleared. `layout` is the Layout of the scene kit (the caves in `caves`). */
-export function openCaves(layout: Record<string, unknown> = {}): CavesTable {
-  const made = tableFromLayout("the-glittering-caves", { stage: "304142", caves: {}, ...layout } as never);
+export function openCaves(layout: Record<string, unknown> = {}, options: { extra?: readonly string[] } = {}): CavesTable {
+  const made = tableFromLayout("the-glittering-caves", { stage: "304142", caves: {}, ...layout } as never, options);
   return { state: { ...made.state, window: null, mode: "stopped" }, ctx: made.ctx, cards: made.cards };
 }
 
