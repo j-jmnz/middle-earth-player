@@ -4,11 +4,10 @@
 import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
-import { updateCard } from "../../rules/core/state.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, idsOf } from "../../../test/harness/scene.ts";
 import { BARLIMAN, BREEHERO, BRUTE, HARRY, PONY, WARDEN, WEAK, firstDefense, offeredLater, table, toDefense, used } from "../../../test/player-cards/tgor-kit.ts";
-import { atDefense, fillers, passAll, play, sendUnledgered } from "../../../test/harness/player-table.ts";
+import { atDefense, fillers, passAll, sendUnledgered } from "../../../test/harness/player-table.ts";
 
 const handSize = (run: Run, seat = 0): number => run.state.seats[seat]?.hand.length ?? 0;
 /** The attack on the table is left undefended, and the hero `heroId` takes it. */

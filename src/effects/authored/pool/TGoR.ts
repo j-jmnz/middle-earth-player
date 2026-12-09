@@ -110,7 +110,7 @@ export const RECORDS: readonly Effect[] = withCopies([
   { id: "303078:constant:2", cardCode: "303078", lines: ["303078:A:1"], timing: "constant", instructions: [{ verb: "PlayOnlyIf", condition: { kind: "count", pick: { type: "character", control: "you", trait: "Bree", unique: true }, min: 1 } }] },
   { id: "303078:action:1", cardCode: "303078", lines: ["303078:A:3"], timing: "action", cost: { kind: "exhaustSelf" }, condition: HOST_DAMAGED, instructions: [{ verb: "Heal", amount: 1, target: "host" }] },
   { id: "303078:action:2", cardCode: "303078", lines: ["303078:A:4"], timing: "action", cost: { kind: "discardSelf" }, condition: HOST_DAMAGED, instructions: [{ verb: "Heal", amount: 5, target: "host" }] },
-  // 303079 Scheming Staddler: once a phase for each Staddler (rr.limits). The damage goes to the attacking enemy, staged or engaged; an enemy that player card effects cannot touch takes none, and then the Response changes nothing.
+  // 303079 Scheming Staddler: once a phase for each Staddler (rr.limits). The damage goes to the attacking enemy (the event's other card: the attack is over by then), staged or engaged; an enemy that player card effects cannot touch takes none, and then the Response changes nothing.
   {
     id: "303079:response:1",
     cardCode: "303079",
@@ -119,7 +119,7 @@ export const RECORDS: readonly Effect[] = withCopies([
     trigger: "undefendedDamaged",
     subject: { type: "hero", control: "you" },
     limit: "oncePerPhase",
-    instructions: [{ verb: "DamageCard", amount: 1, target: "attacker" }],
+    instructions: [{ verb: "DamageCard", amount: 1, target: "other" }],
   },
   // 303080 Bree-land Protector: Devoted is the keyword. The cancel is Balin's (132002:A:1): the other shadow card is dealt, turned face up and resolved in the same step. "If this attack deals no damage": the combat damage of the attack, read after it (eorl/bree/verbs.ts).
   { id: "303080:response:1", cardCode: "303080", lines: ["303080:A:2"], timing: "response", trigger: "shadowPending", cost: { kind: "exhaustSelf" }, instructions: [{ verb: "CancelEffect" }, { verb: "DealShadowTo", target: "attacker" }, { verb: "ReturnIfNoDamage" }] },
