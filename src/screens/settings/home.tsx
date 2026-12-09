@@ -71,7 +71,7 @@ export function QuickSetups({ settings, onChange }: { settings: TableSettings; o
   return (
     <View testID="app-settings-setups" className="mt-4">
       <Section title="Quick presets" />
-      <Label className="pb-1">Each one changes a few settings at once. You can still tweak them after.</Label>
+      <Label className="pb-1">Each one changes a few settings at once. You can still change any of them.</Label>
       {quickSetups(SETTINGS_PLATFORM).map((setup) => (
         <SetupRow key={setup.id} setup={setup} settings={settings} onChange={onChange} />
       ))}

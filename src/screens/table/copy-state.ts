@@ -15,7 +15,7 @@ export type GameStateSource = { store: TableStore; nameOf: (code: string) => str
 export const COPIED = "Game state copied";
 export const COPIED_LINE = "Paste it into a bug report. It shows hidden cards and the order of every deck.";
 export const NOT_COPIED = "Could not copy the game state";
-export const NOT_COPIED_LINE = "Couldn't copy to the clipboard.";
+export const NOT_COPIED_LINE = "This device didn't let the app write to its clipboard.";
 
 // The web build has no Alert (react-native-web's does nothing), so it uses the browser's own.
 function tell(title: string, line: string): void {

@@ -76,7 +76,7 @@ describe("the long details", () => {
   it("name the phone's own setting and say what each choice does", () => {
     expect(CONTRAST_LINE).toContain("Auto follows Increase Contrast on your device");
     expect(TABLE_LIST_LINE).toContain("Auto turns it on with VoiceOver");
-    expect(TIMING_TIPS_LINE).toBe("Labels words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.");
+    expect(TIMING_TIPS_LINE).toBe("Adds a label to words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.");
     expect(SPEED_LINE).toContain("Quick also skips the phase titles");
     expect(TITLE_FACE_LINE).toBe("Carved is decorative. Plain is easier to read.");
   });

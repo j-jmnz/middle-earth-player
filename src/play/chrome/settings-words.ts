@@ -45,10 +45,10 @@ export const SPOTLIGHT_LINE = "A short replay of each attack that deals or block
 export const HAPTICS_LINE = "A short buzz when something important happens.";
 export const SOUNDS_LINE = "Short sounds when something important happens.";
 export const MUSIC_LINE = "Music for the menus and each scenario. It pauses while another app plays audio.";
-export const STOP_OTHER_AUDIO_LINE = "On stops your music or podcast when the game opens. Off lets it keep playing under the game's sounds.";
+export const STOP_OTHER_AUDIO_LINE = "When on, your music or podcast stops as the game opens. When off, it keeps playing under the game's sounds.";
 export const GUIDE_LINE = "A short hint the first two times you reach each step of a round.";
 export const STOPS_LINE = "The game pauses where you can play a card. Pick the steps on the table's side rail.";
-export const TIMING_TIPS_LINE = "Labels words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.";
+export const TIMING_TIPS_LINE = "Adds a label to words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.";
 export const CASUAL_DECKS_LINE = "Lets you play a deck of 30 or more cards. The rules ask for 50.";
 export const DEBUG_LABEL = "Bug report tools";
 export const DEBUG_LINE = "Adds Copy game state to the table menu, for pasting a game into a bug report. The copy shows hidden cards and the deck order.";
@@ -58,7 +58,7 @@ export const TABLE_LIST_LINE = Platform.select({
   ios: "Shows cards and choices as a text list. Auto turns it on with VoiceOver. Pick On for Switch Control or Voice Control.",
   default: "Shows cards and choices as a text list. Auto turns it on with TalkBack. Pick On for Switch Access.",
 });
-export const CONFIRM_TIME_LINE = "Pass, Done and similar buttons ask for a second tap. Pick how long they wait. One tap skips it, except on a choice that gives something up.";
+export const CONFIRM_TIME_LINE = "Pass, Done and similar buttons ask for a second tap. Pick how long they wait. One tap needs no second tap, except on a choice that gives something up.";
 export const NONE_YET = "None yet";
 // The Automatic Responses row's detail, empty and not.
 export const ALWAYS_EMPTY_LINE = "Free Responses you set to Always use show up here and play without asking.";

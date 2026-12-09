@@ -102,9 +102,9 @@ export function lookNote(game: ScenarioState, cardIds: readonly string[], seat: 
 // The Hide sheet's note, with the most characters a card lets commit ("players cannot commit more than 2 characters to a Hide test",
 // 906106:A:1).
 export function hideCommitNote(limit: number | null): string {
-  const base = "Commit characters to the Hide test. Their willpower goes against the threat of the discarded cards.";
+  const base = "Commit characters to the Hide test. Their willpower goes against the threat of the cards it discards.";
   return limit == null ? base : `${base} No more than ${limit} can commit.`;
 }
 
 /** The armed confirm of no one committed to a Hide X test (X above 0): the test fails when the cards discarded add any threat. */
-export const hideNoneCaution = (): string => "Tap again: no one commits, so the Hide test fails if the discarded cards add any threat";
+export const hideNoneCaution = (): string => "Tap again: no one commits, so the Hide test fails if the cards it discards add any threat";

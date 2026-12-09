@@ -58,11 +58,11 @@ export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: 
       case "No hero matches that card's sphere":
         return printed.sphere === "fellowship" && !fellowshipHeroInPlay(game, ctx) ? FELLOWSHIP_OUTSIDE_SAGA : `No ${sphere} hero is in play to pay for it.`;
       case "That card cannot be played":
-        return printed.type === "event" ? "It's a Response. Play it when its moment comes." : "It cannot be played.";
+        return printed.type === "event" ? "It's a Response. Play it when its moment comes." : "It can't be played.";
       case "That card is not in hand":
-        return "It is not in your hand.";
+        return "It's not in your hand.";
       case "The top card of the deck was already played from this phase":
-        return "You already played a card from the top of your deck this phase. Try again next phase.";
+        return "You already played a card from the top of your deck this phase. You can play another next phase.";
       case "That card cannot be played now":
         return "Its condition isn't met right now.";
       case "That card has no legal target":

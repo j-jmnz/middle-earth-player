@@ -143,7 +143,7 @@ export type Category = {
   words: string;
 };
 
-export const ACCESSIBILITY_LINE = "Help with seeing, tapping and motion. Some of these also sit in other categories.";
+export const ACCESSIBILITY_LINE = "Settings for seeing, tapping and motion. Some also appear in other categories.";
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly Category[] = [

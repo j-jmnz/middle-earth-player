@@ -76,7 +76,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { keys: "Z", does: "Undoes the last move.", switchable: true },
   { keys: "Ctrl+Z or Cmd+Z", does: "Undoes the last move.", switchable: false },
   { keys: "Escape", does: "Closes the top panel, menu or card.", switchable: false },
-  { keys: "S", does: "Opens the Pauses panel, to pick the steps the table stops at.", switchable: true },
+  { keys: "S", does: "Opens the Pauses panel, to pick where the table pauses.", switchable: true },
   { keys: "?", does: "Shows this list.", switchable: true },
 ];
 
