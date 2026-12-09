@@ -24,5 +24,38 @@ export function unfilled(toml: string, target: Target): string[] {
   return found;
 }
 
+const PAIRS = ["database_id", "database_name", "bucket_name", "GOOGLE_CLIENT_ID", "DISCORD_CLIENT_ID"] as const;
+const valueOf = (part: string, key: string): string | undefined => new RegExp(`^\\s*${key}\\s*=\\s*"([^"]*)"`, "m").exec(part)?.[1];
+
+/** The names a production target shares with the test target: a database, a bucket or an OAuth app the owner copied across. Production then holds the test data or the test app's users. A placeholder shared by both is not a copy. */
+export function copiedFromTest(toml: string): string[] {
+  const test = targetPart(toml, "test");
+  const production = targetPart(toml, "production");
+  const found: string[] = [];
+  for (const key of PAIRS) {
+    const value = valueOf(production, key);
+    if (value && value !== PLACEHOLDER_ID && value === valueOf(test, key)) found.push(`${key} of the production target is the test target's (${value})`);
+  }
+  return found;
+}
+
+/** The host the production Worker answers on (the custom domain in `wrangler.toml`), or undefined when none is named. */
+export function productionHost(toml: string): string | undefined {
+  return /pattern\s*=\s*"([^"]+)"/.exec(targetPart(toml, "production"))?.[1];
+}
+
+/** The Worker secrets the sign-in needs (named in `accounts/wrangler.toml`'s header). */
+export const WORKER_SECRETS = ["GOOGLE_CLIENT_SECRET", "DISCORD_CLIENT_SECRET", "GRANT_KEY"] as const;
+
+/** The Worker secrets that a `wrangler secret list --format json` answer does not name. */
+export function missingSecrets(listJson: string): string[] {
+  const parsed: unknown = JSON.parse(listJson);
+  const names = new Set(Array.isArray(parsed) ? parsed.map((row) => (typeof row === "object" && row !== null && "name" in row ? String(row.name) : "")) : []);
+  return WORKER_SECRETS.filter((name) => !names.has(name));
+}
+
+/** What a server that is up answers to `GET /session` with no token: 401. Any other answer (a 5xx, Cloudflare's 404 or 522 for a name with no Worker) means it is not the account server. */
+export const answersAsServer = (status: number): boolean => status === 401;
+
 /** The arguments after `wrangler` that apply the migrations of `accounts/migrations` to the target's D1 database, which Wrangler tracks, so a migration is applied once. */
 export const migrateArgs = (target: Target): string[] => ["d1", "migrations", "apply", DB_BINDING, "--remote", ...(target === "production" ? ["--env", "production"] : [])];
