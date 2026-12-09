@@ -7,7 +7,7 @@ import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 
 import type { TableDial } from "../dials.ts";
 import {
-  BETRAYAL_TITLE, FOES_FOOT, FOES_LABEL, FOES_TITLE, MASSING_BEAT_TITLE, MASSING_FOOT, MASSING_LABEL, MASSING_LIMIT, MASSING_LOSS_REASON, MASSING_TITLE, MUSTERING_FOOT, MUSTERING_LABEL, MUSTERING_LIMIT_WORDS, MUSTERING_SHORT, MUSTERING_TITLE, TRAITOR_TITLE,
+  BETRAYAL_TITLE, FOES_FOOT, FOES_LABEL, FOES_TITLE, MASSING_BEAT_TITLE, MASSING_FOOT, MASSING_LABEL, MASSING_LIMIT, MASSING_LOSS_REASON, MASSING_TITLE, MUSTERING_FOOT, MUSTERING_LABEL, MUSTERING_LIMIT_WORDS, MUSTERING_FOES_TITLE, MUSTERING_SHORT, MUSTERING_TITLE, TRAITOR_TITLE,
   betrayalEnemyLine, betrayalGoneLine, engagesLine, flipLine, foeEntry, foesNote, massingDetail, massingDiscWords, massingEmptyWords, massingLimitWords, massingLines, massingLossNote, massingLostLine, massingNearWords, massingPanel, massingRevealLine, movesLine, musteringDiscWords, musteringNote, questEntry, type QuestStatus,
 } from "./massing-words.ts";
 
@@ -94,10 +94,21 @@ export function massingDials(game: ScenarioState, ctx: ReduceContext, nameOf: (c
       foot: MASSING_FOOT,
     });
   }
+  const assassins = cardsWith(game, ASSASSINS);
+  const traitors = cardsWith(game, TRAITORS).filter((card) => inPlay(card.zone));
+  const foes = [...assassins.filter((card) => card.zone !== "setAside"), ...traitors].filter((card) => inPlay(card.zone));
+  const assassinsSet = assassins.filter((card) => card.zone === "setAside").length;
+  const listed = (title: string, cards: readonly CardInstance[]) => grouped(cards.map((card) => foeEntry(nameOf(card.code), foeWhere(game, card)))).map((list) => ({ heading: `${title} ${list.heading.toLowerCase()}`, lines: list.lines }));
+  const foesLists = [...listed("Assassins", assassins), ...(traitors.length > 0 ? listed("Traitors", traitors) : [{ heading: "Traitors in play", lines: ["None"] }])];
+  const foesSaid = `${foesNote(foes.length, assassinsSet)} ${foesLists.map((list) => `${list.heading}: ${list.lines.join(", ")}`).join(". ")}.`;
+  const hasFoes = assassins.length > 0 || traitors.length > 0;
+  // Two or more seats at stage 2 draw five dials, which do not fit a 667 pt bar: the Foes dial gives way and its lists join the Mustering panel, behind a tap on the same bar (docs/design-system-table.md, Top bar, Dials that share a panel).
+  const folded = hasFoes && game.seatCount > 1;
   const quests = SIDE_QUESTS.map((code) => cardsWith(game, [code])[0]).filter((card): card is CardInstance => card != null);
   // The side quests come into play at stage 2 (305180:A:1): at stage 1 the dial would say 0/3 of nothing.
   const stage = game.questStage ? game.cards[game.questStage] : undefined;
-  if (quests.length > 0 && stage != null && stage.code !== STAGE_1) {
+  const quested = quests.length > 0 && stage != null && stage.code !== STAGE_1;
+  if (quested) {
     const rows = quests.map((card) => ({ card, status: questStatus(game, ctx, card) }));
     const flipped = rows.filter((row) => row.status.kind === "flipped").length;
     const set = rows.filter((row) => row.status.kind === "set aside").length;
@@ -110,25 +121,19 @@ export function massingDials(game: ScenarioState, ctx: ReduceContext, nameOf: (c
       label: MUSTERING_LABEL,
       short: MUSTERING_SHORT,
       name: "Mustering side quests flipped:",
-      title: MUSTERING_TITLE,
+      title: folded ? MUSTERING_FOES_TITLE : MUSTERING_TITLE,
       value: flipped,
       limit: SIDE_QUESTS.length,
       goal: true,
       word: musteringDiscWords(flipped),
       limitWords: MUSTERING_LIMIT_WORDS,
-      note: `${musteringNote(set, play, flipped)} ${MUSTERING_FOOT}`,
-      lists,
-      said: `${musteringNote(set, play, flipped)} ${lists.map((list) => `${list.heading}: ${list.lines.join(", ")}`).join(". ")}.`,
-      foot: MUSTERING_FOOT,
+      note: `${musteringNote(set, play, flipped)} ${folded ? `${foesNote(foes.length, assassinsSet)} ` : ""}${MUSTERING_FOOT}`,
+      lists: folded ? [...lists, ...foesLists] : lists,
+      said: `${musteringNote(set, play, flipped)} ${lists.map((list) => `${list.heading}: ${list.lines.join(", ")}`).join(". ")}.${folded ? ` ${foesSaid}` : ""}`,
+      foot: folded ? `${MUSTERING_FOOT} ${FOES_FOOT}` : MUSTERING_FOOT,
     });
   }
-  const assassins = cardsWith(game, ASSASSINS);
-  const traitors = cardsWith(game, TRAITORS).filter((card) => inPlay(card.zone));
-  const foes = [...assassins.filter((card) => card.zone !== "setAside"), ...traitors].filter((card) => inPlay(card.zone));
-  const assassinsSet = assassins.filter((card) => card.zone === "setAside").length;
-  if (assassins.length > 0 || traitors.length > 0) {
-    const listed = (title: string, cards: readonly CardInstance[]) => grouped(cards.map((card) => foeEntry(nameOf(card.code), foeWhere(game, card)))).map((list) => ({ heading: `${title} ${list.heading.toLowerCase()}`, lines: list.lines }));
-    const lists = [...listed("Assassins", assassins), ...(traitors.length > 0 ? listed("Traitors", traitors) : [{ heading: "Traitors in play", lines: ["None"] }])];
+  if (hasFoes && !(folded && quested)) {
     dials.push({
       id: "foes",
       testID: "mustering-foes",
@@ -138,8 +143,8 @@ export function massingDials(game: ScenarioState, ctx: ReduceContext, nameOf: (c
       value: foes.length,
       word: `${foes.length}`,
       note: `${foesNote(foes.length, assassinsSet)} ${FOES_FOOT}`,
-      lists,
-      said: `${foesNote(foes.length, assassinsSet)} ${lists.map((list) => `${list.heading}: ${list.lines.join(", ")}`).join(". ")}.`,
+      lists: foesLists,
+      said: foesSaid,
       foot: FOES_FOOT,
     });
   }

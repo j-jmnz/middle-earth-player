@@ -49,6 +49,8 @@ export const MUSTERING_LABEL = "Mustering";
 /** The caption under the dial: short enough for the top bar, and not the word "must". */
 export const MUSTERING_SHORT = "Quests";
 export const MUSTERING_TITLE = "Mustering side quests";
+/** The Mustering panel's title while the Foes lists join it (two or more seats). */
+export const MUSTERING_FOES_TITLE = "Side quests, Traitors and Assassins";
 export const musteringDiscWords = (done: number): string => `${done}/3`;
 export const MUSTERING_LIMIT_WORDS = "3 side quests to defeat";
 export const MUSTERING_FOOT = "When a Mustering side quest is defeated it flips to an objective that stays in play. With none set aside, the main quest advances to stage 3.";

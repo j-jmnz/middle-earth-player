@@ -37,9 +37,9 @@ export const screens: ScreenMoment[] = [
     note: "305180:B:2, 305165:B:1, 305167:B:1: Host of Rohan (an objective ally in the first player's area) and Devoted Determination flipped and stayed in play, Folcwine still set aside: the Mustering dial reads 2/3 and its panel lists the three side quests by where each is.",
   },
   {
-    name: "five-dials-two-players",
+    name: "foes-folded-two-players",
     layout: { seats: 2, stage: STAGE_2, phase: "Encounter", staging: [ISEN, "305170"], engaged: [{ code: "305171", seat: 1 }], setAside: [...MASSING, ...ASSASSINS, ...SIDE_QUESTS] },
-    note: "305180:A:1: two players at stage 2, the most dials the scenario draws: P1, P2, Massing, Quests and Foes. Stage 1 draws four (no Quests dial).",
+    note: "305180:A:1: two players at stage 2: P1, P2, Massing and Quests. The Foes lists (Traitors, Assassins) are in the Quests panel, since a fifth dial does not fit a 667 pt bar. Stage 1 draws Foes as its own dial.",
   },
   {
     name: "foes-two-players",

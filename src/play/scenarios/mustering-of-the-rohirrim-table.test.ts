@@ -121,6 +121,19 @@ describe("the Foes dial (305161:A:1, 305170:A:1)", () => {
     ]);
   });
 
+  it("folds into the Mustering panel with two seats at stage 2, where five dials do not fit a 667 pt bar", () => {
+    const layout: Layout = { staging: [ISEN, "305161"], engaged: [{ code: "305170", seat: 1 }], setAside: ["305165", "305166", "305167", ...ASSASSINS.slice(1)] };
+    const two = at({ ...layout, seats: 2 });
+    expect(dialsOf(two).map((one) => one.testID)).toEqual(["massing-tokens", "mustering-quests"]);
+    const panel = mustering(two);
+    expect(panel).toMatchObject({ title: "Side quests, Traitors and Assassins", value: 0 });
+    expect(panel?.lists?.map((list) => list.heading)).toEqual(["Set aside", "Assassins in play", "Assassins set aside", "Traitors in play"]);
+    expect(panel?.note).toContain("2 Traitors and Assassins in play");
+    expect(panel?.said).toContain("Traitors in play: Aldburg Provocateur (engaged with Player 2)");
+    // Solo four dials fit: the Foes dial stays.
+    expect(dialsOf(at({ ...layout, engaged: [{ code: "305170", seat: 0 }] })).map((one) => one.testID)).toEqual(["massing-tokens", "mustering-quests", "mustering-foes"]);
+  });
+
   it("says no Traitor is in play when none is", () => {
     const t = at({ setAside: ASSASSINS });
     expect(foes(t)?.lists?.at(-1)).toEqual({ heading: "Traitors in play", lines: ["None"] });
