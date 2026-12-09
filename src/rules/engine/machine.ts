@@ -62,6 +62,7 @@ import { askCurrentQuest } from "../families/wilderland/night.ts";
 import { askCurrentStage } from "../families/armies/stages.ts";
 import { phaseEnds } from "../families/angmar/phase.ts";
 import { discardToCommit } from "../families/ring-maker/player-bars.ts";
+import { syncDamageOther } from "../families/eorl/bree/undefended.ts";
 
 export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   let current = handoffEliminated(state);
@@ -101,6 +102,7 @@ export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineSt
       const { holdLethal: _was, ...rest } = current;
       current = answerable ? { ...rest, holdLethal: true } : rest;
     }
+    current = syncDamageOther(current, ctx);
     // The seats a card keeps in the game at the threat elimination level (10124:A:2).
     current = syncThreatSaves(current, ctx, steps);
     // The main quest's Dire keyword (mec113.dire) is kept on the state for the elimination level.

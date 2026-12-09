@@ -10,21 +10,15 @@ import { moveCard } from "../../../core/zones.ts";
 import { frameScope } from "../../../interpret/amounts.ts";
 import { drawVerb } from "../../../interpret/effect-verbs.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
-import { patchTop, topFrame } from "../../../windows/windows.ts";
+import { pushPicked } from "../../encounter/moves.ts";
 import type { Focus } from "../../index.ts";
-
-// The card is the one the running effect picked last: a later `when` that matches `picked` reads it.
-function withPicked(state: ScenarioState, id: string): ScenarioState {
-  const data = topFrame(state)?.data;
-  return data?.kind === "effect" ? patchTop(state, { data: { ...data, picked: [...(data.picked ?? []), id] } }) : state;
-}
 
 /** DrawAndPick: the actor draws 1 card, and the card drawn is the card picked last. Nothing is picked when no card was drawn (an empty deck, a draw that is barred). */
 export function drawAndPick(state: ScenarioState, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const before = new Set(state.seats[focus.seat]?.hand ?? []);
   const drawn = drawVerb(state, { verb: "Draw" }, focus.seat, ctx, steps);
   const id = (drawn.seats[focus.seat]?.hand ?? []).find((card) => !before.has(card));
-  return id ? withPicked(drawn, id) : drawn;
+  return id ? pushPicked(drawn, id) : drawn;
 }
 
 /**
@@ -45,5 +39,5 @@ export function returnIfNoDamage(state: ScenarioState, instruction: Extract<Inst
 /** PickOther: the other card of the running effect (the hero an attack damaged, in the effect that runs after the attack) is the card picked last. */
 export function pickOther(state: ScenarioState, focus: Focus): ScenarioState {
   const other = frameScope(state, focus.seat, focus.sourceId).other;
-  return other ? withPicked(state, other) : state;
+  return other ? pushPicked(state, other) : state;
 }
