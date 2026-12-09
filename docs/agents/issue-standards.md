@@ -2,6 +2,16 @@
 
 Every agent that works on a GitHub issue follows these, in this order (user instruction, 2026-11-21). A reviewer reports a breach as a finding. A task that only touches an issue on the side (it fixes one while doing other work) follows Finish.
 
+## The short request
+
+"Deal with this issue: <link>" asks for the whole of this procedure, with no other instruction (user instruction, 2026-12-09). The agent does each step without asking the user: it picks the issue up, labels it, posts the triage comment, checks that the report is a real fault (it reproduces it, and reads the rulings and the sources), and then:
+
+- When it is a fault: fixes it with a test, posts the cause comment with its Sources list, runs the reviewer on the diff, opens the pull request and posts its comment (Finish).
+- When it is not a fault (the game follows the card or the rule): posts a comment that says so, with its Sources list, and opens no pull request.
+- When the report does not say enough: posts the comment Triage comment asks for, and tells the user.
+
+The report to the user follows Finish. Other wordings of the same request ("triage this issue, fix it if valid") ask for the same.
+
 ## Pick it up
 
 - Read the issue, its comments and the open pull requests. When an open pull request already works on the issue, continue on that branch and its pull request; do not start a second one.
