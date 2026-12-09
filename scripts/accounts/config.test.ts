@@ -10,6 +10,18 @@ import { answersAsServer, copiedFromTest, migrateArgs, missingSecrets, productio
 const TOML = readFileSync(path.join(import.meta.dirname, "..", "..", "accounts", "wrangler.toml"), "utf8");
 const bound = (part: string, key: string): string[] => [...part.matchAll(new RegExp(`^${key}\\s*=\\s*"([^"]*)"`, "gm"))].map((match) => match[1] ?? "");
 
+// The file as it stands before the owner fills it: every database id, OAuth app id and the test web origin a placeholder. The tests of the placeholder rules read this, so they hold
+// whether the real file is filled or not.
+const UNFILLED = (["test", "production"] as const)
+  .map((target) =>
+    targetPart(TOML, target)
+      .replace(/^(database_id\s*=\s*)"[^"]*"/gm, '$1"00000000-0000-0000-0000-000000000000"')
+      .replace(/^(GOOGLE_CLIENT_ID\s*=\s*)"[^"]*"/gm, `$1"set-the-${target}-google-client-id"`)
+      .replace(/^(DISCORD_CLIENT_ID\s*=\s*)"[^"]*"/gm, `$1"set-the-${target}-discord-application-id"`)
+      .replace(/^(WEB_ORIGIN\s*=\s*)"https:\/\/[^".]+\.[^".]+\.workers\.dev"/gm, '$1"https://middle-earth-player.example.workers.dev"'),
+  )
+  .join("");
+
 describe("accounts/wrangler.toml", () => {
   it("gives each target its own database and bucket, so a test never touches the permanent server's", () => {
     const test = targetPart(TOML, "test");
@@ -36,10 +48,10 @@ describe("accounts/wrangler.toml", () => {
   });
 
   it("lists what the user has not filled in yet, for each target", () => {
-    expect(unfilled(TOML, "test")).toEqual(expect.arrayContaining(["GOOGLE_CLIENT_ID", "DISCORD_CLIENT_ID", "WEB_ORIGIN"]));
-    expect(unfilled(TOML, "production")).toEqual(expect.arrayContaining(["GOOGLE_CLIENT_ID", "DISCORD_CLIENT_ID"]));
-    expect(unfilled(TOML, "production")).not.toContain("WEB_ORIGIN");
-    const filled = TOML.replace(/00000000-0000-0000-0000-000000000000/g, "a1b2c3").replace(/"set-the-[a-z-]+"/g, '"real"').replace(/\.example\.workers\.dev/, ".workers.dev");
+    expect(unfilled(UNFILLED, "test")).toEqual(expect.arrayContaining(["GOOGLE_CLIENT_ID", "DISCORD_CLIENT_ID", "WEB_ORIGIN"]));
+    expect(unfilled(UNFILLED, "production")).toEqual(expect.arrayContaining(["GOOGLE_CLIENT_ID", "DISCORD_CLIENT_ID"]));
+    expect(unfilled(UNFILLED, "production")).not.toContain("WEB_ORIGIN");
+    const filled = UNFILLED.replace(/00000000-0000-0000-0000-000000000000/g, "a1b2c3").replace(/"set-the-[a-z-]+"/g, '"real"').replace(/\.example\.workers\.dev/, ".workers.dev");
     expect(unfilled(filled, "test")).toEqual([]);
     expect(unfilled(filled, "production")).toEqual([]);
   });
@@ -54,7 +66,7 @@ describe("the commands", () => {
 });
 
 describe("production never takes a test id", () => {
-  const FILLED = TOML.replace(/00000000-0000-0000-0000-000000000000/g, "a1b2c3");
+  const FILLED = UNFILLED.replace(/00000000-0000-0000-0000-000000000000/g, "a1b2c3");
 
   it("lists nothing for the real file, whose two targets hold their own names", () => {
     expect(copiedFromTest(TOML)).toEqual([]);
