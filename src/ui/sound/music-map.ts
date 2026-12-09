@@ -73,6 +73,8 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   // An Orc host raiding the Eastemnet plains for the horses of Rohan: the plains theme, and the Uruk-hai theme for its attacks.
   "fire-on-the-eastemnet": { calm: "rohan", combat: "uruk" },
   "the-gap-of-rohan": { calm: "rohan", combat: "uruk" },
+  // Caves under the White Mountains with Helm Hammerhand's ghost: the underground loops.
+  "the-glittering-caves": UNDERGROUND,
   "helms-deep": { calm: "rohan", combat: "helmsdeep" },
   "the-road-to-isengard": { calm: "fangorn", combat: "ents" },
   "the-passage-of-the-marshes": { calm: "marshes", combat: "blackgate" },
