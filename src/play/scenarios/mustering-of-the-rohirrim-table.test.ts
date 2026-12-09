@@ -3,6 +3,7 @@
 // The engine decided each number; nothing here changes one. No control types damage, resources, threat, progress or life.
 import { describe, expect, it } from "vitest";
 
+import { printedOf } from "../../rules/core/printed.ts";
 import { moveCard } from "../../rules/core/zones.ts";
 import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
@@ -152,11 +153,16 @@ describe("the beats of a move (305168:A:2, 305180:B:2, 305161:A:1, 305157:A:1)",
     expect(massingBeats(t.state, t.state, cardName(t, t.state))).toEqual([]);
   });
 
-  it("tells a side quest that flipped and stays in play", () => {
-    const t = at({ staging: [ISEN, "305165"] });
-    const id = idOf(t.state, "305165");
-    const after = updateCard(t.state, id, { face: "B" });
-    expect(massingBeats(t.state, after, cardName(t, after))).toEqual([{ rank: 7, title: "Mustering side quests", tone: "good", lines: ["The side quest was defeated. Host of Rohan stays in play as an objective ally under the first player's control."] }]);
+  it("tells a side quest that flipped and stays in play, by the name and the kind its side B prints", () => {
+    const told = (code: string) => {
+      const t = at({ staging: [ISEN, code] });
+      const after = updateCard(t.state, idOf(t.state, code), { face: "B" });
+      const backOf = (cardId: string) => printedOf(t.ctx.cards, after.cards[cardId]?.code ?? "").back;
+      return massingBeats(t.state, after, cardName(t, after), backOf);
+    };
+    expect(told("305165")).toEqual([{ rank: 7, title: "Mustering side quests", tone: "good", lines: ["The side quest was defeated. Host of Rohan stays in play as an objective ally under the first player's control."] }]);
+    expect(told("305166")[0]?.lines).toEqual(["The side quest was defeated. Folcwine stays in play as a Mount objective."]);
+    expect(told("305167")[0]?.lines).toEqual(["The side quest was defeated. Devoted Determination stays in play as a Condition objective."]);
   });
 
   it("tells a Traitor that engages and one that moves to another player", () => {
@@ -194,7 +200,7 @@ describe("the beats of a move (305168:A:2, 305180:B:2, 305161:A:1, 305157:A:1)",
   });
 });
 
-describe("the strip of a flipped side quest (305167:B:2)", () => {
+describe("the strip of a flipped side quest (305167:B:1)", () => {
   it("wears no quest progress strip once it is an objective, and still wears one as a side quest", () => {
     const flipped = at({ staging: [ISEN, { code: "305167", upgraded: true }], setAside: ["305165", "305166"] });
     expect(slotNumbers(flipped.state, flipped.ctx, idOf(flipped.state, "305167")).questPoints).toBeNull();

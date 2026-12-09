@@ -13,6 +13,6 @@ export function toldBy(kept: ScenarioState, trail: readonly ScenarioState[], ste
     const before = at === 0 ? kept : (trail[at - 1] as ScenarioState);
     const steps = stepsBy[at] ?? [];
     const card = (id: string) => printedOf(ctx.cards, after.cards[id]?.code ?? before.cards[id]?.code ?? "").name;
-    return { before, after, steps, ...momentsOf(before, after, steps, { card } as never) };
+    return { before, after, steps, ...momentsOf(before, after, steps, { card }) };
   });
 }

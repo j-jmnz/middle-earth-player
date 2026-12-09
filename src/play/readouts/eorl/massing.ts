@@ -19,9 +19,15 @@ const STAGE_1 = "305179";
 const BITTER_BETRAYAL = "305157";
 const ASSASSINS = ["305161", "305162", "305163"];
 const TRAITORS = ["305170", "305171", "305172", "305173"];
-// What each side B is, in the words of the line that says it flipped (305165:B:1, 305166:B:1, 305167:B:1).
-const BACK_NAMES: Readonly<Record<string, string>> = { "305165": "Host of Rohan", "305166": "Folcwine", "305167": "Devoted Determination" };
-const FLIPPED_AS: Readonly<Record<string, string>> = { "305165": "an objective ally under the first player's control", "305166": "a Mount objective", "305167": "a Condition objective" };
+/** What a card's side B prints (name, type, traits), read from the card data: the beats name a flipped side quest by its back. */
+export type BackOf = (cardId: string) => { readonly name: string | null; readonly typeName?: string; readonly traits?: readonly string[] } | undefined;
+
+// What the flipped side B is, in the words of the line that says it flipped (305165:B:1 an objective ally the first player controls, 305166:B:1 a Mount objective, 305167:B:1 a Condition objective).
+function flippedAs(back: ReturnType<BackOf>): string {
+  if (back?.typeName === "Objective Ally") return "an objective ally under the first player's control";
+  const trait = back?.traits?.[0];
+  return trait != null ? `a${/^[AEIOU]/.test(trait) ? "n" : ""} ${trait} objective` : "an objective";
+}
 
 /** Whether the game is Mustering of the Rohirrim: every piece below is empty in any other game. */
 export const live = (game: ScenarioState): boolean => game.scenarioId === SCENARIO;
@@ -168,7 +174,7 @@ const seatOf = (game: ScenarioState, id: string): number | null => {
 };
 
 /** The groups one intent tells that no engine step does (rank 7): a Massing card revealed (or the loss for none), a side quest flipped, a Traitor or Assassin engaging a player or moving to another, and Bitter Betrayal's allies turning and leaving. None in any other game. */
-export function massingBeats(before: ScenarioState, after: ScenarioState, nameOf: (cardId: string) => string): readonly Beat[] {
+export function massingBeats(before: ScenarioState, after: ScenarioState, nameOf: (cardId: string) => string, backOf?: BackOf): readonly Beat[] {
   if (!live(after)) return [];
   const beats: Beat[] = [];
   const revealed = cardsWith(before, MASSING_CODES).filter((card) => card.zone === "setAside" && after.cards[card.id]?.zone !== "setAside");
@@ -177,7 +183,7 @@ export function massingBeats(before: ScenarioState, after: ScenarioState, nameOf
   if (revealed.length > 0) beats.push({ rank: 2, title: MASSING_BEAT_TITLE, tone: "bad", lines: revealed.map((card) => massingRevealLine(nameOf(card.id), left)) });
   else if (after.lost && !before.lost && after.lossReason === MASSING_LOSS_REASON) beats.push({ rank: 2, title: MASSING_BEAT_TITLE, tone: "bad", lines: [massingLostLine] });
   const flips = cardsWith(after, SIDE_QUESTS).filter((card) => card.face === "B" && before.cards[card.id]?.face !== "B");
-  if (flips.length > 0) beats.push({ rank: 7, title: MUSTERING_TITLE, tone: "good", lines: flips.map((card) => flipLine(BACK_NAMES[card.code] ?? nameOf(card.id), FLIPPED_AS[card.code] ?? "an objective")) });
+  if (flips.length > 0) beats.push({ rank: 7, title: MUSTERING_TITLE, tone: "good", lines: flips.map((card) => flipLine(backOf?.(card.id)?.name ?? nameOf(card.id), flippedAs(backOf?.(card.id)))) });
   const engaged = cardsWith(after, [...ASSASSINS, ...TRAITORS]).flatMap((card) => {
     const was = before.cards[card.id];
     if (card.zone !== "engaged" || card.controller == null || was == null) return [];

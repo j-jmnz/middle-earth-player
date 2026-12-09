@@ -12,7 +12,7 @@ import { OBJECTIVE_BACK_TITLE, objectiveBackLines } from "../readouts/quest-rese
 import { steedsBeats } from "../readouts/eorl/steeds.ts";
 import { gapBeats } from "../readouts/eorl/gap.ts";
 import { cavesBeats } from "../readouts/eorl/caves-beats.ts";
-import { massingBeats } from "../readouts/eorl/massing.ts";
+import { massingBeats, type BackOf } from "../readouts/eorl/massing.ts";
 import { isenBeats } from "../readouts/eorl/isen-beats.ts";
 import { skippedBy, skipWords } from "./skip-beats.ts";
 
@@ -24,7 +24,7 @@ export type StateGroup = { rank: number; title: string; tone: "good" | "bad" | "
 const plain = (texts: readonly string[]): PlainLine[] => texts.map((text) => ({ text, mark: null }));
 
 /** The groups the two states tell: the Underworld's takes (rank 9), the Orcs' advance (rank 1, firm: it says the stage and the loss it can bring, so the cut never hides it), a return to stage 3B (rank 1), a claimed objective back in the encounter deck (rank 1, firm: it says why the quest deck may reset) and a phase a card skipped (rank 6, firm: a phase gone with no word looks like a fault, skip-beats.ts). */
-export function stateBeats(before: ScenarioState, after: ScenarioState, nameOf: (cardId: string) => string, steps: readonly EngineStep[]): StateGroup[] {
+export function stateBeats(before: ScenarioState, after: ScenarioState, nameOf: (cardId: string) => string, steps: readonly EngineStep[], backOf?: BackOf): StateGroup[] {
   const groups: StateGroup[] = [];
   const takes = stackTakes(before, after, nameOf);
   if (takes.length > 0) groups.push({ rank: 9, title: UNDERWORLD_TITLE, tone: "plain", lines: plain(takes) });
@@ -35,7 +35,7 @@ export function stateBeats(before: ScenarioState, after: ScenarioState, nameOf: 
   for (const beat of steedsBeats(before, after, nameOf)) groups.push({ ...beat, lines: plain(beat.lines) });
   for (const beat of gapBeats(before, after, nameOf, steps)) groups.push({ ...beat, lines: plain(beat.lines) });
   for (const beat of cavesBeats(before, after, nameOf, steps)) groups.push({ ...beat, lines: plain(beat.lines) });
-  for (const beat of massingBeats(before, after, nameOf)) groups.push({ ...beat, lines: plain(beat.lines) });
+  for (const beat of massingBeats(before, after, nameOf, backOf)) groups.push({ ...beat, lines: plain(beat.lines) });
   for (const beat of isenBeats(before, after, nameOf, steps)) groups.push({ ...beat, lines: plain(beat.lines) });
   for (const skipped of skippedBy(before, after)) {
     const words = skipWords(skipped, nameOf);

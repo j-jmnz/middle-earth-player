@@ -103,7 +103,7 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
       const spotlit = (targetId: string) => played.some((clash) => clash.target === targetId);
       // The seat the table draws when no peek is up: a fact about the other seat's area is not on screen.
       const seat = actingSeat(store.getState().game);
-      const set = { card: names.card, typeOf: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).type, questStat: (state: ScenarioState) => questStatNow(state, ctx), passes, shadow, stage, revealed, stageName: stageNamed, mustBypass, atStaging, fate, forestAdvance, immuneProgress, spotlit, seat };
+      const set = { card: names.card, back: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).back, typeOf: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).type, questStat: (state: ScenarioState) => questStatNow(state, ctx), passes, shadow, stage, revealed, stageName: stageNamed, mustBypass, atStaging, fate, forestAdvance, immuneProgress, spotlit, seat };
       // After an undo the game is the state before the intent taken back, and `left` the state it had made: the table shows all of it, so only a reader is told.
       if (moment.kind === "undone") return { full: takenBack(intentWords(moment.intent, names.card, moment.after, playInto), momentOf(moment.after, moment.left, moment.steps, set)), lean: null, summary: null };
       const after = moment.after;
