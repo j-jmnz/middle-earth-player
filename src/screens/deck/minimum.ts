@@ -43,7 +43,7 @@ export function seatMinimum(deck: Listed | undefined, casual: boolean): { minimu
 }
 
 /** What the editor and the briefing say where the setting would make a deck ready, over a button that opens Settings, Gameplay. */
-export const CASUAL_HINT = "Casual deck size in Settings makes a deck of 30 or more cards ready to play.";
+export const CASUAL_HINT = "Turn on Casual deck size in Settings to play a deck of 30 cards or more.";
 export const CASUAL_HINT_ACTION = "Open Gameplay settings";
 export const CASUAL_LINK = "Casual deck size";
 

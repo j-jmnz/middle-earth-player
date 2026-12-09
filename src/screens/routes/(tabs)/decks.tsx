@@ -96,7 +96,7 @@ function DeckActions({
       <AskInPlace
         testID={`deck-confirm-${deck.id}`}
         className="px-3 py-2"
-        sentence={reset ? `Put ${deck.name} back to the printed list? Your changes to it are lost.` : `Delete ${deck.name}? It is gone for good. Playthroughs that used it keep their cards.`}
+        sentence={reset ? `Reset ${deck.name} to the printed list? You'll lose your changes.` : `Delete ${deck.name} for good? Playthroughs that used it keep their cards.`}
         confirm={{
           label: reset ? "Reset" : "Delete for good",
           testID: `deck-confirm-yes-${deck.id}`,

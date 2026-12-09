@@ -35,5 +35,5 @@ export async function copyDeckText(text: string): Promise<SendOutcome> {
 /** The toast after a Copy text or a Share as text: a copy names where to paste, a failure says so, a share or a closed sheet says nothing. */
 export function sayOutcome(name: string, outcome: SendOutcome): void {
   if (outcome === "copied") showToast(`Copied ${name} as text. Paste it into RingsDB's Import.`);
-  else if (outcome === "failed") showToast("Could not copy the deck. This device has no clipboard the app can write to.", { tone: "danger" });
+  else if (outcome === "failed") showToast("Couldn't copy the deck. The app can't write to this device's clipboard.", { tone: "danger" });
 }

@@ -123,8 +123,8 @@ export default function Booklet() {
 
   const reason = bookletPdfAvailable() ? null : bookletPdfUnavailableReason();
   // A build packed without the books (Metro started before `pnpm assets booklets`) says so, so it is not taken for a lost file.
-  const notCarried = hasBundledBooklet(id) ? "" : " This build does not carry it; add it from your files.";
-  const missing = reason ? `This build cannot show PDFs. ${reason}` : `This booklet is not on this phone.${notCarried} Scenarios still play without it.`;
+  const notCarried = hasBundledBooklet(id) ? "" : " This build doesn't include it, so add it from your files.";
+  const missing = reason ? `This build can't show PDFs. ${reason}` : `This booklet isn't on this phone.${notCarried} Scenarios play fine without it.`;
 
   async function add(): Promise<void> {
     if (!id || busy) return;

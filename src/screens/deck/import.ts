@@ -91,11 +91,11 @@ export type FetchFailure = { kind: "no-answer" } | { kind: "status"; status: num
  * mentions sharing: a request that got no answer, or a server error, says so instead.
  */
 export function fetchFailureMessage(ref: RingsDbRef, failure: FetchFailure): string {
-  if (failure.kind === "no-answer") return "RingsDB did not respond. Check your connection and try again.";
+  if (failure.kind === "no-answer") return "RingsDB didn't answer. Check your connection and try again.";
   const refused = failure.status === 401 || failure.status === 403 || failure.status === 404;
-  if (!refused) return `RingsDB could not send that ${ref.kind} (error ${failure.status}). Try again later.`;
+  if (!refused) return `RingsDB couldn't send that ${ref.kind} (error ${failure.status}). Try again later.`;
   if (ref.kind === "decklist") return "RingsDB has no published decklist with that number.";
-  return "RingsDB would not send that deck. Check the link is your own deck's page, and that Share my decks is on and saved in your RingsDB account settings.";
+  return "RingsDB won't send that deck. Check the link goes to your own deck, and that Share my decks is on and saved in your RingsDB account settings.";
 }
 
 // A card code is five to eight digits (01073, 141002, the MotK heroes' 9901014 and 99131006). A decklist's codes are RingsDB's answer, so
