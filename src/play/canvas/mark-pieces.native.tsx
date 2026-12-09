@@ -18,9 +18,9 @@ import { STAGE_APART_WORD, type StagePill } from "../words/scenarios/stormcaller
 import type { OptionMark } from "../choice/sheet-types.ts";
 import { currentMark } from "./current-mark.ts";
 import { apartPlateY, STAGE_MARK_H } from "./stage-marks.ts";
-import { badgeRoom, type CoveredBand, hiddenBadges, footPillSpan, lonePick, loneRow, pillFits } from "./badge-room.ts";
+import { badgeRoom, type CoveredBand, type FootBox, hiddenBadges, footPillSpan, lonePick, loneRow, pillFits } from "./badge-room.ts";
 import { TOKEN } from "./token-spots.ts";
-import { STRIP, underMarkBox, underMarkText } from "./under-mark.ts";
+import { STRIP, underMarkBox, underMarkText, type UnderBox } from "./under-mark.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { CanvasIcon, BADGE_H, type Fonts, type TokenImages } from "./pieces.native.tsx";
 
@@ -100,11 +100,10 @@ export function OptionMarkView({ rect, mark, fonts, images, t, s }: { rect: Rect
   return <FootPill rect={rect} image={mark.icon === "damage" ? images.damage : null} icon={mark.icon} value={mark.value} danger={mark.danger} lift fonts={fonts} t={t} s={s} />;
 }
 
-/**
- * The cards underneath The Havens Burn against the number that loses the game: a night pill at the card's foot with the short count ("2/5"), threat red when the next card placed under it loses (11038:A:2).
- * The count is short on purpose: it stays inside the card at every size (the full sentence is in the preview and the screen reader's line). Only the count is shown, never which cards are underneath.
- */
-export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRight, nameRows, fonts, t, s }: { rect: Rect; mark: { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string }; sideways: boolean; strip: boolean; stripRow: boolean; stripRight: number | null; nameRows?: number; fonts: Fonts; t: TableTokens; s: number }) {
+type UnderMarkProps = { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string };
+
+/** The words and the box of a card's held or counted pill (`UnderMarkView`; the effect pills read the box to stand beside it, `footChipPlan`), or null when no words fit the card. */
+export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, strip: boolean, stripRow: boolean, stripRight: number | null, nameRows: number | undefined, fonts: Fonts, s: number): { words: string; count: string; box: UnderBox } | null {
   // Captured cards (a `count`) stand a row above the foot, clear of the engagement cost, the combat number and the quest strip; where "3 captured" does not fit, a facedown-card glyph and the bare count stand in.
   const counted = mark.count != null;
   const count = mark.countText ?? String(mark.count ?? "");
@@ -112,6 +111,17 @@ export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRigh
   const words = underMarkText(mark, fonts.badge.getTextWidth(mark.text), fonts.badge.getTextWidth(mark.short ?? ""), rect.w, s);
   if (words == null) return null;
   const box = underMarkBox(rect, fonts.badge.getTextWidth(words), fonts.badge.getTextWidth(count), s, { counted, atEnd: sideways && mark.clearName === true, strip, stripRow, stripRight, belowName: mark.belowName === true, ...(nameRows != null ? { nameRows } : {}) });
+  return { words, count, box };
+}
+
+/**
+ * The cards underneath The Havens Burn against the number that loses the game: a night pill at the card's foot with the short count ("2/5"), threat red when the next card placed under it loses (11038:A:2).
+ * The count is short on purpose: it stays inside the card at every size (the full sentence is in the preview and the screen reader's line). Only the count is shown, never which cards are underneath.
+ */
+export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRight, nameRows, fonts, t, s }: { rect: Rect; mark: UnderMarkProps; sideways: boolean; strip: boolean; stripRow: boolean; stripRight: number | null; nameRows?: number; fonts: Fonts; t: TableTokens; s: number }) {
+  const under = underBoxOf(rect, mark, sideways, strip, stripRow, stripRight, nameRows, fonts, s);
+  if (under == null) return null;
+  const { words, count, box } = under;
   // A count in the strip's row (countInStrip) is a pill 2 pt shorter than the strip, its text on the strip's own baseline.
   const inStrip = box.height < TOKEN * s;
   const text = box.kind === "words" ? words : count;
@@ -228,18 +238,18 @@ export function SeatChipView({ rect, text, lifted, fonts, t, s }: { rect: Rect; 
 }
 
 /** How far the widest effect badge reaches from the card's left edge, so a word pill keeps clear of the badge column (the rows are drawn by `Badges`: a stat is the icon, the number and 5 pt, a flag the pill and 4 pt (the must-commit pill is a stat's width), the "more" pill its words and 12 pt, at least 24 pt). */
-export function badgeReach(effects: CardEffects, fonts: Fonts, s: number, height: number, stop: number | null, width: number, covered: CoveredBand | null = null, titleRows = 1): number {
+export function badgeReach(effects: CardEffects, fonts: Fonts, s: number, height: number, stop: number | null, width: number, covered: CoveredBand | null = null, titleRows = 1, foot: FootBox | null = null): number {
   const widths = [
     ...effects.stats.map((badge) => 15 * s + fonts.badge.getTextWidth(chipText(badge)) + 5 * s),
     ...effects.flags.map((flag) => (flag.flag === "mustCommit" ? 15 * s + fonts.badge.getTextWidth(MUST_COMMIT_WORD) + 5 * s : BADGE_H * s + 4 * s)),
   ];
   // The pill for the effects left out ("2 more") is as wide as its words and 12 pt, and is drawn when any are left out: the count is the one `Badges` draws, which depends on the room the card's height leaves.
-  const left = hiddenBadges(effects.stats.length + effects.flags.length, height, s, BADGE_H * s, stop, covered, titleRows);
+  const left = hiddenBadges(effects.stats.length + effects.flags.length, height, s, BADGE_H * s, stop, covered, titleRows, foot);
   const shift = covered?.left ?? 0;
   // A covered card's row ends at the next card in its row (`CoveredBand.width`); words and pills wider than that room give way to the round count, as `Badges` draws.
   const avail = covered ? covered.width - shift : width;
   const count = (n: number) => fonts.badge.getTextWidth(String(n)) + 10 * s;
-  const room = badgeRoom(height, s, BADGE_H * s, { stop, covered, titleRows, pills: widths.length });
+  const room = badgeRoom(height, s, BADGE_H * s, { stop, covered, titleRows, pills: widths.length, foot });
   // A card with no room for a row draws no pill at all (badgeLayout).
   if (widths.length === 0 || room < 1) return 0;
   const words = left > 0 ? fonts.badge.getTextWidth(moreText(left)) + 12 * s : 0;

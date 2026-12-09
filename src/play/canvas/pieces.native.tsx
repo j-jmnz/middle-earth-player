@@ -14,7 +14,7 @@ import { PEEK, type CardSlot, type Rect } from "../layout/layout.ts";
 import { medallionAt } from "../layout/look-strip.ts";
 import { medallionCount } from "../words/scenarios/sea.ts";
 import { progressInStrip as progressInStripOf, stripCenterX, stripText } from "./table-canvas-views.ts";
-import { badgeLayout, badgeShown, type CoveredBand, footPillSpan, lonePick, loneRow, NAME_LINE, pillFits } from "./badge-room.ts";
+import { badgeLayout, badgeShown, type CoveredBand, type FootBox, footChipPlan, footPillSpan, lonePick, loneRow, NAME_LINE, pillFits } from "./badge-room.ts";
 import { TOKEN, tokenSpot } from "./token-spots.ts";
 import { stripCountBox } from "./under-mark.ts";
 import { placeholderName } from "./placeholder-name.ts";
@@ -318,6 +318,7 @@ export function Badges({
   owner,
   stageLoses,
   titleRows = 1,
+  foot = null,
   fonts,
   images,
   t,
@@ -343,6 +344,8 @@ export function Badges({
   stageLoses?: boolean;
   // How many lines the card's placeholder name takes (2 pushes the effect column down by a line, badge-room.ts).
   titleRows?: number;
+  // The held or counted pill at the foot (footChipPlan): an effect with no row stands beside it, not in the title band.
+  foot?: FootBox | null;
   fonts: Fonts;
   images: TokenImages;
   t: TableTokens;
@@ -358,7 +361,7 @@ export function Badges({
   const stripLimit = stripCount != null ? Math.min(stripCountBox(rect, fonts.badge.getTextWidth(stripCount), s, stripRight ?? null).x, stripRight ?? Number.POSITIVE_INFINITY) : slot.progress > 0 && !progressInStripOf(slot.progress, questPoints) ? x + w - TOKEN * s : null;
   // Rows that fit between the title band (or the top edge of a short card) and the resource token and the foot pills (badgeLayout).
   const pills = effects.stats.length + effects.flags.length;
-  const { top: first, rows: room } = badgeLayout(h, s, pill, { stop, covered, titleRows, pills });
+  const { top: first, rows: room, footed } = badgeLayout(h, s, pill, { stop, covered, titleRows, pills, foot });
   // The part of the card the pills may use: right of the token and left of the next card in the row on a covered card, else the whole card.
   const shift = covered?.left ?? 0;
   const avail = covered ? covered.width - shift : w;
@@ -384,17 +387,20 @@ export function Badges({
   // When some pills are left out, the Attack chip (the first when there is none) leads, so it is the one that stays.
   const lead = split.hidden > 0 ? lonePick(effects.stats) : 0;
   const ordered = lead > 0 ? [...items.slice(lead, lead + 1), ...items.slice(0, lead), ...items.slice(lead + 1)] : items;
-  const shown = crowded ? [] : lone && keptItem ? [keptItem] : ordered.slice(0, split.shown);
+  // No row fits and a pill stands at the foot: the one effect stands beside that pill, or the count of the effects over its corner (footChipPlan), never in the title band.
+  const place = footed === true && foot != null && items.length > 0 && items[0] != null ? footChipPlan(foot, w, s, itemWidth(items[0], fonts, s), fonts.badge.getTextWidth(String(items.length)) + 10 * s, pill, items.length) : null;
+  const shown = place ? (place.mode === "chip" ? items.slice(0, 1) : []) : crowded ? [] : lone && keptItem ? [keptItem] : ordered.slice(0, split.shown);
   const rows: ReactElement[] = shown.map((item, index) => {
-    const top = y + first + index * (pill + 2 * s);
+    const cx = place?.mode === "chip" ? x + place.left : px + 2 * s;
+    const top = place?.mode === "chip" ? y + place.top : y + first + index * (pill + 2 * s);
     if (item.kind === "flag" && item.flag.flag === "mustCommit") {
       const width = 15 * s + fonts.badge.getTextWidth(MUST_COMMIT_WORD) + 5 * s;
       return (
         <Group key="fmustCommit">
-          <RoundedRect x={px + 2 * s} y={top} width={width} height={pill} r={pill / 2} color={t.accent} />
-          {contrast ? <RoundedRect x={px + 2 * s} y={top} width={width} height={pill} r={pill / 2} color={t.night} style="stroke" strokeWidth={1.5 * s} /> : null}
-          <BadgeIcon name={item.flag.icon} x={px + 5 * s} y={top + 2 * s} size={11 * s} color={t.onAccent} images={images} />
-          <Text x={px + 18 * s} y={top + 11.5 * s} text={MUST_COMMIT_WORD} font={fonts.badge} color={t.onAccent} />
+          <RoundedRect x={cx} y={top} width={width} height={pill} r={pill / 2} color={t.accent} />
+          {contrast ? <RoundedRect x={cx} y={top} width={width} height={pill} r={pill / 2} color={t.night} style="stroke" strokeWidth={1.5 * s} /> : null}
+          <BadgeIcon name={item.flag.icon} x={cx + 3 * s} y={top + 2 * s} size={11 * s} color={t.onAccent} images={images} />
+          <Text x={cx + 16 * s} y={top + 11.5 * s} text={MUST_COMMIT_WORD} font={fonts.badge} color={t.onAccent} />
         </Group>
       );
     }
@@ -402,17 +408,17 @@ export function Badges({
       // A fact that bars nothing: the icon in bone on a night pill, not struck through.
       return (
         <Group key={`f${item.flag.flag}`}>
-          <RoundedRect x={px + 2 * s} y={top} width={pill + 4 * s} height={pill} r={pill / 2} color={t.night} />
-          <BadgeIcon name={item.flag.icon} x={px + 5 * s} y={top + 2 * s} size={11 * s} color={t.bone} images={images} />
+          <RoundedRect x={cx} y={top} width={pill + 4 * s} height={pill} r={pill / 2} color={t.night} />
+          <BadgeIcon name={item.flag.icon} x={cx + 3 * s} y={top + 2 * s} size={11 * s} color={t.bone} images={images} />
         </Group>
       );
     }
     if (item.kind === "flag") {
       return (
         <Group key={`f${item.flag.flag}`}>
-          <RoundedRect x={px + 2 * s} y={top} width={pill + 4 * s} height={pill} r={pill / 2} color={t.night} />
-          <BadgeIcon name={item.flag.icon} x={px + 5 * s} y={top + 2 * s} size={11 * s} color={t.danger} images={images} />
-          <Line p1={vec(px + 4 * s, top + 2 * s)} p2={vec(px + pill + 2 * s, top + pill - 2 * s)} color={t.danger} strokeWidth={1.5 * s} />
+          <RoundedRect x={cx} y={top} width={pill + 4 * s} height={pill} r={pill / 2} color={t.night} />
+          <BadgeIcon name={item.flag.icon} x={cx + 3 * s} y={top + 2 * s} size={11 * s} color={t.danger} images={images} />
+          <Line p1={vec(cx + 2 * s, top + 2 * s)} p2={vec(cx + pill, top + pill - 2 * s)} color={t.danger} strokeWidth={1.5 * s} />
         </Group>
       );
     }
@@ -422,20 +428,30 @@ export function Badges({
     const width = 15 * s + fonts.badge.getTextWidth(text) + 5 * s;
     return (
       <Group key={`s${badge.stat}`}>
-        <RoundedRect x={px + 2 * s} y={top} width={width} height={pill} r={pill / 2} color={up ? t.accent : t.night} />
-        {up ? null : <RoundedRect x={px + 2 * s} y={top} width={width} height={pill} r={pill / 2} color={t.danger} style="stroke" strokeWidth={1 * s} />}
-        {contrast ? <RoundedRect x={px + 2 * s} y={top} width={width} height={pill} r={pill / 2} color={up ? t.night : t.bone} style="stroke" strokeWidth={1.5 * s} /> : null}
+        <RoundedRect x={cx} y={top} width={width} height={pill} r={pill / 2} color={up ? t.accent : t.night} />
+        {up ? null : <RoundedRect x={cx} y={top} width={width} height={pill} r={pill / 2} color={t.danger} style="stroke" strokeWidth={1 * s} />}
+        {contrast ? <RoundedRect x={cx} y={top} width={width} height={pill} r={pill / 2} color={up ? t.night : t.bone} style="stroke" strokeWidth={1.5 * s} /> : null}
         {/* An effect that ends with the phase, the round or the attack: a dashed edge says it will go (the preview says when). */}
         {badge.lasting ? (
-          <RoundedRect x={px + 1 * s} y={top - 1 * s} width={width + 2 * s} height={pill + 2 * s} r={pill / 2 + 1 * s} color={up ? t.bone : t.danger} style="stroke" strokeWidth={1 * s}>
+          <RoundedRect x={cx - 1 * s} y={top - 1 * s} width={width + 2 * s} height={pill + 2 * s} r={pill / 2 + 1 * s} color={up ? t.bone : t.danger} style="stroke" strokeWidth={1 * s}>
             <DashPathEffect intervals={[2 * s, 2 * s]} />
           </RoundedRect>
         ) : null}
-        <BadgeIcon name={badge.icon} x={px + 5 * s} y={top + 2 * s} size={11 * s} color={up ? t.onAccent : t.danger} images={images} />
-        <Text x={px + 18 * s} y={top + 11.5 * s} text={text} font={fonts.badge} color={up ? t.onAccent : t.danger} />
+        <BadgeIcon name={badge.icon} x={cx + 3 * s} y={top + 2 * s} size={11 * s} color={up ? t.onAccent : t.danger} images={images} />
+        <Text x={cx + 16 * s} y={top + 11.5 * s} text={text} font={fonts.badge} color={up ? t.onAccent : t.danger} />
       </Group>
     );
   });
+  if (place?.mode === "count") {
+    const count = String(items.length);
+    const width = fonts.badge.getTextWidth(count) + 10 * s;
+    rows.push(
+      <Group key="footcount">
+        <RoundedRect x={x + place.left} y={y + place.top} width={width} height={pill} r={pill / 2} color={t.night} />
+        <Text x={x + place.left + 5 * s} y={y + place.top + 11.5 * s} text={count} font={fonts.badge} color={t.bone} />
+      </Group>,
+    );
+  }
   if (hidden > 0) {
     // Beside the kept chip on its row, else on the next row down.
     const top = lone ? y + first : y + first + shown.length * (pill + 2 * s);
