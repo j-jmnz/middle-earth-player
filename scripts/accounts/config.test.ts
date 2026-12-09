@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { deployArgs } from "../webapp/wrangler.ts";
-import { migrateArgs, targetPart, unfilled } from "./config.ts";
+import { answersAsServer, copiedFromTest, migrateArgs, missingSecrets, productionHost, targetPart, unfilled } from "./config.ts";
 
 const TOML = readFileSync(path.join(import.meta.dirname, "..", "..", "accounts", "wrangler.toml"), "utf8");
 const bound = (part: string, key: string): string[] => [...part.matchAll(new RegExp(`^${key}\\s*=\\s*"([^"]*)"`, "gm"))].map((match) => match[1] ?? "");
@@ -50,5 +50,40 @@ describe("the commands", () => {
     expect(migrateArgs("test")).toEqual(["d1", "migrations", "apply", "DB", "--remote"]);
     expect(migrateArgs("production")).toEqual(["d1", "migrations", "apply", "DB", "--remote", "--env", "production"]);
     expect(deployArgs("production", true)).toEqual(["deploy", "--env", "production", "--dry-run"]);
+  });
+});
+
+describe("production never takes a test id", () => {
+  const FILLED = TOML.replace(/00000000-0000-0000-0000-000000000000/g, "a1b2c3");
+
+  it("lists nothing for the real file, whose two targets hold their own names", () => {
+    expect(copiedFromTest(TOML)).toEqual([]);
+    expect(copiedFromTest(FILLED.replace("a1b2c3", "d4e5f6"))).toEqual([]);
+  });
+
+  it("names a database id, a bucket or an OAuth app that production shares with the test target", () => {
+    const [test, production] = [targetPart(FILLED, "test"), targetPart(FILLED, "production")];
+    expect(copiedFromTest(test + production)).toEqual(expect.arrayContaining([expect.stringContaining("database_id")]));
+    const sameBucket = production.replace("ringsplayer-saves\"", "ringsplayer-saves-test\"").replace("a1b2c3", "d4e5f6");
+    expect(copiedFromTest(test + sameBucket)).toEqual([expect.stringContaining("bucket_name")]);
+    const sameApp = production.replace("set-the-production-google-client-id", "set-the-test-google-client-id");
+    expect(copiedFromTest(test + sameApp)).toEqual(expect.arrayContaining([expect.stringContaining("GOOGLE_CLIENT_ID")]));
+  });
+});
+
+describe("the check after a production deploy", () => {
+  it("reads the production host from the route", () => {
+    expect(productionHost(TOML)).toBe("account.ringsplayer.app");
+  });
+
+  it("names the Worker secrets that Wrangler's list lacks", () => {
+    expect(missingSecrets('[{"name":"GRANT_KEY","type":"secret_text"}]')).toEqual(["GOOGLE_CLIENT_SECRET", "DISCORD_CLIENT_SECRET"]);
+    expect(missingSecrets('[{"name":"GOOGLE_CLIENT_SECRET"},{"name":"DISCORD_CLIENT_SECRET"},{"name":"GRANT_KEY"}]')).toEqual([]);
+    expect(missingSecrets("[]")).toHaveLength(3);
+  });
+
+  it("takes a 401 with no token as the server, and nothing else", () => {
+    expect(answersAsServer(401)).toBe(true);
+    for (const status of [0, 200, 404, 503, 522]) expect(answersAsServer(status)).toBe(false);
   });
 });

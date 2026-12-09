@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { unfilled } from "../accounts/config.ts";
+import { copiedFromTest, unfilled } from "../accounts/config.ts";
 
 const ROOT = path.join(import.meta.dirname, "..", "..");
 const HOST = readFileSync(path.join(ROOT, "src/screens/account/host.ts"), "utf8");
@@ -17,9 +17,10 @@ export function liveIn(source: string): boolean | null {
   return match ? match[1] === "true" : null;
 }
 
-/** What stops the app from claiming the server is live: nothing when it is not, and the production ids still to fill when it is. */
+/** What stops the app from claiming the server is live: nothing when it is not; when it is, the production ids still to fill and any id production shares with the test target. */
 export function liveProblems(live: boolean, toml: string): string[] {
-  return live ? unfilled(toml, "production").map((name) => `${name} in accounts/wrangler.toml (production) is still a placeholder`) : [];
+  if (!live) return [];
+  return [...unfilled(toml, "production").map((name) => `${name} in accounts/wrangler.toml (production) is still a placeholder`), ...copiedFromTest(toml)];
 }
 
 describe("ACCOUNT_SERVER_LIVE", () => {
@@ -50,5 +51,11 @@ describe("the check's own reading", () => {
   it("passes when the constant is false whatever the file holds, and when it is true with the ids filled", () => {
     expect(liveProblems(false, placeholder)).toEqual([]);
     expect(liveProblems(true, `[env.production]\n${filled}`)).toEqual([]);
+  });
+
+  it("fails when the constant is true and production holds an id of the test target", () => {
+    const toml = `[vars]\nGOOGLE_CLIENT_ID = "123.apps.googleusercontent.com"\nDISCORD_CLIENT_ID = "456"\n[[d1_databases]]\ndatabase_id = "1b2c3d4e-0000-4000-8000-123456789abc"\n[env.production]\n${filled}`;
+    expect(liveProblems(true, toml).length).toBeGreaterThan(0);
+    expect(liveProblems(false, toml)).toEqual([]);
   });
 });
