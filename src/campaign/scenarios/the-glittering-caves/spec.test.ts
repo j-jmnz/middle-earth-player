@@ -57,6 +57,9 @@ const ROWS: readonly Row[] = [
   { line: "304138:A:1", name: "Forced: after you move to this cave choose a treachery in the discard pile and reveal it", layout: { stage: "304142", discard: ["304117"], caves: { at: ["304138"] } }, act: announce("movedToCave", undefined, { subject: "304138" }), expect: threat(30) },
   { line: "304140:A:1", name: "Forced: after you move to this cave discard attachments you control until no character you control has more than 2", layout: { stage: "304142", attached: [{ code: "attachment", to: "dh1" }, { code: "attachment", to: "dh1" }, { code: "attachment", to: "dh1" }], caves: { at: ["304140"] } }, act: announce("movedToCave", undefined, { subject: "304140" }), expect: count("attachment", "discard", 1) },
 
+  // 300038 A History of Strife, one of the Dunlending encounter cards this scenario deals beside its own: a Dunland enemy only.
+  { line: "300038:A:2", name: "Forced: after a Dunland enemy engages you a resource is discarded from a hero you control", layout: { stage: "304142", staging: ["300038"], engaged: ["300034"], heroResources: 2 }, act: [announce("engaged", "300034"), answer("dh1")], expect: [resourcesOn("dh1", 1), resourcesOn("dh2", 2)] },
+
   // 304142 Search the Caves and 304143 Find Helm's Horn.
   { line: "304142:B:1", name: "the progress of a successful quest goes on the cave with a player token and the stage keeps none", layout: { stage: "304142", caves: { at: ["304135"] } }, act: quest("success"), expect: [progressOn("304135", 4), progressOn("304142", 0)] },
   { line: "304143:A:1", name: "When Revealed: Helm's Horn is attached facedown as a clue to the one undamaged cave", layout: { stage: "304143", side: "A", setAside: ["304111"], caves: { at: ["304130"], damage: ["304130", "304131", "304132", "304133", "304134", "304135", "304136", "304137", "304138", "304139", "304140"] } }, act: resolve("304143", "whenRevealed"), expect: zone("304111", "under") },
