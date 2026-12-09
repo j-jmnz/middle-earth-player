@@ -131,6 +131,6 @@ const game = standaloneGame<RohanDecks, RohanPolicy>({
   intent: rohanIntent,
   policy: DEFAULT_POLICY,
   limit: 6000,
-  });
+});
 
 export const playGolden = (golden: RohanGolden, ctx: ReduceContext, options: { trail?: boolean } = {}): RohanGame => game.playGolden(golden, ctx, { trail: options.trail, loadout: loadoutOf(golden.decks, golden.seatCount) });
