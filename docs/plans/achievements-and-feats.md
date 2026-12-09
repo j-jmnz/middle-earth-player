@@ -150,18 +150,18 @@ A family of its own for the scenarios that have a Nightmare deck (`src/campaign/
 
 ### Slayer, in old bronze
 
-A family for the enemies a player destroys, counted by the enemy's printed trait across all games (user instruction, 2026-12-09). Common traits need high counts and rare ones low counts. An enemy with two traits counts for both. Each Balrog that a playable scenario deals is Indestructible, so Flame of Udûn asks for a win over one, not its destruction.
+A family for the enemies a player destroys, counted by the enemy's printed trait across all games (user instruction, 2026-12-09). Each count asks for about 20 games of the scenarios that deal the trait (user instruction, 2026-12-09): the first values assume a game destroys half the copies of the trait in its encounter deck, and leave out the enemies that cannot be destroyed. An enemy with two traits counts for both. Each Balrog that a playable scenario deals is Indestructible, so Flame of Udûn asks for a win over one, not its destruction.
 
 | Id | Name | Condition |
 | --- | --- | --- |
-| `orc-slayer` | Orc Slayer | Destroy 200 Orc enemies. |
-| `goblin-slayer` | Goblin Slayer | Destroy 75 Goblin enemies. |
+| `orc-slayer` | Orc Slayer | Destroy 100 Orc enemies. |
+| `goblin-slayer` | Goblin Slayer | Destroy 80 Goblin enemies. |
 | `spider-slayer` | Spider Slayer | Destroy 50 Spider enemies. |
-| `warg-slayer` | Warg Slayer | Destroy 30 Warg enemies. |
+| `warg-slayer` | Warg Slayer | Destroy 45 Warg enemies. |
 | `troll-slayer` | Troll Slayer | Destroy 25 Troll enemies. |
-| `barrow-bane` | Barrow-bane | Destroy 40 Undead enemies. |
-| `scourge-of-the-corsairs` | Scourge of the Corsairs | Destroy 50 Corsair enemies. |
-| `ringwraith-slayer` | Ringwraith Slayer | Destroy 10 Nazgûl enemies. |
+| `barrow-bane` | Barrow-bane | Destroy 100 Undead enemies. |
+| `scourge-of-the-corsairs` | Scourge of the Corsairs | Destroy 200 Corsair enemies. |
+| `ringwraith-slayer` | Ringwraith Slayer | Destroy 25 Nazgûl enemies. |
 | `dragon-slayer` | Dragon Slayer | Destroy a Dragon enemy. |
 | `flame-of-udun` | Flame of Udûn | Win a game with a Balrog enemy in play at the end. |
 | `foe-hammer` | Foe-hammer | Earn every other Slayer feat. |
@@ -222,7 +222,7 @@ Not built.
   - Faithful Company compares the heroes of each run of the campaign with those of its first run. A back-filled run lists the log's fellowship at the time the runs table was added, not the heroes dealt (`RunRecord`, `src/campaign/runs.ts`), so a campaign with a back-filled run does not earn it from the first award.
   - None Shall Fall and Last One Standing read characters destroyed in play. The run and the log do not keep them, so they start from the update.
   - An open game is replayed from its seed and intents (`saves.activeScenario` and `standalone_games.activeScenario`, `src/screens/data/user-schema.ts`), so its play facts are there when it ends.
-- **Tuning**: a script in the scratchpad runs the judge over the golden games and a real save and prints the share of wins that earn each feat. The numbers of The first set of feats are set from it, and the result is in the commit body.
+- **Tuning**: a script in the scratchpad runs the judge over the golden games and a real save and prints the share of wins that earn each feat. The numbers of The first set of feats are set from it, and the result is in the commit body. A Slayer count is set so that about 20 games of the scenarios that deal its trait earn it.
 - **Exit**: migration, restore and Undo tests; `PRIVACY.md` says that feats are stored on the device and are part of a backup.
 
 ## 4. The screens
@@ -302,5 +302,5 @@ Not built. After sections 1 to 7, each campaign and cycle with no printed list g
 ## Open for the user
 
 - **The pictures are machine-made.** They are in the repository so the build can use them; say if a person should redraw them, or if any emblem should change.
-- **The Slayer counts.** Each is a first value, set from how many enemy cards have the trait. Section 3 sets them from real games; say if any should change.
+- **The Slayer counts.** Each is a first value for about 20 games. Section 3 measures real games and sets each count to that target.
 - **The words.** Achievements for the printed lists and Feats for the app's own, on one Feats screen. Say if the screen should have another name.
