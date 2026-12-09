@@ -5,10 +5,12 @@ import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
-import { begin, idsOf } from "../../../test/harness/scene.ts";
+import { accepted, begin, idsOf } from "../../../test/harness/scene.ts";
 import { AMARTHIUL, ENC_GIFT, ERRAND, PUTIN, RAISE, RESOURCEFUL, DWARF, PLAIN, ELFLING, LORD, NOLDOR, RELIC, SPIRIT, STALWART, STEWARD, SUPPLIES, WARRIOR, table, used } from "../../../test/player-cards/tgc-kit.ts";
 import { answerFirst, canPlay, choices, chooseIfAsked, discarded, endRound, enter, exhausted, hosts, passAll, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
-import { noteGain } from "../../rules/families/eorl/havens/gains.ts";
+import type { Effect } from "../../catalog/boundary.ts";
+import { settle } from "../../rules/engine/machine.ts";
+import { pushCardEffects } from "../../rules/interpret/effect-frames.ts";
 import { discardPlayable } from "../../rules/player/planning.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 
@@ -62,11 +64,16 @@ describe("Salvaged Supplies (304105:A:1, A:2)", () => {
   });
 
   it("304105:A:1 Salvaged Supplies: resources an encounter card adds to a hero are no player card gain, so it is offered", () => {
-    const base = table(EFFECTS, scene({ staging: [ENC_GIFT], hand: [{ code: SUPPLIES, seat: 0 }] }));
+    // The stand-in treasure's own record adds 1 resource to a hero; the engine notes no gain of a player card for it.
+    const gift: Effect = { id: `${ENC_GIFT}:forced:1`, cardCode: ENC_GIFT, lines: [], timing: "forced", instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AddResources", amount: 1, to: "picked" }] };
+    const base = table([...EFFECTS, gift], scene({ staging: [ENC_GIFT], hand: [{ code: SUPPLIES, seat: 0 }] }));
     const hero = idsOf(base, NOLDOR);
-    const gift = noteGain(base.state, hero, idsOf(base, ENC_GIFT), base.ctx);
-    expect(gift.modifiers).toEqual(base.state.modifiers);
-    expect(triggers(atRefreshEnd(gift, base).state, base)).toContain("304105:response:1");
+    const pushed = pushCardEffects(base.state, "forced", idsOf(base, ENC_GIFT), 0, false, [gift], base.ctx, []);
+    // The stand-in record is not in the registry the cause check reads, so the answer skips that check (`accepted`).
+    const given = accepted(settle({ ...pushed, window: null, mode: "stopped" }, base.ctx, []), { type: "Choose", optionId: hero }, base.ctx);
+    expect(given.state.cards[hero]?.resources).toBe((base.state.cards[hero]?.resources ?? 0) + 1);
+    expect(given.state.modifiers).toEqual(base.state.modifiers);
+    expect(triggers(atRefreshEnd(given.state, base).state, base)).toContain("304105:response:1");
   });
 
   // The resource phase runs for real (its collection, then the extra resources cards give), then the refresh phase's end.
