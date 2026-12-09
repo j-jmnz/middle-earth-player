@@ -173,7 +173,7 @@ export function eorlPickSentence(pick: Extract<Instruction, { verb: "Pick" }>, n
 // Wandering Spirit (304107:A:2) and Legacy of Gondolin (304110:A:3): how far the Spirit moves in the discard pile, whether it pays to put the ally beside it into play, and the draw row.
 function sideBranchWords(choose: ChooseInstruction, optionId: string): string | null {
   if (!isSideChoice(choose)) return null;
-  return optionId === "front" ? "Enter play on side A (Lore): lowers staging Threat" : "Enter play on side B (Tactics): no Restricted";
+  return optionId === "front" ? "Side A (Lore): −1 Threat per damaged Beorning" : "Side B (Tactics): no Restricted attachments";
 }
 
 // Beorning Pony (305149:A:2): the row that pays a Tactics resource to add one of the discarded cards to the hand.

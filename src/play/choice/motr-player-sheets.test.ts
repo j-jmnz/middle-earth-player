@@ -84,7 +84,7 @@ describe("Osbera (305145:B:1)", () => {
     const sheet = sheetOf(run, tab);
     expect(sheet).toMatchObject({ note: expect.stringContaining("Choose the side Osbera starts on.") });
     const labels = sheet && "options" in sheet ? sheet.options.map((option) => option.label) : [];
-    expect(labels).toEqual(["Enter play on side A (Lore): lowers staging Threat", "Enter play on side B (Tactics): no Restricted"]);
+    expect(labels).toEqual(["Side A (Lore): −1 Threat per damaged Beorning", "Side B (Tactics): no Restricted attachments"]);
     for (const label of labels) expect(label.length).toBeLessThanOrEqual(50);
   });
 });

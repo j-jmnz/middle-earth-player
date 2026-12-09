@@ -44,8 +44,8 @@ describe("the words of the Mustering of the Rohirrim player cards", () => {
     for (const expected of [
       "305144:response:1 @0 Pick: Add / Choose a hero to add 1 resource to.",
       "305144:action:1 @0 Pick: Give / Choose a player who is not the first player and was not chosen before to take control of the first player token.",
-      "305145:triggered:2 @0 front: Enter play on side A (Lore): lowers staging Threat",
-      "305145:triggered:2 @0 back: Enter play on side B (Tactics): no Restricted",
+      "305145:triggered:2 @0 front: Side A (Lore): −1 Threat per damaged Beorning",
+      "305145:triggered:2 @0 back: Side B (Tactics): no Restricted attachments",
       "305145:response:2 @0 Pick: Assign / Choose a Beorning character you control to take 1 damage.",
       "305147:action:1 @0 Pick: Exhaust / Choose a ready Scout character you control to exhaust.",
       "305147:action:1 @3.move.0 Pick: Attach / Choose a location other than the one this card is attached to, to attach this card to.",
