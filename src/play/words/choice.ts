@@ -2,6 +2,7 @@
 // branches of a Choose instruction ("either remove X progress or shuffle 1 out-of-play Ringwraith", 141026:B:2) and what a
 // Pick is for (the heroes Unwanted Attention removes from the quest, 141054:A:2). The words describe the effect record's
 // instructions; the reducer still decides what each one does.
+import type { RowStat } from "./asks.ts";
 import type { Instruction } from "../../catalog/boundary.ts";
 import { lastPicked } from "../../rules/interpret/player-verbs.ts";
 import type { ScenarioState } from "../../rules/engine/reduce.ts";
@@ -124,7 +125,7 @@ export function branchThreat(choose: ChooseInstruction, optionId: string): numbe
 }
 
 // `title`: the sheet's title when it is not the card that opened the window (the Ring's question, which a riddle card opened).
-export type PickWords = { verb: string; prompt: string; owned?: true; title?: string };
+export type PickWords = { verb: string; prompt: string; owned?: true; title?: string; bare?: true; rowStats?: readonly RowStat[] };
 
 /** What a Pick asks for, from the instruction that uses the picked card: the verb for the button and a prompt sentence. */
 export function pickWords(pick: Instruction, next: Instruction | undefined, names: ChoiceNames, sourceId: string | null, restricted = 2, game?: ScenarioState, amountNow?: number, after?: readonly Instruction[]): PickWords {

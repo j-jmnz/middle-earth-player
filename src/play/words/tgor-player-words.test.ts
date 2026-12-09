@@ -47,7 +47,7 @@ describe("the words of the The Gap of Rohan player cards", () => {
       "303074:response:1 @0 Pick: Take / Choose a Mount or Pony card from your deck to add to your hand.",
       "303076:action:1 @1 Pick: Put / Choose an Item attachment from your discard pile to put on top of your deck.",
       "303081:response:1 @1.0 spend: Pay 1 resource from the damaged hero to lower your threat by 3",
-      "303081:response:1 @1.0 decline: Do nothing",
+      "303081:response:1 @1.0 decline: Keep the resource",
     ]) expect(sentences, expected).toContain(expected);
   });
 

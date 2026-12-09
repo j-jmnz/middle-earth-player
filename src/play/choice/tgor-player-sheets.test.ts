@@ -52,6 +52,6 @@ describe("A Stout Heart (303081:A:1)", () => {
     const asked = sheetOf(run, tab);
     const labels = asked?.kind === "pick" ? asked.options.map((option) => option.label) : [];
     expect(labels).toContain("Pay 1 resource from Bree Hero to lower your threat by 3");
-    expect(labels).toContain("Do nothing");
+    expect(labels).toContain("Keep the resource");
   });
 });

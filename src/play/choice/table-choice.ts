@@ -256,6 +256,12 @@ export type Dock = {
   reason?: DockReason | null;
 };
 
+// Whether the caution of a multi sheet applies to the characters picked: always, unless the sheet ties it to the damage the attackers deal (`cautionOver`).
+function dealsDamage(sheet: Extract<Sheet, { kind: "multi" }>, ids: readonly string[]): boolean {
+  const over = sheet.cautionOver;
+  return over == null || ids.reduce((sum, id) => sum + (over.strengths[id] ?? 0), 0) > over.defense;
+}
+
 // The name in a tile's label, without the numbers a tile adds.
 function short(label: string): string {
   return label.split(" · ")[0] ?? label;
@@ -330,7 +336,7 @@ export function dockFor(
       const label = count === 0 && sheet.allowEmpty ? `${sheet.verb} no one` : `${sheet.verb} ${count}`;
       // A Fortitude commit that cannot pass names the failure it makes certain; no one committed is armed either way. No one committed to a Hide X
       // or an Escape test fails it for certain too: its armed line names that, and One tap does not send it (dock/one-press.ts).
-      const failing = (sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null) ?? (count === 0 ? (sheet.emptyCaution ?? null) : (sheet.caution ?? null));
+      const failing = (sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null) ?? (count === 0 ? (sheet.emptyCaution ?? null) : (dealsDamage(sheet, choice.ids) ? (sheet.caution ?? null) : null));
       primary = { label, action: { kind: "intent", intent: multiIntent(sheet, choice.ids) }, arm: count === 0 || failing != null, armed: failing ?? "Tap again: nobody is committed", testID: "sheet-primary", ...(failing == null ? { plain: true as const } : {}) };
       if (!sheet.allowEmpty && count === 0) why = sheet.options.length === 0 ? "No character can be chosen." : options.surface === "panel" ? "Choose at least one above." : "Tap at least one glowing card.";
       if (sheet.alternative) secondary.push(alternativeButton(sheet.alternative));

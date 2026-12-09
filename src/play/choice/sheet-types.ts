@@ -104,6 +104,8 @@ export type MultiSheet = {
   emptyCaution?: string;
   // The armed line of an attack that can lose the game (Morgahk destroyed with Wild Steeds not ahead): the confirm arms on a first tap with a character picked.
   caution?: string;
+  // The caution arms only while the characters picked deal damage: their attack strengths against the enemy's Defense (the Escort of The Gap of Rohan, whose warning is about the damage).
+  cautionOver?: { defense: number; strengths: Readonly<Record<string, number>> };
 };
 
 export type DistributePurpose =

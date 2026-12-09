@@ -12,7 +12,7 @@ import { textBlank } from "../../../rules/families/attachments/hold.ts";
 import { progressRoom } from "../../../rules/families/south/locations.ts";
 
 import type { TableDial } from "../dials.ts";
-import { ESCORT_GATE, GATE_LABEL, GATE_TITLE, TIME_CRITICAL, TIME_LABEL, TIME_NEAR, TIME_TITLE, escortAttackCaution, escortAttackNote, escortDetail, frostbiteLine, frostbitePill, galmodDetail, gateDiscWords, gateLimitWords, gateNearWords, gateWords, attachedLine, frostbiteLineOf, snowbankDetail, snowbankPill, timeBeat, timeDiscWords, timeLimitWords, timeLossNote, timeNote, timeWarning } from "./gap-words.ts";
+import { ESCORT_GATE, GATE_LABEL, GATE_TITLE, TIME_CRITICAL, TIME_LABEL, TIME_NEAR, TIME_TITLE, escortAttackCaution, escortAttackNote, escortAttackReadout, escortDetail, frostbiteLine, frostbitePill, galmodDetail, gateDiscWords, gateLimitWords, gateNearWords, gateWords, attachedLine, frostbiteLineOf, snowbankDetail, snowbankPill, timeBeat, timeDiscWords, timeLimitWords, timeLines, timeLossFoot, timeLossNote, timeWinNote, timeNote, timeWarning } from "./gap-words.ts";
 
 const SCENARIO = "the-gap-of-rohan";
 export const GALMOD = "303084";
@@ -55,7 +55,10 @@ export function gapDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code:
       limitWords: timeLimitWords(timeOf(ctx, GALMOD) ?? counters),
       ...(level ? { warn: { level, words } } : {}),
       note: `${timeNote(counters, rearguards)}${level ? ` ${words}` : ""}`,
-      cardId: galmod.id,
+      // A tap opens the panel with the warning, as the Steeds dial does; Gálmód's card is one tap away on the table.
+      lists: [{ heading: "Time counters", lines: timeLines(counters, rearguards) }, ...(level ? [{ heading: "Warning", lines: [words] }] : [])],
+      said: `${timeLines(counters, rearguards).join(" ")}${level ? ` ${words}` : ""}`,
+      ...(level ? {} : { foot: timeLossFoot }),
     });
   }
   const stage = stageOf(game);
@@ -114,16 +117,28 @@ export function escortAttackWarning(game: ScenarioState, ctx: ReduceContext, ene
   return escortAttackCaution(stagedSnowbanks(game, ctx.cards).length, flagged(game, enemyId, "cannotTakeDamage"), stageOf(game)?.progress ?? 0);
 }
 
+/** The result line of the attack readout against the Escort for an attack that deals `damage`: the progress on the Snowbanks, or no damage yet. Null for any other enemy, no damage, and when the damage lands as usual. */
+export function escortAttackResult(game: ScenarioState, ctx: ReduceContext, enemyId: string, damage: number): string | null {
+  const enemy = game.cards[enemyId];
+  if (!live(game) || enemy?.code !== ESCORT) return null;
+  return escortAttackReadout(stagedSnowbanks(game, ctx.cards).length, flagged(game, enemyId, "cannotTakeDamage"), stageOf(game)?.progress ?? 0, damage);
+}
+
 /** The note of the attackers sheet against the Escort, or null. */
 export function escortSheetNote(game: ScenarioState, ctx: ReduceContext, enemyId: string): string | null {
   const enemy = game.cards[enemyId];
   if (!live(game) || enemy?.code !== ESCORT) return null;
-  return escortAttackNote(stagedSnowbanks(game, ctx.cards).length, flagged(game, enemyId, "cannotTakeDamage"), stageOf(game)?.progress ?? 0);
+  return escortAttackNote(stagedSnowbanks(game, ctx.cards).length, flagged(game, enemyId, "cannotTakeDamage"), stageOf(game)?.progress ?? 0, game.seatCount, game.activeSeat);
 }
 
 /** The Defeat note when Gálmód's last time counter left (303084:A:2). Null for any other loss and game. */
 export function gapLossNote(game: ScenarioState): string | null {
   return live(game) && game.lost && game.lossReason === LOSS_REASON ? timeLossNote : null;
+}
+
+/** The line the Victory sheet adds: Gálmód was freed of the Escort and captured (303100:B:3). Null for any other win and game. */
+export function gapWinNote(game: ScenarioState): string | null {
+  return live(game) && game.stageCleared && !game.lost ? timeWinNote : null;
 }
 
 /**
@@ -135,7 +150,11 @@ export function gapBeats(before: ScenarioState, after: ScenarioState, nameOf: (c
   const was = Object.values(before.cards).find((card) => card.code === GALMOD);
   const now = Object.values(after.cards).find((card) => card.code === GALMOD);
   if (was && now && was.resources !== now.resources) {
-    const beat = timeBeat(was.resources, now.resources);
+    // What took them: the refresh phase passed inside the intent (one counter comes off at its end), or the Rearguards in the staging area when the encounter phase ended (303087:A:1, 303084:A:2).
+    const rearguards = before.staging.filter((id) => before.cards[id]?.code === REARGUARD).length;
+    const refreshed = after.round > before.round || before.phase === "Refresh";
+    const cause = refreshed && was.resources - now.resources === 1 ? { kind: "refresh" as const } : !refreshed && before.phase === "Encounter" && rearguards > 0 ? { kind: "rearguard" as const, count: rearguards } : { kind: "other" as const };
+    const beat = timeBeat(was.resources, now.resources, cause);
     groups.push({ rank: 7, title: nameOf(now.id), tone: beat.tone, lines: [beat.line] });
   }
   // The characters the engine's own `exhaust` steps name (ExhaustCharacters: Frostbite), by seat: a character kept exhausted by a cannotReady effect is never told here.

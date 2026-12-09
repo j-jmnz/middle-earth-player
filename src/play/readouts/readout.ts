@@ -36,6 +36,7 @@ import { mountDoomQuestNote } from "./mount-doom.ts";
 import { addsNoThreatNotes } from "./haradrim/serpent.ts";
 import { seatLevel } from "./threat-level.ts";
 import { beaconHoldWords } from "./eorl/beacon.ts";
+import { escortAttackResult } from "./eorl/gap.ts";
 import { attackersShortLine, forcedTravelWords, mountHoldWords, noVastShortWarning } from "./eorl/mounts.ts";
 import { aldburgCapWords } from "./eorl/aldburg.ts";
 import { pelennorQuestWords } from "./pelennor.ts";
@@ -196,6 +197,9 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The Horse Lord's Ire: Orc Battalion takes no combat damage from fewer attackers than it needs (readouts/eorl/mounts.ts).
     const short = attackersShortLine(game, enemyId, attackers, cardName(enemyId));
     if (short) return { kind: "attack", stats: [ATTACK(total), DEFENSE(defense)], result: short };
+    // The Escort of The Gap of Rohan: the damage goes to the Snowbanks as progress, or is not dealt yet (readouts/eorl/gap.ts).
+    const escort = escortAttackResult(game, ctx, enemyId, Math.max(0, total - defense));
+    if (escort) return { kind: "attack", stats: [ATTACK(total), DEFENSE(defense)], result: escort };
     return { kind: "attack", stats: [spectral ? WILL(total) : ATTACK(total), DEFENSE(defense)], result: `${spectralNote}${damageWords(total, defense, placed)}${after}` };
   }
   // Travel: the staging threat now and after the picked location leaves staging, and the progress it takes first (rr.travel).

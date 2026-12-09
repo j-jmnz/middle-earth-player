@@ -6,7 +6,7 @@
 import type { Effect } from "../../catalog/boundary.ts";
 import { allHeroesDestroyed, defeatSentence } from "../../rules/core/elimination-words.ts";
 import { steedsLossNote, steedsWinNote } from "../readouts/eorl/steeds.ts";
-import { gapLossNote } from "../readouts/eorl/gap.ts";
+import { gapLossNote, gapWinNote } from "../readouts/eorl/gap.ts";
 import { comparisonLossNote } from "../readouts/against-the-shadow/amon-din.ts";
 import { effectById, effectsOf } from "../../rules/windows/listen.ts";
 import { endedInDefeat } from "../../rules/core/eliminate.ts";
@@ -136,13 +136,14 @@ export function wonSheet(game: ScenarioState): Sheet {
   if (endedInDefeat(game)) return { kind: "outcome", key: "won", result: "won", step: "Resolution", title: "The end", note: "Every player has fallen. The scenario ends here, and the campaign card's Resolution is next.", action: "See the Resolution" };
   // A Resolution that asks nothing (The Oath's: the tokens and the burden they earn) has no rewards to choose: the screen after it only shows what is recorded.
   const asks = game.resolution.some(asksPlayers);
+  const lead = steedsWinNote(game) ?? gapWinNote(game);
   return {
     kind: "outcome",
     key: "won",
     result: "won",
     step: rewards ? "Resolution" : "Scenario",
     title: "Victory",
-    note: `${steedsWinNote(game) ?? ""}${steedsWinNote(game) ? " " : ""}${rewards ? (asks ? "The scenario is won. Choose the rewards the campaign card offers." : "The scenario is won. The campaign card's Resolution is next.") : "The scenario is won."}`,
+    note: `${lead ?? ""}${lead ? " " : ""}${rewards ? (asks ? "The scenario is won. Choose the rewards the campaign card offers." : "The scenario is won. The campaign card's Resolution is next.") : "The scenario is won."}`,
     action: rewards ? (asks ? "Choose rewards" : "See the Resolution") : "See the score",
   };
 }

@@ -5,6 +5,7 @@
 // players' attack. Each option carries what the engine says it would do (foresight.ts), and a choice that loses the game
 // asks twice.
 import { defenseAsDefender, modifiedStat } from "../../rules/core/keywords.ts";
+import { attackStrength } from "../../rules/combat/combat.ts";
 import { attackStatOf } from "../../rules/families/pelargir/stage-attack.ts";
 import { legalTargets, type LegalIntent, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
 
@@ -83,7 +84,11 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
   const characters = seats
     .flatMap((seat) => [...(game.seats[seat]?.heroes ?? []), ...(game.seats[seat]?.play ?? [])])
     .filter((id) => legalTargets(game, { type: "DeclareAttackers", cardId: id }, ctx).includes(enemyId));
-  const caution = morgahkAttackWarning(game, ctx, enemyId) ?? escortAttackWarning(game, ctx, enemyId);
+  const morgahk = morgahkAttackWarning(game, ctx, enemyId);
+  const escort = morgahk ? null : escortAttackWarning(game, ctx, enemyId);
+  const caution = morgahk ?? escort;
+  // The Escort's warning is about damage: it arms while the attackers picked exceed its Defense (the engine's attackStrength).
+  const over = escort ? { defense, strengths: Object.fromEntries(characters.map((id) => [id, attackStrength(game, [id], enemyId, ctx.cards)])) } : null;
   return {
     kind: "multi",
     key: `attackers:${enemyId}`,
@@ -95,6 +100,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
     options: characters.map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, read) })),
     build: { kind: "attack", enemyId },
     ...(caution ? { caution } : {}),
+    ...(over ? { cautionOver: over } : {}),
     allowEmpty: false,
     preselected: [],
     alternative: { label: "No attack", intent: { type: "DeclineAttack" } },

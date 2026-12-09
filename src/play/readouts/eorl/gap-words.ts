@@ -14,7 +14,8 @@ export const TIME_TITLE = "Gálmód's time";
 export const GATE_LABEL = "Escort";
 export const GATE_TITLE = "Gálmód's Escort";
 
-const rearguardsWords = (rearguards: number): string => (rearguards > 0 ? ` ${plural(rearguards, "Dunlending Rearguard", "Dunlending Rearguards")} in the staging area each take 1 more at the end of the encounter phase.` : "");
+const rearguardsLine = (rearguards: number): string => `${plural(rearguards, "Dunlending Rearguard", "Dunlending Rearguards")} in the staging area ${rearguards === 1 ? "takes" : "each take"} 1 more at the end of the encounter phase.`;
+const rearguardsWords = (rearguards: number): string => (rearguards > 0 ? ` ${rearguardsLine(rearguards)}` : "");
 
 /** The dial's caption: the counters now. */
 export const timeDiscWords = (counters: number): string => String(counters);
@@ -22,6 +23,12 @@ export const timeLimitWords = (printed: number): string => `Gálmód starts with
 
 /** What the dial says always: the counters, when they leave and what the last one does (303084:A:2). */
 export const timeNote = (counters: number, rearguards: number): string => `${plural(counters, "time counter", "time counters")} on Gálmód. 1 comes off at the end of each refresh phase.${rearguardsWords(rearguards)} The players lose when the last one leaves.`;
+
+/** The lines of the dial's panel (the tap on the dial): the counters, when they leave, and what takes more. */
+export const timeLines = (counters: number, rearguards: number): readonly string[] => [`${plural(counters, "time counter", "time counters")} on Gálmód.`, "1 comes off at the end of each refresh phase.", ...(rearguards > 0 ? [rearguardsLine(rearguards)] : [])];
+
+/** The line at the foot of the panel while no warning says it: what the last counter does. */
+export const timeLossFoot = "The players lose the game when the last time counter leaves Gálmód.";
 
 /** The warning: the counters left, and what takes the next one (the refresh phase, or Dunlending Rearguard sooner). `sooner`: a Rearguard would empty Gálmód at the end of the encounter phase, before the refresh phase. */
 export function timeWarning(counters: number, rearguards: number, sooner: boolean): string {
@@ -31,7 +38,10 @@ export function timeWarning(counters: number, rearguards: number, sooner: boolea
 }
 
 /** The Defeat note of a loss by Gálmód's last counter (303084:A:2). */
-export const timeLossNote = "The last time counter left Gálmód: the players lose the game. 1 time counter comes off at the end of each refresh phase, and 1 more for each Dunlending Rearguard in the staging area at the end of the encounter phase.";
+export const timeLossNote = "The last time counter left Gálmód: the players lose the game.";
+
+/** The line the Victory sheet adds: Gálmód is free of encounters, so he is captured (303100:B:3). */
+export const timeWinNote = "Gálmód is free of encounters: he is captured and the players win the game.";
 
 /** The Frostbite pill of the main quest stage ("Frostbite 2"), spoken as what it does (alep.frostbite). */
 export const frostbitePill = (value: number): { text: string; loses: false; speech: string; count: number; glyph: "frost" } => ({ text: `Frostbite ${value}`, loses: false, speech: `Frostbite ${value}: at the beginning of each round each player exhausts ${plural(value, "character", "characters")}`, count: value, glyph: "frost" });
@@ -55,16 +65,24 @@ export function escortDetail(copies: number, noDamage: boolean, progress: number
   return `${guard}${goes}${gate}`;
 }
 
-/** The armed line of the Attack button on the Escort: what the attack does now. Null when it does damage as usual. */
+/** The armed line of the Attack button on the Escort: what an attack that deals damage does now. Null when the damage lands as usual. */
 export function escortAttackCaution(copies: number, noDamage: boolean, progress: number): string | null {
-  if (copies > 0) return `Tap again: while ${plural(copies, "Snowbank is", "Snowbanks are")} in the staging area, the damage goes to ${copies === 1 ? "it" : "them"} as progress and the Escort takes none`;
-  if (noDamage) return `Tap again: the Escort takes no damage until stage 4B holds ${ESCORT_GATE} progress (${progress} now)`;
+  if (copies > 0) return `Tap again: the damage goes to the ${copies === 1 ? "Snowbank" : "Snowbanks"} as progress`;
+  if (noDamage) return `Tap again: no damage until stage 4B has ${ESCORT_GATE} progress (${progress} now)`;
   return null;
 }
 
-/** The note the attackers sheet adds against the Escort. */
-export const escortAttackNote = (copies: number, noDamage: boolean, progress: number): string | null => {
-  if (copies > 1) return `Damage goes to a Snowbank: the dealer picks which.`;
+/** The result line of the attack readout against the Escort when the attack exceeds its Defense: the progress on the Snowbanks, or no damage yet. Null when the damage lands as usual. */
+export function escortAttackReadout(copies: number, noDamage: boolean, progress: number, damage: number): string | null {
+  if (damage <= 0) return null;
+  if (copies > 0) return `${plural(damage, "progress", "progress")} on the ${copies === 1 ? "Snowbank" : "Snowbanks"}; the Escort takes none`;
+  if (noDamage) return `No damage yet: stage 4B has ${progress} of ${ESCORT_GATE} progress`;
+  return null;
+}
+
+/** The note the attackers sheet adds against the Escort: who splits the damage among several Snowbanks (the player whose attack it is). */
+export const escortAttackNote = (copies: number, noDamage: boolean, progress: number, seats: number, seat: number): string | null => {
+  if (copies > 1) return seats > 1 ? `Player ${seat + 1} chooses the Snowbank for each point.` : "You choose the Snowbank for each point.";
   return escortAttackCaution(copies, noDamage, progress) ? `The attack's damage does not reach the Escort yet.` : null;
 };
 
@@ -82,11 +100,18 @@ export function snowbankDetail(progress: number, needed: number, active: boolean
   return `${held} ${where} It is explored at ${needed}; the progress beyond is lost.`;
 }
 
-/** The beat of the time counters on Gálmód: how many left or came on, and how many are left. */
-export function timeBeat(before: number, after: number): { tone: "good" | "bad"; line: string } {
+/** What took the counters: the Dunlending Rearguards in the staging area at the end of the encounter phase, the refresh phase, or something else (a card). */
+export type TimeCause = { kind: "rearguard"; count: number } | { kind: "refresh" } | { kind: "other" };
+
+/** The beat of the time counters on Gálmód, under his name: what took them or that they came on, and how many are left. */
+export function timeBeat(before: number, after: number, cause: TimeCause = { kind: "other" }): { tone: "good" | "bad"; line: string } {
   const change = after - before;
   const left = after === 0 ? "none left" : `${after} left`;
-  return change < 0 ? { tone: "bad", line: `${plural(-change, "time counter", "time counters")} left Gálmód: ${left}` } : { tone: "good", line: `${plural(change, "time counter", "time counters")} added to Gálmód: ${left}` };
+  if (change > 0) return { tone: "good", line: `${plural(change, "time counter", "time counters")} added: ${left}` };
+  const counters = plural(-change, "time counter", "time counters");
+  if (cause.kind === "rearguard") return { tone: "bad", line: `${cause.count === 1 ? "Dunlending Rearguard" : "Dunlending Rearguards"} took ${counters}: ${left}` };
+  if (cause.kind === "refresh") return { tone: "bad", line: `Refresh: ${counters} off: ${left}` };
+  return { tone: "bad", line: `${counters} off: ${left}` };
 }
 
 /** What Frostbite exhausted for one seat ("Player 2 exhausted Boromir and Eowyn"; "Boromir and Eowyn were exhausted" in a solo game). */

@@ -1,21 +1,25 @@
 // Rules: alep.vast (data/rules/entries.json). What the choices of the vast keyword ask (src/rules/families/eorl/vast.ts).
 import type { Instruction } from "../../catalog/boundary.ts";
+import type { RowStat } from "./asks.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { shufflesIntoTopFor } from "../../rules/families/eorl/top-shuffle.ts";
 import { lastPicked } from "../../rules/interpret/player-verbs.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
 /** What an eorl instruction that asks for a card is asking, or null when it is not one of them. */
-export function eorlPickWords(instruction: Instruction): { verb: string; prompt: string } | null {
+export function eorlPickWords(instruction: Instruction): { verb: string; prompt: string; bare?: true; rowStats?: readonly RowStat[] } | null {
   // The Gap of Rohan: Frostbite asks each player for one ready character at a time, `amount` the number still to exhaust (alep.frostbite); a Snowbank takes the progress of questing whole, or one point of the Escort's damage at a time (303088:A:1, 303085:A:2).
+  // The Frostbite rows show willpower and attack, as the other picks of a character do; the printed line "Frostbite 1." after the sentence says nothing more (bare).
   if (instruction.verb === "ExhaustCharacters") {
     const left = typeof instruction.amount === "number" ? instruction.amount : 1;
-    return { verb: "Exhaust", prompt: `Frostbite: choose a ready character you control to exhaust. ${left} ${left === 1 ? "is" : "are"} still to exhaust, this one included.` };
+    return { verb: "Exhaust", prompt: `Frostbite: choose a ready character to exhaust${left > 1 ? ` (${left} still to exhaust, this one included)` : ""}.`, bare: true, rowStats: ["willpower", "attack"] };
   }
+  // The progress of questing goes whole on one copy and what the copy cannot hold is lost (snowbank.ts putOnCopy); the damage is split one point at a time, `amount` the points still to place.
   if (instruction.verb === "PlaceSnowbankProgress") {
+    const left = instruction.amount;
     return instruction.damage === true
-      ? { verb: "Place", prompt: "Choose the Snowbank in the staging area that takes this 1 damage to Gálmód's Escort as 1 progress. The Escort takes none." }
-      : { verb: "Place", prompt: `Choose the Snowbank that takes the ${instruction.amount} progress of this quest instead of the quest card. It needs 3 to be explored.` };
+      ? { verb: "Place", prompt: `Choose the Snowbank that takes 1 point of the Escort's damage as progress.${left > 1 ? ` ${left} points are still to place, this one included.` : ""}` }
+      : { verb: "Place", prompt: `Place the ${left} progress on one Snowbank. It is explored at 3; any more is lost.` };
   }
   if (instruction.verb === "ExhaustMountOrHero") return { verb: "Exhaust", prompt: "Choose a Mount attachment or a hero you control to exhaust to travel here." };
   if (instruction.verb === "PlaceVastProgress") return { verb: "Place", prompt: `Choose a vast location to place ${instruction.amount} progress token${instruction.amount === 1 ? "" : "s"} on.` };
@@ -62,10 +66,13 @@ export function eorlStayWords(choose: Extract<Instruction, { verb: "Choose" }>, 
 }
 
 /**
- * A Stout Heart's answer (303081:A:1): the hero the attack damaged pays 1 resource from its pool, the hero the running effect holds as the other card. Null for any other option.
+ * A Stout Heart's answers (303081:A:1): the hero the attack damaged pays 1 resource from its pool, the hero the running effect holds as the other card, or the resource stays. Null for any other option.
  */
 function breeBranchWords(choose: Extract<Instruction, { verb: "Choose" }>, optionId: string, game: ScenarioState, name: (id: string) => string): string | null {
-  const first = choose.options.find((option) => option.id === optionId)?.instructions[0];
+  const answer = choose.options.find((option) => option.id === optionId);
+  // The answer that pays nothing keeps the resource (the cycle's wording of an answer that does nothing).
+  if (answer?.instructions.length === 0 && choose.options.some((option) => option.instructions[0]?.verb === "PickOther")) return "Keep the resource";
+  const first = answer?.instructions[0];
   if (first?.verb !== "PickOther") return null;
   const data = topFrame(game)?.data;
   const hero = data?.kind === "effect" && data.other ? name(data.other) : "the damaged hero";
