@@ -192,5 +192,8 @@ export function tableMusic(scenarioId: string, combat: boolean): MusicLoop {
   return combat ? pair.combat : pair.calm;
 }
 
+/** The calm loops: the menu's and every scenario's calm loop, the only ones Shuffle menu music draws from (src/ui/sound/menu-shuffle.ts). */
+export const CALM_LOOPS: readonly MusicLoop[] = MUSIC_LOOPS.filter((loop) => loop === "menu" || Object.values(SCENARIO_MUSIC).some((pair) => pair.calm === loop));
+
 /** The scenarios with a pair of their own, for the test that every playable scenario has one. */
 export const MUSIC_SCENARIOS: readonly string[] = Object.keys(SCENARIO_MUSIC);

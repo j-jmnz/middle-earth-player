@@ -48,7 +48,7 @@ export type TableSettings = {
   music: boolean;
   // How loud the music plays, 0 to 1 in steps of 5% (src/ui/sound/volume.ts).
   musicVolume: number;
-  // Shuffle menu music: each tab and menu section plays a loop drawn at random from the bundled ones in place of the menu's loop
+  // Shuffle menu music: each tab and menu section plays a calm loop drawn at random from the bundled ones in place of the menu's loop
   // (src/ui/sound/menu-shuffle.ts). Off by default.
   menuShuffle: boolean;
   // On a phone, the app stops the audio of other apps when it opens and when it comes back to the front; off, its sounds mix with

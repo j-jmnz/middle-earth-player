@@ -71,7 +71,7 @@ afterEach(() => {
 });
 
 describe("music", () => {
-  it("plays a loop drawn at random in each menu section while Shuffle menu music is on, and the menu's loop again once it is off", () => {
+  it("plays a calm loop drawn at random in each menu section while Shuffle menu music is on, and the menu's loop again once it is off", () => {
     setMenuSection("");
     tableSettings.getState().update({ menuShuffle: true });
     vi.advanceTimersByTime(FADE);
@@ -86,6 +86,8 @@ describe("music", () => {
     const second = playing().map((player) => player.source);
     expect(second).toHaveLength(1);
     expect(second).not.toEqual(first);
+    // Only the calm loops are drawn: the menu's and Shire, never the Nazgûl's combat loop.
+    expect([...first, ...second].sort()).toEqual([1, 2]);
     // A table's loop still wins over the shuffle.
     setTableMusic("nazgul");
     vi.advanceTimersByTime(FADE);

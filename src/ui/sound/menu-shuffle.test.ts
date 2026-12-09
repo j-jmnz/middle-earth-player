@@ -1,7 +1,8 @@
-// Shuffle menu music's draw: never the loop heard just before, the only loop when there is one, nothing from an empty bundle.
+// Shuffle menu music's draw: only the calm loops, never the loop heard just before, the only loop when there is one, nothing from an empty bundle.
 import { describe, expect, it } from "vitest";
 
 import { shuffleLoop } from "./menu-shuffle.ts";
+import { CALM_LOOPS } from "./music-map.ts";
 
 describe("shuffleLoop", () => {
   it("draws from the loops other than the one heard just before", () => {
@@ -13,5 +14,11 @@ describe("shuffleLoop", () => {
   it("keeps the only loop, and draws none from no loops", () => {
     expect(shuffleLoop(["menu"], "menu")).toBe("menu");
     expect(shuffleLoop([], null)).toBeNull();
+  });
+
+  it("draws only from the calm loops: the menu's and the scenarios' calm loops, no combat loop", () => {
+    expect(CALM_LOOPS).toContain("menu");
+    expect(CALM_LOOPS).toContain("shire");
+    for (const combat of ["nazgul", "weathertop", "khazad", "uruk", "helmsdeep", "pelennor", "crackofdoom"] as const) expect(CALM_LOOPS, combat).not.toContain(combat);
   });
 });
