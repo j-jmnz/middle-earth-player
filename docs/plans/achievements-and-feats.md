@@ -13,7 +13,8 @@ Sections 1 to 7 are run by `orchestrator` in order. Section 8 is one run for eac
   - **No points, ranks or rarity figures.** The app has one player and no server in the play loop.
   - **Nothing is hidden.** A feat shows its name and full condition before it is earned. A printed achievement that names a late card shows once its scenario is reached.
   - **No feat repeats another.** A condition that every win meets, or that another feat's condition already gives, is not a feat: a win with one deck or with two decks is only a win.
-  - **No feat for a loss, for luck or for repetition.** No feat counts games or wins. A counted feat counts different things (scenarios, heroes, decks), so each step is a new way to play.
+  - **No feat for a loss or for luck.** A counted feat counts different things (scenarios, heroes, decks), so each step is a new way to play.
+  - **Two kinds of feat count plain repetition** (user instruction, 2026-12-09): A Hundred Victories counts wins, and the Slayer family counts enemies destroyed. They count what a game gives anyway, across all games, with no time limit, and no other feat counts repetition.
   - **Nothing can be missed.** Another game can always earn a feat; no save or campaign choice closes one.
   - **Easy counts.** A feat is earned on any difficulty unless its condition names one, and a Nightmare win counts wherever a Normal win does.
   - **An earned feat is kept** through a restore, a sync and a new set. Only Undo of the move that earned it removes it.
@@ -59,13 +60,13 @@ Read online on 2026-12-09. The system is engaging and satisfying, with nothing p
 | Rich feedback raises felt competence and does not raise play time much. | Kao and others, https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d | Mixed | The telling is the picture, the name, the condition and one haptic. |
 | Completion is one of the main reasons to play, and more so with age. | Quantic Foundry, https://www.gamedeveloper.com/game-platforms/survey-men-play-games-to-compete-women-play-to-complete | Large survey, self-report | The set is small and closed, so it can be finished. |
 | Trophy hunters turn to short, easy games to raise their count. | PlayStation trophy study, https://ar5iv.labs.arxiv.org/html/2205.15163 | One large data set | No points or total across sets, so there is no count to raise. |
-| Patterns that work against the player: grinding, playing by appointment, daily rewards, invested value, complete the collection. | Zagal, Björk and Lewis 2013, https://gup.ub.gu.se/file/101018; https://www.darkpattern.games/ | A list by designers; the idea is disputed (Deterding and others 2020, https://eprints.whiterose.ac.uk/156460/1/DiGRA_2020_paper_189.pdf) | Each one is closed by a line of Decisions. |
+| Patterns that work against the player: grinding, playing by appointment, daily rewards, invested value, complete the collection. | Zagal, Björk and Lewis 2013, https://gup.ub.gu.se/file/101018; https://www.darkpattern.games/ | A list by designers; the idea is disputed (Deterding and others 2020, https://eprints.whiterose.ac.uk/156460/1/DiGRA_2020_paper_189.pdf) | Decisions closes each one but grinding, which the user allows for A Hundred Victories and the Slayer family. They have no time limit and give nothing, so no one must grind. |
 | A broken streak lowers the wish to go on, most when the break was not the person's fault. | Silverman and Barasch 2023, https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions | Good | No streaks. |
 | Design for engagement is ethical when it serves the player's own aims and has no cost to stop. | Hodent, https://gamesbeat.com/fun-or-addictive-addressing-warranted-concerns-while-avoiding-moral-panics-around-video-games-celia-hodent/; Calm Technology, https://calmtech.com/ | Practice, not a study | A pause of a month or a year loses nothing. The app asks for attention at the end of a game only. |
 
 ### The test of a feat
 
-A feat joins a set when every answer is yes.
+A feat joins a set when every answer is yes. A Hundred Victories and the Slayer family are in by the user's instruction and are not held to the first question.
 
 - Does it name a skill, a choice or a new way to play?
 - Does its description give the whole condition in the game's words?
@@ -75,7 +76,7 @@ A feat joins a set when every answer is yes.
 
 ## The first set of feats
 
-Four tiers by how long a feat takes, and one family for Nightmare. The time words are the plan's; the screen names the tiers without them (section 4). The numbers in a condition are first values; section 3 tries each against the golden games and the runs of a real save, and a feat that almost every win or almost no win earns is changed there. The picture of each is `assets/images/feats/<id>.png`.
+Four tiers by how long a feat takes, and two families: Nightmare and Slayer. The time words are the plan's; the screen names the tiers without them (section 4). The numbers in a condition are first values; section 3 tries each against the golden games and the runs of a real save, and a feat that almost every win or almost no win earns is changed there. The picture of each is `assets/images/feats/<id>.png`.
 
 ### Stone, for the first games
 
@@ -120,6 +121,7 @@ Four tiers by how long a feat takes, and one family for Nightmare. The time word
 
 | Id | Name | Condition |
 | --- | --- | --- |
+| `a-hundred-victories` | A Hundred Victories | Win 100 games. |
 | `a-victory-in-every-land` | A Victory in Every Land | Win one scenario of each cycle and campaign of the set. |
 | `the-free-peoples` | The Free Peoples | Win with 40 different heroes. |
 | `no-one-left-behind` | No One Left Behind | Complete a campaign with no fallen hero. |
@@ -146,11 +148,29 @@ A family of its own for the scenarios that have a Nightmare deck (`src/campaign/
 | `through-shadow` | Through Shadow | Win 10 different Nightmare scenarios. |
 | `unbroken-by-shadow` | Unbroken by Shadow | Win every Nightmare scenario of the set. |
 
+### Slayer, in old bronze
+
+A family for the enemies a player destroys, counted by the enemy's printed trait across all games (user instruction, 2026-12-09). A count is high where the trait is common and low where it is rare. One enemy with two traits counts for both.
+
+| Id | Name | Condition |
+| --- | --- | --- |
+| `orc-slayer` | Orc Slayer | Destroy 200 Orc enemies. |
+| `goblin-slayer` | Goblin Slayer | Destroy 75 Goblin enemies. |
+| `spider-slayer` | Spider Slayer | Destroy 50 Spider enemies. |
+| `warg-slayer` | Warg Slayer | Destroy 30 Warg enemies. |
+| `troll-slayer` | Troll Slayer | Destroy 25 Troll enemies. |
+| `barrow-bane` | Barrow-bane | Destroy 40 Undead enemies. |
+| `scourge-of-the-corsairs` | Scourge of the Corsairs | Destroy 50 Corsair enemies. |
+| `ringwraith-slayer` | Ringwraith Slayer | Destroy 10 Nazgûl enemies. |
+| `dragon-slayer` | Dragon Slayer | Destroy a Dragon enemy. |
+| `flame-of-udun` | Flame of Udûn | Destroy a Balrog enemy. |
+| `foe-hammer` | Foe-hammer | Earn every other Slayer feat. |
+
 ### Mithril, the last one
 
 | Id | Name | Condition |
 | --- | --- | --- |
-| `true-silver` | True-silver | Earn every other feat of the first set, the Nightmare family included. |
+| `true-silver` | True-silver | Earn every other feat of the first set, the Nightmare and Slayer families included. |
 
 "Of the set" is the list of scenarios and campaigns playable when the set is released, written into the catalogue then, so later content does not move a finished feat.
 
@@ -159,7 +179,7 @@ A family of its own for the scenarios that have a Nightmare deck (`src/campaign/
 Not built. A run (`RunRecord`, `src/campaign/runs.ts`) says who won, the heroes, the rounds, the threats and the score. The feats also need what happened during the game and how it was set up.
 
 - **Setup facts on the run**: the difficulty, the mode cards, and for each seat the deck's id, whether it is a pre-built deck unchanged, and the products its player cards come from (for a small-pool win). `runOf` takes them from the dealt loadout. A run written before this has none, and a feat that needs one is not given for it.
-- **Play facts**: a pure fold over the engine's steps (`EngineStep`, `src/rules/core/intents.ts`) that keeps only what a condition reads: the largest quest margin, enemies destroyed by phase and by attack with the attackers and the attack total, the characters committed to each quest, each defence with its defender's owner and the attacked player, defences with no damage by round, locations explored, characters destroyed, heroes left. A printed achievement adds its own counter beside these (section 6).
+- **Play facts**: a pure fold over the engine's steps (`EngineStep`, `src/rules/core/intents.ts`) that keeps only what a condition reads: the largest quest margin, enemies destroyed by phase and by attack with the attackers and the attack total, enemies destroyed by printed trait, the characters committed to each quest, each defence with its defender's owner and the attacked player, defences with no damage by round, locations explored, characters destroyed, heroes left. A printed achievement adds its own counter beside these (section 6).
 - **Where the fold runs**: over a replay of the finished game (`replay` with its observer, `src/campaign/replay.ts`), after the first paint of the Resolution, in slices of a few milliseconds, cached by the save. It reads the steps and changes nothing, so an Undo needs no care, the engine version does not move and every golden stays as it is. The facts are stored on the run as one JSON column.
 - **Exit**: the fold has a test for each fact on a scene-kit layout; the golden suite checks that the fold over each golden's trail gives the same facts twice; the replay's time on the longest golden is measured and is in the commit body.
 
@@ -167,7 +187,7 @@ Not built. A run (`RunRecord`, `src/campaign/runs.ts`) says who won, the heroes,
 
 Not built.
 
-- **The catalogue** is one typed list in code: id, set, tier, name, description, the condition as data, the multiplier, and the picture. A test fails when an id has no picture, two feats share a name, a name is also a printed achievement's name, or a description is longer than two lines at the largest text size. A test also fails when a condition reads a date, counts games or wins that are not different, or names something it unlocks.
+- **The catalogue** is one typed list in code: id, set, tier, name, description, the condition as data, the multiplier, and the picture. A test fails when an id has no picture, two feats share a name, a name is also a printed achievement's name, or a description is longer than two lines at the largest text size. A test also fails when a condition reads a date or names something it unlocks, or when a feat outside A Hundred Victories and the Slayer family counts repetition.
 - **A condition** is a small closed set of forms, not free code: a test of one run and its facts; a count of distinct runs that pass a test (by scenario, by hero, by deck); a best-of comparison with earlier runs of the same scenario; a test of a campaign log; all of a list earned. `pnpm effects render` is the model: a script prints each condition as English, and a test compares that English with the description, so the words and the logic cannot drift.
 - **The judge** is a pure function from the catalogue, the runs and the campaign logs to the earned feats and each feat's progress. Progress is always derived and never stored.
 - **Exit**: one test for each feat, earned and not earned, on built runs; no test plays a game (`.claude/rules/code-standards.md`, Test cost).
@@ -197,7 +217,7 @@ Not built. `designer` writes the design first (section 5), then `implementer` bu
 
 - A pushed route with Back, and a two-part control: Feats, Printed lists.
 - **Latest** is first: the last feat earned, with its date and scenario. A player with none reads that feats are recorded at the end of a game.
-- **A section for each tier**, in the order stone, silver, gold, Nightmare, mithril, named on the screen First steps, Ways to play, Long roads, For Nightmare games, The last one. Its header says how many are earned, with no total.
+- **A section for each tier**, in the order stone, silver, gold, Nightmare, Slayer, mithril, named on the screen First steps, Ways to play, Long roads, For Nightmare games, Foes destroyed, The last one. Its header says how many are earned, with no total.
 - **Earned feats are a shelf** of pictures with their names, in the order earned. **Feats ahead are rows** under it in the order of the common path: the picture in grey, the name, the full condition, and for a counted feat its progress. A section shows its first rows and a Show more control for the rest.
 - A player who has no Nightmare win sees the Nightmare section as one closed row.
 
@@ -227,7 +247,7 @@ Not built. `designer` writes the design first (section 5), then `implementer` bu
 
 Built: a picture for each feat of the first set and three seals for the printed lists, in `assets/images/feats/`, PNG with a clear background, made with Higgsfield on 2026-12-09 (GPT Image 2.6 at its highest quality and size), then trimmed and reduced. A feat's file is its id; `seal-ered-mithrin`, `seal-dream-chaser` and `seal-campaign` are the printed lists' seals.
 
-- **The recipe** (user instruction, 2026-12-09: rough, with no glimmer, as if dug out of a lost civilization). Each is one object, front view, centred, with no words, people or faces, so it stays within `docs/design-system.md` (Direction): objects, not scenes. Each looks like a find in a museum: pitted, chipped, with earth in the hollows, matte, with no glow and no shine. Stone is a weathered slate disc with a worn pale inlay and a notched ring. Silver is a corroded hand-struck medallion, black with tarnish and pale where it is rubbed. Gold is the same in dull, dirty gold with a worn beaded rim. Nightmare is a rusted black iron disc with a broken spiked rim and dull red enamel in its grooves; red is the enemy's (`docs/design-system.md`, Direction). Mithril is a pale scuffed disc in an eight-pointed star. A printed list is a dried, cracked wax seal on a scrap of parchment, since parchment is what gets recorded.
+- **The recipe** (user instruction, 2026-12-09: rough, with no glimmer, as if dug out of a lost civilization). Each is one object, front view, centred, with no words, people or faces, so it stays within `docs/design-system.md` (Direction): objects, not scenes. Each looks like a find in a museum: pitted, chipped, with earth in the hollows, matte, with no glow and no shine. Stone is a weathered slate disc with a worn pale inlay and a notched ring. Silver is a corroded hand-struck medallion, black with tarnish and pale where it is rubbed. Gold is the same in dull, dirty gold with a worn beaded rim. Slayer is a thick cast bronze disc, brown with green verdigris, with a rim of blunt teeth. Nightmare is a rusted black iron disc with a broken spiked rim and dull red enamel in its grooves; red is the enemy's (`docs/design-system.md`, Direction). Mithril is a pale scuffed disc in an eight-pointed star. A printed list is a dried, cracked wax seal on a scrap of parchment, since parchment is what gets recorded.
 - **A new picture** is made from an earlier one of its tier as the reference image, with the prompt "Same excavated artefact as the reference image … Replace the emblem with: <one object>", so a later set matches.
 - **Tier and state without colour**: the rim's shape tells the tier, and its word is in the row. A feat not earned is its picture in grey at part strength with the words Not earned; a counted feat shows its progress line on the Feats screen.
 - **Not built**: a Feats section in `docs/design-system.md` (sizes, the locked treatment, the Resolution group, the Light theme's ground under a dark medallion); a contrast check of each locked picture against both grounds; the pictures' credit line on the About page; smaller files for the list rows if the web export's size test asks for them.
@@ -259,5 +279,5 @@ Not built. After sections 1 to 7, each campaign and cycle with no printed list g
 ## Open for the user
 
 - **The pictures are machine-made.** They are in the repository so the build can use them; say if a person should redraw them, or if any emblem should change.
-- **A Hundred Victories is out.** It counted wins, which the research calls grinding. A Victory in Every Land has its place and its picture. Say if a count of wins should come back.
+- **The Slayer counts.** Each count is a first value from how many enemy cards have the trait. Section 3 sets them from real games; say if any should be higher or lower.
 - **The words.** Achievements for the printed lists and Feats for the app's own, on one Feats screen. Say if the screen should have another name.
