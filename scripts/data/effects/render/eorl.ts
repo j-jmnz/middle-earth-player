@@ -46,8 +46,8 @@ export function steedsPickNotes(pick: Obj): { hasSteeds: string | null; awaitsSt
 
 export const EORL_TEMPLATES: Templates = {
   MoveSteeds: (i, ctx) => ({
-    text: `${i.all === true ? "every steed" : i.amount == null ? "1 steed" : `${amt(i.amount, ctx)} steed(s)`} moves from ${STEED_HOLDER[str(i.from)] ?? str(i.from)} to ${i.to === "eachEnemy" ? "each enemy in play, staged or engaged, the oldest first, 1 steed each while the source holds any (when it holds fewer steeds than there are enemies, the first player chooses which enemy is next, one at a time)" : (STEED_HOLDER[str(i.to)] ?? str(i.to))}; as many move as the source holds, none is no failure, an enemy that gets one has its own (the settle sweep gives it no other); a steed on a card is no resource`,
-    read: ["from", "to", "amount", "all"],
+    text: `${i.all === true ? "every steed" : i.amount == null ? "1 steed" : `${amt(i.amount, ctx)} steed(s)`} moves from ${STEED_HOLDER[str(i.from)] ?? str(i.from)} to ${i.to === "eachEnemy" ? "each enemy in play, staged or engaged, the oldest first, 1 steed each while the source holds any (when it holds fewer steeds than there are enemies, the first player chooses which enemy is next, one at a time)" : (STEED_HOLDER[str(i.to)] ?? str(i.to))}; as many move as the source holds, none is no failure${i.entering === true ? "; it is the steed the enemy takes as it enters play, so the enemy is noted as having taken it and takes none when it engages from the staging area afterwards" : ""}; a steed on a card is no resource`,
+    read: ["from", "to", "amount", "all", "entering"],
   }),
   // Where the attack in progress ends (AfterAttack) the source is the attacking enemy, so "this card" there is that enemy.
   CaptureSteeds: (i, ctx) => ({
@@ -88,7 +88,7 @@ export const EORL_TEMPLATES: Templates = {
 };
 
 export const EORL_SAMPLES: Samples = {
-  MoveSteeds: [{ verb: "MoveSteeds", from: "wild", to: "captured" }, { verb: "MoveSteeds", from: "bank", to: "wild", amount: { players: true, times: 3, plus: 1 } }, { verb: "MoveSteeds", from: "wild", to: "eachEnemy" }, { verb: "MoveSteeds", from: "activeLocation", to: "self", all: true }],
+  MoveSteeds: [{ verb: "MoveSteeds", from: "wild", to: "captured" }, { verb: "MoveSteeds", from: "bank", to: "wild", amount: { players: true, times: 3, plus: 1 } }, { verb: "MoveSteeds", from: "wild", to: "eachEnemy" }, { verb: "MoveSteeds", from: "activeLocation", to: "self", all: true }, { verb: "MoveSteeds", from: "wild", to: "subject", entering: true }],
   CaptureSteeds: [{ verb: "CaptureSteeds" }, { verb: "CaptureSteeds", of: "attacker" }, { verb: "CaptureSteeds", each: "enemyInPlay" }, { verb: "CaptureSteeds", each: "enemyInStaging" }],
   ResolveLooter: [{ verb: "ResolveLooter" }],
   AddToLootPile: [{ verb: "AddToLootPile", from: "deckTop" }, { verb: "AddToLootPile", from: "deckTop", amount: 2, to: "attacker" }, { verb: "AddToLootPile", from: "subject" }, { verb: "AddToLootPile", from: "picked", to: "host" }],

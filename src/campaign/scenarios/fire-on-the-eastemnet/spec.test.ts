@@ -1,4 +1,4 @@
-// Rules: alep.steeds, alep.wild-steeds, alep.capturing-steeds, rr.forced, rr.shadow-effects, rr.travel, rr.setup, rr.first-player, rr.engage, rr.attacks, rr.surge, rr.modifiers, faq.progress-without-advancing (data/rules/entries.json); ledger lines of Fire on the Eastemnet (data/printed/oaths-of-the-rohirrim.json).
+// Rules: alep.steeds, alep.wild-steeds, alep.capturing-steeds, rr.forced, rr.shadow-effects, rr.travel, rr.setup, rr.first-player, rr.engaged, rr.attacks-outside-the-combat-phase, rr.surge, rr.modifiers, faq.progress-without-advancing (data/rules/entries.json); ledger lines of Fire on the Eastemnet (data/printed/oaths-of-the-rohirrim.json).
 import { CAPTURED, OBJECTIVES, WILD, held } from "../../../../test/scenarios/fire-on-the-eastemnet/steeds-kit.ts";
 import { answer, attack, cardSpecs, damageOn, endPhase, endRound, lostBecause, resolve, reveal, stat, travel, zone, type Row } from "../../../../test/harness/card-spec.ts";
 

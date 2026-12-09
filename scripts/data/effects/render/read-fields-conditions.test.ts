@@ -31,7 +31,7 @@ describe("effects render read fields, conditions", () => {
     questKeyword: [{ kind: "questKeyword", keyword: "siege", is: false }, { kind: "questKeyword", keyword: "battle", is: true }],
     inPlay: [{ kind: "inPlay", code: "12345", is: true }],
     faceUp: [{ kind: "faceUp", side: "B" }],
-    firstPlayer: [{ kind: "firstPlayer" }],
+    firstPlayer: [{ kind: "firstPlayer" }, { kind: "firstPlayer", is: false }],
     lastPlayer: [{ kind: "lastPlayer" }],
     otherPlayer: [{ kind: "otherPlayer" }],
     handHasCard: [{ kind: "handHasCard" }],

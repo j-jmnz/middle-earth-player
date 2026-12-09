@@ -29,7 +29,7 @@ export const QUEST_RECORDS: readonly Effect[] = [
   { id: "302069:forced:1", cardCode: STAGE_2, lines: ["302069:B:2"], timing: "forced", trigger: "endOfRound", condition: { kind: "count", pick: ENEMIES_IN_PLAY, min: 1 }, instructions: [{ verb: "MoveSteeds", from: "self", to: "captured", amount: PER_PLAYER }] },
   { id: "302069:constant:1", cardCode: STAGE_2, lines: ["302069:B:3"], timing: "constant", condition: { kind: "count", pick: { type: "enemy", control: "any", staging: true, names: ["Orc Battalion"] }, min: 1 }, instructions: [{ verb: "Restrict", what: "advance" }] },
 
-  // 302070 To the River! A:1 When Revealed: as 302069:A:1, with Shores of Anduin and Morgahk added by the first player. B:1 Morgahk cannot leave the staging area unless there are at least 15 progress tokens here. B:2 at the end of the round each engaged enemy returns to the staging area;
+  // 302070 To the River! A:1 When Revealed: as 302069:A:1, with Shores of Anduin and Morgahk added by the first player. B:1 Morgahk cannot leave the staging area unless there are at least 15 progress tokens here (defeat in the staging area is the one exit that stays open, `leavesStagingWhenDefeated`, as for Thaurdir in The Battle of Carn Dûm: a lethal wound that could not leave play would be destroyed again at every settle). B:2 at the end of the round each engaged enemy returns to the staging area;
   // with more steeds on Wild Steeds than on Captured Steeds each enemy in the staging area captures its steeds. B:3 the stage cannot be defeated while Morgahk is in play; after he is destroyed the verdict (eorl/steeds-verdict.ts) reads the steeds once the Responses have been used.
   {
     id: "302070:whenRevealed:1",
@@ -41,7 +41,7 @@ export const QUEST_RECORDS: readonly Effect[] = [
       EACH_PLAYER([{ verb: "AddSetAsideToStaging", code: SHORES_OF_ANDUIN, when: FIRST_PLAYER }, { verb: "AddSetAsideToStaging", code: MORGAHK, when: FIRST_PLAYER }, ...OTHERS_FROM_DISCARD]),
     ],
   },
-  { id: "302070:constant:1", cardCode: STAGE_3, lines: ["302070:B:1"], timing: "constant", condition: { kind: "less", left: { stat: "progress", of: "self" }, right: 15 }, instructions: [{ verb: "ModifyStat", stat: "cannotLeaveStaging", amount: 1, until: "whileSourceInPlay", holders: MORGAHK_ENEMY }] },
+  { id: "302070:constant:1", cardCode: STAGE_3, lines: ["302070:B:1"], timing: "constant", condition: { kind: "less", left: { stat: "progress", of: "self" }, right: 15 }, instructions: [{ verb: "ModifyStat", stat: "cannotLeaveStaging", amount: 1, until: "whileSourceInPlay", holders: MORGAHK_ENEMY }, { verb: "ModifyStat", stat: "leavesStagingWhenDefeated", amount: 1, until: "whileSourceInPlay", holders: MORGAHK_ENEMY }] },
   {
     id: "302070:forced:1",
     cardCode: STAGE_3,

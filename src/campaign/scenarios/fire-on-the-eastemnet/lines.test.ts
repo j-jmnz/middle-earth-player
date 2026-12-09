@@ -2,13 +2,13 @@
 import { describe, expect } from "vitest";
 
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
-import { answer, endPhase, endRound, resolve, reveal, travel as travelAct, type Act } from "../../../../test/harness/card-spec.ts";
+import { answer, endPhase, endRound, quest, resolve, reveal, travel as travelAct, type Act } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { fight, fightEnemy, idOf, legalIntents, legalTargets, send, start, tableFromLayout, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { fight, fightEnemy, idOf, legalIntents, legalTargets, resolveRecords, send, start, statOf, tableFromLayout, zoneOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { CAPTURED, OBJECTIVES, WILD, held } from "../../../../test/scenarios/fire-on-the-eastemnet/steeds-kit.ts";
 import { ruleCause } from "../../../rules/core/cause.ts";
-import { destroyCard } from "../../../rules/core/destroy.ts";
+import { destroyAndAnnounce, destroyCard } from "../../../rules/core/destroy.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
 import { updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
@@ -241,5 +241,123 @@ describe("302064:A:1, Panicked Horses", () => {
   lineSpec("302064:A:1", "with fewer steeds on Wild Steeds than enemies in play the first player chooses which enemies take them", (effects) => {
     const done = played(effects, { staging: [...OBJECTIVES, "302057", "f3", "f0"], modified: [held(WILD, 2)] }, [resolve("302064", "whenRevealed"), answer("f0"), answer("f3")]).run.state;
     expect([on(done, "f0"), on(done, "f3"), on(done, "302057"), on(done, WILD)]).toEqual([1, 1, 0, 0]);
+  });
+});
+
+describe("the enemies and the treacheries that act when they are revealed or engaged", () => {
+  lineSpec("302054:A:2", "Forced: at the beginning of the quest phase Morgahk attacks the first player at once, from the staging area or engaged, and is dealt a shadow card that is discarded after", (effects) => {
+    for (const where of ["staging", "engaged"] as const) {
+      const layout = { phase: "Planning" as const, deck: ["302064", "f0", "f0", "f0"], ...(where === "staging" ? { staging: [...OBJECTIVES, "302054"] } : { engaged: ["302054"] }) };
+      const done = played(effects, layout, [endPhase, endPhase]).run.state;
+      expect([where, zoneOf(done, "dh1"), zoneOf(done, "302064")]).toEqual([where, "discard", "encounterDiscard"]);
+    }
+  });
+
+  // Entwash Crossings puts the Beastmaster into play engaged with the first player.
+  const engaging = (effects: readonly Effect[], modified: ReturnType<typeof held>[], answers: readonly string[], ...then: Act[]) => played(effects, { phase: "Travel", staging: [...OBJECTIVES, "302060"], discard: ["302056"], deck: [], modified }, [travelAct("302060"), ...answers.map((id) => answer(id)), ...then]);
+  lineSpec("302056:A:1", "Forced: the engaged player may choose the immediate attack, which is dealt a shadow card, instead of the capture", (effects) => {
+    const done = engaging(effects, [held(WILD, 5)], [WILD, "attack"]).run.state;
+    expect([done.phase, done.window?.kind]).toEqual(["Travel", "defense"]);
+    expect([on(done, "302056"), on(done, CAPTURED)]).toEqual([1, 0]);
+  });
+  lineSpec("302056:A:1", "Forced: with no steed to move the capture is not offered and the immediate attack is made without a choice", (effects) => {
+    // The attack is made at once, in the travel phase, and waits for the defender: without the record the enemy attacks only in the combat phase.
+    const done = engaging(effects, [], []).run.state;
+    expect([done.phase, done.window?.kind]).toEqual(["Travel", "defense"]);
+  });
+
+  lineSpec("302065:A:1", "When Revealed: each ready character is exhausted or takes 1 damage as its controller chooses, and with more steeds on Wild Steeds than on Captured Steeds the card gains surge", (effects) => {
+    const more = played(effects, { modified: [held(WILD, 3)], deck: ["f3", "f0"] }, [reveal("302065"), answer("exhaust"), answer("damage")]).run.state;
+    expect([more.cards[idOf(more, "dh1")]?.exhausted, more.cards[idOf(more, "dh2")]?.damage, zoneOf(more, "f3")]).toEqual([true, 1, "staging"]);
+    const tie = played(effects, { modified: [held(WILD, 3), held(CAPTURED, 3)], deck: ["f3", "f0"] }, [reveal("302065"), answer("exhaust"), answer("damage")]).run.state;
+    expect(zoneOf(tie, "f3")).toBe("encounterDeck");
+  });
+
+  lineSpec("302066:A:1", "When Revealed: the first player chooses between each enemy capturing its steeds and exhausting each ready damaged character, and an option that can change nothing is not offered", (effects) => {
+    const revealed = (choice: string) => {
+      const made = make(effects)({ engaged: ["f3"], modified: [held("f3", 2), held(WILD, 3)] });
+      const hurt = updateCard(made.state, idOf(made.state, "dh2"), { damage: 1 });
+      return resolveRecords(hurt, made.ctx, "302066", "whenRevealed", undefined, (state) => (state.window?.kind === "choose" && state.window.options.includes(choice) ? choice : state.window?.kind === "choose" ? (state.window.options[0] ?? "") : "")).state;
+    };
+    const both = revealed("capture");
+    expect([on(both, "f3"), on(both, CAPTURED), both.cards[idOf(both, "dh2")]?.exhausted]).toEqual([1, 2, false]);
+    const exhaust = revealed("exhaust");
+    expect([on(exhaust, "f3"), exhaust.cards[idOf(exhaust, "dh2")]?.exhausted]).toEqual([2, true]);
+    // No damaged character: the capture is the only option and runs without a question.
+    const only = played(effects, { engaged: ["f3"], modified: [held("f3", 2), held(WILD, 3)] }, resolve("302066", "whenRevealed")).run.state;
+    expect([on(only, "f3"), on(only, CAPTURED)]).toEqual([1, 2]);
+  });
+
+  lineSpec("302067:A:1", "Forced: after an enemy is engaged the first player moves a steed from Wild Steeds to Captured Steeds or the enemy gets +3 Attack, and with no steed on Wild Steeds only the attack is offered", (effects) => {
+    const run = (modified: ReturnType<typeof held>[], answers: readonly string[]) => played(effects, { phase: "Travel", staging: [...OBJECTIVES, "302060", "302067"], discard: ["f3"], modified }, [travelAct("302060"), ...answers.map((id) => answer(id))]);
+    const moved = run([held(WILD, 5)], [WILD, "move"]);
+    expect([on(moved.run.state, CAPTURED), on(moved.run.state, WILD)]).toEqual([1, 3]);
+    const boosted = run([held(WILD, 5)], [WILD, "attack"]);
+    expect([on(boosted.run.state, CAPTURED), statOf(boosted.run.state, boosted.table.cards, "f3", "attack")]).toEqual([0, 4]);
+    const empty = run([], []);
+    expect([on(empty.run.state, CAPTURED), statOf(empty.run.state, empty.table.cards, "f3", "attack")]).toEqual([0, 4]);
+  });
+});
+
+describe("the quest cards", () => {
+  lineSpec("302068:A:1", "Setup: with two players 7 steeds are placed on Wild Steeds, each player searches for a different enemy and the enemies take their steeds", (effects) => {
+    const done = played(effects, { seats: 2, stage: "302068", side: "A", deck: ["f3", "f0", "f3"] }, resolve("302068", "setup")).run.state;
+    expect([zoneOf(done, "f3"), zoneOf(done, "f0"), on(done, "f3"), on(done, "f0"), on(done, WILD)]).toEqual(["staging", "staging", 1, 1, 5]);
+  });
+  lineSpec("302068:B:2", "Forced: when the move leaves no steed on this stage the stage advances, and with steeds left it does not", (effects) => {
+    const round = (left: number) => played(effects, { stage: "302068", modified: [held("302068", left, true), held(WILD, 3)] }, endRound).run.state;
+    const last = round(1);
+    expect([zoneOf(last, "302069"), on(last, CAPTURED)]).toEqual(["questStage", 1]);
+    const more = round(2);
+    expect([zoneOf(more, "302068"), on(more, "302068"), on(more, CAPTURED)]).toEqual(["questStage", 1, 1]);
+  });
+  lineSpec("302069:B:2", "Forced: with enemies in play 1 Per Player steeds move from this stage to Captured Steeds, and with no enemy in play none does", (effects) => {
+    const round = (staging: readonly string[]) => played(effects, { stage: "302069", staging: [...OBJECTIVES, ...staging], modified: [held("302069", 3, true), held(WILD, 3)] }, endRound).run.state;
+    const [bare, hunted] = [round([]), round(["f3"])];
+    expect([on(bare, "302069"), on(bare, CAPTURED), on(hunted, "302069"), on(hunted, CAPTURED)]).toEqual([3, 0, 2, 1]);
+  });
+  lineSpec("302069:B:3", "the stage cannot be defeated while Orc Battalion is in play: the progress goes on past the 12 quest points", (effects) => {
+    const done = played(effects, { stage: "302069", staging: [...OBJECTIVES, "300041"], progress: 11, modified: [held(WILD, 3)] }, quest("success")).run.state;
+    expect([zoneOf(done, "302069"), done.cards[idOf(done, "302069")]?.progress]).toEqual(["questStage", 12]);
+  });
+  lineSpec("302070:B:1", "Morgahk cannot leave the staging area unless there are at least 15 progress tokens on the stage", (effects) => {
+    const engaged = (progress: number) => zoneOf(played(effects, { phase: "Encounter", stage: "302070", threat: [50, 28], progress, staging: [...OBJECTIVES, "302054"], modified: [held(WILD, 3)] }, endPhase).run.state, "302054");
+    expect([engaged(14), engaged(15)]).toEqual(["staging", "engaged"]);
+    // A lethal wound in the staging area still destroys him (the one exit that stays open), and the verdict follows; a card that could not leave play would be destroyed again at every settle.
+    const made = make(effects)({ stage: "302070", staging: [...OBJECTIVES, "302054"], modified: [held(WILD, 4), held(CAPTURED, 1)] });
+    const dead = inFrame(made, [{ verb: "Pick", pick: { type: "enemy", control: "any", staging: true, names: ["Morgahk"] } }, { verb: "DamageCard", amount: 9, target: "picked" }], idOf(made.state, WILD));
+    expect([zoneOf(dead, "302054"), !!dead.stageCleared]).toEqual(["victory", true]);
+  });
+});
+
+describe("302070:B:3, the end of To the River!", () => {
+  // Morgahk is destroyed (the engine's own destruction, as damage past his 8 hit points ends in) with `wild` steeds on Wild Steeds and `captured` on Captured Steeds.
+  const fall = (effects: readonly Effect[], wild: number, captured: number, victory: readonly string[] = []) => {
+    const made = make(effects)({ stage: "302070", staging: [...OBJECTIVES, "302054"], victory, modified: [held(WILD, wild), held(CAPTURED, captured)] });
+    const morgahk = made.state.cards[idOf(made.state, "302054")]!;
+    const steps: EngineStep[] = [];
+    return { made, state: settle(destroyAndAnnounce(quiet(made.state), morgahk, made.ctx.cards.get("302054")!, made.ctx.cards, steps), made.ctx, steps) };
+  };
+  lineSpec("302070:B:3", "after Morgahk is destroyed the players win with more steeds on Wild Steeds than on Captured Steeds and lose with as many or fewer", (effects) => {
+    const won = fall(effects, 4, 1).state;
+    const tied = fall(effects, 2, 2).state;
+    expect([!!won.stageCleared, !!won.lost, !!tied.stageCleared, !!tied.lost]).toEqual([true, false, false, true]);
+  });
+  lineSpec("302070:B:3", "the Response of Shores of Anduin in the victory display is used before the verdict, and its steeds count", (effects) => {
+    const { made, state } = fall(effects, 1, 3, ["302055"]);
+    expect([!!state.stageCleared, !!state.lost, state.window?.kind]).toEqual([false, false, "response"]);
+    const used = send(start(state), { type: "Trigger", cardId: idOf(state, "302055"), effectId: "302055:response:1" }, made.ctx).state;
+    expect([on(used, WILD), on(used, CAPTURED), !!used.stageCleared]).toEqual([4, 0, true]);
+  });
+  lineSpec("302070:B:3", "the players cannot defeat the stage while Morgahk is in play", (effects) => {
+    // 15 progress tokens are on the stage, as many as its quest points. Without the line the stage is defeated as the quest phase begins, so the quest is never compared.
+    const done = (() => {
+      try {
+        return played(effects, { phase: "Quest", stage: "302070", staging: [...OBJECTIVES, "302054"], progress: 15, modified: [held(WILD, 3)] }, quest("success")).run.state;
+      } catch (error) {
+        return expect.fail(`the stage was defeated before the quest: ${String(error)}`);
+      }
+    })();
+    expect([zoneOf(done, "302070"), !!done.stageCleared]).toEqual(["questStage", false]);
   });
 });

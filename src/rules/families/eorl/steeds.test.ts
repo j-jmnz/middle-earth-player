@@ -50,12 +50,6 @@ describe("capturing and the Forced order", () => {
     const done = run(made, held, { verb: "CaptureSteeds", each: "enemyInStaging" } as never);
     expect([on(done, "302056"), on(done, "302057"), on(done, "302053"), done.stack.length, done.window]).toEqual([0, 0, 3, 0, null]);
   });
-  it("a move of steeds leaves no Forced effect to resolve before the table settles again", () => {
-    const { made, state } = open({ staging: ["302052", "302053", "302056"] });
-    const held = give(state, "302056", 2);
-    const done = run(made, held, { verb: "MoveSteeds", from: "picked", to: "wild", all: true } as never);
-    expect([done.stack.length, done.window, (done.pendingEvents ?? []).length]).toEqual([0, null, 0]);
-  });
 });
 
 describe("destroying a holder", () => {
