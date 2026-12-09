@@ -16,7 +16,7 @@ import { burdenBranchWords, burdenPickWords } from "./scenarios/burden.ts";
 import { amountWords, article, instructionWords, PICK_NOUNS } from "./instruction.ts";
 import { capital } from "./list.ts";
 import { miscPickWords } from "./misc.ts";
-import { eorlBranchWords, eorlPickSentence, eorlPickWords } from "./eorl.ts";
+import { eorlBranchWords, eorlPickSentence, eorlPickWords, eorlStayWords } from "./eorl.ts";
 import { playPickWords } from "./play.ts";
 import { oathPickWords } from "./scenarios/oath.ts";
 import { stageNumber } from "../../rules/families/caves/progress.ts";
@@ -76,7 +76,7 @@ function readyPaymentWords(choose: ChooseInstruction, option: ChooseInstruction[
 
 /** A branch of a Choose instruction in words: "Remove 2 progress from the quest", "Remove 2 heroes you control from the quest". */
 export function branchWords(choose: ChooseInstruction, optionId: string, game: ScenarioState, names: ChoiceNames, sourceId: string | null, now?: BranchNow, ctx?: ReduceContext): string {
-  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId, game, names.card);
+  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId, game, names.card, names.code);
   if (command) return command;
   const option = choose.options.find((entry) => entry.id === optionId);
   if (!option) return capital(optionId);
@@ -87,6 +87,8 @@ export function branchWords(choose: ChooseInstruction, optionId: string, game: S
   if (keep) return keep;
   const family = unchartedBranchWords(choose, optionId, now) ?? aflameBranchWords(choose, optionId, names, sourceId, now) ?? stormcallerBranchWords(choose, optionId, game, names, sourceId) ?? (ctx ? smaugBranchWords(choose, optionId, game, ctx, names, sourceId) : null) ?? wilderlandBranchWords(choose, optionId, names, now, sourceId ? names.card(sourceId) : null, game, ctx) ?? burgleBranchWords(choose, optionId, game, names, ctx);
   if (family) return family;
+  const stay = eorlStayWords(choose, optionId, game, names.card, sourceId);
+  if (stay) return stay;
   if (option.instructions.length === 0) return "Do nothing";
   const whole = deckBranchWords(option.instructions) ?? burdenBranchWords(option.instructions) ?? moriaBranchWords(option.instructions) ?? breakingBranchWords(option.instructions, names, sourceId, game);
   if (whole) return whole;
@@ -136,7 +138,8 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
     return { verb: "Shuffle in", prompt: `Choose which out-of-play ${name} is shuffled into the encounter deck. Any other copy stays where it is.` };
   }
   // The costs family's verbs that ask for a card: which card to play, which pool pays the next resource, the new host.
-  if (pick.verb === "PlayFromHand") return { verb: "Play", prompt: "Choose a card to play from your hand." };
+  // A card kind and a trait the card names are said ("an Eagle ally"); a filter that holds neither keeps the plain words.
+  if (pick.verb === "PlayFromHand") return { verb: "Play", prompt: pick.pick.cardType && pick.pick.trait ? `Choose ${/^[aeiou]/i.test(pick.pick.trait) ? "an" : "a"} ${pick.pick.trait} ${pick.pick.cardType} to play from your hand.` : "Choose a card to play from your hand." };
   if (pick.verb === "PayToPlay" || pick.verb === "SpendResources") return { verb: "Pay", prompt: "Choose whose pool pays 1 resource." };
   if (pick.verb === "Reattach") return reattachWords(pick, pick.card === "picked" ? (game && game.cards[lastPicked(game)] ? names.card(lastPicked(game)) : null) : sourceId ? names.card(sourceId) : null);
   if (pick.verb === "ChooseAmount") return { verb: "Choose", prompt: "Choose X." };
@@ -152,7 +155,7 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
   const burden = burdenPickWords(pick, next) ?? moriaPickWords(next, names) ?? breakingPickWords(pick, next, game, after) ?? attackPickWords(pick, next);
   if (burden) return burden;
   if (pick.verb !== "Pick") return unchartedPickWords(pick, next, names, sourceId) ?? islandPickWords(pick, next, names, sourceId, game) ?? angmarPickWords(pick) ?? aflamePickWords(pick, next, names, sourceId, undefined, game) ?? cavesAttachWords(pick, sourceId ? names.card(sourceId) : null) ?? attachEnemyWords(pick, sourceId ? names.card(sourceId) : null) ?? oathPickWords(pick, names.code, sourceId ? names.card(sourceId) : null, game) ?? cavesPickWords(pick, next) ?? encounterPickWords(pick, next) ?? attachmentPickWords(pick) ?? deckPickWords(pick, names.card) ?? miscPickWords(pick) ?? eorlPickWords(pick) ?? { verb: "Choose", prompt: "Choose one." };
-  const family = aflamePickWords(pick, next, names, sourceId, amountNow, game) ?? islandPickWords(pick, next, names, sourceId, game) ?? activePickWords(pick, next) ?? eorlPickSentence(pick, next);
+  const family = aflamePickWords(pick, next, names, sourceId, amountNow, game) ?? islandPickWords(pick, next, names, sourceId, game) ?? activePickWords(pick, next) ?? eorlPickSentence(pick, next, after);
   if (family) return family;
   const noun = `${pick.pick.committed === true ? "questing " : ""}${PICK_NOUNS[pick.pick.type] ?? "card"}`;
   const one = article(noun);

@@ -53,8 +53,13 @@ describe("the words of the Fire on the Eastemnet player cards", () => {
       "302049:action:1 @0.0 Pick: Return / Choose an Eagle ally you own to return to your hand, then put into play.",
       "302050:action:1 @0 Pick: Choose / Choose an Eagle ally you own to discard, or to give to another player.",
       "302050:action:1 @1.give.0 Pick: Give / Choose a player other than its controller to give control of the ally to.",
+      "302039:action:1 @0 PlayFromHand: Play / Choose an Eagle ally to play from your hand.",
+      "302039:action:1 @1.damage.1 Pick: Assign / Choose an enemy in the staging area to take 1 damage.",
       "302039:action:1 @1 commit: Exhaust the chosen card, then commit it to the quest",
-      "302044:response:1 @2 keep: Do nothing",
+      "302042:response:1 @0 Pick: Ready / Choose an ally you control to ready.",
+      "302043:action:1 @0 Pick: Place / Choose a location to place 1 progress on and give it the Forest trait until the end of the round.",
+      "302044:response:1 @2 keep: Keep control of Roving Herbmaster",
+      "302039:action:1 @1 decline: Keep the ally ready",
       "302050:action:1 @1 discard: Discard it, then add 1 resource to the attached hero's pool",
     ]) expect(sentences, expected).toContain(expected);
   });
@@ -71,14 +76,14 @@ describe("the words of the Fire on the Eastemnet player cards", () => {
     expect(sentences.filter((line) => line.startsWith("132010:action:1 @1")).join("\n")).not.toContain("give control of this card");
   });
 
-  // Guided by Fate (302051:A:2) opens its own Choose when a set-aside card would be shuffled in: the two answers are worded here, not by a record.
+  // Guided by Fate (302051:A:2) opens its own Choose when a set-aside card would be shuffled in: the two answers are worded here, not by a record, and name the card.
   it("words the two answers of Guided by Fate's shuffle", () => {
     const shuffle = { verb: "ShuffleSetAsideIntoEncounterDeck", code: "302038" } as const;
     const choose: Extract<Instruction, { verb: "Choose" }> = { verb: "Choose", who: "actor", options: [{ id: "top", instructions: [{ ...shuffle, into: "top" }] }, { id: "deck", instructions: [{ ...shuffle, into: "deck" }] }] };
     // The number is the one the card in play gives (its record's), as the table holds it while the question is asked.
     const fate = spawn(game, "302051", { zone: "play", seat: 0 });
     const asking = { ...fate.state, modifiers: [...fate.state.modifiers, { instanceId: fate.id, sourceId: fate.id, stat: "shufflesIntoTop" as const, amount: 5, until: "whileSourceInPlay" as const }], window: { kind: "choose" as const, seat: 0, options: ["top", "deck"] } };
-    expect(eorlBranchWords(choose, "top", asking as never, names.card)).toBe("Shuffle it into the top 5 cards of the encounter deck (Guided by Fate)");
-    expect(eorlBranchWords(choose, "deck", asking as never, names.card)).toBe("Shuffle it into the whole encounter deck");
+    expect(eorlBranchWords(choose, "top", asking as never, names.card, names.code)).toBe("Shuffle Alagos into the top 5 cards of the encounter deck (Guided by Fate)");
+    expect(eorlBranchWords(choose, "deck", asking as never, names.card, names.code)).toBe("Shuffle Alagos into the whole encounter deck");
   });
 });

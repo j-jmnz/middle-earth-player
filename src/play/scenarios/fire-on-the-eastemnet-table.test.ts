@@ -9,11 +9,12 @@ import { settle } from "../../rules/engine/machine.ts";
 import { VERDICT_LOSS } from "../../rules/families/eorl/steeds-verdict.ts";
 import { pushCardEffects } from "../../rules/interpret/effect-frames.ts";
 import { type ScenarioState } from "../../rules/core/state.ts";
-import { idOf, resolveRecords, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
+import { idOf, resolveRecords, start, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 import { CAPTURED, OBJECTIVES, WILD, held } from "../../../test/scenarios/fire-on-the-eastemnet/steeds-kit.ts";
 
 import { slotNumbers } from "../cards/card-effects.ts";
 import { sheetFor, wonSheet } from "../choice/sheets.ts";
+import { dockFor, startChoice } from "../choice/table-choice.ts";
 import { steedsBeats, steedsDetail, steedsLossNote, steedsMark, steedsWinNote } from "../readouts/eorl/steeds.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { momentOf } from "../store/outcome.ts";
@@ -40,7 +41,9 @@ describe("the Steeds dial", () => {
     expect(steedsDial(at({ staging: [...OBJECTIVES, "302057"], modified: [held(WILD, 1), held(CAPTURED, 4), held("302057", 2)] }))).toMatchObject({ value: 1, limit: 5 });
     expect(steedsDial(t)?.warn).toBeUndefined();
     expect(steedsDial(t)?.note).toBe("5 steeds on Wild Steeds, 3 steeds on Captured Steeds. Wild Steeds is ahead by 2.");
-    expect(steedsDial(t)?.lists?.map((list) => list.heading)).toEqual(["Wild Steeds", "Captured Steeds"]);
+    // The panel opens with the two counts and the lead in one line (302052:A:2); the two objective cards are not listed again.
+    expect(steedsDial(t)?.title).toBe("Steeds");
+    expect(steedsDial(t)?.lists).toEqual([{ heading: "Count", lines: ["5 steeds on Wild Steeds, 3 steeds on Captured Steeds. Wild Steeds is ahead by 2"] }]);
   });
 
   it("302052:A:2 warms at 2 steeds on Wild Steeds or fewer and burns at none, saying the players lose at the end of the round", () => {
@@ -49,7 +52,7 @@ describe("the Steeds dial", () => {
     expect(steedsDial(two)?.note).toContain("Captured Steeds is ahead by 2");
     const none = at({ modified: [held(CAPTURED, 4)] });
     expect(steedsDial(none)).toMatchObject({ value: 0, warn: { level: "critical", words: "No steeds on Wild Steeds: the players lose the game at the end of the round." } });
-    expect(steedsDial(none)?.lists?.[0]).toEqual({ heading: "Warning", lines: ["No steeds on Wild Steeds: the players lose the game at the end of the round."] });
+    expect(steedsDial(none)?.lists?.[1]).toEqual({ heading: "Warning", lines: ["No steeds on Wild Steeds: the players lose the game at the end of the round."] });
   });
 
   it("302052:A:1 lists each card that holds steeds with where it lies", () => {
@@ -70,6 +73,22 @@ describe("the Steeds dial", () => {
     expect(steedsDial(at({ modified: [held(WILD, 3)] }))?.foot).toBeUndefined();
   });
 
+  it("302070:B:3 warms the dial on stage 3B while the verdict is a loss, with the verdict as its warning, said once in the panel", () => {
+    const tie = at({ stage: STAGE_3, modified: [held(WILD, 3), held(CAPTURED, 3)] });
+    const verdict = "Both hold the same number: the players lose the game when Morgahk is destroyed";
+    expect(steedsDial(tie)?.warn).toEqual({ level: "near", words: verdict });
+    expect(steedsDial(tie)?.foot).toBe(verdict);
+    expect(steedsDial(tie)?.lists?.map((list) => list.heading)).toEqual(["Count"]);
+    expect(steedsDial(tie)?.note?.split(verdict).length).toBe(2);
+    // Wild Steeds ahead, or any stage but 3B: no warning of the verdict.
+    expect(steedsDial(at({ stage: STAGE_3, modified: [held(WILD, 4), held(CAPTURED, 3)] }))?.warn).toBeUndefined();
+    expect(steedsDial(at({ modified: [held(WILD, 3), held(CAPTURED, 3)] }))?.warn).toBeUndefined();
+    // Too few steeds on Wild Steeds stays the warning, and the verdict stands at the foot.
+    const few = at({ stage: STAGE_3, modified: [held(WILD, 2), held(CAPTURED, 3)] });
+    expect(steedsDial(few)?.warn?.words).toContain("Only 2 steeds left");
+    expect(steedsDial(few)?.foot).toContain("the players lose the game when Morgahk is destroyed");
+  });
+
   it("is empty in any other scenario", () => {
     const other = tableFromLayout(ID, { stage: "301035", phase: "Quest" });
     expect(scenarioDials(other.state, other.ctx, (code) => code).some((one) => one.testID?.startsWith("steeds"))).toBe(false);
@@ -80,9 +99,9 @@ describe("Morgahk's gate (302070:B:1)", () => {
   it("shows the progress tokens on stage 3B against the 15 Morgahk needs to leave the staging area", () => {
     const t = at({ stage: STAGE_3, progress: 9, staging: [...OBJECTIVES, "302054"], modified: [held(WILD, 4)] });
     const gate = dialsOf(t).find((one) => one.testID === "steeds-gate");
-    expect(gate).toMatchObject({ label: "Gate", value: 9, limit: 15, goal: true, limitWords: "15 progress tokens on the stage" });
+    expect(gate).toMatchObject({ label: "Morgahk", word: "9/15", value: 9, limit: 15, goal: true, limitWords: "15 progress tokens on the stage" });
     expect(gate?.note).toBe("Morgahk cannot be engaged until 15 progress tokens are on To the River! (9 now).");
-    expect(steedsDetail(t.state, t.ctx, idOf(t.state, "302054"))).toBe("Cannot leave the staging area, so cannot be engaged, until 15 progress tokens are on the stage (9 now). He can still be defeated in the staging area.");
+    expect(steedsDetail(t.state, t.ctx, idOf(t.state, "302054"))).toBe("Cannot leave the staging area, so cannot be engaged, until 15 progress tokens are on the stage (9 now).");
   });
 
   it("shows no gate once 15 tokens lie on the stage, or before stage 3B", () => {
@@ -98,20 +117,25 @@ describe("the steeds on a card", () => {
     expect(steedsMark(t.state, idOf(t.state, "302062"))).toMatchObject({ text: "1 steed" });
     expect(steedsMark(t.state, idOf(t.state, WILD))?.speech).toBe("4 steeds on it");
     expect(steedsMark(t.state, idOf(t.state, "302060"))).toBeNull();
+    // Captured Steeds wears "0 steeds" too; Wild Steeds' pill turns red at 0 (302052:A:2), and is plain while it holds a steed.
+    expect(steedsMark(t.state, idOf(t.state, CAPTURED))).toMatchObject({ text: "0 steeds", count: 0, loses: false });
+    expect(steedsMark(t.state, idOf(t.state, WILD))).toMatchObject({ loses: false });
+    const none = at({ modified: [held(CAPTURED, 2)] });
+    expect(steedsMark(none.state, idOf(none.state, WILD))).toMatchObject({ text: "0 steeds", loses: true });
     expect(slotNumbers(t.state, t.ctx, idOf(t.state, "302057")).under).toMatchObject({ text: "2 steeds" });
   });
 
   it("302053:A:1 and 302053:A:2 say where the steeds go when the card leaves: Wild Steeds if it is defeated or explored, otherwise Captured Steeds", () => {
     const t = at({ staging: [...OBJECTIVES, "302057"], active: "302062", modified: [held(WILD, 4), held("302057", 2), held("302062", 3, true), held(STAGE_2, 2, true)] });
-    expect(steedsDetail(t.state, t.ctx, idOf(t.state, "302057"))).toBe("Holds 2 steeds. If it is defeated they move to Wild Steeds; if it leaves play any other way they move to Captured Steeds. It keeps them while engaged or in the staging area.");
+    expect(steedsDetail(t.state, t.ctx, idOf(t.state, "302057"))).toBe("Holds 2 steeds. If it is defeated they move to Wild Steeds; if it leaves play any other way they move to Captured Steeds. It keeps them while engaged or in the staging area. When it captures, its steeds move to Captured Steeds and it takes 1 steed from Wild Steeds.");
     expect(steedsDetail(t.state, t.ctx, idOf(t.state, "302062"))).toBe("Holds 3 steeds. If it is explored they move to Wild Steeds; if it leaves play any other way they move to Captured Steeds.");
     expect(steedsDetail(t.state, t.ctx, idOf(t.state, STAGE_2))).toBe("Holds 2 steeds. If the stage is defeated they move to Wild Steeds.");
   });
 
   it("302052:A:1 and 302052:A:2 say what Wild Steeds and Captured Steeds do with their steeds", () => {
     const t = at({ staging: [...OBJECTIVES, "302057"], modified: [held(WILD, 4), held(CAPTURED, 1)] });
-    expect(steedsDetail(t.state, t.ctx, idOf(t.state, WILD))).toBe("4 steeds run free. Each enemy that enters play takes one. At the end of the round with none left the players lose the game.");
-    expect(steedsDetail(t.state, t.ctx, idOf(t.state, CAPTURED))).toBe("1 steed captured. When an enemy leaves play without being defeated, or a location without being explored, its steeds move here.");
+    expect(steedsDetail(t.state, t.ctx, idOf(t.state, WILD))).toBe("4 steeds on Wild Steeds. Each enemy that enters play takes one. At the end of the round with none left the players lose the game.");
+    expect(steedsDetail(t.state, t.ctx, idOf(t.state, CAPTURED))).toBe("1 steed on Captured Steeds. When an enemy leaves play without being defeated, or a location without being explored, its steeds move here.");
     expect(steedsDetail(t.state, t.ctx, idOf(t.state, "302057"))).toBeNull();
   });
 
@@ -139,10 +163,10 @@ describe("the last move of steeds", () => {
     const t = at({ phase: "Combat", staging: [...OBJECTIVES, "302057"], modified: [PLACED, held(WILD, 3), held("302057", 2)] });
     const run = resolveRecords(t.state, t.ctx, "302057", "forced", idOf(t.state, "302057"));
     const lines = steedsBeats(t.state, run.state, cardName(t, run.state))[0];
-    expect(lines).toMatchObject({ tone: "bad", lines: ["2 steeds moved from Orc Lookout to Captured Steeds", "1 steed moved from Wild Steeds to Orc Lookout"] });
+    expect(lines).toMatchObject({ tone: "bad", lines: ["Orc Lookout captured its steeds", "2 steeds moved from Orc Lookout to Captured Steeds", "1 steed moved from Wild Steeds to Orc Lookout"] });
     const moment = momentOf(t.state, run.state, run.steps, { card: cardName(t, run.state) });
     expect(moment).toMatchObject({ title: "Steeds", tone: "bad" });
-    expect(moment?.lines.map((line) => line.text)).toEqual(["2 steeds moved from Orc Lookout to Captured Steeds", "1 steed moved from Wild Steeds to Orc Lookout"]);
+    expect(moment?.lines.map((line) => line.text)).toEqual(["Orc Lookout captured its steeds", "2 steeds moved from Orc Lookout to Captured Steeds", "1 steed moved from Wild Steeds to Orc Lookout"]);
   });
 
   it("302070:B:3 tells steeds that went back to Wild Steeds as good, and a move to Captured Steeds as bad", () => {
@@ -154,7 +178,7 @@ describe("the last move of steeds", () => {
 
 describe("the capture order and the end of the game", () => {
   // The record's frame is pushed and settled until the engine opens its window (the first player's pick), as the sheet is read from.
-  const opened = (t: Table, code: string, effectId: string, frame: "travel" | "forced") => {
+  const opened = (t: Table, code: string, effectId: string, frame: "travel" | "forced" | "shadow") => {
     const effects = t.ctx.effects.filter((effect) => effect.cardCode === code && effect.id === effectId).map((effect) => ({ ...effect, condition: undefined }) as Effect);
     const pushed = pushCardEffects(t.state, frame, idOf(t.state, code), t.state.firstPlayer, false, effects, t.ctx, []);
     return settle({ ...pushed, window: null, mode: "stopped" }, t.ctx, []);
@@ -166,7 +190,36 @@ describe("the capture order and the end of the game", () => {
     const sheet = sheetFor(state, t.ctx, legalIntents(state, t.ctx), { card: cardName(t, state), line: (id: string) => id } as never);
     expect(sheet).toMatchObject({ kind: "pick", verb: "Capture", title: "Shores of Anduin" });
     expect(sheet?.kind === "pick" ? sheet.options.map((option) => option.label) : []).toEqual(["Orc Lookout", "Orcish Wrangler"]);
-    expect(sheet?.kind === "pick" ? sheet.note : "").toContain("Wild Steeds holds too few steeds for every enemy. Choose the enemy that captures next");
+    expect(sheet?.kind === "pick" ? sheet.note : "").toContain("Choose the enemy that captures next");
+  });
+
+  it("302057:A:2 names the attacking enemy in each row of a shadow choice, with a short label and the whole sentence under it", () => {
+    const t = at({ phase: "Combat", staging: [...OBJECTIVES, "302057"], engaged: ["302058"], modified: [held(WILD, 3), held("302058", 1)] });
+    const enemy = idOf(t.state, "302058");
+    const asked = opened({ ...t, state: { ...t.state, pendingAttack: { enemyId: enemy } as ScenarioState["pendingAttack"] } }, "302057", "302057:shadow:1", "shadow");
+    const sheet = sheetFor(asked, t.ctx, legalIntents(asked, t.ctx), { card: cardName(t, asked), line: (id: string) => id } as never);
+    const rows = sheet?.kind === "pick" ? sheet.options : [];
+    expect(rows.map((row) => row.label)).toEqual(["It cannot take damage this round", "Capture: its steeds to Captured Steeds, 1 from Wild Steeds"]);
+    expect(rows.map((row) => row.detail)).toEqual(["Orcish Wrangler cannot take damage until the end of the round", "Orcish Wrangler captures its steeds: they move to Captured Steeds and it takes 1 steed from Wild Steeds"]);
+    for (const row of rows) expect(row.label.length, row.label).toBeLessThanOrEqual(60);
+  });
+
+  it("302070:B:3 arms the Attack on Morgahk while destroying him loses the game, and not while Wild Steeds is ahead", () => {
+    const names = { card: (id: string) => id, line: (id: string) => id } as never;
+    const attackers = (modified: ReturnType<typeof held>[]) => {
+      const t = at({ stage: STAGE_3, phase: "PlayerAttacks", progress: 15, engaged: ["302054"], modified });
+      const state = start(t.state).state;
+      const legal = legalIntents(state, t.ctx);
+      const sheet = sheetFor(state, t.ctx, legal, names);
+      const row = sheet?.kind === "pick" ? sheet.options.find((one) => one.id === idOf(state, "302054")) : undefined;
+      return { state, legal, ctx: t.ctx, sheet: row && "next" in row ? row.next : undefined };
+    };
+    const tie = attackers([held(WILD, 3), held(CAPTURED, 3)]);
+    expect(tie.sheet).toMatchObject({ kind: "multi", caution: "Tap again: if this attack destroys Morgahk, the players lose the game" });
+    const dock = tie.sheet?.kind === "multi" ? dockFor(tie.sheet, { ...startChoice(tie.sheet), ids: [tie.sheet.options[0]?.id ?? ""] }, { game: tie.state, ctx: tie.ctx, legal: tie.legal, names }, { overlay: false, passLegal: false, surface: "table" }) : null;
+    expect(dock?.primary).toMatchObject({ arm: true, armed: "Tap again: if this attack destroys Morgahk, the players lose the game" });
+    expect(attackers([held(WILD, 4), held(CAPTURED, 3)]).sheet).toMatchObject({ kind: "multi" });
+    expect(attackers([held(WILD, 4), held(CAPTURED, 3)]).sheet).not.toHaveProperty("caution");
   });
 
   it("302052:A:2 gives the Defeat sheet the words the loss gives", () => {

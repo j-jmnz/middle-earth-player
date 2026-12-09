@@ -2,6 +2,7 @@
 // after them. The words describe the effect record's instructions; the reducer still decides what each one does. choice.ts words a whole branch and a Pick with it.
 import type { Amount, Instruction } from "../../catalog/boundary.ts";
 import { questProgressMoved } from "../../rules/interpret/verbs.ts";
+import { lastPicked } from "../../rules/interpret/player-verbs.ts";
 import type { ScenarioState } from "../../rules/engine/reduce.ts";
 import { attachmentWords } from "./attachment.ts";
 import { deckWords } from "./deck.ts";
@@ -270,8 +271,11 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       return null;
     case "DiscardShadow":
       return "discard its shadow card";
-    case "Exhaust":
-      return instruction.target?.kind === "byCode" ? `exhaust ${names.code(instruction.target.code)}` : "exhaust the chosen card";
+    case "Exhaust": {
+      // The card the effect picked is named when the table holds it ("Exhaust Eagle Ally, then commit it to the quest").
+      const picked = instruction.target?.kind === "picked" ? lastPicked(game) : "";
+      return instruction.target?.kind === "byCode" ? `exhaust ${names.code(instruction.target.code)}` : game.cards[picked] ? `exhaust ${names.card(picked)}` : "exhaust the chosen card";
+    }
     case "HideTest":
       return `make a Hide ${instruction.x} test`;
     case "ConsiderUndefended":

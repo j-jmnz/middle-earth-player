@@ -20,6 +20,7 @@ import { attackSource } from "../words/scenarios/grapple.ts";
 import { nightDefenderExcess, nightStageAttack } from "../words/scenarios/night.ts";
 import { damageOutcome, defenseDamage, undefendedDamage } from "../store/foresight.ts";
 import { attackersSheetNote } from "../readouts/eorl/mounts.ts";
+import { morgahkAttackWarning } from "../readouts/eorl/steeds.ts";
 import { has, option, statOf } from "./sheet-parts.ts";
 import type { Alternative, MultiSheet, OptionMark, Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 
@@ -91,6 +92,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
     stats: statOf(game, ctx, enemyId, "defense"),
     options: characters.map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, read) })),
     build: { kind: "attack", enemyId },
+    ...(morgahkAttackWarning(game, enemyId) ? { caution: morgahkAttackWarning(game, enemyId) ?? "" } : {}),
     allowEmpty: false,
     preselected: [],
     alternative: { label: "No attack", intent: { type: "DeclineAttack" } },

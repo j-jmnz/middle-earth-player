@@ -164,7 +164,7 @@ function IslandReading({ store, ctx, width, maxHeight, onRead, onClose }: { stor
 function DialReading({ store, ctx, nameOf, id, onClose }: { store: TableStore; ctx: ReduceContext; nameOf: (code: string) => string; id: string; onClose: () => void }) {
   const game = useStore(store, (state) => state.game);
   const dial = useMemo(() => scenarioDials(game, ctx, nameOf).find((one) => one.id === id), [game, ctx, nameOf, id]);
-  return dial?.lists ? <DialPanel title={dial.name} lists={dial.lists} said={dial.said ?? dial.name} note={dial.foot ?? null} onClose={onClose} /> : null;
+  return dial?.lists ? <DialPanel title={dial.title ?? dial.name.replace(/:$/, "")} lists={dial.lists} said={dial.said ?? dial.name} note={dial.foot ?? null} onClose={onClose} /> : null;
 }
 
 function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; seat: number; onClose: () => void }) {

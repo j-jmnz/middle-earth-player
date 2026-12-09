@@ -34,7 +34,7 @@ import { discardValues, pickedValues } from "./asks-held.ts";
 export type Text = string | readonly { when?: Condition; text: string }[];
 
 /**
- * One entry of an asks file. Templates hold `{card}` (the card the record is on), `{owner}` ("Player N", the seat asked), `{picked}` (the card an Each or an earlier Pick of the record chose, in a note too; in a caution, the card of the row it is about), `{host}` (the card the record's card lies on), `{subject}` (the card that triggered the record: the ally that entered play), `{pair}` (the Embassy's pair being decided: the player card with its owner and the encounter card it is paired with) and `{ringBearer}` (the hero with the Ring-bearer trait), `{hero}` (the hero in the staging area the Orc chosen now will guard), `{n}` (what the instruction after a Pick deals or places, read now: a Pick's entry only, a Choose
+ * One entry of an asks file. Templates hold `{card}` (the card the record is on), `{owner}` ("Player N", the seat asked), `{picked}` (the card an Each or an earlier Pick of the record chose, in a note too; in a caution, the card of the row it is about), `{host}` (the card the record's card lies on), `{subject}` (the card that triggered the record: the ally that entered play), `{attacker}` (the enemy making the attack a shadow effect answers), `{pair}` (the Embassy's pair being decided: the player card with its owner and the encounter card it is paired with) and `{ringBearer}` (the hero with the Ring-bearer trait), `{hero}` (the hero in the staging area the Orc chosen now will guard), `{n}` (what the instruction after a Pick deals or places, read now: a Pick's entry only, a Choose
  * has none), `{left}` (the damage an AssignDamage still has to place, the time counters a RemoveTimeCounters with `distribute` still has to take off, the resources a Prowl still has to discard, or the characters a CapRefresh still keeps exhausted, counting the step asked: its note only), `{ready}` (a CapRefresh's characters that would still ready), `{forced}` (a Prowl's hero Pick: the words that say no Stop row was offered because later players cannot discard the rest, or nothing), `{countdown}` (an entry with `countdown`: "2 of 4"), `{pursuitLimit}` (the value at which the players lose, in a scenario with a pursuit tracker) and a `{name}` for each key of `bind`. Every `Text` below is a template or variants.
  * - `note`: the sentence over a Pick or a Choose (the entry keyed with the instruction's verb).
  * - `why`: the reason the window opened. It is said after the card's title and before the note, "Card: why note" ("Player 1, Card: why note" when owned and two-handed).
@@ -43,7 +43,8 @@ export type Text = string | readonly { when?: Condition; text: string }[];
  * - `verb`: the button's word over a Pick, one or two words ("Exhaust"); "Choose" when absent.
  * - `title`: the sheet's title over a Pick in place of the card's name, for a count that must stay in view ("{card}: assign {left}").
  * - `labels`: the rows of a Pick that are no card, by option id ("skip", "done"). A key that names a card is refused.
- * - `label`: the row of one branch of a Choose (the entry keyed with the option id).
+ * - `label`: the row of one branch of a Choose (the entry keyed with the option id), short enough for the row's two lines.
+ * - `detail`: the full sentence under that row's label, for what the short label leaves out (the steed a capture takes).
  * - `bind`: a name for each number a template says, as the `Amount` the engine reads.
  * - `xRows`: the rows of a ChooseX (the entry keyed with the verb `ChooseX`), one for each number X the player may take: `label` says `{x}` and each `bind` name, and `less` names `{<name>}`, the amount `of` less X and at
  *   least `min`, with its `unit` ("4 cards"), so "Spend {x}: reveal {reveals}" says what each number buys.
@@ -61,6 +62,7 @@ export type Ask = {
   verb?: string;
   title?: Text;
   label?: Text;
+  detail?: Text;
   labels?: Readonly<Record<string, Text>>;
   bind?: Readonly<Record<string, Amount>>;
   /** Marks a Pick the record's Repeat runs (Forest Stream's four discards): `{countdown}` says "n of m", m the Repeat's count read from the record, or fewer when the thing counted `against` (the poison under the characters offered) runs out. */
@@ -114,12 +116,12 @@ export const textsOf = (text: Text | undefined): string[] => (text === undefined
 
 /** Every template of an entry, variants included. */
 export function templatesOf(entry: Ask): string[] {
-  return [...textsOf(entry.note), ...(entry.why == null ? [] : [entry.why]), ...textsOf(entry.title), ...textsOf(entry.label), ...Object.values(entry.labels ?? {}).flatMap(textsOf), ...textsOf(entry.caution?.text)];
+  return [...textsOf(entry.note), ...(entry.why == null ? [] : [entry.why]), ...textsOf(entry.title), ...textsOf(entry.label), ...textsOf(entry.detail), ...Object.values(entry.labels ?? {}).flatMap(textsOf), ...textsOf(entry.caution?.text)];
 }
 
 /** The placeholders of an entry that no value answers: none of `card`, `owner`, `picked`, `host`, `subject`, `ringBearer`, `n` (only where `withN`: a Pick has what its next instruction deals, a Choose has nothing), `pursuitLimit` and its `bind` and `named` names. */
 export function unknownPlaceholders(entry: Ask, withN = true): string[] {
-  const known = new Set(["card", "owner", "x", "picked", "whose", "pickedCost", "discarded", "threat", "eliminated", "host", "subject", "ringBearer", "hero", "pair", "left", "ready", "forced", "dealt", "need", "pursuitLimit", ...(entry.countdown != null ? ["countdown"] : []), ...(withN ? ["n"] : []), ...Object.keys(entry.bind ?? {}), ...(entry.xRows?.less ? [entry.xRows.less.name] : []), ...Object.keys(entry.named ?? {}), ...Object.keys(entry.named ?? {}).flatMap((name) => [`${name}Cost`, `${name}Attack`, `${name}Defense`, `${name}Tied`])]);
+  const known = new Set(["card", "owner", "x", "picked", "whose", "pickedCost", "discarded", "threat", "eliminated", "host", "subject", "attacker", "ringBearer", "hero", "pair", "left", "ready", "forced", "dealt", "need", "pursuitLimit", ...(entry.countdown != null ? ["countdown"] : []), ...(withN ? ["n"] : []), ...Object.keys(entry.bind ?? {}), ...(entry.xRows?.less ? [entry.xRows.less.name] : []), ...Object.keys(entry.named ?? {}), ...Object.keys(entry.named ?? {}).flatMap((name) => [`${name}Cost`, `${name}Attack`, `${name}Defense`, `${name}Tied`])]);
   return [...new Set(templatesOf(entry).flatMap(placeholdersOf))].filter((name) => !known.has(name));
 }
 
@@ -218,6 +220,11 @@ export function askValues(a: AskFacts, entry: Ask): { values: Values; scope: Ret
   if (chosen) Object.assign(values, { picked: a.names.card(chosen), ...pickedValues(a.game, a.ctx, chosen, seat) });
   // The card that triggered the record (Barren Moorland's ally), named only where an entry says it.
   if (templatesOf(entry).some((template) => placeholdersOf(template).includes("subject"))) values.subject = scope.subject ? a.names.card(scope.subject) : "that card";
+  // The enemy whose attack a shadow effect answers, named only where an entry says it (302056:shadow:1).
+  if (templatesOf(entry).some((template) => placeholdersOf(template).includes("attacker"))) {
+    const attacker = a.game.pendingAttack?.enemyId ?? a.game.pendingStrike?.enemyId;
+    values.attacker = attacker ? a.names.card(attacker) : "The attacking enemy";
+  }
   if (templatesOf(entry).some((template) => placeholdersOf(template).includes("ringBearer"))) {
     const bearer = ringBearerId(a.game, a.ctx);
     values.ringBearer = bearer ? a.names.card(bearer) : "The Ring-bearer";
@@ -321,12 +328,13 @@ export function asksChoose(a: AskFacts, table?: AsksTable): { note: string; owne
 }
 
 /** The row of one branch of a Choose, and the warning before it sends, from the entry keyed with the option id, or undefined. */
-export function asksOption(a: AskFacts, optionId: string, table?: AsksTable): { label?: string; caution?: string } | undefined {
+export function asksOption(a: AskFacts, optionId: string, table?: AsksTable): { label?: string; detail?: string; caution?: string } | undefined {
   const hit = found(a, optionId, table);
   if (!hit) return undefined;
   const label = hit.entry.label == null ? undefined : (said(a, hit, hit.entry.label) ?? undefined);
+  const detail = hit.entry.detail == null ? undefined : (said(a, hit, hit.entry.detail) ?? undefined);
   const caution = cautionOf(a, hit);
-  return label === undefined && caution === undefined ? undefined : { ...(label !== undefined ? { label } : {}), ...(caution !== undefined ? { caution } : {}) };
+  return label === undefined && detail === undefined && caution === undefined ? undefined : { ...(label !== undefined ? { label } : {}), ...(detail !== undefined ? { detail } : {}), ...(caution !== undefined ? { caution } : {}) };
 }
 
 /** The Choose a ChooseX opens: one branch for each number, `x<n>`, each setting X. */

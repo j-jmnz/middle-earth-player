@@ -9,7 +9,7 @@ import { CAPTURED_STEEDS, WILD_STEEDS, steedsCard, steedsOn } from "../../../rul
 import { VERDICT_LOSS } from "../../../rules/families/eorl/steeds-verdict.ts";
 
 import type { TableDial } from "../dials.ts";
-import { GATE_NEED, STEEDS_TITLE, capturedWords, fewWildWords, gateLimitWords, gatePreview, gateWords, holderWords, movedWords, noWildWords, placedWords, shoresVictoryWords, steedsDiscWords, steedsLimitWords, steedsLines, steedsPill, verdictLossNote, verdictWinNote, verdictWords, wildWords } from "./steeds-words.ts";
+import { GATE_LABEL, GATE_NEED, STEEDS_TITLE, capturedLead, capturedWords, gateDiscWords, morgahkAttackCaution, steedsLead, fewWildWords, gateLimitWords, gatePreview, gateWords, holderWords, movedWords, noWildWords, placedWords, shoresVictoryWords, steedsDiscWords, steedsLimitWords, steedsLines, steedsPill, verdictLossNote, verdictWinNote, verdictWords, wildWords } from "./steeds-words.ts";
 
 const SCENARIO = "fire-on-the-eastemnet";
 const STAGE_3 = "302070";
@@ -54,42 +54,55 @@ export function steedsDials(game: ScenarioState, nameOf: (code: string) => strin
   const now = counts(game);
   if (!now) return [];
   const { wild, captured } = now;
-  const warning = wild <= 0 ? { level: "critical" as const, words: noWildWords } : wild <= FEW ? { level: "near" as const, words: fewWildWords(wild) } : null;
   const verdict = onStage3B(game) ? verdictWords(wild, captured) : null;
-  const lines = [...steedsLines(wild, captured), ...(warning ? [warning.words] : []), ...(verdict ? [verdict] : [])];
+  // The players lose when Morgahk is destroyed with Wild Steeds not ahead (302070:B:3): the dial warms on stage 3B while that stands, the verdict its words.
+  const loses = verdict != null && wild <= captured;
+  const warning = wild <= 0 ? { level: "critical" as const, words: noWildWords } : wild <= FEW ? { level: "near" as const, words: fewWildWords(wild) } : loses ? { level: "near" as const, words: verdict } : null;
+  // The verdict stands once: as the warning when it is one, else at the panel's foot.
+  const lines = [...steedsLines(wild, captured), ...(warning ? [warning.words] : []), ...(verdict && warning?.words !== verdict ? [verdict] : [])];
   const dials: TableDial[] = [
     {
       id: "steeds",
       testID: "steeds-wild",
       label: "Wild/Capt",
       name: "Steeds on Wild Steeds and on Captured Steeds:",
+      title: STEEDS_TITLE,
       value: wild,
       limit: Math.max(wild + captured, 1),
       word: steedsDiscWords(wild, captured),
       limitWords: steedsLimitWords(wild + captured),
       ...(warning ? { warn: warning } : {}),
       note: `${lines.join(". ")}.`,
-      foot: verdict ?? undefined,
+      ...(verdict ? { foot: verdict } : {}),
       lists: [
-        ...(warning ? [{ heading: "Warning", lines: [warning.words] }] : []),
-        ...holders(game).map((one) => ({ heading: nameOf(one.card.code), lines: [`${one.count} ${one.count === 1 ? "steed" : "steeds"}${WHERE[one.card.zone] ? `, ${WHERE[one.card.zone]}` : ""}`] })),
-        ...(verdict ? [{ heading: nameOf(STAGE_3), lines: [verdict] }] : []),
+        { heading: "Count", lines: [steedsLead(wild, captured)] },
+        ...(warning && warning.words !== verdict ? [{ heading: "Warning", lines: [warning.words] }] : []),
+        ...holders(game).filter((one) => one.card.code !== WILD_STEEDS && one.card.code !== CAPTURED_STEEDS).map((one) => ({ heading: nameOf(one.card.code), lines: [`${one.count} ${one.count === 1 ? "steed" : "steeds"}${WHERE[one.card.zone] ? `, ${WHERE[one.card.zone]}` : ""}`] })),
       ],
       said: `${lines.join(". ")}.`,
     },
   ];
   const stage = stageOf(game);
   if (onStage3B(game) && stage && morgahkIn(game) && cannotLeaveStaging(game, morgahkIn(game)?.id ?? "")) {
-    dials.push({ id: "gate", testID: "steeds-gate", label: "Gate", name: "Progress tokens on the quest stage:", value: stage.progress, limit: GATE_NEED, goal: true, limitWords: gateLimitWords, note: `${gateWords(stage.progress)}.` });
+    dials.push({ id: "gate", testID: "steeds-gate", label: GATE_LABEL, word: gateDiscWords(stage.progress), name: "Progress tokens on the quest stage:", value: stage.progress, limit: GATE_NEED, goal: true, limitWords: gateLimitWords, note: `${gateWords(stage.progress)}.` });
   }
   return dials;
 }
 
-/** The pill on a card that holds steeds ("3 steeds"), or null. Wild Steeds and Captured Steeds wear it too: it is their count. */
+/** The pill on a card that holds steeds ("3 steeds"), or null. Wild Steeds and Captured Steeds wear it too, "0 steeds" included: it is their count. */
 export function steedsMark(game: ScenarioState, cardId: string): ReturnType<typeof steedsPill> | null {
   const card = game.cards[cardId];
-  const count = live(game) && card && inPlay(card.zone) ? steedsOn(game, cardId) : 0;
-  return count > 0 ? steedsPill(count) : null;
+  if (!live(game) || !card || !inPlay(card.zone)) return null;
+  const count = steedsOn(game, cardId);
+  // The two objective cards wear their count at 0 too; Wild Steeds' turns red there, as the Havens Burn pill does when one more card loses (302052:A:2).
+  const objective = card.code === WILD_STEEDS || card.code === CAPTURED_STEEDS;
+  return count > 0 || objective ? steedsPill(count, card.code === WILD_STEEDS && count === 0) : null;
+}
+
+/** The armed line of the Attack button on Morgahk while destroying him loses the game (302070:B:3: Wild Steeds not ahead). Null for any other enemy, stage and game. */
+export function morgahkAttackWarning(game: ScenarioState, enemyId: string): string | null {
+  const now = live(game) && onStage3B(game) && game.cards[enemyId]?.code === MORGAHK ? counts(game) : null;
+  return now && now.wild <= now.captured ? morgahkAttackCaution : null;
 }
 
 /** The line of a preview: what a holder does with its steeds, the two objective cards' counts, Shores of Anduin in the victory display and Morgahk's gate. Null for any other card and game. */
@@ -156,7 +169,7 @@ function captureLines(lost: Delta[], gained: Delta[], wild: string | null, captu
   if (wildLoss) wildLoss.n -= takes.reduce((sum, one) => sum + one.n, 0);
   const capturedGain = gained.find((one) => one.id === captured);
   if (capturedGain) capturedGain.n = 0;
-  return [...gross.map((one) => movedWords(one.n, nameOf(one.id), nameOf(captured ?? ""))), ...takes.map((one) => movedWords(one.n, nameOf(wild ?? ""), nameOf(one.id)))];
+  return [...gross.map((one) => capturedLead(nameOf(one.id))), ...gross.map((one) => movedWords(one.n, nameOf(one.id), nameOf(captured ?? ""))), ...takes.map((one) => movedWords(one.n, nameOf(wild ?? ""), nameOf(one.id)))];
 }
 
 /**

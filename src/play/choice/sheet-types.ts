@@ -102,6 +102,8 @@ export type MultiSheet = {
   fortitude?: CommitCheck;
   // A Hide X test (X above 0) or an Escape test: the confirm of no one committed arms, naming the failure that makes certain (table-choice.ts).
   emptyCaution?: string;
+  // The armed line of an attack that can lose the game (Morgahk destroyed with Wild Steeds not ahead): the confirm arms on a first tap with a character picked.
+  caution?: string;
 };
 
 export type DistributePurpose =

@@ -16,6 +16,8 @@ export type TableDial = {
   // The name the dial's caption shows when the label is too long for it (`captionOf`, play/chrome/top-bar-layout.ts): a few letters, the same word the label says.
   short?: string;
   name: string;
+  // The title of the dial's panel when the name (a sentence ending in a colon) is not one: absent, the name without its colon.
+  title?: string;
   value: number;
   limit?: number;
   filled?: number;
