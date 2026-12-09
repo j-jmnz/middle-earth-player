@@ -30,7 +30,7 @@ export const EACH_PLAYER = (instructions: readonly Instruction[]): Instruction =
 export const FIRST_PLAYER = { kind: "firstPlayer" } as const satisfies Condition;
 export const NOT_FIRST_PLAYER = { kind: "firstPlayer", is: false } as const satisfies Condition;
 export const ACT_AS_FIRST: Instruction = { verb: "ActAs", who: "firstPlayer" };
-export const TABLE_FLAG = (stat: "claimsSteeds" | "capturesLeavers" | "morgahkDown"): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", target: "table" });
+export const TABLE_FLAG = (stat: "claimsSteeds" | "capturesLeavers" | "capturesLocations" | "morgahkDown"): Instruction => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", target: "table" });
 
 /** "Discard cards from the encounter deck until an enemy is discarded. Add that card to the staging area" for each player but the first (the first player adds a set-aside enemy instead). */
 export const OTHERS_FROM_DISCARD: Instruction[] = [

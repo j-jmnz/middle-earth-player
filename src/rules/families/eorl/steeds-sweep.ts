@@ -14,11 +14,14 @@ import { CAPTURED_STEEDS, WILD_STEEDS, moveSteeds, noteCard, setSteeds, steedsCa
 function orphans(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   let next = state;
   const wild = steedsCard(state, WILD_STEEDS);
-  const captured = flagged(state, "table", "capturesLeavers") ? steedsCard(state, CAPTURED_STEEDS) : null;
+  const captured = steedsCard(state, CAPTURED_STEEDS);
+  // An enemy is read by 302053:A:1, a location by 302053:A:2: each line is a table flag of its own.
+  const takes = (type: string): boolean => flagged(state, "table", type === "enemy" ? "capturesLeavers" : "capturesLocations");
   for (const modifier of state.modifiers) {
     const holder = modifier.stat === "steeds" ? state.cards[modifier.instanceId] : undefined;
     if (!holder || inPlay(holder.zone)) continue;
-    const to = printedOf(ctx.cards, holder.code).type === "quest" ? wild : captured;
+    const type = printedOf(ctx.cards, holder.code).type;
+    const to = type === "quest" ? wild : takes(type) ? captured : null;
     if (to != null) next = moveSteeds(next, holder.id, to, steedsOn(next, holder.id));
   }
   return next;

@@ -60,10 +60,10 @@ export function enemiesInPlay(state: ScenarioState, cards: ReadonlyMap<string, P
 
 /**
  * The one shared call of core/destroy.ts: a location explored or an enemy defeated (destroyed by damage) sends its steeds to Wild Steeds as it leaves, while it still holds them (alep.steeds: "when"). Any other way to leave play is the settle sweep's (to Captured Steeds). The same
- * object comes back at the first check in a game whose table holds no `capturesLeavers` (the constant of Captured Steeds).
+ * object comes back at the first check in a game whose table holds neither `capturesLeavers` nor `capturesLocations` (the two constants of Captured Steeds).
  */
 export function steedsToWild(state: ScenarioState, id: string, explored: boolean, byDamage: boolean): ScenarioState {
-  if (!(explored || byDamage) || !flagged(state, "table", "capturesLeavers")) return state;
+  if (!(explored || byDamage) || !flagged(state, "table", explored ? "capturesLocations" : "capturesLeavers")) return state;
   const held = steedsOn(state, id);
   const wild = held > 0 ? steedsCard(state, WILD_STEEDS) : null;
   return wild == null ? state : moveSteeds(state, id, wild, held);

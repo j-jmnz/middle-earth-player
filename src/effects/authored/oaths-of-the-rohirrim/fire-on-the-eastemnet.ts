@@ -33,9 +33,9 @@ const OBJECTIVES: readonly Effect[] = [
   { id: "302052:forced:1", cardCode: WILD_STEEDS, lines: ["302052:A:1"], timing: "forced", trigger: "addedToStaging", subject: ANY_ENEMY, instructions: [ENTERING_STEED] },
   { id: "302052:forced:2", cardCode: WILD_STEEDS, lines: ["302052:A:1"], timing: "forced", trigger: "engaged", subject: ANY_ENEMY, condition: { kind: "matches", card: "subject", pick: { ...ANY_ENEMY, awaitsSteed: true } }, instructions: [ENTERING_STEED] },
   { id: "302052:triggered:1", cardCode: WILD_STEEDS, lines: ["302052:A:2"], timing: "triggered", trigger: "endOfRound", instructions: [{ verb: "LoseGame", reason: "No steeds ran free", when: { kind: "less", left: { steeds: "wild" }, right: 1 } }] },
-  // 302053 Captured Steeds. A:1 and A:2: a card that leaves play other than defeated or explored sends its steeds here (the table flag `capturesLeavers`, read by the settle sweep and by the call in core/destroy.ts).
+  // 302053 Captured Steeds. A:1 an enemy and A:2 a location that leaves play other than defeated or explored sends its steeds here (the table flags `capturesLeavers` and `capturesLocations`, read by the settle sweep and by the call in core/destroy.ts).
   { id: "302053:constant:1", cardCode: CAPTURED_STEEDS, lines: ["302053:A:1"], timing: "constant", instructions: [TABLE_FLAG("capturesLeavers")] },
-  { id: "302053:constant:2", cardCode: CAPTURED_STEEDS, lines: ["302053:A:2"], timing: "constant", instructions: [TABLE_FLAG("capturesLeavers")] },
+  { id: "302053:constant:2", cardCode: CAPTURED_STEEDS, lines: ["302053:A:2"], timing: "constant", instructions: [TABLE_FLAG("capturesLocations")] },
 ];
 
 const ENEMIES: readonly Effect[] = [
@@ -85,7 +85,7 @@ const LOCATIONS: readonly Effect[] = [
       { verb: "Choose", who: "actor", options: [{ id: "cancel", instructions: [{ verb: "RaiseThreat", amount: 2, who: "actor" }] }, { id: "capture", instructions: [{ verb: "MoveSteeds", from: "self", to: "captured" }] }] },
     ],
   },
-  { id: "302062:shadow:1", cardCode: "302062", lines: ["302062:A:3"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "CaptureSteeds", of: "attacker", when: { kind: "x", min: 1 } }] }] },
+  { id: "302062:shadow:1", cardCode: "302062", lines: ["302062:A:3"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "CaptureSteeds", when: { kind: "x", min: 1 } }] }] },
   // 302063 Hidden Orc Camp. A:2 +1 Threat for each steed on it. A:3 at the end of the combat phase a steed moves from a non-Camp location (the first player chooses) to it. A:4 Travel: each player exhausts a character they control.
   { id: "302063:constant:1", cardCode: "302063", lines: ["302063:A:2"], timing: "constant", instructions: [SELF_THREAT] },
   { id: "302063:forced:1", cardCode: "302063", lines: ["302063:A:3"], timing: "forced", trigger: "endOfPhase", condition: END_OF_COMBAT, instructions: [ACT_AS_FIRST, { verb: "Pick", pick: CAMPS_FREE }, { verb: "MoveSteeds", from: "picked", to: "self" }] },

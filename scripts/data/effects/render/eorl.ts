@@ -49,8 +49,9 @@ export const EORL_TEMPLATES: Templates = {
     text: `${i.all === true ? "every steed" : i.amount == null ? "1 steed" : `${amt(i.amount, ctx)} steed(s)`} moves from ${STEED_HOLDER[str(i.from)] ?? str(i.from)} to ${i.to === "eachEnemy" ? "each enemy in play, staged or engaged, the oldest first, 1 steed each while the source holds any (when it holds fewer steeds than there are enemies, the first player chooses which enemy is next, one at a time)" : (STEED_HOLDER[str(i.to)] ?? str(i.to))}; as many move as the source holds, none is no failure, an enemy that gets one has its own (the settle sweep gives it no other); a steed on a card is no resource`,
     read: ["from", "to", "amount", "all"],
   }),
-  CaptureSteeds: (i) => ({
-    text: `${i.each === "enemyInPlay" ? "each enemy in play" : i.each === "enemyInStaging" ? "each enemy in the staging area" : cardRef(i.of ?? "self")} captures its steeds: all its steeds move to Captured Steeds, then 1 steed moves from Wild Steeds to it (none when Wild Steeds holds none)${i.each == null ? "" : "; the oldest enemy goes first, and when Wild Steeds holds fewer steeds than there are enemies the first player chooses which enemy is next, one at a time"}`,
+  // Where the attack in progress ends (AfterAttack) the source is the attacking enemy, so "this card" there is that enemy.
+  CaptureSteeds: (i, ctx) => ({
+    text: `${i.each === "enemyInPlay" ? "each enemy in play" : i.each === "enemyInStaging" ? "each enemy in the staging area" : i.of == null && ctx.attacker === true ? "the attacking enemy" : cardRef(i.of ?? "self")} captures its steeds: all its steeds move to Captured Steeds, then 1 steed moves from Wild Steeds to it (none when Wild Steeds holds none)${i.each == null ? "" : "; the oldest enemy goes first, and when Wild Steeds holds fewer steeds than there are enemies the first player chooses which enemy is next, one at a time"}`,
     read: ["of", "each"],
   }),
   ResolveLooter: () => ({ text: "the Looter keyword resolves: a random card from the engaged player's hand and the top cards of their deck go into the enemy's loot pile", read: [] }),
