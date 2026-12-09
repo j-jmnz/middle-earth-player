@@ -1,6 +1,7 @@
 // Amount shapes only one family or box reads (src/catalog/effect-schema-amount.ts; each says where the engine reads it): the captured counts, the excess damage, the island and Stormcaller values and the recorded count.
 import { str, type Obj } from "../kit.ts";
 import { cardRef } from "../amounts.ts";
+import { cavesAmountText } from "../caves.ts";
 import { lootAmountText, steedsAmountText } from "../eorl.ts";
 
 type Made = { text: string; read: string[] };
@@ -15,6 +16,8 @@ const CAPTURED: Readonly<Record<string, string>> = {
 /** The value of an amount expression that only a family reads, or null when the expression is none of them. */
 export function familyAmount(expr: Obj): Made | null {
   if (expr.loot != null && typeof expr.loot === "object") return { text: lootAmountText(expr), read: ["loot"] };
+  const caves = cavesAmountText(expr);
+  if (caves != null) return { text: caves, read: [Object.keys(expr)[0] ?? ""] };
   if (expr.frostbite === true) return { text: "the Frostbite value printed on the main quest stage in play (0 when it has none)", read: ["frostbite"] };
   if (typeof expr.steeds === "string") return { text: steedsAmountText(expr.steeds), read: ["steeds"] };
   if (typeof expr.captured === "string") return { text: CAPTURED[expr.captured] ?? str(expr.captured), read: ["captured"] };

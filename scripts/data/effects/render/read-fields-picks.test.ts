@@ -61,6 +61,7 @@ describe("effects render read fields, picks", () => {
     maxHitPointsLeft: 2,
     looked: true,
     nextToSource: true,
+    atCave: true,
     lowestAttack: true,
     lowestThreat: true,
     highestCost: true,

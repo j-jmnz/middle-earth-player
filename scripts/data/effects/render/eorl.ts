@@ -49,7 +49,7 @@ export const EORL_TEMPLATES: Templates = {
   LimitHandPlays: (i) => ({ text: `the acting player cannot play ${(Array.isArray(i.cardTypes) ? i.cardTypes : []).map(str).join(" or ")} cards from their hand while the hand holds more than ${str(i.max)} cards, the card being played counted; a card put into play by an effect, or played from the discard pile, is not barred`, read: ["cardTypes", "max"] }),
   ShiftInDiscard: (i) => ({ text: `this card moves ${Number(i.steps) > 0 ? "up" : "down"} ${Math.abs(Number(i.steps))} card(s) in its owner's discard pile, past the cards between (the top is the last card put there); nothing moves when the place is beyond the top or the bottom`, read: ["steps"] }),
   PlayFromDiscard: (i) => ({ text: `this card may be played from its owner's discard pile${i.only === true ? ", and from nowhere else" : ""}${i.oncePerRound === true ? ", once each round for each copy (a play from the hand is not counted)" : ""}`, read: ["only", "oncePerRound"] }),
-  ExhaustCharacters: (i, ctx) => ({ text: `the acting player exhausts ${amt(i.amount, ctx)} ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready). Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included`, read: ["amount"] }),
+  ExhaustCharacters: (i, ctx) => ({ text: `the acting player exhausts ${amt(i.amount, ctx)} ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)${typeof i.amount === "object" && i.amount != null && (i.amount as Obj).frostbite === true ? ". Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included" : ""}`, read: ["amount"] }),
   AddTimeCounters: (i, ctx) => ({ text: `${i.amount == null ? "the printed Time X number of" : amt(i.amount, ctx)} time counter(s) go on the card in play with the code ${str(i.code)} (an objective that is added, never revealed, so the keyword put none on it)`, read: ["code", "amount"] }),
   AttachFoundToQuest: (i) => ({ text: `the first player searches the encounter deck, the encounter discard pile and the victory display, in that order, for a copy of ${str(i.title)} and attaches the first found to the main quest faceup, not revealed (nothing when none is found)`, read: ["title"] }),
   PlaceSnowbankProgress: (i, ctx) => ({ text: `the acting player chooses the copy of Snowbank in the staging area that takes ${amt(i.amount, ctx)} progress${i.damage === true ? " (the damage the Escort would take); the progress goes whole on that copy and what exceeds its quest points is lost" : ""}`, read: ["amount", "damage"] }),
@@ -89,8 +89,8 @@ export const EORL_TEMPLATES: Templates = {
     read: ["effect", "type", "not", "amount", "until"],
   }),
   EngageDiscardedAndAttack: (i) => ({
-    text: `${i.enemy == null ? "the topmost enemy in the encounter discard pile (the one discarded last; nothing happens with no enemy there)" : `the enemy ${str(i.enemy)} (the one that engaged already, when this effect resumes after the attack in progress)`} engages the acting player and makes an immediate attack against them${i.defender === "highestWillpower" ? ", and the defending player must declare as defender a ready character they control with the highest Willpower among those that can, if able (a character with less Willpower is not a legal defender while one can defend)" : ""}`,
-    read: ["defender", "enemy"],
+    text: `${i.enemy == null ? "the topmost enemy in the encounter discard pile (the one discarded last; nothing happens with no enemy there)" : `the enemy ${str(i.enemy)} (the one that engaged already, when this effect resumes after the attack in progress)`}${i.noAttack === true ? " engages the acting player (no attack is made)" : " engages the acting player and makes an immediate attack against them"}${i.defender === "highestWillpower" ? ", and the defending player must declare as defender a ready character they control with the highest Willpower among those that can, if able (a character with less Willpower is not a legal defender while one can defend)" : ""}`,
+    read: ["defender", "enemy", "noAttack"],
   }),
   CheckSubjectEngagement: () => ({ text: "the enemy the event is about, if it is in the staging area, makes engagement checks: each player in turn from the first, the first whose threat reaches its engagement cost engages it (a table that bars engagement checks bars this one); the record's condition is read when the enemy is added, at the event, not when this step resolves", read: [] }),
 };
@@ -110,7 +110,7 @@ export const EORL_SAMPLES: Samples = {
   CheckSubjectEngagement: [{ verb: "CheckSubjectEngagement" }],
   VictoryLimit: [{ verb: "VictoryLimit", copies: 3 }],
   WatchReveals: [{ verb: "WatchReveals", effect: "discard", type: "location", not: true, until: "endOfPhase" }, { verb: "WatchReveals", effect: "damage", amount: 2, until: "endOfRound" }],
-  EngageDiscardedAndAttack: [{ verb: "EngageDiscardedAndAttack", defender: "highestWillpower" }, { verb: "EngageDiscardedAndAttack", enemy: "id" }],
+  EngageDiscardedAndAttack: [{ verb: "EngageDiscardedAndAttack", defender: "highestWillpower" }, { verb: "EngageDiscardedAndAttack", enemy: "id" }, { verb: "EngageDiscardedAndAttack", noAttack: true }],
   TakeAllyFromCollection: [{ verb: "TakeAllyFromCollection", trait: "Creature" }, { verb: "TakeAllyFromCollection", trait: "Creature", reduceCost: 2 }],
   GrantNextSecrecy: [{ verb: "GrantNextSecrecy", amount: 1 }],
   TravelAsSecond: [{ verb: "TravelAsSecond" }],
