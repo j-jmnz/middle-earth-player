@@ -16,7 +16,7 @@ Every agent that works on a GitHub issue follows these, in this order (user inst
 
 ## Triage comment
 
-- Right after the label, comment with what the report is (the screen or the rule, and the kind of fault), the cause when it is already clear, else what will be checked, and the work branch, named for the task (`.claude/rules/agent-standards.md`).
+- Right after the label, comment with what the report is (the screen or the rule, and the kind of fault), the cause when it is already clear, else what will be checked, the sources read so far and those still to read (Sources of the decision), and the work branch, named for the task (`.claude/rules/agent-standards.md`).
 - When the report does not say enough to find the fault and the code does not settle it, the comment says what is missing, and the agent tells the user. It does not guess a fix. A rules reading that `data/` does not settle is an open point (`.claude/rules/authority.md`, Open points), not a question for the reporter.
 
 ## Find the cause
@@ -24,6 +24,15 @@ Every agent that works on a GitHub issue follows these, in this order (user inst
 - Reproduce the fault before the fix: `pnpm browser shot` or `pnpm browser run` for a screen, `pnpm game show` for a rule or a card, or a test that fails. When the web build cannot show it (a phone-only fault), find the cause in the code and say in the comment and the pull request that no phone checked it.
 - For a rule or a card, read the designer rulings that name each card the fix touches before the cause comment: `pnpm effects render <codes> --rulings`, or `pnpm data query "select id, date, text from rulings where code = '<code>'"`. Read each item whole, question and answer: the reading is what the full answer says, not its first sentence. The cause comment cites the item, or says that no ruling names the card. An item the fix reads gets its row in the rulings ledger (`docs/agents/card-audit.md`, Rulings ledger). A ruling that names no card is found by its words (`where text like '%<words>%'`); the text is a cache, so run `pnpm data sync rulings` when the query warns that it has none.
 - The fix comes with a test that fails without it, where a test can hold it (`.github/PULL_REQUEST_TEMPLATE.md`, Checks).
+
+## Sources of the decision
+
+Every decision on an issue names the sources it rests on: that it is a fault or not, the reading taken, the fix (user instruction, 2026-12-09).
+
+- Find them before the cause comment. Read `data/` first: the printed line (`143071:B:1`), the rule ids (`pnpm data query`), the rulings (Find the cause). When `data/` does not settle the point, research it online in the order `.claude/rules/authority.md` (Open points) gives. Open and read each page; a search result is not a source.
+- The cause comment ends with a Sources list. Each entry has the source's name, its link and the words that support the decision, quoted short. A card line or a rule id in `data/` links its public copy (the card's Hall of Beorn page, the rules PDF in `data/sources.json`). Write each URL as `<https://…>`, so Discord shows no preview card.
+- The list says which source settles the point. When none does, it says so, names what was searched with no result, and calls the reading an agent recommendation.
+- The same sources go in the pull request (Rules and sources) and, for a reading, in the scenario's file with its `researched` or `recommended` mark.
 
 ## Progress comments
 
@@ -42,4 +51,4 @@ Every agent that works on a GitHub issue follows these, in this order (user inst
 
 - The commit and the pull request name the issue as `Settles #<n>` when the branch finishes it and `Refs #<n>` when it does only part, each on its own line under What and why, never after a GitHub closing keyword (`Closes`, `Fixes`, `Resolves`); `pnpm commit:check` refuses those. The issue stays open at the merge: the release that ships it comments on it and closes a `Settles` issue (user instruction, 2026-11-20; `docs/releasing.md`, Issue comments). Do not close it by hand.
 - Before the pull request opens, look through the open issues for others the work settles or refers to, and treat each as above: its labels, a `Settles` or `Refs` line, and a comment with a link to the pull request and one line on what it changes. A task with no related issue says so in its report and adds no issue line (user instruction, 2026-11-19).
-- The report to the user names the issue, the label, the comments posted, the pull request and the checks, and says what no check could show.
+- The report to the user names the issue, the label, the comments posted, the sources of the decision, the pull request and the checks, and says what no check could show.
