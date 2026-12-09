@@ -85,7 +85,7 @@ Four tiers by how long a feat takes, and one family for Nightmare. The time word
 | `a-light-in-dark-places` | A Light in Dark Places | Win a scenario. |
 | `gathering-of-the-company` | Gathering of the Company | Win with a deck you built, imported or changed. |
 | `lone-wanderer` | Lone Wanderer | Quest successfully with one character committed. |
-| `stand-together` | Stand Together | Defend an attack against one player with a character of the other player. |
+| `stand-together` | Stand Together | Defend an attack against each player with the same character in one combat phase. |
 | `the-tale-begins` | The Tale Begins | Win the first scenario of a campaign. |
 | `onward` | Onward | Quest successfully by 10 or more. |
 | `together-we-strike` | Together We Strike | Destroy an enemy with one attack by three or more characters. |
