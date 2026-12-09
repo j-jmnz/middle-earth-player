@@ -1,6 +1,6 @@
 import type { Effect, PickSpec } from "../../../catalog/boundary.ts";
 
-// Records for the player cards of A Long-extended Party's The Glittering Caves (304101 to 304110), fan-made: the lines no template reads (data/cards/TGC.json). The readings are in docs/brief.md, The Glittering Caves player card readings.
+// Records for the player cards of A Long-extended Party's The Glittering Caves (304101 to 304110), fan-made: the lines no template reads (data/cards/TGC.json). The readings are in (docs/brief.md, The Glittering Caves player card readings).
 // Devoted (304103, 304104, 304106) is the keyword; 304108:A:2 and 304109:A:1-2 are the generated records.
 
 // The top card of the controller's discard pile has this printed type (Gaeronel: "While there is a top card of your discard pile, ... if it is an event").
