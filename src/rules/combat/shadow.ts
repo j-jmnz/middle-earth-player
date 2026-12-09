@@ -107,11 +107,8 @@ function resolveShadowCard(state: ScenarioState, shadowId: string, seat: number,
   return resolved;
 }
 
-// A shadow card goes to the encounter discard pile: the cancel of its shadow effect (`shadowCanceled`, Helm Hammerhand 304112:B:2) lapses as it leaves the shadow zone, so a later deal of the same card resolves it.
-function discardShadowCard(state: ScenarioState, id: string): ScenarioState {
-  const moved = moveCard(state, id, { zone: "encounterDiscard" });
-  return moved.modifiers.some((modifier) => modifier.stat === "shadowCanceled" && modifier.instanceId === id) ? { ...moved, modifiers: moved.modifiers.filter((modifier) => modifier.stat !== "shadowCanceled" || modifier.instanceId !== id) } : moved;
-}
+// A shadow card goes to the encounter discard pile; the cancel of its shadow effect (`shadowCanceled`, Helm Hammerhand 304112:B:2) lapses as it leaves the shadow zone (moveCard), so a later deal of the same card resolves it.
+const discardShadowCard = (state: ScenarioState, id: string): ScenarioState => moveCard(state, id, { zone: "encounterDiscard" });
 
 // The shadow cards an enemy was dealt for an earlier attack, discarded before it makes another (faq.additional-attacks).
 export function discardShadowOf(state: ScenarioState, enemyId: string): ScenarioState {

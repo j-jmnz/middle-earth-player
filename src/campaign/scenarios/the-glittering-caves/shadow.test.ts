@@ -2,8 +2,8 @@
 import { describe, expect } from "vitest";
 
 import { EFFECTS } from "../../../effects/index.ts";
-import { discardShadowOf } from "../../../rules/combat/shadow.ts";
-import { shadowCards } from "../../../rules/core/zones.ts";
+import { cardHasShadowEffect, discardShadowOf } from "../../../rules/combat/shadow.ts";
+import { moveCard, shadowCards } from "../../../rules/core/zones.ts";
 import { flagged } from "../../../rules/core/state.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { runInstruction } from "../../../rules/interpret/interpret.ts";
@@ -54,6 +54,15 @@ describe("Helm Hammerhand's Stalking side B", () => {
     const discarded = discardShadowOf(dealt, helm);
     expect(discarded.cards[idOf(discarded, "300033")]?.zone).toBe("encounterDiscard");
     expect(flagged(discarded, idOf(discarded, "300033"), "shadowCanceled")).toBe(false);
+    // Dealt again, from the encounter discard pile back to a shadow zone (a reshuffled deck), the card's shadow effect resolves.
+    const redealt = moveCard(discarded, idOf(discarded, "300033"), { zone: "shadow", enemyId: helm });
+    // The Chieftain prints no shadow effect, so a stand-in record gives it one: the flag alone decided whether it resolved.
+    const withEffect = { ...done.table.ctx, effects: [...done.table.ctx.effects, { id: "300033:shadow:1", cardCode: "300033", lines: [], timing: "shadow", instructions: [] } as never] };
+    expect(cardHasShadowEffect(dealt, idOf(dealt, "300033"), withEffect)).toBe(false);
+    expect(cardHasShadowEffect(redealt, idOf(redealt, "300033"), withEffect)).toBe(true);
+    // Any way out of the shadow zone ends it, the DiscardShadow verb's plain move included.
+    const other = moveCard(dealt, idOf(dealt, "300033"), { zone: "encounterDiscard" });
+    expect(flagged(other, idOf(other, "300033"), "shadowCanceled")).toBe(false);
   });
 });
 
