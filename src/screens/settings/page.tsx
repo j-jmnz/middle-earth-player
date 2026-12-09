@@ -12,6 +12,7 @@ import type { TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
 import { AboutPage } from "./about";
 import { FanMadeStoragePage } from "./fan-made-storage";
+import { ScrollToEnd } from "./saves-scroll";
 
 export function CategoryPage({
   id,
@@ -39,7 +40,7 @@ export function CategoryPage({
           {category.note}
         </Label>
       ) : null}
-      {id === "saves" ? saves : <SettingRows rows={rowsFor(category.rows, SETTINGS_PLATFORM)} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />}
+      {id === "saves" ? <ScrollToEnd.Provider value={() => scrollRef.current?.scrollToEnd({ animated: false })}>{saves}</ScrollToEnd.Provider> : <SettingRows rows={rowsFor(category.rows, SETTINGS_PLATFORM)} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />}
     </View>
   );
 }
