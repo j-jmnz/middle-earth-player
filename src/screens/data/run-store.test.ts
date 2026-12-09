@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import migrations from "../../../drizzle/migrations";
 import { emptyLog } from "../../campaign/log";
 import { newSave } from "../../campaign/save";
-import { PLAY_FACTS_VERSION, type PlayFacts } from "../../campaign/play-facts";
+import { PLAY_FACTS_VERSION, type PlayFacts } from "../../campaign/run-facts/play-facts";
 import type { RunRecord } from "../../campaign/runs";
 import type { StandaloneGame } from "../../campaign/standalone";
 import { createSave, deleteSave, writeSave } from "./campaign-store";

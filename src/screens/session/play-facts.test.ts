@@ -4,8 +4,8 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import migrations from "../../../drizzle/migrations";
-import { PLAY_FACTS_VERSION, type PlayFacts } from "../../campaign/play-facts";
-import type { FactsJob } from "../../campaign/play-facts-job";
+import { PLAY_FACTS_VERSION, type PlayFacts } from "../../campaign/run-facts/play-facts";
+import type { FactsJob } from "../../campaign/run-facts/play-facts-job";
 import type { RunRecord } from "../../campaign/runs";
 import { factsOfRun, forgetFacts } from "../data/run-facts";
 import { flushRuns, pendingRuns } from "../data/pending-runs";

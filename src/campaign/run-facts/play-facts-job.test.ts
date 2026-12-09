@@ -2,9 +2,9 @@
 // game the reducer now refuses or one that was rebased, and the game's own states untouched.
 import { describe, expect, it } from "vitest";
 
-import { tableFromLayout } from "../../test/harness/layout.ts";
-import { idsOf } from "../../test/harness/scene-kit.ts";
-import type { PlayerIntent } from "../rules/engine/reduce.ts";
+import { tableFromLayout } from "../../../test/harness/layout.ts";
+import { idsOf } from "../../../test/harness/scene-kit.ts";
+import type { PlayerIntent } from "../../rules/engine/reduce.ts";
 import { factsJob, factsJobOf } from "./play-facts-job.ts";
 
 const PATROL = "01097";

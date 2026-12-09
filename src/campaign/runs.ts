@@ -9,8 +9,8 @@ import type { PrintedCard } from "../rules/core/printed.ts";
 import type { ScenarioState } from "../rules/core/state.ts";
 
 import type { CampaignLog } from "./log.ts";
-import type { PlayFacts } from "./play-facts.ts";
-import type { RunSetup } from "./run-setup.ts";
+import type { PlayFacts } from "./run-facts/play-facts.ts";
+import type { RunSetup } from "./run-facts/run-setup.ts";
 import { completedRounds, scoreOf } from "./score.ts";
 import type { StandaloneResult } from "./standalone.ts";
 
@@ -51,9 +51,9 @@ export type RunRecord = {
   backfilled: boolean;
   // The game was rebased onto a checkpoint at some point (ActiveScenario.from): it was finished across an update that changed the rules. History marks it.
   rebased: boolean;
-  // How the game was set up (src/campaign/run-setup.ts): null on a run written before it, and a feat that needs it is not given for such a run.
+  // How the game was set up (src/campaign/run-facts/run-setup.ts): null on a run written before it, and a feat that needs it is not given for such a run.
   setup: RunSetup | null;
-  // What happened in the game (src/campaign/play-facts.ts), written after the Resolution's first paint (run-facts.ts): null on a run written before it, on a run whose game would not replay, and until the fold has run.
+  // What happened in the game (src/campaign/run-facts/play-facts.ts), written after the Resolution's first paint (run-facts.ts): null on a run written before it, on a run whose game would not replay, and until the fold has run.
   play: PlayFacts | null;
 };
 

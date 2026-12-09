@@ -3,9 +3,9 @@
 // pre-built deck unchanged and the products its player cards come from. Read from the dealt loadout, never from a save's later decks; nothing is typed. Pure.
 import { z } from "zod";
 
-import { DIFFICULTIES, type Difficulty } from "../catalog/scenario-data.ts";
+import { DIFFICULTIES, type Difficulty } from "../../catalog/scenario-data.ts";
 
-import { MODE_CARDS, type ModeCard } from "./xp.ts";
+import { MODE_CARDS, type ModeCard } from "../xp.ts";
 
 // One seat's deck as the run keeps it.
 // - `deckId`: the saved deck the seat dealt (null for a deck that was not saved).

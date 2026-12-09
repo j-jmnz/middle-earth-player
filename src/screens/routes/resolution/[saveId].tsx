@@ -10,7 +10,7 @@ import { useStore } from "zustand";
 
 import { gameReport } from "../../../campaign/report";
 import { consequenceSentence, gameIsOn, replayedSentence, resolutionView, settledCodes, settledSentence, type ResolutionTile } from "../../../campaign/resolution-view";
-import { factsJobOf } from "../../../campaign/play-facts-job";
+import { factsJobOf } from "../../../campaign/run-facts/play-facts-job";
 import { contextOf, finish, isWon, startOfSave } from "../../../campaign/session";
 import { scoreParts, scoreTotal } from "../../../campaign/score";
 import { ActionBar, BodyText, Label, StatTile, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, Section, TextButton, TwoPane } from "../../kit/chrome";

@@ -133,9 +133,9 @@ export const runs = sqliteTable("runs", {
   backfilled: integer("backfilled", { mode: "boolean" }).notNull().default(false),
   // The game was rebased onto a checkpoint at some point: it was finished across an update that changed the rules (History marks it).
   rebased: integer("rebased", { mode: "boolean" }).notNull().default(false),
-  // How the game was set up (src/campaign/run-setup.ts: the difficulty, the mode card, each seat's deck) as JSON: null on a run written before 0013.
+  // How the game was set up (src/campaign/run-facts/run-setup.ts: the difficulty, the mode card, each seat's deck) as JSON: null on a run written before 0013.
   setup: text("setup", { mode: "json" }).$type<StoredJson | null>(),
-  // What happened in the game (src/campaign/play-facts.ts) as one JSON value: null on a run written before 0013, and until the fold over the finished game's replay has run (run-facts.ts).
+  // What happened in the game (src/campaign/run-facts/play-facts.ts) as one JSON value: null on a run written before 0013, and until the fold over the finished game's replay has run (run-facts.ts).
   play: text("play", { mode: "json" }).$type<StoredJson | null>(),
 });
 

@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent } from "react";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import type { FactsJob } from "../../campaign/play-facts-job";
+import type { FactsJob } from "../../campaign/run-facts/play-facts-job";
 import { startPlayFacts } from "./play-facts";
 
 export type FactsPlan = { runId: string; job: () => FactsJob | null };

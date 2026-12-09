@@ -1,8 +1,8 @@
 import { asc, eq, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import { readPlayFacts } from "../../campaign/play-facts";
-import { readRunSetup } from "../../campaign/run-setup";
+import { readPlayFacts } from "../../campaign/run-facts/play-facts";
+import { readRunSetup } from "../../campaign/run-facts/run-setup";
 import { backfillRuns, type KnownGame, type KnownSave, type RunRecord } from "../../campaign/runs";
 import { parseLog, parseSeatCount } from "../../campaign/save";
 import { parseStandaloneLoadout, parseStandaloneResult } from "../../campaign/standalone";

@@ -5,11 +5,11 @@
 // enemy's kill is its `destroy` step, a defence is an enemy `strike` that is not undefended. Pure.
 import { z } from "zod";
 
-import type { EngineStep } from "../rules/core/intents.ts";
-import { isCharacterType, isLocationCard, printedOf, type PrintedCard } from "../rules/core/printed.ts";
-import type { CardInstance, ScenarioState } from "../rules/core/state.ts";
+import type { EngineStep } from "../../rules/core/intents.ts";
+import { isCharacterType, isLocationCard, printedOf, type PrintedCard } from "../../rules/core/printed.ts";
+import type { CardInstance, ScenarioState } from "../../rules/core/state.ts";
 
-import type { ReplayObserver } from "./replay.ts";
+import type { ReplayObserver } from "../replay.ts";
 
 // The version of the shape below: a stored fact set of another version is read as none.
 export const PLAY_FACTS_VERSION = 1;

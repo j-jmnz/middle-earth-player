@@ -12,7 +12,7 @@ import { newSave, type Save } from "../../campaign/save";
 import type { World as CampaignWorld } from "../../campaign/world";
 import type { StandaloneGame } from "../../campaign/standalone";
 import { writeSave } from "./campaign-store";
-import { PLAY_FACTS_VERSION, type PlayFacts } from "../../campaign/play-facts";
+import { PLAY_FACTS_VERSION, type PlayFacts } from "../../campaign/run-facts/play-facts";
 import { rememberFacts } from "./run-facts";
 import { listRuns } from "./run-store";
 import { recordCampaignRun, recordStandaloneRun } from "./run-writers";

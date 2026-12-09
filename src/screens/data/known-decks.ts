@@ -1,7 +1,7 @@
-// The decks a product prints ready to play, for the run's "pre-built deck unchanged" fact (src/campaign/run-setup.ts): the pre-built decks of data/decks/prebuilt.json
+// The decks a product prints ready to play, for the run's "pre-built deck unchanged" fact (src/campaign/run-facts/run-setup.ts): the pre-built decks of data/decks/prebuilt.json
 // and the two starter decks the campaign card prints (src/screens/deck/starter-decks.ts). Parsed on the first call, then kept.
 import prebuiltJson from "../../../data/decks/prebuilt.json";
-import type { KnownDeck } from "../../campaign/run-setup";
+import type { KnownDeck } from "../../campaign/run-facts/run-setup";
 import { prebuiltDecksSchema } from "../../catalog/prebuilt-deck";
 import { STEALTH_ID, WISDOM_ID, starterDeck } from "../deck/starter-decks";
 

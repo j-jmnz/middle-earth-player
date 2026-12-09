@@ -8,7 +8,7 @@ import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { View } from "react-native";
 
 import { gameReport } from "../../../../campaign/report";
-import { factsJobOf } from "../../../../campaign/play-facts-job";
+import { factsJobOf } from "../../../../campaign/run-facts/play-facts-job";
 import { contextOf } from "../../../../campaign/session";
 import { finishStandalone, startOfStandalone } from "../../../../campaign/standalone";
 import { standaloneRunId } from "../../../../campaign/runs";

@@ -4,7 +4,7 @@
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import { setupOf, type RunSetup } from "../../campaign/run-setup";
+import { setupOf, type RunSetup } from "../../campaign/run-facts/run-setup";
 import { campaignRunId, dealtHeroes, runOf, standaloneRunId, type RunRecord } from "../../campaign/runs";
 import type { Save } from "../../campaign/save";
 import type { StandaloneGame } from "../../campaign/standalone";

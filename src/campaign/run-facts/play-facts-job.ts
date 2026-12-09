@@ -2,10 +2,10 @@
 // `replay` does (replay.ts), and hands each to the fold; it reads the game and changes nothing of it, so an Undo, the engine version and every golden stay as they
 // are. A slice runs for a few milliseconds and stops, so the screen that asks for it keeps its frames (docs/architecture.md, Performance). Pure: the caller
 // schedules the slices and keeps the result.
-import { reduce, type PlayerIntent, type ReduceContext, type ScenarioState, type StartScenario } from "../rules/engine/reduce.ts";
+import { reduce, type PlayerIntent, type ReduceContext, type ScenarioState, type StartScenario } from "../../rules/engine/reduce.ts";
 
 import { factsFold, type PlayFacts } from "./play-facts.ts";
-import { openingOf, type ActiveScenario } from "./replay.ts";
+import { openingOf, type ActiveScenario } from "../replay.ts";
 
 export type FactsJob = {
   /** Replays intents until `budgetMs` has passed or none are left, and says whether the replay is over. A budget of Infinity runs it to the end. */

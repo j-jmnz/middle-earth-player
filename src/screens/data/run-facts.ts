@@ -1,10 +1,10 @@
-// The play facts of a finished game (src/campaign/play-facts.ts) on their way to its run. The fold runs after the Resolution's first paint (session/play-facts.ts) and
+// The play facts of a finished game (src/campaign/run-facts/play-facts.ts) on their way to its run. The fold runs after the Resolution's first paint (session/play-facts.ts) and
 // keeps its result here, by run id; the run reads it when it is written, and a run already written is updated in place (the one column that is: a run is otherwise never
 // rewritten). A fact set is only ever written to a run that has none. An Undo that takes the game back forgets the run's facts, since the game that finishes again may differ.
 import { and, eq, isNull } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import type { PlayFacts } from "../../campaign/play-facts";
+import type { PlayFacts } from "../../campaign/run-facts/play-facts";
 import { runs } from "./user-schema";
 
 type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;

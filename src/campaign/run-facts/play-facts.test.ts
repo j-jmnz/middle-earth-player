@@ -3,11 +3,11 @@
 // combat, a character defending for another player) on the steps such a card leaves, handed to the fold with the layout's states.
 import { describe, expect, it } from "vitest";
 
-import { tableFromLayout, type Layout, type LayoutTable } from "../../test/harness/layout.ts";
-import { idsOf } from "../../test/harness/scene-kit.ts";
-import type { EngineStep } from "../rules/core/intents.ts";
-import { updateCard, type ScenarioState } from "../rules/core/state.ts";
-import { reduce, type PlayerIntent } from "../rules/engine/reduce.ts";
+import { tableFromLayout, type Layout, type LayoutTable } from "../../../test/harness/layout.ts";
+import { idsOf } from "../../../test/harness/scene-kit.ts";
+import type { EngineStep } from "../../rules/core/intents.ts";
+import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
+import { reduce, type PlayerIntent } from "../../rules/engine/reduce.ts";
 import { factsFold, PLAY_FACTS_VERSION, type PlayFacts } from "./play-facts.ts";
 
 // East Bight Patrol (Goblin, Orc; attack 3, defense 1, 2 hit points), Forest Spider (Creature, Spider), Cavern Guardian (Undead), Nazgûl of Dol Guldur.
