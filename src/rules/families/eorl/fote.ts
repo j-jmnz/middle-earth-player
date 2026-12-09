@@ -12,7 +12,7 @@ import { lastPicked } from "../../interpret/player-verbs.ts";
 import { openBranch } from "../../windows/choices.ts";
 import { topFrame } from "../../windows/windows.ts";
 import type { Focus } from "../index.ts";
-import { hasEncounterKeyword } from "../sidequests/encounter.ts";
+import { hasEncounterKeyword, copiesAside } from "../sidequests/encounter.ts";
 
 /** GrantNoResourceMatch: the card picked last, in its controller's hand, needs no resource match until the end of the phase (a discount of 0 that carries the rider, as ReduceNextCost's `noMatch` does). */
 export function grantNoResourceMatch(state: ScenarioState, instruction: Extract<Instruction, { verb: "GrantNoResourceMatch" }>, focus: Focus): ScenarioState {
@@ -65,11 +65,7 @@ export function askShuffleSide(state: ScenarioState, item: QueueItem, ctx: Reduc
   const instruction = item.instruction;
   if (instruction.verb !== "ShuffleSetAsideIntoEncounterDeck" || instruction.into != null || shufflesIntoTopFor(state, item.seat) === 0) return null;
   if (topFrame(state)?.data?.kind !== "effect" || !hasEncounterKeyword(ctx, instruction.code)) return null;
-  const waiting = state.setAside.some((id) => {
-    const card = state.cards[id];
-    return card != null && card.code === instruction.code && (!instruction.own || (card.owner ?? card.controller) === item.seat);
-  });
-  if (!waiting) return null;
+  if (copiesAside(state, instruction, item.seat).length === 0) return null;
   const choose: Instruction = { verb: "Choose", who: "actor", options: [{ id: "top", instructions: [{ ...instruction, into: "top" }] }, { id: "deck", instructions: [{ ...instruction, into: "deck" }] }] };
   return openBranch(state, { ...item, instruction: choose }, 0, ctx);
 }

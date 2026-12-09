@@ -39,12 +39,17 @@ export function discardsAfterReveal(printed: PrintedCard): boolean {
   return printed.type === "event" || printed.type === "ally";
 }
 
+// The set-aside copies of the card a ShuffleSetAsideIntoEncounterDeck names (the seat's own with `own`).
+export function copiesAside(state: ScenarioState, instruction: Extract<Instruction, { verb: "ShuffleSetAsideIntoEncounterDeck" }>, seat: number): string[] {
+  return state.setAside.filter((id) => {
+    const card = state.cards[id];
+    return card != null && card.code === instruction.code && (!instruction.own || (card.owner ?? card.controller) === seat);
+  });
+}
+
 // ShuffleSetAsideIntoEncounterDeck: one set-aside copy of the card (every copy with `all`) (the actor's own with `own`) is shuffled into the encounter deck.
 export function shuffleSetAside(state: ScenarioState, instruction: Extract<Instruction, { verb: "ShuffleSetAsideIntoEncounterDeck" }>, focus: Focus, ctx: ReduceContext): ScenarioState {
-  const matches = state.setAside.filter((id) => {
-    const card = state.cards[id];
-    return card != null && card.code === instruction.code && (!instruction.own || (card.owner ?? card.controller) === focus.seat);
-  });
+  const matches = copiesAside(state, instruction, focus.seat);
   // `all`: every set-aside copy ("each copy of Great Barrow", 148003:A:1); otherwise the first.
   // Guided by Fate (302051:A:2): the card is shuffled into the top cards of the deck instead, when its controller says so (eorl/fote.ts).
   return (instruction.all ? matches : matches.slice(0, 1)).reduce((next, id) => shuffleSetAsideIntoTop(next, id, focus.seat, ctx, instruction.into) ?? shuffleIntoEncounterDeck(next, id), state);

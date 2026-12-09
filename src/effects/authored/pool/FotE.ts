@@ -206,7 +206,7 @@ export const RECORDS: readonly Effect[] = withCopies([
     ],
   },
   // 302049 Breath of Arda: X is what the player paid (as Men of the West, 06083): X Eagle allies the actor owns return to the hand and enter play at once under a player the actor chooses, one at a time (rr.play-and-put-into-play); the event is then removed from the game.
-  // X is offered from 0 up to the Eagle allies the player owns in play (docs/brief.md, Breath of Arda): a higher X could return no more, so "then" never meets a short return.
+  // X is offered from 0 up to the Eagle allies the player owns in play (docs/brief.md, Fire on the Eastemnet player card readings): a higher X could return no more, so "then" never meets a short return.
   { id: "302049:constant:1", cardCode: "302049", lines: ["302049:A:1"], timing: "constant", instructions: [{ verb: "MaxX", amount: { count: OWNED_EAGLE } }] },
   {
     id: "302049:action:1",

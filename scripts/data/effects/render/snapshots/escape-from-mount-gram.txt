@@ -356,7 +356,7 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
     - its host: stat hitPoints 2, while this card is in play
 
 10180:A:3 (front): Response: After a player's threat is reduced, heal 1 damage from attached hero.
-  10180:response:1: Response on the event threatLowered
+  10180:response:1: Response after a player's threat goes down by 1 or more by a card effect (a reduction that moves the dial by nothing, or that no card causes, is not heard; the event names that player and the card whose effect did it)
     only if its host is a damaged hero (any player controls)
     - heal 1 damage from its host
 
