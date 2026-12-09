@@ -246,7 +246,7 @@ export function WebBookletPdf({ uri, page: startPage, onPageChange, style, testI
           <canvas ref={canvas} role="img" aria-label={label} data-testid="booklet-page" style={{ display: renderer ? "block" : "none", margin: "auto", flex: "none" }} />
           {renderer ? null : (
             <div style={{ margin: "auto", textAlign: "center" }}>
-              {problem ? <BodyText tone="danger">{`This booklet could not be opened. ${problem}`}</BodyText> : <BodyText tone="muted">Opening the booklet</BodyText>}
+              {problem ? <BodyText tone="danger">{`Couldn't open this booklet. ${problem}`}</BodyText> : <BodyText tone="muted">Opening the booklet</BodyText>}
             </div>
           )}
         </div>

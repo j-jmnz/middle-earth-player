@@ -31,6 +31,33 @@ function heroLimitsOf(effects: readonly Effect[]): ReadonlyMap<string, number> {
   return limits;
 }
 
+// The deck size each contract sets, by card code, built once for an effect list like the hero limits.
+const DECK_SIZES = new WeakMap<readonly Effect[], ReadonlyMap<string, number>>();
+
+/** The deck size the contract among these cards sets (exactly 50, at least 100), or null when none does: it wins over any other minimum (deck-save.ts). */
+export function deckSizeOfCodes(effects: readonly Effect[], codes: Iterable<string>): number | null {
+  let sizes = DECK_SIZES.get(effects);
+  if (!sizes) {
+    const built = new Map<string, number>();
+    for (const effect of effects) {
+      if (effect.timing !== "constant") continue;
+      for (const instruction of effect.instructions) {
+        if (instruction.verb !== "DeckRule" || instruction.rule.kind !== "size" || built.has(effect.cardCode)) continue;
+        const size = instruction.rule.exactly ?? instruction.rule.min;
+        if (size != null) built.set(effect.cardCode, size);
+      }
+    }
+    sizes = built;
+    DECK_SIZES.set(effects, sizes);
+  }
+  if (sizes.size === 0) return null;
+  for (const code of codes) {
+    const size = sizes.get(code);
+    if (size != null) return size;
+  }
+  return null;
+}
+
 /** How many starting heroes a deck holding these cards may have: `heroLimit` of its contract's rules, read from an index so a list screen can ask for every card. */
 export function heroLimitOfCodes(effects: readonly Effect[], codes: Iterable<string>): number {
   const limits = heroLimitsOf(effects);

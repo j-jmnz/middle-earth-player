@@ -100,14 +100,10 @@ describe("release notes (docs/agents/release-standards.md, Release notes)", () =
     expect(notes).toContain("Card data version 123 · engine version 25");
   });
 
-  it("gives the SideStore and AltStore source, and the TestFlight beta only while its link is set", () => {
+  it("gives the SideStore and AltStore source", () => {
     const notes = renderNotes({ ...base, ipa: { name: "middle-earth-player-v0.4.0.ipa", sha256: "ef56" } });
     expect(notes).toContain("add the source `https://github.com/j-jmnz/middle-earth-player/releases/latest/download/source.json`");
     expect(notes).toContain("| `middle-earth-player-v0.4.0.ipa` | `ef56` |");
-    expect(notes).not.toContain("TestFlight");
-    const flight = renderNotes({ ...base, testflightUrl: "https://testflight.apple.com/join/abc" });
-    expect(flight).toContain("- TestFlight: the update reaches [the beta](https://testflight.apple.com/join/abc)");
-    expect(flight).toContain("[its public link](https://testflight.apple.com/join/abc)");
   });
 
   it("links the app into Obtainium for Android updates, with the link the install guide gives", () => {
@@ -158,11 +154,8 @@ describe("release notes (docs/agents/release-standards.md, Release notes)", () =
     expect(notes).toContain(`- Web app, for any phone, tablet or computer with a recent browser: open ${WEBAPP_ORIGIN}, with nothing to install.`);
     expect(notes).toContain("Add to Home Screen");
     expect(notes).toContain(`- Web app: open ${WEBAPP_ORIGIN}. It takes the new version by itself`);
-    // It sits in both install lists, after the installers and before the TestFlight line.
+    // It sits in both install lists, after the installers.
     expect(notes.indexOf("- Web app,")).toBeGreaterThan(notes.indexOf("- Android: download"));
-    const withFlight = renderNotes({ ...base, webappUrl: WEBAPP_ORIGIN, testflightUrl: "https://testflight.apple.com/join/abc" });
-    expect(withFlight.indexOf("- Web app,")).toBeLessThan(withFlight.indexOf("TestFlight beta"));
-    expect(withFlight.indexOf("- Web app:")).toBeLessThan(withFlight.indexOf("- TestFlight:"));
   });
 
   it("writes a commit's own words as plain text: no mention, link, picture, code span or HTML", () => {

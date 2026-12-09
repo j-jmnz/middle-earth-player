@@ -5,8 +5,8 @@ import path from "node:path";
 import { app, BrowserWindow, ipcMain, net, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent } from "electron";
 
 import { registerAppScheme, serveApp } from "./app-protocol.ts";
-import { createFanMadeStore, type FetchLike } from "./fan-made.ts";
-import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
+import { createFanMadeStore, officialAddress, type FetchLike } from "./fan-made.ts";
+import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
 import { installMenu } from "./menu.ts";
 import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, isSha256 } from "./policy.ts";
 import { loadWindowState, saveWindowState } from "./window-state.ts";
@@ -28,6 +28,8 @@ let window: BrowserWindow | null = null;
 // The fan-made pictures live in a folder of the profile; the page reads them over app:// and asks for a download through the preload. The request is made here, by Chromium's network stack (so the session's
 // policy sees it too) and only for the address policy.ts permits.
 const fanMade = createFanMadeStore(path.join(app.getPath("userData"), "fan-made"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>);
+// The official pictures of a build that downloads them: the same store over a folder of its own, asked at a picture's file name on the site (fan-made.ts, `officialAddress`).
+const official = createFanMadeStore(path.join(app.getPath("userData"), "pictures"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>, undefined, officialAddress);
 
 function createWindow(): BrowserWindow {
   const userData = app.getPath("userData");
@@ -129,6 +131,16 @@ function wireFanMade(): void {
   ipcMain.handle(CHANNEL_FAN_MADE_FREE, (event) => (fromAppPage(event) ? fanMade.free() : null));
 }
 
+// The official pictures: the same four calls. A download takes the hash and the picture's file name on the site, which the store checks before it asks (fan-made.ts, `officialAddress`).
+function wireOfficial(): void {
+  ipcMain.handle(CHANNEL_PICTURES_HELD, (event) => (fromAppPage(event) ? official.held() : {}));
+  ipcMain.handle(CHANNEL_PICTURES_FETCH, (event, sha256: unknown, name: unknown) => (fromAppPage(event) && typeof sha256 === "string" && isSha256(sha256) ? official.fetch(sha256, name) : "failed"));
+  ipcMain.handle(CHANNEL_PICTURES_REMOVE, async (event, sha256: unknown) => {
+    if (fromAppPage(event) && typeof sha256 === "string") await official.remove(sha256);
+  });
+  ipcMain.handle(CHANNEL_PICTURES_FREE, (event) => (fromAppPage(event) ? official.free() : null));
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -139,11 +151,12 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on("window-all-closed", () => app.quit());
   void app.whenReady().then(() => {
-    if (!dev) serveApp(webRoot, fanMade);
+    if (!dev) serveApp(webRoot, fanMade, official);
     applySessionPolicy();
     wireAccessibility();
     wireFullScreen();
     wireFanMade();
+    wireOfficial();
     installMenu(process.platform, app.getVersion(), () => window);
     window = createWindow();
   });

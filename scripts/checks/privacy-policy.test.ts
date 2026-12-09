@@ -1,6 +1,6 @@
 // PRIVACY.md and SECURITY.md state a few numbers and names that the account server's code owns: the account server's address, the provider scopes, how long the safety copy, a session, the
 // sign-in's label and the automatic upload's interval last. This test reads each from its file and fails when a doc says another, so a change to the code names the doc that must follow
-// (docs/architecture.md, Accounts). It also keeps the docs from saying again that the app has no accounts or no server, or that a TestFlight build exists.
+// (docs/architecture.md, Accounts). It also keeps the docs from saying again that the app has no accounts or no server.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -84,11 +84,9 @@ describe("the privacy policy and the account server's code", () => {
 });
 
 describe("what the docs no longer say", () => {
-  it("does not say that the app has no accounts or no server, or that TestFlight carries it", () => {
+  it("does not say that the app has no accounts or no server", () => {
     for (const [name, text] of [["PRIVACY.md", privacy], ["SECURITY.md", security], ["README.md", read("README.md")]] as const) {
       expect(text, name).not.toMatch(/no accounts and no backend|no accounts, analytics|never on a server|No accounts, no tracking/i);
     }
-    expect(privacy).not.toMatch(/testflight/i);
-    expect(read("guide/install.md")).not.toMatch(/testflight/i);
   });
 });

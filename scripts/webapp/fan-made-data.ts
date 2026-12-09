@@ -8,8 +8,8 @@ import { fillCache, siteStore, type FanMadeStore, type GetFetch, type HeadFetch 
 import { DATA_DIR, PICTURE_CACHE_DIR } from "../data/paths.ts";
 import { fetchAtPin, fetchBytesRetrying, sha256 } from "../data/sources/fetch.ts";
 import type { Log } from "../log.ts";
+import { objectBody, type ApiFetch } from "./bucket-api.ts";
 import { FAN_MADE_BUCKETS } from "./deploy-config.ts";
-import { objectBody } from "./wrangler-run.ts";
 import { fanMadePins, planFanMade, type FanMadeCard, type FanMadePin, type FanMadePlan } from "./fan-made-pictures.ts";
 
 type CampaignRow = { id: string; origin?: { publisher: string } | undefined };
@@ -68,15 +68,22 @@ const fileOf = (pins: readonly FanMadePin[]) => pins.map((each) => ({ sha256: ea
 
 /**
  * The store a release's pack reads: the production fan-made bucket when the environment has the Cloudflare secrets, so a release lists every pushed picture before its own web deploy makes the site
- * serve them (the release's web app job deploys after the builds); else the site. A file taken from the bucket is held, so `holds` asks the bucket again only for a file the cache had.
+ * serve them (the release's web app job deploys after the builds); else the site. The bucket is read from Cloudflare's API in this process (bucket-api.ts). A file taken from the bucket is held, so
+ * `holds` asks the bucket again only for a file the cache had.
  */
-export function releaseStore(env: Readonly<Record<string, string | undefined>> = process.env, getFetch: GetFetch = (url, init) => fetch(url, init), headFetch: HeadFetch = (url, init) => fetch(url, init)): FanMadeStore {
-  if (!env["CLOUDFLARE_API_TOKEN"] || !env["CLOUDFLARE_ACCOUNT_ID"]) return siteStore(getFetch, headFetch);
+export function releaseStore(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  getFetch: GetFetch = (url, init) => fetch(url, init),
+  headFetch: HeadFetch = (url, init) => fetch(url, init),
+  apiFetch: ApiFetch = (url, init) => fetch(url, init),
+): FanMadeStore {
+  const token = env["CLOUDFLARE_API_TOKEN"];
+  const id = env["CLOUDFLARE_ACCOUNT_ID"];
+  if (!token || !id) return siteStore(getFetch, headFetch);
   const bucket = FAN_MADE_BUCKETS.production;
-  const wranglerEnv: NodeJS.ProcessEnv = { ...process.env, ...env, WRANGLER_SEND_METRICS: "false", CI: "1" };
   const taken = new Set<string>();
   const get = async (hash: string): Promise<Uint8Array | null> => {
-    const body = await objectBody(bucket, hash, wranglerEnv);
+    const body = await objectBody(bucket, hash, { id, token }, apiFetch);
     if (body) taken.add(hash);
     return body;
   };

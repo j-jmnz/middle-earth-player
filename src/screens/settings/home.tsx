@@ -58,7 +58,7 @@ function SetupRow({ setup, settings, onChange }: { setup: QuickSetup; settings: 
           accessibilityLabel={`Use ${setup.title}`}
           onPress={() => {
             onChange(setup.change);
-            announce(`${setup.title} is in use. Each setting can still be changed.`);
+            announce(`${setup.title} is in use. You can still change each setting.`);
           }}
         />
       )}
@@ -71,7 +71,7 @@ export function QuickSetups({ settings, onChange }: { settings: TableSettings; o
   return (
     <View testID="app-settings-setups" className="mt-4">
       <Section title="Quick presets" />
-      <Label className="pb-1">Each changes several settings at once. You can still change each one after.</Label>
+      <Label className="pb-1">Each one changes a few settings at once. You can still change any of them.</Label>
       {quickSetups(SETTINGS_PLATFORM).map((setup) => (
         <SetupRow key={setup.id} setup={setup} settings={settings} onChange={onChange} />
       ))}

@@ -1,7 +1,7 @@
 // How Settings is laid out (docs/design-system.md, Settings; user decision, 2026-11-21): the settings by id, the categories that hold
 // them, the groups of rows the table's settings panel keeps, the search over names, details and the words players use, and the quick presets
 // that change several settings at once. Pure, so a test reads it; the rows themselves are drawn by setting-row.tsx.
-import { REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, DEBUG_LABEL, DEBUG_LINE } from "./settings-words.ts";
+import { REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, DEBUG_LABEL, DEBUG_LINE } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { CHECK_LABEL, CHECK_LINE } from "../../ui/update/offer.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
@@ -30,6 +30,7 @@ export type SettingId =
   | "confirmTime"
   | "timingTips"
   | "awake"
+  | "casualDecks"
   | "always"
   | "checkUpdates"
   | "debugTools";
@@ -70,6 +71,7 @@ export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
   confirmTime: "Confirming choices",
   timingTips: "Keyword help",
   awake: "Keep screen on",
+  casualDecks: "Casual deck size",
   always: "Automatic Responses",
   checkUpdates: CHECK_LABEL,
   debugTools: DEBUG_LABEL,
@@ -99,6 +101,7 @@ const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
   confirmTime: CONFIRM_TIME_LINE,
   timingTips: TIMING_TIPS_LINE,
   awake: AWAKE_LINE,
+  casualDecks: CASUAL_DECKS_LINE,
   always: ALWAYS_EMPTY_LINE,
   checkUpdates: CHECK_LINE,
   debugTools: DEBUG_LINE,
@@ -128,6 +131,7 @@ export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
   confirmTime: "confirm time double tap second tap motor one press one tap single click space",
   timingTips: "explain timing words rules keyword help chip label tooltip",
   awake: "keep screen awake sleep lock dim",
+  casualDecks: "deck minimum fifty thirty small short deckbuilding rule limit restriction",
   always: "responses used every time always use response auto automatic ask again sam pippin",
   checkUpdates: "check for new versions update version release github",
   debugTools: "debug tools bug report developer copy game state",
@@ -143,14 +147,14 @@ export type Category = {
   words: string;
 };
 
-export const ACCESSIBILITY_LINE = "Settings that help with seeing, tapping and motion. Some also appear in other categories.";
+export const ACCESSIBILITY_LINE = "Settings for seeing, tapping and motion. Some also appear in other categories.";
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly Category[] = [
   { id: "look", title: "Appearance", rows: ["theme", "scale", "titleFace", "contrast"], words: "look display" },
   { id: "motion", title: "Animation and feedback", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"], words: "motion feel" },
   { id: "sound", title: "Sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "stopOtherAudio"], words: "audio volume" },
-  { id: "playing", title: "Gameplay", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "always"], words: "playing game table play" },
+  { id: "playing", title: "Gameplay", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "casualDecks", "always"], words: "playing game table play" },
   { id: "accessibility", title: "Accessibility", note: ACCESSIBILITY_LINE, rows: ["tableList", "scale", "contrast", "reduceMotion", "confirmTime"], words: "a11y access" },
   { id: "performance", title: "Performance", note: PERFORMANCE_LINE, rows: ["quality", "fog"], words: "battery speed slow lag stutter hot" },
   { id: "saves", title: "Saves", rows: [], words: "backup back up restore export import file" },

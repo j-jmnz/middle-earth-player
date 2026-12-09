@@ -100,8 +100,8 @@ export type StoredLoadout = {
   difficulty: Difficulty;
   // `side`: the deck's side deck, one code per copy, where a contract finds its loot deck (src/catalog/loot.ts) and the setup finds the
   // cards with the Encounter keyword it sets aside (src/campaign/briefing.ts, loadoutOf). Absent for none,
-  // and on a save written before side decks.
-  seats: { deckId: string | null; heroes: string[]; deck: string[]; side?: string[] | undefined }[];
+  // and on a save written before side decks. `minimum`: the deck's least number of cards when the briefing dealt it under 50 (BriefingSeat).
+  seats: { deckId: string | null; heroes: string[]; deck: string[]; side?: string[] | undefined; minimum?: number | undefined }[];
   ringBearer: string | null;
   choices: string[];
   acceptPenalty: boolean;
@@ -113,7 +113,7 @@ export type StoredLoadout = {
 export const dealtLoadoutSchema = z.strictObject({
   scenarioId: z.string(),
   difficulty: z.enum(DIFFICULTIES),
-  seats: z.array(z.strictObject({ deckId: z.string().nullable(), heroes: z.array(z.string()), deck: z.array(z.string()), side: z.array(z.string()).optional() })),
+  seats: z.array(z.strictObject({ deckId: z.string().nullable(), heroes: z.array(z.string()), deck: z.array(z.string()), side: z.array(z.string()).optional(), minimum: z.number().int().nonnegative().optional() })),
   ringBearer: z.string().nullable(),
 });
 

@@ -77,12 +77,12 @@ describe("the fan-made session", () => {
     const loaded = await load({ rows: [ROW], backend: files });
     loaded.startFanMade();
     await loaded.fanMadeQueue?.start("alep");
-    expect(said).toEqual(["Fan-made pictures downloaded. They are ready offline."]);
+    expect(said).toEqual(["Fan-made pictures downloaded and ready offline."]);
     said.length = 0;
     const failing = { ...backend(), fetch: () => Promise.resolve("offline" as const) };
     const second = await load({ rows: [ROW], backend: failing });
     second.startFanMade();
     await second.fanMadeQueue?.start("alep");
-    expect(said).toEqual(["No connection to the site. Try again when you are online."]);
+    expect(said).toEqual(["Can't reach the site. Try again when you're online."]);
   });
 });

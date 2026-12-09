@@ -17,8 +17,8 @@ import { OnlineSave } from "../online-save/group";
 import { THIS_PLACE } from "./where";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./backup-run";
 
-const BACKUP_LINE = "Saves all your campaigns, games, decks and runs to one file. You choose where the file goes.";
-const RESTORE_LINE = `Replaces everything on ${THIS_PLACE}, settings included, with the contents of a backup file.`;
+const BACKUP_LINE = "Saves your campaigns, games, decks and runs to one file, wherever you choose.";
+const RESTORE_LINE = `Replaces everything on ${THIS_PLACE}, settings included, with a backup file.`;
 
 // The web app keeps its saves in memory and copies them to storage (src/screens/data/web/memory-databases.ts), so the restored rows are in storage before the page goes.
 function reloadPage(): void {

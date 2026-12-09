@@ -85,10 +85,6 @@ describe("release.yml desktop jobs", () => {
     expect(publish).toContain("needs.desktop.result == 'success'");
     expect(publish).toContain("--desktop-missing");
     expect(all.get("cleanup")).toContain("if: ${{ !cancelled() && inputs.add_desktop_from_run == '' }}");
-    // TestFlight follows publish alone: the implicit success() would skip it when the desktop build failed.
-    const tfCond = /^\s*if: (.*)$/m.exec(all.get("testflight") ?? "")?.[1] ?? "";
-    expect(tfCond).toContain("!cancelled()");
-    expect(tfCond).toContain("needs.publish.result == 'success'");
   });
 
   // docs/releasing.md, Add the desktop app to a release: a rerun adds the desktop files to the release it finds out, and a run
@@ -97,8 +93,6 @@ describe("release.yml desktop jobs", () => {
     const publish = all.get("publish") ?? "";
     expect(publish).toContain('git rev-parse --verify --quiet "refs/tags/$TAG"');
     expect(publish).toContain("run: .github/scripts/add-desktop.sh");
-    expect(publish).toContain("overwrite: true");
-    expect(/^\s*if: (.*)$/m.exec(all.get("testflight") ?? "")?.[1]).toContain("needs.publish.outputs.added != 'true'");
     expect(all.get("plan")).toContain("if: ${{ inputs.add_desktop_from_run == '' }}");
     const add = all.get("add-desktop") ?? "";
     expect(add).toContain("if: ${{ inputs.add_desktop_from_run != '' }}");
@@ -291,18 +285,34 @@ describe("release.yml web app jobs", () => {
     expect(deploy).not.toContain("webapp build");
   });
 
+  // The Ubuntu mirror once gave WebKit's 176 MB of packages at a few kB a second, and the deploy job ran its whole hour (.github/scripts/webkit-libraries.sh).
+  it("installs WebKit's libraries from a cache of their packages, under a time limit, in each job that runs WebKit", () => {
+    const check = readFileSync(path.join(GITHUB, "webapp-check.yml"), "utf8");
+    for (const [name, body] of [["webapp", webapp], ["webapp-deploy", deploy], ["webapp-check", check]] as const) {
+      expect(body, name).toMatch(/timeout-minutes: \d+\n\s+uses: \.\/\.github\/actions\/webkit-libraries\n/);
+      expect(body, name).not.toMatch(/playwright install-deps|--with-deps/);
+    }
+    expect(webapp).toMatch(/caches: .*\$\{\{ steps\.webkit\.outputs\.key \}\}/);
+    const action = readFileSync(path.join(ROOT, ".github", "actions", "webkit-libraries", "action.yml"), "utf8");
+    expect(action).toContain(".github/scripts/webkit-libraries.sh /var/cache/webkit-libraries");
+    expect(action.match(/path: \/var\/cache\/webkit-libraries\/\*\.deb/g)).toHaveLength(2);
+    const script = readFileSync(path.join(ROOT, ".github", "scripts", "webkit-libraries.sh"), "utf8");
+    expect(script).toMatch(/sudo timeout --kill-after=\d+ "\$limit" .*install-deps webkit/);
+    expect(script).toContain('Acquire::Retries "3";');
+    expect(readFileSync(path.join(ROOT, ".github", "scripts", "prune-caches.sh"), "utf8")).toContain(" webkit-libraries-\n");
+  });
+
   it("loads each deployed site in both browsers at once: the test site on a dry run and the public site after the deploy", () => {
     expect(webapp).toContain('pnpm webapp smoke --url "$SITE" --browser all');
     expect(deploy).toContain("pnpm webapp smoke --url https://ringsplayer.app --browser all");
     for (const body of [webapp, deploy]) expect(body).not.toMatch(/webapp smoke[^\n]*--browser (chromium|webkit)/);
   });
 
-  it("holds nothing back: neither web app job is in publish's needs or condition, nor in what TestFlight waits for", () => {
+  it("holds nothing back: neither web app job is in publish's needs or condition", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";
     expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).not.toMatch(/webapp/);
     expect(cond).not.toMatch(/webapp/);
-    expect(/^\s*needs: (.*)$/m.exec(all.get("testflight") ?? "")?.[1]).not.toMatch(/webapp/);
     for (const job of ["android", "ios", "desktop"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*webapp/);
   });
 
@@ -403,8 +413,7 @@ describe("release.yml account server job", () => {
     expect(/^\s*if: (.*)$/m.exec(publish)?.[1] ?? "").not.toContain("needs.accounts.result == 'success'");
   });
 
-  it("changes nothing in how the signing jobs run: no phone build, the desktop build or the test-flight job waits for it", () => {
-    expect(/^\s*needs: (.*)$/m.exec(all.get("testflight") ?? "")?.[1]).not.toContain("accounts");
+  it("changes nothing in how the signing jobs run: no phone build or desktop build waits for it", () => {
     for (const job of ["android", "ios", "desktop", "assets", "checks"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*accounts/);
   });
 });

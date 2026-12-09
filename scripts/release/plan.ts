@@ -28,7 +28,6 @@ import { BUMP_REQUESTS, branchProblem, nextVersion, parseCommit, parseTag, tagOf
 //   --windows-signed       says the Windows installer is signed (the plan job's desktop_signed), so the notes do not warn of SmartScreen
 //   --dry-run              a branch other than main or release/vX.Y only warns, so the pipeline can be tried from any branch
 //   --github-output        writes tag, version and previous_tag to $GITHUB_OUTPUT and the notes to $GITHUB_STEP_SUMMARY
-// TESTFLIGHT_URL (the repository variable of that name, set while the optional TestFlight channel runs) adds its public link.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const RELEASE_TAGS = "v[0-9]*.[0-9]*.[0-9]*";
@@ -168,7 +167,6 @@ async function main(log: Log): Promise<void> {
     desktopMissing: args.includes("--desktop-missing"),
     windowsSigned: args.includes("--windows-signed"),
     webappUrl: args.includes("--webapp") ? WEBAPP_ORIGIN : undefined,
-    testflightUrl: process.env.TESTFLIGHT_URL || undefined,
   });
 
   const notesFile = flag(args, "--notes");

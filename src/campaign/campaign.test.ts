@@ -124,8 +124,8 @@ describe("two scenarios of the campaign", () => {
     // The decks of scenario 1 picked in each other's seats: each seat is told whose heroes it has, not that it traded them all.
     const swapped = plan({ ...log, heroesBySeat: [[SAM, MERRY], [PIPPIN, FATTY]] }, [], { seats: [{ heroes: [PIPPIN, FATTY], deck: DECK }, { heroes: [SAM, MERRY], deck: DECK }] });
     expect(seatErrors(swapped)).toEqual([
-      "Seat 1 has the heroes the Campaign Log lists for seat 2. Pick for each seat the deck with the heroes the log lists for it",
-      "Seat 2 has the heroes the Campaign Log lists for seat 1. Pick for each seat the deck with the heroes the log lists for it",
+      "Seat 1 has the heroes the Campaign Log lists for seat 2. Give each seat the deck with its logged heroes",
+      "Seat 2 has the heroes the Campaign Log lists for seat 1. Give each seat the deck with its logged heroes",
     ]);
     // A seat whose logged heroes all fell is no one's deck: the trade error stays.
     const allFell = plan({ ...log, heroesBySeat: [[SAM], [FATTY]], fallenHeroesBySeat: [[], [FATTY]] }, [MERRY, PIPPIN]);

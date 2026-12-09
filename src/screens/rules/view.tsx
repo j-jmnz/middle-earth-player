@@ -145,7 +145,7 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
         keyboardDismissMode="on-drag"
         ListHeaderComponent={
           <View testID="rules-list-head">
-            {books && expanded ? <ListRow testID="rules-books-row" label="Books" detail="The rule books and the campaign books" selected={picked === null} onPress={() => setPicked(null)} /> : null}
+            {books && expanded ? <ListRow testID="rules-books-row" label="Books" detail="Rule books and campaign books" selected={picked === null} onPress={() => setPicked(null)} /> : null}
             {books && !expanded && search.trim() === "" ? (
               <View className="mt-4">
                 <Books cover={cover} />

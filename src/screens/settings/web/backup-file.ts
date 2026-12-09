@@ -7,10 +7,10 @@ const MAGIC = "SQLite format 3\u0000";
 export const REFUSALS = {
   notDatabase: "That file is not a Middle-earth Player backup.",
   noSaves: "That file has no saves in it, so it is not a Middle-earth Player backup.",
-  newer: "This version of the app cannot read that backup: a newer version made it. Update the app, then restore it.",
+  newer: "That backup comes from a newer version of the app. Update, then restore it.",
   damaged: "That backup is damaged and cannot be read.",
-  unreadable: "Part of that backup does not read, so nothing was changed.",
-  failed: "The restore did not finish, so nothing was changed.",
+  unreadable: "Part of that backup cannot be read, so nothing changed.",
+  failed: "The restore did not finish, so nothing changed.",
 } as const;
 
 export type Refusal = keyof typeof REFUSALS;

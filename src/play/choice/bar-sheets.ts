@@ -61,7 +61,7 @@ export function actionsSheet(game: ScenarioState, ctx: ReduceContext, legal: rea
     title: "Actions",
     sourceId: null,
     timing: "Action",
-    note: "Only the Actions the rules allow now are listed.",
+    note: "Only the Actions you can use now are listed.",
     hide: null,
     options: triggerOptions(game, ctx, legal, names),
     pass: null,
@@ -130,7 +130,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
       readerNote: [usable ? [readerPlays, readerUses].filter((part) => part != null).join(" ") : "Nothing in your hand can be played now.", pileNote].filter((part) => part != null).join(" "),
       // Its word says it ends the phase, and the dock draws it in gold: a Pass from the window before must not end planning by habit.
       pass: "End planning",
-      passNote: "End planning when you have played what you want.",
+      passNote: "End planning once you've played what you want.",
       armed: "Tap again: planning ends",
       passReach: "phase",
     };

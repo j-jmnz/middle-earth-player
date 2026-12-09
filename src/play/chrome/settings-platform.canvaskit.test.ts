@@ -6,8 +6,8 @@ vi.mock("../../ui/sound/sound.ts", () => ({ SOUNDS_BUNDLED: true }));
 vi.mock("../../ui/sound/music.ts", () => ({ MUSIC_BUNDLED: true }));
 
 // The lines as settings-words.ts holds them; that file reads react-native when it loads, which a test here does not load (vitest.config.mts, isolate).
-const MUSIC_LINE = "Background music for the menus and each scenario. It pauses while another app plays audio.";
-const AWAKE_LINE = "Stops the screen from turning off during a game. Uses more battery.";
+const MUSIC_LINE = "Music for the menus and each scenario. It pauses while another app plays audio.";
+const AWAKE_LINE = "Keeps the screen on during a game. Uses more battery.";
 
 const FOG_LINE = "Drifting fog in the background. Turn it off to save battery.";
 
@@ -15,11 +15,11 @@ const { platformLine, SETTINGS_PLATFORM } = await import("./settings-platform.ca
 
 describe("the web's settings lines", () => {
   it("drops the Music line's pause for other audio", () => {
-    expect(platformLine(MUSIC_LINE)).toBe("Background music for the menus and each scenario.");
+    expect(platformLine(MUSIC_LINE)).toBe("Music for the menus and each scenario.");
   });
 
   it("drops a battery clause and leaves other lines as they are", () => {
-    expect(platformLine(AWAKE_LINE)).toBe("Stops the screen from turning off during a game.");
+    expect(platformLine(AWAKE_LINE)).toBe("Keeps the screen on during a game.");
     expect(platformLine(FOG_LINE)).toBe("Drifting fog in the background.");
     expect(platformLine("Short sounds when something important happens.")).toBe("Short sounds when something important happens.");
   });

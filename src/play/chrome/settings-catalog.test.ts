@@ -23,6 +23,7 @@ describe("the categories", () => {
   it("keep Performance to the two settings that ease the device, and Keep screen on in Gameplay", () => {
     expect(CATEGORIES.find((each) => each.id === "performance")?.rows).toEqual(["quality", "fog"]);
     expect(homeOf("awake")).toBe("playing");
+    expect(homeOf("casualDecks")).toBe("playing");
   });
 
   it("show Storage after Saves, only where the app downloads its files", () => {

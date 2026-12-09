@@ -25,6 +25,7 @@ import { FanMadeNote } from "./fan-made-note";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
 import { BRIEFING_SCENE_RANGE } from "./layout";
 import { deckListHasFanMade, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
+import { deckMinimum, useCasualDecks } from "../deck/minimum";
 import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status";
 import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { useDatabases } from "../data/databases";
@@ -40,9 +41,9 @@ export type { SavedDeck };
 
 // What each difficulty changes (ltp.easy-mode, easy-mode.easy-mode, and the Nightmare setup card), in the briefing under the switch.
 const DIFFICULTY_NOTES: Readonly<Record<Difficulty, string>> = {
-  Easy: "Each hero starts with 1 resource, and the encounter cards with the gold difficulty border are left out. Good for a first game.",
+  Easy: "Each hero starts with 1 resource, and encounter cards with the gold difficulty border are left out. Good for a first game.",
   Normal: "Full encounter deck, no starting resources.",
-  Nightmare: "The setup card swaps cards of the encounter deck for its Nightmare deck and stays next to the quest deck, its rules active all game. For seasoned players.",
+  Nightmare: "The setup card swaps some encounter cards for its Nightmare deck, then stays by the quest deck with its rules active all game. For seasoned players.",
 };
 
 // The Eye of Sauron marks Nightmare on the switch (the Scenarios list's game line and the table's top bar carry it too).
@@ -120,7 +121,8 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[])
       ]),
     [catalog, candidates, savedDecks, extraKey],
   );
-  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga)])), [savedDecks, faces, saga]);
+  const casual = useCasualDecks();
+  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual))])), [savedDecks, faces, saga, casual]);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
   const spheres = useMemo(() => deckListSpheres(savedDecks, faces), [savedDecks, faces]);
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
@@ -389,7 +391,7 @@ function modeOfOption(option: string): ModeCard | null {
 function modeNote(mode: ModeCard | null, setup: boolean): string {
   const change = setup ? " Each scenario's briefing can change it." : "";
   if (mode == null) return `No Hard/Expert Mode card.${change}`;
-  return `The ${MODE_CARD_NAME[mode]} side goes next to the quest deck at the end of setup. Winning gains ${modeXp(EFFECTS, mode)} XP, spent on Campaign Log cards between scenarios. The card's other lines are not applied.${change}`;
+  return `The ${MODE_CARD_NAME[mode]} side goes next to the quest deck at the end of setup. A win earns ${modeXp(EFFECTS, mode)} XP to spend on Campaign Log cards between scenarios. The card's other lines aren't applied.${change}`;
 }
 
 /**

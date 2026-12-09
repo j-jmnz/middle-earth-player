@@ -27,18 +27,22 @@ export function failureOfAnswer(answer: unknown): Failure | null {
   return typeof answer === "string" && (FAILURES as readonly string[]).includes(answer) ? (answer as Failure) : "failed";
 }
 
-function backendOf(shell: Shell): Backend {
+/** The part of a shell's picture object every backend reads the same way: what is held, a removal and the free space. */
+export type ShellFolder = Pick<Shell, "held" | "remove" | "free">;
+
+/** A backend over a shell's picture folder: `fetch` asks the shell for one picture, and `path` is where the page reads a kept one on its own origin. The official pictures' backend is made by it too (images/official/backend.canvaskit.ts). */
+export function backendOver(shell: ShellFolder, fetch: (sha256: string) => Promise<unknown>, path: string): Backend {
   return {
     held: async () => new Map(Object.entries(await shell.held()).filter(([sha256, size]) => isSha256(sha256) && typeof size === "number")),
     fetch: async (sha256) => {
       try {
-        return failureOfAnswer(await shell.fetch(sha256));
+        return failureOfAnswer(await fetch(sha256));
       } catch {
         return "failed";
       }
     },
     remove: (sha256) => shell.remove(sha256),
-    uri: (sha256) => `${globalThis.location.origin}${FAN_MADE_PATH}${sha256}`,
+    uri: (sha256) => `${globalThis.location.origin}${path}${sha256}`,
     free: async () => {
       try {
         const free = await shell.free();
@@ -49,6 +53,8 @@ function backendOf(shell: Shell): Backend {
     },
   };
 }
+
+const backendOf = (found: Shell): Backend => backendOver(found, (sha256) => found.fetch(sha256), FAN_MADE_PATH);
 
 const shell = webAppBuild() ? null : shellOf();
 
