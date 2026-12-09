@@ -11,7 +11,7 @@ import { hasSqliteHeader, REFUSALS } from "../settings/web/backup-file";
 import { restoreKeepingWebRow } from "../settings/web/web-row-keep";
 import { downloadOnline, putOnline } from "./api";
 import { readDeviceChange } from "./device-change";
-import { exclusively } from "./file-restore";
+import { exclusively } from "./restore-lock";
 import type { SaveFacts } from "./facts";
 import type { AccountIo } from "./io";
 import { CHANGED_AGAIN, failed, noSavesToUpload, NOT_ASKED, refusalText, RESTORED, said, UPLOADED, type Say } from "./words";
@@ -44,9 +44,14 @@ async function fileOf(user: ExpoSQLiteDatabase): Promise<Uint8Array | null> {
  * Uploads the device's saves. The runs still queued are written first, so the file holds them. The request names the revision the device last synced with; when the online save is at
  * another one the server refuses and nothing is uploaded: the result is `conflict`, with what the server holds. `replace` is the player's answer that the online save the question showed may be
  * replaced: the request then names that revision, so an online save that changed after the question is refused like any other.
- * On success the device stores the new revision, its change marker and the time.
+ * On success the device stores the new revision, its change marker and the time. It runs alone, like a restore and a get (restore-lock.ts), so no restore changes the tables during the read.
  */
-export async function upload(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answered): Promise<UploadResult> {
+export function upload(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answered): Promise<UploadResult> {
+  return exclusively(() => uploadAlone(user, io, replace));
+}
+
+/** The upload for a caller that already holds the lock (the automatic upload, which holds it across its whole read). */
+export async function uploadAlone(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answered): Promise<UploadResult> {
   flushRuns();
   const stored = await io.tokens.read();
   const change = readDeviceChange(user);

@@ -9,7 +9,7 @@ import { drizzleOf, openMemory } from "../../../test/harness/sqlite-async";
 import { createSave, writeActive } from "../data/campaign-store";
 import { AUTO_INTERVAL_MS, autoUpload } from "./auto";
 import { finishSignIn, signIn } from "./sign-in-run";
-import { upload } from "./sync-run";
+import { upload, uploadAlone } from "./sync-run";
 import { browser, serverIo, startServer, stopServer, type Server } from "./test-server";
 import type { TestIo } from "./test-io";
 
@@ -179,7 +179,7 @@ describe("when it fails", () => {
     io.fetch = async (url, init) => {
       if (init.method === "PUT") {
         puts.push(url);
-        await upload(other.db, second.io, { asked: true, seen: (await io.tokens.read()).revision });
+        await uploadAlone(other.db, second.io, { asked: true, seen: (await io.tokens.read()).revision });
       }
       return real(url, init);
     };

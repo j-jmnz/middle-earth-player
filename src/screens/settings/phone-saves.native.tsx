@@ -40,7 +40,7 @@ export function PhoneSaves() {
     if (!file) return;
     setBusy(true);
     setPicked(null);
-    setSaid(await guardFileRestore((afterRestore) => restore(user, file, PHONE_IO, afterRestore)));
+    setSaid(await guardFileRestore((beforeRestore) => restore(user, file, PHONE_IO, beforeRestore)));
     setBusy(false);
   };
 

@@ -10,6 +10,8 @@ export type AccountResponse = {
   headers: { get(name: string): string | null };
   json(): Promise<unknown>;
   arrayBuffer(): Promise<ArrayBuffer>;
+  /** The body as a stream, when the platform has one: it is read in pieces and stops at the size limit (api.ts). */
+  body?: { getReader(): { read(): Promise<{ done: boolean; value?: Uint8Array }>; cancel(): Promise<void> } } | null;
 };
 
 export type AccountRequest = { method: string; headers?: Record<string, string>; body?: string | Uint8Array; signal: AbortSignal };

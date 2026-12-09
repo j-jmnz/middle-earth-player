@@ -7,8 +7,8 @@ export type Latest =
   | { state: "same" }
   /** The device changed since the last sync; the online save did not. Upload needs no question. */
   | { state: "device" }
-  /** The online save changed since the last sync; the device did not. Getting it asks, since it replaces everything on the device. Also a device with no saves, whatever it last synced with. */
-  | { state: "online" }
+  /** The online save changed since the last sync; the device did not. Getting it asks, since it replaces everything on the device. Also a device with no saves, whatever it last synced with: `empty` says so, since nothing on the device changed and the line must not claim that. */
+  | { state: "online"; empty?: true }
   /** Both changed (or the device never synced, has saves, and an online save exists). `later` is the side with the later time of change; the page puts it first and marks it Latest. */
   | { state: "both"; later: "device" | "online" }
   /** There is no online save. `hasSaves` says whether the device has anything to upload. */
@@ -39,7 +39,7 @@ export function compareLatest(input: LatestInput): Latest {
   if (!online) return { state: "none-online", hasSaves: input.hasSaves };
   // A device with no saves never counts as the latest when an online save exists, whatever it last synced with (a reinstalled app, a wiped device): the online save is what it should offer, and
   // nothing here lets an empty database replace it.
-  if (!input.hasSaves) return { state: "online" };
+  if (!input.hasSaves) return { state: "online", empty: true };
   // A device that never synced holds no revision to compare: with saves it is the both-changed state, so a first sign-in on a second device never replaces anything without a choice.
   if (input.syncedRevision === null) return { state: "both", later: laterSide(input.deviceChangedAt, online.changedAt) };
   const onlineChanged = online.revision !== input.syncedRevision;

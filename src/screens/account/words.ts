@@ -97,7 +97,7 @@ export const uploadAsk = (place: Place, onlineLater: boolean): string => `This r
 // The line that helps a player who made two accounts find the first one: only while the account has one provider.
 const otherProviderExtra = (providers: readonly Provider[]): string | null => (providers.length === 1 && providers[0] ? otherProviderLine(otherProvider(providers[0])) : null);
 
-export const noSavesToUpload = (place: Place): string => `There are no saves on ${place} to upload.`;
+export const noSavesToUpload = (place: Place): string => `There are no saves on ${place} to upload. Play a game first.`;
 
 /** The line and the button of a state; `providers` lets the nothing-online state name the other provider while the account has one. The line says why the state is the state; Online and the device's line carry the times. */
 export function stateWords(latest: Latest, providers: readonly Provider[], place: Place): StateWords & { extra: string | null } {
@@ -108,7 +108,7 @@ export function stateWords(latest: Latest, providers: readonly Provider[], place
     case "device":
       return { line: `${cap(place)} changed since the last sync.`, button: { label: uploadLabel(place), ask: null }, ...none };
     case "online":
-      return { line: `The online save changed since ${place} last synced.`, button: { label: GET_LABEL, ask: getAsk(place, false) }, ...none };
+      return { line: latest.empty ? `There are no saves on ${place}. Get the online save to play it here.` : `The online save changed since ${place} last synced.`, button: { label: GET_LABEL, ask: getAsk(place, false) }, ...none };
     case "none-online":
       return {
         line: latest.hasSaves ? "Upload to put a copy of your saves online." : noSavesToUpload(place),
@@ -162,7 +162,9 @@ export const SIGN_IN_CANCELLED = "The sign-in was cancelled.";
 export const CONFLICT = "The online save changed since the last sync. Choose which one to keep.";
 /** A read on opening the page that failed: what failed comes first, then the refusal's reason. */
 export const readFailed = (reason: string): string => `The app could not check the online save. ${reason}`;
-export const CHANGED_AGAIN = "The online save changed again while you were deciding. Nothing was changed. Read it again and choose again.";
+export const CHANGED_AGAIN = "The online save changed again while you were deciding. Nothing was changed. The page shows it now. Choose again.";
+/** Added to the sentence of a restore from a file, for a player who is signed in. */
+export const ASKS_NEXT = "The online save asks before the next sync.";
 export const NOT_ASKED = "The app did not ask you first, so nothing was changed.";
 
 /** What a refused call says. */

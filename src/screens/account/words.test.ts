@@ -83,7 +83,10 @@ describe("the five states", () => {
 
   it("does not say twice that nothing is online: the Online line says it and the state line gives the next step", () => {
     expect(words({ state: "none-online", hasSaves: true })).toMatchObject({ line: "Upload to put a copy of your saves online.", button: { label: "Upload this device's saves", ask: null } });
-    expect(words({ state: "none-online", hasSaves: false })).toMatchObject({ line: "There are no saves on this device to upload.", button: null });
+    expect(words({ state: "none-online", hasSaves: false })).toMatchObject({ line: "There are no saves on this device to upload. Play a game first.", button: null });
+    // An empty device meeting an online save says so, not that the online save changed since the last sync.
+    expect(words({ state: "online", empty: true })).toMatchObject({ line: "There are no saves on this device. Get the online save to play it here.", button: { label: "Get the online save" } });
+    expect(stateWords({ state: "online", empty: true }, [], "this computer").line).toBe("There are no saves on this computer. Get the online save to play it here.");
     expect(words({ state: "none-online", hasSaves: true }).line).not.toMatch(/nothing|online yet/i);
     expect(onlineLine(null, NOON)).toBe("Online: nothing yet");
   });

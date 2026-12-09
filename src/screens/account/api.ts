@@ -65,8 +65,32 @@ function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
+// A body read in pieces, stopped (and the rest cancelled) at the first piece that takes it past `maxBytes`, so a server that sends for ever holds no more than the limit in memory.
+async function readStream(body: NonNullable<AccountResponse["body"]>, maxBytes: number): Promise<ArrayBuffer> {
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done || !value) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error("The answer is too long");
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return out.buffer;
+}
+
 /**
- * The answer with its body read once, within the time limit and at most `maxBytes` (a longer `content-length` is refused before a byte is read, and a body that turns out longer is dropped), so a
+ * The answer with its body read once, within the time limit and at most `maxBytes` (a longer `content-length` is refused before a byte is read, and a body that turns out longer is dropped as soon as it passes the limit when the platform gives a stream), so a
  * broken server cannot hold a button or the device's memory.
  */
 function bounded(response: AccountResponse, maxBytes: number, signal: AbortSignal): AccountResponse {
@@ -75,7 +99,7 @@ function bounded(response: AccountResponse, maxBytes: number, signal: AbortSigna
     body ??= (async () => {
       const declared = Number(response.headers.get("content-length"));
       if (Number.isFinite(declared) && declared > maxBytes) throw new Error("The answer is too long");
-      const buffer = await untilAborted(response.arrayBuffer(), signal);
+      const buffer = await untilAborted(response.body ? readStream(response.body, maxBytes) : response.arrayBuffer(), signal);
       if (buffer.byteLength > maxBytes) throw new Error("The answer is too long");
       return buffer;
     })();

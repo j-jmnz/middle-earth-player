@@ -175,6 +175,42 @@ describe("the answer's body", () => {
   });
 });
 
+describe("a streamed answer", () => {
+  // A body that never ends: every read gives 1 KiB. The reader stops at the limit and cancels the rest.
+  function endless() {
+    const state = { reads: 0, cancelled: false };
+    const response = {
+      status: 200,
+      headers: new Headers(),
+      body: {
+        getReader: () => ({
+          read: async () => ((state.reads += 1), { done: false, value: new Uint8Array(1024) }),
+          cancel: async () => void (state.cancelled = true),
+        }),
+      },
+      arrayBuffer: () => new Promise<ArrayBuffer>(() => undefined),
+      json: () => new Promise(() => undefined),
+    } as unknown as Response;
+    return { state, response };
+  }
+
+  it("is read in pieces and cancelled at the size limit, not read to its end", async () => {
+    const { state, response } = endless();
+    const io = await signedInIo({ fetch: async () => response });
+    expect(await readOnline(io)).toEqual({ ok: false, refusal: { reason: "bad_answer" } });
+    expect(state.cancelled).toBe(true);
+    expect(state.reads).toBeLessThanOrEqual(JSON_MAX_BYTES / 1024 + 1);
+  });
+
+  it("is joined whole when it is within the limit", async () => {
+    const piece = new TextEncoder().encode(JSON.stringify({ save: null }));
+    let sent = 0;
+    const response = { status: 200, headers: new Headers(), body: { getReader: () => ({ read: async () => (sent++ === 0 ? { done: false, value: piece } : { done: true }), cancel: async () => undefined }) }, arrayBuffer: async () => new ArrayBuffer(0), json: async () => null } as unknown as Response;
+    const io = await signedInIo({ fetch: async () => response });
+    expect(await readOnline(io)).toEqual({ ok: true, value: { save: null } });
+  });
+});
+
 describe("a link grant", () => {
   it("sends the stored token with the claim, so the server can tell the session that asked for the link, and a 401 to it ends nothing", async () => {
     const headers: unknown[] = [];

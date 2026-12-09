@@ -66,7 +66,7 @@ export function BackupGroup() {
     if (!file) return;
     setBusy(true);
     setPicked(null);
-    setSaid(await guardFileRestore((afterRestore) => restore(user, file, reloadPage, afterRestore)));
+    setSaid(await guardFileRestore((beforeRestore) => restore(user, file, reloadPage, beforeRestore)));
     setBusy(false);
   };
 

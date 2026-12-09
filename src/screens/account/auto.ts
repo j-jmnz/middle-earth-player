@@ -6,10 +6,10 @@ import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
 import { readOnline } from "./api";
 import { readDeviceChange } from "./device-change";
-import { busy, exclusively } from "./file-restore";
+import { busy, exclusively } from "./restore-lock";
 import type { AccountIo } from "./io";
 import { compareLatest } from "./latest";
-import { upload } from "./sync-run";
+import { uploadAlone } from "./sync-run";
 
 /** The shortest time between two automatic uploads. The server allows a few dozen an hour (accounts/limits.ts, RATES); this keeps far under it. */
 export const AUTO_INTERVAL_MS = 30 * 60 * 1000;
@@ -28,7 +28,7 @@ async function run(user: ExpoSQLiteDatabase, io: AccountIo): Promise<AutoOutcome
   if (!online.ok) return "failed";
   const latest = compareLatest({ deviceChangedAt: change.changedAt, syncedRevision: stored.revision, syncedMarker: stored.marker, marker: change.marker, hasSaves: change.hasSaves, online: online.value.save });
   if (latest.state !== "device" || !change.hasSaves) return "idle";
-  const result = await upload(user, io);
+  const result = await uploadAlone(user, io);
   return result.kind === "done" ? "uploaded" : result.kind === "conflict" ? "conflict" : "failed";
 }
 

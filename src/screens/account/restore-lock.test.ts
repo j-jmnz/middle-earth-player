@@ -1,4 +1,4 @@
-// What a restore holds back (file-restore.ts): restores run one at a time, the automatic upload never reads the database while one holds it, and a restore from a file makes the next sync ask.
+// What a restore holds back (account/restore-lock.ts): restores run one at a time, the automatic upload never reads the database while one holds it, and a restore from a file makes the next sync ask.
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -6,7 +6,7 @@ import migrations from "../../../drizzle/migrations";
 import { drizzleOf, openMemory } from "../../../test/harness/sqlite-async";
 import { createSave } from "../data/campaign-store";
 import { autoUpload } from "./auto";
-import { busy, exclusively } from "./file-restore";
+import { busy, exclusively } from "./restore-lock";
 import { finishSignIn, signIn } from "./sign-in-run";
 import { upload } from "./sync-run";
 import { browser, serverIo, startServer, stopServer, type Server } from "./test-server";
@@ -79,5 +79,22 @@ describe("the automatic upload during a restore", () => {
     release();
     await restoring;
     expect(await autoUpload(a.db, io)).toBe("idle");
+  });
+
+  it("makes the player's own upload wait for a restore, so it never reads half a database", async () => {
+    const a = await device(1000);
+    const io = await signedIn();
+    const calls: string[] = [];
+    const real = io.fetch;
+    io.fetch = async (url, init) => (calls.push(init.method), real(url, init));
+    let release!: () => void;
+    const restoring = exclusively(() => new Promise<void>((resolve) => (release = resolve)));
+    const uploading = upload(a.db, io);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(calls).toEqual([]);
+    release();
+    await restoring;
+    expect((await uploading).kind).toBe("done");
+    expect(calls).toContain("PUT");
   });
 });

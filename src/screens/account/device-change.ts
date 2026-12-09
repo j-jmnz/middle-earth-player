@@ -24,7 +24,7 @@ export type DeviceChange = {
   changedAt: number | null;
   /** A string that is equal for equal contents of the signature above. */
   marker: string;
-  /** Whether the device holds a campaign save, a standalone game or a run: what a sync would replace. */
+  /** Whether the device holds a campaign save, a standalone game, a deck or a run: what a player made, and what a sync would replace. Settings alone do not count. */
   hasSaves: boolean;
 };
 
@@ -68,5 +68,5 @@ export function readDeviceChange<TRun>(user: Db<TRun>): DeviceChange {
   ]
     .map(([name, ...values]) => `${String(name)}=${values.map((value) => n(value)).join(",")}`)
     .join(";");
-  return { changedAt: times.length > 0 ? Math.max(...times) : null, marker, hasSaves: n(save?.rows) + n(standalone?.rows) + n(run?.rows) > 0 };
+  return { changedAt: times.length > 0 ? Math.max(...times) : null, marker, hasSaves: n(save?.rows) + n(standalone?.rows) + n(deck?.rows) + n(run?.rows) > 0 };
 }
