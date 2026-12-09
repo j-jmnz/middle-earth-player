@@ -47,7 +47,7 @@ describe("Dark Pit", () => {
     const leaving = (at: string, to: "discard" | "hand"): string | undefined => {
       const made = tableFromLayout("the-glittering-caves", { stage: "304142", play: ["ally"], caves: { at: [at] } } as Layout, { effects });
       const id = idOf(made.state, "ally");
-      return moveCard(made.state, id, { zone: to }).cards[id]?.zone;
+      return moveCard(made.state, id, { zone: to, seat: 0 }).cards[id]?.zone;
     };
     expect(leaving("304136", "discard")).toBe("removed");
     expect(leaving("304136", "hand")).toBe("removed");
