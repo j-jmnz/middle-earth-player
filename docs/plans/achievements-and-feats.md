@@ -76,7 +76,7 @@ A feat joins a set when every answer is yes. A Hundred Victories and the Slayer 
 
 ## The first set of feats
 
-Four tiers by how long a feat takes, and two families: Nightmare and Slayer. The time words are the plan's; the screen names the tiers without them (section 4). The numbers in a condition are first values; section 3 tries each against the golden games and the runs of a real save, and a feat that almost every win or almost no win earns is changed there. The picture of each is `assets/images/feats/<id>.png`.
+Four tiers by how long a feat takes, and three families: Nightmare, Slayer and Kindred. The time words are the plan's; the screen names the tiers without them (section 4). The numbers in a condition are first values; section 3 tries each against the golden games and the runs of a real save, and a feat that almost every win or almost no win earns is changed there. The picture of each is `assets/images/feats/<id>.png`.
 
 ### Stone, for the first games
 
@@ -166,11 +166,28 @@ A family for the enemies a player destroys, counted by the enemy's printed trait
 | `flame-of-udun` | Flame of Udûn | Destroy a Balrog enemy. |
 | `foe-hammer` | Foe-hammer | Earn every other Slayer feat. |
 
+### Kindred, in carved bone
+
+A family for a win with a deck of one people (user instruction, 2026-12-09). "Only" is of every hero in the game, as in the sphere feats, and needs two heroes or more. Kin and Company in Silver is the first step to it.
+
+| Id | Name | Condition |
+| --- | --- | --- |
+| `durins-folk` | Durin's Folk | Win with only Dwarf heroes. |
+| `riders-of-the-mark` | Riders of the Mark | Win with only Rohan heroes. |
+| `men-of-gondor` | Men of Gondor | Win with only Gondor heroes. |
+| `the-firstborn` | The Firstborn | Win with only Noldor heroes. |
+| `under-leaf-and-bough` | Under Leaf and Bough | Win with only Silvan heroes. |
+| `stout-hearts` | Stout Hearts | Win with only Hobbit heroes. |
+| `rangers-of-the-north` | Rangers of the North | Win with only Dúnedain heroes. |
+| `men-of-dale` | Men of Dale | Win with only Dale heroes. |
+| `shepherds-of-the-trees` | Shepherds of the Trees | Win with only Ent heroes. |
+| `the-last-alliance` | The Last Alliance | Earn every other Kindred feat. |
+
 ### Mithril, the last one
 
 | Id | Name | Condition |
 | --- | --- | --- |
-| `true-silver` | True-silver | Earn every other feat of the first set, the Nightmare and Slayer families included. |
+| `true-silver` | True-silver | Earn every other feat of the first set, the Nightmare, Slayer and Kindred families included. |
 
 "Of the set" is the list of scenarios and campaigns playable when the set is released, written into the catalogue then, so later content does not move a finished feat.
 
@@ -217,7 +234,7 @@ Not built. `designer` writes the design first (section 5), then `implementer` bu
 
 - A pushed route with Back, and a two-part control: Feats, Printed lists.
 - **Latest** is first: the last feat earned, with its date and scenario. A player with none reads that feats are recorded at the end of a game.
-- **A section for each tier**, in the order stone, silver, gold, Nightmare, Slayer, mithril, named on the screen First steps, Ways to play, Long roads, For Nightmare games, Foes destroyed, The last one. Its header says how many are earned, with no total.
+- **A section for each tier**, in the order stone, silver, gold, Nightmare, Slayer, Kindred, mithril, named on the screen First steps, Ways to play, Long roads, For Nightmare games, Foes destroyed, Decks of one people, The last one. Its header says how many are earned, with no total.
 - **Earned feats are a shelf** of pictures with their names, in the order earned. **Feats ahead are rows** under it in the order of the common path: the picture in grey, the name, the full condition, and for a counted feat its progress. A section shows its first rows and a Show more control for the rest.
 - A player who has no Nightmare win sees the Nightmare section as one closed row.
 
@@ -247,7 +264,7 @@ Not built. `designer` writes the design first (section 5), then `implementer` bu
 
 Built: a picture for each feat of the first set and three seals for the printed lists, in `assets/images/feats/`, PNG with a clear background, made with Higgsfield on 2026-12-09 (GPT Image 2.6 at its highest quality and size), then trimmed and reduced. A feat's file is its id; `seal-ered-mithrin`, `seal-dream-chaser` and `seal-campaign` are the printed lists' seals.
 
-- **The recipe** (user instruction, 2026-12-09: rough, with no glimmer, as if dug out of a lost civilization). Each is one object, front view, centred, with no words, people or faces, so it stays within `docs/design-system.md` (Direction): objects, not scenes. Each looks like a find in a museum: pitted, chipped, with earth in the hollows, matte, with no glow and no shine. Stone is a weathered slate disc with a worn pale inlay and a notched ring. Silver is a corroded hand-struck medallion, black with tarnish and pale where it is rubbed. Gold is the same in dull, dirty gold with a worn beaded rim. Slayer is a thick cast bronze disc, brown with green verdigris, with a rim of blunt teeth. Nightmare is a rusted black iron disc with a broken spiked rim and dull red enamel in its grooves; red is the enemy's (`docs/design-system.md`, Direction). Mithril is a pale scuffed disc in an eight-pointed star. A printed list is a dried, cracked wax seal on a scrap of parchment, since parchment is what gets recorded.
+- **The recipe** (user instruction, 2026-12-09: rough, with no glimmer, as if dug out of a lost civilization). Each is one object, front view, centred, with no words, people or faces, so it stays within `docs/design-system.md` (Direction): objects, not scenes. Each looks like a find in a museum: pitted, chipped, with earth in the hollows, matte, with no glow and no shine. Stone is a weathered slate disc with a worn pale inlay and a notched ring. Silver is a corroded hand-struck medallion, black with tarnish and pale where it is rubbed. Gold is the same in dull, dirty gold with a worn beaded rim. Kindred is a yellowed carved bone disc with fine cracks and a rim of twisted rope. Slayer is a thick cast bronze disc, brown with green verdigris, with a rim of blunt teeth. Nightmare is a rusted black iron disc with a broken spiked rim and dull red enamel in its grooves; red is the enemy's (`docs/design-system.md`, Direction). Mithril is a pale scuffed disc in an eight-pointed star. A printed list is a dried, cracked wax seal on a scrap of parchment, since parchment is what gets recorded.
 - **A new picture** is made from an earlier one of its tier as the reference image, with the prompt "Same excavated artefact as the reference image … Replace the emblem with: <one object>", so a later set matches.
 - **Tier and state without colour**: the rim's shape tells the tier, and its word is in the row. A feat not earned is its picture in grey at part strength with the words Not earned; a counted feat shows its progress line on the Feats screen.
 - **Not built**: a Feats section in `docs/design-system.md` (sizes, the locked treatment, the Resolution group, the Light theme's ground under a dark medallion); a contrast check of each locked picture against both grounds; the pictures' credit line on the About page; smaller files for the list rows if the web export's size test asks for them.
