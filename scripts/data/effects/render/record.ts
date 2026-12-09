@@ -157,6 +157,7 @@ export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   if (effect.whenFirst === true) notes.push("a \"When\" Response: offered before the Forced effects of the same event resolve");
   if (effect.fromHand === true) notes.push("used from hand");
   if (effect.fromVictory === true) notes.push("used from the victory display");
+  if (effect.fromDiscard === true) notes.push("used from its owner's discard pile: no card is played, and the card must be there");
   if (effect.byEncounterDeck === true) notes.push("only when the encounter deck revealed it");
   if (effect.notFromDiscard === true) notes.push("not for a card found in the encounter discard pile");
   if (effect.notCanceled === true) notes.push("not heard when a Response canceled the When Revealed effects of the card revealed");
@@ -169,7 +170,7 @@ export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   if (effect.holdsEvents === true) notes.push("the Forced effects that hear what it does (a draw, the last time counter taken off the stage) resolve after the whole effect has finished, not between its steps or between two players' turns in it");
   if (isObj(effect.cancel)) notes.push(`may be canceled by paying ${str(effect.cancel.cost)}`);
   if (isObj(effect.uncancelable)) notes.push(`cannot be canceled while ${renderCondition(effect.uncancelable, ctx)}`);
-  const head = done(ctx, `${timing}${trigger}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}`, effect, ["id", "cardCode", "lines", "timing", "trigger", "subject", "eventSeat", "limit", "cost", "anyPlayer", "answeredBy", "whenFirst", "holdsEvents", "forcedFirst", "fromHand", "fromVictory", "byEncounterDeck", "notFromDiscard", "notCanceled", "byPlay", "afterForcedOn", "cancel", "uncancelable", "condition", "instructions"]);
+  const head = done(ctx, `${timing}${trigger}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}`, effect, ["id", "cardCode", "lines", "timing", "trigger", "subject", "eventSeat", "limit", "cost", "anyPlayer", "answeredBy", "whenFirst", "holdsEvents", "forcedFirst", "fromHand", "fromVictory", "fromDiscard", "byEncounterDeck", "notFromDiscard", "notCanceled", "byPlay", "afterForcedOn", "cancel", "uncancelable", "condition", "instructions"]);
   const lines = [`${str(effect.id)}: ${head}`];
   if (effect.condition !== undefined) lines.push(`  only if ${renderCondition(effect.condition, ctx)}`);
   const instructions = Array.isArray(effect.instructions) ? effect.instructions : [];

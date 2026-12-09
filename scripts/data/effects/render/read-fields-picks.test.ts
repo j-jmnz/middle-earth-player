@@ -60,6 +60,7 @@ describe("effects render read fields, picks", () => {
     questCardType: true,
     maxHitPointsLeft: 2,
     looked: true,
+    nextToSource: true,
     lowestAttack: true,
     lowestThreat: true,
     highestCost: true,

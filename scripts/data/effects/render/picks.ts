@@ -98,6 +98,7 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["isHost"], pick.isHost === true ? "that this card is attached to" : null);
   note(["hasShadow"], pick.hasShadow === true ? "with a shadow card" : null);
   note(["facedownShadow"], pick.facedownShadow === true ? "holding a facedown shadow card" : null);
+  note(["nextToSource"], pick.nextToSource === true ? "lying right above or below this card in its owner's discard pile" : null);
   note(["looked"], pick.looked === true ? "among the cards this effect looked at or discarded" : null);
   note(["soleMostDamaged"], pick.soleMostDamaged === true ? "with more damage than each other character in play (a tie for the most matches none)" : null);
   note(["attached"], pick.attached === true ? "that is attached to another card" : pick.attached === false ? "that is attached to no card" : null);

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, idsOf } from "../../../test/harness/scene.ts";
-import { BRUTE, DWARF, ELDER, EVENT, FALLEN, GAERONEL, GLORFINDEL, BALIN, GRUNT, HOBBIT, DELVE, ELFLING, LOOKOUT, NOLDOR, PURGE, TRINKET, WARRIOR, offeredLater, passed, table, used } from "../../../test/player-cards/tgc-kit.ts";
+import { BRUTE, DWARF, ELDER, EVENT, FALLEN, GAERONEL, GLORFINDEL, BALIN, GRUNT, HOBBIT, DELVE, ELFLING, LOOKOUT, NOLDOR, PURGE, TRINKET, WARRIOR, offeredLater, table, used } from "../../../test/player-cards/tgc-kit.ts";
 import { attacking, destroyed, discarded, exhausted, passAll, play, sendUnledgered, stat } from "../../../test/harness/player-table.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 

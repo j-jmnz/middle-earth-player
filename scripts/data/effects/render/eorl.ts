@@ -45,6 +45,10 @@ export function steedsPickNotes(pick: Obj): { hasSteeds: string | null; awaitsSt
 }
 
 export const EORL_TEMPLATES: Templates = {
+  CannotEnterPlay: () => ({ text: "this card cannot enter play: it cannot be played from any place, and no effect can put it into play (it stays in a hand, a deck, a discard pile or out of the game)", read: [] }),
+  LimitHandPlays: (i) => ({ text: `the acting player cannot play ${(Array.isArray(i.cardTypes) ? i.cardTypes : []).map(str).join(" or ")} cards from their hand while the hand holds more than ${str(i.max)} cards, the card being played counted; a card put into play by an effect, or played from the discard pile, is not barred`, read: ["cardTypes", "max"] }),
+  ShiftInDiscard: (i) => ({ text: `this card moves ${Number(i.steps) > 0 ? "up" : "down"} ${Math.abs(Number(i.steps))} card(s) in its owner's discard pile, past the cards between (the top is the last card put there); nothing moves when the place is beyond the top or the bottom`, read: ["steps"] }),
+  PlayFromDiscard: (i) => ({ text: `this card may be played from its owner's discard pile${i.only === true ? ", and from nowhere else" : ""}${i.oncePerRound === true ? ", once each round for each copy (a play from the hand is not counted)" : ""}`, read: ["only", "oncePerRound"] }),
   ExhaustCharacters: (i, ctx) => ({ text: `the acting player exhausts ${amt(i.amount, ctx)} ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready). Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included`, read: ["amount"] }),
   AddTimeCounters: (i, ctx) => ({ text: `${i.amount == null ? "the printed Time X number of" : amt(i.amount, ctx)} time counter(s) go on the card in play with the code ${str(i.code)} (an objective that is added, never revealed, so the keyword put none on it)`, read: ["code", "amount"] }),
   AttachFoundToQuest: (i) => ({ text: `the first player searches the encounter deck, the encounter discard pile and the victory display, in that order, for a copy of ${str(i.title)} and attaches the first found to the main quest faceup, not revealed (nothing when none is found)`, read: ["title"] }),
@@ -92,6 +96,10 @@ export const EORL_TEMPLATES: Templates = {
 };
 
 export const EORL_SAMPLES: Samples = {
+  CannotEnterPlay: [{ verb: "CannotEnterPlay" }],
+  LimitHandPlays: [{ verb: "LimitHandPlays", cardTypes: ["ally", "attachment"], max: 2 }],
+  ShiftInDiscard: [{ verb: "ShiftInDiscard", steps: 1 }, { verb: "ShiftInDiscard", steps: -2 }],
+  PlayFromDiscard: [{ verb: "PlayFromDiscard" }, { verb: "PlayFromDiscard", only: true }, { verb: "PlayFromDiscard", oncePerRound: true }],
   MoveSteeds: [{ verb: "MoveSteeds", from: "wild", to: "captured" }, { verb: "MoveSteeds", from: "bank", to: "wild", amount: { players: true, times: 3, plus: 1 } }, { verb: "MoveSteeds", from: "wild", to: "eachEnemy" }, { verb: "MoveSteeds", from: "activeLocation", to: "self", all: true }, { verb: "MoveSteeds", from: "wild", to: "subject", entering: true }],
   CaptureSteeds: [{ verb: "CaptureSteeds" }, { verb: "CaptureSteeds", of: "attacker" }, { verb: "CaptureSteeds", each: "enemyInPlay" }, { verb: "CaptureSteeds", each: "enemyInStaging" }],
   ResolveLooter: [{ verb: "ResolveLooter" }],
