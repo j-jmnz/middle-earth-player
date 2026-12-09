@@ -16,6 +16,7 @@ import { burdenBranchWords, burdenPickWords } from "./scenarios/burden.ts";
 import { amountWords, article, instructionWords, PICK_NOUNS } from "./instruction.ts";
 import { capital } from "./list.ts";
 import { miscPickWords } from "./misc.ts";
+import { breeBranchWords } from "./bree.ts";
 import { eorlBranchWords, eorlPickSentence, eorlPickWords, eorlStayWords } from "./eorl.ts";
 import { playPickWords } from "./play.ts";
 import { oathPickWords } from "./scenarios/oath.ts";
@@ -76,7 +77,7 @@ function readyPaymentWords(choose: ChooseInstruction, option: ChooseInstruction[
 
 /** A branch of a Choose instruction in words: "Remove 2 progress from the quest", "Remove 2 heroes you control from the quest". */
 export function branchWords(choose: ChooseInstruction, optionId: string, game: ScenarioState, names: ChoiceNames, sourceId: string | null, now?: BranchNow, ctx?: ReduceContext): string {
-  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId, game, names.card, names.code);
+  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId, game, names.card, names.code) ?? breeBranchWords(choose, optionId, game, names.card);
   if (command) return command;
   const option = choose.options.find((entry) => entry.id === optionId);
   if (!option) return capital(optionId);
@@ -160,12 +161,17 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
   if (family) return family;
   const noun = `${pick.pick.committed === true ? "questing " : ""}${PICK_NOUNS[pick.pick.type] ?? "card"}`;
   const one = article(noun);
+  // A card kind and the traits the filter names ("a Mount or Pony card", "an Item attachment"), and the pile a filter takes the card from (deck, discard pile).
+  const described = [pick.pick.committed === true ? "questing" : "", (pick.pick.traits ?? (pick.pick.trait ? [pick.pick.trait] : [])).join(" or "), pick.pick.cardType ?? (PICK_NOUNS[pick.pick.type] ?? "card")].filter((part) => part !== "").join(" ");
+  const pile = pick.pick.from === "deck" ? " from your deck" : pick.pick.from === "discard" ? " from your discard pile" : "";
+  if (next?.verb === "PutOnDeck" && next.position === "top") return { verb: "Put", prompt: `Choose ${article(described)}${pile} to put on top of your deck.` };
   switch (next?.verb) {
     case "RemoveFromQuest":
       return { verb: "Remove", prompt: `Choose ${one} to remove from the quest.` };
     case "DiscardPicked":
       return { verb: "Discard", prompt: `Choose ${one} to discard.` };
     case "MovePicked":
+      if (next.to === "hand" && pick.pick.from === "deck" && pick.pick.traits != null) return { verb: "Take", prompt: `Choose ${article(described)}${pile} to add to your hand.` };
       return next.to === "play" ? { verb: "Put into play", prompt: `Choose ${one} to put into play from your hand.` } : { verb: "Take", prompt: `Choose ${one} to put into your hand.` };
     case "PlaceUnderSelf":
       return { verb: "Place", prompt: `Choose ${one} to place facedown under ${sourceId ? names.card(sourceId) : "the location"}.` };
@@ -182,7 +188,7 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
       return { verb: "Exhaust", prompt: `Choose ${pick.pick.trait === "Ship" ? "a Ship objective" : one} to exhaust.` };
     case "Ready":
       // An exhausted ally its controller has (Chieftain of the Skies, 302042:A:3): the filter's own words.
-      return { verb: "Ready", prompt: `Choose ${pick.pick.type === "ally" && pick.pick.control === "you" && pick.pick.state === "exhausted" ? "an ally you control" : one} to ready.` };
+      return { verb: "Ready", prompt: `Choose ${pick.pick.type === "ally" && pick.pick.control === "you" && pick.pick.state === "exhausted" ? "an ally you control" : pick.pick.type === "character" && pick.pick.trait ? article(described) : one} to ready.` };
     case "DiscardResources": {
       // The number is the one the table holds now (Command's X), and a non-unique filter is said.
       const count = amountNow ?? next.amount;
