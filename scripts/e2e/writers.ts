@@ -122,6 +122,7 @@ import { ireFixtures } from "./oaths-of-the-rohirrim/the-horse-lords-ire.ts";
 import { plotFixtures } from "./oaths-of-the-rohirrim/the-aldburg-plot.ts";
 import { eastemnetFixtures } from "./oaths-of-the-rohirrim/fire-on-the-eastemnet.ts";
 import { rohanFixtures } from "./oaths-of-the-rohirrim/the-gap-of-rohan.ts";
+import { glitteringFixtures } from "./oaths-of-the-rohirrim/the-glittering-caves.ts";
 
 // The scenarios scenario 1's block writes by hand (`won` is the one fixture not committed that the registry names, `knife-lost` starts from its log).
 export const SCENARIO_ONE = ["a-shadow-of-the-past", "a-knife-in-the-dark"] as const;
@@ -255,4 +256,5 @@ export const WRITERS: Record<Chained, (written: Written) => Promise<object> | ob
   "the-aldburg-plot": () => plotFixtures(),
   "fire-on-the-eastemnet": () => eastemnetFixtures(),
   "the-gap-of-rohan": () => rohanFixtures(),
+  "the-glittering-caves": () => glitteringFixtures(),
 };
