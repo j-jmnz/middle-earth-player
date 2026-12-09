@@ -223,7 +223,7 @@ Not built.
 
 ## 4. The screens
 
-Not built. `designer` writes the design first (section 5), then `implementer` builds, and `ux` reviews. The user holds the proposal, a design canvas of seven phone screens; this section says what they show.
+Not built. `designer` writes the design first (section 5), then `implementer` builds, and `ux` reviews. The user holds the proposal, a design canvas of eight phone screens; this section says what they show.
 
 ### How the player opens Feats
 
@@ -234,7 +234,8 @@ Not built. `designer` writes the design first (section 5), then `implementer` bu
 ### The Feats screen
 
 - A pushed route with Back, and a two-part control: Feats, Printed lists.
-- **Latest** is first: the last feat earned, with its date and scenario. A player with none reads that feats are recorded at the end of a game.
+- **Two filter rows** under the control, with one choice in each. Show: All, Earned, Ahead. Kind: Every kind, then each tier and family; this row scrolls sideways. A filter only hides sections and rows: it changes no order, adds no count and does not sort by what is nearest to done. A filtered section shows all of its rows. A filter with no result says so in one line beside a Clear filters control, which is also under every filtered list. The choice is kept while the app runs and is not saved.
+- **Latest** is first when no filter is set: the last feat earned, with its date and scenario. A player with none reads that feats are recorded at the end of a game.
 - **A section for each tier**, in the order stone, silver, gold, Nightmare, Slayer, Kindred, mithril, named on the screen First steps, Ways to play, Long roads, For Nightmare games, Foes destroyed, Decks of one people, The last one. Its header says how many are earned, with no total.
 - **Earned feats are a shelf** of pictures with their names, in the order earned. **Feats ahead are rows** under it in the order of the common path: the picture in grey, the name, the full condition, and for a counted feat its progress. A section shows its first rows and a Show more control for the rest.
 - A player who has no Nightmare win sees the Nightmare section as one closed row.
@@ -259,7 +260,7 @@ Not built. `designer` writes the design first (section 5), then `implementer` bu
 
 ### Exit of the screens
 
-`pnpm browser shot` of Feats in both themes, at the largest text size and on a narrow phone; the Resolution with none, one and five feats; each value of the two settings; screen-reader labels say the name, the tier in words, and earned or not earned. `ux` checks each screen against The test of a feat and the Decisions.
+`pnpm browser shot` of Feats in both themes, at the largest text size and on a narrow phone; the Resolution with none, one and five feats; each value of the two settings; Feats with a filter set, with a result and with none; screen-reader labels say the name, the tier in words, and earned or not earned. `ux` checks each screen against The test of a feat and the Decisions.
 
 ## 5. The pictures
 
