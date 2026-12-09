@@ -36,6 +36,11 @@ export function cancelBarred(state: ScenarioState, event: GameEvent, effect: Eff
   return (event.trigger === "whenRevealedPending" || event.trigger === "shadowPending" || event.trigger === "encounterRevealed") && encounterUncancelable(state) && cancels;
 }
 
+// rr.cancel: once a Response has canceled the shadow effect, no ability can be initiated in reference to it, so a second cancel that was offered with the first (Balin, Bree-land Protector, A Stout Heart) is no longer usable.
+export function alreadyCanceled(state: ScenarioState, event: GameEvent | undefined, effect: Effect): boolean {
+  return event?.trigger === "shadowPending" && state.pendingAttack?.shadowCanceled === true && effect.instructions.some((instruction) => instruction.verb === "CancelEffect");
+}
+
 // "Treachery card effects cannot be canceled" (903409:B:3): while the table holds `treacheryUncancelable`, no Response cancels the When Revealed or the Shadow effect of a treachery card; the whole card's reveal can still be canceled (faq.cancel-encounter-card).
 function treacheryBarred(state: ScenarioState, event: GameEvent, ctx: ReduceContext): boolean {
   if (!flagged(state, "table", "treacheryUncancelable")) return false;

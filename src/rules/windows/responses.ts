@@ -3,7 +3,7 @@ import { costOfKind } from "../../catalog/costs.ts";
 
 import { holds } from "../interpret/conditions.ts";
 import { triggerHears } from "../families/play/hooks.ts";
-import { cancelBarred } from "../families/encounter/cancel.ts";
+import { alreadyCanceled, cancelBarred } from "../families/encounter/cancel.ts";
 import { traitUncancelable } from "../families/nightmare/uncancelable.ts";
 import { whenRevealedUncancelable } from "../families/wilderland/heath.ts";
 import { cancelNotAllowed } from "../families/nightmare/index.ts";
@@ -154,7 +154,7 @@ function barred(state: ScenarioState, offer: ResponseOffer, ctx: ReduceContext):
 function liveOffers(state: ScenarioState, offers: readonly ResponseOffer[], ctx: ReduceContext): ResponseOffer[] {
   return offers.filter((offer) => {
     const effect = effectById(ctx, offer.effectId);
-    return effect != null && usable(state, effect, offer.cardId, offer.seat, ctx, offer.event);
+    return effect != null && !alreadyCanceled(state, offer.event, effect) && usable(state, effect, offer.cardId, offer.seat, ctx, offer.event);
   });
 }
 
@@ -187,7 +187,7 @@ export function responseReason(state: ScenarioState, intent: TriggerIntent, ctx:
   const seat = state.window.seat;
   const offer = offersOf(state).find((entry) => entry.cardId === intent.cardId && entry.effectId === intent.effectId && entry.seat === seat);
   const effect = offer ? effectById(ctx, offer.effectId) : undefined;
-  if (!offer || !effect) return "That effect cannot be triggered";
+  if (!offer || !effect || alreadyCanceled(state, offer.event, effect)) return "That effect cannot be triggered";
   return usageReason(state, effect, offer.cardId, seat, intent.payments ?? [], ctx, offer.event);
 }
 

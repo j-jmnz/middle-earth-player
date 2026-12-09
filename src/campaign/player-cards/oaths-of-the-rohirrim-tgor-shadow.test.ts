@@ -184,4 +184,24 @@ describe("A Stout Heart (303081:A:1)", () => {
     rest = answered(rest, brute, "spend");
     expect(threatOf(rest)).toBe((brute.state.seats[0]?.threat ?? 0) - 3);
   });
+  // rr.cancel: once the shadow effect is canceled no further ability may be initiated in reference to it.
+  it("303081:A:1 Stout Heart: a second copy is not offered once the first has canceled the shadow effect", () => {
+    const tab = table(EFFECTS, scene({ hand: [{ code: STOUT, seat: 0 }, { code: STOUT, seat: 0 }] }), 8);
+    const bree = idsOf(tab, BREEHERO);
+    const first = idsOf(tab, STOUT);
+    const run = undefend(atDefense(tab), tab, bree);
+    expect(triggers(run.state, tab)).toContain("303081:response:1");
+    const cancelled = used(run, tab, first, "303081:response:1", paymentsOf(run, tab, first));
+    expect(triggers(cancelled.state, tab)).not.toContain("303081:response:1");
+    expect(offeredLater(cancelled, tab).offered).not.toContain("303081:response:1");
+  });
+
+  it("303080:A:2 Bree-land Protector: is not offered after A Stout Heart has canceled the shadow effect", () => {
+    const tab = table(EFFECTS, scene({ allies: [{ code: PROTECTOR, seat: 0 }] }), 8);
+    const bree = idsOf(tab, BREEHERO);
+    const run = undefend(atDefense(tab), tab, bree);
+    expect(triggers(run.state, tab)).toContain("303080:response:1");
+    const cancelled = cast(run, tab);
+    expect(offeredLater(cancelled, tab).offered).not.toContain("303080:response:1");
+  });
 });
