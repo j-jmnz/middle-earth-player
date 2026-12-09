@@ -27,10 +27,10 @@ Higgsfield, `generate_image_batch`, model `gpt_image_2_6`, `quality: max`, `reso
 | Stone | `e1732738-2102-456f-9356-7d3d26cfa8b5` |
 | Silver | `7bd068d0-fa6d-42ba-b5ba-bc3c86aaf476` |
 | Gold | `891f9caf-7333-4122-a236-b8c7c1a5bf77` |
-| Nightmare | `280af342-c353-4651-830d-eb9c05212e13` |
+| Nightmare | `bcc43579-4c95-45d7-ba85-32217a24e78b` |
 | Slayer | `b9b2d332-2fdb-447a-aa71-77526341db80` |
-| Kindred | `7ed69e79-b3a5-4514-a8f3-f2318de5f67a` |
-| Mithril | `27515ac0-6327-437a-8da8-85f7847e26da` |
+| Kindred | `b0c65da2-fff8-4308-b1fc-db82a90dd59a` |
+| Mithril | `d9f02d5b-051b-4a5c-aa9a-373464f7d4cc` |
 | Seals | `dcd8a7c8-7f8f-4f73-8a7e-babd59a24fee` |
 
 ## How to change an artifact
