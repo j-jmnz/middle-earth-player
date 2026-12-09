@@ -14,15 +14,15 @@ preview_urls = false
 # environment, so each target names its own.
 [vars]
 # The origin of the web app the test target sends a browser back to, and the one browser origin CORS allows (besides the desktop app's). Set it to the test web app's workers.dev origin.
-WEB_ORIGIN = "https://middle-earth-player.example.workers.dev"
+WEB_ORIGIN = "https://middle-earth-player.middle-earth-issues.workers.dev"
 # The public ids of the OAuth apps. Not secrets.
-GOOGLE_CLIENT_ID = "set-the-test-google-client-id"
-DISCORD_CLIENT_ID = "set-the-test-discord-application-id"
+GOOGLE_CLIENT_ID = "922935237716-16l7hrcg3iarjopo4lts1f90p1f6362q.apps.googleusercontent.com"
+DISCORD_CLIENT_ID = "1580237025787772980"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "ringsplayer-accounts-test"
-database_id = "00000000-0000-0000-0000-000000000000" # placeholder: wrangler d1 create ringsplayer-accounts-test prints the id
+database_id = "7b91acf1-912b-4514-8f3c-6a5707e12721" # placeholder: wrangler d1 create ringsplayer-accounts-test prints the id
 migrations_dir = "migrations"
 
 [[r2_buckets]]
@@ -51,13 +51,13 @@ enabled = false
 
 [env.production.vars]
 WEB_ORIGIN = "https://ringsplayer.app"
-GOOGLE_CLIENT_ID = "set-the-production-google-client-id"
-DISCORD_CLIENT_ID = "set-the-production-discord-application-id"
+GOOGLE_CLIENT_ID = "22935237716-csdq34jq83k8nelced9vq92v6pteijce.apps.googleusercontent.com"
+DISCORD_CLIENT_ID = "1580234420961415281"
 
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "ringsplayer-accounts"
-database_id = "00000000-0000-0000-0000-000000000000" # placeholder: wrangler d1 create ringsplayer-accounts prints the id
+database_id = "09ef5f7b-b692-477d-ac06-9d06a8837c8a" # placeholder: wrangler d1 create ringsplayer-accounts prints the id
 migrations_dir = "migrations"
 
 [[env.production.r2_buckets]]
