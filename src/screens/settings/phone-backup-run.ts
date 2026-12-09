@@ -49,12 +49,13 @@ export async function pickBackup(io: PhoneIo): Promise<Picked | Say | null> {
 
 /**
  * Restore the picked file, then start the app again. The runs still queued are written first, into the database the restore replaces, so none of them lands in
- * the restored one afterwards.
+ * the restored one afterwards. `afterRestore` is the page's step for the online save (online-save/restore.ts), run after an accepted restore and before the app starts again.
  */
-export async function restore(user: ExpoSQLiteDatabase, { bytes }: Picked, io: PhoneIo): Promise<Say> {
+export async function restore(user: ExpoSQLiteDatabase, { bytes }: Picked, io: PhoneIo, afterRestore?: () => Promise<void>): Promise<Say> {
   flushRuns();
   const result = await restoreBackup(user, bytes);
   if (!result.ok) return { text: REFUSALS[result.reason], failed: true };
+  await afterRestore?.();
   io.reload();
   return { text: "Restored. The app is starting again.", failed: false };
 }

@@ -97,6 +97,8 @@ export const uploadAsk = (place: Place, onlineLater: boolean): string => `This r
 // The line that helps a player who made two accounts find the first one: only while the account has one provider.
 const otherProviderExtra = (providers: readonly Provider[]): string | null => (providers.length === 1 && providers[0] ? otherProviderLine(otherProvider(providers[0])) : null);
 
+export const noSavesToUpload = (place: Place): string => `There are no saves on ${place} to upload.`;
+
 /** The line and the button of a state; `providers` lets the nothing-online state name the other provider while the account has one. The line says why the state is the state; Online and the device's line carry the times. */
 export function stateWords(latest: Latest, providers: readonly Provider[], place: Place): StateWords & { extra: string | null } {
   const none = { choices: null, extra: null };
@@ -109,7 +111,7 @@ export function stateWords(latest: Latest, providers: readonly Provider[], place
       return { line: `The online save changed since ${place} last synced.`, button: { label: GET_LABEL, ask: getAsk(place, false) }, ...none };
     case "none-online":
       return {
-        line: latest.hasSaves ? "Upload to put a copy of your saves online." : `There are no saves on ${place} to upload.`,
+        line: latest.hasSaves ? "Upload to put a copy of your saves online." : noSavesToUpload(place),
         button: latest.hasSaves ? { label: uploadLabel(place), ask: null } : null,
         choices: null,
         extra: otherProviderExtra(providers),

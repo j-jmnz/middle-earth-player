@@ -157,7 +157,8 @@ describe("signing in and syncing", () => {
     const view = (await takeClaim(b.db, second, await browser(server, second.opened[0] ?? "", "g-1"))).view;
     expect(view.read).toMatchObject({ kind: "ready", latest: { state: "both", later: "device" } });
     const before = second.reloads;
-    const got = await getSaves(b.db, second, ASKED);
+    const seen = view.read.kind === "ready" ? (view.read.online?.revision ?? null) : null;
+    const got = await getSaves(b.db, second, { ...ASKED, seen });
     expect(got.say).toMatchObject({ failed: false });
     expect(second.reloads).toBe(before + 1);
     expect(got.view.read).toMatchObject({ latest: { state: "same" } });

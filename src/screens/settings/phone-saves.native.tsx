@@ -9,6 +9,7 @@ import { AskInPlace } from "../kit/ask-in-place";
 import { Label, SecondaryButton, TextButton } from "../kit/chrome";
 // A phone-only file with no web sibling, so it is named whole.
 import { OnlineSave } from "./online-save/group";
+import { guardFileRestore } from "./online-save/restore";
 import { PHONE_IO } from "./phone-backup-io.native";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./phone-backup-run";
 
@@ -39,7 +40,7 @@ export function PhoneSaves() {
     if (!file) return;
     setBusy(true);
     setPicked(null);
-    setSaid(await restore(user, file, PHONE_IO));
+    setSaid(await guardFileRestore((afterRestore) => restore(user, file, PHONE_IO, afterRestore)));
     setBusy(false);
   };
 

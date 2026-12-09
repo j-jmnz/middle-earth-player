@@ -68,3 +68,26 @@ export function storeOver(place: { get(): Promise<string | null>; set(value: str
     clear: () => place.remove(),
   };
 }
+
+/** A mark that lives in the app's own storage, which an uninstall deletes (the phone's: a file in the app's document folder). */
+export type InstallMark = { has(): Promise<boolean>; put(): Promise<void> };
+
+/**
+ * The place with a session guarded by the install: iOS keeps a Keychain item after the app is deleted, so a record found with no mark is the earlier install's and is dropped before it is read
+ * (its token, its revision and its Upload automatically switch go, and the device reads as never synced). Writing a record puts the mark first, so a record always has one.
+ */
+export function guardedByInstall(place: { get(): Promise<string | null>; set(value: string): Promise<void>; remove(): Promise<void> }, mark: InstallMark): typeof place {
+  return {
+    get: async () => {
+      const value = await place.get();
+      if (value === null || (await mark.has())) return value;
+      await place.remove();
+      return null;
+    },
+    set: async (value) => {
+      await mark.put();
+      await place.set(value);
+    },
+    remove: () => place.remove(),
+  };
+}

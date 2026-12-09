@@ -14,6 +14,7 @@ import { backupLine, localTime } from "../../browser/words";
 import { webAppBuild } from "../../nav/webapp";
 import { clearRestored, peekRestored, restoredLine } from "./backup-note";
 import { OnlineSave } from "../online-save/group";
+import { guardFileRestore } from "../online-save/restore";
 import { THIS_PLACE } from "./where";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./backup-run";
 
@@ -65,7 +66,7 @@ export function BackupGroup() {
     if (!file) return;
     setBusy(true);
     setPicked(null);
-    setSaid(await restore(user, file, reloadPage));
+    setSaid(await guardFileRestore((afterRestore) => restore(user, file, reloadPage, afterRestore)));
     setBusy(false);
   };
 

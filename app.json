@@ -48,6 +48,12 @@
         }
       ],
       [
+        "expo-secure-store",
+        {
+          "configureAndroidBackup": true
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#000000",

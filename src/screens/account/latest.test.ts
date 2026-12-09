@@ -51,6 +51,15 @@ describe("a device that never synced", () => {
   });
 });
 
+describe("a device with no saves", () => {
+  // A reinstalled app keeps its stored revision on a phone whose secure storage outlives it; its database is empty. It never counts as the latest.
+  it("takes the online save as the latest, whatever it last synced with", () => {
+    expect(compareLatest(input({ hasSaves: false, deviceChangedAt: null }))).toEqual({ state: "online" });
+    expect(compareLatest(input({ hasSaves: false, deviceChangedAt: null, marker: "empty" }))).toEqual({ state: "online" });
+    expect(compareLatest(input({ hasSaves: false, deviceChangedAt: null, syncedMarker: null, online: online({ revision: "r9" }) }))).toEqual({ state: "online" });
+  });
+});
+
 describe("the later side", () => {
   it("goes to the device on a tie, and to the online save when the device has no change time", () => {
     expect(laterSide(5000, 5000)).toBe("device");

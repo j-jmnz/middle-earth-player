@@ -73,6 +73,16 @@ describe("when it does nothing", () => {
     expect([...off.calls, ...made.calls]).toEqual([]);
   });
 
+  it("never sends an empty database over an online save, though its stored revision still matches", async () => {
+    // A reinstalled phone keeps its secure storage: the record says the online revision is synced, the new database is empty.
+    const { io, calls } = await changed();
+    await io.tokens.merge({ auto: true, marker: "from-the-old-install", uploadedAt: null });
+    const empty = drizzleOf(openMemory());
+    await migrate(empty as never, migrations as never);
+    expect(await autoUpload(empty as never as Db, io)).toBe("idle");
+    expect(calls).toEqual(["GET /save"]);
+  });
+
   it("waits out the interval after an upload, and then uploads", async () => {
     const { a, io, calls } = await changed();
     await io.tokens.merge({ auto: true, uploadedAt: io.now() - AUTO_INTERVAL_MS + 1000 });

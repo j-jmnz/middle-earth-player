@@ -52,11 +52,13 @@ export async function pickBackup(): Promise<Picked | Say | null> {
 /**
  * Restore the picked file. `reload` runs after an accepted restore so every screen reads the restored games; the file's name is left for the page that opens after it.
  * The runs still queued are written first, into the database the restore replaces, so none of them lands in the restored one afterwards.
+ * `afterRestore` is the page's step for the online save (settings/online-save/restore.ts), run after an accepted restore and before the reload.
  */
-export async function restore(user: ExpoSQLiteDatabase, { bytes, name }: Picked, reload: () => void): Promise<Say> {
+export async function restore(user: ExpoSQLiteDatabase, { bytes, name }: Picked, reload: () => void, afterRestore?: () => Promise<void>): Promise<Say> {
   flushRuns();
   const result = await restoreFile(user, bytes);
   if (!result.ok) return { text: REFUSALS[result.reason], failed: true };
+  await afterRestore?.();
   rememberRestored(name);
   reload();
   return { text: "Restored. The app is reloading.", failed: false };
