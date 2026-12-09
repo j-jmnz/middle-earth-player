@@ -134,7 +134,7 @@ describe("300087:B:1 an enemy checks at the event, not when a queued Forced effe
   // the record's `not revealing` condition removed shows the check is the one that keeps it there.
   const without = (effects: readonly Effect[]): readonly Effect[] => effects.map((effect) => (effect.id === "300087:forced:1" ? ({ ...effect, condition: undefined } as Effect) : effect));
   const flip = (effects: readonly Effect[]) => {
-    const made = table({ stage: STAGE_2, side: "A", setAside: [RINGLEADER], deck: ["f3"] }, effects);
+    const made = table({ stage: STAGE_2, setAside: [RINGLEADER], deck: ["f3"] }, effects);
     const done = resolveRecords(made.state, made.ctx, "300087", "whenRevealed", idOf(made.state, STAGE_2));
     return done.state.cards[idOf(done.state, RINGLEADER)]?.zone;
   };

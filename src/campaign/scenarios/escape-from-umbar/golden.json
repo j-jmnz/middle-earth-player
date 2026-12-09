@@ -53,7 +53,7 @@
 "lossReason":"The main quest held no progress",
 "intents":[{"type":"Choose","optionId":"i34"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i39","i40"]},{"type":"Pass"},{"type":"Travel","locationId":"i34"},{"type":"Pass"},{"type":"Distribute","assignments":[{"cardId":"i39","amount":1}]},{"type":"Undefended","heroId":"i40"}],
 "checks":[3376468591,1275736444,3026906615,3821064685,856828446,4000051896,2929886400,1508012568,4108114128],
-"end":{"round":1,"lost":true,"cleared":false,"lossReason":"The main quest held no progress at the end of a round it had been in play for","hash":"3f0e66e3ff530ccf559789db"}
+"end":{"round":1,"lost":true,"cleared":false,"lossReason":"The main quest held no progress at the end of a round it had been in play for","hash":"8a84e55543fd16fa272ae3db"}
 },
 {
 "name":"true solo, lost, Seize Them! after a long game",
