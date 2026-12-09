@@ -51,7 +51,7 @@ enabled = false
 
 [env.production.vars]
 WEB_ORIGIN = "https://ringsplayer.app"
-GOOGLE_CLIENT_ID = "22935237716-csdq34jq83k8nelced9vq92v6pteijce.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = "922935237716-csdq34jq83k8nelced9vq92v6pteijce.apps.googleusercontent.com"
 DISCORD_CLIENT_ID = "1580234420961415281"
 
 [[env.production.d1_databases]]
