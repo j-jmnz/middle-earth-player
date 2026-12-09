@@ -10,6 +10,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import { destroyCard } from "../../core/keywords.ts";
 import { isLocationCard, printedOf, type PrintedCard } from "../../core/printed.ts";
 import { flagged, updateCard, type ScenarioState } from "../../core/state.ts";
+import { snowbankRedirect } from "../eorl/gap/snowbank.ts";
 
 /** The progress tokens that discard a Blinding Blizzard. */
 export const BLIZZARD_LIMIT = 5;
@@ -17,6 +18,9 @@ export const BLIZZARD_LIMIT = 5;
 /** `amount` progress is about to be placed on `targetId`: the Blinding Blizzards in the staging area take what they can when it is the current quest stage or a Snow location, and `remaining` is what goes on. The state is returned as it was when none is in play. */
 export function redirectProgress(state: ScenarioState, targetId: string, amount: number, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[]): { state: ScenarioState; remaining: number } {
   if (amount <= 0 || state.modifiers.length === 0) return { state, remaining: amount };
+  // A copy of Snowbank in the staging area takes what would go on a quest card or the active location (303088:A:1).
+  const snow = snowbankRedirect(state, targetId, amount, cards, steps);
+  if (snow.remaining !== amount) return snow;
   const target = state.cards[targetId];
   if (!target) return { state, remaining: amount };
   const printed = printedOf(cards, target.code);

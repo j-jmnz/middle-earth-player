@@ -73,7 +73,7 @@ export type Keywords = {
   siegeValue: number | null;
   pillage: number | null;
   // Devoted (alep.devoted), Vast (alep.vast) and Looter X (alep.looter-x; 0 is a keyword, so null means none): the keywords of A Long-extended Party's Oaths of the Rohirrim (families/eorl/).
-  devoted: boolean; vast: boolean; looter: number | null; steeds: number | null; steedsPerPlayer: boolean;
+  devoted: boolean; vast: boolean; looter: number | null; steeds: number | null; steedsPerPlayer: boolean; frostbite: number | null;
   // Burn X (The Battle of Lake-town): the burn damage a location adds to the pool "resolve all burn damage" deals, null when the card prints none.
   burn: number | null;
   // Grapple (dcce.grapple): the location in the staging area the enemy attaches to, facedown, when it is revealed; null when the card prints none.
@@ -167,7 +167,7 @@ const EMPTY_KEYWORDS: Keywords = {
   burn: null,
   siegeValue: null,
   pillage: null,
-  devoted: false, vast: false, looter: null, steeds: null, steedsPerPlayer: false,
+  devoted: false, vast: false, looter: null, steeds: null, steedsPerPlayer: false, frostbite: null,
   grapple: null,
   phantom: false,
   spectral: false,
@@ -484,7 +484,7 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
       pillage: keywords.pillage ?? null,
       devoted: keywords.devoted === true,
       vast: keywords.vast === true,
-      looter: keywords.looter ?? null, steeds: keywords.steeds ?? null, steedsPerPlayer: keywords.steedsPerPlayer === true,
+      looter: keywords.looter ?? null, steeds: keywords.steeds ?? null, steedsPerPlayer: keywords.steedsPerPlayer === true, frostbite: keywords.frostbite ?? null,
       grapple: keywords.grapple ?? null,
       phantom: keywords.phantom === true,
       spectral: keywords.spectral === true,

@@ -63,6 +63,14 @@ const VERBS = [
   z.strictObject({ verb: z.literal("GrantTraitUntil"), trait: z.string().min(1), until: z.enum(["endOfPhase", "endOfRound"]), ...when }),
   // "Shuffle the top card of the encounter discard pile into the top 5 cards of the encounter deck" (302051:A:3): the card and the top `top` cards of the encounter deck are shuffled together and put back on top, in the seed's order (eorl/fote.ts); nothing with an empty discard pile.
   z.strictObject({ verb: z.literal("ShuffleDiscardIntoTop"), top: z.number().int().positive(), ...when }),
+  // The Frostbite keyword of The Gap of Rohan (docs/scenarios/oaths-of-the-rohirrim/the-gap-of-rohan.md, Frostbite; alep.frostbite): the actor exhausts `amount` ready characters they control, chosen one at a time (all of them when they have no more); nothing with none ready. The stages read `{ frostbite: true }`, the value printed on the main quest (eorl/gap/frostbite.ts).
+  z.strictObject({ verb: z.literal("ExhaustCharacters"), amount: positiveAmountSchema, ...when }),
+  // "Add 1 time counter to Gálmód" (303098:A:1) and the Setup's 7 (303097:A:1): `amount` time counters (the card's printed Time X when it is left out) go on the card in play with the code `code`, an objective that is added, never revealed, so the keyword put none on it (eorl/gap/time-gal.ts).
+  verbFlags(z.strictObject({ verb: z.literal("AddTimeCounters"), code: z.string().min(1), amount: z.number().int().positive().optional(), ...when }), { setupRuns: "top" }),
+  // "The first player searches the encounter deck, encounter discard pile, and victory display for a copy of Unnatural Cold and attaches it to the main quest" (303099:A:1): the first copy of the title found, in that order, is attached to the main quest faceup, not revealed; none found: nothing (eorl/gap/attach-found.ts).
+  z.strictObject({ verb: z.literal("AttachFoundToQuest"), title: z.string().min(1), ...when }),
+  // Engine use, in the frame the replacement of Snowbank pushes (eorl/gap/snowbank.ts): the actor chooses the copy of Snowbank in the staging area that takes `amount` progress; `damage`: the progress is the damage the Escort would take (303085:A:2).
+  z.strictObject({ verb: z.literal("PlaceSnowbankProgress"), amount: z.number().int().positive(), damage: z.literal(true).optional() }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -125,6 +133,10 @@ const FLAGS = [
   "morgahkDown",
   // On a card in play (the constant of Guided by Fate, 302051:A:2): its controller may shuffle a set-aside card with the encounter keyword into the top 5 cards of the encounter deck instead of the whole deck: the shuffle asks "top" or "deck" (eorl/fote.ts, askShuffleSide) and the amount is the number of cards (eorl/top-shuffle.ts, read by sidequests/encounter.ts).
   "shufflesIntoTop",
+  // The Gap of Rohan (docs/scenarios/oaths-of-the-rohirrim/the-gap-of-rohan.md). `progressToSnowbank`: on each copy of Snowbank, its constant (303088:A:1): progress that would be placed on a quest card or the active location goes on a copy in the staging area instead (eorl/gap/snowbank.ts).
+  // `damageToSnowbank`: on Gálmód's Escort, its constant (303085:A:2): damage that would be dealt to it is dealt as progress to a copy of Snowbank in the staging area first (core/damage.ts, eorl/gap/snowbank.ts).
+  "progressToSnowbank",
+  "damageToSnowbank",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

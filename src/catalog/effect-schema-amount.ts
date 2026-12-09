@@ -185,6 +185,8 @@ export const amountExprSchema = z.strictObject({
   // The cards in a loot pile (alep.loot-piles) of the card `of` names, as `measure` says: their number (`type`: only the allies or only the attachments), the highest printed cost (an X cost counts 0), the number of different printed costs, spheres (Neutral is one) or card
   // types. 0 for an empty pile; with `staging`, 0 unless the card is in the staging area. Read by the eorl family (src/rules/families/eorl/loot-amount.ts).
   // The steeds on the card (alep.steeds): the source, the last picked card, the event's subject, the attacking enemy, the active location, Wild Steeds or Captured Steeds. Read by the eorl family (eorl/steeds-reads.ts).
+  // The Frostbite value printed on the main quest stage in play, 0 with none ("X is the Frostbite value on the main quest", 303086:A:3, 303094:A:1; alep.frostbite). Read by the eorl family (eorl/gap/frostbite.ts).
+  frostbite: z.literal(true).optional(),
   steeds: z.enum(["self", "picked", "subject", "attacker", "activeLocation", "wild", "captured"]).optional(),
   loot: z.strictObject({ of: cardRefSchema, measure: z.enum(["count", "highestCost", "distinctCosts", "distinctSpheres", "distinctTypes"]), type: z.enum(["ally", "attachment"]).optional(), staging: z.literal(true).optional() }).optional(),
 });

@@ -15,6 +15,7 @@ import { wallRoom } from "../families/pelennor/wall.ts";
 import { indestructible, placedAmount, playerCardEffectCanChoose, sourcePrinted } from "./keyword-flags.ts";
 import { destroyAndAnnounce } from "./destroy.ts";
 import { modifiedStat } from "./modified-stat.ts";
+import { snowbankDamage } from "../families/eorl/gap/snowbank.ts";
 
 // `combat` is the damage of an attack (rr.step-6-4-3, rr.step-6-8-3); every other kind is non-combat damage.
 // `quest`: an effect of a quest card or a side quest (framework damage that a card's "non-quest effects" limit does not count, 19074:A:2).
@@ -41,6 +42,9 @@ function placeDamageHere(state: ScenarioState, assigned: string, amount: number,
   if (source === "player" && flagged(state, id, "noPlayerEffectDamage")) return state;
   // "When attached hero would take any amount of damage, reduce the Ring-bearer's life by an equal amount instead" (141057:A:2).
   if (takesLifeInstead(state, id)) return reduceLife(state, amount, steps, cause);
+  // "Damage that would be dealt to Gálmód's Escort must first be dealt as progress to copies of Snowbank in the staging area" (303085:A:1): the conversion comes before any bar on the damage (eorl/gap/snowbank.ts).
+  const moved = state.modifiers.length > 0 && flagged(state, id, "damageToSnowbank") ? snowbankDamage(state, id, amount, cards, steps, sourceId) : null;
+  if (moved) return moved;
   // "Enemies cannot take damage" (141048:A:1), "cannot take non-combat damage" (141070:A:2): no damage is placed. Bilbo Baggins in the riddle area takes damage only from Gollum (hob.riddle-area).
   // "Cannot take damage" is lost by Goblin Chieftain while the stage says so (41007:B:1); combat damage dealt to an attacking enemy is canceled
   // by Lightless Passage's Shadow (41033:A:2).

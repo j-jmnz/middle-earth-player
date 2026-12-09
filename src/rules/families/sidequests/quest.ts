@@ -13,7 +13,7 @@ import { updateCard } from "../../core/state.ts";
 import { noteHostDefeated } from "../attachments/hold.ts";
 import { questCardDefeatedHeard } from "../quest/branch.ts";
 import { releaseHeldOnDefeat } from "../angmar/hold.ts";
-import { absorbProgress } from "../angmar/sponge.ts";
+import { absorbFirst } from "../quest/blizzard.ts";
 import { flipDefeated, flipsInto } from "../angmar/stage.ts";
 import { noteProgressPlaced } from "../angmar/progress.ts";
 import { resolveDefeating } from "./defeating.ts";
@@ -23,8 +23,8 @@ import { moveCard } from "../../core/zones.ts";
 
 // Progress on a side quest: it takes what it needs to be full and no more; a full one is swept up by the settle sweep (families/wilderland/night.ts).
 export function placeOnSideQuest(from: ScenarioState, questId: string, wanted: number, cause: Cause, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  // Progress that would be placed on a quest card first fills the sponges in the staging area (Forbidden Descent, 10101:A:1).
-  const { state, remaining: amount } = absorbProgress(from, wanted, ctx.cards, steps);
+  // Progress that would be placed on a quest card first fills the sponges in the staging area (Forbidden Descent, 10101:A:1), then a replacement takes it (Snowbank, 303088:A:1).
+  const { state, remaining: amount } = absorbFirst(from, questId, wanted, ctx.cards, steps);
   const quest = state.cards[questId];
   if (!quest || amount <= 0) return state;
   const points = printedOf(ctx.cards, quest.code).questPoints == null ? null : modifiedStat(state, quest, "questPoints", ctx.cards);

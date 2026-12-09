@@ -12,7 +12,7 @@ import { isQuestCardType, isSideQuestType, printedOf } from "../../core/printed.
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { flagged, updateCard } from "../../core/state.ts";
 import { noteProgressPlaced, reduceQuestProgress } from "../angmar/progress.ts";
-import { absorbProgress } from "../angmar/sponge.ts";
+import { absorbFirst } from "../quest/blizzard.ts";
 import { cancelQuestProgress } from "../sea/bridge.ts";
 
 /** The game deals encounter side quests, in a side quest deck of its own (emce.side-quests) or in its encounter deck (mec108.side-quests, `sideQuests`): the other games never read any of this. */
@@ -71,7 +71,7 @@ export function currentSideQuest(state: ScenarioState): string | null {
 export function placeOnCurrentSideQuest(from: ScenarioState, wanted: number, cards: ReduceContext["cards"], steps: EngineStep[], progressCause?: Cause): { state: ScenarioState; remaining: number } {
   const id = currentSideQuest(from);
   // Progress that would be placed on a quest card first fills the sponges in the staging area (Forbidden Descent, 10101:A:1); with no side quest current it goes on to the main quest card.
-  const absorbed = id ? absorbProgress(from, wanted, cards, steps) : { state: from, remaining: wanted };
+  const absorbed = id ? absorbFirst(from, id, wanted, cards, steps) : { state: from, remaining: wanted };
   const absorbedState = absorbed.state;
   // Each Orc Grunts in play reduces the progress placed on the current side quest by 1 (10130:A:2); with none current the main quest card reduces it (quest.ts putOnStage).
   const reduced = id ? reduceQuestProgress(absorbedState, absorbed.remaining) : absorbed.remaining;
