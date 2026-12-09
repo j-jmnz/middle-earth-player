@@ -11,7 +11,7 @@ import { questPointsOf } from "../../../rules/quest/quest.ts";
 import type { TableDial } from "../dials.ts";
 import { cardsOf } from "../dials.ts";
 import type { HandMark } from "../isengard.ts";
-import { TAX_WORDS, capLimitWords, capWarn, checkHeading, checkLine, cutLabel, cutNote, cutShort, ealdwulfLines, ealdwulfWord, emptyWarn, fordsLead, fordsRule, grimredeEarlyLines, grimredeLimitWords, grimredeLines, grimredeWord, sideCaption, sideName } from "./isen-words.ts";
+import { TAX_WORDS, capLimitWords, capWarn, checkHeading, checkLine, cutLabel, cutNote, cutShort, ealdwulfLimitWords, ealdwulfLines, emptyWarn, fordsLead, fordsRule, grimredeEarlyLines, grimredeLimitWords, grimredeLines, grimredeWord, sideCaption, sideName } from "./isen-words.ts";
 
 const SCENARIO = "blood-in-the-isen";
 export const FORDS = "306193";
@@ -63,7 +63,7 @@ export function isenDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code
   if (ealdwulf && (ealdwulf.zone === "staging" || ealdwulf.zone === "engaged")) {
     const hitPoints = modifiedStat(game, ealdwulf, "hitPoints", ctx.cards);
     const lines = ealdwulfLines(ealdwulf.resources, hitPoints, ealdwulf.damage, fords?.face === "B");
-    dials.push({ id: "ealdwulf", testID: "isen-ealdwulf", label: "Ealdwulf", short: "Eald.", name: "Resource tokens on Ealdwulf:", title: nameOf(EALDWULF), value: ealdwulf.resources, word: ealdwulfWord(ealdwulf.resources, hitPoints), note: lines.join(" "), lists: [], foot: lines.join(" "), said: lines.join(" ") });
+    dials.push({ id: "ealdwulf", testID: "isen-ealdwulf", label: "Ealdwulf", short: "Eald.", name: "Resource tokens on Ealdwulf:", title: nameOf(EALDWULF), value: ealdwulf.resources, limit: hitPoints, filled: Math.min(hitPoints, ealdwulf.damage), warms: true as const, limitWords: ealdwulfLimitWords(hitPoints), note: lines.join(" "), lists: [], foot: lines.join(" "), said: lines.join(" ") });
   }
   if (grimrede && (grimrede.zone === "staging" || grimrede.zone === "engaged")) {
     const taxed = flagged(game, "table", "placementTax");
@@ -97,6 +97,6 @@ export function isenHands(game: ScenarioState): readonly HandMark[] {
     const cap = heldAmount(game, `seat:${seat}`, "threatReductionCap");
     if (cap <= 0) return [];
     const left = Math.max(0, cap - (game.threatLoweredBy?.[seat] ?? 0));
-    return [{ seat, label: game.seatCount > 1 ? `P${seat + 1} · ${cutLabel(left)}` : `Threat · ${cutLabel(left)}`, short: cutShort(game.seatCount > 1 ? seat : null, left), note: cutNote(left) }];
+    return [{ seat, label: game.seatCount > 1 ? `P${seat + 1} · ${cutLabel(left)}` : `Threat · ${cutLabel(left)}`, short: cutShort(game.seatCount > 1 ? seat : null, left), note: cutNote(left), panel: cutNote(left) }];
   });
 }

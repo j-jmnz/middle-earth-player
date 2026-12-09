@@ -50,11 +50,11 @@ export const checkHeading = (seatCount: number, seat: number): string => (seatCo
 export function ealdwulfLines(held: number, hitPoints: number, damage: number, hastyUp: boolean): readonly string[] {
   const lead = `${plural(held, "token", "tokens")} \u00b7 ${hitPoints} hit points \u00b7 ${damage} damage.`;
   const own = `He has 8 hit points and 2 more for each token.${damage > 0 ? ` ${Math.max(0, hitPoints - damage)} more damage destroys him.` : ""}`;
-  return [lead, own, hastyUp ? "While Hasty Pursuit is up, each token removed from it goes to him." : "A token that leaves him leaves his hit points with it; his damage stays."];
+  return [lead, "The disc counts his tokens and the ring fills with his damage.", own, hastyUp ? "While Hasty Pursuit is up, each token removed from it goes to him." : "A token that leaves him leaves his hit points with it; his damage stays."];
 }
 
-/** The disc of Ealdwulf's dial: the tokens over his hit points. */
-export const ealdwulfWord = (held: number, hitPoints: number): string => `${held} · ${hitPoints}`;
+/** What the ring of Ealdwulf's dial counts toward: the disc is his tokens, the ring his damage against his hit points. */
+export const ealdwulfLimitWords = (hitPoints: number): string => `the ring is his damage; he is destroyed at ${hitPoints}`;
 
 /** The quest points left before Grimrede is destroyed, said for stage 2B (306208:B:3). */
 export function grimredeLines(left: number, points: number, damage: number, hitPoints: number, engaged: string | null, taxed: boolean, seatCount: number): readonly string[] {

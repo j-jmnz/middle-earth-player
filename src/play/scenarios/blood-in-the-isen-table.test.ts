@@ -71,11 +71,11 @@ describe("the Fords dial (306193:A:1, 306195:A:2, 306208:B:2)", () => {
 describe("Ealdwulf's tokens (306192:A:2)", () => {
   it("shows his tokens over his hit points, and what is left before he is destroyed", () => {
     const made = table({ ...STAGE_3, staging: [{ code: FORDS, resources: 3, upgraded: true as const }, { code: EALDWULF, resources: 2, damage: 5 }] });
-    expect(dial(made, "ealdwulf")).toMatchObject({ value: 2, word: "2 · 12" });
+    expect(dial(made, "ealdwulf")).toMatchObject({ value: 2, limit: 12, filled: 5, warms: true, limitWords: "the ring is his damage; he is destroyed at 12" });
     // The panel is titled by his name, says the disc's two numbers and his damage first, and holds whole sentences in its foot.
     expect(dial(made, "ealdwulf")?.title).toBe("Ealdwulf");
     expect(dial(made, "ealdwulf")?.lists).toEqual([]);
-    expect(dial(made, "ealdwulf")?.foot?.startsWith("2 tokens \u00b7 12 hit points \u00b7 5 damage. He has 8 hit points and 2 more for each token. 7 more damage destroys him.")).toBe(true);
+    expect(dial(made, "ealdwulf")?.foot?.startsWith("2 tokens \u00b7 12 hit points \u00b7 5 damage. The disc counts his tokens and the ring fills with his damage. He has 8 hit points and 2 more for each token. 7 more damage destroys him.")).toBe(true);
     expect(dial(made, "ealdwulf")?.foot).not.toContain(".,");
   });
 
@@ -122,6 +122,12 @@ describe("Grimrede's tax, engagement and quest points (306194:A:2, 306208:B:1, 3
     expect(seatMarks(solo.state, solo.ctx).map((mark) => mark.short)).toEqual(["Cut"]);
     expect(seatMarks({ ...solo.state, threatLoweredBy: { 0: 1 } }, solo.ctx).map((mark) => mark.short)).toEqual(["Used"]);
     expect(marks[0]?.note).toBe("Grimrede: your threat can be lowered by at most 1 each round. None left this round.");
+  });
+
+  it("gives each seat's threat panel the sentence of its mark, whole, for the seat it is about", () => {
+    const made = table({ ...STAGE_1, seats: 2, staging: [FORDS, GRIMREDE] });
+    const marks = seatMarks({ ...made.state, threatLoweredBy: { 0: 1 } }, made.ctx);
+    expect(marks.map((mark) => mark.panel)).toEqual(["Grimrede: your threat can be lowered by at most 1 each round. None left this round.", "Grimrede: your threat can be lowered by at most 1 each round. 1 left this round."]);
   });
 });
 
