@@ -18,12 +18,11 @@ import { BUMP_REQUESTS, branchProblem, nextVersion, parseCommit, parseTag, tagOf
 // Usage: pnpm release plan [--bump auto|patch|minor|major] prints the next tag and its notes. In CI:
 //   --branch <name>        the branch being released (default: GITHUB_REF_NAME, else the checked-out branch)
 //   --expect <tag>         fails unless the planned tag is this one (the publish job re-plans the tag the plan job chose)
-//   --released <tag>       writes the notes of a tag already released at HEAD instead of planning the next one (the publish job adds the desktop files to a release that went out without them)
+//   --released <tag>       writes the notes of a tag already released at HEAD instead of planning the next one (add-desktop.sh adds the desktop files to a release that went out without them)
 //   --notes <file>         writes the notes there instead of printing them
 //   --apk <file>           adds the APK's name and SHA-256 to the notes; --cert-sha256 <hex> adds its signing certificate
 //   --ipa <file>           adds the IPA's name and SHA-256
 //   --desktop <file>       adds a desktop installer's name and SHA-256; repeat it for each of the three OSes' files
-//   --desktop-missing      says the desktop build did not finish, so the notes carry no desktop files and say so (the publish job passes it instead of --desktop)
 //   --webapp               adds the web app's address (webapp/identity.ts) to the notes: the publish job passes it when the Cloudflare secrets are set, since the web app deploys after the release
 //   --windows-signed       says the Windows installer is signed (the plan job's desktop_signed), so the notes do not warn of SmartScreen
 //   --dry-run              a branch other than main or release/vX.Y only warns, so the pipeline can be tried from any branch
@@ -151,7 +150,6 @@ async function main(log: Log): Promise<void> {
   const apk = apkFile ? { name: path.basename(apkFile), sha256: await fileSha256(apkFile), certificateSha256: flag(args, "--cert-sha256") } : undefined;
   const ipaFile = flag(args, "--ipa");
   const ipa = ipaFile ? { name: path.basename(ipaFile), sha256: await fileSha256(ipaFile) } : undefined;
-  if (args.includes("--desktop-missing") && flagValues(args, "--desktop").length > 0) throw new Error("--desktop-missing and --desktop together: the desktop build either finished or it did not");
   const desktop = await Promise.all(flagValues(args, "--desktop").map(async (file) => ({ name: path.basename(file), sha256: await fileSha256(file) })));
   const notes = renderNotes({
     tag,
@@ -164,7 +162,6 @@ async function main(log: Log): Promise<void> {
     apk,
     ipa,
     desktop: desktop.length > 0 ? desktop : undefined,
-    desktopMissing: args.includes("--desktop-missing"),
     windowsSigned: args.includes("--windows-signed"),
     webappUrl: args.includes("--webapp") ? WEBAPP_ORIGIN : undefined,
   });
