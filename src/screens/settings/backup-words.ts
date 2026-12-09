@@ -5,4 +5,4 @@ export const MAKE_BACKUP = "Make a backup";
 export const RESTORE = "Restore";
 
 /** What the file holds and what Restore replaces, as one muted line. */
-export const backupNote = (place: string): string => `Saves your campaigns, games, decks and runs to one file, wherever you choose. Restore replaces everything on ${place}, settings included, with a backup file.`;
+export const backupNote = (place: string): string => `One file with your campaigns, games, decks and runs. Restore replaces everything on ${place}.`;

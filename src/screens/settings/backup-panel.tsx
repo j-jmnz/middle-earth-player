@@ -1,8 +1,8 @@
-// The Backup file panel, the middle of both Saves pages (web/backup-group.tsx, phone-saves.native.tsx; docs/design-system.md, Settings): Make a backup and Restore as two dark tile buttons side by
-// side, one muted line under them, the last backup's time where the page keeps one, and the sentence a backup or a restore left. Restore opens the file chooser; a picked file asks in place before it
-// replaces anything (ask-in-place.tsx), and the question stands where the two buttons were.
+// The Backup file panel of both Saves pages (web/backup-group.tsx, phone-saves.native.tsx; docs/design-system.md, Settings): the page's only panel while the account server is off, and the one under the
+// Online save panel when it is on. Make a backup and Restore as two secondary buttons side by side, one muted line under them, the last backup's time where the page keeps one, and the sentence a backup
+// or a restore left. Restore opens the file chooser; a picked file asks in place before it replaces anything (ask-in-place.tsx), and the question stands where the two buttons were.
 import { AskInPlace } from "../kit/ask-in-place";
-import { Label, TileButton, TileButtons, TilePanel } from "../kit/chrome";
+import { ButtonPair, Label, SecondaryButton, TilePanel } from "../kit/chrome";
 import { BACKUP_TITLE, backupNote, MAKE_BACKUP, RESTORE } from "./backup-words";
 
 type Props = {
@@ -33,10 +33,10 @@ export function BackupPanel({ place, makeHint, timeLine, busy, picked, said, onB
           keep={{ testID: "app-settings-backup-keep", accessibilityLabel: `Keep what is on ${place}`, onPress: onKeep }}
         />
       ) : (
-        <TileButtons>
-          <TileButton label={MAKE_BACKUP} testID="app-settings-backup-make" accessibilityHint={makeHint} disabled={busy} onPress={onBackUp} />
-          <TileButton label={RESTORE} testID="app-settings-backup-choose" accessibilityHint="Opens your file picker" disabled={busy} onPress={onPick} />
-        </TileButtons>
+        <ButtonPair>
+          <SecondaryButton label={MAKE_BACKUP} tone="bone" testID="app-settings-backup-make" accessibilityHint={makeHint} disabled={busy} onPress={onBackUp} />
+          <SecondaryButton label={RESTORE} tone="bone" testID="app-settings-backup-choose" accessibilityHint="Opens your file picker" disabled={busy} onPress={onPick} />
+        </ButtonPair>
       )}
       <Label>{backupNote(place)}</Label>
       {timeLine ? <Label testID="app-settings-backup-time">{timeLine}</Label> : null}

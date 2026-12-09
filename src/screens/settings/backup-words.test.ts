@@ -9,7 +9,7 @@ describe("the Backup file panel's words", () => {
   });
 
   it("say what the file holds and what Restore replaces, in the place's name", () => {
-    expect(backupNote("this device")).toBe("Saves your campaigns, games, decks and runs to one file, wherever you choose. Restore replaces everything on this device, settings included, with a backup file.");
-    expect(backupNote("this computer")).toContain("replaces everything on this computer, settings included");
+    expect(backupNote("this device")).toBe("One file with your campaigns, games, decks and runs. Restore replaces everything on this device.");
+    expect(backupNote("this computer")).toContain("replaces everything on this computer");
   });
 });

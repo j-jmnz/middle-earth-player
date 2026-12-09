@@ -23,7 +23,7 @@ import type { IconName } from "../../ui/icon-map";
 import { longPressA11y } from "../../ui/long-press-action";
 import { useOpenFocus } from "../../ui/use-open-focus";
 import { SheetCornersContext, SheetFrame } from "../../play/choice/sheet-paper";
-import { nightFade, panelSurface, rowSurface, selectedWash, tileSurface } from "../../ui/surfaces";
+import { DISABLED_OPACITY, nightFade, panelSurface, rowSurface, selectedWash, tileSurface } from "../../ui/surfaces";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
 import { ACTION_GROUP, MEDIUM_ACTION_GROUP, capWidth } from "../../ui/size-class";
@@ -208,6 +208,10 @@ export function ListRow({
   trailing,
   detailIcons,
   selected,
+  tone = "bone",
+  chevron = true,
+  disabled = false,
+  accessibilityHint,
 }: {
   label: string;
   detail?: string;
@@ -222,6 +226,13 @@ export function ListRow({
   leading?: ReactNode;
   trailing?: ReactNode;
   selected?: boolean;
+  // Danger for a row that deletes or ends something; the label's colour only.
+  tone?: "bone" | "danger";
+  // False for a row that does something where it stands and opens nothing.
+  chevron?: boolean;
+  // Dimmed while another action runs; the row keeps its place.
+  disabled?: boolean;
+  accessibilityHint?: string;
 }) {
   const palette = usePalette();
   const t = useTableTokens();
@@ -233,7 +244,9 @@ export function ListRow({
       testID={testID}
       collapsable={false}
       accessibilityRole="button"
-      accessibilityState={selected == null ? undefined : { selected }}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={selected == null ? { disabled } : { selected, disabled }}
+      disabled={disabled}
       {...(onLongPress ? longPressA11y(longPressLabel, onLongPress) : null)}
       onPress={withSound(onPress, "ui.confirm")}
       onLongPress={onLongPress}
@@ -242,11 +255,11 @@ export function ListRow({
     >
       {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
       {({ pressed }) => (
-        <View className="min-h-14 flex-row items-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 10 * s, ...(selected ? selectedWash(t) : rowSurface(pressed, t)) }}>
+        <View className="min-h-14 flex-row items-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 10 * s, ...(selected ? selectedWash(t) : rowSurface(pressed && !disabled, t)), ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
           {selected ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3 * s, backgroundColor: palette.accentHigh }} /> : null}
           {leading ? <View className="mr-3">{leading}</View> : null}
           <View className="flex-1">
-            <Text className={`font-display text-heading ${selected ? "text-accentHigh" : "text-bone"}`}>{label}</Text>
+            <Text className={`font-display text-heading ${selected ? "text-accentHigh" : tone === "danger" ? "text-danger" : "text-bone"}`}>{label}</Text>
             {detail ? (
               <View className="mt-0.5 flex-row items-center gap-1.5">
                 {detailIcons}
@@ -254,9 +267,11 @@ export function ListRow({
               </View>
             ) : null}
           </View>
-          <View className="w-6 items-center">
-            <Chevron direction="right" color={palette.faint} size={8} />
-          </View>
+          {chevron ? (
+            <View className="w-6 items-center">
+              <Chevron direction="right" color={palette.faint} size={8} />
+            </View>
+          ) : null}
         </View>
       )}
     </Pressable>
@@ -273,8 +288,10 @@ export function Panel({
   unfilled = false,
   className,
   padded = true,
+  testID,
 }: {
   children: ReactNode;
+  testID?: string;
   pressed?: boolean;
   unfilled?: boolean;
   className?: string;
@@ -285,6 +302,7 @@ export function Panel({
   const look = panelSurface(pressed, t);
   return (
     <View
+      testID={testID}
       className={`rounded-container ${padded ? "p-4" : "overflow-hidden"}${className ? ` ${className}` : ""}`}
       style={unfilled ? { backgroundColor: withAlphaHex(t.raised, 0.35) } : look}
     >

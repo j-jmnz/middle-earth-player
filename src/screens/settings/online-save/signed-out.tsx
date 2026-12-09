@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { PROVIDERS, type Provider } from "../../account/facts";
 import type { SessionState } from "../../account/session";
 import { CANCEL, CODE_BUTTON, CODE_LABEL, CODE_PLACEHOLDER, codeWaitingLine, ENDED_LINE, PRIVACY_LINE, signInLabel, SIGNED_OUT_LINE, signingInLine, TITLE, type Say } from "../../account/words";
-import { BodyText, Label, PrimaryButton, SearchField, TileButton, TilePanel } from "../../kit/chrome";
+import { BodyText, Label, PrimaryButton, SearchField, SecondaryButton, TilePanel } from "../../kit/chrome";
 import { useUiScale } from "../../../ui/ui-scale";
 import { Said } from "./said";
 
@@ -32,14 +32,14 @@ export function SignedOutRow({ state, said, busy, onSignIn, onCancel, onCode }: 
         {/* The desktop's page stays where it is: the player types the code the browser's page shows. The web app and the phone are brought back with the code in the address. */}
         {state.returnKind === "poll" ? (
           <>
-            <View className="flex-row flex-wrap items-center" style={{ gap: 12 * s }}>
-              <SearchField search={false} value={code} onChangeText={setCode} placeholder={CODE_PLACEHOLDER} testID="app-settings-online-code" accessibilityLabel={CODE_LABEL} accessibilityHint="Type the code the browser shows" minWidth={160} onSubmit={finish} />
-            </View>
+            <SearchField search={false} value={code} onChangeText={setCode} placeholder={CODE_PLACEHOLDER} testID="app-settings-online-code" accessibilityLabel={CODE_LABEL} accessibilityHint="Type the code the browser shows" minWidth={160} onSubmit={finish} />
+            {/* A wrong code is said right under the field it concerns, in body size. */}
+            <Said said={said} body />
             <PrimaryButton label={CODE_BUTTON} testID="app-settings-online-code-go" accessibilityHint="Finishes the sign-in with the code" disabled={busy || code.trim() === ""} onPress={finish} />
           </>
         ) : null}
-        <TileButton label={CANCEL} testID="app-settings-online-cancel" accessibilityHint="Stops the sign-in" disabled={busy} onPress={onCancel} />
-        <Said said={said} />
+        <SecondaryButton label={CANCEL} tone="bone" testID="app-settings-online-cancel" accessibilityHint="Stops the sign-in" disabled={busy} onPress={onCancel} />
+        {state.returnKind === "poll" ? null : <Said said={said} />}
       </TilePanel>
     );
   }
@@ -47,11 +47,11 @@ export function SignedOutRow({ state, said, busy, onSignIn, onCancel, onCode }: 
     <TilePanel title={TITLE} testID="app-settings-online-row">
       {state.kind === "ended" ? <Label testID="app-settings-online-ended">{ENDED_LINE}</Label> : null}
       <BodyText>{SIGNED_OUT_LINE}</BodyText>
-      {/* Google is the lit button and Discord the dark tile: the file backup is a panel of its own, so no button here has to be the quiet one. */}
+      {/* Google is the lit button and Discord the secondary one: the file backup is a panel of its own, so no button here has to be the quiet one. */}
       <View style={{ gap: 8 * s }}>
         {PROVIDERS.map((provider, at) => {
           const props = { label: signInLabel(provider), testID: `app-settings-online-sign-in-${provider}`, accessibilityHint: "Opens the sign-in in your browser", disabled: busy, onPress: () => onSignIn(provider) };
-          return at === 0 ? <PrimaryButton key={provider} {...props} /> : <TileButton key={provider} {...props} />;
+          return at === 0 ? <PrimaryButton key={provider} {...props} /> : <SecondaryButton key={provider} {...props} tone="bone" />;
         })}
       </View>
       <Label>{PRIVACY_LINE}</Label>

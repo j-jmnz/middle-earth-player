@@ -5,7 +5,7 @@ import type { Provider, SaveFacts } from "../../account/facts";
 import { compareLatest, laterSide, type Latest } from "../../account/latest";
 import type { SessionState } from "../../account/session";
 import type { Stored } from "../../account/stored";
-import { CHECKING_LINE, deviceLine, deviceSide, joinSide, onlineLine, onlineSide, otherProvider, stateWords, uploadedLine, withLatest, type Place, type Say, type SideWords, type StateWords } from "../../account/words";
+import { CHECKING_LINE, deviceLine, deviceSide, joinSide, joinTile, onlineLine, onlineSide, otherProvider, stateWords, uploadedLine, withLatest, type Place, type Say, type SideWords, type StateWords } from "../../account/words";
 
 /** What the group read the last time it looked. `none` is before it read, or while signed out. */
 export type OnlineRead =
@@ -31,11 +31,11 @@ export function latestSide(latest: Latest): "device" | "online" | null {
 }
 
 /** A side tile: its words, whether it carries the word Latest, and the whole line a screen reader hears (`This device: 14:05 · Latest`, `Online: 14:05, from the web app`). */
-export type SideTile = SideWords & { latest: boolean; said: string };
+export type SideFacts = SideWords & { latest: boolean; said: string };
 
 export type SignedInPlan = {
   /** The device's tile and the online save's, side by side; the device's alone after a failed read, none before the device's change was read. */
-  tiles: { device: SideTile; online: SideTile | null } | null;
+  tiles: { device: SideFacts; online: SideFacts | null } | null;
   /** `Last upload from this device: 14:05`; null when this device has not uploaded. */
   uploaded: string | null;
   /** The state's line, or the sentence of a read that is under way or failed. */
@@ -71,6 +71,10 @@ export type JoinPlan = {
   side: "mine" | "theirs";
   /** `Your Google account: 14:05, from the web app`, with `· Latest` on the later one. */
   text: string;
+  /** The side as a tile: its name, time and source. */
+  tile: SideWords;
+  /** The providers of the account the choice keeps; the button names them. */
+  kept: readonly Provider[];
   latest: boolean;
   /** The providers of the account whose online save the choice deletes, and that save (null when it has none). */
   deleted: readonly Provider[];
@@ -91,6 +95,6 @@ export function joinPlan(state: JoinState, now: number): JoinPlan[] {
   const order: ("mine" | "theirs")[] = later === "mine" ? ["mine", "theirs"] : ["theirs", "mine"];
   return order.map((side) => {
     const gone = side === "mine" ? "theirs" : "mine";
-    return { side, text: withLatest(joinSide(providersOf[side], factsOf[side], now), hasLatest && side === later), latest: hasLatest && side === later, deleted: providersOf[gone], deletedFacts: factsOf[gone] };
+    return { side, text: withLatest(joinSide(providersOf[side], factsOf[side], now), hasLatest && side === later), tile: joinTile(providersOf[side], factsOf[side], now), kept: providersOf[side], latest: hasLatest && side === later, deleted: providersOf[gone], deletedFacts: factsOf[gone] };
   });
 }

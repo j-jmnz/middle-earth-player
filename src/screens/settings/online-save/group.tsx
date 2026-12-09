@@ -1,5 +1,5 @@
 // The Saves page's panels on both pages (docs/architecture.md, Accounts; docs/design-system.md, Settings): the Online save panel first, the page's own Backup file panel (`children`) under it and, signed in, the
-// Account panel last. The Online save panel and the Account panel are shown only while the account server is live (account/host.ts, ACCOUNT_SERVER_LIVE). The page opening reads the device's own record and
+// Account panel last; the Backup file panel stands alone while the account server is off. The Online save panel and the Account panel are shown only while the account server is live (account/host.ts, ACCOUNT_SERVER_LIVE). The page opening reads the device's own record and
 // makes no request signed out; signed in it asks the account server for the online save once, and again after each control. The browser comes back with a claim in the address
 // (`/settings/saves?claim=` on the web, `middleearthplayer://settings/saves?claim=` on the phone): it is taken once and removed from the address, so a reload or Back never claims twice.
 import { useLocalSearchParams, useRouter } from "expo-router";

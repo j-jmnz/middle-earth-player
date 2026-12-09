@@ -106,6 +106,7 @@ describe("joinPlan", () => {
     expect(plan[0]?.text).toMatch(/^Your Discord account: /);
     expect(plan[1]?.text).toBe(joinSide(["google"], online(T1), NOW));
     expect(plan[1]?.text).not.toContain("Latest");
+    expect(plan.map((choice) => [choice.tile.name, choice.kept])).toEqual([["Your Discord account", ["discord"]], ["Your Google account", ["google"]]]);
   });
 
   it("says which account's online save a choice deletes", () => {
