@@ -11,8 +11,8 @@ import { Label, SecondaryButton, TextButton } from "../kit/chrome";
 import { PHONE_IO } from "./phone-backup-io.native";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./phone-backup-run";
 
-const BACKUP_LINE = "Saves all your campaigns, games, decks and runs to one file. You choose where the file goes.";
-const RESTORE_LINE = "Replaces everything on this device, settings included, with the contents of a backup file.";
+const BACKUP_LINE = "Saves your campaigns, games, decks and runs to one file, wherever you choose.";
+const RESTORE_LINE = "Replaces everything on this device, settings included, with a backup file.";
 
 export function PhoneSaves() {
   const { user } = useDatabases();

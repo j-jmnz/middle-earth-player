@@ -19,8 +19,8 @@ import { FULL_SCREEN, FullScreenRow } from "./web/full-screen-row";
 import { pageExtra } from "./web/page-extras";
 import { StoragePage } from "./web/storage-page";
 
-export const SHORTCUTS_LINE = "Space presses the main button. 1 to 9 press the other buttons. The arrows and Enter play from the hand. Z undoes and ? shows the list. When off, only Escape and Ctrl+Z or Cmd+Z work.";
-export const FIT_LINE = "Draws the table larger in a big window and keeps it in one block in the middle. Off draws it across the whole window at the Text and button size.";
+export const SHORTCUTS_LINE = "Space presses the main button, 1 to 9 the others. The arrows and Enter play from the hand, Z undoes and ? shows the list. Off leaves only Escape and Ctrl+Z or Cmd+Z.";
+export const FIT_LINE = "In a big window, draws the table larger as one block in the middle. Off spreads it across the whole window at the Text and button size.";
 export const KEY_LABELS_LINE = "Shows each dock button's key on the button.";
 
 // A change from a row: the store's own update, read when the row is pressed, not during the render.

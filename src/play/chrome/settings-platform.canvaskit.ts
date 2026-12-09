@@ -14,7 +14,7 @@ export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: false, tableList: 
 
 // Show the table as a list, worded for a browser and the desktop app (the phone's line names TalkBack, VoiceOver and Switch Access): a screen reader a browser cannot detect and keyboard play.
 export const TABLE_LIST_DETAIL =
-  "Shows cards and choices as a text list, in place of the drawn table. Auto turns it on while the app is told a screen reader is on. Choose On for a screen reader a browser cannot detect, or for keyboard play.";
+  "Shows cards and choices as a text list instead of the drawn table. Auto turns it on when the browser reports a screen reader. Pick On if yours goes undetected, or to play by keyboard.";
 
 /**
  * A detail line as the web says it: a page cannot hear another app's audio, so the music does not pause for it (src/ui/sound/other-audio.ts), and a computer has no battery to spare, so
