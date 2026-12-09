@@ -8,6 +8,9 @@ import { flagged } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { CAPTURED_STEEDS, WILD_STEEDS, steedsCard, steedsOn } from "./steeds.ts";
 
+/** The loss reason of the verdict: the Defeat sheet reads it to say the counts (play/readouts/eorl/steeds.ts). */
+export const VERDICT_LOSS = "Morgahk fell with as many steeds captured as free";
+
 /** The settle step of the verdict: the game ends once Morgahk is destroyed and nothing waits to answer it. A game whose records hold no `morgahkDown` stops at the first check. */
 export function steedsVerdict(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   if (!gameReads(state, ctx, '"morgahkDown"') || !flagged(state, "table", "morgahkDown")) return state;
@@ -17,5 +20,5 @@ export function steedsVerdict(state: ScenarioState, ctx: ReduceContext): Scenari
   const captured = steedsCard(cleared, CAPTURED_STEEDS);
   const free = wild == null ? 0 : steedsOn(cleared, wild);
   const taken = captured == null ? 0 : steedsOn(cleared, captured);
-  return free > taken ? { ...cleared, stageCleared: true, window: null, pendingAttack: null } : markLoss(cleared, "Morgahk fell with as many steeds captured as free");
+  return free > taken ? { ...cleared, stageCleared: true, window: null, pendingAttack: null } : markLoss(cleared, VERDICT_LOSS);
 }
