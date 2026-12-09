@@ -9,6 +9,8 @@ import type { PrintedCard } from "../rules/core/printed.ts";
 import type { ScenarioState } from "../rules/core/state.ts";
 
 import type { CampaignLog } from "./log.ts";
+import type { PlayFacts } from "./play-facts.ts";
+import type { RunSetup } from "./run-setup.ts";
 import { completedRounds, scoreOf } from "./score.ts";
 import type { StandaloneResult } from "./standalone.ts";
 
@@ -49,6 +51,10 @@ export type RunRecord = {
   backfilled: boolean;
   // The game was rebased onto a checkpoint at some point (ActiveScenario.from): it was finished across an update that changed the rules. History marks it.
   rebased: boolean;
+  // How the game was set up (src/campaign/run-setup.ts): null on a run written before it, and a feat that needs it is not given for such a run.
+  setup: RunSetup | null;
+  // What happened in the game (src/campaign/play-facts.ts), written after the Resolution's first paint (run-facts.ts): null on a run written before it, on a run whose game would not replay, and until the fold has run.
+  play: PlayFacts | null;
 };
 
 // The seed alone repeats (the e2e saves all deal seed 1), so the deal time joins the id when the open scenario has one.
@@ -85,6 +91,8 @@ export type RunInput = {
   activeMs: number | null;
   engineVersion: number;
   rebased?: boolean;
+  setup?: RunSetup | null;
+  play?: PlayFacts | null;
 };
 
 // The run a finished game makes, read from its final state; null while the game is still going (neither lost nor won).
@@ -116,6 +124,8 @@ export function runOf(input: RunInput): RunRecord | null {
     engineVersion: input.engineVersion,
     backfilled: false,
     rebased: input.rebased === true,
+    setup: input.setup ?? null,
+    play: input.play ?? null,
   };
 }
 
@@ -163,6 +173,8 @@ export function backfillRuns(saves: readonly KnownSave[], games: readonly KnownG
         engineVersion: null,
         backfilled: true,
         rebased: false,
+        setup: null,
+        play: null,
       });
     }
   }
@@ -191,6 +203,8 @@ export function backfillRuns(saves: readonly KnownSave[], games: readonly KnownG
       engineVersion: null,
       backfilled: true,
       rebased: false,
+      setup: null,
+      play: null,
     });
   }
   return out;

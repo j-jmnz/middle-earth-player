@@ -34,6 +34,9 @@ const runRow = z.object({
   engine_version: wholeOrNull,
   backfilled: flag,
   rebased: flag,
+  // JSON text or null. Which shape it holds is read when the run is listed (run-store.ts): a column that does not read is none, so a file never fails a restore for the facts.
+  setup: nullOr(jsonColumn(z.json())),
+  play: nullOr(jsonColumn(z.json())),
 });
 
 const settingRow = z.object({ key: z.string(), value: jsonColumn(z.json()) });

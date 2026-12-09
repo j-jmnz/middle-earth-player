@@ -1,0 +1,65 @@
+// Runs the play facts' replay of a finished game (src/campaign/play-facts-job.ts) after the first paint of its result screen, a few milliseconds a frame, and hands the
+// facts to the run (data/run-facts.ts). The job is also queued with the run writes (data/pending-runs.ts), so History reading the runs, or the app leaving the foreground, finishes
+// it at once and a run never lacks the facts its player's game gave. A job runs once for a run; a result screen shown again, or hidden and shown, starts none more.
+import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
+
+import type { FactsJob } from "../../campaign/play-facts-job";
+import { afterPaint } from "../nav/after-paint";
+import { queueRun } from "../data/pending-runs";
+import { factsForgotten, factsOfRun, rememberFacts, wantFacts } from "../data/run-facts";
+import { flushRunsOnLeave } from "./flush-runs-on-leave";
+
+type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
+
+// The ms a frame spends replaying: under the 6 ms a frame of expensive work may take (.claude/rules/code-standards.md, Rendering).
+const SLICE_MS = 4;
+
+// The runs a job is under way for: a second ask for the same run starts nothing.
+const under = new Set<string>();
+
+/** Whether a job for this run is under way (or its facts are known): a caller has nothing to start. */
+export function factsStarted(runId: string): boolean {
+  return under.has(runId) || factsOfRun(runId) != null;
+}
+
+/**
+ * Starts the replay for `runId`: `make` builds the job (the opening of the game: heavy, so it runs in the first slice) and the slices follow, one a frame. Returns the cancel of the frames; a cancelled
+ * job stays queued and is finished by the next flush. A game the player took back (`forgetFacts`) gives no facts: its replay ends without them.
+ */
+export function startPlayFacts<TRun>(user: Db<TRun>, runId: string, make: () => FactsJob | null): () => void {
+  if (factsStarted(runId)) return () => undefined;
+  wantFacts(runId);
+  under.add(runId);
+  let job: FactsJob | null | undefined;
+  let finished = false;
+  const open = (): FactsJob | null => {
+    job ??= make();
+    return job;
+  };
+  const finish = (): void => {
+    if (finished) return;
+    finished = true;
+    under.delete(runId);
+    const facts = job?.facts() ?? null;
+    if (facts && !factsForgotten(runId)) rememberFacts(user, runId, facts);
+  };
+  // The run's own queue: a read of the runs, or the app leaving the foreground, runs the rest of the replay now.
+  queueRun(() => {
+    if (finished) return;
+    if (!factsForgotten(runId)) open()?.advance(Infinity);
+    finish();
+  });
+  flushRunsOnLeave();
+  let frame = 0;
+  const slice = (): void => {
+    if (finished) return;
+    const current = factsForgotten(runId) ? null : open();
+    if (!current || current.advance(SLICE_MS)) finish();
+    else frame = requestAnimationFrame(slice);
+  };
+  const cancelStart = afterPaint(slice);
+  return () => {
+    cancelStart();
+    cancelAnimationFrame(frame);
+  };
+}

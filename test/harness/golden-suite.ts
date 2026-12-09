@@ -9,6 +9,8 @@ import { completedRounds, scoreOf } from "../../src/campaign/score.ts";
 import { campaignPath, nextStep, type PathNode } from "../../src/campaign/path.ts";
 import { tableDigest } from "../../src/campaign/digest.ts";
 import { beginActive, recordIntent, replay } from "../../src/campaign/replay.ts";
+import { factsFold, readPlayFacts } from "../../src/campaign/play-facts.ts";
+import { factsJob } from "../../src/campaign/play-facts-job.ts";
 import { resolutionResult } from "../../src/rules/setup/resolution.ts";
 import { xpAwarded } from "../../src/campaign/xp.ts";
 import type { AnyScenarioData, CampaignData } from "../../src/catalog/scenario-data.ts";
@@ -232,6 +234,31 @@ export function goldenSuite<G extends SuiteGolden<D>, D extends string, P extend
       }
       // Across the goldens the scenario's own records move numbers too, not only the rules and the player cards.
       expect(ownCauses(spec.scenario, spec.goldens.flatMap((golden) => game(golden).steps)).length).toBeGreaterThan(0);
+    });
+
+    it("folds a golden to the play facts of a finished game, the same twice, in slices and from its trail", () => {
+      // The facts a finished game gives its run (src/campaign/play-facts.ts): the fold reads the steps and changes nothing. One golden is enough (the fold is the same code for each, and a replay of
+      // a scenario's goldens costs seconds): its facts are the same when asked twice, read back as a stored run reads them, and the same from the play's own trail when the play kept one.
+      const golden = spec.goldens[0];
+      if (!golden) throw new Error(`${spec.title} has no golden`);
+      const played = game(golden);
+      const { ctx } = worldOf(golden);
+      const job = factsJob(played.kept, played.intents, ctx);
+      while (!job.advance(0, () => 0)) continue;
+      const facts = job.facts();
+      expect(facts).not.toBeNull();
+      expect(job.facts()).toEqual(facts);
+      expect(readPlayFacts(JSON.parse(JSON.stringify(facts)))).toEqual(facts);
+      const { trail, stepsBy } = played;
+      if (trail && stepsBy) {
+        const fold = factsFold(ctx.cards);
+        let before = played.kept;
+        played.intents.forEach((intent, at) => {
+          fold.observe(before, trail[at] ?? before, stepsBy[at] ?? [], intent);
+          before = trail[at] ?? before;
+        });
+        expect(fold.facts()).toEqual(facts);
+      }
     });
 
     it("replays a golden from its save to the same final state", () => {

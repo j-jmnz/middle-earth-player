@@ -4,6 +4,7 @@
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
+import { setupOf, type RunSetup } from "../../campaign/run-setup";
 import { campaignRunId, dealtHeroes, runOf, standaloneRunId, type RunRecord } from "../../campaign/runs";
 import type { Save } from "../../campaign/save";
 import type { StandaloneGame } from "../../campaign/standalone";
@@ -11,10 +12,17 @@ import type { World } from "../../campaign/world";
 import { ENGINE_VERSION, isContinued } from "../../campaign/replay";
 import type { ScenarioState } from "../../play/store/store";
 import { boxOf } from "./campaign-data";
+import { knownDecks } from "./known-decks";
+import { factsOfRun } from "./run-facts";
 import { writeRun } from "./run-store";
 import { standaloneGames } from "./user-schema";
 
 type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
+
+// How the game was dealt, from the loadout it kept (null when the game has none: a loadout that no longer reads).
+function setupOfLoadout(loadout: Pick<NonNullable<Save["loadout"]>, "difficulty" | "seats" | "modeCard"> | null, world: World): RunSetup | null {
+  return loadout ? setupOf({ difficulty: loadout.difficulty, modeCard: loadout.modeCard, seats: loadout.seats, known: knownDecks(), packs: world.packs }) : null;
+}
 
 /** The id of the run of a save's open scenario (`state.scenarioId` is its scenario), or null with none open: the one place it is built, so a write and a take-back name the same run. */
 export function openRunId(save: Pick<Save, "id" | "active">, scenarioId: string): string | null {
@@ -46,6 +54,8 @@ export function recordCampaignRun<TRun>(user: UserDb<TRun>, before: Save, after:
     activeMs: active.activeMs ?? null,
     engineVersion: ENGINE_VERSION,
     rebased: isContinued(active),
+    setup: setupOfLoadout(loadout, world),
+    play: factsOfRun(id),
   });
   if (run) writeRun(user, run);
   return run;
@@ -81,6 +91,8 @@ export function recordStandaloneRun<TRun>(
     activeMs,
     engineVersion: ENGINE_VERSION,
     rebased,
+    setup: setupOfLoadout(game.loadout, world),
+    play: factsOfRun(standaloneRunId(game.id)),
   });
   if (run) writeRun(user, run);
   return run;

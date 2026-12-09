@@ -99,7 +99,13 @@ export function resumeFrom(active: ActiveScenario | null, startOf: ((seed: numbe
 // Replays the open scenario of a save. A failure leaves the save as it is (the log, the decks and the image index are never touched).
 export function resume(save: Save, world: World, observe?: ReplayObserver): Resumed {
   const { loadout } = save;
-  return resumeFrom(save.active, loadout ? (seed) => startFor(inputOf(save, world, loadout), seed) : null, world, worldHash(world, savedCodes(save, loadout)), observe, save.seatCount);
+  return resumeFrom(save.active, startOfSave(save, world), world, worldHash(world, savedCodes(save, loadout)), observe, save.seatCount);
+}
+
+// The opening state a save's open scenario replays from, by seed: null with no loadout. The play facts' replay starts from it too (play-facts-job.ts).
+export function startOfSave(save: Save, world: World): ((seed: number) => StartScenario) | null {
+  const { loadout } = save;
+  return loadout ? (seed) => startFor(inputOf(save, world, loadout), seed) : null;
 }
 
 export type Continued<T> = { ok: true; holder: T; accepted: number; total: number; rebased: boolean } | { ok: false; reason: "none" | "loadout" };

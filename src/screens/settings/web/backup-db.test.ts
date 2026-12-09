@@ -100,6 +100,8 @@ describe("restoreBackup", () => {
       run("not json"),
       run('["01001"]'),
       run("[]", "drawn"),
+      `INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes, setup) VALUES ('r', 'campaign', 's', 'b', 'x', 'won', 1, '[]', '{broken')`,
+      `INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes, play) VALUES ('r', 'campaign', 's', 'b', 'x', 'won', 1, '[]', 'broken}')`,
       "INSERT INTO settings (key, value) VALUES ('table', '{broken')",
     ];
     for (const statement of crafted) {
@@ -116,6 +118,18 @@ describe("restoreBackup", () => {
       { id: "d", favourite: 1 },
       { id: "file-deck", favourite: 0 },
     ]);
+  });
+
+  it("keeps a run's setup and play facts through a restore, and gives a run written before them none", async () => {
+    const target = await live();
+    const insert = "INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes";
+    const facts = await backupWith((client) => client.raw.exec(`${insert}, setup, play) VALUES ('new', 'campaign', 's', 'b', 'x', 'won', 1, '[]', '{"difficulty":"Normal"}', '{"version":1}')`));
+    expect(await restoreBackup(target.db as never, facts)).toEqual({ ok: true });
+    expect(target.client.raw.prepare("SELECT setup, play FROM runs WHERE id = 'new'").get()).toEqual({ setup: '{"difficulty":"Normal"}', play: '{"version":1}' });
+    // A file made before 0013 has no such columns: its runs come out of the migration with none, and every column of the run stays.
+    const older = await backupWith((client) => client.raw.exec(`${insert}) VALUES ('old', 'campaign', 's', 'b', 'x', 'lost', 2, '[["1"]]')`), 12);
+    expect(await restoreBackup(target.db as never, older)).toEqual({ ok: true });
+    expect(target.client.raw.prepare("SELECT id, result, seat_count, heroes, setup, play FROM runs").all()).toEqual([{ id: "old", result: "lost", seat_count: 2, heroes: '[["1"]]', setup: null, play: null }]);
   });
 
   it("refuses a file whose schema holds a trigger, a view or a virtual table", async () => {

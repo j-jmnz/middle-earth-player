@@ -8,7 +8,10 @@ import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { View } from "react-native";
 
 import { gameReport } from "../../../../campaign/report";
-import { finishStandalone } from "../../../../campaign/standalone";
+import { factsJobOf } from "../../../../campaign/play-facts-job";
+import { contextOf } from "../../../../campaign/session";
+import { finishStandalone, startOfStandalone } from "../../../../campaign/standalone";
+import { standaloneRunId } from "../../../../campaign/runs";
 import { gameIsOn } from "../../../../campaign/resolution-view";
 import { ActionBar, BodyText, Label, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, StatTile, TextButton, TwoPane } from "../../../kit/chrome";
 import { useSizeClass } from "../../../../ui/use-size-class";
@@ -19,6 +22,7 @@ import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
 import { comparisonLossNote } from "../../../../play/readouts/against-the-shadow/amon-din";
 import { settleStandalone } from "../../../session/standalone-open";
+import { usePlayFacts } from "../../../session/use-play-facts";
 import { standaloneStore, useStandaloneSession } from "../../../session/standalone-session";
 import { ResultUndo } from "../../../table/result-undo";
 import { outcomeLines } from "../../../history/standalone-words";
@@ -32,6 +36,11 @@ export default function StandaloneOutcome() {
   const session = useStandaloneSession(gameId);
   const finished = useMemo(() => (session?.ok ? finishStandalone(session.stored, session.world, session.game) : (session?.stored ?? null)), [session]);
   const ended = session?.ok === true && finished?.result != null;
+  // What happened in the game, for the feats: replayed after this screen's first paint, a few milliseconds a frame (docs/architecture.md, Persistence).
+  usePlayFacts(user, ended, () => {
+    const active = session?.ok ? session.stored.active : null;
+    return session?.ok && active ? { runId: standaloneRunId(session.stored.id), job: () => factsJobOf(active, startOfStandalone(session.stored, session.world), contextOf(session.world)) } : null;
+  });
   // The details of the game, while its final state is at hand (a game reopened from the list keeps only its result).
   const report = useMemo(() => (session?.ok && finished?.result ? gameReport(session.game, session.world.cards, session.destroyedHeroes) : null), [session, finished]);
   // The store of the game that just ended, for Undo only: it takes the last move back and writes the shorter game, as the table's Undo does.

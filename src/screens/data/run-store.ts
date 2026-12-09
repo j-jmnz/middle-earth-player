@@ -1,6 +1,8 @@
 import { asc, eq, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
+import { readPlayFacts } from "../../campaign/play-facts";
+import { readRunSetup } from "../../campaign/run-setup";
 import { backfillRuns, type KnownGame, type KnownSave, type RunRecord } from "../../campaign/runs";
 import { parseLog, parseSeatCount } from "../../campaign/save";
 import { parseStandaloneLoadout, parseStandaloneResult } from "../../campaign/standalone";
@@ -31,7 +33,7 @@ export function listRuns<TRun>(user: UserDb<TRun>): RunRecord[] {
     .from(runs)
     .orderBy(asc(sql`rowid`))
     .all()
-    .map((row) => ({ ...row, seatCount: parseSeatCount(row.seatCount) }));
+    .map((row) => ({ ...row, seatCount: parseSeatCount(row.seatCount), setup: readRunSetup(row.setup), play: readPlayFacts(row.play) }));
 }
 
 function knownSaves<TRun>(user: UserDb<TRun>): KnownSave[] {

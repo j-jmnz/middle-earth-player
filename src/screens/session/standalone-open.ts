@@ -14,7 +14,9 @@ import { replayForTable, type ReplayedGame } from "./open-game";
 import type { PlayClock } from "./play-clock";
 import { fingerprintOf, sessionCacheOf } from "./cache";
 import { readStandalone, readStandaloneCheckpoint, writeStandalone, writeStandaloneActive, writeStandaloneCheckpoint, writeStandaloneReplaced, writeStandaloneUndone } from "../data/standalone-store";
+import { forgetFacts } from "../data/run-facts";
 import { recordStandaloneRun } from "../data/run-writers";
+import { standaloneRunId } from "../../campaign/runs";
 import { dealSeed } from "../nav/e2e";
 import { gameStore } from "./game-store";
 import { continueChoice, gameWorld, restartChoice, staleFields } from "./stale-game";
@@ -101,9 +103,15 @@ export function standaloneStore<TRun>(session: Opened, user: Db<TRun>): Standalo
     cache: sessionCacheOf<Opened>(user, "standalone"),
     // The open's stamp is written already (table-open.ts, sessionStore).
     reopened: (stored, now) => ({ ...session, stamp: null, stored, ...now }),
-    writers: { active: (game) => writeStandaloneActive(user, game), undone: (game) => writeStandaloneUndone(user, game), checkpoint: (id, checkpoint) => writeStandaloneCheckpoint(user, id, checkpoint) },
+    writers: { active: (game) => writeStandaloneActive(user, game), undone: (game) => takenBack(user, game), checkpoint: (id, checkpoint) => writeStandaloneCheckpoint(user, id, checkpoint) },
   });
   return { store, game: saved, clock };
+}
+
+// An Undo: the shorter game is written, and the play facts the longer one gave its run (or was giving) are dropped, since the game that ends again may differ.
+function takenBack<TRun>(user: Db<TRun>, game: StandaloneGame): void {
+  forgetFacts(standaloneRunId(game.id));
+  writeStandaloneUndone(user, game);
 }
 
 /**

@@ -10,13 +10,14 @@ import { useStore } from "zustand";
 
 import { gameReport } from "../../../campaign/report";
 import { consequenceSentence, gameIsOn, replayedSentence, resolutionView, settledCodes, settledSentence, type ResolutionTile } from "../../../campaign/resolution-view";
-import { finish } from "../../../campaign/session";
+import { factsJobOf } from "../../../campaign/play-facts-job";
+import { contextOf, finish, isWon, startOfSave } from "../../../campaign/session";
 import { scoreParts, scoreTotal } from "../../../campaign/score";
 import { ActionBar, BodyText, Label, StatTile, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, Section, TextButton, TwoPane } from "../../kit/chrome";
 import { campaignEnd } from "../../campaign/campaign-end";
 import { campaignOf, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { writeSave } from "../../data/campaign-store";
-import { recordCampaignRun } from "../../data/run-writers";
+import { openRunId, recordCampaignRun } from "../../data/run-writers";
 import { useDatabases } from "../../data/databases";
 import { goBack } from "../../nav/go-back";
 import { GameReportView } from "../../campaign/game-report";
@@ -28,6 +29,7 @@ import { routeCode } from "../../nav/route-code";
 import { ResultUndo } from "../../table/result-undo";
 import { useBottomInset } from "../../nav/use-bottom-inset";
 import { usePalette } from "../../kit/palette-hook";
+import { usePlayFacts } from "../../session/use-play-facts";
 import { sessionStore, useTableSession, type SessionStore, type TableSession } from "../../session/table-session";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
@@ -54,6 +56,13 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   useEffect(() => {
     if (lost) recordCampaignRun(user, opened.save(), opened.save(), session.world, game);
   }, [lost, user, opened, session, game]);
+  // What happened in the game, for the feats: replayed after this screen's first paint, a few milliseconds a frame, once the game is over (docs/architecture.md, Persistence).
+  usePlayFacts(user, lost || isWon(game), () => {
+    const save = opened.save();
+    const runId = openRunId(save, game.scenarioId);
+    const active = save.active;
+    return runId != null && active ? { runId, job: () => factsJobOf(active, startOfSave(save, session.world), contextOf(session.world)) } : null;
+  });
   // The path the game was opened from is usually below the outcome: pop back to it. A replace would stack a second path on it, and
   // Back from there would open the same path again. With no path below (a cold start, Continue from the campaign list), it replaces.
   const toPath = () => router.dismissTo({ pathname: "/path/[saveId]", params: { saveId } });
