@@ -264,7 +264,8 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   if (spec.nonUnique && printed.isUnique) return false;
   if (spec.unique && !printed.isUnique) return false;
   if (spec.hasShadow && !instance.shadowId) return false;
-  if (spec.keyword && !(spec.keyword === "restricted" ? isRestricted(state, id, ctx) : hasKeyword(state, id, spec.keyword, ctx.cards))) return false;
+  const keywordHeld = spec.keyword === "restricted" ? isRestricted(state, id, ctx) : spec.keyword == null || hasKeyword(state, id, spec.keyword, ctx.cards);
+  if (!keywordHeld) return false;
   if (spec.damaged != null && instance.damage > 0 !== spec.damaged) return false;
   if (spec.hasResources && instance.resources <= 0) return false;
   if (at.spends && resourcesLocked(state, id)) return false;
@@ -493,5 +494,5 @@ export function feedsDiscard(instructions: readonly Instruction[]): boolean {
 export function countMatching(state: ScenarioState, spec: PickSpec, seat: number, sourceId: string | null, ctx: ReduceContext, participants?: readonly string[], picked: readonly string[] = [], event?: { subject?: string | null }): number {
   const found = pickCandidates(state, spec, seat, picked, sourceId, ctx, undefined, participants, true, event);
   // "When counting the number of Dwarf characters you control, Bombur counts as two" (families/misc/traits.ts).
-  return found.length + countsExtra(state, found, spec) + (spec.keyword === "restricted" ? restrictedExtra(state, found, ctx) : 0);
+  return found.length + countsExtra(state, found, spec) + restrictedExtra(state, found, spec, ctx);
 }

@@ -9,14 +9,14 @@ import { recordsOfFace } from "../families/dreamchaser/faces.ts";
 import { grantedTravel } from "../families/grapple/travel.ts";
 import { familyForcedTravel, familyTravelUnpayable } from "./family-hooks.ts";
 import { modifiedStat } from "../core/keywords.ts";
-import { countMatching, pickCandidates } from "./pick.ts";
+import { countMatching, matchesPick, pickCandidates } from "./pick.ts";
 import { spendablePools } from "../families/costs/verbs.ts";
 import { guardsTitled } from "../families/objectives/pick.ts";
 import { guardianSeat } from "../families/guardian/seats.ts";
 import { joiningStages } from "../families/captured/join.ts";
 import { guardedSafeLocation, isSafeLocation } from "../families/angmar/safe.ts";
 import { flightDefenseBarred } from "../families/attack/flight.ts";
-import { isRestricted, printedCountsAs, restrictedWeight } from "../families/misc/restricted.ts";
+import { isRestricted, restrictedByText, restrictedWeight } from "../families/misc/restricted.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
 import { flagged, inPlay, livingSeats, type CardInstance, type ScenarioState } from "../core/state.ts";
 import { areaHeadOf, headOf, isolatedAreas, sideOf } from "../families/breaking/areas.ts";
@@ -216,8 +216,8 @@ export function attachBlocked(state: ScenarioState, ctx: ReduceContext, hostId: 
   if (flagged(state, hostId, "cannotHaveAttachments")) return true;
   if (flagged(state, hostId, "noPlayerAttachments") && isPlayerType(printedOf(ctx.cards, attachmentCode))) return true;
   if (flagged(state, hostId, "cannotHaveTreachery") && printedOf(ctx.cards, attachmentCode).type === "treachery") return true;
-  // "Cannot have restricted attachments" bars Raiment of War too, which counts as 2 (12034:A:1).
-  if (flagged(state, hostId, "cannotHaveRestricted") && (printedOf(ctx.cards, attachmentCode).keywords.restricted || printedCountsAs(ctx, attachmentCode) > 0)) return true;
+  // "Cannot have restricted attachments" bars Raiment of War too (12034:A:1), and Wild Stallion on an ally (19033:A:2).
+  if (flagged(state, hostId, "cannotHaveRestricted") && restrictedByText(ctx, attachmentCode, (pick) => matchesPick(state, hostId, pick, { seat: state.cards[hostId]?.controller ?? state.firstPlayer, sourceId: null }, ctx))) return true;
   const printed = printedOf(ctx.cards, attachmentCode);
   // "Cannot have non-objective player card attachments" (51012:A:1): only a player card that is not an objective is barred; an encounter card, an objective and a Condition an encounter card makes may attach.
   const playerCard = isPlayerType(printed) && printed.type !== "objective";

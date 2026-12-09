@@ -47,7 +47,7 @@ const EXTRA: PrintedCard[] = [
   heroCard("22027", "Lothíriel", "spirit", ["Gondor", "Noble"]),
   heroCard("07001", "Éomer", "tactics", ["Rohan", "Noble"]),
   event("05005", "Mutual Accord", "neutral"),
-  attachment("12034", "Raiment of War", "neutral", ["Item", "Armor", "Weapon"], { keywords: { restricted: true } }),
+  attachment("12034", "Raiment of War", "neutral", ["Item", "Armor", "Weapon"]),
   attachment("restricted1", "Restricted One", "neutral", ["Item"], { keywords: { restricted: true } }),
   attachment("restricted2", "Restricted Two", "neutral", ["Item"], { keywords: { restricted: true } }),
   attachment("144010", "Snowmane", "neutral", ["Mount"], { keywords: { restricted: true } }),

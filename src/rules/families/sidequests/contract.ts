@@ -62,7 +62,7 @@ export function attachedCount(state: ScenarioState, holderId: string, pick: Pick
   // A guarded objective counts as attached to the location it guards (The Burglar's Turn).
   const found = attachmentsOn(state, holderId).filter((id) => matchesPick(state, id, pick, { seat, sourceId, counting: true }, ctx));
   // Raiment of War counts as 2 restricted attachments (12034:A:1).
-  return found.length + (pick.keyword === "restricted" ? restrictedExtra(state, found, ctx) : 0);
+  return found.length + restrictedExtra(state, found, pick, ctx);
 }
 
 // ReduceFirstOnEachHero: how much less the card costs to play on this host, a hero of the seat, when it is the first card that

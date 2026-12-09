@@ -243,7 +243,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 77, scenarios: ["journey-along-the-anduin"], note: "In Nightmare mode, each Brown Water Rats is discarded on stage 3 when the last enemy without the Rat trait leaves play, so the stage can be won." },
   { version: 78, scenarios: ["the-uruk-hai"], note: "At the end of The Uruk-hai, a player whose contract sets how many heroes they start with keeps that many heroes in the campaign log instead of 3: 4 with Bond of Friendship, 1 with The Grey Wanderer." },
   { version: 79, scenarios: ["helms-deep"], note: "When The Defense of Helm's Deep has 8 tokens while stage 4B is the current quest, the players advance to stage 5A and do not lose the game: that stage is not defeated." },
-  { version: 80, scenarios: "all", note: "Raiment of War is a restricted attachment for every card that reads one, and counts as 2 of them: Forth, The Three Hunters! makes the first one played on a hero cost 1 less, flips with one on each hero, and gives +2 Willpower for it on side B; War Axe gives +2 Attack for it." },
+  { version: 80, scenarios: "all", note: "Raiment of War is a restricted attachment for every card that reads one, and counts as 2 of them: Forth, The Three Hunters! makes the first one played on a hero cost 1 less, flips with one on each hero, and gives +2 Willpower for it on side B; War Axe gives +2 Attack for it; a hero that cannot have restricted attachments cannot take it. The Horse Lord's Ire exhausts Raiment of War and a Wild Stallion on an ally, and no longer exhausts Snowmane on Théoden." },
 ];
 
 export const ENGINE_VERSION = 80;
