@@ -27,6 +27,8 @@ export const GIFT = "303082";
 export const ARCHET = "303083";
 // Real cards the tests play: A Lesson in Caution lowers a threat; Frodo's pal "Test of Will"-like helpers are not needed.
 export const LESSON = "301004";
+// Desperate Alliance gives control of a hero, with its attachments, to another player.
+export const ALLIANCE = "132010";
 // Steward of Gondor adds 2 resources to the hero it is attached to: the player card effect that Seasoned Forager bars.
 export const STEWARD = "01026";
 // Stand-ins. Heroes: a Bree hero of Spirit (unique) and one of Tactics, a Dwarf of Leadership, a Hobbit of Lore with 3 printed Willpower, one with only 1. Allies: a unique Bree ally, a Dúnedain ally, a Pony ally, a Hobbit ally. Attachments: two Item attachments, an
@@ -63,7 +65,7 @@ export const table = (effects: readonly Effect[], scene: Parameters<typeof built
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON, STEWARD, WEARY]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON, STEWARD, WEARY, ALLIANCE]))]);
   const hero = (code: string, name: string, sphere: "leadership" | "tactics" | "spirit" | "lore", traits: string[], willpower = 1) => cards.set(code, definePrinted({ code, name, type: "hero", sphere, threat: 7, willpower, attack: 1, defense: 1, health: 3, isUnique: true, traits }));
   hero(BREEHERO, "Bree Hero", "spirit", ["Bree"], 2);
   hero(WARDEN, "Warden", "tactics", ["Dúnedain"], 1);

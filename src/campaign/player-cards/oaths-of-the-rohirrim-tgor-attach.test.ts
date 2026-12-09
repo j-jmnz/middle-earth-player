@@ -8,7 +8,7 @@ import { updateCard } from "../../rules/core/state.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, type Run, type Table, idsOf } from "../../../test/harness/scene.ts";
-import { BREEALLY, BREEHERO, DWARF, FORAGER, GIFT, GUARD, HOBBIT, ITEM, PINT, SCHOLAR, STEWARD, WARDEN, costOn, table, used } from "../../../test/player-cards/tgor-kit.ts";
+import { ALLIANCE, BREEALLY, BREEHERO, DWARF, FORAGER, GIFT, GUARD, HOBBIT, ITEM, PINT, SCHOLAR, STEWARD, WARDEN, costOn, paymentsOf, table, used } from "../../../test/player-cards/tgor-kit.ts";
 import { canPlay, endRound, exhausted, hosts, questUntil, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 
 const pool = (run: Run, id: string): number => run.state.cards[id]?.resources ?? 0;
@@ -24,13 +24,30 @@ describe("Seasoned Forager (303077)", () => {
     expect(hosts(tab, idsOf(tab, FORAGER))).toEqual([idsOf(tab, HOBBIT), idsOf(tab, WARDEN)].sort());
   });
 
-  // "Limit 1 per player": with one in play, a second copy in hand is not played (the control-change discard of alep.faq-303077 is not built).
+  // "Limit 1 per player": with one in play, a second copy in hand is not played (the control change is the test below).
   it("303077:A:1 Forager: a second copy is not played while one is in play, a first copy is", () => {
     const second = table(EFFECTS, { heroes: [{ code: HOBBIT, seat: 0 }], attached: [{ code: FORAGER, host: HOBBIT }], hand: [{ code: FORAGER, seat: 0 }] });
     const inHand = (second.ids[FORAGER] ?? []).find((id) => second.state.cards[id]?.zone === "hand") ?? "";
     expect(canPlay(second.state, second, inHand)).toBe(false);
     const first = table(EFFECTS, { heroes: [{ code: HOBBIT, seat: 0 }], hand: [{ code: FORAGER, seat: 0 }] });
     expect(canPlay(first.state, first, idsOf(first, FORAGER))).toBe(true);
+  });
+
+  // alep.faq-303077: seat 1 plays Desperate Alliance and gives seat 0 its hero, which holds a second Forager. The Forager that just came under seat 0's control goes to its owner's (seat 1's) discard pile; the first stays.
+  it("303077:A:1 Forager: the copy that came with a hero under the player's control is discarded", () => {
+    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: HOBBIT, seat: 0 }, { code: BREEHERO, seat: 1 }], attached: [{ code: FORAGER, host: HOBBIT }, { code: FORAGER, host: BREEHERO }], hand: [{ code: ALLIANCE, seat: 1 }] });
+    const [hobbit, bree, alliance] = [idsOf(tab, HOBBIT), idsOf(tab, BREEHERO), idsOf(tab, ALLIANCE)];
+    const copies = tab.ids[FORAGER] ?? [];
+    const onHobbit = copies.find((id) => tab.state.cards[id]?.host === hobbit) ?? "";
+    const onBree = copies.find((id) => tab.state.cards[id]?.host === bree) ?? "";
+    // The scene puts every attachment in seat 0's area: the Forager on seat 1's hero is seat 1's.
+    const start = begin({ ...updateCard(tab.state, onBree, { controller: 1, owner: 1 }), activeSeat: 1 });
+    let run = sendUnledgered(start, { type: "PlayCard", cardId: alliance, payments: paymentsOf(start, tab, alliance, 1) }, tab.ctx);
+    expect(run.state.cards[bree]?.controller).toBe(0);
+    expect(run.state.cards[onBree]?.zone).toBe("discard");
+    expect(run.state.seats[1]?.discard).toContain(onBree);
+    expect(run.state.cards[onHobbit]?.zone).toBe("play");
+    expect(run.state.cards[onHobbit]?.host).toBe(hobbit);
   });
 
   // "Your heroes cannot gain resources from player card effects.": Steward of Gondor on the Warden would add 2 resources, and with Forager in play the Action would change nothing, so it is not offered.

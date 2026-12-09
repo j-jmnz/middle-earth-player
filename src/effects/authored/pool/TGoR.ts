@@ -105,6 +105,17 @@ export const RECORDS: readonly Effect[] = withCopies([
       { verb: "PlayOnlyIf", condition: { kind: "not", condition: { kind: "count", pick: { type: "attachment", control: "you", names: ["Seasoned Forager"] }, min: 1 } } },
     ],
   },
+  // "Limit 1 per player", the other half (alep.faq-303077): a Forager that comes under a player's control with its hero, while that player controls another, is discarded (to its owner's discard pile).
+  {
+    id: "303077:forced:1",
+    cardCode: "303077",
+    lines: ["303077:A:1"],
+    timing: "forced",
+    trigger: "changedControl",
+    subject: "host",
+    condition: { kind: "count", pick: { type: "attachment", control: "you", names: ["Seasoned Forager"] }, min: 2 },
+    instructions: [{ verb: "Discard", target: { kind: "self" } }],
+  },
   // Every hero its controller controls, not only the attached one: no resource from a player card effect (a resource the resource phase collects is no card effect).
   { id: "303077:constant:2", cardCode: "303077", lines: ["303077:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "noPlayerCardResources", amount: 1, until: "whileSourceInPlay", holders: { type: "hero", control: "you" } }] },
   // The next card its controller plays this phase that matches a sphere of the attached hero (a sphere the hero gained counts, a neutral card matches none) costs 1 less; it gives no resource match.
