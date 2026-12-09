@@ -87,7 +87,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 /** The settle hook: the sweeps and notes of the family's cards, each stopping at its own first check in a game that deals none of them. */
 function settleBefore(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const swept = clueSweep(mountSweep(orphanPiles(vastResponse(flipFullReclaim(state, steps), ctx, steps), ctx, steps), ctx, steps), ctx, steps);
-  return steedsVerdict(steedsSweep(swept, ctx, steps), ctx);
+  return steedsVerdict(steedsSweep(swept, ctx), ctx);
 }
 
 export const manifest: RulesFamily = {

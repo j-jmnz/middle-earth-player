@@ -12,6 +12,9 @@ const SELF_THREAT: Instruction = { verb: "ModifyStat", stat: "threat", amount: {
 const ATTACKER_PLUS = (amount: number, when?: Condition): Instruction => ({ verb: "ModifyStat", stat: "attack", amount, until: "endOfAttack", target: "attacker", ...(when ? { when } : {}) });
 // "If there are fewer than 1 Per Player enemies in play": fewer enemies than players, counted when the step runs.
 const FEWER_ENEMIES: Condition = { kind: "less", left: { count: ENEMIES_IN_PLAY }, right: { players: true } };
+const ANY_ENEMY = { type: "enemy", control: "any" } as const satisfies PickSpec;
+/** The steed an enemy takes as it enters play (302052:A:1): the verb notes the enemy, so an enemy that only engages later takes none. */
+const ENTERING_STEED: Instruction = { verb: "MoveSteeds", from: "wild", to: "subject", entering: true };
 const END_OF_COMBAT = { kind: "phase", is: "Combat" } as const satisfies Condition;
 const CAMPS_FREE: PickSpec = { type: "location", control: "any", notTraits: ["Camp"], hasSteeds: true };
 // "After <this enemy> attacks and destroys a character": the destroyed character is the subject, whoever controls it, and the attacker the event's other card.
@@ -24,9 +27,11 @@ const EITHER_CAPTURE = (id: string, instructions: SimpleInstruction[], from: "se
 });
 
 const OBJECTIVES: readonly Effect[] = [
-  // 302052 Wild Steeds. A:1 After an enemy enters play it takes a steed from Wild Steeds: the table flag `claimsSteeds` turns the settle sweep on (eorl/steeds-sweep.ts), which places each Steeds X and gives each enemy that enters play its steed (the first player choosing among them when Wild Steeds runs short).
+  // 302052 Wild Steeds. A:1 After an enemy enters play it takes a steed from Wild Steeds: a Forced effect of Wild Steeds, heard when the enemy is added to the staging area or put into play engaged (the first player orders it with the other Forced effects of the moment; the enemy that engages from the staging area has taken its steed and takes none). The table flag `claimsSteeds` turns the settle sweep on (eorl/steeds-sweep.ts), which places each Steeds X.
   // A:2 at the end of the round with no steeds on Wild Steeds the players lose; it names no Forced effect, so it is a triggered ability and resolves before the Forced effects of the same end of the round (the reading in the scenario file).
   { id: "302052:constant:1", cardCode: WILD_STEEDS, lines: ["302052:A:1"], timing: "constant", instructions: [TABLE_FLAG("claimsSteeds")] },
+  { id: "302052:forced:1", cardCode: WILD_STEEDS, lines: ["302052:A:1"], timing: "forced", trigger: "addedToStaging", subject: ANY_ENEMY, instructions: [ENTERING_STEED] },
+  { id: "302052:forced:2", cardCode: WILD_STEEDS, lines: ["302052:A:1"], timing: "forced", trigger: "engaged", subject: ANY_ENEMY, condition: { kind: "matches", card: "subject", pick: { ...ANY_ENEMY, awaitsSteed: true } }, instructions: [ENTERING_STEED] },
   { id: "302052:triggered:1", cardCode: WILD_STEEDS, lines: ["302052:A:2"], timing: "triggered", trigger: "endOfRound", instructions: [{ verb: "LoseGame", reason: "No steeds ran free", when: { kind: "less", left: { steeds: "wild" }, right: 1 } }] },
   // 302053 Captured Steeds. A:1 and A:2: a card that leaves play other than defeated or explored sends its steeds here (the table flag `capturesLeavers`, read by the settle sweep and by the call in core/destroy.ts).
   { id: "302053:constant:1", cardCode: CAPTURED_STEEDS, lines: ["302053:A:1"], timing: "constant", instructions: [TABLE_FLAG("capturesLeavers")] },
@@ -36,7 +41,7 @@ const OBJECTIVES: readonly Effect[] = [
 const ENEMIES: readonly Effect[] = [
   // 302054 Morgahk. A:2 at the beginning of the quest phase he attacks the first player at once (from the staging area, or engaged). A:3 after he attacks and destroys a character each enemy in the staging area captures its steeds.
   { id: "302054:forced:1", cardCode: "302054", lines: ["302054:A:2"], timing: "forced", trigger: "beginningOfPhase", condition: { kind: "phase", is: "Quest" }, instructions: [{ verb: "AttackFromStaging", target: "self", who: "firstPlayer", orEngaged: true }] },
-  { id: "302054:forced:2", cardCode: "302054", lines: ["302054:A:3"], timing: "forced", ...DESTROYS_A_CHARACTER, instructions: [CAPTURE_EACH("enemyInStaging")] },
+  { id: "302054:forced:2", cardCode: "302054", lines: ["302054:A:3"], timing: "forced", ...DESTROYS_A_CHARACTER, limit: "oncePerAttack", instructions: [CAPTURE_EACH("enemyInStaging")] },
   // 302055 Shores of Anduin. A:2 while it is in the victory display, a Response of its own (the current quest gains it): when an enemy is destroyed, X steeds move from Captured Steeds to Wild Steeds, X the destroyed enemy's printed Threat. A:3 Travel: each enemy in the staging area captures its steeds.
   {
     id: "302055:response:1",
@@ -45,7 +50,7 @@ const ENEMIES: readonly Effect[] = [
     timing: "response",
     trigger: "enemyDestroyed",
     fromVictory: true,
-    condition: { kind: "sourceIn", zone: "victory" },
+    condition: { kind: "all", conditions: [{ kind: "sourceIn", zone: "victory" }, { kind: "less", left: 0, right: { steeds: "captured" } }, { kind: "less", left: 0, right: { stat: "threat", of: "subject", printed: true } }] },
     instructions: [{ verb: "MoveSteeds", from: "captured", to: "wild", amount: { stat: "threat", of: "subject", printed: true } }],
   },
   { id: "302055:travel:1", cardCode: "302055", lines: ["302055:A:3"], timing: "travel", instructions: [CAPTURE_EACH("enemyInStaging")] },
@@ -80,7 +85,7 @@ const LOCATIONS: readonly Effect[] = [
       { verb: "Choose", who: "actor", options: [{ id: "cancel", instructions: [{ verb: "RaiseThreat", amount: 2, who: "actor" }] }, { id: "capture", instructions: [{ verb: "MoveSteeds", from: "self", to: "captured" }] }] },
     ],
   },
-  { id: "302062:shadow:1", cardCode: "302062", lines: ["302062:A:3"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "CaptureSteeds", when: { kind: "x", min: 1 } }] }] },
+  { id: "302062:shadow:1", cardCode: "302062", lines: ["302062:A:3"], timing: "shadow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "CaptureSteeds", of: "attacker", when: { kind: "x", min: 1 } }] }] },
   // 302063 Hidden Orc Camp. A:2 +1 Threat for each steed on it. A:3 at the end of the combat phase a steed moves from a non-Camp location (the first player chooses) to it. A:4 Travel: each player exhausts a character they control.
   { id: "302063:constant:1", cardCode: "302063", lines: ["302063:A:2"], timing: "constant", instructions: [SELF_THREAT] },
   { id: "302063:forced:1", cardCode: "302063", lines: ["302063:A:3"], timing: "forced", trigger: "endOfPhase", condition: END_OF_COMBAT, instructions: [ACT_AS_FIRST, { verb: "Pick", pick: CAMPS_FREE }, { verb: "MoveSteeds", from: "picked", to: "self" }] },
@@ -96,9 +101,8 @@ const TREACHERIES: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "MoveSteeds", from: "wild", to: "eachEnemy" },
-      { verb: "SearchMove", type: "enemy", to: "staging", remember: true, when: FEWER_ENEMIES },
-      { verb: "AnnounceAddedToStaging", when: FEWER_ENEMIES },
-      { verb: "ShuffleEncounterDeck", when: FEWER_ENEMIES },
+      // The count is checked once, when the step is reached: the search, the announcement and the shuffle are one branch (a single legal option runs without asking).
+      { verb: "Choose", who: "actor", options: [{ id: "search", requires: FEWER_ENEMIES, instructions: [{ verb: "SearchMove", type: "enemy", to: "staging", remember: true }, { verb: "AnnounceAddedToStaging" }, { verb: "ShuffleEncounterDeck" }] }] },
     ],
   },
   { id: "302064:shadow:1", cardCode: "302064", lines: ["302064:A:2"], timing: "shadow", instructions: [ATTACKER_PLUS(1, { kind: "not", condition: MORE_WILD }), ATTACKER_PLUS(2, MORE_WILD)] },

@@ -1,5 +1,5 @@
 // Rules: alep.steeds, alep.capturing-steeds, rr.travel, rr.cost (data/rules/entries.json); ledger lines 302055:A:3, 302063:A:2, 302063:A:3 (docs/scenarios/oaths-of-the-rohirrim/fire-on-the-eastemnet.md, Steeds).
-// What the records read of the steeds: the amount `steeds` (the steeds on a card), the pick filters `hasSteeds` and `awaitsSteed`, and the Travel cost of Shores of Anduin that no enemy can pay.
+// What the records read of the steeds: the amount `steeds` (the steeds on a card), the pick filters `hasSteeds` and `awaitsSteed` (an enemy that has not yet taken its entering steed), and the Travel cost of Shores of Anduin that no enemy can pay.
 import type { Amount, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
@@ -16,7 +16,7 @@ export function steedsAmount(state: ScenarioState, amount: Exclude<Amount, numbe
 /** The family's steed filters: false takes the card out of the pick; a pick that names neither is left to the core. */
 export function steedsPick(state: ScenarioState, id: string, spec: PickSpec): boolean {
   if (spec.hasSteeds != null && steedsOn(state, id) > 0 !== spec.hasSteeds) return false;
-  return spec.awaitsSteed !== true || flagged(state, id, "steedDue");
+  return spec.awaitsSteed !== true || !flagged(state, id, "steedTaken");
 }
 
 /** Whether this instruction of a Travel line is a cost the players cannot pay now: "each enemy in the staging area captures its steeds" with no enemy in the staging area (rr.cost: it cannot change the game state). */

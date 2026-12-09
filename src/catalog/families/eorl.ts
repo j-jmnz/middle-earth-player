@@ -52,8 +52,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("TravelAsSecond"), ...when }),
   // The steeds of Fire on the Eastemnet (docs/scenarios/oaths-of-the-rohirrim/fire-on-the-eastemnet.md, Steeds; alep.steeds): "move a steed from A to B". `from` and `to` name a card (the source, the last picked card, the event's subject, the attacking enemy, the active location, Wild Steeds or
   // Captured Steeds); `bank` as `from` takes the steeds from the supply (Setup), `eachEnemy` as `to` gives one steed to each enemy in play, staged or engaged, oldest first, while `from` holds any. `amount` is 1 by default, `all` moves every steed `from` holds. As many as `from` holds move, none is no
-  // failure and the rest of the effect resolves. A steed a card receives is that enemy's own (`steedTaken`), so the sweep gives it no other (eorl/steeds-verbs.ts).
-  z.strictObject({ verb: z.literal("MoveSteeds"), from: steedRef.or(z.literal("bank")), to: steedRef.or(z.literal("eachEnemy")), amount: positiveAmountSchema.optional(), all: z.literal(true).optional(), ...when }),
+  // failure and the rest of the effect resolves. `entering`: the move is the steed an enemy takes as it enters play (302052:A:1); the enemy is noted (`steedTaken`) so an enemy that only engages later takes none (eorl/steeds-verbs.ts).
+  z.strictObject({ verb: z.literal("MoveSteeds"), from: steedRef.or(z.literal("bank")), to: steedRef.or(z.literal("eachEnemy")), amount: positiveAmountSchema.optional(), all: z.literal(true).optional(), entering: z.literal(true).optional(), ...when }),
   // "Captures its steeds" (alep.capturing-steeds): the enemy moves all its steeds to Captured Steeds, then one steed moves from Wild Steeds to it (none when Wild Steeds holds none). `of` is the enemy (the source by default); `each` every enemy in play, or every enemy in the staging area, the oldest first (a record
   // lets the first player order them when Wild Steeds holds fewer steeds than they are).
   z.strictObject({ verb: z.literal("CaptureSteeds"), of: z.enum(["self", "picked", "subject", "attacker"]).optional(), each: z.enum(["enemyInPlay", "enemyInStaging"]).optional(), ...when }),
@@ -113,7 +113,7 @@ const FLAGS = [
   // On the table, a constant of Well-lit Hall in the staging area (301030:A:1): the most progress a quest card takes as a result of questing successfully (mordor/stage-cap.ts, stageCapRoom).
   "questingProgressCap",
   // Fire on the Eastemnet (docs/scenarios/oaths-of-the-rohirrim/fire-on-the-eastemnet.md, Steeds). `steeds`: the count of steeds a card holds, one modifier for each holder, sourced by Wild Steeds (eorl/steeds.ts); `steedsPlaced`, `steedTaken`, `steedDue`: the settle sweep's notes on a card (placed its Steeds X tokens in this stay,
-  // an enemy took its steed, an enemy that is owed one now), ended with the card. On the table, constants of the objectives: `claimsSteeds` (Wild Steeds: the sweep places Steeds X tokens and gives each enemy that enters play a steed), `capturesLeavers` (Captured Steeds: a card that leaves play other than defeated or
+  // an enemy took the steed it takes on entering play, an enemy that waits in a capture order the first player is choosing), ended with the card. On the table, constants of the objectives: `claimsSteeds` (Wild Steeds: the sweep places Steeds X tokens), `capturesLeavers` (Captured Steeds: a card that leaves play other than defeated or
   // explored sends its steeds to Captured Steeds, a defeated or explored one to Wild Steeds); `morgahkDown` is set when Morgahk is destroyed and read by the verdict of stage 3B (eorl/steeds-verdict.ts).
   "steeds",
   "steedsPlaced",

@@ -63,8 +63,8 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   // The steeds of Fire on the Eastemnet (src/rules/families/eorl/steeds.ts, steeds-sweep.ts, steeds-verdict.ts).
   steeds: " (the steeds the card holds: tokens of their own, no resource; the count is kept by the table for the card, also after the card has left play until the settle sweep has moved them)",
   steedsPlaced: " (the card has placed its Steeds X tokens in this stay in play; noted by the engine, lost when the card leaves play)",
-  steedTaken: " (the enemy has taken its steed from Wild Steeds in this stay in play; noted by the engine, lost when the enemy leaves play)",
-  steedDue: " (the enemy is owed a steed now and the first player has not chosen it yet; noted by the engine while that choice is open)",
+  steedTaken: " (the enemy has taken the steed it takes on entering play, in this stay in play; noted by the engine, lost when the enemy leaves play)",
+  steedDue: " (the enemy is owed a steed in an order the first player is choosing now; noted by the engine while that choice is open)",
   claimsSteeds: " (the table sweeps the steeds once nothing is resolving: each card in play that prints Steeds X and has not placed them places them, and each enemy in play that took no steed takes one from Wild Steeds, the oldest first, the first player choosing when Wild Steeds holds fewer steeds than enemies; the steeds of a quest stage that left play go to Wild Steeds, those of any other card that left play to Captured Steeds)",
   capturesLeavers: " (a location explored or an enemy defeated sends its steeds to Wild Steeds as it leaves; a card that leaves play any other way sends them to Captured Steeds)",
   morgahkDown: " (Morgahk was destroyed: once nothing is resolving and no window is open the players win with more steeds on Wild Steeds than on Captured Steeds, otherwise they lose; noted by the stage's triggered record, cleared by the verdict)",

@@ -40,7 +40,7 @@ export const steedsAmountText = (ref: unknown): string => `the number of steeds 
 export function steedsPickNotes(pick: Obj): { hasSteeds: string | null; awaitsSteed: string | null } {
   return {
     hasSteeds: pick.hasSteeds === true ? "that holds at least 1 steed" : pick.hasSteeds === false ? "that holds no steed" : null,
-    awaitsSteed: pick.awaitsSteed === true ? "that is owed a steed now (the settle sweep or a move asks the first player which enemy is next when Wild Steeds holds fewer steeds than enemies)" : null,
+    awaitsSteed: pick.awaitsSteed === true ? "that has not taken its steed on entering play (an enemy that entered play earlier, or engaged from the staging area, has)" : null,
   };
 }
 

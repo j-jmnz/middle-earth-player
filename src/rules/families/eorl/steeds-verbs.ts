@@ -27,10 +27,10 @@ export function steedsRead(state: ScenarioState, ref: "self" | "picked" | "subje
   return id == null ? 0 : steedsOn(state, id);
 }
 
-/** One steed goes to a card: an enemy that receives it has its own (the sweep gives it none). */
-function give(state: ScenarioState, from: string | null, to: string, amount: number): ScenarioState {
+/** Steeds go to a card. An enemy that takes its entering steed is noted (`steedTaken`, 302052:A:1) even when Wild Steeds holds none; a steed received from any other move is not the entering one. */
+function give(state: ScenarioState, from: string | null, to: string, amount: number, entering = false): ScenarioState {
   const moved = from == null ? setSteeds(state, to, steedsOn(state, to) + amount) : moveSteeds(state, from, to, amount);
-  return received(moved, to);
+  return entering ? received(moved, to) : moved;
 }
 
 /**
@@ -60,8 +60,7 @@ export function moveSteedsVerb(state: ScenarioState, instruction: Verb<"MoveStee
   if (instruction.to === "eachEnemy") return inOrder(state, instruction, focus, enemiesInPlay(state, ctx.cards), (now) => (from == null ? Infinity : steedsOn(now, from)), (now, id) => (from == null || steedsOn(now, from) > 0 ? give(now, from, id, 1) : now), steps);
   const to = steedCard(state, instruction.to, scope);
   if (to == null) return state;
-  // Only an enemy that receives a steed has it marked as its own (the sweep gives it none); the objectives and the other cards are no enemy.
-  return ctx.cards.get(state.cards[to]?.code ?? "")?.type === "enemy" ? give(state, from, to, amount) : from == null ? setSteeds(state, to, steedsOn(state, to) + amount) : moveSteeds(state, from, to, amount);
+  return give(state, from, to, amount, instruction.entering === true && ctx.cards.get(state.cards[to]?.code ?? "")?.type === "enemy");
 }
 
 /** One enemy captures its steeds (alep.capturing-steeds): all of them move to Captured Steeds, then one moves from Wild Steeds to the enemy. */
@@ -70,7 +69,7 @@ function capture(state: ScenarioState, id: string): ScenarioState {
   const wild = steedsCard(state, WILD_STEEDS);
   if (captured == null || !state.cards[id]) return state;
   const emptied = moveSteeds(state, id, captured, steedsOn(state, id));
-  return wild == null ? emptied : received(moveSteeds(emptied, wild, id, 1), id);
+  return wild == null ? emptied : moveSteeds(emptied, wild, id, 1);
 }
 
 /** CaptureSteeds: the enemy `of` names (the source by default), or each enemy in play or in the staging area (the first player chooses the order when Wild Steeds holds fewer steeds than there are enemies). */
