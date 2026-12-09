@@ -3259,7 +3259,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Fork"
     },
     {
       "code": "304119",
@@ -3278,7 +3279,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Dead End"
     },
     {
       "code": "304120",
@@ -3297,7 +3299,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Tunnel"
     },
     {
       "code": "304121",
@@ -3317,7 +3320,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Jewelled Cavern"
     },
     {
       "code": "304122",
@@ -3337,7 +3341,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Vast Cave"
     },
     {
       "code": "304123",
@@ -3357,7 +3362,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Crossroads"
     },
     {
       "code": "304124",
@@ -3375,7 +3381,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Guarded Hall"
     },
     {
       "code": "304125",
@@ -3393,7 +3400,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Stairwell"
     },
     {
       "code": "304126",
@@ -3411,7 +3419,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Cave Opening"
     },
     {
       "code": "304127",
@@ -3429,7 +3438,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Dark Pit"
     },
     {
       "code": "304128",
@@ -3447,7 +3457,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Secret Passage"
     },
     {
       "code": "304129",
@@ -3467,7 +3478,8 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "clueCave": "Locked Door"
     },
     {
       "code": "304130",
@@ -3486,7 +3498,13 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
     },
     {
       "code": "304131",
@@ -3505,7 +3523,10 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "W"
+      ]
     },
     {
       "code": "304132",
@@ -3524,7 +3545,11 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "E",
+        "W"
+      ]
     },
     {
       "code": "304133",
@@ -3543,7 +3568,13 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
     },
     {
       "code": "304134",
@@ -3562,7 +3593,13 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
     },
     {
       "code": "304135",
@@ -3581,7 +3618,13 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
     },
     {
       "code": "304136",
@@ -3600,7 +3643,12 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S"
+      ]
     },
     {
       "code": "304137",
@@ -3619,7 +3667,11 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "S"
+      ]
     },
     {
       "code": "304138",
@@ -3638,7 +3690,13 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
     },
     {
       "code": "304139",
@@ -3657,7 +3715,12 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "S",
+        "W"
+      ]
     },
     {
       "code": "304140",
@@ -3676,7 +3739,12 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "W"
+      ]
     },
     {
       "code": "304141",
@@ -3695,7 +3763,12 @@
       "inert": [],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
-      "confirmedBy": null
+      "confirmedBy": null,
+      "caveEdges": [
+        "E",
+        "S",
+        "W"
+      ]
     },
     {
       "code": "304142",

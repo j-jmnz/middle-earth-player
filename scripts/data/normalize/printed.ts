@@ -72,8 +72,16 @@ function pickBackStats(back: Card["back"]): Partial<Record<"willpower" | "threat
   return stats;
 }
 
+// The Glittering Caves' printed marks read from the pictures (caveEdges, clueCave): the path borders of a cave card, and the code of the cave a clue card names.
+function caveMarks(a: LedgerEntry | undefined, caveCodes: ReadonlyMap<string, string>): PrintedKeywords {
+  const clue = a?.clueCave === undefined ? undefined : caveCodes.get(a.clueCave);
+  if (a?.clueCave !== undefined && clue === undefined) throw new Error(`${a.code}: the clue names the cave ${a.clueCave}, which no cave card has`);
+  return { ...(a?.caveEdges ? { caveEdges: a.caveEdges } : {}), ...(clue ? { clueCave: clue } : {}) };
+}
+
 export function applyPrinted(cards: readonly Card[], ledger: Ledger): { cards: Card[]; differences: Difference[] } {
   const differences: Difference[] = [];
+  const caveCodes = new Map(cards.filter((card) => card.type === "cave").map((card) => [card.name, card.code]));
   const out = cards.map((card) => {
     const a = ledger.byKey.get(keyOf(card.code, "A"));
     const b = ledger.byKey.get(keyOf(card.code, "B"));
@@ -104,12 +112,15 @@ export function applyPrinted(cards: readonly Card[], ledger: Ledger): { cards: C
     const racing = a?.racingMark && a.racingMark !== "none" ? { keywords: { ...(eyes.keywords ?? sea.keywords ?? card.keywords ?? {}), racingMark: a.racingMark } } : {};
     // PASS (dwd.locate-test) is a line of its own on the scan that Hall of Beorn leaves out: the card has the keyword in any pack.
     const passes = a?.lines.some((line) => line.trim() === "PASS.") ? { keywords: { ...(racing.keywords ?? eyes.keywords ?? sea.keywords ?? card.keywords ?? {}), pass: true } } : {};
+    const marks = caveMarks(a, caveCodes);
+    const caves = Object.keys(marks).length > 0 ? { keywords: { ...(passes.keywords ?? racing.keywords ?? eyes.keywords ?? sea.keywords ?? card.keywords ?? {}), ...marks } } : {};
     return {
       ...card,
       ...sea,
       ...eyes,
       ...racing,
       ...passes,
+      ...caves,
       text: front.text,
       shadowText: front.shadow,
       back,
