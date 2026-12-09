@@ -1,4 +1,4 @@
-// Rules: alep.caves-map-setup, alep.clues, alep.caves-adjacent-connected, rr.setup, rr.first-player, rr.threat-raise (data/rules/entries.json); ledger line 304142:A:1
+// Rules: alep.caves-map-setup, alep.clues, alep.caves-adjacent-connected, rr.setup, rr.first-player, rr.threat-threat-dial (data/rules/entries.json); ledger line 304142:A:1
 import { describe, expect } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";

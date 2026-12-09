@@ -1,4 +1,4 @@
-// Rules: rr.shadow-effects, rr.attacks, rr.additional-attacks, rr.cost, alep.caves-movement, alep.caves-helm (data/rules/entries.json); ledger lines 304112:B:2, 304114:A:3, 304116:A:3, 304133:A:1, 304139:A:1
+// Rules: rr.shadow-effects, rr.combat-phase, faq.additional-attacks, rr.cost, alep.caves-movement, alep.caves-movement (data/rules/entries.json); ledger lines 304112:B:2, 304114:A:3, 304116:A:3, 304133:A:1, 304139:A:1
 import { describe, expect } from "vitest";
 
 import { EFFECTS } from "../../../effects/index.ts";

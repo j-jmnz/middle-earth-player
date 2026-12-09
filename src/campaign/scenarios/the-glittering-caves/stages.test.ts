@@ -1,4 +1,4 @@
-// Rules: alep.caves-movement, alep.search-this-cave, rr.quest-advancement, rr.forced, rr.destroyed, rr.victory, rr.first-player (data/rules/entries.json); ledger lines 304116:A:2, 304141:A:1, 304142:B:3, 304143:B:3
+// Rules: alep.caves-movement, alep.search-this-cave, rr.quest-advancement, rr.forced, rr.destroy, rr.victory, rr.first-player (data/rules/entries.json); ledger lines 304116:A:2, 304141:A:1, 304142:B:3, 304143:B:3
 import { describe, expect } from "vitest";
 
 import { resolve } from "../../../../test/harness/card-spec.ts";

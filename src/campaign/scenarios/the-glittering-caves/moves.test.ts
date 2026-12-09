@@ -1,4 +1,4 @@
-// Rules: alep.caves-movement, alep.caves-adjacent-connected, rr.travel, rr.cost, rr.action, rr.forced, rr.limits, rr.engagement-checks, rr.attacks (data/rules/entries.json); ledger lines 304142:B:2, 304143:B:2, 304111:A:1, 304113:A:1, 304114:A:1, 304114:A:2, 304118:A:1 (data/printed/oaths-of-the-rohirrim.json).
+// Rules: alep.caves-movement, alep.caves-adjacent-connected, rr.travel, rr.cost, rr.action, rr.forced, rr.limits, rr.engagement-check, rr.combat-phase (data/rules/entries.json); ledger lines 304142:B:2, 304143:B:2, 304111:A:1, 304113:A:1, 304114:A:1, 304114:A:2, 304118:A:1 (data/printed/oaths-of-the-rohirrim.json).
 import { describe, expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";

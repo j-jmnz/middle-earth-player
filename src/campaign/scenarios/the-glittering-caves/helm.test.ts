@@ -1,4 +1,4 @@
-// Rules: alep.caves-helm, rr.shadow, rr.attacks, rr.forced (data/rules/entries.json); ledger lines 304112:A:2, 304121:A:2, 304121:A:3
+// Rules: alep.caves-movement, rr.shadow-effects, rr.combat-phase, rr.forced (data/rules/entries.json); ledger lines 304112:A:2, 304121:A:2, 304121:A:3
 import { expect } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";

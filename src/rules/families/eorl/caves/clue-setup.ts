@@ -12,7 +12,7 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 import type { Focus } from "../../index.ts";
 import { inLeftHalf } from "./map.ts";
 
-/** The cards looked at for each player in step 1 (the icon "2[player]"). The hard mode of the insert (the top 10) is not offered: docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Hard mode. */
+/** The cards looked at for each player in step 1 (the icon "2[player]"). The hard mode of the insert (the top 10) is not offered: docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Clues and the Clue deck. */
 export const LOOKED_PER_PLAYER = 2;
 
 // The Search for the Horn cards: the set-aside cards that print a cave on their corner.
