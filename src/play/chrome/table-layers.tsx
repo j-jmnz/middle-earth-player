@@ -59,6 +59,8 @@ import { Text } from "../../ui/text.tsx";
 // The menu button's zone at the top bar's right (at the UI scale, `menuZone`). A tap there is the menu's, never the tray's.
 const READING_MIN = 300;
 const EDGE = 8;
+// The width of a dial panel that draws a grid (the Caves Map), in points: 4 tiles of about 100 each.
+const GRID_WIDE = 470;
 
 type Pictures = (key: string) => PictureSource | null;
 
@@ -249,6 +251,9 @@ export function TableLayers({
   const box = trayBox({ commandWidth, insetRight: insets.right, screenHeight: screen.height, barBottom, anchorTop: anchor }, s);
   const trayShown = choice.panelOpen;
   const held = useHeld(reading);
+  // A dial panel that draws a grid (the Caves Map) is wider than the reading frame, so its tiles hold a cave's name on a line or two (dial-grid.tsx).
+  const heldDial = held?.kind === "dial" ? held.id : null;
+  const gridDial = useStore(store, (state) => heldDial != null && scenarioDials(state.game, ctx, nameOf).some((one) => one.id === heldDial && one.grid != null));
   const settingsOpen = held?.kind === "settings";
   const pausesOpen = held?.kind === "pauses";
 
@@ -265,7 +270,7 @@ export function TableLayers({
   const width = settingsOpen || pausesOpen ? wideWidth : Math.max(READING_MIN * s, box.width);
   const foot = Math.max(insets.bottom, EDGE * s);
   // The Island Map's panel is wider than the reading frame, so its words stand beside the grid (island-table.ts); the "Choice waiting" line under it takes its room from the height.
-  const shown = held?.kind === "island" ? islandPanelWidth(width, screen.width - insets.left - insets.right - 2 * EDGE * s, s) : width;
+  const shown = held?.kind === "island" ? islandPanelWidth(width, widest, s) : gridDial ? Math.max(width, Math.min(widest, GRID_WIDE * s)) : width;
   const room = screen.height - barBottom - foot - EDGE * s;
   return (
     <>

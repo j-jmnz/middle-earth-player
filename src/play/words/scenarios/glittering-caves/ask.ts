@@ -52,7 +52,7 @@ function swapAsk(game: ScenarioState, options: readonly string[], names: ChoiceN
     rows[id] = kind === "swap" ? rowOf(`Swap ${names.card(a)} and ${names.card(b)}`, `${names.card(a)} (${placeOf(game, a)}) and ${names.card(b)} (${placeOf(game, b)}) trade places.`) : rowOf("Pass: keep the caves as they are", "The swaps stop when every player passes in a row.");
   }
   const left = MAX_SWAPS - made;
-  return { verb: "Swap", prompt: says.say(`choose two adjacent caves to swap, or pass. ${made} of ${MAX_SWAPS} swaps are made; ${plural(left, "swap")} left.`), ...says.owned, rows };
+  return { verb: "Swap", prompt: says.say(`choose two adjacent caves to swap, or pass. ${made} of ${MAX_SWAPS} swaps are made; ${plural(left, "swap")} left.`), ...says.owned, bare: true, rows };
 }
 
 // The cave a token moves to: how far it may go, and what each cave holds.

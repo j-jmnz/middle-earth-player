@@ -160,8 +160,11 @@ Sources read, section 4: https://alongextendedparty.com/semi-official-errata-faq
 
 ## Table
 
-Each piece a record creates, with the line that creates it (`docs/agents/agent-brief.md`, Scenario procedure, The Table step). A stub: the Words task fills it with the widgets and files.
+Each piece a record creates, with the line that creates it (`docs/agents/agent-brief.md`, Scenario procedure, The Table step). The pieces and their rules are in `docs/design-system-table.md` (The Glittering Caves' table pieces); the words of each question are in `src/play/words/scenarios/glittering-caves/ask.ts` and `src/play/words/asks/the-glittering-caves.ts`.
 
-- **The Caves Map** (`304142:A:1`, `alep.caves-map-setup`): a 4 by 3 grid of the cave cards with each seat's token and Helm's token, the progress and damage tokens, the clue marker and the connected borders. Not written yet.
-- **Progress on caves, the undamaged-cave count and the Horn** (`304142:B:1`, `304142:B:3`, `304143:A:1`): not written yet.
-- **Helm's side and cave** (`304112:A:2`, `304112:B:1`, `304111:A:2`): not written yet.
+- **The Caves Map** (`304142:A:1`, `alep.caves-map-setup`): the grid of 4 columns by 3 rows in the Caves dial's panel (`readouts/eorl/caves.ts`, `chrome/dial-grid.tsx`): the cave cards by name with the borders that show a path (heavy where two caves connect), each seat's token (filled until the seat moves, an outline after), Helm's token and his side, the progress and damage (a searched cave is dashed and crossed), the clue under a cave and Twisting Paths. The cave cards lie in the zone `cavesMap`, off the canvas, so a tap on a tile shows the card.
+- **Progress on caves, the undamaged-cave count and the Horn** (`304142:B:1`, `304142:B:3`, `304143:A:1`): the Caves dial reads the undamaged caves and warms at 2; the panel's lists say the clues and where the Horn lies. The stage's progress is placed on caves one point at a time in the choice tray, a row for each cave.
+- **Helm's side and cave** (`304112:A:2`, `304112:B:1`, `304111:A:2`): Helm's token in the grid ("H A", "H B") and the panel's Helm line: his cave, side, distance to the nearest player and shadow cards. His card stands in the staging area as any enemy does.
+- **Who has moved this round** (`304118:A:1`, `304114:A:3`, `alep.caves-movement`): the "Moved" mark on the seat's chip and the outline token.
+- **The Travel Actions** (`304130:A:2` to `304141:A:2`, the stage Travel Actions): the cave cards are off the canvas, so the dock's Actions list offers them, each with its printed line (the cost) under the cave's name. The questions they open (the type and sphere of Locked Door, the cards a cost takes, the destination of a move) are Choose windows.
+- **Readings the words settled.** The Setup swap lists every adjacent pair (17) and a row to pass, last in the list; a map-based picker (tap two adjacent caves) is a designer decision, not built. The dial warns at 2 undamaged caves with the near level, not the critical one, since falling to 1 is the players' way to stage 2 (agent recommendation).
