@@ -342,6 +342,17 @@ describe("release.yml web app jobs", () => {
     expect(notes).not.toMatch(/CLOUDFLARE_/);
   });
 
+  // The installers carry no version in their names (docs/agents/release-standards.md, Tags and releases), so a pattern with the tag finds none of them.
+  it("adds the installers by the names electron-builder gives them", () => {
+    const add = readFileSync(path.join(ROOT, ".github", "scripts", "add-desktop.sh"), "utf8");
+    const builder = readFileSync(path.join(ROOT, "desktop", "electron-builder.yml"), "utf8");
+    const names = [...builder.matchAll(/artifactName: (\S+)\.\$\{ext\}/g)].map((m) => m[1]);
+    expect(names.length).toBeGreaterThan(0);
+    const globs = [...add.matchAll(/"\$OUT"\/\*-([^"\s]+)\.\*/g)].map((m) => m[1]);
+    expect(globs.sort()).toEqual(["linux-x64", "mac-universal", "win-x64"]);
+    for (const name of names) expect(globs.some((glob) => name.endsWith(`-${glob}`)), name).toBe(true);
+  });
+
   it("keeps the not-updated line when the desktop files are added and the notes are written again", () => {
     const add = readFileSync(path.join(ROOT, ".github", "scripts", "add-desktop.sh"), "utf8");
     expect(add).toMatch(/mark-webapp\.sh keep "\$RUNNER_TEMP\/notes\.md"\n.*gh release edit "\$TAG" --notes-file "\$RUNNER_TEMP\/notes\.md"/);

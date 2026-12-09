@@ -14,7 +14,7 @@ ipa=$(ls "$OUT"/*.ipa)
 # A missing OS leaves its glob unexpanded, so the plan fails on it instead of adding only some of the installers.
 desktop=()
 files=()
-for file in "$OUT"/*-"$TAG"-win-x64.* "$OUT"/*-"$TAG"-mac-universal.* "$OUT"/*-"$TAG"-linux-x64.*; do
+for file in "$OUT"/*-win-x64.* "$OUT"/*-mac-universal.* "$OUT"/*-linux-x64.*; do
   files+=("$file")
   case "$file" in *.sha256) ;; *) desktop+=(--desktop "$file") ;; esac
 done
