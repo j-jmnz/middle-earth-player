@@ -105,8 +105,3 @@ export function inLeftHalf(caves: CavesState, id: string): boolean {
 export function caveOfSeat(state: Pick<ScenarioState, "caves">, seat: number): string | null {
   return state.caves?.at[seat] ?? null;
 }
-
-/** Whether this seat has moved since the round began (alep.caves-movement). */
-export function movedThisRound(state: Pick<ScenarioState, "caves" | "round">, seat: number): boolean {
-  return (state.caves?.movedIn[seat] ?? 0) === state.round;
-}

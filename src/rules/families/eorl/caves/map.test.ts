@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { idOf, tableFromLayout } from "../../../../../test/harness/scene-kit.ts";
-import { allReachable, caveOfSeat, connected, connectedTo, distance, inLeftHalf, movedThisRound, neighbors, swapCells, within } from "./map.ts";
+import { allReachable, caveOfSeat, connected, connectedTo, distance, inLeftHalf, neighbors, swapCells, within } from "./map.ts";
 
 // Rules: alep.cave, alep.caves-adjacent-connected, alep.caves-map-setup; ledger lines 304130:A:1 to 304141:A:2 and the borders of the caves (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Data from the pictures).
 // The default layout is the cave codes in order: Fork Dead-End Tunnel Jewelled / Vast Crossroads Dark-Pit Locked-Door / Secret Guarded Stairwell Opening.
@@ -73,11 +73,9 @@ describe("the Caves Map geometry", () => {
     expect(distance(swapped, id(made, "304130"), id(made, "304131"))).toBe(1);
   });
 
-  it("finds caves within two grid steps, and the cave and moved state of a seat", () => {
-    const made = open({ at: ["304135"], movedIn: [1] });
+  it("finds caves within two grid steps, and the cave of a seat", () => {
+    const made = open({ at: ["304135"] });
     expect(within(made.state.caves!, id(made, "304130"), 2)).toHaveLength(5);
     expect(caveOfSeat(made.state, 0)).toBe(id(made, "304135"));
-    expect(movedThisRound({ ...made.state, round: 1 }, 0)).toBe(true);
-    expect(movedThisRound({ ...made.state, round: 2 }, 0)).toBe(false);
   });
 });

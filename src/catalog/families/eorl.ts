@@ -84,6 +84,8 @@ const VERBS = [
   // (up to 6 swaps), every cave must be reachable from the top-left one (else every threat +1 and a new deal), then the tokens are placed (eorl/caves/setup.ts). Then the Clue deck (alep.clues): the tokens, the removed card, the attached clues and the damage tokens (eorl/caves/clue-setup.ts).
   verbFlags(z.strictObject({ verb: z.literal("SetUpCavesMap") }), { setupRuns: "top" }),
   verbFlags(z.strictObject({ verb: z.literal("SetUpClues") }), { setupRuns: "top" }),
+  // "Move to a connected cave" and the other moves of a player's token (alep.caves-movement; eorl/caves/move.ts): the actor chooses the destination among the caves connected to their cave (`connected`), next to it (`adjacent`) or up to 2 grid steps away (`within2`).
+  z.strictObject({ verb: z.literal("MovePlayerToken"), to: z.enum(["connected", "adjacent", "within2"]), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -92,7 +94,8 @@ const VERBS = [
 // `guardLeftPlay`: the guard of an objective leaves play, heard by the objective (the event's card; the guard is its subject, `explored` set for a location explored): Spreading Inferno flips when its guard location is explored (301018:A:3, eorl/clue-flip.ts).
 // `enteredPlayArea`: a card entered a player's play area, by entering play or by a change of control; the seat is that player ("After an Eagle ally enters a player's play area", 302038:A:2; the word "play area", not "play", docs/brief.md, Fire on the Eastemnet player card readings).
 // `undefendedDamaged`: a character took combat damage from an undefended attack (the damage was above 0); the subject is the character, the other card the attacking enemy ("After an undefended attack damages a hero you control", 303079:A:1; eorl/bree/undefended.ts).
-const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay", "enteredPlayArea", "undefendedDamaged"] as const;
+// The Glittering Caves (eorl/caves/move.ts): `playerMoved`, a player's token moved to another cave (the seat is that player, the subject the cave it reached); `movedToCave`, the same event heard by the cave card that was reached ("After you move to Fork", the subject).
+const TRIGGERS = ["lootResolved", "mountLost", "blankShadowRevealed", "guardLeftPlay", "enteredPlayArea", "undefendedDamaged", "playerMoved", "movedToCave"] as const;
 
 const FLAGS = [
   // On the objective Erelas Beacon (300059:A:2): the card the beacon's verbs and the loss check find, so the core names no card code (eorl/beacon-held.ts).
@@ -155,6 +158,9 @@ const FLAGS = [
   "goatleafCover",
   // On the table, set by the Setup when the players play The Glittering Caves in hard mode (alep.hard-mode-the-glittering-caves): the Clue deck's step 1 looks at the top 10 cards (eorl/caves/clue-setup.ts).
   "cavesHardMode",
+  // The Caves Map (alep.caves-movement). On a seat until the end of the round: that player's token moved this round. On the table, the constant of Helm's Horn (304111:A:1): player tokens cannot move.
+  "movedThisRound",
+  "playerTokensCannotMove",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

@@ -80,7 +80,7 @@ describe("SetUpCavesMap", () => {
     const cells = done.caves!.cells;
     expect(done.caves?.at).toEqual([cells[0], cells[0]]);
     expect(done.caves?.helm).toBe(cells[11]);
-    expect(done.caves?.movedIn).toEqual([0, 0]);
+    expect(done.modifiers.filter((modifier) => modifier.stat === "movedThisRound")).toHaveLength(0);
   });
 
   it("swaps two adjacent caves when a player chooses a swap, and the grid changes alone", () => {

@@ -43,7 +43,7 @@ function deal(state: ScenarioState, ids: readonly string[]): ScenarioState {
   let next: ScenarioState = { ...state, seedCursor: shuffled.cursor };
   for (const id of shuffled.ids) next = moveCard(next, id, { zone: "cavesMap" });
   const prior = next.caves;
-  return { ...next, caves: { cells: shuffled.ids, at: prior?.at ?? [], helm: null, movedIn: Array.from({ length: next.seatCount }, () => 0), horn: null, setup: { swaps: 0, passes: 0, turn: 0 } } };
+  return { ...next, caves: { cells: shuffled.ids, at: prior?.at ?? [], helm: null, horn: null, setup: { swaps: 0, passes: 0, turn: 0 } } };
 }
 
 /** The tokens: each living seat's on the top-left cave, Helm's on the bottom-right one. No move is recorded and no event is queued (step 3). */

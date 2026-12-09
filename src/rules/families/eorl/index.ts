@@ -40,6 +40,7 @@ import { ridgeTravelUnpayable } from "./gap/ridge.ts";
 import { drawAndPick, pickOther, returnIfNoDamage } from "./bree/verbs.ts";
 import { afterDamageEffect } from "./bree/after-damage.ts";
 import { undefendedDamaged } from "./bree/undefended.ts";
+import { caveCondition } from "./caves/condition.ts";
 import { CAVES_VERBS, runCaves } from "./caves/index.ts";
 
 // The damage of the attack in progress: the characters it hurt are announced, then the effect an `AfterAttack` with `onDamage` left runs before anyone answers the damage.
@@ -124,6 +125,7 @@ export const manifest: RulesFamily = {
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx) || ridgeTravelUnpayable(state, instruction, ctx, locationId), forced: nonVastTravel, second: takesSecondSlot },
   combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: defenseLimitReason, damaged: damagedHooks },
   pool: lootPool,
+  condition: caveCondition,
   pick: (state, id, spec, at, ctx) => eorlPick(state, id, spec, ctx, at.seat, at.sourceId),
   amount: (state, amount, scope, ctx) => lootAmount(state, amount, scope, ctx) ?? steedsAmount(state, amount, scope) ?? frostbiteAmount(state, amount, ctx),
 };
