@@ -6,7 +6,7 @@
 // opens the Log (`onMove`).
 import { useWindowDimensions, View } from "react-native";
 
-import { HEAD_GAP, METER_MOST, MOVE_GAP, movePlan, moveRoom, type HeadMode, type MovePlan } from "./command-head.ts";
+import { HEAD_GAP, METER_MOST, MOVE_GAP, MOVE_STRIP_GAP, movePlan, moveRoom, type HeadMode, type MovePlan } from "./command-head.ts";
 import { LastMove } from "./last-move.tsx";
 import { QuestMeterView } from "./quest-meter-view.tsx";
 import type { QuestScale } from "./quest-scale.ts";
@@ -28,8 +28,8 @@ export function CommandHead({ scale, mode, room, bare, move, moveKey, onMeter, o
     // `-mx-2` undoes the command column's `px-2`, so the head spans the column's whole width as the dock's fade does.
     <View testID="command-head" pointerEvents="box-none" className="-mx-2 justify-end" style={{ flex: 1, minHeight: 0, overflow: "hidden", marginBottom: HEAD_GAP * s, paddingHorizontal: 12 * s, paddingTop: 2 * s }}>
       {move && line.mode !== "hidden" ? (
-        <View style={{ marginBottom: MOVE_GAP * s }}>
-          <LastMove key={moveKey} moment={move} row={line.mode === "row"} onPress={onMove} />
+        <View style={{ marginBottom: (line.mode === "strip" ? MOVE_STRIP_GAP : MOVE_GAP) * s }}>
+          <LastMove key={moveKey} moment={move} mode={line.mode} onPress={onMove} />
         </View>
       ) : null}
       {mode === "hidden" ? null : <QuestMeterView scale={scale} compact={mode === "compact"} height={Math.min(METER_MOST * s, meterRoom)} onPress={onMeter} />}
