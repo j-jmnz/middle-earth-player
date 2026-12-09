@@ -1,31 +1,39 @@
-// The Online save group when the second provider's identity already has an account (docs/architecture.md, Accounts): the two online saves, each named by its provider, the later one first and
-// marked Latest, and one choice for each. A choice asks in place what it deletes before it joins, so the answer is the player's.
+// The Online save panel when the second provider's identity already has an account (docs/architecture.md, Accounts; docs/design-system.md, Settings): the two online saves, each named by its provider, the later one
+// first, marked Latest and over the lighter wash, and one choice for each. A choice asks in place what it deletes before it joins, so the answer is the player's.
 import { useState } from "react";
 import { View } from "react-native";
 
 import { CANCEL, JOIN_CONFIRM, joinAsk, joinLine, JOIN_TITLE, KEEP_THIS, type Say } from "../../account/words";
-import { SettingChoice } from "../../../play/chrome/setting-row";
 import { AskInPlace } from "../../kit/ask-in-place";
-import { Label, SecondaryButton, TextButton } from "../../kit/chrome";
+import { BodyText, Label, PrimaryButton, TileButton, TilePanel } from "../../kit/chrome";
+import { rowSurface, selectedWash } from "../../../ui/surfaces";
+import { useTableTokens } from "../../../ui/use-table-tokens";
+import { useUiScale } from "../../../ui/ui-scale";
 import { joinPlan, type JoinState } from "./plan";
 import { Said } from "./said";
 
 type Props = { state: JoinState; now: number; said: Say | null; busy: boolean; onChoose: (side: "mine" | "theirs") => void; onCancel: () => void };
 
 export function JoinRow({ state, now, said, busy, onChoose, onCancel }: Props) {
+  const t = useTableTokens();
+  const s = useUiScale();
   const [choosing, setChoosing] = useState<"mine" | "theirs" | null>(null);
   const plan = joinPlan(state, now);
   const chosen = plan.find((choice) => choice.side === choosing) ?? null;
   return (
-    <SettingChoice title={JOIN_TITLE} detail={joinLine(state.provider)} testID="app-settings-online-row">
-      {plan.map((choice) => (
-        <View key={choice.side} className="items-start gap-1">
-          <Label testID={`app-settings-online-join-${choice.side}-line`}>{choice.text}</Label>
-          {chosen ? null : (
-            <SecondaryButton label={KEEP_THIS} testID={`app-settings-online-join-${choice.side}`} accessibilityLabel={`Keep this online save. ${choice.text}`} accessibilityHint="Asks before it deletes the other online save" disabled={busy} onPress={() => setChoosing(choice.side)} />
-          )}
-        </View>
-      ))}
+    <TilePanel title={JOIN_TITLE} testID="app-settings-online-row">
+      <BodyText>{joinLine(state.provider)}</BodyText>
+      {plan.map((choice) => {
+        const keep = { label: KEEP_THIS, testID: `app-settings-online-join-${choice.side}`, accessibilityLabel: `Keep this online save. ${choice.text}`, accessibilityHint: "Asks before it deletes the other online save", disabled: busy, onPress: () => setChoosing(choice.side) };
+        return (
+          <View key={choice.side} className="rounded-item" style={{ padding: 12 * s, gap: 8 * s, ...(choice.latest ? selectedWash(t) : rowSurface(false, t)) }}>
+            <Label tone="bone" testID={`app-settings-online-join-${choice.side}-line`}>
+              {choice.text}
+            </Label>
+            {chosen ? null : choice.latest ? <PrimaryButton {...keep} /> : <TileButton {...keep} />}
+          </View>
+        );
+      })}
       {chosen ? (
         <AskInPlace
           testID="app-settings-online-join-ask"
@@ -34,10 +42,8 @@ export function JoinRow({ state, now, said, busy, onChoose, onCancel }: Props) {
           keep={{ testID: "app-settings-online-join-keep", accessibilityLabel: "Keep both accounts as they are", onPress: () => setChoosing(null) }}
         />
       ) : null}
-      <View className="-mx-3 items-start">
-        <TextButton label={CANCEL} testID="app-settings-online-cancel" accessibilityHint="Keeps both accounts as they are" disabled={busy} onPress={onCancel} />
-      </View>
+      <TileButton label={CANCEL} testID="app-settings-online-cancel" accessibilityHint="Keeps both accounts as they are" disabled={busy} onPress={onCancel} />
       <Said said={said} />
-    </SettingChoice>
+    </TilePanel>
   );
 }

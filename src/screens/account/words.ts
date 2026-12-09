@@ -19,11 +19,18 @@ export const otherProvider = (provider: Provider): Provider => (provider === "go
 
 // --- The group's rows ---
 export const TITLE = "Online save";
-export const SIGNED_OUT_LINE = "Sign in to keep one copy of your saves online and move them to another device. The server keeps that copy and the id that Google or Discord gives it. It keeps no email, no name and no picture.";
+export const SIGNED_OUT_LINE = "Sign in to keep one copy of your saves online and move them to another device.";
+/** The muted line under the sign-in buttons: what the server keeps. */
+export const PRIVACY_LINE = "The server keeps that copy and the id that Google or Discord gives it. It keeps no email, no name and no picture.";
 export const ENDED_LINE = "Your session ended. Sign in again to use the online save.";
 export const signInLabel = (provider: Provider): string => `Sign in with ${PROVIDER_NAME[provider]}`;
 export const addLabel = (provider: Provider): string => `Add ${PROVIDER_NAME[provider]}`;
 export const SIGN_OUT = "Sign out";
+/** What Sign out leaves, under its name in the Account panel. */
+export const signOutDetail = (place: Place): string => `Your saves stay on ${place}`;
+export const ACCOUNT_TITLE = "Account";
+/** The account's provider and label, at the right of the Account panel's title. */
+export const accountNote = (provider: Provider, label: string): string => `${PROVIDER_NAME[provider]} \u00B7 ${label}`;
 export const DELETE_ACCOUNT = "Delete account and online save";
 export const deleteAsk = (place: Place): string => `This deletes your account and the online save. The saves on ${place} stay. You cannot undo it.`;
 export const DELETE_CONFIRM = "Delete everything online";
@@ -33,7 +40,6 @@ export const autoHelp = (place: Place, webApp: boolean): string =>
   `Uploads ${place}'s saves when ${webApp ? "the app or this page opens" : "you leave the app"}, if the online save did not change since. It never changes the saves on ${place}.`;
 export const CANCEL = "Cancel";
 
-export const signedInLine = (provider: Provider, label: string): string => `Signed in with ${PROVIDER_NAME[provider]} as ${label}`;
 export const signingInLine = (provider: Provider, adding: boolean): string => (adding ? `Adding ${PROVIDER_NAME[provider]}. Finish in the browser.` : `Signing in with ${PROVIDER_NAME[provider]}. Finish in the browser.`);
 
 // --- The code the desktop app's player types ---
@@ -68,6 +74,28 @@ export const deviceLine = (changedAt: number | null, now: number, place: Place):
 export const onlineLine = (online: SaveFacts | null, now: number): string => (online ? `Online: ${whenText(online.changedAt, now)}, from ${clientName(online.client)}` : "Online: nothing yet");
 /** `Last upload from this device: 14:05`, the time of the last upload that worked. */
 export const uploadedLine = (uploadedAt: number, now: number, place: Place): string => `Last upload from ${place}: ${whenText(uploadedAt, now)}`;
+/** What a side tile of the Saves page says: its name, its time, and a line under it (the day, or the day and the client that made the online save); null for no line. */
+export type SideWords = { name: string; time: string; source: string | null };
+
+const clock = (at: number): string => new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(at));
+/** `Today`, or the date, under a time. */
+const dayText = (at: number, now: number): string => (sameDay(new Date(at), new Date(now)) ? "Today" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(at)));
+
+/** The device's tile: `This computer`, `1:17 PM`, `Today`; before any change, `No changes yet` and no line. */
+export const deviceSide = (changedAt: number | null, now: number, place: Place): SideWords => ({
+  name: cap(place),
+  time: changedAt === null ? NO_CHANGES_YET : clock(changedAt),
+  source: changedAt === null ? null : dayText(changedAt, now),
+});
+/** The online save's tile: `Online`, `12:17 PM`, `From the web app` (the date first when it is not today); with nothing online, `Nothing yet` and no line. */
+export const onlineSide = (online: SaveFacts | null, now: number): SideWords => {
+  if (!online) return { name: ONLINE_NAME, time: NOTHING_YET, source: null };
+  const from = `from ${clientName(online.client)}`;
+  return { name: ONLINE_NAME, time: clock(online.changedAt), source: sameDay(new Date(online.changedAt), new Date(now)) ? cap(from) : `${dayText(online.changedAt, now)}, ${from}` };
+};
+const ONLINE_NAME = "Online";
+const NOTHING_YET = "Nothing yet";
+
 /** The word beside the later side. It is text, so the page never says it by colour alone. */
 export const LATEST = "Latest";
 /** A time line with the word Latest after it when it is the later side. */

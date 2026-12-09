@@ -20,7 +20,12 @@ import {
   withLatest,
   refusalText,
   signInLabel,
-  signedInLine,
+  signOutDetail,
+  SIGNED_OUT_LINE,
+  PRIVACY_LINE,
+  accountNote,
+  deviceSide,
+  onlineSide,
   stateWords,
   uploadedLine,
   whenText,
@@ -149,7 +154,30 @@ describe("two accounts that met", () => {
 describe("the labels", () => {
   it("name the provider and the account", () => {
     expect([signInLabel("google"), signInLabel("discord"), addLabel("discord"), addLabel("google")]).toEqual(["Sign in with Google", "Sign in with Discord", "Add Discord", "Add Google"]);
-    expect(signedInLine("google", "frodo@shire.example")).toBe("Signed in with Google as frodo@shire.example");
+    expect(accountNote("google", "frodo@shire.example")).toBe("Google \u00B7 frodo@shire.example");
+    expect(signOutDetail("this phone")).toBe("Your saves stay on this phone");
+  });
+
+  it("keep what signing in does apart from what the server keeps, so the panel shows the second as a muted line", () => {
+    expect(SIGNED_OUT_LINE).toBe("Sign in to keep one copy of your saves online and move them to another device.");
+    expect(PRIVACY_LINE).toBe("The server keeps that copy and the id that Google or Discord gives it. It keeps no email, no name and no picture.");
+  });
+});
+
+describe("a side tile", () => {
+  const day = (at: number) => new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(at));
+  const clock = (at: number) => new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(at));
+
+  it("names the place, shows the time alone in large type and the day under it", () => {
+    expect(deviceSide(EARLIER, NOON, "this computer")).toEqual({ name: "This computer", time: clock(EARLIER), source: "Today" });
+    expect(deviceSide(YESTERDAY, NOON, "this device")).toEqual({ name: "This device", time: clock(YESTERDAY), source: day(YESTERDAY) });
+    expect(deviceSide(null, NOON, "this device")).toEqual({ name: "This device", time: "No changes yet", source: null });
+  });
+
+  it("says where the online save came from, with the date first when it is not today", () => {
+    expect(onlineSide(online(EARLIER, "web"), NOON)).toEqual({ name: "Online", time: clock(EARLIER), source: "From the web app" });
+    expect(onlineSide(online(YESTERDAY, "phone"), NOON)).toEqual({ name: "Online", time: clock(YESTERDAY), source: `${day(YESTERDAY)}, from the phone app` });
+    expect(onlineSide(null, NOON)).toEqual({ name: "Online", time: "Nothing yet", source: null });
   });
 });
 
