@@ -1,4 +1,4 @@
-// Rules: alep.cave, alep.search-this-cave, alep.clues, rr.cost, rr.travel, rr.action, rr.reveal, rr.the-word-choose, rr.surge (data/rules/entries.json); ledger lines 304130:A:2 to 304141:A:2, 304142:B:2, 304143:B:2 (data/printed/oaths-of-the-rohirrim.json).
+// Rules: alep.cave, alep.search-this-cave, alep.clues, rr.cost, rr.travel, rr.action, rr.reveal, rr.the-word-choose, rr.surge (data/rules/entries.json); ledger lines 304130:A:2 to 304141:A:2 (data/printed/oaths-of-the-rohirrim.json).
 import { describe, expect } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";

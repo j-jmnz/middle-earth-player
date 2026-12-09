@@ -16,22 +16,23 @@ const tokenAt = (state: ScenarioState, seat = 0): string | null | undefined => s
 const moves = (steps: readonly { kind: string }[]): number => steps.filter((step) => step.kind === "caveMove").length;
 
 describe("the Travel Action of a stage (304142:action:1 and 304143:action:1 again and again, the second use after the first)", () => {
-  for (const [line, stage] of [["304142:B:2", "304142"], ["304143:B:2", "304143"]] as const) {
-    lineSpec(line, `any player removes 4 progress from their cave to move to a connected cave, again and again: two uses in a row, the second from the cave reached, each leaves a step in the log (${stage})`, (effects) => {
-      const at = atTravel({ stage, caves: { at: ["304130"], progress: { "304130": 4, "304134": 4 } } }, effects);
-      const first = takeAction(at, stage, [idOf(at.run.state, "304134")]);
-      expect(tokenAt(first.state)).toBe(caveId(first.state, "304134"));
-      expect(first.state.cards[caveId(first.state, "304130")]?.progress).toBe(0);
-      expect(moves(first.steps)).toBe(1);
-      // The second use, with the 4 progress of the cave reached: Crossroads is next to Vast Cave, and its Forced effect raises threat by 3.
-      const second = takeAction({ ...at, run: first }, stage, [idOf(first.state, "304135")]);
-      expect(tokenAt(second.state)).toBe(caveId(second.state, "304135"));
-      expect(second.state.cards[caveId(second.state, "304134")]?.progress).toBe(0);
-      expect(second.state.seats[0]?.threat).toBe(31);
-      expect(moves(second.steps)).toBe(2);
-      expect(flagged(second.state, "seat:0", "movedThisRound")).toBe(true);
-    });
-  }
+  const twice = (stage: string, effects: readonly Effect[]): void => {
+    const at = atTravel({ stage, caves: { at: ["304130"], progress: { "304130": 4, "304134": 4 } } }, effects);
+    const first = takeAction(at, stage, [idOf(at.run.state, "304134")]);
+    expect(tokenAt(first.state)).toBe(caveId(first.state, "304134"));
+    expect(first.state.cards[caveId(first.state, "304130")]?.progress).toBe(0);
+    expect(moves(first.steps)).toBe(1);
+    // The second use, with the 4 progress of the cave reached: Crossroads is next to Vast Cave, and its Forced effect raises threat by 3.
+    const second = takeAction({ ...at, run: first }, stage, [idOf(first.state, "304135")]);
+    expect(tokenAt(second.state)).toBe(caveId(second.state, "304135"));
+    expect(second.state.cards[caveId(second.state, "304134")]?.progress).toBe(0);
+    expect(second.state.seats[0]?.threat).toBe(31);
+    expect(moves(second.steps)).toBe(2);
+    expect(flagged(second.state, "seat:0", "movedThisRound")).toBe(true);
+  };
+  const title = "any player removes 4 progress from their cave to move to a connected cave, again and again: two uses in a row, the second from the cave reached, each leaves a step in the log";
+  lineSpec("304142:B:2", title, (effects) => twice("304142", effects));
+  lineSpec("304143:B:2", title, (effects) => twice("304143", effects));
 
   lineSpec("304142:B:2", "it is not offered with fewer than 4 progress on the player's cave", (effects) => {
     expect(triggersOf(atTravel({ stage: "304142", caves: { at: ["304130"], progress: { "304130": 4 } } }, effects), "304142")).toHaveLength(1);

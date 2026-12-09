@@ -22,7 +22,7 @@ export const HELM_RECORDS: readonly Effect[] = [
   },
 
   // Side B (Summoned). B:1: immune, cannot leave the staging area (except by being destroyed), considered engaged with each player (no Threat in the staging area, every player may attack him); he is dealt an additional shadow card when he attacks.
-  { id: `${HELM}:constant:3`, cardCode: HELM, lines: [`${HELM}:B:1`], timing: "constant", instructions: [stat("immuneToPlayerCards"), stat("cannotLeaveStaging"), stat("engagedWithAll"), stat("noThreatContribution"), stat("attackableByAny"), stat("keepShadowCards")] },
+  { id: `${HELM}:constant:3`, cardCode: HELM, lines: [`${HELM}:B:1`], timing: "constant", instructions: [stat("immuneToPlayerCards"), stat("cannotLeaveStaging"), stat("engagedWithAll"), stat("noThreatContribution"), stat("attackableByAny"), stat("keepShadowCards"), stat("leavesStagingWhenDefeated")] },
   { id: `${HELM}:forced:2`, cardCode: HELM, lines: [`${HELM}:B:1`], timing: "forced", trigger: "attacks", instructions: [{ verb: "DealShadow", additional: true }] },
   // B:2 Forced: when he is dealt a Dunland enemy as a shadow card, its shadow effect is canceled (it stays on him as a shadow card) and he is dealt another shadow card.
   {
