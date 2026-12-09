@@ -12,6 +12,7 @@ Sections 1 to 7 are run by `orchestrator` in order. Section 8 is one run for eac
   - **One screen, Feats**, with two parts: the feats, and the printed lists.
   - **No points, ranks or rarity figures.** The app has one player and no server in the play loop.
   - **Nothing is hidden.** A feat shows its name and full condition before it is earned. A printed achievement that names a late card shows once its scenario is reached.
+  - **No feat repeats another.** A condition that every win meets, or that another feat's condition already gives, is not a feat: a win with one deck or with two decks is only a win.
   - **No feat for a loss, for luck or for repetition.** No feat counts games or wins. A counted feat counts different things (scenarios, heroes, decks), so each step is a new way to play.
   - **Nothing can be missed.** Another game can always earn a feat; no save or campaign choice closes one.
   - **Easy counts.** A feat is earned on any difficulty unless its condition names one, and a Nightmare win counts wherever a Normal win does.
@@ -83,8 +84,8 @@ Four tiers by how long a feat takes, and one family for Nightmare. The time word
 | `the-road-goes-ever-on` | The Road Goes Ever On | Finish a game, won or lost. |
 | `a-light-in-dark-places` | A Light in Dark Places | Win a scenario. |
 | `gathering-of-the-company` | Gathering of the Company | Win with a deck you built, imported or changed. |
-| `lone-wanderer` | Lone Wanderer | Win a game with one deck. |
-| `stand-together` | Stand Together | Win a game with two decks. |
+| `lone-wanderer` | Lone Wanderer | Quest successfully with one character committed. |
+| `stand-together` | Stand Together | Defend an attack against one player with a character of the other player. |
 | `the-tale-begins` | The Tale Begins | Win the first scenario of a campaign. |
 | `onward` | Onward | Quest successfully by 10 or more. |
 | `together-we-strike` | Together We Strike | Destroy an enemy with one attack by three or more characters. |
@@ -135,7 +136,7 @@ A family of its own for the scenarios that have a Nightmare deck (`src/campaign/
 | Id | Name | Condition |
 | --- | --- | --- |
 | `into-the-dark` | Into the Dark | Win a Nightmare game. |
-| `alone-in-the-night` | Alone in the Night | Win a Nightmare game with one deck. |
+| `alone-in-the-night` | Alone in the Night | Win a Nightmare game with one hero left in play. |
 | `not-one-lost` | Not One Lost | Win a Nightmare game with no hero destroyed. |
 | `before-the-dawn` | Before the Dawn | Win a Nightmare game in six rounds or fewer. |
 | `under-the-eye` | Under the Eye | Win a Nightmare game with each player's threat at 35 or lower. |
@@ -158,7 +159,7 @@ A family of its own for the scenarios that have a Nightmare deck (`src/campaign/
 Not built. A run (`RunRecord`, `src/campaign/runs.ts`) says who won, the heroes, the rounds, the threats and the score. The feats also need what happened during the game and how it was set up.
 
 - **Setup facts on the run**: the difficulty, the mode cards, and for each seat the deck's id, whether it is a pre-built deck unchanged, and the products its player cards come from (for a small-pool win). `runOf` takes them from the dealt loadout. A run written before this has none, and a feat that needs one is not given for it.
-- **Play facts**: a pure fold over the engine's steps (`EngineStep`, `src/rules/core/intents.ts`) that keeps only what a condition reads: the largest quest margin, enemies destroyed by phase and by attack with the attackers and the attack total, defences with no damage by round, locations explored, characters destroyed, heroes left. A printed achievement adds its own counter beside these (section 6).
+- **Play facts**: a pure fold over the engine's steps (`EngineStep`, `src/rules/core/intents.ts`) that keeps only what a condition reads: the largest quest margin, enemies destroyed by phase and by attack with the attackers and the attack total, the characters committed to each quest, each defence with its defender's owner and the attacked player, defences with no damage by round, locations explored, characters destroyed, heroes left. A printed achievement adds its own counter beside these (section 6).
 - **Where the fold runs**: over a replay of the finished game (`replay` with its observer, `src/campaign/replay.ts`), after the first paint of the Resolution, in slices of a few milliseconds, cached by the save. It reads the steps and changes nothing, so an Undo needs no care, the engine version does not move and every golden stays as it is. The facts are stored on the run as one JSON column.
 - **Exit**: the fold has a test for each fact on a scene-kit layout; the golden suite checks that the fold over each golden's trail gives the same facts twice; the replay's time on the longest golden is measured and is in the commit body.
 
