@@ -16,6 +16,7 @@ import { indestructible, placedAmount, playerCardEffectCanChoose, sourcePrinted 
 import { destroyAndAnnounce } from "./destroy.ts";
 import { modifiedStat } from "./modified-stat.ts";
 import { snowbankDamage } from "../families/eorl/gap/snowbank.ts";
+import { breeReadsAttacker } from "../families/eorl/bree/undefended.ts";
 
 // `combat` is the damage of an attack (rr.step-6-4-3, rr.step-6-8-3); every other kind is non-combat damage.
 // `quest`: an effect of a quest card or a side quest (framework damage that a card's "non-quest effects" limit does not count, 19074:A:2).
@@ -89,7 +90,7 @@ function placeDamageHere(state: ScenarioState, assigned: string, amount: number,
   // An enemy whose own Forced effect answers the damage dealt to it (Patrol Leader, 03014:A:1) is offered it the same way (families/encounter/patrol.ts markEnemyDamage).
   if (hurt && (isCharacterType(printed) || (printed.type === "enemy" && state.enemyDamageHeard?.includes(instance.code) === true))) {
     // The enemy whose attack dealt combat damage is the event's other card: "combat damage just dealt" (Harry Goatleaf, 303073:A:1) and "damage from an undefended attack" (Bree Pony, 303075:A:3) read it.
-    next = queueEvent(next, { trigger: "damageDealt", seat: instance.controller, cardId: id, subject: id, amount: dealt, ...(source === "combat" && state.pendingAttack ? { other: state.pendingAttack.enemyId } : {}) });
+    next = queueEvent(next, { trigger: "damageDealt", seat: instance.controller, cardId: id, subject: id, amount: dealt, ...(source === "combat" && state.pendingAttack && breeReadsAttacker(state) ? { other: state.pendingAttack.enemyId } : {}) });
     if (lethal && state.holdLethal) return next;
   }
   if (lethal) {

@@ -1,4 +1,4 @@
-// Rules: rr.response, rr.cancel, rr.shadow, rr.damage, rr.limits, rr.devoted (data/rules/entries.json).
+// Rules: rr.response, rr.cancel, rr.shadow-effects, rr.damage, rr.limits (data/rules/entries.json).
 // Bree-land Protector (303080) and A Stout Heart (303081) of The Gap of Rohan (A Long-extended Party, fan-made: docs/brief.md, The Gap of Rohan player card readings), written from their printed lines
 // (data/printed/player-cards.json). The encounter deck holds the Boost (+3 Attack) and the Sting (1 damage to the hero an undefended attack hits) as the shadow cards. The table kit is test/player-cards/tgor-kit.ts.
 import { describe, expect, it } from "vitest";

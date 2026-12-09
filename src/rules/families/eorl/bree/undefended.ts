@@ -23,3 +23,8 @@ export function undefendedDamaged(before: ScenarioState, after: ScenarioState, c
   }
   return next;
 }
+
+// Harry Goatleaf (303073) and Bree Pony (303075) read the attacking enemy of the combat damage dealt to a character: the event holds it only in a game with one of them, so every other game's state stays as it was.
+export function breeReadsAttacker(state: ScenarioState): boolean {
+  return Object.values(state.cards).some((card) => card.code === "303073" || card.code === "303075");
+}

@@ -1,4 +1,4 @@
-// Rules: rr.action, rr.response, rr.cost, rr.limits, rr.attachment-cards, rr.exhaust (data/rules/entries.json).
+// Rules: rr.action, rr.response, rr.cost, rr.limits, rr.attachment-cards, rr.exhausted (data/rules/entries.json).
 // Nob (303072), Bob (303074) and Half-pint (303076) of The Gap of Rohan (A Long-extended Party, fan-made: docs/brief.md, The Gap of Rohan player card readings),
 // written from their printed lines (data/printed/player-cards.json). The table kit is test/player-cards/tgor-kit.ts.
 import { describe, expect, it } from "vitest";

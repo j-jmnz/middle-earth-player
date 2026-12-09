@@ -1,4 +1,4 @@
-// Rules: rr.action, rr.cost, rr.limits, rr.attachment-cards, rr.resources, rr.heal, rr.exhaust (data/rules/entries.json).
+// Rules: rr.action, rr.cost, rr.limits, rr.attachment-cards, rr.resources, rr.exhausted (data/rules/entries.json).
 // Seasoned Forager (303077), Pint (303078) and Gift of Foresight (303082) of The Gap of Rohan (A Long-extended Party, fan-made: docs/brief.md, The Gap of Rohan player card readings),
 // written from their printed lines (data/printed/player-cards.json). The table kit is test/player-cards/tgor-kit.ts.
 import { describe, expect, it } from "vitest";
