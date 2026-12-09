@@ -193,14 +193,14 @@ describe("the capture order and the end of the game", () => {
     expect(sheet?.kind === "pick" ? sheet.note : "").toContain("Choose the enemy that captures next");
   });
 
-  it("302057:A:2 names the attacking enemy in each row of a shadow choice, with a short label and the whole sentence under it", () => {
+  it("302057:A:2 names the attacking enemy in each row of a shadow choice, with the enemy in the label", () => {
     const t = at({ phase: "Combat", staging: [...OBJECTIVES, "302057"], engaged: ["302058"], modified: [held(WILD, 3), held("302058", 1)] });
     const enemy = idOf(t.state, "302058");
     const asked = opened({ ...t, state: { ...t.state, pendingAttack: { enemyId: enemy } as ScenarioState["pendingAttack"] } }, "302057", "302057:shadow:1", "shadow");
     const sheet = sheetFor(asked, t.ctx, legalIntents(asked, t.ctx), { card: cardName(t, asked), line: (id: string) => id } as never);
     const rows = sheet?.kind === "pick" ? sheet.options : [];
-    expect(rows.map((row) => row.label)).toEqual(["It cannot take damage this round", "Capture: its steeds to Captured Steeds, 1 from Wild Steeds"]);
-    expect(rows.map((row) => row.detail)).toEqual(["Orcish Wrangler cannot take damage until the end of the round", "Orcish Wrangler captures its steeds: they move to Captured Steeds and it takes 1 steed from Wild Steeds"]);
+    expect(rows.map((row) => row.label)).toEqual(["Orcish Wrangler cannot take damage this round", "Capture: its steeds to Captured Steeds, 1 from Wild Steeds"]);
+    expect(rows.every((row) => row.detail === undefined)).toBe(true);
     for (const row of rows) expect(row.label.length, row.label).toBeLessThanOrEqual(60);
   });
 

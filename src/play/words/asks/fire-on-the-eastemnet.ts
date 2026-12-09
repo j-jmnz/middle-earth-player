@@ -8,7 +8,7 @@ import { ELIMINATION_LEVEL } from "../../../rules/core/eliminate.ts";
 const ORDER_NOTE = (what: string): string => `Choose the enemy that captures next: it takes a steed from Wild Steeds first. ${what}. Wild Steeds holds too few steeds for every enemy.`;
 // A row's label is its short form, about 50 characters; its detail says the whole sentence (docs/design-system-table.md, Choice tray, Plain words).
 const CAPTURE_LABEL = "Capture: its steeds to Captured Steeds, 1 from Wild Steeds";
-const CAPTURE_ITSELF = { label: CAPTURE_LABEL, detail: "{attacker} captures its steeds: they move to Captured Steeds and it takes 1 steed from Wild Steeds" } as const;
+const CAPTURE_ITSELF = { label: CAPTURE_LABEL } as const;
 const RAISE_2 = ELIMINATES_OWNER(ELIMINATED(2, ELIMINATION_LEVEL));
 
 export const ASKS: Readonly<Record<string, Ask>> = {
@@ -23,12 +23,12 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "302055:travel:1 @0 CaptureSteeds": { owned: true, note: ORDER_NOTE("Travel to Shores of Anduin: each enemy in the staging area captures its steeds"), verb: "Capture" },
   "302070:forced:1 @1 CaptureSteeds": { owned: true, note: ORDER_NOTE("To the River!, end of the round: each enemy in the staging area captures its steeds"), verb: "Capture" },
   // 302056:forced:1 (White Mountain Beastmaster): after it engages you, it makes an immediate attack or captures its steeds.
-  "302056:forced:1 @0 attack": { label: "Immediate attack against you", detail: "White Mountain Beastmaster makes an immediate attack against you" },
-  "302056:forced:1 @0 capture": { label: CAPTURE_LABEL, detail: "White Mountain Beastmaster captures its steeds: they move to Captured Steeds and it takes 1 steed from Wild Steeds" },
+  "302056:forced:1 @0 attack": { label: "Immediate attack against you" },
+  "302056:forced:1 @0 capture": { label: CAPTURE_LABEL },
   // 302056:shadow:1 (White Mountain Beastmaster, shadow), 302057:shadow:1 (Orc Lookout, shadow): the defending player chooses between the effect and a capture by the attacking enemy.
-  "302056:shadow:1 @0 attack": { label: "Another attack after this one", detail: "{attacker} makes an additional attack against you after this one" },
+  "302056:shadow:1 @0 attack": { label: "{attacker} attacks again after this one" },
   "302056:shadow:1 @0 capture": CAPTURE_ITSELF,
-  "302057:shadow:1 @0 safe": { label: "It cannot take damage this round", detail: "{attacker} cannot take damage until the end of the round" },
+  "302057:shadow:1 @0 safe": { label: "{attacker} cannot take damage this round" },
   "302057:shadow:1 @0 capture": CAPTURE_ITSELF,
   // 302060:travel:1 (Entwash Crossings): a cost of the travel; the first player's enemy comes from the discard pile only.
   "302060:travel:1 @0 SearchMove": { owned: true, note: "Travel to Entwash Crossings: search the encounter discard pile and choose an enemy to put into play engaged with the first player.", verb: "Engage" },
