@@ -356,7 +356,7 @@ function uncancelableDamage(state: ScenarioState, from: number): ScenarioState {
 
 /** Whether a ready of the card leaves it as it is: it is ready already, or a rule bars it ("Your cards cannot ready for the remainder of the round", cannotReady, 900103:A:1). */
 export function readyChangesNothing(state: ScenarioState, id: string, byPlayerCard = false, cards?: ReadonlyMap<string, PrintedCard>): boolean {
-  return state.cards[id]?.exhausted !== true || readyBarred(state, id, byPlayerCard ? cards : undefined, cards ? (trait) => hasTrait(state, id, trait, { effects: [], cards }) : undefined);
+  return state.cards[id]?.exhausted !== true || readyBarred(state, id, byPlayerCard ? cards : undefined, cards ? (trait) => hasTrait(state, id, trait, { effects: [], cards }) : undefined, cards);
 }
 
 // A card readies or exhausts, and the Responses that hear it are told ("After ~ readies", "After ~ exhausts").

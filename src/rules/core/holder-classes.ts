@@ -116,13 +116,14 @@ export function readyPatch(state: ScenarioState, id: string): { exhausted: false
 // "characters cannot ready from card effects", 12102:A:1; the refresh phase readies it), or not by player card effects
 // (cannotReadyByPlayerCard, on the card or on the class of characters, 19020:A:2). `byPlayer` is the printed cards of the game when
 // the effect comes from a player card; without it the player-card bar does not apply.
-export function readyBarred(state: ScenarioState, id: string, byPlayer?: ReadonlyMap<string, PrintedCard>, has?: TraitCheck): boolean {
+export function readyBarred(state: ScenarioState, id: string, byPlayer?: ReadonlyMap<string, PrintedCard>, has?: TraitCheck, cards?: ReadonlyMap<string, PrintedCard>): boolean {
   if (flagged(state, id, "cannotReady") || flagged(state, id, "cannotReadyByEffect") || readiedThisPhase(state, id)) return true;
   const card = state.cards[id];
-  if (byPlayer == null || card == null) return false;
-  const printed = printedOf(byPlayer, card.code);
-  // "Attachments cannot ready until the end of the round" (303093:A:1) is held by the class of the attachments the players control, now and entering play later.
-  return flaggedByClass(state, card, printed, "cannotReadyByPlayerCard", has) || flaggedByClass(state, card, printed, "cannotReady", has);
+  const known = byPlayer ?? cards;
+  if (known == null || card == null) return false;
+  const printed = printedOf(known, card.code);
+  // "Attachments cannot ready until the end of the round" (303093:A:1) is held by the class of the attachments the players control, now and entering play later: it bars a ready from any source, `cards` (the printed cards of the game) says what a class holds when `byPlayer` is not given.
+  return flaggedByClass(state, card, printed, "cannotReady", has) || (byPlayer != null && flaggedByClass(state, card, printed, "cannotReadyByPlayerCard", has));
 }
 
 /** A flag modifier the card holds by its id or by a class it belongs to (`cannotQuest` on every character one seat controls, 00018:B:3). */
