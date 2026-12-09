@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ScenarioState } from "../../../rules/core/state.ts";
+import { legalIntents } from "../../../rules/engine/reduce.ts";
 
 import { GLITTERING_GOLDENS, playGolden, glitteringWorld, type GlitteringDecks, type GlitteringGolden } from "../../../../test/scenarios/the-glittering-caves/game.ts";
 import { loadAnyScenario, loadCampaign } from "../../../../scripts/data/load-scenarios.ts";
@@ -54,7 +55,9 @@ describe("The Glittering Caves golden", () => {
       },
     },
     wins: "wins when Helm Hammerhand is destroyed on side B with the Horn found, settles at once with a score and earns nothing",
-    won(state, golden) {
+    won(state, golden, world) {
+      // The verdict is at once: no window is open and the engine offers no intent.
+      expect(legalIntents(state, world.ctx), golden.name).toEqual([]);
       expect(codeOf(state, state.questStage), golden.name).toBe(STAGE_2);
       expect(cardOf(state, HELM)?.zone, golden.name).toBe("victory");
       expect(cardOf(state, HELM)?.face, golden.name).toBe("B");
@@ -64,7 +67,8 @@ describe("The Glittering Caves golden", () => {
       const horn = undamaged(state)[0];
       expect(state.caves?.at.slice(0, golden.seatCount).every((at) => at === horn), golden.name).toBe(true);
     },
-    lost(state, golden) {
+    lost(state, golden, world) {
+      expect(legalIntents(state, world.ctx), golden.name).toEqual([]);
       const seats = state.seats.slice(0, golden.seatCount);
       if (golden.decks === "weak") expect(seats.every((seat) => seat.eliminated && seat.threat >= 50), golden.name).toBe(true);
       else expect(seats.every((seat) => seat.eliminated && seat.threat < 50 && seat.heroes.length === 0), golden.name).toBe(true);
