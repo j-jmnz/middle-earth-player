@@ -107,5 +107,5 @@ export function discardOneAttachmentEach(state: ScenarioState, instruction: Inst
 
 /** Whether this instruction of a Travel line is Small Stream's cost ("each player must discard a card at random from their hand to travel here", 304114:A:1) and a player in the game has no card to discard: the players cannot pay it (rr.travel, rr.cost). */
 export function streamTravelUnpayable(state: ScenarioState, instruction: Instruction): boolean {
-  return instruction.verb === "DiscardRandomFromHand" && instruction.who === "eachSeat" && livingSeats(state).some((seat) => (state.seats[seat]?.hand.length ?? 0) === 0);
+  return state.caves != null && instruction.verb === "DiscardRandomFromHand" && instruction.who === "eachSeat" && livingSeats(state).some((seat) => (state.seats[seat]?.hand.length ?? 0) === 0);
 }
