@@ -127,7 +127,7 @@ export function beaconDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
 export function beaconHands(game: ScenarioState): readonly HandMark[] {
   if (!live(game) || !flagged(game, "table", "nextEngagedMarked")) return [];
   const seat = game.firstPlayer;
-  return [{ seat, label: game.seatCount > 1 ? `P${seat + 1} \u00b7 ${SURPRISE_LABEL}` : `Threat \u00b7 ${SURPRISE_LABEL}`, short: SURPRISE_LABEL, note: SURPRISE_NOTE }];
+  return [{ seat, label: game.seatCount > 1 ? `P${seat + 1} \u00b7 ${SURPRISE_LABEL}` : `Threat \u00b7 ${SURPRISE_LABEL}`, short: game.seatCount > 1 ? `P${seat + 1} \u00b7 ${SURPRISE_LABEL}` : SURPRISE_LABEL, note: SURPRISE_NOTE, panel: SURPRISE_NOTE }];
 }
 
 /** The pill on the enemy Surprise Attack marked: it takes no damage this round and returns to the staging area after its attack. Null for any other card and in any other scenario. */

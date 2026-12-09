@@ -116,9 +116,10 @@ function mergedBySeat(marks: readonly HandMark[]): readonly HandMark[] {
     const warn = held.warn?.level === "critical" || !mark.warn ? held.warn : mark.warn;
     const note = [held.note, mark.note].filter((words) => words != null).join(" ");
     const notch = held.notch ?? mark.notch;
+    const panel = [held.panel, mark.panel].filter((words) => words != null).join(" ");
     const short = held.short ?? mark.short;
     const captionDanger = held.captionDanger === true || mark.captionDanger === true;
-    bySeat.set(mark.seat, { seat: mark.seat, label, ...(short != null ? { short } : {}), ...(captionDanger ? { captionDanger: true as const } : {}), ...(warn ? { warn } : {}), ...(note !== "" ? { note } : {}), ...(notch != null ? { notch } : {}) });
+    bySeat.set(mark.seat, { seat: mark.seat, label, ...(short != null ? { short } : {}), ...(captionDanger ? { captionDanger: true as const } : {}), ...(warn ? { warn } : {}), ...(note !== "" ? { note } : {}), ...(notch != null ? { notch } : {}), ...(panel !== "" ? { panel } : {}) });
   }
   return [...bySeat.values()];
 }

@@ -25,7 +25,7 @@ import { setAsideFromKey, setAsideKey } from "../store/set-aside.ts";
 import { adjustWords, threatSourcesOf } from "../readouts/threat-sources.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { seatDialLimit } from "../readouts/threat-level.ts";
-import { gridDialIds, scenarioDials } from "../readouts/scenario-dials.ts";
+import { gridDialIds, scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { useGridPick } from "./grid-pick.ts";
 import { DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
@@ -170,7 +170,7 @@ function DialReading({ store, ctx, nameOf, id, choice, onRead, onClose }: { stor
   const dial = useMemo(() => scenarioDials(game, ctx, nameOf).find((one) => one.id === id), [game, ctx, nameOf, id]);
   const sheet = choice.sheet;
   const pick = useGridPick(dial?.grid, sheet.kind === "pick" ? sheet.options.map((option) => option.id) : [], choice.choice.ids, choice.onTile, onClose);
-  return dial?.lists ? <DialPanel title={dial.title ?? dial.name.replace(/:$/, "")} lists={dial.lists} grid={dial.grid} pick={pick} said={dial.said ?? dial.name} note={dial.foot ?? null} onRead={onRead} onClose={onClose} /> : null;
+  return dial?.lists ? <DialPanel title={dial.title ?? dial.name.replace(/:$/, "")} lists={dial.lists} grid={dial.grid} pick={pick} said={dial.said ?? dial.name} note={dial.foot ?? null} onRead={onRead} onCard={dial.cardId ? () => onRead(dial.cardId ?? "") : null} onClose={onClose} /> : null;
 }
 
 function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; seat: number; onClose: () => void }) {
@@ -182,6 +182,7 @@ function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore
       limit={seatDialLimit(game, seat)}
       rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat) }))}
       held={heldDials(game, (code) => ctx.cards.get(code)?.name ?? code, (code) => ctx.cards.get(code)?.type === "enemy").filter((dial) => dial.seat === seat).map((dial) => dial.words)}
+      marks={seatMarks(game, ctx).filter((mark) => mark.seat === seat && mark.panel != null).map((mark) => mark.panel ?? "")}
       onClose={onClose}
     />
   );

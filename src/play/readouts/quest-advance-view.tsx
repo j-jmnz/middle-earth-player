@@ -36,7 +36,8 @@ import { Segmented } from "../../ui/segmented.tsx";
 import { announce } from "../../ui/announce.ts";
 import type { Side } from "./quest-advance.ts";
 
-const SCRIM = 0.9;
+// Opaque once the screen is up: at 90% the table's dock and rows showed through the column's words.
+const SCRIM = 1;
 
 const SIDES: readonly Side[] = ["A", "B"];
 const SIDE_WORDS: Record<Side, string> = { A: "Side A", B: "Side B" };

@@ -61,6 +61,19 @@ export type TableDial = {
 /** The cards of a code that are in play (the staging area, the active location, a play area): what a scenario's dial reads its tokens from. */
 export const cardsOf = (game: ScenarioState, code: string) => Object.values(game.cards).filter((card) => card.code === code && inPlay(card.zone));
 
+/** What a tap on a dial opens: its panel when it holds lists (a card it also names is one tap away inside the panel), else its card, else its pile; null when it does nothing. */
+export function dialTap(dial: Pick<TableDial, "lists" | "cardId" | "pile">): "panel" | "card" | "pile" | null {
+  return dial.lists ? "panel" : dial.cardId ? "card" : dial.pile ? "pile" : null;
+}
+
+/** What a screen reader hears of a tap on the dial: the panel (never the threat dial's "each enemy's engagement cost"), the card, or the cards. */
+export function dialHint(dial: Pick<TableDial, "lists" | "cardId" | "extra" | "pile">): string | undefined {
+  const tap = dialTap(dial);
+  if (tap === "panel") return "Shows the dial's panel";
+  if (tap === "card") return dial.extra && dial.extra.length > 0 ? "Shows the stage and its cards" : "Shows the card";
+  return tap === "pile" ? "Shows the cards" : undefined;
+}
+
 /** The ThreatRing props one dial gets: only a `warms` dial counts toward an elimination-like limit; a goal dial never warms. */
 export function dialProps(dial: TableDial) {
   return {
@@ -80,7 +93,7 @@ export function dialProps(dial: TableDial) {
     note: dial.note,
     notch: dial.notch,
     word: dial.word,
-    hint: dial.cardId ? (dial.extra && dial.extra.length > 0 ? "Shows the stage and its cards" : "Shows the card") : dial.pile ? "Shows the cards" : undefined,
+    hint: dialHint(dial),
   } as const;
 }
 
