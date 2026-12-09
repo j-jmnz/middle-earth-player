@@ -10,7 +10,7 @@ import { attack, resolve } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { costIncrease } from "../../../rules/player/cost-rules.ts";
-import { idOf, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { fight, idOf, opened, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 
 // The shadow effects and the cave constants that change an attack or a cost, played on a table from the scene kit. The stand-in enemy f3 has Attack 1 and the first hero is the undefended target, so the damage on dh1 is the enemy's whole attack.
 const damageAfter = (layout: Layout, shadow: string, effects: typeof EFFECTS): number => {
@@ -34,6 +34,10 @@ describe("shadow cards that change how many cards are dealt or how many attacks 
     // Radiant Caverns again: one shadow card is 1 + 1, two are 1 + 2 + 2 once both resolve (the extra card is a plain card here, so 1 + 2).
     expect(damageAfter({ deck: ["f0", "f0", "f0"], caves: { at: ["304139"] } }, "304122", effects)).toBe(3);
     expect(damageAfter({ deck: ["f0", "f0", "f0"], caves: { at: ["304130"] } }, "304122", effects)).toBe(2);
+    // Helm attacks from the staging area: he is not engaged with the player, so he is dealt his one shadow card and no more.
+    const made = tableFromLayout("the-glittering-caves", { stage: "304142", phase: "Combat", staging: ["304112"], deck: ["f0", "f0", "f0", "f0", "f0"], caves: { at: ["304139"], helm: "304139" } } as Layout, { effects });
+    const done = fight(made, opened(made), (state) => state.round > 0 || (state.phase === "Refresh" && state.pendingAttack == null && state.stack.length === 0 && state.window?.kind !== "defense"));
+    expect(done.state.encounterDeck).toHaveLength(4);
   });
 });
 
