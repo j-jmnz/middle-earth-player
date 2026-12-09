@@ -10,7 +10,7 @@ import { shuffleIds } from "../../core/seed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import { moveCard } from "../../core/zones.ts";
-import { recordSide } from "../dreamchaser/faces.ts";
+import { withoutSideB } from "../dreamchaser/faces.ts";
 import { headingIs } from "../sea/heading.ts";
 
 /** The quest advances in the order of its quest deck: some stage of it names LookAtStages, or is a stage of a quest deck whose cards flip at the quest phase (FlipAtQuestPhase, Mount Gundabad). */
@@ -28,22 +28,14 @@ export function deckStage(state: Pick<ScenarioState, "stages">, code: string): b
   return state.stages.some((stage) => stage.code === code && stage.deck === true);
 }
 
-// The side A records of a record list, kept for the list: a list comes from the effect index and is never changed, and the scans ask for each state.
-const SIDE_A = new WeakMap<readonly Effect[], readonly Effect[]>();
-
 /**
- * The records of the current quest card that work now. While it shows side A, only the text printed on side A works: the first stage during Setup, which
- * is flipped once its Setup instructions are done (rr.setup, step 7), and a stage 2 of Mount Gundabad's quest deck from its reveal until the beginning of
- * the quest phase (emce.gundabad-quest-deck). Any other card keeps its records: a stage that shows side B keeps its side A text beside its side B.
+ * The records of the current quest card that work now. While it shows side A, only the text printed on side A works: the first stage during Setup, until
+ * the flip (rr.setup, step 7), and a stage 2 of Mount Gundabad's quest deck from its reveal until the beginning of the quest phase
+ * (emce.gundabad-quest-deck). Any other card keeps its records: a stage that shows side B keeps its side A text beside its side B. Every reader of the
+ * current stage's records goes through here.
  */
 export function unflippedStage(instance: Pick<CardInstance, "zone" | "face">, records: readonly Effect[]): readonly Effect[] {
-  if (instance.zone !== "questStage" || instance.face !== "A") return records;
-  let shown = SIDE_A.get(records);
-  if (!shown) {
-    shown = records.some((effect) => recordSide(effect) === "B") ? records.filter((effect) => recordSide(effect) !== "B") : records;
-    SIDE_A.set(records, shown);
-  }
-  return shown;
+  return instance.zone === "questStage" && instance.face === "A" ? withoutSideB(records) : records;
 }
 
 /** The side a stage shows as the quest arrives at it: side A for a stage of a quest deck that flips at the quest phase, else side B. */

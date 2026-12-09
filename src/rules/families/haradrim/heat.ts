@@ -9,6 +9,7 @@ import { holds } from "../../interpret/conditions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { effectsOf } from "../../windows/listen.ts";
+import { unflippedStage } from "../quest/order.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { Focus } from "../index.ts";
 
@@ -28,7 +29,7 @@ export function withTemperature(state: ScenarioState, value: number): ScenarioSt
 function stageLoss(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState | null {
   const stage = state.questStage ? state.cards[state.questStage] : undefined;
   if (!stage || state.lost) return null;
-  for (const effect of effectsOf(ctx, stage.code)) {
+  for (const effect of unflippedStage(stage, effectsOf(ctx, stage.code))) {
     if (effect.timing !== "forced" || effect.trigger !== "temperatureChanged") continue;
     const scope = { actor: focus.seat, sourceId: stage.id, returned: 0 };
     for (const instruction of effect.instructions) {

@@ -16,6 +16,7 @@ import { moveCard } from "../../../core/zones.ts";
 import { heldInHand, leavesHandPicked } from "../../ring-maker/hand.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { effectsOf } from "../../../windows/listen.ts";
+import { unflippedStage } from "../../quest/order.ts";
 
 // The destinations of MoveEncounterCard that are out of play.
 const OUT_OF_PLAY: ReadonlySet<string> = new Set(["deckTop", "deckBottom", "shuffle", "discard", "victory", "removed"]);
@@ -87,7 +88,7 @@ export function keptInPlay(state: ScenarioState, id: string): boolean {
 function keptName(state: ScenarioState, ctx: ReduceContext): string | null {
   const stage = state.questStage ? state.cards[state.questStage] : undefined;
   if (!stage) return null;
-  for (const effect of effectsOf(ctx, stage.code)) {
+  for (const effect of unflippedStage(stage, effectsOf(ctx, stage.code))) {
     for (const instruction of effect.instructions) {
       if (instruction.verb === "ModifyStat" && instruction.stat === "cannotLeavePlay" && instruction.holders?.names?.[0] != null) return instruction.holders.names[0];
     }

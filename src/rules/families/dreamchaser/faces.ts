@@ -45,16 +45,27 @@ function facesOf(records: readonly Effect[]): Faces {
   return faces;
 }
 
+/** The records of the list that work on the side `shown`: those printed on it and those that implement lines of both sides. The list itself when it has records on one side only. */
+function recordsOfSide(records: readonly Effect[], shown: "A" | "B"): readonly Effect[] {
+  const faces = facesOf(records);
+  if (!faces.both) return records;
+  return (faces[shown] ??= records.filter((effect) => {
+    const side = recordSide(effect);
+    return side == null || side === shown;
+  }));
+}
+
+/** The records of the list without those printed on side B alone: what a quest stage that still shows side A has (families/quest/order.ts). */
+export function withoutSideB(records: readonly Effect[]): readonly Effect[] {
+  // A list whose records are all on side B has none on side A: `facesOf` reads it as one-sided, so it is filtered here.
+  if (facesOf(records).both) return recordsOfSide(records, "A");
+  return records.some((effect) => recordSide(effect) === "B") ? records.filter((effect) => recordSide(effect) !== "B") : records;
+}
+
 /** The records of the card that work on the side it shows. A card in a zone that has no sides to choose between keeps every record. */
 export function recordsOfFace(instance: Pick<CardInstance, "face" | "zone">, records: readonly Effect[]): readonly Effect[] {
   if (FACE_FREE.has(instance.zone)) return records;
   // Only a card that has records on both sides is filtered: a card whose records are all on one side keeps them whatever its face (a contract flipped
   // to its side B, whose side-A records carry their own `faceUp` condition).
-  const faces = facesOf(records);
-  if (!faces.both) return records;
-  const shown = shownSide(instance);
-  return (faces[shown] ??= records.filter((effect) => {
-    const side = recordSide(effect);
-    return side == null || side === shown;
-  }));
+  return recordsOfSide(records, shownSide(instance));
 }
