@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { choose, openCaves, optionsOf, runRecord } from "../../../../../test/harness/caves-kit.ts";
+import { choose, openCaves, optionsOf, runRecord } from "../../../../../test/harness/caves/caves-kit.ts";
 import { idOf } from "../../../../../test/harness/scene-kit.ts";
 import { flagged } from "../../../core/state.ts";
 

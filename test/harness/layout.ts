@@ -10,7 +10,7 @@ import type { ReduceContext, ScenarioState } from "../../src/rules/engine/reduce
 import { attachmentTargets } from "../../src/rules/player/planning.ts";
 import { holdCaptive } from "../../src/rules/families/captives/index.ts";
 import { guardWith } from "../../src/rules/families/objectives/guard.ts";
-import { withCaves, type CavesLayout } from "./layout-caves.ts";
+import { withCaves, type CavesLayout } from "./caves/layout-caves.ts";
 import { setActive, syncIsland } from "../../src/rules/families/island/map.ts";
 import { syncConstants } from "../../src/rules/interpret/constants.ts";
 import { markSideQuests } from "../../src/rules/families/wilderland/night-quest.ts";
@@ -130,7 +130,7 @@ export type Layout = {
   // Other zones that hold a list of cards (a second deck, a named pile); a seat's out-of-play deck (To Catch an Orc) lies facedown.
   piles?: Partial<Record<PileZone, readonly Entry[]>>;
   // The Island Map of Dream-chaser: the cells row by row (fifteen in five columns, eighteen in six, the Nightmare map of the Temple of the Deceived), the indexes of those that lie Uncharted side up, the index of the active one, the explored ones and the progress on a cell [index, progress].
-  // The Caves Map of The Glittering Caves as its Setup leaves it (test/harness/layout-caves.ts).
+  // The Caves Map of The Glittering Caves as its Setup leaves it (test/harness/caves/layout-caves.ts).
   caves?: CavesLayout;
   island?: { cells: readonly string[]; covered?: readonly number[]; at: number; explored?: readonly number[]; progress?: readonly (readonly [number, number])[] };
 };

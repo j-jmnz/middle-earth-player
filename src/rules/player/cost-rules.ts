@@ -22,8 +22,8 @@ import { printedOf } from "../core/printed.ts";
 import type { Discount, ScenarioState } from "../core/state.ts";
 
 // Whether the card in hand matches a cost rule's filter, read from the playing seat's side (its zone is not read).
-function fits(state: ScenarioState, cardId: string, pick: PickSpec, seat: number, ctx: ReduceContext): boolean {
-  return matchesPick(state, cardId, pick, { seat, sourceId: null, counting: true }, ctx);
+function fits(state: ScenarioState, cardId: string, pick: PickSpec, seat: number, ctx: ReduceContext, sourceId: string | null = null): boolean {
+  return matchesPick(state, cardId, pick, { seat, sourceId, counting: true }, ctx);
 }
 
 // The seat already played a card this round that matched (so "the first ... each round" is spent).
@@ -95,7 +95,7 @@ export function costReduction(state: ScenarioState, cardId: string, seat: number
 // How much more the card costs from the IncreaseCost constants of the cards in play, every one of them (an encounter card's rule binds every player; 09066:A:2): each whose `pick` the card matches adds its amount, and each is read once.
 export function costIncrease(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): number {
   let amount = 0;
-  for (const { instruction } of constantInstructions(state, ctx)) if (instruction.verb === "IncreaseCost" && (instruction.fromHand !== true || state.cards[cardId]?.zone === "hand") && fits(state, cardId, instruction.pick, seat, ctx)) amount += instruction.amount;
+  for (const { source, instruction } of constantInstructions(state, ctx)) if (instruction.verb === "IncreaseCost" && (instruction.fromHand !== true || state.cards[cardId]?.zone === "hand") && fits(state, cardId, instruction.pick, seat, ctx, source.id)) amount += instruction.amount;
   return amount;
 }
 

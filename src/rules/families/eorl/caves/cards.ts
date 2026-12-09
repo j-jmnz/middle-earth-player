@@ -47,7 +47,7 @@ export function helmAttacks(state: ScenarioState, instruction: InstructionOf<"He
 export function attachToCave(state: ScenarioState, instruction: InstructionOf<"AttachToCave">, focus: Focus, steps: EngineStep[]): ScenarioState {
   const options = state.caves?.cells ?? [];
   if (!focus.sourceId || options.length === 0) return state;
-  if (focus.chosen && options.includes(focus.chosen)) return updateCard(attachTo(state, focus.sourceId, focus.chosen), focus.sourceId, { face: "A" });
+  if (focus.chosen && options.includes(focus.chosen)) return updateCard(attachTo(moveCard(state, focus.sourceId, { zone: "attached" }), focus.sourceId, focus.chosen), focus.sourceId, { face: "A" });
   return askTarget(state, { instruction, seat: state.firstPlayer, chosen: null, cause: currentCause(steps, ruleCause("rr.attachment-cards")) }, options);
 }
 

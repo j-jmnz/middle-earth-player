@@ -1,10 +1,10 @@
-import type { Effect, Instruction } from "../../src/catalog/boundary.ts";
-import type { EngineStep } from "../../src/rules/core/intents.ts";
-import { settle } from "../../src/rules/engine/machine.ts";
-import type { ReduceContext, ScenarioState } from "../../src/rules/engine/reduce.ts";
-import { pushCardEffects } from "../../src/rules/interpret/effect-frames.ts";
+import type { Effect, Instruction } from "../../../src/catalog/boundary.ts";
+import type { EngineStep } from "../../../src/rules/core/intents.ts";
+import { settle } from "../../../src/rules/engine/machine.ts";
+import type { ReduceContext, ScenarioState } from "../../../src/rules/engine/reduce.ts";
+import { pushCardEffects } from "../../../src/rules/interpret/effect-frames.ts";
 
-import { idOf, send, tableFromLayout } from "./scene-kit.ts";
+import { idOf, send, tableFromLayout } from "../scene-kit.ts";
 
 // Test helper. The scenes of The Glittering Caves: a table with the Caves Map laid out (`Layout.caves`) and a record's instructions run in a frame, so a question they open (askTarget) has a frame to wait in.
 
@@ -34,4 +34,15 @@ export function choose(table: CavesTable, state: ScenarioState, optionId: string
 /** The options of the open question, none when no question is open. */
 export function optionsOf(state: ScenarioState): readonly string[] {
   return state.window?.kind === "choose" ? state.window.options : [];
+}
+
+/** `runRecord`, then the first option of each question left open (the first player's pick of a step of Helm's), up to 3. */
+export function runRecordSettled(table: CavesTable, instructions: readonly Instruction[], options: Parameters<typeof runRecord>[2] = {}): ScenarioState {
+  let state = runRecord(table, instructions, options);
+  for (let turn = 0; turn < 3; turn += 1) {
+    const [first] = optionsOf(state);
+    if (first == null) break;
+    state = choose(table, state, first);
+  }
+  return state;
 }

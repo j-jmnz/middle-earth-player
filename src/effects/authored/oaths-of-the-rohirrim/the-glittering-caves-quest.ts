@@ -33,5 +33,6 @@ export const STAGES: readonly Effect[] = withCopies([
   { id: `${STAGE_2}:whenRevealed:1`, cardCode: STAGE_2, lines: [`${STAGE_2}:A:1`], timing: "whenRevealed", instructions: [{ verb: "AttachHornToUndamaged", code: HORN }] },
   { id: `${STAGE_2}:constant:1`, cardCode: STAGE_2, lines: [`${STAGE_2}:B:1`], timing: "constant", instructions: [stat("searchNeedsAllPlayers", 1, "table"), stat("progressToCaves", 2, "self")] },
   copyLines(STAGE_1, STAGE_2, "B:2"),
-  // B:3: "When Helm Hammerhand is defeated, the players win the game" (side B of Helm: eorl/caves/helm.ts holds the Forced effect).
+  // B:3: "When Helm Hammerhand is defeated, the players win the game": heard when an enemy is destroyed, the subject is Helm (rr.winning-the-game).
+  { id: `${STAGE_2}:triggered:1`, cardCode: STAGE_2, lines: [`${STAGE_2}:B:3`], timing: "triggered", trigger: "enemyDestroyed", subject: { type: "enemy", control: "any", staging: true, names: ["Helm Hammerhand"] }, instructions: [{ verb: "WinGame" }] },
 ]);

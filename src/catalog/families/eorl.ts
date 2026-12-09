@@ -42,7 +42,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DiscardHeldCopies"), ...when }),
   // "The topmost enemy in the encounter discard pile engages you and makes an immediate attack" (301034:A:1): the enemy lying highest in the encounter discard pile engages the actor and attacks at once; none: nothing. `defender: highestWillpower`: the defending player must declare a ready character with the highest Willpower, if able. With an attack in progress (a Shadow effect) it
   // engages at once and attacks when that attack has ended. `enemy` is the engine's own: the enemy that attacks then (eorl/discard-attack.ts).
-  z.strictObject({ verb: z.literal("EngageDiscardedAndAttack"), defender: z.literal("highestWillpower").optional(), enemy: z.string().min(1).optional(), ...when }),
+  z.strictObject({ verb: z.literal("EngageDiscardedAndAttack"), defender: z.literal("highestWillpower").optional(), enemy: z.string().min(1).optional(), noAttack: z.literal(true).optional(), ...when }),
   // "Search your collection for a Creature ally and add it to your hand. For the first round, reduce its cost by 2" (301002:A:1): the actor chooses an ally of the collection (every deck-legal ally with this Trait the game knows; the app tracks no collection)
   // of which they do not already hold the deck limit in their deck, hand, discard pile and play area, and it is added to their hand. With `reduceCost` that card, and no other, costs that much less (not below 0) until the end of the round.
   verbFlags(z.strictObject({ verb: z.literal("TakeAllyFromCollection"), trait: z.string().min(1), reduceCost: z.number().int().positive().optional(), ...when }), { collection: "ally" }),
@@ -195,6 +195,10 @@ const FLAGS = [
   "playerTokensCannotMove",
   // On a quest stage, the constant of 304142:B:1 (amount 1: the caves with a player token) and 304143:B:1 (amount 2: any cave): the progress that would be placed on it is distributed among caves (eorl/caves/progress.ts, read by the redirect in families/quest/blizzard.ts).
   "progressToCaves",
+  // On the characters of a player at Dark Pit (304136:A:1): the card is removed from the game when it leaves play.
+  "removedWhenLeavesPlay",
+  // On a Forgotten Shade (304118:A:1): its engagement cost is 30 less in the engagement check against a player whose token has not moved this round (eorl/caves/condition.ts, read by checkCost).
+  "lessEngagementVsUnmoved",
   // On the table, the constant of 304143:B:1: the cave that is the one undamaged cave can be searched only while every player is at it (condition cave canSearch).
   "searchNeedsAllPlayers",
   // On Helm Hammerhand side A (304112:A:2): the players at other caves cannot use sentinel characters to defend his attacks (eorl/caves/helm.ts, read where defenders are legal). On a shadow card: its shadow effect is canceled and does not resolve (304112:B:2; combat/shadow.ts).

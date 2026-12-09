@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { choose, openCaves, optionsOf, runRecord } from "../../../../../test/harness/caves-kit.ts";
+import { choose, openCaves, optionsOf, runRecordSettled } from "../../../../../test/harness/caves/caves-kit.ts";
 import { idOf, legalIntents, run, send } from "../../../../../test/harness/scene-kit.ts";
 import { syncConstants } from "../../../interpret/constants.ts";
 import { settle } from "../../../engine/machine.ts";
@@ -76,7 +76,7 @@ describe("stage 1B advance and stage 2A", () => {
   it("advances to stage 2 when a search leaves exactly 1 undamaged cave, and the Horn is attached to it", () => {
     const damaged = Array.from({ length: 12 }, (_, at) => String(304130 + at)).filter((code) => code !== "304139" && code !== "304141");
     const { table, state } = settled({ setAside: ["304111"], caves: { at: ["304130"], damage: damaged, clues: { "304130": "304124" } } });
-    const done = runRecord(table, [{ verb: "SearchThisCave" }, { verb: "CompleteSearch" }] as never, { state });
+    const done = runRecordSettled(table, [{ verb: "SearchThisCave" }, { verb: "CompleteSearch" }] as never, { state });
     expect(done.questStage != null ? done.cards[done.questStage]?.code : null).toBe("304143");
     const horn = done.cards[idOf(done, "304111")];
     expect([horn?.zone, horn?.host, done.caves?.horn]).toEqual(["under", idOf(done, "304141"), idOf(done, "304141")]);

@@ -1,6 +1,6 @@
-import { updateCard } from "../../src/rules/core/state.ts";
-import { spawn } from "../../src/rules/core/zones.ts";
-import type { ScenarioState } from "../../src/rules/engine/reduce.ts";
+import { updateCard } from "../../../src/rules/core/state.ts";
+import { spawn } from "../../../src/rules/core/zones.ts";
+import type { ScenarioState } from "../../../src/rules/engine/reduce.ts";
 
 // Test helper. The Caves Map of The Glittering Caves as a layout leaves it (`Layout.caves`): the twelve caves spawned in `cavesMap` in the order `cells` names (the codes 304130 to 304141 in order by default), the tokens on them.
 

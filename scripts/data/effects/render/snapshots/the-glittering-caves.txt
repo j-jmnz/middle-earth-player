@@ -1,0 +1,560 @@
+Scenario piles that place cards with no record (quest: 304142 Search the Caves; quest: 304143 The Horn's Discovery; staging: 304112 Helm Hammerhand; setAside: 304111 Helm’s Horn; setAside: 304130 Fork; setAside: 304131 Dead End; setAside: 304132 Tunnel; setAside: 304133 Jewelled Cavern; setAside: 304134 Vast Cave; setAside: 304135 Crossroads; setAside: 304136 Dark Pit; setAside: 304137 Locked Door; setAside: 304138 Secret Passage; setAside: 304139 Guarded Hall; setAside: 304140 Stairwell; setAside: 304141 Cave Opening; encounterDeck2: 304118 Forgotten Shade; encounterDeck2: 304119 Forgotten Shade; encounterDeck2: 304120 Forgotten Shade; encounterDeck2: 304121 Radiant Caverns; encounterDeck2: 304122 Radiant Caverns; encounterDeck2: 304123 Radiant Caverns; encounterDeck2: 304124 Killing with Fear; encounterDeck2: 304125 Killing with Fear; encounterDeck2: 304126 Killing with Fear; encounterDeck2: 304127 Echoes in the Deep; encounterDeck2: 304128 Echoes in the Deep; encounterDeck2: 304129 Twisting Paths)
+
+## 304111 Helm’s Horn
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304111:A:1 (front): Player tokens cannot move.
+  304111:constant:1: Constant
+    - the table: stat playerTokensCannotMove 1, while this card is in play
+
+304111:A:2 (front): When Revealed: Shuffle the encounter discard pile into the encounter deck. If Helm Hammerhand is not at the undamaged cave, move him there. Then, flip Helm Hammerhand over.
+  304111:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - [json MoveHelm {"verb":"MoveHelm","to":"undamagedCave"}]
+    - [json FlipHelm {"verb":"FlipHelm","code":"304112"}]
+
+## 304112 Helm Hammerhand
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+304112:A:1 (front): Immune to player card effects. Cannot be engaged.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot be engaged.)
+  304112:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat immuneToPlayerCards 1, while this card is in play
+    - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+
+304112:A:2 (front): Forced: At the end of the combat phase, move Helm Hammerhand 1 adjacent cave toward the nearest player, if able. Then, he makes an immediate attack against each player at his cave. Players at other caves cannot use sentinel characters to defend these attacks.
+  304112:forced:1: Forced at the end of the phase
+    only if it is the Combat phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json MoveHelm {"verb":"MoveHelm","to":"nearest"}]
+    - this card: stat sentinelBarOtherCaves 1, until the end of the round
+    - for each player, first player first:
+      - if [json condition {"kind":"cave","where":"helmHere"}]: this card attacks the acting player now, from the staging area, dealt a shadow card
+
+304112:B:1 (back): Immune to player card effects. Cannot leave the staging area (except by being destroyed) but is considered to be engaged with each player. Deal Helm Hammerhand an additional shadow card when he attacks.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot leave the staging area (except by being destroyed) but is considered to be engaged with each player. Deal Helm Hammerhand an additional shadow card when he attacks.)
+  304112:constant:3: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat immuneToPlayerCards 1, while this card is in play
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - this card: stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - this card: stat noThreatContribution 1, while this card is in play
+    - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
+  304112:forced:2: Forced when this enemy attacks, before the defender is declared
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy is dealt an additional shadow card, which resolves beside the one it has
+
+304112:B:2 (back): Forced: When Helm Hammerhand is dealt a Dunland enemy as a shadow card, cancel its shadow effect (if any) and deal Helm Hammerhand another shadow card.
+  304112:forced:3: Forced on the event shadowDealtTo (heard about this card)
+    only if the event's other card is a Dunland enemy (any player controls)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the event's other card: stat shadowCanceled 1, while this card is in play
+    - this enemy (the card the record is on, wherever it is in play) is dealt an additional shadow card, beside any it has; the card stays on it until its next attack
+
+## 304113 Lurking Ghûl
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+304113:A:1 (front): While in the staging area, Lurking Ghûl gains: "Forced: After a player moves, Lurking Ghûl makes an immediate attack from the staging area against that player. (Limit once per round.)"
+  304113:forced:1: Forced on the event playerMoved (limit once per round)
+    only if this card is in the staging area
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card attacks the player the event is about now, from the staging area, dealt a shadow card
+
+## 304114 Small Stream
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+304114:A:1 (front): Travel: Each player must discard a card at random from their hand to travel here.
+  304114:travel:1: Travel
+    - each player discards 1 random card(s) from hand
+
+304114:A:2 (front): Travel Action: If this card is in the victory display, a player at a Stream cave may remove this card from the game to move to an adjacent cave.
+  304114:action:1: Action (used from the victory display)
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atStream"}])
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json MovePlayerToken {"verb":"MovePlayerToken","to":"adjacent"}]
+    - this card is removed from the game
+
+304114:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack. If you did not move this round, deal it another shadow card.
+  304114:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - then, if [json condition {"kind":"cave","where":"moved","is":false}] (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy is dealt an additional shadow card, which resolves beside the one it has
+
+## 304115 Wonders of Aglarond
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+304115:A:1 (front): Forced: After Wonders of Aglarond leaves play, place 4 progress on any 1 cave without a player token and reveal an encounter card.
+  304115:forced:1: Forced after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json PlaceProgressOnCave {"verb":"PlaceProgressOnCave","amount":4}]
+    - the first player reveals an encounter card
+
+304115:A:2 (shadow): Shadow: Either move Helm Hammerhand 1 adjacent cave toward the nearest player, or raise the defending player's threat by 2.
+  304115:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "helm" (only if [json condition {"kind":"cave","where":"helmCanStep"}]):
+        - [json MoveHelm {"verb":"MoveHelm","to":"nearest"}]
+      * option "threat":
+        - raise threat by 2 (the acting player)
+
+## 304116 Alluring Paths
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+304116:A:1 (front): When faced with the option to travel, the players must travel to Alluring Paths if there is no active location.
+  304116:constant:1: Constant
+    - while no location is the active location and the players can travel to this location, they must travel to it: the travel step offers no way to decline it or to go elsewhere
+
+304116:A:2 (front): Forced: After Alluring Paths leaves play, if Helm Hammerhand is at a player's cave, move him to the next player's cave.
+  304116:forced:1: Forced after a card leaves play (heard about this card)
+    only if [json condition {"kind":"cave","where":"helmAtPlayer"}]
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json MoveHelm {"verb":"MoveHelm","to":"nextPlayer"}]
+
+304116:A:3 (shadow): Shadow: If you did not move this round, attacking enemy makes an additional attack against you after this one.
+  304116:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if [json condition {"kind":"cave","where":"moved","is":false}]: the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+## 304117 Guard the Entrance!
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+304117:A:1 (front): When Revealed: Each player raises their threat by X, where X is the number of caves connected to their cave.
+  304117:whenRevealed:1: When revealed
+    - raise threat by [json amount {"connectedCaves":true}] (each player)
+
+304117:A:2 (shadow): Shadow: Discard a resource from each of your heroes' pools.
+  304117:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - 1 resource(s) come off the resource pool of this card (discarded, not spent)
+
+## 304118 Forgotten Shade
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304118:A:1 (front): While making engagement checks against a player that has not moved this round, Forgotten Shade gets -30 engagement cost.
+  304118:constant:1: Constant
+    - this card: stat lessEngagementVsUnmoved 1, while this card is in play
+
+304118:A:2 (front): While engaged with a player that has not moved this round, Forgotten Shade cannot take damage.
+  304118:constant:2: Constant
+    only if [json condition {"kind":"cave","where":"engagedUnmoved"}]
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+## 304119 Forgotten Shade
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304119:A:1 (front): While making engagement checks against a player that has not moved this round, Forgotten Shade gets -30 engagement cost.
+  304119:constant:1: Constant
+    - this card: stat lessEngagementVsUnmoved 1, while this card is in play
+
+304119:A:2 (front): While engaged with a player that has not moved this round, Forgotten Shade cannot take damage.
+  304119:constant:2: Constant
+    only if [json condition {"kind":"cave","where":"engagedUnmoved"}]
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+## 304120 Forgotten Shade
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304120:A:1 (front): While making engagement checks against a player that has not moved this round, Forgotten Shade gets -30 engagement cost.
+  304120:constant:1: Constant
+    - this card: stat lessEngagementVsUnmoved 1, while this card is in play
+
+304120:A:2 (front): While engaged with a player that has not moved this round, Forgotten Shade cannot take damage.
+  304120:constant:2: Constant
+    only if [json condition {"kind":"cave","where":"engagedUnmoved"}]
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+## 304121 Radiant Caverns
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304121:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+304121:A:2 (front): Forced: After Radiant Caverns is explored, deal it facedown as a shadow card to Helm Hammerhand.
+  304121:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DealToHelm {"verb":"DealToHelm","code":"304112"}]
+
+304121:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it. If this attack destroys a character, raise your threat by 2.
+  304121:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack shadowCards of the attacking enemy (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): raise threat by 2 (the acting player)
+
+## 304122 Radiant Caverns
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304122:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+304122:A:2 (front): Forced: After Radiant Caverns is explored, deal it facedown as a shadow card to Helm Hammerhand.
+  304122:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DealToHelm {"verb":"DealToHelm","code":"304112"}]
+
+304122:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it. If this attack destroys a character, raise your threat by 2.
+  304122:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack shadowCards of the attacking enemy (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): raise threat by 2 (the acting player)
+
+## 304123 Radiant Caverns
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304123:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+304123:A:2 (front): Forced: After Radiant Caverns is explored, deal it facedown as a shadow card to Helm Hammerhand.
+  304123:forced:1: Forced after a card leaves play (heard about this card)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DealToHelm {"verb":"DealToHelm","code":"304112"}]
+
+304123:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it. If this attack destroys a character, raise your threat by 2.
+  304123:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack shadowCards of the attacking enemy (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
+    - when the attack in progress ends:
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): raise threat by 2 (the acting player)
+
+## 304124 Killing with Fear
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304124:A:1 (front): When Revealed: Each player that is 1 or fewer adjacent caves away from Helm Hammerhand deals 1 damage to each exhausted character they control and each Dunland enemy engaged with them. Move Helm Hammerhand 1 adjacent cave toward the nearest player.
+  304124:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if [json condition {"kind":"cave","where":"helmNear"}]: for each exhausted character (you control):
+        - deal 1 damage to the picked card
+      - then, if [json condition {"kind":"cave","where":"helmNear"}] (checked when this step runs, after the steps above; not tied to whether they did anything): for each Dunland enemy (any player controls) engaged with you:
+        - deal 1 damage to the picked card
+    - [json MoveHelm {"verb":"MoveHelm","to":"nearest"}]
+
+## 304125 Killing with Fear
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304125:A:1 (front): When Revealed: Each player that is 1 or fewer adjacent caves away from Helm Hammerhand deals 1 damage to each exhausted character they control and each Dunland enemy engaged with them. Move Helm Hammerhand 1 adjacent cave toward the nearest player.
+  304125:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if [json condition {"kind":"cave","where":"helmNear"}]: for each exhausted character (you control):
+        - deal 1 damage to the picked card
+      - then, if [json condition {"kind":"cave","where":"helmNear"}] (checked when this step runs, after the steps above; not tied to whether they did anything): for each Dunland enemy (any player controls) engaged with you:
+        - deal 1 damage to the picked card
+    - [json MoveHelm {"verb":"MoveHelm","to":"nearest"}]
+
+## 304126 Killing with Fear
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304126:A:1 (front): When Revealed: Each player that is 1 or fewer adjacent caves away from Helm Hammerhand deals 1 damage to each exhausted character they control and each Dunland enemy engaged with them. Move Helm Hammerhand 1 adjacent cave toward the nearest player.
+  304126:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if [json condition {"kind":"cave","where":"helmNear"}]: for each exhausted character (you control):
+        - deal 1 damage to the picked card
+      - then, if [json condition {"kind":"cave","where":"helmNear"}] (checked when this step runs, after the steps above; not tied to whether they did anything): for each Dunland enemy (any player controls) engaged with you:
+        - deal 1 damage to the picked card
+    - [json MoveHelm {"verb":"MoveHelm","to":"nearest"}]
+
+## 304127 Echoes in the Deep
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304127:A:1 (front): When Revealed: Move Helm Hammerhand 1 adjacent cave toward the nearest player, if able. Then, Helm Hammerhand makes an immediate attack against the player at his cave with the highest threat. If no attack is made this way, Echoes in the Deep gains surge.
+  304127:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json MoveHelm {"verb":"MoveHelm","to":"nearest"}]
+    - [json HelmAttacks {"verb":"HelmAttacks","code":"304112"}]
+    - then, if [json condition {"kind":"cave","where":"helmAtPlayer","is":false}] (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+## 304128 Echoes in the Deep
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304128:A:1 (front): When Revealed: Move Helm Hammerhand 1 adjacent cave toward the nearest player, if able. Then, Helm Hammerhand makes an immediate attack against the player at his cave with the highest threat. If no attack is made this way, Echoes in the Deep gains surge.
+  304128:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json MoveHelm {"verb":"MoveHelm","to":"nearest"}]
+    - [json HelmAttacks {"verb":"HelmAttacks","code":"304112"}]
+    - then, if [json condition {"kind":"cave","where":"helmAtPlayer","is":false}] (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+## 304129 Twisting Paths
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+304129:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+304129:A:2 (front): When Revealed: Attach faceup to a cave in play. Counts as an attachment with the text: "Travel Action: A player at the attached cave may discard Twisting Paths to swap the attached cave (along with its tokens and attachments) with an adjacent cave."
+  304129:whenRevealed:1: When revealed
+    - [json AttachToCave {"verb":"AttachToCave"}]
+  304129:action:1: Action (cost: discard this card)
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}])
+    - [json SwapCaves {"verb":"SwapCaves"}]
+
+304129:A:3 (shadow): Shadow: Resolve this card's "when revealed" effect.
+  304129:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the When Revealed effects of the picked card resolve as if it had just been revealed
+
+## 304130 Fork
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304130:A:1 (front): Forced: After you move to this cave, discard cards from the top of the encounter deck until an enemy is discarded. Engage that enemy.
+  304130:forced:1: Forced on the event movedToCave (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DiscardUntilEngage {"verb":"DiscardUntilEngage"}]
+
+304130:A:2 (front): Travel Action: Discard the ally or attachment you control with the highest printed cost to search this cave.
+  304130:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json DiscardCostly {"verb":"DiscardCostly","which":"highest"}]
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304131 Dead End
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304131:A:1 (front): While you are at this cave, you cannot draw cards and your heroes cannot gain resources.
+  304131:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each player (any player controls) [also {"atCave":true}]: stat cannotDraw 1, while this card is in play
+    - each hero (any player controls) [also {"atCave":true}]: stat cannotGainResources 1, while this card is in play
+
+304131:A:2 (front): Travel Action: Remove all events in your hand and discard pile from the game to search this cave.
+  304131:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json RemoveEventsFromGame {"verb":"RemoveEventsFromGame"}]
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304132 Tunnel
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304132:A:1 (front): Forced: After you move to this cave, discard characters you control until you control 6 or fewer characters.
+  304132:forced:1: Forced on the event movedToCave (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DiscardCharactersUntil {"verb":"DiscardCharactersUntil","max":6}]
+
+304132:A:2 (front): Travel Action: Exhaust each ready character you control to search this cave.
+  304132:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}]) and (the number of ready character (you control) is at least 1)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player exhausts 99 ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready). Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304133 Jewelled Cavern
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304133:A:1 (front): While you are at this cave, cards you play cost 1 additional matching resource.
+  304133:constant:1: Constant
+    - while this card is in play, each card a player plays (from any zone) that is a card (any player controls) or in the staging area or the active location [also {"atCave":true}] costs 1 more (every player's; several such cards stack)
+
+304133:A:2 (front): Travel Action: Discard all resources from each of your heroes' pools to search this cave.
+  304133:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - all the resources come off the resource pool of this card (discarded, not spent)
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304134 Vast Cave
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304134:A:1 (front): Characters at this cave cannot be readied by player card effects.
+  304134:constant:1: Constant
+    - each character (any player controls) [also {"atCave":true}]: stat cannotReadyByPlayerCard 1, while this card is in play
+
+304134:A:2 (front): Travel Action: Remove 8 progress tokens from this cave to search this cave.
+  304134:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}]) and ([json condition {"kind":"cave","where":"progressHere","atLeast":8}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json RemoveProgressFromCave {"verb":"RemoveProgressFromCave","amount":8}]
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304135 Crossroads
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304135:A:1 (front): Forced: After you move to this cave, raise your threat by 3.
+  304135:forced:1: Forced on the event movedToCave (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 3 (the acting player)
+
+304135:A:2 (front): Travel Action: Raise your threat by 3 to search this cave.
+  304135:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - raise threat by 3 (the acting player)
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304136 Dark Pit
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304136:A:1 (front): Characters at this cave get -1 Attack and -1 Defense and are removed from the game when they leave play.
+  304136:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each character (any player controls) [also {"atCave":true}]: stat attack -1, while this card is in play
+    - each character (any player controls) [also {"atCave":true}]: stat defense -1, while this card is in play
+    - each character (any player controls) [also {"atCave":true}]: stat removedWhenLeavesPlay 1, while this card is in play
+
+304136:A:2 (front): Travel Action: Reveal an encounter card to search this cave.
+  304136:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player reveals an encounter card
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304137 Locked Door
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304137:A:1 (front): Forced: After you move to this cave, exhaust 2 characters you control.
+  304137:forced:1: Forced on the event movedToCave (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player exhausts 2 ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready). Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included
+
+304137:A:2 (front): Travel Action: Name a card type and sphere and discard a card at random from your hand. If the discarded card has the named type and sphere, search this cave.
+  304137:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}])
+    - [json NameAndDiscardMatch {"verb":"NameAndDiscardMatch"}]
+
+## 304138 Secret Passage
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304138:A:1 (front): Forced: After you move to this cave, choose a treachery in the discard pile and reveal it.
+  304138:forced:1: Forced on the event movedToCave (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json RevealChosenTreachery {"verb":"RevealChosenTreachery"}]
+
+304138:A:2 (front): Travel Action: Remove 6 progress tokens from this cave to either search this cave or move directly to a cave up to 2 adjacent caves away.
+  304138:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"progressHere","atLeast":6}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json RemoveProgressFromCave {"verb":"RemoveProgressFromCave","amount":6}]
+    - the acting player chooses one of:
+      * option "search" (only if [json condition {"kind":"cave","where":"canSearch"}]):
+        - [json SearchThisCave {"verb":"SearchThisCave"}]
+        - [json CompleteSearch {"verb":"CompleteSearch"}]
+      * option "move" (only if [json condition {"kind":"cave","where":"canMove"}]):
+        - [json MovePlayerToken {"verb":"MovePlayerToken","to":"within2"}]
+
+## 304139 Guarded Hall
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304139:A:1 (front): While you are at this cave, enemies engaged with you are dealt an additional shadow card when they attack.
+  304139:forced:1: Forced when this enemy attacks, before the defender is declared (heard about enemy (any player controls))
+    only if [json condition {"kind":"cave","where":"atSource"}]
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy is dealt an additional shadow card, which resolves beside the one it has
+
+304139:A:2 (front): Travel Action: Engage the topmost enemy in the encounter discard pile to search this cave.
+  304139:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the topmost enemy in the encounter discard pile (the one discarded last; nothing happens with no enemy there) engages the acting player and makes an immediate attack against them [also {"noAttack":true}]
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304140 Stairwell
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304140:A:1 (front): Forced: After you move to this cave, discard attachments you control until no character you control has more than 2 attachments.
+  304140:forced:1: Forced on the event movedToCave (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DiscardAttachmentsUntil {"verb":"DiscardAttachmentsUntil","max":2}]
+
+304140:A:2 (front): Travel Action: Discard 1 attachment from each character you control with an attachment, if able. Then, search this cave.
+  304140:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json DiscardOneAttachmentEach {"verb":"DiscardOneAttachmentEach"}]
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304141 Cave Opening
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+304141:A:1 (front): Forced: After you move to this cave, discard an ally or attachment you control with a printed cost of 2 or more.
+  304141:forced:1: Forced on the event movedToCave (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - [json DiscardCostly {"verb":"DiscardCostly","which":"twoOrMore"}]
+
+304141:A:2 (front): Travel Action: Raise your threat by 1 for each clue in play to search this cave.
+  304141:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"atSource"}]) and ([json condition {"kind":"cave","where":"canSearch"}])
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - raise threat by [json amount {"cluesInPlay":true}] (the acting player)
+    - [json SearchThisCave {"verb":"SearchThisCave"}]
+    - [json CompleteSearch {"verb":"CompleteSearch"}]
+
+## 304142 Search the Caves
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+304142:A:1 (front): Setup: Set Helm's Horn aside, out of play. Add Helm Hammerhand to the staging area, Stalking side faceup. Set up the Caves Map and Clues (see insert).
+  304142:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json SetUpCavesMap {"verb":"SetUpCavesMap"}]
+    - [json SetUpClues {"verb":"SetUpClues"}]
+
+304142:B:1 (back): Progress that would be placed here is instead distributed among caves that contain player tokens.
+  304142:constant:1: Constant
+    - this card: stat progressToCaves 1, while this card is in play
+
+304142:B:2 (back): Travel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.
+  304142:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"progressHere","atLeast":4}]) and ([json condition {"kind":"cave","where":"canMove"}])
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json RemoveProgressFromCave {"verb":"RemoveProgressFromCave","amount":4}]
+    - [json MovePlayerToken {"verb":"MovePlayerToken","to":"connected"}]
+
+304142:B:3 (back): When there is exactly 1 undamaged cave remaining, immediately advance to stage 2.
+  304142:forced:1: Forced on the event caveSearched
+    only if [json condition {"kind":"cave","where":"oneUndamaged"}]
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - advance to the next quest stage
+
+## 304143 The Horn's Discovery
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+304143:A:1 (front): When Revealed: Attach Helm's Horn facedown as a clue to the remaining undamaged cave.
+  304143:whenRevealed:1: When revealed
+    - [json AttachHornToUndamaged {"verb":"AttachHornToUndamaged","code":"304111"}]
+
+304143:B:1 (back): All players must be at the undamaged cave before a player can search that cave. Progress that would be placed here is instead distributed among any caves in play (even those without player tokens).
+  304143:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat searchNeedsAllPlayers 1, while this card is in play
+    - this card: stat progressToCaves 2, while this card is in play
+
+304143:B:2 (back): Travel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.
+  304143:action:1: Action
+    only if all of: (it is the Travel phase) and ([json condition {"kind":"cave","where":"progressHere","atLeast":4}]) and ([json condition {"kind":"cave","where":"canMove"}])
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - [json RemoveProgressFromCave {"verb":"RemoveProgressFromCave","amount":4}]
+    - [json MovePlayerToken {"verb":"MovePlayerToken","to":"connected"}]
+
+304143:B:3 (back): When Helm Hammerhand is defeated, the players win the game.
+  304143:triggered:1: Triggered (mandatory, not printed as Forced) after an enemy is destroyed (heard about enemy (any player controls) or in the staging area, named "Helm Hammerhand")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players win the game
+
+(rendered pieces: 212 by template, 121 as JSON)

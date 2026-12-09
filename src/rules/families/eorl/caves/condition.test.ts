@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { openCaves } from "../../../../../test/harness/caves-kit.ts";
+import { openCaves } from "../../../../../test/harness/caves/caves-kit.ts";
 import { idOf } from "../../../../../test/harness/scene-kit.ts";
 import { spawn } from "../../../core/zones.ts";
 import { holds } from "../../../interpret/conditions.ts";

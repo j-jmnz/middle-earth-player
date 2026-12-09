@@ -21,6 +21,8 @@ export function engageDiscardedAndAttack(state: ScenarioState, instruction: Verb
     id = [...state.encounterDiscard].reverse().find((candidate) => state.cards[candidate] != null && printedOf(ctx.cards, state.cards[candidate]!.code).type === "enemy");
     if (!id) return state;
     current = moveEncounter(state, id, "engaged", focus.seat, ctx, steps);
+    // Guarded Hall's Travel Action (304139:A:2): the enemy only engages the actor, no attack follows.
+    if (instruction.noAttack) return current;
     const attack = current.pendingAttack;
     // An attack is in progress (a Shadow effect): this one starts when it has ended.
     if (attack) return { ...current, pendingAttack: { ...attack, after: [...(attack.after ?? []), { ...instruction, enemy: id }] } };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { openCaves, runRecord } from "../../../../../test/harness/caves-kit.ts";
+import { openCaves, runRecord } from "../../../../../test/harness/caves/caves-kit.ts";
 import { idOf, resolveRecords } from "../../../../../test/harness/scene-kit.ts";
 
 // Rules: alep.caves-movement, alep.search-this-cave, rr.step-6-11; ledger lines 304112:A:2, 304111:A:2 (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Helm Hammerhand and Helm's Horn).

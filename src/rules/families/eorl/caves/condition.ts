@@ -46,6 +46,11 @@ function holdsCave(state: ScenarioState, condition: Extract<Condition, { kind: "
     }
     case "progressHere":
       return here != null && (state.cards[here]?.progress ?? 0) >= (condition.atLeast ?? 1);
+    case "moved":
+      return flagged(state, `seat:${scope.actor}`, "movedThisRound");
+    case "engagedUnmoved":
+      // The source enemy is engaged with a player whose token has not moved this round (the Forgotten Shades, 304118:A:2).
+      return scope.sourceId != null && livingSeats(state).some((seat) => state.seats[seat]?.engaged.includes(scope.sourceId!) && !flagged(state, `seat:${seat}`, "movedThisRound"));
     case "canMove":
       return destinations(state, scope.actor, "connected", ctx).length > 0;
     case "canSearch": {
@@ -62,4 +67,9 @@ function holdsCave(state: ScenarioState, condition: Extract<Condition, { kind: "
 export function caveCondition(state: ScenarioState, condition: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
   if (condition.kind !== "cave") return null;
   return holdsCave(state, condition, scope, ctx) === (condition.is !== false);
+}
+
+/** How much less the enemy's engagement cost is for this seat's check: 30 for a Forgotten Shade against a player whose token has not moved this round (304118:A:1). */
+export function unmovedCheckCut(state: ScenarioState, enemyId: string, seat: number): number {
+  return state.modifiers.length > 0 && flagged(state, enemyId, "lessEngagementVsUnmoved") && !flagged(state, `seat:${seat}`, "movedThisRound") ? 30 : 0;
 }

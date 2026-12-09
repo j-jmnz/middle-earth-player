@@ -18,10 +18,8 @@ export const HELM_RECORDS: readonly Effect[] = [
     timing: "forced",
     trigger: "endOfPhase",
     condition: { kind: "phase", is: "Combat" },
-    instructions: [{ verb: "MoveHelm", to: "nearest" }, { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "AttackFromStaging", target: "self", when: { kind: "cave", where: "helmHere" } }] }],
+    instructions: [{ verb: "MoveHelm", to: "nearest" }, { verb: "ModifyStat", stat: "sentinelBarOtherCaves" as never, amount: 1, until: "endOfRound", target: "self" }, { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "AttackFromStaging", target: "self", when: { kind: "cave", where: "helmHere" } }] }],
   },
-  // A:2, last sentence: players at other caves cannot use sentinel characters to defend these attacks.
-  { id: `${HELM}:constant:2`, cardCode: HELM, lines: [`${HELM}:A:2`], timing: "constant", instructions: [stat("sentinelBarOtherCaves")] },
 
   // Side B (Summoned). B:1: immune, cannot leave the staging area (except by being destroyed), considered engaged with each player (no Threat in the staging area, every player may attack him); he is dealt an additional shadow card when he attacks.
   { id: `${HELM}:constant:3`, cardCode: HELM, lines: [`${HELM}:B:1`], timing: "constant", instructions: [stat("immuneToPlayerCards"), stat("cannotLeaveStaging"), stat("engagedWithAll"), stat("noThreatContribution"), stat("attackableByAny")] },
