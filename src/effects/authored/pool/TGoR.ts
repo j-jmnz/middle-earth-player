@@ -3,7 +3,7 @@ import type { Effect, PickSpec } from "../../../catalog/boundary.ts";
 import { withCopies } from "../reprint.ts";
 import { RECORDS as TLOS } from "./TLoS.ts";
 
-// Records for the player cards of A Long-extended Party's The Gap of Rohan (303071 to 303083), fan-made: the lines no template reads (data/cards/TGoR.json). The readings are in docs/brief.md, The Gap of Rohan player card readings.
+// Records for the player cards of A Long-extended Party's The Gap of Rohan (303071 to 303083), fan-made: the lines no template reads (data/cards/TGoR.json). The readings are in docs/brief.md, The Gap of Rohan player card readings
 // Half-pint's, Pint's and Gift of Foresight's "Attach to a ..." lines (303076:A:1, 303078:A:2) are the generated records.
 
 // A Bree or Hobbit character, any player's (Nob's host, Bree Pony's host).
