@@ -35,7 +35,7 @@ import type { GameStateSource } from "./copy-state";
 import type { MenuItemId } from "../../play/chrome/table-menu-items";
 import { earlierStageSides, previewCards, readCode } from "../../play/cards/table-preview";
 import { nameOfCard, pictureKey } from "../../play/canvas/picture-key";
-import { advanceButton, advanceFace, advanceSides, advanceWords, revealLines } from "../../play/readouts/quest-advance";
+import { advanceButton, advanceFace, advanceGrid, advanceSides, advanceWords, revealLines } from "../../play/readouts/quest-advance";
 import { QuestAdvanceView } from "../../play/readouts/quest-advance-view";
 import { seatDialLimit } from "../../play/readouts/threat-level";
 import { useQuestAdvance } from "../../play/readouts/use-quest-advance";
@@ -453,7 +453,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           revealed={advance.shown.revealed ? revealLines(advance.shown.revealed, (id) => nameOfCard(game.cards, id, nameOf)) : []}
           words={advanceWords(game, ctx, advance.shown.stageId, nameOf(advancedCard.code), ledgerLine, advance.shown.also, nameOf, advance.shown.back)}
           button={advanceButton(game, ctx, advance.shown, ledgerLine, resumed)}
-          asks={advance.asks}
+          asks={advance.asks} grid={advance.asks ? advanceGrid(game, ctx, nameOf) : null}
           choice={choice}
           picture={pictureOf}
           onRead={onPreview}

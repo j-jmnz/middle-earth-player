@@ -5,8 +5,8 @@ import { inPlay, type ScenarioState } from "../../rules/core/state.ts";
 import type { IconName } from "../../ui/icon-map.ts";
 
 /** One dial of the top bar: its label, what a screen reader calls it, its number, and what it counts toward. `goal`: the limit is the players' way out (the ring fills in the accent, never warms). `warms`: the limit loses or discards, so the ring warms toward it as the pursuit dial does. `warn`: the dial's own level and words (a last card, one mire token from a discard). `filled`: the number the ring fills with when it is not the disc's (the gate's damage). */
-/** A mark on a tile of a dial's grid: a player's token (`hollow` once it has moved), Helm's token, progress, a searched cave, a clue, the Horn or an attached card. `text` is what the tile shows. */
-export type GridMark = { kind: "token" | "helm" | "progress" | "searched" | "clue" | "horn" | "attached"; text: string; hollow?: true };
+/** A mark on a tile of a dial's grid: a player's token (`hollow` once it has moved), Helm's token, progress, a searched cave, a clue, the Horn or an attached card. `text` is what the tile shows; `sub` a second line under it (Helm's side). */
+export type GridMark = { kind: "token" | "helm" | "progress" | "searched" | "clue" | "horn" | "attached"; text: string; hollow?: true; sub?: string };
 /** The four borders of a tile: 0 shows no path, 1 a path that leads nowhere, 2 a path that connects to the next tile. */
 export type GridEdges = { N: 0 | 1 | 2; E: 0 | 1 | 2; S: 0 | 1 | 2; W: 0 | 1 | 2 };
 /** One tile of a dial's grid (The Glittering Caves' map): `id` is the card a tap on it shows, `words` what a screen reader hears. */

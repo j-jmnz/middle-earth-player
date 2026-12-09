@@ -20,7 +20,7 @@ export const screens: ScreenMoment[] = [
   {
     name: "map-start",
     layout: { stage: STAGE_1, phase: "Travel", staging: [HELM], caves: { at: [FORK], helm: OPENING, clues: { [TUNNEL]: "304119", [STAIRWELL]: "304125" } } },
-    note: "304142:A:1: the map as the Setup leaves it for one player. The Caves dial reads 12; tap it for the 4 by 3 Caves Map: the player's token (a filled disc) on Fork, Helm's token (H A) on Cave Opening, a clue (?) under two caves, the connected borders as heavy bars.",
+    note: "304142:A:1: the map as the Setup leaves it for one player. The Caves dial reads 12; tap it for the 4 by 3 Caves Map: the player's token (a filled disc) on Fork, Helm's token (Helm, Stalking) on Cave Opening, a clue (?) under two caves, the connected borders as heavy bars.",
   },
   {
     name: "map-mid-game",

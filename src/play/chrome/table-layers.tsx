@@ -27,6 +27,7 @@ import { pictureKey } from "../canvas/picture-key.ts";
 import { seatDialLimit } from "../readouts/threat-level.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
+import { useGridPick } from "./grid-pick.ts";
 import { DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
 import { PAUSES_COLUMN_MIN, PAUSES_COLUMN_WIDTH, PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
 import { SettingsPanel } from "./settings-panel.tsx";
@@ -163,10 +164,13 @@ function IslandReading({ store, ctx, width, maxHeight, onRead, onClose }: { stor
 }
 
 // A scenario dial's lists (the Investigation List's names), read from the dial as the game stands now; nothing renders once the dial is gone.
-function DialReading({ store, ctx, nameOf, id, onRead, onClose }: { store: TableStore; ctx: ReduceContext; nameOf: (code: string) => string; id: string; onRead: (cardId: string) => void; onClose: () => void }) {
+// While a question offers caves, a tap on an outlined tile of the grid picks one through the tray's `onTile` and closes the panel, so the row picked and the dock's button stand clear (dial-grid.tsx, GridPick).
+function DialReading({ store, ctx, nameOf, id, choice, onRead, onClose }: { store: TableStore; ctx: ReduceContext; nameOf: (code: string) => string; id: string; choice: TableChoice; onRead: (cardId: string) => void; onClose: () => void }) {
   const game = useStore(store, (state) => state.game);
   const dial = useMemo(() => scenarioDials(game, ctx, nameOf).find((one) => one.id === id), [game, ctx, nameOf, id]);
-  return dial?.lists ? <DialPanel title={dial.title ?? dial.name.replace(/:$/, "")} lists={dial.lists} grid={dial.grid} said={dial.said ?? dial.name} note={dial.foot ?? null} onRead={onRead} onClose={onClose} /> : null;
+  const sheet = choice.sheet;
+  const pick = useGridPick(dial?.grid, sheet.kind === "pick" ? sheet.options.map((option) => option.id) : [], choice.choice.ids, choice.onTile, onClose);
+  return dial?.lists ? <DialPanel title={dial.title ?? dial.name.replace(/:$/, "")} lists={dial.lists} grid={dial.grid} pick={pick} said={dial.said ?? dial.name} note={dial.foot ?? null} onRead={onRead} onClose={onClose} /> : null;
 }
 
 function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; seat: number; onClose: () => void }) {
@@ -310,7 +314,7 @@ export function TableLayers({
         {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "log" ? <LogReading store={store} logNames={logNames} latest={held.latest === true} onClose={close} /> : null}
         {held?.kind === "threat" ? <ThreatReading store={store} ctx={ctx} names={names} seat={held.seat} onClose={close} /> : null}
-        {held?.kind === "dial" ? <DialReading store={store} ctx={ctx} nameOf={nameOf} id={held.id} onRead={onPreview} onClose={close} /> : null}
+        {held?.kind === "dial" ? <DialReading store={store} ctx={ctx} nameOf={nameOf} id={held.id} choice={choice} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "island" ? <IslandReading store={store} ctx={ctx} width={shown} maxHeight={room - (trayShown ? WAITING * s : 0)} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "settings" ? (
           <SettingsPanel

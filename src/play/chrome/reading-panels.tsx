@@ -21,7 +21,7 @@ import { CloseButton } from "../../ui/buttons.tsx";
 import { LineMark } from "./table-chrome.tsx";
 import { ELIMINATION_THREAT } from "../readouts/threat-level.ts";
 import type { DialGrid, DialList } from "../readouts/dials.ts";
-import { DialGridView } from "./dial-grid.tsx";
+import { DialGridView, type GridPick } from "./dial-grid.tsx";
 import { capLines, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
@@ -250,7 +250,7 @@ export function ThreatSourceList({ title, total, cards, adjust, onRead, onClose 
 
 /** This round's engine steps and their causes, on paper. Text only: it is how a player checks a number against its source. */
 /** The panel a scenario dial opens: its headed lists of names (the Investigation List's checked off and not checked off), on paper, with the dial's note at the foot. Text only. */
-export function DialPanel({ title, lists, grid, said, note, onRead, onClose }: { title: string; lists: readonly DialList[]; grid?: DialGrid; said: string; note: string | null; onRead?: (cardId: string) => void; onClose: () => void }) {
+export function DialPanel({ title, lists, grid, pick, said, note, onRead, onClose }: { title: string; lists: readonly DialList[]; grid?: DialGrid; pick?: GridPick | null; said: string; note: string | null; onRead?: (cardId: string) => void; onClose: () => void }) {
   const t = useTableTokens();
   const s = useUiScale();
   const focus = usePanelFocus();
@@ -263,7 +263,7 @@ export function DialPanel({ title, lists, grid, said, note, onRead, onClose }: {
       <ScrollView className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
         {grid && onRead ? (
           <View className="pb-2">
-            <DialGridView grid={grid} onRead={onRead} />
+            <DialGridView grid={grid} onRead={onRead} pick={pick} />
           </View>
         ) : null}
         {lists.map((list) => (

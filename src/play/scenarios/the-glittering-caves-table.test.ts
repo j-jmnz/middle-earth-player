@@ -57,7 +57,7 @@ describe("the Caves Map (304142:A:1)", () => {
     expect(cellOf(at(), CROSSROADS)?.words).toContain("Crossroads, row 2, column 2");
   });
 
-  it("draws a heavy bar on a border that connects and a thin one on a path that leads nowhere", () => {
+  it("draws a bridge on a border that connects and a notch on a path that leads nowhere", () => {
     // Fork (NESW) and Dead End (W) side by side: the border they share connects; Fork's other paths lead off the map or to a cave with no path back.
     const fork = cellOf(at(), FORK);
     expect(fork?.edges).toEqual({ N: 1, E: 2, S: 2, W: 1 });
@@ -69,7 +69,7 @@ describe("the Caves Map (304142:A:1)", () => {
 
   it("shows a token disc for each player, an outline once the player has moved this round, and Helm's token with his side", () => {
     const t = at({ seats: 2, caves: { at: [FORK, FORK], helm: FORK, movedThisRound: [1] } });
-    expect(cellOf(t, FORK)?.marks).toEqual([{ kind: "token", text: "1" }, { kind: "token", text: "2", hollow: true }, { kind: "helm", text: "H A" }]);
+    expect(cellOf(t, FORK)?.marks).toEqual([{ kind: "token", text: "1" }, { kind: "token", text: "2", hollow: true }, { kind: "helm", text: "Helm", sub: "Stalking" }]);
     expect(cellOf(t, FORK)?.words).toContain("Player 1's token, has not moved this round");
     expect(cellOf(t, FORK)?.words).toContain("Player 2's token, has moved this round");
     expect(cellOf(t, FORK)?.words).toContain("Helm Hammerhand's token, Stalking side");

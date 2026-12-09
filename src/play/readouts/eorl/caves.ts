@@ -35,6 +35,9 @@ const DIRECTIONS = [
 /** The caves without a damage token. */
 export const undamagedOf = (game: ScenarioState): string[] => (game.caves?.cells ?? []).filter((id) => (game.cards[id]?.damage ?? 0) === 0);
 
+/** Helm's side as the table says it: side A is Stalking, side B is Engaged (he is considered engaged with each player). */
+const helmSide = (face: string | undefined): string => (face === "B" ? "Engaged" : "Stalking");
+
 const helmCard = (game: ScenarioState) => Object.values(game.cards).find((card) => card.code === HELM && card.zone === "staging");
 
 /** How far Helm's token is from the nearest player's token, in grid steps; null with no token on the map. */
@@ -77,8 +80,8 @@ function cellOfCave(game: ScenarioState, ctx: ReduceContext, nameOf: (code: stri
   }
   const helm = helmCard(game);
   if (caves?.helm === id) {
-    marks.push({ kind: "helm", text: helm?.face === "B" ? "H B" : "H A" });
-    parts.push(`Helm Hammerhand's token, ${helm?.face === "B" ? "second side" : "Stalking side"}`);
+    marks.push({ kind: "helm", text: "Helm", sub: helmSide(helm?.face) });
+    parts.push(`Helm Hammerhand's token, ${helmSide(helm?.face)} side`);
   }
   const progress = card?.progress ?? 0;
   if (progress > 0) {
@@ -110,9 +113,9 @@ function cellOfCave(game: ScenarioState, ctx: ReduceContext, nameOf: (code: stri
 
 const LEGEND: readonly string[] = [
   "A numbered disc is a player's token: filled until that player moves, then an outline.",
-  "H is Helm Hammerhand's token and his side.",
+  "Helm is Helm Hammerhand's token, with his side: Stalking or Engaged.",
   "▲ is progress, ✕ a searched cave, ? a clue under the cave, ≋ Twisting Paths.",
-  "A heavy bar on a border is a path that connects to the next cave; a thin bar is a path that leads nowhere.",
+  "A solid bridge between two caves is a path that connects them; a hollow notch on a border is a path that leads nowhere.",
 ];
 
 /** The Caves Map as the panel draws it, or null in another game. */
@@ -142,7 +145,7 @@ function lists(game: ScenarioState, ctx: ReduceContext, nameOf: (code: string) =
     const shadows = shadowCards(helm).length;
     out.push({
       heading: "Helm",
-      lines: [`Helm Hammerhand is at ${caveName(caves.helm)}, ${helm.face === "B" ? "second side" : "Stalking side"}, ${away == null ? "with no player token on the map" : away === 0 ? "at the cave of the nearest player" : `${plural(away, "step")} from the nearest player`}.${shadows > 0 ? ` He holds ${plural(shadows, "shadow card")}.` : ""}`],
+      lines: [`Helm Hammerhand is at ${caveName(caves.helm)}, ${helmSide(helm.face)} side, ${away == null ? "with no player token on the map" : away === 0 ? "at the cave of the nearest player" : `${plural(away, "step")} from the nearest player`}.${shadows > 0 ? ` He holds ${plural(shadows, "shadow card")}.` : ""}`],
     });
   }
   const clueCards = caves.cells.reduce((sum, id) => sum + cardsUnder(game, id).length, 0);
