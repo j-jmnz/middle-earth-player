@@ -23,6 +23,7 @@ const ID = "the-aldburg-plot";
 const FOTE = "fire-on-the-eastemnet";
 const STAGE_2 = "302069";
 const STAGE_3 = "302070";
+const SHORES = "302055";
 // The stage has placed its own steeds already, so a move in a test is the only change.
 const PLACED = held(STAGE_2, 0, true);
 const at = (layout: Layout = {}) => tableFromLayout(FOTE, { stage: STAGE_2, phase: "Quest", staging: OBJECTIVES, ...layout });
@@ -87,6 +88,33 @@ describe("the Steeds dial", () => {
     const few = at({ stage: STAGE_3, modified: [held(WILD, 2), held(CAPTURED, 3)] });
     expect(steedsDial(few)?.warn?.words).toContain("Only 2 steeds left");
     expect(steedsDial(few)?.foot).toContain("the players lose the game when Morgahk is destroyed");
+  });
+
+  // Shores of Anduin in the victory display (302055:A:2): its optional Response moves as many steeds as Morgahk's printed Threat (3) from Captured Steeds to Wild Steeds before the verdict, so a warning that says "lose" would be false when it wins, and one that says "win" would hide a loss when it does not.
+  it("302070:B:3 words the verdict with Shores of Anduin in the victory display: the Response may win a count that loses, and a count it cannot win still loses", () => {
+    const shores = (wild: number, captured: number) => at({ stage: STAGE_3, victory: [SHORES], modified: [held(WILD, wild), held(CAPTURED, captured)] });
+    // Wild 3, Captured 4: the Response moves 3, so 6 against 1: not a sure loss, and not a win either (the Response is optional).
+    const between = steedsDial(shores(3, 4));
+    expect(between?.warn?.words).toBe("Captured Steeds holds more than Wild Steeds: the players lose the game when Morgahk is destroyed, unless Shores of Anduin's Response moves enough steeds to Wild Steeds");
+    expect(between?.foot).toBe(between?.warn?.words);
+    // Wild 3, Captured 12: the Response moves 3, so 6 against 9: still a loss, said plainly.
+    expect(steedsDial(shores(3, 12))?.warn?.words).toBe("Captured Steeds holds more than Wild Steeds: the players lose the game when Morgahk is destroyed");
+    // Wild Steeds ahead: a win, no warning. The same count without Shores in the victory display: a plain loss.
+    expect(steedsDial(shores(4, 3))?.warn).toBeUndefined();
+    expect(steedsDial(at({ stage: STAGE_3, modified: [held(WILD, 3), held(CAPTURED, 4)] }))?.warn?.words).toBe("Captured Steeds holds more than Wild Steeds: the players lose the game when Morgahk is destroyed");
+  });
+
+  it("302070:B:3 arms the Attack on Morgahk with the Response named while Shores of Anduin can win the count, and plainly while it cannot", () => {
+    const caution = (victory: string[], wild: number, captured: number) => {
+      const t = at({ stage: STAGE_3, phase: "PlayerAttacks", progress: 15, engaged: ["302054"], victory, modified: [held(WILD, wild), held(CAPTURED, captured)] });
+      const state = start(t.state).state;
+      const sheet = sheetFor(state, t.ctx, legalIntents(state, t.ctx), { card: (id: string) => id, line: (id: string) => id } as never);
+      const row = sheet?.kind === "pick" ? sheet.options.find((one) => one.id === idOf(state, "302054")) : undefined;
+      return row && "next" in row && row.next?.kind === "multi" ? row.next.caution : undefined;
+    };
+    expect(caution([SHORES], 1, 3)).toBe("Tap again: if this attack destroys Morgahk, the players lose the game, unless Shores of Anduin's Response moves enough steeds to Wild Steeds");
+    expect(caution([SHORES], 1, 8)).toBe("Tap again: if this attack destroys Morgahk, the players lose the game");
+    expect(caution([], 1, 3)).toBe("Tap again: if this attack destroys Morgahk, the players lose the game");
   });
 
   it("is empty in any other scenario", () => {

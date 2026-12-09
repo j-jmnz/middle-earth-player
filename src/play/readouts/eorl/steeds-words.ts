@@ -21,11 +21,12 @@ export const steedsLines = (wild: number, captured: number): readonly string[] =
 /** The panel's first list, one line: the two counts, then who is ahead. */
 export const steedsLead = (wild: number, captured: number): string => steedsLines(wild, captured).join(". ");
 
-/** What stage 3B does with the count once Morgahk is destroyed (302070:B:3): more on Wild Steeds wins, a tie or fewer loses. */
-export const verdictWords = (wild: number, captured: number): string =>
-  wild > captured
-    ? "Wild Steeds holds more than Captured Steeds: the players win the game when Morgahk is destroyed"
-    : `${wild === captured ? "Both hold the same number" : "Captured Steeds holds more than Wild Steeds"}: the players lose the game when Morgahk is destroyed`;
+/** What stage 3B does with the count once Morgahk is destroyed (302070:B:3): more on Wild Steeds wins, a tie or fewer loses. With Shores of Anduin in the victory display the optional Response can still win it ("response"). */
+export const verdictWords = (wild: number, captured: number, verdict: "win" | "response" | "lose"): string => {
+  if (verdict === "win") return "Wild Steeds holds more than Captured Steeds: the players win the game when Morgahk is destroyed";
+  const state = wild === captured ? "Both hold the same number" : "Captured Steeds holds more than Wild Steeds";
+  return verdict === "response" ? `${state}: the players lose the game when Morgahk is destroyed, unless Shores of Anduin's Response moves enough steeds to Wild Steeds` : `${state}: the players lose the game when Morgahk is destroyed`;
+};
 
 /** Morgahk's gate on stage 3B (302070:B:1): he leaves the staging area only with 15 progress tokens on the stage. */
 export const GATE_NEED = 15;
@@ -60,8 +61,8 @@ export const placedWords = (count: number, to: string): string => `${plural(coun
 export const capturedLead = (enemy: string): string => `${enemy} captured its steeds`;
 export const STEEDS_TITLE = "Steeds";
 
-/** The armed line of an attack on Morgahk while the verdict is a loss (302070:B:3): destroying him loses the game. */
-export const morgahkAttackCaution = "Tap again: if this attack destroys Morgahk, the players lose the game";
+/** The armed line of an attack on Morgahk while the verdict is a loss (302070:B:3): destroying him loses the game, unless the optional Response of Shores of Anduin wins it. */
+export const morgahkAttackCaution = (verdict: "response" | "lose"): string => `Tap again: if this attack destroys Morgahk, the players lose the game${verdict === "response" ? ", unless Shores of Anduin's Response moves enough steeds to Wild Steeds" : ""}`;
 
 /** The Defeat note when stage 3B read the count (302070:B:3), and the Victory line. */
 export const verdictLossNote = (wild: number, captured: number): string => `Morgahk was destroyed with ${plural(wild, "steed", "steeds")} on Wild Steeds against ${captured} on Captured Steeds: the players need more on Wild Steeds.`;

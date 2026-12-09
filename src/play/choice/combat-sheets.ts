@@ -82,6 +82,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
   const characters = seats
     .flatMap((seat) => [...(game.seats[seat]?.heroes ?? []), ...(game.seats[seat]?.play ?? [])])
     .filter((id) => legalTargets(game, { type: "DeclareAttackers", cardId: id }, ctx).includes(enemyId));
+  const caution = morgahkAttackWarning(game, ctx, enemyId);
   return {
     kind: "multi",
     key: `attackers:${enemyId}`,
@@ -92,7 +93,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
     stats: statOf(game, ctx, enemyId, "defense"),
     options: characters.map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, read) })),
     build: { kind: "attack", enemyId },
-    ...(morgahkAttackWarning(game, enemyId) ? { caution: morgahkAttackWarning(game, enemyId) ?? "" } : {}),
+    ...(caution ? { caution } : {}),
     allowEmpty: false,
     preselected: [],
     alternative: { label: "No attack", intent: { type: "DeclineAttack" } },

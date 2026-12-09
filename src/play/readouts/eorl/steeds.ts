@@ -6,7 +6,7 @@ import { cannotLeaveStaging } from "../../../rules/core/staging-bar.ts";
 import { printedOf } from "../../../rules/core/printed.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { CAPTURED_STEEDS, WILD_STEEDS, steedsCard, steedsOn } from "../../../rules/families/eorl/steeds.ts";
-import { VERDICT_LOSS } from "../../../rules/families/eorl/steeds-verdict.ts";
+import { VERDICT_LOSS, morgahkFallVerdict } from "../../../rules/families/eorl/steeds-verdict.ts";
 
 import type { TableDial } from "../dials.ts";
 import { GATE_LABEL, GATE_NEED, STEEDS_TITLE, capturedLead, capturedWords, gateDiscWords, morgahkAttackCaution, steedsLead, fewWildWords, gateLimitWords, gatePreview, gateWords, holderWords, movedWords, noWildWords, placedWords, shoresVictoryWords, steedsDiscWords, steedsLimitWords, steedsLines, steedsPill, verdictLossNote, verdictWinNote, verdictWords, wildWords } from "./steeds-words.ts";
@@ -49,14 +49,15 @@ const onStage3B = (game: ScenarioState): boolean => stageOf(game)?.code === STAG
 const morgahkIn = (game: ScenarioState): CardInstance | undefined => Object.values(game.cards).find((card) => card.code === MORGAHK && inPlay(card.zone));
 
 /** The dials of the game now: the Steeds dial once Wild Steeds and Captured Steeds are in play, and Morgahk's gate on stage 3B while he is held in the staging area. */
-export function steedsDials(game: ScenarioState, nameOf: (code: string) => string): readonly TableDial[] {
+export function steedsDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code: string) => string): readonly TableDial[] {
   if (!live(game)) return [];
   const now = counts(game);
   if (!now) return [];
   const { wild, captured } = now;
-  const verdict = onStage3B(game) ? verdictWords(wild, captured) : null;
-  // The players lose when Morgahk is destroyed with Wild Steeds not ahead (302070:B:3): the dial warms on stage 3B while that stands, the verdict its words.
-  const loses = verdict != null && wild <= captured;
+  const fall = onStage3B(game) ? morgahkFallVerdict(game, ctx) : null;
+  const verdict = fall ? verdictWords(wild, captured, fall) : null;
+  // The players lose when Morgahk is destroyed with Wild Steeds not ahead (302070:B:3), and the optional Response of Shores of Anduin does not win it: the dial warms on stage 3B while that is so or the Response alone wins it, the verdict its words.
+  const loses = verdict != null && fall !== "win";
   const warning = wild <= 0 ? { level: "critical" as const, words: noWildWords } : wild <= FEW ? { level: "near" as const, words: fewWildWords(wild) } : loses ? { level: "near" as const, words: verdict } : null;
   // The verdict stands once: as the warning when it is one, else at the panel's foot.
   const lines = [...steedsLines(wild, captured), ...(warning ? [warning.words] : []), ...(verdict && warning?.words !== verdict ? [verdict] : [])];
@@ -99,10 +100,11 @@ export function steedsMark(game: ScenarioState, cardId: string): ReturnType<type
   return count > 0 || objective ? steedsPill(count, card.code === WILD_STEEDS && count === 0) : null;
 }
 
-/** The armed line of the Attack button on Morgahk while destroying him loses the game (302070:B:3: Wild Steeds not ahead). Null for any other enemy, stage and game. */
-export function morgahkAttackWarning(game: ScenarioState, enemyId: string): string | null {
-  const now = live(game) && onStage3B(game) && game.cards[enemyId]?.code === MORGAHK ? counts(game) : null;
-  return now && now.wild <= now.captured ? morgahkAttackCaution : null;
+/** The armed line of the Attack button on Morgahk while destroying him loses the game (302070:B:3: Wild Steeds not ahead, unless the optional Response of Shores of Anduin wins it, which the line says). Null for any other enemy, stage and game. */
+export function morgahkAttackWarning(game: ScenarioState, ctx: ReduceContext, enemyId: string): string | null {
+  if (!live(game) || !onStage3B(game) || game.cards[enemyId]?.code !== MORGAHK || counts(game) == null) return null;
+  const fall = morgahkFallVerdict(game, ctx);
+  return fall === "win" ? null : morgahkAttackCaution(fall);
 }
 
 /** The line of a preview: what a holder does with its steeds, the two objective cards' counts, Shores of Anduin in the victory display and Morgahk's gate. Null for any other card and game. */
