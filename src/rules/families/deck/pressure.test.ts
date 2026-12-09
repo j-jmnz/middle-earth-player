@@ -179,10 +179,10 @@ describe("143078:B:1 stage 1B", () => {
 
   it("bars gaining resources, the resource phase's collection included", () => {
     const made = rouse();
-    const held = gainSeatResources(made.state, 0, [], UNATTRIBUTED);
+    const held = gainSeatResources(made.state, 0, [], UNATTRIBUTED, made.ctx);
     expect(held.cards[made.hero]?.resources).toBe(0);
     const open = at({ stage: "143079", deckOf: FILLERS });
-    expect(gainSeatResources(open.state, 0, [], UNATTRIBUTED).cards[open.hero]?.resources).toBe(1);
+    expect(gainSeatResources(open.state, 0, [], UNATTRIBUTED, open.ctx).cards[open.hero]?.resources).toBe(1);
   });
 
   it("bars drawing and commitment: no Commit is offered", () => {

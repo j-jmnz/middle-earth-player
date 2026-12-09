@@ -1,4 +1,4 @@
-// Rules: rr.the-word-choose, rr.first-player (data/rules/entries.json). The words of every choice the player cards of The Gap of Rohan (303071 to 303083; fan-made) can open: each Pick and each branch of a Choose is
+// Rules: rr.the-word-choose, rr.first-player (data/rules/entries.json). The words of every choice the player cards of The Glittering Caves (304101 to 304110; fan-made) can open: each Pick and each branch of a Choose is
 // worded by the function the sheet calls and judged as the scenario words test judges it (test/harness/words-judge.ts: the sentence names the number, the side and whose deck; no bare "Choose a player."
 // and no fallback sentence). `WORDS_DUMP=tgc-player` prints every sentence.
 import { afterAll, describe, expect, it } from "vitest";
@@ -48,7 +48,7 @@ describe("the words of the Glittering Caves player cards", () => {
       "304107:action:1 @1.put.0 Pick: Put into play / Choose the Noldor ally of cost 2 or less right above or below this card in your discard pile to put into play.",
       "304107:action:1 @0 up1: Move it up 1 card in your discard pile",
       "304107:action:1 @0 down2: Move it down 2 cards in your discard pile",
-      "304107:action:1 @1 put: Spend 1 Spirit resource to put the ally beside it into play",
+      "304107:action:1 @1 put: Spend 1 Spirit resource and remove this card from the game to put the ally beside it into play",
       "304107:action:1 @1 keep: Keep it in your discard pile",
       "304110:action:1 @0 draw: Draw 1 card",
       "304110:action:1 @0 discard: Discard Legacy of Gondolin",

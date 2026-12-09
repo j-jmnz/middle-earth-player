@@ -108,11 +108,11 @@ describe("143078:A:1 Rouse the Ents", () => {
 describe("143078:B:1 stage 1B", () => {
   it("143078:B:1 bars gaining resources, drawing and commitment, and skips the staging step, only while it is the current stage", () => {
     const made = at({ stage: "143078", deckOf: ["filler", "filler"] });
-    expect(gainSeatResources(made.state, 0, [], UNATTRIBUTED).cards[made.hero]?.resources).toBe(0);
+    expect(gainSeatResources(made.state, 0, [], UNATTRIBUTED, made.ctx).cards[made.hero]?.resources).toBe(0);
     expect(drawMany(made.state, 0, 1, [], UNATTRIBUTED, made.ctx, false, false).seats[0]?.hand).toHaveLength(0);
     expect(legalTargets(made.state, { type: "Commit" }, made.ctx)).toEqual([]);
     const open = at({ stage: "143079", deckOf: ["filler", "filler"] });
-    expect(gainSeatResources(open.state, 0, [], UNATTRIBUTED).cards[open.hero]?.resources).toBe(1);
+    expect(gainSeatResources(open.state, 0, [], UNATTRIBUTED, open.ctx).cards[open.hero]?.resources).toBe(1);
     expect(drawMany(open.state, 0, 1, [], UNATTRIBUTED, open.ctx, false, false).seats[0]?.hand).toHaveLength(1);
     expect(legalTargets(open.state, { type: "Commit" }, open.ctx).length).toBeGreaterThan(0);
   });

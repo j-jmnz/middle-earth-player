@@ -56,7 +56,7 @@ export const RECORDS: readonly Effect[] = [
     timing: "response",
     trigger: "endOfPhase",
     cost: { kind: "playEvent" },
-    condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, { kind: "resourcesGained", is: false }] },
+    condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, { kind: "playerCardGains", is: false }] },
     instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AddResources", amount: 1, to: "picked" }],
   },
   // The Action is used from the discard pile and is no play of the event: no cost is paid, the character exhausted is the cost, and nothing is heard as played.

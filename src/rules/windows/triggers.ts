@@ -18,6 +18,7 @@ import { offerResponses } from "./responses.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import type { CardInstance, Frame, GameEvent, ScenarioState } from "../core/state.ts";
+import { gameReads } from "../core/game-reads.ts";
 import { inPlay } from "../core/state.ts";
 import { patchTop, popFrame, pushFrame } from "./windows.ts";
 import { sideOf } from "../families/breaking/areas.ts";
@@ -255,7 +256,9 @@ export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: E
   }
   // The Responses to the end of a phase ("Response: At the end of the refresh phase", 304105:A:1) wait under its Forced effects, as the round's do.
   const endEvent = { trigger: "endOfPhase", seat: null, phase: ended } as const;
-  const fired = forcedAtEnd(holdingLapsed(next, (held) => offerResponses(held, endEvent, ctx, steps)), endEvent);
+  // Only a game with a card that hears the end of a phase looks for Responses at every phase end.
+  const answered = gameReads(next, ctx, '"trigger":"endOfPhase"') ? holdingLapsed(next, (held) => offerResponses(held, endEvent, ctx, steps)) : next;
+  const fired = forcedAtEnd(answered, endEvent);
   // The effects of the end of the round resolve while the table is still in the End of round phase; the beginning of the round shows again once they are done (machine.ts, beginRound).
   return ended === "End of round" && fired.stack.length > state.stack.length && state.mode === "beginRound" ? { ...fired, phase: "End of round", boundaryPhase: "End of round" } : fired;
 }

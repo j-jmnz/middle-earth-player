@@ -7,10 +7,10 @@ import type { Effect } from "../../src/catalog/boundary.ts";
 import { definePrinted } from "../../src/rules/core/printed.ts";
 import { starterBase } from "../scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../harness/catalog.ts";
-import { type Run, type Table, send } from "../harness/scene.ts";
-import { offeredLater, playerTableFor, passAll } from "../harness/player-table.ts";
+import { type Table } from "../harness/scene.ts";
+import { offeredLater, playerTableFor, used } from "../harness/player-table.ts";
 
-export { offeredLater };
+export { offeredLater, used };
 
 export const GAERONEL = "304101";
 export const GLORFINDEL = "304102";
@@ -26,6 +26,10 @@ export const LEGACY = "304110";
 export const STEWARD = "01026";
 export const PIPE = "17007";
 export const STALWART = "10165";
+// Hunter of Lamedon reveals the top card of the deck and discards it unless it is an Outlands card: the card is picked from the top, then discarded from the top.
+export const HUNTER = "05014";
+/** A stand-in encounter treasure (an encounter card that adds resources to a hero). */
+export const ENC_GIFT = "304199";
 // Errand-rider moves a resource between heroes; Resourceful gives its host 1 additional resource when it collects; Amarthiúl does so with 2 enemies engaged with its controller.
 export const ERRAND = "05003";
 export const RESOURCEFUL = "04062";
@@ -73,7 +77,7 @@ export const table = (effects: readonly Effect[], scene: Parameters<typeof built
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([GAERONEL, GLORFINDEL, LOOKOUT, BALIN, SUPPLIES, LAY, SPIRIT, RELIC, ONWARD, LEGACY, STEWARD, PIPE, STALWART, ERRAND, RESOURCEFUL, AMARTHIUL]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([GAERONEL, GLORFINDEL, LOOKOUT, BALIN, SUPPLIES, LAY, SPIRIT, RELIC, ONWARD, LEGACY, STEWARD, PIPE, STALWART, HUNTER, ERRAND, RESOURCEFUL, AMARTHIUL]))]);
   const hero = (code: string, name: string, sphere: "leadership" | "tactics" | "spirit" | "lore", traits: string[]) => cards.set(code, definePrinted({ code, name, type: "hero", sphere, threat: 7, willpower: 1, attack: 1, defense: 1, health: 3, isUnique: true, traits }));
   hero(NOLDOR, "Noldor Hero", "spirit", ["Noldor"]);
   hero(DWARF, "Dwarf Hero", "leadership", ["Dwarf"]);
@@ -87,6 +91,7 @@ beforeAll(async () => {
   ally(HOBBIT, "Hobbit Ally", 1, ["Hobbit"]);
   cards.set(DELVE, definePrinted({ code: DELVE, name: "Delve", type: "event", sphere: "neutral", cost: 0 }));
   for (const code of [BOTTOM, SEARCH, TWINS, PUTIN, RAISE]) cards.set(code, definePrinted({ code, name: code, type: "event", sphere: "neutral", cost: 0 }));
+  cards.set(ENC_GIFT, definePrinted({ code: ENC_GIFT, name: "Encounter Gift", type: "location", encounterSet: "Test", questPoints: 1, threat: 1 }));
   cards.set(PURGE, definePrinted({ code: PURGE, name: "Purge", type: "event", sphere: "neutral", cost: 0 }));
   cards.set(EVENT, definePrinted({ code: EVENT, name: "Event", type: "event", sphere: "lore", cost: 0 }));
   cards.set(TRINKET, definePrinted({ code: TRINKET, name: "Trinket", type: "attachment", sphere: "lore", cost: 0, traits: ["Item"] }));
@@ -96,8 +101,5 @@ beforeAll(async () => {
   base = { ...starter, cards };
 });
 
-export const used = (run: Run, tab: Table, cardId: string, effectId: string, payments?: { heroId: string; amount: number }[]): Run => send(run, { type: "Trigger", cardId, effectId, ...(payments ? { payments } : {}) }, tab.ctx);
 
 
-/** Every window passed (the responses too) until the game asks for something else. */
-export const passed = (run: Run, tab: Table): Run => passAll(run, tab.ctx, { responses: true });

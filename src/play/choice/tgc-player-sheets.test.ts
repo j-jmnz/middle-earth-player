@@ -57,7 +57,7 @@ describe("Wandering Spirit (304107:A:2)", () => {
   it("words the pay and the keep in the second question, the cost in the row", () => {
     const { tab, run } = spirit();
     const asked = sendUnledgered(run, { type: "Choose", optionId: "down1" }, tab.ctx);
-    expect(labelsOf(asked, tab)).toEqual(["Spend 1 Spirit resource to put the ally beside it into play", "Keep it in your discard pile"]);
+    expect(labelsOf(asked, tab)).toEqual(["Spend 1 Spirit resource and remove this card from the game to put the ally beside it into play", "Keep it in your discard pile"]);
   });
 });
 

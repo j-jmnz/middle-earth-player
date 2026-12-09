@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, idsOf } from "../../../test/harness/scene.ts";
-import { BOTTOM, SEARCH, TWINS, BRUTE, DWARF, ELDER, EVENT, FALLEN, GAERONEL, GLORFINDEL, BALIN, GRUNT, HOBBIT, DELVE, ELFLING, LOOKOUT, NOLDOR, PURGE, TRINKET, WARRIOR, offeredLater, table, used } from "../../../test/player-cards/tgc-kit.ts";
-import { answerFirst, attacking, destroyed, discarded as piled, discarded, exhausted, passAll, play, sendUnledgered, stat } from "../../../test/harness/player-table.ts";
+import { HUNTER, PIPE, BOTTOM, SEARCH, TWINS, BRUTE, DWARF, ELDER, EVENT, FALLEN, GAERONEL, GLORFINDEL, BALIN, GRUNT, HOBBIT, DELVE, ELFLING, LOOKOUT, NOLDOR, PLAIN, PURGE, TRINKET, WARRIOR, offeredLater, table, used } from "../../../test/player-cards/tgc-kit.ts";
+import { answerFirst, attacking, chooseIfAsked, destroyed, discarded as piled, discarded, endRound, exhausted, passAll, play, sendUnledgered, stat } from "../../../test/harness/player-table.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 
 describe("Gaeronel (304101:A:1)", () => {
@@ -136,14 +136,18 @@ describe("Balin (304104:A:2)", () => {
     expect(readied.state.cards[balin]?.exhausted).toBe(false);
   });
 
-  // "(Limit once per round.)": the limit counts the use that readied him, so the next card of the same discard does not offer it a second time, though he is exhausted again.
-  it("304104:A:2 Balin: a second use in the round is not offered again, he exhausted or not", () => {
-    const base = table(EFFECTS, scene());
+  // "(Limit once per round.)": the limit counts the use that readied him, so the next card of the same discard does not offer it a second time, though he is exhausted again; once the round has ended a discard offers it again.
+  it("304104:A:2 Balin: a second use in the round is not offered again, he exhausted or not, and is offered in the next round", () => {
+    const base = table(EFFECTS, scene({ hand: [{ code: DELVE, seat: 0 }, { code: DELVE, seat: 0 }] }));
     const balin = idsOf(base, BALIN);
     const tab = exhausted(base, balin);
-    const readied = used(delve(tab), tab, balin, "304104:response:1");
+    const [first, second] = tab.state.seats[0]?.hand ?? [];
+    const readied = used(play(begin(tab.state), tab, first ?? ""), tab, balin, "304104:response:1");
     const again = exhausted({ ...tab, state: readied.state }, balin);
     expect(offeredLater({ state: again.state, steps: readied.steps }, again).offered).not.toContain("304104:response:1");
+    const next = exhausted({ ...tab, state: endRound(again.state, tab).state }, balin);
+    expect(next.state.round).toBe(1);
+    expect(offeredLater(play(begin(next.state), next, second ?? ""), next).offered).toContain("304104:response:1");
   });
 
   // "from the top of your deck": a card that leaves the deck from the bottom, or one picked out of it, or a copy searched out, is not heard (rr.triggered-ability).
@@ -164,17 +168,56 @@ describe("Balin (304104:A:2)", () => {
     expect(bottom.offered).not.toContain("304104:response:1");
   });
 
-  it("304104:A:2 Balin: a card picked out of the deck is not heard", () => {
-    expect(offeredAfter(SEARCH).offered).not.toContain("304104:response:1");
+  // The stand-in Search lets the player pick any card of the deck: the top card is heard (it is a card discarded from the top), the card below it is not.
+  it("304104:A:2 Balin: a card picked out of the deck below the top is not heard, the top card is", () => {
+    const picked = (at: number) => {
+      const tab = exhaustedBalin([SEARCH]);
+      const run = play(begin(tab.state), tab, idsOf(tab, SEARCH));
+      const card = tab.state.seats[0]?.deck[at] ?? "";
+      expect(run.state.window).toMatchObject({ kind: "choose" });
+      return offeredLater(chooseIfAsked(run, tab, card), tab).offered;
+    };
+    expect(picked(1)).not.toContain("304104:response:1");
+    expect(picked(0)).toContain("304104:response:1");
   });
 
-  it("304104:A:2 Balin: copies searched out of the deck are not heard", () => {
-    expect(offeredAfter(TWINS, {}, [ELFLING]).offered).not.toContain("304104:response:1");
+  // The copies of an ally of the pile that are searched out of the deck: the first copy lies below the top card here, so it is not heard.
+  it("304104:A:2 Balin: copies searched out of the deck below the top are not heard", () => {
+    const tab = piled(exhaustedBalin([TWINS], { playerDeck: [{ code: HOBBIT, seat: 0 }, ...deck] }), [[ELFLING, 0]]).tab;
+    const run = answerFirst(play(begin(tab.state), tab, idsOf(tab, TWINS)), tab);
+    expect(run.state.seats[0]?.deck[0]).toBeDefined();
+    expect(offeredLater(run, tab).offered).not.toContain("304104:response:1");
+  });
+
+  // A card Hunter of Lamedon picks from the top of the deck and discards (05014:A:1, Pick top 1 then DiscardPicked) is the top card, so Balin hears it; a card picked from below the top (SEARCH) is not heard.
+  it("304104:A:2 Balin: hears the top card that Hunter of Lamedon discards", () => {
+    const base = table(EFFECTS, scene({ hand: [{ code: HUNTER, seat: 0 }], heroes: [{ code: NOLDOR, seat: 0 }, { code: PLAIN, seat: 0 }] }));
+    const tab = exhausted(base, idsOf(base, BALIN));
+    const hunter = idsOf(tab, HUNTER);
+    const run = play(begin(tab.state), tab, hunter);
+    expect(offeredLater(run, tab).offered).toContain("05014:response:1");
+    const revealed = answerFirst(used(run, tab, hunter, "05014:response:1"), tab);
+    expect(revealed.state.seats[0]?.discard.length).toBe(1);
+    expect(offeredLater(revealed, tab).offered).toContain("304104:response:1");
   });
 
   // A ready Balin has nothing to ready: the Response is not offered (rr.triggered-ability).
   it("304104:A:2 Balin: not offered while he is ready", () => {
     const tab = table(EFFECTS, scene());
     expect(offeredLater(delve(tab), tab).offered).not.toContain("304104:response:1");
+  });
+});
+
+// Balin's reading changes what the events carry, not what the older listeners hear: Dwarf Pipe (17007:A:2, "After a card is discarded from your deck") hears every deck discard, the bottom card, a picked card and a copy included.
+describe("Dwarf Pipe hears every deck discard (17007:A:2)", () => {
+  const deck = [{ code: ELFLING, seat: 0 }, { code: HOBBIT, seat: 0 }, { code: ELFLING, seat: 0 }, { code: HOBBIT, seat: 0 }];
+  const offeredAfter = (code: string, pile: readonly string[] = []) => {
+    const base = table(EFFECTS, { heroes: [{ code: DWARF, seat: 0 }], attached: [{ code: PIPE, host: DWARF }], hand: [{ code, seat: 0 }], playerDeck: deck });
+    const tab = discarded(base, pile.map((card) => [card, 0] as const)).tab;
+    return offeredLater(answerFirst(play(begin(tab.state), tab, idsOf(tab, code)), tab), tab).offered;
+  };
+
+  it.each([[DELVE, []], [BOTTOM, []], [SEARCH, []], [TWINS, [ELFLING]]] as const)("17007:A:2 Dwarf Pipe: offered after %s", (code, pile) => {
+    expect(offeredAfter(code, pile)).toContain("17007:response:1");
   });
 });

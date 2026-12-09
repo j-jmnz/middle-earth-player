@@ -7,12 +7,12 @@ import type { Effect } from "../../src/catalog/boundary.ts";
 import { definePrinted } from "../../src/rules/core/printed.ts";
 import { starterBase } from "../scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../harness/catalog.ts";
-import { type Run, type Table, send } from "../harness/scene.ts";
+import { type Run, type Table } from "../harness/scene.ts";
 import { playCost } from "../../src/rules/player/attach.ts";
 import { paymentsFor } from "../harness/auto-player.ts";
-import { combat, offeredLater, passAll, playerTableFor, sendUnledgered } from "../harness/player-table.ts";
+import { combat, offeredLater, used, passAll, playerTableFor, sendUnledgered } from "../harness/player-table.ts";
 
-export { offeredLater };
+export { offeredLater, used };
 
 export const BARLIMAN = "303071";
 export const NOB = "303072";
@@ -91,7 +91,6 @@ beforeAll(async () => {
   base = { ...starter, cards };
 });
 
-export const used = (run: Run, tab: Table, cardId: string, effectId: string, payments?: { heroId: string; amount: number }[]): Run => send(run, { type: "Trigger", cardId, effectId, ...(payments ? { payments } : {}) }, tab.ctx);
 
 
 /** The run goes on, every window passed, to the defense window of the next enemy attack: the first enemy is chosen when the player is asked which attacks first. */

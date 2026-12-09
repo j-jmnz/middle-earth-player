@@ -9,6 +9,7 @@ import { begin, idsOf } from "../../../test/harness/scene.ts";
 import { DELVE, DELVER, DWARF, ELDER, ELFLING, EVENT, HOBBIT, LAY, LEGACY, LORD, NOLDOR, ONWARD, PLAIN, RELIC, SPIRIT, TRINKET, WARRIOR, table, used } from "../../../test/player-cards/tgc-kit.ts";
 import { canPlay, choices, chooseIfAsked, discarded, enter, exhausted, hosts, play, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
 import { playWindowReason } from "../../rules/player/planning.ts";
+import { havenPlayRefusal } from "../../rules/families/eorl/havens/plays.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
 
 describe("Lay of the Nauglamír (304106:A:2)", () => {
@@ -112,6 +113,13 @@ describe("Legacy of Gondolin (304110:A:1 to A:3)", () => {
     const elfling = tab.ids[ELFLING]?.[0] ?? "";
     expect(playWindowReason(other, elfling, tab.ctx)).toBeNull();
     expect(legalIntents(other, tab.ctx).some((intent) => intent.type === "PlayCard" && intent.cardId === elfling)).toBe(true);
+  });
+
+  // The words of a refusal name the hand that holds the card, not the active seat's: seat 0's hand of 3 bars its Elfling while seat 1 is the active seat.
+  it("304110:A:2 Legacy of Gondolin: the refusal reads the hand of the card's own seat", () => {
+    const tab = table(EFFECTS, scene({ hand: hand(ELFLING, DELVE, TRINKET) }));
+    const other = { ...tab.state, activeSeat: 1, planningSeat: 1 };
+    expect(havenPlayRefusal(other, idsOf(tab, ELFLING), tab.ctx)).toBe("You cannot play allies or attachments from a hand of more than 2 cards");
   });
 
   // An attachment played from the discard pile is not played from the hand (Relic of Nargothrond).

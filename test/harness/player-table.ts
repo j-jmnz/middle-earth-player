@@ -14,7 +14,7 @@ import { syncConstants } from "../../src/rules/interpret/constants.ts";
 import { fund, payFor, refusal, starterBase } from "../scenarios/a-shadow-of-the-past/starter-scene.ts";
 
 import { causeProblems } from "./cause-check.ts";
-import { accepted, begin, buildTable, idsOf, type Run, type Scene, type Table } from "./scene.ts";
+import { accepted, begin, buildTable, idsOf, send, type Run, type Scene, type Table } from "./scene.ts";
 
 // Test helper. The table and the readers that the player-card tests (src/campaign/player-cards) share: a table on the records under test with every
 // seat's heroes funded and the constants brought up to date as the reducer does after an intent, the intents the engine offers, a stat as the
@@ -238,6 +238,9 @@ export function deckSaveFacts(row: PackRow | undefined): Map<string, DeckSaveCar
   for (let index = 0; index < 50; index += 1) facts.set(`e${index}`, fact(`Event ${index}`, "event", "leadership", 3));
   return facts;
 }
+
+/** The player triggers the card's effect (an Action, or a Response in its window), paying `payments` when the cost asks for them. */
+export const used = (run: Run, tab: Table, cardId: string, effectId: string, payments?: { heroId: string; amount: number }[]): Run => send(run, { type: "Trigger", cardId, effectId, ...(payments ? { payments } : {}) }, tab.ctx);
 
 /** The effect ids offered while the Response windows that follow last, every seat passing in turn (a card offered to any seat is listed); the run ends at the first window that is no Response window. */
 export function offeredLater(run: Run, tab: Table): { offered: string[]; run: Run } {

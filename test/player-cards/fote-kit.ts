@@ -7,8 +7,9 @@ import type { Effect } from "../../src/catalog/boundary.ts";
 import { definePrinted } from "../../src/rules/core/printed.ts";
 import { starterBase } from "../scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../harness/catalog.ts";
-import { type Run, type Table, send } from "../harness/scene.ts";
-import { playerTableFor } from "../harness/player-table.ts";
+import { playerTableFor, used } from "../harness/player-table.ts";
+
+export { used };
 
 export const ALAGOS = "302038";
 export const FAUNITH = "302039";
@@ -65,5 +66,4 @@ beforeAll(async () => {
   base = { ...starter, cards };
 });
 
-export const used = (run: Run, tab: Table, cardId: string, effectId: string, payments?: { heroId: string; amount: number }[]): Run => send(run, { type: "Trigger", cardId, effectId, ...(payments ? { payments } : {}) }, tab.ctx);
 export type { Effect };

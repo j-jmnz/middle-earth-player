@@ -33,9 +33,9 @@ export function havenPlayBarred(state: ScenarioState, cardId: string, ctx: Reduc
   return cannotEnter(state, cardId, ctx) || (how.putting !== true && handBar(state, cardId, ctx, how.seat ?? state.activeSeat) != null);
 }
 
-/** The family's `playReason` hook: the words of a refused play. */
+/** The family's `playReason` hook: the words of a refused play, for the seat whose hand holds the card (the hook is not told the seat). */
 export function havenPlayRefusal(state: ScenarioState, cardId: string, ctx: ReduceContext): string | null {
   if (cannotEnter(state, cardId, ctx)) return "That card cannot enter play";
-  const bar = handBar(state, cardId, ctx, state.activeSeat);
+  const bar = handBar(state, cardId, ctx, state.cards[cardId]?.controller ?? state.activeSeat);
   return bar ? `You cannot play allies or attachments from a hand of more than ${bar.max} cards` : null;
 }

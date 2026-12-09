@@ -17,6 +17,6 @@ export const familyOnlyHandlers = {
   controlsOutnumberStaging: no, engagedByCostWithEach: no, circuit: no,
   // The poison family's hook answers canPoisonAllHeroes, the nightmare family's playedAllyThisPhase.
   canPoisonAllHeroes: no, playedAllyThisPhase: no,
-  // The eorl family's hook answers cave (families/eorl/caves/condition.ts), discardShift and resourcesGained (families/eorl/havens/condition.ts).
-  cave: no, discardShift: no, resourcesGained: no,
+  // The eorl family's hook answers cave (families/eorl/caves/condition.ts), discardShift and playerCardGains (families/eorl/havens/condition.ts).
+  cave: no, discardShift: no, playerCardGains: no,
 } satisfies Partial<ConditionHandlers>;

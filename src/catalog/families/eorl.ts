@@ -206,7 +206,7 @@ const FLAGS = [
   "searchNeedsAllPlayers",
   // On Helm Hammerhand side A (304112:A:2): the players at other caves cannot use sentinel characters to defend his attacks (eorl/caves/helm.ts, read where defenders are legal). On a shadow card: its shadow effect is canceled and does not resolve (304112:B:2; combat/shadow.ts).
   "sentinelBarOtherCaves",
-  // On a hero until the end of the round: a player card's effect added resources to its pool, or moved them to it, this round (eorl/havens/gains.ts, noted only in a game with a record that reads it; read by the condition `resourcesGained`, Salvaged Supplies, 304105:A:1).
+  // On a hero until the end of the round: a player card's effect added resources to its pool, or moved them to it, this round (eorl/havens/gains.ts, noted only in a game with a record that reads it; read by the condition `playerCardGains`, Salvaged Supplies, 304105:A:1).
   "resourceGained",
   "shadowCanceled",
 ] as const;

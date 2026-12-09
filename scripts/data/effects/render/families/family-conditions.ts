@@ -6,7 +6,7 @@ const bounds = (min: unknown, max: unknown): string => [typeof min === "number" 
 
 export const FAMILY_CONDITION_TEMPLATES: ConditionTemplates = {
   discardShift: (c) => ({ text: `this card lies in a discard pile and a place ${Math.abs(Number(c.steps))} card${Math.abs(Number(c.steps)) === 1 ? "" : "s"} ${Number(c.steps) > 0 ? "up (toward the top, the last card put there)" : "down (toward the bottom)"} from it exists in that pile`, read: ["steps"] }),
-  resourcesGained: (c) => ({ text: `${c.is === false ? "none of" : "at least one of"} the acting player's heroes gained resources from a player card's effect this round (the resource phase's collection and a rule are no card's effect)`, read: ["is"] }),
+  playerCardGains: (c) => ({ text: `${c.is === false ? "none of" : "at least one of"} the acting player's heroes gained resources from a player card's effect this round (the resource phase's collection and a rule are no card's effect)`, read: ["is"] }),
   eventsPlayedThisRound: (c) => ({ text: `the acting player has played ${c.max === 1 ? "no more than 1 event card" : `at most ${str(c.max)} event cards`} from their hand this round, the event just played included`, read: ["max"] }),
   sideQuestDefeated: (c) => ({ text: `the side quest "${str(c.quest)}" was defeated (a defeated side quest flipped into its Clue, which stays in play or not)`, read: ["quest"] }),
   engagedWithActor: () => ({ text: "this card is an enemy engaged with the acting player", read: [] }),
@@ -67,7 +67,7 @@ export const FAMILY_CONDITION_TEMPLATES: ConditionTemplates = {
 
 export const FAMILY_CONDITION_TEMPLATE_SAMPLES: Samples = {
   discardShift: [{ kind: "discardShift", steps: 1 }, { kind: "discardShift", steps: -2 }],
-  resourcesGained: [{ kind: "resourcesGained", is: false }, { kind: "resourcesGained", is: true }],
+  playerCardGains: [{ kind: "playerCardGains", is: false }, { kind: "playerCardGains", is: true }],
   eventsPlayedThisRound: [{ kind: "eventsPlayedThisRound", max: 1 }],
   sideQuestDefeated: [{ kind: "sideQuestDefeated", quest: "Quiet the Spirits" }],
   engagedWithActor: [{ kind: "engagedWithActor" }],

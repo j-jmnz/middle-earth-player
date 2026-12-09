@@ -6,8 +6,10 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, idsOf } from "../../../test/harness/scene.ts";
-import { AMARTHIUL, ERRAND, PUTIN, RAISE, RESOURCEFUL, DWARF, PLAIN, ELFLING, LORD, NOLDOR, RELIC, SPIRIT, STEWARD, SUPPLIES, WARRIOR, table, used } from "../../../test/player-cards/tgc-kit.ts";
+import { AMARTHIUL, ENC_GIFT, ERRAND, PUTIN, RAISE, RESOURCEFUL, DWARF, PLAIN, ELFLING, LORD, NOLDOR, RELIC, SPIRIT, STALWART, STEWARD, SUPPLIES, WARRIOR, table, used } from "../../../test/player-cards/tgc-kit.ts";
 import { answerFirst, canPlay, choices, chooseIfAsked, discarded, endRound, enter, exhausted, hosts, passAll, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
+import { noteGain } from "../../rules/families/eorl/havens/gains.ts";
+import { discardPlayable } from "../../rules/player/planning.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 
 describe("Salvaged Supplies (304105:A:1, A:2)", () => {
@@ -59,6 +61,14 @@ describe("Salvaged Supplies (304105:A:1, A:2)", () => {
     expect(triggers(atRefreshEnd(run.state, base).state, base)).toContain("304105:response:1");
   });
 
+  it("304105:A:1 Salvaged Supplies: resources an encounter card adds to a hero are no player card gain, so it is offered", () => {
+    const base = table(EFFECTS, scene({ staging: [ENC_GIFT], hand: [{ code: SUPPLIES, seat: 0 }] }));
+    const hero = idsOf(base, NOLDOR);
+    const gift = noteGain(base.state, hero, idsOf(base, ENC_GIFT), base.ctx);
+    expect(gift.modifiers).toEqual(base.state.modifiers);
+    expect(triggers(atRefreshEnd(gift, base).state, base)).toContain("304105:response:1");
+  });
+
   // The resource phase runs for real (its collection, then the extra resources cards give), then the refresh phase's end.
   const afterCollection = (tab: ReturnType<typeof table>) => atRefreshEnd(enter(tab.state, tab, "resourceGrant").state, tab);
 
@@ -83,15 +93,14 @@ describe("Salvaged Supplies (304105:A:1, A:2)", () => {
     expect(triggers(afterCollection(alone).state, alone)).toContain("304105:response:1");
   });
 
-  // The gain lasts the round: the next round's resource phase with no card gives none, the limit of "this round" (rr.limits).
+  // The gain lasts the round: Steward of Gondor's Action in round 1 turns the Response off at the end of round 1's refresh phase, and with no gain in round 2 it is offered at the end of round 2's (rr.limits).
   it("304105:A:1 Salvaged Supplies: the gain of one round does not count in the next", () => {
-    const tab = table(EFFECTS, scene({ hand: [{ code: SUPPLIES, seat: 0 }], attached: [{ code: RESOURCEFUL, host: DWARF }] }));
-    const first = afterCollection(tab);
-    const next = enter(endRound(first.state, tab).state, tab, "resourceGrant");
-    expect(triggers(atRefreshEnd(next.state, tab).state, tab)).not.toContain("304105:response:1");
-    const plain = table(EFFECTS, scene({ hand: [{ code: SUPPLIES, seat: 0 }] }));
-    const round2 = enter(endRound(afterCollection(plain).state, plain).state, plain, "resourceGrant");
-    expect(triggers(atRefreshEnd(round2.state, plain).state, plain)).toContain("304105:response:1");
+    const { base, run } = withSteward(0);
+    expect(base.state.round).toBe(0);
+    expect(triggers(atRefreshEnd(run.state, base).state, base)).not.toContain("304105:response:1");
+    const next = endRound(run.state, base);
+    expect(next.state.round).toBe(1);
+    expect(triggers(atRefreshEnd(next.state, base).state, base)).toContain("304105:response:1");
   });
 
   // A resource a player card moves to a hero is gained (`faq.moving-resources-is-not-adding`): Errand-rider moves one from the Dwarf to the Noldor hero.
@@ -251,6 +260,28 @@ describe("Relic of Nargothrond (304108:A:1, A:3)", () => {
     const next = enter(endRound(gone.state, tab).state, tab, "planning");
     expect(next.state.round).toBe(1);
     expect(canPlay(next.state, tab, relic)).toBe(true);
+  });
+
+  // Relic's once a round is its own permission: a copy it played from the pile that round is spent for that permission only. Stalwart (10165:A:4) grants a play of an attachment from the pile on its hero, and the grant is a permission of its own, so the copy is still offered under the grant (the engine offers it and plays it).
+  it("304108:A:1 Relic of Nargothrond: a copy played by its own permission is still played from the pile under Stalwart's grant", () => {
+    const base = discarded(table(EFFECTS, scene({ attached: [{ code: STALWART, host: NOLDOR }] })), [[RELIC, 0]]);
+    const { tab } = base;
+    const relic = base.ids[0] ?? "";
+    const granted = used(begin(tab.state), tab, idsOf(tab, STALWART), "10165:action:1");
+    const attached = play(granted, tab, relic, idsOf(tab, NOLDOR));
+    expect(attached.state.cards[relic]).toMatchObject({ zone: "play", host: idsOf(tab, NOLDOR) });
+    expect(attached.state.modifiers.some((modifier) => modifier.stat === "attachmentFromDiscard")).toBe(true);
+    const gone = passAll(used(attached, tab, relic, "304108:action:1"), tab.ctx);
+    expect(gone.state.cards[relic]?.zone).toBe("discard");
+    // The own permission is spent for the round; the grant is not.
+    expect(discardPlayable(gone.state, 0, tab.ctx)).toContain(relic);
+    expect(canPlay(gone.state, tab, relic)).toBe(true);
+    const again = play(gone, tab, relic, idsOf(tab, NOLDOR));
+    expect(again.state.cards[relic]).toMatchObject({ zone: "play", host: idsOf(tab, NOLDOR) });
+    expect(again.state.modifiers.some((modifier) => modifier.stat === "attachmentFromDiscard")).toBe(false);
+    // The grant went with that play: a third play is not offered.
+    const third = passAll(used(again, tab, relic, "304108:action:1"), tab.ctx);
+    expect(canPlay(third.state, tab, relic)).toBe(false);
   });
 
   // "Limit 1 per character": a second Relic is not offered the same host.

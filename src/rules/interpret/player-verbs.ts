@@ -212,7 +212,8 @@ export function runPlayerVerb(
       // "After 1 or more cards are discarded from your hand", "After ~ is discarded from your deck".
       if (card.zone === "hand") return discardFromHand(state, id, seat);
       const moved = moveCard(state, id, { zone: "discard", seat });
-      if (card.zone === "deck") return queueEvent(moved, { trigger: "discardedFromDeck", seat, cardId: id, notTop: true });
+      // A card that was not the top card of the deck when it was discarded is a card taken from below it (`discardedFromTop` is false then, Balin 304104).
+      if (card.zone === "deck") return queueEvent(moved, { trigger: "discardedFromDeck", seat, cardId: id, ...(state.seats[seat]?.deck[0] === id ? {} : { notTop: true as const }) });
       return moved;
     }
     case "DiscardTopOfDeck": {
