@@ -81,11 +81,12 @@ export function foeEntry(name: string, where: "staging" | "set aside" | "gone" |
 }
 
 export const MASSING_BEAT_TITLE = "Massing at the Isen";
-export const massingRevealLine = (name: string, left: number): string => `${MASSING_LIMIT} tokens came off. ${name} was revealed from the Massing deck. ${cardsLeft(left)}.`;
+// A last-move strip is one row of about 38 characters with its title (844 x 390): the lead sentence of each line is short, so it reads whole there.
+export const massingRevealLine = (name: string, left: number, turned = false): string => `${turned ? "An ally turned." : `${MASSING_LIMIT} tokens off.`} ${name} was revealed from the Massing deck${turned ? `, and ${MASSING_LIMIT} tokens came off` : ""}. ${cardsLeft(left)}.`;
 // The loss itself is said once, in the Defeat note (massingLossNote); the beat tells what happened.
-export const massingLostLine = `${MASSING_LIMIT} tokens came off ${MASSING_NAME} and no Massing card was left to reveal.`;
-export const flipLine = (back: string, what: string): string => `The side quest was defeated. ${back} stays in play as ${what}.`;
-export const TRAITOR_TITLE = "Traitors and Assassins";
+export const massingLostLine = `No card left. ${MASSING_LIMIT} tokens came off ${MASSING_NAME} and no Massing card was left to reveal.`;
+export const flipLine = (back: string, what: string): string => `Defeated. ${back} stays in play as ${what}.`;
+export const TRAITOR_TITLE = "Foes";
 export const engagesLine = (name: string, seat: number, seats: number): string => `${name} engages ${seats > 1 ? `Player ${seat + 1}` : "you"}`;
 export const movesLine = (name: string, from: number, to: number): string => `${name} leaves Player ${from + 1} and engages Player ${to + 1}`;
 export const BETRAYAL_TITLE = "Bitter Betrayal";

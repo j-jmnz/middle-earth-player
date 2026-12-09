@@ -179,8 +179,23 @@ export function massingBeats(before: ScenarioState, after: ScenarioState, nameOf
   const beats: Beat[] = [];
   const revealed = cardsWith(before, MASSING_CODES).filter((card) => card.zone === "setAside" && after.cards[card.id]?.zone !== "setAside");
   const left = massingLeft(after);
+  const lines: string[] = [];
+  let allyTurned = false;
+  // Bitter Betrayal's allies: only an intent that reveals it or resolves it (its frame stood on the stack before) moves them.
+  const betrayal = revealed.some((card) => card.code === BITTER_BETRAYAL) || before.stack.some((frame) => frame.cardId != null && before.cards[frame.cardId]?.code === BITTER_BETRAYAL);
+  for (const card of betrayal ? Object.values(after.cards) : []) {
+    const was = before.cards[card.id];
+    if (was == null || SIDE_QUESTS.includes(card.code) || MASSING_CODES.includes(card.code)) continue;
+    const seat = seatOf(before, card.id);
+    if (card.zone === "staging" && was.zone !== "staging" && seat != null && after.seats[seat]?.play.includes(card.id) !== true) {
+      lines.push(betrayalEnemyLine(nameOf(card.id), seat, after.seatCount));
+      allyTurned = true;
+    }
+    else if (card.zone === "removed" && (was.zone === "staging" || was.zone === "engaged") && ![...ASSASSINS, ...TRAITORS].includes(card.code)) lines.push(betrayalGoneLine(nameOf(card.id)));
+  }
+  const turned = allyTurned && revealed.some((card) => card.code === BITTER_BETRAYAL);
   // Rank 2: the reveal leads the line (the staging step's "Staging" group, rank 3, comes after it).
-  if (revealed.length > 0) beats.push({ rank: 2, title: MASSING_BEAT_TITLE, tone: "bad", lines: revealed.map((card) => massingRevealLine(nameOf(card.id), left)) });
+  if (revealed.length > 0) beats.push({ rank: 2, title: MASSING_BEAT_TITLE, tone: "bad", lines: revealed.map((card) => massingRevealLine(nameOf(card.id), left, turned && card.code === BITTER_BETRAYAL)) });
   else if (after.lost && !before.lost && after.lossReason === MASSING_LOSS_REASON) beats.push({ rank: 2, title: MASSING_BEAT_TITLE, tone: "bad", lines: [massingLostLine] });
   const flips = cardsWith(after, SIDE_QUESTS).filter((card) => card.face === "B" && before.cards[card.id]?.face !== "B");
   if (flips.length > 0) beats.push({ rank: 7, title: MUSTERING_TITLE, tone: "good", lines: flips.map((card) => flipLine(backOf?.(card.id)?.name ?? nameOf(card.id), flippedAs(backOf?.(card.id)))) });
@@ -191,16 +206,6 @@ export function massingBeats(before: ScenarioState, after: ScenarioState, nameOf
     return was.zone === "staging" ? [engagesLine(nameOf(card.id), card.controller, after.seatCount)] : [];
   });
   if (engaged.length > 0) beats.push({ rank: 7, title: TRAITOR_TITLE, tone: "bad", lines: engaged });
-  const lines: string[] = [];
-  // Bitter Betrayal's allies: only an intent that reveals it or resolves it (its frame stood on the stack before) moves them.
-  const betrayal = revealed.some((card) => card.code === BITTER_BETRAYAL) || before.stack.some((frame) => frame.cardId != null && before.cards[frame.cardId]?.code === BITTER_BETRAYAL);
-  for (const card of betrayal ? Object.values(after.cards) : []) {
-    const was = before.cards[card.id];
-    if (was == null || SIDE_QUESTS.includes(card.code) || MASSING_CODES.includes(card.code)) continue;
-    const seat = seatOf(before, card.id);
-    if (card.zone === "staging" && was.zone !== "staging" && seat != null && after.seats[seat]?.play.includes(card.id) !== true) lines.push(betrayalEnemyLine(nameOf(card.id), seat, after.seatCount));
-    else if (card.zone === "removed" && (was.zone === "staging" || was.zone === "engaged") && ![...ASSASSINS, ...TRAITORS].includes(card.code)) lines.push(betrayalGoneLine(nameOf(card.id)));
-  }
   if (lines.length > 0) beats.push({ rank: 7, title: BETRAYAL_TITLE, tone: "bad", lines });
   return beats;
 }

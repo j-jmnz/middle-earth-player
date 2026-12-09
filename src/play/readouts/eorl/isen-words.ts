@@ -54,7 +54,7 @@ export function ealdwulfLines(held: number, hitPoints: number, damage: number, h
 }
 
 /** What the ring of Ealdwulf's dial counts toward: the disc is his tokens, the ring his damage against his hit points. */
-export const ealdwulfLimitWords = (hitPoints: number): string => `the ring is his damage; he is destroyed at ${hitPoints}`;
+export const ealdwulfLimitWords = (hitPoints: number): string => `the ring is his damage against his ${hitPoints} hit points (8, and 2 more for each token)`;
 
 /** The quest points left before Grimrede is destroyed, said for stage 2B (306208:B:3). */
 export function grimredeLines(left: number, points: number, damage: number, hitPoints: number, engaged: string | null, taxed: boolean, seatCount: number): readonly string[] {

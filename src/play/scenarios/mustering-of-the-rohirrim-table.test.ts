@@ -130,6 +130,7 @@ describe("the Foes dial (305161:A:1, 305170:A:1)", () => {
     expect(panel).toMatchObject({ title: "Side quests, Traitors and Assassins", value: 0 });
     expect(panel?.lists?.map((list) => list.heading)).toEqual(["Set aside", "Assassins in play", "Assassins set aside", "Traitors in play"]);
     expect(panel?.note).toContain("2 Traitors and Assassins in play");
+    expect(panel?.said, "the spoken note holds the Foes count the folded dial no longer shows").toContain("2 Traitors and Assassins in play");
     expect(panel?.said).toContain("Traitors in play: Aldburg Provocateur (engaged with Player 2)");
     // Solo four dials fit: the Foes dial stays.
     expect(dialsOf(at({ ...layout, engaged: [{ code: "305170", seat: 0 }] })).map((one) => one.testID)).toEqual(["massing-tokens", "mustering-quests", "mustering-foes"]);
@@ -147,9 +148,9 @@ describe("the beats of a move (305168:A:2, 305180:B:2, 305161:A:1, 305157:A:1)",
     const t = at({ staging: [{ code: ISEN, damage: 5 }], setAside: MASSING.slice(0, 2) });
     const revealed = idOf(t.state, MASSING[0] ?? "");
     const after = moveCard(t.state, revealed, { zone: "staging" });
-    expect(massingBeats(t.state, after, cardName(t, after))).toEqual([{ rank: 2, title: "Massing at the Isen", tone: "bad", lines: ["5 tokens came off. Raven Clan Warchief was revealed from the Massing deck. 1 Massing card left."] }]);
+    expect(massingBeats(t.state, after, cardName(t, after))).toEqual([{ rank: 2, title: "Massing at the Isen", tone: "bad", lines: ["5 tokens off. Raven Clan Warchief was revealed from the Massing deck. 1 Massing card left."] }]);
     const lost: ScenarioState = { ...t.state, lost: true, lossReason: "The Massing deck was empty when Massing at the Isen called for a card" };
-    expect(massingBeats(t.state, lost, cardName(t, lost))[0]?.lines).toEqual(["5 tokens came off Massing at the Isen and no Massing card was left to reveal."]);
+    expect(massingBeats(t.state, lost, cardName(t, lost))[0]?.lines).toEqual(["No card left. 5 tokens came off Massing at the Isen and no Massing card was left to reveal."]);
     expect(massingBeats(t.state, t.state, cardName(t, t.state))).toEqual([]);
   });
 
@@ -160,9 +161,9 @@ describe("the beats of a move (305168:A:2, 305180:B:2, 305161:A:1, 305157:A:1)",
       const backOf = (cardId: string) => printedOf(t.ctx.cards, after.cards[cardId]?.code ?? "").back;
       return massingBeats(t.state, after, cardName(t, after), backOf);
     };
-    expect(told("305165")).toEqual([{ rank: 7, title: "Mustering side quests", tone: "good", lines: ["The side quest was defeated. Host of Rohan stays in play as an objective ally under the first player's control."] }]);
-    expect(told("305166")[0]?.lines).toEqual(["The side quest was defeated. Folcwine stays in play as a Mount objective."]);
-    expect(told("305167")[0]?.lines).toEqual(["The side quest was defeated. Devoted Determination stays in play as a Condition objective."]);
+    expect(told("305165")).toEqual([{ rank: 7, title: "Mustering side quests", tone: "good", lines: ["Defeated. Host of Rohan stays in play as an objective ally under the first player's control."] }]);
+    expect(told("305166")[0]?.lines).toEqual(["Defeated. Folcwine stays in play as a Mount objective."]);
+    expect(told("305167")[0]?.lines).toEqual(["Defeated. Devoted Determination stays in play as a Condition objective."]);
   });
 
   it("tells a Traitor that engages and one that moves to another player", () => {
@@ -182,6 +183,9 @@ describe("the beats of a move (305168:A:2, 305180:B:2, 305161:A:1, 305157:A:1)",
     const turned = moveCard(moveCard(t.state, betrayal, { zone: "staging" }), id, { zone: "staging" });
     const told = massingBeats(t.state, turned, cardName(t, turned));
     expect(told.map((beat) => beat.title)).toEqual(["Massing at the Isen", "Bitter Betrayal"]);
+    // The strip draws one row of about 38 characters with the title: the reveal's lead sentence says an ally turned, and is short enough to read whole.
+    expect(told[0]?.lines[0]).toMatch(/^An ally turned\. Bitter Betrayal was revealed/);
+    expect(`${told[0]?.title} · An ally turned.`.length).toBeLessThanOrEqual(38);
     expect(told[1]?.lines[0]).toContain("turns on you and lies in the staging area as an enemy");
     // Its attack resolves in a later intent, while its frame still waits on the stack: the ally leaves the game.
     const frame = { frame: "reveal", cardId: betrayal, seat: 0, peril: false, data: { kind: "reveal", hide: null, surge: false } } as ScenarioState["stack"][number];

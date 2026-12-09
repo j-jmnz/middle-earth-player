@@ -71,7 +71,7 @@ describe("the Fords dial (306193:A:1, 306195:A:2, 306208:B:2)", () => {
 describe("Ealdwulf's tokens (306192:A:2)", () => {
   it("shows his tokens over his hit points, and what is left before he is destroyed", () => {
     const made = table({ ...STAGE_3, staging: [{ code: FORDS, resources: 3, upgraded: true as const }, { code: EALDWULF, resources: 2, damage: 5 }] });
-    expect(dial(made, "ealdwulf")).toMatchObject({ value: 2, limit: 12, filled: 5, warms: true, limitWords: "the ring is his damage; he is destroyed at 12" });
+    expect(dial(made, "ealdwulf")).toMatchObject({ value: 2, limit: 12, filled: 5, warms: true, limitWords: "the ring is his damage against his 12 hit points (8, and 2 more for each token)" });
     // The panel is titled by his name, says the disc's two numbers and his damage first, and holds whole sentences in its foot.
     expect(dial(made, "ealdwulf")?.title).toBe("Ealdwulf");
     expect(dial(made, "ealdwulf")?.lists).toEqual([]);
@@ -135,16 +135,16 @@ describe("the log and the banner of the tokens (306193:A:1, 306194:A:2, 306195:A
   const step = (rest: Partial<Extract<EngineStep, { kind: "fordsTokens" }>>): Extract<EngineStep, { kind: "fordsTokens" }> => ({ kind: "fordsTokens", cardId: "c1", how: "placed", amount: 3, cause: { rule: "rr.replacement-effects" }, ...rest });
 
   it("says a placement, the tax that cut it and the cap that held the rest back", () => {
-    expect(fordsStepWords(step({}), "Narrow Crossing", null)).toBe("3 resource tokens placed on Narrow Crossing");
-    expect(fordsStepWords(step({ amount: 2, asked: 3, reduced: true }), "Narrow Crossing", null)).toBe("2 resource tokens placed on Narrow Crossing (Grimrede's tax: 2 instead of 3)");
-    expect(fordsStepWords(step({ amount: 1, asked: 3, reduced: true, cap: 10 }), "Narrow Crossing", null)).toBe("1 resource token placed on Narrow Crossing (Grimrede's tax: 2 instead of 3; the cap of 10 stops the rest)");
-    expect(fordsStepWords(step({ amount: 0, asked: 3, cap: 10 }), "Narrow Crossing", null)).toBe("No resource tokens placed on Narrow Crossing (the cap of 10 stops the rest)");
+    expect(fordsStepWords(step({}), "Narrow Crossing", null)).toBe("3 tokens placed on Narrow Crossing");
+    expect(fordsStepWords(step({ amount: 2, asked: 3, reduced: true }), "Narrow Crossing", null)).toBe("2 tokens placed on Narrow Crossing (Grimrede's tax: 2 instead of 3)");
+    expect(fordsStepWords(step({ amount: 1, asked: 3, reduced: true, cap: 10 }), "Narrow Crossing", null)).toBe("1 token placed on Narrow Crossing (Grimrede's tax: 2 instead of 3; the cap of 10 stops the rest)");
+    expect(fordsStepWords(step({ amount: 0, asked: 3, cap: 10 }), "Narrow Crossing", null)).toBe("No tokens placed on Narrow Crossing (the cap of 10 stops the rest)");
   });
 
   it("says a removal and the token that moves to Ealdwulf", () => {
-    expect(fordsStepWords(step({ how: "removed", amount: 1 }), "Hasty Pursuit", null)).toBe("1 resource token removed from Hasty Pursuit");
-    expect(fordsStepWords(step({ how: "moved", amount: 1, to: "c2" }), "Hasty Pursuit", "Ealdwulf")).toBe("1 resource token goes from Hasty Pursuit to Ealdwulf");
-    expect(fordsStepWords(step({ how: "moved", amount: 2, to: "c2" }), "Hasty Pursuit", "Ealdwulf")).toBe("2 resource tokens go from Hasty Pursuit to Ealdwulf");
+    expect(fordsStepWords(step({ how: "removed", amount: 1 }), "Hasty Pursuit", null)).toBe("1 token removed from Hasty Pursuit");
+    expect(fordsStepWords(step({ how: "moved", amount: 1, to: "c2" }), "Hasty Pursuit", "Ealdwulf")).toBe("1 token goes from Hasty Pursuit to Ealdwulf");
+    expect(fordsStepWords(step({ how: "moved", amount: 2, to: "c2" }), "Hasty Pursuit", "Ealdwulf")).toBe("2 tokens go from Hasty Pursuit to Ealdwulf");
   });
 
   it("is a log line with the rule that placed the tokens, and a banner group named for the objective", () => {
@@ -152,9 +152,9 @@ describe("the log and the banner of the tokens (306193:A:1, 306194:A:2, 306195:A
     const id = idOf(made.state, FORDS);
     const names = { card: () => "Narrow Crossing", code: (code: string) => code, rule: (rule: string) => rule, effectCard: () => null, typeOf: () => "objective" } as unknown as LogNames;
     const steps: EngineStep[] = [step({ cardId: id })];
-    expect(logLines(steps, names)[0]).toMatchObject({ text: "3 resource tokens placed on Narrow Crossing", mark: "resource" });
+    expect(logLines(steps, names)[0]).toMatchObject({ text: "3 tokens placed on Narrow Crossing", mark: "resource" });
     const beats = isenBeats(made.state, made.state, () => "Narrow Crossing", steps);
-    expect(beats).toEqual([{ rank: 7, title: "Narrow Crossing", tone: "plain", lines: ["3 resource tokens placed on Narrow Crossing"] }]);
+    expect(beats).toEqual([{ rank: 7, title: "Narrow Crossing", tone: "plain", lines: ["3 tokens placed on Narrow Crossing"] }]);
   });
 
   it("tells Grimrede moved to another player and back, and destroyed with the stage that follows", () => {
@@ -163,18 +163,18 @@ describe("the log and the banner of the tokens (306193:A:1, 306194:A:2, 306195:A
     const stage = idOf(made.state, "306208");
     const cause = { rule: "rr.engaged" } as const;
     const moved: EngineStep[] = [{ kind: "engage", seat: 1, enemyId: grimrede }, { kind: "engage", seat: 0, enemyId: grimrede }];
-    expect(isenBeats(made.state, made.state, (id) => (id === grimrede ? "Grimrede" : "x"), moved)[0]?.lines).toEqual(["Grimrede engages Player 2, then Player 1. The Battle is Joined returns him to the first player at once."]);
+    expect(isenBeats(made.state, made.state, (id) => (id === grimrede ? "Grimrede" : "x"), moved)[0]?.lines).toEqual(["Moved and returned. Grimrede engages Player 2, then Player 1. The Battle is Joined returns him to the first player at once."]);
     // The advance step names the stage that arrives; the words name the one that was up (the state before the intent).
     const destroyed: EngineStep[] = [{ kind: "destroy", targetId: grimrede }, { kind: "advance", cardId: "arriving", ...{ cause } } as unknown as EngineStep];
     const named = (id: string) => (id === grimrede ? "Grimrede" : id === stage ? "The Battle is Joined" : "The Flight of Ealdwulf");
-    expect(isenBeats(made.state, made.state, named, destroyed)[0]).toMatchObject({ tone: "good", lines: ["The last quest point is placed and Grimrede is destroyed. The Battle is Joined advances."] });
+    expect(isenBeats(made.state, made.state, named, destroyed)[0]).toMatchObject({ tone: "good", lines: ["Destroyed. The last quest point is placed and Grimrede is destroyed. The Battle is Joined advances."] });
   });
 
   it("tells the enemies Chaos and Confusion made resolve a second time", () => {
     const before = table({ ...STAGE_1, staging: [FORDS, "306199"] });
     const hillman = idOf(before.state, "306199");
     const after = { ...before.state, modifiers: [...before.state.modifiers, { instanceId: hillman, sourceId: "table", stat: "chaosRepeated" as const, amount: 1, until: "endOfPhase" as const }] };
-    expect(isenBeats(before.state, after, () => "Spurned Hillman", [])[0]).toMatchObject({ title: "Chaos and Confusion", lines: ["Chaos and Confusion: a Forced effect of Spurned Hillman resolves a second time."] });
+    expect(isenBeats(before.state, after, () => "Spurned Hillman", [])[0]).toMatchObject({ title: "Chaos and Confusion", lines: ["Resolves twice: a Forced effect of Spurned Hillman resolves a second time."] });
   });
 });
 
