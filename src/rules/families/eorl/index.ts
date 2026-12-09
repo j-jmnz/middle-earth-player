@@ -40,6 +40,7 @@ import { ridgeTravelUnpayable } from "./gap/ridge.ts";
 import { drawAndPick, pickOther, returnIfNoDamage } from "./bree/verbs.ts";
 import { afterDamageEffect } from "./bree/after-damage.ts";
 import { undefendedDamaged } from "./bree/undefended.ts";
+import { sentinelBarReason } from "./caves/helm.ts";
 import { caveCondition } from "./caves/condition.ts";
 import { CAVES_VERBS, runCaves } from "./caves/index.ts";
 
@@ -123,7 +124,7 @@ export const manifest: RulesFamily = {
   run,
   settle: { before: settleBefore },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx) || ridgeTravelUnpayable(state, instruction, ctx, locationId), forced: nonVastTravel, second: takesSecondSlot },
-  combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: defenseLimitReason, damaged: damagedHooks },
+  combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => attackLimitReason(state, attackerId), defense: (state, defender, cards, defenderId) => defenseLimitReason(state, defender, cards, defenderId) ?? sentinelBarReason(state, defenderId), damaged: damagedHooks },
   pool: lootPool,
   condition: caveCondition,
   pick: (state, id, spec, at, ctx) => eorlPick(state, id, spec, ctx, at.seat, at.sourceId),

@@ -29,6 +29,8 @@ function holdsCave(state: ScenarioState, condition: Extract<Condition, { kind: "
       return undamagedCaves(state).length === 1;
     case "helmAtPlayer":
       return caves.helm != null && livingSeats(state).some((seat) => caveOfSeat(state, seat) === caves.helm);
+    case "helmHere":
+      return here != null && caves.helm === here;
     case "allAtUndamaged": {
       const [only] = undamagedCaves(state);
       return undamagedCaves(state).length === 1 && livingSeats(state).every((seat) => caveOfSeat(state, seat) === only);

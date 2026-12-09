@@ -94,6 +94,10 @@ const VERBS = [
   z.strictObject({ verb: z.literal("RemoveProgressFromCave"), amount: z.number().int().positive(), ...when }),
   // Engine use, in the frame the redirect of the stage pushes (eorl/caves/progress.ts): the actor splits `amount` progress among the caves one point at a time; `any`: every cave may take it, else the caves with a player's token.
   z.strictObject({ verb: z.literal("DistributeCaveProgress"), amount: z.number().int().positive(), any: z.literal(true).optional() }),
+  // Helm Hammerhand's token (alep.caves-movement; eorl/caves/helm.ts): `nearest` one step toward the nearest player, if able (the first player picks among equal steps), `undamagedCave` directly to the one undamaged cave, `nextPlayer` directly to the cave of the next player after a player at his cave.
+  z.strictObject({ verb: z.literal("MoveHelm"), to: z.enum(["nearest", "undamagedCave", "nextPlayer"]), ...when }),
+  // The card with this code in the staging area shows its other side, side A to side B and back (304111:A:2: Helm Hammerhand, Stalking to Summoned).
+  z.strictObject({ verb: z.literal("FlipHelm"), code: z.string().min(1), ...when }),
   z.strictObject({ verb: z.literal("MovePlayerToken"), to: z.enum(["connected", "adjacent", "within2"]), ...when }),
 ] as const;
 
@@ -174,6 +178,9 @@ const FLAGS = [
   "progressToCaves",
   // On the table, the constant of 304143:B:1: the cave that is the one undamaged cave can be searched only while every player is at it (condition cave canSearch).
   "searchNeedsAllPlayers",
+  // On Helm Hammerhand side A (304112:A:2): the players at other caves cannot use sentinel characters to defend his attacks (eorl/caves/helm.ts, read where defenders are legal). On a shadow card: its shadow effect is canceled and does not resolve (304112:B:2; combat/shadow.ts).
+  "sentinelBarOtherCaves",
+  "shadowCanceled",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

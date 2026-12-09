@@ -62,6 +62,8 @@ function resolveShadowCard(state: ScenarioState, shadowId: string, seat: number,
   const shadow = state.cards[shadowId];
   if (!shadow) return state;
   const turned = updateCard(state, shadowId, { face: "up" });
+  // A shadow effect that was canceled when the card was dealt does not resolve (304112:B:2).
+  if (flagged(state, shadowId, "shadowCanceled")) return turned;
   const effects = ctx.effects.filter((effect) => effect.cardCode === shadow.code && effect.timing === "shadow");
   // An effect that waits for a player runs in a frame settle advances; the attack goes on when it pops (afterShadowFrame).
   // A Shadow effect the first player may cancel by paying (`cancel`, "The first player may spend 1 Baggins resource to cancel this effect", 131051:A:2) runs in a frame too: the frame offers the cancel as it begins (rr.cancel).
@@ -148,7 +150,7 @@ function hasShadowEffect(state: ScenarioState, enemyId: string, ctx: ReduceConte
 
 export function cardHasShadowEffect(state: ScenarioState, shadowId: string, ctx: ReduceContext): boolean {
   const shadow = state.cards[shadowId];
-  return shadow != null && ctx.effects.some((effect) => effect.cardCode === shadow.code && effect.timing === "shadow");
+  return shadow != null && !flagged(state, shadowId, "shadowCanceled") && ctx.effects.some((effect) => effect.cardCode === shadow.code && effect.timing === "shadow");
 }
 
 // The attack waits for settle: a shadow frame, or the cancel Responses offered for a shadow card, are still open.
