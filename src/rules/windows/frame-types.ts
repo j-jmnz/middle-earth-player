@@ -129,6 +129,8 @@ export type EffectData = {
   host?: string;
   // The Threat the explored location had in play (GameEvent.subjectThreat): the card has left play when the effect reads "its Threat".
   subjectThreat?: number;
+  // The damage `other` held before the attack that left this effect: `dealtOf` reads what the attack dealt from it, after the Responses to the damage.
+  damageBase?: number;
   // The damage the answered event dealt, and the card whose destruction waits while this effect resolves.
   dealt?: number;
   // The damage an attack sent on past its defender (excessToShip): the X of "excess damage" an effect left for the attack's end reads.

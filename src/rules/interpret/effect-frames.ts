@@ -67,6 +67,8 @@ export type EffectSpec = {
   activeAtStart?: string;
   // The Threat the explored location had in play (GameEvent.subjectThreat).
   subjectThreat?: number;
+  // The damage `other` held before the attack that left this effect (`dealtOf` reads the damage the attack dealt from it when the effect asks).
+  damageBase?: number;
   // The damage the answered event dealt, and the card whose destruction waits while the effect resolves.
   dealt?: number;
   // The damage an attack sent on past its defender (excessToShip).
@@ -116,6 +118,7 @@ export function pushEffectFrame(state: ScenarioState, spec: EffectSpec, steps: E
     ...(spec.activeAtStart ? { activeAtStart: spec.activeAtStart } : {}),
     ...(spec.subjectThreat != null ? { subjectThreat: spec.subjectThreat } : {}),
     ...(spec.dealt != null ? { dealt: spec.dealt } : {}),
+    ...(spec.damageBase != null ? { damageBase: spec.damageBase } : {}),
     ...(spec.excess != null ? { excess: spec.excess } : {}),
     ...(spec.struck != null ? { struck: spec.struck } : {}),
     ...(spec.destroyedAlly ? { destroyedAlly: spec.destroyedAlly } : {}),

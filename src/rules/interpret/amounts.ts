@@ -43,6 +43,12 @@ export type AmountScope = {
   participants?: readonly string[];
 };
 
+/** The damage an effect's event dealt: the count it was pushed with, or, for an effect an attack left after its damage, what `other` holds over the damage it held before (a Response to the damage may have canceled some). */
+export function dealtOf(state: ScenarioState, data: { dealt?: number; damageBase?: number; other?: string }): number | undefined {
+  if (data.damageBase == null) return data.dealt;
+  return Math.max(0, (data.other ? state.cards[data.other]?.damage ?? 0 : 0) - data.damageBase);
+}
+
 // The running effect frame's picks, subject and X, for an amount or a card reference read inside it.
 export function frameScope(state: ScenarioState, actor: number, sourceId: string | null): AmountScope {
   const data = topFrame(state)?.data;
@@ -55,7 +61,7 @@ export function frameScope(state: ScenarioState, actor: number, sourceId: string
     ...(data.other ? { other: data.other } : {}),
     ...(data.host ? { host: data.host } : {}),
     ...(data.x != null ? { x: data.x } : {}),
-    ...(data.dealt != null ? { dealt: data.dealt } : {}),
+    ...(dealtOf(state, data) != null ? { dealt: dealtOf(state, data) } : {}),
     ...(data.excess != null ? { excess: data.excess } : {}),
     ...(data.subjectThreat != null ? { subjectThreat: data.subjectThreat } : {}),
     ...(data.participants ? { participants: data.participants } : {}),

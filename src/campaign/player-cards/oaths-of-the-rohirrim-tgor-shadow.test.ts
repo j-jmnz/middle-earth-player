@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, idsOf } from "../../../test/harness/scene.ts";
-import { BOOST, BREEHERO, BRUTE, CARD, PROTECTOR, STADDLER, STING, STOUT, WARDEN, WEARY, WEAK, offeredLater, paymentsOf, table, used } from "../../../test/player-cards/tgor-kit.ts";
+import { BOOST, BREEHERO, BRUTE, CARD, HARRY, PONY, PROTECTOR, STADDLER, STING, STOUT, WARDEN, WEARY, WEAK, offeredLater, paymentsOf, table, used } from "../../../test/player-cards/tgor-kit.ts";
 import { atDefense, exhausted, fillers, passAll, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
 
 const undefend = (run: Run, tab: Table, heroId: string): Run => sendUnledgered(run, { type: "Undefended", heroId }, tab.ctx);
@@ -155,5 +155,33 @@ describe("A Stout Heart (303081:A:1)", () => {
     run = answered(run, tab, "spend");
     expect(offeredLater(run, tab).offered).toContain("303079:response:1");
     expect(threatOf(run)).toBe((tab.state.seats[0]?.threat ?? 0) - 3);
+  });
+  // "After this attack damages a single hero": the attack must have damaged it when the choice opens. A Response to the damage (Bree Pony: cancel 1 of it) that leaves none means no hero was damaged: the spending is not offered and the threat stays.
+  it("303081:A:1 Stout Heart: the Pony cancels all the damage, so nothing is offered and the threat stays", () => {
+    const tab = table(EFFECTS, scene({ engaged: [{ code: WEAK, seat: 0 }], attached: [{ code: PONY, host: BREEHERO }] }));
+    const bree = idsOf(tab, BREEHERO);
+    let run = cast(undefend(atDefense(tab), tab, bree), tab);
+    expect(damageOf(run, bree)).toBe(1);
+    run = used(run, tab, idsOf(tab, PONY), "303075:response:1");
+    run = passAll(run, tab.ctx, { responses: true });
+    expect([damageOf(run, bree), run.state.window?.kind === "choose", threatOf(run), run.state.cards[bree]?.resources]).toEqual([0, false, tab.state.seats[0]?.threat, tab.state.cards[bree]?.resources]);
+  });
+
+  it("303081:A:1 Stout Heart: Harry cancels all the damage, so nothing is offered; a canceled part leaves the rest, and the choice is offered", () => {
+    const harry = { heroes: [{ code: HARRY, seat: 0 }, { code: BREEHERO, seat: 0 }] };
+    const weak = table(EFFECTS, scene({ ...harry, engaged: [{ code: WEAK, seat: 0 }] }));
+    const bree = idsOf(weak, BREEHERO);
+    let run = cast(undefend(atDefense(weak), weak, bree), weak);
+    run = used(run, weak, idsOf(weak, HARRY), "303073:response:1");
+    run = passAll(run, weak.ctx, { responses: true });
+    expect([damageOf(run, bree), run.state.window?.kind === "choose", threatOf(run)]).toEqual([0, false, weak.state.seats[0]?.threat]);
+    // The Brute deals 2: Harry cancels 1, 1 is dealt, and the hero may spend.
+    const brute = table(EFFECTS, scene(harry));
+    const hit = idsOf(brute, BREEHERO);
+    let rest = cast(undefend(atDefense(brute), brute, hit), brute);
+    rest = passAll(used(rest, brute, idsOf(brute, HARRY), "303073:response:1"), brute.ctx, { responses: true });
+    expect([damageOf(rest, hit), rest.state.window?.kind]).toEqual([1, "choose"]);
+    rest = answered(rest, brute, "spend");
+    expect(threatOf(rest)).toBe((brute.state.seats[0]?.threat ?? 0) - 3);
   });
 });

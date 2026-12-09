@@ -1,6 +1,6 @@
 // Rules: rr.delayed-effects, rr.step-6-4-3, rr.damage (data/rules/entries.json); ledger line 303081:A:1.
 // "After this attack damages a single hero, the controller of that hero may ...": the effect an `AfterAttack` with `onDamage` left on the attack runs right after the combat damage is placed, before the Responses to that damage are heard
-// (rr.delayed-effects). It runs in a frame of the attacker's, with the hero the attack damaged as the other card and the damage landed as `dealt`; the attack waits for the frame (resumeAttack, step `settled`) and then goes on.
+// (rr.delayed-effects). It runs in a frame of the attacker's, with the hero the attack damaged as the other card and the damage it held before the attack as `damageBase`, so `dealt` is read when the effect asks; the attack waits for the frame (resumeAttack, step `settled`) and then goes on.
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
@@ -14,8 +14,8 @@ export function afterDamageEffect(before: ScenarioState, after: ScenarioState, _
   if (!attack || waiting.length === 0) return after;
   const { onDamage: _done, ...rest } = attack;
   const other = afterTarget(attack);
-  // The damage the attack placed on that card, read from the two states (the attack keeps no count unless its own instructions read one).
-  const landed = other ? Math.max(0, (after.cards[other]?.damage ?? 0) - (before.cards[other]?.damage ?? 0)) : 0;
+  // The damage that card held before the attack: what the attack dealt is read when the effect asks, after the Responses to the damage (`dealtOf`).
+  const base = other ? before.cards[other]?.damage ?? 0 : 0;
   const waits: ScenarioState = { ...after, pendingAttack: { ...rest, awaiting: "settled", awaitDepth: after.stack.length } };
   return pushEffectFrame(
     waits,
@@ -31,7 +31,7 @@ export function afterDamageEffect(before: ScenarioState, after: ScenarioState, _
       cancel: null,
       blockCancel: null,
       ...(other ? { other } : {}),
-      ...(landed > 0 ? { dealt: landed } : {}),
+      ...(other ? { damageBase: base } : {}),
     },
     steps,
   );
