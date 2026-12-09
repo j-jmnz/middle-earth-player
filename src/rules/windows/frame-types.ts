@@ -376,7 +376,7 @@ export type PendingStrike = {
   seat: number;
   enemyId: string;
   attackerIds: readonly string[];
-  awaiting?: "strike" | "end";
+  awaiting?: "strike" | "end" | "settled";
   awaitDepth?: number;
   // The attack family's marks (families/attack/flow.ts). `back`: the window given back when the attack ends (absent: the
   // combat phase's player attack window; null: none, an effect declared the attack and goes on). `outer`: the player attack

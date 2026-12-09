@@ -21,7 +21,7 @@ const ID = "the-gap-of-rohan";
 const GALMOD = { code: "303084", resources: 5 };
 const GUARD = [{ code: "303085", to: "303084", guard: true }] as const;
 const STRONG = { code: "dh1", from: "303084", stats: [["attack", 7]] } as const;
-const make = (effects: readonly Effect[], layout: Layout) => tableFromLayout(ID, { stage: "303100", staging: [GALMOD, "303088", "303088"], attached: GUARD, phase: "PlayerAttacks", modified: [STRONG], ...layout } as Layout, { effects });
+const make = (effects: readonly Effect[], layout: Layout, extra?: readonly string[]) => tableFromLayout(ID, { stage: "303100", staging: [GALMOD, "303088", "303088"], attached: GUARD, phase: "PlayerAttacks", modified: [STRONG], ...layout } as Layout, { effects, ...(extra ? { extra } : {}) });
 type Made = ReturnType<typeof make>;
 const progress = (state: ScenarioState, code: string): number[] => idsOf(state, code).map((id) => state.cards[id]?.progress ?? 0);
 const live = (state: ScenarioState, code: string): string[] => idsOf(state, code).filter((id) => state.cards[id]?.zone === "staging");
@@ -49,6 +49,23 @@ describe("303085:A:2, the damage to the Escort is dealt as progress to the copie
     for (const copy of [one, two, one, two, one]) current = choose(current, made, copy!);
     expect(current.state.cards[one!]?.zone).not.toBe("staging");
     expect([progress(current.state, "303088")[1], escortOf(current.state)?.damage, current.state.window?.kind]).toEqual([2, 0, "playerAttack"]);
+  });
+
+  lineSpec("303085:A:2", "the action window after the damage (6.8.3) opens once the Snowbank question is answered, as it does with one copy: Blade Mastery is offered", (effects) => {
+    const hand = { hand: ["01032"], heroResources: 3 } as Layout;
+    // Blade Mastery is playable, so a window opens after the declaration too (6.8.1): Pass it, and the damage follows.
+    const single = make(effects, { ...hand, staging: [GALMOD, "303088"] }, ["01032"]);
+    const one = send(strike(single), { type: "Pass" }, single.ctx);
+    expect(one.state.window?.kind).toBe("frameAction");
+    const made = make(effects, hand, ["01032"]);
+    let current = send(strike(made), { type: "Pass" }, made.ctx);
+    expect(current.state.window?.kind).toBe("choose");
+    const [first, second] = idsOf(current.state, "303088");
+    for (const copy of [first, second, first, second, first]) current = choose(current, made, copy!);
+    expect(current.state.window?.kind).toBe("frameAction");
+    expect(legalIntents(current.state, made.ctx).some((intent) => intent.type === "PlayCard")).toBe(true);
+    const passed = send(current, { type: "Pass" }, made.ctx);
+    expect(passed.state.window?.kind).toBe("playerAttack");
   });
 
   lineSpec("303085:A:2", "with 1 copy staged the damage goes on it at once: 5 damage over its 3 quest points clear it, the rest is lost and the Escort takes none", (effects) => {
