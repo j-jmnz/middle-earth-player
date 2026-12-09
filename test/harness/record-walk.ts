@@ -15,7 +15,7 @@ const ASKING = new Set<string>([...ASKING_VERBS, "PickEncounter", "ChooseX", "Re
 // the verb's handler under src/rules. A verb the engine asks about is a pick the sheet words, so each needs an asks entry or words of its own (words-judge.ts), though no Pick or Choose of the record names it.
 // scripts/checks/engine-asks.test.ts fails on a family verb whose handler reaches a window and is not here; the type keeps a name that is no verb out.
 const ENGINE_ASKING = [
-  "ActivateFromCaves", "AddEventsToHand", "AddSourceToHandOfMost", "ArrangeCaves", "ArrangeEncounter", "ArrangeLookedDeck", "ArrangeTop", "AssignFaceup",
+  "ActivateFromCaves", "AddEventsToHand", "ExhaustCharacters", "PlaceSnowbankProgress", "AddSourceToHandOfMost", "ArrangeCaves", "ArrangeEncounter", "ArrangeLookedDeck", "ArrangeTop", "AssignFaceup",
   "AttachCollectionHero", "AttachLootFromDiscard", "CaptureLowestThreatHero", "AttachRandomTreasure", "AttachSacked", "AttachSearched", "AttachToActiveLocation", "AttachToHighestThreatCost",
   "AttackHighestWillpower", "AttackSeatWithMost", "ChooseAttackers", "ChooseBoon", "ChooseBoonToHand", "ChooseCurrentQuest", "ChooseQuestStage", "ChooseStageToFlip", "ClaimRandomTreasure",
   "DestroyHighestCostAlly", "DiscardAlliesToCost", "DiscardFromAnyDeck", "Discover", "EachExhaustsOne", "EngageFromVictory", "EngageLowestThreat", "EngageOrGrapple",

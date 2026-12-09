@@ -86,6 +86,6 @@ describe("the Adventure Pack scenarios", () => {
   });
 
   it("are not playable: their ledger and engine half are not built (The Aldburg Plot, built, is)", () => {
-    for (const id of Object.keys(SCENARIOS).filter((one) => one !== "the-aldburg-plot" && one !== "fire-on-the-eastemnet")) expect(PLAYABLE_SCENARIOS.includes(id), id).toBe(false);
+    for (const id of Object.keys(SCENARIOS).filter((one) => one !== "the-aldburg-plot" && one !== "fire-on-the-eastemnet" && one !== "the-gap-of-rohan")) expect(PLAYABLE_SCENARIOS.includes(id), id).toBe(false);
   });
 });
