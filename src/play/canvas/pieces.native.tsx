@@ -234,10 +234,10 @@ export function BandName({ slot, name, clear, fonts, t, s }: { slot: CardSlot; n
  * The token art on a card, each with its count: resources bottom left, damage top right, progress bottom right. `rect` is
  * the card's rectangle on screen, so the tokens of an exhausted card stay upright in its sideways footprint.
  */
-export function Tokens({ slot, rect, images, fonts, t, s, ring = null, contrast = false, progressInStrip = false }: { slot: CardSlot; rect: Rect; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; ring?: string | null; contrast?: boolean; progressInStrip?: boolean }) {
+export function Tokens({ slot, rect, images, fonts, t, s, ring = null, contrast = false, progressInStrip = false, resourcesHidden = false }: { slot: CardSlot; rect: Rect; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; ring?: string | null; contrast?: boolean; progressInStrip?: boolean; resourcesHidden?: boolean }) {
   const size = TOKEN * s;
   const items: { image: SkImage | null; value: number; cx: number; cy: number; fallback: string; ring: string | null }[] = [];
-  if (slot.resources > 0) items.push({ image: images.resource, value: slot.resources, ...tokenSpot(rect, "resources", s), fallback: t.accent, ring });
+  if (slot.resources > 0 && !resourcesHidden) items.push({ image: images.resource, value: slot.resources, ...tokenSpot(rect, "resources", s), fallback: t.accent, ring });
   if (slot.damage > 0) items.push({ image: images.damage, value: slot.damage, ...tokenSpot(rect, "damage", s), fallback: t.threat, ring: null });
   if (slot.progress > 0 && !progressInStrip) items.push({ image: images.progress, value: slot.progress, ...tokenSpot(rect, "progress", s), fallback: t.bone, ring: null });
   return (

@@ -22,6 +22,7 @@ import { currentMark } from "./current-mark.ts";
 import { apartPlateY, STAGE_MARK_H } from "./stage-marks.ts";
 import { badgeRoom, type CoveredBand, type FootBox, hiddenBadges, footPillSpan, lonePick, loneRow, pillFits } from "./badge-room.ts";
 import { TOKEN } from "./token-spots.ts";
+import { UnderGlyph } from "./glyphs/under-glyph.native.tsx";
 import { STRIP, underMarkBox, underMarkText, type UnderBox } from "./under-mark.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { CanvasIcon, BADGE_H, type Fonts, type TokenImages } from "./pieces.native.tsx";
@@ -102,7 +103,7 @@ export function OptionMarkView({ rect, mark, fonts, images, t, s }: { rect: Rect
   return <FootPill rect={rect} image={mark.icon === "damage" ? images.damage : null} icon={mark.icon} value={mark.value} danger={mark.danger} lift fonts={fonts} t={t} s={s} />;
 }
 
-type UnderMarkProps = { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string };
+type UnderMarkProps = { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string; glyph?: "frost" };
 
 /** The words and the box of a card's held or counted pill (`UnderMarkView`; the effect pills read the box to stand beside it, `footChipPlan`), or null when no words fit the card. */
 export function underBoxOf(rect: Rect, mark: UnderMarkProps, sideways: boolean, strip: boolean, stripRow: boolean, stripRight: number | null, nameRows: number | undefined, fonts: Fonts, s: number): { words: string; count: string; box: UnderBox } | null {
@@ -136,7 +137,7 @@ export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRigh
     <Group>
       <RoundedRect x={left} y={top} width={box.width} height={token} r={token / 2} color={mark.loses ? t.threat : t.night} />
       <RoundedRect x={left} y={top} width={box.width} height={token} r={token / 2} color={mark.loses ? t.danger : t.hairline} style="stroke" strokeWidth={1 * s} />
-      {glyph ? <RoundedRect x={left + 5 * s} y={top + (token - 10 * s) / 2} width={7 * s} height={10 * s} r={1.5 * s} color={t.bone} style="stroke" strokeWidth={1 * s} /> : null}
+      {glyph ? <UnderGlyph kind={mark.glyph} x={left + 5 * s} y={top + (token - 10 * s) / 2} color={t.bone} s={s} /> : null}
       <Text x={glyph ? left + 5 * s + 9 * s : left + (box.width - textWidth) / 2} y={inStrip ? top + token - 2.5 * s : top + token - 5 * s} text={text} font={fonts.badge} color={mark.loses ? t.onThreatPill : t.bone} />
     </Group>
   );

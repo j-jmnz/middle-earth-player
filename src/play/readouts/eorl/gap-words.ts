@@ -34,10 +34,10 @@ export function timeWarning(counters: number, rearguards: number, sooner: boolea
 export const timeLossNote = "The last time counter left Gálmód: the players lose the game. 1 time counter comes off at the end of each refresh phase, and 1 more for each Dunlending Rearguard in the staging area at the end of the encounter phase.";
 
 /** The Frostbite pill of the main quest stage ("Frostbite 2"), spoken as what it does (alep.frostbite). */
-export const frostbitePill = (value: number): { text: string; loses: false; speech: string; count: number } => ({ text: `Frostbite ${value}`, loses: false, speech: `Frostbite ${value}: at the beginning of each round each player exhausts ${plural(value, "character", "characters")}`, count: value });
+export const frostbitePill = (value: number): { text: string; loses: false; speech: string; count: number; glyph: "frost" } => ({ text: `Frostbite ${value}`, loses: false, speech: `Frostbite ${value}: at the beginning of each round each player exhausts ${plural(value, "character", "characters")}`, count: value, glyph: "frost" });
 
 /** The pill of a Snowbank: the progress on it against the 3 it needs to be explored. */
-export const snowbankPill = (progress: number, needed: number): { text: string; loses: false; speech: string } => ({ text: `${progress}/${needed}`, loses: false, speech: `${plural(progress, "progress", "progress")} of ${needed} on Snowbank` });
+export const snowbankPill = (progress: number, needed: number): { text: string; loses: false; speech: string; progress: true } => ({ text: `${progress}/${needed}`, loses: false, speech: `${plural(progress, "progress", "progress")} of ${needed} on Snowbank`, progress: true });
 
 export const frostbiteLine = (value: number): string => `Frostbite ${value}: at the beginning of each round each player exhausts ${plural(value, "ready character", "ready characters")} they control.`;
 

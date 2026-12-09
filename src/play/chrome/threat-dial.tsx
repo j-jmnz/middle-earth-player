@@ -150,7 +150,10 @@ export function ThreatDial({
   }, [change]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   // A seat that left the game wears the word "Out" on its dimmed dial, where a sighted player reads its number (the spoken label says "eliminated").
-  const shown = word ?? (threat.eliminated ? "Out" : undefined);
+  const said = word ?? (threat.eliminated ? "Out" : undefined);
+  // A dial whose one word is a plain number (the Time dial's "4") is a numeral like the threat's: it keeps the numeral's size and weight, not the word's.
+  const shown = said != null && /^\d+$/.test(said) ? undefined : said;
+  const numeral = shown == null ? (said ?? String(threat.threat)) : shown;
   // A seat that is out wears "Out" and no change: its threat no longer counts.
   const moved = change != null && word == null && !threat.eliminated;
   const delta = moved ? threatDelta(change.before, change.after) : null;
@@ -195,7 +198,7 @@ export function ThreatDial({
             >
               {/* The disc is 38·s wide and counts on the word fitting (Day, Night): one line, shrunk to the disc at the phone's larger text sizes (docs/design-system.md, Type). */}
               <Text testID={`${id}-value`} className="font-display" numberOfLines={shown == null ? undefined : 1} adjustsFontSizeToFit={shown != null} minimumFontScale={0.6} style={{ fontSize: (shown == null ? 20 : 12) * s, lineHeight: (shown == null ? 24 : 16) * s, color: critical ? t.onThreat : t.depth === "light" ? t.bone : t.onThreat }}>
-                {shown ?? String(threat.threat)}
+                {numeral}
               </Text>
               {icon && icon !== "threat" ? <DialIcon name={icon} size={9 * s} tint={tint} critical={critical} t={t} s={s} /> : null}
             </View>

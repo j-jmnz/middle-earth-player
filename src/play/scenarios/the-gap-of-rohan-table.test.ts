@@ -103,6 +103,18 @@ describe("the Escort's gate (303100:B:2) and the Frostbite pill (303097:B:1)", (
     const [first, second] = t.state.staging;
     expect(slotNumbers(t.state, t.ctx, first ?? "").under).toMatchObject({ text: "2/3" });
     expect(slotNumbers(t.state, t.ctx, second ?? "").under).toMatchObject({ text: "0/3" });
+    // The pill is the Snowbank's progress, so the card wears no progress token beside it.
+    expect(slotNumbers(t.state, t.ctx, first ?? "").under?.progress).toBe(true);
+  });
+
+  it("303088:A:1 hides the Snowbank pill on the active Snowbank, which wears the progress strip", () => {
+    const t = at({ active: { code: SNOWBANK, progress: 2 } });
+    expect(slotNumbers(t.state, t.ctx, t.state.activeLocation ?? "").under).toBeNull();
+  });
+
+  it("303097:B:1 gives the Frostbite pill its snowflake", () => {
+    const t = stage4(0);
+    expect(slotNumbers(t.state, t.ctx, idOf(t.state, STAGE_4)).under?.glyph).toBe("frost");
   });
 });
 

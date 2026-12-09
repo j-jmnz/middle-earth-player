@@ -77,7 +77,7 @@ export function stripCountBox(rect: Rect, countWidth: number, s: number, right: 
   const glyph = 7 * s + 2 * s + countWidth + 8 * s;
   const kind = glyph <= room ? "count" : "number";
   const width = kind === "count" ? glyph : Math.min(room, countWidth + 10 * s);
-  const end = Math.min(rect.x + rect.w - 2 * s, right == null ? Number.POSITIVE_INFINITY : right - 1 * s);
+  const end = Math.min(rect.x + rect.w - 2 * s, right == null ? Number.POSITIVE_INFINITY : right - 2 * s);
   const height = (STRIP - 2) * s;
   return { kind, inStrip: true, x: Math.max(rect.x + 2 * s, end - width), y: rect.y + rect.h - STRIP * s + 1 * s, width, height };
 }

@@ -82,14 +82,15 @@ export function gapDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code:
 }
 
 /** The pill on a card: "Frostbite N" on the main quest stage, "N/3" on a Snowbank (progress against the points that explore it). Null for any other card and game. */
-export function gapMark(game: ScenarioState, ctx: ReduceContext, cardId: string): { text: string; loses: false; speech: string; count?: number } | null {
+export function gapMark(game: ScenarioState, ctx: ReduceContext, cardId: string): { text: string; loses: false; speech: string; count?: number; glyph?: "frost"; progress?: true } | null {
   const card = game.cards[cardId];
   if (!live(game) || !card || !inPlay(card.zone)) return null;
   if (cardId === game.questStage && STAGES.has(card.code)) {
     const value = frostbiteOf(game, ctx);
     return value > 0 ? frostbitePill(value) : null;
   }
-  if (card.code === SNOWBANK) return snowbankPill(card.progress, card.progress + progressRoom(game, cardId, ctx.cards));
+  // An active Snowbank wears the progress strip and its token, which say the progress: no pill (docs/design-system-table.md, The Gap of Rohan's table pieces).
+  if (card.code === SNOWBANK) return cardId === game.activeLocation || cardId === game.secondActiveLocation ? null : snowbankPill(card.progress, card.progress + progressRoom(game, cardId, ctx.cards));
   return null;
 }
 

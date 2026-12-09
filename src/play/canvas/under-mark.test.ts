@@ -187,7 +187,7 @@ describe("the count of a card with the progress strip and a name the lifted pill
     const rect = card(60);
     const plain = stripCountBox(rect, width("3"), 1);
     const beside = stripCountBox(rect, width("3"), 1, rect.x + rect.w - TOKEN);
-    expect(beside.x + beside.width).toBeLessThanOrEqual(rect.x + rect.w - TOKEN);
+    expect(beside.x + beside.width).toBeLessThanOrEqual(rect.x + rect.w - TOKEN - 2);
     expect(beside.x).toBeLessThan(plain.x);
     expect(plain.kind).toBe("count");
     expect(stripCountBox(card(24), width("3"), 1).kind).toBe("number");
