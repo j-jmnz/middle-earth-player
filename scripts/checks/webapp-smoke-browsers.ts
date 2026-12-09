@@ -136,7 +136,7 @@ export function androidNotice(run: Run): Promise<string> {
     await page.waitForSelector('[data-testid="android-stay"]', { timeout: TIMEOUT });
     assert(/^The Android app plays faster and feels better than the web app\.$/.test(await text(page, "android-sentence")), "the notice does not recommend the app");
     assert(/Play Store/.test(await text(page, "android-file")), "the notice does not say the app comes as a file");
-    assert(/does not have the games you play here/.test(await text(page, "android-warning")), "the notice does not say the app lacks the games");
+    assert(/don't carry over to the Android app/.test(await text(page, "android-warning")), "the notice does not say the app lacks the games");
     assert((await text(page, "android-stay")) === "Stay in the web app", "the quiet button does not say Stay in the web app");
     assert((await page.locator('[data-testid="android-downloading"]').count()) === 0, "the downloading line shows before Download");
     assert((await page.locator('[data-testid="pictures-ask-play"]').count()) === 0, "the pictures question shows with the notice");

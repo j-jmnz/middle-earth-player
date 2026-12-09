@@ -5,7 +5,7 @@ import type { Mode, Which } from "./state";
 import { groupOffered } from "./which";
 
 export const ASK_TITLE = "Pictures for offline play";
-export const ASK_SENTENCE = "Card pictures stay on this device, so the app works with no network. You can change this in Settings, Storage.";
+export const ASK_SENTENCE = "Card pictures are saved on this device so you can play offline. You can change this in Settings, Storage.";
 /** The line just above Download as I play. */
 export const ASK_QUESTION = "How should they come?";
 
@@ -40,7 +40,7 @@ export const WHICH_SHORT: Record<Which, string> = { official: "Official", both: 
 export function whichNote(which: Which, names: readonly string[], bytes: number): string {
   if (which === "official") return "Official campaigns, cycles and player cards. No fan-made pictures.";
   if (which === "both") return `Official pictures and those of ${namesWords(names)}${bytes > 0 ? `: ${sizeWords(bytes)} more` : ""}.`;
-  return "Fan-made pictures. Of the official cards, only those a fan-made scenario or your deck uses.";
+  return "Fan-made pictures, plus the official cards a fan-made scenario or your deck uses.";
 }
 
 /** Why a campaign row has no Download, said in its size line; null while it has one (which.ts, `groupOffered`). A publisher with no set on in the Collection is the last case. */
@@ -60,7 +60,7 @@ export function needsSetOn(origin: string | null, which: Which, on: ReadonlySet<
 }
 
 // --- Storage (settings/web/storage-page.tsx) ---
-export const NOT_HERE_LINE = "Your games and decks are not here. Nothing on this page removes them. To back them up, go to Saves.";
+export const NOT_HERE_LINE = "Nothing on this page touches your games or decks. To back them up, go to Saves.";
 export const DECKS_NAME = "Deck cards";
 export const DECKS_NOTE = "Pictures of the cards in your decks";
 export const MUSIC_NAME = "Music";

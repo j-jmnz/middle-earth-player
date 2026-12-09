@@ -23,7 +23,7 @@ const MB = 1024 * 1024;
 
 describe("the picture words", () => {
   it("points the first-launch sheet at Settings, Storage", () => {
-    expect(ASK_SENTENCE).toBe("Card pictures stay on this device, so the app works with no network. You can change this in Settings, Storage.");
+    expect(ASK_SENTENCE).toBe("Card pictures are saved on this device so you can play offline. You can change this in Settings, Storage.");
     expect(ASK_QUESTION).toBe("How should they come?");
   });
 
@@ -60,7 +60,7 @@ describe("Which pictures", () => {
     expect(whichNote("both", names, 40 * MB)).toBe("Official pictures and those of A Long-extended Party: 40 MB more.");
     expect(whichNote("both", names, 0)).toBe("Official pictures and those of A Long-extended Party.");
     expect(whichNote("both", ["A", "B"], 0)).toBe("Official pictures and those of A and B.");
-    expect(whichNote("fan-made", names, 0)).toBe("Fan-made pictures. Of the official cards, only those a fan-made scenario or your deck uses.");
+    expect(whichNote("fan-made", names, 0)).toBe("Fan-made pictures, plus the official cards a fan-made scenario or your deck uses.");
   });
 
   it("offers Open Collection only when no set of the row's publisher is on", () => {

@@ -236,7 +236,7 @@ export default function Briefing() {
     >
       {completed ? (
         <BodyText tone="muted" className="mt-3" testID="briefing-replay">
-          You've already won this scenario. Playing it again won't give its reward twice.
+          {"You've already won this scenario. Playing it again won't give its reward twice."}
         </BodyText>
       ) : null}
 

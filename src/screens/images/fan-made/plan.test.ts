@@ -68,8 +68,8 @@ describe("the fan-made plan", () => {
   });
 
   it("says one phrase more when a download stopped after some pictures came", () => {
-    expect(failureLine("offline", false)).toBe("No connection to the site. Try again when you are online.");
-    expect(failureLine("offline", true)).toBe(`No connection to the site. Try again when you are online. ${PARTIAL_LINE}`);
-    expect(PARTIAL_LINE).toBe("Pictures that finished stay; the rest did not download.");
+    expect(failureLine("offline", false)).toBe("Can't reach the site. Try again when you're online.");
+    expect(failureLine("offline", true)).toBe(`Can't reach the site. Try again when you're online. ${PARTIAL_LINE}`);
+    expect(PARTIAL_LINE).toBe("The pictures that finished are kept.");
   });
 });
