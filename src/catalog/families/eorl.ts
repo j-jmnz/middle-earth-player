@@ -143,7 +143,7 @@ const FLAGS = [
   "morgahkDown",
   // On a card in play (the constant of Guided by Fate, 302051:A:2): its controller may shuffle a set-aside card with the encounter keyword into the top 5 cards of the encounter deck instead of the whole deck: the shuffle asks "top" or "deck" (eorl/fote.ts, askShuffleSide) and the amount is the number of cards (eorl/top-shuffle.ts, read by sidequests/encounter.ts).
   "shufflesIntoTop",
-  // The Gap of Rohan (docs/scenarios/oaths-of-the-rohirrim/the-gap-of-rohan.md). `progressToSnowbank`: on each copy of Snowbank, its constant (303088:A:1): progress that would be placed on a quest card or the active location goes on a copy in the staging area instead (eorl/gap/snowbank.ts).
+  // The Gap of Rohan (docs/scenarios/oaths-of-the-rohirrim/the-gap-of-rohan.md). `progressToSnowbank`: on each copy of Snowbank, its constant (303088:A:1): progress that would be placed on a quest card or the active location goes on a copy in the staging area (or the active copy) instead (eorl/gap/snowbank.ts).
   // `damageToSnowbank`: on Gálmód's Escort, its constant (303085:A:2): damage that would be dealt to it is dealt as progress to a copy of Snowbank in the staging area first (core/damage.ts, eorl/gap/snowbank.ts).
   "progressToSnowbank",
   "damageToSnowbank",

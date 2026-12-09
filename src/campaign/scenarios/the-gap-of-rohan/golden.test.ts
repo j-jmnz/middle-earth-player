@@ -94,7 +94,7 @@ describe("The Gap of Rohan golden", () => {
       // A stage reached in the middle of a round (quest resolution) applies its Frostbite from the next round: the Planning pass of the flip's own round shows the old stage's value, and the next round's the new stage's.
       // A character a card effect kept exhausted through the refresh phase (a shadow card of Stumble in the Snow) is no part of Frostbite: it counts from the round's first Resource state.
       for (const golden of ROHAN_GOLDENS.filter((one) => one.outcome === "won")) {
-        it(`${golden.name}: a stage reached in the middle of a round applies its Frostbite from the next round`, () => {
+        it(`${golden.name}: a stage reached in the middle of a round applies its Frostbite from the next round, not at the flip`, () => {
           const played = game(golden);
           const cards = world(golden).ctx.cards;
           const states = [played.kept, ...played.trail!];
@@ -110,9 +110,12 @@ describe("The Gap of Rohan golden", () => {
             return before.questStage !== after.questStage && before.round === after.round && after.phase !== "Resource" ? [index] : [];
           });
           expect(flips.length, golden.name).toBeGreaterThanOrEqual(2);
+          expect(played.stepsBy!.some((steps) => steps.some((step) => step.kind === "exhaust")), `${golden.name}: Frostbite writes exhaust steps`).toBe(true);
           for (const index of flips) {
             const before = index === 0 ? played.kept : played.trail![index - 1]!;
             const round = played.trail![index]!.round;
+            // The intent of the flip exhausts no character by Frostbite (a Snowbank's Quest Action may exhaust its hero as a cost): a Frostbite read at the flip would write exhaust steps in this very intent.
+            expect((played.stepsBy![index] ?? []).filter((step) => step.kind === "exhaust"), `${golden.name} round ${round} at the flip`).toEqual([]);
             for (let seat = 0; seat < golden.seatCount; seat += 1) {
               const own = taken(round, seat);
               expect(own.took, `${golden.name} round ${round} seat ${seat}`).toBe(Math.min(FROSTBITE[codeOf(before, before.questStage ?? "")] ?? 0, own.ready));
@@ -145,13 +148,18 @@ describe("The Gap of Rohan golden", () => {
           });
           expect(attack).toBeGreaterThan(0);
           const staged = stagedSnowbanks(played.trail![attack - 1]!);
+          // The attack's own intents: from the declaration to the next attack declared or declined, so a later attack's questions and damage never count for this one.
+          const next = played.intents.findIndex((intent, index) => index > attack && (intent.type === "DeclareAttackers" || intent.type === "DeclineAttack"));
+          const window = played.trail!.slice(attack, next < 0 ? undefined : next);
           // The questions follow the attack: each is a choice among Snowbank copies, answered by the policy with a copy of its own, until one copy or none is left to choose from.
-          const questions = played.trail!.slice(attack).filter(isSnowbankChoice);
-          expect(questions.length, golden.name).toBeGreaterThanOrEqual(1);
-          const after = played.trail!.slice(attack).find((state) => stagedSnowbanks(state) < staged);
-          expect(after, golden.name).toBeDefined();
-          const escort = cardOf(played.trail![attack - 1]!, ESCORT)!;
-          expect(cardOf(after!, ESCORT)?.damage ?? 0, golden.name).toBe(escort.damage ?? 0);
+          expect(window.filter(isSnowbankChoice).length, golden.name).toBeGreaterThanOrEqual(1);
+          expect(window.find((state) => stagedSnowbanks(state) < staged), golden.name).toBeDefined();
+          // The conversion: the damage became progress on the copies (their total rose by the points placed), and the Escort kept its damage.
+          const before = played.trail![attack - 1]!;
+          const progress = (state: ScenarioState) => Object.values(state.cards).filter((card) => card.code === SNOWBANK).reduce((sum, card) => sum + card.progress, 0);
+          const end = window.at(-1)!;
+          expect(progress(end), golden.name).toBeGreaterThan(progress(before));
+          expect(cardOf(end, ESCORT)?.damage ?? 0, golden.name).toBe(cardOf(before, ESCORT)?.damage ?? 0);
         });
       }
       // The real cards: the solo win with real cards plays at least 3 of them (the heroes' resources pay their costs).
