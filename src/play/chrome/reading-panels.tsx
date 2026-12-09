@@ -263,7 +263,7 @@ export function DialPanel({ title, lists, grid, pick, said, note, onRead, onClos
       <ScrollView className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
         {grid && onRead ? (
           <View className="pb-2">
-            <DialGridView grid={grid} onRead={onRead} pick={pick} />
+            <DialGridView grid={grid} onRead={onRead} pick={pick} legend={false} />
           </View>
         ) : null}
         {lists.map((list) => (
@@ -272,6 +272,17 @@ export function DialPanel({ title, lists, grid, pick, said, note, onRead, onClos
             <Text className="mt-0.5 text-body text-ink">{list.lines.length > 0 ? list.lines.join(", ") : "None"}</Text>
           </View>
         ))}
+        {/* The key stands after the lists, so a long legend never pushes where the players are below the fold (docs/design-system-table.md, The Glittering Caves' table pieces). */}
+        {grid && grid.legend.length > 0 ? (
+          <View testID="dial-grid-legend" className="py-2">
+            <Text className="font-display text-eyebrow uppercase text-inkLabel">Key</Text>
+            {grid.legend.map((line) => (
+              <Text key={line} className="mt-0.5 text-label text-inkMuted">
+                {line}
+              </Text>
+            ))}
+          </View>
+        ) : null}
         {note ? <Text className="mt-2 text-label text-inkMuted">{note}</Text> : null}
       </ScrollView>
     </View>

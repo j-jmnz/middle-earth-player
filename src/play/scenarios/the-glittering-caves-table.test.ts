@@ -9,7 +9,7 @@ import { atTravel, takeAction } from "../../../test/harness/caves/travel-kit.ts"
 
 import { cavesBeats } from "../readouts/eorl/caves-beats.ts";
 import { cavesDials, cavesGrid, cavesHands, helmDistance } from "../readouts/eorl/caves.ts";
-import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
+import { gridDialIds, scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { momentOf } from "../store/outcome.ts";
 
 const ID = "the-glittering-caves";
@@ -79,7 +79,9 @@ describe("the Caves Map (304142:A:1)", () => {
     const t = at({ caves: { at: [CROSSROADS], progress: { [FORK]: 3 }, damage: [DEAD_END], clues: { [TUNNEL]: "304119" }, horn: JEWELLED } });
     expect(cellOf(t, FORK)?.marks).toEqual([{ kind: "progress", text: "▲3" }]);
     expect(cellOf(t, DEAD_END)).toMatchObject({ searched: true, marks: [{ kind: "searched", text: "✕" }] });
-    expect(cellOf(t, DEAD_END)?.words).toContain("searched, with a damage token");
+    expect(cellOf(t, DEAD_END)?.words).toContain("damaged, with a damage token");
+    expect(cavesGrid(t.state, t.ctx, nameOf(t))?.legend.join(" ")).toContain("✕ a damaged cave");
+    expect(cavesGrid(t.state, t.ctx, nameOf(t))?.legend.join(" ")).not.toMatch(/searched/);
     expect(cellOf(t, TUNNEL)?.marks).toEqual([{ kind: "clue", text: "?" }]);
     expect(cellOf(t, JEWELLED)?.marks).toEqual([{ kind: "horn", text: "Horn" }]);
     expect(cellOf(t, FORK)?.searched).toBe(false);
@@ -105,9 +107,11 @@ describe("the panel's lists (304112:A:2, 304143:A:1)", () => {
 describe("the Moved mark (304118:A:2)", () => {
   it("marks the chip of each player who moved this round", () => {
     const t = at({ seats: 2, caves: { at: [FORK, FORK], movedThisRound: [1] } });
-    expect(cavesHands(t.state)).toEqual([{ seat: 1, label: "P2 · Moved", short: "Moved", note: "Player 2 has moved this round: the Forgotten Shades and some shadow cards read it." }]);
+    expect(cavesHands(t.state)).toEqual([{ seat: 1, label: "P2 · Moved", short: "P2 Moved", note: "Player 2 has moved this round: the Forgotten Shades and some shadow cards read it." }]);
     expect(seatMarks(t.state, t.ctx).find((mark) => mark.seat === 1)?.label).toBe("P2 · Moved");
     expect(cavesHands(at({ caves: {} }).state)).toEqual([]);
+    // Solo, the chip has no seat to name.
+    expect(cavesHands(at({ caves: { at: [FORK], movedThisRound: [0] } }).state)[0]?.short).toBe("Moved");
   });
 });
 
@@ -123,11 +127,20 @@ describe("the last move (alep.caves-movement, alep.search-this-cave)", () => {
     expect(beats(solo, solo.state, [lone])[0]?.lines).toEqual(["The player moves from Fork to Dead End"]);
   });
 
-  it("tells a search from the damage token, with the caves left", () => {
+  it("tells a damage token from the encounter deck as damage, with the caves left", () => {
     const t = at({ caves: { at: [FORK], damage: [TUNNEL] } });
     const id = idOf(t.state, DEAD_END);
     const after = { ...t.state, cards: { ...t.state.cards, [id]: { ...t.state.cards[id]!, damage: 1 } } };
-    expect(beats(t, after)).toEqual([{ rank: 7, title: "Cave searched", tone: "good", lines: ["Dead End takes a damage token. 10 undamaged caves left"] }]);
+    expect(beats(t, after)).toEqual([{ rank: 7, title: "Cave damaged", tone: "good", lines: ["Dead End takes a damage token. 10 undamaged caves left"] }]);
+  });
+
+  it("tells a search of a real Travel Action: the cave searched, its clue, the cave the corner names and the caves left", () => {
+    const start = atTravel({ caves: { at: ["304134"], progress: { "304134": 8 }, clues: { "304134": "304119" } } } as never);
+    const run = takeAction(start, "304134");
+    const lines = cavesBeats(start.run.state, run.state, cardName({ state: run.state, cards: start.made.cards } as never), run.steps).find((beat) => beat.title === "Cave searched")?.lines ?? [];
+    expect(lines[0]).toBe("Vast Cave is searched: its clue, Forgotten Shade, is revealed");
+    expect(lines.at(-1)).toMatch(/^\d+ undamaged caves? left$/);
+    expect(lines.some((line) => line.startsWith("Its corner names ") && line.endsWith(", which takes a damage token"))).toBe(true);
   });
 
   it("tells Helm's move and flip, the Horn found and two caves swapping places", () => {
@@ -136,7 +149,7 @@ describe("the last move (alep.caves-movement, alep.search-this-cave)", () => {
     const moved = { ...t.state, caves: { ...t.state.caves!, helm: idOf(t.state, CROSSROADS) } };
     expect(beats(t, moved)).toEqual([{ rank: 7, title: "Helm moves", tone: "bad", lines: ["Helm Hammerhand moves from Secret Passage to Crossroads"] }]);
     const flipped = { ...t.state, cards: { ...t.state.cards, [helm]: { ...t.state.cards[helm]!, face: "B" as const } } };
-    expect(beats(t, flipped)[0]).toEqual({ rank: 7, title: "Helm flips", tone: "bad", lines: ["Helm Hammerhand flips to his second side"] });
+    expect(beats(t, flipped)[0]).toEqual({ rank: 7, title: "Helm flips", tone: "bad", lines: ["Helm Hammerhand flips to his Engaged side"] });
     const horned = { ...t.state, caves: { ...t.state.caves!, horn: idOf(t.state, DEAD_END) } };
     expect(beats(t, horned)[0]?.lines[0]).toBe("Helm's Horn is attached facedown to Dead End. All players must be there before it is searched");
     const cells = [...t.state.caves!.cells];
@@ -151,5 +164,16 @@ describe("the last move (alep.caves-movement, alep.search-this-cave)", () => {
     const moment = momentOf(start.run.state, run.state, run.steps, { card: (id: string) => cardName({ state: run.state, cards: start.made.cards } as never)(id) });
     expect(moment?.lines.map((line) => line.text)).toContain("The player moves from Secret Passage to Fork");
     expect(moment?.title).toBeDefined();
+  });
+});
+
+describe("the grid ids of the dial panel (code-standards.md, Rendering the table and screens)", () => {
+  it("says which dial draws a grid, and keeps the answer for a game so a store change that leaves it the same works nothing out", () => {
+    const t = at();
+    const first = gridDialIds(t.state, t.ctx, nameOf(t));
+    expect([...first]).toEqual(["caves"]);
+    expect(gridDialIds(t.state, t.ctx, nameOf(t))).toBe(first);
+    const other = tableFromLayout("the-aldburg-plot", { stage: "301035", phase: "Quest" });
+    expect(gridDialIds(other.state, other.ctx, (code) => code).size).toBe(0);
   });
 });

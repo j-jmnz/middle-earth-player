@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
+import { memoOf, type StateMemo } from "../../rules/interpret/constant-records.ts";
 
 import { angmarDials, angmarHands } from "./angmar.ts";
 import { cairAndrosDials } from "./against-the-shadow/cair-andros.ts";
@@ -76,6 +77,14 @@ import { wastesDials, wastesHands } from "./wastes.ts";
 /** Every scenario dial the game holds now. */
 export function scenarioDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code: string) => string): readonly TableDial[] {
   return [...isengardDials(game, ctx, nameOf), ...dreamChaserNightmareDials(game, nameOf), ...marshesDials(game, ctx, nameOf), ...roadsDials(game, ctx, nameOf), ...lairDials(game, ctx, nameOf), ...companyDials(game, ctx, nameOf), ...siegeDials(game, ctx, nameOf), ...pelennorDials(game, ctx, nameOf), ...ungolDials(game, ctx, nameOf), ...blackGateDials(game, nameOf), ...mountDoomDials(game, nameOf), ...rhudaurCurrentDials(game, nameOf), ...angmarDials(game, ctx, nameOf), ...wastesDials(game, nameOf), ...ettenmoorsDials(game, nameOf), ...rhudaurDials(game, ctx, nameOf), ...dumDials(game, ctx, nameOf), ...realmDials(game, ctx, nameOf), ...pitDials(game), ...lakeTownDials(game, ctx, nameOf), ...erechDials(game, ctx, nameOf), ...forestDials(game, ctx), ...downsDials(game, ctx, nameOf), ...belegostDials(game, ctx, nameOf), ...ponyDials(game, nameOf), ...woodlandDials(game, nameOf), ...annuminasDials(game, ctx, nameOf), ...guldurDials(game, ctx, nameOf), ...khazadDials(game, ctx, nameOf), ...huntDials(game, ctx, nameOf), ...sackDials(game), ...riddleDials(game, ctx, nameOf), ...mountainDials(game, ctx, nameOf), ...armiesDials(game, ctx, nameOf), ...cairAndrosDials(game, ctx), ...druadanDials(game, ctx, nameOf), ...stewardsFearDials(game, ctx, nameOf), ...amonDinDials(game, ctx), ...osgiliathDials(game, ctx), ...bloodDials(game), ...valeDials(game), ...ringMakerDials(game, ctx, nameOf), ...crownDials(game, nameOf), ...celebrimborDials(game, ctx, nameOf), ...orcDials(game), ...trialDials(game, ctx, nameOf), ...heatDials(game), ...porosDials(game, ctx, nameOf), ...riverDials(game, nameOf), ...dorwinionDials(game, ctx, nameOf), ...templeDials(game, ctx, nameOf), ...wrathDials(game, ctx, nameOf), ...ulfastDials(game, ctx, nameOf), ...wainridersDials(game, ctx, nameOf), ...ashMountainsDials(game, ctx, nameOf), ...sorrowDials(game, ctx), ...nurnDials(game, ctx, nameOf), ...erelasDials(game, ctx, nameOf), ...beaconDials(game, ctx, nameOf), ...mountsDials(game, ctx, nameOf), ...aldburgDials(game, ctx, nameOf), ...steedsDials(game, ctx, nameOf), ...gapDials(game, ctx, nameOf), ...cavesDials(game, ctx, nameOf)];
+}
+
+// The ids of the dials that draw a grid, for a game and its context: a dial's grid depends on the game alone, so the answer is kept for as long as the game lives and a store change that leaves it the same object works nothing out.
+const GRID_IDS: StateMemo<ReadonlySet<string>> = new WeakMap();
+
+/** The ids of the dials whose panel draws a grid (the Caves Map); read once for each game (code-standards.md, Rendering the table and screens). */
+export function gridDialIds(game: ScenarioState, ctx: ReduceContext, nameOf: (code: string) => string): ReadonlySet<string> {
+  return memoOf(GRID_IDS, game, ctx, () => new Set(scenarioDials(game, ctx, nameOf).flatMap((dial) => (dial.grid ? [dial.id] : []))));
 }
 
 /** The dials for the top bar: the same list while no dial's words or number changed, so the bar re-renders only when a token, a hit point or a card moves. */

@@ -25,7 +25,7 @@ import { setAsideFromKey, setAsideKey } from "../store/set-aside.ts";
 import { adjustWords, threatSourcesOf } from "../readouts/threat-sources.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { seatDialLimit } from "../readouts/threat-level.ts";
-import { scenarioDials } from "../readouts/scenario-dials.ts";
+import { gridDialIds, scenarioDials } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { useGridPick } from "./grid-pick.ts";
 import { DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
@@ -257,7 +257,7 @@ export function TableLayers({
   const held = useHeld(reading);
   // A dial panel that draws a grid (the Caves Map) is wider than the reading frame, so its tiles hold a cave's name on a line or two (dial-grid.tsx).
   const heldDial = held?.kind === "dial" ? held.id : null;
-  const gridDial = useStore(store, (state) => heldDial != null && scenarioDials(state.game, ctx, nameOf).some((one) => one.id === heldDial && one.grid != null));
+  const gridDial = useStore(store, (state) => heldDial != null && gridDialIds(state.game, ctx, nameOf).has(heldDial));
   const settingsOpen = held?.kind === "settings";
   const pausesOpen = held?.kind === "pauses";
 

@@ -32,8 +32,8 @@ export type OptionMark = { icon: IconName; value: number; danger: boolean };
 export type SheetOption = { id: string; label: string; code: string | null; detail?: string; stats?: readonly SheetStat[]; mark?: OptionMark; place?: PlaceMark };
 
 // `caution`: what confirming this option costs that the player may not expect (a hero destroyed and the game lost). The
-// confirm then arms on its first tap and the line above it says this (docs/design-system-table.md, Two taps).
-export type PickOption = SheetOption & ({ intent: PlayerIntent } | { next: Sheet }) & { caution?: string };
+// confirm then arms on its first tap and the line above it says this (docs/design-system-table.md, Two taps). `confirm`: the primary's word while this option is the one picked ("Pass" over "Swap").
+export type PickOption = SheetOption & ({ intent: PlayerIntent } | { next: Sheet }) & { caution?: string; confirm?: string };
 
 // An option the rules do not allow now, shown with the reducer's reason so the player sees why it is missing.
 export type Unavailable = { id: string; label: string; code: string | null; reason: string };

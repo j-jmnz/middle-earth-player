@@ -44,6 +44,7 @@ import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState, TableStor
 import type { LayoutOptions } from "../layout/layout.ts";
 import type { ReaderSeed, TableHighlight } from "../canvas/table-canvas-types.ts";
 import type { DockExtra } from "./dock/buttons.tsx";
+import { cavesLead } from "../words/scenarios/glittering-caves/lead.ts";
 import { commitLimitWords, dropOnto, keptAside, openedChoice } from "./commit-limit.ts";
 import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
 
@@ -439,7 +440,7 @@ export function useTableChoice({
     picked: pickedWords(sheet, choice, names),
     unavailable: sheet.kind === "pick" ? (sheet.unavailable ?? []) : [],
     refusedRows: limit?.refused ?? NONE,
-    limitLine: limit?.note ?? null,
+    limitLine: limit?.note ?? cavesLead(game, sheet),
     readout,
     highlight,
     raised,

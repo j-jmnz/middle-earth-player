@@ -14,6 +14,7 @@ import { UNDEFENDED_GUIDE } from "../words/scenarios/against-the-shadow/cair-and
 import { beforeCombatNote, combatStartDecision } from "../readouts/against-the-shadow/blood.ts";
 import { pointNote, pointTitle } from "./rail.ts";
 import type { QuestStat } from "./quest-stat.ts";
+import { travelActionsGuide } from "../words/scenarios/glittering-caves/arrival.ts";
 
 export type ReferenceStep = { id: string; titles: readonly string[]; decision: string; current: boolean; windows: readonly { id: string; title: string; note: string }[] };
 export type ReferencePhase = { phase: string; steps: readonly ReferenceStep[] };
@@ -128,10 +129,11 @@ const ASKS: Readonly<Record<string, string>> = { "2.P": "pass", "3.2": "pass", "
 
 /**
  * The first-game guide's line for the moment (table-settings.ts, guide): the step's decision the first two times it comes up,
- * and what an action window is for. Null when the moment has no line. `key` counts how often it was shown.
+ * and what an action window is for (`caveActions`: the cave Actions a Glittering Caves Travel window offers). Null when the moment has no line. `key` counts how often it was shown.
  */
-export function guideLine(game: ScenarioState, window: boolean, stat?: QuestStat): { key: string; text: string } | null {
-  if (window) return { key: "window", text: "An action window: play an event or use an Action now, or pass and the game moves on." };
+export function guideLine(game: ScenarioState, window: boolean, stat?: QuestStat, caveActions = 0): { key: string; text: string } | null {
+  // The Glittering Caves' Travel window names the cave moves and searches that wait behind Actions, with their count.
+  if (window) return { key: "window", text: caveActions > 0 ? travelActionsGuide(caveActions) : "An action window: play an event or use an Action now, or pass and the game moves on." };
   const step = stepOf(game);
   const decision = step ? decisionOf(step, stat, game) : undefined;
   if (!step || !decision || game.window?.kind == null || ASKS[step] !== game.window.kind) return null;

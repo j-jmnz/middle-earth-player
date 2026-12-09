@@ -11,6 +11,7 @@ import type { AskedWords } from "../../asks.ts";
 import type { ChoiceNames } from "../../choice.ts";
 import { plural } from "../../list.ts";
 import { seatSays } from "../../seat.ts";
+import { arrivalLine, arrivalThreat, eliminationCaution, stepsFrom } from "./arrival.ts";
 
 /** Where a cave lies in the grid of 4 columns and 3 rows: "row 2, column 3". */
 export function placeOf(game: ScenarioState, id: string): string {
@@ -27,16 +28,17 @@ export function tokensOn(game: ScenarioState, id: string): string {
 }
 
 const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-const rowOf = (label: string, detail: string | null): { label: string; detail: string | null } => ({ label, detail });
+type Row = { label: string; detail: string | null; confirm?: string };
+const rowOf = (label: string, detail: string | null, confirm?: string): Row => ({ label, detail, ...(confirm ? { confirm } : {}) });
 
-// What a cave holds, as a row's second line: the tokens on it, its progress and its damage.
+// What a cave holds, as a row's second line: the tokens on it and its progress, then "Damaged." for a cave with a damage token (the one word the map, the legend and the banner use).
 function holds(game: ScenarioState, id: string): string {
   const card = game.cards[id];
-  const parts = [tokensOn(game, id), (card?.progress ?? 0) > 0 ? `${card?.progress} progress` : "", (card?.damage ?? 0) > 0 ? "a damage token" : ""].filter((part) => part !== "");
-  return parts.length > 0 ? `Holds ${parts.join(", ")}.` : "";
+  const parts = [tokensOn(game, id), (card?.progress ?? 0) > 0 ? `${card?.progress} progress` : ""].filter((part) => part !== "");
+  return [parts.length > 0 ? `Holds ${parts.join(", ")}.` : "", (card?.damage ?? 0) > 0 ? "Damaged." : ""].filter((part) => part !== "").join(" ");
 }
 
-function caveRows(game: ScenarioState, options: readonly string[], names: ChoiceNames, more: (id: string) => string): Record<string, { label: string; detail: string | null }> {
+function caveRows(game: ScenarioState, options: readonly string[], names: ChoiceNames, more: (id: string) => string): Record<string, Row> {
   return Object.fromEntries(options.map((id) => [id, rowOf(`${names.card(id)}, ${placeOf(game, id)}`, [more(id), holds(game, id)].filter((part) => part !== "").join(" ") || null)]));
 }
 
@@ -44,28 +46,45 @@ function caveRows(game: ScenarioState, options: readonly string[], names: Choice
 function swapAsk(game: ScenarioState, options: readonly string[], names: ChoiceNames): AskedWords {
   const says = seatSays(game);
   const made = game.caves?.setup?.swaps ?? 0;
-  const rows: Record<string, { label: string; detail: string | null }> = {};
+  const rows: Record<string, Row> = {};
   for (const id of options) {
     const [kind, first = "", second = ""] = id.split(":");
     // The pair is told in grid order, left to right and top to bottom.
     const [a, b] = (game.caves?.cells.indexOf(first) ?? 0) <= (game.caves?.cells.indexOf(second) ?? 0) ? [first, second] : [second, first];
-    rows[id] = kind === "swap" ? rowOf(`Swap ${names.card(a)} and ${names.card(b)}`, `${names.card(a)} (${placeOf(game, a)}) and ${names.card(b)} (${placeOf(game, b)}) trade places.`) : rowOf("Pass: keep the caves as they are", "The swaps stop when every player passes in a row.");
+    rows[id] = kind === "swap" ? rowOf(`Swap ${names.card(a)} and ${names.card(b)}`, `${names.card(a)} (${placeOf(game, a)}) and ${names.card(b)} (${placeOf(game, b)}) trade places.`) : rowOf("Pass: keep the caves as they are", "The swaps stop when every player passes in a row.", "Pass");
   }
   const left = MAX_SWAPS - made;
-  return { verb: "Swap", prompt: says.say(`choose two adjacent caves to swap, or pass. ${made} of ${MAX_SWAPS} swaps are made; ${plural(left, "swap")} left.`), ...says.owned, bare: true, rows };
+  // The why: every cave must join the top left cave by paths, or the Setup raises each player's threat and deals again (alep.caves-map-setup). Pass is the first row, and its button says Pass.
+  const prompt = `choose two caves next to each other to swap, or pass. Every cave must join the top left cave by paths, or each player raises their threat by 1 and the caves are dealt again. ${plural(left, "swap")} left.`;
+  return { verb: "Swap", prompt: says.say(prompt), ...says.owned, bare: true, first: "pass", rows };
 }
 
-// The cave a token moves to: how far it may go, and what each cave holds.
+// The cave a token moves to: how far it may go, what a move there brings and what each cave holds. A move that raises the threat to the elimination level arms the confirm.
 function moveAsk(game: ScenarioState, options: readonly string[], names: ChoiceNames, to: string): AskedWords {
   const says = seatSays(game);
   const here = caveOfSeat(game, says.seat);
   const from = here ? names.card(here) : "your cave";
-  const reach = to === "connected" ? `a cave connected to ${from}` : to === "adjacent" ? `a cave next to ${from}` : `a cave up to 2 adjacent caves away from ${from}`;
+  const reach = to === "connected" ? `a cave connected to ${from}` : to === "adjacent" ? `a cave next to ${from}` : `a cave up to 2 caves away from ${from}`;
   const detail = (id: string): string => {
     const steps = game.caves && here ? distance(game.caves, here, id) : null;
-    return to === "connected" ? `Connected to ${from} by a path.` : steps != null ? `${capital(plural(steps, "step"))} from ${from}.` : "";
+    return [to === "connected" || steps == null ? "" : stepsFrom(steps, from), arrivalLine(game, id)].filter((part) => part !== "").join(" ");
   };
-  return { verb: "Move", prompt: says.say(`choose ${reach} to move your token to.`), ...says.owned, rows: caveRows(game, options, names, detail) };
+  const cautions = Object.fromEntries(options.flatMap((id) => {
+    const caution = eliminationCaution(game, says.seat, arrivalThreat(game, id));
+    return caution ? [[id, caution]] : [];
+  }));
+  return { verb: "Move", title: "Move your token", prompt: says.say(`choose ${reach} to move your token to.`), ...says.owned, ...(Object.keys(cautions).length > 0 ? { cautions } : {}), rows: caveRows(game, options, names, detail) };
+}
+
+// How far a cave is from the nearest living player's token, in steps; null with no token on the map.
+function awayFromPlayers(game: ScenarioState, id: string): { steps: number; seat: number } | null {
+  const caves = game.caves;
+  const found = livingSeats(game).flatMap((seat) => {
+    const at = caves?.at[seat];
+    const steps = caves && at ? distance(caves, id, at) : null;
+    return steps == null ? [] : [{ steps, seat }];
+  });
+  return found.sort((a, b) => a.steps - b.steps)[0] ?? null;
 }
 
 // A cave that takes progress: Wonders of Aglarond's 4, or the stage's split, one point at a time.
@@ -119,7 +138,7 @@ export function cavesAsk(instruction: Instruction, options: readonly string[], g
       return { verb: "Discard", prompt: says.say(`${card}: choose 1 attachment on ${host ? names.card(host) : "a character you control"} to discard. Each character you control with an attachment loses 1.`), ...says.owned };
     }
     case "AttachToCave":
-      return { verb: "Attach", prompt: `${card}: choose a cave to attach it to, faceup. A player at that cave may discard it to swap the cave with an adjacent cave.`, rows: caveRows(game, options, names, () => "") };
+      return { verb: "Attach", prompt: `${card}: choose a cave to attach it to, faceup. A player at that cave may discard it to swap the cave with a cave next to it.`, rows: caveRows(game, options, names, () => "") };
     case "SwapCaves": {
       const host = source ? game.cards[source]?.host : null;
       return { verb: "Swap", prompt: says.say(`${card}: choose a cave next to ${host ? names.card(host) : "the attached cave"} to swap places with it. Tokens, progress, damage and attachments go with their caves.`), ...says.owned, rows: caveRows(game, options, names, () => "") };
@@ -134,7 +153,15 @@ export function cavesAsk(instruction: Instruction, options: readonly string[], g
         const labels = Object.fromEntries(options.map((id) => [id, `Player ${Number(id.slice(5)) + 1}`]));
         return { verb: "Choose", prompt: "Several players are at Helm Hammerhand's cave. Choose the one that counts: Helm moves to the cave of the next player after that player.", labels };
       }
-      return { verb: "Move", prompt: "Helm Hammerhand moves 1 adjacent cave toward the nearest player. Several caves are equally near: choose the one he moves to.", rows: caveRows(game, options, names, () => "") };
+      // Helm's move is the engine's, not the player's: the title and the button say so, and each row says how far its cave is from the nearest player.
+      const rows = Object.fromEntries(
+        options.map((id) => {
+          const near = awayFromPlayers(game, id);
+          const far = near ? `${capital(plural(near.steps, "step"))} from ${game.seatCount > 1 ? `Player ${near.seat + 1}` : "the player"}.` : "";
+          return [id, rowOf(`Helm to ${names.card(id)}, ${placeOf(game, id)}`, [far, holds(game, id)].filter((part) => part !== "").join(" ") || null)];
+        }),
+      );
+      return { verb: "Move Helm", title: "Move Helm", prompt: "Helm Hammerhand moves 1 cave toward the nearest player. Caves tie: choose his cave.", rows };
     }
     default:
       return null;

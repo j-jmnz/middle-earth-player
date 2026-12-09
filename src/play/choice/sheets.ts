@@ -57,11 +57,12 @@ import { eyesStat, fortitudeCommitCheck, fortitudeCommitNote, fortitudeCountNote
 import { escapeCommitNote, escapeCountNote, escapePassCaution, escapeStat } from "./escape-notes.ts";
 import { escapeNoneCaution } from "../words/scenarios/escape.ts";
 import { sailingSheet, shipRow } from "./sea-sheets.ts";
+import { caveActionLabel, searchCaution } from "../words/scenarios/glittering-caves/arrival.ts";
 import { asksCollection, collectionLabel, collectionOrder } from "./collection-sheets.ts";
 import { chooseEnemyNote, hideCommitNote, hideNoneCaution, hideNumbers, lookNote, optionalEngageNote } from "./sheet-notes.ts";
 import { orcsLabel } from "./orcs-label.ts";
 import { gainedSentence } from "./gained-line.ts";
-import { captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel } from "./sheet-parts.ts";
+import { firstOf, captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel } from "./sheet-parts.ts";
 import { lootLabel } from "../readouts/eorl/loot-rows.ts";
 import { sackStat } from "./sack-rows.ts";
 import { nightActionNote } from "../words/scenarios/night.ts";
@@ -99,11 +100,11 @@ export function triggerOptions(game: ScenarioState, ctx: ReduceContext, legal: r
     const effect = effectById(ctx, intent.effectId);
     const card = game.cards[intent.cardId];
     if (!effect || !card) continue;
-    const caution = framsburgActionCaution(game, effect) ?? cancelOfferCaution(game, effect);
+    const caution = framsburgActionCaution(game, effect) ?? cancelOfferCaution(game, effect) ?? searchCaution(game, intent.cardId);
     const capture = captureRow(game, ctx, names.card, intent.cardId);
     options.push({
       id: `${intent.cardId}|${intent.effectId}`,
-      label: capture?.label ?? triggerLabel(game, names, intent.cardId),
+      label: capture?.label ?? caveActionLabel(game, intent.cardId, names.card) ?? triggerLabel(game, names, intent.cardId),
       code: pictureKey(card),
       effectId: intent.effectId,
       cardId: intent.cardId,
@@ -350,7 +351,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         verb: asked.verb,
         // Which Ringwraith copy goes in: the primary says the action alone, so the pill does not wrap on a long zone name.
         ...(outOfPlay ? { confirm: asked.verb } : {}),
-        options: (collection ? collectionOrder(game, ctx, window.options) : window.options).filter((id) => !(stopsDefenders && id === DONE)).map((id): PickOption => {
+        options: (collection ? collectionOrder(game, ctx, window.options) : firstOf(window.options, asked.first)).filter((id) => !(stopsDefenders && id === DONE)).map((id): PickOption => {
           const card = option(game, names, id);
           // The Willpower each character the players may remove from the quest adds up (11075:A:1), as the commit sheet shows it.
           const willpower = wait?.kind === "target" && wait.item.instruction.verb === "RemoveWillpowerFromQuest" ? statOf(game, ctx, id, "willpower") : [];
@@ -374,7 +375,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
           const label = asked.rows?.[id]?.label ?? (game.cards[id] ? undefined : asked.labels?.[id]) ?? fire?.label ?? sea ?? ship?.label ?? crown?.label ?? captiveLabel(game, ctx, names, id, window.options) ?? stagedAllyLabel(game, ctx, names, id, window.options) ?? lootLabel(game, names, id) ?? seatedLabel(game, ctx, names, id, window.options) ?? orcsLabel(game, names, id, window.options) ?? tiedLabel(game, ctx, names, id, window.options) ?? (collection ? collectionLabel(game, ctx, id, window.options, names) : outOfPlay || zoned ? outOfPlayLabel(game, id, words, game.cards[id] ? ownerTag(game, game.cards[id], window.options) : null) : plainLabel);
           // Another defender's pooled damage (Stand Together, families/defense/defenders.ts).
           const pooled = data?.effectId === DEFENDERS_FRAME ? extraDefender(game, ctx, id) : null;
-          return { ...card, label, ...(asked.rows?.[id]?.detail ? { detail: asked.rows[id].detail } : {}), ...(wait?.kind === "target" && (isTreasureDraw(wait.item.instruction) || isBoonCode(wait.item.instruction, id)) ? { code: id } : {}), ...statsOf(game, ctx, id, asked.rowStats, willpower, eyes, tied), ...(pooled ?? {}), ...(fire ? { mark: fire.mark } : {}), ...(rowCaution ? { caution: rowCaution } : {}), intent: { type: "Choose", optionId: id } };
+          return { ...card, label, ...(asked.rows?.[id]?.detail ? { detail: asked.rows[id].detail } : {}), ...(asked.rows?.[id]?.confirm ? { confirm: asked.rows[id].confirm } : {}), ...(wait?.kind === "target" && (isTreasureDraw(wait.item.instruction) || isBoonCode(wait.item.instruction, id)) ? { code: id } : {}), ...statsOf(game, ctx, id, asked.rowStats, willpower, eyes, tied), ...(pooled ?? {}), ...(fire ? { mark: fire.mark } : {}), ...(rowCaution ? { caution: rowCaution } : {}), intent: { type: "Choose", optionId: id } };
         }),
       };
     }

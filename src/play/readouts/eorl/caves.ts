@@ -91,7 +91,7 @@ function cellOfCave(game: ScenarioState, ctx: ReduceContext, nameOf: (code: stri
   const searched = (card?.damage ?? 0) > 0;
   if (searched) {
     marks.push({ kind: "searched", text: "✕" });
-    parts.push("searched, with a damage token");
+    parts.push("damaged, with a damage token");
   }
   const clues = cardsUnder(game, id).length;
   if (clues > 0) {
@@ -114,7 +114,7 @@ function cellOfCave(game: ScenarioState, ctx: ReduceContext, nameOf: (code: stri
 const LEGEND: readonly string[] = [
   "A numbered disc is a player's token: filled until that player moves, then an outline.",
   "Helm is Helm Hammerhand's token, with his side: Stalking or Engaged.",
-  "▲ is progress, ✕ a searched cave, ? a clue under the cave, ≋ Twisting Paths.",
+  "▲ is progress, ✕ a damaged cave, ? a clue under the cave, ≋ Twisting Paths.",
   "A solid bridge between two caves is a path that connects them; a hollow notch on a border is a path that leads nowhere.",
 ];
 
@@ -187,6 +187,6 @@ export function cavesDials(game: ScenarioState, ctx: ReduceContext, nameOf: (cod
 export function cavesHands(game: ScenarioState): readonly HandMark[] {
   if (!live(game)) return [];
   return livingSeats(game).flatMap((seat): HandMark[] =>
-    movedSeat(game, seat) ? [{ seat, label: game.seatCount > 1 ? `P${seat + 1} · ${MOVED_LABEL}` : `Threat · ${MOVED_LABEL}`, short: MOVED_LABEL, note: `${whoWords(game, seat)} has moved this round: the Forgotten Shades and some shadow cards read it.` }] : [],
+    movedSeat(game, seat) ? [{ seat, label: game.seatCount > 1 ? `P${seat + 1} · ${MOVED_LABEL}` : `Threat · ${MOVED_LABEL}`, short: game.seatCount > 1 ? `P${seat + 1} ${MOVED_LABEL}` : MOVED_LABEL, note: `${whoWords(game, seat)} has moved this round: the Forgotten Shades and some shadow cards read it.` }] : [],
   );
 }
