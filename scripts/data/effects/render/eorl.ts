@@ -1,7 +1,7 @@
 // The eorl family's pieces (src/catalog/families/eorl.ts, Ambush at Erelas): templates for the loot pile verbs and the samples read-fields.test.ts checks them with, and the words for a loot amount and a loot pile pick.
 import { cardRef } from "./amounts.ts";
 import { str, type Obj } from "./kit.ts";
-import { amt, type Samples, type Templates } from "./family-kit.ts";
+import { amt, pck, type Samples, type Templates } from "./family-kit.ts";
 
 const MEASURE: Readonly<Record<string, string>> = {
   count: "the number of cards",
@@ -18,6 +18,8 @@ export function lootAmountText(expr: Obj): string {
   const only = read.staging === true ? ", counted only while that card is in the staging area (0 otherwise)" : "";
   return `${MEASURE[str(read.measure)] ?? str(read.measure)}${kind === "" ? "" : ` (only the${kind} cards)`} in the loot pile of ${cardRef(read.of)}${only}`;
 }
+
+const isObjOf = (value: unknown): Obj => (typeof value === "object" && value !== null ? (value as Obj) : {});
 
 const HOLDER: Readonly<Record<string, string>> = { any: "of any enemy or objective", self: "of this card", subject: "of the card the event is about", host: "of this card's host", attacker: "of the attacking enemy" };
 
@@ -53,6 +55,11 @@ export function steedsPickNotes(pick: Obj): { hasSteeds: string | null; awaitsSt
 export const EORL_TEMPLATES: Templates = {
   CannotEnterPlay: () => ({ text: "this card cannot enter play: it cannot be played from any place, and no effect can put it into play (it stays in a hand, a deck, a discard pile or out of the game)", read: [] }),
   LimitHandPlays: (i) => ({ text: `the player who controls this card (no other player) cannot play ${(Array.isArray(i.cardTypes) ? i.cardTypes : []).map(str).join(" or ")} cards from their hand while the hand holds more than ${str(i.max)} cards, the card being played counted; a card put into play by an effect, or played from the discard pile, is not barred`, read: ["cardTypes", "max"] }),
+  TurnShadowFaceup: (i) => ({ text: `${i.which === "last" ? "the shadow card dealt last to" : "the first facedown shadow card dealt to"} ${cardRef(i.target)} is turned faceup; it stays dealt to the enemy and its shadow effect resolves only when that enemy attacks (nothing happens when there is none facedown to turn)`, read: ["target", "which"] }),
+  LeaveGuard: () => ({ text: "this attachment stops hanging on the encounter card that guards it and stays out of play; nothing is announced, so its owner is not asked to put it into play when that card leaves (the instructions after it put it into play)", read: [] }),
+  AttachFromCollection: (i) => ({ text: `the acting player searches their collection (every deck-legal player attachment of the card table, the ones the deck holds copies of included: no boon, treasure or encounter card) for ${typeof i.trait === "string" ? `a ${i.trait} ` : "an "}attachment with a printed cost of ${str(i.cost)} that this hero may take (a unique one not already in play; one that fits is chosen from a list of the others) and attaches it to this hero; nothing when none fits`, read: ["trait", "cost"] }),
+  Guarded: (i) => ({ text: `the Guarded keyword: when this attachment is played or put into play, encounter cards are discarded from the top of the deck until a ${(Array.isArray(i.types) ? i.types : []).map(str).join(" or ")} is discarded; that card is added to the staging area and guards this attachment, out of play, until the guard leaves play; then its owner puts it into play (an empty encounter deck is refilled by shuffling the encounter discard pile, and the discarding goes on; with no such card in the deck or the discard pile the attachment enters play at once)`, read: ["types"] }),
+  ExhaustToReduce: (i, ctx) => ({ text: `as part of the cost of playing this card, its player may exhaust any number of ${pck({ ...(isObjOf(i.pick)), control: "you" }, ctx)}, each lowering the cost by 1 (the cost not paid with resources is paid so)`, read: ["pick"] }),
   ShiftInDiscard: (i) => ({ text: `this card moves ${Number(i.steps) > 0 ? "up" : "down"} ${Math.abs(Number(i.steps))} card(s) in its owner's discard pile, past the cards between (the top is the last card put there); nothing moves when the place is beyond the top or the bottom`, read: ["steps"] }),
   PlayFromDiscard: (i) => ({ text: `this card may be played from its owner's discard pile${i.only === true ? ", and from nowhere else" : ""}${i.oncePerRound === true ? ", once each round for each copy (a play from the hand is not counted)" : ""}`, read: ["only", "oncePerRound"] }),
   ExhaustCharacters: (i, ctx) => ({ text: `the acting player exhausts ${amt(i.amount, ctx)} ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)${typeof i.amount === "object" && i.amount != null && (i.amount as Obj).frostbite === true ? ". Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included" : ""}`, read: ["amount"] }),
@@ -110,6 +117,11 @@ export const EORL_TEMPLATES: Templates = {
 export const EORL_SAMPLES: Samples = {
   CannotEnterPlay: [{ verb: "CannotEnterPlay" }],
   LimitHandPlays: [{ verb: "LimitHandPlays", cardTypes: ["ally", "attachment"], max: 2 }],
+  TurnShadowFaceup: [{ verb: "TurnShadowFaceup", target: "picked" }, { verb: "TurnShadowFaceup", target: "picked", which: "last" }],
+  LeaveGuard: [{ verb: "LeaveGuard" }],
+  AttachFromCollection: [{ verb: "AttachFromCollection", trait: "Title", cost: 1 }],
+  Guarded: [{ verb: "Guarded", types: ["location"] }, { verb: "Guarded", types: ["enemy", "location"] }],
+  ExhaustToReduce: [{ verb: "ExhaustToReduce", pick: { type: "attachment", control: "you", trait: "Title", state: "ready" } }],
   ShiftInDiscard: [{ verb: "ShiftInDiscard", steps: 1 }, { verb: "ShiftInDiscard", steps: -2 }],
   PlayFromDiscard: [{ verb: "PlayFromDiscard" }, { verb: "PlayFromDiscard", only: true }, { verb: "PlayFromDiscard", oncePerRound: true }],
   MoveSteeds: [{ verb: "MoveSteeds", from: "wild", to: "captured" }, { verb: "MoveSteeds", from: "bank", to: "wild", amount: { players: true, times: 3, plus: 1 } }, { verb: "MoveSteeds", from: "wild", to: "eachEnemy" }, { verb: "MoveSteeds", from: "activeLocation", to: "self", all: true }, { verb: "MoveSteeds", from: "wild", to: "subject", entering: true }],

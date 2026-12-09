@@ -10,7 +10,7 @@ const SPHERE_WORDS: Readonly<Record<string, string>> = { leadership: "Leadership
 
 /** Whether a pick asks for a card of the collection (a hero, the ally Widfast searches for, the attachment Without My Hat searches for). */
 export function asksCollection(instruction: Instruction | undefined): boolean {
-  return instruction?.verb === "TakeHeroFromCollection" || instruction?.verb === "SwapHero" || instruction?.verb === "TakeAllyFromCollection" || instruction?.verb === "TakeAttachmentFromCollection";
+  return instruction?.verb === "TakeHeroFromCollection" || instruction?.verb === "SwapHero" || instruction?.verb === "TakeAllyFromCollection" || instruction?.verb === "TakeAttachmentFromCollection" || instruction?.verb === "AttachFromCollection";
 }
 
 /** The options of a collection pick by name, ties kept in the engine's order. */

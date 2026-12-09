@@ -74,9 +74,9 @@ describe("Hunting Dogs and Beorning Pony (305148:A:2, 305149:A:1)", () => {
   });
 });
 
-describe("Attach to a hero (302043:A:2, 302051:A:1, 303078:A:2, 306187:A:2)", () => {
+describe("Attach to a hero (302043:A:2, 302051:A:1, 303078:A:2)", () => {
   // "Attach to a hero.": only Thengel is offered, not the ally. Without the record the attachment may go on any character.
-  for (const [line, code, name] of [["302043:A:2", BOX, "Box of Earth"], ["302051:A:1", FATE, "Guided by Fate"], ["303078:A:2", PINT, "Pint"], ["306187:A:2", ELENDILMIR, "Elendilmir"]] as const) {
+  for (const [line, code, name] of [["302043:A:2", BOX, "Box of Earth"], ["302051:A:1", FATE, "Guided by Fate"], ["303078:A:2", PINT, "Pint"]] as const) {
     lineSpec(line, `${name}: attach to a hero`, (effects) => {
       const { tab, hosts: offer } = offered(effects, code);
       expect(offer).toEqual([idsOf(tab, THENGEL)]);

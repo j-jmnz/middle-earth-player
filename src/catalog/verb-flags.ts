@@ -14,7 +14,7 @@ export type SetupRuns = "top" | "inForEachPlayer" | "inEach" | "inChoose";
 // - "treasure": it draws from the treasures of the catalog, so every treasure card is loaded (Ered Mithrin, emce.treasure).
 // - "event": it chooses an event card of the collection, so every deck-legal event is loaded (The Hunt for the Dreadnaught's Silent Mist).
 // - "ally": it chooses an ally of the collection with the Trait its `trait` names, so every deck-legal ally with that Trait is loaded (Widfast, 301002:A:1).
-// - "attachment": it chooses an attachment of the collection, so every deck-legal attachment is loaded (Without My Hat, 305154:A:2).
+// - "attachment": it chooses an attachment of the collection, with the Trait its `trait` names or, with none, any, so every deck-legal attachment (with that Trait) is loaded (Without My Hat, 305154:A:2; Aragorn's Title, 306183:A:2).
 export type CollectionUse = "hero" | "card" | "treasure" | "event" | "ally" | "attachment";
 
 // Which of a campaign card's Setup verbs the scenario's start handles itself (src/campaign/start.ts):

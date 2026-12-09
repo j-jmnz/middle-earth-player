@@ -373,6 +373,8 @@ export const effectSchema = z.strictObject({
   fromDiscard: z.literal(true).optional(),
   // This Forced effect, or Response (windows/responses.ts; Shores of Anduin, 302055:A:2), of a card works from the victory display and only there ("While Louis is in the victory display, each Troll enemy gains: Forced: ...", 900504:A:2; rr.in-play-and-out-of-play: an ability that refers to the out-of-play area it works from).
   fromVictory: z.literal(true).optional(),
+  // This Action of a Guarded attachment is used while the attachment waits, out of play, on the encounter card that guards it ("Action: Exhaust Aragorn to discard the location guarding Elendilmir", 306187:A:4; wor.guarded-x): any player may use it, and only from there.
+  fromGuard: z.literal(true).optional(),
   // A "revealed" event is heard only when the encounter deck itself revealed the card (staging, a surge, the top card;
   // rr.staging), not when a player searched for it and revealed it ("as it is revealed by the encounter deck", 01006:A:1).
   byEncounterDeck: z.literal(true).optional(),

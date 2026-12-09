@@ -98,6 +98,7 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["isHost"], pick.isHost === true ? "that this card is attached to" : null);
   note(["hasShadow"], pick.hasShadow === true ? "with a shadow card" : null);
   note(["facedownShadow"], pick.facedownShadow === true ? "holding a facedown shadow card" : null);
+  note(["shadowReach"], pick.shadowReach === true ? "including one immune to player card effects (the effect works on its shadow card, not on the enemy)" : null);
   note(["nextToSource"], pick.nextToSource === true ? "lying right above or below this card in its owner's discard pile" : null);
   note(["atCave"], pick.atCave === true ? "of a player whose token is on this cave (or on the cave this card is attached to)" : null);
   note(["looked"], pick.looked === true ? "among the cards this effect looked at or discarded" : null);
@@ -140,6 +141,13 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["ownedByActor"], pick.ownedByActor === true ? "that the acting player owns" : null);
   note(["unattached"], pick.unattached === true ? "with nothing attached to it, no attachment of any kind and no captive" : null);
   note(["costAboveDiscardedThreat"], pick.costAboveDiscardedThreat === true ? "with a printed cost greater than the printed Threat (0 with none) of the card last discarded from the encounter deck" : null);
+  note(["minTraits"], typeof pick.minTraits === "number" ? `with at least ${pick.minTraits} different Traits (the Traits it gained count)` : null);
+  note(["topTraits"], pick.topTraits === true ? "among the first X cards from the top, X the number of Traits of the card this card is attached to (the Traits it gained count)" : null);
+  note(["sharesTitleInPlay"], pick.sharesTitleInPlay === true ? "whose printed title a card in play has too (any player's)" : null);
+  note(["discarded"], pick.discarded === true ? "that the effect can discard (a card player card effects cannot discard is left out)" : null);
+  note(["exchangePair"], pick.exchangePair === "hand" ? "that has a unique card of another title in the deck to exchange it for" : null);
+  note(["guardsSource"], pick.guardsSource === true ? "that guards this card (this copy's own guard, not the guard of another copy)" : null);
+  note(["differentTitle"], pick.differentTitle === true ? "whose printed title differs from that of the card picked last" : null);
   note(["sameTitleAsDiscarded"], pick.sameTitleAsDiscarded === true ? "that shares its printed title with a card the effect discarded from the chooser's own deck" : null);
   note(["inOrcsArea"], pick.inOrcsArea === true ? "in the Orcs' area (the area zone while the players are at another stage than the Orcs, the staging area at the same stage)" : null);
   note(["copyOfDefender"], pick.copyOfDefender === true ? "with the title of the defending character" : null);

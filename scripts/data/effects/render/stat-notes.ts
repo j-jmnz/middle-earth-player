@@ -1,5 +1,6 @@
 // What a stat flag means where its bare name would not say it, each read from where the engine handles it (the family's flag comment in src/catalog/families/ names the file). The amount follows the note in the text.
 export const FLAG_NOTES: Readonly<Record<string, string>> = {
+  limitsDoubled: " (each \"Limit once per phase\" or \"Limit once per round\" printed in the host's own text box reads twice per phase or round: the host's own Actions and Responses only, never another card's, so a Title attached to the host keeps its limit; a limit worded any other way (once per game, once per attack, once per round for each player, a limit shared by every copy) is not changed; uses made before this card came into play count toward the 2)",
   cannotBeOptionallyEngaged: " (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage)",
   commitDiscardsRandom: " (a player who commits characters to the quest first discards 1 card at random from his hand, once for each commit; a player with an empty hand cannot commit)",
   noPlayerCardResources: " (the hero gains no resources from a player card's effect; the resource phase still collects)",

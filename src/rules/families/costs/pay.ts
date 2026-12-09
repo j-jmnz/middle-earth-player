@@ -5,7 +5,7 @@
 // (CannotPayFor), and allies whose own pool pays for some cards (PaysFor on an ally: "Radagast collects 1 resource each
 // resource phase. These resources can be used to pay for Creature cards played from your hand"). Resources spent this round
 // are noted for "each hero that did not spend any resources this round".
-import type { Instruction, PickSpec, InstructionOf } from "../../../catalog/boundary.ts";
+import type { Effect, Instruction, PickSpec, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { Cause } from "../../core/cause.ts";
 import { grantedIcons, holds } from "../../interpret/conditions.ts";
@@ -68,16 +68,21 @@ function ownRules<V extends Instruction["verb"]>(state: ScenarioState, cardId: s
   return card && inPlay(card.zone) ? cardRules(state, cardId, verb, ctx) : [];
 }
 
+// A record the play of its card reads: a constant, or the Response to the card's own `paying` that a printed "Response: When you play ~ from your hand, ..." is (Grey Companion, 306190:A:2).
+function ruleRecord(effect: Effect): boolean {
+  return effect.timing === "constant" || (effect.timing === "response" && effect.trigger === "paying");
+}
+
 // The constant instructions of one verb on a card (in play, or in hand about its own play) whose conditions hold for its
 // player.
 export function cardRules<V extends Instruction["verb"]>(state: ScenarioState, cardId: string, verb: V, ctx: ReduceContext): Rule<V>[] {
   const card = state.cards[cardId];
-  if (!card || !effectsOf(ctx, card.code).some((effect) => effect.timing === "constant" && effect.instructions.some((instruction) => instruction.verb === verb))) return [];
+  if (!card || !effectsOf(ctx, card.code).some((effect) => ruleRecord(effect) && effect.instructions.some((instruction) => instruction.verb === verb))) return [];
   const seat = card.controller ?? state.activeSeat;
   const scope = { actor: seat, sourceId: cardId, returned: 0 };
   const found: Rule<V>[] = [];
   for (const effect of effectsOf(ctx, card.code)) {
-    if (effect.timing !== "constant" || (effect.condition && !holds(state, effect.condition, scope, ctx))) continue;
+    if (!ruleRecord(effect) || (effect.condition && !holds(state, effect.condition, scope, ctx))) continue;
     for (const instruction of effect.instructions) {
       if (instruction.verb !== verb || ("when" in instruction && instruction.when && !holds(state, instruction.when, scope, ctx))) continue;
       found.push(instruction as Rule<V>);

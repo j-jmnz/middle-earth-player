@@ -51,6 +51,7 @@ import { havenPlayBarred, havenPlayRefusal } from "./havens/plays.ts";
 import { musterAmount } from "./muster/amount.ts";
 import { flipUnengaged } from "./muster/flip.ts";
 import { MUSTER_VERBS, runMuster } from "./muster/index.ts";
+import { CHIEFTAIN_VERBS, runChieftain } from "./chieftain/index.ts";
 
 // The damage of the attack in progress: the characters it hurt are announced, then the effect an `AfterAttack` with `onDamage` left runs before anyone answers the damage.
 const damagedHooks: NonNullable<CombatHooks["damaged"]> = (before, after, ctx, steps) => afterDamageEffect(before, undefendedDamaged(before, after, ctx, steps), ctx, steps);
@@ -116,7 +117,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "PickOther":
       return pickOther(state, focus);
     default:
-      return runCaves(state, instruction, focus, ctx, steps) ?? runHavens(state, instruction, focus) ?? runMuster(state, instruction, focus, ctx);
+      return runCaves(state, instruction, focus, ctx, steps) ?? runHavens(state, instruction, focus) ?? runMuster(state, instruction, focus, ctx) ?? runChieftain(state, instruction, focus, ctx, steps);
   }
 }
 
@@ -128,7 +129,7 @@ function settleBefore(state: ScenarioState, ctx: ReduceContext, steps: EngineSte
 
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther", ...CAVES_VERBS, ...HAVENS_VERBS, ...MUSTER_VERBS],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther", ...CAVES_VERBS, ...HAVENS_VERBS, ...MUSTER_VERBS, ...CHIEFTAIN_VERBS],
   run,
   settle: { before: settleBefore },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx) || ridgeTravelUnpayable(state, instruction, ctx, locationId) || streamTravelUnpayable(state, instruction), forced: nonVastTravel, second: takesSecondSlot },
@@ -137,6 +138,6 @@ export const manifest: RulesFamily = {
   condition: (state, condition, scope, ctx) => caveCondition(state, condition, scope, ctx) ?? havenCondition(state, condition, scope),
   play: havenPlayBarred,
   playReason: havenPlayRefusal,
-  pick: (state, id, spec, at, ctx) => eorlPick(state, id, spec, ctx, at.seat, at.sourceId),
+  pick: (state, id, spec, at, ctx) => eorlPick(state, id, spec, ctx, at),
   amount: (state, amount, scope, ctx) => lootAmount(state, amount, scope, ctx) ?? steedsAmount(state, amount, scope) ?? frostbiteAmount(state, amount, ctx) ?? cavesAmount(state, amount, scope, ctx) ?? musterAmount(state, amount, scope, ctx),
 };

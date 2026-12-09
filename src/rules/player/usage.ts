@@ -72,7 +72,9 @@ export function limitSpent(state: ScenarioState, effect: Effect, sourceId: strin
       (rule.per !== "attack" || use.attack === attack) &&
       (!rule.eachPlayer || use.seat === seat),
   ).length;
-  return used >= rule.times;
+  // "Replace each instance of 'once per phase' or 'once per round' ... with 'twice'" (Elendilmir, 306187:A:3): the card's own once-per-phase and once-per-round limits take one more use; uses made earlier count.
+  const doubled = (effect.limit === "oncePerPhase" || effect.limit === "oncePerRound") && flagged(state, sourceId, "limitsDoubled") ? 1 : 0;
+  return used >= rule.times + doubled;
 }
 
 // Heroes of the seat that can pay `sphere` and the resources they hold. `only` keeps the one hero a cost names.

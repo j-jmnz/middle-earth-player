@@ -2,6 +2,7 @@ import type { Effect } from "../../../catalog/boundary.ts";
 
 import * as packASitE from "./ASitE.ts";
 import * as packAoO from "./AoO.ts";
+import * as packBitI from "./BitI.ts";
 import * as packAtE from "./AtE.ts";
 import * as packBoCD from "./BoCD.ts";
 import * as packBoG from "./BoG.ts";
@@ -148,6 +149,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packTFoN,
   packTFoW,
   packTGC,
+  packBitI,
   packTGH,
   packTGoF,
   packTGoR,

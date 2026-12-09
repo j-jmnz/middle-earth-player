@@ -198,6 +198,8 @@ export const pickSchema = z.strictObject({
   canExhaust: z.literal(true).optional(),
   // An enemy with a facedown shadow card dealt to it.
   facedownShadow: z.boolean().optional(),
+  // The pick works on the enemy's shadow cards, which are separate from the enemy: an enemy immune to player card effects is offered too (Gilraen, 306182:A:2; shadow cards are separate cards, mec109.immune-to-player-card-effects).
+  shadowReach: z.literal(true).optional(),
   // The enemy making the attack in progress (`false`: any other enemy, "another enemy engaged with you").
   attackingEnemy: z.boolean().optional(),
   // The attachments family's filters (src/rules/families/attachments/pick.ts): a card attached to another card (`false`: one attached
@@ -456,6 +458,17 @@ export const pickSchema = z.strictObject({
   mostStat: z.enum(["defense", "willpower"]).optional(),
   // With `type: player`: a player who can take the first player token from Rowan (305144:A:3): not the one who holds it, and not one a Rowan chose before (the seat flag `tokenChosen`). Read by src/rules/families/wilderland/seat-pick.ts.
   tokenTarget: z.literal(true).optional(),
+  // The player cards of Blood in the Isen (docs/brief.md, Blood in the Isen player card readings; eorl/chieftain/pick.ts). `minTraits`: a card with at least this many different Traits, the ones it gains counting ("a hero with 4 or more Traits", 306191:A:1).
+  // `topTraits`: a card of a deck within the first X cards from the top, X the number of Traits the source's host has ("search the top X cards", 306188:A:2). `sharesTitleInPlay`: a card whose printed title a card in play has too ("shares a title with a card in play", 306184:A:1).
+  // `differentTitle`: a card whose printed title differs from the last card picked ("a different unique card", 306184:A:1).
+  minTraits: z.number().int().positive().optional(),
+  topTraits: z.literal(true).optional(),
+  sharesTitleInPlay: z.literal(true).optional(),
+  differentTitle: z.literal(true).optional(),
+  // `exchangePair`: the card has a partner for the exchange of 306184:A:1 (rr.triggered-ability: no play without a potential to change the game). `hand`: a unique card of the hand with a unique card of another title in the deck (the deck card then follows from it).
+  exchangePair: z.literal("hand").optional(),
+  // `guardsSource`: a card that holds the source as its guard (an attachment waiting on it, "the location guarding Elendilmir", 306187:A:4): the source's own guard, not the guard of another copy.
+  guardsSource: z.literal(true).optional(),
 });
 
 export type PickSpec = z.infer<typeof pickSchema>;

@@ -140,30 +140,23 @@ function namesCollection(effects: readonly Effect[], codes: ReadonlySet<string>)
   });
 }
 
-// Whether a card among these codes has a record, at any depth, with a verb that reaches into the collection for this use (`collection: "event"` chooses an event card, `"attachment"` an attachment card; src/catalog/verb-flags.ts).
-function namesCollectionUse(effects: readonly Effect[], codes: ReadonlySet<string>, use: "event" | "attachment"): boolean {
-  const useVerbs = collectionVerbs(use);
-  return effects.some((effect) => {
-    if (!codes.has(effect.cardCode)) return false;
-    let found = false;
-    walkInstructions(effect.instructions, (instruction) => {
-      if (typeof instruction.verb === "string" && useVerbs.has(instruction.verb)) found = true;
-    });
-    return found;
-  });
-}
-
-// The Traits the allies of the collection a record names are searched for (`collection: "ally"`): Widfast's Creature allies. Empty when no card among these codes has such a record.
-function collectionAllyTraits(effects: readonly Effect[], codes: ReadonlySet<string>): string[] {
-  const allyVerbs = collectionVerbs("ally");
+// The deck-legal cards of one type that the records of these cards search the collection for (`collection: "event" | "ally" | "attachment"`, src/catalog/verb-flags.ts): the app tracks no collection, so that is the pool.
+// A verb with a `trait` takes the cards with that Trait (Widfast's Creature allies, Aragorn's Title); one without takes every card of the type (Silent Mist, Without My Hat). Rows already loaded are left out.
+function collectionRows<TRun>(catalog: BaseSQLiteDatabase<"sync", TRun>, effects: readonly Effect[], codes: ReadonlySet<string>, type: "event" | "ally" | "attachment", loaded: readonly { code: string }[]): CatalogRow[] {
+  const verbs = collectionVerbs(type);
   const traits = new Set<string>();
+  let any = false;
   for (const effect of effects) {
     if (!codes.has(effect.cardCode)) continue;
     walkInstructions(effect.instructions, (instruction) => {
-      if (typeof instruction.verb === "string" && allyVerbs.has(instruction.verb) && typeof instruction.trait === "string") traits.add(instruction.trait);
+      if (typeof instruction.verb !== "string" || !verbs.has(instruction.verb)) return;
+      if (typeof instruction.trait === "string") traits.add(instruction.trait);
+      else any = true;
     });
   }
-  return [...traits];
+  if (!any && traits.size === 0) return [];
+  const have = new Set(loaded.map((row) => row.code));
+  return catalog.select().from(cards).where(and(eq(cards.typeCode, type), eq(cards.deckLegal, true))).all().filter((row) => !have.has(row.code) && (any || [...traits].some((trait) => (row.traits ?? "").includes(`"${trait}"`))));
 }
 
 // Whether a card among these codes has a record, at any depth, with a verb that draws from the treasures of the catalog (`collection: "treasure"`, src/catalog/verb-flags.ts).
@@ -204,12 +197,6 @@ function collectionTaken(effects: readonly Effect[], codes: ReadonlySet<string>)
   return taken;
 }
 
-// The rows plus every deck-legal card of the type code the rows do not hold yet: the collection a card of that type searches (the app tracks no collection).
-function withCollection<TRun>(rows: readonly CatalogRow[], catalog: BaseSQLiteDatabase<"sync", TRun>, typeCode: string): CatalogRow[] {
-  const known = new Set(rows.map((row) => row.code));
-  return [...rows, ...catalog.select().from(cards).where(and(eq(cards.typeCode, typeCode), eq(cards.deckLegal, true))).all().filter((row) => !known.has(row.code))];
-}
-
 // Reads the rows a scenario needs from catalog.db, read-only, and builds the world. `extra` is the heroes and deck cards
 // of a loadout and the pool: the codes the screen already holds.
 export function loadWorld<TRun>(
@@ -228,13 +215,10 @@ export function loadWorld<TRun>(
   // A card that names the player's collection (Helm of Secrecy, Thorongil) needs every hero card the player may own: the app
   // tracks no collection, so that is every deck-legal hero (families/misc/collection.ts).
   // A card that chooses an event of the collection (Silent Mist) needs every deck-legal event: the app tracks no collection either.
-  const withEvents = namesCollectionUse(effects, new Set(codes), "event") ? withCollection(withTreasures, catalog, "event") : withTreasures;
-  // A card that searches the collection for an ally with a Trait (Widfast) needs every deck-legal ally with it.
-  const allyTraits = collectionAllyTraits(effects, new Set(codes));
-  const allies = allyTraits.length > 0 ? catalog.select().from(cards).where(and(eq(cards.typeCode, "ally"), eq(cards.deckLegal, true))).all().filter((row) => allyTraits.some((trait) => (row.traits ?? "").includes(`"${trait}"`))) : [];
-  const withAllies = allies.length > 0 ? [...withEvents, ...allies.filter((row) => !withEvents.some((other) => other.code === row.code))] : withEvents;
-  // A card that searches the collection for an attachment (Without My Hat) needs every deck-legal attachment.
-  const withAttachments = namesCollectionUse(effects, new Set(codes), "attachment") ? withCollection(withAllies, catalog, "attachment") : withAllies;
+  const withEvents = [...withTreasures, ...collectionRows(catalog, effects, new Set(codes), "event", withTreasures)];
+  // A card that searches the collection for an ally with a Trait (Widfast) or for an attachment, any or with a Trait (Without My Hat, Aragorn's Title), needs every deck-legal card of that type it can take.
+  const withAllies = [...withEvents, ...collectionRows(catalog, effects, new Set(codes), "ally", withEvents)];
+  const withAttachments = [...withAllies, ...collectionRows(catalog, effects, new Set(codes), "attachment", withAllies)];
   if (!namesCollection(effects, new Set(codes))) return worldFrom(campaign, scenario, effects, withAttachments);
   const known = new Set(withAttachments.map((row) => row.code));
   const heroes = catalog.select().from(cards).where(and(eq(cards.typeCode, "hero"), eq(cards.deckLegal, true))).all();

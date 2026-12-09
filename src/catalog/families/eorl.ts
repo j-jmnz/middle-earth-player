@@ -130,6 +130,14 @@ const VERBS = [
   z.strictObject({ verb: z.literal("PrintedSphere"), sphere: z.enum(["leadership", "tactics", "spirit", "lore"]), ...when }),
   z.strictObject({ verb: z.literal("FlipWhenUnengaged"), ...when }),
   verbFlags(z.strictObject({ verb: z.literal("TakeAttachmentFromCollection"), ...when }), { collection: "attachment" }),
+  // The player cards of Blood in the Isen (docs/brief.md, Blood in the Isen player card readings; eorl/chieftain/). `TurnShadowFaceup`: a shadow card of the enemy `target` names is turned faceup, the first one that is facedown (`firstFacedown`) or the one dealt last (`last`); it keeps its place
+  // and resolves when the enemy attacks (rr.shadow-effects), nothing with none to turn (306182:A:2).
+  // `AttachFromCollection`, a Setup of a hero (Aragorn, 306183:A:2): the actor searches the collection for an attachment with the Trait `trait` and the printed cost `cost` that the source hero may take, and attaches it to the source. The app tracks no collection (docs/brief.md), so it is every deck-legal attachment of the card table
+  // that is not in play if it is unique (ALeP FAQ 3.332); one that fits is taken without asking, and the record asks first whether to search at all (rr.search).
+  // `LeaveGuard`: the source attachment stops hanging on the encounter card that guards it, staying out of play with no `unguarded` event, so that an Action can discard the guard and put the card on a host it names (Elendilmir, 306187:A:4).
+  z.strictObject({ verb: z.literal("TurnShadowFaceup"), target: cardRefSchema, which: z.enum(["firstFacedown", "last"]), ...when }),
+  z.strictObject({ verb: z.literal("LeaveGuard"), ...when }),
+  verbFlags(z.strictObject({ verb: z.literal("AttachFromCollection"), trait: z.string().min(1), cost: z.number().int().min(0), ...when }), { collection: "attachment" }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -219,6 +227,8 @@ const FLAGS = [
   // On a seat for the rest of the game: a Rowan gave the first player token to this player, who cannot be chosen again (305144:A:3; read by the pick filter `tokenTarget`, wilderland/seat-pick.ts).
   "tokenChosen",
   "shadowCanceled",
+  // On a hero, the constant of Elendilmir (306187:A:3): each "once per phase" and "once per round" in its text box reads "twice" (usage.ts limitSpent).
+  "limitsDoubled",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

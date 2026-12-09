@@ -1,6 +1,7 @@
 // Rules: alep.vast (data/rules/entries.json). What the choices of the vast keyword ask (src/rules/families/eorl/vast.ts).
 import type { Instruction } from "../../catalog/boundary.ts";
 import type { RowStat } from "./asks.ts";
+import { capital } from "./list.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { shufflesIntoTopFor } from "../../rules/families/eorl/top-shuffle.ts";
 import { lastPicked } from "../../rules/interpret/player-verbs.ts";
@@ -26,6 +27,7 @@ export function eorlPickWords(instruction: Instruction): { verb: string; prompt:
   if (instruction.verb === "TakeAllyFromCollection") return { verb: "Take", prompt: `Choose a ${instruction.trait} ally from your collection to add to your hand.${instruction.reduceCost == null ? "" : ` It costs ${instruction.reduceCost} less to play in the first round.`}` };
   // Without My Hat (305154:A:2): the title that was in the player's deck at Setup goes nowhere, so the player is told what the pick leads to.
   if (instruction.verb === "TakeAttachmentFromCollection") return { verb: "Search", prompt: "Choose an attachment from your collection. If no copy of it was in your deck during setup, it is added to your hand; if one was, nothing is added." };
+  if (instruction.verb === "AttachFromCollection") return { verb: "Attach", prompt: `Choose a ${instruction.trait} attachment with a printed cost of ${instruction.cost} from your collection to attach to this hero.` };
   return null;
 }
 
@@ -46,6 +48,10 @@ export function eorlWords(instruction: Instruction): string | null {
       return `take a ${instruction.trait} ally from your collection into your hand${instruction.reduceCost == null ? "" : `, costing ${instruction.reduceCost} less in the first round`}`;
     case "TakeAttachmentFromCollection":
       return "search your collection for an attachment; add it to your hand if no copy of it was in your deck during setup";
+    case "LeaveGuard":
+      return "this card leaves the location that guards it";
+    case "AttachFromCollection":
+      return `search your collection for a ${instruction.trait} attachment with a printed cost of ${instruction.cost} and attach it to this hero`;
     case "GrantNextSecrecy":
       return `the next card you play this phase gains Secrecy ${instruction.amount}`;
     case "TravelAsSecond":
@@ -101,6 +107,9 @@ export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>
   if (loot) return loot;
   // There and Back Again (301005:A:2): the copy comes from the hand or from the discard pile.
   const source = choose.options.find((option) => option.id === optionId)?.instructions[0];
+  // Gilraen (306182:A:1): she loses Willpower, and up to some other heroes with a Trait gain some; the label names the cost and the gain, built from the record.
+  const gives = choose.options.find((option) => option.id === optionId)?.instructions.find((instruction) => instruction.verb === "Each");
+  if (optionId === "give" && source?.verb === "ModifyStat" && source.subtract === true && gives?.verb === "Each" && gives.upTo != null && gives.pick.trait != null && gives.instructions[0]?.verb === "ModifyStat") return `Lose ${source.amount} ${capital(source.stat)}; up to ${gives.upTo} other ${gives.pick.trait} heroes gain ${gives.instructions[0].amount}`;
   if ((optionId === "hand" || optionId === "discard") && source?.verb === "Pick" && source.pick.sameTitleAs === "subject") return `Put the copy from your ${optionId === "hand" ? "hand" : "discard pile"} into play`;
   // Guided by Fate (302051:A:2): where the set-aside card is shuffled in.
   if ((optionId === "top" || optionId === "deck") && source?.verb === "ShuffleSetAsideIntoEncounterDeck") {
@@ -151,6 +160,13 @@ export function eorlPickSentence(pick: Extract<Instruction, { verb: "Pick" }>, n
   if (pick.pick.from === "discard" && pick.pick.looked === true && next?.verb === "MoveCard" && next.to === "hand") return { verb: "Add", prompt: "Choose a card discarded by this effect to add to your hand." };
   if (pick.pick.type === "card" && pick.pick.trait === "Beorning" && pick.pick.from === "discard" && next?.verb === "PutIntoPlay") return { verb: "Put into play", prompt: "Choose a Beorning ally in your discard pile to put into play." };
   if (pick.pick.type === "hero" && pick.pick.trait === "Beorning" && next?.verb === "AddResources" && typeof next.amount === "object") return { verb: "Add", prompt: "Choose a Beorning hero to gain 1 resource for each damage on the ally that left play, at most its hit points." };
+  // Blood in the Isen (306182 to 306191): Gilraen's enemy with a facedown shadow card, and the ally that shares a Trait with the host in an attack, a quest or a defense.
+  if (pick.pick.type === "enemy" && pick.pick.facedownShadow === true && next?.verb === "TurnShadowFaceup") return { verb: "Choose", prompt: "Choose an enemy with a facedown shadow card to turn that card faceup." };
+  if (pick.pick.type === "location" && next?.verb === "LeaveGuard") return { verb: "Discard", prompt: "Choose the location that guards this card to discard it." };
+  if (pick.pick.type === "ally" && pick.pick.sharesTrait === "host" && next?.verb === "Choose") {
+    const role = pick.pick.defending === true ? "a defending" : pick.pick.attacking === true ? "an attacking" : pick.pick.committed === true ? "a questing" : "an";
+    return { verb: "Choose", prompt: `Choose ${role} ally that shares a Trait with the hero this card is attached to.` };
+  }
   return null;
 }
 
