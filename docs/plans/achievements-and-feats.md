@@ -12,9 +12,9 @@ Sections 1 to 7 are run by `orchestrator` in order. Section 8 is one run for eac
   - **One screen, Feats**, with two parts: the feats, and the printed lists.
   - **No points, ranks or rarity figures.** The app has one player and no server in the play loop.
   - **Nothing is hidden.** A feat shows its name and full condition before it is earned. A printed achievement that names a late card shows once its scenario is reached.
-  - **No feat repeats another.** A condition that every win meets, or that another feat's condition already gives, is not a feat: a win with one deck or with two decks is only a win.
+  - **No feat repeats another.** A condition that every win meets, or that another feat already gives, is not a feat. A win with one deck is just a win.
   - **No feat for a loss or for luck.** A counted feat counts different things (scenarios, heroes, decks), so each step is a new way to play.
-  - **Two kinds of feat count plain repetition** (user instruction, 2026-12-09): A Hundred Victories counts wins, and the Slayer family counts enemies destroyed. They count what a game gives anyway, across all games, with no time limit, and no other feat counts repetition.
+  - **Two exceptions count repetition** (user instruction, 2026-12-09): A Hundred Victories counts wins and the Slayer family counts enemies destroyed, across all games and with no time limit. No other feat does.
   - **Nothing can be missed.** Another game can always earn a feat; no save or campaign choice closes one.
   - **Easy counts.** A feat is earned on any difficulty unless its condition names one, and a Nightmare win counts wherever a Normal win does.
   - **An earned feat is kept** through a restore, a sync and a new set. Only Undo of the move that earned it removes it.
@@ -60,13 +60,13 @@ Read online on 2026-12-09. The system is engaging and satisfying, with nothing p
 | Rich feedback raises felt competence and does not raise play time much. | Kao and others, https://spiral.imperial.ac.uk/entities/publication/253c32f5-d124-4a23-88b5-9aaaf114608d | Mixed | The telling is the picture, the name, the condition and one haptic. |
 | Completion is one of the main reasons to play, and more so with age. | Quantic Foundry, https://www.gamedeveloper.com/game-platforms/survey-men-play-games-to-compete-women-play-to-complete | Large survey, self-report | The set is small and closed, so it can be finished. |
 | Trophy hunters turn to short, easy games to raise their count. | PlayStation trophy study, https://ar5iv.labs.arxiv.org/html/2205.15163 | One large data set | No points or total across sets, so there is no count to raise. |
-| Patterns that work against the player: grinding, playing by appointment, daily rewards, invested value, complete the collection. | Zagal, Björk and Lewis 2013, https://gup.ub.gu.se/file/101018; https://www.darkpattern.games/ | A list by designers; the idea is disputed (Deterding and others 2020, https://eprints.whiterose.ac.uk/156460/1/DiGRA_2020_paper_189.pdf) | Decisions closes each one but grinding, which the user allows for A Hundred Victories and the Slayer family. They have no time limit and give nothing, so no one must grind. |
+| Patterns that work against the player: grinding, playing by appointment, daily rewards, invested value, complete the collection. | Zagal, Björk and Lewis 2013, https://gup.ub.gu.se/file/101018; https://www.darkpattern.games/ | A list by designers; the idea is disputed (Deterding and others 2020, https://eprints.whiterose.ac.uk/156460/1/DiGRA_2020_paper_189.pdf) | Decisions closes each one but grinding, which the user allows for A Hundred Victories and the Slayer family. They never expire and give nothing, so no one has to grind. |
 | A broken streak lowers the wish to go on, most when the break was not the person's fault. | Silverman and Barasch 2023, https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions | Good | No streaks. |
 | Design for engagement is ethical when it serves the player's own aims and has no cost to stop. | Hodent, https://gamesbeat.com/fun-or-addictive-addressing-warranted-concerns-while-avoiding-moral-panics-around-video-games-celia-hodent/; Calm Technology, https://calmtech.com/ | Practice, not a study | A pause of a month or a year loses nothing. The app asks for attention at the end of a game only. |
 
 ### The test of a feat
 
-A feat joins a set when every answer is yes. A Hundred Victories and the Slayer family are in by the user's instruction and are not held to the first question.
+A feat joins a set when every answer is yes. A Hundred Victories and the Slayer family are the user's exceptions to the first question.
 
 - Does it name a skill, a choice or a new way to play?
 - Does its description give the whole condition in the game's words?
@@ -150,7 +150,7 @@ A family of its own for the scenarios that have a Nightmare deck (`src/campaign/
 
 ### Slayer, in old bronze
 
-A family for the enemies a player destroys, counted by the enemy's printed trait across all games (user instruction, 2026-12-09). A count is high where the trait is common and low where it is rare. One enemy with two traits counts for both.
+A family for the enemies a player destroys, counted by the enemy's printed trait across all games (user instruction, 2026-12-09). Common traits need high counts and rare ones low counts. An enemy with two traits counts for both.
 
 | Id | Name | Condition |
 | --- | --- | --- |
@@ -168,7 +168,7 @@ A family for the enemies a player destroys, counted by the enemy's printed trait
 
 ### Kindred, in carved bone
 
-A family for a win with a deck of one people (user instruction, 2026-12-09). "Only" is of every hero in the game, as in the sphere feats, and needs two heroes or more. Kin and Company in Silver is the first step to it.
+A family for a win with a deck of one people (user instruction, 2026-12-09). As in the sphere feats, "only" covers every hero in the game, and the game needs two heroes or more. Kin and Company in Silver leads into it.
 
 | Id | Name | Condition |
 | --- | --- | --- |
@@ -217,7 +217,7 @@ Not built.
 - **The write**: when a run is written, the judge runs on the runs and adds the new rows in the same deferred work as the run record, flushed as that work is (`.claude/rules/code-standards.md`, Saving). Deleting a run on Undo deletes the rows that name it.
 - **A restore merges and never removes**: `restoreBackup` keeps the union of the device's rows and the file's rows, with the earlier date for a feat in both.
 - **The first award**: the first launch with this build runs the judge over the runs and logs already on the device. Those feats are told once, as one line that names the Feats screen, with no count and not one notice each.
-- **What an earlier game can earn**: a finished game keeps its run and not its moves (`src/campaign/session.ts`, `src/campaign/standalone.ts`), so the first award gives each feat that reads only the run or the campaign log: the result, the scenario, the heroes, the rounds, the threats and the score. A feat that reads a play fact, a deck or the difficulty starts from the first game after this build. A game that is open at the update still has its moves, and its replay gives the play facts. Read in the code on 2026-12-09:
+- **What an earlier game can earn**: a finished game keeps its run and not its moves (`src/campaign/session.ts`, `src/campaign/standalone.ts`), so the first award gives each feat that reads only the run or the campaign log: the result, the scenario, the heroes, the rounds, the threats and the score. A feat that reads a play fact, a deck or the difficulty starts from the first game after this build. A game that is open at the update still has its moves, and its replay gives the play facts. From the code:
   - No One Left Behind reads the log's fallen lists (`fallenHeroesBySeat`, `src/campaign/log.ts`), so a completed campaign earns it. A hero that a boon brought back is on no list, so it does not stop the feat.
   - Faithful Company compares the heroes of each run of the campaign with those of its first run. A back-filled run lists the log's fellowship at the time the runs table was added, not the heroes dealt (`RunRecord`, `src/campaign/runs.ts`), so a campaign with a back-filled run does not earn it from the first award.
   - None Shall Fall and Last One Standing read characters destroyed in play. The run and the log do not keep them, so they start from the update.
@@ -238,7 +238,7 @@ Not built. `designer` writes the design first (section 5), then `implementer` bu
 ### The Feats screen
 
 - A pushed route with Back, and a two-part control: Feats, Printed lists.
-- **Two filter rows** under the control, with one choice in each. Show: All, Earned, Ahead. Kind: Every kind, then each tier and family; this row scrolls sideways. A filter only hides sections and rows: it changes no order, adds no count and does not sort by what is nearest to done. A filtered section shows all of its rows. A filter with no result says so in one line beside a Clear filters control, which is also under every filtered list. The choice is kept while the app runs and is not saved.
+- **Two filter rows** under the control, with one choice in each. Show: All, Earned, Ahead. Kind: Every kind, then each tier and family; this row scrolls sideways. A filter only hides sections and rows: it changes no order, adds no count and does not sort by what is nearest to done. A filtered section shows all of its rows. An empty result says so in one line. A Clear filters control sits under every filtered list. The choice lasts while the app runs and is not saved.
 - **Latest** is first when no filter is set: the last feat earned, with its date and scenario. A player with none reads that feats are recorded at the end of a game.
 - **A section for each tier**, in the order stone, silver, gold, Nightmare, Slayer, Kindred, mithril, named on the screen First steps, Ways to play, Long roads, For Nightmare games, Foes destroyed, Decks of one people, The last one. Its header says how many are earned, with no total.
 - **Earned feats are a shelf** of pictures with their names, in the order earned. **Feats ahead are rows** under it in the order of the common path: the picture in grey, the name, the full condition, and for a counted feat its progress. A section shows its first rows and a Show more control for the rest.
@@ -302,5 +302,5 @@ Not built. After sections 1 to 7, each campaign and cycle with no printed list g
 ## Open for the user
 
 - **The pictures are machine-made.** They are in the repository so the build can use them; say if a person should redraw them, or if any emblem should change.
-- **The Slayer counts.** Each count is a first value from how many enemy cards have the trait. Section 3 sets them from real games; say if any should be higher or lower.
+- **The Slayer counts.** Each is a first value, set from how many enemy cards have the trait. Section 3 sets them from real games; say if any should change.
 - **The words.** Achievements for the printed lists and Feats for the app's own, on one Feats screen. Say if the screen should have another name.

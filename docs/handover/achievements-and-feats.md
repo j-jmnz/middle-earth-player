@@ -44,6 +44,5 @@ Higgsfield, `generate_image_batch`, model `gpt_image_2_6`, `quality: max`, `reso
 - **Deck family.** The user asked for feats for "winning games with a deck family". Kindred reads this as a deck whose heroes are all of one people. The user has not said that this is the meaning.
 - **Canvas edits.** Two canvas versions were not this agent's (about 11:13 and 12:50 on 2026-12-09), and a publish went over each. The user has not said whether an edit of theirs was lost.
 - **Counts and easy feats.** The Slayer counts and the numbers in the other conditions are first values. Lone Wanderer may be too easy. The plan's section 3 sets them from real games.
-- **Wording.** `avoid-ai-writing` ran on the plan once in `docs` context. The Slayer, Kindred, filter and first-award text came after it.
 - **Rendering.** The published artifacts were checked in a local preview and on contact sheets, never in the artifact viewer.
 - **When the plan is built**: `docs/phases/STATUS.md` (Standing decisions) says an account is for the online save only, and the plan's section 7 changes it. This file is deleted with the plan's last commit.
