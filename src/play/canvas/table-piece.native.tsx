@@ -14,7 +14,8 @@ import { CHAMPION_WORD } from "../words/scenarios/haradrim/umbar-table.ts";
 import { SHIELD_WORD } from "../words/scenarios/against-the-shadow/vale.ts";
 import { badgeReach, BlankMarkView, CombatPill, CurrentQuestMark, DelayedMark, DeterminedMarkView, EngagementMark, FireMarkView, FootCount, OptionMarkView, PlaceMarkView, SeatChipView, ShipLossView, StageMarks, UnderMarkView } from "./mark-pieces.native.tsx";
 import { badgeRoom, coveredBand, footPillSpan } from "./badge-room.ts";
-import { underRect } from "./under-mark.ts";
+import { TOKEN } from "./token-spots.ts";
+import { countInStrip, underRect } from "./under-mark.ts";
 import { sphereIcon } from "../../ui/icon-map.ts";
 import { Pile } from "./pile-piece.native.tsx";
 import { type CardSlot, type Rect } from "../layout/layout.ts";
@@ -90,13 +91,17 @@ function drawOverlay(p: PieceProps) {
   const chip = slot.loot === true && p.stripChip ? fonts.small.getTextWidth(p.stripChip) + 9 * s : 0;
   const loot = { glyph, clear: glyph + chip };
   const stop = footStopOf(slot, info, p.optionMark, s, p.underNameRows);
+  // A counted pill that would stand over the name of a card wearing the strip stands in the strip's row instead (countInStrip); the strip's text keeps left of it and of the progress token.
+  const stripRow = info?.questPoints != null;
+  const stripRight = slot.progress > 0 && !progressInStrip(slot.progress, info?.questPoints ?? null) ? rect.x + rect.w - TOKEN * s : null;
+  const stripCount = info?.under && countInStrip(rect.h, s, info.under.count != null, stripRow, info.under.belowName === true) ? (info.under.countText ?? String(info.under.count)) : null;
   // An upright card in a stacked area's covered band stands its effect column under the title and right of its resource token, so its name shows; `coveredStep` is the width the next card in its row leaves.
   const covered = coveredBand(slot.coveredFrom != null, slot.exhausted, slot.resources, s, slot.coveredStep ?? rect.w);
   const footCountEnd = covered && info && info.effects.stats.length + info.effects.flags.length > 0 && badgeRoom(rect.h, s, BADGE_H * s, { stop, covered, titleRows: p.titleRows, pills: info.effects.stats.length + info.effects.flags.length }) === 0 ? footEnd(info, rect, covered.width, slot.resources, fonts, s) : null;
   return (
     <Group>
       <Group opacity={veiled ? 0.55 : 1}>
-        {info ? <Badges slot={slot} rect={rect} effects={info.effects} willpower={info.willpower} commitStat={info.commitStat} questPoints={info.questPoints} stop={stop} covered={covered} stageLoses={info.stageLoses} titleRows={p.titleRows} owner={p.owner} fonts={fonts} images={tokens} t={t} s={s} contrast={contrast} /> : null}
+        {info ? <Badges slot={slot} rect={rect} effects={info.effects} willpower={info.willpower} commitStat={info.commitStat} questPoints={info.questPoints} stripCount={stripCount} stripRight={stripRight} stop={stop} covered={covered} stageLoses={info.stageLoses} titleRows={p.titleRows} owner={p.owner} fonts={fonts} images={tokens} t={t} s={s} contrast={contrast} /> : null}
         {info?.combat ? <CombatPill rect={rect} combat={info.combat} resources={slot.resources} visible={covered?.width ?? rect.w} fonts={fonts} t={t} s={s} /> : null}
         {covered && info && footCountEnd != null ? <FootCount rect={rect} count={info.effects.stats.length + info.effects.flags.length} end={footCountEnd} visible={covered.width} fonts={fonts} t={t} s={s} /> : null}
         {info?.engagement ? <EngagementMark rect={rect} cost={info.engagement.cost} engages={info.engagement.engages} fonts={fonts} images={tokens} t={t} s={s} /> : null}
@@ -108,7 +113,7 @@ function drawOverlay(p: PieceProps) {
         {info?.seat ? <SeatChipView rect={rect} text={info.seat.chip} lifted={info.engagement != null} fonts={fonts} t={t} s={s} /> : null}
         {info?.loss ? <ShipLossView rect={rect} mark={info.loss} fonts={fonts} t={t} s={s} /> : null}
         {info?.place ? <PlaceMarkView rect={rect} mark={info.place} t={t} s={s} /> : null}
-        {info?.under ? <UnderMarkView rect={underRect(rect, slot.zone === "hand", s)} mark={info.under} sideways={slot.exhausted} strip={underLifted(info, slot.resources)} nameRows={p.underNameRows} fonts={fonts} t={t} s={s} /> : null}
+        {info?.under ? <UnderMarkView rect={underRect(rect, slot.zone === "hand", s)} mark={info.under} sideways={slot.exhausted} strip={underLifted(info, slot.resources)} stripRow={stripRow} stripRight={stripRight} nameRows={p.underNameRows} fonts={fonts} t={t} s={s} /> : null}
         {info?.delayed ? <DelayedMark rect={rect} t={t} s={s} /> : null}
         {p.stageMarks ? <StageMarks rect={rect} pill={p.stageMarks.pill} apart={p.stageMarks.apart} fonts={fonts} t={t} s={s} /> : null}
         <Tokens slot={slot} rect={rect} images={tokens} fonts={fonts} t={t} s={s} ring={slot.resources > 0 ? sphereRing(p.sphere, t) : null} contrast={contrast} progressInStrip={progressInStrip(slot.progress, info?.questPoints ?? null)} />

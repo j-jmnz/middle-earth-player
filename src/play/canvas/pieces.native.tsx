@@ -16,6 +16,7 @@ import { medallionCount } from "../words/scenarios/sea.ts";
 import { progressInStrip as progressInStripOf, stripCenterX, stripText } from "./table-canvas-views.ts";
 import { badgeLayout, badgeShown, type CoveredBand, footPillSpan, lonePick, loneRow, NAME_LINE, pillFits } from "./badge-room.ts";
 import { TOKEN, tokenSpot } from "./token-spots.ts";
+import { stripCountBox } from "./under-mark.ts";
 import { placeholderName } from "./placeholder-name.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { fit } from "./wrap.ts";
@@ -310,6 +311,8 @@ export function Badges({
   willpower,
   commitStat,
   questPoints,
+  stripCount,
+  stripRight,
   stop,
   covered,
   owner,
@@ -327,6 +330,9 @@ export function Badges({
   willpower: number | null;
   commitStat: "willpower" | "attack" | "defense";
   questPoints: number | null;
+  // The count of the cards under this card when its pill stands in the strip's row (countInStrip), and the left edge of the progress token at the strip's right end: the strip's text keeps left of both.
+  stripCount?: string | null;
+  stripRight?: number | null;
   // How far below the rect's top the highest pill at the foot stands (footStop in badge-room.ts); the rows stop above it.
   stop: number | null;
   // The column of an upright card in a stacked area's covered band (coveredBand in badge-room.ts): under the title and right of its resource token, so its name shows.
@@ -348,6 +354,8 @@ export function Badges({
   const pill = BADGE_H * s;
   const strip = 15 * s;
   const label = questPoints != null ? (stripText(slot, questPoints, owner, stageLoses ?? false) ?? "") : "";
+  // The strip's text stops left of the progress token and of the count standing in the strip's row.
+  const stripLimit = stripCount != null ? Math.min(stripCountBox(rect, fonts.badge.getTextWidth(stripCount), s, stripRight ?? null).x, stripRight ?? Number.POSITIVE_INFINITY) : slot.progress > 0 && !progressInStripOf(slot.progress, questPoints) ? x + w - TOKEN * s : null;
   // Rows that fit between the title band (or the top edge of a short card) and the resource token and the foot pills (badgeLayout).
   const pills = effects.stats.length + effects.flags.length;
   const { top: first, rows: room } = badgeLayout(h, s, pill, { stop, covered, titleRows, pills });
@@ -459,7 +467,7 @@ export function Badges({
       {questPoints != null ? (
         <Group>
           <RoundedRect x={x} y={y + h - strip} width={w} height={strip} r={0} color={stripOf(t)} />
-          <Outlined x={stripCenterX(x, w, fonts.numbers.getTextWidth(label) / 2, slot.progress > 0 && !progressInStripOf(slot.progress, questPoints) ? x + w - TOKEN * s : null, slot.resources > 0, TOKEN, s)} y={y + h - 3 * s} text={label} font={fonts.numbers} t={t} s={s} {...(stageLoses ? { color: t.threat } : {})} />
+          <Outlined x={stripCenterX(x, w, fonts.numbers.getTextWidth(label) / 2, stripLimit, slot.resources > 0, TOKEN, s)} y={y + h - 3 * s} text={label} font={fonts.numbers} t={t} s={s} {...(stageLoses ? { color: t.threat } : {})} />
         </Group>
       ) : null}
     </Group>

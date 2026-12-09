@@ -3,7 +3,7 @@
 import { badgeSplit } from "../cards/card-effects.ts";
 
 import { TOKEN } from "./token-spots.ts";
-import { FOOT_ROW, underMarkTop } from "./under-mark.ts";
+import { FOOT_ROW, countInStrip, underMarkTop } from "./under-mark.ts";
 
 /** Where the first effect pill stands below the card's top edge on a card tall enough to hold two rows under the title band, in points at Medium: a pill never covers the name there (the picture's title, or the name the table prints on a card with no picture). */
 export const BADGE_TOP = 17;
@@ -13,7 +13,7 @@ export const BADGE_TOP_SHORT = 3;
 export const NAME_LINE = 14;
 
 /** What stands at the foot of a card, in the effect column's way: the held or counted pill (`under`: its rect's height, whether it counts something, whether the card wears a number at its foot), a lifted pill (the open pick's number), and the plain foot pills (an engagement cost, a progress or loss number). */
-export type FootMarks = { under: { height: number; counted: boolean; strip: boolean; belowName?: boolean; nameRows?: number } | null; lifted: boolean; plain: boolean; committed: boolean; combat: boolean };
+export type FootMarks = { under: { height: number; counted: boolean; strip: boolean; stripRow?: boolean; belowName?: boolean; nameRows?: number } | null; lifted: boolean; plain: boolean; committed: boolean; combat: boolean };
 
 /** A committed hero's Willpower pill (`Badges`) and a defender's or attacker's combat pill (`CombatPill`): 15 pt tall, 3 pt above the card's foot. */
 const WILL_TOP = 15 + 3;
@@ -43,7 +43,8 @@ export function pillFits(pillWidth: number, s: number, room: number): boolean {
 /** How far below the card's top edge the highest pill at the foot stands (what the effect pills stop above), or null with none. `height` is the card's rect. */
 export function footStop(height: number, s: number, marks: FootMarks): number | null {
   const tops = [
-    marks.under ? underMarkTop(marks.under.height, s, marks.under.counted, marks.under.strip, marks.under.belowName === true, marks.under.nameRows) : null,
+    // A count in the strip's row (`countInStrip`) stands below every effect pill, so it stops none.
+    marks.under && !countInStrip(marks.under.height, s, marks.under.counted, marks.under.stripRow === true, marks.under.belowName === true, marks.under.nameRows) ? underMarkTop(marks.under.height, s, marks.under.counted, marks.under.strip, marks.under.belowName === true, marks.under.nameRows) : null,
     marks.lifted ? height - (2 * TOKEN + FOOT_ROW + 2) * s : null,
     marks.plain ? height - (TOKEN + FOOT_ROW) * s : null,
     marks.committed || marks.combat ? height - WILL_TOP * s : null,
@@ -69,7 +70,12 @@ export function badgeLayout(height: number, s: number, pill: number, options: Ba
   if (covered) return { top: BADGE_TOP * s, rows: rowsFrom(floor, BADGE_TOP * s) };
   // A card with one pill needs one row only, so a lone chip (a stage's "+4") stands under the title band and never covers the name.
   const top = rowsFrom(tokenFloor, titleTop) >= Math.min(2, Math.max(1, pills)) || titleRows > 1 ? titleTop : BADGE_TOP_SHORT * s;
-  return { top, rows: rowsFrom(floor, top) };
+  const rows = rowsFrom(floor, top);
+  // A card that would lose every chip (a two-line name and a pill at the foot) keeps one in the title band instead: the chip is the effect's number, the preview lists the rest.
+  if (rows === 0 && pills > 0 && top !== BADGE_TOP_SHORT * s) {
+    if (rowsFrom(floor, BADGE_TOP_SHORT * s) > 0) return { top: BADGE_TOP_SHORT * s, rows: 1 };
+  }
+  return { top, rows };
 }
 
 /** The rows of pills that fit (0 when not even one does). */

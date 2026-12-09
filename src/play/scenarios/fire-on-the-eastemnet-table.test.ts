@@ -34,7 +34,10 @@ const cardName = (t: Table, state: ScenarioState) => (id: string) => t.cards.get
 describe("the Steeds dial", () => {
   it("302052:A:2 and 302053:A:1 count Wild Steeds against Captured Steeds, say who is ahead, and stay plain while Wild Steeds holds more than 2", () => {
     const t = at({ modified: [held(WILD, 5), held(CAPTURED, 3)] });
-    expect(steedsDial(t)).toMatchObject({ label: "Steeds", value: 5, limit: 8, word: "5/3", limitWords: "8 steeds on cards in play" });
+    expect(steedsDial(t)).toMatchObject({ label: "Wild/Capt", value: 5, limit: 8, word: "5/3", limitWords: "8 steeds on Wild Steeds and Captured Steeds" });
+    // The ring is Wild Steeds' share of the two counts, so a ring past half means Wild Steeds is ahead, and 4/0 is a full ring; steeds an enemy holds do not count toward it.
+    expect(steedsDial(at({ modified: [held(WILD, 4), held(CAPTURED, 0)] }))).toMatchObject({ value: 4, limit: 4 });
+    expect(steedsDial(at({ staging: [...OBJECTIVES, "302057"], modified: [held(WILD, 1), held(CAPTURED, 4), held("302057", 2)] }))).toMatchObject({ value: 1, limit: 5 });
     expect(steedsDial(t)?.warn).toBeUndefined();
     expect(steedsDial(t)?.note).toBe("5 steeds on Wild Steeds, 3 steeds on Captured Steeds. Wild Steeds is ahead by 2.");
     expect(steedsDial(t)?.lists?.map((list) => list.heading)).toEqual(["Wild Steeds", "Captured Steeds"]);

@@ -104,14 +104,16 @@ export function OptionMarkView({ rect, mark, fonts, images, t, s }: { rect: Rect
  * The cards underneath The Havens Burn against the number that loses the game: a night pill at the card's foot with the short count ("2/5"), threat red when the next card placed under it loses (11038:A:2).
  * The count is short on purpose: it stays inside the card at every size (the full sentence is in the preview and the screen reader's line). Only the count is shown, never which cards are underneath.
  */
-export function UnderMarkView({ rect, mark, sideways, strip, nameRows, fonts, t, s }: { rect: Rect; mark: { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string }; sideways: boolean; strip: boolean; nameRows?: number; fonts: Fonts; t: TableTokens; s: number }) {
+export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRight, nameRows, fonts, t, s }: { rect: Rect; mark: { text: string; loses: boolean; count?: number; countText?: string; clearName?: true; belowName?: true; short?: string }; sideways: boolean; strip: boolean; stripRow: boolean; stripRight: number | null; nameRows?: number; fonts: Fonts; t: TableTokens; s: number }) {
   // Captured cards (a `count`) stand a row above the foot, clear of the engagement cost, the combat number and the quest strip; where "3 captured" does not fit, a facedown-card glyph and the bare count stand in.
   const counted = mark.count != null;
   const count = mark.countText ?? String(mark.count ?? "");
   // A pill with no count whose words are wider than the card says the short form (a name alone), or nothing, so the text stays inside its outline.
   const words = underMarkText(mark, fonts.badge.getTextWidth(mark.text), fonts.badge.getTextWidth(mark.short ?? ""), rect.w, s);
   if (words == null) return null;
-  const box = underMarkBox(rect, fonts.badge.getTextWidth(words), fonts.badge.getTextWidth(count), s, { counted, atEnd: sideways && mark.clearName === true, strip, belowName: mark.belowName === true, ...(nameRows != null ? { nameRows } : {}) });
+  const box = underMarkBox(rect, fonts.badge.getTextWidth(words), fonts.badge.getTextWidth(count), s, { counted, atEnd: sideways && mark.clearName === true, strip, stripRow, stripRight, belowName: mark.belowName === true, ...(nameRows != null ? { nameRows } : {}) });
+  // A count in the strip's row (countInStrip) is a pill 2 pt shorter than the strip, its text on the strip's own baseline.
+  const inStrip = box.height < TOKEN * s;
   const text = box.kind === "words" ? words : count;
   const textWidth = fonts.badge.getTextWidth(text);
   const token = box.height;
@@ -123,7 +125,7 @@ export function UnderMarkView({ rect, mark, sideways, strip, nameRows, fonts, t,
       <RoundedRect x={left} y={top} width={box.width} height={token} r={token / 2} color={mark.loses ? t.threat : t.night} />
       <RoundedRect x={left} y={top} width={box.width} height={token} r={token / 2} color={mark.loses ? t.danger : t.hairline} style="stroke" strokeWidth={1 * s} />
       {glyph ? <RoundedRect x={left + 5 * s} y={top + (token - 10 * s) / 2} width={7 * s} height={10 * s} r={1.5 * s} color={t.bone} style="stroke" strokeWidth={1 * s} /> : null}
-      <Text x={glyph ? left + 5 * s + 9 * s : left + (box.width - textWidth) / 2} y={top + token - 5 * s} text={text} font={fonts.badge} color={mark.loses ? t.onThreatPill : t.bone} />
+      <Text x={glyph ? left + 5 * s + 9 * s : left + (box.width - textWidth) / 2} y={inStrip ? top + token - 2.5 * s : top + token - 5 * s} text={text} font={fonts.badge} color={mark.loses ? t.onThreatPill : t.bone} />
     </Group>
   );
 }

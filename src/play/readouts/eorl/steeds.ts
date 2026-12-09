@@ -35,11 +35,11 @@ function holders(game: ScenarioState): readonly { card: CardInstance; count: num
   return found;
 }
 
-const counts = (game: ScenarioState): { wild: number; captured: number; total: number } | null => {
+const counts = (game: ScenarioState): { wild: number; captured: number } | null => {
   const wild = steedsCard(game, WILD_STEEDS);
   const captured = steedsCard(game, CAPTURED_STEEDS);
   if (wild == null || captured == null) return null;
-  return { wild: steedsOn(game, wild), captured: steedsOn(game, captured), total: holders(game).reduce((sum, one) => sum + one.count, 0) };
+  return { wild: steedsOn(game, wild), captured: steedsOn(game, captured) };
 };
 
 const WHERE: Readonly<Record<string, string>> = { staging: "in the staging area", engaged: "engaged", activeLocation: "the active location", secondActiveLocation: "the second active location", questStage: "the quest stage" };
@@ -53,7 +53,7 @@ export function steedsDials(game: ScenarioState, nameOf: (code: string) => strin
   if (!live(game)) return [];
   const now = counts(game);
   if (!now) return [];
-  const { wild, captured, total } = now;
+  const { wild, captured } = now;
   const warning = wild <= 0 ? { level: "critical" as const, words: noWildWords } : wild <= FEW ? { level: "near" as const, words: fewWildWords(wild) } : null;
   const verdict = onStage3B(game) ? verdictWords(wild, captured) : null;
   const lines = [...steedsLines(wild, captured), ...(warning ? [warning.words] : []), ...(verdict ? [verdict] : [])];
@@ -61,12 +61,12 @@ export function steedsDials(game: ScenarioState, nameOf: (code: string) => strin
     {
       id: "steeds",
       testID: "steeds-wild",
-      label: "Steeds",
+      label: "Wild/Capt",
       name: "Steeds on Wild Steeds and on Captured Steeds:",
       value: wild,
-      limit: Math.max(total, 1),
+      limit: Math.max(wild + captured, 1),
       word: steedsDiscWords(wild, captured),
-      limitWords: steedsLimitWords(total),
+      limitWords: steedsLimitWords(wild + captured),
       ...(warning ? { warn: warning } : {}),
       note: `${lines.join(". ")}.`,
       foot: verdict ?? undefined,

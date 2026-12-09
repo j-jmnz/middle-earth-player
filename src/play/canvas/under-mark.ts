@@ -12,17 +12,19 @@ export const FOOT_ROW = 4;
 export const STRIP = 15;
 
 /** What the pill's place depends on besides the card: see `underMarkBox`. */
-export type UnderOptions = { counted?: boolean; atEnd?: boolean; strip?: boolean; belowName?: boolean; nameRows?: number };
+export type UnderOptions = { counted?: boolean; atEnd?: boolean; strip?: boolean; belowName?: boolean; nameRows?: number; stripRow?: boolean; stripRight?: number | null };
 
 /**
  * `wordWidth` and `countWidth` are the text's width in the badge font ("3 captured" and "3"), `s` the UI scale. A pill that counts captured cards (`counted`) stands one row above the foot row, as the open pick's number does, clear of the engagement cost, the combat number and the
  * quest strip, which the foot of an enemy, a stage and an active location wear. A pill with no count (The Havens Burn's, a held card's) keeps the foot row, except as `strip` says.
  * `strip`: the card wears something at its foot, the progress strip (an active location, a quest stage) or the number of a committed character or a defender or attacker (the Willpower or combat pill): a pill with no count lifts one row too, so it never covers "0 / 2" or the number. A card with nothing there keeps its pill where it was.
  * `belowName`, `nameRows`: see `underMarkTop`.
+ * `stripRow`, `stripRight`: the card wears the progress strip and a counted pill would stand over the name (`countInStrip`): the count stands in the strip's row instead (`stripCountBox`), left of x `stripRight` when a progress token stands at the right end.
  * `atEnd`: the pill of an exhausted character (its sideways footprint) stands at the right end of the card, clear of the name and the stat chip at its left, and keeps to the glyph and count so it stays short.
  */
 export function underMarkBox(rect: Rect, wordWidth: number, countWidth: number, s: number, options: UnderOptions = {}): UnderBox {
-  const { counted = false, atEnd = false, strip = false, belowName = false, nameRows = 2 } = options;
+  const { counted = false, atEnd = false, strip = false, belowName = false, nameRows = 2, stripRow = false, stripRight = null } = options;
+  if (countInStrip(rect.h, s, counted, stripRow, belowName, nameRows)) return stripCountBox(rect, countWidth, s, stripRight);
   const token = TOKEN * s;
   const room = rect.w - 4 * s;
   const top = rect.y + underMarkTop(rect.h, s, counted, strip, belowName, nameRows);
@@ -53,6 +55,30 @@ export function underMarkTop(height: number, s: number, counted: boolean, strip:
   const lifted = foot - (TOKEN * s + 2 * s);
   const nameBottom = NAME_BOTTOM + Math.max(0, nameRows - 2) * EXTRA_LINE;
   return (counted || strip) && (strip || !belowName || lifted >= nameBottom * s) ? lifted : foot;
+}
+
+/**
+ * True when a counted pill on a card that wears the progress strip (`stripRow`) cannot stand one row above its foot without covering the name: the lifted row would start above the name's bottom (a short card, the phone's two-line name). The count then stands in the strip's row
+ * (`stripCountBox`), as the time token stands in it on The Antlered Crown's locations; a card tall enough keeps the lifted pill. `belowName` cards (no strip) never take it.
+ */
+export function countInStrip(height: number, s: number, counted: boolean, stripRow: boolean, belowName = false, nameRows = 2): boolean {
+  if (!counted || !stripRow || belowName) return false;
+  const lifted = height - TOKEN * s - FOOT_ROW * s - (TOKEN * s + 2 * s);
+  return lifted < (NAME_BOTTOM + Math.max(0, nameRows - 2) * EXTRA_LINE) * s;
+}
+
+/**
+ * The count of a pill that stands in the strip's row: the facedown-card glyph and the number ("count"), the bare number on a card too narrow for both ("number"), 2 pt inside the strip and its card's right end, or left of `right` (the left edge of the progress token that stands there).
+ * The strip's "0 / 12" text keeps clear of its left edge (`Badges`).
+ */
+export function stripCountBox(rect: Rect, countWidth: number, s: number, right: number | null = null): UnderBox {
+  const room = rect.w - 4 * s;
+  const glyph = 7 * s + 2 * s + countWidth + 8 * s;
+  const kind = glyph <= room ? "count" : "number";
+  const width = kind === "count" ? glyph : Math.min(room, countWidth + 10 * s);
+  const end = Math.min(rect.x + rect.w - 2 * s, right == null ? Number.POSITIVE_INFINITY : right - 1 * s);
+  const height = (STRIP - 2) * s;
+  return { kind, x: Math.max(rect.x + 2 * s, end - width), y: rect.y + rect.h - STRIP * s + 1 * s, width, height };
 }
 
 /** The card's box for the pill of a card in the hand: the strip that shows above the bottom edge at rest, so the pill stands at its foot and is not drawn below the screen. Any other zone keeps the whole card. */

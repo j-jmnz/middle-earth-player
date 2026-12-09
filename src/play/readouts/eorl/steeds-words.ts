@@ -2,8 +2,8 @@
 // The words of the pieces Fire on the Eastemnet holds on the table (steeds.ts beside it): the Steeds dial of Wild Steeds against Captured Steeds, the steeds a card holds and where they go when it leaves, Morgahk's gate and the verdict of stage 3B. Pure.
 const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
 
-/** What the Steeds dial's ring counts toward: every steed on a card in play. */
-export const steedsLimitWords = (total: number): string => `${plural(total, "steed", "steeds")} on cards in play`;
+/** What the Steeds dial's ring counts toward: the steeds on Wild Steeds and on Captured Steeds, so a ring past half means Wild Steeds is ahead. */
+export const steedsLimitWords = (total: number): string => `${plural(total, "steed", "steeds")} on Wild Steeds and Captured Steeds`;
 
 /** The disc of the Steeds dial: the steeds on Wild Steeds, then the steeds on Captured Steeds. */
 export const steedsDiscWords = (wild: number, captured: number): string => `${wild}/${captured}`;
