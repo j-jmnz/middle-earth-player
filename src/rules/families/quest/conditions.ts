@@ -52,7 +52,9 @@ export function currentQuestHas(state: ScenarioState, keyword: "battle" | "siege
   const id = currentQuestId(state);
   const stage = id ? state.cards[id] : undefined;
   if (!stage) return false;
-  return (printedOf(cards, stage.code).keywords[keyword] || flagged(state, stage.id, keyword)) && !losesKeyword(state, stage.id, keyword);
+  // The table flag gives Battle to whichever card is the current quest, the main quest card or a side quest (Contested Battleground, 306200:A:2).
+  const tabled = keyword === "battle" && flagged(state, "table", "currentQuestBattle");
+  return (printedOf(cards, stage.code).keywords[keyword] || flagged(state, stage.id, keyword) || tabled) && !losesKeyword(state, stage.id, keyword);
 }
 
 /**

@@ -17,10 +17,19 @@ function alliesOfController(state: ScenarioState, id: string, ctx: ReduceContext
   return seat == null ? [] : characters(state, seat, ctx.cards).filter((other) => printedOf(ctx.cards, state.cards[other]?.code ?? "").type === "ally");
 }
 
-/** Whether the card has the lowest or highest printed cost among its controller's allies. */
+/** The attachments on the same host as the attachment, itself included (306198:A:2: the attachment of the highest printed cost attached to the defending character). An attachment with no host has no peers. */
+const attachmentsOfHost = (state: ScenarioState, id: string, ctx: ReduceContext): readonly string[] => {
+  const host = state.cards[id]?.host;
+  const here = host == null ? [] : (state.cards[host]?.attachments ?? []);
+  return here.filter((other) => printedOf(ctx.cards, state.cards[other]?.code ?? "").type === "attachment");
+};
+
+/** Whether the card has the lowest or highest printed cost among its controller's allies, or, for an attachment, among the attachments on its host. */
 function costExtreme(state: ScenarioState, id: string, which: "lowest" | "highest", ctx: ReduceContext): boolean {
-  const costs = alliesOfController(state, id, ctx).map((other) => printedCostOf(state, other, ctx));
-  if (!alliesOfController(state, id, ctx).includes(id)) return false;
+  const attached = printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "attachment";
+  const peers = attached ? attachmentsOfHost(state, id, ctx) : alliesOfController(state, id, ctx);
+  if (!peers.includes(id)) return false;
+  const costs = peers.map((other) => printedCostOf(state, other, ctx));
   return printedCostOf(state, id, ctx) === (which === "lowest" ? Math.min(...costs) : Math.max(...costs));
 }
 

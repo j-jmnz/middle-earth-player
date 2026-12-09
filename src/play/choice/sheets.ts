@@ -70,6 +70,7 @@ import { nightActionNote } from "../words/scenarios/night.ts";
 import { cancelAmountRow, cancelOfferCaution } from "../readouts/eorl/beacon-sheets.ts";
 import { framsburgActionCaution, framsburgActionNote } from "../words/scenarios/framsburg.ts";
 import { gundabadOptionLabel } from "../words/scenarios/gundabad.ts";
+import { isenChooseNote } from "../words/scenarios/blood-in-the-isen/choose.ts";
 import { captureRow } from "./capture-sheets.ts";
 import { gundabadRow } from "./gundabad-sheets.ts";
 import { mordorRow } from "./mordor-sheets.ts";
@@ -307,7 +308,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         const asker = askerId ? effectById(ctx, askerId) : undefined;
         const chosen = asksChoose(written);
         const trials = trialsChoice(choose, game);
-        const ask = chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? sideChoiceNote(choose, source ? names.card(source) : null) ?? "Choose one.";
+        const ask = isenChooseNote(choose, game, ctx, source ? names.card(source) : "This card", data?.effectId) ?? chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? sideChoiceNote(choose, source ? names.card(source) : null) ?? "Choose one.";
         return {
           ...base,
           note: [`${ask}${/^Player \d+[:,] /.test(ask) ? "" : who}`, chosen?.bare ? null : lineOf(asker ?? effect, names)].filter((part) => part != null).join(" "),

@@ -57,7 +57,7 @@ export function lowerThreatByEffect(state: ScenarioState, seat: number, amount: 
   const counted = roundCap > 0 ? { ...moved, threatLoweredBy: { ...moved.threatLoweredBy, [seat]: (moved.threatLoweredBy?.[seat] ?? 0) + taken } } : moved;
   const lowered = playerCap > 0 ? { ...counted, playerThreatLoweredBy: { ...counted.playerThreatLoweredBy, [seat]: (counted.playerThreatLoweredBy?.[seat] ?? 0) + taken } } : counted;
   if ((lowered.seats[seat]?.threat ?? 0) >= before || !sourceId) return lowered;
-  return queueHeard(lowered, ctx, { trigger: "threatLowered", seat, subject: sourceId });
+  return queueHeard(lowered, ctx, { trigger: "threatLowered", seat, subject: sourceId, amount: before - (lowered.seats[seat]?.threat ?? 0) });
 }
 
 // The seat does not raise its threat from questing unsuccessfully (10117:A:1, 03005:A:1).

@@ -91,7 +91,11 @@ export function orderForcedWords(game: ScenarioState, ctx: ReduceContext, names:
   // What one order decides is what the others do not do, so it is said only when every order was read to its end; with a card left after the first pick, or a hidden order, each row names all its parts.
   const whole = reaches.every((read) => read != null && read !== "hidden" && read.ended);
   const ask = first ? "Choose the one that resolves first." : `Choose the one that resolves next (${left} of ${total} left).`;
-  const when = first ? ` ${left} Forced effects trigger ${momentWords(data?.kind === "effect" ? data.orderEvent : undefined)}. ${left === 2 ? "The other resolves after it." : "The rest resolve after it."}` : "";
+  // An order that holds `repeat` (Chaos and Confusion, 306206:A:1): the first effect resolved among the marked ones resolves twice in a row.
+  const marked = instruction.repeat ?? [];
+  // When every row is marked the mark tells nothing: the note says it once, and no row carries it.
+  const allMarked = marked.length > 0 && options.every((id) => marked.some((entry) => entry.sourceId === id));
+  const when = first ? ` ${left} Forced effects trigger ${momentWords(data?.kind === "effect" ? data.orderEvent : undefined)}. ${left === 2 ? "The other resolves after it." : "The rest resolve after it."}${allMarked ? " Chaos and Confusion: the effect you put first resolves twice." : marked.length > 0 ? " The first one marked below that resolves, resolves twice in a row (Chaos and Confusion, once for each enemy in each phase)." : ""}` : "";
   const rows = Object.fromEntries(
     options.map((id, at) => {
       const effects = instruction.entries.filter((entry) => entry.sourceId === id).flatMap((entry) => {
@@ -105,7 +109,8 @@ export function orderForcedWords(game: ScenarioState, ctx: ReduceContext, names:
       }).join(" ");
       const result = same ? null : resultOf(reaches[at] ?? null, known, whole);
       // The Result comes first: on a short phone the row's detail is cut at its foot, and the printed line is the part a long press shows.
-      return [id, { label: copies > 1 ? `${names.card(id)} (${copies} copies)` : names.card(id), detail: [result, line].filter((part) => part).join(" ") || null }];
+      const twice = !allMarked && marked.some((entry) => entry.sourceId === id) ? "Marked: resolves twice in a row if it resolves first." : null;
+      return [id, { label: copies > 1 ? `${names.card(id)} (${copies} copies)` : names.card(id), detail: [result, twice, line].filter((part) => part).join(" ") || null }];
     }),
   );
   return {

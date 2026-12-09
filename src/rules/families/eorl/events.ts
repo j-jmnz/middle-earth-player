@@ -6,12 +6,13 @@ import { flagged } from "../../core/state.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { returnAfterAttack, spendEngagedMark } from "./engage.ts";
+import { damageAttackers } from "./isen/outcrop.ts";
 import { looterEngaged } from "./looter.ts";
 
-/** The event the core announced: an engagement spends the mark of Surprise Attack and resolves the engaged enemy's Looter, the end of an attack returns the enemy the mark kept in the staging area. Any other event changes nothing. */
+/** The event the core announced: an engagement spends the mark of Surprise Attack and resolves the engaged enemy's Looter, the end of an attack returns the enemy the mark kept in the staging area. An attacker declared against a Defensive Outcrop shadow takes its damage; any other event changes nothing. */
 export function eorlEngagement(heard: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const marked = event.trigger === "attackResolved" ? returnAfterAttack(heard, event, steps) : spendEngagedMark(heard, event);
-  return looterEngaged(marked, event, ctx, steps);
+  return damageAttackers(looterEngaged(marked, event, ctx, steps), event, steps);
 }
 
 /** An enemy that engages a player without the `engaged` event (the next player's engagement of a card that does not announce it, a card put into play engaged with the first player): the family reads it as it would on the event. No step is added for any other enemy. */

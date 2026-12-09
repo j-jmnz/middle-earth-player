@@ -74,6 +74,8 @@ export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
 // Effects of an ability that engine code makes under a name of its own. Each ends when its holder leaves play; one held by the table or a seat is no
 // card's, so this step never meets it.
 export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
+  // Blood in the Isen (families/eorl/isen/chaos.ts): the note on a Dunland enemy that Chaos and Confusion has made repeat its engaged Forced effect this phase; it lapses with the phase.
+  "chaosRepeated",
   // The Aldburg Plot (families/eorl/clue-flip.ts): the note on a Clue that has just flipped, kept until the settle sweep resolves its When Revealed effects.
   "clueRevealed",
   // The Aldburg Plot's Widfast (families/eorl/travel-second.ts): the note on the location a Travel Action is about to travel to, read by the same resolution; it lapses with the phase.

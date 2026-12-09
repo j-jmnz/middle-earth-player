@@ -38,6 +38,7 @@ import { claimedEffectWords } from "./objective.ts";
 import { objectiveTokensWords } from "./scenarios/assault.ts";
 import { seatChoiceRow } from "./scenarios/against-the-shadow/blood-choice.ts";
 import { keepBranchWords } from "./keep-or-discard.ts";
+import { isenBranchWords } from "./scenarios/blood-in-the-isen/choose.ts";
 
 export type ChoiceNames = {
   // A card instance by id.
@@ -77,7 +78,7 @@ function readyPaymentWords(choose: ChooseInstruction, option: ChooseInstruction[
 
 /** A branch of a Choose instruction in words: "Remove 2 progress from the quest", "Remove 2 heroes you control from the quest". */
 export function branchWords(choose: ChooseInstruction, optionId: string, game: ScenarioState, names: ChoiceNames, sourceId: string | null, now?: BranchNow, ctx?: ReduceContext): string {
-  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId, game, names.card, names.code);
+  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId, game, names.card, names.code) ?? isenBranchWords(choose, optionId);
   if (command) return command;
   const option = choose.options.find((entry) => entry.id === optionId);
   if (!option) return capital(optionId);

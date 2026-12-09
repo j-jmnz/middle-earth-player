@@ -1,6 +1,7 @@
 // The pick keys only one family or box reads, each worded from where the engine reads it (src/rules/interpret/pick.ts and src/rules/families/*/pick.ts; the key's comment in src/catalog/effect-schema-pick.ts). picks.ts calls this with its `note`.
 import { isObj, str, type Obj } from "../kit.ts";
 import { lootPileText, steedsPickNotes } from "../eorl.ts";
+import { isenPickNote } from "../isen.ts";
 
 type Note = (keys: readonly string[], text: string | null) => void;
 
@@ -33,18 +34,22 @@ export function attachmentWords(value: unknown): string | null {
   return `${value.none === true ? "with no" : "with an"} ${what}`;
 }
 
+/** What a printed-cost extreme is compared among: the attachments on the same card for an attachment pick (an X cost counts 0, a tie is the chooser's), the allies its controller controls otherwise. */
+const COST_PEERS = (pick: Obj): string => (pick.type === "attachment" ? "the attachments on the same card (a cost of X counts 0, and a tie is the chooser's choice)" : "the allies its controller controls");
+
 export function familyPickNotes(pick: Obj, note: Note): void {
   note(["lootPile"], typeof pick.lootPile === "string" ? lootPileText(pick.lootPile) : null);
   const steeds = steedsPickNotes(pick);
   note(["hasSteeds"], steeds.hasSteeds);
   note(["awaitsSteed"], steeds.awaitsSteed);
   note(["tokenTarget"], pick.tokenTarget === true ? "who is not the first player and was not chosen before by this player's effect this game (the list is kept for the whole game)" : null);
+  note(["hostedBy"], isenPickNote(pick));
   note(["vast"], pick.vast === true ? "that has the Vast keyword" : pick.vast === false ? "that does not have the Vast keyword" : null);
   note(["restrictedRoom"], pick.restrictedRoom === true ? "that holds fewer Restricted attachments than it may (a Mount can be attached to it without discarding another)" : null);
   note(["clue"], pick.clue === true ? "that is a Clue objective" : pick.clue === false ? "that is not a Clue objective" : null);
   note(["hasClue"], pick.hasClue === true ? "with a Clue objective attached" : pick.hasClue === false ? "with no Clue objective attached" : null);
   note(["fewestClues"], pick.fewestClues === true ? "among the heroes of any player with the fewest Clue objectives attached" : null);
-  note(["printedCost"], pick.printedCost === "lowest" ? "with the lowest printed cost among the allies its controller controls" : pick.printedCost === "highest" ? "with the highest printed cost among the allies its controller controls" : null);
+  note(["printedCost"], pick.printedCost === "lowest" ? `with the lowest printed cost among ${COST_PEERS(pick)}` : pick.printedCost === "highest" ? `with the highest printed cost among ${COST_PEERS(pick)}` : null);
   note(["mostStat"], typeof pick.mostStat === "string" ? `with the highest ${pick.mostStat === "defense" ? "Defense" : "Willpower"} among the ready characters its controller controls` : null);
   note(["unique"], pick.unique === false ? "(unique: false filters nothing: the engine reads only unique: true)" : null);
   note(["lacksFlag"], typeof pick.lacksFlag === "string" ? `that holds no lasting ${pick.lacksFlag} stat (Harry Goatleaf cancels once a round for each hero: the hero he covered holds it until the end of the round)` : null);

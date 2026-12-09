@@ -19,6 +19,7 @@ import { lootLeaveOutWords } from "./loot.ts";
 import { burglePickWords } from "./scenarios/the-hobbit/burgle.ts";
 import { riddleAsk } from "./scenarios/the-hobbit/riddles.ts";
 import { cavesAsk } from "./scenarios/glittering-caves/ask.ts";
+import { axeHandDiscardWords, isenPickWords } from "./scenarios/blood-in-the-isen/choose.ts";
 
 /** What the instruction a player is asked about says to ask. `queue` is the instructions after the asked one (`queue[0]` is the next instruction), `picked` the card the effect last picked. */
 /** Which of an expanded discard's picks this is, "Card 2 of 4."; none for a discard of one. */
@@ -73,6 +74,8 @@ export function askWords(a: {
   if (cave) return cave;
   const riddle = riddleAsk(instruction, queue, game, ctx, names);
   if (riddle) return riddle;
+  const isen = isenPickWords(instruction, queue[0], game, source ? game.cards[source]?.code : undefined, options, names.card) ?? axeHandDiscardWords(asked, game, source ? game.cards[source]?.code : undefined);
+  if (isen) return isen;
   const words = (
     grappleAsk(instruction, source, names, grappleFactsOf(game, ctx, instruction, picked)) ??
     wilderlandAsk(instruction, source, names, queue[0], picked, { game, ctx, options }) ??

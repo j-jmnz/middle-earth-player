@@ -138,6 +138,20 @@ const VERBS = [
   z.strictObject({ verb: z.literal("TurnShadowFaceup"), target: cardRefSchema, which: z.enum(["firstFacedown", "last"]), ...when }),
   z.strictObject({ verb: z.literal("LeaveGuard"), ...when }),
   verbFlags(z.strictObject({ verb: z.literal("AttachFromCollection"), trait: z.string().min(1), cost: z.number().int().min(0), ...when }), { collection: "attachment" }),
+  // Places `amount` resource tokens on the Fords objective (306193, either side), the one rule every placement passes (docs/scenarios/oaths-of-the-rohirrim/blood-in-the-isen.md, The Fords objective): while a card holds `placementTax` (Grimrede,
+  // 306194:A:2) the first player decides for the group whether each player deals 1 damage to an undamaged character they control, and without that the number is 1 less; then the cap the table holds (`fordsCap`, Narrow Crossing's side A) cuts the tokens that arrive.
+  // `taxed` is engine use: the tax was answered, so the placement goes on to the cap; `reduced` is engine use too: the group did not pay, so 1 token is left out.
+  z.strictObject({ verb: z.literal("PlaceFordsTokens"), amount: positiveAmountSchema, taxed: z.literal(true).optional(), reduced: z.literal(true).optional(), ...when }),
+  // Removes up to `amount` resource tokens from the Fords objective; while a card in play holds `removalToSelf` (Ealdwulf, 306192:A:3) and side B is up, each token moves to that card instead.
+  z.strictObject({ verb: z.literal("RemoveFordsTokens"), amount: positiveAmountSchema, ...when }),
+  // Turns the Fords objective over, keeping its tokens ("Flip Narrow Crossing over, keeping any resource tokens on it", 306209:A:1).
+  z.strictObject({ verb: z.literal("FlipFords"), ...when }),
+  // The actor must choose `count` different kinds of thing they control, among those they can discard (a resource, an ally, a character attachment, an enemy attachment, a location attachment, a player side quest in the staging area, a random card from the hand), and discards one of each (306203:A:1).
+  z.strictObject({ verb: z.literal("DiscardKinds"), count: z.number().int().positive(), kinds: z.array(z.string()).optional(), ...when }),
+  // The actor may discard characters they control, one at a time, until they stop (306204:A:1).
+  z.strictObject({ verb: z.literal("DiscardAnyCharacters"), ...when }),
+  // The actor deals `amount` damage to each card that matches the pick, then raises their threat by 1 for each of them with the trait that took the damage (a card destroyed by it counts; one whose damage was prevented does not) (306205:A:1).
+  z.strictObject({ verb: z.literal("DamageEachRaiseByTrait"), pick: pickSchema, amount: z.number().int().positive(), trait: z.string().min(1), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -229,6 +243,24 @@ const FLAGS = [
   "shadowCanceled",
   // On a hero, the constant of Elendilmir (306187:A:3): each "once per phase" and "once per round" in its text box reads "twice" (usage.ts limitSpent).
   "limitsDoubled",
+  // Blood in the Isen (docs/scenarios/oaths-of-the-rohirrim/blood-in-the-isen.md): the flags of the Fords objective and of Grimrede, read by eorl/isen/.
+  // On "table": the least cap on the resource tokens of the Fords objective while its side A is up ("Narrow Crossing cannot have more than 10 resource tokens on it", 306195:A:2; 15 in 306208:B:2). Read by PlaceFordsTokens.
+  "fordsCap",
+  // On "table", while Grimrede is in play (306194:A:2): every placement on the Fords objective asks the group to pay 1 damage each or lose 1 token.
+  "placementTax",
+  // On a card in play (Ealdwulf, 306192:A:3): a token removed from the Fords objective's side B moves to this card instead.
+  "removalToSelf",
+  // On an enemy (Grimrede, 306208:B:1): it is engaged with the first player at all times; the engine engages it again as the table settles, and a move to the next player (306196:A:2) is undone at once, a second engagement (alep.faq-306194).
+  "engagesFirst",
+  // On an enemy: the heroes defending against it do not count their Defense (306196:A:1). Read by defenseAsDefender.
+  "heroDefenseIgnored",
+  // On "table" (306206:A:1): each Dunland enemy's "after it engages you" Forced effect resolves a second time. `chaosRepeated`, engine use on the enemy until the end of the phase: it has done it.
+  "repeatsEngagedForced",
+  "chaosRepeated",
+  // On an enemy, until the end of the phase (306201:A:3): each character declared as an attacker against it takes 1 damage.
+  "damagesAttackers",
+  // On "table", while Contested Battleground is in play (306200:A:2): the quest card that is the current quest, the main quest card or a side quest, has the Battle keyword (read by currentQuestHas).
+  "currentQuestBattle",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

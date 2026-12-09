@@ -75,6 +75,8 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "the-gap-of-rohan": { calm: "rohan", combat: "uruk" },
   // Caves under the White Mountains with Helm Hammerhand's ghost: the underground loops.
   "the-glittering-caves": UNDERGROUND,
+  // Dunlendings and Saruman's Orcs at the Fords of the Isen: the plains theme, and the Uruk-hai theme for their attacks.
+  "blood-in-the-isen": { calm: "rohan", combat: "uruk" },
   "helms-deep": { calm: "rohan", combat: "helmsdeep" },
   "the-road-to-isengard": { calm: "fangorn", combat: "ents" },
   "the-passage-of-the-marshes": { calm: "marshes", combat: "blackgate" },

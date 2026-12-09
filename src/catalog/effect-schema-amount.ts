@@ -193,6 +193,8 @@ export const amountExprSchema = z.strictObject({
   connectedCaves: z.literal(true).optional(),
   cluesInPlay: z.literal(true).optional(),
   steeds: z.enum(["self", "picked", "subject", "attacker", "activeLocation", "wild", "captured"]).optional(),
+  // Blood in the Isen (eorl/isen/amount.ts): the printed cost of the cards in play the actor controls, a hero or an X cost counting 0, less the resource tokens on the Fords objective, 0 when it is not more ("raise your threat by the difference", 306193:A:2).
+  fordsShortfall: z.literal(true).optional(),
   loot: z.strictObject({ of: cardRefSchema, measure: z.enum(["count", "highestCost", "distinctCosts", "distinctSpheres", "distinctTypes"]), type: z.enum(["ally", "attachment"]).optional(), staging: z.literal(true).optional() }).optional(),
 });
 

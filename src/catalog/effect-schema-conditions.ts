@@ -119,6 +119,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // Some hero the actor controls gained resources from player card effects this round (`is` true), or none did (`is` false; Salvaged Supplies, 304105:A:1, eorl/havens/gains.ts): an effect that added them or moved them to the hero counts, the resource phase's collection does not.
   z.strictObject({ kind: z.literal("playerCardGains"), is: z.boolean() }),
   z.strictObject({ kind: z.literal("cave"), where: z.enum(["atSource", "oneUndamaged", "helmAtPlayer", "allAtUndamaged", "atStream", "helmHere", "helmNear", "helmCanStep", "canSearch", "progressHere", "canMove", "canMoveAdjacent", "canMoveWithin2", "searchOrMove2", "hasCostly", "moved", "engagedUnmoved", "attackerEngaged"]), atLeast: z.number().int().positive().optional(), is: z.boolean().optional() }),
+  // Blood in the Isen (eorl/isen/condition.ts; `is` false for not): `fordsTokens` the Fords objective holds a resource token, `everySeatUndamaged` every player in the game controls a character with no damage, `pointsLeft` the quest stage in play has quest points remaining, `fordsRoom` the Fords objective is in play and holds fewer tokens than the cap its side allows (none on side B).
+  z.strictObject({ kind: z.literal("isen"), where: z.enum(["fordsTokens", "fordsRoom", "everySeatUndamaged", "pointsLeft"]), is: z.boolean().optional() }),
   // A card with this code is in the victory display (`is`) or is not.
   z.strictObject({ kind: z.literal("inVictory"), code: z.string().min(1), is: z.boolean() }),
   // The victory display holds a copy (a card with the same title) of the source, the card the answered event is about, the last

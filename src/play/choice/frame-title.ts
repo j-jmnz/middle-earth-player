@@ -5,5 +5,7 @@ import { CURRENT_QUEST_FRAME } from "../../rules/families/wilderland/night.ts";
 /** The title the frame `effectId` gives its sheet, or null where the sheet is titled by its source card. */
 export function frameTitle(effectId: string | undefined): string | null {
   if (effectId === ARMIES_STAGE_FRAME) return "Current quest stage";
+  // Narrow Crossing's Forced effect at the end of the planning phase (306193:A:1) asks only Grimrede's tax; the phase rail reads Quest while it resolves.
+  if (effectId === "306193:forced:1") return "The tax";
   return effectId === CURRENT_QUEST_FRAME ? "Choose the current quest" : null;
 }

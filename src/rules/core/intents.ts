@@ -92,7 +92,9 @@ export type EngineStep =
   // A character a record exhausted as an effect's own step (ExhaustCharacters: Frostbite, 303097:B:1): the character and the seat that controls it. A cost's exhaust and an attacker's are not told.
   | { kind: "exhaust"; seat: number; cardId: string; cause: Cause }
   // A player's token moved from one cave to another on the Caves Map (The Glittering Caves, MovePlayerToken): the seat and the two cave cards. The Setup placing the tokens, a swap of two caves and a move of Helm's token write none.
-  | { kind: "caveMove"; seat: number; from: string; to: string; cause: Cause };
+  | { kind: "caveMove"; seat: number; from: string; to: string; cause: Cause }
+  // Tokens on the Fords objective (Blood in the Isen, families/eorl/isen/fords.ts): `placed` the tokens that arrived (`asked` the number the record named, `reduced` Grimrede's tax took 1 of it, `cap` the cap that held the rest back), `removed` tokens that left the objective, `moved` tokens removed from side B that went to the card `to` (Ealdwulf) instead.
+  | { kind: "fordsTokens"; cardId: string; how: "placed" | "removed" | "moved"; amount: number; asked?: number; reduced?: true; cap?: number; to?: string; cause: Cause };
 
 export type Payment = { heroId: string; amount: number };
 

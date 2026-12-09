@@ -99,7 +99,7 @@ Scenario piles that place cards with no record (quest: 08066 Double Dealings; qu
     - each player: stat threatReductionBarred 1, while this card is in play
 
 08069:A:2 (front): While The Empty Mug is in the victory display, the current quest gains 'Forced: After a player card effect reduces a player's threat, remove it from the game.'
-  08069:forced:1: Forced after a player's threat goes down by 1 or more by a card effect (a reduction that moves the dial by nothing, or that no card causes, is not heard; the event names that player and the card whose effect did it) (heard about card (any player controls) or in the staging area or the active location, that is a player card (an event card passes: it is heard while it resolves, though it is not in play); used from the victory display)
+  08069:forced:1: Forced after a player's threat goes down by 1 or more by a card effect (a reduction that moves the dial by nothing, or that no card causes, is not heard; the event names that player and the card whose effect did it; X is the amount the threat went down) (heard about card (any player controls) or in the staging area or the active location, that is a player card (an event card passes: it is heard while it resolves, though it is not in play); used from the victory display)
     only if this card is in the victory display
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the card the event is about is removed from the game

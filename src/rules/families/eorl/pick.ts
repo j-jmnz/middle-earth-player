@@ -15,6 +15,7 @@ import { atCavePick } from "./caves/pick.ts";
 import { breePick } from "./bree/pick.ts";
 import { nextToSource } from "./havens/discard.ts";
 import { chieftainPick } from "./chieftain/pick.ts";
+import { hostedByPick } from "./isen/pick.ts";
 
 /** Whether the hero holds fewer Restricted attachments than its limit, so one more is no discard (rr.restricted). */
 export const hasRestrictedRoom = (state: ScenarioState, id: string, ctx: ReduceContext): boolean => restrictedLoad(state, id, ctx) < restrictedLimit(state, id);
@@ -41,7 +42,7 @@ export function eorlPick(state: ScenarioState, id: string, spec: PickSpec, ctx: 
     if (seat == null || !playOptions(state, { verb: "PlayFromHand", pick }, seat, sourceId ?? null, ctx).includes(id)) return false;
   }
   if (seat != null && (spec.minTraits != null || spec.topTraits === true || spec.sharesTitleInPlay === true || spec.differentTitle === true || spec.exchangePair != null || spec.guardsSource === true) && !chieftainPick(state, id, spec, ctx, { seat, sourceId: sourceId ?? null, ...(picked ? { picked } : {}) })) return false;
-  if (!clueFilter(state, id, spec, ctx) || !steedsPick(state, id, spec) || !breePick(state, id, spec, ctx) || !nextToSource(state, id, spec, sourceId)) return false;
+  if (!clueFilter(state, id, spec, ctx) || !steedsPick(state, id, spec) || !breePick(state, id, spec, ctx) || !nextToSource(state, id, spec, sourceId) || !hostedByPick(state, id, spec, ctx)) return false;
   if (spec.travelable === true && (travelBlocked(state, ctx, id) || travelCostUnpayable(state, ctx, id))) return false;
   if (spec.sharesTraitWithVictory === true && !sharesWithVictoryEnemy(state, id, ctx)) return false;
   return spec.restrictedRoom !== true || hasRestrictedRoom(state, id, ctx);

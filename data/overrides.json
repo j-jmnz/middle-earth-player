@@ -219,6 +219,18 @@
     },
     {
       "match": {
+        "code": "306193"
+      },
+      "set": {
+        "back": {
+          "name": "Hasty Pursuit"
+        }
+      },
+      "reason": "Hall of Beorn gives the back of the double-sided Fords objective no name. The scan prints Hasty Pursuit on side B (card 193b), and two lines name it: the card's own side B (306193:B:1, 'removes 1 resource token from Hasty Pursuit') and Ealdwulf (306192:A:3, 'a resource token would be removed from Hasty Pursuit').",
+      "source": "scan ef14b59c-2f0c-4dc3-91ef-c58f8145cef0.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
         "code": "301018"
       },
       "set": {
@@ -1536,6 +1548,18 @@
       },
       "reason": "The Stone of Erech prints \"Immune to player card effects.\" as its first line; Hall of Beorn lists no keyword for it, so the engine would read no immunity.",
       "source": "scan 145017.A (data/printed/the-return-of-the-king.json)"
+    },
+    {
+      "match": {
+        "code": "306194"
+      },
+      "set": {
+        "keywords": {
+          "immune": true
+        }
+      },
+      "reason": "Grimrede prints \"Immune to player card effects.\" as the second sentence of its first line (after \"X is 1 Per Player.\"); Hall of Beorn lists no keyword for it, so the engine would read no immunity.",
+      "source": "scan 306194.A (data/printed/oaths-of-the-rohirrim.json)"
     },
     {
       "match": {

@@ -7,6 +7,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { nextInOrder } from "../../windows/in-order.ts";
 import { topFrame } from "../../windows/windows.ts";
 import { foundOf, orderOptions, pushCounted } from "../../windows/triggers.ts";
+import { repeatFirst } from "../eorl/isen/chaos.ts";
 import type { Focus } from "../index.ts";
 import { effectData } from "./moves.ts";
 
@@ -25,6 +26,9 @@ export function orderForced(state: ScenarioState, instruction: OrderForced, focu
   const found = foundOf(state, ctx, instruction.entries);
   // Every card or effect is gone: nothing is left to order.
   if (found.length === 0) return state;
+  const repeat = instruction.repeat ?? [];
+  // Chaos and Confusion: the one repeat is spent by the first card chosen that bears a candidate; the rest are offered without it.
+  const spends = (sourceId: string): boolean => repeat.some((entry) => entry.sourceId === sourceId && found.some((one) => one.instance.id === sourceId && one.effect.id === entry.effectId));
   const next = nextInOrder(state, {
     options: orderOptions(found),
     picked: focus.chosen,
@@ -32,8 +36,8 @@ export function orderForced(state: ScenarioState, instruction: OrderForced, focu
     // The rest wait in this frame's queue and are offered again once the chosen card's effects have resolved.
     rest: (chosen) => {
       const rest = instruction.entries.filter((entry) => entry.sourceId !== chosen);
-      return rest.length > 0 ? { instruction: { verb: "OrderForced", entries: rest, ...(instruction.total != null ? { total: instruction.total } : {}) }, seat: state.firstPlayer, chosen: null } : null;
+      return rest.length > 0 ? { instruction: { verb: "OrderForced", entries: rest, ...(instruction.total != null ? { total: instruction.total } : {}), ...(repeat.length > 0 && !spends(chosen) ? { repeat } : {}) }, seat: state.firstPlayer, chosen: null } : null;
     },
   });
-  return next.chosen == null ? next.state : pushCounted(next.state, found.filter((one) => one.instance.id === next.chosen), event, ctx, steps);
+  return next.chosen == null ? next.state : pushCounted(next.state, repeatFirst(found.filter((one) => one.instance.id === next.chosen), repeat), event, ctx, steps);
 }

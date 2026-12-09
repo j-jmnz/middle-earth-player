@@ -45,6 +45,7 @@ export function runAttackVerb(state: ScenarioState, instruction: Instruction, fo
       const seats = livingSeats(state);
       const at = seats.indexOf(enemy.controller);
       const next = seats[(at + 1) % seats.length];
+      // An enemy that holds engagesFirst (Grimrede in stage 2B) is moved all the same: its constant moves it back to the first player at once, a second engagement, before the immediate attack (alep.faq-306194).
       if (next == null || next === enemy.controller) return state;
       steps.push({ kind: "engage", seat: next, enemyId });
       const moved = moveCard(state, enemyId, { zone: "engaged", seat: next });

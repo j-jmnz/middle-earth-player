@@ -12,6 +12,7 @@ import { OBJECTIVE_BACK_TITLE, objectiveBackLines } from "../readouts/quest-rese
 import { steedsBeats } from "../readouts/eorl/steeds.ts";
 import { gapBeats } from "../readouts/eorl/gap.ts";
 import { cavesBeats } from "../readouts/eorl/caves-beats.ts";
+import { isenBeats } from "../readouts/eorl/isen-beats.ts";
 import { skippedBy, skipWords } from "./skip-beats.ts";
 
 type PlainLine = { text: string; mark: null };
@@ -33,6 +34,7 @@ export function stateBeats(before: ScenarioState, after: ScenarioState, nameOf: 
   for (const beat of steedsBeats(before, after, nameOf)) groups.push({ ...beat, lines: plain(beat.lines) });
   for (const beat of gapBeats(before, after, nameOf, steps)) groups.push({ ...beat, lines: plain(beat.lines) });
   for (const beat of cavesBeats(before, after, nameOf, steps)) groups.push({ ...beat, lines: plain(beat.lines) });
+  for (const beat of isenBeats(before, after, nameOf, steps)) groups.push({ ...beat, lines: plain(beat.lines) });
   for (const skipped of skippedBy(before, after)) {
     const words = skipWords(skipped, nameOf);
     groups.push({ rank: 6, title: words.title, tone: "plain", lines: plain([words.line]), firm: true });

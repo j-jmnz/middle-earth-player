@@ -22,6 +22,7 @@ import { gameReads } from "../core/game-reads.ts";
 import { inPlay } from "../core/state.ts";
 import { patchTop, popFrame, pushFrame } from "./windows.ts";
 import { sideOf } from "../families/breaking/areas.ts";
+import { repeatEngagedForced, repeatFirst } from "../families/eorl/isen/chaos.ts";
 
 export type Found = { effect: Effect; instance: CardInstance };
 
@@ -67,8 +68,10 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, tim
 // The Forced effects of one event are initiated in the order the first player chooses (rr.forced: "the first player determines the order in which the abilities initiate, regardless of who controls the cards bearing those
 // abilities"; "each forced ability must resolve as completely as possible before the next ... may initiate"). With effects that differ on two or more cards a frame asks the first player (OrderForced); otherwise the
 // default order stands: the oldest card first.
-function pushForced(state: ScenarioState, found: readonly Found[], event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  if (found.length === 0 || !forcedOrderDiffers(found)) return pushFound(state, found, event, ctx, steps);
+function pushForced(from: ScenarioState, collected: readonly Found[], event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // Chaos and Confusion: one of a Dunland enemy's engagement Forced effects resolves a second time (families/eorl/isen/chaos.ts).
+  const { state, found, repeat } = repeatEngagedForced(from, collected, event, ctx);
+  if (found.length === 0 || !forcedOrderDiffers(found)) return pushFound(state, repeatFirst(found, entriesOf(repeat)), event, ctx, steps);
   // The frame is named for the effect that may initiate first (what the cards print holds the others back).
   const first = found.find((one) => one.instance.id === orderOptions(found)[0]) ?? found[0];
   if (!first) return state;
@@ -84,7 +87,7 @@ function pushForced(state: ScenarioState, found: readonly Found[], event: GameEv
       peril: state.perilSeat != null,
       effectId: first.effect.id,
       orderEvent: event,
-      instructions: [{ verb: "OrderForced", entries: found.map((one) => ({ effectId: one.effect.id, sourceId: one.instance.id })), total: found.length }],
+      instructions: [{ verb: "OrderForced", entries: found.map((one) => ({ effectId: one.effect.id, sourceId: one.instance.id })), total: found.length, ...(repeat.length > 0 ? { repeat: entriesOf(repeat) } : {}) }],
       cancel: null,
       blockCancel: null,
     },

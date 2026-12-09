@@ -21,6 +21,7 @@ import { raceTestLine } from "../words/scenarios/mordor/race-test.ts";
 import { stageStepLine } from "../words/stage-steps.ts";
 import { discoverLogLine, setAsideLine } from "../words/scenarios/wilderland.ts";
 import { poisonLine, unconsciousLine } from "../words/scenarios/the-hobbit/poison.ts";
+import { fordsStepWords } from "../words/scenarios/blood-in-the-isen/steps.ts";
 import type { Cause } from "../../rules/core/cause.ts";
 import type { EngineStep } from "../../rules/core/intents.ts";
 
@@ -69,6 +70,7 @@ function markOf(step: EngineStep, stat: LogMark = null): LogMark {
     case "progress":
       return "progress";
     case "gainResource":
+    case "fordsTokens":
       return "resource";
     // Life lost wears the damage token: no icon of its own exists (docs/design-system.md, Icons).
     case "life":
@@ -199,6 +201,8 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
       return `${names.card(step.cardId)} is exhausted`;
     case "caveMove":
       return `${player(step.seat)} moves from ${names.card(step.from)} to ${names.card(step.to)}`;
+    case "fordsTokens":
+      return fordsStepWords(step, names.card(step.cardId), step.to ? names.card(step.to) : null);
     case "resetEncounterDeck":
       return `The encounter discard pile (${step.count}) is shuffled into the encounter deck`;
     case "reshuffleDeck":

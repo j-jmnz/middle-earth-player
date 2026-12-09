@@ -3,6 +3,7 @@ import { str, type Obj } from "../kit.ts";
 import { cardRef } from "../amounts.ts";
 import { cavesAmountText } from "../caves.ts";
 import { damageUpToPrintedText, lootAmountText, steedsAmountText } from "../eorl.ts";
+import { isenAmountText } from "../isen.ts";
 
 type Made = { text: string; read: string[] };
 
@@ -19,6 +20,8 @@ export function familyAmount(expr: Obj): Made | null {
   if (expr.damageUpToPrinted != null) return { text: damageUpToPrintedText(expr.damageUpToPrinted), read: ["damageUpToPrinted"] };
   const caves = cavesAmountText(expr);
   if (caves != null) return { text: caves, read: [Object.keys(expr)[0] ?? ""] };
+  const isen = isenAmountText(expr);
+  if (isen != null) return { text: isen, read: ["fordsShortfall"] };
   if (expr.frostbite === true) return { text: "the Frostbite value printed on the main quest stage in play (0 when it has none)", read: ["frostbite"] };
   if (typeof expr.steeds === "string") return { text: steedsAmountText(expr.steeds), read: ["steeds"] };
   if (typeof expr.captured === "string") return { text: CAPTURED[expr.captured] ?? str(expr.captured), read: ["captured"] };
@@ -51,6 +54,7 @@ export function familyAmount(expr: Obj): Made | null {
 export const FAMILY_AMOUNT_SAMPLES: readonly Obj[] = [
   { damageUpToPrinted: "subject" },
   { captured: "under" },
+  { fordsShortfall: true },
   { loot: { of: "self", measure: "count", staging: true } },
   { loot: { of: "attacker", measure: "distinctSpheres" } },
   { loot: { of: "host", measure: "count", type: "attachment" } },

@@ -1,4 +1,4 @@
-// Rules: rr.constant-ability, rr.put-into-play, rr.choose (data/rules/entries.json, alep.faq-305145).
+// Rules: rr.constant-ability, rr.play-and-put-into-play, rr.the-word-choose (data/rules/entries.json, alep.faq-305145).
 // Osbera (305145) of Mustering of the Rohirrim (A Long-extended Party, fan-made: docs/brief.md, Mustering of the Rohirrim player card readings): the printed resource icon she shows (the readers of a printed icon:
 // Scroll of Isildur 06142, Théoden 06134) and the side her controller chooses as she enters play. The table kit is test/player-cards/motr-kit.ts.
 import { describe, expect, it } from "vitest";
