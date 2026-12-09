@@ -79,7 +79,7 @@ const BASE: Layout = { campaign: true, threat: [45, 45], engaged: ["f0"] };
 function resolved(effects: readonly Effect[], layout: Layout = {}, tweak: (state: ScenarioState) => ScenarioState = (state) => state) {
   const made = tableFromLayout(SCENARIO, { ...BASE, ...layout }, { effects, extra: [OMINOUS_FATE] });
   let state = openResolution(tweak({ ...made.state, window: null, stageCleared: true, resolution: made.definition.resolution }), made.ctx);
-  for (let guard = 0; guard < 4 && state.window?.kind === "resolution"; guard += 1) state = openResolution(applyResolution(state, "skip"), made.ctx);
+  for (let guard = 0; guard < 4 && state.window?.kind === "resolution"; guard += 1) state = openResolution(applyResolution(state, "skip", made.ctx), made.ctx);
   return resolutionResult(state);
 }
 const xpOf = (effects: readonly Effect[], layout: Layout = {}, tweak?: (state: ScenarioState) => ScenarioState): number => resolved(effects, layout, tweak)?.xp ?? 0;
