@@ -11,7 +11,7 @@ import { lastPicked, seatOf } from "../interpret/player-verbs.ts";
 import { topFrame } from "../windows/windows.ts";
 import { addModifier } from "../core/keywords.ts";
 import { headOf, isolatedAreas } from "../families/breaking/areas.ts";
-import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, DAMAGED_STAGING_LOCATIONS_CLASS, ENEMIES_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
+import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, DAMAGED_STAGING_LOCATIONS_CLASS, ENEMIES_CLASS, PLAYER_ATTACHMENTS_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { inPlay, livingSeats } from "../core/state.ts";
 import type { VerbFocus } from "../interpret/verbs.ts";
@@ -117,6 +117,10 @@ export function modifyStat(
     // Every character that is damaged, now and when it is damaged later (143061:A:2): the holder is the class, read by heldBy.
     case "damagedCharacters":
       targets = [DAMAGED_CHARACTERS_CLASS];
+      break;
+    // Every attachment a player controls, now and entering play later (303093:A:1): the holder is the class, read by heldBy.
+    case "playerAttachments":
+      targets = [PLAYER_ATTACHMENTS_CLASS];
       break;
     // Every character committed to the quest, now and committing later (04022:A:1): the holder is the class, read by heldBy.
     case "questingCharacters":

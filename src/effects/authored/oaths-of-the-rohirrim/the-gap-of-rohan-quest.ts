@@ -5,8 +5,8 @@ import { GALMOD, ESCORT, STAGE_1, STAGE_2, STAGE_3, STAGE_4, EACH_PLAYER, NOT_FI
 // The quest cards of The Gap of Rohan (docs/scenarios/oaths-of-the-rohirrim/the-gap-of-rohan.md, Quest stages): Giving Chase, A Dangerous Pursuit, Biting Winds and Recapture the Traitor. Frostbite X (alep.frostbite) is a Forced effect of each
 // stage at the beginning of the round (eorl/gap/frostbite.ts); each stage but the first adds a time counter to Gálmód as it is revealed (eorl/gap/time-gal.ts). Rules: alep.frostbite, alep.setup-the-gap-of-rohan, mec108.time-x, rr.guarded, rr.quest-advancement, rr.winning-the-game (data/rules/entries.json).
 const ADD_TIME: Instruction = { verb: "AddTimeCounters", code: GALMOD, amount: 1 };
-// "Frostbite X" is the keyword line of side B: one Forced effect at the beginning of the resource phase.
-const frostbite = (code: string): Effect => ({ id: `${code}:forced:1`, cardCode: code, lines: [`${code}:B:1`], timing: "forced", trigger: "beginningOfPhase", condition: PHASE("Resource"), instructions: [FROSTBITE] });
+// "Frostbite X" is the keyword line of side B: one Forced effect at the beginning of the round (the resource phase), before the other Forced effects of that moment (forcedFirst).
+const frostbite = (code: string): Effect => ({ id: `${code}:forced:1`, cardCode: code, lines: [`${code}:B:1`], timing: "forced", trigger: "beginningOfPhase", condition: PHASE("Resource"), forcedFirst: true, instructions: [FROSTBITE] });
 
 export const STAGES: readonly Effect[] = [
   // 303097 Giving Chase. Setup: the Escort is set aside and Gálmód and 1 Per Player copies of Snowbank are added to the staging area (the scenario's piles place them); Gálmód holds the 7 time counters of his keyword from the Setup (he is never revealed).

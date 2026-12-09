@@ -380,6 +380,8 @@ export const effectSchema = z.strictObject({
   byPlay: z.literal(true).optional(),
   // This Forced effect initiates only after the Forced effects on the card with this code (or on a card with any of these codes), in the same moment, have resolved: "After resolving the Forced effect on Dol Guldur" (50907:A:1 after each stage 3, 50931:B:2, docs/scenarios/standalone-scenarios/attack-on-dol-guldur.md, Attack on Dol Guldur, reading 5). The first player's choice of order (OrderForced, families/encounter/forced-order.ts) does not offer it before them.
   afterForcedOn: z.union([z.string(), z.array(z.string())]).optional(),
+  // This Forced effect is a keyword's (Frostbite X, alep.frostbite, 303097:B:1): it resolves before the other Forced effects of the same moment, with no choice of order, as the keyword's constant ability does.
+  forcedFirst: z.literal(true).optional(),
   // The Forced effects that hear what this effect does (a draw, the last time counter taken off the stage) resolve after the whole effect, not between its steps (families/ring-maker/events.ts, The Fords of Isen).
   holdsEvents: z.literal(true).optional(),
   cancel: cancelSchema.optional(),

@@ -7,6 +7,6 @@ import { pickCandidates } from "../../../interpret/pick.ts";
 
 /** Whether this instruction of a Travel line is the damage cost of Exposed Ridge and the first player has no exhausted character. */
 export function ridgeTravelUnpayable(state: ScenarioState, instruction: Instruction, ctx: ReduceContext, locationId: string): boolean {
-  if (instruction.verb !== "DamageEach" || instruction.pick?.state !== "exhausted" || instruction.pick.control !== "you") return false;
+  if (instruction.verb !== "DamageEach" || instruction.pick?.state !== "exhausted" || instruction.pick.controlledBy !== "firstPlayer") return false;
   return pickCandidates(state, instruction.pick, state.firstPlayer, [], locationId, ctx).length === 0;
 }

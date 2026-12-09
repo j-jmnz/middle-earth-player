@@ -322,6 +322,8 @@ export function continueStrike(state: ScenarioState, ctx: ReduceContext, steps: 
   const { awaiting, awaitDepth: _depth, ...declared } = strike;
   if (awaiting !== "end") {
     next = strike.canceled ? { ...state, pendingStrike: declared } : strikeEnemy({ ...state, pendingStrike: declared }, strike.seat, strike.enemyId, strike.attackerIds, ctx, steps);
+    // A frame the damage opened (the Escort's choice among the copies of Snowbank) resolves before the attack ends: it waits for the stack to fall back, as for the window of a step.
+    if (next.stack.length > state.stack.length) return { ...next, pendingStrike: { ...(next.pendingStrike ?? declared), awaiting: "end", awaitDepth: state.stack.length } };
     const after = playerAttackWindow(next, ctx, "end");
     if (after) return after;
   }

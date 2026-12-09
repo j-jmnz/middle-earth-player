@@ -120,7 +120,9 @@ export function orderOptions(found: readonly Found[]): string[] {
     return found.some((other) => other.instance.id !== one.instance.id && codes.includes(other.instance.code));
   };
   const free = found.filter((one) => !waiting(one));
-  const ready = free.length > 0 ? free : found;
+  // A keyword's Forced effect (forcedFirst) initiates before the others of its moment.
+  const keywords = found.filter((one) => one.effect.forcedFirst === true);
+  const ready = keywords.length > 0 ? keywords : free.length > 0 ? free : found;
   const entries = entriesOf(found);
   const seen = new Set<string>();
   const options: string[] = [];

@@ -45,7 +45,7 @@ export function steedsPickNotes(pick: Obj): { hasSteeds: string | null; awaitsSt
 }
 
 export const EORL_TEMPLATES: Templates = {
-  ExhaustCharacters: (i, ctx) => ({ text: `the acting player exhausts ${amt(i.amount, ctx)} ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready)`, read: ["amount"] }),
+  ExhaustCharacters: (i, ctx) => ({ text: `the acting player exhausts ${amt(i.amount, ctx)} ready character(s) they control, chosen one at a time (all of them when they have fewer; nothing with none ready). Frostbite runs at the beginning of the round, before the resource phase's steps, with no action window before it, round 1 included`, read: ["amount"] }),
   AddTimeCounters: (i, ctx) => ({ text: `${i.amount == null ? "the printed Time X number of" : amt(i.amount, ctx)} time counter(s) go on the card in play with the code ${str(i.code)} (an objective that is added, never revealed, so the keyword put none on it)`, read: ["code", "amount"] }),
   AttachFoundToQuest: (i) => ({ text: `the first player searches the encounter deck, the encounter discard pile and the victory display, in that order, for a copy of ${str(i.title)} and attaches the first found to the main quest faceup, not revealed (nothing when none is found)`, read: ["title"] }),
   PlaceSnowbankProgress: (i, ctx) => ({ text: `the acting player chooses the copy of Snowbank in the staging area that takes ${amt(i.amount, ctx)} progress${i.damage === true ? " (the damage the Escort would take); the progress goes whole on that copy and what exceeds its quest points is lost" : ""}`, read: ["amount", "damage"] }),

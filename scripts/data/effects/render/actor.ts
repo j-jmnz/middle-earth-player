@@ -29,6 +29,8 @@ export function actorNote(effect: Obj, ctx: Ctx): string {
   // Not when a step switches the actor (a player chosen to engage: Chetwood Forest, 09018:A:1).
   const stepVerbs = Array.isArray(effect.instructions) ? effect.instructions.map((step) => (isObj(step) ? step.verb : undefined)) : [];
   if (timing === "travel" && stepVerbs.includes("Engage") && !stepVerbs.includes("SwitchActor")) return "the acting player is the first player, who takes the travel opportunity (with separate staging areas, each player in turn): that player engages the enemy";
+  // A Travel cost that damages the first player's exhausted characters: with none the cost has no target and the players cannot travel there (rr.cost, 303089:A:2).
+  if (timing === "travel" && stepVerbs.includes("DamageEach") && /"controlledBy":"firstPlayer"/.test(JSON.stringify(effect.instructions ?? null))) return "the acting player is the first player, who takes the travel opportunity; the damage is a cost of the Travel, so the players cannot travel here while the first player controls no exhausted character";
   if (timing === "shadow") return "the acting player is the defending player (the player the attack is against)";
   // A card that leaves play names the seat that controlled it in the event (it has no controller afterwards): the objective-hero's "If it leaves play, you are eliminated" is that player's.
   if ((timing === "forced" || timing === "triggered") && encounterCard && trigger === "leftPlay" && effect.subject === "self" && /"verb":"Eliminate(Player|AfterAttack)"/.test(JSON.stringify(effect.instructions ?? null))) return "the acting player is the player who controlled the card when it left play (the leave-play event names that player, the card having no controller afterwards)";

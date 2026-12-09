@@ -26,7 +26,7 @@ const COLD_DAMAGE: Instruction = { verb: "DamageCard", amount: 1, target: "subje
 export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 303084 Gálmód (objective). Time 7 (the keyword; the Setup and the stages put the counters on him, eorl/gap/time-gal.ts). When the last time counter is removed, the players lose the game.
   { id: "303084:constant:1", cardCode: GALMOD, lines: ["303084:A:1"], timing: "constant", instructions: [{ verb: "Time", amount: 7 }] },
-  { id: "303084:forced:1", cardCode: GALMOD, lines: ["303084:A:2"], timing: "forced", trigger: "lastTimeCounterRemoved", subject: SELF, instructions: [{ verb: "LoseGame" }] },
+  { id: "303084:forced:1", cardCode: GALMOD, lines: ["303084:A:2"], timing: "forced", trigger: "lastTimeCounterRemoved", subject: SELF, instructions: [{ verb: "LoseGame", reason: "The last time counter left Gálmód" }] },
 
   // 303085 Gálmód's Escort (Immune is the keyword). It cannot leave the staging area except by being destroyed (`leavesStagingWhenDefeated`), is considered engaged with each player (it attacks each in turn with a shadow card of its own for each attack, and any player may attack it),
   // and is never engaged. A:2: damage that would be dealt to it is dealt as progress to a copy of Snowbank in the staging area first (core/damage.ts, eorl/gap/snowbank.ts).
@@ -69,7 +69,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 303089 Exposed Ridge. A:1: while in the staging area no progress is placed on it. A:2 Travel: 1 damage to each exhausted character the first player controls (a cost: with none the players cannot travel here, eorl/index.ts).
   { id: "303089:constant:1", cardCode: "303089", lines: ["303089:A:1"], timing: "constant", condition: IN_STAGING, instructions: [stat("noProgressPlaced")] },
-  { id: "303089:travel:1", cardCode: "303089", lines: ["303089:A:2"], timing: "travel", instructions: [{ verb: "DamageEach", amount: 1, pick: { type: "character", control: "you", state: "exhausted" } }] },
+  { id: "303089:travel:1", cardCode: "303089", lines: ["303089:A:2"], timing: "travel", instructions: [{ verb: "DamageEach", amount: 1, pick: { type: "character", control: "any", controlledBy: "firstPlayer", state: "exhausted" } }] },
 
   // 303090 Frozen Lake. A:1: while it is the active location the staged copies of Snowbank are blank. A:2 Forced: after it leaves play as an explored location the top card of the encounter deck is discarded; a treachery makes each player discard an ally they control.
   {
@@ -120,7 +120,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     instructions: [
       { verb: "GainSurge", when: { kind: "not", condition: { kind: "canPick", pick: { type: "attachment", control: "any", controlled: true, state: "ready" } } } },
       { verb: "ExhaustEach", pick: { type: "attachment", control: "any", controlled: true } },
-      { verb: "ModifyStat", stat: "cannotReady", amount: 1, until: "endOfRound", holders: { type: "attachment", control: "any" } },
+      { verb: "ModifyStat", stat: "cannotReady", amount: 1, until: "endOfRound", target: "playerAttachments" },
     ],
   },
 
