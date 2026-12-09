@@ -75,11 +75,11 @@ describe("Gálmód's Time dial (303084:A:2)", () => {
     const warned = timeDial(galmod(2, { staging: [REARGUARD, REARGUARD] }));
     expect(warned?.cardId).toBeUndefined();
     expect(warned?.lists).toEqual([
-      { heading: "Time counters", lines: ["2 time counters on Gálmód.", "1 comes off at the end of each refresh phase.", "2 Dunlending Rearguards in the staging area each take 1 more at the end of the encounter phase."] },
+      { heading: "Time counters", lines: ["2 time counters on Gálmód. 1 comes off at the end of each refresh phase. 2 Dunlending Rearguards in the staging area each take 1 more at the end of the encounter phase."] },
       { heading: "Warning", lines: ["2 time counters are left on Gálmód and 2 Dunlending Rearguards in the staging area will take them at the end of the encounter phase. The players lose the game then."] },
     ]);
     const one = timeDial(galmod(1, { staging: [REARGUARD] }));
-    expect(one?.lists?.[0]?.lines).toContain("1 Dunlending Rearguard in the staging area takes 1 more at the end of the encounter phase.");
+    expect(one?.lists?.[0]?.lines[0]).toContain("1 Dunlending Rearguard in the staging area takes 1 more at the end of the encounter phase.");
     const plain = timeDial(galmod(5));
     expect(plain?.lists).toHaveLength(1);
     expect(plain?.foot).toBe("The players lose the game when the last time counter leaves Gálmód.");
@@ -212,9 +212,9 @@ describe("the Attack on the Escort (303085:A:2, 303100:B:2)", () => {
   });
 
   it("reads the attack readout as the Snowbanks' progress when the attack exceeds Defense, not damage to the Escort", () => {
-    expect(escortAttackReadout(2, false, 6, 3)).toBe("3 progress on the Snowbanks; the Escort takes none");
-    expect(escortAttackReadout(1, false, 6, 1)).toBe("1 progress on the Snowbank; the Escort takes none");
-    expect(escortAttackReadout(0, true, 2, 3)).toBe("No damage yet: stage 4B has 2 of 6 progress");
+    expect(escortAttackReadout(2, false, 6, 3)).toBe("3 progress on the Snowbanks");
+    expect(escortAttackReadout(1, false, 6, 1)).toBe("1 progress on the Snowbank");
+    expect(escortAttackReadout(0, true, 2, 3)).toBe("No damage yet (2 of 6)");
     expect(escortAttackReadout(2, false, 6, 0)).toBeNull();
     expect(escortAttackReadout(0, false, 6, 3)).toBeNull();
   });
@@ -273,6 +273,10 @@ describe("what one intent changes", () => {
     const refresh = galmod(4, { phase: "Combat" });
     const off = { ...updateCard(refresh.state, idOf(refresh.state, GALMOD), { resources: 3 }), round: refresh.state.round + 1 };
     expect(gapBeats(refresh.state, off, cardName(refresh, off), [])[0]?.lines).toEqual(["Refresh: 1 time counter off: 3 left"]);
+    // The last counter of the refresh phase loses the game before the round turns: still the refresh.
+    const last = galmod(1, { phase: "Combat" });
+    const lost = { ...updateCard(last.state, idOf(last.state, GALMOD), { resources: 0 }), lost: true };
+    expect(gapBeats(last.state, lost, cardName(last, lost), [])[0]?.lines).toEqual(["Refresh: 1 time counter off: none left"]);
   });
 
   // The banner reads the engine's own exhaust steps: nothing is told while the choice is open, and each Choose tells the character it exhausted, on the intent that did it.

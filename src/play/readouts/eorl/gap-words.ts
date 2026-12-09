@@ -25,7 +25,7 @@ export const timeLimitWords = (printed: number): string => `Gálmód starts with
 export const timeNote = (counters: number, rearguards: number): string => `${plural(counters, "time counter", "time counters")} on Gálmód. 1 comes off at the end of each refresh phase.${rearguardsWords(rearguards)} The players lose when the last one leaves.`;
 
 /** The lines of the dial's panel (the tap on the dial): the counters, when they leave, and what takes more. */
-export const timeLines = (counters: number, rearguards: number): readonly string[] => [`${plural(counters, "time counter", "time counters")} on Gálmód.`, "1 comes off at the end of each refresh phase.", ...(rearguards > 0 ? [rearguardsLine(rearguards)] : [])];
+export const timeLines = (counters: number, rearguards: number): readonly string[] => [`${plural(counters, "time counter", "time counters")} on Gálmód. 1 comes off at the end of each refresh phase.${rearguardsWords(rearguards)}`];
 
 /** The line at the foot of the panel while no warning says it: what the last counter does. */
 export const timeLossFoot = "The players lose the game when the last time counter leaves Gálmód.";
@@ -75,8 +75,8 @@ export function escortAttackCaution(copies: number, noDamage: boolean, progress:
 /** The result line of the attack readout against the Escort when the attack exceeds its Defense: the progress on the Snowbanks, or no damage yet. Null when the damage lands as usual. */
 export function escortAttackReadout(copies: number, noDamage: boolean, progress: number, damage: number): string | null {
   if (damage <= 0) return null;
-  if (copies > 0) return `${plural(damage, "progress", "progress")} on the ${copies === 1 ? "Snowbank" : "Snowbanks"}; the Escort takes none`;
-  if (noDamage) return `No damage yet: stage 4B has ${progress} of ${ESCORT_GATE} progress`;
+  if (copies > 0) return `${damage} progress on the ${copies === 1 ? "Snowbank" : "Snowbanks"}`;
+  if (noDamage) return `No damage yet (${progress} of ${ESCORT_GATE})`;
   return null;
 }
 

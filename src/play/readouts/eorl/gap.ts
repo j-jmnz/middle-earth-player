@@ -152,7 +152,8 @@ export function gapBeats(before: ScenarioState, after: ScenarioState, nameOf: (c
   if (was && now && was.resources !== now.resources) {
     // What took them: the refresh phase passed inside the intent (one counter comes off at its end), or the Rearguards in the staging area when the encounter phase ended (303087:A:1, 303084:A:2).
     const rearguards = before.staging.filter((id) => before.cards[id]?.code === REARGUARD).length;
-    const refreshed = after.round > before.round || before.phase === "Refresh";
+    // A game lost on the last counter stops before the round turns, so the loss counts as the refresh unless the Rearguards took it.
+    const refreshed = after.round > before.round || before.phase === "Refresh" || (after.lost && before.phase !== "Encounter");
     const cause = refreshed && was.resources - now.resources === 1 ? { kind: "refresh" as const } : !refreshed && before.phase === "Encounter" && rearguards > 0 ? { kind: "rearguard" as const, count: rearguards } : { kind: "other" as const };
     const beat = timeBeat(was.resources, now.resources, cause);
     groups.push({ rank: 7, title: nameOf(now.id), tone: beat.tone, lines: [beat.line] });

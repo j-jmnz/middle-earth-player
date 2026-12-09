@@ -4,7 +4,7 @@
 import { and, eq, like } from "drizzle-orm";
 import { useFocusEffect, useRouter } from "expo-router";
 import { createContext, useCallback, useDeferredValue, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { ScrollView, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Problem, ScenarioFacts } from "../../campaign/briefing";
@@ -196,6 +196,8 @@ export function BriefingScreen({
     </>
   );
   const { size, s } = useSizeClass();
+  // Two panes: the scene is as tall as the window at most, so a short landscape window shows the name and stages at its foot.
+  const { height: windowHeight } = useWindowDimensions();
   const side = { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s + insets.right };
   // Past the scene, a night bar shows behind Back and Booklet so they never sit on the words that scroll under them. The shade
   // belongs to the layout whose scroll set it: a window crossing 840 pt remounts the scroll, so the other layout starts clear.
@@ -212,7 +214,7 @@ export function BriefingScreen({
   const column = cap == null || expanded ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: "center" } as const);
   const scene = (
     // Faded out at its foot, and in two panes at its right edge too, so it ends in the fog with no line (GroundedScene).
-    <GroundedScene scenarioId={scenarioId} height={(expanded ? 560 : BANNER_HEIGHT) * s + top} shade={0.4} fade={0.25} edge={expanded}>
+    <GroundedScene scenarioId={scenarioId} height={expanded ? Math.min(560 * s + top, windowHeight) : BANNER_HEIGHT * s + top} shade={0.4} fade={0.25} edge={expanded}>
       <View className="absolute bottom-0 left-0 right-0 pb-2" style={expanded ? { ...side, paddingRight: 24 * s } : side}>
         {column ? <View style={column}>{banner}</View> : banner}
       </View>
