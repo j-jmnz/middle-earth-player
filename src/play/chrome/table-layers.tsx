@@ -161,10 +161,10 @@ function IslandReading({ store, ctx, width, maxHeight, onRead, onClose }: { stor
 }
 
 // A scenario dial's lists (the Investigation List's names), read from the dial as the game stands now; nothing renders once the dial is gone.
-function DialReading({ store, ctx, nameOf, id, onClose }: { store: TableStore; ctx: ReduceContext; nameOf: (code: string) => string; id: string; onClose: () => void }) {
+function DialReading({ store, ctx, nameOf, id, onRead, onClose }: { store: TableStore; ctx: ReduceContext; nameOf: (code: string) => string; id: string; onRead: (cardId: string) => void; onClose: () => void }) {
   const game = useStore(store, (state) => state.game);
   const dial = useMemo(() => scenarioDials(game, ctx, nameOf).find((one) => one.id === id), [game, ctx, nameOf, id]);
-  return dial?.lists ? <DialPanel title={dial.title ?? dial.name.replace(/:$/, "")} lists={dial.lists} said={dial.said ?? dial.name} note={dial.foot ?? null} onClose={onClose} /> : null;
+  return dial?.lists ? <DialPanel title={dial.title ?? dial.name.replace(/:$/, "")} lists={dial.lists} grid={dial.grid} said={dial.said ?? dial.name} note={dial.foot ?? null} onRead={onRead} onClose={onClose} /> : null;
 }
 
 function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; seat: number; onClose: () => void }) {
@@ -305,7 +305,7 @@ export function TableLayers({
         {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "log" ? <LogReading store={store} logNames={logNames} latest={held.latest === true} onClose={close} /> : null}
         {held?.kind === "threat" ? <ThreatReading store={store} ctx={ctx} names={names} seat={held.seat} onClose={close} /> : null}
-        {held?.kind === "dial" ? <DialReading store={store} ctx={ctx} nameOf={nameOf} id={held.id} onClose={close} /> : null}
+        {held?.kind === "dial" ? <DialReading store={store} ctx={ctx} nameOf={nameOf} id={held.id} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "island" ? <IslandReading store={store} ctx={ctx} width={shown} maxHeight={room - (trayShown ? WAITING * s : 0)} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "settings" ? (
           <SettingsPanel

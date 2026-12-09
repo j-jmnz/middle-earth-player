@@ -11,6 +11,7 @@ import { UNDERWORLD_TITLE } from "../words/scenarios/against-the-shadow/stewards
 import { OBJECTIVE_BACK_TITLE, objectiveBackLines } from "../readouts/quest-reset.ts";
 import { steedsBeats } from "../readouts/eorl/steeds.ts";
 import { gapBeats } from "../readouts/eorl/gap.ts";
+import { cavesBeats } from "../readouts/eorl/caves-beats.ts";
 import { skippedBy, skipWords } from "./skip-beats.ts";
 
 type PlainLine = { text: string; mark: null };
@@ -31,6 +32,7 @@ export function stateBeats(before: ScenarioState, after: ScenarioState, nameOf: 
   if (objectives.length > 0) groups.push({ rank: 1, title: OBJECTIVE_BACK_TITLE, tone: "bad", lines: plain(objectives), firm: true });
   for (const beat of steedsBeats(before, after, nameOf)) groups.push({ ...beat, lines: plain(beat.lines) });
   for (const beat of gapBeats(before, after, nameOf, steps)) groups.push({ ...beat, lines: plain(beat.lines) });
+  for (const beat of cavesBeats(before, after, nameOf, steps)) groups.push({ ...beat, lines: plain(beat.lines) });
   for (const skipped of skippedBy(before, after)) {
     const words = skipWords(skipped, nameOf);
     groups.push({ rank: 6, title: words.title, tone: "plain", lines: plain([words.line]), firm: true });
