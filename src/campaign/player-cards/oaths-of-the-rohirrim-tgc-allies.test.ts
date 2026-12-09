@@ -48,6 +48,22 @@ describe("Lay of the Nauglamír (304106:A:2)", () => {
     expect(run.state.seats[0]?.discard).not.toContain(lay);
   });
 
+  // "up to 2 different ... allies": different means two distinct cards, so two copies of one non-unique ally may both be chosen (research-2: the official cards use "different" for distinct targets; a title is named where one is meant), and one card is never chosen twice.
+  it("304106:A:2 Lay of the Nauglamír: two copies of one non-unique ally may both be put into play", () => {
+    const twins = [DELVER, DELVER, LORD, HOBBIT, SPIRIT, EVENT, TRINKET, LORD, LORD, LORD, ELFLING];
+    const tab = table(EFFECTS, scene({ playerDeck: twins.map((code) => ({ code, seat: 0 })) }));
+    const run = play(begin(tab.state), tab, idsOf(tab, LAY));
+    // The window lists one of two identical copies; once it is chosen the other copy is still a choice, and the one chosen is not.
+    const [one] = choices(run.state, tab).filter((option) => option !== "done");
+    expect(run.state.cards[one ?? ""]?.code).toBe(DELVER);
+    const second = chooseIfAsked(run, tab, one ?? "");
+    const [two] = choices(second.state, tab).filter((option) => option !== "done");
+    expect(two).not.toBe(one);
+    expect(second.state.cards[two ?? ""]?.code).toBe(DELVER);
+    const done = finish(chooseIfAsked(second, tab, two ?? ""), tab);
+    expect([one, two].map((id) => done.state.cards[id ?? ""]?.zone)).toEqual(["play", "play"]);
+  });
+
   // A unique ally already in play cannot be put into play a second time (rr.unique-cards).
   it("304106:A:2 Lay of the Nauglamír: a unique ally already in play is not a choice", () => {
     const tab = table(EFFECTS, scene({ allies: [{ code: ELDER, seat: 0 }] }));

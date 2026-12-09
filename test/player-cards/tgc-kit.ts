@@ -26,6 +26,10 @@ export const LEGACY = "304110";
 export const STEWARD = "01026";
 export const PIPE = "17007";
 export const STALWART = "10165";
+// Errand-rider moves a resource between heroes; Resourceful gives its host 1 additional resource when it collects; Amarthiúl does so with 2 enemies engaged with its controller.
+export const ERRAND = "05003";
+export const RESOURCEFUL = "04062";
+export const AMARTHIUL = "10115";
 // Stand-ins. Heroes: a Noldor of Spirit, a Dwarf of Leadership, a Warrior of Tactics, one with no trait. Allies: a Noldor of cost 1, a Noldor of cost 2 (unique), a Noldor of cost 3, a Dwarf of cost 2, a Hobbit of cost 1.
 // Cards: an event, an attachment, a hero card for the discard pile. Enemies: a unique Brute and a non-unique Grunt, far from engagement.
 export const NOLDOR = "noldor";
@@ -45,8 +49,20 @@ export const GRUNT = "grunt";
 // Stand-in events: Delve discards the top 3 cards of the player's deck (one effect that discards several cards), Purge discards an ally.
 export const DELVE = "delve";
 export const PURGE = "purge";
+// Stand-in events that discard from a deck below the top: Bottom discards the bottom card, Search picks a card of the deck and discards it, Twins discards the copies of an ally of the discard pile from the deck.
+export const BOTTOM = "bottom";
+export const SEARCH = "search";
+export const TWINS = "twins";
+// Stand-in events that put an ally into play: Putin from the hand, Raise from the discard pile.
+export const PUTIN = "putin";
+export const RAISE = "raise";
 const standIns: readonly Effect[] = [
   { id: "delve:action:1", cardCode: DELVE, lines: ["fixture:A:1"], timing: "action", instructions: [{ verb: "DiscardFromDeck", amount: 3 }] },
+  { id: "bottom:action:1", cardCode: BOTTOM, lines: ["fixture:A:3"], timing: "action", instructions: [{ verb: "DiscardBottom" }] },
+  { id: "search:action:1", cardCode: SEARCH, lines: ["fixture:A:4"], timing: "action", instructions: [{ verb: "Pick", pick: { type: "card", control: "you", from: "deck" } }, { verb: "DiscardPicked" }] },
+  { id: "twins:action:1", cardCode: TWINS, lines: ["fixture:A:5"], timing: "action", instructions: [{ verb: "Pick", pick: { type: "ally", control: "you", from: "discard" } }, { verb: "DiscardCopiesFromDeck", of: "picked" }] },
+  { id: "putin:action:1", cardCode: PUTIN, lines: ["fixture:A:6"], timing: "action", instructions: [{ verb: "Pick", pick: { type: "card", control: "you", from: "hand", cardType: "ally" } }, { verb: "PutIntoPlay", card: "picked" }] },
+  { id: "raise:action:1", cardCode: RAISE, lines: ["fixture:A:7"], timing: "action", instructions: [{ verb: "Pick", pick: { type: "card", control: "you", from: "discard", cardType: "ally" } }, { verb: "PutIntoPlay", card: "picked" }] },
   { id: "purge:action:1", cardCode: PURGE, lines: ["fixture:A:2"], timing: "action", instructions: [{ verb: "Pick", pick: { type: "ally", control: "any" } }, { verb: "Discard", target: { kind: "picked" } }] },
 ];
 
@@ -57,7 +73,7 @@ export const table = (effects: readonly Effect[], scene: Parameters<typeof built
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([GAERONEL, GLORFINDEL, LOOKOUT, BALIN, SUPPLIES, LAY, SPIRIT, RELIC, ONWARD, LEGACY, STEWARD, PIPE, STALWART]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([GAERONEL, GLORFINDEL, LOOKOUT, BALIN, SUPPLIES, LAY, SPIRIT, RELIC, ONWARD, LEGACY, STEWARD, PIPE, STALWART, ERRAND, RESOURCEFUL, AMARTHIUL]))]);
   const hero = (code: string, name: string, sphere: "leadership" | "tactics" | "spirit" | "lore", traits: string[]) => cards.set(code, definePrinted({ code, name, type: "hero", sphere, threat: 7, willpower: 1, attack: 1, defense: 1, health: 3, isUnique: true, traits }));
   hero(NOLDOR, "Noldor Hero", "spirit", ["Noldor"]);
   hero(DWARF, "Dwarf Hero", "leadership", ["Dwarf"]);
@@ -70,6 +86,7 @@ beforeAll(async () => {
   ally(DELVER, "Delver", 2, ["Dwarf"]);
   ally(HOBBIT, "Hobbit Ally", 1, ["Hobbit"]);
   cards.set(DELVE, definePrinted({ code: DELVE, name: "Delve", type: "event", sphere: "neutral", cost: 0 }));
+  for (const code of [BOTTOM, SEARCH, TWINS, PUTIN, RAISE]) cards.set(code, definePrinted({ code, name: code, type: "event", sphere: "neutral", cost: 0 }));
   cards.set(PURGE, definePrinted({ code: PURGE, name: "Purge", type: "event", sphere: "neutral", cost: 0 }));
   cards.set(EVENT, definePrinted({ code: EVENT, name: "Event", type: "event", sphere: "lore", cost: 0 }));
   cards.set(TRINKET, definePrinted({ code: TRINKET, name: "Trinket", type: "attachment", sphere: "lore", cost: 0, traits: ["Item"] }));

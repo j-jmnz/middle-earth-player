@@ -116,7 +116,7 @@ export function discardBottom(state: ScenarioState, instruction: Verb<"DiscardBo
   const id = seat == null ? undefined : state.seats[seat]?.deck.at(-1);
   const data = effectData(state);
   if (seat == null || !id || !data) return state;
-  const discarded = queueEvent(moveCard(state, id, { zone: "discard", seat }), { trigger: "discardedFromDeck", seat, cardId: id });
+  const discarded = queueEvent(moveCard(state, id, { zone: "discard", seat }), { trigger: "discardedFromDeck", seat, cardId: id, notTop: true });
   return patchTop(discarded, { data: { ...data, discarded: id } });
 }
 

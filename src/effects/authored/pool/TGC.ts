@@ -46,8 +46,8 @@ export const RECORDS: readonly Effect[] = [
     condition: { kind: "canPick", pick: EXHAUSTED_CHARACTER },
     instructions: [{ verb: "Pick", pick: EXHAUSTED_CHARACTER }, { verb: "Ready", target: "picked" }],
   },
-  // 304104 Balin: after a card of the controller's deck is discarded, one at a time while an effect discards several (families/deck/one-at-a-time.ts); the limit counts a use that readied him.
-  { id: "304104:response:1", cardCode: "304104", lines: ["304104:A:2"], timing: "response", trigger: "discardedFromDeck", subject: { type: "card", control: "you" }, limit: "oncePerRound", instructions: [{ verb: "Ready", target: "self" }] },
+  // 304104 Balin: after a card from the top of the controller's deck is discarded (a bottom discard, a copy searched out or a card picked from the deck is not heard), one at a time while an effect discards several (families/deck/one-at-a-time.ts); the limit counts a use that readied him.
+  { id: "304104:response:1", cardCode: "304104", lines: ["304104:A:2"], timing: "response", trigger: "discardedFromDeck", subject: { type: "card", control: "you" }, condition: { kind: "discardedFromTop" }, limit: "oncePerRound", instructions: [{ verb: "Ready", target: "self" }] },
   // 304105 Salvaged Supplies: the Response is played from the hand at the end of the Refresh phase when no hero of the player gained resources from a player card effect this round (the collection is no card effect; eorl/havens/gains.ts).
   {
     id: "304105:response:1",

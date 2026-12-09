@@ -35,7 +35,7 @@ export function discardCopiesFromDeck(state: ScenarioState, instruction: Verb<"D
   });
   let next = state;
   // Each copy is discarded from the deck, and the cards that hear such a discard hear it (Hidden Cache, 06143:A:1; Ered Luin Miner, 12066:A:1).
-  for (const deckId of instruction.all === true ? found : found.slice(0, 1)) next = queueEvent(moveCard(next, deckId, { zone: "discard", seat: focus.seat }), { trigger: "discardedFromDeck", seat: focus.seat, cardId: deckId });
+  for (const deckId of instruction.all === true ? found : found.slice(0, 1)) next = queueEvent(moveCard(next, deckId, { zone: "discard", seat: focus.seat }), { trigger: "discardedFromDeck", seat: focus.seat, cardId: deckId, notTop: true });
   return instruction.shuffle === true ? shuffleSeatDeck(next, focus.seat) : next;
 }
 

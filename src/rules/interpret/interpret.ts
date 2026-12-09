@@ -1,3 +1,4 @@
+import { noteCollected } from "../families/eorl/havens/gains.ts";
 import { withTwin } from "../families/nightmare/guards.ts";
 import type { Effect, Instruction } from "../../catalog/boundary.ts";
 
@@ -118,7 +119,7 @@ function runTwinned(state: ScenarioState, instruction: Instruction, focus: Focus
     case "Draw":
       return drawVerb(state, instruction, focus.seat, ctx, steps);
     case "GainResources":
-      return gainSeatResources(state, focus.seat, steps, UNATTRIBUTED);
+      return gainSeatResources(state, focus.seat, steps, UNATTRIBUTED, ctx, focus.sourceId);
     case "RevealStaging":
       return revealNow(state, focus.seat, ctx, steps);
     case "RaiseThreat":
@@ -206,7 +207,8 @@ function drawOne(state: ScenarioState, seat: number, steps: EngineStep[], fallba
   return next;
 }
 
-export function gainSeatResources(state: ScenarioState, seat: number, steps: EngineStep[], fallback: Cause): ScenarioState {
+// `ctx` and `viaSource`: a player card makes the seat collect (GainResources from the card `viaSource`), and the extra resource a card gives ("collects 1 additional resource") is a gain that card made; each is noted for Salvaged Supplies (eorl/havens/gains.ts). The resource phase's own 1 is no card's effect.
+export function gainSeatResources(state: ScenarioState, seat: number, steps: EngineStep[], fallback: Cause, ctx?: ReduceContext, viaSource: string | null = null): ScenarioState {
   // "Players cannot gain resources" (143078:B:1) bars the resource phase's collection.
   if (state.modifiers.length > 0 && flagged(state, "table", "cannotGainResources")) return state;
   const heroes = state.seats[seat]?.heroes ?? [];
@@ -217,8 +219,10 @@ export function gainSeatResources(state: ScenarioState, seat: number, steps: Eng
     // A hero that "does not collect resources during the resource phase" (No Rest, 10080:A:1) holds noCollection.
     if (next.modifiers.length > 0 && (flagged(next, heroId, "noCollection") || flagged(next, heroId, "cannotGainResources"))) continue;
     // A hero that "collects 1 additional resource" holds an extraResource.
-    const gained = 1 + Math.max(0, heldAmount(next, heroId, "extraResource"));
+    const extra = Math.max(0, heldAmount(next, heroId, "extraResource"));
+    const gained = 1 + extra;
     next = updateCard(next, heroId, { resources: hero.resources + gained });
+    if (ctx) next = noteCollected(next, heroId, extra, viaSource, ctx);
     for (let count = 0; count < gained; count += 1) steps.push({ kind: "gainResource", seat, heroId, cause: currentCause(steps, fallback) });
   }
   // An ally that "collects 1 resource each resource phase" (families/costs/pay.ts).

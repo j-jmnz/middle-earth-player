@@ -301,7 +301,7 @@ function enterBegin(state: ScenarioState, ctx: ReduceContext): ScenarioState {
 function grant(state: ScenarioState, steps: EngineStep[], ctx: ReduceContext): ScenarioState {
   let next = state;
   // "Heroes do not collect resources during the resource phase this round" (50302:B:1): the collection is skipped; effects that add resources still work.
-  if (!flagged(next, "table", "noCollect")) for (const seat of livingSeats(next)) next = gainSeatResources(next, seat, steps, ruleCause("rr.step-1-2"));
+  if (!flagged(next, "table", "noCollect")) for (const seat of livingSeats(next)) next = gainSeatResources(next, seat, steps, ruleCause("rr.step-1-2"), ctx);
   next = announceCollected(next, ctx);
   const drawn: Record<number, string[]> = {};
   // "Skip the draw cards step during the first round of the game" (141078:A:2): the draw step (rr.step-1-3) is skipped, extra draws included.

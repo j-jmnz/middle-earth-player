@@ -6,7 +6,7 @@ import { gameReads } from "../../../core/game-reads.ts";
 import { addModifier } from "../../../core/modified-stat.ts";
 import { isPlayerCard, printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { flagged } from "../../../core/state.ts";
+import { flagged, modifierActive } from "../../../core/state.ts";
 
 /** A player card's effect (the card `sourceId`) added resources to the hero's pool, or moved them to it: the hero holds `resourceGained` until the end of the round. */
 export function noteGain(state: ScenarioState, heroId: string, sourceId: string | null, ctx: ReduceContext): ScenarioState {
@@ -18,4 +18,13 @@ export function noteGain(state: ScenarioState, heroId: string, sourceId: string 
 /** The condition `resourcesGained`: some hero the actor controls holds `resourceGained` (`is` true), or none does (`is` false). */
 export function heroesGained(state: ScenarioState, actor: number, is: boolean): boolean {
   return (state.seats[actor]?.heroes ?? []).some((id) => flagged(state, id, "resourceGained")) === is;
+}
+
+/** A hero collected: the card `viaSource` made it collect (its whole gain), or each card that gives it an extra resource (`extraResource`) made that gain. The base collection of the resource phase is noted for none. */
+export function noteCollected(state: ScenarioState, heroId: string, extra: number, viaSource: string | null, ctx: ReduceContext): ScenarioState {
+  if (state.modifiers.length === 0 || !gameReads(state, ctx, '"kind":"resourcesGained"')) return state;
+  let next = viaSource ? noteGain(state, heroId, viaSource, ctx) : state;
+  if (extra <= 0) return next;
+  for (const modifier of state.modifiers) if (modifier.stat === "extraResource" && modifier.instanceId === heroId && modifier.amount > 0 && modifierActive(state, modifier)) next = noteGain(next, heroId, modifier.sourceId, ctx);
+  return next;
 }

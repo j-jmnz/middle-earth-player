@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, idsOf } from "../../../test/harness/scene.ts";
-import { BRUTE, DWARF, ELDER, EVENT, FALLEN, GAERONEL, GLORFINDEL, BALIN, GRUNT, HOBBIT, DELVE, ELFLING, LOOKOUT, NOLDOR, PURGE, TRINKET, WARRIOR, offeredLater, table, used } from "../../../test/player-cards/tgc-kit.ts";
-import { attacking, destroyed, discarded, exhausted, passAll, play, sendUnledgered, stat } from "../../../test/harness/player-table.ts";
+import { BOTTOM, SEARCH, TWINS, BRUTE, DWARF, ELDER, EVENT, FALLEN, GAERONEL, GLORFINDEL, BALIN, GRUNT, HOBBIT, DELVE, ELFLING, LOOKOUT, NOLDOR, PURGE, TRINKET, WARRIOR, offeredLater, table, used } from "../../../test/player-cards/tgc-kit.ts";
+import { answerFirst, attacking, destroyed, discarded as piled, discarded, exhausted, passAll, play, sendUnledgered, stat } from "../../../test/harness/player-table.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 
 describe("Gaeronel (304101:A:1)", () => {
@@ -125,7 +125,7 @@ describe("Balin (304104:A:2)", () => {
   const delve = (tab: ReturnType<typeof table>) => play(begin(tab.state), tab, idsOf(tab, DELVE));
 
   // "Response: After a card is discarded from your deck, ready Balin. (Limit once per round.)": heard after the first card of a discard of three, while the other two still lie in the deck.
-  lineSpec("304104:A:2", "Balin: after a card is discarded from your deck, ready him", (effects) => {
+  lineSpec("304104:A:2", "Balin: after a card is discarded from the top of your deck, ready him", (effects) => {
     const base = table(effects, scene());
     const balin = idsOf(base, BALIN);
     const tab = exhausted(base, balin);
@@ -144,6 +144,32 @@ describe("Balin (304104:A:2)", () => {
     const readied = used(delve(tab), tab, balin, "304104:response:1");
     const again = exhausted({ ...tab, state: readied.state }, balin);
     expect(offeredLater({ state: again.state, steps: readied.steps }, again).offered).not.toContain("304104:response:1");
+  });
+
+  // "from the top of your deck": a card that leaves the deck from the bottom, or one picked out of it, or a copy searched out, is not heard (rr.triggered-ability).
+  const exhaustedBalin = (cards: readonly string[], extra: object = {}) => {
+    const base = table(EFFECTS, scene({ hand: cards.map((code) => ({ code, seat: 0 })), ...extra }));
+    return exhausted(base, idsOf(base, BALIN));
+  };
+  const offeredAfter = (code: string, extra: object = {}, pile: readonly string[] = []) => {
+    const made = piled(exhaustedBalin([code], extra), pile.map((card) => [card, 0] as const));
+    const tab = made.tab;
+    return { tab, offered: offeredLater(answerFirst(play(begin(tab.state), tab, idsOf(tab, code)), tab), tab).offered };
+  };
+
+  it("304104:A:2 Balin: hears the top card of the deck and not the bottom card", () => {
+    expect(offeredAfter(DELVE).offered).toContain("304104:response:1");
+    const bottom = offeredAfter(BOTTOM);
+    expect(bottom.tab.state.seats[0]?.deck).toHaveLength(5);
+    expect(bottom.offered).not.toContain("304104:response:1");
+  });
+
+  it("304104:A:2 Balin: a card picked out of the deck is not heard", () => {
+    expect(offeredAfter(SEARCH).offered).not.toContain("304104:response:1");
+  });
+
+  it("304104:A:2 Balin: copies searched out of the deck are not heard", () => {
+    expect(offeredAfter(TWINS, {}, [ELFLING]).offered).not.toContain("304104:response:1");
   });
 
   // A ready Balin has nothing to ready: the Response is not offered (rr.triggered-ability).

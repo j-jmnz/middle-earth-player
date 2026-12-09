@@ -180,6 +180,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("fromStaging"), attacking: z.literal(true).optional() }),
   // The declaredDefender event the Response answers exhausted its character: "After ~ exhausts to defend" (131020:A:3), not a defender that stayed ready or was exhausted already.
   z.strictObject({ kind: z.literal("exhaustedToDefend") }),
+  // The discardedFromDeck event the Response answers took the top card of the deck, not the bottom card, a copy searched out or a card picked from the deck: "from the top of your deck" (304104:A:2).
+  z.strictObject({ kind: z.literal("discardedFromTop") }),
   z.strictObject({ kind: z.literal("excess"), min: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("dealt"), min: z.number().int().positive().optional() }),
   // The Heading card's setting (dcce.heading): on-course (Sun, the only on-course setting), off-course (Cloud, Rain or Storm), or at the worst

@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, idsOf } from "../../../test/harness/scene.ts";
-import { DWARF, PLAIN, ELFLING, LORD, NOLDOR, RELIC, SPIRIT, STEWARD, SUPPLIES, WARRIOR, table, used } from "../../../test/player-cards/tgc-kit.ts";
-import { canPlay, choices, chooseIfAsked, discarded, endRound, enter, exhausted, hosts, passAll, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
+import { AMARTHIUL, ERRAND, PUTIN, RAISE, RESOURCEFUL, DWARF, PLAIN, ELFLING, LORD, NOLDOR, RELIC, SPIRIT, STEWARD, SUPPLIES, WARRIOR, table, used } from "../../../test/player-cards/tgc-kit.ts";
+import { answerFirst, canPlay, choices, chooseIfAsked, discarded, endRound, enter, exhausted, hosts, passAll, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 
 describe("Salvaged Supplies (304105:A:1, A:2)", () => {
@@ -59,6 +59,49 @@ describe("Salvaged Supplies (304105:A:1, A:2)", () => {
     expect(triggers(atRefreshEnd(run.state, base).state, base)).toContain("304105:response:1");
   });
 
+  // The resource phase runs for real (its collection, then the extra resources cards give), then the refresh phase's end.
+  const afterCollection = (tab: ReturnType<typeof table>) => atRefreshEnd(enter(tab.state, tab, "resourceGrant").state, tab);
+
+  it("304105:A:1 Salvaged Supplies: the plain collection of the resource phase is no player card effect, so it is offered", () => {
+    const tab = table(EFFECTS, scene({ hand: [{ code: SUPPLIES, seat: 0 }] }));
+    const collected = enter(tab.state, tab, "resourceGrant");
+    expect(collected.state.cards[idsOf(tab, NOLDOR)]?.resources).toBe((tab.state.cards[idsOf(tab, NOLDOR)]?.resources ?? 0) + 1);
+    expect(triggers(atRefreshEnd(collected.state, tab).state, tab)).toContain("304105:response:1");
+  });
+
+  // "collects 1 additional resource" (Resourceful, 04062) is a gain the player card makes (research-2, 304105:A:1).
+  it("304105:A:1 Salvaged Supplies: not offered after a hero collected an additional resource from a player card (Resourceful)", () => {
+    const tab = table(EFFECTS, scene({ hand: [{ code: SUPPLIES, seat: 0 }], attached: [{ code: RESOURCEFUL, host: DWARF }] }));
+    expect(triggers(afterCollection(tab).state, tab)).not.toContain("304105:response:1");
+  });
+
+  // The `extraResource` stat of a constant (Amarthiúl, 10115, with 2 enemies engaged) counts the same way.
+  it("304105:A:1 Salvaged Supplies: not offered after a hero collected an extraResource gain of a constant (Amarthiúl)", () => {
+    const tab = table(EFFECTS, scene({ heroes: [{ code: AMARTHIUL, seat: 0 }, { code: DWARF, seat: 0 }], hand: [{ code: SUPPLIES, seat: 0 }], engaged: [{ code: "grunt", seat: 0 }, { code: "grunt", seat: 0 }] }));
+    expect(triggers(afterCollection(tab).state, tab)).not.toContain("304105:response:1");
+    const alone = table(EFFECTS, scene({ heroes: [{ code: AMARTHIUL, seat: 0 }, { code: DWARF, seat: 0 }], hand: [{ code: SUPPLIES, seat: 0 }], engaged: [{ code: "grunt", seat: 0 }] }));
+    expect(triggers(afterCollection(alone).state, alone)).toContain("304105:response:1");
+  });
+
+  // The gain lasts the round: the next round's resource phase with no card gives none, the limit of "this round" (rr.limits).
+  it("304105:A:1 Salvaged Supplies: the gain of one round does not count in the next", () => {
+    const tab = table(EFFECTS, scene({ hand: [{ code: SUPPLIES, seat: 0 }], attached: [{ code: RESOURCEFUL, host: DWARF }] }));
+    const first = afterCollection(tab);
+    const next = enter(endRound(first.state, tab).state, tab, "resourceGrant");
+    expect(triggers(atRefreshEnd(next.state, tab).state, tab)).not.toContain("304105:response:1");
+    const plain = table(EFFECTS, scene({ hand: [{ code: SUPPLIES, seat: 0 }] }));
+    const round2 = enter(endRound(afterCollection(plain).state, plain).state, plain, "resourceGrant");
+    expect(triggers(atRefreshEnd(round2.state, plain).state, plain)).toContain("304105:response:1");
+  });
+
+  // A resource a player card moves to a hero is gained (`faq.moving-resources-is-not-adding`): Errand-rider moves one from the Dwarf to the Noldor hero.
+  it("304105:A:1 Salvaged Supplies: not offered after a player card moved a resource to a hero (Errand-rider)", () => {
+    const tab = table(EFFECTS, scene({ allies: [{ code: ERRAND, seat: 0 }], hand: [{ code: SUPPLIES, seat: 0 }] }));
+    const moved = answerFirst(used(begin(tab.state), tab, idsOf(tab, ERRAND), "05003:action:1"), tab);
+    expect(moved.state.cards[idsOf(tab, ERRAND)]?.exhausted).toBe(true);
+    expect(triggers(atRefreshEnd(moved.state, tab).state, tab)).not.toContain("304105:response:1");
+  });
+
   // No ready character of the player's own: nothing to pay, so the Action is not offered (rr.cost).
   it("304105:A:2 Salvaged Supplies: not offered with every character exhausted, or from the hand", () => {
     const base = table(EFFECTS, scene({ seats: 2, heroes: [{ code: NOLDOR, seat: 0 }, { code: DWARF, seat: 1 }], hand: [{ code: SUPPLIES, seat: 0 }] }));
@@ -85,6 +128,25 @@ describe("Wandering Spirit (304107:A:1, A:2)", () => {
   lineSpec("304107:A:1", "Wandering Spirit: cannot be played", (effects) => {
     const tab = table(effects, scene({ hand: [{ code: SPIRIT, seat: 0 }] }));
     expect(canPlay(tab.state, tab, idsOf(tab, SPIRIT))).toBe(false);
+  });
+
+  // "Cannot enter play": an effect that puts an ally into play from the hand or the discard pile cannot put it there either, while another ally can enter (rr.cannot).
+  it("304107:A:1 Wandering Spirit: no effect puts it into play from the hand or the discard pile", () => {
+    const fromHand = (ally: string) => {
+      const tab = table(EFFECTS, scene({ hand: [{ code: PUTIN, seat: 0 }, { code: ally, seat: 0 }] }));
+      return { tab, run: answerFirst(play(begin(tab.state), tab, idsOf(tab, PUTIN)), tab), id: idsOf(tab, ally) };
+    };
+    const elfling = fromHand(ELFLING);
+    expect(elfling.run.state.cards[elfling.id]?.zone).toBe("play");
+    const spirit = fromHand(SPIRIT);
+    expect(spirit.run.state.cards[spirit.id]?.zone).toBe("hand");
+    const base = table(EFFECTS, scene({ hand: [{ code: RAISE, seat: 0 }] }));
+    const { tab, ids } = discarded(base, [[SPIRIT, 0]]);
+    const raised = answerFirst(play(begin(tab.state), tab, idsOf(tab, RAISE)), tab);
+    expect(raised.state.cards[ids[0] ?? ""]?.zone).toBe("discard");
+    const pileWith = discarded(base, [[ELFLING, 0]]);
+    const ok = answerFirst(play(begin(pileWith.tab.state), pileWith.tab, idsOf(pileWith.tab, RAISE)), pileWith.tab);
+    expect(ok.state.cards[pileWith.ids[0] ?? ""]?.zone).toBe("play");
   });
 
   // "move it up or down by 1 or 2 cards": the move stays inside the pile; Elfling, Spirit, Lord has the Spirit in the middle, so only one card up or down is a place.
