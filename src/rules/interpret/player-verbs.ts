@@ -12,7 +12,7 @@ import { characters } from "../combat/combat.ts";
 import { declareAttack } from "../families/attack/index.ts";
 import { enforceRestricted, hostTakesControl } from "../player/attach.ts";
 import { markShort, placeProgress, progressPlacer } from "./effect-verbs.ts";
-import { queueEvent } from "../windows/queue.ts";
+import { deckDiscardEvent, queueEvent } from "../windows/queue.ts";
 import { announceAllyLeft } from "../core/ally-left.ts";
 import { announceTopDiscard } from "../families/deck/pressure.ts";
 import { shuffleIds } from "../core/seed.ts";
@@ -213,7 +213,7 @@ export function runPlayerVerb(
       if (card.zone === "hand") return discardFromHand(state, id, seat);
       const moved = moveCard(state, id, { zone: "discard", seat });
       // A card that was not the top card of the deck when it was discarded is a card taken from below it (`discardedFromTop` is false then, Balin 304104).
-      if (card.zone === "deck") return queueEvent(moved, { trigger: "discardedFromDeck", seat, cardId: id, ...(state.seats[seat]?.deck[0] === id ? {} : { notTop: true as const }) });
+      if (card.zone === "deck") return queueEvent(moved, deckDiscardEvent(state, seat, id));
       return moved;
     }
     case "DiscardTopOfDeck": {

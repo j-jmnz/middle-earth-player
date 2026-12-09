@@ -14,7 +14,7 @@ import { lastPicked, seatOf } from "../../interpret/player-verbs.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import { modifiedStat, placeDamage } from "../../core/keywords.ts";
 import { printedOf } from "../../core/printed.ts";
-import { queueEvent } from "../../windows/queue.ts";
+import { deckDiscardEvent, queueEvent } from "../../windows/queue.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { inPlay, livingSeats, updateCard } from "../../core/state.ts";
 import { patchTop } from "../../windows/windows.ts";
@@ -116,7 +116,7 @@ export function discardBottom(state: ScenarioState, instruction: Verb<"DiscardBo
   const id = seat == null ? undefined : state.seats[seat]?.deck.at(-1);
   const data = effectData(state);
   if (seat == null || !id || !data) return state;
-  const discarded = queueEvent(moveCard(state, id, { zone: "discard", seat }), { trigger: "discardedFromDeck", seat, cardId: id, ...(state.seats[seat]?.deck[0] === id ? {} : { notTop: true as const }) });
+  const discarded = queueEvent(moveCard(state, id, { zone: "discard", seat }), deckDiscardEvent(state, seat, id));
   return patchTop(discarded, { data: { ...data, discarded: id } });
 }
 
