@@ -131,6 +131,7 @@ import plotFixtures from "./fixtures/the-aldburg-plot.json";
 import eastemnetFixtures from "./fixtures/fire-on-the-eastemnet.json";
 import rohanFixtures from "./fixtures/the-gap-of-rohan.json";
 import glitteringFixtures from "./fixtures/the-glittering-caves.json";
+import rohirrimFixtures from "./fixtures/mustering-of-the-rohirrim.json";
 import bloodisenFixtures from "./fixtures/blood-in-the-isen.json";
 
 import type { PlayerIntent } from "../rules/core/intents.ts";
@@ -281,6 +282,7 @@ const FILES: Readonly<Record<FixtureScenarioId, unknown>> = {
   "fire-on-the-eastemnet": eastemnetFixtures,
   "the-gap-of-rohan": rohanFixtures,
   "the-glittering-caves": glitteringFixtures,
+  "mustering-of-the-rohirrim": rohirrimFixtures,
   "blood-in-the-isen": bloodisenFixtures,
 };
 

@@ -387,6 +387,8 @@ export const pickSchema = z.strictObject({
   sharesTraitWithVictory: z.literal(true).optional(),
   // A location the players may travel to now: nothing bars the travel and its Travel cost can be paid ("to travel to another location", 301002:A:2). Read by the eorl family (src/rules/families/eorl/pick.ts).
   travelable: z.literal(true).optional(),
+  // A card controlled by the player the source enemy is attacking in the attack in progress, and no card while that enemy is not attacking ("for each exhausted hero the defending player controls", 305173:A:1). Read by the eorl family (src/rules/families/eorl/pick.ts).
+  defendedBySource: z.literal(true).optional(),
   // A character committed to a side quest (`sideQuest`), or to the current quest (`mainQuest`).
   committedTo: z.enum(["sideQuest", "mainQuest"]).optional(),
   // With `from: loot`, only the loot guarding the card the answered event is about.

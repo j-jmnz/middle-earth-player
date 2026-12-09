@@ -31,7 +31,7 @@ Scenario piles that place cards with no record (quest: 02082 The Hills of Emyn M
 02083:A:2 (front): While Amon Hen is the active location, players cannot play events.
   02083:constant:2: Constant
     only if this card is the active location
-    - no player can play, or put into play, a card (any player controls) or in the staging area or the active location, of card type event
+    - no player can play a card (any player controls) or in the staging area or the active location, of card type event from their hand (a card put into play is not played, rr.play-and-put-into-play)
 
 ## 02084 Amon Lhaw
 (the scenario deals it into the staging pile; the piles place it, no record does)

@@ -50,6 +50,8 @@ function scanRestricted(state: ScenarioState, ctx: ReduceContext, what: Restrict
     if (instruction.verb !== "Restrict" || instruction.what !== what) continue;
     // Once stages are separate "cannot defeat this stage" binds that stage only: another seat's stage does not hold this one back (148003:B:3 at stage 3B, 148004 at a trapped player's stage).
     if (what === "advance" && state.separate && source.zone === "questStage" && source.id !== state.questStage) continue;
+    // "This stage cannot be defeated ..." on an encounter side quest binds that side quest only, not the main quest stage (`sideQuestHeld`); a record without `thisStage` holds both (16040:A:2).
+    if (what === "advance" && instruction.thisStage === true && printedOf(ctx.cards, source.code).type === "encounter-side-quest") continue;
     found.push({
       sourceId: source.id,
       what,
@@ -74,6 +76,11 @@ function scanRestricted(state: ScenarioState, ctx: ReduceContext, what: Restrict
     });
   }
   return found;
+}
+
+/** Whether the side quest's own "This stage cannot be defeated ..." record holds it back: a restriction on advancing a side quest prints binds that side quest alone. */
+export function sideQuestHeld(state: ScenarioState, ctx: ReduceContext, questId: string): boolean {
+  return constantInstructions(state, ctx).some(({ source, instruction }) => source.id === questId && instruction.verb === "Restrict" && instruction.what === "advance");
 }
 
 export function travelBlocked(state: ScenarioState, ctx: ReduceContext, locationId: string): boolean {

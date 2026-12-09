@@ -137,6 +137,7 @@ export const FIXTURE_REGISTRY = [
   { scenarioId: "fire-on-the-eastemnet", kind: "standalone", names: ["eastemnet-lost"] },
   { scenarioId: "the-gap-of-rohan", kind: "standalone", names: ["rohan-lost"] },
   { scenarioId: "the-glittering-caves", kind: "standalone", names: ["glittering-lost"] },
+  { scenarioId: "mustering-of-the-rohirrim", kind: "standalone", names: ["rohirrim-lost"] },
   { scenarioId: "blood-in-the-isen", kind: "standalone", names: ["bloodisen-lost"] },
 ] as const satisfies readonly { scenarioId: string; file?: string; kind?: "standalone"; names: readonly string[] }[];
 

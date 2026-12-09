@@ -366,7 +366,7 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   const current = state.cards[id];
   if (!current) return state;
   // A temporary card leaves the game when it leaves play, whether it is defeated, returned to a hand or a deck or discarded ("If those heroes leave play, they are removed from the game", 11212:A:2); so is a character at Dark Pit (`removedWhenLeavesPlay`, 304136:A:1).
-  const wanted: Destination = (current.temporary || (state.caves != null && flagged(state, id, "removedWhenLeavesPlay"))) && inPlay(current.zone) && !inPlay(requested.zone) ? { zone: "removed" } : requested;
+  const wanted: Destination = (current.temporary || (state.modifiers.length > 0 && flagged(state, id, "removedWhenLeavesPlay"))) && inPlay(current.zone) && !inPlay(requested.zone) ? { zone: "removed" } : requested;
   // A card with a route of its own never reaches the encounter deck or discard pile (families/sea/routes.ts); one that has no place there stays put.
   const routed = routeDestination(state, current, unchartedRoute(state, current, wanted));
   if (!routed) return state;

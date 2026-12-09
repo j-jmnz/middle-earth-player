@@ -41,4 +41,7 @@ export function clueCount(state: ScenarioState): number {
 export const holdsClues = (state: ScenarioState, _ctx?: ReduceContext): boolean => flagged(state, "table", "claimsClues");
 
 /** The card type a Clue has: an objective, whatever its side A prints (the core's `cardTypeOf` asks); null for any other card. */
-export const clueType = (instance: { code?: string; face?: string }): "objective" | null => (instance.face === "B" && instance.code != null && CLUE_CODES.has(instance.code) ? "objective" : null);
+export const clueType = (instance: { code?: string; face?: string }): "objective" | null => (instance.face === "B" && instance.code != null && (CLUE_CODES.has(instance.code) || MUSTERING_CODES.has(instance.code)) ? "objective" : null);
+
+/** The three Mustering side quests of Mustering of the Rohirrim: each shows an objective on its side B once defeated (families/eorl/massing/mustering.ts). */
+export const MUSTERING_CODES: ReadonlySet<string> = new Set(["305165", "305166", "305167"]);

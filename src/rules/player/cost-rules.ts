@@ -64,7 +64,7 @@ function rules(state: ScenarioState, verb: CostRule["verb"], cardId: string, sea
     if (instruction.verb !== verb || (source.zone !== "victory" && !anyPlayer && (source.controller ?? state.firstPlayer) !== seat)) continue;
     const rule = instruction as CostRule;
     if (!fits(state, cardId, rule.pick, seat, ctx)) continue;
-    if (rule.verb !== "PaysFor" && rule.firstEachRound && playedMatching(state, seat, rule.pick, cardId, ctx, false, anyPlayer)) continue;
+    if (rule.verb !== "PaysFor" && rule.firstEachRound && playedMatching(state, seat, rule.pick, cardId, ctx, false, anyPlayer && rule.verb === "ReduceCostOf")) continue;
     if (rule.verb === "IgnoreResourceMatch" && rule.firstEachPhase && playedMatching(state, seat, rule.pick, cardId, ctx, true)) continue;
     found.push({ sourceId: source.id, rule });
   }

@@ -123,6 +123,7 @@ import { plotFixtures } from "./oaths-of-the-rohirrim/the-aldburg-plot.ts";
 import { eastemnetFixtures } from "./oaths-of-the-rohirrim/fire-on-the-eastemnet.ts";
 import { rohanFixtures } from "./oaths-of-the-rohirrim/the-gap-of-rohan.ts";
 import { glitteringFixtures } from "./oaths-of-the-rohirrim/the-glittering-caves.ts";
+import { rohirrimFixtures } from "./oaths-of-the-rohirrim/mustering-of-the-rohirrim.ts";
 import { bloodisenFixtures } from "./oaths-of-the-rohirrim/blood-in-the-isen.ts";
 
 // The scenarios scenario 1's block writes by hand (`won` is the one fixture not committed that the registry names, `knife-lost` starts from its log).
@@ -258,5 +259,6 @@ export const WRITERS: Record<Chained, (written: Written) => Promise<object> | ob
   "fire-on-the-eastemnet": () => eastemnetFixtures(),
   "the-gap-of-rohan": () => rohanFixtures(),
   "the-glittering-caves": () => glitteringFixtures(),
+  "mustering-of-the-rohirrim": () => rohirrimFixtures(),
   "blood-in-the-isen": () => bloodisenFixtures(),
 };

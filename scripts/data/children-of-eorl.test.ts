@@ -78,7 +78,7 @@ describe("Oaths of the Rohirrim", () => {
     expect(cycle.later ?? []).toEqual([]);
     const index = (JSON.parse(readFileSync(path.join(DATA_DIR, "campaigns", "index.json"), "utf8")) as { id: string; origin?: { publisher: string }; playable: boolean; kind: string }[]).find((entry) => entry.id === "oaths-of-the-rohirrim");
     expect(index).toMatchObject({ origin: { publisher: "alep" }, playable: true, kind: "cycle" });
-    for (const id of cycle.scenarios) expect(PLAYABLE_SCENARIOS.includes(id)).toBe(id in SCENARIOS || id === "the-aldburg-plot" || id === "fire-on-the-eastemnet" || id === "the-gap-of-rohan" || id === "the-glittering-caves" || id === "blood-in-the-isen");
+    for (const id of cycle.scenarios) expect(PLAYABLE_SCENARIOS.includes(id)).toBe(id in SCENARIOS || id === "the-aldburg-plot" || id === "fire-on-the-eastemnet" || id === "the-gap-of-rohan" || id === "the-glittering-caves" || id === "mustering-of-the-rohirrim" || id === "blood-in-the-isen");
   });
 
   it.each(Object.entries(SCENARIOS))("builds %s with Hall of Beorn's Normal and Easy counts, its encounter sets and the publisher as origin", (id, want) => {

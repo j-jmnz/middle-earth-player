@@ -52,7 +52,8 @@ export function destroyOverwhelmed(state: ScenarioState, cards: ReadonlyMap<stri
   for (const instance of Object.values(state.cards)) {
     if (instance.damage <= 0 || !inPlay(instance.zone)) continue;
     const printed = printedOf(cards, instance.code);
-    if (printed.health == null || indestructible(state, instance.id, printed)) continue;
+    // A card turned to a side that prints hit points of its own (Host of Rohan, the flipped Assassin at Edoras) has them too (printedStat reads the side).
+    if ((printed.health == null && !(instance.face === "B" && printed.upgraded != null)) || indestructible(state, instance.id, printed)) continue;
     const current = next.cards[instance.id];
     if (!current || !inPlay(current.zone) || current.damage < modifiedStat(next, current, "hitPoints", cards)) continue;
     if (held(next, instance.id)) continue;
@@ -79,7 +80,7 @@ export function defeatedDestination(
     return { zone: "victory" };
   }
   // A card put into play for a time leaves the game when it leaves play (PutIntoPlay `then: removeFromGame`, 11212:A:2).
-  if (instance.temporary || (state.caves != null && flagged(state, instance.id, "removedWhenLeavesPlay"))) return { zone: "removed" };
+  if (instance.temporary || (state.modifiers.length > 0 && flagged(state, instance.id, "removedWhenLeavesPlay"))) return { zone: "removed" };
   // A claimed objective whose text returns it (01108:A:2, 12071:A:1) goes back to the staging area when discarded or detached (families/objectives/claimed.ts).
   // A Captive destroyed under To Isengard! or an enemy goes to its owner's discard pile (families/captives).
   const usual: Destination =

@@ -17,8 +17,8 @@ import { attackersShort } from "./attackers.ts";
 import { notMounts } from "./mount-held.ts";
 import { eorlPick } from "./pick.ts";
 
-// The Long-extended Party cycle and the Oaths of the Rohirrim scenario that follows it (Fire on the Eastemnet reads the first-player `is`).
-const COE = new Set(["CoE", "FotE"].flatMap((file) => (JSON.parse(readFileSync(path.join(process.cwd(), "data", "cards", `${file}.json`), "utf8")) as { code: string }[]).map((card) => card.code)));
+// The Long-extended Party cycle and the Oaths of the Rohirrim scenario that follows it (Fire on the Eastemnet and Mustering of the Rohirrim read the first-player `is`).
+const COE = new Set(["CoE", "FotE", "MotR"].flatMap((file) => (JSON.parse(readFileSync(path.join(process.cwd(), "data", "cards", `${file}.json`), "utf8")) as { code: string }[]).map((card) => card.code)));
 const table = (layout: Parameters<typeof tableFromLayout>[1] = {}) => tableFromLayout("the-horse-lords-ire", { stage: "300091", phase: "Encounter", ...layout }, { extra: ["300031", "300021"] });
 
 // Every object of a record, to the leaves.

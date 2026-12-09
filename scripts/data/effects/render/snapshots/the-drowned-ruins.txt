@@ -83,8 +83,8 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
   12092:constant:1: Constant
     only if the active location is a Underwater location (any player controls)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - no player can play, or put into play, a card (you control) of card type ally
-    - no player can play, or put into play, a card (you control) of card type attachment
+    - no player can play a card (you control) of card type ally from their hand (a card put into play is not played, rr.play-and-put-into-play)
+    - no player can play a card (you control) of card type attachment from their hand (a card put into play is not played, rr.play-and-put-into-play)
 
 12092:B:2 (back): Forced: After a double-sided location is explored, add the top location from the Grotto deck to the staging area, Grotto side faceup.
   12092:forced:2: Forced on the event locationExplored (heard about location (any player controls) that is a double-sided location, whichever side it shows)
@@ -114,8 +114,8 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
   12093:constant:1: Constant
     only if the active location is a Underwater location (any player controls)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - no player can play, or put into play, a card (you control) of card type ally
-    - no player can play, or put into play, a card (you control) of card type attachment
+    - no player can play a card (you control) of card type ally from their hand (a card put into play is not played, rr.play-and-put-into-play)
+    - no player can play a card (you control) of card type attachment from their hand (a card put into play is not played, rr.play-and-put-into-play)
 
 ## 12094 Shrine to Morgoth
 (the scenario deals it into the setAside pile; the piles place it, no record does)

@@ -52,7 +52,14 @@ export function steedsPickNotes(pick: Obj): { hasSteeds: string | null; awaitsSt
   };
 }
 
+const SEAT_MEASURE: Readonly<Record<string, string>> = { highestThreat: "the highest threat", mostCardsInHand: "the most cards in hand", fewestCharacters: "the fewest characters (heroes and allies) under their control" };
+
 export const EORL_TEMPLATES: Templates = {
+  EngageSeatBy: (i) => ({ text: `this enemy, when it is in the staging area, engages the player with ${SEAT_MEASURE[str(i.measure)] ?? str(i.measure)}, with no engagement check, read when the effect resolves (the first player chooses among players that tie; nothing happens when it is already engaged)`, read: ["measure"] }),
+  AlliesAttackControllers: () => ({ text: "each player's ally of the highest cost (the first player chooses among allies that tie, all picked before anything changes) becomes an enemy, all of them together, and lies in the staging area as one; then, in player order, each makes an immediate attack against the player who controls it, dealt a shadow card and made with its own Attack, the player declaring defenders; its tokens and attachments stay until the last attack has ended, and then all of them are removed from the game and their attachments are discarded (a player with no ally has no attack)", read: [] }),
+  ShuffleHalfAllies: () => ({ text: "the acting player chooses half, rounded up, of the non-objective allies they control, one at a time, and shuffles each into its owner's deck (its attachments are discarded and its tokens go; the player has none to choose with no ally)", read: [] }),
+  RevealMustering: (i) => ({ text: `the first player chooses a set-aside card with the trait Mustering (one left is taken without asking) and reveals it${i.advanceIfNone === true ? "; with none left the main quest advances at once" : ""}`, read: ["advanceIfNone"] }),
+  FlipMustering: () => ({ text: "the Mustering side quest the event is about turns over where it lies, to its side B in the staging area: an objective that stays in play, with no progress and out of the victory display, its When Revealed effects (those of side B) resolve", read: [] }),
   CannotEnterPlay: () => ({ text: "this card cannot enter play: it cannot be played from any place, and no effect can put it into play (it stays in a hand, a deck, a discard pile or out of the game)", read: [] }),
   LimitHandPlays: (i) => ({ text: `the player who controls this card (no other player) cannot play ${(Array.isArray(i.cardTypes) ? i.cardTypes : []).map(str).join(" or ")} cards from their hand while the hand holds more than ${str(i.max)} cards, the card being played counted; a card put into play by an effect, or played from the discard pile, is not barred`, read: ["cardTypes", "max"] }),
   TurnShadowFaceup: (i) => ({ text: `${i.which === "last" ? "the shadow card dealt last to" : "the first facedown shadow card dealt to"} ${cardRef(i.target)} is turned faceup; it stays dealt to the enemy and its shadow effect resolves only when that enemy attacks (nothing happens when there is none facedown to turn)`, read: ["target", "which"] }),
@@ -115,6 +122,11 @@ export const EORL_TEMPLATES: Templates = {
 };
 
 export const EORL_SAMPLES: Samples = {
+  EngageSeatBy: [{ verb: "EngageSeatBy", measure: "highestThreat" }, { verb: "EngageSeatBy", measure: "mostCardsInHand" }, { verb: "EngageSeatBy", measure: "fewestCharacters" }],
+  AlliesAttackControllers: [{ verb: "AlliesAttackControllers" }],
+  ShuffleHalfAllies: [{ verb: "ShuffleHalfAllies" }],
+  RevealMustering: [{ verb: "RevealMustering" }, { verb: "RevealMustering", advanceIfNone: true }],
+  FlipMustering: [{ verb: "FlipMustering" }],
   CannotEnterPlay: [{ verb: "CannotEnterPlay" }],
   LimitHandPlays: [{ verb: "LimitHandPlays", cardTypes: ["ally", "attachment"], max: 2 }],
   TurnShadowFaceup: [{ verb: "TurnShadowFaceup", target: "picked" }, { verb: "TurnShadowFaceup", target: "picked", which: "last" }],

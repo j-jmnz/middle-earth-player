@@ -43,7 +43,7 @@ describe("effects render read fields", () => {
   });
 
   it("claims for Restrict only the keys its branch says", () => {
-    expect(textOf("Restrict", { verb: "Restrict", what: "advance" }).read).toEqual(["what"]);
+    expect(textOf("Restrict", { verb: "Restrict", what: "advance" }).read).toEqual(["what", "thisStage"]);
     expect(textOf("Restrict", { verb: "Restrict", what: "travel" }).read).not.toContain("allies");
     expect(textOf("Restrict", { verb: "Restrict", what: "defend" }).read).not.toContain("location");
   });

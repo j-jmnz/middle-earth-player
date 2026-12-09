@@ -47,6 +47,7 @@ import { caveCondition } from "./caves/condition.ts";
 import { CAVES_VERBS, runCaves } from "./caves/index.ts";
 import { havenCondition } from "./havens/condition.ts";
 import { HAVENS_VERBS, runHavens } from "./havens/index.ts";
+import { MASSING_VERBS, massingSettle, runMassing } from "./massing/index.ts";
 import { havenPlayBarred, havenPlayRefusal } from "./havens/plays.ts";
 import { musterAmount } from "./muster/amount.ts";
 import { flipUnengaged } from "./muster/flip.ts";
@@ -121,19 +122,19 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "PickOther":
       return pickOther(state, focus);
     default:
-      return runCaves(state, instruction, focus, ctx, steps) ?? runHavens(state, instruction, focus) ?? runMuster(state, instruction, focus, ctx) ?? runChieftain(state, instruction, focus, ctx, steps) ?? runIsen(state, instruction, focus, ctx, steps);
+      return runCaves(state, instruction, focus, ctx, steps) ?? runHavens(state, instruction, focus) ?? runMassing(state, instruction, focus, ctx, steps) ?? runMuster(state, instruction, focus, ctx) ?? runChieftain(state, instruction, focus, ctx, steps) ?? runIsen(state, instruction, focus, ctx, steps);
   }
 }
 
 /** The settle hook: the sweeps and notes of the family's cards, each stopping at its own first check in a game that deals none of them. */
 function settleBefore(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const swept = clueSweep(mountSweep(orphanPiles(vastResponse(flipFullReclaim(state, steps), ctx, steps), ctx, steps), ctx, steps), ctx, steps);
-  return flipUnengaged(engageFirstSweep(steedsVerdict(steedsSweep(swept, ctx), ctx), ctx, steps), ctx);
+  return flipUnengaged(engageFirstSweep(massingSettle(steedsVerdict(steedsSweep(swept, ctx), ctx), ctx, steps), ctx, steps), ctx);
 }
 
 export const manifest: RulesFamily = {
   name: "eorl",
-  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther", ...CAVES_VERBS, ...HAVENS_VERBS, ...MUSTER_VERBS, ...CHIEFTAIN_VERBS, ...ISEN_VERBS],
+  verbs: ["ResolveLooter", "ExhaustMountOrHero", "PlaceVastProgress", "AddToLootPile", "MoveLoot", "PlayFromLoot", "DamageOrExhaustEach", "CheckSubjectEngagement", "DamageBeacon", "BeaconQuest", "EngageRandomPlayer", "MarkNextEngaged", "DiscardHeldCopies", "EngageDiscardedAndAttack", "TakeAllyFromCollection", "GrantNextSecrecy", "TravelAsSecond", "MoveSteeds", "CaptureSteeds", "GrantNoResourceMatch", "GrantTraitUntil", "ShuffleDiscardIntoTop", "ExhaustCharacters", "AddTimeCounters", "AttachFoundToQuest", "PlaceSnowbankProgress", "DrawAndPick", "ReturnIfNoDamage", "PickOther", ...CAVES_VERBS, ...HAVENS_VERBS, ...MASSING_VERBS, ...MUSTER_VERBS, ...CHIEFTAIN_VERBS, ...ISEN_VERBS],
   run,
   settle: { before: settleBefore },
   travel: { unpayable: (state, instruction, ctx, locationId) => vastUnpayable(state, instruction, ctx) || lootTravelUnpayable(state, instruction, ctx, locationId) || steedsTravelUnpayable(state, instruction, ctx) || ridgeTravelUnpayable(state, instruction, ctx, locationId) || streamTravelUnpayable(state, instruction), forced: nonVastTravel, second: takesSecondSlot },

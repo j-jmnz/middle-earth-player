@@ -47,6 +47,7 @@ import { attackersLine } from "../readouts/eorl/mounts.ts";
 import { aldburgDetail } from "../readouts/eorl/aldburg.ts";
 import { steedsDetail } from "../readouts/eorl/steeds.ts";
 import { gapDetail } from "../readouts/eorl/gap.ts";
+import { massingPreview } from "../readouts/eorl/massing.ts";
 import { erelasDetail } from "../readouts/eorl/erelas.ts";
 
 /**
@@ -152,7 +153,7 @@ function ownDetail(game: ScenarioState, ctx: ReduceContext, cardId: string, name
   const castle = nurnDetail(game, ctx, cardId);
   if (castle) return castle;
   // Ambush at Erelas: a host's loot pile and a card in a pile, told before the hands of Lost in Mirkwood (keyed on the scenario).
-  const erelas = erelasDetail(game, ctx, cardId) ?? beaconDetail(game, cardId) ?? attackersLine(game, cardId) ?? steedsDetail(game, ctx, cardId) ?? gapDetail(game, ctx, cardId);
+  const erelas = erelasDetail(game, ctx, cardId) ?? beaconDetail(game, cardId) ?? attackersLine(game, cardId) ?? steedsDetail(game, ctx, cardId) ?? gapDetail(game, ctx, cardId) ?? massingPreview(game, cardId);
   if (erelas) return erelas;
   const lost = kingsQuestDetail(game, ctx, card, name) ?? lostInMirkwoodDetail(game, ctx, card, name) ?? heathDetail(game, ctx, card, name) ?? rhovanionDetail(game, ctx, card) ?? pelennorDetail(game, ctx, card) ?? barrowDetail(game, ctx, cardId, name) ?? cairAndrosDetail(game, ctx, cardId) ?? druadanDetail(game, ctx, cardId, name) ?? underworldLine(game, ctx, cardId) ?? plotLine(game, cardId) ?? amonDinDetail(game, cardId);
   if (lost) return lost;

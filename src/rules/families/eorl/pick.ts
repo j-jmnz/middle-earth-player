@@ -43,6 +43,7 @@ export function eorlPick(state: ScenarioState, id: string, spec: PickSpec, ctx: 
   }
   if (seat != null && (spec.minTraits != null || spec.topTraits === true || spec.sharesTitleInPlay === true || spec.differentTitle === true || spec.exchangePair != null || spec.guardsSource === true) && !chieftainPick(state, id, spec, ctx, { seat, sourceId: sourceId ?? null, ...(picked ? { picked } : {}) })) return false;
   if (!clueFilter(state, id, spec, ctx) || !steedsPick(state, id, spec) || !breePick(state, id, spec, ctx) || !nextToSource(state, id, spec, sourceId) || !hostedByPick(state, id, spec, ctx)) return false;
+  if (spec.defendedBySource === true && !(state.pendingAttack != null && state.pendingAttack.enemyId === sourceId && state.cards[id]?.controller === state.pendingAttack.seat)) return false;
   if (spec.travelable === true && (travelBlocked(state, ctx, id) || travelCostUnpayable(state, ctx, id))) return false;
   if (spec.sharesTraitWithVictory === true && !sharesWithVictoryEnemy(state, id, ctx)) return false;
   return spec.restrictedRoom !== true || hasRestrictedRoom(state, id, ctx);

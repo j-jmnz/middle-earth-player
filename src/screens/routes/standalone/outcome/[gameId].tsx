@@ -18,6 +18,7 @@ import { useDatabases } from "../../../data/databases";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
 import { comparisonLossNote } from "../../../../play/readouts/against-the-shadow/amon-din";
+import { massingLoss } from "../../../../play/readouts/eorl/massing";
 import { settleStandalone } from "../../../session/standalone-open";
 import { standaloneStore, useStandaloneSession } from "../../../session/standalone-session";
 import { ResultUndo } from "../../../table/result-undo";
@@ -57,8 +58,8 @@ export default function StandaloneOutcome() {
     undoing.current = true;
     router.replace({ pathname: "/standalone/table/[gameId]", params: { gameId, landing: "undo" } });
   };
-  // Encounter at Amon Dîn's comparison loss says the two counts, as the Defeat sheet did (null for any other loss).
-  const counts = session?.ok ? comparisonLossNote(session.game) : null;
+  // Encounter at Amon Dîn's comparison loss says the two counts, and Mustering of the Rohirrim's loss the empty Massing deck, as the Defeat sheet did (null for any other loss).
+  const counts = session?.ok ? (comparisonLossNote(session.game) ?? massingLoss(session.game)) : null;
   const back = <NavBar onBack={() => { settle(); goBack(router, "/scenarios"); }} backTestID="outcome-back" backLabel="Scenarios" />;
 
   if (!gameId || !finished || (!session?.ok && !finished.result)) {

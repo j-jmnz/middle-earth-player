@@ -137,7 +137,7 @@ export type PrintedCard = {
   // The stats a card dealt on its Upgraded side, side B, has in place of the printed ones (dcce.scalable-upgradable). Null for a card without.
   upgraded: UpgradedStats | null;
   // The side B of a double-sided card, where it prints a title of its own (the four Storm the Castle stages, 22161 to 22164); absent otherwise. The table names a flipped card by it (shown-name.ts).
-  back?: { name: string | null };
+  back?: { name: string | null; typeName?: string; traits?: readonly string[]; isUnique?: boolean };
 };
 
 const EMPTY_KEYWORDS: Keywords = {
@@ -360,7 +360,7 @@ export function spherePays(pool: Sphere | null, cost: Sphere | null): boolean {
 
 // An objective ally with printed combat stats (Gildor Inglorion) acts as an ally once a player controls it.
 export function isAllyLike(printed: PrintedCard): boolean {
-  return printed.type === "ally" || ((printed.type === "objective" || printed.type === "treasure") && printed.health != null);
+  return printed.type === "ally" || ((printed.type === "objective" || printed.type === "treasure") && printed.health != null) || printed.back?.typeName === "Objective Ally";
 }
 
 export function isCharacterType(printed: PrintedCard): boolean {
@@ -455,7 +455,7 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
     typeName: card.typeName ?? "",
     encounterSet: card.encounterSet,
     upgraded: card.upgraded ?? upgradedOfBack(card.back),
-    ...(card.back?.name != null ? { back: { name: card.back.name } } : {}),
+    ...(card.back?.name != null ? { back: { name: card.back.name, ...(card.back.typeName != null ? { typeName: card.back.typeName } : {}), ...(card.back.traits != null ? { traits: card.back.traits } : {}), ...(card.back.isUnique != null ? { isUnique: card.back.isUnique } : {}) } } : {}),
     keywords: {
       surge: keywords.surge === true,
       hide: keywords.hide ?? null,

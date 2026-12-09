@@ -72,6 +72,6 @@ export function takeRevealed(state: ScenarioState, instruction: Extract<Instruct
   if (seat == null || state.seats[seat]?.eliminated) return state;
   const clock = state.clock + 1;
   let next = moveCard({ ...state, clock }, card.id, { zone: "play", seat });
-  next = updateCard(next, card.id, { face: "up", exhausted: false, committed: instruction.committed === true, enteredPlay: clock });
+  next = updateCard(next, card.id, { face: card.face === "B" ? "B" : "up", exhausted: false, committed: instruction.committed === true, enteredPlay: clock });
   return queueEvent(next, { trigger: "enteredPlay", seat, cardId: card.id });
 }

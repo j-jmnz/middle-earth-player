@@ -33,7 +33,7 @@ Scenario piles that place cards with no record (quest: 146072 Embassy from the D
 146025:A:3 (front): While Towers of the Teeth is the active location, players cannot play allies.
   146025:constant:2: Constant
     only if this card is the active location
-    - no player can play, or put into play, a card (you control) of card type ally
+    - no player can play a card (you control) of card type ally from their hand (a card put into play is not played, rr.play-and-put-into-play)
 
 ## 146026 Beleaguered Hills
 (the scenario deals it into the encounter pile; the piles place it, no record does)

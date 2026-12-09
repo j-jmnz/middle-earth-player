@@ -152,6 +152,18 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DiscardAnyCharacters"), ...when }),
   // The actor deals `amount` damage to each card that matches the pick, then raises their threat by 1 for each of them with the trait that took the damage (a card destroyed by it counts; one whose damage was prevented does not) (306205:A:1).
   z.strictObject({ verb: z.literal("DamageEachRaiseByTrait"), pick: pickSchema, amount: z.number().int().positive(), trait: z.string().min(1), ...when }),
+  // Mustering of the Rohirrim (docs/scenarios/oaths-of-the-rohirrim/mustering-of-the-rohirrim.md; eorl/massing/). `EngageSeatBy`: the source enemy engages the living player with the highest threat (`highestThreat`, 305161:A:1), the most cards in hand (`mostCardsInHand`, 305162:A:1) or the fewest characters
+  // (`fewestCharacters`, heroes and allies, 305163:A:1), with no engagement check; the first player chooses among players that tie; an enemy already engaged with the chosen player stays, one engaged with another player moves.
+  z.strictObject({ verb: z.literal("EngageSeatBy"), measure: z.enum(["highestThreat", "mostCardsInHand", "fewestCharacters"]), ...when }),
+  // Bitter Betrayal (305157:A:1): the highest printed cost ally each player controls (X counts 0; the first player chooses among a tie) becomes an enemy, all of them together, and each makes an immediate attack against the player who controls it (a new shadow card, in player order); after the last attack all of them are removed from the game and their
+  // attachments are discarded. `picked`, `seen`, `queue` and `all` are engine use: the allies picked so far, the seats done, the attacks still to make and every ally in the effect.
+  z.strictObject({ verb: z.literal("AlliesAttackControllers"), picked: z.array(z.string()).optional(), seen: z.number().int().optional(), queue: z.array(z.strictObject({ id: z.string(), seat: z.number().int() })).optional(), all: z.array(z.string()).optional(), ...when }),
+  // Scattered to the Winds (305159:A:1): each player chooses half (rounded up) of the non-objective allies they control and shuffles them into their owner's deck; tokens and attachments leave with them.
+  z.strictObject({ verb: z.literal("ShuffleHalfAllies"), ...when }),
+  // "The first player chooses a set-aside Mustering side quest and reveals it" (305180:A:1, 305180:B:2): the first player chooses among the set-aside cards with the trait Mustering (a single one is taken without asking) and it is revealed as an encounter side quest. With `advanceIfNone` and no such card set aside the quest advances ("If the first player is unable to do so, advance to stage 3A").
+  z.strictObject({ verb: z.literal("RevealMustering"), advanceIfNone: z.literal(true).optional(), ...when }),
+  // "Flip it over and reveal it" (305180:B:2): the Mustering side quest the answered event is about (defeated and in the victory display when the Forced effect resolves) shows its side B where it lies, in the staging area, and the When Revealed effects of that side resolve (the card is not revealed again, which would turn it faceup).
+  z.strictObject({ verb: z.literal("FlipMustering"), ...when }),
 ] as const;
 
 // Heard by the Forced effect of a card that waits for Looter X: the engine resolved the keyword of the enemy, which is the event's subject; the seat is the player it engaged (a Looter enemy only).
@@ -261,6 +273,12 @@ const FLAGS = [
   "damagesAttackers",
   // On "table", while Contested Battleground is in play (306200:A:2): the quest card that is the current quest, the main quest card or a side quest, has the Battle keyword (read by currentQuestHas).
   "currentQuestBattle",
+  // On Massing at the Isen (305168:A:2): the constant check "if there are 5 or more damage tokens here, remove 5 of them and reveal the top card of the Massing deck; if you cannot, the players lose" (eorl/massing/check.ts, a settle hook).
+  "massingCheck",
+  // On the effect's source while ShuffleHalfAllies asks for one ally at a time: how many allies are still to choose (eorl/massing/half-allies.ts).
+  "halfAlliesLeft",
+  // On Orator's Hall (305175:A:1): player card effects cannot place progress on it (read by playerProgressBarredOn, families/pelargir/progress-bar.ts).
+  "noPlayerProgress",
 ] as const;
 
 export const manifest = { name: "eorl", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

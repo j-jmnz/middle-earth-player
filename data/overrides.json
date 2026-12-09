@@ -4565,6 +4565,61 @@
       },
       "reason": "DragnCards and Hall of Beorn write 'Drive them Away'. The picture prints the title as 'Drive Them Away' on both sides. The picture prints 0 in the quest points box of side B (Hall of Beorn and DragnCards give it none); stage 2B (300087) prints a dash and stays without. With 0 the stage advances as soon as its restriction lifts (rr.quest-advancement; 300086:B:3).",
       "source": "scan 300086.A and 300086.B (data/printed/oaths-of-the-rohirrim.json; .cache/pictures/5bf68a8a-53ee-492c-9a74-654391a9088a.B.png)"
+    },
+    {
+      "match": {
+        "code": "305165"
+      },
+      "set": {
+        "back": {
+          "name": "Host of Rohan",
+          "typeName": "Objective Ally",
+          "traits": [
+            "Rohan"
+          ],
+          "isUnique": false,
+          "willpower": 3,
+          "attack": 4,
+          "defense": 3,
+          "health": 5
+        }
+      },
+      "reason": "The build keeps the text of the flipped side of a side quest and no title, type, trait or stat of it. The picture prints Host of Rohan, Objective-Ally, trait Rohan, Willpower 3, Attack 4, Defense 3 and 5 hit points on side B, and no unique mark (the DragnCards side B row says the same, with Sentinel as a keyword, which the card text of side B also prints). The engine plays side B as an ally once the stage is flipped.",
+      "source": "scan 35d644ca-5d7a-4cdd-bc7b-293062ceef80.B.png, data/printed/oaths-of-the-rohirrim.json (305165.B)"
+    },
+    {
+      "match": {
+        "code": "305166"
+      },
+      "set": {
+        "back": {
+          "name": "Folcwine",
+          "typeName": "Objective",
+          "traits": [
+            "Mount"
+          ],
+          "isUnique": true
+        }
+      },
+      "reason": "The build keeps the text of the flipped side of a side quest and no title, type or trait of it. The picture prints Folcwine, Objective, trait Mount and the unique mark on side B, and no stat. Vast reads the trait (alep.vast: a Mount attachment).",
+      "source": "scan 7a9dfe30-2c66-4378-b424-0d3214fb25df.B.png, data/printed/oaths-of-the-rohirrim.json (305166.B); alep.vast"
+    },
+    {
+      "match": {
+        "code": "305167"
+      },
+      "set": {
+        "back": {
+          "name": "Devoted Determination",
+          "typeName": "Objective",
+          "traits": [
+            "Condition"
+          ],
+          "isUnique": false
+        }
+      },
+      "reason": "The build keeps the text of the flipped side of a side quest and no title, type or trait of it. The picture prints Devoted Determination, Objective, trait Condition and no unique mark on side B.",
+      "source": "scan bc7ae9a6-c484-4b42-83dd-9b361494aa18.B.png, data/printed/oaths-of-the-rohirrim.json (305167.B)"
     }
   ],
   "scenarioPiles": [

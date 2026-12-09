@@ -316,10 +316,10 @@ export const simpleVerbs = [
     unlessControls: pickSchema.optional(),
     // With "commit" and "playFromHand": the rule binds the player guarding Gollum only ("The player guarding Gollum cannot commit characters to this quest", 02127:B:1; "cannot play cards from his hand", 02128:B:1). "playFromHand" bars playing a card from the hand, not putting one into play
     // (rr.play-and-put-into-play). `exceptAlone`: unless he is the only player remaining in the game. Read by src/rules/interpret/restrictions.ts (seatBarred) and src/rules/families/guardian/.
-    guardian: z.literal(true).optional(),
-    exceptAlone: z.literal(true).optional(),
+    guardian: z.literal(true).optional(), exceptAlone: z.literal(true).optional(),
     // With "draw" on an enemy: binds the player the source is engaged with, and only while it is ("While Sentinel of the Deep is engaged with a player, that player cannot draw cards from card effects", 901604:A:1).
     engagedPlayer: z.literal(true).optional(),
+    thisStage: z.literal(true).optional(), // With "advance" on an encounter side quest: its "This stage cannot be defeated" binds the side quest alone, not the main quest stage (305165:A:3); without it the main stage is held too (16040:A:2).
     ...when,
   }),
   // Constant: the holder's stat is set to `value`, overriding every other modifier (rr.modifiers; "Reduce attached hero's

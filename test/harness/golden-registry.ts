@@ -127,6 +127,7 @@ import * as plot from "../scenarios/the-aldburg-plot/game.ts";
 import * as eastemnet from "../scenarios/fire-on-the-eastemnet/game.ts";
 import * as rohan from "../scenarios/the-gap-of-rohan/game.ts";
 import * as glittering from "../scenarios/the-glittering-caves/game.ts";
+import * as rohirrim from "../scenarios/mustering-of-the-rohirrim/game.ts";
 import * as bloodisen from "../scenarios/blood-in-the-isen/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
@@ -267,6 +268,7 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("fire-on-the-eastemnet", "Fire on the Eastemnet", eastemnet.EASTEMNET_GOLDENS, eastemnet.eastemnetWorld, eastemnet.playGolden),
   entry("the-gap-of-rohan", "The Gap of Rohan", rohan.ROHAN_GOLDENS, rohan.rohanWorld, rohan.playGolden),
   entry("the-glittering-caves", "The Glittering Caves", glittering.GLITTERING_GOLDENS, glittering.glitteringWorld, glittering.playGolden),
+  entry("mustering-of-the-rohirrim", "Mustering of the Rohirrim", rohirrim.ROHIRRIM_GOLDENS, rohirrim.rohirrimWorld, rohirrim.playGolden),
   entry("blood-in-the-isen", "Blood in the Isen", bloodisen.BLOODISEN_GOLDENS, bloodisen.bloodisenWorld, bloodisen.playGolden),
   entry("the-massing-at-osgiliath", "The Massing at Osgiliath", osgiliath.OSGILIATH_GOLDENS, osgiliath.osgiliathWorld, osgiliath.playGolden),
   entry("the-battle-of-lake-town", "The Battle of Lake-town", town.TOWN_GOLDENS, town.townWorld, town.playGolden),
