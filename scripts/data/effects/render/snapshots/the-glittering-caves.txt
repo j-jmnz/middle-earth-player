@@ -45,6 +45,7 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
     - this card: stat noThreatContribution 1, while this card is in play
     - this card: stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
     - this card: stat keepShadowCards (unresolved shadow cards are not discarded at the end of the combat phase, so those dealt to enemies that did not attack stay and add up; an enemy that attacks from the staging area keeps the shadow cards it holds and is dealt one more) 1, while this card is in play
+    - this card: stat leavesStagingWhenDefeated (it cannot leave the staging area, except that damage that destroys it discards it) 1, while this card is in play
   304112:forced:2: Forced when this enemy attacks, before the defender is declared
     who acts: the acting player is the defending player (the player the attack is against)
     - the attacking enemy is dealt an additional shadow card, which resolves beside the one it has
@@ -551,4 +552,4 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 334 by template, 0 as JSON)
+(rendered pieces: 335 by template, 0 as JSON)
