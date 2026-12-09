@@ -1,8 +1,10 @@
 // The pills and marks a card carries on the table, drawn over its piece (pieces.native.tsx): its combat number, an option
 // or place mark, a staging tag, the engagement cost, a delayed effect, an attacker, and the mark between an enemy and the
-// characters fighting it (docs/design-system-table.md).
+// characters fighting it, the count pills of a stack and a loot band, and the Sailing success medallion (docs/design-system-table.md).
 import { Circle, Group, Image, Line, RoundedRect, Text, type SkFont, type SkImage, vec } from "@shopify/react-native-skia";
 
+import { medallionAt } from "../layout/look-strip.ts";
+import { medallionCount } from "../words/scenarios/sea.ts";
 import { cardCorner } from "../../ui/card-corner.ts";
 import { chipText, moreText, type CardEffects, type CombatNumber } from "../cards/card-effects.ts";
 import { MUST_COMMIT_WORD } from "../cards/flags/card-flags.ts";
@@ -13,7 +15,7 @@ import { SHIELD_WORD } from "../words/scenarios/against-the-shadow/vale.ts";
 import { type IconName } from "../../ui/icon-map.ts";
 import { glyphCells, type PlaceMark } from "../store/island-place.ts";
 import { COLS, ROWS } from "../dream-chaser/island-table.ts";
-import type { CombatMark, Rect } from "../layout/layout.ts";
+import type { CardSlot, CombatMark, Rect } from "../layout/layout.ts";
 import { STAGE_APART_WORD, type StagePill } from "../words/scenarios/stormcaller.ts";
 import type { OptionMark } from "../choice/sheet-types.ts";
 import { currentMark } from "./current-mark.ts";
@@ -123,7 +125,7 @@ export function UnderMarkView({ rect, mark, sideways, strip, stripRow, stripRigh
   if (under == null) return null;
   const { words, count, box } = under;
   // A count in the strip's row (countInStrip) is a pill 2 pt shorter than the strip, its text on the strip's own baseline.
-  const inStrip = box.height < TOKEN * s;
+  const inStrip = box.inStrip;
   const text = box.kind === "words" ? words : count;
   const textWidth = fonts.badge.getTextWidth(text);
   const token = box.height;
@@ -382,4 +384,42 @@ export function StageMarks({ rect, pill, apart, fonts, t, s }: { rect: Rect; pil
       ) : null}
     </Group>
   );
+}
+
+/** The Sailing test's success mark on a looked-at card (dcce.sailing-tests): a 22 pt night medallion straddling its foot with the symbol in the accent, upright; "×2" beside it with two symbols. */
+export function SuccessMedallion({ slot, fonts, t, s }: { slot: CardSlot; fonts: Fonts; t: TableTokens; s: number }) {
+  const at = medallionAt(slot, s);
+  const count = medallionCount(slot.success ?? 0);
+  return (
+    <Group>
+      <Circle cx={at.cx} cy={at.cy} r={at.r} color={t.night} />
+      <Circle cx={at.cx} cy={at.cy} r={at.r} color={t.accent} style="stroke" strokeWidth={1 * s} />
+      <CanvasIcon name="sailingSuccess" x={at.cx - at.r * 0.62} y={at.cy - at.r * 0.62} size={at.r * 1.24} color={t.accent} />
+      {count ? <CountPill slot={slot} text={count} fonts={fonts} t={t} s={s} /> : null}
+    </Group>
+  );
+}
+
+// A small night pill with a count, whole on the card at its foot's right end (the stack mark's pill): never half on the card and half on the felt.
+function CountPill({ slot, text, right, fonts, t, s }: { slot: CardSlot; text: string; right?: number; fonts: Fonts; t: TableTokens; s: number }) {
+  const width = fonts.small.getTextWidth(text) + 6 * s;
+  const height = 10 * s;
+  const x = slot.x + slot.w - width - 3 * s - (right ?? 0);
+  const y = slot.y + slot.h - height;
+  return (
+    <Group>
+      <RoundedRect x={x} y={y} width={width} height={height} r={height / 2} color={withAlphaHex(t.night, 0.9)} />
+      <Text x={x + 3 * s} y={y + height - 1.5 * s} text={text} font={fonts.small} color={t.bone} />
+    </Group>
+  );
+}
+
+/** The count on a staging card's one peek when more than one card is under it ("×2"): a small night pill at the right end of the visible strip. */
+export function StackMark({ slot, fonts, t, s }: { slot: CardSlot; fonts: Fonts; t: TableTokens; s: number }) {
+  return <CountPill slot={slot} text={`×${slot.stack ?? 0}`} fonts={fonts} t={t} s={s} />;
+}
+
+/** The owner of a card in a loot pile ("P2", two-handed): a small night pill on the band, `right` from the card's right end, left of the sphere glyph and the count (the band is one peek tall, too short for the seat chip of a held strip). */
+export function BandChip({ slot, text, right, fonts, t, s }: { slot: CardSlot; text: string; right: number; fonts: Fonts; t: TableTokens; s: number }) {
+  return <CountPill slot={slot} text={text} right={right} fonts={fonts} t={t} s={s} />;
 }

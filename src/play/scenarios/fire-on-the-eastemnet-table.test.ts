@@ -227,7 +227,7 @@ describe("the capture order and the end of the game", () => {
     const asked = opened({ ...t, state: { ...t.state, pendingAttack: { enemyId: enemy } as ScenarioState["pendingAttack"] } }, "302057", "302057:shadow:1", "shadow");
     const sheet = sheetFor(asked, t.ctx, legalIntents(asked, t.ctx), { card: cardName(t, asked), line: (id: string) => id } as never);
     const rows = sheet?.kind === "pick" ? sheet.options : [];
-    expect(rows.map((row) => row.label)).toEqual(["Orcish Wrangler cannot take damage this round", "Capture: its steeds to Captured Steeds, 1 from Wild Steeds"]);
+    expect(rows.map((row) => row.label)).toEqual(["Orcish Wrangler cannot take damage this round", "Orcish Wrangler captures its steeds"]);
     expect(rows.every((row) => row.detail === undefined)).toBe(true);
     for (const row of rows) expect(row.label.length, row.label).toBeLessThanOrEqual(60);
   });

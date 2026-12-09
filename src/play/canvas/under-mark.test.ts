@@ -191,6 +191,8 @@ describe("the count of a card with the progress strip and a name the lifted pill
     expect(beside.x).toBeLessThan(plain.x);
     expect(plain.kind).toBe("count");
     expect(stripCountBox(card(24), width("3"), 1).kind).toBe("number");
+    // The box says it is in the strip's row: no reader works it out from the box's height.
+    expect([plain.inStrip, beside.inStrip, underMarkBox(rect, width("3 captured"), width("3"), 1, { counted: true }).inStrip, underMarkBox(rect, width("2/5"), width("3"), 1).inStrip]).toEqual([true, true, false, false]);
   });
 });
 

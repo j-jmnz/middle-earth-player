@@ -6,13 +6,13 @@ import { memo } from "react";
 
 import { Moving } from "../motion/card-motion.native.tsx";
 import { CardMarks, Glow, PickRing } from "./card-marks.native.tsx";
-import { Badges, BADGE_H, BandChip, BandName, CardBody, COUNT_ROOM, type Fonts, HeldMark, NotAppliedMark, StackMark, SuccessMedallion, Tokens } from "./pieces.native.tsx";
+import { Badges, BADGE_H, BandName, CardBody, COUNT_ROOM, type Fonts, HeldMark, NotAppliedMark, Tokens } from "./pieces.native.tsx";
 import { BLANK_WORD } from "../words/card-bars.ts";
 import { SURPRISE_MARK } from "../readouts/eorl/beacon-words.ts";
 import { ATTACKERS_PILL } from "../readouts/eorl/mounts-words.ts";
 import { CHAMPION_WORD } from "../words/scenarios/haradrim/umbar-table.ts";
 import { SHIELD_WORD } from "../words/scenarios/against-the-shadow/vale.ts";
-import { badgeReach, BlankMarkView, CombatPill, CurrentQuestMark, DelayedMark, DeterminedMarkView, EngagementMark, FireMarkView, FootCount, OptionMarkView, PlaceMarkView, SeatChipView, ShipLossView, StageMarks, UnderMarkView, underBoxOf } from "./mark-pieces.native.tsx";
+import { badgeReach, BandChip, BlankMarkView, CombatPill, CurrentQuestMark, DelayedMark, DeterminedMarkView, EngagementMark, FireMarkView, FootCount, OptionMarkView, PlaceMarkView, SeatChipView, ShipLossView, StackMark, StageMarks, SuccessMedallion, UnderMarkView, underBoxOf } from "./mark-pieces.native.tsx";
 import { badgeRoom, coveredBand, footPillSpan, type FootBox } from "./badge-room.ts";
 import { TOKEN } from "./token-spots.ts";
 import { countInStrip, underRect } from "./under-mark.ts";
@@ -83,7 +83,7 @@ function footBoxOf(p: PieceProps, rect: Rect, stripRow: boolean, stripRight: num
   if (!info?.under || slot.zone === "hand") return null;
   const under = underBoxOf(rect, info.under, slot.exhausted, underLifted(info, slot.resources), stripRow, stripRight, p.underNameRows, fonts, s);
   const box = under?.box;
-  return box && box.height >= TOKEN * s ? { left: box.x - rect.x, width: box.width, top: box.y - rect.y, height: box.height } : null;
+  return box && !box.inStrip ? { left: box.x - rect.x, width: box.width, top: box.y - rect.y, height: box.height } : null;
 }
 
 // What stays upright over the card: badges, tokens, effect pills, the check ring, the open moment's number.

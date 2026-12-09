@@ -107,7 +107,7 @@ describe("302053:A:1 and 302053:A:2, a card that leaves play other than defeated
 describe("302054:A:3, Morgahk destroys characters", () => {
   // Morgahk (Attack 6) attacks the first player in the combat phase. The attack destroys dh1; with `both` the first player may declare any number of defenders (Stand Together), dh2 defends too, and the damage dealt to dh1 sets off a test Forced effect
   // of dh1 that destroys dh2 as well: the attack destroys two characters.
-  // The test record takes the id and line of a record this table does not use (302066:A:1), so its damage step has a cause the harness verifies.
+  // The test record takes the id and line of 302066:whenRevealed:1, a record this table does not use: the harness checks that each step's cause names a real record with a ledger line, and a test record has none of its own, so the borrowed id keeps that check true.
   const BORROWED = "302066:whenRevealed:1";
   const ALSO: Effect = { id: BORROWED, cardCode: "dh2", lines: ["302066:A:1"], timing: "forced", trigger: "damagedByAttack", subject: { type: "hero", control: "any" }, instructions: [{ verb: "DamageCard", amount: 40, target: "self" }] };
   const kill = (effects: readonly Effect[], both: boolean) => {

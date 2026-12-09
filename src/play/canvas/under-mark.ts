@@ -4,7 +4,8 @@ import { handShown } from "../layout/layout.ts";
 import { TOKEN } from "./token-spots.ts";
 
 /** The pill's box: the words ("3 captured") when they fit inside the card, else a bare count with a facedown-card glyph ("count"), and the bare count alone on a card too narrow for both ("number"). */
-export type UnderBox = { kind: "words" | "count" | "number"; x: number; y: number; width: number; height: number };
+/** `inStrip`: the count stands in the progress strip's row (`stripCountBox`), a pill shorter than the strip; any other box is a pill of its own row. */
+export type UnderBox = { kind: "words" | "count" | "number"; inStrip: boolean; x: number; y: number; width: number; height: number };
 
 /** The foot row of a card: the engagement cost, the Aflame and Ship numbers stand here, centred at the bottom edge (FootPill). */
 export const FOOT_ROW = 4;
@@ -33,11 +34,11 @@ export function underMarkBox(rect: Rect, wordWidth: number, countWidth: number, 
   // A pill with no count (Havens Burn's "2/5", "1 held") keeps its short text inside the card at the foot, as it always did.
   if (!counted) {
     const width = Math.min(room, words);
-    return { kind: "words", x: rect.x + (rect.w - width) / 2, y: top, width, height: token };
+    return { kind: "words", inStrip: false, x: rect.x + (rect.w - width) / 2, y: top, width, height: token };
   }
   const kind = !atEnd && words <= room ? "words" : glyph <= room ? "count" : "number";
   const width = kind === "words" ? words : kind === "count" ? glyph : Math.min(room, countWidth + 10 * s);
-  return { kind, x: atEnd ? rect.x + rect.w - width - 2 * s : rect.x + (rect.w - width) / 2, y: top, width, height: token };
+  return { kind, inStrip: false, x: atEnd ? rect.x + rect.w - width - 2 * s : rect.x + (rect.w - width) / 2, y: top, width, height: token };
 }
 
 /** The bottom of a name of two lines on an upright card, in points at Medium: `BADGE_TOP` (17) plus `NAME_LINE` (14) of badge-room.ts, which imports this file. */
@@ -78,7 +79,7 @@ export function stripCountBox(rect: Rect, countWidth: number, s: number, right: 
   const width = kind === "count" ? glyph : Math.min(room, countWidth + 10 * s);
   const end = Math.min(rect.x + rect.w - 2 * s, right == null ? Number.POSITIVE_INFINITY : right - 1 * s);
   const height = (STRIP - 2) * s;
-  return { kind, x: Math.max(rect.x + 2 * s, end - width), y: rect.y + rect.h - STRIP * s + 1 * s, width, height };
+  return { kind, inStrip: true, x: Math.max(rect.x + 2 * s, end - width), y: rect.y + rect.h - STRIP * s + 1 * s, width, height };
 }
 
 /** The card's box for the pill of a card in the hand: the strip that shows above the bottom edge at rest, so the pill stands at its foot and is not drawn below the screen. Any other zone keeps the whole card. */
