@@ -8,10 +8,11 @@ import { updateCard } from "../../rules/core/state.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, type Run, type Table, idsOf } from "../../../test/harness/scene.ts";
-import { BOB, BREEALLY, BRUTE, BREEHERO, CARD, CHARM, HALFPINT, HOBBIT, ITEM, ITEM2, MOUNT, NOB, PONYALLY, WARDEN, costOn, playOn, table, used } from "../../../test/player-cards/tgor-kit.ts";
+import { BOB, BREEALLY, BRUTE, BREEHERO, CARD, CHARM, DWARF, GRIM, HALFPINT, HOBBIT, ITEM, ITEM2, MOUNT, NOB, PONYALLY, WARDEN, costOn, playOn, table, used } from "../../../test/player-cards/tgor-kit.ts";
 import { choices, discarded, endRound, exhausted, fillers, hosts, play, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
 
 const answered = (run: Run, tab: Table, optionId: string): Run => sendUnledgered(run, { type: "Choose", optionId }, tab.ctx);
+const deckOf = (state: Run["state"]): string[] => [...(state.seats[0]?.deck ?? [])];
 const handCodes = (run: Run, tab: Table): string[] => (run.state.seats[0]?.hand ?? []).map((id) => run.state.cards[id]?.code ?? "");
 describe("Nob (303072)", () => {
   const scene = (extra: object = {}) => ({ heroes: [{ code: NOB, seat: 0 }, { code: BREEHERO, seat: 0 }, { code: HOBBIT, seat: 0 }, { code: WARDEN, seat: 0 }], hand: [{ code: ITEM, seat: 0 }, { code: ITEM2, seat: 0 }, { code: CHARM, seat: 0 }], playerDeck: fillers("card", 4), ...extra });
@@ -116,10 +117,14 @@ describe("Nob (303072)", () => {
     const nob = idsOf(tab, NOB);
     const run = used(begin(tab.state), tab, nob, "303072:action:1");
     expect(triggers(run.state, tab)).not.toContain("303072:action:1");
-    // The limit holds on its own: Nob readied after his use is still not offered the same round, and an exhausted Nob who has not used it is not either.
-    const readied = { ...run, state: updateCard(run.state, nob, { exhausted: false }) };
-    expect(readied.state.cards[nob]?.exhausted).toBe(false);
-    expect(triggers(readied.state, tab)).not.toContain("303072:action:1");
+    // The limit holds on its own: Grim Resolve (a real ready effect) readies Nob after his use, and he is still not offered the same round; an exhausted Nob who has not used it is not either.
+    const grim = table(EFFECTS, scene({ heroes: [{ code: NOB, seat: 0 }, { code: DWARF, seat: 0 }], hand: [{ code: GRIM, seat: 0 }], playerDeck: [{ code: CHARM, seat: 0 }, ...fillers("card", 3)] }));
+    const grimNob = idsOf(grim, NOB);
+    const spent = used(begin(grim.state), grim, grimNob, "303072:action:1");
+    expect(spent.state.cards[grimNob]?.exhausted).toBe(true);
+    const readied = play(spent, grim, idsOf(grim, GRIM));
+    expect(readied.state.cards[grimNob]?.exhausted).toBe(false);
+    expect(triggers(readied.state, grim)).not.toContain("303072:action:1");
     expect(triggers(begin(exhausted(tab, nob).state).state, tab)).not.toContain("303072:action:1");
   });
 });
@@ -129,15 +134,18 @@ describe("Bob (303074:A:1)", () => {
 
   // "Response: After Bob enters play, search your deck for a Mount or Pony card and add it to your hand. Shuffle your deck.": the Steed is found, and a Pony ally too.
   lineSpec("303074:A:1", "Bob: searches the deck for a Mount or Pony card", (effects) => {
-    const tab = table(effects, scene([CARD, MOUNT, CARD]));
+    const tab = table(effects, scene([CARD, MOUNT, ...Array.from({ length: 8 }, () => CARD)]));
     const bob = idsOf(tab, BOB);
+    const before = deckOf(tab.state).filter((id) => id !== idsOf(tab, MOUNT));
     let run = play(begin(tab.state), tab, bob);
     expect(run.state.window?.kind).toBe("response");
     run = used(run, tab, bob, "303074:response:1");
     run = run.state.window?.kind === "choose" ? answered(run, tab, idsOf(tab, MOUNT)) : run;
     expect(handCodes(run, tab)).toContain(MOUNT);
-    // "Shuffle your deck": the shuffle ran (it draws on the game's random cursor) with the 2 cards left.
-    expect(run.state.seedCursor).toBeGreaterThan(tab.state.seedCursor);
+    // "Shuffle your deck": the 9 cards left are in another order (the seed is fixed, so the order is the same on every run).
+    expect(deckOf(run.state)).toHaveLength(before.length);
+    expect(deckOf(run.state)).not.toEqual(before);
+    expect([...deckOf(run.state)].sort()).toEqual([...before].sort());
   });
 
   it("303074:A:1 Bob: a Pony card is found as well, and a card with neither trait is not offered", () => {
@@ -151,13 +159,15 @@ describe("Bob (303074:A:1)", () => {
 
   // No Mount or Pony in the deck: the Response is still offered, nothing is added, and the deck is shuffled (the reading in docs/brief.md).
   it("303074:A:1 Bob: offered with no Mount or Pony in the deck", () => {
-    const tab = table(EFFECTS, scene([CARD, ITEM, CARD]));
+    const tab = table(EFFECTS, scene([CARD, ITEM, ...Array.from({ length: 8 }, () => CARD)]));
     const bob = idsOf(tab, BOB);
+    const before = deckOf(tab.state);
     const played = play(begin(tab.state), tab, bob);
     expect(triggers(played.state, tab)).toContain("303074:response:1");
     const run = used(played, tab, bob, "303074:response:1");
     expect(run.state.seats[0]?.hand.length).toBe(played.state.seats[0]?.hand.length);
-    expect(run.state.seedCursor).toBeGreaterThan(played.state.seedCursor);
+    expect(deckOf(run.state)).not.toEqual(before);
+    expect([...deckOf(run.state)].sort()).toEqual([...before].sort());
   });
 
   // Only Bob's own entry counts: another ally entering play does not offer it again.

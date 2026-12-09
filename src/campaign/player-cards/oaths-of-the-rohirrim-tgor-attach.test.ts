@@ -36,14 +36,17 @@ describe("Seasoned Forager (303077)", () => {
 
   // alep.faq-303077: seat 1 plays Desperate Alliance and gives seat 0 its hero, which holds a second Forager. The Forager that just came under seat 0's control goes to its owner's (seat 1's) discard pile; the first stays.
   it("303077:A:1 Forager: the copy that came with a hero under the player's control is discarded", () => {
-    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: HOBBIT, seat: 0 }, { code: BREEHERO, seat: 1 }], attached: [{ code: FORAGER, host: HOBBIT }, { code: FORAGER, host: BREEHERO }], hand: [{ code: ALLIANCE, seat: 1 }] });
+    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: HOBBIT, seat: 0 }, { code: BREEHERO, seat: 1 }, { code: SCHOLAR, seat: 1 }], attached: [{ code: FORAGER, host: HOBBIT }], hand: [{ code: ALLIANCE, seat: 1 }, { code: FORAGER, seat: 1 }] });
     const [hobbit, bree, alliance] = [idsOf(tab, HOBBIT), idsOf(tab, BREEHERO), idsOf(tab, ALLIANCE)];
     const copies = tab.ids[FORAGER] ?? [];
     const onHobbit = copies.find((id) => tab.state.cards[id]?.host === hobbit) ?? "";
-    const onBree = copies.find((id) => tab.state.cards[id]?.host === bree) ?? "";
-    // The scene puts every attachment in seat 0's area: the Forager on seat 1's hero is seat 1's.
-    const start = begin({ ...updateCard(tab.state, onBree, { controller: 1, owner: 1 }), activeSeat: 1 });
-    let run = sendUnledgered(start, { type: "PlayCard", cardId: alliance, payments: paymentsOf(start, tab, alliance, 1) }, tab.ctx);
+    const onBree = copies.find((id) => tab.state.cards[id]?.zone === "hand") ?? "";
+    // Seat 1 plays its own Forager on its hero (the real play puts it under seat 1's control), then Desperate Alliance.
+    const start = begin({ ...tab.state, activeSeat: 1, planningSeat: 1 });
+    const placed = sendUnledgered(start, { type: "PlayCard", cardId: onBree, hostId: bree, payments: paymentsOf(start, tab, onBree, 1) }, tab.ctx);
+    expect([placed.state.cards[onBree]?.controller, placed.state.cards[onBree]?.host]).toEqual([1, bree]);
+    let run = sendUnledgered(placed, { type: "PlayCard", cardId: alliance, payments: paymentsOf(placed, tab, alliance, 1) }, tab.ctx);
+    if (run.state.window?.kind === "choose") run = sendUnledgered(run, { type: "Choose", optionId: bree }, tab.ctx);
     expect(run.state.cards[bree]?.controller).toBe(0);
     expect(run.state.cards[onBree]?.zone).toBe("discard");
     expect(run.state.seats[1]?.discard).toContain(onBree);
@@ -53,13 +56,13 @@ describe("Seasoned Forager (303077)", () => {
 
   // alep.faq-303077, the return: a Forager comes with its hero to another player and stays there (that player controls none), and when the hero comes back at the end of the phase to a player who controls a Forager by then, the copy that came under that control is discarded.
   it("303077:A:1 Forager: the copy that returns with its hero at the end of the phase is discarded when its controller holds another", () => {
-    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: HOBBIT, seat: 0 }, { code: BREEHERO, seat: 1 }, { code: SCHOLAR, seat: 1 }], attached: [{ code: FORAGER, host: BREEHERO }], hand: [{ code: ALLIANCE, seat: 1 }, { code: FORAGER, seat: 1 }] });
+    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: HOBBIT, seat: 0 }, { code: BREEHERO, seat: 1 }, { code: SCHOLAR, seat: 1 }], hand: [{ code: ALLIANCE, seat: 1 }, { code: FORAGER, seat: 1 }, { code: FORAGER, seat: 1 }] });
     const [bree, scholar, alliance] = [idsOf(tab, BREEHERO), idsOf(tab, SCHOLAR), idsOf(tab, ALLIANCE)];
-    const copies = tab.ids[FORAGER] ?? [];
-    const onBree = copies.find((id) => tab.state.cards[id]?.host === bree) ?? "";
-    const inHand = copies.find((id) => tab.state.cards[id]?.zone === "hand") ?? "";
-    const start = begin({ ...updateCard(tab.state, onBree, { controller: 1, owner: 1 }), activeSeat: 1, planningSeat: 1 });
-    let run = sendUnledgered(start, { type: "PlayCard", cardId: alliance, payments: paymentsOf(start, tab, alliance, 1) }, tab.ctx);
+    const [onBree, inHand] = tab.ids[FORAGER] ?? ["", ""];
+    // Seat 1 plays one Forager on its hero, then Desperate Alliance, which gives the hero to seat 0 until the end of the phase.
+    const start = begin({ ...tab.state, activeSeat: 1, planningSeat: 1 });
+    const placed = sendUnledgered(start, { type: "PlayCard", cardId: onBree, hostId: bree, payments: paymentsOf(start, tab, onBree, 1) }, tab.ctx);
+    let run = sendUnledgered(placed, { type: "PlayCard", cardId: alliance, payments: paymentsOf(placed, tab, alliance, 1) }, tab.ctx);
     if (run.state.window?.kind === "choose") run = sendUnledgered(run, { type: "Choose", optionId: bree }, tab.ctx);
     // The hero is seat 0's with its Forager, and seat 0 holds no other: the copy stays in play.
     expect([run.state.cards[bree]?.controller, run.state.cards[onBree]?.zone]).toEqual([0, "play"]);

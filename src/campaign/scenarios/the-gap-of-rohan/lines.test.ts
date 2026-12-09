@@ -8,12 +8,8 @@ import { EFFECTS } from "../../../effects/index.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { idOf, idsOf, legalTargets, opened, run as runInstruction, send, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { type ScenarioState } from "../../../rules/core/state.ts";
-import { ruleCause } from "../../../rules/core/cause.ts";
-import type { EngineStep } from "../../../rules/core/intents.ts";
 import { hasKeyword } from "../../../rules/core/keywords.ts";
-import { settle } from "../../../rules/engine/machine.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
-import { pushEffectFrame } from "../../../rules/interpret/effect-frames.ts";
 import { traitsOf } from "../../../rules/families/misc/traits.ts";
 import { attachTo, spawn } from "../../../rules/core/zones.ts";
 
@@ -96,18 +92,16 @@ describe("303093:A:1 and 303094:A:2, effects that last until the end of the roun
     expect([again.round, exhausted(again, "attachment")]).toEqual([2, false]);
   });
 
-  // The attachment enters play after Frozen Solid, already exhausted, and a card effect readies it: a player card's, and an encounter card's, which the printed line bars as well ("cannot ready"). An encounter attachment is not held.
-  lineSpec("303093:A:1", "an attachment that enters play later in the round is held too, whoever's effect readies it, and an encounter attachment never is", (effects) => {
+  // The attachment enters play after Frozen Solid, already exhausted, and a card effect readies it (no printed card readies an attachment; the card is the source of its own Ready), which the printed line bars as well ("cannot ready"). An encounter attachment is not held.
+  lineSpec("303093:A:1", "an attachment that enters play later in the round is held too, a ready of its own effect does not ready it, and an encounter attachment is not held", (effects) => {
     const done = playedLayout(ID, { stage: "303098", staging: [GALMOD, "f3"], attached: [{ code: "attachment", to: "dh1" }, { code: "303095", to: "303098", encounter: true }], deck: ["f0", "f0"] }, reveal("303093"), effects, true);
     const spawned = spawn(done.run.state, "attachment", { zone: "play", seat: 0 });
     const later = attachTo(spawned.state, spawned.id, idOf(spawned.state, "dh2"));
     const tired = { ...later, cards: { ...later.cards, [spawned.id]: { ...later.cards[spawned.id]!, exhausted: true }, [idOf(later, "303095")]: { ...later.cards[idOf(later, "303095")]!, exhausted: true } } };
-    const readied = (id: string, sourceId: string): boolean => {
-      const steps: EngineStep[] = [];
-      const pushed = pushEffectFrame({ ...syncConstants(tired, done.table.ctx), window: null, mode: "stopped" }, { frame: "ResolveEffect", sourceId, actor: 0, peril: false, effectId: "test", instructions: [{ verb: "Ready", target: "picked" }], picked: [id], cancel: null, blockCancel: null, cause: ruleCause("rr.ready") }, steps);
-      return settle(pushed, done.table.ctx, steps).cards[id]?.exhausted !== true;
-    };
-    expect([readied(spawned.id, idOf(later, "f3")), readied(spawned.id, spawned.id), readied(idOf(later, "303095"), idOf(later, "f3"))]).toEqual([false, false, true]);
+    // The engine's own instruction runner (`runInstruction`, the harness `run`): a Ready of the card whose effect runs. No printed card readies an attachment, so the card is the source of its own Ready.
+    const synced = syncConstants(tired, done.table.ctx);
+    const readied = (id: string): boolean => runInstruction(done.table, synced, { verb: "Ready" }, { sourceId: id }).cards[id]?.exhausted !== true;
+    expect([readied(spawned.id), readied(idOf(later, "303095"))]).toEqual([false, true]);
   });
 
   lineSpec("303094:A:2", "the defending character cannot ready until the end of the round: it is exhausted by defending and still exhausted when the next round begins, then ready a round later", (effects) => {

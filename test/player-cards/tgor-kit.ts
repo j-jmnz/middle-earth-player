@@ -31,6 +31,8 @@ export const LESSON = "301004";
 export const ALLIANCE = "132010";
 // Steward of Gondor adds 2 resources to the hero it is attached to: the player card effect that Seasoned Forager bars.
 export const STEWARD = "01026";
+// Grim Resolve: "Ready all character cards in play", a real ready effect.
+export const GRIM = "01025";
 // Stand-ins. Heroes: a Bree hero of Spirit (unique) and one of Tactics, a Dwarf of Leadership, a Hobbit of Lore with 3 printed Willpower, one with only 1. Allies: a unique Bree ally, a Dúnedain ally, a Pony ally, a Hobbit ally. Attachments: two Item attachments, an
 // attachment with no trait, a Mount. Enemies: a Brute (Attack 2, Defense 0, 9 hit points) and a Lurker far from engagement. A treachery whose shadow effect gives +3 Attack, and one whose shadow effect deals 1 damage to the defending character.
 export const BREEHERO = "breehero";
@@ -65,7 +67,7 @@ export const table = (effects: readonly Effect[], scene: Parameters<typeof built
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON, STEWARD, WEARY, ALLIANCE]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON, STEWARD, GRIM, WEARY, ALLIANCE]))]);
   const hero = (code: string, name: string, sphere: "leadership" | "tactics" | "spirit" | "lore", traits: string[], willpower = 1) => cards.set(code, definePrinted({ code, name, type: "hero", sphere, threat: 7, willpower, attack: 1, defense: 1, health: 3, isUnique: true, traits }));
   hero(BREEHERO, "Bree Hero", "spirit", ["Bree"], 2);
   hero(WARDEN, "Warden", "tactics", ["Dúnedain"], 1);
