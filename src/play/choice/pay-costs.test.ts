@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../effects/index.ts";
 import { tableFromLayout } from "../../../test/harness/scene-kit.ts";
 
-import { firstShares, triggerRequest, type PayRequest } from "./pay.ts";
+import { firstShares, shareLimit, tapShare, triggerRequest, type PayRequest } from "./pay.ts";
 
 // Rules: rr.resource-match, rr.cost (data/rules/entries.json). The pay sheet's first guess follows a card's rule on how many
 // different pools pay for it (PayDistinctHeroes): "from 3 different heroes' pools", "from a single hero's resource pool".
@@ -61,5 +61,18 @@ describe("the first guess for an effect that pays back into its own pool", () =>
     const { request, bifur } = bifurTable(0);
     if (!request) throw new Error("no request");
     expect(firstShares(request)).toEqual([{ id: bifur, amount: 1 }]);
+  });
+});
+
+describe("an X cost with a top (MaxX)", () => {
+  // Breath of Arda: the pay sheet adds one resource a tap and stops when the shares reach the top; a tap after that takes them back.
+  it("stops the shares at the top of X", () => {
+    const sheet = { exact: false, total: 0, cap: 2 };
+    expect(shareLimit(sheet)).toBe(2);
+    expect(shareLimit({ exact: false, total: 0 })).toBeNull();
+    const one = tapShare([], "a", 5, shareLimit(sheet));
+    const two = tapShare(one, "b", 5, shareLimit(sheet));
+    expect(two.reduce((sum, share) => sum + share.amount, 0)).toBe(2);
+    expect(tapShare(two, "a", 5, shareLimit(sheet)).find((share) => share.id === "a")).toBeUndefined();
   });
 });

@@ -9,6 +9,7 @@ import { EFFECTS } from "../../effects/index.ts";
 import { legalTargets } from "../../rules/engine/reduce.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, begin, idsOf } from "../../../test/harness/scene.ts";
+import { CHARACTERS_CLASS } from "../../rules/core/holder-classes.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { ALAGOS, CHIEFTAIN, EAGLE, EAGLEHERO, FAUNITH, CRITTER, LURKER, MESSENGER, NOBLE, PAL, SADDLE, VETERAN, table, used } from "../../../test/player-cards/fote-kit.ts";
 import { atDefense, choices, endRound, hosts, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
@@ -109,6 +110,17 @@ describe("Faunith (302039:A:2)", () => {
     expect(declined.state.cards[eagle]?.exhausted).toBe(false);
     expect(declined.state.cards[eagle]?.committed).not.toBe(true);
     expect(declined.state.cards[idsOf(tab, LURKER)]?.damage ?? 0).toBe(0);
+  });
+
+  // "you may exhaust that ally to either commit it to the quest or deal 1 damage": the damage option asks only that the ally can exhaust. With every character barred from questing, the commit option goes and the damage option stays.
+  lineSpec("302039:A:2", "Faunith: an Eagle that cannot quest can still be exhausted to deal damage", (effects) => {
+    const { tab, run, faunith, eagle } = quest(effects);
+    const barred = { ...run, state: { ...run.state, modifiers: [...run.state.modifiers, { instanceId: CHARACTERS_CLASS, sourceId: faunith, stat: "cannotQuest" as const, amount: 1, until: "endOfRound" as const }] } };
+    const asked = used(barred, tab, faunith, "302039:action:1");
+    expect(choices(asked.state, tab).sort()).toEqual(["damage", "decline"]);
+    const hit = answered(asked, tab, "damage");
+    expect(hit.state.cards[eagle]?.exhausted).toBe(true);
+    expect(hit.state.cards[idsOf(tab, LURKER)]?.damage).toBe(1);
   });
 
   // "Play": the cost is paid and the resource match is met, so it is not offered with too few resources, with no Eagle ally in the hand, or outside the quest phase.

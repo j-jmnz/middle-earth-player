@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { deckSaveRefusal } from "../../catalog/deck-save.ts";
 import type { Effect } from "../../catalog/boundary.ts";
+import { settle } from "../../rules/engine/machine.ts";
+import { runInstruction } from "../../rules/interpret/interpret.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, idsOf } from "../../../test/harness/scene.ts";
@@ -75,6 +77,16 @@ describe.each(DOGS)("Dog %s", (dog) => {
     expect(done.state.seats[0].deck.length).toBe(run.state.seats[0].deck.length);
     expect(done.state.seedCursor).toBeGreaterThan(run.state.seedCursor);
     expect((done.state.discounts ?? []).length).toBe((run.state.discounts ?? []).length);
+  });
+
+  // "After ~ enters play": a dog that passes to another player is not entering play (rr.ownership-and-control), so the Response is not heard. No card passes a dog (Golden Crown and the Herbmaster move an Eagle or the Herbmaster itself), so the instruction runs on the dog directly; the control is the new player's and no search is offered.
+  it(`${dog}:A:2 a change of control is not heard`, () => {
+    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: EAGLEHERO, seat: 0 }, { code: PAL, seat: 1 }], allies: [{ code: dog, seat: 0 }], playerDeck: [{ code: CRITTER, seat: 0 }, ...fillers("card", 3)] });
+    const id = idsOf(tab, dog);
+    expect(tab.state.cards[id]?.controller).toBe(0);
+    const given = settle(runInstruction({ ...tab.state, window: null }, { verb: "ChangeControl", card: "self", to: "actor" }, { seat: 1, sourceId: id }, tab.ctx, []), tab.ctx, []);
+    expect(given.cards[id]).toMatchObject({ zone: "play", controller: 1 });
+    expect(triggers(given, tab)).not.toContain(`${dog}:response:1`);
   });
 
   // The ally comes from the deck only: an ally already in hand gets no discount.

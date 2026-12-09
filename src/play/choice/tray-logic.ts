@@ -2,7 +2,7 @@
 // the command column's box (the width the rows and the reading panels share), and what a tap outside it does. The component is
 // choice/tray.tsx, drawn inside the dock; the hook that holds the fold is use-table-choice.ts.
 import { successWords } from "../words/scenarios/sea.ts";
-import { shareOf, shareSum, type Share } from "./pay.ts";
+import { shareLimit, shareOf, shareSum, type Share } from "./pay.ts";
 import { choiceFor, type Choice } from "./table-choice.ts";
 import type { PlaceMark } from "../store/island-place.ts";
 import type { OptionMark, Sheet, SheetStat } from "./sheet-types.ts";
@@ -98,11 +98,12 @@ export function tileState(role: TileRole, selected: boolean): { checked: boolean
   return role === "radio" || role === "checkbox" ? { checked: selected } : { selected };
 }
 
-/** The most one recipient of a distribute sheet can take: its own pool, and for a fixed total no more than the total. */
+/** The most one recipient of a distribute sheet can take: its own pool, and no more than the total limit. */
 export function shareCap(sheet: Extract<Sheet, { kind: "distribute" }>, id: string): number {
   const item = sheet.options.find((candidate) => candidate.id === id);
   if (!item) return 0;
-  return sheet.exact ? Math.min(item.max, sheet.total) : item.max;
+  const limit = shareLimit(sheet);
+  return limit == null ? item.max : Math.min(item.max, limit);
 }
 
 /**
@@ -124,7 +125,8 @@ export function shareValue(sheet: Extract<Sheet, { kind: "distribute" }>, shares
  */
 export function shareHint(sheet: Extract<Sheet, { kind: "distribute" }>, shares: readonly Share[], id: string): string {
   const now = shareOf(shares, id);
-  const full = sheet.exact && shareSum(shares) >= sheet.total;
+  const limit = shareLimit(sheet);
+  const full = limit != null && shareSum(shares) >= limit;
   if (now === 0 && (full || shareCap(sheet, id) === 0)) return "Nothing more can be added here";
   return now >= shareCap(sheet, id) || full ? "Double tap to take them back" : "Double tap to add one";
 }
@@ -146,7 +148,7 @@ export function stepShares(shares: readonly Share[], id: string, cap: number, to
 export function stepChoice(sheet: Sheet, held: Choice | null, id: string, delta: 1 | -1): Choice | null {
   if (sheet.kind !== "distribute") return null;
   const choice = choiceFor(sheet, held);
-  const shares = stepShares(choice.shares, id, shareCap(sheet, id), sheet.exact ? sheet.total : null, delta);
+  const shares = stepShares(choice.shares, id, shareCap(sheet, id), shareLimit(sheet), delta);
   return shares === choice.shares ? null : { ...choice, shares };
 }
 

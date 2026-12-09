@@ -273,6 +273,7 @@ export function paySheet(game: ScenarioState, names: SheetNames, request: PayReq
     options: request.pools.map((pool) => ({ ...option(game, names, pool.heroId), max: pool.max })),
     purpose,
     ...(request.distinct ? { distinct: request.distinct } : {}),
+    ...(request.cap != null ? { cap: request.cap } : {}),
   };
 }
 

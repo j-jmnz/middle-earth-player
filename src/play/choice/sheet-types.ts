@@ -119,6 +119,8 @@ export type DistributeSheet = {
   readerNote?: string;
   total: number;
   exact: boolean;
+  // The most an X cost may take in all (MaxX): the rows stop adding once the shares reach it.
+  cap?: number;
   options: readonly (SheetOption & { max: number })[];
   purpose: DistributePurpose;
   // How many different heroes' pools pay (PayDistinctHeroes): at least `min` (01036:A:1), at most `max`.

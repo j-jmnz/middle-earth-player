@@ -5,10 +5,12 @@
 // 5 cards that are there to shuffle with).
 import type { Instruction } from "../../../catalog/boundary.ts";
 import { shuffleIds } from "../../core/seed.ts";
-import { modifierActive, type ScenarioState, updateCard } from "../../core/state.ts";
+import { modifierActive, type QueueItem, type ScenarioState, updateCard } from "../../core/state.ts";
 import { moveToEncounterDeckDown } from "../../core/zones.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { lastPicked } from "../../interpret/player-verbs.ts";
+import { openBranch } from "../../windows/choices.ts";
+import { topFrame } from "../../windows/windows.ts";
 import type { Focus } from "../index.ts";
 import { hasEncounterKeyword } from "../sidequests/encounter.ts";
 
@@ -38,7 +40,7 @@ export function shuffleIntoTop(state: ScenarioState, id: string, top: number): S
 }
 
 /** Whether a card the seat controls holds `shufflesIntoTop` ("When you would shuffle a set-aside card with the encounter keyword into the encounter deck", 302051:A:2). */
-function shufflesIntoTopFor(state: ScenarioState, seat: number): number {
+export function shufflesIntoTopFor(state: ScenarioState, seat: number): number {
   let top = 0;
   for (const modifier of state.modifiers) {
     if (modifier.stat !== "shufflesIntoTop" || modifier.amount <= 0 || !modifierActive(state, modifier)) continue;
@@ -48,11 +50,28 @@ function shufflesIntoTopFor(state: ScenarioState, seat: number): number {
 }
 
 /** A set-aside card with the encounter keyword that `seat` shuffles into the encounter deck: into its top cards while the seat controls Guided by Fate, null when no card says so (sidequests/encounter.ts shuffles it as usual). */
-export function shuffleSetAsideIntoTop(state: ScenarioState, id: string, seat: number, ctx: ReduceContext): ScenarioState | null {
+export function shuffleSetAsideIntoTop(state: ScenarioState, id: string, seat: number, ctx: ReduceContext, into?: "top" | "deck"): ScenarioState | null {
   const card = state.cards[id];
   const top = shufflesIntoTopFor(state, seat);
-  if (!card || top === 0 || !hasEncounterKeyword(ctx, card.code)) return null;
+  if (into === "deck" || !card || top === 0 || !hasEncounterKeyword(ctx, card.code)) return null;
   return shuffleIntoTop(state, id, top);
+}
+
+/**
+ * "Response: When you would shuffle ..." is optional (rr.triggered-ability): a shuffle that names no side (`into`) while the seat controls Guided by Fate asks its controller "top" or "deck", then runs
+ * the same verb with the answer. Null when the verb is not that shuffle, no set-aside card of it would be shuffled in, no card says top, or nobody can be asked.
+ */
+export function askShuffleSide(state: ScenarioState, item: QueueItem, ctx: ReduceContext): ScenarioState | null {
+  const instruction = item.instruction;
+  if (instruction.verb !== "ShuffleSetAsideIntoEncounterDeck" || instruction.into != null || shufflesIntoTopFor(state, item.seat) === 0) return null;
+  if (topFrame(state)?.data?.kind !== "effect" || !hasEncounterKeyword(ctx, instruction.code)) return null;
+  const waiting = state.setAside.some((id) => {
+    const card = state.cards[id];
+    return card != null && card.code === instruction.code && (!instruction.own || (card.owner ?? card.controller) === item.seat);
+  });
+  if (!waiting) return null;
+  const choose: Instruction = { verb: "Choose", who: "actor", options: [{ id: "top", instructions: [{ ...instruction, into: "top" }] }, { id: "deck", instructions: [{ ...instruction, into: "deck" }] }] };
+  return openBranch(state, { ...item, instruction: choose }, 0, ctx);
 }
 
 /** ShuffleDiscardIntoTop: the top card of the encounter discard pile is shuffled into the top `top` cards of the encounter deck. */

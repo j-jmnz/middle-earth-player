@@ -69,6 +69,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   declaredDefender: "after a character is declared as a defender",
   declaredAttacker: "after a character is declared as an attacker",
   threatRaised: "after a player's threat is raised",
+  threatLowered: "after a player's threat goes down by 1 or more by a card effect (a reduction that moves the dial by nothing, or that no card causes, is not heard; the event names that player and the card whose effect did it)",
   beginningOfPhase: "when a phase begins",
   stagingStepBegins: "when the staging step begins, before the first card is revealed",
   becameActive: "after this location becomes the active location",

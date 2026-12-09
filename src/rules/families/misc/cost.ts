@@ -29,6 +29,22 @@ export function fixedX(state: ScenarioState, cardId: string, ctx: ReduceContext)
   return null;
 }
 
+// The most the player may choose for the X of a card with a printed cost of X (a `MaxX` record of its own), or null when X has no top.
+export function maxX(state: ScenarioState, cardId: string, ctx: ReduceContext): number | null {
+  const card = state.cards[cardId];
+  if (!card || !printedOf(ctx.cards, card.code).costX) return null;
+  const seat = card.controller ?? state.activeSeat;
+  const scope = { actor: seat, sourceId: cardId, returned: 0 };
+  for (const effect of effectsOf(ctx, card.code)) {
+    if (effect.timing !== "constant") continue;
+    for (const instruction of effect.instructions) {
+      if (instruction.verb !== "MaxX" || (instruction.when && !holds(state, instruction.when, scope, ctx))) continue;
+      return resolveAmount(state, instruction.amount, { actor: seat, sourceId: cardId }, ctx);
+    }
+  }
+  return null;
+}
+
 // Whether the card's cost is X chosen by its player (a printed X no record fixes).
 export function chosenX(state: ScenarioState, cardId: string, ctx: ReduceContext): boolean {
   const card = state.cards[cardId];

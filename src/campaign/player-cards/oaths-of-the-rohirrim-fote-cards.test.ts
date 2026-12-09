@@ -3,6 +3,8 @@
 // (data/printed/player-cards.json). Box of Earth 302043:A:2 and Guided by Fate 302051:A:1 are in oaths-of-the-rohirrim.test.ts. The table kit is test/player-cards/fote-kit.ts.
 import { describe, expect, it } from "vitest";
 
+import { settle } from "../../rules/engine/machine.ts";
+import { runInstruction } from "../../rules/interpret/interpret.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { updateCard, withThreat } from "../../rules/core/state.ts";
 import { hasTrait } from "../../rules/interpret/conditions.ts";
@@ -196,6 +198,23 @@ describe("Hidden Roosts (302048:A:1)", () => {
   });
 });
 
+describe("Hidden Roosts: only an Eagle ally leaving play is heard (302048:A:1)", () => {
+  // "When an Eagle ally leaves play": an ally that is not an Eagle is discarded from play and the event is not offered; the same discard of an Eagle ally offers it.
+  const discarded = (code: string) => {
+    const tab = table(EFFECTS, { heroes: [{ code: PAL, seat: 0 }, { code: EAGLEHERO, seat: 0 }], allies: [{ code, seat: 0 }], hand: [{ code: ROOSTS, seat: 0 }] });
+    const gone = settle(runInstruction({ ...tab.state, window: null }, { verb: "Discard", target: { kind: "self" } }, { seat: 0, sourceId: idsOf(tab, code) }, tab.ctx, []), tab.ctx, []);
+    return { tab, state: gone, ally: idsOf(tab, code) };
+  };
+  it("302048:A:1 Hidden Roosts: a non-Eagle ally leaving play is not heard", () => {
+    const control = discarded(EAGLE);
+    expect(control.state.cards[control.ally]?.zone).toBe("discard");
+    expect(triggers(control.state, control.tab)).toContain("302048:response:1");
+    const other = discarded(CRITTER);
+    expect(other.state.cards[other.ally]?.zone).toBe("discard");
+    expect(triggers(other.state, other.tab)).not.toContain("302048:response:1");
+  });
+});
+
 describe("Breath of Arda (302049:A:1)", () => {
   // Seat 0 owns two Eagles: Eagle Ally under its own control and Big Eagle, which seat 1 controls. Seat 0 pays X for the event in the Encounter phase.
   const scene = (effects: readonly import("../../catalog/boundary.ts").Effect[]) => {
@@ -231,6 +250,17 @@ describe("Breath of Arda (302049:A:1)", () => {
     expect(run.state.cards[breath]?.zone).toBe("removed");
   });
 
+  // X is offered only up to the Eagle allies the player owns in play: with 2 owned Eagles a payment of 3 is refused with a reason and 2 is accepted; the pay sheet stops at 2.
+  it("302049:A:1 Breath of Arda: X above the number of owned Eagle allies is not offered", () => {
+    const { tab, small, big, breath, pal } = scene(EFFECTS);
+    expect(() => cast(begin(tab.state), tab, breath, pal, 3)).toThrow("X cannot be more than 2");
+    const run = cast(begin(tab.state), tab, breath, pal, 2);
+    expect(choices(run.state, tab).sort()).toEqual([small, big].sort());
+    // One Eagle fewer owned in play: the top is 1.
+    const gone = { ...tab, state: updateCard(tab.state, big, { owner: 1 }) };
+    expect(() => cast(begin(gone.state), gone, breath, pal, 2)).toThrow("X cannot be more than 1");
+  });
+
   // The Action needs an Eagle ally you own, and the Encounter phase.
   it("302049:A:1 Breath of Arda: not offered with no owned Eagle ally or outside the Encounter phase", () => {
     const { tab, breath } = scene(EFFECTS);
@@ -246,7 +276,7 @@ describe("Breath of Arda (302049:A:1)", () => {
 describe("Guided by Fate (302051:A:2, A:3)", () => {
   // Seat 0 plays Flight of the Eagles with the Eagle of the North set aside, over an encounter deck of 12 cards. `fate` is the seat that holds Guided by Fate (none: no copy in play).
   const deck12 = Array.from({ length: 12 }, () => LURKER);
-  const flown = (effects: readonly import("../../catalog/boundary.ts").Effect[], seed: number, fate: 0 | 1 | null) => {
+  const flown = (effects: readonly import("../../catalog/boundary.ts").Effect[], seed: number, fate: 0 | 1 | null, answer: string | false | null = null) => {
     const made = table(effects, {
       seats: 2,
       start: "planning",
@@ -261,7 +291,7 @@ describe("Guided by Fate (302051:A:2, A:3)", () => {
     const given = fate === 1 ? updateCard(made.state, idsOf(made, FATE), { controller: 1 }) : made.state;
     const tab = { ...made, state: { ...given, seed } };
     let run = sendUnledgered(begin(tab.state), { type: "PlayCard", cardId: idsOf(tab, FLIGHT), payments: [] }, tab.ctx);
-    if (run.state.window?.kind === "choose") run = answered(run, tab, choices(run.state, tab)[0] ?? "");
+    if (answer !== false && run.state.window?.kind === "choose") run = answered(run, tab, answer ?? choices(run.state, tab)[0] ?? "");
     return { tab, run, north: idsOf(tab, NORTH) };
   };
   const seeds = Array.from({ length: 16 }, (_, index) => index + 1);
@@ -280,6 +310,24 @@ describe("Guided by Fate (302051:A:2, A:3)", () => {
     expect(Math.max(...positions)).toBeLessThan(6);
     // The six cards are shuffled, so the card is not always on top.
     expect(new Set(positions).size).toBeGreaterThan(1);
+  });
+
+  // Same line: the Response is optional (rr.triggered-ability): its controller is asked "top" or "deck" when the card would be shuffled in, and the answer "deck" shuffles it into the whole encounter deck.
+  it("302051:A:2 Guided by Fate: its controller is asked, and the answer deck shuffles into the whole deck", () => {
+    const asked = flown(EFFECTS, 1, 0, false);
+    // Nothing is answered yet.
+    expect(asked.run.state.window).toMatchObject({ kind: "choose", seat: 0 });
+    expect(choices(asked.run.state, asked.tab)).toEqual(["top", "deck"]);
+    expect(asked.run.state.cards[asked.north]?.zone).toBe("setAside");
+    const positions = seeds.map((seed) => {
+      const { run, north } = flown(EFFECTS, seed, 0, "deck");
+      expect(run.state.cards[north]?.zone).toBe("encounterDeck");
+      expect(run.state.encounterDeck.length).toBe(13);
+      return run.state.encounterDeck.indexOf(north);
+    });
+    expect(Math.max(...positions)).toBeGreaterThan(5);
+    const top = seeds.map((seed) => flown(EFFECTS, seed, 0, "top")).map(({ run, north }) => run.state.encounterDeck.indexOf(north));
+    expect(Math.max(...top)).toBeLessThan(6);
   });
 
   // Same line: only the controller's Guided by Fate applies to a card that player would shuffle; a copy another player controls does not. Without it the card goes anywhere in the deck.

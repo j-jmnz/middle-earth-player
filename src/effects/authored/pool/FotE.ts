@@ -20,6 +20,8 @@ const EAGLE_IN_HAND = { type: "card", control: "you", from: "hand", cardType: "a
 const STAGED_ENEMY = { type: "enemy", control: "any", stagingOnly: true, affectable: true } as const;
 // A ready ally the player controls that may commit to the quest: Faunith's ally enters ready, and an exhausted one can do neither.
 const READY_CAN_QUEST = { type: "ally", control: "any", state: "ready", committed: false, canQuest: true } as const;
+// A ready ally in play, so it can be exhausted (Faunith's damage option asks nothing of questing).
+const READY_ALLY = { type: "ally", control: "any", state: "ready" } as const;
 // A damaged character the player controls (Roving Herbmaster).
 const DAMAGED_CHARACTER = { type: "character", control: "you", damaged: true } as const;
 // A Creature ally in the actor's deck (Grip, Fang, Wolf).
@@ -46,7 +48,7 @@ export const RECORDS: readonly Effect[] = withCopies([
     limit: "oncePerRound",
     instructions: [{ verb: "Pick", pick: EVENT_SEAT_HERO }, { verb: "AddResources", amount: 1, to: "picked" }],
   },
-  // 302039 Faunith: the Eagle ally is played (paid for, with its resource match), then its controller may exhaust it to commit it or to deal 1 damage to an enemy in the staging area (rr.then, rr.cost). An ally that cannot be exhausted, commit or aim is left alone.
+  // 302039 Faunith: the Eagle ally is played (paid for, with its resource match), then its controller may exhaust it to commit it or to deal 1 damage to an enemy in the staging area (rr.then, rr.cost). An ally that cannot be exhausted, or cannot commit (commit option) or aim (damage option), is left alone: the damage option does not ask that the ally can quest.
   {
     id: "302039:action:1",
     cardCode: "302039",
@@ -66,7 +68,7 @@ export const RECORDS: readonly Effect[] = withCopies([
           },
           {
             id: "damage",
-            requires: { kind: "all", conditions: [{ kind: "thenResolves" }, { kind: "matches", card: "picked", pick: READY_CAN_QUEST, inPlay: true }, { kind: "canPick", pick: STAGED_ENEMY }] },
+            requires: { kind: "all", conditions: [{ kind: "thenResolves" }, { kind: "matches", card: "picked", pick: READY_ALLY, inPlay: true }, { kind: "canPick", pick: STAGED_ENEMY }] },
             instructions: [{ verb: "Exhaust", target: { kind: "picked" } }, { verb: "Pick", pick: STAGED_ENEMY }, { verb: "DamageCard", amount: 1 }],
           },
           { id: "decline", instructions: [] },
@@ -204,6 +206,8 @@ export const RECORDS: readonly Effect[] = withCopies([
     ],
   },
   // 302049 Breath of Arda: X is what the player paid (as Men of the West, 06083): X Eagle allies the actor owns return to the hand and enter play at once under a player the actor chooses, one at a time (rr.play-and-put-into-play); the event is then removed from the game.
+  // X is offered from 0 up to the Eagle allies the player owns in play (docs/brief.md, Breath of Arda): a higher X could return no more, so "then" never meets a short return.
+  { id: "302049:constant:1", cardCode: "302049", lines: ["302049:A:1"], timing: "constant", instructions: [{ verb: "MaxX", amount: { count: OWNED_EAGLE } }] },
   {
     id: "302049:action:1",
     cardCode: "302049",

@@ -46,8 +46,8 @@ export function shuffleSetAside(state: ScenarioState, instruction: Extract<Instr
     return card != null && card.code === instruction.code && (!instruction.own || (card.owner ?? card.controller) === focus.seat);
   });
   // `all`: every set-aside copy ("each copy of Great Barrow", 148003:A:1); otherwise the first.
-  // Guided by Fate (302051:A:2): the card is shuffled into the top cards of the deck instead (eorl/fote.ts).
-  return (instruction.all ? matches : matches.slice(0, 1)).reduce((next, id) => shuffleSetAsideIntoTop(next, id, focus.seat, ctx) ?? shuffleIntoEncounterDeck(next, id), state);
+  // Guided by Fate (302051:A:2): the card is shuffled into the top cards of the deck instead, when its controller says so (eorl/fote.ts).
+  return (instruction.all ? matches : matches.slice(0, 1)).reduce((next, id) => shuffleSetAsideIntoTop(next, id, focus.seat, ctx, instruction.into) ?? shuffleIntoEncounterDeck(next, id), state);
 }
 
 // TakeRevealedCard: the source card, an Encounter-keyword player card just revealed into the staging area, enters the chosen

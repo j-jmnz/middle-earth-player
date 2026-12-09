@@ -18,6 +18,8 @@ const VERBS = [
   // Constant on an event whose cost is X: X is this amount, not a number the player chooses ("X is the number of players in the
   // game", 08010:A:1). The play cost is the amount and the effect's X is the same.
   z.strictObject({ verb: z.literal("FixedX"), amount: positiveAmountSchema, ...when }),
+  // Constant on an event whose cost is X chosen by its player: X cannot be more than this amount, so the game offers X from 0 up to it ("Return X Eagle allies you own", 302049:A:1: a higher X could return no more cards).
+  z.strictObject({ verb: z.literal("MaxX"), amount: positiveAmountSchema, ...when }),
   // Constant on a card in play: the first card that matches `pick` (an event, say) its controller plays each round gains Secrecy
   // `amount` (it costs that much less while the player's threat is 20 or less). `hostSphere`: only a card of the printed sphere
   // of the source's host ("matches attached hero's printed sphere", 08034:A:2).

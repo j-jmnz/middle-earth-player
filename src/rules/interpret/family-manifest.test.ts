@@ -18,6 +18,7 @@ const answered: readonly string[] = rulesFamilies().flatMap((family) => family.v
 // Each names the file that reads it; the test checks the file does.
 const READ_AS_DATA: Record<string, string> = {
   FixedX: "src/rules/families/misc/cost.ts",
+  MaxX: "src/rules/families/misc/cost.ts",
   GrantSecrecy: "src/rules/families/misc/cost.ts",
   VictoryLimit: "src/rules/families/sidequests/victory.ts",
   InPlayLimit: "src/rules/families/sidequests/play.ts",

@@ -3,6 +3,7 @@
 // and no fallback sentence). `WORDS_DUMP=fote-player` prints every sentence.
 import { afterAll, describe, expect, it } from "vitest";
 
+import type { Instruction } from "../../catalog/boundary.ts";
 import type { ReduceContext } from "../../rules/interpret/interpret.ts";
 import { scenarioDefinition } from "../../catalog/scenario-data.ts";
 import { EFFECTS } from "../../effects/index.ts";
@@ -12,6 +13,7 @@ import { loadAnyScenario, loadCampaigns } from "../../../scripts/data/load-scena
 import { judgeRecords } from "../../../test/harness/words-judge.ts";
 
 import type { ChoiceNames } from "./choice.ts";
+import { eorlBranchWords } from "./eorl.ts";
 
 const CODES = new Set(Array.from({ length: 14 }, (_, index) => String(302038 + index)));
 const cards = new Map(loadCards().map((card) => [card.code, card]));
@@ -54,5 +56,13 @@ describe("the words of the Fire on the Eastemnet player cards", () => {
       "302044:response:1 @2 keep: Do nothing",
       "302050:action:1 @1 discard: Discard it, then add 1 resource to the attached hero's pool",
     ]) expect(sentences, expected).toContain(expected);
+  });
+
+  // Guided by Fate (302051:A:2) opens its own Choose when a set-aside card would be shuffled in: the two answers are worded here, not by a record.
+  it("words the two answers of Guided by Fate's shuffle", () => {
+    const shuffle = { verb: "ShuffleSetAsideIntoEncounterDeck", code: "302038" } as const;
+    const choose: Extract<Instruction, { verb: "Choose" }> = { verb: "Choose", who: "actor", options: [{ id: "top", instructions: [{ ...shuffle, into: "top" }] }, { id: "deck", instructions: [{ ...shuffle, into: "deck" }] }] };
+    expect(eorlBranchWords(choose, "top", game, names.card)).toBe("Shuffle it into the top 5 cards of the encounter deck (Guided by Fate)");
+    expect(eorlBranchWords(choose, "deck", game, names.card)).toBe("Shuffle it into the whole encounter deck");
   });
 });

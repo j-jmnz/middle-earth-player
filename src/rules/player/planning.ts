@@ -21,7 +21,7 @@ import { exhaustSlack, extraCostReason } from "../families/costs/play.ts";
 import { alternativeActions, eventLimitReason, noteEventLimits, payingSlack } from "../families/deck/play.ts";
 import { gainedDoomed } from "../families/deck/gains-doomed.ts";
 import { doomedRaise } from "../families/deck/rules.ts";
-import { chosenX } from "../families/misc/cost.ts";
+import { chosenX, maxX } from "../families/misc/cost.ts";
 import { playBlocked } from "../families/sidequests/contract.ts";
 import { enterStaging, inPlayLimitReason } from "../families/sidequests/play.ts";
 import type { EngineStep, PlayerIntent } from "../core/intents.ts";
@@ -307,7 +307,10 @@ function paymentReason(
   }
   if (sum === 0 && !hasResourceMatch(state, seat, printed.sphere, ctx, cardId)) return "No hero matches that card's sphere";
   // X is whatever the player pays.
-  if (chosenX(state, cardId, ctx)) return null;
+  if (chosenX(state, cardId, ctx)) {
+    const top = maxX(state, cardId, ctx);
+    return top != null && sum > top ? `X cannot be more than ${top}` : null;
+  }
   if (cost == null) return "That card has no printed cost";
   if (sum > cost) return "Overpay";
   // Characters exhausted as part of the cost pay the rest (ExhaustToReduce, families/costs/play.ts).

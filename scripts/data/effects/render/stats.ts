@@ -73,7 +73,7 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   cannotBeEngaged: " (no player engages it: not optionally, not by an engagement check, not by an effect)",
   blankText: " (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay)",
   engagedThreatSeat: " (each enemy engaged with that player adds its Threat to the staging area's total, counted live: an enemy that engages later counts too)",
-  shufflesIntoTop: " (its controller shuffles a set-aside card with the encounter keyword into the top cards of the encounter deck, as many as the amount, instead of into the whole deck; the card shuffled in is one of the cards shuffled)",
+  shufflesIntoTop: " (when its controller shuffles a set-aside card with the encounter keyword into the encounter deck, they may choose to shuffle it into the top cards instead, as many as the amount; the card shuffled in is one of the cards shuffled)",
   cannotHaveTreachery: " (no treachery card can be attached to it)",
   skipDraw: " (no player draws in the draw cards step of the resource phase, extra draws included; a card effect that draws still works)",
   alliesCannotAttack: " (allies cannot be declared as attackers against it)",

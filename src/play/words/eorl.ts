@@ -1,6 +1,7 @@
 // Rules: alep.vast (data/rules/entries.json). What the choices of the vast keyword ask (src/rules/families/eorl/vast.ts).
 import type { Instruction } from "../../catalog/boundary.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
+import { shufflesIntoTopFor } from "../../rules/families/eorl/fote.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
 /** What an eorl instruction that asks for a card is asking, or null when it is not one of them. */
@@ -42,6 +43,11 @@ export function eorlBranchWords(choose: Extract<Instruction, { verb: "Choose" }>
   // There and Back Again (301005:A:2): the copy comes from the hand or from the discard pile.
   const source = choose.options.find((option) => option.id === optionId)?.instructions[0];
   if ((optionId === "hand" || optionId === "discard") && source?.verb === "Pick" && source.pick.sameTitleAs === "subject") return `Put the copy from your ${optionId === "hand" ? "hand" : "discard pile"} into play`;
+  // Guided by Fate (302051:A:2): where the set-aside card is shuffled in.
+  if ((optionId === "top" || optionId === "deck") && source?.verb === "ShuffleSetAsideIntoEncounterDeck") {
+    const seat = game.window?.kind === "choose" ? game.window.seat : 0;
+    return optionId === "top" ? `Shuffle it into the top ${shufflesIntoTopFor(game, seat) || 5} cards of the encounter deck (Guided by Fate)` : "Shuffle it into the whole encounter deck";
+  }
   const place = choose.options.find((option) => option.id === "place")?.instructions[0];
   if (place?.verb !== "PlaceVastProgress") return null;
   if (optionId === "decline") return "Place no progress";

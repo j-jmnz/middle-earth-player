@@ -3,6 +3,7 @@
 //
 // The encounter family's verbs that ask a player to choose: they run from the effect frame (effect-frames.ts hands them the
 // queue item, so the choice comes back to them), and from anywhere else take the first option.
+import { askShuffleSide } from "../eorl/fote.ts";
 import { announceLooked } from "./looked.ts";
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
 
@@ -227,6 +228,9 @@ export function runEncounterItem(state: ScenarioState, item: QueueItem, frame: P
       return payResources(state, item, ctx);
     case "PlayRevealedFree":
       return playRevealedFree(state, item, ctx, steps);
+    // Guided by Fate (302051:A:2) is optional: its controller is asked where the set-aside card is shuffled in.
+    case "ShuffleSetAsideIntoEncounterDeck":
+      return askShuffleSide(state, item, ctx);
     default:
       return null;
   }

@@ -16,7 +16,7 @@ import type { PlayerIntent, ReduceContext, ScenarioState } from "../../rules/eng
 
 import { cardTriggerSheet, distributeIntent, multiIntent, paySheet, playSheet, sheetSendsPass } from "./bar-sheets.ts";
 import type { CombatMark } from "../layout/layout.ts";
-import { firstShares, shareOf, sharesReady, tapShare, type Share } from "./pay.ts";
+import { firstShares, shareLimit, shareOf, sharesReady, tapShare, type Share } from "./pay.ts";
 import type { LegalIntent } from "../store/store.ts";
 import type { Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 import { fortitudeCommitCaution } from "../readouts/fortitude.ts";
@@ -150,7 +150,7 @@ export function tap(sheet: Sheet, held: Choice | null, id: string, table: TapCon
     case "distribute": {
       const item = sheet.options.find((candidate) => candidate.id === id);
       if (!item) return { kind: "none" };
-      return { kind: "choice", choice: { ...choice, shares: tapShare(choice.shares, id, item.max, sheet.exact ? sheet.total : null) } };
+      return { kind: "choice", choice: { ...choice, shares: tapShare(choice.shares, id, item.max, shareLimit(sheet)) } };
     }
     case "trigger": {
       if (sheet.options.some((item) => item.id === id)) return { kind: "choice", choice: { ...choice, ids: [id] } };

@@ -12,7 +12,7 @@ import { allyPools, distinctRule } from "../../rules/families/costs/pay.ts";
 import { openPools } from "../../rules/families/misc/guards.ts";
 import { exhaustSlack } from "../../rules/families/costs/play.ts";
 import { payingSlack } from "../../rules/families/deck/play.ts";
-import { chosenX } from "../../rules/families/misc/cost.ts";
+import { chosenX, maxX } from "../../rules/families/misc/cost.ts";
 import { resourcesLocked } from "../../rules/families/pelargir/spending.ts";
 import { heroPays } from "../../rules/player/payments.ts";
 import { printedOf, type Sphere } from "../../rules/core/printed.ts";
@@ -21,7 +21,7 @@ import { costPayer, costSphere } from "../../rules/player/usage.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 import { step } from "./sheet-parts.ts";
-import { TIMING_WORDS, type SheetNames, type TriggerOption, type TriggerSheet } from "./sheet-types.ts";
+import { TIMING_WORDS, type DistributeSheet, type SheetNames, type TriggerOption, type TriggerSheet } from "./sheet-types.ts";
 
 export type Share = { id: string; amount: number };
 
@@ -32,6 +32,8 @@ export type PayRequest = {
   cardId: string;
   total: number;
   exact: boolean;
+  // The most an X cost may take in all (MaxX), which the sheet stops at.
+  cap?: number;
   pools: readonly { heroId: string; max: number }[];
   // The card's own rule on how many different pools pay (PayDistinctHeroes), which the first guess follows.
   distinct?: { min?: number; max?: number };
@@ -65,7 +67,8 @@ export function playRequest(state: ScenarioState, ctx: ReduceContext, cardId: st
   // paid by exhausting them, and the reducer checks there are enough.
   const distinct = distinctRule(state, cardId, ctx);
   // So may one a Response lowers as the card is played (Erebor Guard, families/deck/play.ts).
-  return { seat, cardId, total: cost, exact: !chosen && exhaustSlack(state, seat, cardId, ctx) === 0 && payingSlack(state, seat, cardId, ctx) === 0, pools, ...(distinct ? { distinct } : {}) };
+  const cap = chosen ? maxX(state, cardId, ctx) : null;
+  return { seat, cardId, total: cost, exact: !chosen && exhaustSlack(state, seat, cardId, ctx) === 0 && payingSlack(state, seat, cardId, ctx) === 0, pools, ...(distinct ? { distinct } : {}), ...(cap != null ? { cap } : {}) };
 }
 
 /** The pay request for an Action or Response with a resource cost, or null when its cost takes no resources. */
@@ -151,6 +154,11 @@ export function tapShare(shares: readonly Share[], id: string, cap: number, tota
   const next = current >= cap || full ? 0 : current + 1;
   const rest = shares.filter((share) => share.id !== id);
   return next > 0 ? [...rest, { id, amount: next }] : rest;
+}
+
+/** The total the shares may not pass: the fixed total, or the top of an X cost (MaxX); null when there is none. */
+export function shareLimit(sheet: Pick<DistributeSheet, "exact" | "total" | "cap">): number | null {
+  return sheet.exact ? sheet.total : (sheet.cap ?? null);
 }
 
 /** True when the shares may be confirmed: the exact total for a fixed cost or split, any amount for an X cost. */
