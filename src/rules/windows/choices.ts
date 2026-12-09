@@ -33,7 +33,7 @@ export function openBranch(state: ScenarioState, item: QueueItem, returned: numb
   const data = effectData(state);
   // An option may require something of the cards the effect picked or the event it answers ("If it is an enemy, you may
   // discard it").
-  const scope = { actor: seat, sourceId: topFrame(state)?.cardId ?? null, returned, ...(data?.picked ? { picked: data.picked } : {}), ...(data?.subject ? { subject: data.subject } : {}), ...(data?.other ? { other: data.other } : {}), ...(data?.participants ? { participants: data.participants } : {}), ...(data?.x != null ? { x: data.x } : {}) };
+  const scope = { actor: seat, sourceId: topFrame(state)?.cardId ?? null, returned, ...(data?.picked ? { picked: data.picked } : {}), ...(data?.subject ? { subject: data.subject } : {}), ...(data?.other ? { other: data.other } : {}), ...(data?.dealt != null ? { dealt: data.dealt } : {}), ...(data?.participants ? { participants: data.participants } : {}), ...(data?.x != null ? { x: data.x } : {}) };
   const legal = limitReached(state, instruction, seat, scope.sourceId, ctx) ? [] : untakenOptions(state, instruction, instruction.options.filter((option) => (!option.requires || holds(state, option.requires, scope, ctx)) && !unpayableUnderLock(state, option.instructions, seat, ctx)));
   // A choice with no option left is not resolved in full, so what follows "then" is not attempted (the `thenResolves` condition, rr.then).
   if (legal.length === 0) return markShort(state, ctx);

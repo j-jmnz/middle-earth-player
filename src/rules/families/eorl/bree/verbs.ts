@@ -35,7 +35,7 @@ export function returnIfNoDamage(state: ScenarioState, instruction: Extract<Inst
   if (instruction.of == null) {
     const attack = state.pendingAttack;
     if (!attack || !focus.sourceId) return state;
-    return { ...state, pendingAttack: { ...attack, after: [...(attack.after ?? []), { ...instruction, of: focus.sourceId }], afterCause: attack.afterCause ?? currentCause(steps, UNATTRIBUTED) } };
+    return { ...state, pendingAttack: { ...attack, after: [...(attack.after ?? []), { ...instruction, of: focus.sourceId, when: { kind: "not", condition: { kind: "dealt" } } }], afterCause: attack.afterCause ?? currentCause(steps, UNATTRIBUTED) } };
   }
   const card = state.cards[instruction.of];
   if (!card || !inPlay(card.zone) || card.controller == null || (frameScope(state, focus.seat, focus.sourceId).dealt ?? 0) > 0) return state;

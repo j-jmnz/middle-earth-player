@@ -19,7 +19,7 @@ const ITEM_IN_DISCARD: PickSpec = { type: "card", control: "you", from: "discard
 // The attached hero holds damage (Pint's two Actions).
 const HOST_DAMAGED = { kind: "matches", card: "host", pick: { type: "hero", control: "any", damaged: true } } as const;
 // The hero an attack damaged is a hero in play with a resource in its pool (A Stout Heart).
-const OTHER_CAN_SPEND: PickSpec = { type: "hero", control: "any", canSpendResources: 1 };
+const OTHER_CAN_SPEND: PickSpec = { type: "hero", control: "any", hasResources: true };
 
 export const RECORDS: readonly Effect[] = withCopies([
   // 303071 Barliman Butterbur: the combat damage of an undefended attack placed on him (the trigger `undefendedDamaged`, eorl/bree/undefended.ts) (docs/brief.md, The Gap of Rohan player card readings). Damage reduced to 0 is none taken, and a destroyed hero is out of play: the Response is not offered (an event about the card itself is heard from any zone, so the record asks that it is in play).

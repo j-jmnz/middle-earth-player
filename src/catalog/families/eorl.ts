@@ -76,7 +76,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DrawAndPick"), ...when }),
   // "Reduce the cost of the first Item attachment you play on another Bree or Hobbit character each round by 1" (303072:A:1), a constant: `pick` the card played, `host` the character it goes on, any but the source itself; the first such play of the round only (eorl/bree/discount.ts).
   z.strictObject({ verb: z.literal("ReduceFirstOnOtherHost"), pick: pickSchema, host: pickSchema, amount: z.number().int().positive(), ...when }),
-  // "If this attack deals no damage, return Bree-land Protector to its owner's hand after the attack" (303080:A:2): run in the Response, it waits on the attack in progress and names the source as `of`; run after the attack with `of`, it returns that card to its owner's hand when the attack's combat damage was 0 (eorl/bree/return.ts). `of` is the engine's.
+  // "If this attack deals no damage, return Bree-land Protector to its owner's hand after the attack" (303080:A:2): run in the Response, it waits on the attack in progress and names the source as `of`; run after the attack with `of`, it returns that card to its owner's hand when the attack's combat damage was 0 (eorl/bree/verbs.ts). `of` is the engine's.
   z.strictObject({ verb: z.literal("ReturnIfNoDamage"), of: z.string().min(1).optional(), ...when }),
   // The card the running effect answers as the other card (the hero an attack damaged, in an AfterAttack effect) is the card picked last ("the controller of that hero may spend 1 resource from its pool", 303081:A:1; eorl/bree/other.ts).
   z.strictObject({ verb: z.literal("PickOther"), ...when }),

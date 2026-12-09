@@ -49,19 +49,21 @@ export const LURKER = "lurker";
 export const WEAK = "weak";
 export const BOOST = "boost";
 export const STING = "sting";
+// Weary Lands: "Shadow: Deal 1 damage to the defending character." (a real card, whose damage is a shadow effect, not combat damage).
+export const WEARY = "21027";
 
-/** The shadow effect of the Boost: +3 Attack for the attack. The Sting deals 1 damage to the defending character (an undefended attack: the hero it hits) when its shadow effect resolves. */
+/** The shadow effects of the stand-in shadow cards: the Boost gives +3 Attack, and the Sting +1 Attack. */
 export const boostShadow: Effect = { id: "boost:shadow:1", cardCode: BOOST, lines: ["fixture:A:1"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 3, until: "endOfAttack", target: "attacker" }] };
-export const stingShadow: Effect = { id: "sting:shadow:1", cardCode: STING, lines: ["fixture:A:2"], timing: "shadow", instructions: [{ verb: "UndefendedDamageTo", pick: { type: "hero", control: "any" }, character: true, when: { kind: "undefended" } }] };
+export const stingShadow: Effect = { id: "sting:shadow:1", cardCode: STING, lines: ["fixture:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfAttack", target: "attacker" }] };
 
 export let base: Awaited<ReturnType<typeof starterBase>>;
 const built = playerTableFor(() => base);
 /** The table on the records and the stand-in shadow effects. */
-export const table = (effects: readonly Effect[], scene: Parameters<typeof built>[1] = {}, resources = 6): Table => built([...effects, boostShadow], scene, resources);
+export const table = (effects: readonly Effect[], scene: Parameters<typeof built>[1] = {}, resources = 6): Table => built([...effects, boostShadow, stingShadow], scene, resources);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON, STEWARD]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([BARLIMAN, NOB, HARRY, BOB, PONY, HALFPINT, FORAGER, PINT, STADDLER, PROTECTOR, STOUT, GIFT, ARCHET, LESSON, STEWARD, WEARY]))]);
   const hero = (code: string, name: string, sphere: "leadership" | "tactics" | "spirit" | "lore", traits: string[], willpower = 1) => cards.set(code, definePrinted({ code, name, type: "hero", sphere, threat: 7, willpower, attack: 1, defense: 1, health: 3, isUnique: true, traits }));
   hero(BREEHERO, "Bree Hero", "spirit", ["Bree"], 2);
   hero(WARDEN, "Warden", "tactics", ["Dúnedain"], 1);
@@ -117,3 +119,6 @@ export function playOn(run: Run, tab: Table, cardId: string, hostId: string): Ru
   const payments = paymentsFor(run.state, tab.ctx, 0, cardId, costOn(run, tab, cardId, hostId)) ?? [];
   return sendUnledgered(run, { type: "PlayCard", cardId, payments, hostId }, tab.ctx);
 }
+
+/** The payments for playing the event `cardId` from hand (its cost, read as the engine reads it). */
+export const paymentsOf = (run: Run, tab: Table, cardId: string, seat = 0): { heroId: string; amount: number }[] => paymentsFor(run.state, tab.ctx, seat, cardId, playCost(run.state, cardId, seat, tab.ctx, null) ?? 0) ?? [];
