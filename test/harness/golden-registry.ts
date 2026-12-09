@@ -126,7 +126,7 @@ import * as ire from "../scenarios/the-horse-lords-ire/game.ts";
 import * as plot from "../scenarios/the-aldburg-plot/game.ts";
 import * as eastemnet from "../scenarios/fire-on-the-eastemnet/game.ts";
 import * as rohan from "../scenarios/the-gap-of-rohan/game.ts";
-// import * as glittering from "../scenarios/the-glittering-caves/game.ts";
+import * as glittering from "../scenarios/the-glittering-caves/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
 
@@ -279,5 +279,5 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-mines-of-moria", "The Mines of Moria", mines.MINES_GOLDENS, mines.minesWorld, mines.playGolden),
   entry("escape-from-khazad-dum", "Escape from Khazad-dûm", khazad.KHAZAD_GOLDENS, khazad.khazadWorld, khazad.playGolden),
   entry("the-hunt-for-the-dreadnaught", "The Hunt for the Dreadnaught", dreadnaught.DREADNAUGHT_GOLDENS, dreadnaught.dreadnaughtWorld, dreadnaught.playGolden),
-  // entry("the-glittering-caves", "The Glittering Caves", glittering.GLITTERING_GOLDENS, glittering.glitteringWorld, glittering.playGolden),
+  entry("the-glittering-caves", "The Glittering Caves", glittering.GLITTERING_GOLDENS, glittering.glitteringWorld, glittering.playGolden),
 ];

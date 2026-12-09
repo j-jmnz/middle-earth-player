@@ -32,7 +32,7 @@ const STANDALONE_ENTRIES = FIXTURE_REGISTRY.filter((entry) => entry.names.some((
 const WON = hasFixture("won");
 const KNIFE = hasFixture("knife-lost");
 // The only names the registry may hold with no committed game (docs/architecture.md, Tests). `glittering-lost` stays here until the Games task of The Glittering Caves writes it.
-const OPEN: readonly FixtureName[] = ["won", "knife-lost", "glittering-lost"];
+const OPEN: readonly FixtureName[] = ["won", "knife-lost"];
 
 const campaign = loadCampaign();
 
