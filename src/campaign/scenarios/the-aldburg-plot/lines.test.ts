@@ -354,6 +354,15 @@ describe("the quest cards", () => {
     expect(frame.state.cards[idOf(frame.state, "f3")]?.zone, "only one enemy is searched; the next card is its shadow card").not.toBe("staging");
   });
 
+  lineSpec("301035:A:1", "with 3 or more players the second search finds another title though the first announced its enemy as added to the staging area", (effects) => {
+    // The harness seats two players: the 3 or more players condition (min 3) is lowered to the two seated, so the record's own two searches both run.
+    const threeOrMore = effects.map((effect) => (effect.id === "301035:setup:1" ? (JSON.parse(JSON.stringify(effect).replace('"min":3', '"min":2')) as Effect) : effect));
+    const made = table({ seats: 2, side: "A", deck: ["f3", "f3", "f0"] }, threeOrMore);
+    const frame = resolveRecords(made.state, made.ctx, "301035", "setup", idOf(made.state, "301035"), (state) => (state.window?.kind === "choose" ? (state.window.options[0] ?? "") : ""));
+    const staged = ["f3", "f0"].map((code) => Object.values(frame.state.cards).filter((card) => card.code === code && card.zone === "staging").length);
+    expect(staged, "two different enemies: one f3 and the f0, not both f3").toEqual([1, 1]);
+  });
+
   lineSpec("301035:B:1", "enemies cannot be optionally engaged", (effects) => {
     const made = table({ phase: "Encounter", staging: [{ code: "f3" }] }, effects);
     expect(optionalEnemies(opened(made).state, made.ctx.cards), "no enemy may be engaged by choice").toEqual([]);

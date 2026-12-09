@@ -240,10 +240,10 @@ function applyTargeted(
         if (!wasInPlay && instruction.to === "staging" && hasKeyword(next, id, "ambush", ctx.cards)) next = queueEvent(next, { trigger: "addedToStaging", seat: item.seat, cardId: id });
         if (!wasInPlay && listens(next, ctx, "searchedIntoPlay")) next = queueEvent(next, { trigger: "searchedIntoPlay", seat: item.seat, subject: id });
       }
-      // A `different` search tells the next one which titles are taken.
+      // A search that adds to `picked` also tells a later `different` search which titles are taken: only a `different` filter reads `found`, but it must see every earlier search of the frame (301035:A:1, whose first search is not `different`).
       const data = topFrame(next)?.data;
       const moved = instruction.each ? ids : ids.slice(0, 1);
-      return (instruction.different || instruction.remember || instruction.require) && data?.kind === "effect" ? patchTop(next, { data: { ...data, picked: [...(data.picked ?? []), ...moved], ...(instruction.different ? { found: [...(data.found ?? []), ...moved] } : {}) } }) : next;
+      return (instruction.different || instruction.remember || instruction.require) && data?.kind === "effect" ? patchTop(next, { data: { ...data, picked: [...(data.picked ?? []), ...moved], found: [...(data.found ?? []), ...moved] } }) : next;
     }
     case "SearchReveal":
       return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, undefined, instruction.to === "engaged", state.cards[first]?.zone === "encounterDiscard" || state.cards[first]?.zone === "victory") : state;
