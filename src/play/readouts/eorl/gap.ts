@@ -28,6 +28,9 @@ const LOSS_REASON = "The last time counter left Gálmód";
 /** Whether the game is The Gap of Rohan: every piece below is empty in any other game. */
 export const live = (game: ScenarioState): boolean => game.scenarioId === SCENARIO;
 
+/** The Dunlending Rearguards in the staging area. */
+const rearguardsIn = (game: ScenarioState) => game.staging.filter((id) => game.cards[id]?.code === REARGUARD).length;
+
 const inPlayOf = (game: ScenarioState, code: string) => Object.values(game.cards).filter((card) => card.code === code && inPlay(card.zone));
 const stageOf = (game: ScenarioState) => (game.questStage ? game.cards[game.questStage] : undefined);
 
@@ -38,7 +41,7 @@ export function gapDials(game: ScenarioState, ctx: ReduceContext, nameOf: (code:
   const galmod = inPlayOf(game, GALMOD)[0];
   if (galmod) {
     const counters = galmod.resources;
-    const rearguards = game.staging.filter((id) => game.cards[id]?.code === REARGUARD).length;
+    const rearguards = rearguardsIn(game);
     // A Rearguard in the staging area takes one at the end of the encounter phase, before the refresh phase: with no more counters than Rearguards the loss comes at that moment.
     const sooner = rearguards > 0 && counters <= rearguards;
     const level = counters <= TIME_CRITICAL || sooner ? ("critical" as const) : counters <= TIME_NEAR ? ("near" as const) : null;
@@ -101,7 +104,7 @@ export function gapMark(game: ScenarioState, ctx: ReduceContext, cardId: string)
 export function gapDetail(game: ScenarioState, ctx: ReduceContext, cardId: string): string | null {
   const card = game.cards[cardId];
   if (!card || !live(game) || !inPlay(card.zone)) return null;
-  const rearguards = game.staging.filter((id) => game.cards[id]?.code === REARGUARD).length;
+  const rearguards = rearguardsIn(game);
   if (card.code === GALMOD) return galmodDetail(card.resources, rearguards, !freeOfEncounters(game, cardId));
   if (card.code === ESCORT) return escortDetail(stagedSnowbanks(game, ctx.cards).length, flagged(game, cardId, "cannotTakeDamage"), stageOf(game)?.progress ?? 0);
   if (card.code === SNOWBANK) return snowbankDetail(card.progress, card.progress + progressRoom(game, cardId, ctx.cards), cardId === game.activeLocation || cardId === game.secondActiveLocation, textBlank(game, cardId, ctx.cards));
@@ -151,7 +154,7 @@ export function gapBeats(before: ScenarioState, after: ScenarioState, nameOf: (c
   const now = Object.values(after.cards).find((card) => card.code === GALMOD);
   if (was && now && was.resources !== now.resources) {
     // What took them: the refresh phase passed inside the intent (one counter comes off at its end), or the Rearguards in the staging area when the encounter phase ended (303087:A:1, 303084:A:2).
-    const rearguards = before.staging.filter((id) => before.cards[id]?.code === REARGUARD).length;
+    const rearguards = rearguardsIn(before);
     // A game lost on the last counter stops before the round turns, so the loss counts as the refresh unless the Rearguards took it.
     const refreshed = after.round > before.round || before.phase === "Refresh" || (after.lost && before.phase !== "Encounter");
     const cause = refreshed && was.resources - now.resources === 1 ? { kind: "refresh" as const } : !refreshed && before.phase === "Encounter" && rearguards > 0 ? { kind: "rearguard" as const, count: rearguards } : { kind: "other" as const };

@@ -244,9 +244,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 78, scenarios: "all", note: "Vigilant Guard is no longer offered for damage dealt to the character it is attached to; it answers damage to another character only." },
   { version: 79, scenarios: ["the-crossings-of-poros"], note: "A side quest that the Setup sets aside, like those of The Crossings of Poros, counts as a side quest in play: when one is in the staging area the first player may make it the current quest at the start of the quest phase." },
   { version: 80, scenarios: ["the-aldburg-plot"], note: "Spreading Inferno flips over when the location it guards is a Suspicious location that flips over as it is explored." },
+  { version: 81, scenarios: "all", note: "Once a Response has canceled a shadow effect, a second cancel of it is no longer offered, and a card that cannot ready, like an attachment under Frozen Solid, is not readied by a card effect of any source." },
 ];
 
-export const ENGINE_VERSION = 80;
+export const ENGINE_VERSION = 81;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
