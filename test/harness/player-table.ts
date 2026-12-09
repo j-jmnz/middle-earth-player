@@ -238,3 +238,14 @@ export function deckSaveFacts(row: PackRow | undefined): Map<string, DeckSaveCar
   for (let index = 0; index < 50; index += 1) facts.set(`e${index}`, fact(`Event ${index}`, "event", "leadership", 3));
   return facts;
 }
+
+/** The effect ids offered while the Response windows that follow last, every seat passing in turn (a card offered to any seat is listed); the run ends at the first window that is no Response window. */
+export function offeredLater(run: Run, tab: Table): { offered: string[]; run: Run } {
+  const offered = new Set<string>();
+  let next = run;
+  for (let guard = 0; guard < 12 && next.state.window?.kind === "response"; guard += 1) {
+    for (const id of triggers(next.state, tab)) offered.add(id);
+    next = sendUnledgered(next, { type: "Pass" }, tab.ctx);
+  }
+  return { offered: [...offered], run: next };
+}

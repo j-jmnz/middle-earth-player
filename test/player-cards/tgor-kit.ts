@@ -10,7 +10,9 @@ import { loadPrinted } from "../harness/catalog.ts";
 import { type Run, type Table, send } from "../harness/scene.ts";
 import { playCost } from "../../src/rules/player/attach.ts";
 import { paymentsFor } from "../harness/auto-player.ts";
-import { combat, passAll, playerTableFor, sendUnledgered, triggers } from "../harness/player-table.ts";
+import { combat, offeredLater, passAll, playerTableFor, sendUnledgered } from "../harness/player-table.ts";
+
+export { offeredLater };
 
 export const BARLIMAN = "303071";
 export const NOB = "303072";
@@ -91,16 +93,6 @@ beforeAll(async () => {
 
 export const used = (run: Run, tab: Table, cardId: string, effectId: string, payments?: { heroId: string; amount: number }[]): Run => send(run, { type: "Trigger", cardId, effectId, ...(payments ? { payments } : {}) }, tab.ctx);
 
-/** The effect ids offered while the Response windows that follow last, every seat passing in turn (a card offered to any seat is listed); the run ends at the first window that is no Response window. */
-export function offeredLater(run: Run, tab: Table): { offered: string[]; run: Run } {
-  const offered = new Set<string>();
-  let next = run;
-  for (let guard = 0; guard < 12 && next.state.window?.kind === "response"; guard += 1) {
-    for (const id of triggers(next.state, tab)) offered.add(id);
-    next = sendUnledgered(next, { type: "Pass" }, tab.ctx);
-  }
-  return { offered: [...offered], run: next };
-}
 
 /** The run goes on, every window passed, to the defense window of the next enemy attack: the first enemy is chosen when the player is asked which attacks first. */
 export function toDefense(run: Run, tab: Table): Run {

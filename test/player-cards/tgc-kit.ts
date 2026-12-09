@@ -8,7 +8,9 @@ import { definePrinted } from "../../src/rules/core/printed.ts";
 import { starterBase } from "../scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../harness/catalog.ts";
 import { type Run, type Table, send } from "../harness/scene.ts";
-import { sendUnledgered, playerTableFor, passAll, triggers } from "../harness/player-table.ts";
+import { offeredLater, playerTableFor, passAll } from "../harness/player-table.ts";
+
+export { offeredLater };
 
 export const GAERONEL = "304101";
 export const GLORFINDEL = "304102";
@@ -79,16 +81,6 @@ beforeAll(async () => {
 
 export const used = (run: Run, tab: Table, cardId: string, effectId: string, payments?: { heroId: string; amount: number }[]): Run => send(run, { type: "Trigger", cardId, effectId, ...(payments ? { payments } : {}) }, tab.ctx);
 
-/** The effect ids offered while the Response windows that follow last, every seat passing in turn; the run ends at the first window that is no Response window. */
-export function offeredLater(run: Run, tab: Table): { offered: string[]; run: Run } {
-  const offered = new Set<string>();
-  let next = run;
-  for (let guard = 0; guard < 12 && next.state.window?.kind === "response"; guard += 1) {
-    for (const id of triggers(next.state, tab)) offered.add(id);
-    next = sendUnledgered(next, { type: "Pass" }, tab.ctx);
-  }
-  return { offered: [...offered], run: next };
-}
 
 /** Every window passed (the responses too) until the game asks for something else. */
 export const passed = (run: Run, tab: Table): Run => passAll(run, tab.ctx, { responses: true });

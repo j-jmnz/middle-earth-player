@@ -62,12 +62,21 @@ describe("Legacy of Gondolin (304110:A:1 to A:3)", () => {
   const hand = (...codes: string[]) => codes.map((code) => ({ code, seat: 0 }));
 
   // "Attach to a Noldor hero you control. Limit 1 per hero.": a Noldor hero of the player, no other hero, and not the hero that holds one.
-  lineSpec("304110:A:1", "Legacy of Gondolin: attaches to a Noldor hero the player controls, one for each hero", (effects) => {
+  lineSpec("304110:A:1", "Legacy of Gondolin: attaches to a Noldor hero the player controls", (effects) => {
     const tab = table(effects, { seats: 2, heroes: [{ code: NOLDOR, seat: 0 }, { code: PLAIN, seat: 0 }, { code: NOLDOR, seat: 1 }], hand: hand(LEGACY, LEGACY) });
     const [first, second] = tab.ids[LEGACY] ?? [];
     expect(hosts(tab, first ?? "")).toEqual([tab.ids[NOLDOR]?.[0]]);
     const played = play(begin(tab.state), tab, first ?? "", tab.ids[NOLDOR]?.[0]);
     expect(hosts(tab, second ?? "", played.state)).toEqual([]);
+  });
+
+  // "Limit 1 per hero.": a second Legacy is offered for the other Noldor hero, never again for the hero that holds one.
+  it("304110:A:1 Legacy of Gondolin: a second Legacy is offered for another Noldor hero and not again for the same hero", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: NOLDOR, seat: 0 }, { code: NOLDOR, seat: 0 }], hand: hand(LEGACY, LEGACY).map((card) => ({ ...card, seat: 0 })) });
+    const [first, second] = tab.ids[LEGACY] ?? [];
+    const [one, two] = tab.ids[NOLDOR] ?? [];
+    const played = play(begin(tab.state), tab, first ?? "", one);
+    expect(hosts(tab, second ?? "", played.state)).toEqual([two]);
   });
 
   // "You cannot play allies or attachments from your hand unless you have 2 or fewer cards in your hand.": the card being played counts, so 2 in hand play and 3 do not.

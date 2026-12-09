@@ -164,8 +164,8 @@ describe("Relic of Nargothrond (304108:A:1, A:3)", () => {
     expect(canPlay(played.state, base.tab, second ?? "")).toBe(true);
   });
 
-  // Discarding Relic is the cost: it returns to the pile, and the pile is a place to play it from only once that round for that copy.
-  it("304108:A:3 Relic of Nargothrond: discarded for +2 Defense, it cannot be played again that round", () => {
+  // Discarding Relic is the cost: it returns to the pile and the host keeps +1 of the +2 it gave (the Relic's own +1 is gone).
+  it("304108:A:3 Relic of Nargothrond: discarded for +2 Defense until the end of the phase, the +1 of the Relic lost", () => {
     const { tab, ids } = fromPile(1);
     const host = idsOf(tab, NOLDOR);
     const relic = ids[0] ?? "";
@@ -174,6 +174,17 @@ describe("Relic of Nargothrond (304108:A:1, A:3)", () => {
     const gone = passAll(used(attached, tab, relic, "304108:action:1"), tab.ctx);
     expect(gone.state.cards[relic]?.zone).toBe("discard");
     expect(stat(syncConstants(gone.state, tab.ctx), tab, host, "defense")).toBe(before + 1);
+    // The bonus ends with the phase.
+    const after = enter(gone.state, tab, "refresh");
+    expect(stat(syncConstants(after.state, tab.ctx), tab, host, "defense")).toBe(before - 1);
+  });
+
+  // "once per round": the copy discarded that round is not offered a second time from the pile; the next round it is.
+  it("304108:A:1 Relic of Nargothrond: a copy discarded again in the round is not played a second time until the next round", () => {
+    const { tab, ids } = fromPile(1);
+    const relic = ids[0] ?? "";
+    const attached = play(begin(tab.state), tab, relic, idsOf(tab, NOLDOR));
+    const gone = passAll(used(attached, tab, relic, "304108:action:1"), tab.ctx);
     expect(canPlay(gone.state, tab, relic)).toBe(false);
     const next = enter(endRound(gone.state, tab).state, tab, "planning");
     expect(next.state.round).toBe(1);

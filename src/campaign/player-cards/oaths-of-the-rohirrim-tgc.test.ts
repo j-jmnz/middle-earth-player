@@ -125,7 +125,7 @@ describe("Balin (304104:A:2)", () => {
   const delve = (tab: ReturnType<typeof table>) => play(begin(tab.state), tab, idsOf(tab, DELVE));
 
   // "Response: After a card is discarded from your deck, ready Balin. (Limit once per round.)": heard after the first card of a discard of three, while the other two still lie in the deck.
-  lineSpec("304104:A:2", "Balin: after a card is discarded from your deck, ready him, once a round", (effects) => {
+  lineSpec("304104:A:2", "Balin: after a card is discarded from your deck, ready him", (effects) => {
     const base = table(effects, scene());
     const balin = idsOf(base, BALIN);
     const tab = exhausted(base, balin);
@@ -134,10 +134,16 @@ describe("Balin (304104:A:2)", () => {
     expect(run.state.seats[0]?.deck.length).toBe(4);
     const readied = used(run, tab, balin, "304104:response:1");
     expect(readied.state.cards[balin]?.exhausted).toBe(false);
-    // The limit is spent: the cards that follow do not offer it again, though he is exhausted again.
-    const again = exhausted(readied.state ? { ...tab, state: readied.state } : tab, balin);
-    const rest = offeredLater(passed({ state: again.state, steps: readied.steps }, again), again);
-    expect(rest.offered).not.toContain("304104:response:1");
+  });
+
+  // "(Limit once per round.)": the limit counts the use that readied him, so the next card of the same discard does not offer it a second time, though he is exhausted again.
+  it("304104:A:2 Balin: a second use in the round is not offered again, he exhausted or not", () => {
+    const base = table(EFFECTS, scene());
+    const balin = idsOf(base, BALIN);
+    const tab = exhausted(base, balin);
+    const readied = used(delve(tab), tab, balin, "304104:response:1");
+    const again = exhausted({ ...tab, state: readied.state }, balin);
+    expect(offeredLater({ state: again.state, steps: readied.steps }, again).offered).not.toContain("304104:response:1");
   });
 
   // A ready Balin has nothing to ready: the Response is not offered (rr.triggered-ability).
