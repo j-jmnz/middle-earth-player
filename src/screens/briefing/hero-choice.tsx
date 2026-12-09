@@ -24,8 +24,8 @@ import { HeroRow } from "./hero-row";
 
 type Shown = { hero: PoolEntry; bar: string | null };
 
-const FALLEN_WORDS = "The new hero plays in this campaign, and the saved deck is not changed.";
-const TRADE_WORDS = "A player may trade 1 hero for a hero with a different name between scenarios. The saved deck is not changed.";
+const FALLEN_WORDS = "The new hero plays in this campaign. Your saved deck doesn't change.";
+const TRADE_WORDS = "Between scenarios, a player may trade 1 hero for one with a different name. Your saved deck doesn't change.";
 const PENALTY_WORDS = "Each player takes a permanent +1 starting threat penalty, unless the campaign card waives it.";
 // The saga spheres have places of their own (the Ring-bearer, the Hobbit box's Bilbo), never this list's: their heroes are not listed.
 const SAGA_SPHERES = new Set(["fellowship", "baggins"]);

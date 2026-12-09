@@ -54,7 +54,7 @@ export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?
     // The scenario's campaign card, its Setup side, shown large (user request, 2026-11-01).
     { id: "setup", testID: "setup-card-open", label: "Setup card", accessibilityLabel: "Show the scenario's setup card", icon: null },
     // The Pauses panel (pauses-panel.tsx): where the table pauses for the player in a round.
-    { id: "stops", testID: "stops-open", label: pauses ? `Pauses \u00B7 ${pauses}` : "Pauses", accessibilityLabel: pauses ? `Pauses: ${pauses}` : "Pauses", accessibilityHint: "Opens the panel where you choose the steps the table pauses at", icon: null },
+    { id: "stops", testID: "stops-open", label: pauses ? `Pauses \u00B7 ${pauses}` : "Pauses", accessibilityLabel: pauses ? `Pauses: ${pauses}` : "Pauses", accessibilityHint: "Opens the panel to pick where the table pauses", icon: null },
     { id: "settings", testID: "settings-open", label: "Table settings", accessibilityLabel: "Table settings", accessibilityHint: "Opens the table settings", icon: null },
     // Bug report tools (docs/design-system.md, Settings): the whole game as JSON on the clipboard, for a bug report. The table leaves the row out while the setting is off.
     { id: "debug", testID: "debug-copy", label: "Copy game state", accessibilityLabel: "Copy the game state", accessibilityHint: "Copies the whole game as text, hidden cards included", icon: null },

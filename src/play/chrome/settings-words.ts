@@ -21,47 +21,47 @@ export const QUALITY_WORDS: Readonly<Record<CardQualityOption, string>> = { high
 
 // Each row's detail states what the setting changes, in the player's words. The settings that make the game run smoother sit in the
 // Performance category (settings-catalog.ts). The two volume rows have no detail: the name and the slider say it.
-export const THEME_LINE = "Ringwraith is dark. Rivendell is light. Auto matches your device.";
-export const SCALE_LINE = "Makes text, buttons and cards bigger or smaller, on every screen.";
+export const THEME_LINE = "Ringwraith is dark, Rivendell is light. Auto follows your device.";
+export const SCALE_LINE = "The size of text, buttons and cards everywhere in the app.";
 // What the phone calls the setting Auto reads: iOS Increase Contrast, Android High contrast text.
 export const CONTRAST_LINE = Platform.select({
-  ios: "Thicker outlines on icons and counters, so they are easier to see. Auto follows Increase Contrast on your device.",
-  default: "Thicker outlines on icons and counters, so they are easier to see. Auto follows High contrast text on your device.",
+  ios: "Thicker outlines on icons and counters. Auto follows Increase Contrast on your device.",
+  default: "Thicker outlines on icons and counters. Auto follows High contrast text on your device.",
 });
 export const TITLE_FACE_LINE = "Carved is decorative. Plain is easier to read.";
-export const PERFORMANCE_LINE = "Turn these down if the game stutters or your device gets hot. The game plays the same.";
-export const QUALITY_LINE = "Low can make the table smoother on an older device. Enlarged cards stay sharp.";
+export const PERFORMANCE_LINE = "Turn these down if the game stutters or your device runs hot.";
+export const QUALITY_LINE = "Low runs smoother on older devices. Enlarged cards stay sharp.";
 export const FOG_LINE = "Drifting fog in the background. Turn it off to save battery.";
 // What the Moving fog row says on Rivendell, whose fog is the table's only, and when Reduce motion already holds it still (the switch still
 // saves its value).
 export const FOG_LIGHT_LINE = "Drifting fog behind the table. Turn it off to save battery.";
-export const FOG_REDUCED_LINE = "No effect now: Reduce motion stops the fog.";
-export const SPEED_LINE = "How fast cards, attacks and effects move. Encounter reveals have their own speed. Quick also skips the phase titles.";
-export const REVEAL_SPEED_LINE = "How fast each revealed encounter card comes to the centre, and how long it stays there.";
-export const REVEAL_WAIT_LINE = "Move on shows the next card by itself. Wait for a tap holds each revealed card large until you tap Continue.";
-export const REVEAL_REDUCED_LINE = "No effect now: Reduce motion shows no reveals.";
-export const REDUCE_MOTION_LINE = "Turns off most animation, the moving fog and attack replays. Auto matches your device.";
-export const SPOTLIGHT_LINE = "Shows a short replay of each attack that deals or blocks damage. Tap to skip it.";
+export const FOG_REDUCED_LINE = "Reduce motion already stops the fog.";
+export const SPEED_LINE = "How fast cards, attacks and effects move. Quick also skips the phase titles.";
+export const REVEAL_SPEED_LINE = "How fast a revealed encounter card moves to the centre, and how long it stays.";
+export const REVEAL_WAIT_LINE = "Move on shows the next card by itself. Wait for a tap holds each card until you tap Continue.";
+export const REVEAL_REDUCED_LINE = "Not used while Reduce motion is on.";
+export const REDUCE_MOTION_LINE = "Cuts most animation, the moving fog and attack replays. Auto follows your device.";
+export const SPOTLIGHT_LINE = "A short replay of each attack that deals or blocks damage. Tap to skip it.";
 export const HAPTICS_LINE = "A short buzz when something important happens.";
 export const SOUNDS_LINE = "Short sounds when something important happens.";
-export const MUSIC_LINE = "Background music for the menus and each scenario. It pauses while another app plays audio.";
-export const STOP_OTHER_AUDIO_LINE = "On: your music or podcast stops when the game opens. Off: it keeps playing, and the game's sounds play over it.";
-export const GUIDE_LINE = "Shows a short hint the first two times you reach each step of a round.";
-export const STOPS_LINE = "The game pauses at the steps where you can play a card. Choose the steps on the side rail of the table.";
-export const TIMING_TIPS_LINE = "When you enlarge a card, words such as Response, Shadow and Forced get a label. Tap a label to read its rule.";
-export const CASUAL_DECKS_LINE = "A deck with 30 or more cards is ready to play. The rules ask for 50.";
+export const MUSIC_LINE = "Music for the menus and each scenario. It pauses while another app plays audio.";
+export const STOP_OTHER_AUDIO_LINE = "When on, your music or podcast stops as the game opens. When off, it keeps playing under the game's sounds.";
+export const GUIDE_LINE = "A short hint the first two times you reach each step of a round.";
+export const STOPS_LINE = "The game pauses where you can play a card. Pick the steps on the table's side rail.";
+export const TIMING_TIPS_LINE = "Adds a label to words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.";
+export const CASUAL_DECKS_LINE = "Lets you play a deck of 30 or more cards. The rules ask for 50.";
 export const DEBUG_LABEL = "Bug report tools";
-export const DEBUG_LINE = "Adds Copy game state to the table menu, so you can paste a game into a bug report. The copy shows hidden cards and the deck order.";
-export const AWAKE_LINE = "Stops the screen from turning off during a game. Uses more battery.";
+export const DEBUG_LINE = "Adds Copy game state to the table menu, for pasting a game into a bug report. The copy shows hidden cards and the deck order.";
+export const AWAKE_LINE = "Keeps the screen on during a game. Uses more battery.";
 // The assistive technology each platform names for the way in: VoiceOver and Switch Control and Voice Control, or TalkBack and Switch Access.
 export const TABLE_LIST_LINE = Platform.select({
-  ios: "Shows cards and choices as a text list. Auto turns it on with VoiceOver. Choose On for Switch Control or Voice Control.",
-  default: "Shows cards and choices as a text list. Auto turns it on with TalkBack. Choose On for Switch Access.",
+  ios: "Shows cards and choices as a text list. Auto turns it on with VoiceOver. Pick On for Switch Control or Voice Control.",
+  default: "Shows cards and choices as a text list. Auto turns it on with TalkBack. Pick On for Switch Access.",
 });
-export const CONFIRM_TIME_LINE = "Buttons such as Pass and Done ask for a second tap. Choose how long they wait for it. One tap skips the second tap, but a choice that gives something up still asks twice.";
+export const CONFIRM_TIME_LINE = "Pass, Done and similar buttons ask for a second tap. Pick how long they wait. One tap needs no second tap, except on a choice that gives something up.";
 export const NONE_YET = "None yet";
 // The Automatic Responses row's detail, empty and not.
-export const ALWAYS_EMPTY_LINE = "When you choose Always use for a free Response, it appears here and plays without asking.";
+export const ALWAYS_EMPTY_LINE = "Free Responses you set to Always use show up here and play without asking.";
 export const ALWAYS_LINE = "These play without asking. Tap one to be asked again.";
 
 export const OFFICIAL_CREDITS_TITLE = "Cards, data and type";
@@ -79,7 +79,7 @@ export const SUPPORT_APP_HINT = "Opens how to support this app in your browser";
 const ALEP = FAN_MADE_PUBLISHERS.alep;
 export const FAN_MADE_CREDITS_TITLE = "Fan-made content";
 export const FAN_MADE_SUPPORT_LABEL = `Support ${ALEP.shortName}`;
-export const FAN_MADE_CREDITS = `Fan-made scenarios and cards come from ${ALEP.name} (${ALEP.shortName}). ${ALEP.shortName} gave permission for this app to use them. Money given to this app does not go to ${ALEP.shortName}. To support ${ALEP.shortName}, tap ${FAN_MADE_SUPPORT_LABEL}.`;
+export const FAN_MADE_CREDITS = `Fan-made scenarios and cards come from ${ALEP.name} (${ALEP.shortName}), used with their permission. Money given to this app does not reach ${ALEP.shortName}: to support them, tap ${FAN_MADE_SUPPORT_LABEL}.`;
 export const FAN_MADE_SITE_LABEL = `${ALEP.shortName} website`;
 export const FAN_MADE_SITE_HINT = `Opens the ${ALEP.shortName} website in your browser`;
 export const FAN_MADE_SUPPORT_HINT = `Opens the ${ALEP.shortName} support page in your browser`;

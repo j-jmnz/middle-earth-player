@@ -450,8 +450,8 @@ export default function DeckEditor() {
             {[
               draft.saved
                 ? "Save your changes before you leave?"
-                : `This deck has not been saved. Discard throws away its ${deckContentsPhrase(draft)}.`,
-              readiness.ready ? null : `It is not ready to play yet (${readiness.text.replace(/\.$/, "")}); you can save it and finish it later.`,
+                : `This deck isn't saved yet. Discard throws away its ${deckContentsPhrase(draft)}.`,
+              readiness.ready ? null : `It isn't ready to play yet (${readiness.text.replace(/\.$/, "")}), but you can save it and finish it later.`,
             ]
               .filter((line) => line)
               .join(" ")}

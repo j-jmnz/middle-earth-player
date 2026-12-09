@@ -77,7 +77,8 @@ export function SettingSwitch({
   onChange: (next: boolean) => void;
   testID: string;
   dim?: boolean;
-  // The Settings page's row: a title in semibold body type and room above and below. Without it the row is dense.
+  // The Settings page's row: a title in semibold body type, the same room above and below as a choice row (setting-row.tsx), and the
+  // text held clear of the switch. Without it the row is dense.
   roomy?: boolean;
   surface?: "night" | "paper";
 }) {
@@ -102,13 +103,13 @@ export function SettingSwitch({
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: 12 * s,
-        paddingVertical: roomy ? 6 * s : 0,
+        gap: roomy ? 20 * s : 12 * s,
+        paddingVertical: roomy ? 10 * s : 0,
         backgroundColor: pressed ? (paper ? t.paperPressed : withAlphaHex(t.pressed, 0.6)) : "transparent",
         opacity: dim ? 0.75 : 1,
       })}
     >
-      <View className="shrink" importantForAccessibility="no-hide-descendants">
+      <View className={roomy ? "min-w-0 flex-1" : "shrink"} importantForAccessibility="no-hide-descendants">
         <Text className={roomy ? "text-body font-semibold" : "text-label font-semibold"} style={{ color: paper ? t.ink : t.bone }}>
           {label}
         </Text>

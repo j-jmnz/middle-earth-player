@@ -26,7 +26,7 @@ class RingsDbFailure extends Error {
   }
 }
 
-const PRIVATE_DECK = "That deck is not shared. Its owner turns on Share my decks in their RingsDB account settings.";
+const PRIVATE_DECK = "That deck isn't shared. Its owner needs to turn on Share my decks in their RingsDB account settings.";
 const MISSING_DECK = "RingsDB has no deck with that number.";
 
 // One request, given up after REQUEST_TIMEOUT_MS: a server that never answers, or never ends its answer, counts as no answer.

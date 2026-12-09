@@ -85,7 +85,7 @@ export function DeckFilterSheet({
             surface="paper"
             roomy
             label="Applied only"
-            detail="Only decks whose every card the app applies"
+            detail="Only decks where the app applies every card"
             value={filter.applied}
             onChange={(applied) => onFilter({ ...filter, applied })}
             testID={`${testIDPrefix}-applied`}

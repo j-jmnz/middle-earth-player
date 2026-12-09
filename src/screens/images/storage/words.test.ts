@@ -10,7 +10,7 @@ describe("the Storage words", () => {
   it("asks before a Remove with what goes, the space it frees, what stays and that it comes back", () => {
     expect(removeAsk({ kind: "campaign", name: "The Two Towers" }, held(61), false)).toBe("Remove the pictures of The Two Towers? This frees 61 MB. Your games and decks stay. You can download the pictures again.");
     // The decks' row has no Download: its pictures come back with the decks.
-    expect(removeAsk({ kind: "decks" }, held(23), false)).toBe("Remove the pictures of your deck cards? This frees 23 MB. Your games and decks stay. The pictures download again when you open or save a deck, unless you chose Only when I ask.");
+    expect(removeAsk({ kind: "decks" }, held(23), false)).toBe("Remove the pictures of your deck cards? This frees 23 MB. Your games and decks stay. They come back when you open or save a deck, unless you chose Only when I ask.");
     expect(removeAsk({ kind: "music" }, held(52), false)).toBe("Remove the music? This frees 52 MB. Your games and decks stay. You can download the music again.");
     expect(removeAsk({ kind: "booklets" }, held(22), false)).toBe("Remove the rules booklets? This frees 22 MB. Your games and decks stay. You can download the booklets again.");
     expect(removeAsk({ kind: "all" }, held(306), false)).toBe("Remove all downloads? This frees 306 MB. Your games, decks and settings stay. You can download them again.");
@@ -23,11 +23,11 @@ describe("the Storage words", () => {
   it("says why a Remove frees no space, and what it still does", () => {
     // Every file of the group is another kept download's too.
     expect(removeAsk({ kind: "campaign", name: "The Two Towers" }, { bytes: 0, held: true }, false)).toBe(
-      "Remove the pictures of The Two Towers? Other downloads use these files, so they stay and no space is freed. Remove only stops this download. Your games and decks stay.",
+      "Remove the pictures of The Two Towers? Other downloads share these files, so they stay and nothing is freed. This only stops the download. Your games and decks stay.",
     );
     // A group that was started and holds nothing yet.
     expect(removeAsk({ kind: "music" }, { bytes: 0, held: false }, true)).toBe(
-      "Remove the music? None of these files is on this device, so no space is freed. Remove only stops this download. Your games and decks stay. This also stops Download everything.",
+      "Remove the music? None of these files are on this device, so nothing is freed. This only stops the download. Your games and decks stay. This also stops Download everything.",
     );
   });
 

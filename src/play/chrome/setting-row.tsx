@@ -26,10 +26,14 @@ export function SettingChoice({ title, detail, children, testID, dim = false }: 
   const s = useUiScale();
   // `dim`: the setting has no effect now (as a switch's, setting-switch.tsx); it still saves.
   return (
-    <View testID={testID} className="min-h-touch" style={{ paddingVertical: 6 * s, gap: 6 * s, opacity: dim ? 0.75 : 1 }}>
+    <View testID={testID} className="min-h-touch" style={{ paddingVertical: 10 * s, gap: 8 * s, opacity: dim ? 0.75 : 1 }}>
       <View>
         <Text className="text-body font-semibold text-bone">{title}</Text>
-        {detail ? <Text className="text-label text-muted">{detail}</Text> : null}
+        {detail ? (
+          <Text className="text-label text-muted" style={{ marginTop: 2 * s }}>
+            {detail}
+          </Text>
+        ) : null}
       </View>
       {children}
     </View>

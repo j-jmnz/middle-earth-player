@@ -122,7 +122,7 @@ export function setupWords(progress: Progress, askedReady: boolean, running: boo
 export function offlineBriefingLine(codes: readonly string[], has: (key: string) => boolean, held: ReadonlySet<string>): string {
   const absent = codes.filter((code) => has(code) && !held.has(code)).length;
   if (absent === 0) return "";
-  return `You are offline. ${absent} ${absent === 1 ? "card" : "cards"} will be drawn as text.`;
+  return `You're offline. ${absent} ${absent === 1 ? "card" : "cards"} will show as text.`;
 }
 
 /** A size as a player reads it: megabytes under a gigabyte, else gigabytes with one decimal. */

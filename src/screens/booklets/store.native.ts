@@ -109,7 +109,7 @@ export function installBundledBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRu
 
 async function installFromAsset<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: string): Promise<ImportResult> {
   const bundled = bundledBooklets[id];
-  if (!bundled) return { ok: false, reason: "unavailable", message: "This build does not carry that booklet." };
+  if (!bundled) return { ok: false, reason: "unavailable", message: "This version doesn't include that booklet." };
   const asset = Asset.fromModule(bundled.moduleId);
   let resolved: File | null = null;
   try {

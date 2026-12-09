@@ -40,7 +40,7 @@ describe("the Sailing test counts the symbols the engine counts", () => {
     expect(sailingShiftSheet(cancelled.state, cancelled.ctx, cancelled.names)).toBeNull();
     const sheet = sailingLookSheet(cancelled.state, cancelled.ctx, cancelled.names);
     expect(sheet?.title).toBe("Sailing test · 0 successes");
-    expect(sheet?.note).toBe("Rough Waters cancels 1. No Sailing success symbol counts. The cards looked at are discarded when you are done.");
+    expect(sheet?.note).toBe("Rough Waters cancels 1. No Sailing success symbols count. The cards you looked at are discarded when you're done.");
     // The row still shows the symbol printed on the card.
     expect(sheet?.look?.map((row) => row.success)).toEqual([1, 0]);
     expect(sailingReadout(cancelled.state, cancelled.ctx, [], cancelled.names)?.stats).toEqual([]);

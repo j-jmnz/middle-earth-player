@@ -93,7 +93,7 @@ export function sailingLookSheet(game: ScenarioState, ctx: ReduceContext, names:
     key: `sailing-look:${game.round}:${test.looked.join(",")}`,
     step: step(game),
     title: sailingTitle(total),
-    note: [cancelNote(game, ctx, names), total === 0 ? "No Sailing success symbol counts. The cards looked at are discarded when you are done." : "The heading is on-course, so no shift is left to make. The cards looked at are discarded when you are done."].filter(Boolean).join(" "),
+    note: [cancelNote(game, ctx, names), total === 0 ? "No Sailing success symbols count. The cards you looked at are discarded when you're done." : "The heading is on-course, so there's no shift to make. The cards you looked at are discarded when you're done."].filter(Boolean).join(" "),
     verb: "",
     options: [],
     look: lookRows(game, ctx, names),

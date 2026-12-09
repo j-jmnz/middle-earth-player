@@ -92,7 +92,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             </BodyText>
           ) : null}
           <BodyText tone="muted" className={view.reason ? "mt-2 text-center" : "mt-6 text-center"} testID="resolution-consequence">
-            The scenario was lost. Nothing is written to the log.
+            Scenario lost. Nothing goes in the log.
           </BodyText>
           {report ? (
             <View className="mt-8">

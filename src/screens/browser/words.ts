@@ -6,17 +6,17 @@ import type { System } from "../../ui/web/browser-check";
 
 // --- Install steps (iOS, in a tab) ---
 export const INSTALL_TITLE = "Add the app to your Home Screen";
-export const INSTALL_SENTENCE = "Then it opens like any other app, works with no network and keeps your games safe.";
+export const INSTALL_SENTENCE = "Then it opens like any other app, works offline and keeps your games safe.";
 export const INSTALL_STEPS: readonly string[] = [
-  "Choose Share. Its button is in the bar of the page, or under the ••• menu.",
+  "Choose Share. It's in the page's toolbar or under the ••• menu.",
   "Scroll down. Choose Add to Home Screen.",
   "Choose Add. Then open the app from your Home Screen.",
 ];
 /** What the steps' sheet says about the tab: Safari, or "This browser" for any other browser on iOS (which deletes the games the same way). */
 export function installWarning(safari: boolean): string {
-  return `${safari ? "Safari" : "This browser"} deletes the games you play in this tab after a week away. The app on your Home Screen does not have the games you play in this tab.`;
+  return `${safari ? "Safari" : "This browser"} deletes the games in this tab after a week away. The Home Screen app won't have them.`;
 }
-export const INSTALL_CONTINUE = "To continue them in the app, use Back up in Settings, Saves here, then Restore in the app.";
+export const INSTALL_CONTINUE = "To bring them over, use Back up in Settings, Saves here, then Restore in the app.";
 export const NOT_NOW = "Not now";
 
 // --- Settings, Saves: where the steps and the Install button are found again ---
@@ -26,17 +26,17 @@ export function installRowTitle(android: boolean): string {
   return android ? "Add the web app to the Home screen" : INSTALL_ROW_TITLE;
 }
 export function installRowSteps(safari: boolean): string {
-  return `Add the app to your Home Screen with the Share button of ${safari ? "Safari" : "this browser"}. Games you play in this tab are deleted after a week away.`;
+  return `Use the Share button of ${safari ? "Safari" : "this browser"} to add the app to your Home Screen. Games in this tab are deleted after a week away.`;
 }
-export const INSTALL_ROW_PROMPT = "Opens the app in a window of its own, with no browser bar, like any other app.";
+export const INSTALL_ROW_PROMPT = "Opens the app in its own window, without the browser bar.";
 export const SHOW_STEPS = "Show the steps";
 export const INSTALL = "Install";
 
 // --- The Android app notice (Android, any browser that runs the app) ---
 export const ANDROID_TITLE = "Get the Android app";
 export const ANDROID_SENTENCE = "The Android app plays faster and feels better than the web app.";
-export const ANDROID_FILE = "It comes as a file, not from the Play Store. Android asks you to allow the install.";
-export const ANDROID_NO_GAMES = "The Android app does not have the games you play here.";
+export const ANDROID_FILE = "It's a file download, not the Play Store, so Android asks you to allow the install.";
+export const ANDROID_NO_GAMES = "Games you play here don't carry over to the Android app.";
 export const ANDROID_GET = "Download the app";
 export const ANDROID_STAY = "Stay in the web app";
 export const ANDROID_CLOSE = "Close";
@@ -82,15 +82,15 @@ export function inAppTitle(system: System): string {
 
 export function inAppSentence(app: string): string {
   const where = app === "another app" ? "inside another app" : `inside ${app}`;
-  return `This page is open ${where}. An app's own browser can lose your games, so the app does not start here.`;
+  return `This page is open ${where}. In-app browsers can lose your games, so the app won't start here.`;
 }
 
 /** The steps to leave an app's browser, by system. Every app puts its menu in a different place, so the last step is the address. */
 export function inAppSteps(system: System): readonly string[] {
   const browser = browserName(system);
-  if (system === "ios") return ["Open the Share button or the ••• menu of this page.", `Choose Open in ${browser}.`, "If you do not see it, copy the address below and paste it in Safari."];
-  if (system === "android") return ["Open the ⋮ or ••• menu of this page.", `Choose Open in ${browser}, or Open in browser.`, "If you do not see it, copy the address below and paste it in Chrome."];
-  return ["Open the menu of this page.", "Choose Open in browser.", "If you do not see it, copy the address below and paste it in your browser."];
+  if (system === "ios") return ["Open this page's Share button or ••• menu.", `Choose Open in ${browser}.`, "If it's not there, copy the address below into Safari."];
+  if (system === "android") return ["Open this page's ⋮ or ••• menu.", `Choose Open in ${browser}, or Open in browser.`, "If it's not there, copy the address below into Chrome."];
+  return ["Open this page's menu.", "Choose Open in browser.", "If it's not there, copy the address below into your browser."];
 }
 
 export const CANNOT_RUN_TITLE = "This browser cannot run the app";
@@ -108,4 +108,4 @@ export function cannotRunSentence(lacks: readonly string[], system: System): str
 }
 export const COPY_ADDRESS = "Copy address";
 export const COPIED = "Address copied";
-export const COPY_FAILED = "Copy did not work. Press and hold the address to copy it.";
+export const COPY_FAILED = "Couldn't copy. Press and hold the address to copy it.";

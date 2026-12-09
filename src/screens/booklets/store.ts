@@ -60,7 +60,7 @@ export function installBundledBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRu
 async function installFromAsset<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: string): Promise<ImportResult> {
   const bundled = bundledBooklets[id];
   const url = bundledUrl(id);
-  if (!bundled || !url) return { ok: false, reason: "unavailable", message: "This build does not carry that booklet." };
+  if (!bundled || !url) return { ok: false, reason: "unavailable", message: "This version doesn't include that booklet." };
   try {
     const pageCount = await countPages(() => openPdf(url));
     const row: BookletRow = { id, path: bundledPath(id), originalFilename: bundled.filename, byteSize: bundled.bytes, sha256: bundled.sha256, pageCount, lastPage: readBooklet(user, id)?.lastPage ?? 1 };
@@ -94,7 +94,7 @@ async function storePicked<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: str
 
 /** Picks a PDF and stores it. Called from the tap that asked for it, since a browser opens its file picker only then. */
 export async function importBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: string): Promise<ImportResult> {
-  if (!opfsAvailable()) return { ok: false, reason: "unavailable", message: "This browser cannot keep files for the app." };
+  if (!opfsAvailable()) return { ok: false, reason: "unavailable", message: "This browser can't save files for the app." };
   try {
     const file = await pickFile("application/pdf,.pdf");
     if (!file) return { ok: false, reason: "cancelled", message: "No file was picked." };

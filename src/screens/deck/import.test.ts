@@ -105,8 +105,8 @@ describe("fetchFailureMessage", () => {
   });
 
   it("says no answer or a server error for what is not a refusal", () => {
-    expect(fetchFailureMessage(deck, { kind: "no-answer" })).toBe("RingsDB did not respond. Check your connection and try again.");
-    expect(fetchFailureMessage(deck, { kind: "status", status: 503 })).toBe("RingsDB could not send that deck (error 503). Try again later.");
+    expect(fetchFailureMessage(deck, { kind: "no-answer" })).toBe("RingsDB didn't answer. Check your connection and try again.");
+    expect(fetchFailureMessage(deck, { kind: "status", status: 503 })).toBe("RingsDB couldn't send that deck (error 503). Try again later.");
   });
 });
 

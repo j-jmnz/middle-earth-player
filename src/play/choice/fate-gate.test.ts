@@ -85,7 +85,7 @@ describe("another game's lookalike choices keep their ordinary words", () => {
     const goblin = spawn(scene.state, HEATH.snowTroll, { zone: "engaged", seat: 0 });
     const lethal = settle({ ...updateCard(goblin.state, goblin.id, { damage: 99 }), window: null, mode: "stopped" }, scene.ctx, []);
     expect(lethal.window?.kind).toBe("response");
-    expect(sheetOf(scene, lethal).note).toBe("A Response may be used now, or passed.");
+    expect(sheetOf(scene, lethal).note).toBe("You can use a Response now, or pass.");
     const own = fateScene([]);
     const target = spawn(own.state, CODES.strayGoblin, { zone: "engaged", seat: 0 });
     const dead = settle({ ...updateCard(target.state, target.id, { damage: 99 }), window: null, mode: "stopped" }, own.ctx, []);

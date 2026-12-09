@@ -41,9 +41,9 @@ export type { SavedDeck };
 
 // What each difficulty changes (ltp.easy-mode, easy-mode.easy-mode, and the Nightmare setup card), in the briefing under the switch.
 const DIFFICULTY_NOTES: Readonly<Record<Difficulty, string>> = {
-  Easy: "Each hero starts with 1 resource, and the encounter cards with the gold difficulty border are left out. Good for a first game.",
+  Easy: "Each hero starts with 1 resource, and encounter cards with the gold difficulty border are left out. Good for a first game.",
   Normal: "Full encounter deck, no starting resources.",
-  Nightmare: "The setup card swaps cards of the encounter deck for its Nightmare deck and stays next to the quest deck, its rules active all game. For seasoned players.",
+  Nightmare: "The setup card swaps some encounter cards for its Nightmare deck, then stays by the quest deck with its rules active all game. For seasoned players.",
 };
 
 // The Eye of Sauron marks Nightmare on the switch (the Scenarios list's game line and the table's top bar carry it too).
@@ -391,7 +391,7 @@ function modeOfOption(option: string): ModeCard | null {
 function modeNote(mode: ModeCard | null, setup: boolean): string {
   const change = setup ? " Each scenario's briefing can change it." : "";
   if (mode == null) return `No Hard/Expert Mode card.${change}`;
-  return `The ${MODE_CARD_NAME[mode]} side goes next to the quest deck at the end of setup. Winning gains ${modeXp(EFFECTS, mode)} XP, spent on Campaign Log cards between scenarios. The card's other lines are not applied.${change}`;
+  return `The ${MODE_CARD_NAME[mode]} side goes next to the quest deck at the end of setup. A win earns ${modeXp(EFFECTS, mode)} XP to spend on Campaign Log cards between scenarios. The card's other lines aren't applied.${change}`;
 }
 
 /**
