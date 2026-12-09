@@ -23,7 +23,7 @@ function resolved(layout: DepthsLayout = {}, tweak: (state: ScenarioState) => Sc
   const prepared = tokens(tokens(made.state, CODES.sahirAlly, 4), CODES.naasiyahAlly, 4);
   const won: ScenarioState = tweak({ ...prepared, window: null, stageCleared: true, resolution: world.definition.resolution });
   let state = openResolution(won, made.ctx);
-  for (let guard = 0; guard < 4 && state.window?.kind === "resolution"; guard += 1) state = openResolution(applyResolution(state, choice), made.ctx);
+  for (let guard = 0; guard < 4 && state.window?.kind === "resolution"; guard += 1) state = openResolution(applyResolution(state, choice, made.ctx), made.ctx);
   return { made, state };
 }
 const xpOf = (layout: DepthsLayout = {}, tweak?: (state: ScenarioState) => ScenarioState): number => resolutionResult(resolved(layout, tweak).state)?.xp ?? 0;
