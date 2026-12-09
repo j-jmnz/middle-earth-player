@@ -6,6 +6,7 @@
 import type { Effect } from "../../catalog/boundary.ts";
 import { allHeroesDestroyed, defeatSentence } from "../../rules/core/elimination-words.ts";
 import { steedsLossNote, steedsWinNote } from "../readouts/eorl/steeds.ts";
+import { gapLossNote } from "../readouts/eorl/gap.ts";
 import { comparisonLossNote } from "../readouts/against-the-shadow/amon-din.ts";
 import { effectById, effectsOf } from "../../rules/windows/listen.ts";
 import { endedInDefeat } from "../../rules/core/eliminate.ts";
@@ -150,7 +151,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
   if (game.lost) {
     // The Defeat note names a seat whose last hero was destroyed, from the heroes the table kept (`destroyedHeroes`).
     const cause = destroyed ? allHeroesDestroyed(game, destroyed, (id) => ctx.cards.get(game.cards[id]?.code ?? "")?.type === "hero") : undefined;
-    return { kind: "outcome", key: "lost", result: "lost", step: "Scenario", title: "Defeat", note: comparisonLossNote(game) ?? steedsLossNote(game) ?? mountLossWords(game, ctx, names.card) ?? defeatSentence(game, cause), action: "Continue" };
+    return { kind: "outcome", key: "lost", result: "lost", step: "Scenario", title: "Defeat", note: comparisonLossNote(game) ?? steedsLossNote(game) ?? gapLossNote(game) ?? mountLossWords(game, ctx, names.card) ?? defeatSentence(game, cause), action: "Continue" };
   }
   if (game.stageCleared) return wonSheet(game);
   // A Sailing test being asked: the first player's commit, then one shift-or-keep for each success symbol (sea-sheets.ts).

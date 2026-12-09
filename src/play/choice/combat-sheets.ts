@@ -21,6 +21,7 @@ import { nightDefenderExcess, nightStageAttack } from "../words/scenarios/night.
 import { damageOutcome, defenseDamage, undefendedDamage } from "../store/foresight.ts";
 import { attackersSheetNote } from "../readouts/eorl/mounts.ts";
 import { morgahkAttackWarning } from "../readouts/eorl/steeds.ts";
+import { escortAttackWarning, escortSheetNote } from "../readouts/eorl/gap.ts";
 import { has, option, statOf } from "./sheet-parts.ts";
 import type { Alternative, MultiSheet, OptionMark, Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 
@@ -76,13 +77,13 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
   const defense = enemy ? modifiedStat(game, enemy, "defense", ctx.cards) : 0;
   // The stat each row shows is the one the attack reads: Willpower against a Spectral enemy (50312:A:1), and on stage 3 of The Drúadan Forest (06044:B:2).
   const read = attackStatOf(game, enemyId, ctx.cards);
-  const rule = attackersSheetNote(game, enemyId);
+  const rule = attackersSheetNote(game, enemyId) ?? escortSheetNote(game, ctx, enemyId);
   // Another seat's ranged characters may join the attack (rr.ranged, rr.step-6-8-1); the active seat's come first.
   const seats = [game.activeSeat, ...game.seats.map((_, index) => index).filter((index) => index !== game.activeSeat && index < game.seatCount)];
   const characters = seats
     .flatMap((seat) => [...(game.seats[seat]?.heroes ?? []), ...(game.seats[seat]?.play ?? [])])
     .filter((id) => legalTargets(game, { type: "DeclareAttackers", cardId: id }, ctx).includes(enemyId));
-  const caution = morgahkAttackWarning(game, ctx, enemyId);
+  const caution = morgahkAttackWarning(game, ctx, enemyId) ?? escortAttackWarning(game, ctx, enemyId);
   return {
     kind: "multi",
     key: `attackers:${enemyId}`,

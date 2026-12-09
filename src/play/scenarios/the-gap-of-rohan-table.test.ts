@@ -1,0 +1,209 @@
+// Rules: alep.frostbite, mec108.time-x, rr.replacement-effects, rr.guarded, rr.winning-the-game (data/rules/entries.json); ledger lines 303084:A:2, 303085:A:1, 303085:A:2, 303087:A:1, 303088:A:1, 303097:B:1, 303100:B:2, 303100:B:3 (docs/scenarios/oaths-of-the-rohirrim/the-gap-of-rohan.md, Table).
+// What the table says of The Gap of Rohan's pieces: Gálmód's Time dial with its warnings, the Escort's gate dial, the Frostbite pill and the Snowbank pill, the previews, the armed Attack button against the Escort, the Frostbite and Snowbank sheets, the beats and the Defeat note.
+// The engine decided each number; nothing here changes one. No control types damage, resources, threat, progress or life.
+import { describe, expect, it } from "vitest";
+
+import type { Effect } from "../../catalog/boundary.ts";
+import { legalIntents } from "../../rules/engine/legal.ts";
+import { settle } from "../../rules/engine/machine.ts";
+import { snowbankRedirect } from "../../rules/families/eorl/gap/snowbank.ts";
+import { pushCardEffects } from "../../rules/interpret/effect-frames.ts";
+import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
+import { idOf, start, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
+
+import { slotNumbers } from "../cards/card-effects.ts";
+import { dungeonDetail } from "../cards/dungeon-preview.ts";
+import { sheetFor } from "../choice/sheets.ts";
+import { gapBeats, gapLossNote } from "../readouts/eorl/gap.ts";
+import { scenarioDials } from "../readouts/scenario-dials.ts";
+
+const ID = "the-gap-of-rohan";
+const GALMOD = "303084";
+const ESCORT = "303085";
+const REARGUARD = "303087";
+const SNOWBANK = "303088";
+const STAGE_1 = "303097";
+const STAGE_4 = "303100";
+const at = (layout: Layout = {}) => tableFromLayout(ID, { stage: STAGE_1, phase: "Quest", ...layout });
+type Table = ReturnType<typeof at>;
+const nameOf = (t: Table) => (code: string) => t.cards.get(code)?.name ?? code;
+const dialsOf = (t: Table) => scenarioDials(t.state, t.ctx, nameOf(t));
+const timeDial = (t: Table) => dialsOf(t).find((one) => one.testID === "gap-time");
+const gateDial = (t: Table) => dialsOf(t).find((one) => one.testID === "gap-gate");
+const galmod = (resources: number, extra: Layout = {}) => at({ staging: [{ code: GALMOD, resources }, ...(extra.staging ?? [])], ...extra, ...(extra.staging ? { staging: [{ code: GALMOD, resources }, ...extra.staging] } : {}) });
+const detail = (t: Table, code: string) => dungeonDetail(t.state, t.ctx, idOf(t.state, code), (id) => t.cards.get(t.state.cards[id]?.code ?? "")?.name ?? id);
+const cardName = (t: Table, state: ScenarioState) => (id: string) => t.cards.get(state.cards[id]?.code ?? "")?.name ?? id;
+const names = (t: Table, state: ScenarioState) => ({ card: cardName(t, state), line: (id: string) => id }) as never;
+
+describe("Gálmód's Time dial (303084:A:2)", () => {
+  it("counts the time counters on Gálmód against the 7 he starts with and stays plain above 3", () => {
+    const t = galmod(5);
+    expect(timeDial(t)).toMatchObject({ label: "Time", value: 5, limit: 7, word: "5", title: "Gálmód's time", limitWords: "Gálmód starts with 7; each stage adds more" });
+    expect(timeDial(t)?.warn).toBeUndefined();
+    expect(timeDial(t)?.note).toBe("5 time counters on Gálmód. 1 comes off at the end of each refresh phase. The players lose when the last one leaves.");
+  });
+
+  it("303084:A:2 warms at 3 and burns at 1, saying the players lose when the last counter leaves", () => {
+    expect(timeDial(galmod(3))?.warn).toEqual({ level: "near", words: "Only 3 time counters are left on Gálmód. The players lose the game when the last one leaves." });
+    expect(timeDial(galmod(2))?.warn?.level).toBe("near");
+    expect(timeDial(galmod(1))?.warn).toEqual({ level: "critical", words: "The last time counter is on Gálmód. When it leaves, at the end of the refresh phase, the players lose the game." });
+    expect(timeDial(galmod(4))?.warn).toBeUndefined();
+  });
+
+  it("303087:A:1 counts the Dunlending Rearguards in the staging area and burns when they would take the last counter at the end of the encounter phase", () => {
+    const one = galmod(3, { staging: [REARGUARD] });
+    expect(timeDial(one)?.note).toContain("1 Dunlending Rearguard in the staging area each take 1 more at the end of the encounter phase.");
+    expect(timeDial(one)?.warn?.level).toBe("near");
+    const two = galmod(2, { staging: [REARGUARD, REARGUARD] });
+    expect(timeDial(two)?.warn).toEqual({ level: "critical", words: "2 time counters are left on Gálmód and 2 Dunlending Rearguards in the staging area will take them at the end of the encounter phase. The players lose the game then." });
+    expect(timeDial(galmod(1, { staging: [REARGUARD] }))?.warn?.words).toContain("will take it at the end of the encounter phase");
+  });
+
+  it("is empty in any other scenario, and the generic Time dial skips Gálmód", () => {
+    const other = tableFromLayout("the-aldburg-plot", { stage: "301035", phase: "Quest" });
+    expect(scenarioDials(other.state, other.ctx, (code) => code).some((one) => one.testID?.startsWith("gap-"))).toBe(false);
+    expect(dialsOf(galmod(4)).filter((one) => one.testID?.startsWith("angmar-time"))).toEqual([]);
+  });
+
+  it("303084:A:2 says the loss in the Defeat note, and only for that reason", () => {
+    const t = galmod(1);
+    expect(gapLossNote({ ...t.state, lost: true, lossReason: "The last time counter left Gálmód" })).toContain("The last time counter left Gálmód: the players lose the game.");
+    expect(gapLossNote({ ...t.state, lost: true, lossReason: "Some other reason" })).toBeNull();
+    expect(gapLossNote(t.state)).toBeNull();
+  });
+});
+
+describe("the Escort's gate (303100:B:2) and the Frostbite pill (303097:B:1)", () => {
+  const stage4 = (progress: number, layout: Layout = {}) => at({ stage: STAGE_4, progress, staging: [{ code: GALMOD, resources: 4 }, ESCORT, ...(layout.staging ?? [])], ...layout, ...(layout.staging ? { staging: [{ code: GALMOD, resources: 4 }, ESCORT, ...layout.staging] } : {}) });
+
+  it("303100:B:2 shows the progress on stage 4B against 6 and warms while the Escort takes no damage", () => {
+    const t = stage4(2);
+    expect(gateDial(t)).toMatchObject({ label: "Escort", word: "2/6", value: 2, limit: 6, goal: true, limitWords: "6 progress on stage 4B before the Escort takes damage" });
+    expect(gateDial(t)?.warn).toEqual({ level: "near", words: "Gálmód's Escort takes no damage until stage 4B holds 6 progress (2 now)." });
+    const open = stage4(6);
+    expect(gateDial(open)).toMatchObject({ word: "6/6", value: 6 });
+    expect(gateDial(open)?.warn).toBeUndefined();
+    expect(gateDial(open)?.note).toBe("Stage 4B holds 6 progress: Gálmód's Escort can take damage.");
+    expect(gateDial(at({ stage: STAGE_1 }))).toBeUndefined();
+  });
+
+  it("303097:B:1 puts the Frostbite value of the stage in play on the stage card", () => {
+    const one = at({ stage: STAGE_1 });
+    expect(slotNumbers(one.state, one.ctx, idOf(one.state, STAGE_1)).under).toMatchObject({ text: "Frostbite 1", count: 1 });
+    const four = stage4(0);
+    expect(slotNumbers(four.state, four.ctx, idOf(four.state, STAGE_4)).under).toMatchObject({ text: "Frostbite 3", count: 3 });
+    expect(detail(four, STAGE_4)).toBe("Frostbite 3: at the beginning of each round each player exhausts 3 ready characters they control.");
+  });
+
+  it("303088:A:1 shows the progress of each Snowbank against the points that explore it", () => {
+    const t = at({ staging: [{ code: SNOWBANK, progress: 2 }, SNOWBANK] });
+    const [first, second] = t.state.staging;
+    expect(slotNumbers(t.state, t.ctx, first ?? "").under).toMatchObject({ text: "2/3" });
+    expect(slotNumbers(t.state, t.ctx, second ?? "").under).toMatchObject({ text: "0/3" });
+  });
+});
+
+describe("the previews (303084:A:2, 303085:A:2, 303088:A:1)", () => {
+  it("303084:A:2 says what takes Gálmód's counters and that the Escort guards him", () => {
+    const t = at({ stage: STAGE_4, staging: [{ code: GALMOD, resources: 4 }, ESCORT] });
+    expect(detail(t, GALMOD)).toContain("4 time counters on Gálmód. 1 comes off at the end of each refresh phase.");
+    const free = galmod(4);
+    expect(detail(free, GALMOD)).not.toContain("guards him");
+  });
+
+  it("303085:A:2 says damage goes to the Snowbanks in the staging area first, and the gate while it holds", () => {
+    const t = at({ stage: STAGE_4, progress: 1, staging: [{ code: GALMOD, resources: 4 }, ESCORT, SNOWBANK, SNOWBANK] });
+    expect(detail(t, ESCORT)).toBe("Gálmód's Escort guards Gálmód, attacks each player in each combat phase and cannot leave the staging area unless it is destroyed. Damage to it goes to 2 Snowbanks in the staging area as progress first, 1 point at a time. It takes no damage until stage 4B holds 6 progress (1 now).");
+    const bare = at({ stage: STAGE_4, progress: 6, staging: [{ code: GALMOD, resources: 4 }, ESCORT] });
+    expect(detail(bare, ESCORT)).not.toContain("Snowbank");
+    expect(detail(bare, ESCORT)).not.toContain("takes no damage");
+  });
+
+  it("303088:A:1 says where progress goes, and that a blank Snowbank lets it go on the quest", () => {
+    const t = at({ staging: [SNOWBANK] });
+    expect(detail(t, SNOWBANK)).toBe("0 of 3 progress. Progress that would go on the quest card or the active location goes on a Snowbank instead. It is explored at 3; the progress beyond is lost.");
+  });
+
+  it("303087:A:1 says a Rearguard in the staging area takes a counter off Gálmód", () => {
+    expect(detail(galmod(4, { staging: [REARGUARD] }), REARGUARD)).toBe("At the end of the encounter phase, while it is in the staging area, it takes 1 time counter off Gálmód.");
+  });
+});
+
+describe("the Attack on the Escort (303085:A:2, 303100:B:2)", () => {
+  const caution = (layout: Layout) => {
+    const t = at({ stage: STAGE_4, phase: "PlayerAttacks", staging: [{ code: GALMOD, resources: 4 }, ESCORT, ...(layout.staging ?? [])], ...layout, ...(layout.staging ? { staging: [{ code: GALMOD, resources: 4 }, ESCORT, ...layout.staging] } : {}) });
+    const state = start(t.state).state;
+    const sheet = sheetFor(state, t.ctx, legalIntents(state, t.ctx), names(t, state));
+    const row = sheet?.kind === "pick" ? sheet.options.find((one) => one.id === idOf(state, ESCORT)) : undefined;
+    return row && "next" in row && row.next?.kind === "multi" ? row.next : undefined;
+  };
+
+  it("303085:A:2 arms the Attack while a Snowbank is in the staging area and names the split with two", () => {
+    expect(caution({ progress: 6, staging: [SNOWBANK] })?.caution).toBe("Tap again: while 1 Snowbank is in the staging area, the damage goes to it as progress and the Escort takes none");
+    const two = caution({ progress: 6, staging: [SNOWBANK, SNOWBANK] });
+    expect(two?.caution).toBe("Tap again: while 2 Snowbanks are in the staging area, the damage goes to them as progress and the Escort takes none");
+    expect(two?.note).toContain("Each point of damage goes to a Snowbank as progress; the player who deals it chooses which one, point by point.");
+  });
+
+  it("303100:B:2 arms the Attack while stage 4B holds fewer than 6 progress, and not once the Escort can take damage", () => {
+    expect(caution({ progress: 3 })?.caution).toBe("Tap again: the Escort takes no damage until stage 4B holds 6 progress (3 now)");
+    expect(caution({ progress: 6 })?.caution).toBeUndefined();
+  });
+});
+
+describe("the Frostbite and Snowbank sheets", () => {
+  const opened = (t: Table, code: string, effectId: string) => {
+    const effects = t.ctx.effects.filter((effect) => effect.cardCode === code && effect.id === effectId).map((effect) => ({ ...effect, condition: undefined }) as Effect);
+    const pushed = pushCardEffects(t.state, "forced", idOf(t.state, code), t.state.firstPlayer, false, effects, t.ctx, []);
+    return settle({ ...pushed, window: null, mode: "stopped" }, t.ctx, []);
+  };
+
+  it("303097:B:1 asks each player for the number still to exhaust, naming the player", () => {
+    const t = at({ stage: "303098", phase: "Refresh", seats: 2, play: ["ally"] });
+    const state = opened(t, "303098", "303098:forced:1");
+    const sheet = sheetFor(state, t.ctx, legalIntents(state, t.ctx), names(t, state));
+    expect(sheet).toMatchObject({ kind: "pick", verb: "Exhaust" });
+    const note = sheet?.kind === "pick" ? sheet.note : "";
+    expect(note).toContain("Frostbite: choose a ready character you control to exhaust. 2 are still to exhaust, this one included. Player 1 chooses.");
+  });
+
+  it("303088:A:1 asks the first player which Snowbank takes the progress of questing, with its number", () => {
+    const t = at({ staging: [SNOWBANK, SNOWBANK], seats: 2 });
+    const steps: never[] = [];
+    const { state: asked } = snowbankRedirect(t.state, idOf(t.state, STAGE_1), 2, t.cards, steps);
+    const state = settle({ ...asked, window: null, mode: "stopped" }, t.ctx, []);
+    const sheet = sheetFor(state, t.ctx, legalIntents(state, t.ctx), names(t, state));
+    expect(sheet).toMatchObject({ kind: "pick", verb: "Place" });
+    expect(sheet?.kind === "pick" ? sheet.note : "").toContain("Choose the Snowbank that takes the 2 progress of this quest instead of the quest card. It needs 3 to be explored. Player 1 chooses.");
+  });
+});
+
+describe("what one intent changes", () => {
+  it("303084:A:2 tells the counters that left or came on Gálmód, and the last one as none left", () => {
+    const t = galmod(2);
+    const id = idOf(t.state, GALMOD);
+    const less = updateCard(t.state, id, { resources: 1 });
+    expect(gapBeats(t.state, less, cardName(t, less))).toEqual([{ rank: 7, title: "Gálmód", tone: "bad", lines: ["1 time counter left Gálmód: 1 left"] }]);
+    const none = updateCard(t.state, id, { resources: 0 });
+    expect(gapBeats(t.state, none, cardName(t, none))[0]?.lines).toEqual(["2 time counters left Gálmód: none left"]);
+    const more = updateCard(t.state, id, { resources: 3 });
+    expect(gapBeats(t.state, more, cardName(t, more))[0]).toMatchObject({ tone: "good", lines: ["1 time counter added to Gálmód: 3 left"] });
+    expect(gapBeats(t.state, t.state, cardName(t, t.state))).toEqual([]);
+  });
+
+  it("303097:B:1 names the characters Frostbite exhausted as the Resource phase opens", () => {
+    const t = at({ phase: "Refresh" });
+    const hero = t.state.seats[0]?.heroes[0] ?? "";
+    const after = { ...updateCard(t.state, hero, { exhausted: true }), phase: "Resource" as const };
+    const beat = gapBeats(t.state, after, cardName(t, after));
+    expect(beat).toHaveLength(1);
+    expect(beat[0]).toMatchObject({ title: "Frostbite", tone: "bad" });
+    expect(beat[0]?.lines[0]).toMatch(/was exhausted$/);
+    expect(gapBeats(after, after, cardName(t, after))).toEqual([]);
+  });
+
+  it("is empty in any other scenario", () => {
+    const other = tableFromLayout("the-aldburg-plot", { stage: "301035", phase: "Quest" });
+    expect(gapBeats(other.state, { ...other.state, phase: "Resource" }, (id) => id)).toEqual([]);
+  });
+});

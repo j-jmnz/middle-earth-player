@@ -7,6 +7,16 @@ import { topFrame } from "../../rules/windows/windows.ts";
 
 /** What an eorl instruction that asks for a card is asking, or null when it is not one of them. */
 export function eorlPickWords(instruction: Instruction): { verb: string; prompt: string } | null {
+  // The Gap of Rohan: Frostbite asks each player for one ready character at a time, `amount` the number still to exhaust (alep.frostbite); a Snowbank takes the progress of questing whole, or one point of the Escort's damage at a time (303088:A:1, 303085:A:2).
+  if (instruction.verb === "ExhaustCharacters") {
+    const left = typeof instruction.amount === "number" ? instruction.amount : 1;
+    return { verb: "Exhaust", prompt: `Frostbite: choose a ready character you control to exhaust. ${left} ${left === 1 ? "is" : "are"} still to exhaust, this one included.` };
+  }
+  if (instruction.verb === "PlaceSnowbankProgress") {
+    return instruction.damage === true
+      ? { verb: "Place", prompt: "Choose the Snowbank in the staging area that takes this 1 damage to Gálmód's Escort as 1 progress. The Escort takes none." }
+      : { verb: "Place", prompt: `Choose the Snowbank that takes the ${instruction.amount} progress of this quest instead of the quest card. It needs 3 to be explored.` };
+  }
   if (instruction.verb === "ExhaustMountOrHero") return { verb: "Exhaust", prompt: "Choose a Mount attachment or a hero you control to exhaust to travel here." };
   if (instruction.verb === "PlaceVastProgress") return { verb: "Place", prompt: `Choose a vast location to place ${instruction.amount} progress token${instruction.amount === 1 ? "" : "s"} on.` };
   if (instruction.verb === "TakeAllyFromCollection") return { verb: "Take", prompt: `Choose a ${instruction.trait} ally from your collection to add to your hand.${instruction.reduceCost == null ? "" : ` It costs ${instruction.reduceCost} less to play in the first round.`}` };
