@@ -9,7 +9,7 @@ import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { begin, type Run, type Table, idsOf } from "../../../test/harness/scene.ts";
 import { BOB, BREEALLY, BRUTE, BREEHERO, CARD, CHARM, HALFPINT, HOBBIT, ITEM, ITEM2, MOUNT, NOB, PONYALLY, WARDEN, costOn, playOn, table, used } from "../../../test/player-cards/tgor-kit.ts";
-import { discarded, exhausted, fillers, hosts, play, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
+import { choices, discarded, endRound, exhausted, fillers, hosts, play, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
 
 const answered = (run: Run, tab: Table, optionId: string): Run => sendUnledgered(run, { type: "Choose", optionId }, tab.ctx);
 const handCodes = (run: Run, tab: Table): string[] => (run.state.seats[0]?.hand ?? []).map((id) => run.state.cards[id]?.code ?? "");
@@ -45,9 +45,36 @@ describe("Nob (303072)", () => {
     expect(costOn(first, tab, item2, bree)).toBe(2);
   });
 
+  // "the first Item attachment you play on another Bree or Hobbit character each round" is one phrase: an Item played on Nob himself does not use the discount up.
+  it("303072:A:1 Nob: an Item attachment played on Nob first leaves the discount for the next one", () => {
+    const tab = table(EFFECTS, scene());
+    const [item, item2, nob, bree] = [idsOf(tab, ITEM), idsOf(tab, ITEM2), idsOf(tab, NOB), idsOf(tab, BREEHERO)];
+    const first = playOn(begin(tab.state), tab, item, nob);
+    expect(first.state.cards[item]?.zone).toBe("play");
+    expect(costOn(first, tab, item2, bree)).toBe(1);
+  });
+
+  // "another Bree or Hobbit character": any player's, not only the player's own.
+  it("303072:A:1 Nob: the reduction works on another player's Bree or Hobbit character", () => {
+    const tab = table(EFFECTS, scene({ seats: 2, heroes: [{ code: NOB, seat: 0 }, { code: WARDEN, seat: 0 }, { code: HOBBIT, seat: 1 }] }));
+    const [run, item] = [begin(tab.state), idsOf(tab, ITEM)];
+    expect(costOn(run, tab, item, idsOf(tab, HOBBIT))).toBe(1);
+  });
+
+  // "each round": the discount is back after the round ends. Just before the round ends it is still used up, just after it is there again.
+  it("303072:A:1 Nob: the discount returns with the next round", () => {
+    const tab = table(EFFECTS, scene());
+    const [item, item2, bree] = [idsOf(tab, ITEM), idsOf(tab, ITEM2), idsOf(tab, BREEHERO)];
+    const first = playOn(begin(tab.state), tab, item, bree);
+    expect(costOn(first, tab, item2, bree)).toBe(2);
+    const next = endRound(first.state, tab);
+    expect(next.state.round).toBe(first.state.round + 1);
+    expect(costOn(next, tab, item2, bree)).toBe(1);
+  });
+
   // "Action: Exhaust Nob to draw a card. If that card is an Item attachment, ready a Bree character.": the Item is drawn, and the exhausted Barliman is readied (Nob's own card is a Bree character too).
   lineSpec("303072:A:2", "Nob: draws a card, and readies a Bree character when it is an Item attachment", (effects) => {
-    const tab = exhausted(table(effects, scene({ playerDeck: [{ code: ITEM, seat: 0 }, ...fillers("card", 3)], hand: [] })), ...[]);
+    const tab = table(effects, scene({ playerDeck: [{ code: ITEM, seat: 0 }, ...fillers("card", 3)], hand: [] }));
     const [nob, bree] = [idsOf(tab, NOB), idsOf(tab, BREEHERO)];
     const tired = exhausted(tab, bree);
     let run = used(begin(tired.state), tired, nob, "303072:action:1");
@@ -75,8 +102,9 @@ describe("Nob (303072)", () => {
     const tired = exhausted(tab, ally, pony);
     const run = used(begin(tired.state), tired, nob, "303072:action:1");
     expect(run.state.window?.kind).toBe("choose");
-    const offered = sendUnledgered;
-    expect(offered).toBeDefined();
+    // Both exhausted allies are on the table: the Bree characters (Nob himself, the Bree hero and the Bree ally) are offered, the Pony ally is not.
+    expect([...choices(run.state, tab)].sort()).toEqual([nob, idsOf(tab, BREEHERO), ally].sort());
+    expect(choices(run.state, tab)).not.toContain(pony);
     const done = answered(run, tab, ally);
     expect(done.state.cards[ally]?.exhausted).toBe(false);
     expect(done.state.cards[pony]?.exhausted).toBe(true);
@@ -88,6 +116,10 @@ describe("Nob (303072)", () => {
     const nob = idsOf(tab, NOB);
     const run = used(begin(tab.state), tab, nob, "303072:action:1");
     expect(triggers(run.state, tab)).not.toContain("303072:action:1");
+    // The limit holds on its own: Nob readied after his use is still not offered the same round, and an exhausted Nob who has not used it is not either.
+    const readied = { ...run, state: updateCard(run.state, nob, { exhausted: false }) };
+    expect(readied.state.cards[nob]?.exhausted).toBe(false);
+    expect(triggers(readied.state, tab)).not.toContain("303072:action:1");
     expect(triggers(begin(exhausted(tab, nob).state).state, tab)).not.toContain("303072:action:1");
   });
 });
@@ -104,6 +136,8 @@ describe("Bob (303074:A:1)", () => {
     run = used(run, tab, bob, "303074:response:1");
     run = run.state.window?.kind === "choose" ? answered(run, tab, idsOf(tab, MOUNT)) : run;
     expect(handCodes(run, tab)).toContain(MOUNT);
+    // "Shuffle your deck": the shuffle ran (it draws on the game's random cursor) with the 2 cards left.
+    expect(run.state.seedCursor).toBeGreaterThan(tab.state.seedCursor);
   });
 
   it("303074:A:1 Bob: a Pony card is found as well, and a card with neither trait is not offered", () => {
@@ -123,6 +157,7 @@ describe("Bob (303074:A:1)", () => {
     expect(triggers(played.state, tab)).toContain("303074:response:1");
     const run = used(played, tab, bob, "303074:response:1");
     expect(run.state.seats[0]?.hand.length).toBe(played.state.seats[0]?.hand.length);
+    expect(run.state.seedCursor).toBeGreaterThan(played.state.seedCursor);
   });
 
   // Only Bob's own entry counts: another ally entering play does not offer it again.

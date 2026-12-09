@@ -7,6 +7,7 @@ import { legalIntents } from "../../rules/engine/reduce.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, idsOf } from "../../../test/harness/scene.ts";
+import { drive } from "../../../test/harness/scene-kit.ts";
 import { ARCHET, BREEHERO, BRUTE, HOBBIT, PONY, STADDLER, WARDEN, WEAK, firstDefense, offeredLater, table, toDefense, used } from "../../../test/player-cards/tgor-kit.ts";
 import { atDefense, exhausted, fillers, hosts, passAll, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 
@@ -126,6 +127,20 @@ describe("Scheming Staddler (303079:A:1)", () => {
     expect(offeredLater(run, tab).offered).not.toContain("303079:response:1");
   });
 
+  // "(Limit once per phase.)": a second undefended hit in the same combat phase is not answered, and the limit is back with the next round's combat phase.
+  it("303079:A:1 Staddler: the limit holds for the phase and returns with the next one", () => {
+    const tab = table(EFFECTS, { ...scene(), engaged: [{ code: WEAK, seat: 0 }, { code: WEAK, seat: 0 }] });
+    const bree = idsOf(tab, BREEHERO);
+    let run = used(undefend(firstDefense(tab), tab, bree), tab, idsOf(tab, STADDLER), "303079:response:1");
+    const phase = run.state.phase;
+    run = undefend(toDefense(run, tab), tab, bree);
+    expect([run.state.phase, offeredLater(run, tab).offered]).toEqual([phase, []]);
+    const before = offeredLater(run, tab).run;
+    const later = drive(tab, before, (state) => state.round > run.state.round && state.window?.kind === "defense");
+    expect(later.state.window?.kind).toBe("defense");
+    expect(offeredLater(undefend(later, tab, bree), tab).offered).toContain("303079:response:1");
+  });
+
   // A defended attack does not count.
   it("303079:A:1 Staddler: not offered when the attack was defended", () => {
     const tab = table(EFFECTS, scene());
@@ -143,7 +158,7 @@ describe("Scheming Staddler (303079:A:1)", () => {
 
   // The second hit of the phase: the Staddler is used up until the next phase.
   it("303079:A:1 Staddler: a second hit in the same phase is not answered again", () => {
-    const tab = table(EFFECTS, { ...scene(), engaged: [{ code: BRUTE, seat: 0 }, { code: BRUTE, seat: 0 }] });
+    const tab = table(EFFECTS, { ...scene(), engaged: [{ code: WEAK, seat: 0 }, { code: WEAK, seat: 0 }] });
     const bree = idsOf(tab, BREEHERO);
     let run = used(undefend(firstDefense(tab), tab, bree), tab, idsOf(tab, STADDLER), "303079:response:1");
     run = undefend(toDefense(run, tab), tab, bree);

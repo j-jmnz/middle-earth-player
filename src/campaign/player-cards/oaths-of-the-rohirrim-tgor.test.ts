@@ -7,7 +7,8 @@ import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, idsOf } from "../../../test/harness/scene.ts";
 import { BARLIMAN, BREEHERO, BRUTE, HARRY, PONY, WARDEN, WEAK, firstDefense, offeredLater, table, toDefense, used } from "../../../test/player-cards/tgor-kit.ts";
-import { atDefense, fillers, passAll, sendUnledgered } from "../../../test/harness/player-table.ts";
+import { atDefense, endRound, fillers, passAll, sendUnledgered } from "../../../test/harness/player-table.ts";
+import { flagged } from "../../rules/core/state.ts";
 
 const handSize = (run: Run, seat = 0): number => run.state.seats[seat]?.hand.length ?? 0;
 /** The attack on the table is left undefended, and the hero `heroId` takes it. */
@@ -122,5 +123,15 @@ describe("Harry Goatleaf (303073:A:1)", () => {
     expect(second.offered).not.toContain("303073:response:1");
     run = undefend(toDefense(second.run, tab), tab, warden);
     expect(offeredLater(run, tab).offered).toContain("303073:response:1");
+  });
+  // "Limit once per round per hero": the cover is held by the hero until the end of the round. Just before the round ends the hero still holds it, just after the new round has begun it holds none.
+  it("303073:A:1 Harry: the hero's cover lapses with the round", () => {
+    const tab = table(EFFECTS, scene());
+    const hero = idsOf(tab, BREEHERO);
+    const done = cover(undefend(atDefense(tab), tab, hero), tab);
+    expect(flagged(done.state, hero, "goatleafCover")).toBe(true);
+    const next = endRound(done.state, tab);
+    expect(next.state.round).toBeGreaterThan(done.state.round);
+    expect(flagged(next.state, hero, "goatleafCover")).toBe(false);
   });
 });

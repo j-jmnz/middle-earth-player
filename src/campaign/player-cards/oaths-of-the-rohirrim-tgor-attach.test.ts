@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
+import { addModifier } from "../../rules/core/modified-stat.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
@@ -48,6 +49,33 @@ describe("Seasoned Forager (303077)", () => {
     expect(run.state.seats[1]?.discard).toContain(onBree);
     expect(run.state.cards[onHobbit]?.zone).toBe("play");
     expect(run.state.cards[onHobbit]?.host).toBe(hobbit);
+  });
+
+  // alep.faq-303077, the return: a Forager comes with its hero to another player and stays there (that player controls none), and when the hero comes back at the end of the phase to a player who controls a Forager by then, the copy that came under that control is discarded.
+  it("303077:A:1 Forager: the copy that returns with its hero at the end of the phase is discarded when its controller holds another", () => {
+    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: HOBBIT, seat: 0 }, { code: BREEHERO, seat: 1 }, { code: SCHOLAR, seat: 1 }], attached: [{ code: FORAGER, host: BREEHERO }], hand: [{ code: ALLIANCE, seat: 1 }, { code: FORAGER, seat: 1 }] });
+    const [bree, scholar, alliance] = [idsOf(tab, BREEHERO), idsOf(tab, SCHOLAR), idsOf(tab, ALLIANCE)];
+    const copies = tab.ids[FORAGER] ?? [];
+    const onBree = copies.find((id) => tab.state.cards[id]?.host === bree) ?? "";
+    const inHand = copies.find((id) => tab.state.cards[id]?.zone === "hand") ?? "";
+    const start = begin({ ...updateCard(tab.state, onBree, { controller: 1, owner: 1 }), activeSeat: 1, planningSeat: 1 });
+    let run = sendUnledgered(start, { type: "PlayCard", cardId: alliance, payments: paymentsOf(start, tab, alliance, 1) }, tab.ctx);
+    if (run.state.window?.kind === "choose") run = sendUnledgered(run, { type: "Choose", optionId: bree }, tab.ctx);
+    // The hero is seat 0's with its Forager, and seat 0 holds no other: the copy stays in play.
+    expect([run.state.cards[bree]?.controller, run.state.cards[onBree]?.zone]).toEqual([0, "play"]);
+    // Seat 1 plays its own copy on the Scholar meanwhile (it controls none now).
+    run = sendUnledgered(run, { type: "PlayCard", cardId: inHand, hostId: scholar, payments: paymentsOf(run, tab, inHand, 1) }, tab.ctx);
+    expect(run.state.cards[inHand]?.zone).toBe("play");
+    // Just before the phase ends the hero is still seat 0's; just after, it is back with seat 1, and the copy that came with it is discarded.
+    const phase = run.state.phase;
+    for (let guard = 0; guard < 12 && run.state.phase === phase; guard += 1) {
+      expect(run.state.cards[bree]?.controller, `phase ${run.state.phase}`).toBe(0);
+      const intent = legalIntents(run.state, tab.ctx).find((one) => one.type === "Pass");
+      if (!intent) break;
+      run = sendUnledgered(run, intent, tab.ctx);
+    }
+    expect(run.state.phase).not.toBe(phase);
+    expect([run.state.cards[bree]?.controller, run.state.cards[onBree]?.zone, run.state.cards[inHand]?.zone]).toEqual([1, "discard", "play"]);
   });
 
   // "Your heroes cannot gain resources from player card effects.": Steward of Gondor on the Warden would add 2 resources, and with Forager in play the Action would change nothing, so it is not offered.
@@ -192,11 +220,13 @@ describe("Gift of Foresight (303082)", () => {
     expect(hosts(tab, inHand)).toEqual([idsOf(tab, SCHOLAR)]);
   });
 
-  // The printed Willpower counts, not the current: a hero whose Willpower is lowered is still a host.
+  // The printed Willpower counts, not the current: a hero whose Willpower is lowered below 2 is still a host, and one whose Willpower is raised to 2 is not.
   it("303082:A:1 Gift: reads the printed Willpower", () => {
     const tab = table(EFFECTS, scene({ hand: [{ code: GIFT, seat: 0 }] }));
-    expect(stat(tab.state, tab, idsOf(tab, WARDEN), "willpower")).toBe(1);
-    expect(hosts(tab, idsOf(tab, GIFT))).not.toContain(idsOf(tab, WARDEN));
+    const [scholar, warden, bree] = [idsOf(tab, SCHOLAR), idsOf(tab, WARDEN), idsOf(tab, BREEHERO)];
+    const shifted = { ...tab, state: addModifier(addModifier(tab.state, scholar, scholar, "willpower", -2, "endOfRound"), warden, warden, "willpower", 1, "endOfRound") };
+    expect([stat(shifted.state, shifted, scholar, "willpower"), stat(shifted.state, shifted, warden, "willpower")]).toEqual([1, 2]);
+    expect(hosts(shifted, idsOf(tab, GIFT))).toEqual([bree, scholar].sort());
   });
 
   // "Attached hero gets +2 Defense if it has not committed to the quest this round.": before the quest both heroes have it.
