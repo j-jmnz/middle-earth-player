@@ -100,3 +100,15 @@ describe("Forgotten Shade", () => {
     expect(cost(effects, [0])).toBe(45);
   });
 });
+
+describe("Dead End", () => {
+  const draws = (effects: readonly Effect[], cave: string, seat: number): boolean => {
+    const made = tableFromLayout("the-glittering-caves", { stage: "304142", seats: 2, caves: { at: [cave, "304130"] } } as Layout, { effects });
+    return flagged(syncConstants(made.state, made.ctx), `seat:${seat}`, "cannotDraw");
+  };
+  lineSpec("304131:A:1", "only a player whose token is at this cave cannot draw cards: the other player draws as usual", (effects) => {
+    expect(draws(effects, "304131", 0)).toBe(true);
+    expect(draws(effects, "304131", 1)).toBe(false);
+    expect(draws(effects, "304132", 0)).toBe(false);
+  });
+});

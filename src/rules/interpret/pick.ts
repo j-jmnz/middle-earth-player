@@ -17,6 +17,7 @@ import { spheresOf } from "../families/costs/pay.ts";
 import { attackPickMatches } from "../families/attack/pick.ts";
 import { miscPickMatches } from "../families/misc/pick.ts";
 import { questCardPool } from "../families/quest/quest-card.ts";
+import { atCavePick } from "../families/eorl/caves/pick.ts";
 import { familyPickMatches, familyPool } from "./family-hooks.ts";
 import { immuneToSource } from "../families/misc/guards.ts";
 import { countsExtra } from "../families/misc/traits.ts";
@@ -416,7 +417,7 @@ function candidatesOf(
   event?: { subject?: string | null; other?: string | null; discards?: boolean; spends?: boolean; places?: boolean; leaves?: boolean; swaps?: boolean },
 ): string[] {
   const asking = spec.who === "firstPlayer" ? firstPlayerFor(state, seat) : seat;
-  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && seatPickMatches(state, index, spec, ctx, picked)).map((index) => `seat:${index}`);
+  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && seatPickMatches(state, index, spec, ctx, picked) && (spec.atCave !== true || atCavePick(state, `seat:${index}`, sourceId))).map((index) => `seat:${index}`);
   if (spec.hostForPicked) {
     const card = state.cards[picked.at(-1) ?? ""];
     // An attachment already on a card moves to another one ("attach Dúnedain Warning to another hero", 02026:A:3). The pick's own `control` says whose characters may take it (`you`, `other`, `any`), within the hosts the card's record allows (a card with none: the characters of every seat unless the pick says `you`).
