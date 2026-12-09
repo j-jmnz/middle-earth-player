@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, idsOf } from "../../../test/harness/scene.ts";
-import { BOOST, BREEHERO, BRUTE, CARD, PROTECTOR, STING, STOUT, WARDEN, WEARY, WEAK, offeredLater, paymentsOf, table, used } from "../../../test/player-cards/tgor-kit.ts";
+import { BOOST, BREEHERO, BRUTE, CARD, PROTECTOR, STADDLER, STING, STOUT, WARDEN, WEARY, WEAK, offeredLater, paymentsOf, table, used } from "../../../test/player-cards/tgor-kit.ts";
 import { atDefense, exhausted, fillers, passAll, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
 
 const undefend = (run: Run, tab: Table, heroId: string): Run => sendUnledgered(run, { type: "Undefended", heroId }, tab.ctx);
@@ -141,5 +141,19 @@ describe("A Stout Heart (303081:A:1)", () => {
     expect(threatOf(run, 0)).toBe(tab.state.seats[0]?.threat);
     expect(run.state.cards[warden]?.resources).toBe((tab.state.cards[warden]?.resources ?? 0) - 1);
     expect(run.state.cards[bree]?.resources).toBe(tab.state.cards[bree]?.resources);
+  });
+  // "After this attack damages a single hero" is a delayed effect (rr.delayed-effects): it resolves right after the damage lands, before the Responses to that damage. Scheming Staddler hears the same damage: its Response waits until the choice is answered.
+  it("303081:A:1 Stout Heart: the choice comes before the Responses to the same damage", () => {
+    const tab = table(EFFECTS, scene({ allies: [{ code: STADDLER, seat: 0 }] }));
+    const bree = idsOf(tab, BREEHERO);
+    let run = cast(undefend(atDefense(tab), tab, bree), tab);
+    run = passAll(run, tab.ctx, { responses: true });
+    expect(damageOf(run, bree)).toBe(2);
+    expect(run.state.window?.kind).toBe("choose");
+    expect(triggers(run.state, tab)).not.toContain("303079:response:1");
+    expect(run.state.pendingAttack).not.toBeNull();
+    run = answered(run, tab, "spend");
+    expect(offeredLater(run, tab).offered).toContain("303079:response:1");
+    expect(threatOf(run)).toBe((tab.state.seats[0]?.threat ?? 0) - 3);
   });
 });

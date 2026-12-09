@@ -79,7 +79,7 @@ export type EffectSpec = {
   // The cards the `different` searches of this effect have found: their titles stay taken after AnnounceAddedToStaging takes a card out of `picked`.
   found?: readonly string[];
   hold?: string;
-  holdsEvents?: true;
+  holdsEvents?: true | "followUps";
   orderEvent?: GameEvent;
   // Why the instructions run: the effect record and its printed line. `causes` names one per instruction when several
   // records share a frame.
@@ -121,7 +121,7 @@ export function pushEffectFrame(state: ScenarioState, spec: EffectSpec, steps: E
     ...(spec.destroyedAlly ? { destroyedAlly: spec.destroyedAlly } : {}),
     ...(spec.destroyedCharacter ? { destroyedCharacter: spec.destroyedCharacter } : {}),
     ...(spec.hold ? { hold: spec.hold } : {}),
-    ...(spec.holdsEvents ? { holdsEvents: true as const } : {}),
+    ...(spec.holdsEvents ? { holdsEvents: spec.holdsEvents } : {}),
     ...(spec.orderEvent ? { orderEvent: spec.orderEvent } : {}),
   };
   return pushFrame(state, { frame: spec.frame, cardId: spec.sourceId, seat: spec.actor, peril: spec.peril, data }, steps);

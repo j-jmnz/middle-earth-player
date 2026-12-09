@@ -1,6 +1,6 @@
 import type { Effect, PickSpec } from "../../../catalog/boundary.ts";
 
-import { copyLine, withCopies } from "../reprint.ts";
+import { withCopies } from "../reprint.ts";
 import { RECORDS as TLOS } from "./TLoS.ts";
 
 // Records for the player cards of A Long-extended Party's The Gap of Rohan (303071 to 303083), fan-made: the lines no template reads (data/cards/TGoR.json). The readings are in docs/brief.md, The Gap of Rohan player card readings (the section).
@@ -18,6 +18,8 @@ const MOUNT_OR_PONY_IN_DECK: PickSpec = { type: "card", control: "you", from: "d
 const ITEM_IN_DISCARD: PickSpec = { type: "card", control: "you", from: "discard", cardType: "attachment", trait: "Item" };
 // The attached hero holds damage (Pint's two Actions).
 const HOST_DAMAGED = { kind: "matches", card: "host", pick: { type: "hero", control: "any", damaged: true } } as const;
+// The attached card is a character (Bree Pony's hit point, Half-pint's heal: "attached character").
+const HOST_IS_CHARACTER = { kind: "matches", card: "host", pick: { type: "character", control: "any" } } as const;
 // The hero an attack damaged is a hero in play with a resource in its pool (A Stout Heart).
 const OTHER_CAN_SPEND: PickSpec = { type: "hero", control: "any", hasResources: true };
 
@@ -68,7 +70,8 @@ export const RECORDS: readonly Effect[] = withCopies([
   },
   // 303075 Bree Pony: Restricted is the keyword; two Ponies may go on one character (the publisher's answer).
   { id: "303075:constant:1", cardCode: "303075", lines: ["303075:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", hosts: [BREE_OR_HOBBIT] }] },
-  copyLine("22115:A:2", "303075:A:2"),
+  // "Attached character gets +1 hit point" (as 22115:A:2), only while the host is a character.
+  { id: "303075:constant:2", cardCode: "303075", lines: ["303075:A:2"], timing: "constant", condition: HOST_IS_CHARACTER, instructions: [{ verb: "ModifyStat", stat: "hitPoints", amount: 1, until: "whileSourceInPlay", target: "host" }] },
   // "When" the attached character takes the combat damage of an undefended attack: exhausting the Pony is the cost, and the damage goes down by 1 before it is placed (rr.cancel); at 0 the character takes none.
   {
     id: "303075:response:1",
@@ -88,7 +91,7 @@ export const RECORDS: readonly Effect[] = withCopies([
     lines: ["303076:A:2"],
     timing: "action",
     cost: { kind: "discardSelf" },
-    condition: { kind: "phase", is: "Refresh" },
+    condition: { kind: "all", conditions: [{ kind: "phase", is: "Refresh" }, HOST_IS_CHARACTER] },
     instructions: [{ verb: "Heal", amount: 2, target: "host" }, { verb: "Pick", pick: ITEM_IN_DISCARD }, { verb: "PutOnDeck", position: "top", target: "picked" }],
   },
   // 303077 Seasoned Forager: a hero its player controls; a player controls one copy at a time (alep.faq-303077), so a second is not played.
@@ -123,7 +126,7 @@ export const RECORDS: readonly Effect[] = withCopies([
   },
   // 303080 Bree-land Protector: Devoted is the keyword. The cancel is Balin's (132002:A:1): the other shadow card is dealt, turned face up and resolved in the same step. "If this attack deals no damage": the combat damage of the attack, read after it (eorl/bree/verbs.ts).
   { id: "303080:response:1", cardCode: "303080", lines: ["303080:A:2"], timing: "response", trigger: "shadowPending", cost: { kind: "exhaustSelf" }, instructions: [{ verb: "CancelEffect" }, { verb: "DealShadowTo", target: "attacker" }, { verb: "ReturnIfNoDamage" }] },
-  // 303081 A Stout Heart: only while the attack is undefended. After the attack, the hero it damaged (the other card) is picked: its controller, the defending player, may spend 1 resource from that hero's pool to lower their threat by 3.
+  // 303081 A Stout Heart: only while the attack is undefended. Right after the attack's damage is placed, before the Responses to it (rr.delayed-effects), the hero it damaged (the other card) is picked: its controller, the defending player, may spend 1 resource from that hero's pool to lower their threat by 3.
   {
     id: "303081:response:1",
     cardCode: "303081",
@@ -136,6 +139,7 @@ export const RECORDS: readonly Effect[] = withCopies([
       { verb: "CancelEffect" },
       {
         verb: "AfterAttack",
+        onDamage: true,
         instructions: [
           {
             verb: "Choose",

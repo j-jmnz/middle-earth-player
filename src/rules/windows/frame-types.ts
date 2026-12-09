@@ -145,7 +145,8 @@ export type EffectData = {
   found?: readonly string[];
   hold?: string;
   // The events the effect queues wait until it has resolved completely (Effect.holdsEvents).
-  holdsEvents?: true;
+  // `followUps`: only the follow-ups of damage wait (the effect an attack leaves for its damage, eorl/bree/after-damage.ts).
+  holdsEvents?: true | "followUps";
   // The event whose Forced effects OrderForced is putting in the first player's order (rr.forced).
   orderEvent?: GameEvent;
   // The card DiscardBottom discarded from the bottom of a deck in this effect (the `discardedCost` condition, families/uncharted/cards.ts).
@@ -324,7 +325,7 @@ export type PendingAttack = {
   afterCause?: Cause;
   // The step that follows the action window open between two steps of the attack, and the stack depth it opened at.
   // `defenders`: more defenders were declared by an effect; the window after the declaration (6.4.1) comes next.
-  awaiting?: "defense" | "shadow" | "damage" | "end" | "defenders";
+  awaiting?: "defense" | "shadow" | "damage" | "end" | "defenders" | "settled";
   awaitDepth?: number;
   // Combat damage is placed; only the end of the attack is left.
   damaged?: boolean;
@@ -364,6 +365,8 @@ export type PendingAttack = {
   shadowAttackers?: readonly string[];
   // Instructions an effect left to run once this attack has ended, after the shadow attackers: an attack an effect makes while one is in progress waits here (one attack is in progress at a time), each with the cause of the effect that queued it (combat/attack-end.ts).
   onEnd?: readonly { instruction: Instruction; cause: Cause }[];
+  // Instructions an effect left to run right after this attack's combat damage is placed, before the Responses to it (`AfterAttack` with `onDamage`, eorl/bree/after-damage.ts).
+  onDamage?: readonly { instruction: Instruction; cause: Cause }[];
   // Extra defenders, damage marks and the attack's end, kept by the defense family (src/rules/families/defense/types.ts).
   defense?: AttackDefense;
 };

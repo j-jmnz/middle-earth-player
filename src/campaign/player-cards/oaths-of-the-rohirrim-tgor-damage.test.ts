@@ -23,6 +23,15 @@ describe("Bree Pony (303075)", () => {
     expect(hosts(tab, pony)).toEqual([idsOf(tab, BREEHERO), idsOf(tab, HOBBIT)].sort());
   });
 
+  // "Attached character gets +1 hit point": a card that is not a character (an enemy that carries the Pony) gets nothing; the hero does.
+  it("303075:A:2 Bree Pony: gives no hit point to a host that is not a character", () => {
+    const tab = table(EFFECTS, { ...scene(), attached: [{ code: PONY, host: BRUTE }] });
+    const brute = idsOf(tab, BRUTE);
+    expect(stat(tab.state, tab, brute, "hitPoints")).toBe(9);
+    const hero = table(EFFECTS, scene());
+    expect(stat(hero.state, hero, idsOf(hero, BREEHERO), "hitPoints")).toBe(4);
+  });
+
   // "Response: When attached character takes damage from an undefended attack, exhaust Bree Pony to cancel 1 of that damage.": the Brute's 2 damage becomes 1, and the Pony is exhausted.
   lineSpec("303075:A:3", "Bree Pony: exhausts to cancel 1 damage of an undefended attack", (effects) => {
     const tab = table(effects, scene());

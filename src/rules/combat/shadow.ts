@@ -286,6 +286,8 @@ function noteStruck(state: ScenarioState, strength: number, ctx: ReduceContext):
 function afterDamage(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const attack = state.pendingAttack;
   if (!attack) return state;
+  // An effect the damage started (eorl/bree/after-damage.ts) is resolving: the attack goes on once it is done.
+  if (attack.awaiting === "settled" && state.stack.length > (attack.awaitDepth ?? 0)) return state;
   const marked: ScenarioState = { ...state, pendingAttack: { ...attack, damaged: true } };
   return enemyAttackWindow(marked, ctx, "end") ?? finishAttack(marked, ctx, steps);
 }
@@ -309,6 +311,8 @@ export function resumeAttack(state: ScenarioState, ctx: ReduceContext, steps: En
     case "shadow":
     case "damage":
       return resolveAttack(cleared, ctx, steps);
+    case "settled":
+      return afterDamage(cleared, ctx, steps);
     case "end":
       return finishAttack(cleared, ctx, steps);
   }

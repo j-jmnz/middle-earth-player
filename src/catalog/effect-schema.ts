@@ -256,8 +256,10 @@ const forEachPlayerSchema = verbFlags(z.strictObject({
 
 // Instructions that run, with the attacking enemy as the source, once the attack in progress ends (a ForEachPlayer among them: "Captain Sahír makes an attack ... Each player searches ...", 12093:A:1). `when` is read as the shadow effect
 // resolves, while the attack is still in progress ("If undefended, move the damage to the hero damaged by this attack", 900209:A:2).
+// `onDamage`: the instructions run right after the attack's combat damage is placed, before the Responses to that damage (rr.delayed-effects; "After this attack damages a single hero", 303081:A:1; eorl/bree/after-damage.ts).
 const afterAttackSchema = z.strictObject({
   verb: z.literal("AfterAttack"),
+  onDamage: z.literal(true).optional(),
   instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, forEachPlayerSchema, choiceSchema])),
   ...when,
 });

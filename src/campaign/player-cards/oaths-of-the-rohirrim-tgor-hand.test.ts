@@ -189,6 +189,14 @@ describe("Half-pint (303076)", () => {
     expect(run.state.seats[0]?.deck[0]).toBe(item);
   });
 
+  // "attached character": on a card that is not a character (an enemy) the Action is not offered, damage and Item in the discard pile or not.
+  it("303076:A:2 Half-pint: not offered when the host is not a character", () => {
+    const base = table(EFFECTS, scene({ attached: [{ code: HALFPINT, host: BRUTE }], engaged: [{ code: BRUTE, seat: 0 }] }));
+    const dropped = discarded({ ...base, state: updateCard(base.state, idsOf(base, BRUTE), { damage: 3 }) }, [[ITEM, 0]]);
+    const tab = refreshed(dropped.tab);
+    expect(triggers(begin(tab.state).state, tab)).not.toContain("303076:action:1");
+  });
+
   // The ability must have the potential to change the game before the cost is paid (potential.ts): no damage and no Item attachment in the discard pile (Half-pint itself is not there yet) is not offered.
   it("303076:A:2 Half-pint: not offered when it could change nothing", () => {
     const { tab, pint } = ready(EFFECTS, 0, false);

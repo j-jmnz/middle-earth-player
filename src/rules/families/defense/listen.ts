@@ -65,6 +65,8 @@ export function eventWaits(state: ScenarioState): boolean {
   if (state.pendingEvents?.length && holdsEvents(state)) return true;
   const first = state.pendingEvents?.[0];
   if (!first || !FOLLOW_UPS.has(first.trigger) || !first.cardId) return false;
+  // An effect the damage started resolves before anyone answers it as taken (rr.delayed-effects).
+  if (state.stack.some((frame) => frame.data.kind === "effect" && frame.data.holdsEvents === "followUps")) return true;
   const id = first.cardId;
   return state.stack.some(
     (frame) =>

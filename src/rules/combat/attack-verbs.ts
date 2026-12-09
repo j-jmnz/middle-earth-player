@@ -35,6 +35,7 @@ export function runAttackVerb(state: ScenarioState, instruction: Instruction, fo
       return { ...state, pendingAttack: { ...rest, undefended: true, removedDefenders: [...(attack.removedDefenders ?? []), ...removed], ...(attack.defense ? { defense } : {}) } };
     }
     case "AfterAttack":
+      if (instruction.onDamage) return attack ? { ...state, pendingAttack: { ...attack, onDamage: [...(attack.onDamage ?? []), ...instruction.instructions.map((one) => ({ instruction: one, cause: currentCause(steps, UNATTRIBUTED) }))] } } : state;
       return attack ? { ...state, pendingAttack: { ...attack, after: [...(attack.after ?? []), ...instruction.instructions], afterCause: currentCause(steps, UNATTRIBUTED) } } : state;
     case "EngageNextPlayer": {
       const enemyId = instruction.target === "subject" ? frameScope(state, focus.seat, focus.sourceId).subject : focus.sourceId;
