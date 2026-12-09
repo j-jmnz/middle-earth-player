@@ -48,14 +48,17 @@ describe("the tax and the caps on the other placements", () => {
     expect(Object.values(out.state.cards).filter((card) => card.damage > 0).map((card) => card.code), "no one paid").toEqual(["dh3"]);
   });
 
-  lineSpec("306194:A:2", "the tax is not asked when the cap of West Bank leaves room for no more than 2 of the 3 tokens: paying would add only damage, so the reduction stands", (effects) => {
+  lineSpec("306194:A:2", "the tax is asked when the cap of West Bank makes both answers place the same tokens: the players may want the damage, and paying deals it", (effects) => {
     const at = (resources: number, ...answers: string[]) => planningEnds({ ...PLANNING, seats: 2, staging: [{ code: "306193", resources }, "306195", "306194"] }, effects, ...answers);
-    const full = at(8);
-    expect(full.asked, "room 2: reduced or not, 2 stay").toEqual([]);
-    expect(tokensOn(full.state, "306193")).toBe(10);
-    expect(Object.values(full.state.cards).filter((card) => card.damage > 0), "no one is hurt").toEqual([]);
-    expect(at(9).asked, "room 1").toEqual([]);
-    expect(at(7, "reduce").asked[0], "room 3: paying lets the third token stay, so it is a choice").toEqual(["pay", "reduce"]);
+    const reduced = at(8, "reduce");
+    expect(reduced.asked[0], "room 2: the question is asked").toEqual(["pay", "reduce"]);
+    expect(tokensOn(reduced.state, "306193")).toBe(10);
+    expect(Object.values(reduced.state.cards).filter((card) => card.damage > 0), "no one is hurt").toEqual([]);
+    const paid = at(8, "pay", "dh2");
+    expect(tokensOn(paid.state, "306193"), "paying places the same 2 tokens").toBe(10);
+    expect([damageOf(paid.state, "dh1"), damageOf(paid.state, "dh2"), damageOf(paid.state, "dh3")], "and deals the damage").toEqual([0, 1, 1]);
+    expect(at(9, "reduce").asked[0], "room 1").toEqual(["pay", "reduce"]);
+    expect(at(7, "reduce").asked[0], "room 3: paying lets the third token stay").toEqual(["pay", "reduce"]);
   });
 
   lineSpec("306202:A:2", "the Response of North-South Road places 1 token on the Fords objective when it is explored", (effects) => {

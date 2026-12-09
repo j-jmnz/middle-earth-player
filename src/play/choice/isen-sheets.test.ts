@@ -57,6 +57,14 @@ describe("Grimrede's tax (306194:A:2)", () => {
     for (const row of rows) expect(row.label.length, row.label).toBeLessThanOrEqual(30);
   });
 
+  it("asks at the cap too, with both rows naming the same tokens that stay (Narrow Crossing at 8 of 10 under West Bank)", () => {
+    const capped = table({ ...PLANNING, staging: [{ code: "306193", resources: 8 }, "306195", "306194"] });
+    const { sheet, rows } = sheetOf(untilChoice(capped).state, capped);
+    expect(rows.map((row) => row.label)).toEqual(["Deal 1 damage each: 2 tokens", "No damage: 2 tokens"]);
+    expect(sheet.note).toContain("The cap leaves the same tokens either way.");
+    for (const row of rows) expect(row.label.length, row.label).toBeLessThanOrEqual(30);
+  });
+
   it("says in the note the threat every player raises at the check with the tokens each answer leaves", () => {
     const loaded = table({ ...PLANNING, seats: 2, staging: [{ code: "306193", resources: 4 }, "306194"], play: ["ally", "ally", "ally", "ally", "ally", "ally", "ally", "ally"] });
     const note = sheetOf(untilChoice(loaded).state, loaded).sheet.note ?? "";

@@ -27,6 +27,12 @@ const sideB = (card: CardInstance): boolean => card.face === "B";
 /** The least cap the table holds while side A is up; 0 for no cap (side B, or no constant sets one). */
 const fordsCap = (state: ScenarioState, card: CardInstance): number => (sideB(card) ? 0 : heldLeast(state, "table", "fordsCap"));
 
+/** How many of `wanted` tokens would stay on the objective: all of them with no cap, else up to the room the cap leaves. */
+export function fordsArriving(state: ScenarioState, card: CardInstance, wanted: number): number {
+  const cap = fordsCap(state, card);
+  return cap > 0 ? Math.max(0, Math.min(wanted, cap - card.resources)) : wanted;
+}
+
 /** Whether a token placed now could stay on the objective: it is in play and holds fewer than the cap (306202:A:2 is offered only then). */
 export function fordsHasRoom(state: ScenarioState): boolean {
   const card = fordsOf(state);
@@ -59,13 +65,11 @@ export function placeFordsTokens(state: ScenarioState, instruction: InstructionO
   if (amount <= 0) return sideB(card) ? state : citeCheck(state, "306193:A:2");
   const cap = fordsCap(state, card);
   if (instruction.taxed !== true && flagged(state, "table", "placementTax")) {
-    // The tax is a choice only while paying changes the tokens that stay: when the cap leaves room for no more than amount - 1, the damage would buy nothing, so the reduction stands and nobody is asked (306194:A:2).
-    const room = cap > 0 ? Math.max(0, cap - card.resources) : amount;
-    if (Math.min(amount, room) > Math.min(amount - 1, room)) return queueFront(state, state.firstPlayer, [taxQuestion(amount)], steps, TAX_CAUSE);
-    return placeFordsTokens(state, { ...instruction, taxed: true, reduced: true }, focus, ctx, steps);
+    // The tax is asked whenever it can be paid (306194:A:2): the damage may matter to a card even when the cap makes both answers place the same tokens, and the rows then say so.
+    return queueFront(state, state.firstPlayer, [taxQuestion(amount)], steps, TAX_CAUSE);
   }
   const wanted = instruction.reduced === true ? amount - 1 : amount;
-  const arriving = cap > 0 ? Math.max(0, Math.min(wanted, cap - card.resources)) : wanted;
+  const arriving = fordsArriving(state, card, wanted);
   steps.push({ kind: "fordsTokens", cardId: card.id, how: "placed", amount: arriving, asked: amount, ...(instruction.reduced === true ? { reduced: true as const } : {}), ...(cap > 0 && arriving < wanted ? { cap } : {}), cause: instruction.taxed === true ? TAX_CAUSE : currentCause(steps, ruleCause("rr.replacement-effects")) });
   const placed = arriving > 0 ? updateCard(state, card.id, { resources: card.resources + arriving }) : state;
   return sideB(card) ? placed : citeCheck(placed, "306193:A:2");

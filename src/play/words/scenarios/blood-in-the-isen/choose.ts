@@ -4,10 +4,10 @@
 import type { Instruction } from "../../../../catalog/boundary.ts";
 import { eliminationLevel } from "../../../../rules/core/eliminate.ts";
 import type { ScenarioState } from "../../../../rules/core/state.ts";
-import { flagged, heldLeast, livingSeats } from "../../../../rules/core/state.ts";
+import { flagged, livingSeats } from "../../../../rules/core/state.ts";
 import type { ReduceContext } from "../../../../rules/engine/reduce.ts";
 import { controlledCost } from "../../../../rules/families/eorl/isen/amount.ts";
-import { fordsOf } from "../../../../rules/families/eorl/isen/fords.ts";
+import { fordsArriving, fordsOf } from "../../../../rules/families/eorl/isen/fords.ts";
 import { seatSays } from "../../seat.ts";
 
 type Choose = Extract<Instruction, { verb: "Choose" }>;
@@ -48,7 +48,10 @@ export function isenChooseNote(choose: Choose, game: ScenarioState, ctx: ReduceC
   if (tax != null) {
     const atCheck = effectId === "306193:forced:1";
     const threat = atCheck ? ` The check after it: ${taxThreat(game, ctx, tax, true)}; ${taxThreat(game, ctx, tax, false)}.` : "";
-    return says.say(`${atCheck ? "End of the planning phase. " : ""}Grimrede's tax: the first player decides for every player. Each player deals 1 damage to an undamaged character they control, or ${tax === 1 ? "the token is" : "1 token is"} not placed.${threat}`);
+    const fords = fordsOf(game);
+    const same = fords != null && fordsArriving(game, fords, tax) === fordsArriving(game, fords, tax - 1);
+    const capped = same ? " The cap leaves the same tokens either way." : "";
+    return says.say(`${atCheck ? "End of the planning phase. " : ""}Grimrede's tax: the first player decides for every player. Each player deals 1 damage to an undamaged character they control, or ${tax === 1 ? "the token is" : "1 token is"} not placed.${capped}${threat}`);
   }
   const kinds = kindsStep(choose);
   if (kinds) return says.say(`${title}: choose a kind of thing you control to discard, ${kinds.taken + 1} of ${kinds.count}. The kinds must differ. All ${kinds.count} are discarded together.`);
@@ -60,19 +63,23 @@ export function isenChooseNote(choose: Choose, game: ScenarioState, ctx: ReduceC
 function taxThreat(game: ScenarioState, ctx: ReduceContext, tax: number, pay: boolean): string {
   const fords = fordsOf(game);
   if (!fords) return "";
-  const cap = heldLeast(game, "table", "fordsCap");
   const wanted = pay ? tax : tax - 1;
-  const held = fords.resources + (cap > 0 ? Math.max(0, Math.min(wanted, cap - fords.resources)) : wanted);
+  const held = fords.resources + fordsArriving(game, fords, wanted);
   const raises = livingSeats(game).map((seat) => ({ seat, raise: Math.max(0, controlledCost(game, seat, ctx) - held), threat: game.seats[seat]?.threat ?? 0 }));
   const said = raises.map(({ seat, raise }) => `${game.seatCount > 1 ? `P${seat + 1} ` : ""}${raise > 0 ? `+${raise}` : "0"}`);
   const doomed = raises.some(({ seat, raise, threat }) => raise > 0 && threat + raise >= eliminationLevel(game, seat));
-  return `with ${tokens(wanted)} placed, threat ${said.join(", ")}${doomed ? " (a player is eliminated)" : ""}`;
+  return `with ${tokens(fordsArriving(game, fords, wanted))} placed, threat ${said.join(", ")}${doomed ? " (a player is eliminated)" : ""}`;
 }
 
 /** The row of one answer of these questions, or null for any other. */
-export function isenBranchWords(choose: Choose, optionId: string): string | null {
+export function isenBranchWords(choose: Choose, optionId: string, game: ScenarioState): string | null {
   const tax = taxAmount(choose);
-  if (tax != null) return optionId === "pay" ? `Deal 1 damage each: ${tokens(tax)}` : `No damage: ${tokens(tax - 1)}`;
+  if (tax != null) {
+    // The cap can make both answers place the same tokens; the rows then show the same count, so the damage is the only difference.
+    const fords = fordsOf(game);
+    const stay = (wanted: number): number => (fords ? fordsArriving(game, fords, wanted) : wanted);
+    return optionId === "pay" ? `Deal 1 damage each: ${tokens(stay(tax))}` : `No damage: ${tokens(stay(tax - 1))}`;
+  }
   if (kindsStep(choose)) return KIND_ROWS[optionId] ?? null;
   if (isDiscardAny(choose)) return optionId === "stop" ? "Stop: discard no more characters" : "Discard a character you control";
   const cards = /^discard (\d)$/.exec(optionId)?.[1];
