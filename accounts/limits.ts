@@ -8,7 +8,7 @@ const DAY = 24 * HOUR;
 export const MAX_SAVE_BYTES = 32 * 1024 * 1024;
 /** How long the file a replacement displaced stays readable at `GET /save/previous`. */
 export const SAFETY_COPY_MS = 7 * DAY;
-/** How long a sign-in may take from `GET /sign-in` to the callback. */
+/** How long a sign-in may take from `GET /sign-in` to the callback. The state is a sealed value that expires (store-pending.ts), so no row waits for it. */
 export const STATE_MS = 10 * MINUTE;
 /** How long the app has to collect the result of a callback with `POST /session`. */
 export const GRANT_MS = 5 * MINUTE;
@@ -33,6 +33,3 @@ export const RATES = {
   join: { max: 10, windowMs: HOUR },
 } as const satisfies Record<string, Rate>;
 export type RateKind = keyof typeof RATES;
-
-/** The most sign-ins that may be waiting at once. Without an account there is nothing to count them against, and no address is kept, so a flood is held by the table's size. */
-export const MAX_PENDING_SIGN_INS = 5000;

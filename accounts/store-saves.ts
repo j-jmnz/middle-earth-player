@@ -3,6 +3,7 @@
 import type { D1Db, Env } from "./env.ts";
 import { randomId } from "./encode.ts";
 import { SAFETY_COPY_MS } from "./limits.ts";
+import { accountExists } from "./store-accounts.ts";
 
 /** What the server knows about a save, as `GET /save` answers it. */
 export interface SaveFacts {
@@ -84,42 +85,58 @@ export async function readFile(env: Env, accountId: string, which: "current" | "
   return { bytes: await object.arrayBuffer(), revision, changedAt: facts.changedAt, client: facts.client, appVersion: facts.appVersion };
 }
 
-export type PutResult = { ok: true; save: SaveFacts } | { ok: false; current: SaveFacts | null };
+/** `gone`: the account was deleted while the upload ran (the file is removed, nothing is kept). */
+export type PutResult = { ok: true; save: SaveFacts } | { ok: false; current: SaveFacts | null; gone?: true };
 
 /**
  * Stores `bytes` as the account's online save. `base` is the revision the device last synced with (null when it never did): the save is refused with the current facts when the
- * online save is at another revision, unless `replace` says the player chose to replace it. An account with no online save takes any upload.
+ * online save is at another revision, unless `replace` says the player chose to replace it. An account with no online save takes any upload. The file is written first and the row moved
+ * to it after; a file whose row did not follow (another upload won, the account was deleted meanwhile, the write failed) is deleted again, so no file outlives its account.
  */
-export async function putSave(env: Env, accountId: string, bytes: ArrayBuffer, meta: UploadMeta, base: string | null, replace: boolean, now: number): Promise<PutResult> {
+export async function putSave(env: Env, accountId: string, bytes: ArrayBuffer | Uint8Array, meta: UploadMeta, base: string | null, replace: boolean, now: number): Promise<PutResult> {
   const db = env.DB;
+  if (!(await accountExists(db, accountId))) return { ok: false, current: null, gone: true };
   const old = await rowOf(db, accountId);
   if (old && !replace && base !== old.revision) return { ok: false, current: factsOf(old, now) };
   const revision = randomId(16);
-  await env.SAVES.put(fileKey(accountId, revision), bytes);
+  const key = fileKey(accountId, revision);
+  await env.SAVES.put(key, bytes);
   const next = [revision, meta.changedAt, bytes.byteLength, meta.client, meta.appVersion, now] as const;
-  const written = old
-    ? await db
-        .prepare(
-          `UPDATE saves SET revision = ?, changed_at = ?, size = ?, client = ?, app_version = ?, uploaded_at = ?,
-             prev_revision = ?, prev_changed_at = ?, prev_size = ?, prev_client = ?, prev_app_version = ?, prev_uploaded_at = ?, prev_expires_at = ?
-           WHERE account_id = ? AND revision = ?`,
-        )
-        .bind(...next, old.revision, old.changed_at, old.size, old.client, old.app_version, old.uploaded_at, now + SAFETY_COPY_MS, accountId, old.revision)
-        .run()
-    : await db
-        .prepare("INSERT INTO saves (revision, changed_at, size, client, app_version, uploaded_at, account_id) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (account_id) DO NOTHING")
-        .bind(...next, accountId)
-        .run();
+  let written: { meta: { changes: number } };
+  try {
+    written = old
+      ? await db
+          .prepare(
+            `UPDATE saves SET revision = ?, changed_at = ?, size = ?, client = ?, app_version = ?, uploaded_at = ?,
+               prev_revision = ?, prev_changed_at = ?, prev_size = ?, prev_client = ?, prev_app_version = ?, prev_uploaded_at = ?, prev_expires_at = ?
+             WHERE account_id = ? AND revision = ?`,
+          )
+          .bind(...next, old.revision, old.changed_at, old.size, old.client, old.app_version, old.uploaded_at, now + SAFETY_COPY_MS, accountId, old.revision)
+          .run()
+      : await db
+          .prepare("INSERT INTO saves (revision, changed_at, size, client, app_version, uploaded_at, account_id) SELECT ?, ?, ?, ?, ?, ?, id FROM accounts WHERE id = ? ON CONFLICT (account_id) DO NOTHING")
+          .bind(...next, accountId)
+          .run();
+  } catch (error) {
+    // The write failed (an account deleted since the check breaks the row's foreign key): the file is nobody's.
+    await env.SAVES.delete(key);
+    throw error;
+  }
   if (written.meta.changes === 0) {
-    // Another upload moved the row first: this file was never the save.
-    await env.SAVES.delete(fileKey(accountId, revision));
+    // Another upload moved the row first, or the account was deleted: this file was never the save.
+    await env.SAVES.delete(key);
+    if (!(await accountExists(db, accountId))) return { ok: false, current: null, gone: true };
     const current = await rowOf(db, accountId);
     return { ok: false, current: current ? factsOf(current, now) : null };
   }
   // The file two replacements back is no longer anyone's safety copy.
   if (old?.prev_revision) await env.SAVES.delete(fileKey(accountId, old.prev_revision));
   const saved = await rowOf(db, accountId);
-  if (!saved) throw new Error("the save row is gone after a write");
+  if (!saved) {
+    // The account was deleted between the write and this read: its files were listed before this one existed.
+    await env.SAVES.delete(key);
+    return { ok: false, current: null, gone: true };
+  }
   return { ok: true, save: factsOf(saved, now) };
 }
 

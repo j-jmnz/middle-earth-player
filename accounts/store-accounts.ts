@@ -84,10 +84,11 @@ export function accountRows(db: D1Db, accountId: string): D1Statement[] {
   return [
     db.prepare("DELETE FROM sessions WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM links WHERE account_id = ?").bind(accountId),
-    db.prepare("DELETE FROM states WHERE link_account_id = ?").bind(accountId),
     db.prepare("DELETE FROM rates WHERE key LIKE ? ESCAPE '\\'").bind(`${accountId.replace(/[\\%_]/g, "\\$&")}:%`),
     db.prepare("DELETE FROM grants WHERE account_id = ? OR other_account_id = ?").bind(accountId, accountId),
     db.prepare("DELETE FROM joins WHERE into_account_id = ? OR from_account_id = ?").bind(accountId, accountId),
+    // A sign-in of one of its identities that nobody collected yet names the identity, not the account.
+    db.prepare("DELETE FROM grants WHERE EXISTS (SELECT 1 FROM identities WHERE identities.account_id = ? AND identities.provider = grants.provider AND identities.provider_id = grants.provider_id)").bind(accountId),
     db.prepare("DELETE FROM identities WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM saves WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM accounts WHERE id = ?").bind(accountId),

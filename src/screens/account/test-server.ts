@@ -3,8 +3,7 @@
 import { vi } from "vitest";
 
 import worker from "../../../accounts/worker";
-import { HOST, makeKit, send, stubProviders, type Kit } from "../../../accounts/test-kit";
-import { claimFromAddress } from "./claim";
+import { finishBrowsing, HOST, makeKit, send, stubProviders, type Kit } from "../../../accounts/test-kit";
 import { ACCOUNT_HOST } from "./host";
 import type { AccountFetch } from "./io";
 import { testIo, type TestIo } from "./test-io";
@@ -43,10 +42,8 @@ export async function browser(server: Server, opened: string, code: string): Pro
   const route = opened.slice(ACCOUNT_HOST.length);
   const start = await send(server.kit.env, "GET", route);
   const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
-  const back = await send(server.kit.env, "GET", `/callback/${new URL(opened).pathname.split("/").pop()}?state=${state}&code=${code}`);
-  const location = back.headers.get("location");
-  if (location) return claimFromAddress(location) ?? "";
-  return /class="code">([A-Z0-9 ]+)</.exec(back.text)?.[1] ?? "";
+  const callback = await send(server.kit.env, "GET", `/callback/${new URL(opened).pathname.split("/").pop()}?state=${state}&code=${code}`);
+  return (await finishBrowsing(server.kit.env, callback)).claim;
 }
 
 export const kinds: ReturnKind[] = ["web", "app", "poll"];

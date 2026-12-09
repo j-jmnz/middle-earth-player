@@ -1,7 +1,7 @@
 // The calls (api.ts) over a fetch the test gives: what is sent, what is read, and every way a call refuses.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { collectGrant, downloadOnline, endOnServer, FILE_TIMEOUT_MS, JSON_TIMEOUT_MS, makeLink, putOnline, readOnline, whoAmI } from "./api";
+import { collectGrant, downloadOnline, endOnServer, FILE_MAX_BYTES, FILE_TIMEOUT_MS, JSON_MAX_BYTES, JSON_TIMEOUT_MS, makeLink, putOnline, readOnline, whoAmI } from "./api";
 import { ACCOUNT_HOST } from "./host";
 import { NOW, reply, signedInIo, testIo } from "./test-io";
 
@@ -150,5 +150,42 @@ describe("a 401", () => {
 describe("the clock", () => {
   it("is the io's", () => {
     expect(testIo().now()).toBe(NOW);
+  });
+});
+
+describe("the answer's body", () => {
+  // A response whose headers arrive and whose body never ends, as a broken server's does.
+  const stalled = (): Response => ({ status: 200, headers: new Headers(), json: () => new Promise(() => undefined), arrayBuffer: () => new Promise(() => undefined) }) as unknown as Response;
+
+  it("is dropped at the time limit, so the call answers `timeout` and nothing waits for ever", async () => {
+    vi.useFakeTimers();
+    const io = await signedInIo({ fetch: async () => stalled() });
+    const pending = readOnline(io);
+    await vi.advanceTimersByTimeAsync(JSON_TIMEOUT_MS + 1);
+    expect(await pending).toEqual({ ok: false, refusal: { reason: "timeout" } });
+  });
+
+  it("is not read when its declared length is over the limit, and is dropped when it turns out longer", async () => {
+    const declared = await signedInIo({ fetch: async () => reply(200, { save: null }, { "content-length": String(JSON_MAX_BYTES + 1) }) });
+    expect(await readOnline(declared)).toEqual({ ok: false, refusal: { reason: "bad_answer" } });
+    const long = await signedInIo({ fetch: async () => reply(200, { save: null, padding: "x".repeat(JSON_MAX_BYTES) }) });
+    expect(await readOnline(long)).toEqual({ ok: false, refusal: { reason: "bad_answer" } });
+    const file = await signedInIo({ fetch: async () => reply(200, new Uint8Array(4), { "x-revision": "r", "x-changed-at": "1", "content-length": String(FILE_MAX_BYTES + 1) }) });
+    expect(await downloadOnline(file)).toEqual({ ok: false, refusal: { reason: "bad_answer" } });
+  });
+});
+
+describe("a link grant", () => {
+  it("sends the stored token with the claim, so the server can tell the session that asked for the link, and a 401 to it ends nothing", async () => {
+    const headers: unknown[] = [];
+    const io = await signedInIo({
+      fetch: async (_url, init) => {
+        headers.push(init.headers);
+        return reply(401, { error: "unauthorized" });
+      },
+    });
+    expect((await collectGrant(io, "v".repeat(43), "CLAIM")).ok).toBe(false);
+    expect(headers).toEqual([{ "content-type": "application/json", authorization: "Bearer tok" }]);
+    expect((await io.tokens.read()).token).toBe("tok");
   });
 });
