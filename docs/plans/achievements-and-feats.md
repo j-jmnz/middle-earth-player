@@ -217,6 +217,7 @@ Not built.
 - **The write**: when a run is written, the judge runs on the runs and adds the new rows in the same deferred work as the run record, flushed as that work is (`.claude/rules/code-standards.md`, Saving). Deleting a run on Undo deletes the rows that name it.
 - **A restore merges and never removes**: `restoreBackup` keeps the union of the device's rows and the file's rows, with the earlier date for a feat in both.
 - **The first award**: the first launch with this build runs the judge over the runs and logs already on the device. Those feats are told once, as one line that names the Feats screen, with no count and not one notice each.
+- **What an earlier game can earn**: a finished game keeps its run and not its moves (`src/campaign/session.ts`, `src/campaign/standalone.ts`), so the first award gives each feat that reads only the run or the campaign log: the result, the scenario, the heroes, the rounds, the threats and the score. A feat that reads a play fact, a deck or the difficulty starts from the first game after this build. A game that is open at the update still has its moves, and its replay gives the play facts.
 - **Tuning**: a script in the scratchpad runs the judge over the golden games and a real save and prints the share of wins that earn each feat. The numbers of The first set of feats are set from it, and the result is in the commit body.
 - **Exit**: migration, restore and Undo tests; `PRIVACY.md` says that feats are stored on the device and are part of a backup.
 
