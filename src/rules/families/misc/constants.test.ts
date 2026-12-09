@@ -8,6 +8,7 @@ import { RECORDS } from "../../../effects/authored/families/misc.ts";
 import { hasTrait, holds } from "../../interpret/conditions.ts";
 
 import { countMatching } from "../../interpret/pick.ts";
+import { attachBlocked } from "../../interpret/restrictions.ts";
 import { enforceRestricted, playCost } from "../../player/attach.ts";
 import { syncConstants } from "../../interpret/constants.ts";
 import { modifiedStat } from "../../core/keywords.ts";
@@ -176,6 +177,20 @@ describe("Restricted attachments", () => {
     const other = table.heroes[1] ?? "";
     state = sync(attachTo(attachTo(attachTo(snowmane.state, one.id, other), two.id, other), snowmane.id, other));
     expect(enforceRestricted(state, other, ctx, []).stack.length).toBeGreaterThan(state.stack.length);
+  });
+
+  // A character that "cannot have restricted attachments" (Gwaihir 08059:A:1) cannot take Raiment of War, which counts as 2 by its text
+  // (12034:A:1), nor Wild Stallion when that character is an ally (19033:A:2); a plain attachment still goes on.
+  it("cannot have restricted attachments bars Raiment of War and Wild Stallion on an ally (12034:A:1, 19033:A:2)", () => {
+    const table = seat();
+    const hero = table.heroes[0] ?? "";
+    const ally = put(table.state, "01061", "play");
+    const barred = (state: ScenarioState, id: string): ScenarioState => ({ ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId: id, stat: "cannotHaveRestricted", amount: 1, until: "endOfGame" }] });
+    const state = barred(barred(ally.state, hero), ally.id);
+    expect(attachBlocked(state, ctx, hero, "12034")).toBe(true);
+    expect(attachBlocked(state, ctx, ally.id, "19033")).toBe(true);
+    expect(attachBlocked(ally.state, ctx, ally.id, "19033")).toBe(false);
+    expect(attachBlocked(state, ctx, hero, "19002")).toBe(false);
   });
 });
 

@@ -7,7 +7,7 @@ import { traitsOf } from "../misc/traits.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { PickContext } from "../../interpret/pick.ts";
 import { printedOf } from "../../core/printed.ts";
-import { restrictedAttachments } from "../../interpret/restrictions.ts";
+import { restrictedLoad } from "../../interpret/restrictions.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { currentSideQuest } from "../wilderland/night-quest.ts";
 
@@ -40,7 +40,7 @@ export function sidequestsPickMatches(state: ScenarioState, id: string, spec: Pi
     if (!instance || !compared || other === id) return false;
     if (printedOf(ctx.cards, instance.code).name !== printedOf(ctx.cards, compared.code).name) return false;
   }
-  if (spec.restrictedAttachments != null && restrictedAttachments(state, id, ctx).length < spec.restrictedAttachments) return false;
+  if (spec.restrictedAttachments != null && restrictedLoad(state, id, ctx) < spec.restrictedAttachments) return false;
   if (spec.committedTo) {
     const instance = state.cards[id];
     if (!instance?.committed) return false;

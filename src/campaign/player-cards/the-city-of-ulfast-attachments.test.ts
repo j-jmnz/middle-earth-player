@@ -37,6 +37,7 @@ const SPEARMAN = "01029";
 const PLATE = "01040";
 const HENAMARTH = "01060";
 const ERESTOR = "10084";
+const RAIMENT = "12034";
 const WALL = "wall";
 const PAL = "pal";
 const PLAIN = "plain";
@@ -50,7 +51,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const codes = [LONGBOW, AXE, COURAGE, HORN, ONE_RING, BARAHIR, MERRY_ALLY, MERRY_HERO, ARAGORN, LEGOLAS, EOWYN, BERAVOR, SNOWBOURN, SPEARMAN, PLATE, HENAMARTH, ERESTOR];
+  const codes = [LONGBOW, AXE, COURAGE, HORN, ONE_RING, BARAHIR, MERRY_ALLY, MERRY_HERO, ARAGORN, LEGOLAS, EOWYN, BERAVOR, SNOWBOURN, SPEARMAN, PLATE, HENAMARTH, ERESTOR, RAIMENT];
   const cards = new Map([...starter.cards, ...(await loadPrinted(codes))]);
   cards.set(WALL, definePrinted({ code: WALL, name: "Wall", type: "enemy", threat: 1, engagementCost: 40, attack: 1, defense: 9, health: 20 }));
   for (const code of [ONE, TWO, THREE]) cards.set(code, definePrinted({ code, name: code, type: "event", sphere: "lore", cost: 0 }));
@@ -152,6 +153,17 @@ describe("War Axe (22032:A:1, A:3)", () => {
     run = play(run, tab, idsOf(tab, PLATE), legolas);
     expect(run.state.cards[idsOf(tab, PLATE)]?.host).toBe(legolas);
     expect(stat(run.state, tab, legolas, "attack")).toBe(3 + 2);
+  });
+
+  // Raiment of War "counts as 2 Restricted attachments" (12034:A:1), so the Axe counts it twice: Legolas (Attack 3, a Warrior) gets +1 from
+  // the Axe, +2 from the Raiment, and +1 from the Raiment's own text (agent recommendation, docs/brief.md, Player card readings).
+  it("War Axe: Raiment of War counts as 2 restricted attachments (22032:A:3, 12034:A:1)", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: LEGOLAS, seat: 0 }], hand: [{ code: AXE, seat: 0 }, { code: RAIMENT, seat: 0 }] });
+    const legolas = idsOf(tab, LEGOLAS);
+    let run = play(begin(tab.state), tab, idsOf(tab, AXE), legolas);
+    run = play(run, tab, idsOf(tab, RAIMENT), legolas);
+    expect(run.state.cards[idsOf(tab, RAIMENT)]?.host).toBe(legolas);
+    expect(stat(run.state, tab, legolas, "attack")).toBe(3 + 1 + 2 + 1);
   });
 });
 
