@@ -74,7 +74,7 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
     - each player discards 1 random card(s) from hand
 
 304114:A:2 (front): Travel Action: If this card is in the victory display, a player at a Stream cave may remove this card from the game to move to an adjacent cave.
-  304114:action:1: Action (used from the victory display)
+  304114:action:1: Action (any player may use it; used from the victory display)
     only if all of: (it is the Travel phase) and (the acting player's token is on a cave with the trait Stream) and (a cave is next to the acting player's cave and the Horn does not bar moves)
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
@@ -456,7 +456,7 @@ Scenario piles that place cards with no record (quest: 304142 Search the Caves; 
   304139:forced:1: Forced when this enemy attacks, before the defender is declared (heard about enemy (any player controls))
     only if all of: (the acting player's token is on this cave (or on the cave this card is attached to)) and (the enemy that attacks is engaged with the defending player, or is considered engaged with each player)
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy is dealt an additional shadow card, which resolves beside the one it has
+    - the attacking enemy is dealt a shadow card
 
 304139:A:2 (front): Travel Action: Engage the topmost enemy in the encounter discard pile to search this cave.
   304139:action:1: Action

@@ -154,7 +154,8 @@ export function modifyStat(
       const id = refCard(state, instruction.target, frameScope(state, focus.seat, sourceId));
       // A card out of play takes no modifier from a card ability (rr.in-play-and-out-of-play): the dead character an event is about
       // does not carry "cannot ready" into the round when its card is put into play again.
-      targets = id && inPlay(state.cards[id]?.zone ?? "removed") ? [id] : [];
+      // A shadow card Helm Hammerhand cancels is face down on him, not in play (304112:B:2).
+      targets = id && (inPlay(state.cards[id]?.zone ?? "removed") || (instruction.stat === "shadowCanceled" && state.cards[id]?.zone === "shadow")) ? [id] : [];
       break;
     }
     // A number every living seat holds, one holder each ("reduce each player's threat elimination level by 2", 903303:A:1): the seat holders are read where the number is.

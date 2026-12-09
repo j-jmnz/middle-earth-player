@@ -61,7 +61,7 @@ export const CAVE_RECORDS: readonly Effect[] = [
     ],
   },
   // Guarded Hall: enemies engaged with a player at the cave are dealt an additional shadow card when they attack; the Travel Action engages the topmost enemy of the encounter discard pile.
-  { id: "304139:forced:1", cardCode: "304139", lines: ["304139:A:1"], timing: "forced", trigger: "attacks", subject: { type: "enemy", control: "any" }, condition: { kind: "all", conditions: [{ kind: "cave", where: "atSource" }, { kind: "cave", where: "attackerEngaged" }] }, instructions: [{ verb: "DealShadow", additional: true }] },
+  { id: "304139:forced:1", cardCode: "304139", lines: ["304139:A:1"], timing: "forced", trigger: "attacks", subject: { type: "enemy", control: "any" }, condition: { kind: "all", conditions: [{ kind: "cave", where: "atSource" }, { kind: "cave", where: "attackerEngaged" }] }, instructions: [{ verb: "DealShadowTo", target: "attacker" }] },
   travel("304139", "2", [{ verb: "EngageDiscardedAndAttack", noAttack: true }], [{ kind: "encounterHas", piles: "discard", cardType: "enemy" }]),
   // Stairwell: attachments are discarded until no character has more than 2; the Travel Action discards 1 attachment from each character with one.
   forced("304140", "1", [{ verb: "DiscardAttachmentsUntil", max: 2 }]),
