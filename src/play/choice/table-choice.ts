@@ -319,7 +319,7 @@ export function dockFor(
         primary = { label: sheet.primary.label, action: { kind: "intent", intent: sheet.primary.intent }, arm: !sheet.selectionMade || sheet.caution != null, armed, testID: "sheet-primary", ...(sheet.caution == null ? { plain: true as const } : {}) };
       } else if (sheet.options.length > 0) {
         const item = sheet.options.find((option) => option.id === choice.ids[0]) ?? null;
-        const label = (item && "confirm" in item ? item.confirm : undefined) ?? sheet.confirm ?? verbOf(sheet.verb);
+        const label = item?.confirm ?? sheet.confirm ?? verbOf(sheet.verb);
         const action: DockAction = !item ? { kind: "clear" } : "intent" in item ? { kind: "intent", intent: item.intent } : { kind: "open", sheet: item.next };
         // A pick whose result the player may not expect (the game lost, resources spent for nothing) asks twice.
         const caution = action.kind === "intent" ? (item?.caution ?? sheet.caution) : undefined;

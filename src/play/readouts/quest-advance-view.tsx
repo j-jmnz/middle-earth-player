@@ -48,11 +48,11 @@ const EARLIER_HINT = "Shows the stages before this one, side A and side B";
 
 // A screen this many points tall or less, at Medium, is short for the question's column.
 const SHORT = 440;
-// How far the header stays from the right edge, clear of the table menu button (about 60 from the edge, 16 of it the column's padding).
 // The Caves Map beside the question: its width least and most, and the least width of the column of words beside it, at Medium.
 const MAP_MIN = 280;
 const MAP_MAX = 460;
 const MAP_TEXT = 250;
+// How far the header stays from the right edge, clear of the table menu button (about 60 from the edge, 16 of it the column's padding).
 const MENU_CLEAR = MENU_BUTTON + 2 * BAR_PAD - 16;
 
 export function QuestAdvanceView({

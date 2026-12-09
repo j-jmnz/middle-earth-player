@@ -16,7 +16,6 @@ describe("the Caves Map's pick", () => {
     expect([...pick.pairs.keys()]).toEqual(["a", "b", "c"]);
     expect(pick.pairs.get("b")?.get("a")).toBe("swap:a:b");
     expect(pick.pairs.get("b")?.get("c")).toBe("swap:b:c");
-    expect(pick.pass).toBe("pass");
   });
 
   it("offers nothing for a question that is not about caves", () => {

@@ -3,7 +3,7 @@
 // nothing here adds or removes one, and the answer a tap sends is the option's own id. Pure, so a test reads it.
 
 /** The tiles a question offers: `cave`, a tile for an option; `pair`, a tile for each cave in a swap, with the option for each two caves next to each other and the option that passes. */
-export type CavesPick = { kind: "cave"; options: ReadonlyMap<string, string> } | { kind: "pair"; pairs: ReadonlyMap<string, ReadonlyMap<string, string>>; pass: string | null };
+export type CavesPick = { kind: "cave"; options: ReadonlyMap<string, string> } | { kind: "pair"; pairs: ReadonlyMap<string, ReadonlyMap<string, string>> };
 
 /** The option ids of a pick sheet against the cave ids of the map, or null when the question offers no cave (a discard, a player to attack). */
 export function cavesPick(optionIds: readonly string[], cells: readonly string[]): CavesPick | null {
@@ -18,7 +18,7 @@ export function cavesPick(optionIds: readonly string[], cells: readonly string[]
       pairs.set(first, new Map([...(pairs.get(first) ?? []), [second, id]]));
       pairs.set(second, new Map([...(pairs.get(second) ?? []), [first, id]]));
     }
-    return { kind: "pair", pairs, pass: optionIds.find((id) => id === "pass") ?? null };
+    return { kind: "pair", pairs };
   }
   const options = new Map(optionIds.filter((id) => known.has(id)).map((id) => [id, id] as const));
   return options.size > 0 ? { kind: "cave", options } : null;
