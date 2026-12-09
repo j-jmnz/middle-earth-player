@@ -259,7 +259,9 @@ export type Dock = {
 // Whether the caution of a multi sheet applies to the characters picked: always, unless the sheet ties it to the damage the attackers deal (`cautionOver`).
 function dealsDamage(sheet: Extract<Sheet, { kind: "multi" }>, ids: readonly string[]): boolean {
   const over = sheet.cautionOver;
-  return over == null || ids.reduce((sum, id) => sum + (over.strengths[id] ?? 0), 0) > over.defense;
+  // An attacker that ignores Defense only while it attacks alone (Mirkwood Runner) counts for one picked; the enemy's own uncounted Defense is in every row.
+  const defense = ids.length === 1 && over?.uncounted.includes(ids[0] ?? "") ? 0 : (over?.defense ?? 0);
+  return over == null || ids.reduce((sum, id) => sum + (over.strengths[id] ?? 0), 0) > defense;
 }
 
 // The name in a tile's label, without the numbers a tile adds.

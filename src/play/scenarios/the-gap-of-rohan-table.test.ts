@@ -172,8 +172,8 @@ describe("the previews (303084:A:2, 303085:A:2, 303088:A:1)", () => {
 });
 
 describe("the Attack on the Escort (303085:A:2, 303100:B:2)", () => {
-  const sheetOfEscort = (layout: Layout) => {
-    const t = at({ stage: STAGE_4, phase: "PlayerAttacks", staging: [{ code: GALMOD, resources: 4 }, ESCORT, ...(layout.staging ?? [])], ...layout, ...(layout.staging ? { staging: [{ code: GALMOD, resources: 4 }, ESCORT, ...layout.staging] } : {}) });
+  const sheetOfEscort = (layout: Layout, extra: readonly string[] = []) => {
+    const t = tableFromLayout(ID, { stage: STAGE_4, phase: "PlayerAttacks", staging: [{ code: GALMOD, resources: 4 }, ESCORT, ...(layout.staging ?? [])], ...layout, ...(layout.staging ? { staging: [{ code: GALMOD, resources: 4 }, ESCORT, ...layout.staging] } : {}) }, { extra });
     const state = start(t.state).state;
     const sheet = sheetFor(state, t.ctx, legalIntents(state, t.ctx), names(t, state));
     const row = sheet?.kind === "pick" ? sheet.options.find((one) => one.id === idOf(state, ESCORT)) : undefined;
@@ -209,6 +209,19 @@ describe("the Attack on the Escort (303085:A:2, 303100:B:2)", () => {
     expect(primary(total - 1)).toMatchObject({ arm: true, armed: "Tap again: the damage goes to the Snowbank as progress" });
     expect(primary(total)?.arm).toBe(false);
     expect(sheet.cautionOver.defense).toBe(modifiedStat(state, state.cards[idOf(state, ESCORT)]!, "defense", t.ctx.cards));
+  });
+
+  // An attacker that ignores Defense (Mirkwood Runner alone, 02123:A:1): the Escort's Defense counts 0, so its whole Attack is progress and the Attack arms (countsDefense, the readout's own rule).
+  it("arms the Attack for an attacker that ignores the Escort's Defense (the preview the readout also reads)", () => {
+    const { t, state, sheet } = sheetOfEscort({ progress: 6, staging: [SNOWBANK], play: ["02123"] }, ["02123"]);
+    if (!sheet?.cautionOver) throw new Error("no cautionOver");
+    const runner = idOf(state, "02123");
+    const strength = sheet.cautionOver.strengths[runner] ?? 0;
+    expect(strength).toBeGreaterThan(0);
+    expect(sheet.cautionOver.uncounted).toContain(runner);
+    const primary = (ids: readonly string[]) => dockFor(sheet, { key: sheet.key, ids, shares: [] }, { game: state, ctx: t.ctx, legal: legalIntents(state, t.ctx), names: names(t, state) }, { overlay: false, passLegal: false, surface: "table" }).primary;
+    expect(sheet.cautionOver.defense).toBeGreaterThanOrEqual(strength);
+    expect(primary([runner])).toMatchObject({ arm: true, armed: "Tap again: the damage goes to the Snowbank as progress" });
   });
 
   it("reads the attack readout as the Snowbanks' progress when the attack exceeds Defense, not damage to the Escort", () => {

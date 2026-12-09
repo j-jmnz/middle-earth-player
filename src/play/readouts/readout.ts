@@ -7,7 +7,7 @@
 // Every number is read with the engine's own functions on the current state; the picks only say whose numbers to add.
 import { attackStrength } from "../../rules/combat/combat.ts";
 import { hasSpectral } from "../../rules/families/attack/spectral.ts";
-import { countsDefense } from "../../rules/families/attack/strike.ts";
+import { countsDefenseIfDeclared } from "../../rules/families/attack/preview.ts";
 import { DEFENDERS_FRAME, declaredDefenders, pooledDefense, standingDefenders } from "../../rules/families/defense/defenders.ts";
 import { hidePassed, hideWillpower } from "../../rules/quest/hide.ts";
 import { placedLimit } from "../../rules/families/uncharted/limit.ts";
@@ -180,7 +180,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const attackers = strike?.attackerIds ?? choice?.ids ?? [];
     const total = attackStrength(game, attackers, enemyId, ctx.cards);
     // An enemy that does not count its Defense against this attack (an attacker's ignoresDefense, the enemy's defenseUncounted) shows 0.
-    const defense = countsDefense(game, enemyId, attackers) ? modifiedStat(game, enemy, "defense", ctx.cards) : 0;
+    const defense = countsDefenseIfDeclared(game, enemyId, attackers, ctx) ? modifiedStat(game, enemy, "defense", ctx.cards) : 0;
     // Whether the attack destroys the enemy (toughness and indestructible are the engine's), or how far short it falls.
     const outcome = attackers.length > 0 && !strike ? damageOutcome(game, ctx, enemyId, Math.max(0, total - defense)) : null;
     const after = outcome ? (outcome.destroyed ? `; ${cardName(enemyId)} is destroyed` : outcome.spare != null ? `; ${outcome.spare} more damage destroys it` : "") : "";

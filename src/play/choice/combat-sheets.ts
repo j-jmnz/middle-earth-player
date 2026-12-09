@@ -6,6 +6,7 @@
 // asks twice.
 import { defenseAsDefender, modifiedStat } from "../../rules/core/keywords.ts";
 import { attackStrength } from "../../rules/combat/combat.ts";
+import { countsDefenseIfDeclared } from "../../rules/families/attack/preview.ts";
 import { attackStatOf } from "../../rules/families/pelargir/stage-attack.ts";
 import { legalTargets, type LegalIntent, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
 
@@ -88,7 +89,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
   const escort = morgahk ? null : escortAttackWarning(game, ctx, enemyId);
   const caution = morgahk ?? escort;
   // The Escort's warning is about damage: it arms while the attackers picked exceed its Defense (the engine's attackStrength).
-  const over = escort ? { defense, strengths: Object.fromEntries(characters.map((id) => [id, attackStrength(game, [id], enemyId, ctx.cards)])) } : null;
+  const over = escort ? { defense: countsDefenseIfDeclared(game, enemyId, [], ctx) ? defense : 0, strengths: Object.fromEntries(characters.map((id) => [id, attackStrength(game, [id], enemyId, ctx.cards)])), uncounted: characters.filter((id) => !countsDefenseIfDeclared(game, enemyId, [id], ctx)) } : null;
   return {
     kind: "multi",
     key: `attackers:${enemyId}`,
