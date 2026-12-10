@@ -18,9 +18,10 @@ export const TIER_SECTIONS: Readonly<Record<Tier, string>> = {
   mithril: "The last one",
 };
 
+const NOT_EARNED_WORD = "Not earned";
 export const SHOW_OPTIONS = ["all", "earned", "ahead"] as const;
 export type ShowOption = (typeof SHOW_OPTIONS)[number];
-export const SHOW_WORDS: Readonly<Record<ShowOption, string>> = { all: "All", earned: "Earned", ahead: "Ahead" };
+export const SHOW_WORDS: Readonly<Record<ShowOption, string>> = { all: "All", earned: "Earned", ahead: NOT_EARNED_WORD };
 
 /** The Kind chips: every kind, then each tier. */
 export const KIND_OPTIONS = ["every", "stone", "silver", "gold", "nightmare", "slayer", "kindred", "mithril"] as const;

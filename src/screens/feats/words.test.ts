@@ -6,6 +6,8 @@ import { FEAT_BY_ID, FEATS, TIERS } from "../../campaign/feats/catalogue";
 import { runOf } from "../../../test/harness/feats/runs";
 import {
   aheadLine,
+  NOT_EARNED,
+  SHOW_WORDS,
   aheadRows,
   cellLabel,
   dayWords,
@@ -122,5 +124,10 @@ describe("the sheet's rows", () => {
   it("names the feat, its tier and its state in the title a screen reader reads", () => {
     expect(sheetTitleLabel(feat("the-three-hunters"), true)).toBe("The Three Hunters. Silver feat, earned");
     expect(sheetTitleLabel(feat("captain-of-the-west"), false)).toBe("Captain of the West. Gold feat, not earned");
+  });
+
+  it("names the three Show choices with the words the rows use", () => {
+    expect(Object.values(SHOW_WORDS)).toEqual(["All", "Earned", "Not earned"]);
+    expect(SHOW_WORDS.ahead).toBe(NOT_EARNED);
   });
 });

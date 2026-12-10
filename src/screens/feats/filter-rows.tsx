@@ -1,4 +1,4 @@
-// The two filter rows under the Feats screen's control (docs/design-system-feats.md, Feats screen, Filters): Show is a stretched Segmented (All, Earned, Ahead), Kind a row of chips that scrolls sideways inside the page's width, so no ancestor ever scrolls with it (Every kind,
+// The two filter rows under the Feats screen's control (docs/design-system-feats.md, Feats screen, Filters): Show is a stretched Segmented (All, Earned, Not earned), Kind a row of chips that scrolls sideways inside the page's width, so no ancestor ever scrolls with it (Every kind,
 // then each tier). Both are radio groups with a label. The chosen chip is scrolled into view when the screen opens with a filter set. A filter only hides sections and rows.
 import { useEffect, useRef, type ComponentRef } from "react";
 import { ScrollView, View } from "react-native";
