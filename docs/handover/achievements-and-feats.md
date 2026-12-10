@@ -31,5 +31,4 @@ Materials: Stone is weathered dark slate with a pale inlay; Silver a tarnished h
 
 - **Canvas edits.** Two canvas versions were not the first agent's (about 11:13 and 12:50 on 2026-12-09), and a publish went over each. The user has not said whether an edit of theirs was lost.
 - **The pictures are machine-made.** Say if a person should redraw them, or if any emblem should change.
-- **The words.** Achievements for the printed lists and Feats for the app's own, on one Feats screen. Say if the screen should have another name.
 - **When the account's copy is built**: `docs/phases/STATUS.md` (Standing decisions) says an account is for the online save only, and section 7 changes it.
