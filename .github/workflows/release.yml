@@ -191,7 +191,7 @@ jobs:
           ndk=$(sed -n 's/^ndkVersion = "\(.*\)"/\1/p' node_modules/react-native/gradle/libs.versions.toml)
           echo "NDK_VERSION=$ndk" >> "$GITHUB_ENV"
           nohup sh -c "yes | '$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager' --install 'ndk;$ndk' 'cmake;3.22.1' > '$RUNNER_TEMP/sdk.log' 2>&1; touch '$RUNNER_TEMP/sdk.done'" > /dev/null 2>&1 &
-          command -v ccache > /dev/null || { sudo apt-get update -q && sudo apt-get install -y -q ccache; }
+          command -v ccache > /dev/null || .github/scripts/apt-install.sh ccache
       - name: Generate the native project
         run: pnpm exec expo prebuild --platform android --no-install
       # Wrapper validation only: the Gradle home is cached below, keyed on the lockfile. The action's own cache keys on
