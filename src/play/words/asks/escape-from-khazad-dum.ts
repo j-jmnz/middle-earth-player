@@ -7,6 +7,9 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 51304:B:1 (A Wrong Turn): each player keeps one card of his hand and shuffles the rest into his deck (reading 9).
   "51304:whenRevealed:2 @0.0 Pick": { note: "A Wrong Turn: choose the card of your hand you keep. You shuffle the rest of your hand into your deck.", verb: "Keep", owned: true },
 
+  // 51308:B:1 (Last Lord of Moria): once the stage is flipped, Durin's Bane engages the first player (reading 15).
+  "51308:forced:3 @0 Pick": { note: "Last Lord of Moria: choose Durin's Bane. It engages the first player.", verb: "Engage" },
+
   // 51317:A:1 (Watchful Eyes): attached to the hero with the highest Willpower that has no Watchful Eyes.
   "51317:whenRevealed:1 @0 Pick": { note: "Watchful Eyes: choose the hero it attaches to, among those with the highest Willpower and no Watchful Eyes. At the end of the combat phase, if that hero is exhausted, you reveal 1 encounter card.", verb: "Attach" },
 
