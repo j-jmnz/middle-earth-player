@@ -1,7 +1,7 @@
 // Rules: mec112.campaign-mode-aragorn, rr.campaign-cards, rr.campaign-pool, rr.fellowship-of-heroes (data/rules/entries.json). The Two Towers' Resolution verbs (src/catalog/families/campaign.ts): a choice between named
 // options, what each answer writes, the fallen hero a boon brings back, the heroes a player drops from the Campaign Log, and the enemies recorded from under a card. Each reads the state and
 // the log's hero lists (`campaignFacts.heroLog`) and returns the Resolution log; src/rules/setup/resolution.ts opens the windows and calls these.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 import { deckRulesOf } from "../../../catalog/deck-rules.ts";
 import type { Earned, ResolutionLog } from "../../core/campaign-state.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
@@ -11,7 +11,7 @@ import { inPlay, livingSeats, type ScenarioState } from "../../core/state.ts";
 import { fallenAfter, heroesAfter } from "./hero-lists.ts";
 import { seatsThatPicked } from "./picks.ts";
 
-type Verb<V extends Instruction["verb"]> = Extract<Instruction, { verb: V }>;
+type Verb<V extends Instruction["verb"]> = InstructionOf<V>;
 
 /** The heroes a seat's Campaign Log lists now: the log's, plus the ones a boon brought back, less the ones removed in this Resolution. */
 export function loggedHeroes(state: ScenarioState, seat: number): string[] {

@@ -17,6 +17,9 @@ import { BAR_PAD, MENU_BUTTON } from "../chrome/top-bar-layout.ts";
 import { ringRoom, ringScroll } from "../../ui/focus-ring-style.ts";
 import { PreviewPicture, type PreviewCard } from "../cards/card-preview.tsx";
 import { DockButtons } from "../choice/dock/buttons.tsx";
+import { DialGridView } from "../chrome/dial-grid.tsx";
+import { useGridPick } from "../chrome/grid-pick.ts";
+import type { DialGrid } from "./dials.ts";
 import { springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { fitCard, previewSideSize, previewSize } from "../cards/preview-size.ts";
@@ -33,7 +36,8 @@ import { Segmented } from "../../ui/segmented.tsx";
 import { announce } from "../../ui/announce.ts";
 import type { Side } from "./quest-advance.ts";
 
-const SCRIM = 0.9;
+// Opaque once the screen is up: at 90% the table's dock and rows showed through the column's words.
+const SCRIM = 1;
 
 const SIDES: readonly Side[] = ["A", "B"];
 const SIDE_WORDS: Record<Side, string> = { A: "Side A", B: "Side B" };
@@ -45,6 +49,10 @@ const EARLIER_HINT = "Shows the stages before this one, side A and side B";
 
 // A screen this many points tall or less, at Medium, is short for the question's column.
 const SHORT = 440;
+// The Caves Map beside the question: its width least and most, and the least width of the column of words beside it, at Medium.
+const MAP_MIN = 280;
+const MAP_MAX = 460;
+const MAP_TEXT = 250;
 // How far the header stays from the right edge, clear of the table menu button (about 60 from the edge, 16 of it the column's padding).
 const MENU_CLEAR = MENU_BUTTON + 2 * BAR_PAD - 16;
 
@@ -56,6 +64,7 @@ export function QuestAdvanceView({
   words,
   button,
   asks,
+  grid,
   choice,
   picture,
   onRead,
@@ -75,6 +84,8 @@ export function QuestAdvanceView({
   button: { label: string; hint: string };
   // The stage's When Revealed is asking: its question stands in place of Progress.
   asks: boolean;
+  // The Caves Map when the question offers caves (The Glittering Caves' swap and progress): it stands in the stage card's place and a tap on its tiles picks (grid-pick.ts); the rows stay the way to pick for a screen reader. Null: the stage card.
+  grid: DialGrid | null;
   choice: TableChoice;
   picture: (code: string) => PictureSource | null;
   // A long press on an option shows that card large over this screen (card-preview.tsx).
@@ -103,6 +114,10 @@ export function QuestAdvanceView({
   const sheet = choice.sheet;
   const tiles = asks ? trayTiles(sheet) : [];
   const marks = new Set(choice.choice.ids);
+  const pick = useGridPick(asks ? grid : null, tiles.map((tile) => tile.id), choice.choice.ids, choice.onTile);
+  // The map stands in the stage card's place while the question offers caves; a button shows the card.
+  const [cardShown, setCardShown] = useState(false);
+  const mapMode = grid != null && pick != null && !cardShown;
   const pickedId = pickedRead(tiles, choice.choice.ids);
   const shown = (pickedId ? pickedCard(pickedId) : null) ?? card;
   const roomW = screen.width - insets.left - insets.right;
@@ -110,6 +125,8 @@ export function QuestAdvanceView({
   const size = wide ? previewSideSize(roomW, roomH, card.landscape ?? false, s) : previewSize(screen.width, roomH, card.landscape ?? false, s);
   // The picked card is fitted inside the stage's box, so the column beside it, the option just tapped and the answer never move.
   const inner = shown === card ? size : fitCard(size, shown.landscape ?? false);
+  // The map's width: what the screen has beside a column of at least MAP_TEXT, no wider than the Caves Map panel (a tile holds a name on two lines).
+  const mapWidth = wide ? Math.min(MAP_MAX * s, Math.max(MAP_MIN * s, roomW - 52 * s - MAP_TEXT * s)) : Math.min(MAP_MAX * s, screen.width - 32 * s - insets.left - insets.right);
   useEffect(() => {
     if (scale > 0) progress.set(withSpring(1, springConfig(MOTION.previewIn, scale)));
   }, [progress, scale]);
@@ -169,24 +186,32 @@ export function QuestAdvanceView({
           { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left + 16 * s, paddingRight: insets.right + 16 * s },
         ]}
       >
-        <Animated.View style={[{ width: size.width, height: size.height, alignItems: "center", justifyContent: "center" }, cardStyle]}>
-          <View style={{ width: inner.width, height: inner.height, borderRadius: shown.source ? 0 : corner, overflow: "hidden", backgroundColor: shown.source || sides ? "transparent" : t.paper }}>
-            {sides ? (
-              <>
-                {/* Each side is its own card, its paper with it when it has no picture, so the whole card narrows as it turns. */}
-                <Animated.View testID="quest-advance-side-a-card" importantForAccessibility={side === "A" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "A"} aria-hidden={side !== "A"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: sides.source ? "transparent" : t.paper }, sideAStyle]}>
-                  <PreviewPicture card={sides} width={inner.width} height={inner.height} imageKey={`${sides.code}:A`} />
-                </Animated.View>
-                <Animated.View testID="quest-advance-side-b-card" importantForAccessibility={side === "B" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "B"} aria-hidden={side !== "B"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: card.source ? "transparent" : t.paper }, sideBStyle]}>
-                  <PreviewPicture card={card} width={inner.width} height={inner.height} imageKey={`${card.code}:B`} />
-                </Animated.View>
-              </>
-            ) : (
-              <PreviewPicture card={shown} width={inner.width} height={inner.height} />
-            )}
-          </View>
-        </Animated.View>
-        <View style={wide ? { flex: 1, maxWidth: 360 * s, marginLeft: 20 * s, maxHeight: roomH - 16 * s } : { width: size.width, marginTop: 16 * s, flexShrink: 1 }}>
+        {mapMode ? (
+          <Animated.View style={[{ width: mapWidth, maxHeight: roomH - 8 * s }, cardStyle]}>
+            <ScrollView testID="quest-advance-map" style={{ flexGrow: 0, borderRadius: 16 * s, backgroundColor: t.paper }} contentContainerStyle={{ padding: 10 * s }}>
+              <DialGridView grid={grid} onRead={onRead} pick={pick} legend={!short} />
+            </ScrollView>
+          </Animated.View>
+        ) : (
+          <Animated.View style={[{ width: size.width, height: size.height, alignItems: "center", justifyContent: "center" }, cardStyle]}>
+            <View style={{ width: inner.width, height: inner.height, borderRadius: shown.source ? 0 : corner, overflow: "hidden", backgroundColor: shown.source || sides ? "transparent" : t.paper }}>
+              {sides ? (
+                <>
+                  {/* Each side is its own card, its paper with it when it has no picture, so the whole card narrows as it turns. */}
+                  <Animated.View testID="quest-advance-side-a-card" importantForAccessibility={side === "A" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "A"} aria-hidden={side !== "A"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: sides.source ? "transparent" : t.paper }, sideAStyle]}>
+                    <PreviewPicture card={sides} width={inner.width} height={inner.height} imageKey={`${sides.code}:A`} />
+                  </Animated.View>
+                  <Animated.View testID="quest-advance-side-b-card" importantForAccessibility={side === "B" ? "auto" : "no-hide-descendants"} accessibilityElementsHidden={side !== "B"} aria-hidden={side !== "B"} style={[StyleSheet.absoluteFill, { borderRadius: corner, overflow: "hidden", backgroundColor: card.source ? "transparent" : t.paper }, sideBStyle]}>
+                    <PreviewPicture card={card} width={inner.width} height={inner.height} imageKey={`${card.code}:B`} />
+                  </Animated.View>
+                </>
+              ) : (
+                <PreviewPicture card={shown} width={inner.width} height={inner.height} />
+              )}
+            </View>
+          </Animated.View>
+        )}
+        <View style={wide ? { flex: 1, maxWidth: (mapMode ? MAP_TEXT + 110 : 360) * s, minWidth: mapMode ? MAP_TEXT * s : undefined, marginLeft: 20 * s, maxHeight: roomH - 16 * s } : { width: size.width, marginTop: 16 * s, flexShrink: 1 }}>
           {/* On a short screen the stage's eyebrow and title share a line, so the rows below keep their room. */}
           {/* The table's menu button stands over the top right corner of the screen: the header stays clear of it, so a long title wraps instead of passing under it. */}
           <View style={short && asks ? { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 8 * s, paddingRight: MENU_CLEAR * s } : { paddingRight: MENU_CLEAR * s }}>
@@ -224,6 +249,11 @@ export function QuestAdvanceView({
             <View className="mt-3 flex-row flex-wrap items-center self-start" style={{ gap: 8 * s }}>
               {sideA ? <Segmented options={SIDES} value={side} onChange={setSide} testIDPrefix="quest-advance-side" accessibilityLabel="Card side" words={SIDE_WORDS} compact /> : null}
               {onEarlier ? <SecondaryButton label="Earlier stages" testID="quest-advance-earlier" tone="bone" tight accessibilityHint={EARLIER_HINT} onPress={onEarlier} /> : null}
+            </View>
+          ) : null}
+          {asks && grid != null && pick != null ? (
+            <View className="mt-2 self-start">
+              <SecondaryButton label={cardShown ? "Show the map" : "Show the stage card"} testID="quest-advance-map-toggle" tone="bone" tight accessibilityHint={cardShown ? "Shows the Caves Map, where you tap two caves to swap them" : "Shows the stage card in place of the map"} onPress={() => setCardShown(!cardShown)} />
             </View>
           ) : null}
           {asks ? (

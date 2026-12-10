@@ -2,7 +2,7 @@
 //
 // The Capture objectives of The Mûmakil. Stage 2A attaches one random set-aside Capture to a Wild Mûmak for each player (`AttachRandomSetAside`): the Capture lies attached to the Mûmak, faceup and controlled by nobody, so it is an objective in play, no player's
 // card, and it leaves play with its host (releaseAttachments, src/rules/core/destroy.ts). Its Response is the engaged player's (`answeredBy: hostEngaged`, src/rules/windows/responses.ts): it is not offered while the host is in the staging area.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { engagedSeat } from "../../core/engaged.ts";
@@ -15,7 +15,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import { addToVictory } from "../sidequests/victory.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** AttachRandomSetAside: one set-aside card with the trait, drawn by the game seed (the ids in order, one step of the seed), is attached faceup to the last picked card in play and controlled by nobody. */
 export function attachRandomSetAside(state: ScenarioState, instruction: Verb<"AttachRandomSetAside">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

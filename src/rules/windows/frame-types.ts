@@ -132,6 +132,8 @@ export type EffectData = {
   host?: string;
   // The Threat the explored location had in play (GameEvent.subjectThreat): the card has left play when the effect reads "its Threat".
   subjectThreat?: number;
+  // The damage `other` held before the attack that left this effect: `dealtOf` reads what the attack dealt from it, after the Responses to the damage.
+  damageBase?: number;
   // The damage the answered event dealt, and the card whose destruction waits while this effect resolves.
   dealt?: number;
   // The damage an attack sent on past its defender (excessToShip): the X of "excess damage" an effect left for the attack's end reads.
@@ -144,9 +146,12 @@ export type EffectData = {
   destroyedCharacter?: string;
   // The seat that controlled the ally DestroyHighestCostAlly destroyed, so "that ally's controller" reanimates it (101162:A:2).
   destroyedController?: number;
+  // The cards the `different` searches of this effect have found: their titles stay taken after AnnounceAddedToStaging takes a card out of `picked`.
+  found?: readonly string[];
   hold?: string;
   // The events the effect queues wait until it has resolved completely (Effect.holdsEvents).
-  holdsEvents?: true;
+  // `followUps`: only the follow-ups of damage wait (the effect an attack leaves for its damage, eorl/bree/after-damage.ts).
+  holdsEvents?: true | "followUps";
   // The event whose Forced effects OrderForced is putting in the first player's order (rr.forced).
   orderEvent?: GameEvent;
   // The card DiscardBottom discarded from the bottom of a deck in this effect (the `discardedCost` condition, families/uncharted/cards.ts).
@@ -233,8 +238,8 @@ export type BurgleData = {
 // `leftPlayWithAttachments` event is about (families/play/zones.ts).
 // `occurrence`: events one game occurrence created share it (each character of one commit), and are announced together in
 // a single response window (rr.triggering-condition). `fromDeck`: a "revealed" card the encounter deck itself revealed. `byPlay`: an "attached" event of an attachment a player played onto its host (not a move, a put into play or a Setup attach). `fromStaging`: an
-// "engaged" enemy that came from the staging area, kept only in a game with ships (Boarding, families/sea/boarding.ts), or an "enemyDestroyed" enemy destroyed in the staging area (core/destroy.ts). `exhaustedToDefend`: a "declaredDefender" character the declaration exhausted (not one that stayed ready or was exhausted already).
-export type GameEvent = { trigger: Trigger; seat: number | null; phase?: string; cardId?: string; subject?: string; other?: string; participants?: readonly string[]; explored?: boolean; byPlayerCard?: true; amount?: number; subjectThreat?: number; attachments?: readonly string[]; occurrence?: string; fromDeck?: boolean; fromDiscard?: true; byPlay?: true; fromStaging?: boolean; exhaustedToDefend?: true; shadowBlank?: true; attackDestroyed?: true; uncancelable?: true; at?: number; asActive?: true };
+// "engaged" enemy that came from the staging area, kept only in a game with ships (Boarding, families/sea/boarding.ts), or an "enemyDestroyed" enemy destroyed in the staging area (core/destroy.ts). `exhaustedToDefend`: a "declaredDefender" character the declaration exhausted (not one that stayed ready or was exhausted already). `notTop`: a "discardedFromDeck" card that did not come from the top of the deck (the bottom card, a copy searched out, a card picked from the deck).
+export type GameEvent = { trigger: Trigger; seat: number | null; phase?: string; cardId?: string; subject?: string; other?: string; participants?: readonly string[]; explored?: boolean; byPlayerCard?: true; amount?: number; subjectThreat?: number; attachments?: readonly string[]; occurrence?: string; fromDeck?: boolean; fromDiscard?: true; byPlay?: true; fromStaging?: boolean; exhaustedToDefend?: true; notTop?: true; shadowBlank?: true; attackDestroyed?: true; uncancelable?: true; revealCanceled?: true; at?: number; asActive?: true };
 
 // A Response a player may use after an event. It is offered once and may be passed. `event` is the one it answers, when a
 // window answers several events of one occurrence.
@@ -249,7 +254,7 @@ export type FrameData =
   // effects of the card just revealed (Frodo Baggins). `discard`: and the card is discarded, not shuffled back (The Master Ring).
   // `chainMark`: the table as the reset of an empty deck last found it inside this reveal's surge chain (quest/surge-chain.ts `repeatsChain`).
   // `guards`: the card is revealed as the guard of this objective (rr.guarded): it is attached to it as it is placed in the staging area. `engage`: an enemy found by a search is put into play engaged with the revealing seat instead (SearchReveal `to: engaged`).
-  | { kind: "reveal"; hide: HideResult | null; surge: boolean; extraSurge?: number; extraDoomed?: number; surgeLeft?: number; fromDeck?: boolean; fromDiscard?: true; canceled?: boolean; discard?: boolean; guards?: string; engage?: true; chainMark?: string; cause?: Cause }
+  | { kind: "reveal"; hide: HideResult | null; surge: boolean; extraSurge?: number; extraDoomed?: number; surgeLeft?: number; fromDeck?: boolean; fromDiscard?: true; canceled?: boolean; effectCanceled?: true; discard?: boolean; guards?: string; engage?: true; chainMark?: string; cave?: true; cause?: Cause }
   | HideData
   | FortitudeData
   | EscapeData
@@ -303,8 +308,8 @@ export type PendingAttack = {
   heldShadows?: readonly string[];
   // The attack is a shadow card's own (Wolf Rider, 01081:A:2), made once the attack it was dealt to ended.
   shadowAttack?: boolean;
-  // The defending player must declare the character with the most damage, an exhausted one too, and cannot leave the attack undefended while one can defend (Ravenous Warg, 132059:A:1; families/armies/defender.ts).
-  mustDefend?: true;
+  // The defending player must declare the character with the most damage, an exhausted one too, and cannot leave the attack undefended while one can defend (Ravenous Warg, 132059:A:1; families/armies/defender.ts). "willpower": a ready character with the highest Willpower instead (301034:A:1; families/eorl/discard-attack.ts).
+  mustDefend?: true | "willpower";
   defenderId?: string;
   // The hero an undefended attack lands on.
   heroId?: string;
@@ -325,7 +330,7 @@ export type PendingAttack = {
   afterCause?: Cause;
   // The step that follows the action window open between two steps of the attack, and the stack depth it opened at.
   // `defenders`: more defenders were declared by an effect; the window after the declaration (6.4.1) comes next.
-  awaiting?: "defense" | "shadow" | "damage" | "end" | "defenders";
+  awaiting?: "defense" | "shadow" | "damage" | "end" | "defenders" | "settled";
   awaitDepth?: number;
   // Combat damage is placed; only the end of the attack is left.
   damaged?: boolean;
@@ -365,6 +370,8 @@ export type PendingAttack = {
   shadowAttackers?: readonly string[];
   // Instructions an effect left to run once this attack has ended, after the shadow attackers: an attack an effect makes while one is in progress waits here (one attack is in progress at a time), each with the cause of the effect that queued it (combat/attack-end.ts).
   onEnd?: readonly { instruction: Instruction; cause: Cause }[];
+  // Instructions an effect left to run right after this attack's combat damage is placed, before the Responses to it (`AfterAttack` with `onDamage`, eorl/bree/after-damage.ts).
+  onDamage?: readonly { instruction: Instruction; cause: Cause }[];
   // Extra defenders, damage marks and the attack's end, kept by the defense family (src/rules/families/defense/types.ts).
   defense?: AttackDefense;
 };
@@ -374,7 +381,7 @@ export type PendingStrike = {
   seat: number;
   enemyId: string;
   attackerIds: readonly string[];
-  awaiting?: "strike" | "end";
+  awaiting?: "strike" | "end" | "settled";
   awaitDepth?: number;
   // The attack family's marks (families/attack/flow.ts). `back`: the window given back when the attack ends (absent: the
   // combat phase's player attack window; null: none, an effect declared the attack and goes on). `outer`: the player attack

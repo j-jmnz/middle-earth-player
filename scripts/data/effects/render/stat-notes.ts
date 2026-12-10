@@ -1,6 +1,12 @@
 // What a stat flag means where its bare name would not say it, each read from where the engine handles it (the family's flag comment in src/catalog/families/ names the file). The amount follows the note in the text.
 export const FLAG_NOTES: Readonly<Record<string, string>> = {
+  limitsDoubled: " (each \"Limit once per phase\" or \"Limit once per round\" printed in the host's own text box reads twice per phase or round: the host's own Actions and Responses only, never another card's, so a Title attached to the host keeps its limit; a limit worded any other way (once per game, once per attack, once per round for each player, a limit shared by every copy) is not changed; uses made before this card came into play count toward the 2)",
+  massingCheck: " (the constant check of Massing at the Isen: whenever nothing is resolving and this card has 5 or more damage tokens, 5 come off and a card of the Massing deck is revealed, repeated while 5 or more remain; with no Massing card left the players lose)",
+  noPlayerProgress: " (a player card's effect cannot place progress on this card; an encounter card's effect and the card's own effect still can)",
+  cannotBeOptionallyEngaged: " (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage)",
   commitDiscardsRandom: " (a player who commits characters to the quest first discards 1 card at random from his hand, once for each commit; a player with an empty hand cannot commit)",
+  noPlayerCardResources: " (the hero gains no resources from a player card's effect; the resource phase still collects)",
+  goatleafCover: " (the hero has had 1 point of combat damage canceled by Harry Goatleaf: a hero with it is not offered his Response again; it lapses as the lasting effect says)",
   cannotGainResourcesByPlayerCard: " (a player card's effect gains no resources; the resource phase still collects)",
   cannotDrawByPlayerCard: " (a player card's effect draws no cards; the draw phase still draws)",
   readyDiscards: " (each time the hero would ready its controller discards this many cards from the top of his deck, or it does not ready: the refresh phase asks him: yes discards and readies it, and a card effect that would ready it does nothing, he is never made to discard unasked; with too few cards it stays exhausted)",
@@ -54,6 +60,22 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   progressToQuest: " (progress that a card effect would place on this location goes on the current quest instead, and it is never explored)",
   advancesWhenFreed: " (a stage with no progress and no quest points advances at once when nothing holds it back, with no progress needed)",
   assault: " (Assault: questing and player cards place no progress on this stage; a failed quest raises no threat and deals the shortfall as damage to Minas Tirith; a destroyed enemy's total Threat is kept for the progress its destruction places)",
+  tokenChosen: " (the player was chosen to take the first player token by a card of this kind: the mark lasts the whole game and bars a second choice)",
+  // The Clue objectives of The Aldburg Plot (src/rules/families/eorl/clue-flip.ts, clue-sweep.ts, single-pool.ts).
+  flipsClue: " (when the card would be explored or defeated it does not leave play: it flips over in place with its progress and damage cleared, keeps its attachments, goes to no discard pile and no victory display, the explored or defeated events are still heard, and its side B is revealed as soon as nothing is resolving)",
+  attachesClue: " (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area)",
+  claimsClues: " (the table sweeps the Clue objectives once nothing is resolving: it resolves the When Revealed of a card that just flipped and attaches each loose Clue; the Clues the players control are the claimed ones)",
+  clueRevealed: " (the card has just flipped to its Clue side and its When Revealed has not resolved yet; noted by the engine)",
+  // The steeds of Fire on the Eastemnet (src/rules/families/eorl/steeds.ts, steeds-sweep.ts, steeds-verdict.ts).
+  steeds: " (the steeds the card holds: tokens of their own, no resource; the count is kept by the table for the card, also after the card has left play until the settle sweep has moved them)",
+  steedsPlaced: " (the card has placed its Steeds X tokens in this stay in play; noted by the engine, lost when the card leaves play)",
+  steedTaken: " (the enemy has taken the steed it takes on entering play, in this stay in play; noted by the engine, lost when the enemy leaves play)",
+  steedDue: " (the enemy is owed a steed in an order the first player is choosing now; noted by the engine while that choice is open)",
+  claimsSteeds: " (the table sweeps the steeds once nothing is resolving: each card in play that prints Steeds X and has not placed them places them; the steeds of a quest stage that left play go to Wild Steeds, those of any other card that left play to Captured Steeds)",
+  capturesLeavers: " (an enemy defeated sends its steeds to Wild Steeds as it leaves; an enemy that leaves play any other way sends them to Captured Steeds)",
+  capturesLocations: " (a location explored sends its steeds to Wild Steeds as it leaves; a location that leaves play any other way sends them to Captured Steeds)",
+  morgahkDown: " (Morgahk was destroyed: once nothing is resolving and no window is open the players win with more steeds on Wild Steeds than on Captured Steeds, otherwise they lose; noted by the stage's triggered record, cleared by the verdict)",
+  allyOneHero: " (an ally card is paid for from the resource pool of one hero alone, a hero whose sphere matches, or any hero for a Neutral ally; the pools of several heroes are not added together)",
   // Combat and damage.
   damageCap: " (it takes no more than this much damage each round; damage past it is not placed)",
   damageCapSparesQuest: " (damage from a quest card is not held to its damage cap)",

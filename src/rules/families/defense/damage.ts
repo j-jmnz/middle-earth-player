@@ -165,11 +165,16 @@ export function noteAttackDamage(before: ScenarioState, damaged: ScenarioState, 
   // A family may act on the damage (an enemy with Venom gives each character it damaged 1 poison: hob.venom-poison, families/poison/venom.ts).
   const after = familyAttackDamaged(before, damaged, ctx, steps);
   if (!listened(after, ctx, ["damagedByAttack"])) return after;
+  return announceAttackDamage(before, after, ctx, "damagedByAttack", after.pendingAttack?.enemyId);
+}
+
+/** Queues `trigger` about each character whose damage went up between the two states, with the attacking enemy as the other card; one that the damage destroyed is heard before its destruction. */
+export function announceAttackDamage(before: ScenarioState, after: ScenarioState, ctx: ReduceContext, trigger: "damagedByAttack" | "undefendedDamaged", enemyId: string | undefined): ScenarioState {
   let next = after;
   for (const now of Object.values(after.cards)) {
     const was = before.cards[now.id];
     if (!was || !inPlay(was.zone) || now.damage <= was.damage || !isCharacterType(printedOf(ctx.cards, now.code))) continue;
-    const event: GameEvent = { trigger: "damagedByAttack", seat: was.controller, cardId: now.id, subject: now.id, amount: now.damage - was.damage, ...(after.pendingAttack ? { other: after.pendingAttack.enemyId } : {}) };
+    const event: GameEvent = { trigger, seat: was.controller, cardId: now.id, subject: now.id, amount: now.damage - was.damage, ...(enemyId ? { other: enemyId } : {}) };
     next = inPlay(now.zone) ? queueEvent(next, event) : queueBeforeDestruction(next, event);
   }
   return next;

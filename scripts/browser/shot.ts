@@ -2,7 +2,7 @@
 // with every console error and warning, uncaught error and failed request the page had. An agent reads the PNGs to see a screen and the list to see what
 // broke. It fails when a page throws, a wait times out or a tap finds nothing; console messages are printed, not failed on.
 //
-//   pnpm browser shot /settings /decks --dark                   # two screens in the dark theme
+//   pnpm browser shot /settings /decks --dark                   # two screens in the dark theme (--light, the default, and --both write the app's theme setting too)
 //   pnpm browser shot --fixture duo /table/{save} --landscape   # a campaign fixture save (src/campaign/fixtures/registry.ts) on its table
 //   pnpm browser shot --fixture isen-lost --landscape           # a standalone fixture: no route, or /standalone/table/{save}
 //   pnpm browser shot --fixture mirkwood-lost --at 40 /table/{save} --landscape   # the moment `pnpm game show mirkwood-lost --at 40` prints
@@ -102,6 +102,8 @@ async function main(log: Log): Promise<void> {
     for (const scheme of args.schemes) {
       const app = await openApp({ base, scheme, size: args.size, network: args.network, out: args.out });
       try {
+        // The theme setting, not only the browser's colour scheme: the setting's default is Dark.
+        await app.theme(scheme);
         // A fixture is written once per context: each scheme's context has its own storage.
         const landed = args.fixture ? await app.seed(args.fixture, args.at) : null;
         const suffix = args.schemes.length > 1 ? `-${scheme}` : "";

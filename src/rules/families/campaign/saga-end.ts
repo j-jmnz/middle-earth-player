@@ -1,13 +1,13 @@
 // Rules: mec113.campaign-mode, rr.campaign-cards, rr.campaign-pool, rr.fellowship-of-heroes (data/rules/entries.json). The Return of the King's Resolution verbs (src/catalog/families/campaign.ts): the copies attached to a threat dial, the
 // counts recorded in the notes, the boons taken out of the pool, the heroes a discard pile leaves off the fallen list, and how the saga ends. Each reads the state and returns the Resolution log (or the entries earned);
 // src/rules/setup/resolution.ts calls them.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 import type { Earned, ResolutionLog } from "../../core/campaign-state.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { inPlay, type ScenarioState } from "../../core/state.ts";
 
-type Verb<V extends Instruction["verb"]> = Extract<Instruction, { verb: V }>;
+type Verb<V extends Instruction["verb"]> = InstructionOf<V>;
 
 /** EarnOnThreatDial: a copy in play attached to a player's threat dial (controlled by the seat, on no card) is earned for that seat, once for each seat that holds one. */
 export function threatDialCopies(state: ScenarioState, instruction: Verb<"EarnOnThreatDial">): Earned[] {

@@ -81,7 +81,7 @@ Scenario piles that place cards with no record (quest: 03067 Search for the Cham
 
 03032:A:1 (front): Players cannot optionally engage Goblin Archer.
   03032:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 03032:A:2 (front): Characters with ranged are eligible to attack Goblin Archer while it is in the staging area.
   03032:constant:2: Constant
@@ -242,7 +242,7 @@ Scenario piles that place cards with no record (quest: 03067 Search for the Cham
     - each Goblin enemy (any player controls) or in the staging area, with resources on it: stat immuneToPlayerEvents 1, while this card is in play
 
 901103:A:3 (front): Forced: When a Goblin enemy engages a player, add 2 resources to that enemy.
-  901103:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about Goblin enemy (any player controls))
+  901103:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about Goblin enemy (any player controls))
     who acts: the acting player is the player the enemy engaged
     - place 2 resource tokens on the card the event is about
 

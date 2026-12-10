@@ -1,7 +1,7 @@
 // Rules: alep.loot-piles, alep.errata.lootpiles (data/rules/entries.json).
 // What the records do with a loot pile (docs/scenarios/oaths-of-the-rohirrim/ambush-at-erelas.md, Loot piles): AddToLootPile puts the actor's deck top, the card an event is about or the picked card under the pile's holder, MoveLoot sends pile cards to their owners (the seat
 // they came from) and PlayFromLoot lets the owner discard a pile card or play it for no cost. A card in a pile is faceup, in no player's control, and not in play; a card in play leaves play first, as for any discard, so its attachments are discarded and its leaving is heard.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 import { ruleCause } from "../../core/cause.ts";
 import { destroyCard } from "../../core/destroy.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -15,7 +15,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { effectData, pushPicked } from "../encounter/moves.ts";
 import { lootPile } from "./looter.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The seat a pile card goes back to: the seat it came from. */
 const ownerOf = (state: ScenarioState, id: string): number => state.cards[id]?.owner ?? state.cards[id]?.controller ?? 0;

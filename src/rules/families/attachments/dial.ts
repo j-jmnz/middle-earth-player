@@ -2,7 +2,7 @@
 //
 // A card attached to a player's threat dial (Overcome by Fear): it is in that seat's play area, under its control, attached to no card (the way PlayInto `threatDial` puts one there, play.ts). "Limit 1 per threat dial": a dial holds no
 // second copy of a code. The copies the scenario sets aside wait in `state.setAside`; one is attached to a dial, and detached back to the set-aside cards, where any player may attach it again.
-import type { Condition, Instruction } from "../../../catalog/boundary.ts";
+import type { Condition, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { queueEvent } from "../../windows/queue.ts";
 import { moveCard } from "../../core/zones.ts";
@@ -10,7 +10,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { inPlay, updateCard } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<V extends Instruction["verb"]> = Extract<Instruction, { verb: V }>;
+type Verb<V extends Instruction["verb"]> = InstructionOf<V>;
 
 /** The copy of the code on the seat's threat dial: in play, controlled by the seat, attached to no card. */
 export function dialCopy(state: ScenarioState, seat: number, code: string): string | undefined {

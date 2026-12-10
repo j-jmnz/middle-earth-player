@@ -24,6 +24,7 @@ import { discardsAfterReveal } from "../families/sidequests/encounter.ts";
 import { engageWith } from "../quest/quest.ts";
 import { sharing, stagingDest } from "../families/breaking/areas.ts";
 import { grapplesOnReveal, pushGrapple } from "../families/grapple/attach.ts";
+import { searchRevealed } from "../families/eorl/caves/search.ts";
 import { skipLoot } from "../families/wilderland/loot.ts";
 import { familyRevealed } from "../interpret/family-hooks.ts";
 import { syncConstants } from "../interpret/constants.ts";
@@ -61,6 +62,8 @@ export function advanceFrame(state: ScenarioState, ctx: ReduceContext, steps: En
   }
 }
 
+type RevealOptions = { readonly guards?: string; readonly engage?: boolean; readonly fromDiscard?: boolean; readonly cave?: boolean };
+
 // Reveals the top card of the encounter deck, or the card an effect found.
 export function startReveal(
   state: ScenarioState,
@@ -68,12 +71,9 @@ export function startReveal(
   ctx: ReduceContext,
   steps: EngineStep[],
   cardId?: string,
-  // The objective the card guards (families/objectives.ts).
-  guards?: string,
-  // An enemy found by a search is put into play engaged with the revealing seat, not staged (SearchReveal `to: engaged`).
-  engage?: boolean,
-  // The found card lay in the encounter discard pile (SearchReveal): the `revealed` event says so, for "revealed from the encounter deck" (09016:A:3).
-  fromDiscard?: boolean,
+  // `guards`: the objective the card guards (families/objectives.ts). `engage`: an enemy found by a search is put into play engaged with the revealing seat, not staged (SearchReveal `to: engaged`). `fromDiscard`: the found card lay in the encounter discard pile
+  // (SearchReveal): the `revealed` event says so, for "revealed from the encounter deck" (09016:A:3). `cave`: a clue a search of The Glittering Caves revealed: its staging done, the frame puts the damage token on the cave and announces the search (`searchRevealed`, 304142:B:3).
+  { guards, engage, fromDiscard, cave }: RevealOptions = {},
 ): ScenarioState {
   // A Loot card on top of the deck is discarded, not revealed (emce.loot).
   const skipped = cardId ? { state, top: cardId } : skipLoot(resetEncounterDeck(state, steps, ctx), ctx, steps);
@@ -83,7 +83,7 @@ export function startReveal(
   if (!id || !instance) return ready;
   const peril = printedOf(ctx.cards, instance.code).keywords.peril;
   const fromDeck = cardId == null ? { fromDeck: true } : {};
-  return pushFrame(ready, { frame: "reveal", cardId: id, seat, peril, data: { kind: "reveal", hide: null, surge: false, ...fromDeck, ...(fromDiscard ? { fromDiscard: true as const } : {}), ...(guards ? { guards } : {}), ...(engage ? { engage: true as const } : {}) } }, steps);
+  return pushFrame(ready, { frame: "reveal", cardId: id, seat, peril, data: { kind: "reveal", hide: null, surge: false, ...fromDeck, ...(fromDiscard ? { fromDiscard: true as const } : {}), ...(guards ? { guards } : {}), ...(engage ? { engage: true as const } : {}), ...(cave ? { cave: true as const } : {}) } }, steps);
 }
 
 // A reveal started by an effect instruction. It cannot wait for a player, so a Hide test or any other
@@ -211,7 +211,7 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       return runRevealed(patchTop(state, { step: 4 }), id, seat, frame.peril, ctx, steps);
     case 4:
       // The Responses "after an enemy is revealed" (142067:B:2) are offered once the Forced effects of the reveal have resolved: their frame goes under those.
-      const heard = { trigger: "revealed", seat, cardId: id, ...(frame.data.fromDeck ? { fromDeck: true } : {}), ...(frame.data.kind === "reveal" && frame.data.fromDiscard ? { fromDiscard: true as const } : {}) } as const;
+      const heard = { trigger: "revealed", seat, cardId: id, ...(frame.data.fromDeck ? { fromDeck: true } : {}), ...(frame.data.kind === "reveal" && frame.data.fromDiscard ? { fromDiscard: true as const } : {}), ...(frame.data.kind === "reveal" && frame.data.effectCanceled ? { revealCanceled: true as const } : {}) } as const;
       return fireForced(offerResponses(patchTop(state, { step: 5 }), heard, ctx, steps), heard, ctx, steps);
     case 5: {
       // A revealed treachery is resolved, then placed in the encounter discard pile unless its text says otherwise
@@ -223,7 +223,9 @@ function revealStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, step
       const resolved = (printed.type === "treachery" || discardsAfterReveal(printed)) && state.cards[id]?.zone === "staging" && !stays ? moveCard(state, id, { zone: "encounterDiscard" }) : state;
       const unlocked = frame.peril && resolved.perilSeat === seat ? { ...resolved, perilSeat: null } : resolved;
       // A card still in play has entered play (rr.staging, step 3): "After a location enters play" (04060:A:1).
-      const next = patchTop(announceEntered(unlocked, id, seat, ctx), { step: 6 });
+      // A clue a search of a cave revealed has its damage token before its Surge (304142:B:3, families/eorl/caves/search.ts).
+      const searched = frame.data.kind === "reveal" && frame.data.cave ? searchRevealed(unlocked, id, seat, ctx) : unlocked;
+      const next = patchTop(announceEntered(searched, id, seat, ctx), { step: 6 });
       const revealing = next.seats[seat];
       // Each separate instance of surge reveals 1 additional card (rr.surge): the printed keyword, each gain from a card in play and each grant made during this reveal.
       // The surge a card gives itself is read before a treachery leaves the staging area, while its constants still hold (Groping Horror, 50324:A:2).
@@ -266,7 +268,7 @@ function revealAnother(state: ScenarioState, frame: Frame, ctx: ReduceContext, s
       : shuffleBack(popped, id)
     : popped;
   if (returned.seats[frame.seat]?.eliminated) return returned;
-  return startReveal(returned, frame.seat, ctx, steps, undefined, frame.data.kind === "reveal" ? frame.data.guards : undefined);
+  return startReveal(returned, frame.seat, ctx, steps, undefined, frame.data.kind === "reveal" && frame.data.guards ? { guards: frame.data.guards } : {});
 }
 
 function runRevealed(

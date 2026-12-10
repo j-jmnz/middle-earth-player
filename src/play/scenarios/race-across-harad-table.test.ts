@@ -168,10 +168,10 @@ describe("17052:B:2 the Orcs' progress and advance in the banner", () => {
   it("the advance beat is firm, so the banner's cut never hides it behind \"more in the log\"", () => {
     const t = prepared(APART);
     const full = runInstruction(t.made, t.state, { verb: "AddOrcsProgress", amount: points(t) });
-    const beats = stateBeats(t.state, full, (id) => id);
+    const beats = stateBeats(t.state, full, (id) => id, []);
     expect(beats).toHaveLength(1);
     expect(beats[0]?.firm).toBe(true);
-    expect(stateBeats(t.state, t.state, (id) => id)).toEqual([]);
+    expect(stateBeats(t.state, t.state, (id) => id, [])).toEqual([]);
   });
 
   it("17054:B:3 the last stage's advance says that filling it loses", () => {

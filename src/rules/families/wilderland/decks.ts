@@ -75,7 +75,7 @@ export function addFromNamed(state: ScenarioState, instruction: Extract<Instruct
     const filled = refillDeck(state, zones, steps);
     const top = topOf(filled, zones.deck);
     if (top === undefined || filled.seats[seat]?.eliminated) return filled;
-    return startReveal(markPicked(filled, top), seat, ctx, steps, top, undefined, instruction.to === "engaged");
+    return startReveal(markPicked(filled, top), seat, ctx, steps, top, { engage: instruction.to === "engaged" });
   }
   let next = state;
   for (const seat of seats) {

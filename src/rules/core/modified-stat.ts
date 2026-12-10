@@ -137,7 +137,9 @@ export function defenseAsDefender(state: ScenarioState, defenderId: string, card
   if (!defender) return 0;
   const attack = state.pendingAttack;
   // The enemy making the attack says its defenders do not count their Defense (19067:A:1).
-  if (attack && flagged(state, attack.enemyId, "defenseIgnored")) return 0;
+  // Only a hero's Defense is ignored by the enemy that says so (heroDefenseIgnored, 306196:A:1).
+  const heroIgnored = attack != null && flagged(state, attack.enemyId, "heroDefenseIgnored") && cardTypeOf(defender, printedOf(cards, defender.code)) === "hero";
+  if (attack && (flagged(state, attack.enemyId, "defenseIgnored") || heroIgnored)) return 0;
   const declared = attack ? { ...state, pendingAttack: { ...attack, defenderId, undefended: false } } : state;
   return modifiedStat(declared, defender, "defense", cards);
 }

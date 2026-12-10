@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Instruction } from "../../catalog/boundary.ts";
 import { CATALOG_FAMILIES, FAMILY_VERBS } from "../../catalog/families/index.ts";
-import { simpleInstructionSchema } from "../../catalog/effect-schema-verbs.ts";
+import { simpleVerbs } from "../../catalog/effect-schema-verbs.ts";
 import { fixtureDefinition } from "../core/test-fixture.ts";
 import { blankScenario } from "../core/state.ts";
 import { rulesFamilies } from "../families/index.ts";
@@ -18,6 +18,7 @@ const answered: readonly string[] = rulesFamilies().flatMap((family) => family.v
 // Each names the file that reads it; the test checks the file does.
 const READ_AS_DATA: Record<string, string> = {
   FixedX: "src/rules/families/misc/cost.ts",
+  MaxX: "src/rules/families/misc/cost.ts",
   GrantSecrecy: "src/rules/families/misc/cost.ts",
   VictoryLimit: "src/rules/families/sidequests/victory.ts",
   InPlayLimit: "src/rules/families/sidequests/play.ts",
@@ -26,6 +27,11 @@ const READ_AS_DATA: Record<string, string> = {
   ReduceFirstOnEachHero: "src/rules/families/sidequests/contract.ts",
   DeckRule: "src/catalog/deck-rules.ts",
   CountsAs: "src/rules/interpret/conditions.ts",
+  ReduceFirstOnOtherHost: "src/rules/families/eorl/bree/discount.ts",
+  CannotEnterPlay: "src/rules/families/eorl/havens/plays.ts",
+  LimitHandPlays: "src/rules/families/eorl/havens/plays.ts",
+  PrintedSphere: "src/rules/families/costs/pay.ts",
+  FlipWhenUnengaged: "src/rules/families/eorl/muster/flip.ts",
 };
 
 // Verbs a runner answers that the core schema (src/catalog/effect-schema-verbs.ts) declares, not a family.
@@ -53,7 +59,7 @@ describe("mechanic family manifests", () => {
   });
 
   it("declares every verb a runner answers", () => {
-    const coreVerbs = new Set<string>(simpleInstructionSchema.options.map((schema) => schema.shape.verb.value));
+    const coreVerbs = new Set<string>(simpleVerbs.map((schema) => schema.shape.verb.value));
     const undeclared = answered.filter((verb) => !declared.includes(verb) && !DECLARED_BY_CORE.includes(verb));
     expect(undeclared).toEqual([]);
     for (const verb of DECLARED_BY_CORE) {

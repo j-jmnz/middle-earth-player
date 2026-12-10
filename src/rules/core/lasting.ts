@@ -11,6 +11,10 @@ import type { ScenarioState } from "./state.ts";
 
 // Marks kept when the holder leaves play. Each says which rule or card reads it, and when.
 export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
+  // A hero gained resources from a player card this round (`resourceGained`, eorl/havens/gains.ts): Salvaged Supplies reads it at the end of the refresh phase, also for a hero that has since left play.
+  "resourceGained",
+  // A seat's token moved to another cave this round (`movedThisRound`, eorl/caves/move.ts): set on the seat, read at the end of the round by the Forgotten Shades, Small Stream and Alluring Paths.
+  "movedThisRound",
   // The Key a stage 2A marked as the current trial's (08036:A:1, `trialKey`): the Key lies on a Guardian or Barrow, and is read after its host leaves play and the Key goes back to the staging area.
   "trialKey",
   // "The first treachery revealed each round" (19137:B:1, families/wilderland/rounds.ts) and the Mount Doom condition `firstTreachery` read the mark on a treachery that is already in the discard pile.
@@ -63,15 +67,29 @@ export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
   "controlSeat",
   // The quest card being attempted. Kept when unsure: the Angmar and night-quest families clear it themselves.
   "currentQuest",
+  // The steeds a card holds (Fire on the Eastemnet, families/eorl/steeds.ts): read after the holder left play, until the settle sweep moves them to Wild or Captured Steeds.
+  "steeds",
 ]);
 
 // Effects of an ability that engine code makes under a name of its own. Each ends when its holder leaves play; one held by the table or a seat is no
 // card's, so this step never meets it.
 export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
+  // Mustering of the Rohirrim (families/eorl/massing/half-allies.ts): the note of how many allies are still to choose, held by the acting seat (`seat:N`, source "table"), so no card's leaving play meets it; it lapses when the effect is done.
+  "halfAlliesLeft",
+  // Blood in the Isen (families/eorl/isen/chaos.ts): the note on a Dunland enemy that Chaos and Confusion has made repeat its engaged Forced effect this phase; it lapses with the phase.
+  "chaosRepeated",
+  // The Aldburg Plot (families/eorl/clue-flip.ts): the note on a Clue that has just flipped, kept until the settle sweep resolves its When Revealed effects.
+  "clueRevealed",
+  // The Aldburg Plot's Widfast (families/eorl/travel-second.ts): the note on the location a Travel Action is about to travel to, read by the same resolution; it lapses with the phase.
+  "travelsSecond",
   // The Battle for the Beacon (families/eorl/engage.ts): the table's note that the next enemy engaged this round is marked (Surprise Attack, 300037:A:2); held by the table, so no card's leaving play meets it, and it lapses with the round.
   "nextEngagedMarked",
   // The Horse Lord's Ire (families/eorl/mount-held.ts): the seat that holds a Mount objective, kept on the Mount by the settle sweep so it can announce `mountLost`; it ends with the Mount, which leaves the game with the mark.
   "mountHeldBy",
+  // Fire on the Eastemnet (families/eorl/steeds-sweep.ts): the notes of the settle sweep on a card that holds steeds or on an enemy that took its steed; each ends with the card, so a card that enters play again is read as new.
+  "steedsPlaced",
+  "steedTaken",
+  "steedDue",
   // Danger in Dorwinion (families/mordor): the damage bar on the first player's engaged enemies this round, a seat's note that it raised its threat this round, and the mark that keeps a dealt shadow card faceup on Black Númenórean. Each is read while it lasts and ends with its holder or its round.
   "noDamageToEngaged",
   "raisedThreat",

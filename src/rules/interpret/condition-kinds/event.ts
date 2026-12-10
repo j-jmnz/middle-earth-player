@@ -29,8 +29,10 @@ export const eventHandlers = {
     return card != null && (scope.x ?? 0) >= modifiedStat(state, card, "hitPoints", ctx.cards) - card.damage;
   },
   byPlayerCard: (_state, _condition, scope) => scope.byPlayerCard === true,
-  fromStaging: (_state, _condition, scope) => scope.fromStaging === true,
+  // A shadow effect reads the attack it is dealt for: made from the staging area by an effect ("attacking from the staging area", 301032:A:2).
+  fromStaging: (state, condition, scope) => (condition.attacking === true ? state.pendingAttack?.fromStaging === true && scope.sourceId != null && state.cards[scope.sourceId]?.zone === "shadow" : scope.fromStaging === true),
   exhaustedToDefend: (_state, _condition, scope) => scope.exhaustedToDefend === true,
+  discardedFromTop: (_state, _condition, scope) => scope.notTop !== true,
   excess: (_state, condition, scope) => (scope.excess ?? 0) >= condition.min,
   dealt: (_state, condition, scope) => (scope.dealt ?? 0) >= (condition.min ?? 1),
   damageReached: (state, condition, scope) => {

@@ -33,6 +33,7 @@ import { useSpotlightHold, useSpotlightScale } from "../spotlight/use-spotlight.
 import { useRevealHold } from "../motion/reveal-hold.ts";
 import { reportsResult } from "../chrome/moment-sounds.ts";
 import { playSound } from "../../ui/sound/sound.ts";
+import { caveActionCount } from "../words/scenarios/glittering-caves/arrival.ts";
 
 /**
  * The last move, told two ways (docs/design-system-table.md, Last move). `move` is the lean telling the command column's head shows: only what the
@@ -102,7 +103,7 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
       const spotlit = (targetId: string) => played.some((clash) => clash.target === targetId);
       // The seat the table draws when no peek is up: a fact about the other seat's area is not on screen.
       const seat = actingSeat(store.getState().game);
-      const set = { card: names.card, typeOf: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).type, questStat: (state: ScenarioState) => questStatNow(state, ctx), passes, shadow, stage, revealed, stageName: stageNamed, mustBypass, atStaging, fate, forestAdvance, immuneProgress, spotlit, seat };
+      const set = { card: names.card, back: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).back, typeOf: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).type, questStat: (state: ScenarioState) => questStatNow(state, ctx), passes, shadow, stage, revealed, stageName: stageNamed, mustBypass, atStaging, fate, forestAdvance, immuneProgress, spotlit, seat };
       // After an undo the game is the state before the intent taken back, and `left` the state it had made: the table shows all of it, so only a reader is told.
       if (moment.kind === "undone") return { full: takenBack(intentWords(moment.intent, names.card, moment.after, playInto), momentOf(moment.after, moment.left, moment.steps, set)), lean: null, summary: null };
       const after = moment.after;
@@ -172,7 +173,7 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
  * the line stays up for the whole moment it explains.
  */
 export function useGuide(settings: Pick<TableSettings, "guide" | "guideSeen">, game: ScenarioState, sheet: Sheet, legal: readonly LegalIntent[], opened: boolean, note: string | null, stat?: QuestStat): string | null {
-  const line = settings.guide && !opened ? guideLine(game, sheet.kind === "window" && passableWindow(game, sheet, legal), stat) : null;
+  const line = settings.guide && !opened ? guideLine(game, sheet.kind === "window" && passableWindow(game, sheet, legal), stat, sheet.kind === "window" ? caveActionCount(game, sheet.triggers) : 0) : null;
   const guide = line && (settings.guideSeen[line.key] ?? 0) < 2 && !(note ?? "").includes(line.text) ? line : null;
   const guideKey = guide ? `${guide.key}:${sheet.key}` : "";
   const showing = useRef<string | null>(null);

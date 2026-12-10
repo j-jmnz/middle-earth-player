@@ -121,10 +121,13 @@ describe("effect coverage", () => {
 
   // A printed "Forced:" line that is a replacement effect ("When 3 or more damage would be placed on Revenant, place 2 damage instead") holds for as long as its card is in play, however
   // the card came into play, so a constant record owns it: a Forced trigger on one way in (added to the staging area, engaged) would miss the others. Named one by one, with the reason.
+  // 302051:constant:2 is the same for Guided by Fate's "When you would shuffle a set-aside card with the encounter keyword into the encounter deck, shuffle it into the top 5 cards instead" (the flag `shufflesIntoTop`, families/eorl/fote.ts, read where the card is shuffled in).
   // 905005:constant:1 is Corsair Duelist's "When Corsair Duelist would be defeated, remove 1 resource and all damage from it instead": the flag `resourceInsteadOfDestroyed` is read as the card would be destroyed (core/destroy.ts).
   // 905101:setup:1 is the Temple of the Deceived Nightmare card's "When preparing the Island Map, instead of the normal map placement": the Nightmare card's Setup records run before the quest card's, and the flag `islandEdgeColumns` it sets is read as the map is laid out (families/island/map.ts).
+  // 303088:constant:1 is Snowbank's "Forced: When progress would be placed on a quest card or on the active location, place it on a copy of Snowbank instead" (the flag `progressToSnowbank`, read where progress is placed: families/eorl/gap/snowbank.ts, through redirectProgress).
   // 905502:constant:1 is the same for "If A Murder of Crows would be destroyed, shuffle it back into the encounter deck instead" (the flag `shufflesInsteadOfDestroyed`, core/destroy.ts). Named one by one, with the reason.
-  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["11181:constant:2", "903501:constant:1", "905005:constant:1", "905101:setup:1", "905502:constant:1"]);
+  // 306192:constant:2 and 306194:constant:2 are the Forced replacements of Blood in the Isen: "When a resource token would be removed from Hasty Pursuit, move it to Ealdwulf instead" (the flag `removalToSelf`) and "When any number of resource tokens would be placed on the Fords objective, reduce that number by 1 unless ..." (the flag `placementTax`); PlaceFordsTokens and RemoveFordsTokens read them (families/eorl/isen/fords.ts). 306206:constant:1 is Chaos and Confusion's "Forced: After engaging a Dunland enemy causes its Forced effect to trigger, resolve that Forced effect a second time": the flag `repeatsEngagedForced`, read as the engagement's Forced effects are collected (families/eorl/isen/chaos.ts).
+  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["306192:constant:2", "306194:constant:2", "306206:constant:1", "11181:constant:2", "303088:constant:1", "903501:constant:1", "905005:constant:1", "905101:setup:1", "905502:constant:1", "302051:constant:2"]);
 
   // A constant record that is no replacement effect: it raises the table flag that makes the engine announce an event, so the card's own Forced record can hear it. 05023:constant:1 is the other half of Harbor Storehouse's Forced line (05023:A:1):
   // the flag `noteDeckDiscards` makes the engine announce a card that leaves the top of the encounter deck (families/stormcaller/zone.ts, discardedFromDeck), held while the card is in play.
@@ -132,11 +135,17 @@ describe("effect coverage", () => {
   // 21033:constant:2 is the same for Bribes' Forced line (21033:A:2): the flag `notesExploredThreat` makes the engine note the Threat an explored location had in play on the explored event (core/destroy.ts), which its "X is that location's Threat" reads.
   // 900204:constant:2 is the same for Brown Water Rats' Forced line (900204:A:2): the flag `leavingAnnounced` on each enemy without the Rat trait makes the engine announce its leaving play (core/zones.ts), which its Forced record hears.
   // 300048:constant:2 is the same for Plundered Goods' Forced line (300048:A:2): each enemy in play holds `leavingAnnounced`, so the engine announces its leaving play before its loot pile is discarded.
-  const ANNOUNCEMENT_FLAG_RECORDS: ReadonlySet<string> = new Set(["05023:constant:1", "08066:constant:2", "21033:constant:2", "300048:constant:2", "900204:constant:2"]);
+  // 301036:constant:1 is the table flag `claimsClues` that stage 2 holds beside its Response line (the stages 1 and 3 hold it on their own constant lines). <code>:constant:9 of the eight double-sided cards (301018 to 301025, side A) is the flag `flipsClue` on the card's Forced line "When ... is explored (defeated), flip this card over and reveal it":
+// the engine flips the card in place where it would explore the location or destroy the enemy (families/eorl/clue-flip.ts, called from core/destroy.ts), as the Forced line says, so no Forced record can hear an event of a card that left play.
+// 302052:constant:1, 302053:constant:1 and 302053:constant:2 are the table flags `claimsSteeds`, `capturesLeavers` and `capturesLocations` that Wild Steeds and Captured Steeds hold beside their lines ("After an enemy enters play" is a Forced record of its own, 302052:forced:1; "When an enemy (a location) leaves play"): a card that leaves play cannot hear its own leaving as a Forced effect that moves what it holds, so the settle sweep and the call in core/destroy.ts do it (families/eorl/steeds-sweep.ts, steeds.ts).
+const ANNOUNCEMENT_FLAG_RECORDS: ReadonlySet<string> = new Set(["302052:constant:1", "302053:constant:1", "302053:constant:2", "05023:constant:1", "08066:constant:2", "21033:constant:2", "300048:constant:2", "900204:constant:2", "301036:constant:1", "301018:constant:9", "301019:constant:9", "301020:constant:9", "301021:constant:9", "301022:constant:9", "301023:constant:9", "301024:constant:9", "301025:constant:9"]);
 
   // A constant record that is the other half of a When Revealed line whose lasting effect is recalculated as the game changes (faq.lasting-effects): 05049:whenRevealed:1 sets the flag `attackForUncommitted` until the end of the round and 05049:constant:1 counts
   // "+1 Attack for each character not currently committed" while the flag holds, because a modifier made by the When Revealed effect fixes its amount when it resolves.
   const LASTING_CONSTANT_RECORDS: ReadonlySet<string> = new Set(["05049:constant:1"]);
+
+  // A record that carries out a second line of its card with the first, in one verb: 301029:whenRevealed:1 holds the ally under Misty Street (A:1) and returns it ready when the location leaves play (the Forced A:2), both by HoldPickedUnder `returnsReady` (families/wizards-quest/held.ts), so no record of its own hears A:2. 302049:constant:1 is the top of X for Breath of Arda's Action (A:1): the `MaxX` record its cost reads (families/misc/cost.ts).
+  const CARRIED_OUT_WITH_RECORDS: ReadonlySet<string> = new Set(["301029:whenRevealed:1", "302049:constant:1"]);
 
   const lineOf = (id: string): string => printedLine(lines, id) ?? "";
 
@@ -152,7 +161,7 @@ describe("effect coverage", () => {
         // unlabeled line it carries out with its labeled one (Close Call's "Doomed X." raised by its Response, 08005).
         const timings = lineTimings(line ?? "");
         const alongside = timings.has("constant") && effect.lines.some((other) => other !== id && lineTimings(lineOf(other)).has(effect.timing));
-        if (!alongside && !REPLACEMENT_RECORDS.has(effect.id) && !ANNOUNCEMENT_FLAG_RECORDS.has(effect.id) && !LASTING_CONSTANT_RECORDS.has(effect.id) && !isCampaignMarker(effect, line ?? "")) expect(timings, `${effect.id} (${effect.timing}) claims ${id}: ${line}`).toContain(effect.timing);
+        if (!alongside && !CARRIED_OUT_WITH_RECORDS.has(effect.id) && !REPLACEMENT_RECORDS.has(effect.id) && !ANNOUNCEMENT_FLAG_RECORDS.has(effect.id) && !LASTING_CONSTANT_RECORDS.has(effect.id) && !isCampaignMarker(effect, line ?? "")) expect(timings, `${effect.id} (${effect.timing}) claims ${id}: ${line}`).toContain(effect.timing);
       }
     }
   });

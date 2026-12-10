@@ -13,7 +13,7 @@ import { titleKey } from "./names.ts";
 const PRODUCT_PACK: ReadonlyMap<string, string> = new Map(PRODUCTS.flatMap((product) => (product.twinPack === null ? [[product.name, product.packs[0] ?? ""] as const] : [])));
 
 // Types of the cards taken from those boxes: what a scenario deals. Player cards of the box are RingsDB's.
-const PRODUCT_TYPES = new Set(["Enemy", "Location", "Treachery", "Quest", "Objective", "Objective_Ally", "Objective_Hero", "Objective_Location", "Campaign", "GenCon_Setup", "Ship_Enemy", "Ship_Objective", "Treasure", "Encounter_Side_Quest"]);
+const PRODUCT_TYPES = new Set(["Enemy", "Location", "Treachery", "Quest", "Objective", "Objective_Ally", "Objective_Hero", "Objective_Location", "Campaign", "GenCon_Setup", "Ship_Enemy", "Ship_Objective", "Treasure", "Encounter_Side_Quest", "Cave"]);
 
 // A product whose Hall of Beorn codes collide takes the code from its collector number (overrides.productCodes).
 export function productCodeOf(overrides: Pick<Overrides, "productCodes">): (card: HobCard) => string | null {

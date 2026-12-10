@@ -1,7 +1,7 @@
 // Rules: vom.racing-x-tests, vom.racing-x-tests-example, rr.running-out-of-cards (data/rules/entries.json); ledger lines 22075:B:2 to 22080:B:2, 22072:A:1, 22072:A:2 (docs/scenarios/vengeance-of-mordor/challenge-of-the-wainriders.md, Readings).
 // A racing X test: the first player exhausts one ready character he controls, the top X cards of the encounter deck are discarded (X the character's stat), and the results printed in their lower-right corners are counted. The table keeps the outcome (`racePassed`, `raceFailed`)
 // for the instructions that follow in the record.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -16,7 +16,7 @@ import { askTarget } from "../../windows/choices.ts";
 import { discardTopCards } from "../uncharted/cards.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 const READY_CHARACTER = { type: "character", control: "you", state: "ready" } as const;
 

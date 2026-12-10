@@ -112,6 +112,15 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The actor's seat (`seat`), the source card (`self`) or the table (`table`, the flags every seat holds: 901201:A:3) holds this flag, a modifier of that stat that is in force now (`is`: false
   // for not): "You can only choose each option once per round" records an option as taken on the seat until the end of the round.
   z.strictObject({ kind: z.literal("flag"), stat: z.string().min(1), holder: z.enum(["seat", "self", "table"]), is: z.boolean().optional() }),
+  // The Caves Map of The Glittering Caves (eorl/caves/condition.ts; `is` false for not): `atSource` the actor's token is on the cave the record is on, `oneUndamaged` exactly 1 cave holds no damage token, `helmAtPlayer` Helm's token is on a cave a player's token is on, `helmHere` it is on the actor's cave, `helmNear` it is at most 1 grid step from the actor's cave, `helmCanStep` a step toward the nearest player is possible,
+  // `allAtUndamaged` every player in the game is at the one undamaged cave, `atStream` the actor's cave has the trait Stream, `canSearch` the cave the record is on (the actor's cave when the record is on a card that is no cave) holds a clue and, while the table holds `searchNeedsAllPlayers`, the cave is not the one undamaged cave or every player is at it, `progressHere` the actor's cave holds at least `atLeast` progress, `canMove` the actor may move to a connected cave now (no bar, one is connected).
+  // The source card lies in its owner's discard pile and can move `steps` cards in it (up when positive, down when negative; ShiftInDiscard; eorl/havens/discard.ts).
+  z.strictObject({ kind: z.literal("discardShift"), steps: z.number().int() }),
+  // Some hero the actor controls gained resources from player card effects this round (`is` true), or none did (`is` false; Salvaged Supplies, 304105:A:1, eorl/havens/gains.ts): an effect that added them or moved them to the hero counts, the resource phase's collection does not.
+  z.strictObject({ kind: z.literal("playerCardGains"), is: z.boolean() }),
+  z.strictObject({ kind: z.literal("cave"), where: z.enum(["atSource", "oneUndamaged", "helmAtPlayer", "allAtUndamaged", "atStream", "helmHere", "helmNear", "helmCanStep", "canSearch", "progressHere", "canMove", "canMoveAdjacent", "canMoveWithin2", "searchOrMove2", "hasCostly", "moved", "engagedUnmoved", "attackerEngaged"]), atLeast: z.number().int().positive().optional(), is: z.boolean().optional() }),
+  // Blood in the Isen (eorl/isen/condition.ts; `is` false for not): `fordsTokens` the Fords objective holds a resource token, `everySeatUndamaged` every player in the game controls a character with no damage, `pointsLeft` the quest stage in play has quest points remaining, `fordsRoom` the Fords objective is in play and holds fewer tokens than the cap its side allows (none on side B).
+  z.strictObject({ kind: z.literal("isen"), where: z.enum(["fordsTokens", "fordsRoom", "everySeatUndamaged", "pointsLeft"]), is: z.boolean().optional() }),
   // A card with this code is in the victory display (`is`) or is not.
   z.strictObject({ kind: z.literal("inVictory"), code: z.string().min(1), is: z.boolean() }),
   // The victory display holds a copy (a card with the same title) of the source, the card the answered event is about, the last
@@ -169,10 +178,12 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The heal or ready the effect answers was made by a player card's effect (11217:B:3), not by a rule, the refresh phase or an encounter card.
   z.strictObject({ kind: z.literal("byPlayerCard") }),
   // The engagement the Forced effect answers was from the staging area ("When Corsair Skiff engages you from the staging area", 12022:A:3): known only in a game with ships (dcce.boarding).
-  // The enemy the answered `enemyDestroyed` event is about was destroyed in the staging area ("After an enemy in the staging area is destroyed", 300004:A:2).
-  z.strictObject({ kind: z.literal("fromStaging") }),
+  // The enemy the answered `enemyDestroyed` event is about was destroyed in the staging area ("After an enemy in the staging area is destroyed", 300004:A:2). On a shadow effect: the attack it is dealt for is made from the staging area ("if this enemy is attacking from the staging area", 301032:A:2).
+  z.strictObject({ kind: z.literal("fromStaging"), attacking: z.literal(true).optional() }),
   // The declaredDefender event the Response answers exhausted its character: "After ~ exhausts to defend" (131020:A:3), not a defender that stayed ready or was exhausted already.
   z.strictObject({ kind: z.literal("exhaustedToDefend") }),
+  // The discardedFromDeck event the Response answers took the top card of the deck, not the bottom card, a copy searched out or a card picked from the deck: "from the top of your deck" (304104:A:2).
+  z.strictObject({ kind: z.literal("discardedFromTop") }),
   z.strictObject({ kind: z.literal("excess"), min: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("dealt"), min: z.number().int().positive().optional() }),
   // The Heading card's setting (dcce.heading): on-course (Sun, the only on-course setting), off-course (Cloud, Rain or Storm), or at the worst
@@ -378,6 +389,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The encounter discard pile (`discard`), or the encounter deck and its discard pile (`deckAndDiscard`), holds a card of this printed type and/or with the Aflame keyword: the either/or of a search
   // that has something to find ("search ... for the Aflame location", 11040:A:1; `code`: a copy of the card with this code, "While there is a copy of Eastern Crows in the discard pile", 51031:A:1; "the topmost enemy in the encounter discard pile", 11044:A:2; rr.effects). Read by the aflame family. `none`: the condition holds when no card matches (the fallback of a choice that offers a search, 902408:A:1).
   z.strictObject({ kind: z.literal("encounterHas"), piles: z.enum(["discard", "deckAndDiscard"]), cardType: z.enum(["enemy", "location", "treachery"]).optional(), aflame: z.literal(true).optional(), trait: z.string().min(1).optional(), code: z.string().min(1).optional(), none: z.literal(true).optional() }),
+  // The encounter deck holds at least `min` cards ("If the encounter deck has 5 or more cards in it", 302051:A:3). Read by src/rules/interpret/condition-kinds/scenario.ts.
+  z.strictObject({ kind: z.literal("encounterDeckHas"), min: z.number().int().positive() }),
   // The riddles of Dungeons Deep and Caverns Dim (hob.riddles, hob.riddle-area; families/riddles/conditions.ts). `complete`: stage 1 and stage 2 both hold their quest points ("Players cannot advance to stage 3A unless both 1B and 2B are complete", 131029:B:1).
   // `offered`: the source riddle card is being revealed from the encounter deck while no card ignores riddles, so the first player may answer its riddle instead of resolving it. `shadow`: the source enemy was dealt a shadow card that has a riddle. `answering`: a riddle is being answered
   // in the running effect (Bilbo's Magic Ring's discard action is offered then).

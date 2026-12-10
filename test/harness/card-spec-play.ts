@@ -165,7 +165,9 @@ function perform(done: Done, act: Act, next: Act | undefined, picks: string[], s
     case "cancel":
       return cancelOffered(done, pick, lenient);
     case "announce": {
-      const event = { trigger: act.trigger, seat: 0, ...(act.code ? { cardId: idOf(run.state, act.code) } : {}), ...act.extra } as GameEvent;
+      // The cards an event names (`subject`, `other`) may be given by code: the first card of the code is meant.
+      const named = Object.fromEntries(Object.entries(act.extra ?? {}).map(([key, value]) => [key, (key === "subject" || key === "other") && typeof value === "string" && !run.state.cards[value] ? idOf(run.state, value) : value]));
+      const event = { trigger: act.trigger, seat: 0, ...(act.code ? { cardId: idOf(run.state, act.code) } : {}), ...named } as GameEvent;
       const steps: EngineStep[] = [];
       const made = finish({ state: settle(fireForced({ ...run.state, window: null }, event, table.ctx, steps), table.ctx, steps), steps }, table.ctx, pick);
       return { state: made.state, steps: [...run.steps, ...made.steps] };

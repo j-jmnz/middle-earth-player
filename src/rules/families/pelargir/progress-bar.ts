@@ -7,9 +7,9 @@ import type { EngineStep } from "../../core/intents.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { flagged, type ScenarioState } from "../../core/state.ts";
 
-/** A player card's effect may not place progress on this location: the bar holds and the location is in the staging area. False for an effect of any other card. */
+/** A player card's effect may not place progress on this location: the bar holds and the location is in the staging area, or the location holds `noPlayerProgress` (Orator's Hall, 305175:A:1). False for an effect of any other card. */
 export function playerProgressBarredOn(state: ScenarioState, id: string, byPlayerCard: boolean): boolean {
-  return byPlayerCard && state.modifiers.length > 0 && state.cards[id]?.zone === "staging" && flagged(state, "table", "noProgressInStagingByPlayer");
+  return byPlayerCard && state.modifiers.length > 0 && ((state.cards[id]?.zone === "staging" && flagged(state, "table", "noProgressInStagingByPlayer")) || flagged(state, id, "noPlayerProgress"));
 }
 
 /** Whether the instruction after a Pick places progress on the card the Pick chose (PlaceProgressOn picked, or MoveProgress, which places on the last pick): the pick of a player card leaves out the locations the bar covers, so the ability is not offered with no target left (rr.triggered-ability). */

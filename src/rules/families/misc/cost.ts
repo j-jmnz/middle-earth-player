@@ -11,10 +11,11 @@ import { matchesPick } from "../../interpret/pick.ts";
 import { printedOf, type Sphere } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount } from "../../core/state.ts";
+import { shownSphere } from "../costs/pay.ts";
 import { seatThreat } from "../play/hooks.ts";
 
-// The X a card with a printed cost of X has fixed by a record of its own, or null when its player chooses X.
-export function fixedX(state: ScenarioState, cardId: string, ctx: ReduceContext): number | null {
+// What the first applying constant `verb` record of a card with a printed cost of X gives (its amount), or null when the card has none: the X a record fixes (`FixedX`) or the most a player may choose (`MaxX`).
+function constantX(state: ScenarioState, cardId: string, ctx: ReduceContext, verb: "FixedX" | "MaxX"): number | null {
   const card = state.cards[cardId];
   if (!card || !printedOf(ctx.cards, card.code).costX) return null;
   const seat = card.controller ?? state.activeSeat;
@@ -22,11 +23,21 @@ export function fixedX(state: ScenarioState, cardId: string, ctx: ReduceContext)
   for (const effect of effectsOf(ctx, card.code)) {
     if (effect.timing !== "constant") continue;
     for (const instruction of effect.instructions) {
-      if (instruction.verb !== "FixedX" || (instruction.when && !holds(state, instruction.when, scope, ctx))) continue;
+      if (instruction.verb !== verb || (instruction.when && !holds(state, instruction.when, scope, ctx))) continue;
       return resolveAmount(state, instruction.amount, { actor: seat, sourceId: cardId }, ctx);
     }
   }
   return null;
+}
+
+// The X a card with a printed cost of X has fixed by a record of its own, or null when its player chooses X.
+export function fixedX(state: ScenarioState, cardId: string, ctx: ReduceContext): number | null {
+  return constantX(state, cardId, ctx, "FixedX");
+}
+
+// The most the player may choose for the X of a card with a printed cost of X (a `MaxX` record of its own), or null when X has no top.
+export function maxX(state: ScenarioState, cardId: string, ctx: ReduceContext): number | null {
+  return constantX(state, cardId, ctx, "MaxX");
 }
 
 // Whether the card's cost is X chosen by its player (a printed X no record fixes).
@@ -40,6 +51,12 @@ function playedMatching(state: ScenarioState, seat: number, cardId: string, fits
   return (state.played ?? []).some((entry) => entry.round === state.round && entry.seat === seat && entry.id !== cardId && state.cards[entry.id] != null && fits(entry.id));
 }
 
+// The sphere a card shows now: its printed one, or the one its current side prints (Osbera, alep.faq-305145).
+function shownSphereOf(state: ScenarioState, id: string, ctx: ReduceContext): Sphere | null {
+  const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "").sphere;
+  return printed == null ? null : shownSphere(state, id, printed, ctx);
+}
+
 // The Secrecy the constants of the seat's cards in play give the card, and the seat's threat allows (Secrecy X: X less while the
 // player's threat is 20 or less).
 export function grantedSecrecy(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): number {
@@ -49,7 +66,7 @@ export function grantedSecrecy(state: ScenarioState, cardId: string, seat: numbe
   let total = 0;
   for (const { source, instruction } of constantInstructions(state, ctx)) {
     if (instruction.verb !== "GrantSecrecy" || (source.controller ?? state.firstPlayer) !== seat) continue;
-    const hostSphere = source.host ? printedOf(ctx.cards, state.cards[source.host]?.code ?? "").sphere : null;
+    const hostSphere = source.host ? shownSphereOf(state, source.host, ctx) : null;
     const fits = (id: string) =>
       matchesPick(state, id, instruction.pick, { seat, sourceId: null, counting: true }, ctx) &&
       (!instruction.hostSphere || printedOf(ctx.cards, state.cards[id]?.code ?? "").sphere === hostSphere);

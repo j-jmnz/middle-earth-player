@@ -200,7 +200,7 @@ describe("the flags the Ettenmoors cards hold", () => {
   it("10080:A:1 keeps a hero from collecting resources in the resource phase (noCollection), while an effect may still add them", () => {
     const t = built({ heroResources: 1 });
     const marked = { ...t.state, modifiers: [...t.state.modifiers, { instanceId: t.hero, sourceId: t.hero, stat: "noCollection" as const, amount: 1, until: "whileSourceInPlay" as const }] };
-    const gained = gainSeatResources(marked, 0, [], ruleCause("rr.step-1-2"));
+    const gained = gainSeatResources(marked, 0, [], ruleCause("rr.step-1-2"), t.ctx);
     expect([gained.cards[t.hero]?.resources, gained.cards[t.hero2]?.resources]).toEqual([1, 2]);
   });
 

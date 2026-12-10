@@ -6,6 +6,8 @@ import type { PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { placeQuestProgress } from "../../quest/quest.ts";
 import { flagged } from "../../core/state.ts";
+import { isPlayerCard, printedOf } from "../../core/printed.ts";
+import { stageDropsPlayerProgress } from "../eorl/caves/progress.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
 type Gate = (state: ScenarioState) => boolean;
@@ -20,7 +22,11 @@ export function effectProgressBarredOn(state: ScenarioState, id: string): boolea
   return effectProgressBarred(state) && (id === state.questStage || id === state.activeLocation || id === state.secondActiveLocation);
 }
 
-/** A card effect places progress on the current quest (the active location takes it first): nothing is placed while the stage bars it, otherwise it is placeQuestProgress. */
-export function placeEffectProgress(state: ScenarioState, amount: number, cards: Cards, steps: EngineStep[], canAdvance: Gate): ScenarioState {
-  return effectProgressBarred(state) ? state : placeQuestProgress(state, amount, cards, steps, canAdvance);
+/** A card effect places progress on the current quest (the active location takes it first): nothing is placed while the stage bars it, otherwise it is placeQuestProgress. A player card's effect under a stage that drops it (The Glittering Caves,
+ * `stageDropsPlayerProgress`) leaves the stage's own share out; `sourceId` is the card whose effect places it. */
+export function placeEffectProgress(state: ScenarioState, amount: number, cards: Cards, steps: EngineStep[], canAdvance: Gate, sourceId: string | null = null): ScenarioState {
+  if (effectProgressBarred(state)) return state;
+  const source = sourceId ? state.cards[sourceId] : undefined;
+  const drop = source != null && isPlayerCard(printedOf(cards, source.code)) && stageDropsPlayerProgress(state);
+  return placeQuestProgress(state, amount, cards, steps, canAdvance, false, drop);
 }

@@ -207,8 +207,8 @@ export function placeQuestProgress(
   cards: Cards,
   steps: EngineStep[],
   canAdvance: Gate,
-  // Progress from questing successfully (rr.step-3-4): a location that may take it before the quest does (families/attachments/quest.ts).
-  questing = false,
+  // `questing`: from questing successfully (rr.step-3-4), a location may take it first (families/attachments/quest.ts). `dropStage`: the main quest card's share is dropped (players' effects, families/eorl/caves/progress.ts).
+  questing = false, dropStage = false,
 ): ScenarioState {
   if (currentQuestBarred(state)) return state; // "No progress can be placed on the current quest this round" (906007:A:1), the active location's share included
   const started = steps.length;
@@ -220,9 +220,9 @@ export function placeQuestProgress(
   // The stage's own replacements: discards, rescues, an event its record hears, Assault (quest/progress-replaced.ts).
   if (remaining > 0 && !onSide) ({ state: next, remaining } = replaceStageProgress(next, remaining, questing));
   // A side quest that is the current quest takes it instead of the main quest card; what it cannot take is discarded (emce.side-quests-in-play, families/wilderland/night-quest.ts).
-  if (remaining > 0 && onSide) ({ state: next, remaining } = placeOnCurrentSideQuest(next, remaining, cards, steps));
+  if (remaining > 0 && onSide) ({ state: next, remaining } = placeOnCurrentSideQuest(next, remaining, cards, steps, questing ? ruleCause("rr.step-3-4") : currentCause(steps, ruleCause("rr.step-3-4"))));
   // The main quest card takes none while barred as the current quest with no side quest chosen (10094:B:3).
-  if (remaining > 0 && next.questStage && !next.stageCleared && !mainQuestBarred(next)) {
+  if (remaining > 0 && !dropStage && next.questStage && !next.stageCleared && !mainQuestBarred(next)) {
     const stageId = next.questStage;
     const stage = next.cards[stageId];
     // A card in play may limit the progress the quest card takes this round, or stop it (families/caves/progress.ts).

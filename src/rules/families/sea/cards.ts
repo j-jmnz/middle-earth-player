@@ -1,6 +1,6 @@
 // Rules: dcce.corsair-deck, rr.discard-pile-and-victory-display (data/rules/entries.json); ledger lines 11062:A:1, 110139:A:4, 110139:B:5. The card-specific
 // verbs of the Dream-chaser's fleet and the Corsair Pirates: a random discard that pays in resources, and the Glórinaith's discard of "the top cards of any deck".
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { askTarget } from "../../windows/choices.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -61,7 +61,7 @@ export function titleDeck(printed: PrintedCard): "Player card" | "Encounter card
 
 /** NameCard: the title of any card of the game, each once, is a choice, whatever zone the card is in: offering only the titles the decks hold would show the player
  * what is in them. A title is recorded among the effect's picks. */
-export function nameCard(state: ScenarioState, instruction: Extract<Instruction, { verb: "NameCard" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function nameCard(state: ScenarioState, instruction: InstructionOf<"NameCard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   // Every card of the game is offered whatever its zone, the encounter cards first and each deck's titles in order.
   const deckOf = new Map<string, string>();
   for (const card of Object.values(state.cards)) {

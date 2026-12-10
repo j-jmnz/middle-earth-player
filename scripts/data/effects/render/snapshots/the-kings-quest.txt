@@ -143,7 +143,7 @@ Scenario piles that place cards with no record (quest: 18078 The Iron Hills; que
     only if there is a Dark location (any player controls) that is the active location to choose
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the card this one is attached to: stat willpower is set to 0, overriding every other modifier of it
-    - its host: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - its host: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
   18048:constant:2: Constant
     - this card counts as a Condition attachment while it is attached
 

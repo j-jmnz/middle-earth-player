@@ -2,7 +2,7 @@
 // The Hand of Castamir reveals the top card of the encounter deck, resolves its effects and discards it. The card goes faceup to the encounter discard pile at once and never lies in the staging area, so no location of it enters play (no Underworld, no
 // "enters play" Forced effect) and nothing of it is added to the staging area. Its reveal runs from the step after the staging in a reveal frame of the engine (windows/frames.ts): its Doomed threat, the Responses that cancel it, its When Revealed effects, the Forced
 // effects that hear a card revealed from the encounter deck (06016:A:2) and its Surge, so a Surge it gains from its own effect (A Knife in the Back) counts. The frame ends with the card in the discard pile, where the reveal of a treachery leaves it too.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, ruleCause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -16,7 +16,7 @@ import { patchTop, pushFrame } from "../../windows/windows.ts";
 import type { Focus } from "../index.ts";
 
 /** RevealTopThenDiscard: see the schema entry. An empty encounter deck is reset from the discard pile first; with nothing in either, nothing happens. */
-export function revealTopThenDiscard(state: ScenarioState, _instruction: Extract<Instruction, { verb: "RevealTopThenDiscard" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function revealTopThenDiscard(state: ScenarioState, _instruction: InstructionOf<"RevealTopThenDiscard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const ready = reshuffleDiscard(state, steps, "rr.running-out-of-cards");
   const id = ready.encounterDeck[0];
   const card = id ? ready.cards[id] : undefined;

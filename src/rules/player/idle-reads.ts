@@ -26,8 +26,10 @@ export function readsEffect(pick: PickSpec): boolean {
   return (
     pick.onPicked === true ||
     pick.controlledBy === "picked" ||
+    pick.controlledBy === "eventSeat" ||
     pick.engagedWith === "picked" ||
     pick.sameTitleAs === "picked" ||
+    pick.notControllerOfPicked === true ||
     pick.hostForPicked === true ||
     pick.looked === true ||
     pick.fortitudeDiscarded === true ||

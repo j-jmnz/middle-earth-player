@@ -1,6 +1,6 @@
 // Rules: emce.caves-deck, emce.treasure, rr.search, rr.guarded, rr.restricted, rr.attachment-cards (data/rules/entries.json); ledger lines 19137:B:2, 19138:B:1, 12194:A:2.
 // The verbs of Mount Gundabad's encounter and quest cards that move cards about: the location searched out of the Caves deck, the enemy chosen at random among those just discarded, and the treasures Dragon-sickness gathers on one character.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -18,7 +18,7 @@ import { freeOfEncounters } from "../objectives/free.ts";
 import { stage } from "../uncharted/deck.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** ActivateFromCaves: the actor chooses a location of the Caves deck, which becomes the active location (the one active now returns to the staging area). With nobody to ask, the top location is taken. */
 export function activateFromCaves(state: ScenarioState, instruction: Verb<"ActivateFromCaves">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

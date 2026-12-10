@@ -28,7 +28,7 @@ const OBJECTIVE_PLAYER_CARD = "objective player card";
 // "Cannot have non-objective attachments" (19038:A:1, 19098:A:1): the same template word, a card type too: only an objective card may attach.
 const OBJECTIVE = "objective";
 
-export type Restriction = { sourceId: string; what: Restrict["what"]; location?: string; guarding?: string; trait?: string; exceptTrait?: string; withResources?: true; safeOnly?: true; exceptBoon?: true; maxWillpower?: number; allies?: boolean; belowSourceHitPoints?: boolean; anyDefender?: true; exceptSelf?: boolean; exceptTitle?: string; unlessControls?: PickSpec; guardian?: true; exceptAlone?: true; engagedPlayer?: true };
+export type Restriction = { sourceId: string; what: Restrict["what"]; location?: string; guarding?: string; trait?: string; exceptTrait?: string; withResources?: true; safeOnly?: true; exceptBoon?: true; maxWillpower?: number; allies?: boolean; belowSourceHitPoints?: boolean; anyDefender?: true; exceptSelf?: boolean; anyLocation?: true; exceptTitle?: string; unlessControls?: PickSpec; guardian?: true; exceptAlone?: true; engagedPlayer?: true };
 
 // Rules from constant effects that forbid something. The question names what is being asked about, and
 // each record names the card it came from, so a caller can tell whose rule it is.
@@ -51,6 +51,8 @@ function scanRestricted(state: ScenarioState, ctx: ReduceContext, what: Restrict
     if (instruction.verb !== "Restrict" || instruction.what !== what) continue;
     // Once stages are separate "cannot defeat this stage" binds that stage only: another seat's stage does not hold this one back (148003:B:3 at stage 3B, 148004 at a trapped player's stage).
     if (what === "advance" && state.separate && source.zone === "questStage" && source.id !== state.questStage) continue;
+    // "This stage cannot be defeated ..." on an encounter side quest binds that side quest only, not the main quest stage (`sideQuestHeld`); a record without `thisStage` holds both (16040:A:2).
+    if (what === "advance" && instruction.thisStage === true && printedOf(ctx.cards, source.code).type === "encounter-side-quest") continue;
     found.push({
       sourceId: source.id,
       what,
@@ -66,6 +68,7 @@ function scanRestricted(state: ScenarioState, ctx: ReduceContext, what: Restrict
       ...(instruction.belowSourceHitPoints ? { belowSourceHitPoints: true } : {}),
       ...(instruction.anyDefender ? { anyDefender: true as const } : {}),
       ...(instruction.exceptSelf ? { exceptSelf: true } : {}),
+      ...(instruction.anyLocation ? { anyLocation: true as const } : {}),
       ...(instruction.exceptTitle ? { exceptTitle: instruction.exceptTitle } : {}),
       ...(instruction.unlessControls ? { unlessControls: instruction.unlessControls } : {}),
       ...(instruction.guardian ? { guardian: true as const } : {}),
@@ -76,6 +79,11 @@ function scanRestricted(state: ScenarioState, ctx: ReduceContext, what: Restrict
   return found;
 }
 
+/** Whether the side quest's own "This stage cannot be defeated ..." record holds it back: a restriction on advancing a side quest prints binds that side quest alone. */
+export function sideQuestHeld(state: ScenarioState, ctx: ReduceContext, questId: string): boolean {
+  return constantInstructions(state, ctx).some(({ source, instruction }) => source.id === questId && instruction.verb === "Restrict" && instruction.what === "advance");
+}
+
 export function travelBlocked(state: ScenarioState, ctx: ReduceContext, locationId: string): boolean {
   const location = state.cards[locationId];
   // A location that cannot leave the staging area cannot become the active location ("Each non-unique location ... cannot leave the staging area", 146066:B:1).
@@ -83,6 +91,8 @@ export function travelBlocked(state: ScenarioState, ctx: ReduceContext, location
   // A guarded safe objective-location waits for its guard to leave play (mec108.objective-locations).
   if (guardedSafeLocation(state, ctx, locationId)) return true;
   return restricted(state, ctx, "travel").some((rule) => {
+    // Every location ("The players cannot travel to locations", 301013:A:1).
+    if (rule.anyLocation) return true;
     // Every location but the source (South Pier, 50217:A:2: "players cannot travel to other locations").
     if (rule.exceptSelf) return rule.sourceId !== locationId;
     // Every location without this title (City Street, 05038:A:2: another copy of the title may be travelled to).
@@ -98,6 +108,12 @@ export function travelBlocked(state: ScenarioState, ctx: ReduceContext, location
     // One a card puts on the location with this code ("The players cannot travel to The Old Ford", 18068:B:1).
     return location?.code === rule.location && (rule.guarding == null || guardsTitled(state, ctx, locationId, rule.guarding));
   });
+}
+
+/** "Player card effects cannot make a location active" (301013:A:1): a player card's effect that would make a location the active location does nothing; an encounter card's effect still does. */
+export function playerMakeActiveBarred(state: ScenarioState, ctx: ReduceContext, sourceId: string | null): boolean {
+  const source = sourceId ? state.cards[sourceId] : undefined;
+  return source != null && restricted(state, ctx, "makeActive").length > 0 && isPlayerType(printedOf(ctx.cards, source.code));
 }
 
 /**

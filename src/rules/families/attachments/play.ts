@@ -5,7 +5,7 @@
 // Attachments that go somewhere other than a card's host when played: into the staging area or a play area unattached (Traps),
 // onto a player's threat dial, or guarded by an encounter card (Guarded). Attaching a card to a card an event names (a Trap to
 // the enemy that enters the staging area, Thrór's Key to a location), and putting an attachment into play.
-import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import type { Effect, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard } from "../../interpret/amounts.ts";
 import { attachmentHostIds, enforceRestricted, hostTakesControl } from "../../player/attach.ts";
@@ -37,10 +37,10 @@ type GuardType = Extract<Instruction, { verb: "Guarded" }>["types"][number];
 // The pseudo host a card played into the staging area names.
 export const STAGING_HOST = "staging";
 
-function constantOf<V extends Instruction["verb"]>(ctx: ReduceContext, code: string, verb: V): { effect: Effect; instruction: Extract<Instruction, { verb: V }> } | undefined {
+function constantOf<V extends Instruction["verb"]>(ctx: ReduceContext, code: string, verb: V): { effect: Effect; instruction: InstructionOf<V> } | undefined {
   for (const effect of effectsOf(ctx, code)) {
     if (effect.timing !== "constant") continue;
-    for (const instruction of effect.instructions) if (instruction.verb === verb) return { effect, instruction: instruction as Extract<Instruction, { verb: V }> };
+    for (const instruction of effect.instructions) if (instruction.verb === verb) return { effect, instruction: instruction as InstructionOf<V> };
   }
   return undefined;
 }

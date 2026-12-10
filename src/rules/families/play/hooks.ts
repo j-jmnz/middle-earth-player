@@ -14,10 +14,10 @@ import { modifiedStat } from "../../core/keywords.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 
-// Whether an effect's trigger hears an event: its own trigger, either half of "enters or leaves play" (Gwaihir, 22108:A:3), the exploring of the active location as "a location is explored" (12092:B:2), or a location
+// Whether an effect's trigger hears an event: its own trigger, either half of "enters or leaves play" (Gwaihir, 22108:A:3), "enters a player's play area" as an entry into play or a change of control (Alagos, 302038:A:2), the exploring of the active location as "a location is explored" (12092:B:2), or a location
 // leaving play as the Wizardry line's trigger (mec112.wizardry; the record's own condition asks that it left explored), and resources added to or moved to a pool as a gain.
 export function triggerHears(trigger: Trigger | undefined, heard: Trigger): boolean {
-  return trigger === heard || (trigger === "enteredOrLeftPlay" && (heard === "enteredPlay" || heard === "leftPlay")) || (trigger === "locationExplored" && heard === "activeExplored") || (trigger === "exploredInStaging" && heard === "locationExplored") || (trigger === "wizardry" && heard === "leftPlay") || (trigger === "resourcesGained" && (heard === "resourcesAdded" || heard === "resourcesMoved"));
+  return trigger === heard || (trigger === "enteredOrLeftPlay" && (heard === "enteredPlay" || heard === "leftPlay")) || (trigger === "enteredPlayArea" && (heard === "enteredPlay" || heard === "changedControl")) || (trigger === "locationExplored" && heard === "activeExplored") || (trigger === "exploredInStaging" && heard === "locationExplored") || (trigger === "wizardry" && heard === "leftPlay") || (trigger === "resourcesGained" && (heard === "resourcesAdded" || heard === "resourcesMoved"));
 }
 
 // The threat a seat is treated as having: its dial, or less while a `threatCeiling` it holds is lower ("Until the end of the

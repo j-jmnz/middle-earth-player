@@ -115,7 +115,7 @@ export function ThreatDial({
   const s = useUiScale();
   const focus = useFocusRing();
   const badge = useMemo(() => ({ in: layoutAnim(FadeIn, MOTION.threatBadgeIn, speed), out: layoutAnim(FadeOut, MOTION.threatBadgeOut, speed) }), [speed]);
-  const { own, level, look, tint } = dialLook(t, { threat: threat.threat, eliminated: threat.eliminated, elimination, goal: goal === true, limit, warn });
+  const { own, level, look, tint } = dialLook(t, { threat: filled ?? threat.threat, eliminated: threat.eliminated, elimination, goal: goal === true, limit, warn });
   // The change since the number last moved, shown beside the dial for DELTA_MS. A new change replaces it.
   const seen = useRef(threat.threat);
   const [change, setChange] = useState<{ before: number; after: number; at: number } | null>(null);
@@ -150,12 +150,17 @@ export function ThreatDial({
   }, [change]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   // A seat that left the game wears the word "Out" on its dimmed dial, where a sighted player reads its number (the spoken label says "eliminated").
-  const shown = word ?? (threat.eliminated ? "Out" : undefined);
+  const said = word ?? (threat.eliminated ? "Out" : undefined);
+  // A dial whose one word is a plain number (the Time dial's "4") is a numeral like the threat's: it keeps the numeral's size and weight, not the word's.
+  const shown = said != null && /^\d+$/.test(said) ? undefined : said;
+  const numeral = shown == null ? (said ?? String(threat.threat)) : shown;
   // A seat that is out wears "Out" and no change: its threat no longer counts.
   const moved = change != null && word == null && !threat.eliminated;
   const delta = moved ? threatDelta(change.before, change.after) : null;
   const deltaWords = moved ? threatDeltaWords(name, change.before, change.after) : null;
   const critical = level === "critical" && !threat.eliminated;
+  const zero = numeral === "0" && shown == null;
+  const valueColor = critical ? t.onThreat : t.depth === "light" ? t.bone : t.onThreat;
   // The words for a dial near its limit: its own warning first, then what the number alone says.
   const losesAtLimit = limit != null && eliminates !== true;
   const nearWords = own === "critical" ? (losesAtLimit ? ", near the limit" : ", near elimination") : "";
@@ -166,6 +171,11 @@ export function ThreatDial({
   const tickWords = ticks.length === 0 ? "" : ticks.length === 1 ? `, the enemy in staging ${engaging === 1 ? "engages" : "does not engage"} at this threat` : `, ${engaging} of the ${ticks.length} enemies in staging engage at this threat`;
   // The dial is one control with one name (the change badge's words included), so Android gives it one focus stop.
   const dialWords = `${spokenWord ? dialSpeech(spokenWord, threat.threat, label, role) : `${name} ${word ?? threat.threat}`}${threat.eliminated ? ", eliminated" : levelWords}${note ? `, ${note}` : ""}${limit != null ? `, ${limitWords ?? `the players lose at ${limit}`}` : ""}${tickWords}${ring ? `. ${ring}` : ""}${deltaWords ? `. ${deltaWords}` : ""}`;
+  const value = (
+    <Text testID={`${id}-value`} className="font-display" numberOfLines={shown == null ? undefined : 1} adjustsFontSizeToFit={shown != null} minimumFontScale={0.6} style={{ fontSize: (shown == null ? 20 : 12) * s, lineHeight: (shown == null ? 24 : 16) * s, color: valueColor }}>
+      {numeral}
+    </Text>
+  );
   return (
     <Pressable
       {...focus.props}
@@ -194,9 +204,15 @@ export function ThreatDial({
               }}
             >
               {/* The disc is 38·s wide and counts on the word fitting (Day, Night): one line, shrunk to the disc at the phone's larger text sizes (docs/design-system.md, Type). */}
-              <Text testID={`${id}-value`} className="font-display" numberOfLines={shown == null ? undefined : 1} adjustsFontSizeToFit={shown != null} minimumFontScale={0.6} style={{ fontSize: (shown == null ? 20 : 12) * s, lineHeight: (shown == null ? 24 : 16) * s, color: critical ? t.onThreat : t.depth === "light" ? t.bone : t.onThreat }}>
-                {shown ?? String(threat.threat)}
-              </Text>
+              {zero ? (
+                // A lone zero wears a slash, since Marcellus SC's zero reads as a capital O (docs/design-system.md, Type).
+                <View>
+                  {value}
+                  <View testID={`${id}-slash`} pointerEvents="none" style={{ position: "absolute", left: "50%", top: "50%", width: 1.5 * s, height: 17 * s, marginLeft: -0.75 * s, marginTop: -8.5 * s, borderRadius: s, backgroundColor: valueColor, transform: [{ rotate: "28deg" }] }} />
+                </View>
+              ) : (
+                value
+              )}
               {icon && icon !== "threat" ? <DialIcon name={icon} size={9 * s} tint={tint} critical={critical} t={t} s={s} /> : null}
             </View>
           </ArcRing>

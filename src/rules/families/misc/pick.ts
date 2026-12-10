@@ -9,6 +9,7 @@ import { modifiedStat } from "../../core/keywords.ts";
 import { isPlayerType, printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { topFrame } from "../../windows/windows.ts";
+import { eventSeat } from "../play/refs.ts";
 
 export type MiscPickContext = { seat: number; sourceId: string | null; picked?: readonly string[]; participants?: readonly string[] };
 
@@ -33,6 +34,8 @@ export function miscPickMatches(state: ScenarioState, id: string, spec: PickSpec
   if (spec.controlledBy === "actor" && instance.controller !== at.seat) return false;
   // "each character controlled by the first player" (50627:A:2): the first player's cards, whoever resolves the effect.
   if (spec.controlledBy === "firstPlayer" && instance.controller !== state.firstPlayer) return false;
+  // The player the answered event happened to ("a hero that player controls", 302038:A:2).
+  if (spec.controlledBy === "eventSeat" && instance.controller !== eventSeat(state)) return false;
   if (spec.controlledBy === "attackers" && !(at.participants ?? []).some((attacker) => state.cards[attacker]?.controller === instance.controller)) return false;
   // The player this card (an enemy, engaged with him) is controlled by: the defending player, whoever the effect asks to choose (901504:A:1, `who: firstPlayer`).
   if (spec.controlledBy === "source") {

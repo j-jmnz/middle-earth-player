@@ -2,7 +2,7 @@
 // objective with the Loot keyword and attaches it to the active location as a guarded objective, (3) randomly selects 1 looked-at card with the Hazard trait, reveals it and adds it to the staging area, and (4) places the remaining looked-at cards in the
 // encounter discard pile. With fewer than X cards in the encounter deck the discard pile is shuffled into it and the looking goes on. A location the players travel to resolves it once the Responses to the travel are done (`pushDiscover`), so a Response that changes its value (19094:A:3) comes first;
 // "Each player resolves the Discover keyword of the active location" (ResolveDiscover, 19106:A:1) is the same steps for the player asked. The location hears `discovered` afterwards, its amount 1 when a Hazard was revealed (19103:A:3).
-import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import type { Effect, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { constantVerbCodes } from "../../interpret/constant-records.ts";
 import { pushEffectFrame } from "../../interpret/effect-frames.ts";
@@ -114,7 +114,7 @@ export function discover(state: ScenarioState, instruction: Verb, focus: Focus, 
 }
 
 /** ResolveDiscover: the actor resolves the Discover keyword of the active location (19106:A:1); the player asked is the one who looks, chooses and reveals. */
-export function resolveDiscover(state: ScenarioState, instruction: Extract<Instruction, { verb: "ResolveDiscover" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function resolveDiscover(state: ScenarioState, instruction: InstructionOf<"ResolveDiscover">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const locationId = state.activeLocation;
   if (!locationId || discoverUnavailable(state, ctx)) return state;
   return resolveKeyword(state, instruction, locationId, focus.seat, { ...focus, sourceId: locationId }, ctx, steps);

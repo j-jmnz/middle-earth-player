@@ -34,7 +34,7 @@ import { gameReads } from "../core/game-reads.ts";
 import { listens } from "../families/encounter/reveal.ts";
 import { scourEffects } from "../families/ring-maker/scour.ts";
 import { attachTo, inPlay, moveCard, turnedUp } from "../core/zones.ts";
-import { eorlEngagedSilently } from "../families/eorl/events.ts";
+import { eorlPutEngaged } from "../families/eorl/events.ts";
 import { notMounts } from "../families/eorl/mount-held.ts";
 
 function hasEnemyType(state: ScenarioState, id: string, ctx: ReduceContext): boolean {
@@ -113,7 +113,7 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
       if (instruction.verb !== "SearchMove" || !instruction.different) return found;
       // A different title: not one an earlier search of this effect has found.
       // An empty Pick leaves "" in `picked`: only a card in the game has a title.
-      const taken = new Set((data?.kind === "effect" ? (data.picked ?? []) : []).flatMap((id) => { const picked = state.cards[id]; return picked == null ? [] : [printedOf(ctx.cards, picked.code).name]; }));
+      const taken = new Set((data?.kind === "effect" ? [...(data.picked ?? []), ...(data.found ?? [])] : []).flatMap((id) => { const picked = state.cards[id]; return picked == null ? [] : [printedOf(ctx.cards, picked.code).name]; }));
       return found.filter((id) => !taken.has(printedOf(ctx.cards, state.cards[id]?.code ?? "").name));
     }
     case "ShuffleIntoDeck":
@@ -233,20 +233,20 @@ function applyTargeted(
         const wasInPlay = inPlay(next.cards[id]?.zone ?? "removed");
         next = instruction.to === "staging" ? moveCard(next, id, stagingDest(next, item.seat)) : moveCard(next, id, { zone: "engaged", seat: state.firstPlayer });
         // A card put into play engaged with the first player raises no `engaged` event, but a Looter enemy still resolves its keyword (alep.looter-x).
-        if (instruction.to === "engagedFirstPlayer") next = eorlEngagedSilently(next, id, state.firstPlayer, ctx, steps);
+        if (instruction.to === "engagedFirstPlayer") next = eorlPutEngaged(next, id, state.firstPlayer, ctx, steps);
         if (instruction.each || facedown) next = updateCard(next, id, { face: turnedUp(next, id) });
         // A card found out of play enters play: the cards that hear a search put a card into play hear it (Quiet the Spirits, 10109:A:1); `encounterEnteredPlay` is left to the other ways in.
         // An enemy with the ambush keyword found in the encounter deck or discard pile is added to the staging area from outside play, so it makes its ambush checks (dwd.ambush): only it is announced as added.
         if (!wasInPlay && instruction.to === "staging" && hasKeyword(next, id, "ambush", ctx.cards)) next = queueEvent(next, { trigger: "addedToStaging", seat: item.seat, cardId: id });
         if (!wasInPlay && listens(next, ctx, "searchedIntoPlay")) next = queueEvent(next, { trigger: "searchedIntoPlay", seat: item.seat, subject: id });
       }
-      // A `different` search tells the next one which titles are taken.
+      // A search that adds to `picked` also tells a later `different` search which titles are taken: only a `different` filter reads `found`, but it must see every earlier search of the frame (301035:A:1, whose first search is not `different`).
       const data = topFrame(next)?.data;
       const moved = instruction.each ? ids : ids.slice(0, 1);
-      return (instruction.different || instruction.remember || instruction.require) && data?.kind === "effect" ? patchTop(next, { data: { ...data, picked: [...(data.picked ?? []), ...moved] } }) : next;
+      return (instruction.different || instruction.remember || instruction.require) && data?.kind === "effect" ? patchTop(next, { data: { ...data, picked: [...(data.picked ?? []), ...moved], found: [...(data.found ?? []), ...moved] } }) : next;
     }
     case "SearchReveal":
-      return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, undefined, instruction.to === "engaged", state.cards[first]?.zone === "encounterDiscard" || state.cards[first]?.zone === "victory") : state;
+      return first ? startReveal(state, seatFor(state, instruction.who, item.seat), ctx, steps, first, { engage: instruction.to === "engaged", fromDiscard: state.cards[first]?.zone === "encounterDiscard" || state.cards[first]?.zone === "victory" }) : state;
     case "ShuffleIntoDeck":
       // Every copy goes into the deck, which is shuffled once.
       if (instruction.each === true) return ids.length > 0 ? shuffleEncounterDeck(ids.reduce((next, id) => (next.cards[id] ? updateCard(moveCard(next, id, { zone: "encounterDeck" }), id, { face: "down" }) : next), state)) : state;

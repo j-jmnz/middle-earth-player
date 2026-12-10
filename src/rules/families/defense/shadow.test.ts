@@ -79,6 +79,35 @@ describe("shadow cards", () => {
     expect(first.cards[balin]?.resources).toBe(2);
   });
 
+  it("hides a second Hasty Stroke once the first canceled the shadow effect", () => {
+    const stroke: Effect = { id: "01048:response:1", cardCode: "01048", lines: ["01048:A:1"], timing: "response", trigger: "shadowPending", instructions: [{ verb: "CancelEffect" }], cost: { kind: "playEvent" } };
+    const { state, ids, ctx } = toCombat(
+      stopped({ cards: [hero("a", { sphere: "spirit", defense: 1, health: 9 }), enemy("orc", { attack: 3 }), event("01048", "spirit"), spite], effects: [stroke, spiteShadow], heroes: [{ code: "a" }], hand: [{ code: "01048", key: "one" }, { code: "01048", key: "two" }], enemies: [{ code: "orc" }], encounter: ["spite"], resources: 3 }),
+      defenseWindow,
+    );
+    const pending = send(state, { type: "DeclareDefender", defenderId: ids.a! }, ctx);
+    const strokes = legalIntents(pending, ctx).filter((intent) => intent.type === "Trigger" && intent.effectId === "01048:response:1");
+    expect(strokes.length).toBe(2);
+    const canceled = send(pending, { type: "Trigger", cardId: ids.one!, effectId: "01048:response:1", payments: [] }, ctx);
+    expect(offered(legalIntents(canceled, ctx), "01048:response:1")).toBe(false);
+    // The spite's +2 Attack was canceled: 3 Attack against 1 Defense.
+    expect(canceled.cards[ids.a!]?.damage).toBe(2);
+  });
+
+  it("offers a cancel again for the new shadow card Balin deals after canceling the first", () => {
+    const stroke: Effect = { id: "01048:response:1", cardCode: "01048", lines: ["01048:A:1"], timing: "response", trigger: "shadowPending", instructions: [{ verb: "CancelEffect" }], cost: { kind: "playEvent" } };
+    const { state, ids, ctx } = toCombat(
+      { seatCount: 2, cards: [hero("132002", { sphere: "spirit", defense: 1, health: 9 }), hero("stopper"), enemy("orc", { attack: 3 }), enemy("brute", { attack: 1 }), event("01048", "spirit"), spite, shade], effects: [...recordsOf(RECORDS, "132002"), stroke, spiteShadow], heroes: [{ code: "132002" }, { code: "stopper", seat: 1 }], hand: [{ code: "01048" }], enemies: [{ code: "orc" }, { code: "brute", seat: 1 }], encounter: ["spite", "shade", "spite"], resources: 3 },
+      defenseWindow,
+    );
+    const balin = ids["132002"]!;
+    const pending = send(state, { type: "DeclareDefender", defenderId: balin }, ctx);
+    expect(offered(legalIntents(pending, ctx), "01048:response:1")).toBe(true);
+    const dealt = send(pending, { type: "Trigger", cardId: balin, effectId: "132002:response:1", payments: [{ heroId: balin, amount: 1 }] }, ctx);
+    // Balin's cancel left the first window; the second spite is a new effect, so the Hasty Stroke is offered for it.
+    expect(offered(legalIntents(dealt, ctx), "01048:response:1")).toBe(true);
+  });
+
   it("discards a facedown shadow card when Jubayr exhausts to defend, and when Staff of Lebethron's hero does against a costly enemy", () => {
     const { state, ids, ctx } = toCombat(
       stopped({ cards: [hero("a"), ally("17006", { sphere: "spirit", defense: 3, keywords: { sentinel: true } }), enemy("orc", { attack: 3 }), spite], effects: [...recordsOf(RECORDS, "17006"), spiteShadow], heroes: [{ code: "a" }], allies: [{ code: "17006" }], enemies: [{ code: "orc" }], encounter: ["spite"] }),

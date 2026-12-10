@@ -82,7 +82,7 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["enemyOrLocation"], pick.enemyOrLocation === true ? "that is an enemy or a location" : null);
   note(["challenge"], pick.challenge === true ? "(the opposing team chooses: only the first of those stays, the order of seats and then of play breaking a tie, and nobody is asked)" : null);
   note(["highestEngagementCost"], pick.highestEngagementCost === true ? "with the highest current engagement cost of those (ties: the chooser decides)" : null);
-  note(["lowestEngagementCost"], pick.lowestEngagementCost === true ? "with the lowest current engagement cost of those (ties: the chooser decides)" : null);
+  note(["lowestEngagementCost"], pick.lowestEngagementCost === true ? `with the lowest current engagement cost of those${pick.hasAttachment != null ? " that pass every other condition here, the attachment one too (a card that fails it is not counted, even if its cost is lower)" : ""} (ties: the chooser decides)` : null);
   note(["attachedTo"], typeof pick.attachedTo === "string" ? `attached to ${pick.attachedTo === "host" ? "this card's host" : pick.attachedTo === "source" ? "this card" : pick.attachedTo === "defender" ? "the defending character" : "the active location"}` : null);
   note(["lowestAttack"], pick.lowestAttack === true ? "with the lowest Attack of those (ties: the chooser decides)" : null);
   note(["minCost"], typeof pick.minCost === "number" ? `with a printed cost of at least ${pick.minCost} (a card with no printed cost never matches)` : null);
@@ -98,6 +98,9 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["isHost"], pick.isHost === true ? "that this card is attached to" : null);
   note(["hasShadow"], pick.hasShadow === true ? "with a shadow card" : null);
   note(["facedownShadow"], pick.facedownShadow === true ? "holding a facedown shadow card" : null);
+  note(["shadowReach"], pick.shadowReach === true ? "including one immune to player card effects (the effect works on its shadow card, not on the enemy)" : null);
+  note(["nextToSource"], pick.nextToSource === true ? "lying right above or below this card in its owner's discard pile" : null);
+  note(["atCave"], pick.atCave === true ? "of a player whose token is on this cave (or on the cave this card is attached to)" : null);
   note(["looked"], pick.looked === true ? "among the cards this effect looked at or discarded" : null);
   note(["soleMostDamaged"], pick.soleMostDamaged === true ? "with more damage than each other character in play (a tie for the most matches none)" : null);
   note(["attached"], pick.attached === true ? "that is attached to another card" : pick.attached === false ? "that is attached to no card" : null);
@@ -109,7 +112,10 @@ export const renderPick: PickRenderer = (value, ctx) => {
   familyPickNotes(pick, note);
   note(["active"], pick.active === true ? "that is the active location" : null);
   note(["participating"], pick.participating === true ? "that took part in the attack this effect answers" : null);
-  note(["controlledBy"], pick.controlledBy === "firstPlayer" ? "controlled by the first player" : pick.controlledBy === "actor" ? "controlled by the player this effect runs for" : pick.controlledBy === "attackers" ? "controlled by a player whose character took part in the attack this effect answers" : pick.controlledBy === "source" ? "controlled by the player this card is engaged with" : pick.controlledBy === "host" ? "controlled by the player who controls this card's host" : pick.controlledBy === "picked" ? "controlled by the player picked last" : null);
+  note(["controlledBy"], pick.controlledBy === "firstPlayer" ? "controlled by the first player" : pick.controlledBy === "actor" ? "controlled by the player this effect runs for" : pick.controlledBy === "attackers" ? "controlled by a player whose character took part in the attack this effect answers" : pick.controlledBy === "source" ? "controlled by the player this card is engaged with" : pick.controlledBy === "host" ? "controlled by the player who controls this card's host" : pick.controlledBy === "picked" ? "controlled by the player picked last" : pick.controlledBy === "eventSeat" ? "controlled by the player the answered event happened to (the player whose card entered play)" : null);
+  note(["owned"], pick.owned === true ? "that the player this effect runs for owns (its owner is that player), whoever controls it" : null);
+  note(["playable"], pick.playable === true ? "that the player could play from their hand now (a play window is open, the cost can be paid and no rule bars it)" : null);
+  note(["notControllerOfPicked"], pick.notControllerOfPicked === true ? "other than the player who controls the card picked last" : null);
   note(["hasGuard"], pick.hasGuard === true ? "that has an encounter card attached as its guard" : pick.hasGuard === false ? "that has no encounter card attached (free of encounters)" : null);
   note(["onEncounter"], pick.onEncounter === true ? "that is attached to an encounter card (an encounter card guards it, or it hangs on an enemy or a location), wherever it lies in play: in the staging area or held by a player's card" : pick.onEncounter === false ? "that is attached to no encounter card" : null);
   note(["linkedToSource"], pick.linkedToSource === true ? "that is attached to this objective as its guard, or is the card this objective hangs on" : null);
@@ -135,6 +141,13 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["ownedByActor"], pick.ownedByActor === true ? "that the acting player owns" : null);
   note(["unattached"], pick.unattached === true ? "with nothing attached to it, no attachment of any kind and no captive" : null);
   note(["costAboveDiscardedThreat"], pick.costAboveDiscardedThreat === true ? "with a printed cost greater than the printed Threat (0 with none) of the card last discarded from the encounter deck" : null);
+  note(["minTraits"], typeof pick.minTraits === "number" ? `with at least ${pick.minTraits} different Traits (the Traits it gained count)` : null);
+  note(["topTraits"], pick.topTraits === true ? "among the first X cards from the top, X the number of Traits of the card this card is attached to (the Traits it gained count)" : null);
+  note(["sharesTitleInPlay"], pick.sharesTitleInPlay === true ? "whose printed title a card in play has too (any player's)" : null);
+  note(["discarded"], pick.discarded === true ? "that the effect can discard (a card player card effects cannot discard is left out)" : null);
+  note(["exchangePair"], pick.exchangePair === "hand" ? "that has a unique card of another title in the deck to exchange it for" : null);
+  note(["guardsSource"], pick.guardsSource === true ? "that guards this card (this copy's own guard, not the guard of another copy)" : null);
+  note(["differentTitle"], pick.differentTitle === true ? "whose printed title differs from that of the card picked last" : null);
   note(["sameTitleAsDiscarded"], pick.sameTitleAsDiscarded === true ? "that shares its printed title with a card the effect discarded from the chooser's own deck" : null);
   note(["inOrcsArea"], pick.inOrcsArea === true ? "in the Orcs' area (the area zone while the players are at another stage than the Orcs, the staging area at the same stage)" : null);
   note(["copyOfDefender"], pick.copyOfDefender === true ? "with the title of the defending character" : null);

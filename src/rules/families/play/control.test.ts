@@ -132,7 +132,7 @@ describe("card types and the threat a player is treated as having", () => {
     expect(hero.seats[0].heroes).toContain(ally.id);
     expect(pickCandidates(hero, { type: "hero", control: "you" }, 0, [], null, ctx)).toContain(ally.id);
     expect(pickCandidates(hero, { type: "ally", control: "you" }, 0, [], null, ctx)).not.toContain(ally.id);
-    expect(gainSeatResources(hero, 0, [], ruleCause("rr.step-1-2")).cards[ally.id]?.resources).toBe(1);
+    expect(gainSeatResources(hero, 0, [], ruleCause("rr.step-1-2"), ctx).cards[ally.id]?.resources).toBe(1);
     const lost = run(moveCard(hero, sword.id, { zone: "discard", seat: 0 }), ctx);
     expect(lost.cards[ally.id]?.zone).toBe("play");
     expect(lost.seats[0].heroes).not.toContain(ally.id);

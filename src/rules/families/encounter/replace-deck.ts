@@ -2,7 +2,7 @@
 //
 // Washed Away!: "Shuffle all enemy and treachery cards in the encounter discard pile together with the Foundations of Stone encounter set. This deck becomes the new encounter deck. Remove all other encounter deck cards from the game." The cards of the old encounter deck and
 // the other cards of its discard pile leave the game; the discarded cards of the types named and the set-aside cards of the set (the Nightmare cards that bear its icon too) are the new deck, shuffled with the game's seed, facedown.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -12,7 +12,7 @@ import { updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** Whether the printed encounter set is the set, or the Nightmare cards that bear its icon. */
 function inSet(encounterSet: string | null, set: string): boolean {

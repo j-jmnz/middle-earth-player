@@ -1,6 +1,6 @@
 // Rules: rr.engaged, rr.in-play-and-out-of-play, rr.travel, rr.cost, rm.time-x, rr.first-player (data/rules/entries.json); ledger lines 903108:A:2, 903202:A:2 to 903204:A:2, 903205:A:2, 903308:A:2.
 // The moves the Ring-maker Nightmare decks add: the topmost enemy of the encounter discard pile put into play engaged, each enemy a discard just made engaged, a Spirit that engages the player who holds its Key or fights its Guardian, and the Travel cost that takes every time counter off the enemies in play.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -17,7 +17,7 @@ import { holdsTimeCounter, removeTimeCounterFrom } from "../angmar/time.ts";
 import type { Focus } from "../index.ts";
 import { keyHeldBy } from "./trial-sweeps.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** PutTopmostEnemyFromDiscard: the enemy that lies highest in the encounter discard pile enters play engaged with the acting seat (put into play, not revealed), and with `dealShadow` is dealt a shadow card it keeps for its next attack. Nothing happens with no enemy there. */
 export function putTopmostEnemyFromDiscard(state: ScenarioState, instruction: Verb<"PutTopmostEnemyFromDiscard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

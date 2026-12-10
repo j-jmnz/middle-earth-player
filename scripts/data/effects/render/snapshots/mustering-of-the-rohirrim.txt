@@ -1,0 +1,546 @@
+Scenario piles that place cards with no record (staging: 305170 Aldburg Provocateur; staging: 305171 Pernicious Plotter; staging: 305172 Sniveling Courtier; staging: 305173 Spiteful Hunter; quest: 305179 Oaths of the Rohirrim; quest: 305180 Seeking Support; quest: 305181 Halls of Ealdwulf; staging: 305168 Massing at the Isen; activeLocation: 305169 Deeping-stream; setAside: 305155 Raven Clan Warchief; setAside: 305156 The Far Bank; setAside: 305157 Bitter Betrayal; setAside: 305158 Coup; setAside: 305159 Scattered to the Winds; setAside: 305160 Orc-host Remnant; setAside: 305161 Curuwyn the Whisperer; setAside: 305162 Felberen Scion of Freca; setAside: 305163 Smeóhbrand Rogue of Orthanc; setAside: 305164 Írensaga; setAside: 305165 Assassin at Edoras; setAside: 305166 Road to Ruin; setAside: 305167 Winter in Westemnet)
+
+## 305155 Raven Clan Warchief
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305155:A:1 (front): Cannot have attachments.
+  305155:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+
+305155:A:2 (front): Forced: When Raven Clan Warchief attacks, place 1 damage token on Massing at the Isen.
+  305155:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+
+305155:A:3 (front): Forced: When Raven Clan Warchief is defeated, shuffle him and the encounter discard pile into the encounter deck.
+  305155:forced:2: Forced after an enemy is destroyed (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - this card (a shadow card, or an enemy that was destroyed) is shuffled into the encounter deck instead of being discarded
+
+## 305156 The Far Bank
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305156:A:1 (front): Immune to player card effects. The players cannot travel to The Far Bank.
+  (the keyword part is owned by the card's keywords; the records cover: The players cannot travel to The Far Bank.)
+  305156:constant:1: Constant
+    - the players cannot travel to this location while this holds
+
+305156:A:2 (front): Enemies in play get +5 engagement cost.
+  305156:constant:2: Constant
+    - each enemy (any player controls) or in the staging area: stat engagementCost 5, while this card is in play
+
+305156:A:3 (front): Forced: After a player optionally engages an enemy, that enemy makes an immediate attack against them.
+  305156:forced:1: Forced on the event optionallyEngaged (heard about enemy (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the enemy the event is about, engaged with a player, attacks that player now, dealt a new shadow card after its old ones are discarded
+
+## 305157 Bitter Betrayal
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305157:A:1 (front): When Revealed: The highest cost ally each player controls makes an immediate attack against the player that controls it. Until the end of these attacks, each of these cards loses the ally card type and gains the enemy card type. Then, remove those allies from the game. Add Bitter Betrayal to the victory display. This effect cannot be canceled.
+  305157:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each player's ally of the highest cost (the first player chooses among allies that tie, all picked before anything changes) becomes an enemy, all of them together, and lies in the staging area as one; then, in player order, each makes an immediate attack against the player who controls it, dealt a shadow card and made with its own Attack, the player declaring defenders; its tokens and attachments stay until the last attack has ended, and then all of them are removed from the game and their attachments are discarded (a player with no ally has no attack)
+    - this card is added to the victory display (the players' own, the group's)
+
+## 305158 Coup
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305158:A:1 (front): When Revealed: Each player must choose: either raise your threat by 6, or discard a hero you control from play. Add Coup to the victory display. This effect cannot be canceled.
+  305158:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "threat":
+          - raise threat by 6 (the acting player)
+        * option "discard" (only if there is a hero (you control) to choose):
+          - choose hero (you control)
+          - discard the picked card
+    - this card is added to the victory display (the players' own, the group's)
+
+## 305159 Scattered to the Winds
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305159:A:1 (front): When Revealed: Each player chooses half the non-objective allies they control (rounded up) and shuffles them into their owner's deck. Add Scattered to the Winds to the victory display. This effect cannot be canceled.
+  305159:whenRevealed:1: When revealed (cannot be canceled while the number of hero (any player controls) is at least 0)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player chooses half, rounded up, of the non-objective allies they control, one at a time, and shuffles each into its owner's deck (its attachments are discarded and its tokens go; the player has none to choose with no ally)
+    - this card is added to the victory display (the players' own, the group's)
+
+## 305160 Orc-host Remnant
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305160:A:1 (front): X is the number of damage tokens on Orc-host Remnant. Cannot have attachments. Only the engaged player may declare attackers or defenders against Orc-host Remnant.
+  305160:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat damage of this card, while this card is in play
+    - this card: stat attackPerDamage 1, while this card is in play
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+    - this card: stat attackOnlyByEngaged 1, while this card is in play
+    - this card: stat defendOnlyByEngaged (only the characters of the player the enemy is engaged with can be declared as defenders against it) 1, while this card is in play
+
+305160:A:2 (front): Forced: After Orc-host Remnant takes any amount of damage, return it to the staging area.
+  305160:forced:1: Forced after a card takes damage (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - return this card to the staging area
+
+## 305161 Curuwyn the Whisperer
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305161:A:1 (front): Forced: At the beginning of the encounter phase, Curuwyn the Whisperer engages the player with the highest threat.
+  305161:forced:1: Forced when a phase begins
+    only if it is the Encounter phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this enemy, when it is in the staging area, engages the player with the highest threat, with no engagement check, read when the effect resolves (the first player chooses among players that tie; nothing happens when it is already engaged)
+
+305161:A:2 (front): Forced: After Curuwyn the Whisperer attacks, the defending player must either place 1 damage token on Massing at the Isen, or raise their threat by 4.
+  305161:forced:2: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "token":
+        - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+      * option "threat":
+        - raise threat by 4 (the acting player)
+
+## 305162 Felberen Scion of Freca
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305162:A:1 (front): Forced: At the beginning of the encounter phase, Felberen Scion of Freca engages the player with the most cards in hand.
+  305162:forced:1: Forced when a phase begins
+    only if it is the Encounter phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this enemy, when it is in the staging area, engages the player with the most cards in hand, with no engagement check, read when the effect resolves (the first player chooses among players that tie; nothing happens when it is already engaged)
+
+305162:A:2 (front): Forced: After Felberen Scion of Freca attacks, the defending player must either place 1 damage token on Massing at the Isen, or discard their hand.
+  305162:forced:2: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "token":
+        - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+      * option "discard":
+        - the acting player discards all the cards in their hand
+
+## 305163 Smeóhbrand Rogue of Orthanc
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305163:A:1 (front): Forced: At the beginning of the encounter phase, Smeóhbrand Rogue of Orthanc engages the player who controls the fewest characters.
+  305163:forced:1: Forced when a phase begins
+    only if it is the Encounter phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - this enemy, when it is in the staging area, engages the player with the fewest characters (heroes and allies) under their control, with no engagement check, read when the effect resolves (the first player chooses among players that tie; nothing happens when it is already engaged)
+
+305163:A:2 (front): Forced: After Smeóhbrand Rogue of Orthanc attacks for the first time each round, he makes an additional attack. The engaged player may place 1 damage token on Massing at the Isen to cancel this effect.
+  305163:forced:2: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card; limit once per round)
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the acting player
+    - the acting player chooses one of:
+      * option "attack":
+        - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
+      * option "token" (only if this card is engaged with a player (that player is who "you" means in this record)):
+        - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+
+## 305164 Írensaga
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305164:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+305164:A:2 (front): Írensaga gets +2 Per Player quest points. While Írensaga is the active location, players cannot play allies.
+  305164:constant:1: Constant
+    - this card: stat questPoints the number of players x 2, while this card is in play
+  305164:constant:2: Constant
+    only if this card is the active location
+    - no player can play a card (any player controls) or in the staging area or the active location, of card type ally from their hand (a card put into play is not played, rr.play-and-put-into-play)
+
+305164:A:3 (front): Forced: At the end of the round, if Írensaga is in the staging area, place 1 damage token on Massing at the Isen.
+  305164:forced:1: Forced at the end of the round
+    only if this card is in the staging area
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+
+## 305165 Assassin at Edoras
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305165:A:1 (front): When Revealed: The first player randomly selects a set-aside Assassin enemy and adds it to the staging area. Each other player reveals an encounter card.
+  305165:whenRevealed:1: When revealed
+    only if this card shows side A
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - one random set-aside card with the trait Assassin (drawn by the game seed, by the player who resolves this) is added to the staging area, faceup and not revealed (nothing when none is set aside)
+    - for each player, first player first:
+      - if the actor does not hold the first player token: the acting player reveals an encounter card
+
+305165:A:2 (front): Assassin enemies are immune to player card effects. While Assassin at Edoras has any remaining quest points, Assassin enemies cannot take damage.
+  305165:constant:1: Constant
+    only if this card shows side A
+    - each Assassin enemy (any player controls) or in the staging area: stat immuneToPlayerCards 1, while this card is in play
+  305165:constant:2: Constant
+    only if all of: (this card shows side A) and (progress of this card is less than quest points of this card)
+    - each Assassin enemy (any player controls) or in the staging area: stat cannotTakeDamage 1, while this card is in play
+
+305165:A:3 (front): This stage cannot be defeated while an Assassin enemy is in play.
+  305165:constant:3: Constant
+    only if all of: (this card shows side A) and (there is Assassin enemy in play (in the staging area or engaged))
+    - the players cannot defeat this side quest stage (the main quest stage is not held back) while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+305165:B:1: Sentinel.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+305165:B:2: Immune to player card effects.
+  (keyword line: the card's keywords own it; the records below say how the engine reads it)
+  305165:constant:4: Constant
+    only if this card shows side B
+    - this card: stat immuneToPlayerCards 1, while this card is in play
+
+305165:B:3 (back): The first player gains control of Host of Rohan.
+  305165:whenRevealed:2: When revealed
+    only if this card shows side B
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    - this card, an Encounter-keyword player card just revealed into the staging area, enters the play area of the first player, ready, still its owner's card
+
+305165:B:4 (back): Action: The players as a group may spend 2 resources to ready Host of Rohan. (Limit once per phase.)
+  305165:action:1: Action (limit once per phase; any player may use it)
+    only if all of: (this card shows side B) and (the living players' heroes that can pay for a card of any sphere hold at least 2 resource(s) in all) and (this card is a exhausted card (any player controls) or in the staging area or the active location)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the players as a group spend 2 resource(s) from any hero they control (no resource icon is matched), choosing a hero for each resource (any player's) (with fewer resources than that, nothing is spent)
+    - ready this card
+
+305165:B:5 (back): If Host of Rohan leaves play, remove it from the game.
+  305165:constant:5: Constant
+    only if this card shows side B
+    - this card: stat removedWhenLeavesPlay 1, while this card is in play
+
+## 305166 Road to Ruin
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305166:A:1 (front): When Revealed: The first player adds Orc-host Remnant to the staging area and deals 4 damage to it. Each other player reveals an encounter card.
+  305166:whenRevealed:1: When revealed
+    only if this card shows side A
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - one set-aside card with code 305160 joins the staging area (it is not revealed)
+    - choose enemy (any player controls) or in the staging area, named "Orc-host Remnant"
+    - deal 4 damage to the picked card
+    - for each player, first player first:
+      - if the actor does not hold the first player token: the acting player reveals an encounter card
+
+305166:A:2 (front): Forced: At the end of the round, deal 1 damage to Orc-host Remnant.
+  305166:forced:1: Forced at the end of the round
+    only if this card shows side A
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, named "Orc-host Remnant"
+    - deal 1 damage to the picked card
+
+305166:A:3 (front): This stage cannot be defeated unless Orc-host Remnant is in the victory display.
+  305166:constant:1: Constant
+    only if all of: (this card shows side A) and (the card with code 305160 is not in the victory display)
+    - the players cannot defeat this side quest stage (the main quest stage is not held back) while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+305166:B:1 (back): When Revealed: The first player chooses a player to take control of Folcwine. That player attaches Folcwine to a hero they control.
+  305166:whenRevealed:2: When revealed
+    only if this card shows side B
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose player (any player controls) chosen by the first player
+    - the rest of the effect is carried out by the last player picked
+    - choose hero (you control)
+    - this objective leaves the staging area and attaches to the picked character, controlled by that character's controller (claimed)
+
+305166:B:2 (back): Action: Exhaust Folcwine to either ready attached hero, or give attached hero +1 Willpower, +1 Attack, and +1 Defense until the end of the phase.
+  305166:action:1: Action (cost: exhaust this card)
+    - the acting player chooses one of:
+      * option "ready" (only if its host is a exhausted hero (any player controls)):
+        - ready its host
+      * option "boost":
+        - its host: stat willpower 1, until the end of the phase
+        - its host: stat attack 1, until the end of the phase
+        - its host: stat defense 1, until the end of the phase
+
+305166:B:3 (back): If Folcwine leaves play, remove it from the game.
+  305166:constant:2: Constant
+    only if this card shows side B
+    - this card: stat removedWhenLeavesPlay 1, while this card is in play
+
+## 305167 Winter in Westemnet
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+305167:A:1 (front): When Revealed: The first player adds Írensaga to the staging area. Each other player reveals an encounter card.
+  305167:whenRevealed:1: When revealed
+    only if this card shows side A
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - one set-aside card with code 305164 joins the staging area (it is not revealed)
+    - for each player, first player first:
+      - if the actor does not hold the first player token: the acting player reveals an encounter card
+
+305167:A:2 (front): Enemies get +1 Threat and do not make engagement checks.
+  305167:constant:1: Constant
+    only if this card shows side A
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area: stat threat 1, while this card is in play
+    - the table: stat noEngagementChecks (no engagement check engages it; held by the table, no engagement check is made at all and Ambush does nothing) 1, while this card is in play
+
+305167:A:3 (front): This stage cannot be defeated unless Írensaga is in the victory display.
+  305167:constant:2: Constant
+    only if all of: (this card shows side A) and (the card with code 305164 is not in the victory display)
+    - the players cannot defeat this side quest stage (the main quest stage is not held back) while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+305167:B:1 (back): The first ally played by each player each round does not require a resource match.
+  305167:constant:3: Constant
+    only if this card shows side B
+    - (constant) a card (you control) of card type ally needs no resource match, and any of its controller's heroes may pay for it, only the first such card each round; the rule binds every player, whoever controls this card, each player counting their own plays
+
+## 305168 Massing at the Isen
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+305168:A:1 (front): Forced: At the end of the round, place 1 damage token here.
+  305168:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+
+305168:A:2 (front): If there are 5 or more damage tokens here, remove 5 of them and reveal the top card of the Massing deck. If you cannot, the players lose the game.
+  305168:constant:1: Constant
+    - this card: stat massingCheck (the constant check of Massing at the Isen: whenever nothing is resolving and this card has 5 or more damage tokens, 5 come off and a card of the Massing deck is revealed, repeated while 5 or more remain; with no Massing card left the players lose) 1, while this card is in play
+
+## 305169 Deeping-stream
+(the scenario deals it into the activeLocation pile; the piles place it, no record does)
+
+305169:A:1 (front): Deeping-stream gets +3 Per Player quest points.
+  305169:constant:1: Constant
+    - this card: stat questPoints the number of players x 3, while this card is in play
+
+305169:A:2 (front): Forced: At the end of the round, place 1 damage token on Massing at the Isen.
+  305169:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+
+## 305170 Aldburg Provocateur
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+305170:A:1 (front): Each card played by the engaged player gains doomed 1.
+  305170:constant:1: Constant
+    only if this card is engaged with a player (that player is who "you" means in this record)
+    - each card (you control) gains doomed 1 (each player raises their threat by that much more when one is played)
+
+## 305171 Pernicious Plotter
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+305171:A:1 (front): Forced: At the end of the round, place 1 damage token on Massing at the Isen.
+  305171:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+
+305171:A:2 (shadow): Shadow: Either place 1 damage token on Massing at the Isen, or return attacking enemy to the staging area after this attack.
+  305171:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "token":
+        - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+      * option "staging":
+        - when the attack in progress ends:
+          - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 305172 Sniveling Courtier
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+305172:A:1: Indestructible.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+305172:A:2 (front): Forced: After Sniveling Courtier makes an undefended attack against you, either place 1 damage token on Massing at the Isen, or raise your threat by 3.
+  305172:forced:1: Forced after an enemy attack on a player has dealt its damage with no defender declared (any enemy attack, whatever its damage; the event happened to the defending player)
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "token":
+        - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+      * option "threat":
+        - raise threat by 3 (the acting player)
+
+305172:A:3 (front): Refresh Action: The engaged player may spend 2 resources to discard Sniveling Courtier.
+  305172:action:1: Action
+    only if all of: (it is the Refresh phase) and (this card is engaged with a player (that player is who "you" means in this record)) and (the actor's heroes that can pay for a card of any sphere hold at least 2 resource(s) in all)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player spend 2 resource(s) from any hero they control (no resource icon is matched), choosing a hero for each resource (their own) (with fewer resources than that, nothing is spent)
+    - discard this card
+
+## 305173 Spiteful Hunter
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+305173:A:1 (front): Spiteful Hunter gets +1 Attack for each exhausted hero controlled by the defending player.
+  305173:constant:1: Constant
+    - this card: stat attack the number of exhausted hero (any player controls) [also {"defendedBySource":true}], while this card is in play
+
+305173:A:2 (shadow): Shadow: Either place 1 damage token on Massing at the Isen, or attacking enemy gets +3 Attack.
+  305173:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "token":
+        - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+      * option "attack":
+        - the attacking enemy: stat attack 3, until the end of the attack
+
+## 305174 Raven Clan Sharpshooter
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+305174:A:1 (front): While any player has 3 or more cards in hand, Raven Clan Sharpshooter gains archery 3.
+  305174:constant:1: Constant
+    only if some living player's hand holds at least 3 cards
+    - this card: stat archery 3, while this card is in play
+
+305174:A:2 (front): While any player has 5 or more cards in hand, Raven Clan Sharpshooter cannot be optionally engaged.
+  305174:constant:2: Constant
+    only if some living player's hand holds at least 5 cards
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
+
+305174:A:3 (shadow): Shadow: Attacking enemy gets +2 Attack.
+  305174:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat attack 2, until the end of the attack
+
+## 305175 Orator’s Hall
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+305175:A:1 (front): The players cannot travel to Orator's Hall. Progress cannot be placed here by player card effects.
+  305175:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the players cannot travel to this location while this holds
+    - this card: stat noPlayerProgress (a player card's effect cannot place progress on this card; an encounter card's effect and the card's own effect still can) 1, while this card is in play
+
+305175:A:2 (front): Planning Action: Exhaust a hero you control to place progress on Orator's Hall equal to that hero's printed Willpower. If Orator's Hall is explored by this effect, remove 1 damage token from Massing at the Isen. Any player may trigger this effect.
+  305175:action:1: Action (any player may use it)
+    only if all of: (it is the Planning phase) and (there is a ready hero (you control) that can exhaust (not held by a rule that stops it exhausting) to choose)
+    who acts: any player may trigger it; the acting player is the one who does
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready hero (you control) that can exhaust (not held by a rule that stops it exhausting)
+    - exhaust the picked card
+    - place printed willpower of the picked card progress on this card
+    - then, if not (progress of this card is less than quest points of this card) (checked when this step runs, after the steps above; not tied to whether they did anything): up to 1 damage token(s) come off the card in play with printed code 305168; it stops at 0
+
+## 305176 Traitor’s Redoubt
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+305176:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+305176:A:2 (front): Travel: Each player searches the encounter deck and discard pile for a Traitor enemy and puts it into play engaged with them.
+  305176:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player finds one Traitor enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+    - shuffle the encounter deck
+
+305176:A:3 (front): Response: When Traitor's Redoubt leaves play as an explored location, remove 1 damage token from Massing at the Isen.
+  305176:response:1: Response on the event locationExplored (heard about this card)
+    only if there is a damaged card (any player controls) or in the staging area or the active location, or in the staging area, named "Massing at the Isen" to choose
+    - up to 1 damage token(s) come off the card in play with printed code 305168; it stops at 0
+
+## 305177 Plains of Strife
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+305177:A:1: Vast.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+305177:A:2 (front): While Plains of Strife is in the staging area, Rohan enemies get +1 Threat.
+  305177:constant:1: Constant
+    only if this card is in the staging area
+    - each Rohan enemy (any player controls) or in the staging area: stat threat 1, while this card is in play
+
+305177:A:3 (front): While Plains of Strife is the active location, Rohan enemies get +1 Attack.
+  305177:constant:2: Constant
+    only if this card is the active location
+    - each Rohan enemy (any player controls) or in the staging area: stat attack 1, while this card is in play
+
+305177:A:4 (shadow): Shadow: If attacking enemy has the Rohan trait, it makes an additional attack against you after this one.
+  305177:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the attacking enemy is a Rohan enemy (any player controls) or in the staging area: the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+
+## 305178 Cutthroat’s Strike
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+305178:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+305178:A:2 (front): While attached to an enemy, counts as a Condition attachment with the text: "Forced: When attached enemy attacks, it gets +5 Attack for that attack. Then, discard Cutthroat's Strike."
+  305178:constant:1: Constant
+    only if its host is a enemy (any player controls) or in the staging area
+    - this card counts as a Condition attachment while it is attached
+  305178:forced:1: Forced when this enemy attacks, before the defender is declared (heard about the host)
+    only if its host is a enemy (any player controls) or in the staging area
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - its host: stat attack 5, until the end of the attack
+    - discard this card
+
+305178:A:3 (front): When Revealed: Attach to the enemy in play with the lowest engagement cost without a copy of Cutthroat's Strike attached.
+  305178:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, with the lowest current engagement cost of those that pass every other condition here, the attachment one too (a card that fails it is not counted, even if its cost is lower) (ties: the chooser decides), chosen by the first player, with no attachment named "Cutthroat’s Strike"
+    - then, if there is a enemy (any player controls) or in the staging area, with the lowest current engagement cost of those that pass every other condition here, the attachment one too (a card that fails it is not counted, even if its cost is lower) (ties: the chooser decides), chosen by the first player, with no attachment named "Cutthroat’s Strike" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+
+## 305179 Oaths of the Rohirrim
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+305179:A:1 (front): Setup: Shuffle the 5 cards with the Massing trait together into a Massing deck. Search the encounter deck for Írensaga, Orc-host Remnant, each Assassin enemy, and each Mustering side quest and set them aside, out of play. The first player adds Massing at the Isen to the staging area and makes Deeping-stream the active location. Each player searches the encounter deck for a different Traitor enemy and adds it to the staging area. Shuffle the encounter deck.
+  305179:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player finds one Traitor enemy in the encounter deck and adds it to the staging area (it is not revealed); its title must differ from every card an earlier search of this effect found
+      - the picked card, if it lies in the staging area, is announced as added to the staging area, so its own Forced effect that hears it resolves (a search puts a card there without that announcement unless the record opts in with this instruction)
+    - shuffle the encounter deck
+
+305179:B:1 (back): When Revealed: Each player must choose: either place 1 damage token on Massing at the Isen, or reveal an encounter card.
+  305179:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "token":
+          - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+        * option "reveal":
+          - the acting player reveals an encounter card
+
+## 305180 Seeking Support
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+305180:A:1 (front): When Revealed: The first player chooses a set-aside Mustering side quest and reveals it.
+  305180:whenRevealed:1: When revealed
+    - the first player chooses a set-aside card with the trait Mustering (one left is taken without asking) and reveals it
+
+305180:B:1 (back): Seeking Support cannot be chosen as the current quest during the quest phase.
+  305180:constant:1: Constant
+    - this card: stat cannotBeCurrentQuest (in the quest phase it cannot be the current quest: only a side quest the first player chooses is, else there is none) 1, while this card is in play
+
+305180:B:2 (back): Forced: When a Mustering side quest is defeated, flip it over and reveal it. Then, the first player chooses another set-aside Mustering side quest and reveals it. If the first player is unable to do so, advance to stage 3A.
+  305180:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about Mustering card (any player controls) or in the staging area or the active location, a side quest of either kind (player or encounter))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the Mustering side quest the event is about turns over where it lies, to its side B in the staging area: an objective that stays in play, with no progress and out of the victory display, its When Revealed effects (those of side B) resolve
+    - the first player chooses a set-aside card with the trait Mustering (one left is taken without asking) and reveals it; with none left the main quest advances at once
+
+## 305181 Halls of Ealdwulf
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+305181:A:1 (front): When Revealed: Place 1 Per Player damage tokens on Massing at the Isen. Add the remaining set-aside Assassin enemies to the staging area.
+  305181:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - repeat the number of players times:
+      - place 1 damage token(s) on the card in play with code 305168 (placed, not dealt: nothing cancels or reduces them)
+    - every set-aside card with the trait Assassin joins the staging area (it is not revealed)
+
+305181:B:1 (back): Assassin enemies are immune to player card effects.
+  305181:constant:1: Constant
+    - each Assassin enemy (any player controls) or in the staging area: stat immuneToPlayerCards 1, while this card is in play
+
+305181:B:2 (back): This stage cannot be defeated while an Assassin enemy is in play. When this stage is defeated, the players win the game.
+  305181:constant:2: Constant
+    only if there is Assassin enemy in play (in the staging area or engaged)
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+(rendered pieces: 331 by template, 1 as JSON)

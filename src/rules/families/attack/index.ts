@@ -42,7 +42,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       if (!(instruction.main && currentSideQuest(state) != null) && immuneBuffer(state, focus.sourceId, ctx)) return state;
       const before = steps.length;
       const gate = (current: ScenarioState) => !restricted(current, ctx, "advance").length;
-      const placed = instruction.main ? placeOnMainQuest(state, amount, ctx.cards, steps, gate) : placeEffectProgress(state, amount, ctx.cards, steps, gate);
+      const placed = instruction.main ? placeOnMainQuest(state, amount, ctx.cards, steps, gate) : placeEffectProgress(state, amount, ctx.cards, steps, gate, focus.sourceId);
       return afterProgress(placed, before, ctx, steps);
     }
     case "ExcessDamageTo": {

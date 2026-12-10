@@ -17,7 +17,7 @@ import { poisonOf } from "../poison/poison.ts";
 import { lootCountOf } from "../eorl/loot-amount.ts";
 import { restrictedExtra } from "../misc/restricted.ts";
 
-// The `faceUp` condition: the card shows this side. A card dealt face up shows its side A.
+// The `faceUp` condition: the card shows this side. A card dealt face up shows its side A, a hero too (Osbera, 305145:A:1).
 export function faceUp(state: ScenarioState, sourceId: string | null, side: "A" | "B"): boolean {
   const face = sourceId ? state.cards[sourceId]?.face : undefined;
   return face === side || (side === "A" && face === "up");

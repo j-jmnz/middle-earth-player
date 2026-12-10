@@ -1,14 +1,14 @@
 // Rules: mec112.setup-the-uruk-hai, mec112.setup-helms-deep, mec112.setup-the-road-to-isengard, mec112.setup-the-passage-of-the-marshes, mec112.setup-journey-to-the-cross-roads, mec112.setup-shelobs-lair,
 // rr.campaign-setup-checklist, rr.burdens (data/rules/entries.json). The Two Towers' campaign card Setup lines the Campaign Setup Checklist deals at step 6 (src/catalog/families/campaign.ts): cards removed from the
 // pool, burden sets left out of the decks, a copy shuffled into each deck, and the choice between a copy and a resource. checklist.ts calls these on its working seats and pool. Pure.
-import type { Instruction } from "../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../catalog/boundary.ts";
 
 import type { PoolCard } from "./log.ts";
 
 // The part of a seat these lines change.
 export type SeatDeal = { deck: string[]; attachments: { host: string; code: string }[]; chosen?: string[]; resources?: number };
 
-type Verb<V extends Instruction["verb"]> = Extract<Instruction, { verb: V }>;
+type Verb<V extends Instruction["verb"]> = InstructionOf<V>;
 
 /** RemovePoolCards: every pool entry with one of the codes leaves the pool (in place), and with it any copy already put on a hero. Returns the codes removed, once for each entry. */
 export function removePoolCards(pool: PoolCard[], seats: SeatDeal[], instruction: Verb<"RemovePoolCards">): string[] {

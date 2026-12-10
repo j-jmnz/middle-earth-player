@@ -157,7 +157,7 @@ describe("who pays (PaysFor on an ally, CannotPayFor)", () => {
     const { state, ids, ctx } = table(RECORDS, CARDS, [["tac"]], 0);
     const wizard = put(state, "02059", "play");
     const synced = syncConstants(wizard.state, ctx);
-    const gained = gainSeatResources(synced, 0, [], ruleCause("rr.step-1-2"));
+    const gained = gainSeatResources(synced, 0, [], ruleCause("rr.step-1-2"), ctx);
     expect(gained.cards[wizard.id]?.resources).toBe(1);
     expect(gained.cards[ids[0]?.[0] ?? ""]?.resources).toBe(1);
     const bird = put(gained, "eagle", "hand");

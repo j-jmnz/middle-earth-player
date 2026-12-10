@@ -25,7 +25,7 @@ export type Destination =
   | { zone: "deck" | "hand" | "discard" | "heroes" | "play" | "engaged" | "seatStaging"; seat: number }
   // `area`: with `staging`, once stages are separate, the seat whose staging area the card goes into (families/breaking/areas.ts); the card is in
   // `staging` and in that seat's list.
-  | { zone: "staging" | "encounterDeck" | "encounterDiscard" | "burdenDeck" | "victory" | "setAside" | "removed" | "questDeck" | "corsairDeck" | "corsairDiscard" | "unchartedDeck" | "stormcallerArea" | "orcsArea" | "islandMap" | PileZone; area?: number }
+  | { zone: "staging" | "encounterDeck" | "encounterDiscard" | "burdenDeck" | "victory" | "setAside" | "removed" | "questDeck" | "corsairDeck" | "corsairDiscard" | "unchartedDeck" | "stormcallerArea" | "orcsArea" | "islandMap" | "cavesMap" | PileZone; area?: number }
   // `seat`: once stages are separate, the seat whose active location or stage the card becomes (`Seat.active`, `Seat.stage`; the shared slots mirror them).
   // Without it the card takes the state's own slot, which on a seat's view (families/breaking/areas.ts) is that seat's.
   | { zone: "activeLocation" | "secondActiveLocation" | "questStage"; seat?: number }
@@ -365,8 +365,8 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   const { released = [], defeated = false, supersedes = false, destroyed = false } = options;
   const current = state.cards[id];
   if (!current) return state;
-  // A temporary card leaves the game when it leaves play, whether it is defeated, returned to a hand or a deck or discarded ("If those heroes leave play, they are removed from the game", 11212:A:2).
-  const wanted: Destination = current.temporary && inPlay(current.zone) && !inPlay(requested.zone) ? { zone: "removed" } : requested;
+  // A temporary card leaves the game when it leaves play, whether it is defeated, returned to a hand or a deck or discarded ("If those heroes leave play, they are removed from the game", 11212:A:2); so is a character at Dark Pit (`removedWhenLeavesPlay`, 304136:A:1).
+  const wanted: Destination = (current.temporary || (state.modifiers.length > 0 && flagged(state, id, "removedWhenLeavesPlay"))) && inPlay(current.zone) && !inPlay(requested.zone) ? { zone: "removed" } : requested;
   // A card with a route of its own never reaches the encounter deck or discard pile (families/sea/routes.ts); one that has no place there stays put.
   const routed = routeDestination(state, current, unchartedRoute(state, current, wanted));
   if (!routed) return state;
@@ -403,8 +403,8 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   if (dest.zone === "sackDeck" && current.zone !== "sackDeck") moved = shufflePile(moved, "sackDeck");
   // The enemies grappled with a location that leaves the staging area: detached as it becomes the active location, discarded with it on every other exit (an explored location released them first, destroyCard).
   if (current.zone === "staging" && dest.zone !== "staging") moved = dest.zone === "activeLocation" || dest.zone === "secondActiveLocation" ? releaseGrappled(moved, id) : discardGrappled(moved, id);
-  // The lasting modifiers it held end with its time in play (rr.in-play-and-out-of-play, core/lasting.ts).
-  if (inPlay(current.zone) && !inPlay(dest.zone)) moved = endLastingOn(moved, id);
+  // The lasting modifiers it held end with its time in play, or with its time as a shadow card (the cancel of its shadow effect, Helm 304112:B:2); rr.in-play-and-out-of-play, core/lasting.ts.
+  if ((inPlay(current.zone) && !inPlay(dest.zone)) || (current.zone === "shadow" && dest.zone !== "shadow")) moved = endLastingOn(moved, id);
   // A card that goes back to a hand or a deck has left play: it is no longer exhausted or committed and holds no tokens (rr.in-play-and-out-of-play: Sneak Attack returns an exhausted Halfling Bounder to the hand, and he is ready when played again).
   if (inPlay(current.zone) && (dest.zone === "hand" || dest.zone === "deck" || dest.zone === "encounterDeck")) moved = updateCard(moved, id, { exhausted: false, committed: false, damage: 0, progress: 0, resources: 0 });
   // Its attachments leave play with it, however it left (rr.attachment-cards, families/play/zones.ts).

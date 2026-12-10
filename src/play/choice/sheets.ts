@@ -5,6 +5,9 @@
 // legalTargets list, or a number the engine computed (the Hide numbers, an attack and a defense). Nothing here writes a number: a sheet names who does something, the reducer decides what happens.
 import type { Effect } from "../../catalog/boundary.ts";
 import { allHeroesDestroyed, defeatSentence } from "../../rules/core/elimination-words.ts";
+import { steedsLossNote, steedsWinNote } from "../readouts/eorl/steeds.ts";
+import { gapLossNote, gapWinNote } from "../readouts/eorl/gap.ts";
+import { massingLoss } from "../readouts/eorl/massing.ts";
 import { comparisonLossNote } from "../readouts/against-the-shadow/amon-din.ts";
 import { effectById, effectsOf } from "../../rules/windows/listen.ts";
 import { endedInDefeat } from "../../rules/core/eliminate.ts";
@@ -38,6 +41,7 @@ import { cavesXChoice } from "../words/scenarios/caves.ts";
 import { archerySheet, defenseSheet, extraDefender, playerAttackSheet } from "./combat-sheets.ts";
 import { cancelRequest, cancelSheet, triggerRequest } from "./pay.ts";
 import { responseSheet } from "./bar-sheets.ts";
+import { sideChoiceNote } from "../words/eorl.ts";
 import { keepChooseNote } from "../words/keep-or-discard.ts";
 import { frameTitle } from "./frame-title.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
@@ -55,17 +59,19 @@ import { eyesStat, fortitudeCommitCheck, fortitudeCommitNote, fortitudeCountNote
 import { escapeCommitNote, escapeCountNote, escapePassCaution, escapeStat } from "./escape-notes.ts";
 import { escapeNoneCaution } from "../words/scenarios/escape.ts";
 import { sailingSheet, shipRow } from "./sea-sheets.ts";
+import { caveActionLabel, searchCaution } from "../words/scenarios/glittering-caves/arrival.ts";
 import { asksCollection, collectionLabel, collectionOrder } from "./collection-sheets.ts";
 import { chooseEnemyNote, hideCommitNote, hideNoneCaution, hideNumbers, lookNote, optionalEngageNote } from "./sheet-notes.ts";
 import { orcsLabel } from "./orcs-label.ts";
 import { gainedSentence } from "./gained-line.ts";
-import { captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel } from "./sheet-parts.ts";
+import { firstOf, captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel } from "./sheet-parts.ts";
 import { lootLabel } from "../readouts/eorl/loot-rows.ts";
 import { sackStat } from "./sack-rows.ts";
 import { nightActionNote } from "../words/scenarios/night.ts";
 import { cancelAmountRow, cancelOfferCaution } from "../readouts/eorl/beacon-sheets.ts";
 import { framsburgActionCaution, framsburgActionNote } from "../words/scenarios/framsburg.ts";
 import { gundabadOptionLabel } from "../words/scenarios/gundabad.ts";
+import { isenChooseNote } from "../words/scenarios/blood-in-the-isen/choose.ts";
 import { captureRow } from "./capture-sheets.ts";
 import { gundabadRow } from "./gundabad-sheets.ts";
 import { mordorRow } from "./mordor-sheets.ts";
@@ -97,11 +103,11 @@ export function triggerOptions(game: ScenarioState, ctx: ReduceContext, legal: r
     const effect = effectById(ctx, intent.effectId);
     const card = game.cards[intent.cardId];
     if (!effect || !card) continue;
-    const caution = framsburgActionCaution(game, effect) ?? cancelOfferCaution(game, effect);
+    const caution = framsburgActionCaution(game, effect) ?? cancelOfferCaution(game, effect) ?? searchCaution(game, ctx, intent.cardId);
     const capture = captureRow(game, ctx, names.card, intent.cardId);
     options.push({
       id: `${intent.cardId}|${intent.effectId}`,
-      label: capture?.label ?? triggerLabel(game, names, intent.cardId),
+      label: capture?.label ?? caveActionLabel(game, intent.cardId, names.card) ?? triggerLabel(game, names, intent.cardId),
       code: pictureKey(card),
       effectId: intent.effectId,
       cardId: intent.cardId,
@@ -134,13 +140,14 @@ export function wonSheet(game: ScenarioState): Sheet {
   if (endedInDefeat(game)) return { kind: "outcome", key: "won", result: "won", step: "Resolution", title: "The end", note: "Every player has fallen. The scenario ends here, and the campaign card's Resolution is next.", action: "See the Resolution" };
   // A Resolution that asks nothing (The Oath's: the tokens and the burden they earn) has no rewards to choose: the screen after it only shows what is recorded.
   const asks = game.resolution.some(asksPlayers);
+  const lead = steedsWinNote(game) ?? gapWinNote(game);
   return {
     kind: "outcome",
     key: "won",
     result: "won",
     step: rewards ? "Resolution" : "Scenario",
     title: "Victory",
-    note: rewards ? (asks ? "The scenario is won. Choose the rewards the campaign card offers." : "The scenario is won. The campaign card's Resolution is next.") : "The scenario is won.",
+    note: `${lead ?? ""}${lead ? " " : ""}${rewards ? (asks ? "The scenario is won. Choose the rewards the campaign card offers." : "The scenario is won. The campaign card's Resolution is next.") : "The scenario is won."}`,
     action: rewards ? (asks ? "Choose rewards" : "See the Resolution") : "See the score",
   };
 }
@@ -149,7 +156,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
   if (game.lost) {
     // The Defeat note names a seat whose last hero was destroyed, from the heroes the table kept (`destroyedHeroes`).
     const cause = destroyed ? allHeroesDestroyed(game, destroyed, (id) => ctx.cards.get(game.cards[id]?.code ?? "")?.type === "hero") : undefined;
-    return { kind: "outcome", key: "lost", result: "lost", step: "Scenario", title: "Defeat", note: comparisonLossNote(game) ?? mountLossWords(game, ctx, names.card) ?? defeatSentence(game, cause), action: "Continue" };
+    return { kind: "outcome", key: "lost", result: "lost", step: "Scenario", title: "Defeat", note: comparisonLossNote(game) ?? steedsLossNote(game) ?? gapLossNote(game) ?? massingLoss(game) ?? mountLossWords(game, ctx, names.card) ?? defeatSentence(game, cause), action: "Continue" };
   }
   if (game.stageCleared) return wonSheet(game);
   // A Sailing test being asked: the first player's commit, then one shift-or-keep for each success symbol (sea-sheets.ts).
@@ -302,7 +309,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         const asker = askerId ? effectById(ctx, askerId) : undefined;
         const chosen = asksChoose(written);
         const trials = trialsChoice(choose, game);
-        const ask = chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? "Choose one.";
+        const ask = isenChooseNote(choose, game, ctx, source ? names.card(source) : "This card", data?.effectId) ?? chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? sideChoiceNote(choose, source ? names.card(source) : null) ?? "Choose one.";
         return {
           ...base,
           note: [`${ask}${/^Player \d+[:,] /.test(ask) ? "" : who}`, chosen?.bare ? null : lineOf(asker ?? effect, names)].filter((part) => part != null).join(" "),
@@ -320,7 +327,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
             // A branch that deals damage to each of the player's allies warns when it destroys one.
             const said = asksOption(written, id);
             const caution = said?.caution ?? branchCaution(game, ctx, choose, id, window.seat, source, names.card, data?.picked?.at(-1) ?? null);
-            return { id, label: withCount(said?.label, fordsTimeCount(game, choose, id)) ?? trials?.label(id) ?? (torch ? torch.label(id) : (xAsk?.row(id) ?? branchWords(choose, id, game, words, source, now, ctx))), code: trials?.code(id) ?? null, ...(stats.length > 0 ? { stats } : {}), ...(caution ? { caution } : {}), intent: { type: "Choose", optionId: id } };
+            return { id, label: withCount(said?.label, fordsTimeCount(game, choose, id)) ?? trials?.label(id) ?? (torch ? torch.label(id) : (xAsk?.row(id) ?? branchWords(choose, id, game, words, source, now, ctx))), code: trials?.code(id) ?? null, ...(said?.detail ? { detail: said.detail } : {}), ...(stats.length > 0 ? { stats } : {}), ...(caution ? { caution } : {}), intent: { type: "Choose", optionId: id } };
           }),
         };
       }
@@ -347,7 +354,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         verb: asked.verb,
         // Which Ringwraith copy goes in: the primary says the action alone, so the pill does not wrap on a long zone name.
         ...(outOfPlay ? { confirm: asked.verb } : {}),
-        options: (collection ? collectionOrder(game, ctx, window.options) : window.options).filter((id) => !(stopsDefenders && id === DONE)).map((id): PickOption => {
+        options: (collection ? collectionOrder(game, ctx, window.options) : firstOf(window.options, asked.first)).filter((id) => !(stopsDefenders && id === DONE)).map((id): PickOption => {
           const card = option(game, names, id);
           // The Willpower each character the players may remove from the quest adds up (11075:A:1), as the commit sheet shows it.
           const willpower = wait?.kind === "target" && wait.item.instruction.verb === "RemoveWillpowerFromQuest" ? statOf(game, ctx, id, "willpower") : [];
@@ -371,7 +378,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
           const label = asked.rows?.[id]?.label ?? (game.cards[id] ? undefined : asked.labels?.[id]) ?? fire?.label ?? sea ?? ship?.label ?? crown?.label ?? captiveLabel(game, ctx, names, id, window.options) ?? stagedAllyLabel(game, ctx, names, id, window.options) ?? lootLabel(game, names, id) ?? seatedLabel(game, ctx, names, id, window.options) ?? orcsLabel(game, names, id, window.options) ?? tiedLabel(game, ctx, names, id, window.options) ?? (collection ? collectionLabel(game, ctx, id, window.options, names) : outOfPlay || zoned ? outOfPlayLabel(game, id, words, game.cards[id] ? ownerTag(game, game.cards[id], window.options) : null) : plainLabel);
           // Another defender's pooled damage (Stand Together, families/defense/defenders.ts).
           const pooled = data?.effectId === DEFENDERS_FRAME ? extraDefender(game, ctx, id) : null;
-          return { ...card, label, ...(asked.rows?.[id]?.detail ? { detail: asked.rows[id].detail } : {}), ...(wait?.kind === "target" && (isTreasureDraw(wait.item.instruction) || isBoonCode(wait.item.instruction, id)) ? { code: id } : {}), ...statsOf(game, ctx, id, asked.rowStats, willpower, eyes, tied), ...(pooled ?? {}), ...(fire ? { mark: fire.mark } : {}), ...(rowCaution ? { caution: rowCaution } : {}), intent: { type: "Choose", optionId: id } };
+          return { ...card, label, ...(asked.rows?.[id]?.detail ? { detail: asked.rows[id].detail } : {}), ...(asked.rows?.[id]?.confirm ? { confirm: asked.rows[id].confirm } : {}), ...(wait?.kind === "target" && (isTreasureDraw(wait.item.instruction) || isBoonCode(wait.item.instruction, id)) ? { code: id } : {}), ...statsOf(game, ctx, id, asked.rowStats, willpower, eyes, tied), ...(pooled ?? {}), ...(fire ? { mark: fire.mark } : {}), ...(rowCaution ? { caution: rowCaution } : {}), intent: { type: "Choose", optionId: id } };
         }),
       };
     }

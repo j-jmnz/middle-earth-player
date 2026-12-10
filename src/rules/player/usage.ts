@@ -10,9 +10,9 @@ import { destroyCard, placeDamage, raiseThreat } from "../core/keywords.ts";
 import { deckPlayHero, markDeckPlay } from "./deck-play.ts";
 import { hasResourceMatch, heroPays, validatePayments } from "./payments.ts";
 import { distinctHeroesReason } from "./cost-rules.ts";
-import { allyPools, noteSpent } from "../families/costs/pay.ts";
+import { allyPools, noteSpent, noteSpentToPlay } from "../families/costs/pay.ts";
 import { noChangeReason } from "./potential.ts";
-import { addToVictory } from "../families/sidequests/victory.ts";
+import { addToVictory, victoryFull } from "../families/sidequests/victory.ts";
 import { eventPlayReason } from "../families/costs/play.ts";
 import { printedOf, type Sphere } from "../core/printed.ts";
 import type { CardInstance, GameEvent, ScenarioState } from "../core/state.ts";
@@ -40,6 +40,7 @@ const LIMITS: Readonly<Record<Limit, LimitRule>> = {
   thricePerPhase: { times: 3, per: "phase" },
   fivePerPhase: { times: 5, per: "phase" },
   oncePerAttack: { times: 1, per: "attack" },
+  twicePerAttack: { times: 2, per: "attack" },
   oncePerGame: { times: 1, per: "game" },
   oncePerCampaign: { times: 1, per: "game", campaign: true },
   oncePerGameGroup: { times: 1, per: "game", group: true },
@@ -71,7 +72,9 @@ export function limitSpent(state: ScenarioState, effect: Effect, sourceId: strin
       (rule.per !== "attack" || use.attack === attack) &&
       (!rule.eachPlayer || use.seat === seat),
   ).length;
-  return used >= rule.times;
+  // "Replace each instance of 'once per phase' or 'once per round' ... with 'twice'" (Elendilmir, 306187:A:3): the card's own once-per-phase and once-per-round limits take one more use; uses made earlier count.
+  const doubled = (effect.limit === "oncePerPhase" || effect.limit === "oncePerRound") && flagged(state, sourceId, "limitsDoubled") ? 1 : 0;
+  return used >= rule.times + doubled;
 }
 
 // Heroes of the seat that can pay `sphere` and the resources they hold. `only` keeps the one hero a cost names.
@@ -115,6 +118,7 @@ function payable(state: ScenarioState, cost: Cost, source: CardInstance, seat: n
       return readyNamedCard(state, ctx, { kind: "byName", name: cost.name }, seat) != null;
     // An attachment whose host just left play answers from its owner's discard pile (families/attachments/hold.ts hostDefeated).
     case "addSelfToVictory":
+      if (cost.fromHand === true) return source.zone === "hand" && !victoryFull(state, source.id, ctx);
       return inPlay(source.zone) || source.zone === "discard";
     case "discardSelf":
     case "damageSelf":
@@ -178,6 +182,8 @@ export function usageReason(
     if (refused) return refused;
     const price = playCost(state, sourceId, seat, ctx);
     if (price == null) return "That card has no printed cost";
+    // A cost that goes with the event's own ("add ~ to the victory display to ...") must be payable too.
+    for (const cost of costs) if (cost.kind === "addSelfToVictory" && !payable(state, cost, source, seat, ctx)) return "That cost cannot be paid";
     return validatePayments(state, payments, { seat, sphere: printedOf(ctx.cards, source.code).sphere, amount: price, forCard: sourceId }, ctx) ?? distinctHeroesReason(state, sourceId, payments, ctx);
   }
   for (const cost of costs) if (cost.kind !== "resources" && !payable(state, cost, source, seat, ctx)) return "That cost cannot be paid";
@@ -268,7 +274,7 @@ export function payUsage(
           if (permission) next = markDeckPlay(next, permission);
           next = moveCard(next, sourceId, { zone: "hand", seat: source.controller });
         }
-        next = noteSpent(spend(next, payments), payments, ctx);
+        next = noteSpentToPlay(spend(next, payments), payments, ctx);
         break;
       case "resources":
         next = noteSpent(spend(next, payments), payments, ctx);

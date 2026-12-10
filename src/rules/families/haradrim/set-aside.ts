@@ -2,7 +2,7 @@
 //
 // The Crossings of Poros: encounter sets set aside at Setup. A card of a set aside set that is revealed, placed in the encounter discard pile or shuffled in is part of the encounter deck from then on (hrd.multiple-encounter-sets). The cards still
 // in the set-aside zone are what these verbs count and draw from; a set removed from the game has none left there, so it can no longer be named (hrd.removed-from-the-game).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -17,7 +17,7 @@ import type { Focus } from "../index.ts";
 import { markShort } from "../../interpret/effect-verbs.ts";
 import { ask, chosenOf } from "./staged.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The ids set aside that belong to the encounter set, in id order (a boon or burden of the campaign is no card of the set). */
 export function asideOf(state: ScenarioState, set: string, ctx: ReduceContext): string[] {

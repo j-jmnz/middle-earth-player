@@ -7,7 +7,7 @@
 // Every number is read with the engine's own functions on the current state; the picks only say whose numbers to add.
 import { attackStrength } from "../../rules/combat/combat.ts";
 import { hasSpectral } from "../../rules/families/attack/spectral.ts";
-import { countsDefense } from "../../rules/families/attack/strike.ts";
+import { countsDefenseIfDeclared } from "../../rules/families/attack/preview.ts";
 import { DEFENDERS_FRAME, declaredDefenders, pooledDefense, standingDefenders } from "../../rules/families/defense/defenders.ts";
 import { hidePassed, hideWillpower } from "../../rules/quest/hide.ts";
 import { placedLimit } from "../../rules/families/uncharted/limit.ts";
@@ -36,7 +36,9 @@ import { mountDoomQuestNote } from "./mount-doom.ts";
 import { addsNoThreatNotes } from "./haradrim/serpent.ts";
 import { seatLevel } from "./threat-level.ts";
 import { beaconHoldWords } from "./eorl/beacon.ts";
+import { escortAttackResult } from "./eorl/gap.ts";
 import { attackersShortLine, forcedTravelWords, mountHoldWords, noVastShortWarning } from "./eorl/mounts.ts";
+import { aldburgCapWords } from "./eorl/aldburg.ts";
 import { pelennorQuestWords } from "./pelennor.ts";
 import { undefendedLocationsReadout } from "./against-the-shadow/osgiliath.ts";
 import { bloodDockClause, bloodLossNote, bloodTravel } from "./against-the-shadow/blood.ts";
@@ -178,7 +180,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const attackers = strike?.attackerIds ?? choice?.ids ?? [];
     const total = attackStrength(game, attackers, enemyId, ctx.cards);
     // An enemy that does not count its Defense against this attack (an attacker's ignoresDefense, the enemy's defenseUncounted) shows 0.
-    const defense = countsDefense(game, enemyId, attackers) ? modifiedStat(game, enemy, "defense", ctx.cards) : 0;
+    const defense = countsDefenseIfDeclared(game, enemyId, attackers, ctx) ? modifiedStat(game, enemy, "defense", ctx.cards) : 0;
     // Whether the attack destroys the enemy (toughness and indestructible are the engine's), or how far short it falls.
     const outcome = attackers.length > 0 && !strike ? damageOutcome(game, ctx, enemyId, Math.max(0, total - defense)) : null;
     const after = outcome ? (outcome.destroyed ? `; ${cardName(enemyId)} is destroyed` : outcome.spare != null ? `; ${outcome.spare} more damage destroys it` : "") : "";
@@ -195,6 +197,9 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The Horse Lord's Ire: Orc Battalion takes no combat damage from fewer attackers than it needs (readouts/eorl/mounts.ts).
     const short = attackersShortLine(game, enemyId, attackers, cardName(enemyId));
     if (short) return { kind: "attack", stats: [ATTACK(total), DEFENSE(defense)], result: short };
+    // The Escort of The Gap of Rohan: the damage goes to the Snowbanks as progress, or is not dealt yet (readouts/eorl/gap.ts).
+    const escort = escortAttackResult(game, ctx, enemyId, Math.max(0, total - defense));
+    if (escort) return { kind: "attack", stats: [ATTACK(total), DEFENSE(defense)], result: escort };
     return { kind: "attack", stats: [spectral ? WILL(total) : ATTACK(total), DEFENSE(defense)], result: `${spectralNote}${damageWords(total, defense, placed)}${after}` };
   }
   // Travel: the staging threat now and after the picked location leaves staging, and the progress it takes first (rr.travel).
@@ -257,7 +262,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const siege = siegeProgressWords(game, ctx, willpower - threat) ?? (villagers ? `${villagers} if nothing changes` : null);
     // The Old Forest's stage 3B: progress that would fill it, and the card that holds the win.
     // Fog on the Barrow-downs' stage 3B: the progress it takes none of while a Great Barrow is in play, and the defeat it holds until every player is at it with Standing Stones in the victory display.
-    const holds = forestHoldWords(game, ctx, willpower - threat) ?? downsHoldWords(game, ctx, willpower - threat) ?? beaconHoldWords(game, ctx, willpower - threat) ?? mountHoldWords(game, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code);
+    const holds = forestHoldWords(game, ctx, willpower - threat) ?? downsHoldWords(game, ctx, willpower - threat) ?? beaconHoldWords(game, ctx, willpower - threat) ?? mountHoldWords(game, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code) ?? aldburgCapWords(game, willpower - threat);
     return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (held ? `${held} if nothing changes` : questResult(willpower, threat))}${holds ? `; ${holds}` : ""}${eliminationWords(game, ctx, threat - willpower, seat)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}${addsNoThreatNotes(game, seat ?? 0, cardName)}` };
   }
   return null;

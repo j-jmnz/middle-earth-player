@@ -225,7 +225,7 @@ Scenario piles that place cards with no record (quest: 141025 Trouble in Bree; q
 
 141051:A:1 (front): Players cannot optionally engage Bill Ferny.
   141051:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 141051:A:2 (front): Forced: At the beginning of the staging step, either shuffle 1 out of play Ringwraith into the encounter deck or each player raises his threat by 1 for each non-Fellowship hero he committed to the quest.
   141051:forced:1: Forced when the staging step begins, before the first card is revealed
@@ -242,7 +242,7 @@ Scenario piles that place cards with no record (quest: 141025 Trouble in Bree; q
 141052:A:1 (front): While The One Ring is exhausted, Shady Bree-lander gains: "Cannot be optionally engaged."
   141052:constant:1: Constant
     only if the card with code 141085 in play is exhausted
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 141052:A:2 (shadow): Shadow: Defending character gets -1 Defense (-2 Defense instead if The One Ring is exhausted).
   141052:shadow:1: Shadow

@@ -24,6 +24,10 @@ function reason(step: Obj, steps: readonly Obj[]): string | null {
       return "the encounter discard pile holds no card of the kind (read by the angmar family)";
     case "SearchReveal":
       return step.cost === true ? "no matching card is in the encounter deck or its discard pile (read by the angmar family)" : null;
+    case "CaptureSteeds":
+      return step.each === "enemyInStaging" ? "no enemy is in the staging area (read by the eorl family)" : null;
+    case "SearchMove":
+      return step.cost === true && step.discardOnly === true ? "no enemy is in the encounter discard pile (read by the angmar family)" : null;
     case "DealShadowInPlay":
       return "the shadow card cannot be dealt (read by the angmar family)";
     case "SpendResources":

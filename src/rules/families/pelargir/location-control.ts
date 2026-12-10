@@ -3,7 +3,7 @@
 // A location a player controls lies in his play area (a seat's `play` list), faceup, with its text working. TakeControlOfLocation puts it there (it announces `controlTaken` when a record hears it) and notes the seat on the card (the flag `controlSeat`, the seat plus 1); the control is lost when the location is
 // in no play area any more. Every way to lose it is seen in one place, the settle sweep: a record that returns the location (LoseControlOfLocation, ReturnToStaging on the card itself), a travel to it or a card that makes it the active location (West Gate), and
 // the cards of an eliminated player, which the core sends to the encounter discard pile. A loss removes the progress, leaves the location in the staging area and announces `controlLost` for the seat that held it.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 import type { TravelCharge } from "../../interpret/family-manifest.ts";
 
 import { gameReads } from "../../core/game-reads.ts";
@@ -20,7 +20,7 @@ import { reseatQueue } from "../deck/moves.ts";
 import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 const CONTROLLED_BY = "controlSeat" as const;
 

@@ -1,7 +1,7 @@
 // Rules: rr.in-play-and-out-of-play, rr.ownership-and-control, mec108.objective-allies, rr.attachment-cards (data/rules/entries.json); ledger lines 09024:A:2, 09024:A:3, 09051:A:1.
 // A card held under a side quest. Rescue Iârion holds Iârion facedown underneath it: he is still in play (the captive zone, families/south/captive.ts), controlled by nobody, and keeps his attachments, so he has not left play until the card says discard him. Lost in the Wilderness
 // holds each player's hand facedown underneath it: the cards are out of play (the under zone) and stay their player's.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { destroyCard } from "../../core/keywords.ts";
@@ -11,7 +11,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import type { Focus } from "../index.ts";
 import { captiveUnder, captureHero, releaseHero } from "../south/captive.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** HoldUnder: the card in play with the code that a player controls goes facedown underneath the source, still in play, controlled by nobody, with its attachments and tokens (they lie where they were, faceup). */
 export function holdUnder(state: ScenarioState, instruction: Verb<"HoldUnder">, focus: Focus): ScenarioState {

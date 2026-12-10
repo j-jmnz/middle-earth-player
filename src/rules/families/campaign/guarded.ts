@@ -1,6 +1,6 @@
 // Rules: mec113.setting-up-the-game, rr.guarded, rr.objective-cards, rr.permanent, rr.effects, rr.in-play-and-out-of-play (data/rules/entries.json); ledger lines 146069:A:1, 146069:B:1.
 // The Tower of Cirith Ungol's campaign card: A Heavy Burden attached to the hero that holds Last of the Company and moved to the Ring-bearer at stage 3A, and the Item boons the players set aside, which Shagrat then guards.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -12,7 +12,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import { ringBearerId } from "../burden/deck.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** AttachToHeroWith: a copy of the card from the supply goes on the hero that has `with` attached, in play under that hero's controller. With no such hero nothing is attached. */
 export function attachToHeroWith(state: ScenarioState, instruction: Verb<"AttachToHeroWith">): ScenarioState {

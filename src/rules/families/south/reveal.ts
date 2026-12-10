@@ -3,7 +3,7 @@
 // The quest cards' and treacheries' placing verbs of The Ring Goes South: a set-aside location made active, the encounter deck
 // revealed until the staging area holds enough Threat, a treachery attached to an active location, and the enemy in the staging
 // area with the highest engagement cost.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { askTarget } from "../../windows/choices.ts";
@@ -24,7 +24,7 @@ import { announceEntered } from "../encounter/reveal.ts";
 import { markPicked, queueFront } from "../play/refs.ts";
 import { activeLocations, makeActiveIn } from "./locations.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // MakeSetAsideActive: the card with the code, set aside, becomes an active location. It enters play (rr.in-play-and-out-of-play).
 export function makeSetAsideActive(state: ScenarioState, instruction: Verb<"MakeSetAsideActive">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

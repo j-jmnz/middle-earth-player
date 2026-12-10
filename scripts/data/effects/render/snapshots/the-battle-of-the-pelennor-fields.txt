@@ -366,7 +366,7 @@ Scenario piles that place cards with no record (activeLocation: 145047 Pelennor 
     - for each player, first player first:
       - choose hero (you control)
       - deal 1 damage to the picked card
-    - damagedCharacters: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - damagedCharacters: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
 
 ## 145062 Wraith on Wings
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -451,7 +451,7 @@ Scenario piles that place cards with no record (activeLocation: 145047 Pelennor 
 145074:B:2 (back): Allies in the staging area are treated as if their text box is blank, are immune to player card effects, and are under no player's control.
   145074:constant:2: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each ally (any player controls) in the staging area only: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each ally (any player controls) in the staging area only: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
     - each ally (any player controls) in the staging area only: stat immuneToPlayerCards 1, while this card is in play
 
 145074:B:3 (back): Forced: At the end of the round, assign damage among allies in the staging area equal to the number of enemies in the staging area.
@@ -576,7 +576,7 @@ Scenario piles that place cards with no record (activeLocation: 145047 Pelennor 
 145079:A:2 (front): Cannot be optionally engaged or take damage.
   145079:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
     - this card: stat cannotTakeDamage 1, while this card is in play
 
 145079:A:3 (front): Forced: At the beginning of the quest phase, discard cards from the encounter deck until an enemy is discarded. Add the discarded enemy to the staging area.

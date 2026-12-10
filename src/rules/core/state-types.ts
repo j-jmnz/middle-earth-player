@@ -8,6 +8,7 @@ import type { CampaignFacts, ResolutionLog } from "./campaign-state.ts";
 import type { SeaState } from "../families/sea/types.ts";
 import type { OrcsArea } from "../families/haradrim/orcs-types.ts";
 import type { UnchartedState } from "../families/uncharted/types.ts";
+import type { CavesState } from "../families/eorl/caves/types.ts";
 import type { PileZone } from "./piles.ts";
 import type { Discount } from "./discount-types.ts";
 import type { ModeName, Phase } from "./mode-types.ts";
@@ -58,7 +59,7 @@ export type ZoneName =
   | "corsairDeck"
   | "corsairDiscard"
   // The Uncharted deck (dcce.uncharted-deck), out of play, every card Lost Island side up; the Stormcaller's area (dcce.stormcallers-area) and the Island Map (dcce.island-map), in play, outside the staging area.
-  | "unchartedDeck" | "stormcallerArea" | "islandMap" | "orcsArea"
+  | "unchartedDeck" | "stormcallerArea" | "islandMap" | "orcsArea" | "cavesMap"
   // The decks beside the encounter deck in Ered Mithrin (emce.caves-deck, emce.evil-creatures-deck), out of play (core/piles.ts): the Caves deck, the Evil Creatures deck and its own discard pile, and the two encounter sets Lost in Mirkwood sets aside.
   | PileZone
   | "victory"
@@ -133,10 +134,12 @@ export type CardInstance = {
   guardedHero?: true;
   // A player card an encounter card holds faceup under it as a guarded objective (Carried Away's allies, a card under Necromancer's Pass, families/wizards-quest/held.ts): no copy of its title can be played or put into play while it lies there.
   heldTitle?: true;
+  // With `heldTitle`: the held card does not bar playing a copy of its title (Misty Street, 301029:A:1, which prints no such bar).
+  heldCopiesOk?: true;
   // With `heldTitle`: the title cannot be put into play either (Narrow Paths' guarded attachments, 51205:B:1: "cannot play or put into play").
   heldPutting?: true;
-  // With `heldTitle`: the card returns to its owner's control in play, exhausted, when its holder leaves play (Goblin Dungeon's ally, 51340:A:1), not to the hand.
-  heldExhausted?: true;
+  // With `heldTitle`: the card returns to its owner's control in play when its holder leaves play, not to the hand: exhausted when true (Goblin Dungeon's ally, 51340:A:1), ready when false (Misty Street's ally, 301029:A:2).
+  heldExhausted?: boolean;
   // A card the encounter deck found and Hidden Threat placed facedown under the main quest (families/wizards-quest/hidden.ts, 51241:A:1): it is revealed after the next time the players quest successfully. The number is the order it was placed in.
   hiddenAt?: number;
   // A card stacked facedown in a stack with an order, 0 for the top: under its host in play (The Lonely Mountain's treasures, families/burgle/stack.ts), or set aside in the underworld deck of The Steward's Fear (families/pelargir/underworld.ts). The cards stay out of play.
@@ -257,6 +260,8 @@ export type ScenarioState = {
   piles?: Readonly<Partial<Record<PileZone, readonly string[]>>>;
   // The Uncharted deck and the codes of the double-sided locations that go back into it, present once a scenario deals one (families/uncharted.ts).
   uncharted?: UnchartedState;
+  // The Caves Map of The Glittering Caves (alep.cave): the twelve cave cards in a grid and the tokens on them, present once its Setup has laid it out (families/eorl/caves/).
+  caves?: CavesState;
   // What the sea family keeps for a game with ships or the Stormcaller Elite: the heading, the cards that leave play by a route of their own, a Sailing test in progress. Absent in every other game (families/sea/types.ts).
   sea?: SeaState;
   // The Orcs' area of Race Across Harad: the Orcs' quest stage, its deck and the cards of the area (hrd.orcs-area). Absent in every other game (families/haradrim/orcs-types.ts).
@@ -402,6 +407,8 @@ export type ScenarioState = {
   // Set while some card in play or in a hand can answer damage just dealt ("cancel X damage just dealt"): a character's lethal
   // damage then waits for those Responses before it destroys the character (settle keeps it current).
   holdLethal?: true;
+  // Set while a card of the game has a Response to `damageDealt` that asks about the attacking enemy (Harry Goatleaf, Bree Pony): the damage step then names the enemy on the event (families/eorl/bree/undefended.ts).
+  damageOtherRead?: true;
   // The codes of the enemies dealt whose own Forced effect hears the damage dealt to them ("Before Patrol Leader is dealt damage, ...", 03014:A:1): the damage step offers them `damageDealt` like a character's. Absent in every other game (families/encounter/patrol.ts).
   enemyDamageHeard?: readonly string[];
   // The picks that span seats name the owner on each row of their sheet, as in the side quest games: a Setup line has the first player pick a hero of any player (Entering the Mines, 03064:A:1; families/encounter/seated.ts). Absent in every other game.
@@ -438,8 +445,8 @@ export type ScenarioState = {
   // The player cards played from a hand this round, in order ("the first time you played a copy of ~ this round", "the first
   // Rohan ally you play each round"). Only this round's are kept.
   // `paid`: the pools that paid for it and how much each (Linhir Sea-captain's "paid all of its cost from a single hero").
-  // `phase`: the phase it was played in when that was not the Planning phase ("the first non-unique card you play each planning phase").
-  played?: readonly { id: string; code: string; seat: number; round: number; phase?: string; paid?: readonly { heroId: string; amount: number }[] }[];
+  // `phase`: the phase it was played in when that was not the Planning phase ("the first non-unique card you play each planning phase"). `host`: the card an attachment was played on, noted only in a game whose records read it (Nob, 303072:A:1).
+  played?: readonly { id: string; code: string; seat: number; round: number; phase?: string; host?: string; discard?: true; paid?: readonly { heroId: string; amount: number }[] }[];
   // The allies that entered play this round and the clock reading the count was taken at, in a game whose cards limit it (LimitEntries, families/sea/entries.ts).
   entries?: { round: number; mark: number; count: number; bySeat?: readonly number[] };
   // The cards that spent resources this round ("each hero ... that did not spend any resources this round").
@@ -449,6 +456,8 @@ export type ScenarioState = {
   quested?: { round: number; committed: readonly string[]; succeeded: readonly number[]; failed?: readonly number[] };
   // Each seat's starting threat level (rr.initial-threat-level), kept at setup only when a card of the game reads it (04053:A:2).
   startingThreat?: readonly number[];
+  // The codes in each seat's deck and hand as the game started, kept at setup only when a card of the game reads them (eorl/muster/collection.ts; "If no copy of that attachment was in your deck during setup", 305154:A:2).
+  setupDecks?: readonly (readonly string[])[];
   // The seats a card in play keeps in the game at the threat elimination level (10124:A:2): eliminateEmpties asks that card
   // instead of eliminating the seat. settle keeps it current (families/quest/threat.ts).
   threatSaves?: readonly number[];

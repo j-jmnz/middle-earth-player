@@ -13,7 +13,6 @@ import type { Focus } from "../index.ts";
 // Rules: rr.player-elimination (data/rules/entries.json).
 // The verbs src/catalog/families/sidequests.ts adds, for player side quests, contracts, encounter-keyword player cards and the victory display. Null when the verb is not one of them.
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
-  void ctx;
   switch (instruction.verb) {
     case "EliminatePlayer":
       // "A player is eliminated from the game if ... a card effect forces their elimination" (rr.player-elimination).
@@ -23,7 +22,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "AttachSelf":
       return instruction.to.kind === "hero" ? attachSetupCard(state, focus) : null;
     case "ShuffleSetAsideIntoEncounterDeck":
-      return shuffleSetAside(state, instruction, focus);
+      return shuffleSetAside(state, instruction, focus, ctx);
     case "FlipCard":
       return flipCard(state, focus.sourceId);
     case "BuildLootDeck":

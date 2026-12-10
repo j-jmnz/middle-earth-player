@@ -62,7 +62,7 @@ Scenario piles that place cards with no record (quest: 17026 Welcome to the Jung
 
 17016:A:1 (front): Cannot be optionally engaged.
   17016:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 17016:A:2 (front): Forced: After Harad Tiger attacks and destroys a character, return it to the staging area.
   17016:forced:1: Forced on the event characterDestroyedByAttack (heard about character (any player controls))
@@ -115,12 +115,12 @@ Scenario piles that place cards with no record (quest: 17026 Welcome to the Jung
   17019:forced:1: Forced on the event damagedByAttack (heard about character (any player controls))
     only if the attacking enemy is a enemy (any player controls) that is this card itself
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the card the event is about: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - the card the event is about: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
 
 17019:A:2 (shadow): Shadow: Treat the defending character's text box as blank until the end of the round.
   17019:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the defender: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - the defender: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
 
 ## 17020 Mûmak Trail
 (the scenario deals it into the staging pile; the piles place it, no record does)

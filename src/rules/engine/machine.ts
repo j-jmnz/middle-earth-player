@@ -62,6 +62,7 @@ import { askCurrentQuest } from "../families/wilderland/night.ts";
 import { askCurrentStage } from "../families/armies/stages.ts";
 import { phaseEnds } from "../families/angmar/phase.ts";
 import { discardToCommit } from "../families/ring-maker/player-bars.ts";
+import { syncDamageOther } from "../families/eorl/bree/undefended.ts";
 
 export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   let current = handoffEliminated(state);
@@ -101,6 +102,7 @@ export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineSt
       const { holdLethal: _was, ...rest } = current;
       current = answerable ? { ...rest, holdLethal: true } : rest;
     }
+    current = syncDamageOther(current, ctx);
     // The seats a card keeps in the game at the threat elimination level (10124:A:2).
     current = syncThreatSaves(current, ctx, steps);
     // The main quest's Dire keyword (mec113.dire) is kept on the state for the elimination level.
@@ -299,7 +301,7 @@ function enterBegin(state: ScenarioState, ctx: ReduceContext): ScenarioState {
 function grant(state: ScenarioState, steps: EngineStep[], ctx: ReduceContext): ScenarioState {
   let next = state;
   // "Heroes do not collect resources during the resource phase this round" (50302:B:1): the collection is skipped; effects that add resources still work.
-  if (!flagged(next, "table", "noCollect")) for (const seat of livingSeats(next)) next = gainSeatResources(next, seat, steps, ruleCause("rr.step-1-2"));
+  if (!flagged(next, "table", "noCollect")) for (const seat of livingSeats(next)) next = gainSeatResources(next, seat, steps, ruleCause("rr.step-1-2"), ctx);
   next = announceCollected(next, ctx);
   const drawn: Record<number, string[]> = {};
   // "Skip the draw cards step during the first round of the game" (141078:A:2): the draw step (rr.step-1-3) is skipped, extra draws included.

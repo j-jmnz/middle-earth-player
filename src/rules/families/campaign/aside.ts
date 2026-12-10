@@ -1,6 +1,6 @@
 // Rules: mec113.setting-up-the-game, mec113.aragorn, rr.in-play-and-out-of-play (data/rules/entries.json); ledger lines 145078:A:1, 145072:A:1.
 // The cards a Return of the King campaign card sets aside in Setup and hands back later: Aragorn with his attachments, and the enemies the log recorded under The Black Gate.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -9,7 +9,7 @@ import { attachTo, moveCard, spawn } from "../../core/zones.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 function heroWithCode(state: ScenarioState, code: string): string | undefined {
   return state.seats.flatMap((seat) => seat.heroes).find((id) => state.cards[id]?.code === code);

@@ -11,7 +11,7 @@ describe("verb flags", () => {
   });
 
   it("mark exactly the verbs that make a quest card's Setup run", () => {
-    expect(sorted(setupRunVerbs("top"))).toEqual(["AnnounceAddedToStaging", "AttachRandomCaptives", "AttachSetAside", "BuildCircuit", "BuildInvestigationDeck", "BuildQuickDeck", "BuildUnderworldDeck", "ChooseQuestStage", "CreateOutOfPlayDecks", "CreateRiddleArea", "DiscardUntilAflame", "DiscardUntilEnemies", "FormPile", "GuardGollum", "HideOneAside", "HideRandomLoot", "HideSuspectAndHideout", "MoveHeroesToStaging", "NoteEncounterDiscards", "PlaceCircuitObjectives", "PlaceDamageOn", "PlaceInRiddleArea", "PlacePowerCardUnderSideQuests", "PlaceWardensUnderCamps", "PrepareFleet", "PrepareGrottoDeck", "PrepareIslandMap", "PrepareSackDeck", "PrepareUnchartedDeck", "PutNightObjective", "PutSetAsideInPlay", "RevealRandomSetAside", "SearchToStaging", "SetTemperature", "ShuffleIntoOutOfPlayDecks", "ShufflePile", "ShuffleStagedCodes", "StackUnder", "StageRandomGuardedPair", "TakeControlOfSetAside", "TakeLoggedCaptives", "TopUpResources"]);
+    expect(sorted(setupRunVerbs("top"))).toEqual(["AddTimeCounters", "AnnounceAddedToStaging", "AttachRandomCaptives", "AttachSetAside", "BuildCircuit", "BuildInvestigationDeck", "BuildQuickDeck", "BuildUnderworldDeck", "ChooseQuestStage", "CreateOutOfPlayDecks", "CreateRiddleArea", "DiscardUntilAflame", "DiscardUntilEnemies", "FormPile", "GuardGollum", "HideOneAside", "HideRandomLoot", "HideSuspectAndHideout", "MoveHeroesToStaging", "NoteEncounterDiscards", "PlaceCircuitObjectives", "PlaceDamageOn", "PlaceInRiddleArea", "PlacePowerCardUnderSideQuests", "PlaceWardensUnderCamps", "PrepareFleet", "PrepareGrottoDeck", "PrepareIslandMap", "PrepareSackDeck", "PrepareUnchartedDeck", "PutNightObjective", "PutSetAsideInPlay", "RevealRandomSetAside", "SearchToStaging", "SetTemperature", "SetUpCavesMap", "SetUpClues", "ShuffleIntoOutOfPlayDecks", "ShufflePile", "ShuffleStagedCodes", "StackUnder", "StageRandomGuardedPair", "TakeControlOfSetAside", "TakeLoggedCaptives", "TopUpResources"]);
     expect(sorted(setupRunVerbs("inForEachPlayer"))).toEqual(["AttachToDial", "HeroesGainResources", "LimitDeckSize", "PlaceDeckCardsUnder", "PrepareCapturedDeck", "Reanimate", "RevealEncounter", "SearchMove", "ShuffleSetAsideIntoEncounterDeck", "TakeObjectiveAlly", "TakeObjectiveHero", "TrimDeck"]);
     expect(sorted(setupRunVerbs("inChoose"))).toEqual(["ShuffleCopyIntoEachDeck"]);
     expect(sorted(setupRunVerbs("inEach"))).toEqual(["GuardObjective"]);
@@ -33,6 +33,7 @@ describe("verb flags", () => {
     expect(sorted(collectionVerbs("hero"))).toEqual(["AttachCollectionHero", "SwapHero", "TakeHeroFromCollection"]);
     expect(sorted(collectionVerbs("card"))).toEqual(["TakeCardFromCollection"]);
     expect(sorted(collectionVerbs("event"))).toEqual(["AddEventsToHand"]);
+    expect(sorted(collectionVerbs("attachment"))).toEqual(["AttachFromCollection", "TakeAttachmentFromCollection"]);
     expect(sorted(collectionVerbs("treasure"))).toEqual(["AttachRandomTreasure", "ChooseRandomTreasure", "ClaimRandomTreasure", "SearchGuardForTreasure"]);
   });
 });

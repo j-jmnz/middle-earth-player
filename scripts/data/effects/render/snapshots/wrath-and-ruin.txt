@@ -22,7 +22,7 @@ Scenario piles that place cards with no record (staging: 22015 Contested Square;
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 22012:A:1 (front): Forced: After Champion of Rhûn engages you, either return a location you control to the staging area, or Champion of Rhûn makes an attack.
-  22012:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  22012:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
       * option "return" (only if there is a location (you control) that lies in a player's play area (a location the first player took control of, not one in the staging area or active) to choose):
@@ -158,8 +158,8 @@ Scenario piles that place cards with no record (staging: 22015 Contested Square;
 22019:A:3 (front): When Revealed: Attach to the lowest engagement cost Easterling enemy without Fury.
   22019:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose Easterling enemy (any player controls) or in the staging area, with the lowest current engagement cost of those (ties: the chooser decides), chosen by the first player, with no attachment named "Fury"
-    - then, if there is a Easterling enemy (any player controls) or in the staging area, with the lowest current engagement cost of those (ties: the chooser decides), chosen by the first player, with no attachment named "Fury" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
+    - choose Easterling enemy (any player controls) or in the staging area, with the lowest current engagement cost of those that pass every other condition here, the attachment one too (a card that fails it is not counted, even if its cost is lower) (ties: the chooser decides), chosen by the first player, with no attachment named "Fury"
+    - then, if there is a Easterling enemy (any player controls) or in the staging area, with the lowest current engagement cost of those that pass every other condition here, the attachment one too (a card that fails it is not counted, even if its cost is lower) (ties: the chooser decides), chosen by the first player, with no attachment named "Fury" to choose (checked when this step runs, after the steps above; not tied to whether they did anything): this card attaches to the picked card (nowhere if that card carries one of its title already)
 
 ## 22020 Caught Off Guard
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -198,7 +198,7 @@ Scenario piles that place cards with no record (staging: 22015 Contested Square;
 
 22022:A:1 (front): When Revealed: Until the end of the phase, add X Threat to the staging area, where X is 1 more than the number of locations the players control.
   22022:whenRevealed:1: When revealed
-    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) the number of location (any player controls) that lies in a player's play area (a location the first player took control of, not one in the staging area or active) + 1, until the end of the phase
+    - the table: stat moreStagingThreat (the Threat of the staging area is raised by this amount, read again each time the Threat is needed) the number of location (any player controls) that lies in a player's play area (a location the first player took control of, not one in the staging area or active) + 1 (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
 
 22022:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, return the highest Threat location you control to the staging area.
   22022:shadow:1: Shadow
@@ -224,7 +224,7 @@ Scenario piles that place cards with no record (staging: 22015 Contested Square;
 22023:A:3 (shadow): Shadow: Attacking enemy gets +1 Attack for each location you control.
   22023:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat attack the number of location (you control) that lies in a player's play area (a location the first player took control of, not one in the staging area or active), until the end of the attack
+    - the attacking enemy: stat attack the number of location (you control) that lies in a player's play area (a location the first player took control of, not one in the staging area or active) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 ## 22025 Inside the Walls
 (the scenario deals it into the quest pile; the piles place it, no record does)

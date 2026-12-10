@@ -1,7 +1,7 @@
 // Rules: emce.gundabad-quest-deck, emce.bypassing, emce.setup-mount-gundabad, rr.quest-cards-quest-deck, rr.quest-advancement, rr.search, rr.first-player, rr.restricted (data/rules/entries.json); ledger lines 19135:A:2, 19135:B:3, 19142:B:3, 19124:A:1, 19122:A:3.
 // Mount Gundabad's quest deck (part 8): the stage 2s are shuffled with side A up beneath stage 1, a stage shows side B from the beginning of the quest phase, the players may bypass the current stage at the end of the combat phase (it loses its progress, goes to the bottom of the
 // quest deck and the next stage 2A is revealed), and Throat of the Mountain searches the deck for the current quest. Which stages the quest passes through, and where a defeated one goes, is the quest family's (families/quest/order.ts: a stage with `deck`). A game with no such stage reads none of it.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -25,7 +25,7 @@ import { arrivalFace } from "../quest/order.ts";
 import { noteBypassedStage } from "../quest/branch.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // What a stage of the quest deck does on side B, in a word or two: the stages print one title, so a sheet or a beat that names one tells it from the others by this reading. The first verb a stage's records use decides it.
 const READINGS: readonly (readonly [Instruction["verb"], string])[] = [

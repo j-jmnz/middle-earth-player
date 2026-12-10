@@ -6,6 +6,7 @@ import { ruleCause } from "../core/cause.ts";
 import { threatCostCut } from "../families/costs/stats.ts";
 import type { EngineStep } from "../core/intents.ts";
 import { recordStartingThreat } from "../families/quest/threat.ts";
+import { recordSetupDecks } from "../families/eorl/muster/collection.ts";
 import { questStageStart } from "../families/quest/setup.ts";
 import { pushCardEffects } from "../interpret/effect-frames.ts";
 import { timeOnReveal } from "../families/angmar/time.ts";
@@ -140,7 +141,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
   }
   if (input.unchartedDeck && input.unchartedDeck.length > 0) state = dealUnchartedDeck(state, input.unchartedDeck, ctx);
   if (input.doubleSided && input.doubleSided.length > 0) state = dealDoubleSided(state, input.doubleSided, ctx);
-  // A game that deals encounter side quests in its encounter deck reads the side quest rules (families/wilderland/night-quest.ts).
+  // A game that deals encounter side quests in its encounter deck reads the side quest rules (families/wilderland/night-quest.ts); the call after the Setup instructions covers the ones they set aside, and this one serves the reads between the deal and those instructions.
   state = markSideQuests(state, ctx.cards);
   state = markProgressNoted(state, ctx);
   state = markProgressHeld(state, ctx);
@@ -192,6 +193,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
   state = stampRoutes(state, ctx.cards, corsairTrait(ctx.effects, input.definition.modeCard?.code));
   // The starting threat level, for a card that reduces threat back to it (04053:A:2).
   state = recordStartingThreat(state, ctx);
+  state = recordSetupDecks(state, ctx);
   // The raises of Setup step 7 come after the initial threat level is recorded.
   for (let index = 0; index < input.seatCount; index += 1) {
     const raise = input.seats[index]?.threatRaise ?? 0;
@@ -238,6 +240,8 @@ export function finishSetup(state: ScenarioState, ctx: ReduceContext, steps: Eng
     );
     if (next.failure || next.lost) return next;
   }
+  // A game whose Setup sets its encounter side quests aside (The Aldburg Plot, The Crossings of Poros) dealt none before these instructions ran: note them now (emce.side-quests-in-play).
+  next = markSideQuests(next, ctx.cards);
   // The scenario's mode card with a Setup of its own comes before the quest card's, once the piles have put Annúminas in the staging area (setup/mode-card.ts).
   next = modeCardSetup(next, ctx, steps);
   if (next.failure || next.lost) return next;

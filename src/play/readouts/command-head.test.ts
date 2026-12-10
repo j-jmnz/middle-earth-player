@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dockWithNumbers, HEAD_COMPACT, headHeight, headPlan, headRoom, METER_FULL_LEAST, METER_MOST, NUMBERS_ROW, MOVE_FULL, MOVE_GAP, MOVE_ROW, movePlan, moveRoom } from "./command-head.ts";
+import { dockWithNumbers, HEAD_COMPACT, headHeight, headPlan, headRoom, METER_FULL_LEAST, METER_MOST, NUMBERS_ROW, MOVE_FULL, MOVE_GAP, MOVE_ROW, MOVE_STRIP, MOVE_STRIP_GAP, movePlan, moveRoom } from "./command-head.ts";
 
 describe("headPlan", () => {
   it("gives way by height: the full meter, then the compact one, then nothing", () => {
@@ -64,9 +64,23 @@ describe("movePlan", () => {
     expect(movePlan(30, 110, "hidden")).toEqual({ mode: "row", inside: false });
     // A compact meter takes all of the head's room; the line needs its row above it.
     expect(movePlan(60, 120, "compact")).toEqual({ mode: "row", inside: false });
-    expect(movePlan(60, 100, "compact")).toEqual({ mode: "hidden", inside: false });
+    expect(movePlan(60, 80, "compact")).toEqual({ mode: "hidden", inside: false });
     // A dock that fills the column leaves nothing.
-    expect(movePlan(0, 20, "hidden")).toEqual({ mode: "hidden", inside: false });
+    expect(movePlan(0, 10, "hidden")).toEqual({ mode: "hidden", inside: false });
+  });
+
+  it("folds to a strip of one row where the free band holds less than the folded line", () => {
+    const strip = MOVE_STRIP + MOVE_STRIP_GAP;
+    expect(movePlan(0, strip, "hidden")).toEqual({ mode: "strip", inside: false });
+    expect(movePlan(0, strip - 1, "hidden")).toEqual({ mode: "hidden", inside: false });
+    expect(movePlan(0, MOVE_ROW + MOVE_GAP - 1, "hidden").mode).toBe("strip");
+    // Beside a compact meter the strip needs its band above the meter's room.
+    expect(movePlan(60, 60 + strip, "compact")).toEqual({ mode: "strip", inside: false });
+    // A larger text size makes the strip taller, never the gap.
+    expect(movePlan(0, strip, "hidden", 1, 1.3).mode).toBe("hidden");
+    expect(movePlan(0, MOVE_STRIP * 1.3 + MOVE_STRIP_GAP, "hidden", 1, 1.3).mode).toBe("strip");
+    // It takes no room of the head.
+    expect(moveRoom({ mode: "strip", inside: false })).toBe(0);
   });
 
   it("scales with the UI and takes room of the head only when it stands inside it", () => {

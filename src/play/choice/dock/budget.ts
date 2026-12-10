@@ -119,7 +119,7 @@ export type WordsPlan = {
  * one the title is clamped to the lines that fit above the folded line, never fewer than one; with room for less than one title
  * line and one label line, the folded line goes and the button moves to the title row, where the title is counted against the
  * width the button leaves. `lineRows` is how many lines the folded line takes (1 unless the moment asks for more). `foldable` is `DockLines.foldable` (lines wait behind the pill). `clamp` is the choice's rows being open:
- * the words are budgeted by their room on a taller screen too, because the rows keep their own minimum and the words cannot shrink.
+ * the words are budgeted by their room on a taller screen too, because the rows keep their own minimum and the words cannot shrink; so are they when the room cannot hold the title's own lines.
  */
 export function planWords(a: { space: number; dense: boolean; clamp?: boolean; title: string; textWidth: number; hasLine: boolean; foldable: boolean; text?: number; lineRows?: number }, scale = 1): WordsPlan {
   // The room and the width come in as screen points; the budget is counted in logical ones.
@@ -128,9 +128,10 @@ export function planWords(a: { space: number; dense: boolean; clamp?: boolean; t
   const text = a.text ?? 1;
   const titlePx = TITLE_PX * text;
   const labelPx = LABEL_PX * text;
-  if (!a.dense && !a.clamp) {
-    const natural = titleLinesOf(a.title, textWidth, 1, text);
-    return { titleLines: natural, cut: false, showLine: a.hasLine, pill: a.foldable, pillOnTitle: !a.hasLine && a.foldable };
+  // Off a dense screen with the rows closed the title keeps its own lines, unless the room cannot hold them: then it is clamped like the others.
+  const own = titleLinesOf(a.title, textWidth, 1, text);
+  if (!a.dense && !a.clamp && own * titlePx <= space) {
+    return { titleLines: own, cut: false, showLine: a.hasLine, pill: a.foldable, pillOnTitle: !a.hasLine && a.foldable };
   }
   // The folded line takes `lineRows` lines of label type (the outcome sheet's reason wraps to three).
   const linePx = labelPx * Math.max(1, a.lineRows ?? 1);

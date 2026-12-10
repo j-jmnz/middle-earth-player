@@ -1,7 +1,7 @@
 // Rules: rr.step-3-2, rr.step-3-4, rr.travel, rr.resources, rr.engagement-check, rr.lasting-effects, rr.ownership-and-control,
 // rr.attachment-cards, rr.the-word-choose (data/rules/entries.json).
 import type { RulesFamily } from "../../interpret/family-manifest.ts";
-import type { Instruction, SimpleInstruction } from "../../../catalog/boundary.ts";
+import type { Instruction, SimpleInstruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -31,7 +31,7 @@ import { resetSweep } from "./reset.ts";
 import { questIdle } from "./idle.ts";
 import { commitLimitFull } from "../nightmare/hobbit.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The verbs src/catalog/families/quest.ts adds, for the quest phase, locations, travel, progress, threat and engagement. Null when the verb is not one of them.
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {

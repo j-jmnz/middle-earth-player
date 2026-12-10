@@ -7,17 +7,15 @@
   "scenarios": [
     "ambush-at-erelas",
     "the-battle-for-the-beacon",
-    "the-horse-lords-ire"
+    "the-horse-lords-ire",
+    "the-aldburg-plot",
+    "fire-on-the-eastemnet",
+    "the-gap-of-rohan",
+    "the-glittering-caves",
+    "mustering-of-the-rohirrim",
+    "blood-in-the-isen"
   ],
   "kind": "cycle",
-  "later": [
-    "The Aldburg Plot",
-    "Fire on the Eastemnet",
-    "The Gap of Rohan",
-    "The Glittering Caves",
-    "Mustering of the Rohirrim",
-    "Blood in the Isen"
-  ],
   "starterDecks": [],
   "saga": false
 }

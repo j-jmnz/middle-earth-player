@@ -2,6 +2,7 @@
 // after them. The words describe the effect record's instructions; the reducer still decides what each one does. choice.ts words a whole branch and a Pick with it.
 import type { Amount, Instruction } from "../../catalog/boundary.ts";
 import { questProgressMoved } from "../../rules/interpret/verbs.ts";
+import { lastPicked } from "../../rules/interpret/player-verbs.ts";
 import type { ScenarioState } from "../../rules/engine/reduce.ts";
 import { attachmentWords } from "./attachment.ts";
 import { deckWords } from "./deck.ts";
@@ -38,6 +39,7 @@ import { ringMakerWords } from "./scenarios/ring-maker/fords-table.ts";
 import { valeWords } from "./scenarios/against-the-shadow/vale.ts";
 import { heatVerbWords } from "./scenarios/haradrim/heat.ts";
 import { orcsVerbWords } from "./scenarios/haradrim/orcs-table.ts";
+import { eorlWords } from "./eorl.ts";
 import { heathWords } from "./scenarios/heath.ts";
 import type { ChoiceNames } from "./choice.ts";
 import { FLAG_PHRASES } from "./table-flags.ts";
@@ -48,7 +50,7 @@ export const PICK_NOUNS: Readonly<Record<string, string>> = { hero: "hero", ally
 const PILE_NAMES = { caves: "Caves", evilCreatures: "Evil Creatures", spiders: "Spiders of Mirkwood", orcs: "Orcs", sideQuests: "side quest", harad: "Harad", greatSpider: "Great Spider", angmarOrcs: "Orc", powerOfMordor: "Power of Mordor", smaug: "Smaug", raven: "Raven", investigation: "Investigation" } as const;
 
 export function article(noun: string): string {
-  return /^[aeiou]/.test(noun) ? `an ${noun}` : `a ${noun}`;
+  return /^[aeiou]/i.test(noun) ? `an ${noun}` : `a ${noun}`;
 }
 
 // A record's amount in words: its number, or X when the engine reads it.
@@ -269,8 +271,11 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       return null;
     case "DiscardShadow":
       return "discard its shadow card";
-    case "Exhaust":
-      return instruction.target?.kind === "byCode" ? `exhaust ${names.code(instruction.target.code)}` : "exhaust the chosen card";
+    case "Exhaust": {
+      // The card the effect picked is named when the table holds it ("Exhaust Eagle Ally, then commit it to the quest").
+      const picked = instruction.target?.kind === "picked" ? lastPicked(game) : "";
+      return instruction.target?.kind === "byCode" ? `exhaust ${names.code(instruction.target.code)}` : game.cards[picked] ? `exhaust ${names.card(picked)}` : "exhaust the chosen card";
+    }
     case "HideTest":
       return `make a Hide ${instruction.x} test`;
     case "ConsiderUndefended":
@@ -381,7 +386,7 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       return `${refWords(instruction.target)} gets ${instruction.amount >= 0 ? `+${instruction.amount}` : instruction.amount} ${STAT_WORDS[instruction.stat] ?? instruction.stat} while attacking ${refWords(instruction.versus)}`;
     default:
       // The encounter family's verbs (src/catalog/families/encounter.ts), then the attachments, attack, play and deck families'.
-      return breakingWords(instruction, names, game) ?? oathWords(instruction, names.code) ?? nightmareWords(instruction, names.code) ?? seaWords(instruction) ?? unchartedWords(instruction) ?? islandWords(instruction) ?? aflameWords(instruction) ?? stormcallerWords(instruction) ?? fortressWords(instruction, names.code) ?? cavesWords(instruction, names.code) ?? dungeonWords(instruction, names.code) ?? southWords(instruction) ?? moriaWords(instruction, names) ?? burdenWords(instruction, names.code) ?? encounterWords(instruction) ?? attachmentWords(instruction, names.code) ?? companyWords(instruction) ?? attackWords(instruction) ?? playWords(instruction) ?? deckWords(instruction) ?? miscWords(instruction) ?? assaultWords(instruction) ?? pursuitWords(instruction, game) ?? pelennorWords(instruction) ?? blackGateWords(instruction) ?? angmarWords(instruction) ?? investigationWords(instruction) ?? riddlesWords(instruction) ?? villagerWords(instruction) ?? osgiliathWords(instruction) ?? hiddenWords(instruction) ?? valeWords(instruction) ?? ringMakerWords(instruction, names.code) ?? heatVerbWords(instruction, game) ?? heathWords(instruction) ?? orcsVerbWords(instruction);
+      return breakingWords(instruction, names, game) ?? oathWords(instruction, names.code) ?? nightmareWords(instruction, names.code) ?? seaWords(instruction) ?? unchartedWords(instruction) ?? islandWords(instruction) ?? aflameWords(instruction) ?? stormcallerWords(instruction) ?? fortressWords(instruction, names.code) ?? cavesWords(instruction, names.code) ?? dungeonWords(instruction, names.code) ?? southWords(instruction) ?? moriaWords(instruction, names) ?? burdenWords(instruction, names.code) ?? encounterWords(instruction) ?? attachmentWords(instruction, names.code) ?? companyWords(instruction) ?? attackWords(instruction) ?? playWords(instruction) ?? deckWords(instruction) ?? miscWords(instruction) ?? assaultWords(instruction) ?? pursuitWords(instruction, game) ?? pelennorWords(instruction) ?? blackGateWords(instruction) ?? angmarWords(instruction) ?? investigationWords(instruction) ?? riddlesWords(instruction) ?? villagerWords(instruction) ?? osgiliathWords(instruction) ?? hiddenWords(instruction) ?? valeWords(instruction) ?? ringMakerWords(instruction, names.code) ?? heatVerbWords(instruction, game) ?? heathWords(instruction) ?? orcsVerbWords(instruction) ?? eorlWords(instruction);
   }
 }
 

@@ -1,6 +1,6 @@
 // Rules: rm.current-trial, rm.setup-the-three-trials, rr.reveal, rr.quest-advancement, rr.attachment-cards (data/rules/entries.json); ledger lines 08035:B:1, 08036:A:1, 08037:A:1, 08038:A:1, 08036:B:2, 08039:A:1, 08054:A:1.
 // The verbs of The Three Trials that move the trial's cards: the stage chosen by the players, the random set-aside card, a Key attached to its host, a Key shuffled into the bottom of the encounter deck and the Guardians revealed again from the victory display.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -20,7 +20,7 @@ import type { Focus } from "../index.ts";
 import { queueFront } from "../play/refs.ts";
 import { addToVictory } from "../sidequests/victory.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /**
  * AdvanceToChosenStage ("advance to a stage 2A quest of their choice", 08035:B:1, 08036:B:2): of the stages with these codes that are still in the quest deck (a defeated stage lies set aside, so it is not offered again) the first player chooses one, and the quest advances to it

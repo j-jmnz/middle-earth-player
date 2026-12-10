@@ -1,7 +1,7 @@
 // Rules: rr.setup, rr.reveal, rr.in-play-and-out-of-play, rr.ownership-and-control, rr.the-word-choose (data/rules/entries.json); ledger lines 22149:A:1, 22153:A:2, 22158:A:3, 22159:A:1, 22161:A:2, 22163:B:1 (docs/scenarios/vengeance-of-mordor/the-fortress-of-nurn.md, Readings).
 // The cards that lie under the quest deck and the Storm the Castle side quests of The Fortress of Nurn. A card a player puts there lies facedown in the zone `under` of its host, still his (`owner`, `stackedAt` in the order it came, as the cards under a threat dial lie, dial.ts); the Power of Mordor card
 // under a side quest lies faceup and is nobody's. The cards under a quest card are out of play (22161:A:1).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -20,7 +20,7 @@ import { lastPickedCard } from "../play/refs.ts";
 import { stagedSideQuests } from "../wilderland/night-quest.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The cards under the host that the seat owns, facedown, in the order they were placed. */
 function ownUnder(state: ScenarioState, host: string, seat: number): string[] {

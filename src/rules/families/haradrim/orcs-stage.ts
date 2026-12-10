@@ -1,7 +1,7 @@
 // Rules: hrd.orcs-area, rr.quest-advancement, faq.triggering-forced-effects (data/rules/entries.json); ledger lines 17045:A:3, 17050:B:2, 17051:B:2, 17052:B:2, 17053:B:2, 17054:B:2, 17052:B:3, 17053:B:3, 17054:B:3. The Orcs' quest stage: the progress
 // the Orcs place on it at the end of each quest phase and the progress cards place on it, and the stage advance: a full stage is defeated (the stage's loss resolves), then the Orcs advance to the C side of the next stage, whose When Revealed resolves,
 // then to its D side. The players win or lose by the printed lines of the stages, never by the engine.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED, type Cause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -17,7 +17,7 @@ import type { Focus } from "../index.ts";
 import { engagedThreatTotal, orcsAreaThreat } from "./orcs-values.ts";
 import { orcsOf } from "./orcs-zone.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The progress on the Orcs' stage, no more than it needs; a full stage is defeated.
 function placeOnStage(state: ScenarioState, amount: number, ctx: ReduceContext, steps: EngineStep[], cause: Cause): ScenarioState {

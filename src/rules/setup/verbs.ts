@@ -1,14 +1,11 @@
-import type { Instruction } from "../../catalog/boundary.ts";
+import type { InstructionOf } from "../../catalog/boundary.ts";
 
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { printedOf } from "../core/printed.ts";
 import { updateCard, type ScenarioState } from "../core/state.ts";
 import { attachTo, moveCard, spawn, turnedUp, type Destination } from "../core/zones.ts";
 
-export type SetupInstruction = Extract<
-  Instruction,
-  { verb: "AddToStaging" | "MakeActiveLocation" | "SetAside" | "AttachToRingBearer" }
->;
+export type SetupInstruction = InstructionOf<"AddToStaging" | "MakeActiveLocation" | "SetAside" | "AttachToRingBearer">;
 
 // Quest-card setup puts out-of-deck cards where the booklet says. None of these reveals a card:
 // no Hide test, no When Revealed, no surge. A card's own Setup line, run for the copy the Setup search found in a deck
@@ -27,6 +24,8 @@ export function runSetupVerb(state: ScenarioState, instruction: SetupInstruction
       return own ? state : spawn(state, instruction.code, { zone: "setAside" }, "down").state;
     case "AttachToRingBearer":
       return attachToRingBearer(state, instruction.code, ctx, own);
+    default:
+      return state;
   }
 }
 

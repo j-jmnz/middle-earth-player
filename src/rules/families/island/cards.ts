@@ -1,6 +1,6 @@
 // Rules: dcce.island-map, dcce.exploration, rr.guarded, rr.attachment-cards (data/rules/entries.json); ledger lines 12067:A:1, 11197:A:2, 11197:A:3, 12068:A:1, 110078:B:3. What the scenario does beyond the map: the Gate
 // Key attached to the Temple Guardian, the secrets under the Temple locations, and the Temple Guardian coming back into play.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { askTarget } from "../../windows/choices.ts";
 import { frameScope } from "../../interpret/amounts.ts";
@@ -31,7 +31,7 @@ const chosenSeat = (chosen: string | undefined): number | undefined => (chosen =
 /** The option that keeps the progress on the stage instead of placing it. */
 export const KEEP = "keep";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** AttachGuarded: the set-aside card with this title is attached to the card in play with this title, as a claimed objective does: it returns to the staging area, uncontrolled, when that card leaves play
  * (rr.guarded: the objective stays in the staging area until it is claimed). */

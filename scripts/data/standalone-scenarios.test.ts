@@ -6,12 +6,16 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import type { Instruction, InstructionOf } from "../../src/catalog/boundary.ts";
 import { dealtPiles, encounterCodes, setupInstructions } from "../../src/catalog/scenario-data.ts";
 
 import { loadCards } from "./load-cards.ts";
 import { loadAnyScenario, loadCampaign } from "./load-scenarios.ts";
 import { DATA_DIR } from "./paths.ts";
 import { keyOf, loadLedger } from "./printed/ledger.ts";
+
+// A step of one verb: a merged verb (`MergedVerbs`, src/catalog/effect-schema.ts) does not narrow by a bare `verb ===` test in a filter.
+const isStep = <Name extends Instruction["verb"]>(name: Name) => (step: Instruction): step is InstructionOf<Name> => step.verb === name;
 
 const byCode = new Map(loadCards().map((card) => [card.code, card]));
 const cycle = loadCampaign("standalone-scenarios");
@@ -58,11 +62,11 @@ describe("The Massing at Osgiliath", () => {
     expect(encounterCodes(scenario, "Normal", 1)).toHaveLength(37);
     expect(encounterCodes(scenario, "Easy", 1)).toHaveLength(37);
     for (const seats of [1, 2, 3, 4]) {
-      const staged = setupInstructions(scenario, "Normal", seats).filter((step) => step.verb === "AddToStaging").map((step) => step.code);
+      const staged = setupInstructions(scenario, "Normal", seats).filter(isStep("AddToStaging")).map((step) => step.code);
       expect(staged.sort(), `${seats} seats`).toEqual(SCOUTS.flatMap((code) => Array.from({ length: seats }, () => code)).sort());
       expect(encounterCodes(scenario, "Normal", seats)).toHaveLength(40 - 3 * seats);
     }
-    expect(setupInstructions(scenario).filter((step) => step.verb === "SetAside")).toEqual([{ verb: "SetAside", code: "00001" }]);
+    expect(setupInstructions(scenario).filter(isStep("SetAside"))).toEqual([{ verb: "SetAside", code: "00001" }]);
     for (const code of SCOUTS) expect(scenario.cards.find((card) => card.code === code)).toMatchObject({ pile: "staging", normal: 4, easy: 4, perPlayer: 1 });
   });
 
@@ -98,8 +102,8 @@ describe("The Battle of Lake-town", () => {
       expect(encounterCodes(lakeTown, "Normal", seats), `${seats} seats`).toHaveLength(36);
       expect(encounterCodes(lakeTown, "Easy", seats), `${seats} seats`).toHaveLength(36);
     }
-    expect(setupInstructions(lakeTown).filter((step) => step.verb === "AddToStaging")).toEqual([{ verb: "AddToStaging", code: "50207" }]);
-    expect(setupInstructions(lakeTown).filter((step) => step.verb === "SetAside")).toEqual([]);
+    expect(setupInstructions(lakeTown).filter(isStep("AddToStaging"))).toEqual([{ verb: "AddToStaging", code: "50207" }]);
+    expect(setupInstructions(lakeTown).filter(isStep("SetAside"))).toEqual([]);
     // The Smaug deck is a pile of its own, with a discard pile (src/rules/core/piles.ts DECKS), in both difficulties.
     for (const difficulty of ["Normal", "Easy"] as const) expect([...(dealtPiles(lakeTown, difficulty).smaugDeck ?? [])].sort(), difficulty).toEqual(["50204", "50204", "50204", "50205", "50205", "50205", "50206", "50206", "50206"]);
   });
@@ -132,8 +136,8 @@ describe("The Stone of Erech", () => {
       expect(encounterCodes(stone, "Easy", seats), `${seats} seats`).toHaveLength(38);
     }
     for (const difficulty of ["Normal", "Easy"] as const) {
-      expect(setupInstructions(stone, difficulty).filter((step) => step.verb === "SetAside").map((step) => step.code).sort(), difficulty).toEqual(["50304", "50305", "50306", "50308", "50309", "50310"]);
-      expect(setupInstructions(stone, difficulty).filter((step) => step.verb === "MakeActiveLocation").map((step) => step.code), difficulty).toEqual(["50307"]);
+      expect(setupInstructions(stone, difficulty).filter(isStep("SetAside")).map((step) => step.code).sort(), difficulty).toEqual(["50304", "50305", "50306", "50308", "50309", "50310"]);
+      expect(setupInstructions(stone, difficulty).filter(isStep("MakeActiveLocation")).map((step) => step.code), difficulty).toEqual(["50307"]);
     }
   });
 
@@ -165,7 +169,7 @@ describe("The Old Forest", () => {
       expect(encounterCodes(forest, "Easy", seats), `${seats} seats`).toHaveLength(31);
     }
     for (const difficulty of ["Normal", "Easy"] as const) {
-      expect(setupInstructions(forest, difficulty).filter((step) => step.verb === "SetAside").map((step) => step.code).sort(), difficulty).toEqual(["147007", "147011"]);
+      expect(setupInstructions(forest, difficulty).filter(isStep("SetAside")).map((step) => step.code).sort(), difficulty).toEqual(["147007", "147011"]);
     }
     const dealt = (code: string, difficulty: "Normal" | "Easy") => encounterCodes(forest, difficulty, 1).filter((item) => item === code).length;
     expect([dealt("147018", "Normal"), dealt("147018", "Easy")]).toEqual([3, 1]);
@@ -200,7 +204,7 @@ describe("Fog on the Barrow-downs", () => {
       expect(encounterCodes(fog, "Normal", seats), `${seats} seats`).toHaveLength(34);
       expect(encounterCodes(fog, "Easy", seats), `${seats} seats`).toHaveLength(27);
     }
-    const aside = (difficulty: "Normal" | "Easy") => setupInstructions(fog, difficulty).filter((step) => step.verb === "SetAside").map((step) => step.code);
+    const aside = (difficulty: "Normal" | "Easy") => setupInstructions(fog, difficulty).filter(isStep("SetAside")).map((step) => step.code);
     expect(aside("Normal").sort()).toEqual(["148005", "148006", "148007", "148007", "148007", "148007", "148007"]);
     expect(aside("Easy").sort()).toEqual(["148005", "148006", "148007", "148007", "148007"]);
     const dealt = (code: string, difficulty: "Normal" | "Easy") => encounterCodes(fog, difficulty, 1).filter((item) => item === code).length;
@@ -238,9 +242,9 @@ describe("The Ruins of Belegost", () => {
       expect(encounterCodes(ruins, "Easy", seats), `${seats} seats`).toHaveLength(29 - seats);
     }
     for (const difficulty of ["Normal", "Easy"] as const) {
-      expect(setupInstructions(ruins, difficulty).filter((step) => step.verb === "SetAside").map((step) => step.code).sort(), difficulty).toEqual(["50609", "50610", "50611", "50612", "50613", "50614", "50615", "50616", "50621"]);
+      expect(setupInstructions(ruins, difficulty).filter(isStep("SetAside")).map((step) => step.code).sort(), difficulty).toEqual(["50609", "50610", "50611", "50612", "50613", "50614", "50615", "50616", "50621"]);
     }
-    expect(setupInstructions(ruins).filter((step) => step.verb === "AddToStaging").map((step) => ("code" in step ? step.code : "")).filter((code) => code !== "50622")).toEqual(["50608"]);
+    expect(setupInstructions(ruins).filter(isStep("AddToStaging")).map((step) => ("code" in step ? step.code : "")).filter((code) => code !== "50622")).toEqual(["50608"]);
   });
 
   it("has every printed side read from its scan, the Setup and the stage lines as printed (Hall of Beorn has typos) and Lurker of the Depths with its three lines", () => {
@@ -275,9 +279,9 @@ describe("Murder at the Prancing Pony", () => {
       expect(encounterCodes(murder, "Easy", seats), `${seats} seats`).toHaveLength(27);
     }
     const aside = ["50704", "50705", "50706", "50707", "50708", "50709", "50710", "50711", "50712", "50713", "50714"];
-    expect(setupInstructions(murder, "Normal").filter((step) => step.verb === "SetAside").map((step) => step.code).sort()).toEqual([...aside, "50714"].sort());
-    expect(setupInstructions(murder, "Easy").filter((step) => step.verb === "SetAside").map((step) => step.code).sort()).toEqual(aside);
-    expect(setupInstructions(murder).filter((step) => step.verb === "AddToStaging").map((step) => ("code" in step ? step.code : ""))).toEqual(["50716"]);
+    expect(setupInstructions(murder, "Normal").filter(isStep("SetAside")).map((step) => step.code).sort()).toEqual([...aside, "50714"].sort());
+    expect(setupInstructions(murder, "Easy").filter(isStep("SetAside")).map((step) => step.code).sort()).toEqual(aside);
+    expect(setupInstructions(murder).filter(isStep("AddToStaging")).map((step) => ("code" in step ? step.code : ""))).toEqual(["50716"]);
     expect(murder.cards.find((card) => card.pile === "activeLocation")).toMatchObject({ code: "50715", normal: 1, easy: 1 });
     expect(murder.cards.find((card) => card.code === "50717")).toMatchObject({ normal: 3, easy: 1 });
   });
@@ -315,7 +319,7 @@ describe("The Siege of Annúminas", () => {
       expect(encounterCodes(siege, "Easy", seats), `${seats} seats`).toHaveLength(35);
     }
     for (const difficulty of ["Normal", "Easy"] as const) {
-      expect(setupInstructions(siege, difficulty).filter((step) => step.verb === "SetAside").map((step) => step.code).sort(), difficulty).toEqual(["50813", "50814", "50815", "50816", "50817", "50817", "50817", "50818", "50818", "50818"]);
+      expect(setupInstructions(siege, difficulty).filter(isStep("SetAside")).map((step) => step.code).sort(), difficulty).toEqual(["50813", "50814", "50815", "50816", "50817", "50817", "50817", "50818", "50818", "50818"]);
     }
     expect(siege.cards.find((card) => card.code === "50812")).toMatchObject({ pile: "staging", normal: 1, easy: 1 });
     expect(siege.cards.some((card) => ["50801", "50802", "50806", "50807", "50808", "50809", "50810", "50811"].includes(card.code))).toBe(false);
@@ -356,7 +360,7 @@ describe("Attack on Dol Guldur", () => {
       expect(encounterCodes(guldur, "Easy", seats), `${seats} seats`).toHaveLength(36 + 4 - seats);
     }
     for (const difficulty of ["Normal", "Easy"] as const) {
-      expect(setupInstructions(guldur, difficulty).filter((step) => step.verb === "SetAside").map((step) => step.code).sort(), difficulty).toEqual(["50909", "50910", "50911", "50912", "50913"]);
+      expect(setupInstructions(guldur, difficulty).filter(isStep("SetAside")).map((step) => step.code).sort(), difficulty).toEqual(["50909", "50910", "50911", "50912", "50913"]);
     }
     expect(guldur.cards.find((card) => card.code === "50907")).toMatchObject({ pile: "staging", normal: 1, easy: 1 });
     expect(guldur.cards.some((card) => ["50931", "50932"].includes(card.code))).toBe(false);

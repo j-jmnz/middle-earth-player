@@ -1,6 +1,6 @@
 // Rules: mec108.reanimated-dead, rr.engaged, rr.destroy, rr.effects, rr.setup (data/rules/entries.json); ledger lines 10150:A:1, 10151:A:1, 10154:A:2, 101158:A:1, 101159:A:1, 101160:A:2, 101161:A:2, 101162:A:2, 101164:A:1, 10155:A:1, 10155:A:2.
 // Reanimate: a player card is placed facedown in front of a player as if it had just engaged them, and acts as an Undead enemy until it leaves play (core/printed.ts DEAD_SUFFIX; core/zones.ts moveCard returns it to its owner's discard pile).
-import type { Instruction } from "../../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../../core/intents.ts";
 import { engagedSeat } from "../../../core/engaged.ts";
@@ -16,7 +16,7 @@ import { pushPicked } from "../../encounter/moves.ts";
 import { stagingDest } from "../../breaking/areas.ts";
 import type { Focus } from "../../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The seat a Reanimate stands the card in front of: the actor, the first player, the controller of the ally the effect destroyed ("That ally's controller reanimates that character", 101162:A:2), or the defending player, the one the attacking source is engaged with (a sentinel ally of another player may be the character that fell, 10155:A:1). */
 function seatFor(state: ScenarioState, instruction: Verb<"Reanimate">, focus: Focus): number {

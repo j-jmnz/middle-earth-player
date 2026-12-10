@@ -13,10 +13,11 @@ import { countsAsAttachment, hasTrait } from "./conditions.ts";
 import { hungOnEncounter } from "../families/objectives/pick.ts";
 import { attachmentsPickMatches } from "../families/attachments/pick.ts";
 import { costsPickMatches, highestCost } from "../families/costs/pick.ts";
-import { spheresOf } from "../families/costs/pay.ts";
+import { shownSphere, spheresOf } from "../families/costs/pay.ts";
 import { attackPickMatches } from "../families/attack/pick.ts";
 import { miscPickMatches } from "../families/misc/pick.ts";
 import { questCardPool } from "../families/quest/quest-card.ts";
+import { atCavePick } from "../families/eorl/caves/pick.ts";
 import { familyPickMatches, familyPool } from "./family-hooks.ts";
 import { immuneToSource } from "../families/misc/guards.ts";
 import { countsExtra } from "../families/misc/traits.ts";
@@ -248,7 +249,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   const spheres = spec.sphere || spec.spheres || spec.nonNeutral || spec.exceptSphere ? spheresOf(state, id, printed.sphere, ctx) : [];
   if (spec.sphere && !spheres.includes(spec.sphere)) return false;
   if (spec.spheres && !spheres.some((sphere) => spec.spheres?.includes(sphere))) return false;
-  if (spec.printedIcon && !(printed.type === "hero" && printed.sphere === spec.printedIcon)) return false;
+  if (spec.printedIcon && !(printed.type === "hero" && printed.sphere != null && shownSphere(state, id, printed.sphere, ctx) === spec.printedIcon)) return false;
   if (spec.nonNeutral && !spheres.some((sphere) => sphere !== "neutral")) return false;
   if (spec.exceptSphere && spheres.some((sphere) => [spec.exceptSphere].flat().includes(sphere))) return false;
   if (spec.cardType && printed.type !== spec.cardType) return false;
@@ -418,7 +419,7 @@ function candidatesOf(
   event?: { subject?: string | null; other?: string | null; discards?: boolean; spends?: boolean; places?: boolean; leaves?: boolean; swaps?: boolean },
 ): string[] {
   const asking = spec.who === "firstPlayer" ? firstPlayerFor(state, seat) : seat;
-  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && seatPickMatches(state, index, spec, ctx)).map((index) => `seat:${index}`);
+  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && seatPickMatches(state, index, spec, ctx, picked) && (spec.atCave !== true || atCavePick(state, `seat:${index}`, sourceId))).map((index) => `seat:${index}`);
   if (spec.hostForPicked) {
     const card = state.cards[picked.at(-1) ?? ""];
     // An attachment already on a card moves to another one ("attach Dúnedain Warning to another hero", 02026:A:3). The pick's own `control` says whose characters may take it (`you`, `other`, `any`), within the hosts the card's record allows (a card with none: the characters of every seat unless the pick says `you`).
@@ -438,7 +439,7 @@ function candidatesOf(
     if (spec.attachedTo && spec.controlled && instance.controller == null) return false;
     // Only an attachment a player may discard is offered for one (141071:A:2): a Permanent card on a hero is not.
     if (spec.type === "attachment" && !counting && printedOf(ctx.cards, instance.code).keywords.permanent && (state.cards[instance.host ?? ""]?.zone === "heroes" || state.cards[instance.host ?? ""]?.captive === true)) return false;
-    if ((playerEffect && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
+    if ((playerEffect && spec.shadowReach !== true && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
     // "Immune to non-Master card effects": a card without that Trait cannot choose or affect it (families/misc/guards.ts).
     if (!counting && immuneToSource(state, id, sourceId, ctx)) return false;
     return matchesPick(state, id, spec, at, ctx);

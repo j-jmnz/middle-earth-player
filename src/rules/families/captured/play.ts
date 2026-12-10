@@ -2,7 +2,7 @@
 //
 // What is done with captured cards in play: an ally captured from play (Captives of Gornákh), the attachments of the defending character captured by an attack (Tunnels' Shadow), an ally captured instead of damaged (Cruel Torturer, Captives' Shadow), a captured card
 // put into play at no cost (Dungeon Guard, Prison Cell) and the enemy that engages a player by its own text (Jailor Gornákh).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -21,7 +21,7 @@ import type { Focus } from "../index.ts";
 import { attachHeroBoons } from "./rescue.ts";
 import { announceCaptured, captureAlly, captureCard } from "./pile.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // CapturePicked: the card picked before the last pick, an ally the actor controls in play, is captured underneath the card the last pick chose; the picks of another player's turn captured nothing here.
 export function capturePicked(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState {

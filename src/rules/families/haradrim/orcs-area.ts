@@ -1,7 +1,7 @@
 // Rules: hrd.orcs-area, hrd.prepare-the-orcs-area, hrd.orcs-area-different-stage, hrd.orcs-area-same-stage (data/rules/entries.json); ledger line 17047:A:1. The Orcs' area: the Setup that prepares it, and the cards that belong to it. While the players are at another
 // quest stage than the Orcs its cards are in the `orcsArea` zone, which is in play and not the staging area, so no rule that reads the staging area reaches them and no player card effect can choose one (they are immune); at the same stage they stand in the
 // staging area and are cards of the game as any other (syncOrcsArea, run by settle). The area sets no `state.sea`: it has no ship behaviour.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { lastPicked } from "../../interpret/player-verbs.ts";
 import { inPlay, updateCard, type ScenarioState } from "../../core/state.ts";
@@ -11,7 +11,7 @@ import type { Focus } from "../index.ts";
 import { atOrcsStage } from "./orcs-values.ts";
 import { orcsOf } from "./orcs-zone.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** PrepareOrcsArea (once for a game): the set-aside quest cards named become the Orcs' quest deck in order, the top one its current stage with its D side up, and each set-aside card named by `place` joins the area. */
 export function prepareOrcsArea(state: ScenarioState, instruction: Verb<"PrepareOrcsArea">): ScenarioState {

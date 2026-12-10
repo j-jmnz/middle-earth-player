@@ -190,7 +190,10 @@ export function ChoiceTray({
         ))}
       </ScrollView>
       {more ? (
-        <View testID="sheet-more" pointerEvents="none" accessible={false} importantForAccessibility="no" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 22 * s, backgroundImage: `linear-gradient(180deg, ${withAlphaHex(t.night, 0)} 0%, ${withAlphaHex(t.night, 0.92)} 100%)` }} />
+        <View testID="sheet-more" pointerEvents="none" accessible={false} importantForAccessibility="no" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 24 * s, alignItems: "center", justifyContent: "flex-end", backgroundImage: `linear-gradient(180deg, ${withAlphaHex(t.night, 0)} 0%, ${withAlphaHex(t.night, 0.92)} 100%)` }}>
+          {/* A chevron down says the list scrolls: a fade alone reads as a row cut by the readout under it. */}
+          <View style={{ width: 9 * s, height: 9 * s, marginBottom: 7 * s, borderRightWidth: 2, borderBottomWidth: 2, borderColor: t.bone, transform: [{ rotate: "45deg" }] }} />
+        </View>
       ) : null}
     </Animated.View>
   );

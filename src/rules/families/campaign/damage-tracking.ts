@@ -1,13 +1,13 @@
 // Rules: mec108.campaign-log-tracking (data/rules/entries.json). The verbs behind Angmar Awakened's Damage Tracking rows (src/campaign/log-angmar-awakened.ts): two Resolution verbs note the damage on Protect the Innocent / Arnor Ravaged and on each hero,
 // and a Setup verb gives each hero the damage the log noted. src/rules/setup/resolution.ts and the campaign family's `run` call them.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 import type { ResolutionLog } from "../../core/campaign-state.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { inPlay, updateCard, type ScenarioState } from "../../core/state.ts";
 import { tokensOn } from "./saga-end.ts";
 
-type Verb<V extends Instruction["verb"]> = Extract<Instruction, { verb: V }>;
+type Verb<V extends Instruction["verb"]> = InstructionOf<V>;
 
 /** RecordDamageOn: the damage on the cards in play with these codes, added up (Protect the Innocent / Arnor Ravaged, 10156:B:1). */
 export function recordDamageOn(state: ScenarioState, instruction: Verb<"RecordDamageOn">): ResolutionLog {

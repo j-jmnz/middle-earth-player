@@ -1,6 +1,6 @@
 // Rules: rr.damage, rr.hit-points, rr.first-player, rr.search, rr.unique-cards, rr.framework-steps (data/rules/entries.json).
 import type { RulesFamily } from "../../interpret/family-manifest.ts";
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -20,7 +20,7 @@ import { attachCollectionHero, swapHero, takeFromCollection } from "./collection
 import { attachAsMount } from "./mount.ts";
 import { keepOneCopy } from "./copies.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // DrawEach: every living player draws, the first player first.
 function drawEach(state: ScenarioState, instruction: Verb<"DrawEach">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

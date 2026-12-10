@@ -1,7 +1,7 @@
 // Rules: ats.hidden-cards, ats.hidden-cards-turn-faceup, ats.ally-objectives, rr.player-elimination, rr.first-player (data/rules/entries.json); ledger lines 06118:A:1, 06118:B:3, 06132:A:1, 06133:A:1.
 // What keeps the hidden cards and the two objective allies of The Blood of Gondor in order: the settle sweep that turns the cards of a player who holds 5 (Captured!, the flag `turnsAtFiveHidden` of the current stage) and discards those of a player who left the game, the two allies placed
 // under Captured!, and the first player's control of them. Inert in a game with no record that takes a hidden card.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { gameReads } from "../../core/game-reads.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -12,7 +12,7 @@ import type { Focus } from "../index.ts";
 import { hiddenIds, unhide } from "./hidden.ts";
 import { turnAll } from "./hidden-turn.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The windows a player acts in: the turn at 5 cards does not wait for the players to pass in one of them.
 const ACTION_WINDOWS: ReadonlySet<string> = new Set(["pass", "travel", "optionalEngage", "playerAttack"]);

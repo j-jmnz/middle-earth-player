@@ -41,6 +41,29 @@ export function judgeBranch(t: WordsTable, effect: Effect, choose: Extract<Instr
   return { key, line: `${key}: ${words}`, problem };
 }
 
+/** The problems of every pick (`picks`) and every branch of every Choose (`branches`) of `records`, judged as the player-card words tests judge them; each sentence seen is pushed to `lines`. */
+export function judgeRecords(t: WordsTable, records: readonly Effect[], lines: string[]): { picks: string[]; branches: string[] } {
+  const picks: string[] = [];
+  const branches: string[] = [];
+  for (const effect of records) {
+    walk(effect.instructions, (instruction, next, after, path) => {
+      const verdict = judgePick(t, effect, instruction, next, after, path);
+      if (!verdict) return;
+      lines.push(verdict.line);
+      if (verdict.problem !== null) picks.push(`${verdict.key}: ${verdict.problem}`);
+    });
+    walk(effect.instructions, (instruction, _next, _after, path) => {
+      if (instruction.verb !== "Choose") return;
+      for (const option of instruction.options) {
+        const verdict = judgeBranch(t, effect, instruction, option.id, path);
+        lines.push(verdict.line);
+        if (verdict.problem !== null) branches.push(`${verdict.key}: ${verdict.problem}`);
+      }
+    });
+  }
+  return { picks, branches };
+}
+
 // The static checks of one asks entry (docs/design-system-table.md, Choice tray), shared by src/play/words/asks.test.ts and `pnpm scenario words`.
 const wordsIn = (text: string): number => text.trim().split(/\s+/).filter(Boolean).length;
 // A card id the game makes (i12) or a card code: a row of a Pick that names a card is that card's, and a label may not rename it.

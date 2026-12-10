@@ -1,0 +1,477 @@
+{
+  "Title": "Mustering of the Rohirrim",
+  "Slug": "Mustering-of-the-Rohirrim",
+  "Product": "Mustering of the Rohirrim",
+  "Number": 5,
+  "QuestCards": [
+    {
+      "Title": "Oaths of the Rohirrim",
+      "Slug": "Oaths-of-the-Rohirrim-MotR",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Mustering-of-the-Rohirrim/Oaths-of-the-Rohirrim-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Shuffle the 5 cards with the Massing trait together into a Massing deck. Search the encounter deck for \u00CDrensaga, Orc-host Remnant, each Assassin enemy, and each Mustering side quest and set them aside, out of play. The first player adds Massing at the Isen to the staging area and makes Deeping-stream the active location. Each player searches the encounter deck for a different Traitor enemy and adds it to the staging area. Shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The traitor Ealdwulf is raising an army to usurp the throne of Thengel-King."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Mustering-of-the-Rohirrim/Oaths-of-the-Rohirrim-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "6"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Each player must choose: either place 1 damage token on Massing at the Isen, or reveal an encounter card.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "If you hope to meet Ealdwulf\u2019s challenge, you must spend the coming months rallying the scattered hosts of Rohan. His long-planned conspiracy gives him a head start, but your swift horses may yet carry you across many leagues to bring warning to those lords who remain loyal to Thengel\u2019s banner."
+      },
+      "CardSet": "Mustering of the Rohirrim",
+      "EncounterInfo": {
+        "EncounterSet": "Mustering of the Rohirrim",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Rohan Lands",
+          "Rohan Weather"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 179,
+      "Quantity": 1,
+      "Artist": "Ted Nasmith",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Seeking Support",
+      "Slug": "Seeking-Support-MotR",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Mustering-of-the-Rohirrim/Seeking-Support-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: The first player chooses a set aside Mustering side quest and reveals it.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "As you journey across Rohan, you find her in distress. None may ride to your aid until you locate the \u00E9ored dispatched to the White Mountains, beseech the aid of Thengel, and rout the orcish horse-thieves marauding the countryside. Wherever you go, Ealdwulf\u2019s agents seek to waylay and beguile you."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Mustering-of-the-Rohirrim/Seeking-Support-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Seeking Support cannot be chosen as the current quest during the quest phase.\nForced: When a Mustering side quest is completed, flip it over and reveal it. Then, the first player chooses another set aside Mustering side quest and reveals it. If the first player is unable to do so, advance to stage 3.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "With each dawn, Ealdwulf\u2019s army grows more prepared. You must make haste."
+      },
+      "CardSet": "Mustering of the Rohirrim",
+      "EncounterInfo": {
+        "EncounterSet": "Mustering of the Rohirrim",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Rohan Lands",
+          "Rohan Weather"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 180,
+      "Quantity": 1,
+      "Artist": "Onur Bakar",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Halls of Ealdwulf",
+      "Slug": "Halls-of-Ealdwulf-MotR",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Mustering-of-the-Rohirrim/Halls-of-Ealdwulf-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Place 1Per Player damage tokens on Massing at the Isen. Add the remaining set aside Assassin enemies to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "You return to Aldburg to confront Ealdwulf. The traitor\u2019s war party has already departed, but he has left behind a parting gift: two grimacing assassins, their blades sharp and glinting."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Mustering-of-the-Rohirrim/Halls-of-Ealdwulf-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "7"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Assassin enemies are immune to player card effects.\nThis stage cannot be defeated while an Assassin enemy is in play. When this stage is defeated, the players win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Ealdwulf\u2019s assassins fall upon you ferociously, hacking and muttering with a cold sense of hate."
+      },
+      "CardSet": "Mustering of the Rohirrim",
+      "EncounterInfo": {
+        "EncounterSet": "Mustering of the Rohirrim",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Rohan Lands",
+          "Rohan Weather"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 181,
+      "Quantity": 1,
+      "Artist": "Pete Amachree",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Aldburg Provocateur",
+      "Slug": "Aldburg-Provocateur-MotR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Assassin at Edoras",
+      "Slug": "Assassin-at-Edoras-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Bitter Betrayal",
+      "Slug": "Bitter-Betrayal-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Coup",
+      "Slug": "Coup-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Curuwyn The Whisperer",
+      "Slug": "Curuwyn-The-Whisperer-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Cutthroat\u0027s Strike",
+      "Slug": "Cutthroat\u0027s-Strike-MotR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Deeping-stream",
+      "Slug": "Deeping-stream-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Devoted Determination",
+      "Slug": "Devoted-Determination-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Felberen Scion of Freca",
+      "Slug": "Felberen-Scion-of-Freca-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Folcwine",
+      "Slug": "Folcwine-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Host of Rohan",
+      "Slug": "Host-of-Rohan-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "\u00CDrensaga",
+      "Slug": "Irensaga-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Massing at the Isen",
+      "Slug": "Massing-at-the-Isen-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Orator\u0027s Hall",
+      "Slug": "Orator\u0027s-Hall-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Orc-host Remnant",
+      "Slug": "Orc-host-Remnant-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Pernicious Plotter",
+      "Slug": "Pernicious-Plotter-MotR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Plains of Strife",
+      "Slug": "Plains-of-Strife-MotR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Raven Clan Sharpshooter",
+      "Slug": "Raven-Clan-Sharpshooter-MotR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Raven Clan Warchief",
+      "Slug": "Raven-Clan-Warchief-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Road to Ruin",
+      "Slug": "Road-to-Ruin-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Scattered to the Winds",
+      "Slug": "Scattered-to-the-Winds-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Sme\u00F3hbrand Rogue of Orthanc",
+      "Slug": "Smeohbrand-Rogue-of-Orthanc-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Sniveling Courtier",
+      "Slug": "Sniveling-Courtier-MotR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Spiteful Hunter",
+      "Slug": "Spiteful-Hunter-MotR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "The Far Bank",
+      "Slug": "The-Far-Bank-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Traitor\u0027s Redoubt",
+      "Slug": "Traitor\u0027s-Redoubt-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Mustering of the Rohirrim",
+      "Title": "Winter in Westemnet",
+      "Slug": "Winter-in-Westemnet-MotR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Endless Grasslands",
+      "Slug": "Endless-Grasslands-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Humpbacked Downs",
+      "Slug": "Humpbacked-Downs-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Ride Through the Night",
+      "Slug": "Ride-Through-the-Night-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "The Green Sea",
+      "Slug": "The-Green-Sea-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Wild Country",
+      "Slug": "Wild-Country-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Lands",
+      "Title": "Windworn Villages",
+      "Slug": "Windworn-Villages-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Weather",
+      "Title": "Cold from the Mountains",
+      "Slug": "Cold-from-the-Mountains-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Weather",
+      "Title": "Exhausting Winds",
+      "Slug": "Exhausting-Winds-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Rohan Weather",
+      "Title": "Exposed to the Elements",
+      "Slug": "Exposed-to-the-Elements-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Rohan Weather",
+      "Title": "Tired and Hungry",
+      "Slug": "Tired-and-Hungry-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    }
+  ]
+}

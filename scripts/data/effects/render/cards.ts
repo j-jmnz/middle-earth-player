@@ -31,7 +31,7 @@ export function renderCard(card: Card, segments: readonly Segment[], effects: re
   const own = effects.filter((effect) => effect.cardCode === card.code);
   const rows = extras.rawLines ?? segments.map((segment) => ({ lineId: segment.lineId, line: segment.line }));
   const ctx = newCtx({ effects: effects as unknown as readonly Obj[], cardName: card.name, cardType: card.type, lineTexts: new Map(rows.map((row) => [row.lineId, row.line])), ...(extras.nameOf ? { nameOf: extras.nameOf } : {}), ...(extras.finalStage ? { finalStage: true } : {}) });
-  const known = new Set(segments.map((segment) => segment.lineId));
+  const known = new Set([...segments.map((segment) => segment.lineId), ...rows.map((row) => row.lineId)]);
   const bySegment = new Map(segments.map((segment) => [segment.lineId, segment]));
   const out: string[] = [`## ${card.code} ${card.name}`];
   if (extras.pile) {
@@ -42,7 +42,11 @@ export function renderCard(card: Card, segments: readonly Segment[], effects: re
     const segment = bySegment.get(row.lineId);
     out.push("", `${row.lineId}${segment ? ` (${segment.side})` : ""}: ${row.line}`);
     if (!segment) {
-      out.push("  (keyword line: the card's keywords own it, read by the engine from the card; no record)");
+      // A record may name a keyword line to say how the engine reads it (Frostbite X: its Forced effect at the beginning of the round).
+      const named = own.filter((effect) => effect.lines.includes(row.lineId));
+      if (named.length === 0) out.push("  (keyword line: the card's keywords own it, read by the engine from the card; no record)");
+      else out.push("  (keyword line: the card's keywords own it; the records below say how the engine reads it)");
+      for (const effect of named) out.push(...renderRecord(effect as unknown as Obj, ctx).map((line) => `  ${line}`));
       continue;
     }
     const trailing = trailingKeywords(segment.line);

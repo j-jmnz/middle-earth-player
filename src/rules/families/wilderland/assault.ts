@@ -1,7 +1,7 @@
 // Rules: rr.search, rr.engaged, rr.immune, rr.explored, rr.attacks-outside-the-combat-phase (data/rules/entries.json); ledger lines 19155:A:1, 19161:A:3, 19162:A:2, 19163:A:2.
 // The cards of The Fate of Wilderland (part 9) that move cards about or read the combat phase: the Goblin Troop searched out of the encounter deck, its discard pile or the victory display, the enemies a Hilltop discards that join the staging area, progress taken off a card by its title, and whether
 // Urdug has resolved an attack in this combat phase. A game that deals none of these cards never reaches the code.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -16,7 +16,7 @@ import { effectData, moveEncounter } from "../encounter/moves.ts";
 import { namedInPlay } from "../misc/amounts.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** SearchStageCard: the card with the code, found in the encounter deck, its discard pile or the victory display, is added to the staging area, entering play there. The encounter deck is shuffled by the record's next instruction. */
 export function searchStageCard(state: ScenarioState, instruction: Verb<"SearchStageCard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

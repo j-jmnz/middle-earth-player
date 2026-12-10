@@ -1,6 +1,6 @@
 // Rules: emce.treasure, emce.guarded-x, emce.haldan, rr.victory, rr.guarded, rr.quest-advancement, emce.campaign-pool-encounter (data/rules/entries.json); ledger lines 12168:A:2, 12168:B:3, 18028:A:2, 18029:A:3, 18071:A:1.
 // Lost in Mirkwood's verbs: the quest stage a letter names, Haldan under the first player at Setup, the treasure guarded by a searched-for Twilight Hall and claimed once freed, the cards the Resolution discards into the pool, and the Objective-Location Searching for a Way Out puts into play.
-import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import type { Effect, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -17,7 +17,7 @@ import { queueFront } from "../play/refs.ts";
 import { resolveGuarded } from "./deep.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The records of an effect list that carry a verb of a kind, found once for the list (it never changes after the reducer is handed it): "treasure" the verbs that guard a treasure, "objective" the marker that puts an Objective-Location into play.
 const KINDS = { treasure: ["SearchGuardForTreasure", "AttachRandomTreasure", "GuardPickedAttachment"], objective: ["PutObjectiveLocationAfterDiscard"] } as const;

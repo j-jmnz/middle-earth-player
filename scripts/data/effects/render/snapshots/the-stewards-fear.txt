@@ -85,7 +85,7 @@ Scenario piles that place cards with no record (quest: 06011 Conspiracy; quest: 
 
 06015:A:1 (front): Daughter of Berúthiel cannot be optionally engaged.
   06015:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 06015:A:2 (front): Forced: After Daughter of Berúthiel attacks, return her to the staging area. The engaged player may raise his threat by 4 to prevent this effect.
   06015:forced:1: Forced once an enemy's attack is over (its damage and shadow effect resolved; the event names the attacking enemy and its defender) (heard about this card)

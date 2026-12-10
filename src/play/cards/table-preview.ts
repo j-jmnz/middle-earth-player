@@ -45,6 +45,7 @@ import { crownStageLines } from "./ring-maker/crown-preview.ts";
 import { isTimeLocation } from "../words/scenarios/ring-maker/crown-table.ts";
 import { GUARDIANS } from "../readouts/ring-maker/trials.ts";
 import { stageTimePreviewWords, timeDialWarms } from "../words/scenarios/ring-maker/fords-table.ts";
+import { clueRole } from "../readouts/eorl/aldburg.ts";
 
 // A card code as the preview draws it: its name, its picture (or null) by picture key (picture-key.ts: side B of a revealed quest
 // stage), whether it is printed sideways, its text, and the lines of it the app does not apply.
@@ -179,7 +180,7 @@ export function previewCards(
     if (earlier.includes(id)) return [earlierStage(game, ctx, id, describe)];
     // The loot a location guards is under it, out of play, and still its player's (22024:B:2).
     const loot = game.lootDecks != null && card.zone === "under" && card.controller != null;
-    const role = index === 0 ? null : card.zone === "shadow" ? "Shadow card" : loot ? LOOT_ROLE : (underAlleywayRole(game, id) ?? erelasLootRole(game, id, cardName) ?? guardedRole(game, id) ?? capturedRole(game, id) ?? (card.host ? hostedRole(printedOf(ctx.cards, card.code)) : null));
+    const role = index === 0 ? null : card.zone === "shadow" ? "Shadow card" : loot ? LOOT_ROLE : (underAlleywayRole(game, id) ?? erelasLootRole(game, id, cardName) ?? guardedRole(game, id) ?? capturedRole(game, id) ?? (card.host ? (clueRole(game, id) ?? hostedRole(printedOf(ctx.cards, card.code))) : null));
     // The effects on it, then what a delayed effect will do to it (Sneak Attack's return); for the pressed hand card, why it
     // does not glow.
     const effects = [...effectLines(game, ctx, id, cardName), ...delayedLines(game, id, cardName)];

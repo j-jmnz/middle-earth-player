@@ -50,11 +50,15 @@ const TRIGGER: Readonly<Record<string, string>> = {
   progressPlaced: "after progress is placed on a card in play (X is the amount placed by that one placement)",
   attacks: "when this enemy attacks, before the defender is declared",
   revealed: "after a card is revealed",
-  engaged: "after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)",
+  engaged: "after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)",
+  encounterRevealed: "after an encounter card is revealed from the encounter deck, before any of its effects (its keywords included) resolve; a Response here can cancel all of them",
+  blankShadowRevealed: "when a shadow card with no shadow effect is revealed in an attack (the subject is the attacking enemy; the event's other card is the defending character, none when the attack is undefended)",
   traveled: "after the players travel",
   leftPlay: "after a card leaves play",
+  guardLeftPlay: "after the guard of this objective (the card attached to it by the Guarded keyword) leaves play, destroyed or discarded by the Discard verb, or explored (heard by the objective, while the guard is still its guard)",
   played: "after this card is played",
   enteredPlay: "after a card enters play",
+  enteredPlayArea: "after a card enters a player's play area: it enters play, or another player takes control of it (the change of control is heard by the trigger `changedControl` too)",
   committed: "after a card is committed to the quest",
   damaged: "after a card takes damage",
   endOfPhase: "at the end of the phase",
@@ -65,11 +69,13 @@ const TRIGGER: Readonly<Record<string, string>> = {
   declaredDefender: "after a character is declared as a defender",
   declaredAttacker: "after a character is declared as an attacker",
   threatRaised: "after a player's threat is raised",
+  threatLowered: "after a player's threat goes down by 1 or more by a card effect (a reduction that moves the dial by nothing, or that no card causes, is not heard; the event names that player and the card whose effect did it; X is the amount the threat went down)",
   beginningOfPhase: "when a phase begins",
   stagingStepBegins: "when the staging step begins, before the first card is revealed",
   becameActive: "after this location becomes the active location",
   orcsStageDefeated: "when the Orcs' stage in play is defeated, checked at once and before the Orcs advance to their next stage (only the defeated stage's own record hears it, so a loss line reads the defeat of its own stage and no other)",
   becameUnconscious: "after a character is made unconscious (heard about that character)",
+  heroPoolSpent: "after resources are spent from a hero's pool for a purpose other than paying to play a card (an ability's cost or an effect's spend: one payment is one spend, however many resources it takes; a move of resources is no spend)",
   lost: "when the \"Lost:\" effects are triggered (only a card effect triggers them; each faceup card in play with a Lost line hears it, a shadow card does not)",
   progressWouldBePlaced: "before progress is placed on this location (the whole placement, the effect's X, waits for this effect)",
   progressPlacedOnSelf: "after progress is placed on this card, the placement that explores it included (X is the amount placed; the card may have left play)",
@@ -104,7 +110,7 @@ const COSTS: Readonly<Record<string, (c: Obj) => string | null>> = {
   returnSelfToHand: () => "return this card to hand",
   resources: (c) => `pay ${str(c.amount)} ${typeof c.sphere === "string" ? `${c.sphere} ` : ""}resource(s)${c.from === "self" ? " from this card's pool" : c.from === "host" ? " from the host's pool" : ""}`,
   playEvent: () => "pay the event's printed cost",
-  addSelfToVictory: () => "add this card to the victory display (payable too from its owner's discard pile, when its host just left play)",
+  addSelfToVictory: (c) => (c.fromHand === true ? "add this card, played from the hand, to the victory display (the cost cannot be paid when the display already holds as many copies as its limit allows, so the card is not offered)" : "add this card to the victory display (payable too from its owner's discard pile, when its host just left play)"),
   exhaustCode: (c) => `exhaust the card in play with code ${str(c.code)} that the acting player controls`,
   exhaustNamed: (c) => `exhaust the card titled ${str(c.name)} in play that the acting player controls`,
   discardDeckTop: (c) => `discard the top ${str(c.amount)} card(s) of your deck`,
@@ -114,7 +120,7 @@ export function renderCost(value: unknown, ctx: Ctx): string {
   if (Array.isArray(value)) return value.map((one) => renderCost(one, ctx)).join(" and ");
   if (!isObj(value) || typeof value.kind !== "string") return jsonOf(ctx, "cost", value);
   const said = COSTS[value.kind]?.(value);
-  return said ? done(ctx, said, value, ["kind", "amount", "sphere", "from", "code", "name", "each"]) : jsonOf(ctx, "cost", value);
+  return said ? done(ctx, said, value, ["kind", "amount", "sphere", "from", "code", "name", "each", "fromHand"]) : jsonOf(ctx, "cost", value);
 }
 
 function renderSubject(value: unknown, ctx: Ctx, trigger?: unknown): string {
@@ -137,6 +143,11 @@ function triggerWords(effect: Obj): string {
   return TRIGGER[trigger] ?? `on the event ${trigger}`;
 }
 
+// A location's exploration carries the attachments it held when explored: that count is the X a `x` condition reads in the Response that hears it (Hunting Dogs, 305148:A:3).
+function xOfExplored(effect: Obj): string {
+  return effect.trigger === "locationExplored" && isObj(effect.condition) && effect.condition.kind === "x" ? " (for this event X is the number of attachments the explored location held when it was explored)" : "";
+}
+
 export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   const timing = TIMING[str(effect.timing)] ?? str(effect.timing);
   const trigger = typeof effect.trigger === "string" ? ` ${triggerWords(effect)}` : "";
@@ -152,19 +163,23 @@ export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   if (effect.whenFirst === true) notes.push("a \"When\" Response: offered before the Forced effects of the same event resolve");
   if (effect.fromHand === true) notes.push("used from hand");
   if (effect.fromVictory === true) notes.push("used from the victory display");
+  if (effect.fromGuard === true) notes.push("used while this attachment waits, out of play, on the encounter card that guards it");
+  if (effect.fromDiscard === true) notes.push("used from its owner's discard pile: no card is played, and the card must be there");
   if (effect.byEncounterDeck === true) notes.push("only when the encounter deck revealed it");
   if (effect.notFromDiscard === true) notes.push("not for a card found in the encounter discard pile");
+  if (effect.notCanceled === true) notes.push("not heard when a Response canceled the When Revealed effects of the card revealed");
   if (effect.byPlay === true) notes.push("only when a player played the attachment");
   if (effect.afterForcedOn !== undefined) {
     const named = [effect.afterForcedOn].flat().map((code) => (typeof code === "string" ? (ctx.nameOf?.(code) ?? code) : str(code)));
     notes.push(`resolves after the Forced effects on each of ${named.join(", ")} in play`);
   }
+  if (effect.forcedFirst === true) notes.push("a keyword's effect: it resolves before the other Forced effects of the same moment, with no order to choose");
   if (effect.holdsEvents === true) notes.push("the Forced effects that hear what it does (a draw, the last time counter taken off the stage) resolve after the whole effect has finished, not between its steps or between two players' turns in it");
   if (isObj(effect.cancel)) notes.push(`may be canceled by paying ${str(effect.cancel.cost)}`);
   if (isObj(effect.uncancelable)) notes.push(`cannot be canceled while ${renderCondition(effect.uncancelable, ctx)}`);
-  const head = done(ctx, `${timing}${trigger}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}`, effect, ["id", "cardCode", "lines", "timing", "trigger", "subject", "eventSeat", "limit", "cost", "anyPlayer", "answeredBy", "whenFirst", "holdsEvents", "fromHand", "fromVictory", "byEncounterDeck", "notFromDiscard", "byPlay", "afterForcedOn", "cancel", "uncancelable", "condition", "instructions"]);
+  const head = done(ctx, `${timing}${trigger}${notes.length > 0 ? ` (${notes.join("; ")})` : ""}`, effect, ["id", "cardCode", "lines", "timing", "trigger", "subject", "eventSeat", "limit", "cost", "anyPlayer", "answeredBy", "whenFirst", "holdsEvents", "forcedFirst", "fromHand", "fromVictory", "fromGuard", "fromDiscard", "byEncounterDeck", "notFromDiscard", "notCanceled", "byPlay", "afterForcedOn", "cancel", "uncancelable", "condition", "instructions"]);
   const lines = [`${str(effect.id)}: ${head}`];
-  if (effect.condition !== undefined) lines.push(`  only if ${renderCondition(effect.condition, ctx)}`);
+  if (effect.condition !== undefined) lines.push(`  only if ${renderCondition(effect.condition, ctx)}${xOfExplored(effect)}`);
   const instructions = Array.isArray(effect.instructions) ? effect.instructions : [];
   const actor = actorNote(effect, ctx);
   if (actor && instructions.length > 0) lines.push(`  who acts: ${actor}`);
@@ -182,7 +197,7 @@ export function renderRecord(effect: Obj, ctx: Ctx): string[] {
   const printedWin = ctx.finalStage === true && effect.timing === "constant" && instructions.length > 0 && Array.isArray(effect.lines) && effect.lines.some((id) => typeof id === "string" && /they win the game/i.test(ctx.lineTexts?.get(id) ?? ""));
   if (printedWin) lines.push("  note: this is the quest's last stage, so when the players defeat it no stage follows and the engine ends the game as a win by its own rule");
   if (instructions.length > 1) lines.push("  (steps run in order; a step depends on an earlier one only through its own condition)");
-  const inner = { ...ctx, timing: typeof effect.timing === "string" ? effect.timing : undefined, ...(effect.trigger === "engaged" ? { engagedSeat: true } : {}), ...(effect.trigger === "attacks" ? { attacking: true } : {}) };
+  const inner = { ...ctx, timing: typeof effect.timing === "string" ? effect.timing : undefined, ...(typeof effect.trigger === "string" ? { trigger: effect.trigger } : {}), ...(effect.trigger === "engaged" ? { engagedSeat: true } : {}), ...(effect.trigger === "attacks" ? { attacking: true } : {}) };
   instructions.forEach((instruction, at) => lines.push(...renderInstruction(instruction, { ...inner, before: objOrNone(instructions[at - 1]) }, 1, at > 0)));
   return lines;
 }

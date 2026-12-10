@@ -250,9 +250,14 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     scenarios: ["challenge-of-the-wainriders", "escape-from-khazad-dum", "fire-in-the-night", "journey-in-the-dark", "the-battle-of-five-armies", "the-black-serpent", "the-city-of-ulfast", "the-fate-of-wilderland", "the-mines-of-moria", "the-old-forest", "the-ring-goes-south", "the-ruins-of-belegost", "the-tower-of-cirith-ungol", "the-withered-heath"],
     note: "An enemy that stays in the staging area but is considered to be engaged with players, like the Watcher in the Water, the Balrog or Durin's Bane, now adds its Threat to the staging area when the quest resolves.",
   },
+  { version: 83, scenarios: "all", note: "Vigilant Guard is no longer offered for damage dealt to the character it is attached to; it answers damage to another character only." },
+  { version: 84, scenarios: ["the-crossings-of-poros"], note: "A side quest that the Setup sets aside, like those of The Crossings of Poros, counts as a side quest in play: when one is in the staging area the first player may make it the current quest at the start of the quest phase." },
+  { version: 85, scenarios: ["the-aldburg-plot"], note: "Spreading Inferno flips over when the location it guards is a Suspicious location that flips over as it is explored." },
+  { version: 86, scenarios: "all", note: "Once a Response has canceled a shadow effect, a second cancel of it is no longer offered, and a card that cannot ready, like an attachment under Frozen Solid, is not readied by a card effect of any source." },
+  { version: 87, scenarios: ["blood-in-the-isen"], note: "Open Rebellion damages only the first player's heroes that hold a resource, not the heroes of the other players." },
 ];
 
-export const ENGINE_VERSION = 82;
+export const ENGINE_VERSION = 87;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

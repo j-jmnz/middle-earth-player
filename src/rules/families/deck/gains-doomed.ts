@@ -3,6 +3,7 @@ import { constantInstructions } from "../../interpret/constant-records.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { resolveAmount } from "../../interpret/amounts.ts";
 import { matchesPick } from "../../interpret/pick.ts";
+import { engagedSeat } from "../../core/engaged.ts";
 import type { ScenarioState } from "../../core/state.ts";
 
 /**
@@ -14,6 +15,9 @@ export function gainedDoomed(state: ScenarioState, cardId: string, seat: number,
   let amount = 0;
   for (const { source, instruction } of constantInstructions(state, ctx)) {
     if (instruction.verb !== "GainsDoomed" || (instruction.byEncounterDeck === true && !fromDeck)) continue;
+    // A constant of an enemy engaged with a player gives the Doomed to that player's cards only ("each card the engaged player plays", 305170:A:1): "you" is the engaged player.
+    const engaged = ctx.cards.get(source.code)?.type === "enemy" ? engagedSeat(state, source.id) : null;
+    if (engaged != null && instruction.pick.control === "you" && engaged !== seat) continue;
     if (!matchesPick(state, cardId, instruction.pick, { seat, sourceId: null, counting: true }, ctx)) continue;
     amount += typeof instruction.amount === "number" ? instruction.amount : resolveAmount(state, instruction.amount, { actor: seat, sourceId: source.id }, ctx);
   }

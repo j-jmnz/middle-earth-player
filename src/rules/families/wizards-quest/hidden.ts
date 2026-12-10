@@ -1,6 +1,6 @@
 // Rules: rr.search, rr.reveal, rr.encounter-deck (data/rules/entries.json); ledger lines 51241:A:1, 51203:B:1 (docs/scenarios/standalone-scenarios/the-mines-of-moria.md, The Mines of Moria, readings 9 and 11).
 // The two ways the kit's "opposing team" handles the top of the encounter deck without a prompt: Hidden Threat lays a card facedown under the main quest until the players next quest successfully, and A Presence in the Dark puts the weaker of the top two cards on the bottom.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { gameReads } from "../../core/game-reads.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -13,7 +13,7 @@ import { shuffleEncounterDeck } from "../../interpret/verbs.ts";
 import { startReveal } from "../../windows/frames.ts";
 import { stageNumber } from "../caves/progress.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** HideUnderQuest: the card nearest the top of the top cards that costs no more than the stage number lies facedown under the main quest, marked with its place in the order; the deck is shuffled. With none, only the shuffle. */
 export function hideUnderQuest(state: ScenarioState, instruction: Verb<"HideUnderQuest">, ctx: ReduceContext): ScenarioState {

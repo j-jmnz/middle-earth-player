@@ -36,6 +36,8 @@ export const scenarioHandlers = {
   stormcaller: (state, condition) => stormcallerHolds(state, condition),
   // The burden deck and Campaign Mode (families/burden.ts).
   burdenDeck: (state, condition) => (state.burdenDeck?.length ?? 0) >= (condition.min ?? 1),
+  // The encounter deck holds enough cards (302051:A:3).
+  encounterDeckHas: (state, condition) => state.encounterDeck.length >= condition.min,
   campaign: (state) => Object.values(state.cards).some((card) => card.zone === "campaign"),
   upgraded: (state, condition) => state.campaignFacts?.upgraded?.includes(condition.code) === true,
   // The aflame family's: the cards underneath The Havens Burn (families/aflame/values.ts).

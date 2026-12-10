@@ -1,0 +1,546 @@
+Scenario piles that place cards with no record (staging: 301028 Aldburg Malcontent; staging: 300039 Recreant Rider; staging: 300040 Deadly Defector; quest: 301035 Evil Under the Moon; quest: 301036 Gathering Clues; quest: 301037 The Uncertain Dawn; staging: 301022 Garrison Barracks; staging: 301023 The Horse’s Tail; setAside: 301012 Red Harvest; setAside: 301013 The Prisoner in White; setAside: 301014 The Man with the Twisted Lip; setAside: 301015 A Fire Rises; setAside: 301016 A Case of Identity; setAside: 301017 Whisperer in the Darkness; setAside: 301018 Spreading Inferno; setAside: 301019 The Whisperer; setAside: 301020 The Spy Master; setAside: 301021 Ossian; setAside: 301024 The Armoury; setAside: 301025 Great Mead Hall; setAside: 301026 Town Guard; setAside: 301027 Dunlending Agents)
+
+## 301012 Red Harvest
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301012:A:1 (front): Forced: After an enemy engages a player, that player deals 2 damage to a character they control.
+  301012:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)
+    who acts: the acting player is the player the enemy engaged
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose character (you control)
+    - deal 2 damage to the picked card
+
+301012:A:2 (front): Forced: After this stage is defeated, shuffle the encounter discard pile into the encounter deck. Each player discards cards from the encounter deck until an enemy is discarded and adds that enemy to the staging area. Add The Armoury to the staging area.
+  301012:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - for each player, first player first:
+      - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+      - then, if the picked card is a enemy (any player controls) that is out of play now (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+    - one set-aside card with code 301024 joins the staging area (it is not revealed)
+
+## 301013 The Prisoner in White
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301013:A:1 (front): The players cannot travel to locations or make locations active with player card effects.
+  301013:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the players cannot travel to any location while this holds (the active location already in play stays)
+    - player card effects cannot make a location the active location while this holds (an encounter card effect still can)
+
+301013:A:2 (front): Forced: After this stage is defeated, add Ossian to the staging area.
+  301013:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - one set-aside card with code 301021 joins the staging area (it is not revealed)
+
+## 301014 The Man with the Twisted Lip
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301014:A:1 (front): Forced: At the end of the round, raise each player's threat by 1.
+  301014:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by 1 (each player)
+
+301014:A:2 (front): Forced: After this stage is defeated, add The Spy Master to the staging area.
+  301014:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - one set-aside card with code 301020 joins the staging area (it is not revealed)
+
+## 301015 A Fire Rises
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301015:A:1 (front): Increase the cost to play each event by 1.
+  301015:constant:1: Constant
+    - while this card is in play, each card a player plays (from any zone) that is a card (any player controls) or in the staging area or the active location, of card type event costs 1 more (every player's; several such cards stack)
+
+301015:A:2 (front): Forced: After this stage is defeated, reveal Spreading Inferno.
+  301015:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the set-aside card with the Trait Inferno is revealed by the actor as an encounter card (its Doomed, When Revealed effects, Surge and the effects that hear a reveal resolve) and so added to the staging area; with none set aside nothing happens
+
+## 301016 A Case of Identity
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301016:A:1 (front): Forced: At the end of the staging step, discard cards from the top of the encounter deck until an enemy is discarded. Reveal that enemy.
+  301016:forced:1: Forced on the event stagingStepEnds
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
+
+301016:A:2 (front): Forced: After this stage is defeated, add Great Mead Hall to the staging area.
+  301016:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - one set-aside card with code 301025 joins the staging area (it is not revealed)
+
+## 301017 Whisperer in the Darkness
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301017:A:1 (front): Forced: After a location is explored, raise each player's threat by 1.
+  301017:forced:1: Forced on the event locationExplored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 1 (each player)
+
+301017:A:2 (front): Forced: After this stage is defeated, add The Whisperer to the staging area.
+  301017:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - one set-aside card with code 301019 joins the staging area (it is not revealed)
+
+## 301018 Spreading Inferno
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301018:A:1 (front): Guarded (location).
+  301018:whenRevealed:1: When revealed
+    - the Guarded keyword: this objective in the staging area is guarded by the first encounter location discarded from the deck, added to the staging area
+
+301018:A:2 (front): Forced: At the beginning of the travel phase, discard the attached location, raise each player's threat by 1, and discard the lowest printed cost ally controlled by each player. Trigger the Guarded (location) keyword of Spreading Inferno.
+  301018:forced:1: Forced when a phase begins
+    only if it is the Travel phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), that is attached to this objective as its guard, or is the card this objective hangs on
+    - discard the picked card
+    - raise threat by 1 (each player)
+    - for each player, first player first:
+      - choose ally (you control) with the lowest printed cost among the allies its controller controls
+      - discard the picked card
+    - the Guarded keyword: this objective in the staging area is guarded by the first encounter location discarded from the deck, added to the staging area
+
+301018:A:3 (front): Forced: When the attached location is explored, flip this card over and reveal it.
+  301018:forced:2: Forced after the guard of this objective (the card attached to it by the Guarded keyword) leaves play, destroyed or discarded by the Discard verb, or explored (heard by the objective, while the guard is still its guard)
+    only if the card the event is about had enough progress to be explored
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - this card is flipped over: side A becomes side B and side B side A (flipped is announced about it; a contract's records name their side in their line ids and carry a faceUp condition for it)
+
+301018:B:1 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
+  301018:constant:8: Constant
+    - this card: stat attachesClue (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area) 1, while this card is in play
+
+301018:B:2 (back): Forced: After attached hero readies, discard the top 4 cards of your deck.
+  301018:forced:3: Forced on the event readied (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the top 4 card(s) of the acting player's deck go to their discard pile
+
+## 301019 The Whisperer
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301019:A:1 (front): Forced: At the end of the round, return The Whisperer to the staging area, if able. The Whisperer makes an immediate attack against the first player. Damage that would be dealt by this attack is instead assigned as an increase to the first player's threat.
+  301019:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - return this card to the staging area
+    - this card: stat phantom (its attacks' damage is canceled and the defending player raises his threat by as much instead) 1, until the end of the attack
+    - this enemy, in the staging area or engaged with any player, attacks the first player now, dealt a shadow card for the attack
+
+301019:A:2 (front): Forced: When The Whisperer is defeated, flip this card over and reveal it.
+  301019:constant:9: Constant
+    - this card: stat flipsClue (when the card would be explored or defeated it does not leave play: it flips over in place with its progress and damage cleared, keeps its attachments, goes to no discard pile and no victory display, the explored or defeated events are still heard, and its side B is revealed as soon as nothing is resolving) 1, while this card is in play
+
+301019:B:1 (back): When Revealed: Add A Case of Identity and Red Harvest to the staging area.
+  301019:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one set-aside card with code 301016 joins the staging area (it is not revealed)
+    - one set-aside card with code 301012 joins the staging area (it is not revealed)
+
+301019:B:2 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
+  301019:constant:8: Constant
+    - this card: stat attachesClue (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area) 1, while this card is in play
+
+301019:B:3 (back): Forced: After attached hero readies, deal 1 damage to it.
+  301019:forced:2: Forced on the event readied (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - deal 1 damage to its host
+
+## 301020 The Spy Master
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301020:A:1 (front): Forced: When The Spy Master is dealt a shadow card with no shadow effect, deal 1 damage to the defending character and deal The Spy Master another shadow card. (Limit twice per attack.)
+  301020:forced:2: Forced when a shadow card with no shadow effect is revealed in an attack (the subject is the attacking enemy; the event's other card is the defending character, none when the attack is undefended) (heard about this card; limit twicePerAttack)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - deal 1 damage to the event's other card
+    - this enemy (the card the record is on, wherever it is in play) is dealt an additional shadow card, beside any it has; the card stays on it until its next attack
+
+301020:A:2 (front): Forced: When The Spy Master is defeated, flip this card over and reveal it.
+  301020:constant:9: Constant
+    - this card: stat flipsClue (when the card would be explored or defeated it does not leave play: it flips over in place with its progress and damage cleared, keeps its attachments, goes to no discard pile and no victory display, the explored or defeated events are still heard, and its side B is revealed as soon as nothing is resolving) 1, while this card is in play
+
+301020:B:1 (back): When Revealed: Add A Fire Rises and The Prisoner in White to the staging area.
+  301020:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one set-aside card with code 301015 joins the staging area (it is not revealed)
+    - one set-aside card with code 301013 joins the staging area (it is not revealed)
+
+301020:B:2 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
+  301020:constant:8: Constant
+    - this card: stat attachesClue (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area) 1, while this card is in play
+
+301020:B:3 (back): Forced: After attached hero readies, discard a non-Clue attachment from it.
+  301020:forced:1: Forced on the event readied (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (any player controls) attached to this card's host, that is not a Clue objective
+    - discard the picked card
+
+## 301021 Ossian
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301021:A:1 (front): Immune to player card effects. Ossian cannot take more than X damage each round, where X is the number of Clue objectives controlled by the players.
+  (the keyword part is owned by the card's keywords; the records cover: Ossian cannot take more than X damage each round, where X is the number of Clue objectives controlled by the players.)
+  301021:constant:1: Constant
+    - this card: stat damageCap (it takes no more than this much damage each round; damage past it is not placed) the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls), while this card is in play
+  301021:constant:2: Constant
+    only if the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) is at most 0
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+301021:A:2 (front): Forced: When Ossian is defeated, flip this card over and reveal it.
+  301021:constant:9: Constant
+    - this card: stat flipsClue (when the card would be explored or defeated it does not leave play: it flips over in place with its progress and damage cleared, keeps its attachments, goes to no discard pile and no victory display, the explored or defeated events are still heard, and its side B is revealed as soon as nothing is resolving) 1, while this card is in play
+
+301021:B:1 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
+  301021:constant:8: Constant
+    - this card: stat attachesClue (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area) 1, while this card is in play
+
+301021:B:2 (back): Forced: After attached hero readies, discard a card at random from your hand.
+  301021:forced:1: Forced on the event readied (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player discards 1 random card(s) from hand
+
+## 301022 Garrison Barracks
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+301022:A:1 (front): Immune to player card effects. X is twice the number of Clue objectives controlled by the players.
+  (the keyword part is owned by the card's keywords; the records cover: X is twice the number of Clue objectives controlled by the players.)
+  301022:constant:1: Constant
+    - this card: stat threat the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) x 2, while this card is in play
+
+301022:A:2 (front): Travel: Shuffle all set-aside Dunland enemies into the encounter deck.
+  301022:travel:1: Travel
+    - every set-aside copy of the card with code 301027 is shuffled into the encounter deck (nothing with none set aside)
+
+301022:A:3 (front): Forced: When Garrison Barracks is explored, flip this card over and reveal it.
+  301022:constant:9: Constant
+    - this card: stat flipsClue (when the card would be explored or defeated it does not leave play: it flips over in place with its progress and damage cleared, keeps its attachments, goes to no discard pile and no victory display, the explored or defeated events are still heard, and its side B is revealed as soon as nothing is resolving) 1, while this card is in play
+
+301022:B:1 (back): When Revealed: Add The Man with the Twisted Lip to the staging area.
+  301022:whenRevealed:1: When revealed
+    - one set-aside card with code 301014 joins the staging area (it is not revealed)
+
+301022:B:2 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
+  301022:constant:8: Constant
+    - this card: stat attachesClue (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area) 1, while this card is in play
+
+301022:B:3 (back): Forced: After attached hero readies, discard all resources in its resource pool.
+  301022:forced:1: Forced on the event readied (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - all the resources come off the resource pool of its host (discarded, not spent)
+
+## 301023 The Horse’s Tail
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+301023:A:1 (front): Immune to player card effects. X is twice the number of Clue objectives controlled by the players.
+  (the keyword part is owned by the card's keywords; the records cover: X is twice the number of Clue objectives controlled by the players.)
+  301023:constant:1: Constant
+    - this card: stat threat the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) x 2, while this card is in play
+
+301023:A:2 (front): Travel: Shuffle all set-aside Garrison enemies into the encounter deck.
+  301023:travel:1: Travel
+    - every set-aside copy of the card with code 301026 is shuffled into the encounter deck (nothing with none set aside)
+
+301023:A:3 (front): Forced: When The Horse's Tail is explored, flip this card over and reveal it.
+  301023:constant:9: Constant
+    - this card: stat flipsClue (when the card would be explored or defeated it does not leave play: it flips over in place with its progress and damage cleared, keeps its attachments, goes to no discard pile and no victory display, the explored or defeated events are still heard, and its side B is revealed as soon as nothing is resolving) 1, while this card is in play
+
+301023:B:1 (back): When Revealed: Add Whisperer in the Darkness to the staging area.
+  301023:whenRevealed:1: When revealed
+    - one set-aside card with code 301017 joins the staging area (it is not revealed)
+
+301023:B:2 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
+  301023:constant:8: Constant
+    - this card: stat attachesClue (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area) 1, while this card is in play
+
+301023:B:3 (back): Forced: After attached hero readies, exhaust another character you control.
+  301023:forced:1: Forced on the event readied (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose ready character (you control) other than the card this card is attached to
+    - exhaust the picked card
+
+## 301024 The Armoury
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301024:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+301024:A:2 (front): Travel: Each player must exhaust the ready character they control with the highest Defense.
+  301024:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when some player has no card to choose and exhaust
+    - for each player, first player first:
+      - choose ready character (you control) with the highest Defense among the ready characters its controller controls
+      - exhaust the picked card
+
+301024:A:3 (front): Forced: When The Armoury is explored, flip this card over and reveal it.
+  301024:constant:9: Constant
+    - this card: stat flipsClue (when the card would be explored or defeated it does not leave play: it flips over in place with its progress and damage cleared, keeps its attachments, goes to no discard pile and no victory display, the explored or defeated events are still heard, and its side B is revealed as soon as nothing is resolving) 1, while this card is in play
+
+301024:B:1 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
+  301024:constant:8: Constant
+    - this card: stat attachesClue (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area) 1, while this card is in play
+
+301024:B:2 (back): Forced: After attached hero readies, raise your threat by 1.
+  301024:forced:1: Forced on the event readied (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - raise threat by 1 (the acting player)
+
+## 301025 Great Mead Hall
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301025:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+301025:A:2 (front): Travel: The players must raise their threat by X where X is the number of enemies in the staging area.
+  301025:travel:1: Travel
+    - raise threat by the number of enemy (any player controls) in the staging area only (each player)
+
+301025:A:3 (front): Forced: When Great Mead Hall is explored, flip this card over and reveal it.
+  301025:constant:9: Constant
+    - this card: stat flipsClue (when the card would be explored or defeated it does not leave play: it flips over in place with its progress and damage cleared, keeps its attachments, goes to no discard pile and no victory display, the explored or defeated events are still heard, and its side B is revealed as soon as nothing is resolving) 1, while this card is in play
+
+301025:B:1 (back): If unattached, attach to the hero with the fewest Clue objectives attached.
+  301025:constant:8: Constant
+    - this card: stat attachesClue (a Clue with side B up that lies in the staging area is attached to the hero with the fewest Clue objectives attached, of any player, the first player choosing among the heroes tied; with no hero it waits there; its controller claims it; only the card leaving play returns it to the staging area) 1, while this card is in play
+
+301025:B:2 (back): Forced: After attached hero readies, discard 2 progress from each location and quest card.
+  301025:forced:1: Forced on the event readied (heard about the host)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove up to 2 progress from each location (any player controls) (the number of tokens removed in all is the effect's X)
+    - remove 2 progress from each quest card in play (the main quest card, each encounter side quest in the staging area and each player side quest) (all of it when it holds less)
+
+## 301026 Town Guard
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301026:A:1 (front): If the players control 2 or more Clue objectives, Town Guard gets +2 Threat.
+  301026:constant:1: Constant
+    only if the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) is at least 2
+    - this card: stat threat 2, while this card is in play
+
+301026:A:2 (front): Forced: After Town Guard attacks and destroys a character you control, discard 1 resource from each hero you control with a Clue objective.
+  301026:forced:1: Forced on the event characterDestroyedByAttack (heard about character (you control))
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each hero (you control) with resources on it, with a Clue objective attached:
+      - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
+
+## 301027 Dunlending Agents
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+301027:A:1 (front): If the players control 2 or more Clue objectives, Dunlending Agents gets +2 Attack.
+  301027:constant:1: Constant
+    only if the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) is at least 2
+    - this card: stat attack 2, while this card is in play
+
+301027:A:2 (front): Forced: After Dunlending Agents attacks and destroys a character you control, deal 1 damage to each hero you control with a Clue objective.
+  301027:forced:1: Forced on the event characterDestroyedByAttack (heard about character (you control))
+    only if the event's other card is a enemy (any player controls) that is this card itself
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - for each hero (you control) with a Clue objective attached:
+      - deal 1 damage to the picked card
+
+## 301028 Aldburg Malcontent
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+301028:A:1 (front): When Revealed: If the players control 3 or more Clue objectives, Aldburg Malcontent gains surge.
+  301028:whenRevealed:1: When revealed
+    - if the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) is at least 3: this card gains surge (one more encounter card is revealed when it has been resolved)
+
+301028:A:2 (shadow): Shadow: If the players control 2 or more Clue objectives, return attacking enemy to the staging area after this attack.
+  301028:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - if the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) is at least 2: when the attack in progress ends:
+      - return the attacking enemy (the card whose shadow this is the attacker of) to the staging area
+
+## 301029 Misty Street
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+301029:A:1 (front): When Revealed: Discard all attachments and tokens from the highest cost ally the first player controls and attach that ally facedown under Misty Street.
+  301029:whenRevealed:1: When revealed (record also names 301029:A:2)
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - choose ally (you control) with the highest printed cost among the allies its controller controls
+    - the last picked card (an ally in play) lies facedown under this card, its owner's still and out of play (it loses its tokens and its attachments are discarded); a copy of its title can still be played while it lies there; once this card has left play, explored or not, it returns to its owner's control in play, faceup and ready
+
+301029:A:2 (front): Forced: After Misty Street leaves play, return the attached ally to its owner's control, faceup and ready.
+  301029:whenRevealed:1: When revealed (record also names 301029:A:1)
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - choose ally (you control) with the highest printed cost among the allies its controller controls
+    - the last picked card (an ally in play) lies facedown under this card, its owner's still and out of play (it loses its tokens and its attachments are discarded); a copy of its title can still be played while it lies there; once this card has left play, explored or not, it returns to its owner's control in play, faceup and ready
+
+301029:A:3 (shadow): Shadow: Discard a non-Clue attachment you control.
+  301029:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control) that is not a Clue objective
+    - discard the picked card
+
+## 301030 Well-lit Hall
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+301030:A:1 (front): While Well-lit Hall is in the staging area, no more than 3 progress can be placed on a quest card as a result of questing successfully.
+  301030:constant:1: Constant
+    only if this card is in the staging area
+    - the table: stat questingProgressCap 3, while this card is in play
+
+301030:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character has a Clue attachment).
+  301030:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the defender is a character (any player controls) with a Clue objective attached (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 1, until the end of the attack
+
+## 301031 Decrepit Hovel
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+301031:A:1 (front): Ally resource costs must be paid from a single hero's resource pool.
+  301031:constant:1: Constant
+    - the table: stat allyOneHero (an ally card is paid for from the resource pool of one hero alone, a hero whose sphere matches, or any hero for a Neutral ally; the pools of several heroes are not added together) 1, while this card is in play
+
+301031:A:2 (shadow): Shadow: Discard 1 resource from a hero you control.
+  301031:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control) with resources on it
+    - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
+
+## 301032 Taken by the Night
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+301032:A:1 (front): When Revealed: Each player must discard the lowest printed cost ally they control. If no allies with a printed cost of 2 or higher were discarded this way, Taken by the Night gains surge.
+  301032:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - choose ally (you control) with the lowest printed cost among the allies its controller controls
+      - then, if the picked card is a ally (you control) with a printed cost of at least 2 (a card with no printed cost never matches) (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card (a card discarded out of play counts for the effect's noneDiscarded condition: the part after "then" resolves only if the discard did)
+      - then, if not (the picked card is a ally (you control) with a printed cost of at least 2 (a card with no printed cost never matches)) (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
+    - then, if the running effect has discarded no card (with DiscardEach) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+301032:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if this enemy is attacking from the staging area).
+  301032:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the attack this shadow effect is dealt for is made from the staging area: an immediate attack made from there by an effect (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 1, until the end of the attack
+
+## 301033 False Lead
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+301033:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+301033:A:2 (front): When Revealed: Each player removes a hero they control with an attached Clue objective from the quest, if able. Then, each player exhausts a hero they control that is not committed to the quest.
+  301033:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - choose hero (you control) committed to the quest, with a Clue objective attached
+      - the last picked character is removed from the quest (it stays exhausted)
+    - for each player, first player first:
+      - choose ready hero (you control) not committed to the quest
+      - exhaust the picked card
+
+## 301034 Sudden Ambush
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+301034:A:1 (front): When Revealed: The first player must choose: either raise your threat by 4, or the topmost enemy in the encounter discard pile engages you and makes an immediate attack. You must declare the ready character you control with the highest Willpower as the defender for this attack, if able.
+  301034:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the acting player chooses one of:
+      * option "threat":
+        - raise threat by 4 (the acting player)
+      * option "attack" (only if there is a enemy in the encounter discard pile to choose):
+        - the topmost enemy in the encounter discard pile (the one discarded last; nothing happens with no enemy there) engages the acting player and makes an immediate attack against them, and the defending player must declare as defender a ready character they control with the highest Willpower among those that can, if able (a character with less Willpower is not a legal defender while one can defend)
+
+301034:A:2 (shadow): Shadow: Resolve this card's "when revealed" effect.
+  301034:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the When Revealed effects of this card resolve as if it had just been revealed
+
+## 301035 Evil Under the Moon
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+301035:A:1 (front): Setup: Set each encounter side quest, each copy of Town Guard, and each copy of Dunlending Agents aside, out of play. Set each double-sided encounter card aside, out of play, Clue side facedown. Add Garrison Barracks and The Horse's Tail to the staging area. Search the encounter deck for an enemy and add it to the staging area (2 different enemies instead if there are 3 or more players). Shuffle the encounter deck.
+  301035:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if the actor holds the first player token: the acting player finds one enemy in the encounter deck and adds it to the staging area (it is not revealed); it is the picked card afterward
+      - then, if the actor holds the first player token (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card, if it lies in the staging area, is announced as added to the staging area, so its own Forced effect that hears it resolves (a search puts a card there without that announcement unless the record opts in with this instruction)
+      - then, if all of: (the actor holds the first player token) and (the number of player (any player controls) is at least 3) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player finds one enemy in the encounter deck and adds it to the staging area (it is not revealed); its title must differ from every card an earlier search of this effect found; it is the picked card afterward
+      - then, if all of: (the actor holds the first player token) and (the number of player (any player controls) is at least 3) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card, if it lies in the staging area, is announced as added to the staging area, so its own Forced effect that hears it resolves (a search puts a card there without that announcement unless the record opts in with this instruction)
+    - shuffle the encounter deck
+
+301035:B:1 (back): Enemies cannot be optionally engaged.
+  301035:constant:1: Constant
+    - the table: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
+
+301035:B:2 (back): Forced: At the end of the round, raise each player's threat by 1.
+  301035:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by 1 (each player)
+
+301035:B:3 (back): If the players control 1 or more Clue objectives, advance to the next stage.
+  301035:constant:2: Constant
+    - the table: stat claimsClues (the table sweeps the Clue objectives once nothing is resolving: it resolves the When Revealed of a card that just flipped and attaches each loose Clue; the Clues the players control are the claimed ones) 1, while this card is in play
+  301035:constant:3: Constant
+    only if the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) is at least 1
+    - this card: stat advanceNow (once nothing is resolving the quest advances to the next stage at once) 1, while this card is in play
+
+## 301036 Gathering Clues
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+301036:B:1 (back): Response: At the end of the round, if the players control at least 4 Clue objectives, they may advance to stage 3A.
+  301036:constant:1: Constant
+    - the table: stat claimsClues (the table sweeps the Clue objectives once nothing is resolving: it resolves the When Revealed of a card that just flipped and attaches each loose Clue; the Clues the players control are the claimed ones) 1, while this card is in play
+  301036:response:1: Response at the end of the round
+    only if the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) is at least 4
+    - advance to the next quest stage
+
+## 301037 The Uncertain Dawn
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+301037:A:1 (front): When Revealed: Remove all Suspicious cards and encounter side quests from the game. Add any set aside Dunland or Garrison enemies to the staging area, if able.
+  301037:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every card with the trait Suspicious leaves the game wherever it lies, its attachments with it (a Clue objective lying side B up holds none of these traits and stays)
+    - each card in the staging area, the encounter deck, the encounter discard pile or set aside titled "Red Harvest" or "The Prisoner in White" or "The Man with the Twisted Lip" or "A Fire Rises" or "A Case of Identity" or "Whisperer in the Darkness" (an encounter side quest, quest side up) is removed from the game, not added to the victory display; its attachments are discarded
+    - every set-aside card with the trait Dunland joins the staging area (it is not revealed)
+    - every set-aside card with the trait Garrison joins the staging area (it is not revealed)
+
+301037:B:1 (back): The Uncertain Dawn gets -5 quest points for each Clue objective the players control.
+  301037:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the table: stat claimsClues (the table sweeps the Clue objectives once nothing is resolving: it resolves the When Revealed of a card that just flipped and attaches each loose Clue; the Clues the players control are the claimed ones) 1, while this card is in play
+    - this card: stat questPoints minus (the number of objective (any player controls) that is a Clue objective, that is claimed (attached to a character a player controls) x 5), while this card is in play
+
+301037:B:2 (back): Forced: At the beginning of the quest phase, discard cards from the top of the encounter deck until an enemy is discarded. Reveal that enemy and add it to the staging area.
+  301037:forced:1: Forced when a phase begins
+    only if it is the Quest phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+    - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
+
+301037:B:3 (back): This stage cannot be defeated except at the end of the round. If the players defeat this stage, they win the game.
+  301037:constant:2: Constant
+    only if the table does not hold the flag roundEnding
+    note: this is the quest's last stage, so when the players defeat it no stage follows and the engine ends the game as a win by its own rule
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+  301037:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the table: stat roundEnding 1, until the end of the round
+
+(rendered pieces: 297 by template, 0 as JSON)

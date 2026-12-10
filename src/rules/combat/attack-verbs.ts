@@ -11,7 +11,7 @@ import { lastPicked, seatOf } from "../interpret/player-verbs.ts";
 import { topFrame } from "../windows/windows.ts";
 import { addModifier } from "../core/keywords.ts";
 import { headOf, isolatedAreas } from "../families/breaking/areas.ts";
-import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, DAMAGED_STAGING_LOCATIONS_CLASS, ENEMIES_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
+import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, DAMAGED_STAGING_LOCATIONS_CLASS, ENEMIES_CLASS, PLAYER_ATTACHMENTS_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { inPlay, livingSeats } from "../core/state.ts";
 import type { VerbFocus } from "../interpret/verbs.ts";
@@ -35,6 +35,7 @@ export function runAttackVerb(state: ScenarioState, instruction: Instruction, fo
       return { ...state, pendingAttack: { ...rest, undefended: true, removedDefenders: [...(attack.removedDefenders ?? []), ...removed], ...(attack.defense ? { defense } : {}) } };
     }
     case "AfterAttack":
+      if (instruction.onDamage) return attack ? { ...state, pendingAttack: { ...attack, onDamage: [...(attack.onDamage ?? []), ...instruction.instructions.map((one) => ({ instruction: one, cause: currentCause(steps, UNATTRIBUTED) }))] } } : state;
       return attack ? { ...state, pendingAttack: { ...attack, after: [...(attack.after ?? []), ...instruction.instructions], afterCause: currentCause(steps, UNATTRIBUTED) } } : state;
     case "EngageNextPlayer": {
       const enemyId = instruction.target === "subject" ? frameScope(state, focus.seat, focus.sourceId).subject : focus.sourceId;
@@ -44,6 +45,7 @@ export function runAttackVerb(state: ScenarioState, instruction: Instruction, fo
       const seats = livingSeats(state);
       const at = seats.indexOf(enemy.controller);
       const next = seats[(at + 1) % seats.length];
+      // An enemy that holds engagesFirst (Grimrede in stage 2B) is moved all the same: its constant moves it back to the first player at once, a second engagement, before the immediate attack (alep.faq-306194).
       if (next == null || next === enemy.controller) return state;
       steps.push({ kind: "engage", seat: next, enemyId });
       const moved = moveCard(state, enemyId, { zone: "engaged", seat: next });
@@ -118,6 +120,10 @@ export function modifyStat(
     case "damagedCharacters":
       targets = [DAMAGED_CHARACTERS_CLASS];
       break;
+    // Every attachment a player controls, now and entering play later (303093:A:1): the holder is the class, read by heldBy.
+    case "playerAttachments":
+      targets = [PLAYER_ATTACHMENTS_CLASS];
+      break;
     // Every character committed to the quest, now and committing later (04022:A:1): the holder is the class, read by heldBy.
     case "questingCharacters":
       targets = [QUESTING_CHARACTERS_CLASS];
@@ -149,7 +155,8 @@ export function modifyStat(
       const id = refCard(state, instruction.target, frameScope(state, focus.seat, sourceId));
       // A card out of play takes no modifier from a card ability (rr.in-play-and-out-of-play): the dead character an event is about
       // does not carry "cannot ready" into the round when its card is put into play again.
-      targets = id && inPlay(state.cards[id]?.zone ?? "removed") ? [id] : [];
+      // A shadow card Helm Hammerhand cancels is face down on him, not in play (304112:B:2).
+      targets = id && (inPlay(state.cards[id]?.zone ?? "removed") || (instruction.stat === "shadowCanceled" && state.cards[id]?.zone === "shadow")) ? [id] : [];
       break;
     }
     // A number every living seat holds, one holder each ("reduce each player's threat elimination level by 2", 903303:A:1): the seat holders are read where the number is.

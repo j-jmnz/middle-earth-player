@@ -1,6 +1,6 @@
 // Rules: rr.in-play-and-out-of-play, rr.removed-from-game, rr.objective-cards, ats.setup-the-morgul-vale-to-the-tower (data/rules/entries.json); ledger lines 06147:A:2, 06149:A:2, 06150:A:2, 06152:A:1.
 // The two verbs of The Morgul Vale that work on a card by its title: progress tokens placed on To the Tower, and every copy of Faramir removed from the game at Setup.
-import type { Instruction } from "../../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../../core/intents.ts";
 import { isPlayerType, printedOf } from "../../../core/printed.ts";
@@ -12,7 +12,7 @@ import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { namedInPlay } from "../../misc/amounts.ts";
 import type { Focus } from "../../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** PlaceProgressOnNamed: `amount` progress tokens go on the card in play with the title, in one placement (the engine's own, so the cards that hear progress placed hear it once). Nothing happens with no such card in play. */
 export function placeProgressOnNamed(state: ScenarioState, instruction: Verb<"PlaceProgressOnNamed">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

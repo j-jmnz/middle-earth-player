@@ -18,7 +18,7 @@ import type { IslandReadout } from "../../play/dream-chaser/island-table";
 import type { HeadingStep } from "../../play/dream-chaser/heading";
 import { MenuButton } from "../../play/chrome/table-menu";
 import type { HandMark } from "../../play/readouts/isengard";
-import { dialProps, type TableDial } from "../../play/readouts/dials";
+import { dialProps, dialTap, type TableDial } from "../../play/readouts/dials";
 import { defenseLimitWords } from "../../play/words/scenarios/fortress";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
@@ -237,7 +237,8 @@ export function TableTopBar({ threats, acting, viewed, life, burdenDeck, tokens 
             {pursuit != null ? <ThreatRing threat={{ seat: 0, threat: pursuit.value, eliminated: false }} label="Pursuit" accessibilityName="Pursuit value" testID="pursuit" icon={null} limit={pursuit.limit} compact /> : null}
             {defense != null ? <ThreatRing threat={{ seat: 0, threat: defense.value, eliminated: false }} label="Tokens" accessibilityName={`Resource tokens on ${defense.name}`} testID="defense-tokens" icon={null} limit={defense.limit} limitWords={defenseLimitWords(defense.value, defense.limit, defense.stage)} goal compact /> : null}
             {scenario.map((dial) => {
-              const press = dial.cardId && onDial ? () => onDial(dial.cardId ?? "", dial.extra) : dial.pile && onDialPile ? () => onDialPile(dial.pile ?? "") : dial.lists && onDialReading ? () => onDialReading(dial.id) : undefined;
+              const tap = dialTap(dial);
+              const press = tap === "panel" && onDialReading ? () => onDialReading(dial.id) : tap === "card" && onDial ? () => onDial(dial.cardId ?? "", dial.extra) : tap === "pile" && onDialPile ? () => onDialPile(dial.pile ?? "") : undefined;
               const ring = <ThreatRing {...dialProps(dial)} captioned={captioned} onPress={press} compact />;
               // Every scenario dial stands in the same measuring View, so a dial that starts or stops to warn keeps its instance (its pop, its "+1" and its sound).
               const box = dialBoxOf(dial);

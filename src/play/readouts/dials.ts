@@ -5,6 +5,15 @@ import { inPlay, type ScenarioState } from "../../rules/core/state.ts";
 import type { IconName } from "../../ui/icon-map.ts";
 
 /** One dial of the top bar: its label, what a screen reader calls it, its number, and what it counts toward. `goal`: the limit is the players' way out (the ring fills in the accent, never warms). `warms`: the limit loses or discards, so the ring warms toward it as the pursuit dial does. `warn`: the dial's own level and words (a last card, one mire token from a discard). `filled`: the number the ring fills with when it is not the disc's (the gate's damage). */
+/** A mark on a tile of a dial's grid: a player's token (`hollow` once it has moved), Helm's token, progress, a searched cave, a clue, the Horn or an attached card. `text` is what the tile shows; `sub` a second line under it (Helm's side). */
+export type GridMark = { kind: "token" | "helm" | "progress" | "searched" | "clue" | "horn" | "attached"; text: string; hollow?: true; sub?: string };
+/** The four borders of a tile: 0 shows no path, 1 a path that leads nowhere, 2 a path that connects to the next tile. */
+export type GridEdges = { N: 0 | 1 | 2; E: 0 | 1 | 2; S: 0 | 1 | 2; W: 0 | 1 | 2 };
+/** One tile of a dial's grid (The Glittering Caves' map): `id` is the card a tap on it shows, `words` what a screen reader hears. */
+export type GridCell = { id: string; name: string; marks: readonly GridMark[]; edges: GridEdges; searched: boolean; words: string };
+/** The tiles a dial's panel draws before its lists, row by row, `cols` to a row, with the legend lines under them. */
+export type DialGrid = { cols: number; cells: readonly GridCell[]; legend: readonly string[] };
+
 /** One headed list of names in a dial's panel. */
 export type DialList = { heading: string; lines: readonly string[] };
 
@@ -16,6 +25,8 @@ export type TableDial = {
   // The name the dial's caption shows when the label is too long for it (`captionOf`, play/chrome/top-bar-layout.ts): a few letters, the same word the label says.
   short?: string;
   name: string;
+  // The title of the dial's panel when the name (a sentence ending in a colon) is not one: absent, the name without its colon.
+  title?: string;
   value: number;
   limit?: number;
   filled?: number;
@@ -38,6 +49,8 @@ export type TableDial = {
   extra?: readonly string[];
   // The lists a tap on the dial reads in a panel (the Investigation List's checked off and not checked off names): absent, the dial opens none. `said` is what a screen reader hears of the panel.
   lists?: readonly DialList[];
+  // A grid of tiles the panel draws above the lists (the Caves Map): absent, none.
+  grid?: DialGrid;
   said?: string;
   // The line at the foot of that panel.
   foot?: string;
@@ -47,6 +60,19 @@ export type TableDial = {
 
 /** The cards of a code that are in play (the staging area, the active location, a play area): what a scenario's dial reads its tokens from. */
 export const cardsOf = (game: ScenarioState, code: string) => Object.values(game.cards).filter((card) => card.code === code && inPlay(card.zone));
+
+/** What a tap on a dial opens: its panel when it holds lists (a card it also names is one tap away inside the panel), else its card, else its pile; null when it does nothing. */
+export function dialTap(dial: Pick<TableDial, "lists" | "cardId" | "pile">): "panel" | "card" | "pile" | null {
+  return dial.lists ? "panel" : dial.cardId ? "card" : dial.pile ? "pile" : null;
+}
+
+/** What a screen reader hears of a tap on the dial: the panel (never the threat dial's "each enemy's engagement cost"), the card, or the cards. */
+export function dialHint(dial: Pick<TableDial, "lists" | "cardId" | "extra" | "pile">): string | undefined {
+  const tap = dialTap(dial);
+  if (tap === "panel") return "Shows the dial's panel";
+  if (tap === "card") return dial.extra && dial.extra.length > 0 ? "Shows the stage and its cards" : "Shows the card";
+  return tap === "pile" ? "Shows the cards" : undefined;
+}
 
 /** The ThreatRing props one dial gets: only a `warms` dial counts toward an elimination-like limit; a goal dial never warms. */
 export function dialProps(dial: TableDial) {
@@ -67,7 +93,7 @@ export function dialProps(dial: TableDial) {
     note: dial.note,
     notch: dial.notch,
     word: dial.word,
-    hint: dial.cardId ? (dial.extra && dial.extra.length > 0 ? "Shows the stage and its cards" : "Shows the card") : dial.pile ? "Shows the cards" : undefined,
+    hint: dialHint(dial),
   } as const;
 }
 
