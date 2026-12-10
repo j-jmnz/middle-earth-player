@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FEATS, TIERS } from "../../campaign/feats/catalogue";
-import { COLUMNS, familyPage, familyTiles, fillersOf, inLines, isTier, latestIds, LATEST_SIZE, pageItems, resultCount, resultGroups, resultItems, STACK_SIZE } from "./cabinet";
+import { COLUMNS, familyPage, familyTiles, fillersOf, inLines, isTier, latestIds, LATEST_SIZE, pageItems, pageRows, resultCount, resultGroups, resultItems, STACK_SIZE } from "./cabinet";
 import { meterAccess } from "./words";
 
 const ofTier = (tier: string) => FEATS.filter((feat) => feat.tier === tier).map((feat) => feat.id);
@@ -29,19 +29,14 @@ describe("a family's tile", () => {
     expect(tiles.find((tile) => tile.tier === "gold")?.earned).toBe(0);
   });
 
-  it("stacks up to three badges, the feats earned first (the latest first, in full colour) and then the feats not earned in the catalogue's order", () => {
+  it("stacks up to three badges, the feats earned first (the latest first) and then the feats not earned in the catalogue's order", () => {
     const silver = ofTier("silver");
     const order = [silver[4] ?? "", silver[2] ?? ""];
     const tile = familyTiles(FEATS, order).find((one) => one.tier === "silver");
-    expect(tile?.stack).toEqual([
-      { featId: silver[2], earned: true },
-      { featId: silver[4], earned: true },
-      { featId: silver[0], earned: false },
-    ]);
-    expect(familyTiles(FEATS, []).find((one) => one.tier === "silver")?.stack.every((badge) => !badge.earned)).toBe(true);
+    expect(tile?.stack).toEqual([{ featId: silver[2] }, { featId: silver[4] }, { featId: silver[0] }]);
+    expect(familyTiles(FEATS, []).find((one) => one.tier === "silver")?.stack.map((badge) => badge.featId)).toEqual(silver.slice(0, STACK_SIZE));
     for (const one of familyTiles(FEATS, FEATS.map((feat) => feat.id))) {
       expect(one.stack.length, one.tier).toBe(Math.min(STACK_SIZE, one.total));
-      expect(one.stack.every((badge) => badge.earned), one.tier).toBe(true);
     }
     // Mithril's stack is its one badge.
     expect(familyTiles(FEATS, []).at(-1)?.stack).toHaveLength(1);
@@ -98,6 +93,14 @@ describe("a family's page", () => {
     expect(items.every((item) => item.type === "line" && item.cells.length <= COLUMNS)).toBe(true);
     expect(items.flatMap((item) => (item.type === "line" ? item.cells : [])).map((cell) => cell.feat.id)).toEqual(silver);
     expect(items.slice(0, -1).every((item) => item.type === "line" && item.cells.length === COLUMNS)).toBe(true);
+  });
+
+  it("lays its cells out as one row each, in the same order and under the same Show choice", () => {
+    const cells = familyPage(FEATS, "silver", "ahead", earned).cells;
+    const rows = pageRows(cells);
+    expect(rows.every((item) => item.type === "row")).toBe(true);
+    expect(rows.map((item) => (item.type === "row" ? item.cell.feat.id : ""))).toEqual(cells.map((cell) => cell.feat.id));
+    expect(new Set(rows.map((item) => item.id)).size).toBe(rows.length);
   });
 
   it("cuts items into lines and counts the places a short line leaves empty", () => {

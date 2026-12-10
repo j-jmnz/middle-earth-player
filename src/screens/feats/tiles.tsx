@@ -37,7 +37,7 @@ export function FamilyMeter({ earned, total, testID, accessible = true }: { earn
 }
 
 /**
- * Up to three badges in a small stack, each over the one before: earned ones in full colour, the rest dimmed as the picture does. On Light a tier whose pictures do not read on the tile with no seat (`readsBare`) has
+ * Up to three badges in a small stack, each over the one before, every one in full colour whether earned or not. On Light a tier whose pictures do not read on the tile with no seat (`readsBare`) has
  * one seat behind the whole stack, not one under each badge; a lone badge keeps its own.
  */
 function BadgeStack({ tile }: { tile: FamilyTile }) {
@@ -45,7 +45,7 @@ function BadgeStack({ tile }: { tile: FamilyTile }) {
   const t = useTableTokens();
   const light = useTheme() === "light";
   const size = 44;
-  const bare = light && readsBare(tile.tier, "tile", tile.stack.some((badge) => !badge.earned));
+  const bare = light && readsBare(tile.tier, "tile");
   const grouped = light && !bare && tile.stack.length > 1;
   const seat = grouped ? { borderRadius: ITEM_RADIUS * s, ...featSeatSurface(paleSeat(tile.tier), t) } : null;
   return (
@@ -53,7 +53,7 @@ function BadgeStack({ tile }: { tile: FamilyTile }) {
       <View className="flex-row" style={{ height: size * s }}>
         {tile.stack.map((badge, at) => (
           <View key={badge.featId} style={{ marginLeft: at === 0 ? 0 : -(size / 2) * s, zIndex: tile.stack.length - at }}>
-            <FeatPicture id={badge.featId} tier={tile.tier} size={size} locked={!badge.earned} bare={bare || grouped} />
+            <FeatPicture id={badge.featId} tier={tile.tier} size={size} bare={bare || grouped} />
           </View>
         ))}
       </View>
@@ -127,7 +127,7 @@ export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; a
       <View className="flex-row" style={{ paddingTop: 4 * s }}>
         {feats.map(({ feat, at }) => (
           <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at)} accessibilityHint="Opens the feat" onPress={() => onOpen(feat)} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
-            <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground", false)} />
+            <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground")} />
             <Text numberOfLines={capLines(2, fontScale)} className="mt-1 text-center font-display text-bone" style={{ fontSize: 12 * s, lineHeight: 16 * s, minHeight: 32 * s }}>
               {feat.name}
             </Text>

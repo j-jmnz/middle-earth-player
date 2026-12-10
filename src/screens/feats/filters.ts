@@ -1,24 +1,34 @@
-// The Show choice of a family's page (docs/design-system-feats.md, A family's page): All, Earned or Not earned. It lasts while the app runs and is not saved, so it is one module store a screen reads with
-// `useSyncExternalStore`; leaving a page keeps it (the player comes back to the list they set), and a page opened later starts from it.
+// The choices of a family's page (docs/design-system-feats.md, A family's page): Show (All, Earned or Not earned) and the view (Grid or List). Each lasts while the app runs and is not saved, so each is one
+// module store a screen reads with `useSyncExternalStore`; leaving a page keeps them (the player comes back to the list they set), and a page opened later starts from them.
 import { useSyncExternalStore } from "react";
 
-import type { ShowOption } from "./words";
+import type { ShowOption, ViewOption } from "./words";
 
-let state: ShowOption = "all";
-const listeners = new Set<() => void>();
+type Choice<T> = { use: () => T; set: (next: T) => void };
 
-const getShow = (): ShowOption => state;
-
-function subscribeShow(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
+function choiceStore<T>(first: T): Choice<T> {
+  let state = first;
+  const listeners = new Set<() => void>();
+  const get = (): T => state;
+  const subscribe = (listener: () => void): (() => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+  return {
+    use: () => useSyncExternalStore(subscribe, get, get),
+    set: (next) => {
+      state = next;
+      for (const listener of listeners) listener();
+    },
   };
 }
 
-export const useShow = (): ShowOption => useSyncExternalStore(subscribeShow, getShow, getShow);
+const show = choiceStore<ShowOption>("all");
+const view = choiceStore<ViewOption>("grid");
 
-export function setShow(show: ShowOption): void {
-  state = show;
-  for (const listener of listeners) listener();
-}
+export const useShow = show.use;
+export const setShow = show.set;
+export const useView = view.use;
+export const setView = view.set;
