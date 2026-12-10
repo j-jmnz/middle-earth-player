@@ -1,28 +1,35 @@
-// The parts of the Saves page's panels that no other screen has (docs/design-system.md, Settings): a panel with a title in the display face, in the Pauses panel's style (docs/design-system-table.md,
-// Pauses panel), the side tile (a time and where it came from) with the row that holds two of them, the tile that holds a switch, and two buttons side by side. The buttons are the kit's own
-// (`PrimaryButton`, `SecondaryButton`) and the rows `ListRow`: no control is drawn here. A tile is the Pauses rows' dark wash with no edge, the later side's tile the current phase's lighter wash.
+// The parts of the Saves page that no other screen has (docs/design-system.md, Settings): a titled section open on the page, with its title in the section heading every
+// Settings page uses, the side tile (a time and where it came from) with the row that holds two of them, and two buttons side by side. The buttons are the kit's own
+// (`PrimaryButton`, `SecondaryButton`) and the rows `ListRow`: no control is drawn here. A side tile is the rows' dark wash with no edge, the later side's tile the current phase's lighter wash.
 // Re-exported by chrome.tsx.
 import { Children, useState, type ReactNode } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 
+import { SectionHeading } from "../../ui/section-heading";
 import { rowSurface, selectedWash } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
-import { Panel } from "./chrome-frame";
 
-/** A panel: its title in the display face (a screen reader hears a heading), `right` in muted at the title's end, and what the panel holds under it. */
-export function TilePanel({ title, right, testID, children }: { title: string; right?: string; testID?: string; children: ReactNode }) {
+/**
+ * A section with no box: its title as every Settings section's (a screen reader hears a heading), `right` in muted at the title's end, and what it holds under it, 10 pt apart.
+ * `right` (an account's email) takes the half of the row the title leaves and wraps there, so a long one never squeezes the title.
+ */
+export function TitledSection({ title, right, testID, children }: { title: string; right?: string; testID?: string; children: ReactNode }) {
   return (
-    <Panel testID={testID} className="gap-2.5">
-      <View className="flex-row items-center gap-2.5">
-        <Text accessibilityRole="header" className="min-w-0 flex-1 font-display text-title text-bone">
-          {title}
-        </Text>
-        {right ? <Text className="min-w-0 shrink text-label text-muted">{right}</Text> : null}
-      </View>
+    <View testID={testID} className="gap-2.5">
+      <SectionHeading
+        title={title}
+        right={
+          right ? (
+            <Text className="min-w-0 flex-1 text-right text-label text-muted">
+              {right}
+            </Text>
+          ) : undefined
+        }
+      />
       {children}
-    </Panel>
+    </View>
   );
 }
 
@@ -73,17 +80,6 @@ export function SideTiles({ children }: { children: ReactNode }) {
           {child}
         </View>
       ))}
-    </View>
-  );
-}
-
-/** A tile that holds a switch row (the kit's `SettingSwitch`, which brings its own 44 pt target): the dark wash around it. */
-export function SwitchTile({ children }: { children: ReactNode }) {
-  const t = useTableTokens();
-  const s = useUiScale();
-  return (
-    <View className="overflow-hidden rounded-item" style={{ paddingHorizontal: 12 * s, ...rowSurface(false, t) }}>
-      {children}
     </View>
   );
 }

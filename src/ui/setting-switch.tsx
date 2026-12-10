@@ -10,10 +10,12 @@ import { playSound } from "./sound/sound.ts";
 
 // The 44 pt target; drawn through `touch(s, ROW)`.
 const ROW = 44;
+// The off track's ring: the sunk fill alone is within 1.1:1 of the ground under the Settings scrim.
+const OFF_EDGE = 1.5;
 
 /**
- * The Carved Stone switch, 46 × 26 with a round knob: on, a lit accent track with a glow and a dark knob; off, a sunk track and a
- * grey knob. A drawing, not the platform's Switch, so it looks the same on every platform; the row is the control.
+ * The Carved Stone switch, 46 × 26 with a round knob: on, a lit accent track with a glow and a dark knob; off, a sunk track ringed in
+ * faint (OFF_EDGE) and a grey knob, so the track is told from the ground at 3:1 or more even where it is the ground's own colour. A drawing, not the platform's Switch, so it looks the same on every platform; the row is the control.
  * The Collection rows draw it at the end of a row that unfolds, as a control of its own, with a dash while only some of the row
  * is owned (src/screens/collection/owned-row.tsx).
  */
@@ -24,6 +26,8 @@ export function SwitchMark({ value, paper, mixed }: { value: boolean; paper: boo
   const width = 46 * s;
   const height = 26 * s;
   const knob = 20 * s;
+  // The off ring takes its width out of the knob's inset, so the knob stands 3 pt from the outer edge either way.
+  const offInset = paper ? 3 * s : (3 - OFF_EDGE) * s;
   const track = paper
     ? { backgroundColor: value ? t.ink : withAlphaHex(t.ink, 0.18) }
     : value
@@ -32,7 +36,7 @@ export function SwitchMark({ value, paper, mixed }: { value: boolean; paper: boo
         backgroundImage: `linear-gradient(180deg, ${light ? t.primaryTop : t.accentHigh} 0%, ${t.accentDeep} 100%)`,
         boxShadow: light ? `0 2px 6px ${withAlphaHex(t.shade, 0.25)}` : `0 0 12px ${withAlphaHex(t.glow, 0.35)}`,
       }
-    : { backgroundColor: light ? t.pressed : t.dusk, boxShadow: `inset 0 1px 3px ${withAlphaHex(t.shade, light ? 0.3 : 0.9)}` };
+    : { backgroundColor: light ? t.pressed : t.dusk, boxShadow: `inset 0 1px 3px ${withAlphaHex(t.shade, light ? 0.3 : 0.9)}`, borderWidth: OFF_EDGE * s, borderColor: t.faint };
   // Partly on (some packs of a cycle, on the night surface only): a dash in the middle of a track between off and on.
   if (mixed) {
     return (
@@ -48,7 +52,7 @@ export function SwitchMark({ value, paper, mixed }: { value: boolean; paper: boo
           width: knob,
           height: knob,
           borderRadius: knob / 2,
-          marginLeft: value ? width - knob - 3 * s : 3 * s,
+          marginLeft: value ? width - knob - 3 * s : offInset,
           backgroundColor: paper ? (value ? t.paper : t.inkMuted) : value ? t.onAccent : t.faint,
           ...(paper ? {} : { boxShadow: `0 1px 3px ${withAlphaHex(t.shade, 0.5)}` }),
         }}
