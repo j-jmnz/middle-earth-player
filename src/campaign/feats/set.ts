@@ -1,5 +1,5 @@
-// The first set of feats: the cycles, the campaigns and the scenarios that were playable when it was released (docs/plans/achievements-and-feats.md, The first set of
-// feats). "Of the set" in a condition is this list and no other, so a scenario or a campaign added later brings a new set and moves no finished feat. Written once from
+// The first set of feats: the cycles, the campaigns and the scenarios that were playable when it was released (docs/brief.md,
+// Feats). "Of the set" in a condition is this list and no other, so a scenario or a campaign added later brings a new set and moves no finished feat. Written once from
 // data/campaigns and src/campaign/playable.ts (set.test.ts keeps each entry a real, playable scenario of its group). Pure data.
 
 export type SetGroup = { id: string; kind: "campaign" | "cycle"; scenarios: readonly string[] };

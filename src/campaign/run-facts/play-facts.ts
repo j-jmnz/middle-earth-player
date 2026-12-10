@@ -1,5 +1,5 @@
 // Rules: rr.step-3-4, rr.step-6-4-3, rr.step-6-8-3, rr.destroy, rr.explored (data/rules/entries.json). The facts of a finished game that a feat reads
-// (docs/plans/achievements-and-feats.md, The first set of feats): a pure fold over the engine's steps, one accepted intent at a time, that keeps only what a
+// (docs/brief.md, Feats): a pure fold over the engine's steps, one accepted intent at a time, that keeps only what a
 // condition reads. It reads the states and the steps a replay's observer hands it (`ReplayObserver`, replay.ts) and changes nothing, so the engine's rules,
 // every golden and every save stay as they are. The numbers are the engine's own: a quest's margin is the `quest` step's willpower less its threat, an
 // enemy's kill is its `destroy` step, a defence is an enemy `strike` that is not undefended. Pure.

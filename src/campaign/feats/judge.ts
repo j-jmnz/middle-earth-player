@@ -1,4 +1,4 @@
-// The judge (docs/plans/achievements-and-feats.md, The catalogue and the judge): a pure function from the catalogue, the runs and the campaign logs to the feats earned and each
+// The judge (docs/brief.md, Feats): a pure function from the catalogue, the runs and the campaign logs to the feats earned and each
 // feat's progress. Progress is derived every time and never stored. The runs come oldest first: the order is the only sense of "before" a condition has, so the judge reads no
 // date or time. A feat is earned by the first run that completes it (`runId`): the run that passes a test, brings a count to its multiplier, or is the last of the
 // campaign a log test completes; a feat that no run completes (a printed list, a campaign with no run) names none. Pure.
@@ -6,14 +6,17 @@ import type { CampaignLog } from "../log.ts";
 import type { RunRecord } from "../runs.ts";
 import type { Feat } from "./catalogue.ts";
 import type { Condition } from "./conditions.ts";
-import { isWin, heroCodes, passesAll, type HeroReader } from "./run-checks.ts";
+import { isWin, heroCodes, passesAll, sameSeats, type HeroReader } from "./run-checks.ts";
 import { SET_GROUPS, SET_NIGHTMARE, type SetGroup } from "./set.ts";
 
 /** What the judge reads of a saved campaign: the save, the campaign it plays and the part of its log a test reads. */
 export type CampaignSave = { saveId: string; campaignId: string; log: Pick<CampaignLog, "completed" | "fallenHeroesBySeat"> & Partial<Pick<CampaignLog, "encounterPool" | "treasures" | "xpGained" | "modes" | "heroesBySeat">> };
 
-/** The printed achievement lists: each list's achievements, and the ones the player has completed. A later section reads them from the booklets. */
-export type PrintedLists = { lists: readonly { id: string; achievements: readonly string[] }[]; earned: ReadonlySet<string> };
+/**
+ * The printed achievement lists: each list's achievements, and the ones the player holds. `by` says when each was written and by which run (null for a ticked line), so the list's completion
+ * names the run that earned the last of its lines.
+ */
+export type PrintedLists = { lists: readonly { id: string; achievements: readonly string[] }[]; earned: ReadonlySet<string>; by?: ReadonlyMap<string, { earnedAt: number; runId: string | null }> };
 
 export type JudgeInput = {
   // Every run on the device, oldest first.
@@ -165,8 +168,6 @@ function readCover(condition: Extract<Condition, { form: "cover" }>, { input }: 
   return Number.isFinite(completed) ? { have: best.need, need: best.need, at: completed } : best;
 }
 
-const sameSeats = (a: RunRecord, b: RunRecord): boolean => a.heroes.length === b.heroes.length && a.heroes.every((seat, index) => [...seat].sort().join(",") === [...(b.heroes[index] ?? [])].sort().join(","));
-
 // The order of the last run of a save (NONE when it has none), or false when the save does not pass the test.
 function savePasses(test: "completed" | "noFallen" | "sameHeroes", save: CampaignSave, ctx: Ctx): number | false {
   const group = SET_GROUPS.find((one) => one.id === save.campaignId && one.kind === "campaign");
@@ -189,21 +190,31 @@ function readLog(condition: Extract<Condition, { form: "log" }>, ctx: Ctx): Read
   return { have: passed.length, need: ids.length, at: passed.length === ids.length ? Math.max(...passed) : NONE };
 }
 
-function readPrinted({ input }: Ctx): Reading {
+function readPrinted({ input, order }: Ctx): Reading {
   const lists = input.printed?.lists.filter((list) => list.achievements.length > 0) ?? [];
   let best: Reading = { have: 0, need: 1, at: NONE };
   let bestRatio = -1;
-  let complete = false;
+  let complete: Reading | null = null;
   for (const list of lists) {
     const have = list.achievements.filter((id) => input.printed?.earned.has(id)).length;
-    complete ||= have === list.achievements.length;
+    if (have === list.achievements.length) complete ??= { have, need: have, at: completedAt(list.achievements, input.printed, order) };
     const ratio = have / list.achievements.length;
     if (ratio > bestRatio) {
       best = { have, need: list.achievements.length, at: NONE };
       bestRatio = ratio;
     }
   }
-  return complete ? { have: best.need, need: best.need, at: NONE } : best;
+  return complete ?? best;
+}
+
+// The order of the run that earned the last line of a completed list; NONE when that line was ticked by hand (a tick has no run, so an Undo never takes it back).
+function completedAt(achievements: readonly string[], printed: PrintedLists | undefined, order: ReadonlyMap<string, number>): number {
+  let last: { earnedAt: number; runId: string | null } | null = null;
+  for (const id of achievements) {
+    const row = printed?.by?.get(id);
+    if (row && (last == null || row.earnedAt >= last.earnedAt)) last = row;
+  }
+  return last?.runId == null ? NONE : (order.get(last.runId) ?? NONE);
 }
 
 // A feat's reading by its form. The `all` forms read the others' readings, so they come after.

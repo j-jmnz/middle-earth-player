@@ -1,5 +1,5 @@
 // Rules: emce.achievement-list, emce.achievements-campaign-only, dcce.achievement-list, dcce.achievements-campaign-only (data/rules/entries.json). The achievements the two campaign
-// booklets print (docs/plans/achievements-and-feats.md, The printed achievement lists): one entry for each, with the printed name and text, in the printed order. `pnpm data build` cuts
+// booklets print (docs/brief.md, Feats): one entry for each, with the printed name and text, in the printed order. `pnpm data build` cuts
 // them from the booklets (data/rules/achievements.json, built by the data build); nothing here rewords one. Pure.
 import { z } from "zod";
 

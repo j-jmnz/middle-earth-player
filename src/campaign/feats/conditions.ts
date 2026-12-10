@@ -1,4 +1,4 @@
-// A feat's condition as data (docs/plans/achievements-and-feats.md, The first set of feats; docs/architecture.md, Run facts): a small closed set of forms, never free code.
+// A feat's condition as data (docs/brief.md, Feats; docs/architecture.md, Run facts): a small closed set of forms, never free code.
 // The judge (judge.ts) reads a form and `pnpm feats render` (render.ts) prints it as English, which a test holds equal to the feat's description, so the words and the logic cannot drift.
 // A condition reads a run, the facts the run keeps, the heroes' printed traits and spheres, and the campaign logs. It names no date and nothing a feat unlocks. Pure.
 

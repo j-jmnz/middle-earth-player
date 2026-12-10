@@ -1,8 +1,9 @@
-// The catalogue of the first set of feats (docs/plans/achievements-and-feats.md, The first set of feats): one typed list, a feat's id, set, tier, name, description,
+// The catalogue of the first set of feats (docs/brief.md, Feats): one typed list, a feat's id, set, tier, name, description,
 // condition as data, multiplier and picture. The description is the condition in the game's words, and a test holds it equal to the English of the condition
 // (render.ts). The multiplier is the count a counted feat asks for (1 for every other). A tier here is also a family: the plan's Nightmare, Slayer and Kindred
 // families are tiers of their own, in the order the Feats screen lists them. Pure data.
 import type { Check, Condition } from "./conditions.ts";
+import { SAGA_CAMPAIGNS } from "./set.ts";
 
 export type Tier = "stone" | "silver" | "gold" | "nightmare" | "slayer" | "kindred" | "mithril";
 
@@ -70,7 +71,7 @@ export const FEATS: readonly Feat[] = [
   feat("gold", "the-free-peoples", "The Free Peoples", "Win with 40 different heroes.", { form: "count", of: "heroes", checks: [WON] }, 40),
   feat("gold", "no-one-left-behind", "No One Left Behind", "Complete a campaign with no fallen hero.", { form: "log", test: "noFallen", campaigns: "any" }),
   feat("gold", "faithful-company", "Faithful Company", "Complete a campaign with the heroes you began it with.", { form: "log", test: "sameHeroes", campaigns: "any" }),
-  feat("gold", "the-saga-entire", "The Saga Entire", "Complete the three campaigns of The Lord of the Rings saga.", { form: "log", test: "completed", campaigns: { ids: ["fellowship-of-the-ring", "the-two-towers", "the-return-of-the-king"], label: "The Lord of the Rings saga" } }),
+  feat("gold", "the-saga-entire", "The Saga Entire", "Complete the three campaigns of The Lord of the Rings saga.", { form: "log", test: "completed", campaigns: { ids: [...SAGA_CAMPAIGNS], label: "The Lord of the Rings saga" } }),
   feat("gold", "keeper-of-the-lists", "Keeper of the Lists", "Complete every achievement of one printed list.", { form: "printedList" }),
   feat("gold", "keeper-of-the-red-book", "Keeper of the Red Book", "Complete every campaign of the set.", { form: "log", test: "completed", campaigns: "all" }),
   feat("gold", "captain-of-the-west", "Captain of the West", "Win every scenario of the set.", { form: "cover", scope: "set", groups: "cyclesAndCampaigns", nightmare: false }),

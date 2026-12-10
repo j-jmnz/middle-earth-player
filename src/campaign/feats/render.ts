@@ -1,4 +1,4 @@
-// A feat's condition printed as English (docs/plans/achievements-and-feats.md, The catalogue and the judge), the way `pnpm effects render` prints a record: a test holds the
+// A feat's condition printed as English (docs/brief.md, Feats), the way `pnpm effects render` prints a record: a test holds the
 // English equal to the feat's description, so a change to the logic that the words do not follow fails. A form this file has no words for throws, so no condition is
 // left unread. Numbers one to nine are words and larger ones are digits, as in the descriptions. Pure.
 import type { Feat } from "./catalogue.ts";

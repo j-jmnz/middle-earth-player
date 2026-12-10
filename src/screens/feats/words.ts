@@ -1,5 +1,5 @@
 // The words of the Feats screens (docs/design-system-feats.md): the tier words, the sections' names, the progress lines, the sheet's rows and what a screen reader hears for a cell, a row, Latest and a
-// section. Pure, so a test reads them. Nothing here reads the clock: a date is shown from the row's stored time and read by nothing (docs/plans/achievements-and-feats.md, Decisions).
+// section. Pure, so a test reads them. Nothing here reads the clock: a date is shown from the row's stored time and read by nothing (docs/brief.md, Feats).
 import type { Feat, Tier } from "../../campaign/feats/catalogue";
 import type { Progress } from "../../campaign/feats/judge";
 import type { RunRecord } from "../../campaign/runs";

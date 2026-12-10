@@ -43,6 +43,20 @@ Sources read: https://hallofbeorn.com/LotR/Details/Roam-Across-Rhovanion-Campaig
 - **Memory Hoarder** (`recommended`). Fifteen or more copies of encounter cards in the log's pool when the log is read. Alternative: fifteen different cards. No source settles it.
 - **Mini-Boss** (`literal`). Dagnir's Spawn destroyed five times in all the games of the save, lost ones included.
 - **Expert Treasure-Hunter** (`span-settled`, `emce.treasure`). All nine treasure codes (12196 to 12204) in the log's treasures.
+- **Lines read from the marks of a game** (`src/campaign/run-facts/marks.ts`, a fold over the states and steps the replay already sees, so no engine step or golden moves). A game written before the marks has none and cannot show these lines.
+  - **See No Evil** (`recommended`). Journey Up the Anduin won with exactly one enemy defeated that lay in the Evil Creatures deck or its discard pile at some moment. Alternative: only the enemies of the Evil Creatures cards' own set; the card data names no such set. No source settles it.
+  - **There Is No Escape** (`recommended`). The Withered Heath won with no state from stage 3 on in which the Cold-Drake's damage fell (the 3 damage the stage removes each round end, or any other healing). A Cold-Drake that has no damage to lose at those round ends passes.
+  - **Bad Bodyguard** (`literal`). Tiny and Urdug destroyed as enemies in one phase of one round (the phase the destroying intent was sent in, or Combat for a players' attack).
+  - **We Didn't Start the Fire** (`literal`). The damage on Hrogar's Hill, the stage in play at the end of the won game, is 10 or fewer.
+  - **This One's for Lake-town** (`recommended`). The strike that took Dagnir's damage to its hit points was one character's attack, and that character prints Ranged. A keyword given by a card does not count. No source settles it.
+  - **Check Every Corner** (`literal`). Scenario 3, 4 or 8 of the campaign (The King's Quest, The Withered Heath, Mount Gundabad) won with a Caves deck that held cards at some moment and none at the end.
+  - **Caught a Stray** (`literal`). Three or more engagements of a card named Stray Goblin in one phase of one round, a game won or lost; an engagement that follows a disengagement counts again.
+  - **Why'd It Have to Be Bats?** (`recommended`). One player's threat raised by 10 or more in one game by the effects of cards named Swarm of Bats. Alternative: all games of a campaign. No source settles it.
+  - **The Gang's All Here** (`literal`). A scenario won in a game that had Turayn, Melanwar, Isolde and Beldis in play at one moment.
+  - **Off the Map** (`recommended`). Locations of five different encounter sets in the staging area or as an active location at one moment, a game won or lost. Alternative: five locations whatever their sets. No source settles it.
+  - **Death of the Author** (`literal`). Melanwar destroyed by an enemy attack made by Dagnir.
+  - **Wannabe Hero** (`literal`). Three cards of the treasure type attached to Isolde at one moment.
+  - **Job Security** (`recommended`). One character healed by the action of Beldis three or more times in one game. Healing is counted by each heal step, so 3 damage healed at once is one use. No source settles it.
 - **One or two players.** The app has one or two decks; a line with a number for each count uses the first two.
 
 ## Encounter card readings

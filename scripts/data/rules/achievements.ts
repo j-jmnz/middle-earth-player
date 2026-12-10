@@ -1,5 +1,5 @@
 // Rules: emce.achievement-list, emce.achievements-campaign-only, dcce.achievement-list, dcce.achievements-campaign-only (data/rules/entries.json).
-// The achievements the two campaign booklets print (docs/plans/achievements-and-feats.md, The printed achievement lists): the build cuts one entry for each
+// The achievements the two campaign booklets print (docs/brief.md, Feats): the build cuts one entry for each
 // "☐ Name: text" of the four spans, in the printed order, with the name and the text as printed. The only change to the extracted text is joining its lines and
 // putting back the hyphen the extraction drops at a line break (REPAIRS). Pure.
 import type { RuleEntry } from "../../../src/catalog/rule-entry.ts";

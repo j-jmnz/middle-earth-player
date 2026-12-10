@@ -1,5 +1,5 @@
 // Rules: ltp.campaign-setup-checklist, dcce.hard-expert (data/rules/entries.json). How a finished game was set up, as far as a feat reads it
-// (docs/plans/achievements-and-feats.md, The first set of feats): the difficulty, the mode card and, for each seat, the deck's id, whether it is a
+// (docs/brief.md, Feats): the difficulty, the mode card and, for each seat, the deck's id, whether it is a
 // pre-built deck unchanged and the products its player cards come from. Read from the dealt loadout, never from a save's later decks; nothing is typed. Pure.
 import { z } from "zod";
 

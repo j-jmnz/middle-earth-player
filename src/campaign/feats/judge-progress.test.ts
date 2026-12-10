@@ -71,4 +71,23 @@ describe("the judge", () => {
     const runs = Object.freeze([Object.freeze(runOf()), Object.freeze(known({}, { byTrait: { Orc: 3 } }))]);
     expect(judged(runs)).toEqual(judged(runs));
   });
+
+  it("gives the sphere feats and One Banner in the Night to a game of two heroes or more only", () => {
+    const one = [known({ heroes: [["h-lead-1"]] }, {})];
+    expect(earned(one, "banner-of-leadership")).toBeUndefined();
+    expect(earned([{ ...known({ heroes: [["h-lead-1"]] }, {}), setup: known({}, {}, { difficulty: "Nightmare" }).setup }], "one-banner-in-the-night")).toBeUndefined();
+    expect(earned([known({ heroes: [["h-lead-1", "h-lead-2"]] }, {})], "banner-of-leadership")).toBeDefined();
+  });
+
+  it("names the run that earned the last line of a printed list, and none for a line ticked by hand", () => {
+    const lists = [{ id: "list", achievements: ["a", "b"] }];
+    const runs = [runOf({ id: "first" }), runOf({ id: "second" })];
+    const by = (b: { earnedAt: number; runId: string | null }) => new Map([["a", { earnedAt: 1, runId: "first" }], ["b", b]]);
+    // The last line came from the second run: an Undo of that run takes Keeper of the Lists with it.
+    expect(earned({ runs, printed: { lists, earned: new Set(["a", "b"]), by: by({ earnedAt: 2, runId: "second" }) } }, "keeper-of-the-lists")?.runId).toBe("second");
+    // The last line was ticked by hand: the list keeps no run.
+    expect(earned({ runs, printed: { lists, earned: new Set(["a", "b"]), by: by({ earnedAt: 2, runId: null }) } }, "keeper-of-the-lists")?.runId).toBeNull();
+    // Before the lines' times were known the feat named no run.
+    expect(earned({ runs, printed: { lists, earned: new Set(["a", "b"]) } }, "keeper-of-the-lists")?.runId).toBeNull();
+  });
 });

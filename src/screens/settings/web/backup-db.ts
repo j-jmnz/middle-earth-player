@@ -68,7 +68,7 @@ export async function checkCopy(copy: SQLiteDatabase): Promise<Refusal | null> {
 }
 
 // The games, decks, runs and settings of `copy` put over the live ones in one transaction. The feats are merged, not replaced: the union of the device's rows and the file's, the earlier
-// time (and its run) for a feat in both, and no row removed, so a restore, like a sync, never takes away a feat the player earned (docs/plans/achievements-and-feats.md, Decisions).
+// time (and its run) for a feat in both, and no row removed, so a restore, like a sync, never takes away a feat the player earned (docs/brief.md, Feats).
 export async function replaceFrom(live: SQLiteDatabase, copy: SQLiteDatabase): Promise<void> {
   const copied = new Set(await tableNames(copy));
   const tables = restoredTables(await tableNames(live)).filter((name) => copied.has(name));

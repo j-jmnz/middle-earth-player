@@ -33,6 +33,9 @@ export function heroesOf(run: RunRecord, hero: HeroReader): HeroInfo[] | null {
   return heroes;
 }
 
+/** Whether two runs had the same heroes in every seat, in any order within a seat. */
+export const sameSeats = (a: RunRecord, b: RunRecord): boolean => a.heroes.length === b.heroes.length && a.heroes.every((seat, index) => [...seat].sort().join(",") === [...(b.heroes[index] ?? [])].sort().join(","));
+
 const FIRSTS: ReadonlySet<string> = new Set(SET_GROUPS.flatMap((group) => (group.kind === "campaign" && group.scenarios[0] ? [group.scenarios[0]] : [])));
 
 const FACTS: Record<CountFact, (facts: NonNullable<RunRecord["play"]>) => number> = {

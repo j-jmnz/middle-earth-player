@@ -1,6 +1,6 @@
 // What the screens read about feats earned: the feats a run has just earned (the Resolution and the standalone outcome tell them, once, at the end of a game) and whether the first award
 // is waiting to be told (one line that names the Feats screen, with no count). It is memory only: the earned feats are rows (feat-store.ts) and nothing here is saved. A store a
-// screen reads with `useSyncExternalStore`; the line's words are here and nowhere else (docs/plans/achievements-and-feats.md, Decisions).
+// screen reads with `useSyncExternalStore`; the line's words are here and nowhere else (docs/brief.md, Feats).
 import { showToast } from "../kit/toast";
 
 /** The one line the first award tells. It names the screen and counts nothing. */

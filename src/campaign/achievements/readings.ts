@@ -1,13 +1,14 @@
 // Rules: emce.achievement-list, emce.achievements-campaign-only, dcce.achievement-list, dcce.achievements-campaign-only, rr.campaign-log (data/rules/entries.json). How the app reads each
-// printed achievement (docs/plans/achievements-and-feats.md, The printed achievement lists). A line is one of three kinds:
+// printed achievement (docs/brief.md, Feats; the readings of each line are in docs/scenarios/ered-mithrin.md and docs/scenarios/dream-chaser.md, Printed achievements). A line is one of three kinds:
 // - `run`: a test of one finished game (its scenario, result, heroes, deck packs, play facts). The first run that passes earns it.
 // - `campaign`: a test of one campaign save, its log and the runs written for it, so a second campaign earns what the first did not. The save's last run earns it.
-// - `hand`: a line the app cannot decide, because no state or fact holds what it asks (a card in a zone at a moment, a count of one card's effect, a deck's cards). The player ticks it, as on paper;
-//   `reason` says why, and `reading.test.ts` pins this list so it only shrinks.
+// - `hand`: a line the app cannot decide: it needs a card or a mode the app does not have, or a judgement no state holds. The player ticks it, as on paper; `reason` says why, and
+//   `achievements.test.ts` pins this list so it only shrinks. A counter a line needs is added to the facts' fold (run-facts/marks.ts), never to the engine.
 // Each reading names its scenario by id, the printed name of the card it reads by the name the card data has, and the player counts the app has (one or two decks: a line with a number for each count of
 // players uses the first two). Pure.
 import type { CampaignSave } from "../feats/judge.ts";
-import { heroesOf, isWin, type HeroReader } from "../feats/run-checks.ts";
+import { heroesOf, isWin, sameSeats, type HeroReader } from "../feats/run-checks.ts";
+import type { MarkKey } from "../run-facts/marks.ts";
 import { SET_GROUPS } from "../feats/set.ts";
 import type { RunRecord } from "../runs.ts";
 
@@ -24,7 +25,13 @@ const campaign = (test: (input: CampaignInput) => boolean): PrintedReading => ({
 const hand = (reason: string): PrintedReading => ({ kind: "hand", reason });
 
 // The printed names the card data has (the apostrophe is the straight one).
-export const NAMES = { framsShade: "Fram's Shade", dagnirsSpawn: "Dagnir's Spawn", stormcaller: "Stormcaller", corsairWarship: "Corsair Warship" } as const;
+export const NAMES = { framsShade: "Fram's Shade", dagnirsSpawn: "Dagnir's Spawn", stormcaller: "Stormcaller", corsairWarship: "Corsair Warship", recurringNightmare: "Recurring Nightmare" } as const;
+
+// Both named enemies were destroyed in one phase of one round (the facts keep `<round>:<phase>` for each destruction).
+const sharesAPhase = (one: RunRecord, first: string, second: string): boolean => {
+  const phases = new Set(one.play?.destroyedIn?.[first] ?? []);
+  return (one.play?.destroyedIn?.[second] ?? []).some((phase) => phases.has(phase));
+};
 
 /** The nine treasures of the Ered Mithrin Campaign Expansion (card codes 12196 to 12204). */
 export const TREASURE_CODES: readonly string[] = ["12196", "12197", "12198", "12199", "12200", "12201", "12202", "12203", "12204"];
@@ -37,8 +44,6 @@ const xpNeeded = (save: CampaignSave): number => ((save.log.heroesBySeat?.length
 
 const timesDestroyed = (runs: readonly RunRecord[], name: string): number => runs.reduce((sum, one) => sum + (one.play?.destroyedAt?.[name]?.length ?? 0), 0);
 const destroyedBy = (one: RunRecord, name: string, round: number): boolean => (one.play?.destroyedAt?.[name] ?? []).some((at) => at <= round);
-
-const sameSeats = (a: RunRecord, b: RunRecord): boolean => a.heroes.length === b.heroes.length && a.heroes.every((seat, index) => [...seat].sort().join(",") === [...(b.heroes[index] ?? [])].sort().join(","));
 
 // The scenarios of the save's campaign.
 const scenariosOf = (campaignId: string): readonly string[] => SET_GROUPS.find((group) => group.id === campaignId && group.kind === "campaign")?.scenarios ?? [];
@@ -74,71 +79,79 @@ function noSharedTraitEach(one: RunRecord, hero: HeroReader): boolean {
 const CORE_PACKS: readonly string[] = ["Core", "RevCore"];
 const onlyCore = (one: RunRecord): boolean => one.setup != null && one.setup.seats.length > 0 && one.setup.seats.every((seat) => seat.packs != null && seat.packs.every((set) => set.some((pack) => CORE_PACKS.includes(pack))));
 
-const NEEDS_CARD_ZONE = "Needs the cards in a zone at a moment of play, which the app's facts do not keep";
-const NEEDS_EFFECT_COUNT = "Needs a count of one card's own effect, which the app's facts do not keep";
-const NEEDS_DECK = "Needs the cards a deck holds beyond its packs, which the run does not keep";
+// A mark of the run's play facts (run-facts/marks.ts); missing on a run with no facts or facts of an older version, so a line that reads one is not met by such a run.
+const mark = (one: RunRecord, key: MarkKey): number | undefined => one.play?.marks?.[key];
+
+// A scenario of the campaign, told by its place in the campaign's order (the booklet's "scenario 3, 4, or 8").
+const scenarioAt = (campaignId: string, places: readonly number[]): ReadonlySet<string> => new Set(places.flatMap((place) => scenariosOf(campaignId)[place - 1] ?? []));
+const inCampaign = (campaignId: string, one: RunRecord): boolean => scenariosOf(campaignId).includes(one.scenarioId);
+
+const EM_THREE_FOUR_EIGHT = scenarioAt("ered-mithrin", [3, 4, 8]);
+const DC_ONE_FOUR_EIGHT = scenarioAt("dream-chaser", [1, 4, 8]);
+
+const NEEDS_DECK = "A judgement no state holds: the run keeps the packs of a deck, not the cards it holds";
 
 /** The reading of every printed achievement, by id. */
 export const READINGS: Readonly<Record<string, PrintedReading>> = {
-  "ered-mithrin.see-no-evil": hand("Needs the Evil Creatures set, which the card data does not name as an encounter set"),
+  "ered-mithrin.see-no-evil": run((one) => one.scenarioId === "journey-up-the-anduin" && isWin(one) && mark(one, "evilCreaturesDestroyed") === 1),
   "ered-mithrin.back-to-the-beginning": run((one) => one.scenarioId === "lost-in-mirkwood" && isWin(one) && onlyCore(one)),
-  "ered-mithrin.slain-by-greed": hand("Needs a weapon attached to a card and the hero whose attack destroys the Firedrake, in order"),
-  "ered-mithrin.there-is-no-escape": hand("Needs the damage the Cold-drake heals from stage 3 on"),
-  "ered-mithrin.bad-bodyguard": hand("Needs the phase each of two named enemies was destroyed in, which the facts keep only by round"),
-  "ered-mithrin.we-didnt-start-the-fire": hand("Needs the damage on one location at the end of the game"),
+  "ered-mithrin.slain-by-greed": hand("A judgement no state holds: which unique Weapon lay on the Dragon Hoard and then on the hero whose attack destroyed the Firedrake is a history of one card across moves, which no state or fact keeps"),
+  "ered-mithrin.there-is-no-escape": run((one) => one.scenarioId === "the-withered-heath" && isWin(one) && mark(one, "coldDrakeHealed") === undefined && one.play?.marks != null),
+  "ered-mithrin.bad-bodyguard": run((one) => one.scenarioId === "roam-across-rhovanion" && isWin(one) && sharesAPhase(one, "Tiny", "Urdug")),
+  "ered-mithrin.we-didnt-start-the-fire": run((one) => one.scenarioId === "fire-in-the-night" && isWin(one) && (mark(one, "hillDamageEnd") ?? Number.POSITIVE_INFINITY) <= 10),
   "ered-mithrin.i-aint-afraid-of-no-ghost": run((one) => one.scenarioId === "the-ghost-of-framsburg" && isWin(one) && timesDestroyed([one], NAMES.framsShade) >= 3),
-  "ered-mithrin.this-ones-for-lake-town": hand("Needs the attacker of the last damage to Dagnir and whether it is ranged"),
+  "ered-mithrin.this-ones-for-lake-town": run((one) => one.scenarioId === "mount-gundabad" && isWin(one) && mark(one, "dagnirByRanged") === 1),
   "ered-mithrin.three-armies": run((one, hero) => one.scenarioId === "the-fate-of-wilderland" && isWin(one) && noSharedTraitEach(one, hero)),
-  "ered-mithrin.check-every-corner": hand("Needs the size of the Caves deck at the end of the game"),
-  "ered-mithrin.caught-a-stray": hand("Needs the enemies engaged in one phase, which the facts do not keep"),
-  "ered-mithrin.the-biggest-loser": hand(NEEDS_EFFECT_COUNT),
-  "ered-mithrin.are-we-blind": hand(NEEDS_EFFECT_COUNT),
-  "ered-mithrin.whyd-it-have-to-be-bats": hand(NEEDS_EFFECT_COUNT),
+  "ered-mithrin.check-every-corner": run((one) => EM_THREE_FOUR_EIGHT.has(one.scenarioId) && isWin(one) && (mark(one, "cavesMost") ?? 0) > 0 && mark(one, "cavesEnd") === 0),
+  "ered-mithrin.caught-a-stray": run((one) => inCampaign("ered-mithrin", one) && (mark(one, "strayEngagedMost") ?? 0) >= 3),
+  "ered-mithrin.the-biggest-loser": hand("A judgement no state holds: no step or fact says which effect discarded an attachment, nor the resources it was worth"),
+  "ered-mithrin.are-we-blind": hand("A card the app lacks: the card data holds no card named Lost in the Wilderness among the Ered Mithrin cards, so no count of the cards it takes can be told"),
+  "ered-mithrin.whyd-it-have-to-be-bats": run((one) => inCampaign("ered-mithrin", one) && (mark(one, "batsThreat") ?? 0) >= 10),
   "ered-mithrin.loyal-to-the-end": campaign(sameHeroesThroughout),
-  "ered-mithrin.the-gangs-all-here": hand(NEEDS_CARD_ZONE),
+  "ered-mithrin.the-gangs-all-here": run((one) => inCampaign("ered-mithrin", one) && isWin(one) && mark(one, "allBoonAllies") === 1),
   "ered-mithrin.there-and-back-again": campaign((input) => playedAll(input, (one) => heroesOf(one, input.hero)?.some((info) => info.name === "Bilbo Baggins") ?? false)),
   "ered-mithrin.memory-hoarder": campaign(({ save }) => Object.values(save.log.encounterPool ?? {}).reduce((sum, copies) => sum + copies, 0) >= 15),
-  "ered-mithrin.off-the-map": hand(NEEDS_CARD_ZONE),
-  "ered-mithrin.not-so-hot-after-all": hand("Needs the cards attached to a hero when the hero fell, which the log does not keep"),
-  "ered-mithrin.wrong-song": hand(NEEDS_CARD_ZONE),
-  "ered-mithrin.originalist": hand("Needs the encounter sets the deck was built from"),
-  "ered-mithrin.not-a-threat": hand("Needs the resources on one card and the moments the threat was raised to its effect"),
+  "ered-mithrin.off-the-map": run((one) => inCampaign("ered-mithrin", one) && (mark(one, "locationSetsMost") ?? 0) >= 5),
+  "ered-mithrin.not-so-hot-after-all": hand("A judgement no state holds: the card data marks an Accolade by its text, with no trait or field, so no state says which attachment of a fallen hero is one"),
+  "ered-mithrin.wrong-song": hand("A judgement no state holds: no step records that an event card was played, nor the Accolades of the heroes in play at that moment"),
+  "ered-mithrin.originalist": hand("A judgement no state holds: whether an encounter deck holds exactly the cards of standard setup is a comparison with the scenario's own checklist, which no fact keeps"),
+  "ered-mithrin.not-a-threat": hand("A judgement no state holds: no step says that a threat raise was made to the effect of The Threat to Wilderland"),
   "ered-mithrin.mini-boss": campaign(({ runs }) => timesDestroyed(runs, NAMES.dagnirsSpawn) >= 5),
   "ered-mithrin.expert-treasure-hunter": campaign(({ save }) => TREASURE_CODES.every((code) => save.log.treasures?.includes(code))),
-  "ered-mithrin.from-another-cycle": hand(NEEDS_CARD_ZONE),
-  "ered-mithrin.death-of-the-author": hand("Needs the attacker that destroyed a named ally"),
-  "ered-mithrin.wannabe-hero": hand("Needs the treasures attached to one ally in play"),
-  "ered-mithrin.job-security": hand(NEEDS_EFFECT_COUNT),
-  "ered-mithrin.protectors-of-wilderland": hand("Needs the Ered Mithrin Hero Expansion, which is not a pack the card data names"),
-  "dream-chaser.seasick": hand("Needs the characters committed to each Sailing test, which the facts do not keep"),
-  "dream-chaser.double-dare": hand(NEEDS_CARD_ZONE),
-  "dream-chaser.only-you-can-prevent-ship-fires": hand(NEEDS_CARD_ZONE),
+  "ered-mithrin.from-another-cycle": hand("A card the app lacks: the card data does not tie a boon to the campaign it belongs to"),
+  "ered-mithrin.death-of-the-author": run((one) => inCampaign("ered-mithrin", one) && mark(one, "melanwarByDagnir") === 1),
+  "ered-mithrin.wannabe-hero": run((one) => inCampaign("ered-mithrin", one) && (mark(one, "isoldeTreasuresMost") ?? 0) >= 3),
+  "ered-mithrin.job-security": run((one) => inCampaign("ered-mithrin", one) && (mark(one, "beldisHealsMost") ?? 0) >= 3),
+  "ered-mithrin.protectors-of-wilderland": hand("A card the app lacks: the Ered Mithrin Hero Expansion is not a pack the card data names"),
+  "dream-chaser.seasick": hand("A judgement no state holds: no step or fact says which characters were committed to a Sailing test"),
+  "dream-chaser.double-dare": run((one) => one.scenarioId === "the-fate-of-numenor" && isWin(one) && (mark(one, "doubleSidedEnd") ?? 0) >= 7),
+  "dream-chaser.only-you-can-prevent-ship-fires": run((one) => one.scenarioId === "raid-on-the-grey-havens" && isWin(one) && mark(one, "havensSeen") === 1 && mark(one, "havensUnderEnd") === 0),
   "dream-chaser.seek-and-destroy": run((one) => one.scenarioId === "flight-of-the-stormcaller" && destroyedBy(one, NAMES.stormcaller, 4)),
-  "dream-chaser.pop-a-wheelie": hand("Needs the round a location became the active location"),
-  "dream-chaser.dori-the-explorer": hand("Needs the count of every location of the scenario, and which of them were explored"),
-  "dream-chaser.nightswimming": hand("Needs the side each location showed in each round"),
-  "dream-chaser.im-on-a-boat-or-five": hand(NEEDS_CARD_ZONE),
+  "dream-chaser.pop-a-wheelie": run((one) => one.scenarioId === "the-thing-in-the-depths" && isWin(one) && mark(one, "helmInRoundOne") === 1),
+  "dream-chaser.dori-the-explorer": hand("A judgement no state holds: \"flip them all over\" counts every location of the scenario, which the facts do not keep, against the ones explored"),
+  "dream-chaser.nightswimming": hand("A judgement no state holds: no step or fact says which side a location showed in each round"),
+  "dream-chaser.im-on-a-boat-or-five": hand("A judgement no state holds: no fact says which player controlled the two Dol Amroth Warships and the two Corsair Skirmishers at one moment"),
   "dream-chaser.its-sabotage": run((one) => one.scenarioId === "the-city-of-corsairs" && isWin(one) && destroyedBy(one, NAMES.stormcaller, 2)),
-  "dream-chaser.come-sail-away": hand("Needs the successes found in one Sailing test, which the facts do not keep"),
-  "dream-chaser.under-the-boardwalk": hand("Needs the enemies that boarded each player in a round"),
-  "dream-chaser.stay-the-course": hand("Needs the heading at every moment of three games"),
-  "dream-chaser.pirates": hand(NEEDS_CARD_ZONE),
-  "dream-chaser.boaty-mcboatface": hand(NEEDS_CARD_ZONE),
+  "dream-chaser.come-sail-away": hand("A judgement no state holds: no step or fact says the successes found in a Sailing test"),
+  "dream-chaser.under-the-boardwalk": run((one) => inCampaign("dream-chaser", one) && (mark(one, "boardedMost") ?? 0) >= 6),
+  "dream-chaser.stay-the-course": hand("A card or mode the app lacks: the heading icon the line names has no value in the card data, and no fact keeps the heading across three games"),
+  "dream-chaser.pirates": run((one) => inCampaign("dream-chaser", one) && isWin(one) && mark(one, "corsairDeckAllInPlay") === 1),
+  "dream-chaser.boaty-mcboatface": run((one) => DC_ONE_FOUR_EIGHT.has(one.scenarioId) && isWin(one) && mark(one, "shipsSeen") === 1 && mark(one, "shipDamageEnd") === 0),
   "dream-chaser.are-you-experienced": campaign(({ save }) => xpGained(save) >= xpNeeded(save)),
-  "dream-chaser.movin-on-up": hand("Needs a count of upgraded cards for every copy a player holds, which the log does not keep"),
-  "dream-chaser.bless-me": hand(NEEDS_EFFECT_COUNT),
-  "dream-chaser.boat-trader": hand("Needs each player's ship-objective choice in every game of the campaign"),
+  "dream-chaser.movin-on-up": hand("A judgement no state holds: the log keeps the upgraded cards by level, not a count of upgrades for each copy a player holds"),
+  "dream-chaser.bless-me": run((one) => inCampaign("dream-chaser", one) && mark(one, "cirdanBlessed") === 1),
+  "dream-chaser.boat-trader": hand("A judgement no state holds: each player's ship-objective choice at every \"prepare their fleet\" is not kept across the games of a campaign"),
   "dream-chaser.same-old-song-and-dance": campaign(sameHeroesThroughout),
-  "dream-chaser.nightmare-on-temple-street": hand(NEEDS_EFFECT_COUNT),
+  "dream-chaser.nightmare-on-temple-street": run((one) => (one.play?.destroyedAt?.[NAMES.recurringNightmare]?.length ?? 0) >= 4),
   "dream-chaser.one-deck-to-rule-them-all": hand(NEEDS_DECK),
   "dream-chaser.seek-and-destroy-2-electric-boogaloo": campaign(({ runs }) => timesDestroyed(runs, NAMES.corsairWarship) >= 6),
-  "dream-chaser.zombie-hunter": hand(NEEDS_CARD_ZONE),
-  "dream-chaser.message-in-a-bottle": hand(NEEDS_EFFECT_COUNT),
-  "dream-chaser.unleash-the-kraken": hand(NEEDS_CARD_ZONE),
-  "dream-chaser.dream-on": hand("Needs each use of one ship in a round, which the facts do not keep"),
-  "dream-chaser.death-and-axes": hand(NEEDS_EFFECT_COUNT),
-  "dream-chaser.booty-licious": hand(NEEDS_CARD_ZONE),
-  "dream-chaser.take-it-to-the-limit": hand("Needs the Dream-chaser Hero Expansion, which is not a pack the card data names"),
+  "dream-chaser.zombie-hunter": run((one) => inCampaign("dream-chaser", one) && isWin(one) && (mark(one, "campaignCardMost") ?? 0) >= 4),
+  "dream-chaser.message-in-a-bottle": run((one) => inCampaign("dream-chaser", one) && mark(one, "sendForHelpRevealed") === 4),
+  "dream-chaser.unleash-the-kraken": run((one) => (mark(one, "seaSerpentVictoryEnd") ?? 0) >= 1),
+  "dream-chaser.dream-on": hand("A judgement no state holds: no fact keeps the uses of one ship within a round, across a Sailing test, a quest, a defence and an attack"),
+  "dream-chaser.death-and-axes": hand("A judgement no state holds: no step names the card whose action destroyed an enemy"),
+  "dream-chaser.booty-licious": run((one) => inCampaign("dream-chaser", one) && (mark(one, "sahirMost") ?? 0) >= 12),
+  "dream-chaser.take-it-to-the-limit": hand("A card the app lacks: the Dream-chaser Hero Expansion is not a pack the card data names"),
   "dream-chaser.sweet-dreams-are-made-of-this": campaign(({ save }) => {
     const scenarios = scenariosOf(save.campaignId);
     return scenarios.length > 0 && scenarios.every((id) => save.log.completed.includes(id) && save.log.modes?.[id] === "expert");

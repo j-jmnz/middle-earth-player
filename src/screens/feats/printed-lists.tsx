@@ -1,6 +1,6 @@
 // The Printed lists part of the Feats route (docs/design-system-feats.md, Printed lists): a row for each booklet's list (the seal, the name, "As printed in the campaign booklet · 3 done", a chevron) and, for the
 // list that is open, one parchment sheet in its place: the seal, the printed lines in their order with a check each, and the Campaign-only Achievements apart. A line the app decides shows its state and is not
-// pressable; a line it cannot decide has a dashed box and is the control the player ticks by hand (docs/plans/achievements-and-feats.md, The printed achievement lists). The words and the model are in printed-words.ts.
+// pressable; a line it cannot decide has a dashed box and is the control the player ticks by hand (docs/brief.md, Feats). The words and the model are in printed-words.ts.
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 

@@ -71,7 +71,14 @@ export function listPrinted<TRun>(user: UserDb<TRun>): { key: string; id: string
 
 /** What Keeper of the Lists reads: each booklet's achievements and the ones the device holds (earned or ticked, in any save). */
 export function printedLists<TRun>(user: UserDb<TRun>): PrintedLists {
-  return { lists: PRINTED_LISTS.map((list) => ({ id: list.id, achievements: achievementsOf(list.id).map((one) => one.id) })), earned: new Set(listPrinted(user).map((row) => row.id)) };
+  const rows = listPrinted(user);
+  // A campaign test is one row for each save: the list is complete when its earliest row is written.
+  const by = new Map<string, { earnedAt: number; runId: string | null }>();
+  for (const row of rows) {
+    const known = by.get(row.id);
+    if (!known || row.earnedAt < known.earnedAt) by.set(row.id, { earnedAt: row.earnedAt, runId: row.runId });
+  }
+  return { lists: PRINTED_LISTS.map((list) => ({ id: list.id, achievements: achievementsOf(list.id).map((one) => one.id) })), earned: new Set(by.keys()), by };
 }
 
 /**

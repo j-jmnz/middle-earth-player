@@ -1,4 +1,4 @@
-// The catalogue of the first set of feats (docs/plans/achievements-and-feats.md, The catalogue and the judge): its fields hold together, every condition is read in the game's words,
+// The catalogue of the first set of feats (docs/brief.md, Feats): its fields hold together, every condition is read in the game's words,
 // and no condition reads a date or names what a feat unlocks. No game is played.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";

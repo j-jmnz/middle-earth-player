@@ -22,7 +22,7 @@ const BY_HAND_BASELINE = new Set(
     .filter(([, reading]) => reading.kind === "hand")
     .map(([id]) => id),
 );
-const BASELINE_COUNT = 46;
+const BASELINE_COUNT = 21;
 
 const earned = (runs: readonly RunRecord[], saves: readonly CampaignSave[] = []): PrintedEarned[] => judgePrinted({ runs, saves, hero });
 const idsOf = (list: readonly PrintedEarned[]): string[] => list.map((one) => one.id);
@@ -75,7 +75,8 @@ describe("the readings", () => {
 
   it("keep the by-hand list from growing, and give each line its reason", () => {
     expect(BY_HAND_BASELINE.size).toBeLessThanOrEqual(BASELINE_COUNT);
-    for (const [id, reading] of Object.entries(READINGS)) if (reading.kind === "hand") expect(reading.reason.length, id).toBeGreaterThan(20);
+    // A line is by hand only when it needs a card or a mode the app lacks, or a judgement no state holds.
+    for (const [id, reading] of Object.entries(READINGS)) if (reading.kind === "hand") expect(reading.reason, id).toMatch(/^(A card or mode the app lacks|A card the app lacks|A judgement no state holds)/);
   });
 
   it("name cards and treasures the card data holds", () => {
@@ -134,6 +135,170 @@ describe("a line read from one run", () => {
     const first = winOf(GHOST, { id: "first", play: quietPlay({ destroyedAt: { [NAMES.framsShade]: [1, 2, 3] } }) });
     const second = winOf(GHOST, { id: "second", play: quietPlay({ destroyedAt: { [NAMES.framsShade]: [1, 2, 3] } }) });
     expect(earned([first, second]).filter((one) => one.id === "ered-mithrin.i-aint-afraid-of-no-ghost")).toEqual([{ id: "ered-mithrin.i-aint-afraid-of-no-ghost", key: "printed:ered-mithrin.i-aint-afraid-of-no-ghost", runId: "first", saveId: null }]);
+  });
+});
+
+// A game's facts with the marks of the fold (run-facts/marks.ts), as a game would have written them.
+const marked = (scenarioId: string, marks: NonNullable<RunRecord["play"]>["marks"], over: Partial<RunRecord> = {}, play: Partial<NonNullable<RunRecord["play"]>> = {}): RunRecord => winOf(scenarioId, { play: quietPlay({ marks, ...play }), ...over });
+const lostOf = (run: RunRecord): RunRecord => ({ ...run, result: "lost", lossCause: "Threat reached 50" });
+const has = (runs: readonly RunRecord[], id: string): boolean => idsOf(earned(runs)).includes(id);
+
+describe("a line read from the marks of a game", () => {
+  it("See No Evil: Journey Up the Anduin won after exactly one Evil Creatures enemy was defeated", () => {
+    const one = (n: number) => marked("journey-up-the-anduin", { evilCreaturesDestroyed: n });
+    expect(has([one(1)], "ered-mithrin.see-no-evil")).toBe(true);
+    expect(has([one(2)], "ered-mithrin.see-no-evil")).toBe(false);
+    expect(has([one(0)], "ered-mithrin.see-no-evil")).toBe(false);
+    expect(has([lostOf(one(1))], "ered-mithrin.see-no-evil")).toBe(false);
+    expect(has([marked("lost-in-mirkwood", { evilCreaturesDestroyed: 1 })], "ered-mithrin.see-no-evil")).toBe(false);
+    // A game with no marks (an older set of facts) cannot show it.
+    expect(has([winOf("journey-up-the-anduin", { play: quietPlay({ version: 2 }) })], "ered-mithrin.see-no-evil")).toBe(false);
+  });
+
+  it("There Is No Escape: The Withered Heath won with the Cold-drake healing nothing from stage 3", () => {
+    expect(has([marked("the-withered-heath", { cavesMost: 8 })], "ered-mithrin.there-is-no-escape")).toBe(true);
+    expect(has([marked("the-withered-heath", { coldDrakeHealed: 2 })], "ered-mithrin.there-is-no-escape")).toBe(false);
+    expect(has([winOf("the-withered-heath", { play: quietPlay({ version: 2 }) })], "ered-mithrin.there-is-no-escape")).toBe(false);
+    expect(has([marked("roam-across-rhovanion", {})], "ered-mithrin.there-is-no-escape")).toBe(false);
+  });
+
+  it("Bad Bodyguard: Roam Across Rhovanion won with Tiny and Urdug defeated in the same phase", () => {
+    const killed = (tiny: string[], urdug: string[]) => marked("roam-across-rhovanion", {}, {}, { destroyedIn: { Tiny: tiny, Urdug: urdug } });
+    expect(has([killed(["5:Combat"], ["5:Combat"])], "ered-mithrin.bad-bodyguard")).toBe(true);
+    expect(has([killed(["5:Combat"], ["6:Combat"])], "ered-mithrin.bad-bodyguard")).toBe(false);
+    expect(has([killed(["5:Combat"], ["5:Encounter"])], "ered-mithrin.bad-bodyguard")).toBe(false);
+    expect(has([lostOf(killed(["5:Combat"], ["5:Combat"]))], "ered-mithrin.bad-bodyguard")).toBe(false);
+  });
+
+  it("We Didn't Start the Fire: Fire in the Night won with 10 or fewer damage on Hrogar's Hill", () => {
+    const hill = (damage: number | undefined) => marked("fire-in-the-night", damage == null ? {} : { hillDamageEnd: damage });
+    expect(has([hill(10)], "ered-mithrin.we-didnt-start-the-fire")).toBe(true);
+    expect(has([hill(11)], "ered-mithrin.we-didnt-start-the-fire")).toBe(false);
+    expect(has([hill(undefined)], "ered-mithrin.we-didnt-start-the-fire")).toBe(false);
+    expect(has([lostOf(hill(3))], "ered-mithrin.we-didnt-start-the-fire")).toBe(false);
+  });
+
+  it("This One's for Lake-town: Mount Gundabad won when one ranged character's attack dealt the last damage to Dagnir", () => {
+    expect(has([marked("mount-gundabad", { dagnirByRanged: 1 })], "ered-mithrin.this-ones-for-lake-town")).toBe(true);
+    expect(has([marked("mount-gundabad", {})], "ered-mithrin.this-ones-for-lake-town")).toBe(false);
+    expect(has([marked("fire-in-the-night", { dagnirByRanged: 1 })], "ered-mithrin.this-ones-for-lake-town")).toBe(false);
+  });
+
+  it("Check Every Corner: scenario 3, 4 or 8 won with no cards left in a Caves deck that was there", () => {
+    const caves = (scenario: string, most: number, end: number) => marked(scenario, { cavesMost: most, cavesEnd: end });
+    for (const scenario of ["the-kings-quest", "the-withered-heath", "mount-gundabad"]) expect(has([caves(scenario, 7, 0)], "ered-mithrin.check-every-corner"), scenario).toBe(true);
+    expect(has([caves("the-kings-quest", 7, 1)], "ered-mithrin.check-every-corner")).toBe(false);
+    expect(has([caves("the-kings-quest", 0, 0)], "ered-mithrin.check-every-corner")).toBe(false);
+    expect(has([caves("lost-in-mirkwood", 7, 0)], "ered-mithrin.check-every-corner")).toBe(false);
+    expect(has([lostOf(caves("the-kings-quest", 7, 0))], "ered-mithrin.check-every-corner")).toBe(false);
+  });
+
+  it("Caught a Stray: three Stray Goblins engaged in one phase", () => {
+    expect(has([marked("fire-in-the-night", { strayEngagedMost: 3 })], "ered-mithrin.caught-a-stray")).toBe(true);
+    expect(has([marked("fire-in-the-night", { strayEngagedMost: 2 })], "ered-mithrin.caught-a-stray")).toBe(false);
+    expect(has([lostOf(marked("fire-in-the-night", { strayEngagedMost: 3 }))], "ered-mithrin.caught-a-stray")).toBe(true);
+  });
+
+  it("Why'd It Have to Be Bats?: a player's threat raised by 10 or more by Swarm of Bats", () => {
+    expect(has([marked("fire-in-the-night", { batsThreat: 10 })], "ered-mithrin.whyd-it-have-to-be-bats")).toBe(true);
+    expect(has([marked("fire-in-the-night", { batsThreat: 9 })], "ered-mithrin.whyd-it-have-to-be-bats")).toBe(false);
+  });
+
+  it("The Gang's All Here: a scenario won with all four boon allies in play", () => {
+    expect(has([marked("the-ghost-of-framsburg", { allBoonAllies: 1 })], "ered-mithrin.the-gangs-all-here")).toBe(true);
+    expect(has([marked("the-ghost-of-framsburg", {})], "ered-mithrin.the-gangs-all-here")).toBe(false);
+    expect(has([lostOf(marked("the-ghost-of-framsburg", { allBoonAllies: 1 }))], "ered-mithrin.the-gangs-all-here")).toBe(false);
+  });
+
+  it("Off the Map: five locations of different encounter sets in play at once", () => {
+    expect(has([marked("lost-in-mirkwood", { locationSetsMost: 5 })], "ered-mithrin.off-the-map")).toBe(true);
+    expect(has([marked("lost-in-mirkwood", { locationSetsMost: 4 })], "ered-mithrin.off-the-map")).toBe(false);
+  });
+
+  it("Death of the Author: Melanwar destroyed by an attack from Dagnir", () => {
+    expect(has([marked("fire-in-the-night", { melanwarByDagnir: 1 })], "ered-mithrin.death-of-the-author")).toBe(true);
+    expect(has([marked("fire-in-the-night", {})], "ered-mithrin.death-of-the-author")).toBe(false);
+  });
+
+  it("Wannabe Hero: three treasures on Isolde", () => {
+    expect(has([marked("the-kings-quest", { isoldeTreasuresMost: 3 })], "ered-mithrin.wannabe-hero")).toBe(true);
+    expect(has([marked("the-kings-quest", { isoldeTreasuresMost: 2 })], "ered-mithrin.wannabe-hero")).toBe(false);
+  });
+
+  it("Job Security: the same character healed three times with Beldis in one scenario", () => {
+    expect(has([marked("the-kings-quest", { beldisHealsMost: 3 })], "ered-mithrin.job-security")).toBe(true);
+    expect(has([marked("the-kings-quest", { beldisHealsMost: 2 })], "ered-mithrin.job-security")).toBe(false);
+  });
+
+  it("Double Dare: The Fate of Númenor won with 7 or more double-sided locations in the victory display", () => {
+    expect(has([marked("the-fate-of-numenor", { doubleSidedEnd: 7 })], "dream-chaser.double-dare")).toBe(true);
+    expect(has([marked("the-fate-of-numenor", { doubleSidedEnd: 6 })], "dream-chaser.double-dare")).toBe(false);
+    expect(has([lostOf(marked("the-fate-of-numenor", { doubleSidedEnd: 9 }))], "dream-chaser.double-dare")).toBe(false);
+  });
+
+  it("Only You Can Prevent Ship Fires: Raid on the Grey Havens won with no cards under The Havens Burn", () => {
+    expect(has([marked("raid-on-the-grey-havens", { havensSeen: 1, havensUnderEnd: 0 })], "dream-chaser.only-you-can-prevent-ship-fires")).toBe(true);
+    expect(has([marked("raid-on-the-grey-havens", { havensSeen: 1, havensUnderEnd: 1 })], "dream-chaser.only-you-can-prevent-ship-fires")).toBe(false);
+    expect(has([marked("raid-on-the-grey-havens", {})], "dream-chaser.only-you-can-prevent-ship-fires")).toBe(false);
+  });
+
+  it("Pop a Wheelie: The Thing in the Depths won after traveling to Helm of the Stormcaller in the first round", () => {
+    expect(has([marked("the-thing-in-the-depths", { helmInRoundOne: 1 })], "dream-chaser.pop-a-wheelie")).toBe(true);
+    expect(has([marked("the-thing-in-the-depths", {})], "dream-chaser.pop-a-wheelie")).toBe(false);
+  });
+
+  it("Under the Boardwalk: six Corsairs boarding one player in one round", () => {
+    expect(has([marked("a-storm-on-cobas-haven", { boardedMost: 6 })], "dream-chaser.under-the-boardwalk")).toBe(true);
+    expect(has([marked("a-storm-on-cobas-haven", { boardedMost: 5 })], "dream-chaser.under-the-boardwalk")).toBe(false);
+  });
+
+  it("Pirates: a scenario won after the whole Corsair deck lay in play at once", () => {
+    expect(has([marked("voyage-across-belegaer", { corsairDeckAllInPlay: 1 })], "dream-chaser.pirates")).toBe(true);
+    expect(has([marked("voyage-across-belegaer", {})], "dream-chaser.pirates")).toBe(false);
+    expect(has([lostOf(marked("voyage-across-belegaer", { corsairDeckAllInPlay: 1 }))], "dream-chaser.pirates")).toBe(false);
+  });
+
+  it("Boaty McBoatface: scenario 1, 4 or 8 won with no damage on any ship-objective at the end", () => {
+    const ships = (scenario: string, damage: number | undefined) => marked(scenario, damage == null ? { shipsSeen: 1 } : { shipsSeen: 1, shipDamageEnd: damage });
+    for (const scenario of ["voyage-across-belegaer", "flight-of-the-stormcaller", "a-storm-on-cobas-haven"]) expect(has([ships(scenario, 0)], "dream-chaser.boaty-mcboatface"), scenario).toBe(true);
+    expect(has([ships("voyage-across-belegaer", 1)], "dream-chaser.boaty-mcboatface")).toBe(false);
+    expect(has([ships("voyage-across-belegaer", undefined)], "dream-chaser.boaty-mcboatface")).toBe(false);
+    expect(has([ships("the-city-of-corsairs", 0)], "dream-chaser.boaty-mcboatface")).toBe(false);
+  });
+
+  it("Bless Me: Cirdan's Blessing played on Círdan", () => {
+    expect(has([marked("voyage-across-belegaer", { cirdanBlessed: 1 })], "dream-chaser.bless-me")).toBe(true);
+    expect(has([marked("voyage-across-belegaer", {})], "dream-chaser.bless-me")).toBe(false);
+  });
+
+  it("Nightmare on Temple Street: Recurring Nightmare destroyed four times in one game", () => {
+    const nights = (n: number) => marked("temple-of-the-deceived", {}, {}, { destroyedAt: { [NAMES.recurringNightmare]: Array.from({ length: n }, () => 2) } });
+    expect(has([nights(4)], "dream-chaser.nightmare-on-temple-street")).toBe(true);
+    expect(has([nights(3)], "dream-chaser.nightmare-on-temple-street")).toBe(false);
+    expect(has([lostOf(nights(4))], "dream-chaser.nightmare-on-temple-street")).toBe(true);
+  });
+
+  it("Zombie Hunter: a scenario won after 4 resources lay on a campaign card", () => {
+    expect(has([marked("temple-of-the-deceived", { campaignCardMost: 4 })], "dream-chaser.zombie-hunter")).toBe(true);
+    expect(has([marked("temple-of-the-deceived", { campaignCardMost: 3 })], "dream-chaser.zombie-hunter")).toBe(false);
+    expect(has([lostOf(marked("temple-of-the-deceived", { campaignCardMost: 4 }))], "dream-chaser.zombie-hunter")).toBe(false);
+    // The campaign card of the other booklet's scenarios is not Dream-chaser's.
+    expect(has([marked("journey-up-the-anduin", { campaignCardMost: 7 })], "dream-chaser.zombie-hunter")).toBe(false);
+  });
+
+  it("Message in a Bottle: all four Send for Help boons resolved in one game", () => {
+    expect(has([marked("the-drowned-ruins", { sendForHelpRevealed: 4 })], "dream-chaser.message-in-a-bottle")).toBe(true);
+    expect(has([marked("the-drowned-ruins", { sendForHelpRevealed: 3 })], "dream-chaser.message-in-a-bottle")).toBe(false);
+  });
+
+  it("Unleash the Kraken: Sea Serpent in the victory display", () => {
+    expect(has([marked("the-thing-in-the-depths", { seaSerpentVictoryEnd: 1 })], "dream-chaser.unleash-the-kraken")).toBe(true);
+    expect(has([marked("the-thing-in-the-depths", { seaSerpentVictoryEnd: 0 })], "dream-chaser.unleash-the-kraken")).toBe(false);
+  });
+
+  it("Booty-licious: 12 resources on Captain Sahír the ally in one game", () => {
+    expect(has([marked("the-thing-in-the-depths", { sahirMost: 12 })], "dream-chaser.booty-licious")).toBe(true);
+    expect(has([marked("the-thing-in-the-depths", { sahirMost: 11 })], "dream-chaser.booty-licious")).toBe(false);
   });
 });
 

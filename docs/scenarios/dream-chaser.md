@@ -81,6 +81,19 @@ Sources read: https://www.fantasyflightgames.com/en/news/2023/3/2/a-high-seas-ad
 - **Are You Experienced?** (`span-settled`, `dcce.gaining-xp`). The XP the log records as gained, never the unspent XP; 50 for one player and 65 for two (the app deals one or two decks).
 - **Same Old Song and Dance** (`recommended`). As Loyal to the End (`docs/scenarios/ered-mithrin.md`, Printed achievements). No source settles it.
 - **Seek and Destroy 2** (`literal`). Corsair Warship destroyed six times in all the games of the save, lost ones included.
+- **Lines read from the marks of a game** (`src/campaign/run-facts/marks.ts`, a fold over the states and steps the replay already sees, so no engine step or golden moves). A game written before the marks has none and cannot show these lines.
+  - **Double Dare** (`recommended`). The Fate of Númenor won with 7 or more locations that print Uncharted (the double-sided locations) in the victory display at the end. Alternative: the victory display at the moment of winning, the same table. No source settles it.
+  - **Only You Can Prevent Ship Fires** (`literal`). Raid on the Grey Havens won with no card underneath The Havens Burn at the end.
+  - **Pop a Wheelie** (`literal`). The Thing in the Depths won in a game in which Helm of the Stormcaller was an active location in round 1.
+  - **Under the Boardwalk** (`literal`). Six or more engagements of one player marked as made by the Boarding keyword in one round.
+  - **Pirates** (`recommended`). A scenario won in a game in which, at one moment, every card that lay in the Corsair deck or its discard pile at any moment lay in the staging area or engaged. Alternative: the cards the deck holds at setup only. No source settles it.
+  - **Boaty McBoatface** (`recommended`). Scenario 1, 4 or 8 (Voyage Across Belegaer, Flight of the Stormcaller, A Storm on Cobas Haven) won with no damage on every ship-objective in play at the end. A ship destroyed during the game is not in play and counts for nothing. No source settles it.
+  - **Bless Me** (`literal`). Círdan's Blessing attached to Círdan the Shipwright at one moment.
+  - **Nightmare on Temple Street** (`literal`). Recurring Nightmare destroyed four or more times in one game, won or lost.
+  - **Zombie Hunter** (`recommended`). A scenario won in a game in which a campaign card held 4 or more resources at some moment. Alternative: the card of the scenario's own campaign part; the data gives each part one. No source settles it.
+  - **Message in a Bottle** (`recommended`). All four Send for Help cards revealed in one game and none of them canceled. No source settles it.
+  - **Unleash the Kraken** (`literal`). Sea Serpent in the victory display at the end, a game won or lost.
+  - **Booty-licious** (`literal`). Captain Sahír as an Objective Ally holding 12 or more resources at some moment of one game.
 - **Sweet Dreams** (`recommended`). All nine scenarios won, each with the Expert side of the Hard/Expert Mode card (`dcce.hard-expert`). Alternative: only the last scenario with Expert. No source settles it.
 
 ## Umbar Raider

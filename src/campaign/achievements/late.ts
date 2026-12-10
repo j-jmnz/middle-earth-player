@@ -1,4 +1,4 @@
-// The printed achievements that name a card of a later scenario (docs/plans/achievements-and-feats.md, Decisions: nothing is hidden except a line that names a late card, which shows once its scenario is
+// The printed achievements that name a card of a later scenario (docs/brief.md, Feats: nothing is hidden except a line that names a late card, which shows once its scenario is
 // reached). The scenario is the one whose encounter set first holds the named card. A line that names only a scenario's title is not here: the booklet prints the titles. Pure.
 export const LATE_SCENARIO: Readonly<Record<string, string>> = {
   "ered-mithrin.slain-by-greed": "the-kings-quest",
