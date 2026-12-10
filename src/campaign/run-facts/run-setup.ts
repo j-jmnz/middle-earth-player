@@ -1,0 +1,79 @@
+// Rules: ltp.campaign-setup-checklist, dcce.hard-expert (data/rules/entries.json). How a finished game was set up, as far as a feat reads it
+// (docs/brief.md, Feats): the difficulty, the mode card and, for each seat, the deck's id, whether it is a
+// pre-built deck unchanged and the products its player cards come from. Read from the dealt loadout, never from a save's later decks; nothing is typed. Pure.
+import { z } from "zod";
+
+import { DIFFICULTIES, type Difficulty } from "../../catalog/scenario-data.ts";
+
+import { MODE_CARDS, type ModeCard } from "../xp.ts";
+
+// One seat's deck as the run keeps it.
+// - `deckId`: the saved deck the seat dealt (null for a deck that was not saved).
+// - `prebuilt`: the heroes and cards are exactly one pre-built deck's (a starter deck, a product's decklist), so no card was added, dropped or swapped; null when the build could not list the known decks, so no feat reads it.
+// - `packs`: for each distinct set of packs a hero or deck card is printed in, those pack codes sorted; a card printed in two packs gives one set of two. A small-pool win asks for the fewest packs that hold one pack of each set.
+//   Null when the catalog gave no pack for the cards.
+export type SeatSetup = { deckId: string | null; prebuilt: boolean | null; packs: string[][] | null };
+
+export type RunSetup = { difficulty: Difficulty; modeCard: ModeCard | null; seats: SeatSetup[] };
+
+/** What a run's `setup` column must read as (`readRunSetup`). */
+export const runSetupSchema = z.strictObject({
+  difficulty: z.enum(DIFFICULTIES),
+  modeCard: z.enum(MODE_CARDS).nullable(),
+  seats: z.array(z.strictObject({ deckId: z.string().nullable(), prebuilt: z.boolean().nullable(), packs: z.array(z.array(z.string())).nullable() })),
+});
+
+/** The setup a run's `setup` column holds, or null for none or for one that does not read. */
+export function readRunSetup(value: unknown): RunSetup | null {
+  const read = runSetupSchema.safeParse(value);
+  return read.success ? read.data : null;
+}
+
+/** A deck a product prints ready to play: its heroes and each card with its copies. */
+export type KnownDeck = { heroes: readonly string[]; cards: readonly { code: string; count: number }[] };
+
+/** What the deal kept of one seat. */
+export type DealtSeat = { deckId: string | null; heroes: readonly string[]; deck: readonly string[] };
+
+const sorted = (codes: Iterable<string>): string[] => [...codes].sort();
+
+// The deck as a sorted list of codes, one for each copy.
+function copies(cards: readonly { code: string; count: number }[]): string {
+  return sorted(cards.flatMap((card) => Array.from({ length: card.count }, () => card.code))).join(",");
+}
+
+/** Whether the seat's heroes and cards are exactly those of one of the known decks. The side deck does not count: a deck is changed by what it plays. */
+export function unchangedPrebuilt(seat: Pick<DealtSeat, "heroes" | "deck">, known: readonly KnownDeck[]): boolean {
+  const heroes = sorted(seat.heroes).join(",");
+  const deck = sorted(seat.deck).join(",");
+  return known.some((one) => sorted(one.heroes).join(",") === heroes && copies(one.cards) === deck);
+}
+
+/** The distinct sets of packs the cards of a seat are printed in, each sorted, the sets in order; null when no card has a pack. */
+export function packSetsOf(codes: readonly string[], packs: ReadonlyMap<string, readonly string[]> | undefined): string[][] | null {
+  if (!packs) return null;
+  const seen = new Map<string, string[]>();
+  for (const code of new Set(codes)) {
+    const printed = packs.get(code);
+    if (printed && printed.length > 0) seen.set(sorted(new Set(printed)).join(","), sorted(new Set(printed)));
+  }
+  return seen.size === 0 ? null : [...seen.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, set]) => set);
+}
+
+export type SetupInput = {
+  difficulty: Difficulty;
+  modeCard?: ModeCard | undefined;
+  seats: readonly DealtSeat[];
+  // Null when the known decks could not be read: no seat is then said to be changed or unchanged.
+  known: readonly KnownDeck[] | null;
+  packs?: ReadonlyMap<string, readonly string[]> | undefined;
+};
+
+/** The setup facts of a deal. */
+export function setupOf(input: SetupInput): RunSetup {
+  return {
+    difficulty: input.difficulty,
+    modeCard: input.modeCard ?? null,
+    seats: input.seats.map((seat) => ({ deckId: seat.deckId, prebuilt: input.known == null ? null : unchangedPrebuilt(seat, input.known), packs: packSetsOf([...seat.heroes, ...seat.deck], input.packs) })),
+  };
+}

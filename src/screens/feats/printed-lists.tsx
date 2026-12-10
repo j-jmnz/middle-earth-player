@@ -1,0 +1,162 @@
+// The Printed lists part of the Feats route (docs/design-system-feats.md, Printed lists): a row for each booklet's list (the seal, the name, "As printed in the campaign booklet · 3 done", a chevron) and, for the
+// list that is open, one parchment sheet in its place: the seal, the printed lines in their order with a check each, and the Campaign-only Achievements apart. A line the app decides shows its state and is not
+// pressable; a line it cannot decide has a dashed box and is the control the player ticks by hand (docs/brief.md, Feats). The words and the model are in printed-words.ts.
+import { useState } from "react";
+import { Pressable, View } from "react-native";
+
+import { GameIcon } from "../../ui/game-icon";
+import { parchmentSurface, rowSurface } from "../../ui/surfaces";
+import { Text } from "../../ui/text";
+import { withAlphaHex } from "../../ui/tokens";
+import { useUiScale } from "../../ui/ui-scale";
+import { useTableTokens } from "../../ui/use-table-tokens";
+import { Chevron } from "../kit/chrome";
+import { usePalette } from "../kit/palette-hook";
+import { FeatPicture } from "./picture";
+import { BY_HAND_WORDS, CAMPAIGN_ONLY_HEAD, DONE_WORD, LIST_EYEBROW, doneLine, listLabel, printedSheets, rowLabel, textParts, type PrintedRow, type PrintedSheet } from "./printed-words";
+
+type Props = {
+  // The ids of the printed achievements the device holds, and the scenarios the player has reached.
+  held: ReadonlySet<string>;
+  reached: ReadonlySet<string>;
+  // The player ticked or unticked a line the app cannot decide.
+  onTick: (id: string, on: boolean) => void;
+};
+
+const CHECK = 24;
+
+/** The printed text of a line: the name in display type, then the text as one paragraph, each icon drawn in its place. */
+function Paragraph({ row }: { row: PrintedRow }) {
+  const s = useUiScale();
+  return (
+    <Text className="text-body text-ink" style={{ lineHeight: 21 * s }}>
+      <Text className="font-display text-ink" style={{ fontSize: 15 * s }}>
+        {/[?!]$/.test(row.name) ? row.name : `${row.name}:`}
+      </Text>
+      {" "}
+      {textParts(row.text).map((part, at) => (part.kind === "text" ? part.text : <GameIcon key={at} name={part.name} size={14 * s} tint="ink" label={part.word} />))}
+    </Text>
+  );
+}
+
+/** The box at a line's leading edge: a square with the item radius, an ink check when done; dashed for a line the player ticks. */
+function Box({ done, byHand }: { done: boolean; byHand: boolean }) {
+  const s = useUiScale();
+  const palette = usePalette();
+  return (
+    <View importantForAccessibility="no-hide-descendants" style={{ width: CHECK * s, height: CHECK * s, borderRadius: 6 * s, borderWidth: 1.5, borderStyle: byHand ? "dashed" : "solid", borderColor: palette.ink, alignItems: "center", justifyContent: "center" }}>
+      {done ? <Text className="text-ink" style={{ fontSize: 16 * s, lineHeight: 18 * s }}>{"✓"}</Text> : null}
+    </View>
+  );
+}
+
+function RowBody({ row }: { row: PrintedRow }) {
+  const s = useUiScale();
+  return (
+    <View className="flex-row items-start" style={{ gap: 10 * s }}>
+      <Box done={row.done} byHand={row.byHand} />
+      <View className="min-w-0 flex-1">
+        <Paragraph row={row} />
+        {row.done ? <Text className="text-label font-bold text-inkLabel">{DONE_WORD}</Text> : null}
+        {row.byHand ? <Text className="text-label text-inkLabel">{BY_HAND_WORDS}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+/** One line of a sheet. A line to tick is the whole row as a control (44 pt at least); any other is not pressable. */
+function Line({ row, first, onTick }: { row: PrintedRow; first: boolean; onTick: (id: string, on: boolean) => void }) {
+  const s = useUiScale();
+  const palette = usePalette();
+  const frame = { paddingVertical: 10 * s, minHeight: 44 * s, borderTopWidth: first ? 0 : 1, borderTopColor: withAlphaHex(palette.inkLine, 0.25) };
+  if (!row.byHand) {
+    return (
+      <View testID={`printed-${row.id}`} accessible accessibilityRole="checkbox" accessibilityState={{ checked: row.done, disabled: true }} accessibilityLabel={rowLabel(row)} style={frame}>
+        <RowBody row={row} />
+      </View>
+    );
+  }
+  return (
+    <Pressable testID={`printed-${row.id}`} collapsable={false} accessibilityRole="checkbox" accessibilityState={{ checked: row.done }} accessibilityLabel={rowLabel(row)} onPress={() => onTick(row.id, !row.done)} style={frame}>
+      <RowBody row={row} />
+    </Pressable>
+  );
+}
+
+function Lines({ rows, onTick }: { rows: readonly PrintedRow[]; onTick: (id: string, on: boolean) => void }) {
+  return (
+    <View>
+      {rows.map((row, at) => (
+        <Line key={row.id} row={row} first={at === 0} onTick={onTick} />
+      ))}
+    </View>
+  );
+}
+
+/** The parchment sheet of the open list. Its head is the control that closes it. */
+function Sheet({ sheet, onClose, onTick }: { sheet: PrintedSheet; onClose: () => void; onTick: (id: string, on: boolean) => void }) {
+  const s = useUiScale();
+  const t = useTableTokens();
+  const palette = usePalette();
+  const { list } = sheet;
+  return (
+    <View testID={`printed-sheet-${list.id}`} className="rounded-container" style={{ padding: 14 * s, ...parchmentSurface(t) }}>
+      <Pressable testID={`printed-close-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={`${listLabel(list, sheet.done)}. Close the list`} accessibilityState={{ expanded: true }} onPress={onClose} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
+        <FeatPicture id={list.seal} tier="kindred" size={76} seated />
+        <View className="min-w-0 flex-1">
+          <Text className="text-label text-inkLabel" style={{ textTransform: "uppercase", letterSpacing: 1 * s }}>
+            {LIST_EYEBROW}
+          </Text>
+          <Text className="font-display text-ink" style={{ fontSize: 22 * s, lineHeight: 28 * s }}>
+            {list.name}
+          </Text>
+          <Text className="text-label text-inkMuted">{doneLine(sheet.done)}</Text>
+        </View>
+        <Chevron direction="down" color={palette.inkLabel} size={9} />
+      </Pressable>
+      <View className="mt-2">
+        <Lines rows={sheet.rows} onTick={onTick} />
+      </View>
+      {sheet.campaignRows.length > 0 ? (
+        <View testID={`printed-campaign-${list.id}`} className="mt-3">
+          <Text accessibilityRole="header" className="text-label font-bold text-inkLabel" style={{ paddingBottom: 4 * s }}>
+            {CAMPAIGN_ONLY_HEAD}
+          </Text>
+          <Lines rows={sheet.campaignRows} onTick={onTick} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** A closed list: its seal, name, count and a chevron. */
+function ListRow({ sheet, onOpen }: { sheet: PrintedSheet; onOpen: () => void }) {
+  const s = useUiScale();
+  const t = useTableTokens();
+  const palette = usePalette();
+  const { list } = sheet;
+  return (
+    <Pressable testID={`printed-list-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={listLabel(list, sheet.done)} accessibilityState={{ expanded: false }} onPress={onOpen}>
+      {({ pressed }) => (
+        <View className="flex-row items-center rounded-item" style={{ padding: 12 * s, gap: 12 * s, ...rowSurface(pressed, t) }}>
+          <FeatPicture id={list.seal} tier="kindred" size={52} />
+          <View className="min-w-0 flex-1">
+            <Text className="font-display text-heading text-bone">{list.name}</Text>
+            <Text className="text-label text-muted">{doneLine(sheet.done)}</Text>
+          </View>
+          <Chevron direction="right" color={palette.faint} size={8} />
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+export function PrintedLists({ held, reached, onTick }: Props) {
+  const [open, setOpen] = useState<string | null>(null);
+  const sheets = printedSheets(held, reached);
+  return (
+    <View testID="feats-lists" className="pt-3" style={{ gap: 10 }}>
+      {sheets.map((sheet) => (open === sheet.list.id ? <Sheet key={sheet.list.id} sheet={sheet} onClose={() => setOpen(null)} onTick={onTick} /> : <ListRow key={sheet.list.id} sheet={sheet} onOpen={() => setOpen(sheet.list.id)} />))}
+    </View>
+  );
+}

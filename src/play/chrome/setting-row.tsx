@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { TextButton } from "../../ui/buttons.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { REVEAL_REDUCED_LINE, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, MUSIC_OFF_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, type AlwaysRow } from "./settings-words.ts";
+import { REVEAL_REDUCED_LINE, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_PROGRESS_OFF_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, MUSIC_OFF_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, type AlwaysRow } from "./settings-words.ts";
 import { SETTING_TITLES, type SettingId } from "./settings-catalog.ts";
 import { platformLine, TABLE_LIST_DETAIL } from "./settings-platform.ts";
 import { CHECK_LINE } from "../../ui/update/offer.ts";
@@ -16,7 +16,7 @@ import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { useReduceMotion } from "../../ui/motion-run.ts";
-import { CARD_QUALITY_OPTIONS, CONFIRM_TIME_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
+import { CARD_QUALITY_OPTIONS, CONFIRM_TIME_OPTIONS, FEATS_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
 import { useTheme } from "../../ui/theme.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { Text } from "../../ui/text.tsx";
@@ -48,6 +48,10 @@ export function ChoiceRow<T extends string>({ title, detail, id, options, words,
     </SettingChoice>
   );
 }
+
+// A two-word choice for a setting that is a flag (Progress at the end of a game).
+const ON_OFF = ["on", "off"] as const;
+const ON_OFF_WORDS = { on: "On", off: "Off" } as const;
 
 // A new effects volume is written, then a sound plays at it, so the player hears what they chose.
 function setVolume(onChange: (change: Partial<TableSettings>) => void, soundVolume: number): void {
@@ -147,6 +151,10 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       return <SettingSwitch roomy label={title} detail={line(CHECK_LINE)} hint={CHECK_LINE} value={settings.checkUpdates} onChange={(checkUpdates) => onChange({ checkUpdates })} testID={tid("check-updates")} />;
     case "debugTools":
       return <SettingSwitch roomy label={title} detail={line(DEBUG_LINE)} hint={DEBUG_LINE} value={settings.debugTools} onChange={(debugTools) => onChange({ debugTools })} testID={tid("debug-tools")} />;
+    case "feats":
+      return <ChoiceRow title={title} detail={line(FEATS_LINE)} id={tid("feats")} options={FEATS_OPTIONS} words={FEATS_WORDS} value={settings.feats} onChange={(feats) => onChange({ feats })} />;
+    case "featsProgress":
+      return <ChoiceRow title={title} detail={settings.feats === "on" ? line(FEATS_PROGRESS_LINE) : FEATS_PROGRESS_OFF_LINE} id={tid("feats-progress")} options={ON_OFF} words={ON_OFF_WORDS} value={settings.featsProgress ? "on" : "off"} onChange={(next) => onChange({ featsProgress: next === "on" })} dim={settings.feats !== "on"} />;
     case "always":
       return (
         <SettingChoice title={title} detail={line(always.length > 0 ? ALWAYS_LINE : ALWAYS_EMPTY_LINE)} testID={tid("always")}>

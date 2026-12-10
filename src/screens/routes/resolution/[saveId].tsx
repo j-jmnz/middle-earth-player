@@ -10,16 +10,19 @@ import { useStore } from "zustand";
 
 import { gameReport } from "../../../campaign/report";
 import { consequenceSentence, gameIsOn, replayedSentence, resolutionView, settledCodes, settledSentence, type ResolutionTile } from "../../../campaign/resolution-view";
-import { finish } from "../../../campaign/session";
+import { factsJobOf } from "../../../campaign/run-facts/play-facts-job";
+import { contextOf, finish, isWon, startOfSave } from "../../../campaign/session";
 import { scoreParts, scoreTotal } from "../../../campaign/score";
 import { ActionBar, BodyText, Label, StatTile, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, Section, TextButton, TwoPane } from "../../kit/chrome";
 import { campaignEnd } from "../../campaign/campaign-end";
 import { campaignOf, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { writeSave } from "../../data/campaign-store";
-import { recordCampaignRun } from "../../data/run-writers";
+import { openRunId, pendingCampaignRun, recordCampaignRun } from "../../data/run-writers";
 import { useDatabases } from "../../data/databases";
+import { heroOfWorld } from "../../data/feat-store";
 import { goBack } from "../../nav/go-back";
 import { GameReportView } from "../../campaign/game-report";
+import { FeatsEarned } from "../../feats/earned-group";
 import { CardLines } from "../../campaign/card-lines";
 import { linkedSentence, tileSides } from "../../campaign/resolution-cards";
 import { ResolutionChoiceTile } from "../../campaign/resolution-tile";
@@ -28,6 +31,7 @@ import { routeCode } from "../../nav/route-code";
 import { ResultUndo } from "../../table/result-undo";
 import { useBottomInset } from "../../nav/use-bottom-inset";
 import { usePalette } from "../../kit/palette-hook";
+import { usePlayFacts } from "../../session/use-play-facts";
 import { sessionStore, useTableSession, type SessionStore, type TableSession } from "../../session/table-session";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
@@ -54,6 +58,18 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   useEffect(() => {
     if (lost) recordCampaignRun(user, opened.save(), opened.save(), session.world, game);
   }, [lost, user, opened, session, game]);
+  // The run of this game, and the run the screen will write when it is a win: the Feats earned group tells what they earn.
+  const runId = useMemo(() => openRunId(session.save, game.scenarioId), [session, game.scenarioId]);
+  const pendingRun = () => pendingCampaignRun(opened.save(), session.world, game);
+  // What happened in the game, for the feats: replayed after this screen's first paint, a few milliseconds a frame, once the game is over (docs/architecture.md, Persistence).
+  usePlayFacts(user, lost || isWon(game), () => {
+    const save = opened.save();
+    const id = openRunId(save, game.scenarioId);
+    const active = save.active;
+    // A win is written when the player confirms: the feats it earns are told from the run this screen will write (feat-store.ts, previewFeats).
+    return id != null && active ? { runId: id, job: () => factsJobOf(active, startOfSave(save, session.world), contextOf(session.world)), hero: heroOfWorld(session.world), preview: () => pendingRun() } : null;
+  });
+  const feats = <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />;
   // The path the game was opened from is usually below the outcome: pop back to it. A replace would stack a second path on it, and
   // Back from there would open the same path again. With no path below (a cold start, Continue from the campaign list), it replaces.
   const toPath = () => router.dismissTo({ pathname: "/path/[saveId]", params: { saveId } });
@@ -84,7 +100,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
     return (
       <Screen testID="resolution" scene="ember">
         {back}
-        <ScreenScroll top={16} bottom={24} max="readable">
+        <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
           <OutcomeTitle won={false} scenario={scenarioName(game.scenarioId)} testID="resolution-outcome" />
           {view.reason ? (
             <BodyText className="mt-6 text-center" testID="resolution-reason">
@@ -94,6 +110,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
           <BodyText tone="muted" className={view.reason ? "mt-2 text-center" : "mt-6 text-center"} testID="resolution-consequence">
             Scenario lost. Nothing goes in the log.
           </BodyText>
+          {feats}
           {report ? (
             <View className="mt-8">
               <GameReportView report={report} />
@@ -218,9 +235,10 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             kind="supporting"
             side="end"
             start={
-              <ScreenScroll top={16} bottom={24}>
+              <ScreenScroll top={16} bottom={24} keepPosition>
                 {titleBlock}
                 {choiceBlock}
+                {feats}
               </ScreenScroll>
             }
             end={
@@ -234,9 +252,10 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             }
           />
         ) : (
-          <ScreenScroll top={16} bottom={24} max="readable">
+          <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
             {titleBlock}
             {choiceBlock}
+            {feats}
             {report ? (
               <View className="mt-8">
                 <GameReportView report={report} />

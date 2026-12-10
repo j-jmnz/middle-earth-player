@@ -140,7 +140,13 @@ export function dealStandalone(id: string, world: World, seatCount: 1 | 2, loado
 // Replays the open game. One from another engine version or data hash is not rebuilt; the table asks for a choice (continueStandalone, restartStandalone).
 export function resumeStandalone(game: StandaloneGame, world: World, observe?: ReplayObserver): Resumed {
   const { loadout } = game;
-  return resumeFrom(game.active, loadout ? (seed) => standaloneStart(world, game.seatCount, loadout, seed) : null, world, worldHash(world, dealtCodes(loadout)), observe, game.seatCount);
+  return resumeFrom(game.active, startOfStandalone(game, world), world, worldHash(world, dealtCodes(loadout)), observe, game.seatCount);
+}
+
+// The opening state a standalone game replays from, by seed: null with no loadout. The play facts' replay starts from it too (play-facts-job.ts).
+export function startOfStandalone(game: Pick<StandaloneGame, "loadout" | "seatCount">, world: World): ((seed: number) => StartScenario) | null {
+  const { loadout } = game;
+  return loadout ? (seed) => standaloneStart(world, game.seatCount, loadout, seed) : null;
 }
 
 // Drops the open game and keeps the row, its loadout and any result.

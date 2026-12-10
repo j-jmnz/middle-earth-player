@@ -22,6 +22,8 @@ import { readCheckpoint, readSaveChecked, writeActive, writeCheckpoint, writeRep
 import { replayForTable, type ReplayedGame } from "./open-game";
 import { flushRunsOnLeave } from "./flush-runs-on-leave";
 import { flushRuns, queueRun } from "../data/pending-runs";
+import { forgetFeatNews } from "../data/feat-news";
+import { forgetFacts } from "../data/run-facts";
 import { openRunId, recordCampaignRun } from "../data/run-writers";
 import { deleteRun } from "../data/run-store";
 import type { PlayClock } from "./play-clock";
@@ -114,6 +116,17 @@ export function restartTable<TCatalog, TUser>(catalog: Db<TCatalog>, user: Db<TU
   return restartChoice(save, save ? worldOf(catalog, save) : null, deal, (held) => writeReplaced(user, held));
 }
 
+// An Undo: the shorter game is written, and the play facts the longer one gave its run (or was giving) are dropped, since the game that ends again may differ.
+function takenBack<TRun>(user: Db<TRun>, save: Save): void {
+  if (save.loadout) {
+    const runId = openRunId(save, save.loadout.scenarioId);
+    forgetFacts(runId);
+    // The feats the longer game was going to earn are not told for the shorter one.
+    if (runId != null) forgetFeatNews(runId);
+  }
+  writeUndone(user, save);
+}
+
 export type SessionStore = { store: TableStore; save: () => Save; clock: PlayClock };
 
 /**
@@ -128,7 +141,7 @@ export function sessionStore<TRun>(session: Opened, user: Db<TRun>, landed?: boo
     cache: sessionCacheOf<Opened>(user, "save"),
     // The open's stamp is written already: a session the cache hands out later carries none, so the Resolution's open never writes the save as it stood at the table's open.
     reopened: (save, now) => ({ ...session, stamp: null, save, ...now }),
-    writers: { active: (save) => writeActive(user, save), undone: (save) => writeUndone(user, save), checkpoint: (id, checkpoint) => writeCheckpoint(user, id, checkpoint) },
+    writers: { active: (save) => writeActive(user, save), undone: (save) => takenBack(user, save), checkpoint: (id, checkpoint) => writeCheckpoint(user, id, checkpoint) },
     // A lost game: write the run now, so closing the Resolution any way (or never) still leaves it.
     onLost: (save, game: ScenarioState) => recordCampaignRun(user, save, finish(save, session.world, game), session.world, game),
     // Undo takes the lost move back: the run it wrote goes (a new run has the same id, and a second write would change nothing).

@@ -27,6 +27,8 @@ export type World = {
   deckFacts?: ReadonlyMap<string, DeckSaveCard>;
   // How many copies of each card one collection holds (the catalog's quantity), which caps the encounter cards the Campaign Pool tallies (emce.campaign-pool-encounter).
   copies?: ReadonlyMap<string, number>;
+  // The packs each card of the catalog is printed in (every printing), for the run's setup facts (run-setup.ts). A world built by hand in a test may leave it out. It is not part of the world's hash: a replay does not read it.
+  packs?: ReadonlyMap<string, readonly string[]>;
 };
 
 const sortedEntries = <V>(map: ReadonlyMap<string, V> | undefined): [string, V][] => (map ? [...map].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)) : []);
@@ -113,8 +115,10 @@ export function worldFrom(campaign: CampaignData, scenario: AnyScenarioData, eff
   const sets = new Map<string, string>();
   const deckFacts = new Map<string, DeckSaveCard>();
   const copies = new Map<string, number>();
+  const packs = new Map<string, readonly string[]>();
   for (const row of rows) {
     copies.set(row.code, row.quantity);
+    packs.set(row.code, row.packCodes.length > 0 ? row.packCodes : [row.packCode]);
     if (row.encounterSet) sets.set(row.code, row.encounterSet);
     deckFacts.set(row.code, { name: row.name, typeCode: row.typeCode, sphereCode: row.sphereCode, deckLimit: row.deckLimit, deckLegal: row.deckLegal, traits: row.traits });
   }
@@ -126,7 +130,7 @@ export function worldFrom(campaign: CampaignData, scenario: AnyScenarioData, eff
   for (const row of rows) if (row.typeCode === "campaign" && "modeCard" in scenario && (row.code === scenario.modeCard || row.code === scenario.easyModeCard)) printed.set(row.code, printedFromRow(row));
   // The Orc Guard a deck card becomes (01107:A:1) is no card of the catalog: the engine makes it, and the table names it.
   printed.set(ORC_GUARD_CODE, printedOf(printed, ORC_GUARD_CODE));
-  return { campaign, scenario, effects, cards: printed, sets, deckFacts, copies };
+  return { campaign, scenario, effects, cards: printed, sets, deckFacts, copies, packs };
 }
 
 // Whether a card among these codes has a record, at any depth, with a verb that chooses a hero card from the collection (`collection: "hero"`, src/catalog/verb-flags.ts).

@@ -4,17 +4,27 @@
 import { eq } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
+import { setupOf, type RunSetup } from "../../campaign/run-facts/run-setup";
 import { campaignRunId, dealtHeroes, runOf, standaloneRunId, type RunRecord } from "../../campaign/runs";
 import type { Save } from "../../campaign/save";
+import { finish } from "../../campaign/session";
 import type { StandaloneGame } from "../../campaign/standalone";
 import type { World } from "../../campaign/world";
 import { ENGINE_VERSION, isContinued } from "../../campaign/replay";
 import type { ScenarioState } from "../../play/store/store";
 import { boxOf } from "./campaign-data";
+import { heroOfWorld, queueFeatAward, type PendingRun } from "./feat-store";
+import { knownDecks } from "./known-decks";
+import { factsOfRun } from "./run-facts";
 import { writeRun } from "./run-store";
 import { standaloneGames } from "./user-schema";
 
 type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
+
+// How the game was dealt, from the loadout it kept (null when the game has none: a loadout that no longer reads).
+function setupOfLoadout(loadout: Pick<NonNullable<Save["loadout"]>, "difficulty" | "seats" | "modeCard"> | null, world: World): RunSetup | null {
+  return loadout ? setupOf({ difficulty: loadout.difficulty, modeCard: loadout.modeCard, seats: loadout.seats, known: knownDecks(), packs: world.packs }) : null;
+}
 
 /** The id of the run of a save's open scenario (`state.scenarioId` is its scenario), or null with none open: the one place it is built, so a write and a take-back name the same run. */
 export function openRunId(save: Pick<Save, "id" | "active">, scenarioId: string): string | null {
@@ -27,11 +37,18 @@ export function openRunId(save: Pick<Save, "id" | "active">, scenarioId: string)
  * already on the log was won before and earns nothing again. Returns the run, or null while the scenario is still going.
  */
 export function recordCampaignRun<TRun>(user: UserDb<TRun>, before: Save, after: Save, world: World, state: ScenarioState, now: number = Date.now()): RunRecord | null {
+  const run = campaignRunOf(before, after, world, state, now);
+  if (run) recorded(user, run, world);
+  return run;
+}
+
+/** The run `recordCampaignRun` writes, built and not written: the Resolution judges it before a win is confirmed (feat-store.ts, `previewFeats`). Null while the scenario is still going. */
+export function campaignRunOf(before: Save, after: Save, world: World, state: ScenarioState, now: number = Date.now()): RunRecord | null {
   const { active, loadout } = before;
   const id = openRunId(before, state.scenarioId);
   if (!active || !loadout || id == null) return null;
   const fresh = !before.log.completed.includes(state.scenarioId) && after.log.completed.includes(state.scenarioId);
-  const run = runOf({
+  return runOf({
     id,
     kind: "campaign",
     refId: before.id,
@@ -46,9 +63,31 @@ export function recordCampaignRun<TRun>(user: UserDb<TRun>, before: Save, after:
     activeMs: active.activeMs ?? null,
     engineVersion: ENGINE_VERSION,
     rebased: isContinued(active),
+    setup: setupOfLoadout(loadout, world),
+    play: factsOfRun(id),
   });
-  if (run) writeRun(user, run);
-  return run;
+}
+
+// The save as Confirm will leave it; a scenario whose log cannot be written yet (a choice of the Resolution is open) keeps the save as it is.
+function finishedOrSame(before: Save, world: World, state: ScenarioState): Save {
+  try {
+    return finish(before, world, state);
+  } catch {
+    return before;
+  }
+}
+
+/** The run a campaign Resolution will write and the log that write leaves (a win's scenario completed, its fallen heroes added), built and not written: the feats the win earns are judged on both. Null while the scenario is going. */
+export function pendingCampaignRun(before: Save, world: World, state: ScenarioState): PendingRun | null {
+  const after = finishedOrSame(before, world, state);
+  const run = campaignRunOf(before, after, world, state);
+  return run ? { run, log: after.log } : null;
+}
+
+// The run is written, and the judge runs on the runs in the run's own queue (feat-store.ts): the feats this run earns are rows when its deferred work is flushed.
+function recorded<TRun>(user: UserDb<TRun>, run: RunRecord, world: World): void {
+  writeRun(user, run);
+  queueFeatAward(user, heroOfWorld(world), run.id);
 }
 
 /**
@@ -65,8 +104,15 @@ export function recordStandaloneRun<TRun>(
   rebased: boolean = game.active != null && isContinued(game.active),
   startedAt: number | null = game.active?.startedAt ?? null,
 ): RunRecord | null {
+  const run = standaloneRunOf(user, game, world, state, now, activeMs, rebased, startedAt);
+  if (run) recorded(user, run, world);
+  return run;
+}
+
+/** The run `recordStandaloneRun` writes, built and not written (the outcome judges it before the game is left). */
+export function standaloneRunOf<TRun>(user: UserDb<TRun>, game: StandaloneGame, world: World, state: ScenarioState, now: number = Date.now(), activeMs: number | null = game.active?.activeMs ?? null, rebased: boolean = game.active != null && isContinued(game.active), startedAt: number | null = game.active?.startedAt ?? null): RunRecord | null {
   const dealt = user.select({ createdAt: standaloneGames.createdAt }).from(standaloneGames).where(eq(standaloneGames.id, game.id)).get();
-  const run = runOf({
+  return runOf({
     id: standaloneRunId(game.id),
     kind: "standalone",
     refId: game.id,
@@ -81,7 +127,7 @@ export function recordStandaloneRun<TRun>(
     activeMs,
     engineVersion: ENGINE_VERSION,
     rebased,
+    setup: setupOfLoadout(game.loadout, world),
+    play: factsOfRun(standaloneRunId(game.id)),
   });
-  if (run) writeRun(user, run);
-  return run;
 }

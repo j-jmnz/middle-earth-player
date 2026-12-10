@@ -34,7 +34,13 @@ const runRow = z.object({
   engine_version: wholeOrNull,
   backfilled: flag,
   rebased: flag,
+  // JSON text or null. Which shape it holds is read when the run is listed (run-store.ts): a column that does not read is none, so a file never fails a restore for the facts.
+  setup: nullOr(jsonColumn(z.json())),
+  play: nullOr(jsonColumn(z.json())),
 });
+
+// The columns of `feats` (user-schema.ts, feats): a time and the run that earned it, or none.
+const featRow = z.object({ id: z.string().min(1), earned_at: z.number(), run_id: z.string().nullable() });
 
 const settingRow = z.object({ key: z.string(), value: jsonColumn(z.json()) });
 
@@ -51,4 +57,9 @@ export function runRowReads(raw: unknown): boolean {
 /** Whether a raw `settings` row holds a key and a JSON value. */
 export function settingRowReads(raw: unknown): boolean {
   return settingRow.safeParse(raw).success;
+}
+
+/** Whether a raw `feats` row reads as a feat. */
+export function featRowReads(raw: unknown): boolean {
+  return featRow.safeParse(raw).success;
 }

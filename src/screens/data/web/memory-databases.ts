@@ -13,6 +13,7 @@ import { CATALOG_VERSION } from "../../../catalog/version";
 import { writeAppliedCatalogVersion } from "../applied-catalog-version";
 import { boxOf } from "../campaign-data";
 import { catalogAssetModule } from "../catalog-asset";
+import { awardAtLaunch } from "../feat-store";
 import type { AppDatabases } from "../open-databases";
 import { backfillRunTable } from "../run-store";
 import { meta } from "../user-schema";
@@ -87,11 +88,15 @@ export async function openInMemory(): Promise<AppDatabases> {
     }, CATALOG_VERSION);
   }
 
+  const catalog = drizzle(catalogSqlite);
+  // The first launch with feats judges the runs and logs already on the device (feat-store.ts).
+  awardAtLaunch(user, catalog);
+
   flusher.note();
   setInterval(flusher.note, SWEEP_MS);
   // Leaving the page (another app, the Home Screen, a closed tab) asks for a copy without the timeout's wait.
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") void flusher.flush();
   });
-  return { catalog: drizzle(catalogSqlite), user };
+  return { catalog, user };
 }

@@ -25,6 +25,7 @@ import { loadLedger, verifyScans } from "./printed/ledger.ts";
 import { withPool } from "./printed/pool.ts";
 import { extractAll, OFFICIAL_PDFS, parseColumns, publisherPdfs } from "./rules/extract.ts";
 import { buildSteps } from "./rules/steps.ts";
+import { buildAchievements } from "./rules/achievements.ts";
 import { buildEntries, indexSchema } from "./rules/spans.ts";
 
 // Offline and deterministic: data/raw -> data/cards. The same input writes the same bytes.
@@ -82,6 +83,8 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
     const docs = extractAll(outDir, pinned, columns, [...OFFICIAL_PDFS, ...publisherDocs]);
     const ruleEntries = buildEntries(indexSchema.parse(JSON.parse(readFileSync(path.join(DATA_DIR, "rules", "index.json"), "utf8"))), docs);
     writeFileSync(path.join(outDir, "rules", "entries.json"), `[\n${ruleEntries.map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}\n]\n`);
+    const achievements = buildAchievements(ruleEntries);
+    writeFileSync(path.join(outDir, "rules", "achievements.json"), `[\n${achievements.map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}\n]\n`);
     const ruleSteps = buildSteps(readFileSync(path.join(DATA_DIR, "raw", "dragncards", "steps.json"), "utf8"), ruleEntries);
     writeFileSync(path.join(outDir, "rules", "steps.json"), `[\n${ruleSteps.map((step) => `  ${JSON.stringify(step)}`).join(",\n")}\n]\n`);
     return { entries: ruleEntries, steps: ruleSteps };

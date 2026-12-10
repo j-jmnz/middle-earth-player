@@ -11,7 +11,7 @@ import { useFocusRing } from "../../ui/focus-ring.ts";
 import { longPressA11y, mergeA11yActions } from "../../ui/long-press-action.ts";
 import { IconValue } from "../../ui/game-icon.tsx";
 import { CONTROL_RADIUS, SHEET_RADIUS } from "../../ui/radius.ts";
-import { chipOnSurface, parchmentSurface } from "../../ui/surfaces.ts";
+import { chipOnSurface, floatingSurface, parchmentSurface } from "../../ui/surfaces.ts";
 import { layoutAnim, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import type { SheetStat } from "./sheet-types.ts";
@@ -40,6 +40,7 @@ export function SheetFrame({
   paddingTop = 12,
   animated = true,
   corners,
+  night = false,
 }: {
   children: ReactNode;
   testID?: string;
@@ -47,6 +48,8 @@ export function SheetFrame({
   paddingTop?: number;
   animated?: boolean;
   corners?: SheetCorners;
+  // A dark sheet (a feat's on the Dark theme): the lit floating panel's fill in place of parchment.
+  night?: boolean;
 }) {
   const inherited = useContext(SheetCornersContext);
   const round = corners ?? inherited;
@@ -56,7 +59,7 @@ export function SheetFrame({
   const s = useUiScale();
   const rise = useMemo(() => layoutAnim(SlideInDown, MOTION.sheetIn, scale), [scale]);
   const style = {
-    ...parchmentSurface(t),
+    ...(night ? floatingSurface(t) : parchmentSurface(t)),
     borderTopLeftRadius: SHEET_RADIUS * s,
     borderTopRightRadius: SHEET_RADIUS * s,
     ...(round === "all" ? { borderBottomLeftRadius: SHEET_RADIUS * s, borderBottomRightRadius: SHEET_RADIUS * s } : {}),

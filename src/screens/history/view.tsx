@@ -3,9 +3,9 @@
 // it. A card opens what it is (a playthrough's path; a game's table, outcome or a new deal). Manage, in the bar (or a long press on
 // a card), folds each card to its head and puts Archive or Restore and Delete in a band at its foot: Archive and Restore act at once
 // with Undo in a toast, Delete asks in place. The list is a FlashList of flat items (history/list.ts).
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useFocusEffect, useRouter, type Href } from "expo-router";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
 import type { RunKind, RunRecord } from "../../campaign/runs";
@@ -17,12 +17,14 @@ import { deckFaces } from "../deck/store";
 import { heroFace } from "../art/hero-tile";
 import { useDatabases } from "../data/databases";
 import { FoldHeader, useFolds } from "../kit/fold-section";
+import { afterPaint } from "../nav/after-paint";
 import { goBack } from "../nav/go-back";
 import { deleteGameSentence, gameDestination, gameWords, saveWords, type CardState, type CardWords, type GameDestination } from "./entries";
 import { libraryItems, type FoldedSection, type LibraryItem, type OpenSection } from "./list";
 import { EMPTY_LIBRARY, readLibrary, type Library, type LibrarySave } from "./read";
 import { CardActions, HistoryCard } from "./rows";
-import { emptyWords } from "./words";
+import { emptyWords, REVEAL_MISSING } from "./words";
+import { usePalette } from "../kit/palette-hook";
 import { useListGutter } from "../nav/list-gutter";
 import { pathHref } from "../campaign/scenario-links";
 import { deleteSentence, describe, partyCodes } from "./save-line";
@@ -47,11 +49,21 @@ type Item = LibraryItem<LibrarySave, ListedStandalone>;
 // What a fold counts: playthroughs or games.
 const foldUnit = (kind: RunKind): string => (kind === "campaign" ? "playthrough" : "game");
 
+/** The card of the game a feat's sheet opened History on: a still outline for a moment (no motion, so reduced motion needs nothing). The net size is the card's own. */
+function Marked({ on, children }: { on: boolean; children: ReactNode }) {
+  const palette = usePalette();
+  return (
+    <View testID={on ? "history-revealed" : undefined} className="rounded-container" style={{ borderWidth: 2, margin: -2, borderColor: on ? palette.moon : "transparent" }}>
+      {children}
+    </View>
+  );
+}
+
 // What managing can do to a playthrough or game: its name for the toast and a screen reader, and how to put it away, bring it back and delete it.
 type Managed = { id: string; name: string; described: string; sentence: string; archive: () => void; restore: () => void; remove: () => void };
 
-/** The History screen for one starting kind (the tab that opened it). */
-export function HistoryView({ initial }: { initial: RunKind }) {
+/** The History screen for one starting kind (the tab that opened it). `reveal` is the id of a playthrough or game to scroll to (a feat's sheet opens History on the game that earned it). */
+export function HistoryView({ initial, reveal = null }: { initial: RunKind; reveal?: string | null }) {
   const router = useRouter();
   const list = useListGutter();
   const bottom = useBottomInset();
@@ -63,6 +75,7 @@ export function HistoryView({ initial }: { initial: RunKind }) {
   // Manage puts the actions under each card; `asking` is the one whose Delete waits on its second tap. Both end when History loses focus.
   const [managing, setManaging] = useState(false);
   const [asking, setAsking] = useState<string | null>(null);
+  const listRef = useRef<FlashListRef<Item>>(null);
 
   const refresh = useCallback(() => {
     setLibrary(readLibrary(user));
@@ -98,6 +111,31 @@ export function HistoryView({ initial }: { initial: RunKind }) {
     finished: (ref) => ref.line.next.kind === "finished",
     playing: (game) => isOpenStatus(standaloneStatus(game)) && unsettledOutcome(game) == null,
   });
+  // A feat's game is scrolled to once the library is read, marked for a moment (a still outline, so reduced motion needs nothing), named to a screen reader, and the route param is cleared so a later visit does not
+  // scroll again. A game that is not in the list (archived under a closed fold, or deleted) is said so in one line.
+  const revealAt = reveal == null ? -1 : items.findIndex((item) => (item.type === "save" ? item.save.id : item.type === "game" ? item.game.id : null) === reveal);
+  const [marked, setMarked] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
+  const showReveal = useEffectEvent(() => {
+    if (reveal == null || library === EMPTY_LIBRARY) return;
+    router.setParams({ game: undefined });
+    if (revealAt < 0) {
+      setMissing(true);
+      announce(REVEAL_MISSING);
+      return;
+    }
+    listRef.current?.scrollToIndex({ index: revealAt, animated: false });
+    setMarked(reveal);
+    const item = items[revealAt];
+    const name = item?.type === "game" ? scenarioName(item.game.scenarioId) : item?.type === "save" ? describe(item.save.line) : "";
+    announce(name ? `Showing ${name}.` : "Showing the game.");
+  });
+  useEffect(() => afterPaint(showReveal), [library, reveal]);
+  useEffect(() => {
+    if (marked == null) return undefined;
+    const timer = setTimeout(() => setMarked(null), 2500);
+    return () => clearTimeout(timer);
+  }, [marked]);
   const anyRef = kind === "campaign" ? library.saves.length + library.archivedSaves.length > 0 : library.games.length + library.archivedGames.length > 0;
 
   const go = (href: Href) => () => router.push(href);
@@ -234,7 +272,9 @@ export function HistoryView({ initial }: { initial: RunKind }) {
         const entry = managedSave(item.save);
         return (
           <View className="pb-3">
+            <Marked on={marked === item.save.id}>
             {card(`entry-${item.save.id}`, item.archived ? "archived" : "live", saveWords(item.save, item.runs, item.started, item.archived, nameOf), item.runs, { onPress: go(pathHref(item.save.id)), verb: "", hint: "Opens the campaign" }, actions(entry, item.archived))}
+            </Marked>
           </View>
         );
       }
@@ -243,6 +283,7 @@ export function HistoryView({ initial }: { initial: RunKind }) {
         const open = gameDestination(item.game, item.run != null);
         return (
           <View className="pb-3">
+            <Marked on={marked === item.game.id}>
             {card(
               `entry-${item.game.id}`,
               item.archived ? "archived" : "live",
@@ -252,6 +293,7 @@ export function HistoryView({ initial }: { initial: RunKind }) {
               actions(entry, item.archived),
               item.run?.heroes ?? item.game.loadout?.seats.map((seat) => seat.heroes) ?? null,
             )}
+            </Marked>
           </View>
         );
       }
@@ -267,6 +309,7 @@ export function HistoryView({ initial }: { initial: RunKind }) {
       <NavBar onBack={() => goBack(router, kind === "campaign" ? "/" : "/scenarios")} backTestID="history-back" title="History" right={manage} />
       <View className="min-h-0 flex-1" testID="history-list" onLayout={list.onLayout}>
         <FlashList
+          ref={listRef}
           data={items}
           extraData={{ library, managing, asking, nameOf, faces }}
           keyExtractor={(item) => item.id}
@@ -277,6 +320,11 @@ export function HistoryView({ initial }: { initial: RunKind }) {
           ListHeaderComponent={
             <View className="pb-1 pt-1">
               <Segmented options={KINDS} value={kindWord} onChange={chooseKind} testIDPrefix="history" accessibilityLabel="Show" stretch />
+              {missing ? (
+                <BodyText tone="muted" className="mt-3" testID="history-reveal-missing">
+                  {REVEAL_MISSING}
+                </BodyText>
+              ) : null}
             </View>
           }
           ListFooterComponent={<View className="pb-safe" />}

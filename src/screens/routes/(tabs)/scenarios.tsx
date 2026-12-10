@@ -10,6 +10,7 @@ import { fanMadeShown, publisherName, publisherShortName, sourceLine } from "../
 import { scenariosSource } from "../../data/source-view";
 import { campaignListQueries } from "../../campaign/list";
 import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, SourceControl, TextButton } from "../../kit/chrome";
+import { FeatsCapsule } from "../../feats/capsule";
 import { deckFaces } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
@@ -268,7 +269,12 @@ export default function Scenarios() {
       listRef={list}
       fill={found.searching}
       title="Scenarios"
-      actions={<PillButton label="History" testID="history-open" accessibilityLabel="History: games in progress, finished and archived" onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />}
+      actions={
+        <>
+          <PillButton label="History" testID="history-open" accessibilityLabel="History: games in progress, finished and archived" onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />
+          <FeatsCapsule />
+        </>
+      }
       hero={heroBlock}
       heroAction={heroAction}
       heroTestID="current-game"

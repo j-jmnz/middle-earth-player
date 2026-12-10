@@ -2,16 +2,17 @@
 // A restore never touches the open database until the file has passed every check on a copy held in memory: the copy is migrated up to this build's schema
 // (a file from a newer one is refused), every save, deck, run and setting in it is read the way the app reads it, and only then are the games, decks, runs and settings of the
 // live database replaced, in one transaction. A transaction that is cut short (the tab closes) rolls back at the next open, so a restore is whole or not at all.
-// Booklet and picture rows, and the catalog stamp, describe files stored on this computer and stay as they are (backup-file.ts, KEPT_TABLES).
+// Booklet and picture rows, and the catalog stamp, describe files stored on this computer and stay as they are (backup-file.ts, KEPT_TABLES); the feats are merged (MERGED_TABLES).
 import { drizzle, type ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { deserializeDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 
 import migrations from "../../../../drizzle/migrations";
+import { FIRST_AWARD_MARK } from "../../data/feat-news";
 import { readSaveChecked } from "../../data/campaign-store";
 import { readStandalone } from "../../data/standalone-store";
 import { hasForeignSchema, hasSqliteHeader, restoredTables, schemaVerdict, type Refusal, type SchemaRow } from "./backup-file";
-import { deckRowReads, runRowReads, settingRowReads } from "./backup-rows";
+import { deckRowReads, featRowReads, runRowReads, settingRowReads } from "./backup-rows";
 
 // drizzle keeps the connection it was given on `$client`; AppDatabases types the database without it.
 function clientOf(user: ExpoSQLiteDatabase): SQLiteDatabase {
@@ -62,16 +63,20 @@ export async function checkCopy(copy: SQLiteDatabase): Promise<Refusal | null> {
   const tables = new Set(await tableNames(copy));
   if (tables.has("decks")) await checkRows(copy, "decks", "SELECT id, name, heroes, cards, side, updated_at AS updatedAt, position, favourite FROM decks", deckRowReads);
   if (tables.has("runs")) await checkRows(copy, "runs", "SELECT * FROM runs", runRowReads);
+  if (tables.has("feats")) await checkRows(copy, "feats", "SELECT id, earned_at, run_id FROM feats", featRowReads);
   if (tables.has("settings")) await checkRows(copy, "settings", "SELECT key, value FROM settings", settingRowReads);
   return null;
 }
 
-// The games, decks, runs and settings of `copy` put over the live ones in one transaction.
+// The games, decks, runs and settings of `copy` put over the live ones in one transaction. The feats are merged, not replaced: the union of the device's rows and the file's, the earlier
+// time (and its run) for a feat in both, and no row removed, so a restore, like a sync, never takes away a feat the player earned (docs/brief.md, Feats).
 export async function replaceFrom(live: SQLiteDatabase, copy: SQLiteDatabase): Promise<void> {
   const copied = new Set(await tableNames(copy));
   const tables = restoredTables(await tableNames(live)).filter((name) => copied.has(name));
   await live.execAsync("BEGIN IMMEDIATE");
   try {
+    // A backup from before the first award has no mark: the device's own mark stays, so the line is not told again.
+    const mark = tables.includes("settings") ? await live.getFirstAsync<{ value: string }>("SELECT value FROM settings WHERE key = ?", [FIRST_AWARD_MARK]) : null;
     for (const table of tables) {
       await live.execAsync(`DELETE FROM ${quoted(table)}`);
       for (const row of await copy.getAllAsync<Record<string, string | number | null>>(`SELECT * FROM ${quoted(table)}`)) {
@@ -79,10 +84,21 @@ export async function replaceFrom(live: SQLiteDatabase, copy: SQLiteDatabase): P
         await live.runAsync(`INSERT INTO ${quoted(table)} (${columns.map(quoted).join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`, columns.map((column) => row[column] ?? null));
       }
     }
+    if (mark) await live.runAsync("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING", [FIRST_AWARD_MARK, mark.value]);
+    if (copied.has("feats")) await mergeFeats(live, copy);
     await live.execAsync("COMMIT");
   } catch (error: unknown) {
     await live.execAsync("ROLLBACK").catch(() => undefined);
     throw error;
+  }
+}
+
+async function mergeFeats(live: SQLiteDatabase, copy: SQLiteDatabase): Promise<void> {
+  for (const row of await copy.getAllAsync<{ id: string; earned_at: number; run_id: string | null }>("SELECT id, earned_at, run_id FROM feats")) {
+    await live.runAsync(
+      "INSERT INTO feats (id, earned_at, run_id) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET earned_at = excluded.earned_at, run_id = excluded.run_id WHERE excluded.earned_at < feats.earned_at",
+      [row.id, row.earned_at, row.run_id],
+    );
   }
 }
 
