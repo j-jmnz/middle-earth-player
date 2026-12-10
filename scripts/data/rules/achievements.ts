@@ -33,6 +33,9 @@ const REPAIRS: readonly [string, string][] = [
 // A printed name that holds a colon.
 const COLON_NAMES: readonly string[] = ["Seek and Destroy 2: Electric Boogaloo"];
 
+// The id's prefix is the booklet's campaign, so an achievement id is never read as a rule id (`emce.`, `dcce.`).
+const CAMPAIGN_OF: Readonly<Record<string, string>> = { emce: "ered-mithrin", dcce: "dream-chaser" };
+
 const slugOf = (name: string): string =>
   name
     .toLowerCase()
@@ -62,7 +65,7 @@ export function buildAchievements(entries: readonly RuleEntry[]): AchievementEnt
       if (!parts) continue;
       let text = parts.text;
       for (const [broken, whole] of REPAIRS) text = text.replaceAll(broken, whole);
-      const id = `${list}.${slugOf(parts.name)}`;
+      const id = `${CAMPAIGN_OF[list] ?? list}.${slugOf(parts.name)}`;
       if (seen.has(id)) throw new Error(`${id} is printed twice`);
       seen.add(id);
       out.push({ id, list, part, order: out.filter((one) => one.list === list).length + 1, name: parts.name, text });

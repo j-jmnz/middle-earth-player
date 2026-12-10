@@ -241,7 +241,7 @@ describe("the printed achievements in the feats table", () => {
     const { db } = openAt();
     writeRun(db, ghost("r1"));
     awardFeats(db, NO_HERO, "r1", 5);
-    expect(listPrinted(db)).toEqual([{ key: "printed:emce.i-aint-afraid-of-no-ghost", id: "emce.i-aint-afraid-of-no-ghost", earnedAt: 5, runId: "r1" }]);
+    expect(listPrinted(db)).toEqual([{ key: "printed:ered-mithrin.i-aint-afraid-of-no-ghost", id: "ered-mithrin.i-aint-afraid-of-no-ghost", earnedAt: 5, runId: "r1" }]);
     expect(ids(db).some((id) => id.startsWith("printed:"))).toBe(false);
     expect(featsOfRun(db, "r1").some((id) => id.startsWith("printed:"))).toBe(false);
     awardFeats(db, NO_HERO, "r1", 9);
@@ -256,25 +256,25 @@ describe("the printed achievements in the feats table", () => {
     const second = createSave(db, "ered-mithrin", 1, { now: 6 });
     writeSave(db, { ...first, log: { ...first.log, encounterPool: { "1": 15 } } });
     awardFeats(db, NO_HERO, null, 7);
-    expect(listPrinted(db).map((row) => row.key)).toEqual([`printed:emce.memory-hoarder@${first.id}`]);
+    expect(listPrinted(db).map((row) => row.key)).toEqual([`printed:ered-mithrin.memory-hoarder@${first.id}`]);
     writeSave(db, { ...second, log: { ...second.log, encounterPool: { "1": 16 } } });
     awardFeats(db, NO_HERO, null, 8);
-    expect(listPrinted(db).map((row) => row.key)).toEqual([`printed:emce.memory-hoarder@${first.id}`, `printed:emce.memory-hoarder@${second.id}`]);
-    expect(printedLists(db).earned).toEqual(new Set(["emce.memory-hoarder"]));
+    expect(listPrinted(db).map((row) => row.key)).toEqual([`printed:ered-mithrin.memory-hoarder@${first.id}`, `printed:ered-mithrin.memory-hoarder@${second.id}`]);
+    expect(printedLists(db).earned).toEqual(new Set(["ered-mithrin.memory-hoarder"]));
   });
 
   it("ticks a line the app cannot decide, keeps it through an Undo, removes it only on an untick and refuses a line the app decides", () => {
     const { db } = openAt();
     writeRun(db, run("r1"));
-    expect(setPrintedTick(db, NO_HERO, "emce.slain-by-greed", true, 3)).toBe(true);
-    expect(listPrinted(db)).toEqual([{ key: "printed:emce.slain-by-greed", id: "emce.slain-by-greed", earnedAt: 3, runId: null }]);
-    expect(printedLists(db).earned.has("emce.slain-by-greed")).toBe(true);
+    expect(setPrintedTick(db, NO_HERO, "ered-mithrin.slain-by-greed", true, 3)).toBe(true);
+    expect(listPrinted(db)).toEqual([{ key: "printed:ered-mithrin.slain-by-greed", id: "ered-mithrin.slain-by-greed", earnedAt: 3, runId: null }]);
+    expect(printedLists(db).earned.has("ered-mithrin.slain-by-greed")).toBe(true);
     deleteRun(db, "r1");
     expect(listPrinted(db)).toHaveLength(1);
-    expect(setPrintedTick(db, NO_HERO, "emce.slain-by-greed", false)).toBe(true);
+    expect(setPrintedTick(db, NO_HERO, "ered-mithrin.slain-by-greed", false)).toBe(true);
     expect(listPrinted(db)).toEqual([]);
-    expect(setPrintedTick(db, NO_HERO, "emce.three-armies", true)).toBe(false);
-    expect(setPrintedTick(db, NO_HERO, "emce.not-a-line", true)).toBe(false);
+    expect(setPrintedTick(db, NO_HERO, "ered-mithrin.three-armies", true)).toBe(false);
+    expect(setPrintedTick(db, NO_HERO, "ered-mithrin.not-a-line", true)).toBe(false);
     expect(listPrinted(db)).toEqual([]);
   });
 });

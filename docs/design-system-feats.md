@@ -117,6 +117,7 @@ The user's canvas of eight screens is a layout proposal; these are the places it
 - **Where the group sits.** The canvas puts it under the score even on a Resolution with a choice; there it goes after the last choice (The end of a game).
 - **Settings' title.** The canvas says Playing; the category is Gameplay (`playing`).
 - **Rows shown.** The canvas shows a different number of rows in each section; every section shows three.
+- **Closing a sheet.** The design does not say how the open parchment sheet closes: its head (the seal, the name and a down chevron) is the control, and the list shows again as a row.
 - **Progress setting.** The design says On and Off; the control is a two-word `Segmented` over a boolean (`featsProgress`, `app-settings-feats-progress-on`, `-off`).
 - **A win's group.** A campaign win writes its run on Confirm and a standalone win when the outcome is left, so the group judges the run the screen will write once its play facts land (`previewFeats`, `feat-store.ts`); the rows are written with the run. The sheet of a game not yet written dates it at the press and has no "See this game in History".
 - **See this game in History.** It opens History scrolled to the game (the `game` route param); there is no detail view.

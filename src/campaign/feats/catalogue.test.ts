@@ -5,6 +5,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { ACHIEVEMENTS } from "../achievements/catalogue.ts";
 import { FEATS, TIERS } from "./catalogue.ts";
 import type { Check, Condition } from "./conditions.ts";
 import { renderFeat } from "./render.ts";
@@ -28,9 +29,7 @@ describe("the catalogue", () => {
   });
 
   it("gives no feat the name of a printed achievement", () => {
-    // The names of the Ered Mithrin and Dream-chaser booklets' lists, read from their rules text in data/rules until the lists are built from data (a later section reads them from there): "☐ Name: text".
-    const printed = new Set<string>();
-    for (const box of ["emce", "dcce"]) for (const match of readFileSync(path.join(ROOT, "data/rules", `${box}.md`), "utf8").matchAll(/☐ ([^:\n]{3,60}):/g)) printed.add(simple(match[1] ?? ""));
+    const printed = new Set(ACHIEVEMENTS.map((one) => simple(one.name)));
     expect(printed.size).toBeGreaterThan(30);
     expect(FEATS.filter((feat) => printed.has(simple(feat.name))).map((feat) => feat.name)).toEqual([]);
   });
