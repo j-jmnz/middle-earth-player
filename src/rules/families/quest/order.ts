@@ -10,7 +10,8 @@ import { shuffleIds } from "../../core/seed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import { moveCard } from "../../core/zones.ts";
-import { withoutSideB } from "../dreamchaser/faces.ts";
+import { recordSide, withoutSideB } from "../dreamchaser/faces.ts";
+import { effectById } from "../../windows/listen.ts";
 import { headingIs } from "../sea/heading.ts";
 
 /** The quest advances in the order of its quest deck: some stage of it names LookAtStages, or is a stage of a quest deck whose cards flip at the quest phase (FlipAtQuestPhase, Mount Gundabad). */
@@ -29,13 +30,27 @@ export function deckStage(state: Pick<ScenarioState, "stages">, code: string): b
 }
 
 /**
- * The records of the current quest card that work now. While it shows side A, only the text printed on side A works: the first stage during Setup, until
- * the flip (rr.setup, step 7), and a stage 2 of Mount Gundabad's quest deck from its reveal until the beginning of the quest phase
- * (emce.gundabad-quest-deck). Any other card keeps its records: a stage that shows side B keeps its side A text beside its side B. Every reader of the
- * current stage's records goes through here.
+ * The records of the current quest card that work now. A quest card shows side A until its side A text is done, then side B (ltp.quest-advancement: "players
+ * follow the instructions presented on the stage A side of the card, and then flip the card to the stage B side"; rr.setup, step 7). So only the text printed
+ * on side A works while the card shows side A, and while a Setup or When Revealed line printed on side A (or on both sides) is still resolving in a frame of the
+ * card: the first stage during Setup, a stage as the quest advances to it, and a stage 2 of Mount Gundabad's quest deck from its reveal until the beginning of
+ * the quest phase (emce.gundabad-quest-deck). Any other card keeps its records: a stage that shows side B keeps its side A text beside its side B. Every reader
+ * of the current stage's records goes through here.
  */
-export function unflippedStage(instance: Pick<CardInstance, "zone" | "face">, records: readonly Effect[]): readonly Effect[] {
-  return instance.zone === "questStage" && instance.face === "A" ? withoutSideB(records) : records;
+export function unflippedStage(state: Pick<ScenarioState, "stack">, ctx: { effects: readonly Effect[] }, instance: Pick<CardInstance, "id" | "zone" | "face">, records: readonly Effect[]): readonly Effect[] {
+  if (instance.zone !== "questStage") return records;
+  const sideA = withoutSideB(records);
+  if (sideA === records) return records;
+  return instance.face === "A" || revealingSideA(state, ctx, instance.id) ? sideA : records;
+}
+
+// Whether a frame of the stage that resolves a Setup or When Revealed line printed on side A (or on both sides) is still on the stack.
+function revealingSideA(state: Pick<ScenarioState, "stack">, ctx: { effects: readonly Effect[] }, id: string): boolean {
+  return state.stack.some((frame) => {
+    if (frame.cardId !== id || (frame.frame !== "whenRevealed" && frame.frame !== "setup") || frame.data.kind !== "effect") return false;
+    const effect = effectById(ctx, frame.data.effectId);
+    return effect == null || recordSide(effect) !== "B";
+  });
 }
 
 /** The side a stage shows as the quest arrives at it: side A for a stage of a quest deck that flips at the quest phase, else side B. */

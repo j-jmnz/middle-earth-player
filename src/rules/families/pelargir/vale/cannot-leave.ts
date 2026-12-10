@@ -88,7 +88,7 @@ export function keptInPlay(state: ScenarioState, id: string): boolean {
 function keptName(state: ScenarioState, ctx: ReduceContext): string | null {
   const stage = state.questStage ? state.cards[state.questStage] : undefined;
   if (!stage) return null;
-  for (const effect of unflippedStage(stage, effectsOf(ctx, stage.code))) {
+  for (const effect of unflippedStage(state, ctx, stage, effectsOf(ctx, stage.code))) {
     for (const instruction of effect.instructions) {
       if (instruction.verb === "ModifyStat" && instruction.stat === "cannotLeavePlay" && instruction.holders?.names?.[0] != null) return instruction.holders.names[0];
     }

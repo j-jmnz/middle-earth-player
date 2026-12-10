@@ -121,22 +121,42 @@ describe("unflippedStage (rr.setup, step 7; emce.gundabad-quest-deck)", () => {
   const bar: Effect = { id: "qs:constant:1", cardCode: "qs", lines: ["qs:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotGainResources", amount: 1, until: "whileSourceInPlay", target: "table" }] };
   const both: Effect = { id: "qs:forced:1", cardCode: "qs", lines: ["qs:A:2", "qs:B:2"], timing: "forced", trigger: "endOfRound", instructions: [{ verb: "ShuffleEncounterDeck" }] };
   const records = [setup, bar, both];
+  const CTX = { effects: records };
+  const NO_FRAMES = { stack: [] as ScenarioState["stack"] };
+  const card = (zone: "questStage" | "questDeck" | "staging", face: "A" | "B") => ({ id: "s1", zone, face });
+  // A frame of the stage that resolves the record `effectId`.
+  const frameOf = (effectId: string, frame: "setup" | "whenRevealed" = "whenRevealed"): ScenarioState["stack"][number] => ({ id: `f-${effectId}`, frame, cardId: "s1", seat: 0, peril: false, step: 0, data: { kind: "effect", effectId, actor: 0, queue: [], returned: 0, canceled: false, cancel: null, blockCancel: null, uncancelable: false, wait: null } });
+  const whenRevealedA: Effect = { id: "qs:whenRevealed:1", cardCode: "qs", lines: ["qs:A:3"], timing: "whenRevealed", instructions: [{ verb: "ShuffleEncounterDeck" }] };
+  const whenRevealedB: Effect = { id: "qs:whenRevealed:2", cardCode: "qs", lines: ["qs:B:3"], timing: "whenRevealed", instructions: [{ verb: "ShuffleEncounterDeck" }] };
 
   it("a quest stage that shows side A has only the records of side A and of both sides, and the same list each time", () => {
-    const shown = unflippedStage({ zone: "questStage", face: "A" }, records);
+    const shown = unflippedStage(NO_FRAMES, CTX, card("questStage", "A"), records);
     expect(shown).toEqual([setup, both]);
-    expect(unflippedStage({ zone: "questStage", face: "A" }, records)).toBe(shown);
+    expect(unflippedStage(NO_FRAMES, CTX, card("questStage", "A"), records)).toBe(shown);
   });
 
   it("a stage that shows side B keeps its side A records, and a card outside the quest stage zone keeps every record", () => {
-    expect(unflippedStage({ zone: "questStage", face: "B" }, records)).toBe(records);
-    expect(unflippedStage({ zone: "questDeck", face: "A" }, records)).toBe(records);
-    expect(unflippedStage({ zone: "staging", face: "A" }, records)).toBe(records);
+    expect(unflippedStage(NO_FRAMES, CTX, card("questStage", "B"), records)).toBe(records);
+    expect(unflippedStage(NO_FRAMES, CTX, card("questDeck", "A"), records)).toBe(records);
+    expect(unflippedStage(NO_FRAMES, CTX, card("staging", "A"), records)).toBe(records);
+  });
+
+  it("a stage that shows side B has only its side A records while a Setup or When Revealed frame printed on side A is on the stack, and all of them once only side B frames are", () => {
+    const all = [...records, whenRevealedA, whenRevealedB];
+    const reading = { effects: all };
+    const stage = card("questStage", "B");
+    expect(unflippedStage({ stack: [frameOf("qs:whenRevealed:1")] }, reading, stage, all)).toEqual([setup, both, whenRevealedA]);
+    expect(unflippedStage({ stack: [frameOf("qs:whenRevealed:1")] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [frameOf("qs:setup:1", "setup")] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [frameOf("qs:whenRevealed:2")] }, reading, stage, all)).toBe(all);
+    expect(unflippedStage({ stack: [] }, reading, stage, all)).toBe(all);
+    // A frame of another card does not count.
+    expect(unflippedStage({ stack: [{ ...frameOf("qs:whenRevealed:1"), cardId: "other" }] }, reading, stage, all)).toBe(all);
   });
 
   it("a stage with no side B record keeps its own list", () => {
     const sideA = [setup, both];
-    expect(unflippedStage({ zone: "questStage", face: "A" }, sideA)).toBe(sideA);
+    expect(unflippedStage(NO_FRAMES, CTX, card("questStage", "A"), sideA)).toBe(sideA);
   });
 
   it("the constant of side B is no modifier while the current stage shows side A, and is one once it is flipped", () => {

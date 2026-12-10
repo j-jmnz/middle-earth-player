@@ -28,7 +28,7 @@ import { freeOfEncounters } from "./free.ts";
 export function claimUnattached(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (state.stack.length > 0 || state.lost || state.failure || state.stageCleared || state.staging.length === 0 || !gameReads(state, ctx, '"ClaimUnattached"')) return state;
   const stage = state.questStage ? state.cards[state.questStage] : undefined;
-  const record = stage ? unflippedStage(stage, effectsOf(ctx, stage.code)).find((effect) => effect.timing === "constant" && effect.instructions.some((instruction) => instruction.verb === "ClaimUnattached")) : undefined;
+  const record = stage ? unflippedStage(state, ctx, stage, effectsOf(ctx, stage.code)).find((effect) => effect.timing === "constant" && effect.instructions.some((instruction) => instruction.verb === "ClaimUnattached")) : undefined;
   const verb = record?.instructions.find((instruction): instruction is Extract<Instruction, { verb: "ClaimUnattached" }> => instruction.verb === "ClaimUnattached");
   if (!record || !verb || state.seats[state.firstPlayer]?.eliminated) return state;
   const id = state.staging.find((candidate) => printedOf(ctx.cards, state.cards[candidate]?.code ?? "").type === "objective" && state.cards[candidate]?.claimed !== true && hasTrait(state, candidate, verb.trait, ctx) && freeOfEncounters(state, candidate));

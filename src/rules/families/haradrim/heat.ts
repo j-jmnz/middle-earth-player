@@ -29,7 +29,7 @@ export function withTemperature(state: ScenarioState, value: number): ScenarioSt
 function stageLoss(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState | null {
   const stage = state.questStage ? state.cards[state.questStage] : undefined;
   if (!stage || state.lost) return null;
-  for (const effect of unflippedStage(stage, effectsOf(ctx, stage.code))) {
+  for (const effect of unflippedStage(state, ctx, stage, effectsOf(ctx, stage.code))) {
     if (effect.timing !== "forced" || effect.trigger !== "temperatureChanged") continue;
     const scope = { actor: focus.seat, sourceId: stage.id, returned: 0 };
     for (const instruction of effect.instructions) {
