@@ -57,7 +57,7 @@ export function passes(run: RunRecord, check: Check, hero: HeroReader): boolean 
     case "difficulty":
       return setup != null && setup.difficulty === check.is;
     case "notPrebuilt":
-      return setup != null && setup.seats.some((seat) => !seat.prebuilt);
+      return setup != null && setup.seats.some((seat) => seat.prebuilt === false);
     case "firstOfCampaign":
       return FIRSTS.has(run.scenarioId);
     case "rounds":

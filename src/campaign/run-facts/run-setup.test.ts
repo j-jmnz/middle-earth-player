@@ -55,6 +55,9 @@ describe("setupOf", () => {
 
 describe("readRunSetup", () => {
   it("reads what it wrote and nothing else", () => {
+    const unknown = setupOf({ difficulty: "Easy", seats: [{ deckId: "d", heroes: ["1"], deck: [] }], known: null });
+    // With no list of known decks, no seat is said to be changed or unchanged.
+    expect(unknown.seats[0]?.prebuilt).toBeNull();
     const setup = setupOf({ difficulty: "Easy", seats: [{ deckId: "d", heroes: ["1"], deck: [] }], known: [] });
     expect(readRunSetup(JSON.parse(JSON.stringify(setup)))).toEqual(setup);
     expect(readRunSetup(null)).toBeNull();
