@@ -31,7 +31,7 @@ export function FeatRow({ cell, progress, onPress }: { cell: FamilyCell; progres
     >
       <FeatPicture id={feat.id} tier={feat.tier} size={52} locked={!earned} />
       <View className="min-w-0 flex-1" style={{ gap: 4 * s }}>
-        <View className="flex-row flex-wrap items-baseline justify-between" style={{ columnGap: 8 * s }}>
+        <View className="flex-row flex-wrap items-start justify-between" style={{ columnGap: 8 * s }}>
           <Text className={`min-w-0 shrink font-display text-heading ${earned ? "text-bone" : "text-muted"}`}>{feat.name}</Text>
           <Text testID={`feat-row-line-${feat.id}`} className={`text-label ${earned ? "text-muted" : "text-faint"}`}>
             {badgeLine(earnedAt)}
