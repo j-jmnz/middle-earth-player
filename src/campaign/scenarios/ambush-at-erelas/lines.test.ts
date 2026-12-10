@@ -130,19 +130,11 @@ describe("Cards that hold a loot pile or an Item", () => {
 });
 
 describe("300087:B:1 an enemy checks at the event, not when a queued Forced effect resolves", () => {
-  // The Ringleader (engagement cost 0) enters the staging area during side A's When Revealed: the stage's Forced effect is not in force then, so it makes no check and stays in the staging area. The same table with
-  // the record's `not revealing` condition removed shows the check is the one that keeps it there.
-  const without = (effects: readonly Effect[]): readonly Effect[] => effects.map((effect) => (effect.id === "300087:forced:1" ? ({ ...effect, condition: undefined } as Effect) : effect));
-  const flip = (effects: readonly Effect[]) => {
-    const made = table({ stage: STAGE_2, setAside: [RINGLEADER], deck: ["f3"] }, effects);
-    const done = resolveRecords(made.state, made.ctx, "300087", "whenRevealed", idOf(made.state, STAGE_2));
-    return done.state.cards[idOf(done.state, RINGLEADER)]?.zone;
-  };
+  // The Ringleader (engagement cost 0) enters the staging area during side A's When Revealed: side B's Forced effect is not in force until the flip (`ltp.quest-advancement`), so it makes no check and stays in the staging area.
   it("300087:B:1 the Ringleader stays in the staging area when it is added by the stage's own When Revealed", () => {
-    expect(flip(EFFECTS)).toBe("staging");
-  });
-  it("300087:B:1 the same flip with the check removed engages the Ringleader, so the check is what keeps it in the staging area", () => {
-    expect(flip(without(EFFECTS))).toBe("engaged");
+    const made = table({ stage: STAGE_2, setAside: [RINGLEADER], deck: ["f3"] }, EFFECTS);
+    const done = resolveRecords(made.state, made.ctx, "300087", "whenRevealed", idOf(made.state, STAGE_2));
+    expect(done.state.cards[idOf(done.state, RINGLEADER)]?.zone).toBe("staging");
   });
   it("300087:B:1 an enemy added to the staging area after the flip, with the record removed, stays there", () => {
     const made = table({ stage: STAGE_2, staging: [THIEF] }, withoutLine(EFFECTS, "300087:B:1"));

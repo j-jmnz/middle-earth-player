@@ -87,14 +87,17 @@ export type EffectSpec = {
 
 // A frame that can stop for a player. Its instructions wait in data, so settle resumes it.
 export function pushEffectFrame(state: ScenarioState, spec: EffectSpec, steps: EngineStep[]): ScenarioState {
+  const queue = spec.instructions.map((instruction, at): QueueItem => {
+    const cause = spec.causes?.[at] ?? spec.cause;
+    return { instruction, seat: spec.actor, chosen: null, ...(cause ? { cause } : {}) };
+  });
+  const stage = (spec.frame === "whenRevealed" || spec.frame === "setup") && spec.sourceId != null && state.cards[spec.sourceId]?.zone === "questStage";
+  const bothSides = stage && queue.some((item) => causeSide(item) === "A") && queue.some((item) => causeSide(item) === "B");
   const data: EffectData = {
     kind: "effect",
     effectId: spec.effectId,
     actor: spec.actor,
-    queue: spec.instructions.map((instruction, at): QueueItem => {
-      const cause = spec.causes?.[at] ?? spec.cause;
-      return { instruction, seat: spec.actor, chosen: null, ...(cause ? { cause } : {}) };
-    }),
+    queue,
     returned: 0,
     canceled: false,
     cancel: spec.cancel,
@@ -121,6 +124,7 @@ export function pushEffectFrame(state: ScenarioState, spec: EffectSpec, steps: E
     ...(spec.hold ? { hold: spec.hold } : {}),
     ...(spec.holdsEvents ? { holdsEvents: true as const } : {}),
     ...(spec.orderEvent ? { orderEvent: spec.orderEvent } : {}),
+    ...(bothSides ? { sideA: true } : {}),
   };
   return pushFrame(state, { frame: spec.frame, cardId: spec.sourceId, seat: spec.actor, peril: spec.peril, data }, steps);
 }
@@ -187,7 +191,9 @@ export function effectStep(state: ScenarioState, frame: Frame, ctx: ReduceContex
   }
   const [item, ...rest] = data.queue;
   if (data.canceled || !item) return reopen(releaseLooks(finishEvent(popFrame(state, steps), frame, data), data), data);
-  const advanced = patchTop(state, { data: { ...data, queue: rest } });
+  // The first side B instruction of a quest card's frame starts: the card shows side B from now on.
+  const flipped = data.sideA === true && causeSide(item) === "B" ? { sideA: false } : {};
+  const advanced = patchTop(state, { data: { ...data, queue: rest, ...flipped } });
   return finishWhenDone(runItem(advanced, item, frame, data.returned, ctx, steps), frame.id);
 }
 
@@ -439,4 +445,9 @@ function arrangeTop(state: ScenarioState, item: QueueItem): ScenarioState {
   const next = topFrame(arranged)?.data;
   if (next?.kind !== "effect") return arranged;
   return patchTop(arranged, { data: { ...next, queue: [{ ...item, chosen: null, offset: offset + 1 }, ...next.queue] } });
+}
+
+// The side of the printed line a queued instruction implements ("<code>:<side>:<n>"), or null when it names no line.
+function causeSide(item: QueueItem): string | null {
+  return item.cause && "line" in item.cause ? (item.cause.line.split(":")[1] ?? null) : null;
 }

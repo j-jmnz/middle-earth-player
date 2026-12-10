@@ -113,6 +113,9 @@ export type EffectData = {
   options?: readonly string[];
   // The seat the event that offered this Response happened to.
   eventSeat?: number | null;
+  // A Setup or When Revealed frame of a quest card that holds lines of both sides: true until its first side B instruction starts, so the card shows side A
+  // while its side A lines resolve (`unflippedStage`, families/quest/order.ts). Absent on any other frame.
+  sideA?: boolean;
   // The X an event was played for (Stand and Fight), or the cost of the card an effect discarded (Flame of Anor).
   x?: number;
   // A tallied part of the effect (AttackFromStaging `tallyDestroyed`) did not resolve in full (an attack was not made): its X stays 0 and what reads it does nothing (rr.then).

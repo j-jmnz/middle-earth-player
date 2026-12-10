@@ -44,10 +44,16 @@ export function unflippedStage(state: Pick<ScenarioState, "stack">, ctx: { effec
   return instance.face === "A" || revealingSideA(state, ctx, instance.id) ? sideA : records;
 }
 
-// Whether a frame of the stage that resolves a Setup or When Revealed line printed on side A (or on both sides) is still on the stack.
+// Whether a frame of the stage that resolves a Setup or When Revealed line printed on side A (or on both sides) is still on the stack. A frame that holds
+// lines of both sides shows side A until its first side B instruction starts (`sideA`). A frame whose instructions are all done, with a Forced effect or a
+// Response its last one triggered resolving above it, has finished its side A text: the card is flipped, and that effect sees side B (Thaurdir's "After
+// Thaurdir is flipped" attack, 10128:A:4, once Midwinter's Crux's When Revealed has flipped him, 10126:A:1).
 function revealingSideA(state: Pick<ScenarioState, "stack">, ctx: { effects: readonly Effect[] }, id: string): boolean {
-  return state.stack.some((frame) => {
+  return state.stack.some((frame, at) => {
     if (frame.cardId !== id || (frame.frame !== "whenRevealed" && frame.frame !== "setup") || frame.data.kind !== "effect") return false;
+    const above = state.stack[at + 1];
+    if (frame.data.queue.length === 0 && frame.data.wait == null && (above?.frame === "forced" || above?.frame === "response")) return false;
+    if (frame.data.sideA !== undefined) return frame.data.sideA;
     const effect = effectById(ctx, frame.data.effectId);
     return effect == null || recordSide(effect) !== "B";
   });

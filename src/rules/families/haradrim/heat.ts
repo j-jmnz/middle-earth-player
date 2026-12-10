@@ -40,6 +40,12 @@ function stageLoss(state: ScenarioState, focus: Focus, ctx: ReduceContext): Scen
   return null;
 }
 
+/** The settle sweep: a stage whose own When Revealed took the temperature to 60 or higher loses the game once it is flipped, because its B text then holds (`ltp.quest-advancement`); during the A steps the loss is hidden (`unflippedStage`). */
+export function stageLossSweep(state: ScenarioState, ctx: ReduceContext): ScenarioState {
+  if (state.lost || temperatureOf(state) === null) return state;
+  return stageLoss(state, { seat: state.firstPlayer, sourceId: null }, ctx) ?? state;
+}
+
 /** SetTemperature, RaiseTemperature and LowerTemperature; null for any other verb. */
 export function runHeat(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext): ScenarioState | null {
   switch (instruction.verb) {

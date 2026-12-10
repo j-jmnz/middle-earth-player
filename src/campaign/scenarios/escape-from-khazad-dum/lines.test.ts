@@ -60,11 +60,11 @@ describe("the stage 2 and 3 cards' own flags", () => {
     expect(withProgress(3)).toEqual({ cap: 3, none: false });
   });
 
-  it("51308:A:1 with two players Durin's Bane engages the first player before the 3A steps, which still find it: it cannot take damage and attacks at once", () => {
+  it("51308:A:1 with two players Durin's Bane, staged by the 3A steps, cannot take damage and attacks at once; it engages the first player once the stage is flipped", () => {
     const made = table({ stage: "51308", seats: 2, setAside: ["51311"], deck: ["f0", "f0"], phase: "Quest" });
     const run = resolveRecords(made.state, made.ctx, "51308", "whenRevealed", idOf(made.state, "51308"));
     const bane = idOf(made.state, "51311");
-    expect(run.state.cards[bane]).toMatchObject({ zone: "engaged", controller: 0 });
+    expect(run.state.cards[bane]).toMatchObject({ zone: "staging", controller: null });
     expect(flagged(run.state, bane, "cannotTakeDamage")).toBe(true);
     expect(run.state.pendingAttack ? run.state.cards[run.state.pendingAttack.enemyId]?.code : null).toBe("51311");
   });
