@@ -35,6 +35,11 @@ describe("worldHash", () => {
     expect(worldHash(reversed, HEROES)).toBe(worldHash(base, HEROES));
   });
 
+  it("holds the packs each loaded card is printed in, which a replay does not read, so they are not part of the hash", () => {
+    expect(base.packs?.get("141001")?.length).toBeGreaterThan(0);
+    expect(worldHash({ ...base, packs: undefined }, HEROES)).toBe(worldHash(base, HEROES));
+  });
+
   it("does not move for a card, a scenario or a record the game does not read", () => {
     sqlite.exec("CREATE TEMP TABLE spare AS SELECT * FROM cards WHERE code = '141001'; UPDATE spare SET code = '999991'; INSERT INTO cards SELECT * FROM spare; DROP TABLE spare;");
     expect(worldHash(world(), HEROES)).toBe(worldHash(base, HEROES));

@@ -70,6 +70,32 @@ The Dream-chaser campaign is nine scenarios played in order: The Grey Havens (Vo
 - **Nightmare data (Flight of the Stormcaller, The Thing in the Depths, Temple of the Deceived; decks 9049 to 9051).** Each scenario file has a `nightmare` block (`scripts/data/nightmare-defs.ts`). The setup cards' removals reach two decks the Setup builds: `corsairDeck` (Southron Sailor, Serpent's Blade) and `islandMap` (Jungle Path, Cursed Temple), both in `NIGHTMARE_PILES`. The Thing in the Depths cards 905006 to 905008 bear The Thing in the Depths icon and go to `encounterDeck2`, the set the Setup sets aside; 905002 to 905005 bear the Stormcaller and Corsair Raiders icons and go to the encounter deck. Temple of the Deceived's 905102 to 905104 are the six new Edge of the Temple locations the setup card's map placement uses (905101:A:2), so they are `islandMap` cards. The deck's ledger entries record the Sailing success symbols (`sailingSuccess`) like the box's.
 - **Open (Temple of the Deceived).** "Up to 3 locations away" (Winding Caverns) is read as 3 orthogonal steps over any cards of the grid, the rule text and the card saying no more. The first player chooses the player Recurring Nightmare is shuffled into and the player it goes to at the Resolution.
 
+## Printed achievements
+
+The booklet's Achievement List (`dcce.achievement-list`, `dcce.achievements-campaign-only`, MEC111 p.28): 14 lines and 16 Campaign-only lines, cut into `data/rules/achievements.json` with the printed names and texts (the PDF text loses the hyphen where a line breaks on one, so "ship-objective" and "Dream-chaser" are put back, `scripts/data/rules/achievements.ts`, `REPAIRS`). The readings are `src/campaign/achievements/readings.ts`; a line it cannot decide is ticked by hand, with its reason there. Web searches of 2026-12-10 for the achievements' names found no official or community ruling on any reading below (result pages: https://www.fantasyflightgames.com/en/news/2023/3/2/a-high-seas-adventure/), so a `recommended` one stands on the printed text alone.
+
+Sources read: https://www.fantasyflightgames.com/en/news/2023/3/2/a-high-seas-adventure/.
+
+- **Seek and Destroy** (`literal`). The Stormcaller destroyed in round 4 or earlier of Flight of the Stormcaller, in a game won or lost.
+- **It's Sabotage** (`literal`). The City of Corsairs won after the Stormcaller was destroyed in round 1 or 2.
+- **Are You Experienced?** (`span-settled`, `dcce.gaining-xp`). The XP the log records as gained, never the unspent XP; 50 for one player and 65 for two (the app deals one or two decks).
+- **Same Old Song and Dance** (`recommended`). As Loyal to the End (`docs/scenarios/ered-mithrin.md`, Printed achievements). No source settles it.
+- **Seek and Destroy 2** (`literal`). Corsair Warship destroyed six times in all the games of the save, lost ones included.
+- **Lines read from the marks of a game** (`src/campaign/run-facts/marks.ts`, a fold over the states and steps the replay already sees, so no engine step or golden moves). A game written before the marks has none and cannot show these lines.
+  - **Double Dare** (`recommended`). The Fate of Númenor won with 7 or more locations that print Uncharted (the double-sided locations) in the victory display at the end. Alternative: the victory display at the moment of winning, the same table. No source settles it.
+  - **Only You Can Prevent Ship Fires** (`literal`). Raid on the Grey Havens won with no card underneath The Havens Burn at the end.
+  - **Pop a Wheelie** (`literal`). The Thing in the Depths won in a game in which Helm of the Stormcaller was an active location in round 1.
+  - **Under the Boardwalk** (`literal`). Six or more engagements of one player marked as made by the Boarding keyword in one round.
+  - **Pirates** (`recommended`). A scenario won in a game in which, at one moment, every card that lay in the Corsair deck or its discard pile at any moment lay in the staging area or engaged. Alternative: the cards the deck holds at setup only. No source settles it.
+  - **Boaty McBoatface** (`recommended`). Scenario 1, 4 or 8 (Voyage Across Belegaer, Flight of the Stormcaller, A Storm on Cobas Haven) won with no damage on every ship-objective in play at the end. A ship destroyed during the game is not in play and counts for nothing. No source settles it.
+  - **Bless Me** (`literal`). Círdan's Blessing attached to Círdan the Shipwright at one moment.
+  - **Nightmare on Temple Street** (`literal`). Recurring Nightmare destroyed four or more times in one game, won or lost.
+  - **Zombie Hunter** (`recommended`). A scenario won in a game in which a campaign card held 4 or more resources at some moment. Alternative: the card of the scenario's own campaign part; the data gives each part one. No source settles it.
+  - **Message in a Bottle** (`recommended`). All four Send for Help cards revealed in one game and none of them canceled. No source settles it.
+  - **Unleash the Kraken** (`literal`). Sea Serpent in the victory display at the end, a game won or lost.
+  - **Booty-licious** (`literal`). Captain Sahír as an Objective Ally holding 12 or more resources at some moment of one game.
+- **Sweet Dreams** (`recommended`). All nine scenarios won, each with the Expert side of the Hard/Expert Mode card (`dcce.hard-expert`). Alternative: only the last scenario with Expert. No source settles it.
+
 ## Umbar Raider
 
 - **Umbar Raider** (11064:A:2). Its Forced effect moves 1 resource from one of the engaged player's heroes only when a hero has one; with none it places nothing on the Raider.

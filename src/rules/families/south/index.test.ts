@@ -14,6 +14,7 @@ import { settle } from "../../engine/machine.ts";
 import { attackNowFromStaging } from "./watcher.ts";
 import { reduce } from "../../engine/reduce.ts";
 import { flagged, type ScenarioState } from "../../core/state.ts";
+import { stagingThreatSources } from "../../quest/quest.ts";
 import { DOORS, loadSouthWorld, REDHORN_PASS, southTable, WATCHER, type SouthLayout, type SouthWorld } from "../../../../test/scenarios/the-ring-goes-south/scene.ts";
 import { codesOf } from "../../../../test/scenarios/a-shadow-of-the-past/scene.ts";
 import { first, send } from "../../../../test/harness/scene-kit.ts";
@@ -197,14 +198,16 @@ describe("the Ring-bearer facedown under the Watcher in the Water (mec109.stage-
 });
 
 describe("an enemy engaged with each player while it stays in the staging area (142024:A:2)", () => {
-  it("holds its flags, adds no Threat, and attacks each player once in the combat phase", () => {
+  it("holds its flags, adds its Threat to the staging area, and attacks each player once in the combat phase", () => {
     const { state, ctx } = make({ stage: "142023", seats: 2, captive: true, active: DOORS, phase: "Combat" });
     const watcher = first(state, WATCHER);
-    for (const flag of ["engagedWithAll", "cannotBeEngaged", "noThreatContribution", "attackableByAny"] as const) expect(flagged(state, watcher, flag), flag).toBe(true);
+    for (const flag of ["engagedWithAll", "cannotBeEngaged", "attackableByAny"] as const) expect(flagged(state, watcher, flag), flag).toBe(true);
+    // It stays in the staging area, so its printed 5 Threat counts there (rr.staging-area; dwd.durins-bane: "allowing it to both add its threat to the staging area and attack").
+    expect(flagged(state, watcher, "noThreatContribution")).toBe(false);
+    expect(stagingThreatSources(state, ctx.cards).sources).toContainEqual({ id: watcher, threat: 5, from: "staging" });
     expect(nextEnemyGroup(state)).toEqual({ seat: 0, enemies: [watcher] });
     expect(nextEnemyGroup({ ...state, resolvedAttacks: [`${watcher}@0`] })).toEqual({ seat: 1, enemies: [watcher] });
     expect(nextEnemyGroup({ ...state, resolvedAttacks: [`${watcher}@0`, `${watcher}@1`] })).toBeNull();
-    void ctx;
   });
 });
 

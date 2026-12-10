@@ -26,6 +26,15 @@ describe("the categories", () => {
     expect(homeOf("casualDecks")).toBe("playing");
   });
 
+  it("put the two feats settings last in Gameplay, and find them by feat, achievement and badge", () => {
+    const playing = CATEGORIES.find((each) => each.id === "playing")?.rows ?? [];
+    expect(playing.slice(-2)).toEqual(["feats", "featsProgress"]);
+    expect(DEFAULT_SETTINGS.feats).toBe("on");
+    expect(DEFAULT_SETTINGS.featsProgress).toBe(false);
+    for (const word of ["feats", "achievement", "badge"]) expect(ids(word)).toContain("setting:feats");
+    expect(ids("badge")).toContain("setting:featsProgress");
+  });
+
   it("show Storage after Saves, only where the app downloads its files", () => {
     expect(categoriesFor(PHONE).map((each) => each.id)).not.toContain("storage");
     expect(categoriesFor(COMPUTER).map((each) => each.id)).not.toContain("storage");

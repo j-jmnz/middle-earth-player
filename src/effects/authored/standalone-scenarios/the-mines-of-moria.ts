@@ -55,7 +55,7 @@ const exhaustOne: Instruction[] = [{ verb: "Pick", pick: READY_CHARACTER }, { ve
 const discardRandom = (): Instruction => EACH_PLAYER([{ verb: "DiscardRandomFromHand" }]);
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
-  // 51201 To the West-door (stage 1). Setup: each hero gains 1 resource (The Watcher lies in the staging area from the deal). Side B: while this stage holds 5 progress The Watcher is considered engaged with each player (it attacks each in turn order with a shadow card for each attack, any character may attack it, it adds no Threat there: rr.engaged, reading 7);
+  // 51201 To the West-door (stage 1). Setup: each hero gains 1 resource (The Watcher lies in the staging area from the deal). Side B: while this stage holds 5 progress The Watcher is considered engaged with each player (it attacks each in turn order with a shadow card for each attack, any character may attack it, it still adds its Threat there: reading 7, docs/brief.md, Considered to be engaged);
   // it cannot leave the staging area but by its defeat; when it is defeated the one two-sided card turns over and Chamber of Mazarbul enters the staging area (reading 7); the stage cannot be defeated while The Watcher is in play.
   { id: "51201:setup:1", cardCode: STAGE_1, lines: ["51201:A:1"], timing: "setup", instructions: [
       { verb: "BuildQuickDeck", sets: SETS, keep: 7 },

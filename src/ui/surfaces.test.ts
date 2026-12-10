@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { floatingSurface, FLOATING_ALPHA, noticeSurface, PRESSED_FILTER, segmentSurface, glassSurface, slateSurface, textSurface, chipSurface } from "./surfaces.ts";
+import { floatingSurface, FLOATING_ALPHA, noticeSurface, PRESSED_FILTER, segmentSurface, glassSurface, slateSurface, textSurface, chipSurface, featSeatSurface, FEAT_SEAT_DARK } from "./surfaces.ts";
 import { tableTokens, tableTokensByTheme } from "./tokens.ts";
 
 const lightTableTokens = tableTokensByTheme.light;
@@ -40,6 +40,15 @@ describe("a pressed button darkens", () => {
       }
       expect(textSurface(false, t).backgroundColor).toBe("transparent");
       expect(textSurface(true, t).backgroundColor).not.toBe("transparent");
+    }
+  });
+});
+
+describe("the seat under a feat's picture", () => {
+  it("is the same flat fill on both themes: parchment under a dark picture, the dark seat under a pale one", () => {
+    for (const t of [tableTokens, lightTableTokens]) {
+      expect(featSeatSurface(true, t)).toEqual({ backgroundColor: "#D2C4A6" });
+      expect(featSeatSurface(false, t)).toEqual({ backgroundColor: FEAT_SEAT_DARK });
     }
   });
 });

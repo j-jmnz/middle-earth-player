@@ -86,6 +86,7 @@
     "assets": "node scripts/cli.ts assets",
     "data": "node scripts/cli.ts data",
     "effects": "node scripts/cli.ts effects",
+    "feats": "node scripts/cli.ts feats",
     "scenario": "node scripts/cli.ts scenario",
     "doc": "node scripts/cli.ts doc",
     "game": "node scripts/cli.ts game",

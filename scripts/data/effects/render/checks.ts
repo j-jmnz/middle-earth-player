@@ -14,6 +14,7 @@ const BAR = /cannot be cancell?ed/i;
 const SPHERE = "Leadership|Tactics|Spirit|Lore|Baggins|Fellowship";
 const RULES: readonly Rule[] = [
   { tag: "then", entry: "Then", words: /\bthen\b/i, ask: "does everything after \"then\" wait for the part before it, and do nothing when that found nothing?" },
+  { tag: "considered-engaged", entry: "Considered to be engaged", words: /considered to be engaged/i, ask: "does the enemy still add its Threat to the staging area (no noThreatContribution unless the line says so)?" },
   { tag: "in-play", entry: "In play", words: /\bin play\b/i, ask: "does \"in play\" reach the staging area as well as the engaged cards?" },
   { tag: "limit", entry: "A limit on the card", words: LIMIT_OR_DURATION, ask: "does the limit or duration keep the printed scope (card, hero, phase, round) and end when the line does?" },
   { tag: "you-control", entry: "Whose card", words: /\byou control\b|\bplayer attachment\b/i, ask: "does it leave out cards another player or the encounter deck controls?" },

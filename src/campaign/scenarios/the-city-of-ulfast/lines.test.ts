@@ -55,13 +55,13 @@ describe("22037:A:3 City Guard is considered engaged with each player whose thre
     expect(where(done.state, GUARD)).toBe("staging");
   });
 
-  lineSpec("22037:A:3", "engaged with one player only it stays in the staging area and adds its Threat; engaged with each player it adds none", (effects) => {
+  lineSpec("22037:A:3", "engaged with one player or with each, it stays in the staging area and adds its Threat (docs/brief.md, Considered to be engaged)", (effects) => {
     const made = table({ threat: [50, 30] }, effects);
     const one = opened(made).state;
     expect(stagingThreat(one, made.ctx.cards)).toBe(1);
     const each = syncConstants(seatThreat(one, 1, 50), made.ctx);
     expect(engagedWith(each)).toEqual([0, 1]);
-    expect(stagingThreat(each, made.ctx.cards)).toBe(0);
+    expect(stagingThreat(each, made.ctx.cards)).toBe(1);
   });
 });
 

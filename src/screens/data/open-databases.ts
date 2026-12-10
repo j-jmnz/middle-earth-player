@@ -7,6 +7,7 @@ import migrations from "../../../drizzle/migrations";
 import { writeAppliedCatalogVersion } from "./applied-catalog-version";
 import { boxOf } from "./campaign-data";
 import { catalogAssetModule } from "./catalog-asset";
+import { awardAtLaunch } from "./feat-store";
 import { backfillRunTable } from "./run-store";
 import { meta } from "./user-schema";
 
@@ -76,8 +77,8 @@ async function openDatabasesOnce(): Promise<AppDatabases> {
     }, CATALOG_VERSION);
   }
 
-  return {
-    catalog: drizzle(catalogSqlite),
-    user,
-  };
+  const catalog = drizzle(catalogSqlite);
+  // The first launch with feats judges the runs and logs already on the device (feat-store.ts).
+  awardAtLaunch(user, catalog);
+  return { catalog, user };
 }

@@ -123,7 +123,6 @@ Scenario piles that place cards with no record (staging: 147012 Misleading Path;
     - each enemy (any player controls) or in the staging area, named "Old Man Willow": stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
     - each enemy (any player controls) or in the staging area, named "Old Man Willow": stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
     - each enemy (any player controls) or in the staging area, named "Old Man Willow": stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
-    - each enemy (any player controls) or in the staging area, named "Old Man Willow": stat noThreatContribution 1, while this card is in play
     - each enemy (any player controls) or in the staging area, named "Old Man Willow": stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
 
 147006:B:2 (back): If the players defeat this stage, they win the game.
@@ -355,4 +354,4 @@ Scenario piles that place cards with no record (staging: 147012 Misleading Path;
       - discard this card (a card discarded out of play counts for the effect's noneDiscarded condition: the part after "then" resolves only if the discard did)
       - then, if not (the running effect has discarded no card (with DiscardEach)) (checked when this step runs, after the steps above; not tied to whether they did anything): shuffle the encounter discard pile into the encounter deck
 
-(rendered pieces: 236 by template, 0 as JSON)
+(rendered pieces: 234 by template, 0 as JSON)

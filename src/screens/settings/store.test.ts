@@ -199,3 +199,15 @@ describe("parseSettings strong outlines and title face", () => {
     expect(restoreDefaults({ ...DEFAULT_SETTINGS, titleFace: "plain", highContrast: "off" })).toMatchObject({ titleFace: "carved", highContrast: "system" });
   });
 });
+
+describe("the feats settings", () => {
+  it("start On with the progress line Off, keep their values through a write and a read, and drop a word they do not know", () => {
+    expect(parseSettings(null)).toMatchObject({ feats: "on", featsProgress: false });
+    expect(parseSettings({ feats: "quiet", featsProgress: true })).toMatchObject({ feats: "quiet", featsProgress: true });
+    expect(parseSettings({ feats: "loud", featsProgress: "yes" })).toMatchObject({ feats: "on", featsProgress: false });
+    const { user } = openUser();
+    bindTableSettings(user, () => undefined, PHONE);
+    tableSettings.getState().update({ feats: "off", featsProgress: true });
+    expect(readTableSettings(user, PHONE)).toMatchObject({ feats: "off", featsProgress: true });
+  });
+});

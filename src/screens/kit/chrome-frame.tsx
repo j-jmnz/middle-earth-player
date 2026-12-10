@@ -107,6 +107,7 @@ export function ScreenScroll({
   scrollRef,
   max,
   align = "center",
+  keepPosition = false,
 }: {
   children: ReactNode;
   top?: number;
@@ -116,6 +117,8 @@ export function ScreenScroll({
   max?: "readable" | "wide";
   // Where a capped column sits: centred (the default), or at the start of a pane the trail should stay at the edge of.
   align?: "center" | "start";
+  // Content added above what the player is reading (the Feats earned group) leaves that in place.
+  keepPosition?: boolean;
 }) {
   const { size, s } = useSizeClass();
   const cap = max ? capWidth(size, max, s) : null;
@@ -128,6 +131,7 @@ export function ScreenScroll({
       contentContainerStyle={{ paddingHorizontal: 8 * s, paddingTop: top * s, paddingBottom: bottom * s, ...(cap == null ? {} : { width: "100%", maxWidth: cap + 16 * s, alignSelf: align === "start" ? "flex-start" : "center" }) }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      {...(keepPosition ? { maintainVisibleContentPosition: { minIndexForVisible: 0 } } : {})}
     >
       {children}
     </ScrollView>
@@ -397,9 +401,9 @@ export function ActionBar({ children, safe = true, testID, align = "auto" }: { c
 
 /**
  * Parchment sheet over the rail or a list, on the table sheets' frame. Repeats the step in an eyebrow. With a `footer` the sheet is capped at
- * `maxHeight`: the header and the children scroll and the footer stays pinned under them, so its buttons are never below the screen (a phone on its side).
+ * `maxHeight`: the header and the children scroll and the footer stays pinned under them, so its buttons are never below the screen (a phone on its side). `lead` is a picture above the step (a feat's). `night` is the dark sheet of a feat on the Dark theme (docs/design-system-feats.md, A feat's sheet): the floating panel's fill and the Dark theme's text colours. `titleHidden` draws the title clear while the enlarged badge covers it and shows the name itself.
  */
-export function PaperSheet({ step, title, children, footer, maxHeight }: { step?: string; title: string; children: ReactNode; footer?: ReactNode; maxHeight?: DimensionValue }) {
+export function PaperSheet({ step, title, titleLabel, children, footer, maxHeight, lead, night = false, titleHidden = false }: { step?: string; title: string; titleLabel?: string; children: ReactNode; footer?: ReactNode; maxHeight?: DimensionValue; lead?: ReactNode; night?: boolean; titleHidden?: boolean }) {
   // A sheet floating centred (SheetModal outside compact) is not pulled down from its top edge, so it has no grabber.
   const floating = useContext(SheetCornersContext) === "all";
   // The title is a header, and a screen reader's focus lands on it when the sheet opens or its title changes (docs/design-system.md, Screen reader).
@@ -407,19 +411,20 @@ export function PaperSheet({ step, title, children, footer, maxHeight }: { step?
   useOpenFocus(titleRef, title);
   const head = (
     <>
-      {floating ? null : <View className="mb-4 h-1 w-10 self-center rounded-control bg-inkLine" />}
+      {floating ? null : <View className={`mb-4 h-1 w-10 self-center rounded-control ${night ? "bg-hairline" : "bg-inkLine"}`} />}
       <View className="items-center">
-        {step ? <Eyebrow tone="inkLabel">{step}</Eyebrow> : null}
-        <Text ref={titleRef} accessibilityRole="header" className={`${step ? "mt-1 " : ""}text-center font-display text-title text-ink`}>
+        {lead ? <View className="mb-3">{lead}</View> : null}
+        {step ? <Eyebrow tone={night ? "moon" : "inkLabel"}>{step}</Eyebrow> : null}
+        <Text ref={titleRef} accessibilityRole="header" {...(titleLabel != null ? { accessibilityLabel: titleLabel } : {})} {...(titleHidden ? { style: { opacity: 0 } } : {})} className={`${step ? "mt-1 " : ""}text-center font-display text-title ${night ? "text-bone" : "text-ink"}`}>
           {title}
         </Text>
       </View>
       <View className="mt-5">{children}</View>
     </>
   );
-  if (footer == null) return <SheetFrame animated={false}>{head}</SheetFrame>;
+  if (footer == null) return <SheetFrame animated={false} night={night}>{head}</SheetFrame>;
   return (
-    <SheetFrame animated={false} {...(maxHeight != null ? { maxHeight } : {})}>
+    <SheetFrame animated={false} night={night} {...(maxHeight != null ? { maxHeight } : {})}>
       <ScrollView style={{ flexShrink: 1 }} showsVerticalScrollIndicator={false}>
         {head}
       </ScrollView>

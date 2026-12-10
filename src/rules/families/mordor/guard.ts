@@ -1,14 +1,13 @@
 // Rules: rr.engaged, rr.cannot, rr.attachment-cards, rr.shadow-effects (data/rules/entries.json); ledger lines 22037:A:3, 22042:A:1, 22045:A:2.
 // City Guard (The City of Ulfast): an enemy in the staging area that is considered engaged with each player whose threat is equal to or higher than its engagement cost, read live. The shared engine calls `engagedByCost` where it reads the
 // seat-rule flags (core/engaged.ts) and `threatLockedByGuard` where a threat reduction is applied (families/quest/threat.ts); both are false in a game with no card that holds the flag.
-import type { Condition, Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { modifiedStat } from "../../core/modified-stat.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
-import { flagged, heldAmount, livingSeats, modifierActive } from "../../core/state.ts";
+import { flagged, heldAmount, modifierActive } from "../../core/state.ts";
 import { ENEMIES_CLASS, STAGING_CLASS } from "../../core/holder-classes.ts";
-import type { Scope } from "../../interpret/conditions.ts";
 import { attachBlocked } from "../../interpret/restrictions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { attachSelf } from "../../interpret/effect-targeted.ts";
@@ -33,17 +32,6 @@ export function guardCostNow(state: ScenarioState, id: string, cards?: ReadonlyM
     if (modifier.instanceId === id || modifier.instanceId === ENEMIES_CLASS || (modifier.instanceId === STAGING_CLASS && card?.zone === "staging")) total += modifier.amount;
   }
   return Math.max(0, total);
-}
-
-/** Whether the staging enemy is considered engaged by cost with every living seat now (with only some it stays in the staging area and adds its Threat: rr.staging-area). */
-export function engagedByCostEach(state: ScenarioState, id: string): boolean {
-  const seats = livingSeats(state);
-  return seats.length > 0 && seats.every((seat) => engagedByCost(state, id, seat));
-}
-
-/** The condition `engagedByCostWithEach`: the source is considered engaged by cost with each player (22037:A:3: only then it adds no Threat to the staging area, as Dagnir: ruling 2 of fire-in-the-night). Null for any other condition. */
-export function guardCondition(state: ScenarioState, condition: Condition, scope: Scope): boolean | null {
-  return condition.kind === "engagedByCostWithEach" ? scope.sourceId != null && engagedByCostEach(state, scope.sourceId) : null;
 }
 
 /** The table flag `engagedThreatLock` (22042:A:1): a seat engaged with an enemy that is considered engaged by cost cannot reduce its threat, whatever the effect as Hold the Door bars it (19070:A:1). */

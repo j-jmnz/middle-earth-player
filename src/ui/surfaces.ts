@@ -188,6 +188,14 @@ export function parchmentSurface(t: TableTokens = dark): Lifted {
   };
 }
 
+/** The dark seat under a feat's picture (a palest-tone picture: Kindred, Mithril, the printed lists' seals): the Dark theme's dusk, used on Light and under a seal on parchment; on Dark a picture has a baked bone edge and no seat (docs/design-system-feats.md, The picture and its seat). */
+export const FEAT_SEAT_DARK = "#0C0E11";
+
+/** The flat seat a feat's picture sits on: the pale parchment tone under the dark tiers' pictures (`pale`: stone, silver, gold, Nightmare, Slayer), the dark seat under the pale ones. Light only, and under a seal on parchment (the Dark theme draws no seat). */
+export function featSeatSurface(pale: boolean, t: TableTokens = dark): Surface {
+  return { backgroundColor: pale ? t.paperPressed : FEAT_SEAT_DARK };
+}
+
 /** Night rising over a picture from `from` (a fraction of the height) to solid at `to`, so words can sit on it. */
 export function nightFade(from: number, to: number, base?: string, t: TableTokens = dark): Surface {
   const edge = base ?? t.night;

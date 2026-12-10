@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { UNATTRIBUTED } from "../../../rules/core/cause.ts";
 import { flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
-import { placeDamage } from "../../../rules/core/keywords.ts";
+import { modifiedStat, placeDamage } from "../../../rules/core/keywords.ts";
 import { stagingThreat } from "../../../rules/quest/quest.ts";
 import { restricted } from "../../../rules/interpret/restrictions.ts";
 import { CODES, codesIn, finish, heathTable, idOf, legalIntents, legalTargets, loadHeathWorld, resolveRecords, send, start, type HeathWorld, type PlayerIntent, type Run } from "../../../../test/scenarios/the-withered-heath/scene.ts";
@@ -110,11 +110,15 @@ describe("19023 The Cold-Drake Attacks! (stage 2)", () => {
     expect(replaced.state.cards[replaced.state.activeLocation ?? ""]?.code).toBe(CODES.lostArmory);
   });
 
-  it("19023:B:2 Cold-Drake stays in the staging area, adds no Threat to it and is considered engaged with each player", () => {
+  it("19023:B:2 Cold-Drake stays in the staging area, adds its Threat to it and is considered engaged with each player", () => {
     const t = second({ staging: [CODES.coldDrake] });
     const drake = idOf(t.state, CODES.coldDrake);
-    for (const flag of ["engagedWithAll", "cannotBeEngaged", "noThreatContribution", "attackableByAny", "indestructible"] as const) expect(flagged(t.state, drake, flag), flag).toBe(true);
-    expect(stagingThreat(t.state, world.cards)).toBe(0);
+    for (const flag of ["engagedWithAll", "cannotBeEngaged", "attackableByAny", "indestructible"] as const) expect(flagged(t.state, drake, flag), flag).toBe(true);
+    expect(flagged(t.state, drake, "noThreatContribution")).toBe(false);
+    // Only Cold-Drake is in the staging area, so the total is its own Threat (rr.staging-area).
+    const drakeThreat = modifiedStat(t.state, t.state.cards[drake]!, "threat", world.cards);
+    expect(drakeThreat).toBeGreaterThan(0);
+    expect(stagingThreat(t.state, world.cards)).toBe(drakeThreat);
     const first = heathTable(world, { stage: "19022", staging: [CODES.coldDrake] });
     expect(flagged(first.state, idOf(first.state, CODES.coldDrake), "engagedWithAll")).toBe(false);
     expect(stagingThreat(first.state, world.cards)).toBeGreaterThan(0);

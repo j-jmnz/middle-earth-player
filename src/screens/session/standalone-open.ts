@@ -14,7 +14,10 @@ import { replayForTable, type ReplayedGame } from "./open-game";
 import type { PlayClock } from "./play-clock";
 import { fingerprintOf, sessionCacheOf } from "./cache";
 import { readStandalone, readStandaloneCheckpoint, writeStandalone, writeStandaloneActive, writeStandaloneCheckpoint, writeStandaloneReplaced, writeStandaloneUndone } from "../data/standalone-store";
-import { recordStandaloneRun } from "../data/run-writers";
+import { forgetFeatNews } from "../data/feat-news";
+import { forgetFacts } from "../data/run-facts";
+import { recordStandaloneRun, standaloneRunOf } from "../data/run-writers";
+import { standaloneRunId, type RunRecord } from "../../campaign/runs";
 import { dealSeed } from "../nav/e2e";
 import { gameStore } from "./game-store";
 import { continueChoice, gameWorld, restartChoice, staleFields } from "./stale-game";
@@ -101,9 +104,16 @@ export function standaloneStore<TRun>(session: Opened, user: Db<TRun>): Standalo
     cache: sessionCacheOf<Opened>(user, "standalone"),
     // The open's stamp is written already (table-open.ts, sessionStore).
     reopened: (stored, now) => ({ ...session, stamp: null, stored, ...now }),
-    writers: { active: (game) => writeStandaloneActive(user, game), undone: (game) => writeStandaloneUndone(user, game), checkpoint: (id, checkpoint) => writeStandaloneCheckpoint(user, id, checkpoint) },
+    writers: { active: (game) => writeStandaloneActive(user, game), undone: (game) => takenBack(user, game), checkpoint: (id, checkpoint) => writeStandaloneCheckpoint(user, id, checkpoint) },
   });
   return { store, game: saved, clock };
+}
+
+// An Undo: the shorter game is written, and the play facts the longer one gave its run (or was giving) are dropped, since the game that ends again may differ.
+function takenBack<TRun>(user: Db<TRun>, game: StandaloneGame): void {
+  forgetFacts(standaloneRunId(game.id));
+  forgetFeatNews(standaloneRunId(game.id));
+  writeStandaloneUndone(user, game);
 }
 
 /**
@@ -124,6 +134,14 @@ export function recordUnsettledRun<TRun>(user: Db<TRun>, session: Opened, finish
   if (finished.result == null) return;
   const { active } = session.stored;
   recordStandaloneRun(user, finished, session.world, session.game, active?.ended?.at ?? now, active?.activeMs ?? null, active != null && isContinued(active), active?.startedAt ?? null);
+}
+
+/** The run `recordUnsettledRun` writes, built and not written: the outcome judges it for the feats the game earns before the player leaves. Null while the game is on. */
+export function unsettledRunOf<TRun>(user: Db<TRun>, session: Opened, now: number = Date.now()): RunRecord | null {
+  const finished = finishStandalone(session.stored, session.world, session.game);
+  if (finished.result == null) return null;
+  const { active } = session.stored;
+  return standaloneRunOf(user, finished, session.world, session.game, active?.ended?.at ?? now, active?.activeMs ?? null, active != null && isContinued(active), active?.startedAt ?? null);
 }
 
 /** Delete from History on a game that is over and was never left: its run is recorded before the row goes. A game that will not replay, or is still on, writes nothing and never stops the delete. */

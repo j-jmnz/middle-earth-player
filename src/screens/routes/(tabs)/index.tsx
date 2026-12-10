@@ -3,6 +3,7 @@ import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { ScrollView, View } from "react-native";
 
 import { PillButton, PublisherPanel, SourceControl } from "../../kit/chrome";
+import { FeatsCapsule } from "../../feats/capsule";
 import { FoldSection, useFolds } from "../../kit/fold-section";
 import { heroFace } from "../../art/hero-tile";
 import { deckFaces } from "../../deck/store";
@@ -170,7 +171,12 @@ export default function CampaignList() {
     <HubPage
       testID="campaign-list"
       title="Campaigns"
-      actions={<PillButton label="History" testID="history-open" accessibilityLabel="History: playthroughs in progress, finished and archived" onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />}
+      actions={
+        <>
+          <PillButton label="History" testID="history-open" accessibilityLabel="History: playthroughs in progress, finished and archived" onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />
+          <FeatsCapsule />
+        </>
+      }
       hero={heroBlock}
       heroAction={heroAction}
       heroTestID="current-playthrough"

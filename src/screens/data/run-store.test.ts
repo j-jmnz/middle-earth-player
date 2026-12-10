@@ -1,10 +1,12 @@
 import Database from "better-sqlite3";
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 import migrations from "../../../drizzle/migrations";
 import { emptyLog } from "../../campaign/log";
 import { newSave } from "../../campaign/save";
+import { PLAY_FACTS_VERSION, type PlayFacts } from "../../campaign/run-facts/play-facts";
 import type { RunRecord } from "../../campaign/runs";
 import type { StandaloneGame } from "../../campaign/standalone";
 import { createSave, deleteSave, writeSave } from "./campaign-store";
@@ -45,8 +47,14 @@ function run(overrides: Partial<RunRecord> = {}): RunRecord {
     engineVersion: 6,
     backfilled: false,
     rebased: false,
+    setup: null,
+    play: null,
     ...overrides,
   };
+}
+
+function factsOf(): PlayFacts {
+  return { version: PLAY_FACTS_VERSION, bestMargin: 3, fewestCommitted: 1, destroyed: 4, byPhase: { Combat: 4 }, byAttack: 4, byTrait: { Orc: 3, Goblin: 1 }, mostInCombat: 2, mostAttackers: 3, biggestAttack: 12, endTraits: ["Spider"], defences: 5, cleanMost: 3, coveredEveryPlayer: false, explored: 2, heroesDestroyed: 0, alliesDestroyed: 1, heroesLeft: [3, 2] };
 }
 
 describe("run store", () => {
@@ -55,6 +63,27 @@ describe("run store", () => {
     writeRun(user, run());
     writeRun(user, run({ result: "won", score: 5, lossCause: null }));
     expect(listRuns(user)).toEqual([run()]);
+  });
+
+  it("stores a run's setup and play facts as JSON and lists them back, and reads a column that does not read as none", () => {
+    const user = openUser();
+    const setup = { difficulty: "Nightmare" as const, modeCard: null, seats: [{ deckId: "deck-1", prebuilt: true, packs: [["Core"], ["Core", "RevCore"]] }] };
+    const play = factsOf();
+    writeRun(user, run({ setup, play }));
+    expect(listRuns(user)).toEqual([run({ setup, play })]);
+    user.run(sql`UPDATE runs SET setup = '{"difficulty":"Easy"}', play = '{"version":9}'`);
+    expect(listRuns(user)).toEqual([run()]);
+  });
+
+  it("keeps a run's earlier columns when the facts migration runs on a table that holds one", () => {
+    const sqlite = new Database(":memory:");
+    for (const entry of migrations.journal.entries.slice(0, 13)) {
+      const key = `m${entry.idx.toString().padStart(4, "0")}` as keyof typeof migrations.migrations;
+      for (const statement of migrations.migrations[key].split("--> statement-breakpoint")) if (statement.trim()) sqlite.exec(statement.trim());
+    }
+    sqlite.exec("INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes, rounds) VALUES ('r', 'campaign', 's', 'b', 'x', 'won', 1, '[[\"1\"]]', 7)");
+    for (const statement of migrations.migrations.m0013.split("--> statement-breakpoint")) sqlite.exec(statement.trim());
+    expect(listRuns(drizzle(sqlite))).toMatchObject([{ id: "r", result: "won", rounds: 7, heroes: [["1"]], setup: null, play: null }]);
   });
 
   it("keeps a run when its save or game is deleted", () => {

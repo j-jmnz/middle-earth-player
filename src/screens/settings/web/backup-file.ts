@@ -45,9 +45,12 @@ export function schemaVerdict(applied: readonly number[], known: readonly number
 /** The tables a restore leaves as they are on this computer: they describe files and the catalog stored here, not the player's games. */
 export const KEPT_TABLES: readonly string[] = ["meta", "booklets", "image_files"];
 
+/** The tables a restore merges and never empties: the file's rows are added to the device's, and no row goes (`feats`, backup-db.ts). */
+export const MERGED_TABLES: readonly string[] = ["feats"];
+
 /** The tables a restore replaces, from the ones the live database has. */
 export function restoredTables(live: readonly string[]): string[] {
-  return live.filter((name) => !KEPT_TABLES.includes(name) && !name.startsWith("sqlite_") && !name.startsWith("__drizzle"));
+  return live.filter((name) => !KEPT_TABLES.includes(name) && !MERGED_TABLES.includes(name) && !name.startsWith("sqlite_") && !name.startsWith("__drizzle"));
 }
 
 /** A row of the file's `sqlite_master`. */

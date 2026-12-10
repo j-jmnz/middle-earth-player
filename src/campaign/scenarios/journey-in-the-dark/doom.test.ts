@@ -100,10 +100,10 @@ describe("the Balrog (142044:A:1, A:2)", () => {
     return make({ seats, doom: 0, staging: [BALROG, "grunt"], heroes: ["strong"] });
   }
 
-  it("adds no Threat to the staging area, though it is in it", () => {
+  it("adds its Threat to the staging area, since it is in it (rr.staging-area, dwd.durins-bane)", () => {
     const table = atTable();
     const withoutBalrog = make({ doom: 0, staging: ["grunt"] });
-    expect(stagingThreat(table.state, table.ctx.cards)).toBe(stagingThreat(withoutBalrog.state, withoutBalrog.ctx.cards));
+    expect(stagingThreat(table.state, table.ctx.cards)).toBe(stagingThreat(withoutBalrog.state, withoutBalrog.ctx.cards) + 5);
     expect(first(table.state, BALROG)).toBeDefined();
     expect(table.state.cards[first(table.state, BALROG)]?.zone).toBe("staging");
   });

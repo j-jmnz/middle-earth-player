@@ -100,6 +100,8 @@ describe("restoreBackup", () => {
       run("not json"),
       run('["01001"]'),
       run("[]", "drawn"),
+      `INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes, setup) VALUES ('r', 'campaign', 's', 'b', 'x', 'won', 1, '[]', '{broken')`,
+      `INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes, play) VALUES ('r', 'campaign', 's', 'b', 'x', 'won', 1, '[]', 'broken}')`,
       "INSERT INTO settings (key, value) VALUES ('table', '{broken')",
     ];
     for (const statement of crafted) {
@@ -116,6 +118,18 @@ describe("restoreBackup", () => {
       { id: "d", favourite: 1 },
       { id: "file-deck", favourite: 0 },
     ]);
+  });
+
+  it("keeps a run's setup and play facts through a restore, and gives a run written before them none", async () => {
+    const target = await live();
+    const insert = "INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes";
+    const facts = await backupWith((client) => client.raw.exec(`${insert}, setup, play) VALUES ('new', 'campaign', 's', 'b', 'x', 'won', 1, '[]', '{"difficulty":"Normal"}', '{"version":1}')`));
+    expect(await restoreBackup(target.db as never, facts)).toEqual({ ok: true });
+    expect(target.client.raw.prepare("SELECT setup, play FROM runs WHERE id = 'new'").get()).toEqual({ setup: '{"difficulty":"Normal"}', play: '{"version":1}' });
+    // A file made before 0013 has no such columns: its runs come out of the migration with none, and every column of the run stays.
+    const older = await backupWith((client) => client.raw.exec(`${insert}) VALUES ('old', 'campaign', 's', 'b', 'x', 'lost', 2, '[["1"]]')`), 12);
+    expect(await restoreBackup(target.db as never, older)).toEqual({ ok: true });
+    expect(target.client.raw.prepare("SELECT id, result, seat_count, heroes, setup, play FROM runs").all()).toEqual([{ id: "old", result: "lost", seat_count: 2, heroes: '[["1"]]', setup: null, play: null }]);
   });
 
   it("refuses a file whose schema holds a trigger, a view or a virtual table", async () => {
@@ -159,5 +173,61 @@ describe("restoreBackup", () => {
     expect(await restoreBackup(target.db as never, bad)).toEqual({ ok: false, reason: "failed" });
     expect(snapshot(target.client)).toEqual(before);
     expect(target.client.raw.inTransaction).toBe(false);
+  });
+});
+
+// The feats a restore merges (backup-db.ts, replaceFrom): the union of the device's rows and the file's, the earlier time for a feat in both, no row removed.
+describe("restoreBackup and the feats", () => {
+  const feats = (client: AsyncSqlite) => client.raw.prepare("SELECT id, earned_at, run_id FROM feats ORDER BY id").all();
+  const insert = (client: AsyncSqlite, rows: string) => client.raw.exec(`INSERT INTO feats (id, earned_at, run_id) VALUES ${rows}`);
+
+  it("keeps the union, with the earlier time and its run for a feat in both, and removes none", async () => {
+    const target = await live();
+    insert(target.client, "('both-early-here', 100, 'run-here'), ('both-early-file', 900, 'run-here'), ('only-here', 500, NULL)");
+    const file = await backupWith((client) => insert(client, "('both-early-here', 300, 'run-file'), ('both-early-file', 200, 'run-file'), ('only-file', 400, 'run-file')"));
+    expect(await restoreBackup(target.db as never, file)).toEqual({ ok: true });
+    expect(feats(target.client)).toEqual([
+      { id: "both-early-file", earned_at: 200, run_id: "run-file" },
+      { id: "both-early-here", earned_at: 100, run_id: "run-here" },
+      { id: "only-file", earned_at: 400, run_id: "run-file" },
+      { id: "only-here", earned_at: 500, run_id: null },
+    ]);
+  });
+
+  it("keeps the device's feats through a file made before the table, which restores with its runs", async () => {
+    const target = await live();
+    insert(target.client, "('kept', 100, NULL)");
+    const older = await backupWith(() => undefined, 13);
+    expect(await restoreBackup(target.db as never, older)).toEqual({ ok: true });
+    expect(feats(target.client)).toEqual([{ id: "kept", earned_at: 100, run_id: null }]);
+  });
+
+  it("keeps the device's first-award mark through a file made before it, and takes the file's when the device has none", async () => {
+    const mark = (client: AsyncSqlite) => client.raw.prepare("SELECT value FROM settings WHERE key = 'feats-first-award'").all();
+    const target = await live();
+    target.client.raw.exec("INSERT INTO settings (key, value) VALUES ('feats-first-award', 'true')");
+    expect(await restoreBackup(target.db as never, await backupWith(() => undefined))).toEqual({ ok: true });
+    expect(mark(target.client)).toEqual([{ value: "true" }]);
+    const bare = await live();
+    const file = await backupWith((client) => client.raw.exec("INSERT INTO settings (key, value) VALUES ('feats-first-award', 'true')"));
+    expect(await restoreBackup(bare.db as never, file)).toEqual({ ok: true });
+    expect(mark(bare.client)).toEqual([{ value: "true" }]);
+  });
+
+  it("refuses a file whose feat row does not read, changing nothing", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const target = await live();
+    insert(target.client, "('kept', 100, NULL)");
+    const bad = await backupWith((client) => client.raw.exec("INSERT INTO feats (id, earned_at, run_id) VALUES ('x', 'yesterday', NULL)"));
+    expect(await restoreBackup(target.db as never, bad)).toEqual({ ok: false, reason: "unreadable" });
+    expect(feats(target.client)).toEqual([{ id: "kept", earned_at: 100, run_id: null }]);
+  });
+
+  it("carries the feats of a backup of one database into another", async () => {
+    const source = await live();
+    insert(source.client, "('a', 1, 'r')");
+    const target = await openAt();
+    expect(await restoreBackup(target.db as never, await exportBackup(source.db as never))).toEqual({ ok: true });
+    expect(feats(target.client)).toEqual([{ id: "a", earned_at: 1, run_id: "r" }]);
   });
 });

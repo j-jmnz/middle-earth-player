@@ -57,7 +57,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     { id: "22065:constant:2", cardCode: "22065", lines: ["22065:A:2"], timing: "constant", instructions: [FLAG("circuitEnds")] },
 
     // 22066 Wainrider Champion (Immune to player card effects and Indestructible are keywords). A:1: X is 2 per player, its Threat and Defense. A:2: it cannot leave the staging area (copied). A:3: while The Challengers is at The Wainriders' stage it is considered engaged with each player: it
-    // attacks each of them in the combat phase, adds no Threat to the staging area and each player may attack it (the reading in the scenario file).
+    // attacks each of them in the combat phase, still adds its Threat to the staging area and each player may attack it (the reading in the scenario file).
     { id: "22066:constant:1", cardCode: "22066", lines: ["22066:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: { players: true, times: 2 }, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "defense", amount: { players: true, times: 2 }, until: "whileSourceInPlay", target: "self" }] },
     copyLine("22011:A:1", "22066:A:2"),
     {
@@ -69,7 +69,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       instructions: [
         { verb: "ModifyStat", stat: "engagedWithAll", amount: 1, until: "whileSourceInPlay", target: "self" },
         { verb: "ModifyStat", stat: "engagedWhileRacing", amount: 1, until: "whileSourceInPlay", target: "self" },
-        { verb: "ModifyStat", stat: "noThreatContribution", amount: 1, until: "whileSourceInPlay", target: "self" },
         { verb: "ModifyStat", stat: "attackableByAny", amount: 1, until: "whileSourceInPlay", target: "self" },
       ],
     },

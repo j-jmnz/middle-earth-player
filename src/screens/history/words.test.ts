@@ -29,6 +29,8 @@ function run(overrides: Partial<RunRecord> = {}): RunRecord {
     engineVersion: 6,
     backfilled: false,
     rebased: false,
+    setup: null,
+    play: null,
     ...overrides,
   };
 }

@@ -14,7 +14,7 @@ export const familyOnlyHandlers = {
   // The haradrim family's hook answers these.
   stageInPlayWholeRound: no, locationExploredThisRound: no, raisedThreatThisRound: no, temperature: no, threatAboveWillpower: no, everySeatHasAlly: no, orcsStage: no,
   // The mordor family's hook answers these (families/mordor/outnumber.ts, guard.ts).
-  controlsOutnumberStaging: no, engagedByCostWithEach: no, circuit: no,
+  controlsOutnumberStaging: no, circuit: no,
   // The poison family's hook answers canPoisonAllHeroes, the nightmare family's playedAllyThisPhase.
   canPoisonAllHeroes: no, playedAllyThisPhase: no,
   // The eorl family's hook answers cave (families/eorl/caves/condition.ts), discardShift and playerCardGains (families/eorl/havens/condition.ts).

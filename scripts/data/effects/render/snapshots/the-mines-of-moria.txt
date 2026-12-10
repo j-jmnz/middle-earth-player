@@ -18,7 +18,6 @@ Scenario piles that place cards with no record (quest: 51201 To the West-door; q
     (steps run in order; a step depends on an earlier one only through its own condition)
     - each enemy (any player controls) or in the staging area, named "The Watcher": stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
     - each enemy (any player controls) or in the staging area, named "The Watcher": stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
-    - each enemy (any player controls) or in the staging area, named "The Watcher": stat noThreatContribution 1, while this card is in play
     - each enemy (any player controls) or in the staging area, named "The Watcher": stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
   51201:constant:3: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
@@ -772,4 +771,4 @@ Scenario piles that place cards with no record (quest: 51201 To the West-door; q
     - for each enemy (any player controls) engaged with you:
       - the picked card: stat attack 1, until the end of the phase
 
-(rendered pieces: 441 by template, 0 as JSON)
+(rendered pieces: 439 by template, 0 as JSON)

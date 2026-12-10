@@ -133,6 +133,19 @@ export const runs = sqliteTable("runs", {
   backfilled: integer("backfilled", { mode: "boolean" }).notNull().default(false),
   // The game was rebased onto a checkpoint at some point: it was finished across an update that changed the rules (History marks it).
   rebased: integer("rebased", { mode: "boolean" }).notNull().default(false),
+  // How the game was set up (src/campaign/run-facts/run-setup.ts: the difficulty, the mode card, each seat's deck) as JSON: null on a run written before 0013.
+  setup: text("setup", { mode: "json" }).$type<StoredJson | null>(),
+  // What happened in the game (src/campaign/run-facts/play-facts.ts) as one JSON value: null on a run written before 0013, and until the fold over the finished game's replay has run (run-facts.ts).
+  play: text("play", { mode: "json" }).$type<StoredJson | null>(),
+});
+
+// One row per feat earned (src/campaign/feats, docs/architecture.md, Persistence, Feats): the feat's id, the time the row was written and the run that earned it (null for a feat
+// no run completes: a campaign log's). A row is only ever added; an Undo that takes a run back deletes the rows that name it, and a restore keeps the union of the device's rows and the file's.
+// The time is shown on the feat's sheet and nothing reads it. No foreign key: a run can leave (a restore) and the feat stays.
+export const feats = sqliteTable("feats", {
+  id: text("id").primaryKey(),
+  earnedAt: integer("earned_at").notNull(),
+  runId: text("run_id"),
 });
 
 export const meta = sqliteTable(

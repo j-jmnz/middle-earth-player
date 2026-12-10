@@ -9,6 +9,7 @@ import { completedRounds, scoreOf } from "../../src/campaign/score.ts";
 import { campaignPath, nextStep, type PathNode } from "../../src/campaign/path.ts";
 import { tableDigest } from "../../src/campaign/digest.ts";
 import { beginActive, recordIntent, replay } from "../../src/campaign/replay.ts";
+import { factsFold, readPlayFacts, type PlayFacts } from "../../src/campaign/run-facts/play-facts.ts";
 import { resolutionResult } from "../../src/rules/setup/resolution.ts";
 import { xpAwarded } from "../../src/campaign/xp.ts";
 import type { AnyScenarioData, CampaignData } from "../../src/catalog/scenario-data.ts";
@@ -21,7 +22,7 @@ import { ENGINE_VERSION } from "../../src/rules/engine/version.ts";
 
 import { causeProblems, NUMBER_STEPS } from "./cause-check.ts";
 import { ownCodes, unreachedRecords, whileRecording, writeUnreached } from "./reached.ts";
-import type { CampaignGoldenBase, PlayedGame } from "./game-kit.ts";
+import { observing, type CampaignGoldenBase, type PlayedGame } from "./game-kit.ts";
 import { goldensMovedHint } from "./golden-moved.ts";
 import { GOLDEN_PINS } from "./golden-pins.ts";
 import { endOf, goldenText } from "../../scripts/game/golden-file.ts";
@@ -162,6 +163,8 @@ function refuseMovedPin(scenarioId: string, file: string, rows: readonly Record<
 export function goldenSuite<G extends SuiteGolden<D>, D extends string, P extends PlayedGame = PlayedGame>(spec: GoldenSuiteSpec<G, D, P>): void {
   const worlds = new Map<D, SuiteWorld>();
   const games = new Map<string, P>();
+  // The play facts of each golden, folded by the one play (game-kit.ts, `observing`), and the number of intents the fold saw.
+  const facts = new Map<string, { fold: ReturnType<typeof factsFold>; facts: PlayFacts; seen: number }>();
   const index = spec.campaign.scenarios.indexOf(spec.scenario.id);
 
   beforeAll(async () => {
@@ -171,9 +174,20 @@ export function goldenSuite<G extends SuiteGolden<D>, D extends string, P extend
       // The checklist reads the cards of the world it deals for.
       const world = await spec.world(golden.decks);
       worlds.set(golden.decks, world);
-      const played = whileRecording(() => spec.play(golden, world.ctx));
+      const fold = factsFold(world.ctx.cards);
+      let seen = 0;
+      const played = whileRecording(() =>
+        observing(
+          (before, after, steps, intent) => {
+            seen += 1;
+            fold.observe(before, after, steps, intent);
+          },
+          () => spec.play(golden, world.ctx),
+        ),
+      );
       for (const id of played.reached) reached.add(id);
       games.set(golden.name, played.value);
+      facts.set(golden.name, { fold, facts: fold.facts(), seen });
     }
     const effects = [...worlds.values()].flatMap((world) => world.ctx.effects);
     writeUnreached(spec.scenario.id, unreachedRecords(effects, ownCodes(spec.scenario), reached));
@@ -232,6 +246,19 @@ export function goldenSuite<G extends SuiteGolden<D>, D extends string, P extend
       }
       // Across the goldens the scenario's own records move numbers too, not only the rules and the player cards.
       expect(ownCauses(spec.scenario, spec.goldens.flatMap((golden) => game(golden).steps)).length).toBeGreaterThan(0);
+    });
+
+    it("folds each golden to the play facts of a finished game, the same twice and as a stored run reads them", () => {
+      // The facts a finished game gives its run (src/campaign/run-facts/play-facts.ts): the fold reads the steps and changes nothing. The suite folds them while the one play of each golden runs
+      // (game-kit.ts, `observing`), so no game is played again for them; the fold over the slices of a replay is tested in play-facts-job.test.ts.
+      for (const golden of spec.goldens) {
+        const one = facts.get(golden.name);
+        if (!one) throw new Error(`${spec.title}: no facts for ${golden.name}`);
+        // A play that ran two games would fold both: the fold saw exactly the intents of the golden's own game.
+        expect(one.seen, golden.name).toBe(game(golden).intents.length);
+        expect(one.fold.facts(), golden.name).toEqual(one.facts);
+        expect(readPlayFacts(JSON.parse(JSON.stringify(one.facts))), golden.name).toEqual(one.facts);
+      }
     });
 
     it("replays a golden from its save to the same final state", () => {

@@ -94,13 +94,13 @@ describe("19155 The Goblins' Assault", () => {
 });
 
 describe("19156 The Heroes' Defense", () => {
-  it("19156:A:1 with 5 resources for each player on it, Urdug is considered engaged with each player and adds no Threat to the staging area", () => {
+  it("19156:A:1 with 5 resources for each player on it, Urdug is considered engaged with each player and still adds his Threat to the staging area", () => {
     const names = ["engagedWithAll", "attackableByAny", "noThreatContribution"] as const;
     for (const [seats, needed] of [[1, 5], [2, 10]] as const) {
       const few = wilderlandTable(world, { seats, staging: [CODES.theGoblinsAssault, { code: CODES.theHeroesDefense, resources: needed - 1 }, CODES.urdug] });
       expect(flags(few.state, CODES.urdug, ...names), `${seats} seats, ${needed - 1} resources`).toEqual([false, false, false]);
       const enough = wilderlandTable(world, { seats, staging: [CODES.theGoblinsAssault, { code: CODES.theHeroesDefense, resources: needed }, CODES.urdug] });
-      expect(flags(enough.state, CODES.urdug, ...names), `${seats} seats, ${needed} resources`).toEqual([true, true, true]);
+      expect(flags(enough.state, CODES.urdug, ...names), `${seats} seats, ${needed} resources`).toEqual([true, true, false]);
     }
   });
 

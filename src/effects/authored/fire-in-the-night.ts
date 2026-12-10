@@ -153,7 +153,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     { id: "19073:forced:2", cardCode: "19073", lines: ["19073:A:2"], timing: "forced", trigger: "questDefeated", instructions: [{ verb: "Pick", pick: DAGNIR }, { verb: "DamageCard", amount: 5, target: "picked" }] },
 
     // 19074 Dagnir. X is 1 more than the number of side quests in the victory display: his Threat. He cannot leave the staging area (no player engages him) and takes at most X damage each round from effects other than a quest card's. With at least 3 side quests in the victory display
-    // he is considered engaged with each player, as the Watcher in the Water is (he stays in the staging area, attacks every player in the combat phase, and any player's characters can attack him), and adds no Threat. (Immune to player card effects is a keyword.)
+    // he is considered engaged with each player, as the Watcher in the Water is (he stays in the staging area, attacks every player in the combat phase, and any player's characters can attack him), and still adds his Threat there (docs/brief.md, Considered to be engaged). (Immune to player card effects is a keyword.)
     { id: "19074:constant:1", cardCode: "19074", lines: ["19074:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X, until: "whileSourceInPlay", target: "self" }] },
     {
       id: "19074:constant:2",
@@ -170,7 +170,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       condition: THREE_SIDE_QUESTS,
       instructions: [
         { verb: "ModifyStat", stat: "engagedWithAll", amount: 1, until: "whileSourceInPlay", target: "self" },
-        { verb: "ModifyStat", stat: "noThreatContribution", amount: 1, until: "whileSourceInPlay", target: "self" },
         { verb: "ModifyStat", stat: "attackableByAny", amount: 1, until: "whileSourceInPlay", target: "self" },
       ],
     },

@@ -80,7 +80,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     },
     { id: "19155:forced:1", cardCode: "19155", lines: ["19155:A:2"], timing: "forced", trigger: "questFailed", condition: { kind: "firstPlayer" }, instructions: [{ verb: "PlaceProgressOn", amount: { players: true }, target: "self" }] },
 
-    // 19156 The Heroes' Defense (objective). With 5 resources for each player on it Urdug is considered engaged with each player, as the Watcher in the Water is (he adds no Threat to the staging area, rr.engaged). Response: after an enemy is destroyed
+    // 19156 The Heroes' Defense (objective). With 5 resources for each player on it Urdug is considered engaged with each player, as the Watcher in the Water is (he still adds his Threat to the staging area: docs/brief.md, Considered to be engaged). Response: after an enemy is destroyed
     // it gets 1 resource (the flag Gate of Gundabad sets bars it, and the Response is then not offered).
     {
       id: "19156:constant:1",
@@ -90,7 +90,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       condition: { kind: "less", left: { players: true, times: 5, plus: -1 }, right: { stat: "resources", of: "self" } },
       instructions: [
         { verb: "ModifyStat", stat: "engagedWithAll", amount: 1, until: "whileSourceInPlay", holders: URDUG_ENEMY },
-        { verb: "ModifyStat", stat: "noThreatContribution", amount: 1, until: "whileSourceInPlay", holders: URDUG_ENEMY },
         { verb: "ModifyStat", stat: "attackableByAny", amount: 1, until: "whileSourceInPlay", holders: URDUG_ENEMY },
       ],
     },

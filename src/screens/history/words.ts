@@ -112,6 +112,9 @@ export function runLabel(run: RunRecord, scenario: string, nameOf: (code: string
 }
 
 /** The one line an empty library says. */
+/** The line under the tabs when a feat's game is not in the list. */
+export const REVEAL_MISSING = "That game is not in the list. It may be archived or deleted.";
+
 export function emptyWords(kind: RunRecord["kind"]): string {
   return kind === "campaign" ? "No playthrough yet. Start one from Campaigns." : "No game yet. Pick a scenario on Scenarios to deal one.";
 }
