@@ -133,7 +133,7 @@ const ASKS: Readonly<Record<string, string>> = { "2.P": "pass", "3.2": "pass", "
  */
 export function guideLine(game: ScenarioState, window: boolean, stat?: QuestStat, caveActions = 0): { key: string; text: string } | null {
   // The Glittering Caves' Travel window names the cave moves and searches that wait behind Actions, with their count.
-  if (window) return { key: "window", text: caveActions > 0 ? travelActionsGuide(caveActions) : "An action window: play an event or use an Action now, or pass and the game moves on." };
+  if (window) return { key: "window", text: caveActions > 0 ? travelActionsGuide(caveActions) : "An action window: play an event or use an Action, or pass to move on." };
   const step = stepOf(game);
   const decision = step ? decisionOf(step, stat, game) : undefined;
   if (!step || !decision || game.window?.kind == null || ASKS[step] !== game.window.kind) return null;

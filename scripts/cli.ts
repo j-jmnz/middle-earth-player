@@ -39,6 +39,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     pdfjs: { steps: [pdfjs], about: "copies pdf.js's worker and data to public/pdfjs for the web booklet reader" },
     booklets: { steps: [booklets], about: "packs the booklet PDFs into assets/booklets" },
     scans: { steps: [scans], about: "packs every card picture into assets/scans" },
+    thin: { steps: [{ script: "build/thin-map.ts" }], about: "applies the download list and the smaller scan map a pack wrote with PACK_DOWNLOADS=1: the build bundles only the pictures the site lacks and the app downloads the rest" },
     sounds: { steps: [sounds], about: "packs the cut sound effects into assets/sounds (--from <folder> cuts them first from unpacked Darkest Dungeon II banks; --check reads when each packed file is heard)" },
     music: { steps: [music], about: "packs the music loops into assets/music (--from <folder> cuts them first from the tracks of the score; --longer <factor> finds longer loops first)" },
     capture: { steps: [{ script: "showcase/capture.ts" }], about: "takes the README showcase's captures on the iOS simulators (--app <App.app>, macOS)" },
@@ -89,6 +90,9 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     pack: { steps: [{ script: "desktop/pack.ts" }], about: "electron-builder for this OS into desktop/out (APP_VERSION sets the version; --skip-build, --dir)" },
     smoke: { steps: [{ script: "checks/desktop-smoke.ts" }], about: "launches the desktop app on a seeded export and checks it (--skip-build, --app <packed app>, --require-bundle, --expect-version)" },
     stage: { steps: [{ script: "desktop/stage.ts" }], about: "the release job's installers from desktop/out, with a .sha256 each and the 2 GiB check (--tag, --out, --suffix, --github-output)" },
+  },
+  accounts: {
+    deploy: { steps: [{ script: "accounts/deploy.ts" }], about: "applies the D1 migrations and deploys the account server's Worker (--target test|production, --dry-run); refuses a target whose wrangler.toml still holds a placeholder; the release workflow runs it for the test target on a dry run and for production on a real release (docs/releasing.md, Account server)" },
   },
   webapp: {
     build: { steps: [{ script: "webapp/build.ts" }], about: "assets and the web export with Cloudflare's headers, manifest, page list, ignore file and service worker, in webapp/build/web (--skip-assets, --optional, --skip-export, --stand-in-audio for a check without the real sounds and music)" },

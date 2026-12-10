@@ -77,6 +77,21 @@ describe("the phone's backup", () => {
     expect(saveIds(target.client)).toEqual([source.saveId]);
   });
 
+  it("runs the page's step for the online save before the restore, adds its sentence to the success line, and runs it before a refusal too", async () => {
+    const source = await open(2);
+    const from = io();
+    await backUp(source.db as never, NOW, from);
+    const events: string[] = [];
+    const phone = io({ reload: () => void events.push("reload") });
+    const target = await open(1);
+    const said = await restore(target.db as never, from.handed[0]!, phone, async () => (events.push("before"), "The online save asks."));
+    expect(events).toEqual(["before", "reload"]);
+    expect(said.text).toBe("Restored. The app is starting again. The online save asks.");
+    const header = new TextEncoder().encode("SQLite format 3\u0000 and then nothing a database holds");
+    await restore(target.db as never, { bytes: header, name: "broken.backup" }, phone, async () => (events.push("before again"), null));
+    expect(events).toEqual(["before", "reload", "before again"]);
+  });
+
   it("refuses a file that is not a backup and leaves the games as they are", async () => {
     const target = await open(1);
     const notBackup = io({ pick: async () => ({ bytes: new TextEncoder().encode("a holiday photo"), name: "photo.jpg" }) });

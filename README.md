@@ -50,7 +50,7 @@
   </tr>
   <tr>
     <td valign="top"><img src=".github/readme/feature-decks.svg" width="40" height="40" alt=""><br><strong>Deck builder</strong><br>Every player card, the official pre-built decks, and import from a RingsDB link.</td>
-    <td valign="top"><img src=".github/readme/feature-booklets.svg" width="40" height="40" alt=""><br><strong>Rules at hand</strong><br>The rules reference, the printed booklets and a glossary, open from the table. Every card picture comes with the app.</td>
+    <td valign="top"><img src=".github/readme/feature-booklets.svg" width="40" height="40" alt=""><br><strong>Rules at hand</strong><br>The rules reference, the printed booklets and a glossary, open from the table. The app downloads every card picture one time and keeps it.</td>
     <td valign="top"><img src=".github/readme/feature-screen-readers.svg" width="40" height="40" alt=""><br><strong>Screen readers</strong><br>With a screen reader on, the table becomes a list of zones and cards. Mouse and keyboard work on a computer.</td>
   </tr>
 </table>
@@ -120,9 +120,9 @@ Every official saga, campaign and cycle is playable, on Easy and Normal, and on 
 
 <table>
   <tr>
-    <td width="33%" valign="top"><strong>No accounts, no tracking</strong><br>No ads, no analytics, no crash reports.</td>
-    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck and to check once a day for a new version (Settings turns that off). The web app asks its own site for its files and checks nothing else.</td>
-    <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device, never on a server. Settings backs them up to a file and restores them. On Android the app asks for two permissions, <code>INTERNET</code> and <code>VIBRATE</code>; on iOS and desktop, none.</td>
+    <td width="33%" valign="top"><strong>No tracking, no account needed</strong><br>No ads, no analytics, no crash reports. An account is optional, and only for the online save.</td>
+    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck, to check once a day for a new version (Settings turns that off) and, if you sign in, for your online save. The web app asks its own site for its files and checks nothing else.</td>
+    <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device. Settings backs them up to a file and restores them. If you want them on another device, you can sign in on Settings, Saves to keep one online copy, and delete it there. On Android the app asks for two permissions, <code>INTERNET</code> and <code>VIBRATE</code>; on iOS and desktop, none.</td>
   </tr>
 </table>
 

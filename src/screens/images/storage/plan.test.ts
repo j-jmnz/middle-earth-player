@@ -60,8 +60,8 @@ describe("what is on the device and what is left", () => {
   });
 
   it("says how many cards will be drawn as text, and nothing when all are here", () => {
-    expect(offlineBriefingLine(["a", "c", "zz"], has, held)).toBe("You are offline. 1 card will be drawn as text.");
-    expect(offlineBriefingLine(["c", "a.B"], (key) => key !== "zz", new Set())).toBe("You are offline. 2 cards will be drawn as text.");
+    expect(offlineBriefingLine(["a", "c", "zz"], has, held)).toBe("You're offline. 1 card will show as text.");
+    expect(offlineBriefingLine(["c", "a.B"], (key) => key !== "zz", new Set())).toBe("You're offline. 2 cards will show as text.");
     expect(offlineBriefingLine(["a", "b"], has, held)).toBe("");
   });
 });

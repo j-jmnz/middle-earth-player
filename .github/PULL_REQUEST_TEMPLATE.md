@@ -6,7 +6,7 @@
 
 ## Rules and sources
 
-<!-- For an engine or effect change: the rule ids (data/rules/entries.json) or printed card lines it implements. Delete this section otherwise. -->
+<!-- For an engine or effect change: the rule ids (data/rules/entries.json) or printed card lines it implements. For an issue, also the sources of the decision with their links (docs/agents/issue-standards.md, Sources of the decision). Delete this section otherwise. -->
 
 ## Checks
 

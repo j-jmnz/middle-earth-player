@@ -41,7 +41,8 @@
     "desktop/build/**",
     "desktop/out/**",
     "webapp/build/**",
-    "webapp/.wrangler/**"
+    "webapp/.wrangler/**",
+    "accounts/.wrangler/**"
   ],
   "rules": {
     "import/namespace": "error",
@@ -246,6 +247,11 @@
             "target": "./desktop",
             "from": "./src",
             "message": "desktop/ (the Electron shell) imports nothing from src/: it runs outside the app's bundle."
+          },
+          {
+            "target": "./accounts",
+            "from": "./src",
+            "message": "accounts/ (the account server's Cloudflare Worker) imports nothing from src/: it runs outside the app's bundle."
           },
           {
             "target": "./discord",

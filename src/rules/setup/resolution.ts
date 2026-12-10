@@ -289,7 +289,7 @@ export function advanceResolution(state: ScenarioState, ctx: ReduceContext): Sce
         // A choice between named options with one left (no fallen hero to bring back) is answered by it: nothing is asked.
         const only = offered[0];
         if (instruction.verb === "ChooseOption" && offered.length === 1 && only != null) {
-          next = applyResolution({ ...next, window }, only);
+          next = applyResolution({ ...next, window }, only, ctx);
           break;
         }
         return { ...next, stack: [], perilSeat: null, window, activeSeat: seat, passed: [] };
@@ -314,7 +314,7 @@ function remainingCodes(state: ScenarioState, instruction: Extract<Instruction, 
 function resolutionOptions(state: ScenarioState, instruction: Choosing, seat: number, ctx: ReduceContext): string[] {
   if (instruction.verb === "ChooseOption") return chooseOptionIds(state, instruction);
   if (instruction.verb === "ReviveFallenHero") return reviveOptions(state);
-  if (instruction.verb === "TrimHeroes") return trimOptions(state, seat, instruction.limit);
+  if (instruction.verb === "TrimHeroes") return trimOptions(state, seat, instruction.limit, ctx);
   if (instruction.verb === "NameCaptives") {
     const named = new Set(state.resolutionLog.captives.map((item) => item.seat));
     if (named.has(seat)) return [];
@@ -371,7 +371,7 @@ export function resolutionReason(state: ScenarioState, intent: Extract<PlayerInt
   return resolutionOptions(state, found.instruction, found.seat, ctx).includes(intent.optionId) ? null : "That is not a choice here";
 }
 
-export function applyResolution(state: ScenarioState, optionId: string): ScenarioState {
+export function applyResolution(state: ScenarioState, optionId: string, ctx: ReduceContext): ScenarioState {
   const found = asking(state);
   if (!found || state.window?.kind !== "resolution") return state;
   const { instruction, seat } = found;
@@ -387,7 +387,7 @@ export function applyResolution(state: ScenarioState, optionId: string): Scenari
   } else if (instruction.verb === "TrimHeroes") {
     log = applyTrim(state, seat, optionId);
     // A player still over the limit is asked again before the next player is.
-    if (trimOptions({ ...state, resolutionLog: log }, seat, instruction.limit).length > 0) {
+    if (trimOptions({ ...state, resolutionLog: log }, seat, instruction.limit, ctx).length > 0) {
       const { resolutionOffer: _kept, ...held } = state;
       return { ...held, resolutionLog: log, window: null };
     }

@@ -14,6 +14,7 @@ import { lossReasonOf } from "./report.ts";
 import { legalIntents, type ScenarioState } from "../rules/engine/reduce.ts";
 import { answeredSeats, asksPlayers, resolutionResult, SKIP } from "../rules/setup/resolution.ts";
 import { isEncounterOption, LOG_LINE, poolTally, removalCode, removalSeat } from "../rules/families/wilderland/pool.ts";
+import { trimLimit } from "../rules/families/campaign/resolution.ts";
 import { ALLY_LINE_FACTS, BELDIS_BOXES, type AllyLine } from "../catalog/ally-lines.ts";
 
 import { contextOf } from "./session.ts";
@@ -317,7 +318,8 @@ export function gameIsOn(state: ScenarioState, world: World, logged: readonly nu
 // The choosing view of one of The Two Towers' own choices (resolution-two-towers.ts words them).
 function twoTowersView(state: ScenarioState, world: World, instruction: InstructionOf<"ChooseOption" | "ReviveFallenHero" | "TrimHeroes">, window: { step: number; seat: number }): ResolutionView {
   const optionIds = legalIntents(state, contextOf(world)).flatMap((intent) => (intent.type === "ChooseResolution" ? [intent.optionId] : []));
-  const words = twoTowersChoosing(state, instruction, window.seat, optionIds, (code) => nameOf(world, code));
+  const trimTo = instruction.verb === "TrimHeroes" ? trimLimit(state, window.seat, instruction.limit, contextOf(world)) : 0;
+  const words = twoTowersChoosing(state, instruction, window.seat, optionIds, (code) => nameOf(world, code), trimTo);
   const first = window.seat === state.firstPlayer ? " (first player)" : "";
   return {
     kind: "choosing",

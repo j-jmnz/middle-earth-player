@@ -38,7 +38,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     { id: "143021:forced:1", cardCode: "143021", lines: ["143021:A:2"], timing: "forced", trigger: "enteredHand", subject: "self", instructions: [{ verb: "DiscardEach", pick: { type: "card", control: "you", from: "hand" } }] },
 
     // 143033 The Defense of Helm's Deep (objective). Its tokens add to the total Threat in the staging area, read live. At the end of the quest phase it gains a token; with 8 it goes to the victory display and
-    // the players advance to stage 5A, from whichever stage they are on (the tokens change only here, so the check follows the placing).
+    // the players advance to stage 5A, from whichever stage they are on (the tokens change only here, so the check follows the placing). The stage left is not defeated (`bypassed`):
+    // only progress equal to its quest points defeats a stage (mec112.defense), so stage 4B's "If this stage is defeated, the players lose the game" (143075:B:3) does not hear this advance.
     {
       id: "143033:constant:1",
       cardCode: DEFENSE,
@@ -56,7 +57,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       instructions: [
         { verb: "PlaceToken", amount: 1 },
         { verb: "AddSourceToVictory", when: TOKENS_AT_LIMIT },
-        { verb: "AdvanceToStage", code: STAGE_5, when: { kind: "inVictory", code: DEFENSE, is: true } },
+        { verb: "AdvanceToStage", code: STAGE_5, bypassed: true, when: { kind: "inVictory", code: DEFENSE, is: true } },
       ],
     },
 

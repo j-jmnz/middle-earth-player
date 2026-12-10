@@ -32,6 +32,8 @@ const DEPLOY_CONFIG = "wrangler.deploy.toml";
 
 /** How long the deploy waits for the site to serve the new build (step 3). */
 const SERVED_TIMEOUT_MS = 5 * 60_000;
+/** How many asks in a row, 5 s apart, must find the build served before the smoke runs (`scripts/webapp/deployed.ts`): about half a minute of steady answers. */
+const SERVED_IN_A_ROW = 6;
 
 async function main(log: Log): Promise<void> {
   const args = process.argv.slice(2);
@@ -87,7 +89,7 @@ async function main(log: Log): Promise<void> {
       log.notice(`deployed to ${url}`);
       const scripts = pageScripts(readFileSync(path.join(dir, "index.html"), "utf8"));
       const all = exportScripts(filesIn(dir).map((file) => file.path));
-      const tries = await waitForBuild(url, scripts, all, (address, init) => fetch(address, init), { timeoutMs: SERVED_TIMEOUT_MS, everyMs: 5000, sleep, now: Date.now });
+      const tries = await waitForBuild(url, scripts, all, (address, init) => fetch(address, init), { timeoutMs: SERVED_TIMEOUT_MS, everyMs: 5000, inARow: SERVED_IN_A_ROW, sleep, now: Date.now });
       log.notice(`${url} serves the deployed build (${tries} ${tries === 1 ? "ask" : "asks"})`);
       if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\n`);
     }

@@ -241,13 +241,16 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   },
   { version: 76, scenarios: "all", note: "A player card that discards several cards from the top of your deck discards them one at a time while you have a card that answers such a discard: Dwarf Pipe, Hidden Cache and Ered Luin Miner are used right after their card, before you see the next one." },
   { version: 77, scenarios: ["journey-along-the-anduin"], note: "In Nightmare mode, each Brown Water Rats is discarded on stage 3 when the last enemy without the Rat trait leaves play, so the stage can be won." },
-  { version: 78, scenarios: "all", note: "Vigilant Guard is no longer offered for damage dealt to the character it is attached to; it answers damage to another character only." },
-  { version: 79, scenarios: ["the-crossings-of-poros"], note: "A side quest that the Setup sets aside, like those of The Crossings of Poros, counts as a side quest in play: when one is in the staging area the first player may make it the current quest at the start of the quest phase." },
-  { version: 80, scenarios: ["the-aldburg-plot"], note: "Spreading Inferno flips over when the location it guards is a Suspicious location that flips over as it is explored." },
-  { version: 81, scenarios: "all", note: "Once a Response has canceled a shadow effect, a second cancel of it is no longer offered, and a card that cannot ready, like an attachment under Frozen Solid, is not readied by a card effect of any source." },
+  { version: 78, scenarios: ["the-uruk-hai"], note: "At the end of The Uruk-hai, a player whose contract sets how many heroes they start with keeps that many heroes in the campaign log instead of 3: 4 with Bond of Friendship, 1 with The Grey Wanderer." },
+  { version: 79, scenarios: ["helms-deep"], note: "When The Defense of Helm's Deep has 8 tokens while stage 4B is the current quest, the players advance to stage 5A and do not lose the game: that stage is not defeated." },
+  { version: 80, scenarios: "all", note: "Raiment of War is a restricted attachment for every card that reads one, and counts as 2 of them: Forth, The Three Hunters! makes the first one played on a hero cost 1 less, flips with one on each hero, and gives +2 Willpower for it on side B; War Axe gives +2 Attack for it; a hero that cannot have restricted attachments cannot take it. The Horse Lord's Ire exhausts Raiment of War and a Wild Stallion on an ally, and no longer exhausts Snowmane on Théoden." },
+  { version: 81, scenarios: "all", note: "Vigilant Guard is no longer offered for damage dealt to the character it is attached to; it answers damage to another character only." },
+  { version: 82, scenarios: ["the-crossings-of-poros"], note: "A side quest that the Setup sets aside, like those of The Crossings of Poros, counts as a side quest in play: when one is in the staging area the first player may make it the current quest at the start of the quest phase." },
+  { version: 83, scenarios: ["the-aldburg-plot"], note: "Spreading Inferno flips over when the location it guards is a Suspicious location that flips over as it is explored." },
+  { version: 84, scenarios: "all", note: "Once a Response has canceled a shadow effect, a second cancel of it is no longer offered, and a card that cannot ready, like an attachment under Frozen Solid, is not readied by a card effect of any source." },
 ];
 
-export const ENGINE_VERSION = 81;
+export const ENGINE_VERSION = 84;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

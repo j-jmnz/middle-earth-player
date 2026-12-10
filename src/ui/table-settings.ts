@@ -75,6 +75,8 @@ export type TableSettings = {
   // Bug report tools: the table menu gains Copy game state, which copies the whole game, hidden cards included, as text for a bug report
   // (src/play/store/debug-snapshot.ts). Off by default.
   debugTools: boolean;
+  // Casual deck size: a deck is ready to play with 30 cards, not the Rules Reference's 50 (docs/brief.md, Deckbuilding). Off by default.
+  casualDecks: boolean;
 };
 
 export const UI_SCALE_OPTIONS = ["small", "medium", "large", "xlarge"] as const;
@@ -105,7 +107,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false };
 
 /** Settings read back from storage: unknown keys dropped, missing ones defaulted, wrong types replaced. */
 export function parseSettings(raw: unknown): TableSettings {
@@ -147,6 +149,7 @@ export function parseSettings(raw: unknown): TableSettings {
     timingTips: flag(value.timingTips, DEFAULT_SETTINGS.timingTips),
     checkUpdates: flag(value.checkUpdates, DEFAULT_SETTINGS.checkUpdates),
     debugTools: flag(value.debugTools, DEFAULT_SETTINGS.debugTools),
+    casualDecks: flag(value.casualDecks, DEFAULT_SETTINGS.casualDecks),
   };
 }
 

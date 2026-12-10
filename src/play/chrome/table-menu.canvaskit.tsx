@@ -46,7 +46,7 @@ function PausesButton() {
   const open = useStore(stopsPanel, (state) => state.open);
   const words = trail ?? preset;
   return (
-    <Pressable testID="stops-button" accessibilityRole="button" accessibilityLabel={`Pauses: ${words}`} accessibilityHint="Opens the panel where you choose the steps the table pauses at" accessibilityState={{ expanded: open }} aria-expanded={open} onPress={togglePauses}>
+    <Pressable testID="stops-button" accessibilityRole="button" accessibilityLabel={`Pauses: ${words}`} accessibilityHint="Opens the panel to pick where the table pauses" accessibilityState={{ expanded: open }} aria-expanded={open} onPress={togglePauses}>
       {({ pressed }) => (
         <View className="flex-row items-center" style={{ minHeight: touch(s, 44), paddingHorizontal: 14 * s, gap: 8 * s, borderRadius: 22 * s, ...glassSurface(pressed, t) }}>
           <PauseMark color={t.accent} />

@@ -66,21 +66,21 @@ export type Shortcut = { keys: string; does: string; switchable: boolean };
 
 // The list the table's ? sheet and Settings show, in this order. `switchable` marks a key the Keyboard shortcuts setting turns off.
 export const SHORTCUTS: readonly Shortcut[] = [
-  { keys: "Space", does: "Presses the main button of the dock: confirm, pass or the next step. If the button asks for a second press, press Space again.", switchable: true },
-  { keys: "1 to 9", does: "Presses one of the other buttons of the dock, in order from the left, such as Skip to the next pause or Cancel.", switchable: true },
+  { keys: "Space", does: "Presses the dock's main button: confirm, pass or the next step. Press again if it asks twice.", switchable: true },
+  { keys: "1 to 9", does: "Presses the dock's other buttons, counting from the left, such as Skip to the next pause or Cancel.", switchable: true },
   { keys: "Left / Right", does: "Raises the hand and moves along its cards.", switchable: true },
-  { keys: "Enter", does: "While the arrows hold the hand up: opens the raised card, as a click does. Press Enter again to play it.", switchable: true },
-  { keys: "Up arrow", does: "Shows the raised card large, also when the mouse raised it. While a card is shown large, closes it.", switchable: true },
-  { keys: "Down arrow", does: "Lowers the hand. Escape does it too. While a card is shown large, closes it.", switchable: true },
+  { keys: "Enter", does: "With the hand raised by the arrows, opens the raised card as a click does. Press Enter again to play it.", switchable: true },
+  { keys: "Up arrow", does: "Shows the raised card large, even if the mouse raised it. Closes a card that is already large.", switchable: true },
+  { keys: "Down arrow", does: "Lowers the hand, as Escape does. Closes a card that is shown large.", switchable: true },
   { keys: "Hold Alt (Option on a Mac)", does: "Shows the card under the pointer large. Let go to put it back.", switchable: true },
   { keys: "Z", does: "Undoes the last move.", switchable: true },
   { keys: "Ctrl+Z or Cmd+Z", does: "Undoes the last move.", switchable: false },
   { keys: "Escape", does: "Closes the top panel, menu or card.", switchable: false },
-  { keys: "S", does: "Opens the Pauses panel, where you choose the steps the table pauses at.", switchable: true },
+  { keys: "S", does: "Opens the Pauses panel, to pick where the table pauses.", switchable: true },
   { keys: "?", does: "Shows this list.", switchable: true },
 ];
 
 // What the list says under the keys.
-export const SHORTCUTS_NOTE = "A button that you move to with Tab keeps Enter and Space for itself. Space, the numbers and the arrows do nothing while an attack replay plays or a menu, panel or card is open. On the quest advance screen, Space is Continue. While a revealed card waits, Space is its Continue.";
+export const SHORTCUTS_NOTE = "A button you Tab to keeps Enter and Space for itself. Space, the numbers and the arrows do nothing during an attack replay or while a menu, panel or card is open. On the quest advance screen, and while a revealed card waits, Space is Continue.";
 export const SHORTCUTS_OFF_NOTE = "Keyboard shortcuts are off. Only Escape and Ctrl+Z or Cmd+Z work.";
 export const SHORTCUTS_ON_WHERE = "Turn them on in Settings, Gameplay.";

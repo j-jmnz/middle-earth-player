@@ -1,20 +1,15 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { GITHUB, jobs, workflows } from "./release-jobs.ts";
 import { ROOT } from "./tracked.ts";
 
 // A release is only ever started by hand (docs/agents/release-standards.md, Who releases): release.yml runs on
 // workflow_dispatch alone, and no other workflow makes a tag or a GitHub release.
-const GITHUB = path.join(ROOT, ".github", "workflows");
-
-function workflows(dir: string): string[] {
-  return readdirSync(dir).filter((name) => /\.ya?ml$/.test(name)).map((name) => path.join(dir, name));
-}
-
 /** The event names under a workflow's top-level `on:` block (the keys indented one level below it). */
 function triggers(file: string): string[] {
   const lines = readFileSync(file, "utf8").split("\n");
@@ -37,29 +32,11 @@ describe("release trigger", () => {
   });
 });
 
-// The release workflow's desktop jobs (docs/releasing.md, Jobs). Read as text, with no YAML dependency: a job is the lines from its two-space key to the next one.
-function jobs(file: string): Map<string, string> {
-  const lines = readFileSync(file, "utf8").split("\n");
-  const out = new Map<string, string>();
-  let name: string | undefined;
-  let inJobs = false;
-  for (const line of lines) {
-    if (/^jobs:\s*$/.test(line)) inJobs = true;
-    else if (inJobs && /^\S/.test(line)) inJobs = false;
-    const key = inJobs ? /^ {2}([a-z][a-z0-9_-]*):\s*$/.exec(line)?.[1] : undefined;
-    if (key) {
-      name = key;
-      out.set(name, "");
-    } else if (name && inJobs) out.set(name, `${out.get(name)}${line}\n`);
-  }
-  return out;
-}
-
 describe("release.yml desktop jobs", () => {
   const all = jobs(path.join(GITHUB, "release.yml"));
 
-  // publish waits on `checks` (test.yml), so a desktop job there would let a desktop failure hold back the phone builds.
-  it("runs no desktop check inside the checks the phone builds wait on", () => {
+  // The release's desktop legs launch the packed app themselves, so `checks` (test.yml) runs no desktop check of its own.
+  it("runs no desktop check inside the checks the release runs", () => {
     const checks = jobs(path.join(GITHUB, "test.yml"));
     expect(all.get("checks")).toContain("uses: ./.github/workflows/test.yml");
     expect(all.get("publish")).toContain("needs.checks.result == 'success'");
@@ -75,30 +52,23 @@ describe("release.yml desktop jobs", () => {
     expect(all.get("publish")).toContain("pattern: desktop-*");
   });
 
-  it("lets a failed desktop build leave the phone release alone, and still cleans up", () => {
+  // docs/agents/release-standards.md, Tags and releases: nothing is released until every client is green.
+  it("releases only when every client built and passed its checks, and still cleans up after a failure", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";
     expect(cond).toContain("!cancelled()");
     expect(cond).toContain("!inputs.dry_run");
-    for (const job of ["plan", "checks", "assets", "android", "ios"]) expect(cond, job).toContain(`needs.${job}.result == 'success'`);
-    expect(cond).not.toMatch(/needs\.(desktop|web)\.result == 'success'/);
-    expect(publish).toContain("needs.desktop.result == 'success'");
-    expect(publish).toContain("--desktop-missing");
+    for (const job of ["plan", "checks", "assets", "android", "ios", "web", "desktop", "webapp"]) {
+      expect(publish, job).toMatch(new RegExp(`needs: \\[[^\\]]*\\b${job}\\b`));
+      expect(cond, job).toContain(`needs.${job}.result == 'success'`);
+    }
+    expect(publish).not.toContain("--desktop-missing");
     expect(all.get("cleanup")).toContain("if: ${{ !cancelled() && inputs.add_desktop_from_run == '' }}");
-    // TestFlight follows publish alone: the implicit success() would skip it when the desktop build failed.
-    const tfCond = /^\s*if: (.*)$/m.exec(all.get("testflight") ?? "")?.[1] ?? "";
-    expect(tfCond).toContain("!cancelled()");
-    expect(tfCond).toContain("needs.publish.result == 'success'");
   });
 
-  // docs/releasing.md, Add the desktop app to a release: a rerun adds the desktop files to the release it finds out, and a run
-  // started with add_desktop_from_run builds nothing and adds them from that release's run.
+  // docs/releasing.md, Add the desktop app to a release: a run started with add_desktop_from_run builds nothing and adds the
+  // desktop files from that release's run.
   it("adds the desktop app to a release that went out without it", () => {
-    const publish = all.get("publish") ?? "";
-    expect(publish).toContain('git rev-parse --verify --quiet "refs/tags/$TAG"');
-    expect(publish).toContain("run: .github/scripts/add-desktop.sh");
-    expect(publish).toContain("overwrite: true");
-    expect(/^\s*if: (.*)$/m.exec(all.get("testflight") ?? "")?.[1]).toContain("needs.publish.outputs.added != 'true'");
     expect(all.get("plan")).toContain("if: ${{ inputs.add_desktop_from_run == '' }}");
     const add = all.get("add-desktop") ?? "";
     expect(add).toContain("if: ${{ inputs.add_desktop_from_run != '' }}");
@@ -291,18 +261,34 @@ describe("release.yml web app jobs", () => {
     expect(deploy).not.toContain("webapp build");
   });
 
+  // The Ubuntu mirror once gave WebKit's 176 MB of packages at a few kB a second, and the deploy job ran its whole hour (.github/scripts/webkit-libraries.sh).
+  it("installs WebKit's libraries from a cache of their packages, under a time limit, in each job that runs WebKit", () => {
+    const check = readFileSync(path.join(GITHUB, "webapp-check.yml"), "utf8");
+    for (const [name, body] of [["webapp", webapp], ["webapp-deploy", deploy], ["webapp-check", check]] as const) {
+      expect(body, name).toMatch(/timeout-minutes: \d+\n\s+uses: \.\/\.github\/actions\/webkit-libraries\n/);
+      expect(body, name).not.toMatch(/playwright install-deps|--with-deps/);
+    }
+    expect(webapp).toMatch(/caches: .*\$\{\{ steps\.webkit\.outputs\.key \}\}/);
+    const action = readFileSync(path.join(ROOT, ".github", "actions", "webkit-libraries", "action.yml"), "utf8");
+    expect(action).toContain(".github/scripts/webkit-libraries.sh /var/cache/webkit-libraries");
+    expect(action.match(/path: \/var\/cache\/webkit-libraries\/\*\.deb/g)).toHaveLength(2);
+    const script = readFileSync(path.join(ROOT, ".github", "scripts", "webkit-libraries.sh"), "utf8");
+    expect(script).toMatch(/sudo timeout --kill-after=\d+ "\$limit" .*install-deps webkit/);
+    expect(script).toContain('Acquire::Retries "3";');
+    expect(readFileSync(path.join(ROOT, ".github", "scripts", "prune-caches.sh"), "utf8")).toContain(" webkit-libraries-\n");
+  });
+
   it("loads each deployed site in both browsers at once: the test site on a dry run and the public site after the deploy", () => {
     expect(webapp).toContain('pnpm webapp smoke --url "$SITE" --browser all');
     expect(deploy).toContain("pnpm webapp smoke --url https://ringsplayer.app --browser all");
     for (const body of [webapp, deploy]) expect(body).not.toMatch(/webapp smoke[^\n]*--browser (chromium|webkit)/);
   });
 
-  it("holds nothing back: neither web app job is in publish's needs or condition, nor in what TestFlight waits for", () => {
+  it("holds the release for the web app's build and smoke only, never for its deploy, and no other build waits for it", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";
-    expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).not.toMatch(/webapp/);
-    expect(cond).not.toMatch(/webapp/);
-    expect(/^\s*needs: (.*)$/m.exec(all.get("testflight") ?? "")?.[1]).not.toMatch(/webapp/);
+    expect(cond).toContain("needs.webapp.result == 'success'");
+    expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).not.toMatch(/webapp-(deploy|notes)/);
     for (const job of ["android", "ios", "desktop"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*webapp/);
   });
 
@@ -315,14 +301,18 @@ describe("release.yml web app jobs", () => {
     expect(deploy).toContain("pnpm webapp deploy --target production");
   });
 
-  it("deploys to the public origin nowhere else: a dry run goes to the test site, and only with the secrets", () => {
+  it("deploys to a public origin in two jobs only: the site in webapp-deploy, the account server in accounts", () => {
     for (const file of workflows(GITHUB)) {
       for (const [name, body] of jobs(file)) {
-        if (name === "webapp-deploy") continue;
+        if (name === "webapp-deploy" || (name === "accounts" && path.basename(file) === "release.yml")) continue;
         const code = body.split("\n").filter((line) => !/^\s*#/.test(line)).join("\n");
-        expect(code, `${path.basename(file)} ${name}`).not.toMatch(/--target production|--env production|ringsplayer\.app/);
+        expect(code, `${path.basename(file)} ${name}`).not.toMatch(/--target production|--env production|target=production|ringsplayer\.app/);
       }
     }
+    // The account server goes to production only from the branch of a real release: the dry-run input picks the test target, and the one production assignment sits under the test that names `live`.
+    const accounts = jobs(path.join(GITHUB, "release.yml")).get("accounts") ?? "";
+    expect(accounts).toMatch(/if \[ "\$DEPLOY_TARGET" = live \]; then target=production; fi/);
+    expect(accounts.match(/target=production/g)).toHaveLength(1);
     expect(webapp).toContain("pnpm webapp deploy --target test");
     expect(webapp).toMatch(/name: Deploy to the test site\n\s+if: \$\{\{ inputs\.dry_run && needs\.plan\.outputs\.webapp_cloudflare == 'true' \}\}/);
   });
@@ -352,6 +342,17 @@ describe("release.yml web app jobs", () => {
     expect(notes).not.toMatch(/CLOUDFLARE_/);
   });
 
+  // The installers carry no version in their names (docs/agents/release-standards.md, Tags and releases), so a pattern with the tag finds none of them.
+  it("adds the installers by the names electron-builder gives them", () => {
+    const add = readFileSync(path.join(ROOT, ".github", "scripts", "add-desktop.sh"), "utf8");
+    const builder = readFileSync(path.join(ROOT, "desktop", "electron-builder.yml"), "utf8");
+    const names = [...builder.matchAll(/artifactName: (\S+)\.\$\{ext\}/g)].map((m) => m[1]);
+    expect(names.length).toBeGreaterThan(0);
+    const globs = [...add.matchAll(/"\$OUT"\/\*-([^"\s]+)\.\*/g)].map((m) => m[1]);
+    expect(globs.sort()).toEqual(["linux-x64", "mac-universal", "win-x64"]);
+    for (const name of names) expect(globs.some((glob) => name.endsWith(`-${glob}`)), name).toBe(true);
+  });
+
   it("keeps the not-updated line when the desktop files are added and the notes are written again", () => {
     const add = readFileSync(path.join(ROOT, ".github", "scripts", "add-desktop.sh"), "utf8");
     expect(add).toMatch(/mark-webapp\.sh keep "\$RUNNER_TEMP\/notes\.md"\n.*gh release edit "\$TAG" --notes-file "\$RUNNER_TEMP\/notes\.md"/);
@@ -360,11 +361,26 @@ describe("release.yml web app jobs", () => {
   });
 
   // The assets job reads them to list the fan-made pictures the production bucket holds (scripts/webapp/fan-made-data.ts, releaseStore).
-  it("reads the Cloudflare secrets in the plan, the assets job, the two web app jobs and the add-desktop notes only", () => {
+  it("reads the Cloudflare secrets in the plan, the assets job, the account server's job, the two web app jobs and the add-desktop notes only", () => {
     const readers: string[] = [];
     for (const [name, body] of all) if (/secrets\.CLOUDFLARE_/.test(body)) readers.push(name);
-    expect(readers.sort()).toEqual(["add-desktop", "assets", "plan", "webapp", "webapp-deploy"]);
+    expect(readers.sort()).toEqual(["accounts", "accounts-check", "add-desktop", "assets", "plan", "webapp", "webapp-deploy"]);
     for (const file of workflows(GITHUB).filter((entry) => path.basename(entry) !== "release.yml")) expect(readFileSync(file, "utf8")).not.toContain("CLOUDFLARE_");
+  });
+
+  // A job-level `env` is in every step, `pnpm install` and its lifecycle scripts included (docs/releasing.md, Web app). The token goes to the step that calls Cloudflare, or to the pack action's input.
+  it("holds no Cloudflare token in a job's env or in an install step, only in the steps that call Cloudflare", () => {
+    for (const [name, body] of all) {
+      const jobEnv = /^ {4}env:\n((?: {6}.*\n)+)/m.exec(body)?.[1] ?? "";
+      expect(jobEnv, name).not.toMatch(/CLOUDFLARE|secrets\.CLOUDFLARE_/);
+      const steps = body.split(/\n {6}- /).slice(1);
+      for (const step of steps) if (/actions\/install|pnpm install/.test(step)) expect(step, name).not.toMatch(/CLOUDFLARE/);
+    }
+    const pack = readFileSync(path.join(ROOT, ".github", "actions", "pack-assets", "action.yml"), "utf8");
+    const parts = pack.split(/\n {4}(?:- )?(?=id:|if:|shell:|uses:)/);
+    const holders = parts.filter((part) => /CLOUDFLARE_API_TOKEN: \$\{\{ inputs\./.test(part));
+    expect(holders).toHaveLength(1);
+    expect(holders[0]).toContain("pnpm assets --quiet");
   });
 
   it("is run for the public site by release.yml alone", () => {

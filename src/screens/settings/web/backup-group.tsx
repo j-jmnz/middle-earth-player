@@ -1,11 +1,7 @@
-// The Saves page of Settings on the web and the desktop (docs/brief.md, Screens, Settings): Back up and Restore, and nothing else (the web app's downloads are Storage's, storage-page.tsx).
+// The Saves page of Settings on the web and the desktop (docs/brief.md, Screens, Settings): the Online save panel (online-save/group.tsx), the Backup file panel with Make a backup and Restore beside each other, and the Account panel when signed in (the web app's downloads are Storage's, storage-page.tsx).
 // The phone's page is phone-saves.native.tsx. Restore asks in place before it replaces anything (ask-in-place.tsx) and refuses a file with a sentence that says why (backup-file.ts, REFUSALS).
 import { useEffect, useState } from "react";
-import { View } from "react-native";
 
-import { SettingChoice } from "../../../play/chrome/setting-row";
-import { AskInPlace } from "../../kit/ask-in-place";
-import { Label, SecondaryButton, TextButton } from "../../kit/chrome";
 import { useDatabases } from "../../data/databases";
 import { savedToStorage } from "../../data/web/saved";
 import { useBackedUpAt } from "../../browser/hooks";
@@ -13,11 +9,11 @@ import { webPrefsStore } from "../../browser/prefs";
 import { backupLine, localTime } from "../../browser/words";
 import { webAppBuild } from "../../nav/webapp";
 import { clearRestored, peekRestored, restoredLine } from "./backup-note";
+import { BackupPanel } from "../backup-panel";
+import { SavesPanels } from "../online-save/group";
+import { guardFileRestore } from "../online-save/restore";
 import { THIS_PLACE } from "./where";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./backup-run";
-
-const BACKUP_LINE = "Saves all your campaigns, games, decks and runs to one file. You choose where the file goes.";
-const RESTORE_LINE = `Replaces everything on ${THIS_PLACE}, settings included, with the contents of a backup file.`;
 
 // The web app keeps its saves in memory and copies them to storage (src/screens/data/web/memory-databases.ts), so the restored rows are in storage before the page goes.
 function reloadPage(): void {
@@ -64,39 +60,25 @@ export function BackupGroup() {
     if (!file) return;
     setBusy(true);
     setPicked(null);
-    setSaid(await restore(user, file, reloadPage));
+    setSaid(await guardFileRestore((beforeRestore) => restore(user, file, reloadPage, beforeRestore)));
     setBusy(false);
   };
 
+  // The Online save panel stands first and the Account panel last (SavesPanels, online-save/group.tsx); the backup file's panel is what stands between them.
   return (
-    <View testID="app-settings-saves">
-      <SettingChoice title="Back up" detail={BACKUP_LINE} testID="app-settings-backup">
-        {/* The last backup's time stands beside the button, where the app stores one: the web app's build (browser/prefs.ts). */}
-        {/* Make a backup is the page's main action, so it is the kit's secondary button; Choose a backup file stays a quiet text button. */}
-        <View className="flex-row flex-wrap items-center gap-3">
-          <SecondaryButton label="Make a backup" testID="app-settings-backup-make" accessibilityHint="Downloads a backup file" disabled={busy} onPress={onBackUp} />
-          {webAppBuild() ? <Label testID="app-settings-backup-time">{backupLine(backedUpAt, localTime)}</Label> : null}
-        </View>
-      </SettingChoice>
-      <SettingChoice title="Restore" detail={RESTORE_LINE} testID="app-settings-backup-restore-row">
-        {picked ? (
-          <AskInPlace
-            testID="app-settings-backup-ask"
-            sentence={`Replace everything on ${THIS_PLACE} with ${picked.name}?`}
-            confirm={{ label: "Replace", testID: "app-settings-backup-confirm", accessibilityLabel: `Replace everything on ${THIS_PLACE} with ${picked.name}`, onPress: onRestore }}
-            keep={{ testID: "app-settings-backup-keep", accessibilityLabel: `Keep what is on ${THIS_PLACE}`, onPress: () => setPicked(null) }}
-          />
-        ) : (
-          <View className="-mx-3 items-start">
-            <TextButton label="Choose a backup file" tone="accent" testID="app-settings-backup-choose" accessibilityHint="Opens your file picker" disabled={busy} onPress={onPick} />
-          </View>
-        )}
-      </SettingChoice>
-      {said ? (
-        <Label testID="app-settings-backup-said" tone={said.failed ? "danger" : "muted"}>
-          {said.text}
-        </Label>
-      ) : null}
-    </View>
+    <SavesPanels>
+      <BackupPanel
+        place={THIS_PLACE}
+        makeHint="Downloads a backup file"
+        timeLine={webAppBuild() ? backupLine(backedUpAt, localTime) : null}
+        busy={busy}
+        picked={picked}
+        said={said}
+        onBackUp={onBackUp}
+        onPick={onPick}
+        onRestore={onRestore}
+        onKeep={() => setPicked(null)}
+      />
+    </SavesPanels>
   );
 }

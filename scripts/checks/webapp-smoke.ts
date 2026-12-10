@@ -31,7 +31,7 @@ import { runAll } from "../webapp/smoke-all.ts";
 import { parseSmokeArgs, WEBKIT_SKIPS } from "../webapp/smoke-args.ts";
 import { openerFor, type OpenContext } from "./webapp-smoke-contexts.ts";
 import { keepProblems, withPageFacts } from "./webapp-smoke-why.ts";
-import { assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT } from "./webapp-smoke-kit.ts";
+import { ASK_PHRASE, assert, isLargeFile, open, savedGeneration, Skipped, text, TIMEOUT } from "./webapp-smoke-kit.ts";
 import { expectedFailure, trackOffline, type OfflineTracker } from "./webapp-smoke-offline.ts";
 import { saveFailure } from "./webapp-smoke-artifacts.ts";
 import { cancelledByLeaving, expectedPageError, pageErrorLine, SETTLE_MS, type ErrorRecord, type FailureRecord } from "./webapp-smoke-errors.ts";
@@ -330,7 +330,7 @@ async function musicBack(run: Run): Promise<string> {
 async function firstLaunch(run: Run): Promise<string> {
   const { page, base } = run;
   await page.waitForSelector('[data-testid="pictures-ask-play"]', { timeout: 20_000 });
-  assert((await text(page, "pictures-ask-sentence")).includes("Card pictures stay on this device"), "the question does not say what it asks");
+  assert((await text(page, "pictures-ask-sentence")).includes(ASK_PHRASE), "the question does not say what it asks");
   assert((await page.locator('[data-testid="pictures-ask-everything"]').count()) === 1 && (await page.locator('[data-testid="pictures-ask-ask"]').count()) === 1, "the question lacks an answer");
   await page.locator('[data-testid="pictures-ask-play"]').click();
   await page.waitForSelector('[data-testid="pictures-ask-play"]', { state: "detached", timeout: 5000 });

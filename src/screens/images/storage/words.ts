@@ -5,7 +5,7 @@ import { sizeWords } from "./plan";
 /** The names of fan-made publishers by id; an id no publisher declares is left out. */
 export const publisherNames = (ids: readonly string[]): string[] => ids.flatMap((id) => (isPublisherId(id) ? [FAN_MADE_PUBLISHERS[id].name] : []));
 
-export const NO_ROOM_LINE = "There is not enough room on this device for these pictures. Remove some, or free space, and try again.";
+export const NO_ROOM_LINE = "Not enough space on this device for these pictures. Remove some downloads or free up space, then try again.";
 
 export const GROUP_NAME = { official: "Official", "fan-made": "Fan-made" } as const;
 /** A group's button, named for the group so it is not mistaken for Remove all downloads (removeLabels says the rest to a screen reader). */
@@ -42,7 +42,7 @@ export type Freed = { bytes: number; held: boolean };
 // Where the removed files come back from. A deck has no Download of its own: its pictures come when the deck is saved again or its cards are shown (controller.ts: requestDeck,
 // requestFromScreens), unless the mode is Only when I ask, where a card without a picture shows as text.
 function againWords(what: Removed, again: string): string {
-  if (what.kind === "decks") return "The pictures download again when you open or save a deck, unless you chose Only when I ask.";
+  if (what.kind === "decks") return "They come back when you open or save a deck, unless you chose Only when I ask.";
   return `You can download ${again} again.`;
 }
 
@@ -55,8 +55,8 @@ export function removeAsk(what: Removed, freed: Freed, stops: boolean): string {
   const stay = what.kind === "all" ? "Your games, decks and settings stay." : "Your games and decks stay.";
   let said: string;
   if (freed.bytes > 0) said = `Remove ${thing}? This frees ${freedWords(freed.bytes)}. ${stay} ${againWords(what, again)}`;
-  else if (freed.held) said = `Remove ${thing}? Other downloads use these files, so they stay and no space is freed. Remove only stops this download. ${stay}`;
-  else said = `Remove ${thing}? None of these files is on this device, so no space is freed. Remove only stops this download. ${stay}`;
+  else if (freed.held) said = `Remove ${thing}? Other downloads share these files, so they stay and nothing is freed. This only stops the download. ${stay}`;
+  else said = `Remove ${thing}? None of these files are on this device, so nothing is freed. This only stops the download. ${stay}`;
   return stops ? `${said} ${REMOVE_STOPS_EVERYTHING}` : said;
 }
 

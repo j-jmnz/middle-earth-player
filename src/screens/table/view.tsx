@@ -198,7 +198,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           return;
         case "resign":
           // Asked first: a resigned scenario is lost and its outcome opens.
-          Alert.alert("Resign this scenario?", "The game is lost and its outcome opens.", [
+          Alert.alert("Resign this scenario?", "The game ends as a loss.", [
             { text: "Keep playing", style: "cancel" },
             { text: "Resign", style: "destructive", onPress: () => store.getState().dispatch({ type: "Resign" }) },
           ]);

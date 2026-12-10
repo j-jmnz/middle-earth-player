@@ -220,9 +220,29 @@ In Settings, Saves, Back up writes one file, on a phone, a tablet or a computer.
 
 </details>
 <details>
+<summary>What is the online save?</summary>
+
+It is one copy of all your saves, kept online so you can move them to another device. It is optional. You never need an account to play, and the app makes no request to the account server until you sign in. To use it, open Settings, Saves, Online save, and sign in with Google or Discord. The app keeps no email, name or picture. The server holds the copy and can read it. The [privacy policy](../PRIVACY.md) says what else it keeps.
+
+The page shows the time of the last change on this device and on the online save, and says which one is the latest. One button then does what fits: it uploads this device's saves, or gets the online save. The app asks before it replaces anything. If both changed, it shows both and you choose which to keep. An upload replaces the online copy, and the app keeps the copy it replaced for a short time as a safety copy.
+
+</details>
+<details>
+<summary>How do I move a game to another device?</summary>
+
+On the first device, open Settings, Saves, sign in and tap Upload these saves. On the other device, sign in with the same Google or Discord account and tap Get the online save. It replaces everything on that device with the online copy, so the app asks first. If you signed in with Google on one device and Discord on the other, tap Add on the first to join both to one account. The Upload automatically switch, off until you turn it on, uploads for you when you leave the app, but never replaces what is on the device.
+
+</details>
+<details>
+<summary>How do I sign out or delete my account?</summary>
+
+Settings, Saves has Sign out, which removes the sign-in from this device and leaves your saves and the online copy as they are. Delete account and online save asks first, then deletes your account and the online copy from the server at once. The saves on your devices stay.
+
+</details>
+<details>
 <summary>How do I stop the update check?</summary>
 
-Switch off Settings, Check for new versions. The app then never goes online except to import a RingsDB deck.
+Switch off Settings, Check for new versions. The app then never goes online except to import a RingsDB deck, and for the online save if you signed in.
 
 </details>
 <details>

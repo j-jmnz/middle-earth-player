@@ -4,13 +4,14 @@
 import type { UpgradedStats } from "../../catalog/schema";
 import { contractSides } from "../../play/cards/contract-sides";
 import { sideText } from "../../play/cards/ledger";
+import { officialKey } from "../images/official/available";
 import { scanAssets } from "../images/scan-map";
 
 export type CardSidesRow = { code: string; typeCode: string | null; text: string | null; backImagesrc: string | null };
 
 /** Whether the card has a side B: a contract printed with two sides, a side B picture to show or download, or side B lines in the printed-text ledger. */
 export function hasSideB(card: CardSidesRow): boolean {
-  return contractSides(card.typeCode, card.text) != null || card.backImagesrc != null || scanAssets[`${card.code}.B`] != null || sideText(card.code, "B") != null;
+  return contractSides(card.typeCode, card.text) != null || card.backImagesrc != null || scanAssets[`${card.code}.B`] != null || officialKey(`${card.code}.B`) || sideText(card.code, "B") != null;
 }
 
 /** Side B's printed lines: a contract's own side B, else the ledger's; null when neither holds any (never side A's text). */

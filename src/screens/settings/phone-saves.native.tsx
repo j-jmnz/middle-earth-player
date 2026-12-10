@@ -1,18 +1,17 @@
-// The Saves page of Settings on a phone and a tablet (docs/brief.md, Persistence and shipping; user decision, 2026-11-23): Back up and Restore, in the words of the web's page, with the
-// file the web and the desktop make (web/backup-group.tsx is their page), so a game moves between every client. Restore asks in place before it replaces anything.
+// The Saves page of Settings on a phone and a tablet (docs/brief.md, Persistence and shipping; user decision, 2026-11-23): the Backup file panel (backup-panel.tsx) in the words of the web's page, with the
+// file the web and the desktop make (web/backup-group.tsx is their page), so a game moves between every client. Restore asks in place before it replaces anything. The Online save panel stands above it and
+// the Account panel under it (online-save/group.tsx).
 import { useState } from "react";
-import { View } from "react-native";
 
-import { SettingChoice } from "../../play/chrome/setting-row";
 import { useDatabases } from "../data/databases";
-import { AskInPlace } from "../kit/ask-in-place";
-import { Label, SecondaryButton, TextButton } from "../kit/chrome";
+import { BackupPanel } from "./backup-panel";
 // A phone-only file with no web sibling, so it is named whole.
+import { SavesPanels } from "./online-save/group";
+import { guardFileRestore } from "./online-save/restore";
 import { PHONE_IO } from "./phone-backup-io.native";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./phone-backup-run";
 
-const BACKUP_LINE = "Saves all your campaigns, games, decks and runs to one file. You choose where the file goes.";
-const RESTORE_LINE = "Replaces everything on this device, settings included, with the contents of a backup file.";
+const PLACE = "this device";
 
 export function PhoneSaves() {
   const { user } = useDatabases();
@@ -38,37 +37,13 @@ export function PhoneSaves() {
     if (!file) return;
     setBusy(true);
     setPicked(null);
-    setSaid(await restore(user, file, PHONE_IO));
+    setSaid(await guardFileRestore((beforeRestore) => restore(user, file, PHONE_IO, beforeRestore)));
     setBusy(false);
   };
 
   return (
-    <View testID="app-settings-saves">
-      <SettingChoice title="Back up" detail={BACKUP_LINE} testID="app-settings-backup">
-        {/* Make a backup is the page's main action, so it is the kit's secondary button; Choose a backup file stays a quiet text button. */}
-        <View className="items-start">
-          <SecondaryButton label="Make a backup" testID="app-settings-backup-make" accessibilityHint="Makes a backup file and asks where to put it" disabled={busy} onPress={onBackUp} />
-        </View>
-      </SettingChoice>
-      <SettingChoice title="Restore" detail={RESTORE_LINE} testID="app-settings-backup-restore-row">
-        {picked ? (
-          <AskInPlace
-            testID="app-settings-backup-ask"
-            sentence={`Replace everything on this device with ${picked.name}?`}
-            confirm={{ label: "Replace", testID: "app-settings-backup-confirm", accessibilityLabel: `Replace everything on this device with ${picked.name}`, onPress: onRestore }}
-            keep={{ testID: "app-settings-backup-keep", accessibilityLabel: "Keep what is on this device", onPress: () => setPicked(null) }}
-          />
-        ) : (
-          <View className="-mx-3 items-start">
-            <TextButton label="Choose a backup file" tone="accent" testID="app-settings-backup-choose" accessibilityHint="Opens your file picker" disabled={busy} onPress={onPick} />
-          </View>
-        )}
-      </SettingChoice>
-      {said ? (
-        <Label testID="app-settings-backup-said" tone={said.failed ? "danger" : "muted"}>
-          {said.text}
-        </Label>
-      ) : null}
-    </View>
+    <SavesPanels>
+      <BackupPanel place={PLACE} makeHint="Makes a backup file and asks where to put it" timeLine={null} busy={busy} picked={picked} said={said} onBackUp={onBackUp} onPick={onPick} onRestore={onRestore} onKeep={() => setPicked(null)} />
+    </SavesPanels>
   );
 }

@@ -27,7 +27,7 @@ describe("the response window of one commit", () => {
     const aragorn = idsOf(tab, "01001");
     const run = send(begin(tab.state), { type: "Commit", cardIds: [aragorn, idsOf(tab, "01002")] }, tab.ctx);
     const sheet = sheetFor(run.state, tab.ctx, legalIntents(run.state, tab.ctx), names);
-    expect(sheet?.kind === "trigger" ? sheet.note : "").toBe(`A Response may be used now, or passed. Waiting for its cost, and offered once it can be paid: ${aragorn}. Passing gives it up too.`);
+    expect(sheet?.kind === "trigger" ? sheet.note : "").toBe(`You can use a Response now, or pass. Offered once its cost can be paid: ${aragorn}. Passing gives it up too.`);
     // Aragorn was committed first, but only Théodred's Response is listed: the window is named after Théodred.
     expect(sheet?.kind === "trigger" ? [sheet.title, sheet.sourceId] : []).toEqual([idsOf(tab, "01002"), idsOf(tab, "01002")]);
   });
@@ -71,9 +71,9 @@ describe("the response window of one card discarded among several", () => {
       const sheet = sheetFor(state, tab.ctx, legalIntents(state, tab.ctx), names);
       return sheet?.kind === "trigger" ? [sheet.title, sheet.note] : [];
     };
-    expect(note(run.state)).toEqual([first, "A Response may be used now, or passed. 1 more card will be discarded from this deck after it."]);
+    expect(note(run.state)).toEqual([first, "You can use a Response now, or pass. 1 more card will be discarded from this deck after it."]);
     expect(note(run.state).join(" ")).not.toContain(second);
     run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
-    expect(note(run.state)).toEqual([second, "A Response may be used now, or passed."]);
+    expect(note(run.state)).toEqual([second, "You can use a Response now, or pass."]);
   });
 });

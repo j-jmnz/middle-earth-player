@@ -5,7 +5,7 @@
 # three OSes' installers with their .sha256 files. It writes the notes again with the desktop files (pnpm release plan
 # --released), uploads the installers and a new source.json over the old ones, and replaces the notes.
 # A line the release's notes carry about a web app that was not updated stays (mark-webapp.sh keep).
-# Needs TAG, OUT, GH_TOKEN with contents: write, and pnpm and Node on the path; WINDOWS_SIGNED, WEBAPP and TESTFLIGHT_URL as in publish.
+# Needs TAG, OUT, GH_TOKEN with contents: write, and pnpm and Node on the path; WINDOWS_SIGNED and WEBAPP as in publish.
 set -euo pipefail
 
 gh release view "$TAG" --json tagName > /dev/null
@@ -14,7 +14,7 @@ ipa=$(ls "$OUT"/*.ipa)
 # A missing OS leaves its glob unexpanded, so the plan fails on it instead of adding only some of the installers.
 desktop=()
 files=()
-for file in "$OUT"/*-"$TAG"-win-x64.* "$OUT"/*-"$TAG"-mac-universal.* "$OUT"/*-"$TAG"-linux-x64.*; do
+for file in "$OUT"/*-win-x64.* "$OUT"/*-mac-universal.* "$OUT"/*-linux-x64.*; do
   files+=("$file")
   case "$file" in *.sha256) ;; *) desktop+=(--desktop "$file") ;; esac
 done

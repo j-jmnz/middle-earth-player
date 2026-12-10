@@ -1,5 +1,5 @@
-// What the desktop app may reach and open (docs/architecture.md, Desktop, Policy: the only requests that leave the computer are the RingsDB deck import and the
-// once-a-day update check). Pure, so
+// What the desktop app may reach and open (docs/architecture.md, Desktop, Policy: the only requests that leave the computer are the RingsDB deck import, the
+// once-a-day update check, the pictures the player downloads and, once a player signed in, the account server). Pure, so
 // desktop/policy.test.ts runs it; desktop/main.ts applies it to the session, to navigation, to new windows and to permission requests.
 import { APP_HOST, APP_SCHEME } from "./identity.ts";
 
@@ -28,6 +28,52 @@ export function isFanMadeUrl(url: URL): boolean {
   return url.protocol === "https:" && url.hostname === new URL(FAN_MADE_SITE).hostname && url.port === "" && url.username === "" && url.password === "" && url.search === "" && url.hash === "" && url.pathname.startsWith(FAN_MADE_PATH) && isSha256(url.pathname.slice(FAN_MADE_PATH.length));
 }
 
+/**
+ * The account server (src/screens/account/host.ts and api.ts, which policy.test.ts holds equal): the calls the Saves page makes once the player signed in, each by method-free path. A request to the
+ * host is allowed only on one of these exact paths, over https with no port and no credentials. The sign-in itself is not a request of the window: it opens in the system browser (`allowExternal`).
+ */
+export const ACCOUNT_SITE = "https://account.ringsplayer.app";
+export const ACCOUNT_API_PATHS: readonly string[] = ["/session", "/session/link", "/account/join", "/account", "/save", "/save/file", "/save/previous"];
+const SIGN_IN_PATH = /^\/sign-in\/(google|discord)$/;
+const SIGN_IN_QUERY_KEYS: readonly string[] = ["challenge", "return", "link"];
+
+function isAccountHost(url: URL): boolean {
+  return url.protocol === "https:" && url.hostname === new URL(ACCOUNT_SITE).hostname && url.port === "" && url.username === "" && url.password === "" && url.hash === "";
+}
+
+/** Whether `url` is one call of the account server's API: its host, an exact path of `ACCOUNT_API_PATHS`, and no fragment (the upload's query is the one the client writes). */
+export function isAccountApiUrl(url: URL): boolean {
+  return isAccountHost(url) && ACCOUNT_API_PATHS.includes(url.pathname);
+}
+
+/** Whether `url` is the sign-in address the system browser may open: `/sign-in/google` or `/sign-in/discord` on the account host with only a challenge, a return kind and a link code in its query. */
+export function isAccountSignInUrl(url: URL): boolean {
+  if (!isAccountHost(url) || !SIGN_IN_PATH.test(url.pathname)) return false;
+  const keys = [...url.searchParams.keys()];
+  return keys.length > 0 && keys.every((key) => SIGN_IN_QUERY_KEYS.includes(key)) && new Set(keys).size === keys.length && url.searchParams.has("challenge") && url.searchParams.has("return");
+}
+
+/**
+ * The official pictures' address in a build that downloads them (src/screens/images/official/files.ts, `OFFICIAL_SITE` and `OFFICIAL_PATH`, which policy.test.ts holds equal): the site's permanent origin, the
+ * folder of its packed pictures and one file name, `<key>.<md5>.<jpg|png>`. The main process asks it for a listed picture (desktop/fan-made.ts, `officialAddress`); no other path of the site is permitted.
+ */
+export const OFFICIAL_PATH = "/assets/assets/scans/";
+const PICTURE_NAME = /^[0-9A-Za-z][0-9A-Za-z._-]*\.[0-9a-f]{32}\.(?:jpg|png)$/;
+
+/** Whether a string is a picture's file name on the site: no slash, an MD5 before the extension. */
+export const isPictureName = (value: string): boolean => PICTURE_NAME.test(value);
+
+/** The address of one official picture. */
+export const officialUrl = (name: string): string => `${FAN_MADE_SITE}${OFFICIAL_PATH}${name}`;
+
+/** Whether `url` is exactly the address of an official picture: https on the site's host, no port, credentials, query or fragment. */
+export function isOfficialUrl(url: URL): boolean {
+  return url.protocol === "https:" && url.hostname === new URL(FAN_MADE_SITE).hostname && url.port === "" && url.username === "" && url.password === "" && url.search === "" && url.hash === "" && url.pathname.startsWith(OFFICIAL_PATH) && isPictureName(url.pathname.slice(OFFICIAL_PATH.length));
+}
+
+/** Where the page reads a kept official picture, on its own origin (src/screens/images/official/backend.canvaskit.ts, `PICTURES_PATH`, which policy.test.ts holds equal). */
+export const PICTURES_PATH = "/pictures/";
+
 /** The development server `pnpm desktop dev` loads; allowed only then. */
 export const DEV_ORIGIN = "http://localhost:8081";
 
@@ -50,7 +96,7 @@ function isApp(url: URL): boolean {
   return url.protocol === `${APP_SCHEME}:` && url.host === APP_HOST && url.username === "" && url.password === "";
 }
 
-/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made picture's address, and in development the Metro server. */
+/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made or official picture's address, a call of the account server's API, and in development the Metro server. */
 export function allowRequest(url: string, dev: boolean): boolean {
   const parsed = parse(url);
   if (parsed === null) return false;
@@ -58,7 +104,7 @@ export function allowRequest(url: string, dev: boolean): boolean {
   if (isApp(parsed)) return true;
   if (dev && (parsed.origin === DEV_ORIGIN || parsed.origin === DEV_ORIGIN.replace("http:", "ws:"))) return true;
   if (parsed.protocol !== "https:" || parsed.username !== "" || parsed.password !== "") return false;
-  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed);
+  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed) || isOfficialUrl(parsed) || isAccountApiUrl(parsed);
 }
 
 /** Whether the window may navigate to a URL: only within the app's origin (and the dev server in development). */
@@ -67,11 +113,12 @@ export function allowNavigation(url: string, dev: boolean): boolean {
   return parsed !== null && (isApp(parsed) || (dev && parsed.origin === DEV_ORIGIN));
 }
 
-/** Whether a link the page opens in a new window goes to the system browser: https, on the project's GitHub page or one of the publisher's two pages, with no credentials. */
+/** Whether a link the page opens in a new window goes to the system browser: https, on the project's GitHub page, one of the publisher's two pages or the account server's sign-in address, with no credentials. */
 export function allowExternal(url: string): boolean {
   const parsed = parse(url);
   // Plain https with no port and no credentials, for the publisher's pages and for GitHub alike.
   if (parsed === null || parsed.protocol !== "https:" || parsed.port !== "" || parsed.username !== "" || parsed.password !== "") return false;
+  if (isAccountSignInUrl(parsed)) return true;
   if (PUBLISHER_PAGES.includes(parsed.href)) return true;
   if (parsed.hostname !== GITHUB_HOST) return false;
   return parsed.pathname === GITHUB_PROJECT || parsed.pathname.startsWith(`${GITHUB_PROJECT}/`);

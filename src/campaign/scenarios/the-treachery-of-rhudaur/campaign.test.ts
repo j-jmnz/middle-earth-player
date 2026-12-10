@@ -156,7 +156,7 @@ describe("The Treachery of Rhudaur in the angmar-awakened campaign", () => {
     for (let guard = 0; guard < 12 && step.window?.kind === "resolution"; guard += 1) {
       const options = legalIntents(step, ctx).flatMap((intent) => (intent.type === "ChooseResolution" ? [intent.optionId] : []));
       asked.push(`${step.window.seat}:${options.join("/")}`);
-      step = advanceResolution(answerResolution(step, options.find((option) => option !== "skip") ?? "skip"), ctx);
+      step = advanceResolution(answerResolution(step, options.find((option) => option !== "skip") ?? "skip", ctx), ctx);
     }
     expect(asked).toEqual(["0:10185/skip", "1:10186/skip"]);
     const earned = step.resolutionLog.earned.map((item) => `${item.code}:${item.seat}`);

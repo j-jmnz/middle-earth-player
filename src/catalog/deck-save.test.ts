@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CASUAL_DECK_MINIMUM,
   deckSaveRefusal,
   type DeckRestriction,
   type DeckSaveCard,
@@ -77,6 +78,15 @@ describe("deckSaveRefusal", () => {
 
     const three = heroes(["leadership", "tactics", "spirit"]);
     expect(deckSaveRefusal(three.codes, fill(three.facts, 49), three.facts)?.rule).toBe("At least 50 cards.");
+  });
+
+  it("takes a lower minimum from the caller: a casual deck's 30, a printed list's none (docs/brief.md, Deckbuilding)", () => {
+    const three = heroes(["leadership", "tactics", "spirit"]);
+    expect(deckSaveRefusal(three.codes, fill(three.facts, 29), three.facts, [], [], CASUAL_DECK_MINIMUM)?.rule).toBe("At least 30 cards.");
+    expect(deckSaveRefusal(three.codes, fill(three.facts, 30), three.facts, [], [], CASUAL_DECK_MINIMUM)).toBeNull();
+    expect(deckSaveRefusal(three.codes, fill(three.facts, 47), three.facts, [], [], 0)).toBeNull();
+    // A contract's own size wins over it.
+    expect(deckSaveRefusal(three.codes, fill(three.facts, 60), three.facts, [], [{ kind: "size", min: 100 }], CASUAL_DECK_MINIMUM)?.rule).toBe("At least 100 cards.");
   });
 
   it("refuses a fourth copy", () => {

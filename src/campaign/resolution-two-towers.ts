@@ -43,7 +43,8 @@ export type TwoTowersView = {
 const seatWords = (state: ScenarioState, seat: number): string => (state.seatCount > 1 ? `Player ${seat + 1}` : YOU);
 
 /** The words of a two-towers choice: `optionIds` are the intents the reducer lists, `name` turns a card code into its title. */
-export function twoTowersChoosing(state: ScenarioState, instruction: TwoTowersChoice, seat: number, optionIds: readonly string[], name: (code: string) => string): TwoTowersView {
+// `trimTo`: the heroes the seat keeps in a TrimHeroes, its contract's hero limit or the printed one (`trimLimit`, src/rules/families/campaign/resolution.ts).
+export function twoTowersChoosing(state: ScenarioState, instruction: TwoTowersChoice, seat: number, optionIds: readonly string[], name: (code: string) => string, trimTo: number): TwoTowersView {
   if (instruction.verb === "ChooseOption") {
     return {
       eyebrow: state.seatCount > 1 ? "The players choose" : "You choose",
@@ -78,7 +79,7 @@ export function twoTowersChoosing(state: ScenarioState, instruction: TwoTowersCh
   return {
     eyebrow: "Remove a hero from the campaign log",
     noun: "hero",
-    prompt: `${who === YOU ? "You control" : `${who} controls`} more than ${instruction.limit} non-Fellowship heroes. Choose a hero to remove from the campaign log.`,
+    prompt: `${who === YOU ? "You control" : `${who} controls`} more than ${trimTo} non-Fellowship heroes. Choose a hero to remove from the campaign log.`,
     tiles: optionIds.map((hero) => ({ optionId: hero, code: hero, name: name(hero), hero: null, label: name(hero), says: `${name(hero)} is removed from the campaign log.` })),
     firstPlayerAnswers: false,
     eachSeat: true,

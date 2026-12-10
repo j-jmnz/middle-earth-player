@@ -30,7 +30,7 @@ function resolved(layout: TempleLayout = {}, tweak: (state: ScenarioState) => Sc
   let state = openResolution(won, made.ctx);
   for (let guard = 0; guard < 8 && state.window?.kind === "resolution"; guard += 1) {
     const options = resolutionIntents(state, made.ctx).flatMap((intent) => (intent.type === "ChooseResolution" ? [intent.optionId] : []));
-    state = openResolution(applyResolution(state, choice?.(state) ?? options[0] ?? "skip"), made.ctx);
+    state = openResolution(applyResolution(state, choice?.(state) ?? options[0] ?? "skip", made.ctx), made.ctx);
   }
   return { made, state };
 }

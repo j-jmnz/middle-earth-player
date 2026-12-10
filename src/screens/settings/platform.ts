@@ -1,8 +1,16 @@
 // What the Settings screens list (docs/architecture.md, Fan-made pictures on the phone and the desktop): the platform's own (play/chrome/settings-platform.ts) with Storage added in the phone and the desktop app once the build lists
-// fan-made pictures to download, since that page holds only them. The web app lists Storage already; a build with no listed picture lists exactly what the platform does.
+// pictures to download, fan-made or official (docs/architecture.md, Official pictures on the phone and the desktop), since that page holds only them. The web app lists Storage already; a build with no listed picture lists exactly what the platform does.
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import type { SettingsPlatform } from "../../play/chrome/settings-catalog";
+import { ACCOUNT_SERVER_LIVE } from "../account/host";
 import { fanMadeDownloads } from "../images/fan-made/available";
 import { FAN_MADE_TITLE } from "../images/fan-made/words";
+import { officialDownloads } from "../images/official/available";
+import { OFFICIAL_TITLE } from "../images/official/words";
 
-export const SCREEN_PLATFORM: SettingsPlatform = fanMadeDownloads() ? { ...SETTINGS_PLATFORM, storage: true, storageSummary: FAN_MADE_TITLE } : SETTINGS_PLATFORM;
+const ACCOUNTS_PLATFORM: SettingsPlatform = { ...SETTINGS_PLATFORM, accounts: ACCOUNT_SERVER_LIVE };
+
+/** The Storage row's title on the first page: the official pictures' where the build downloads them, else the fan-made pictures'. */
+export const STORAGE_TITLE = officialDownloads() ? OFFICIAL_TITLE : FAN_MADE_TITLE;
+
+export const SCREEN_PLATFORM: SettingsPlatform = fanMadeDownloads() || officialDownloads() ? { ...ACCOUNTS_PLATFORM, storage: true, storageSummary: STORAGE_TITLE } : ACCOUNTS_PLATFORM;

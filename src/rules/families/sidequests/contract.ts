@@ -15,6 +15,7 @@ import { moveCard, playerCardsUnder } from "../../core/zones.ts";
 import { familyPlayBarred } from "../../interpret/family-hooks.ts";
 import { poisonOf } from "../poison/poison.ts";
 import { lootCountOf } from "../eorl/loot-amount.ts";
+import { restrictedExtra } from "../misc/restricted.ts";
 
 // The `faceUp` condition: the card shows this side. A card dealt face up shows its side A, a hero too (Osbera, 305145:A:1).
 export function faceUp(state: ScenarioState, sourceId: string | null, side: "A" | "B"): boolean {
@@ -59,7 +60,9 @@ export function attachedCount(state: ScenarioState, holderId: string, pick: Pick
   if (pick.lootPile) return lootCountOf(state, holderId, pick.cardType, ctx);
   const seat = state.cards[sourceId]?.controller ?? state.firstPlayer;
   // A guarded objective counts as attached to the location it guards (The Burglar's Turn).
-  return attachmentsOn(state, holderId).filter((id) => matchesPick(state, id, pick, { seat, sourceId, counting: true }, ctx)).length;
+  const found = attachmentsOn(state, holderId).filter((id) => matchesPick(state, id, pick, { seat, sourceId, counting: true }, ctx));
+  // Raiment of War counts as 2 restricted attachments (12034:A:1).
+  return found.length + restrictedExtra(state, found, pick, ctx);
 }
 
 // ReduceFirstOnEachHero: how much less the card costs to play on this host, a hero of the seat, when it is the first card that

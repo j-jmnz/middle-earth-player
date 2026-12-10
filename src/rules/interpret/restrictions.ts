@@ -9,15 +9,16 @@ import { recordsOfFace } from "../families/dreamchaser/faces.ts";
 import { grantedTravel } from "../families/grapple/travel.ts";
 import { familyForcedTravel, familyTravelUnpayable } from "./family-hooks.ts";
 import { modifiedStat } from "../core/keywords.ts";
-import { countMatching, pickCandidates } from "./pick.ts";
+import { countMatching, matchesPick, pickCandidates } from "./pick.ts";
 import { spendablePools } from "../families/costs/verbs.ts";
 import { guardsTitled } from "../families/objectives/pick.ts";
 import { guardianSeat } from "../families/guardian/seats.ts";
 import { joiningStages } from "../families/captured/join.ts";
 import { guardedSafeLocation, isSafeLocation } from "../families/angmar/safe.ts";
 import { flightDefenseBarred } from "../families/attack/flight.ts";
+import { isRestricted, restrictedByText, restrictedWeight } from "../families/misc/restricted.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
-import { flagged, heldAmount, inPlay, livingSeats, type CardInstance, type ScenarioState } from "../core/state.ts";
+import { flagged, inPlay, livingSeats, type CardInstance, type ScenarioState } from "../core/state.ts";
 import { areaHeadOf, headOf, isolatedAreas, sideOf } from "../families/breaking/areas.ts";
 import { frameScope, resolveAmount } from "./amounts.ts";
 
@@ -231,7 +232,8 @@ export function attachBlocked(state: ScenarioState, ctx: ReduceContext, hostId: 
   if (flagged(state, hostId, "cannotHaveAttachments")) return true;
   if (flagged(state, hostId, "noPlayerAttachments") && isPlayerType(printedOf(ctx.cards, attachmentCode))) return true;
   if (flagged(state, hostId, "cannotHaveTreachery") && printedOf(ctx.cards, attachmentCode).type === "treachery") return true;
-  if (flagged(state, hostId, "cannotHaveRestricted") && printedOf(ctx.cards, attachmentCode).keywords.restricted) return true;
+  // "Cannot have restricted attachments" bars Raiment of War too (12034:A:1), and Wild Stallion on an ally (19033:A:2).
+  if (flagged(state, hostId, "cannotHaveRestricted") && restrictedByText(ctx, attachmentCode, (pick) => matchesPick(state, hostId, pick, { seat: state.cards[hostId]?.controller ?? state.firstPlayer, sourceId: null }, ctx))) return true;
   const printed = printedOf(ctx.cards, attachmentCode);
   // "Cannot have non-objective player card attachments" (51012:A:1): only a player card that is not an objective is barred; an encounter card, an objective and a Condition an encounter card makes may attach.
   const playerCard = isPlayerType(printed) && printed.type !== "objective";
@@ -268,20 +270,14 @@ export function heroLimitExempt(state: ScenarioState, ctx: ReduceContext, heroId
   return restricted(state, ctx, "heroLimit").some((rule) => rule.sourceId === heroId || state.cards[rule.sourceId]?.host === heroId);
 }
 
-// Attachments of the card that carry the Restricted keyword.
+// Attachments of the card that are restricted attachments (families/misc/restricted.ts).
 export function restrictedAttachments(state: ScenarioState, hostId: string, ctx: ReduceContext): string[] {
-  const host = state.cards[hostId];
-  if (!host) return [];
-  return host.attachments.filter((id) => {
-    const attachment = state.cards[id];
-    // Snowmane "loses the restricted keyword" while a flag says so (families/misc/traits.ts).
-    return attachment != null && (printedOf(ctx.cards, attachment.code).keywords.restricted || flagged(state, id, "countsAsRestricted")) && !flagged(state, id, "losesRestricted");
-  });
+  return state.cards[hostId]?.attachments.filter((id) => isRestricted(state, id, ctx)) ?? [];
 }
 
 // How many restricted attachments the card counts as having: one each, two for a card that "counts as 2 Restricted attachments".
 export function restrictedLoad(state: ScenarioState, hostId: string, ctx: ReduceContext): number {
-  return restrictedAttachments(state, hostId, ctx).reduce((sum, id) => sum + Math.max(1, heldAmount(state, id, "countsAsRestricted")), 0);
+  return restrictedAttachments(state, hostId, ctx).reduce((sum, id) => sum + restrictedWeight(state, id, ctx), 0);
 }
 
 // Whether the seat is barred by a "commit" or "draw" rule: it controls no card that matches the rule's `unlessControls` filter, read from its own side (02013:B:1 "Any player who does not control a hero with at least 1 Clue objective attached cannot commit

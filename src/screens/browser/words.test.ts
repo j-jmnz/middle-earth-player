@@ -31,12 +31,12 @@ describe("the install steps", () => {
   });
 
   it("say Share is in the bar or under the ••• menu", () => {
-    expect(INSTALL_STEPS[0]).toMatch(/bar of the page, or under the ••• menu/);
+    expect(INSTALL_STEPS[0]).toMatch(/toolbar or under the ••• menu/);
   });
 
   it("name Safari, or this browser in any other browser on iOS", () => {
     expect(installWarning(true)).toMatch(/^Safari deletes the games/);
-    expect(installWarning(true)).toMatch(/The app on your Home Screen does not have the games you play in this tab\.$/);
+    expect(installWarning(true)).toMatch(/The Home Screen app won't have them\.$/);
     expect(installWarning(false)).toMatch(/^This browser deletes the games/);
     expect(installRowSteps(true)).toContain("the Share button of Safari");
     expect(installRowSteps(false)).toContain("the Share button of this browser");
@@ -64,9 +64,9 @@ describe("the cannot-run sentence", () => {
 describe("the Android notice", () => {
   it("says the app plays faster, how it comes, that it does not have the games played here, and how to continue them", () => {
     expect(ANDROID_SENTENCE).toBe("The Android app plays faster and feels better than the web app.");
-    expect(ANDROID_FILE).toBe("It comes as a file, not from the Play Store. Android asks you to allow the install.");
-    expect(ANDROID_NO_GAMES).toBe("The Android app does not have the games you play here.");
-    expect(INSTALL_CONTINUE).toBe("To continue them in the app, use Back up in Settings, Saves here, then Restore in the app.");
+    expect(ANDROID_FILE).toBe("It's a file download, not the Play Store, so Android asks you to allow the install.");
+    expect(ANDROID_NO_GAMES).toBe("Games you play here don't carry over to the Android app.");
+    expect(INSTALL_CONTINUE).toBe("To bring them over, use Back up in Settings, Saves here, then Restore in the app.");
   });
 
   it("builds the Settings row from the sheet's sentences", () => {

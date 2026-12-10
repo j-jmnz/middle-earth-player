@@ -15,6 +15,7 @@ import { DatabaseProvider } from "../data/databases";
 import { bindTableSettings, readTableSettings } from "../settings/store";
 import { bindCollection } from "../collection/store";
 import { startFanMade } from "../images/fan-made/session";
+import { startOfficial } from "../images/official/session";
 import { fanMadePackPublishers } from "../pool/cache";
 import { startImageDownloads } from "../images/queue";
 import { completeStarterInsert, insertStarterDecks } from "../deck/starter-decks";
@@ -27,6 +28,7 @@ import { useIsTablet } from "../../ui/use-size-class";
 import { PicturesReady } from "../../ui/showcase/pictures-ready";
 import { SplashGlow } from "../kit/splash-glow";
 import { startUpdateChecks } from "../update/check";
+import { startAutoUpload } from "../account/auto-mount";
 import { notePlayer } from "../../ui/fog/use-player-idle";
 import { setTableMusic, startMusic } from "../../ui/sound/music";
 import { SCREEN_SOUNDS } from "../../ui/sound/slots";
@@ -87,6 +89,8 @@ function startDownloads(databases: AppDatabases): void {
     startImageDownloads(databases.user);
     // Reads the fan-made pictures on the device and makes no request: a download starts only from the Storage page (images/fan-made/session.ts).
     startFanMade();
+    // Reads the official pictures on the device, and fetches the ones it lacks only when the player's stored answer is Download (images/official/session.ts); nothing in a build that bundles them.
+    startOfficial(databases.user);
   } catch (error: unknown) {
     const reason = error instanceof Error ? error : new Error("Image downloads did not start");
     console.warn(reason.message);
@@ -179,6 +183,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (!databases) return;
     return startUpdateChecks(databases.user, { current: APP_VERSION, warn: (message) => console.warn(message) });
+  }, [databases]);
+
+  // The automatic upload of the online save (src/screens/account/auto-mount.ts): one listener, and nothing else happens until the app leaves the foreground.
+  useEffect(() => {
+    if (!databases) return;
+    return startAutoUpload(databases.user);
   }, [databases]);
 
   // The audio of other apps is stopped, on a phone and when the setting says so, once the stored settings are read (src/ui/sound/other-apps.ts).
