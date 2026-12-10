@@ -61,14 +61,14 @@ The first box, as the data step of `docs/agents/cycle-procedure.md` (Data, once 
 
 Exit: the three scenarios are in `data/scenarios` with their cross-checks green, and every ledger line has `readBy`.
 
-Built: the data, the hand-read rules sheet, errata and FAQ answers, and the ledger of all sides. Open: the Easy counts are a recommendation. The six Adventure Packs have their products, scenarios, cards and Setup readers (`docs/scenarios/oaths-of-the-rohirrim.md`, Readings); their rules-sheet spans, errata and ledger are not built.
+Built: for the box and for the six Adventure Packs, the data, the hand-read rules sheets, errata and FAQ answers, and the ledger of all sides (`docs/scenarios/oaths-of-the-rohirrim.md`, Readings). The Easy counts are a recommendation.
 
 ## 3. Vocabulary
 
 Each is added where the first set that prints it is built, by the recipe the racing mark and Pillage used (schema, parser or ledger field, `printedFromCard`, a family runner, a catalog version).
 
 - Built (Children of Eorl): Devoted, Looter X and Vast (`src/rules/families/eorl/`; `docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary). The Archery X, Guarded and Time 3 forms are official tokens the records value.
-- Read as data, with no engine code yet: the keywords Steeds (Fire on the Eastemnet) and Frostbite (The Gap of Rohan) and the card type Cave (The Glittering Caves); their scenarios build the engine half (`docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary).
+- Built (the Adventure Packs): the keywords Steeds (Fire on the Eastemnet) and Frostbite (The Gap of Rohan) and the card type Cave (The Glittering Caves), each in the engine half of its scenario (`docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary).
 - Card types the engine does not know: Region (The Nine are Abroad), Player Objective (The Shire's Reckoning).
 
 A keyword or type that only a fan-made set prints never changes how an official card plays (`docs/brief.md`, Fan-made content).
@@ -120,9 +120,9 @@ Built (`docs/architecture.md`, Fan-made pictures on the phone and the desktop; `
 
 ## 7. The sets
 
-Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario through `docs/agents/agent-brief.md` (Scenario procedure), in the roadmap's order: Oaths of the Rohirrim (Children of Eorl, then its six Adventure Packs), the standalone scenarios, then Fell Summer as ALeP releases it. A set's player cards are automated with the set, since every deck-legal card has effect records.
+Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario through `docs/agents/agent-brief.md` (Scenario procedure), in the roadmap's order: the standalone scenarios, then Fell Summer as ALeP releases it. Oaths of the Rohirrim (Children of Eorl, then its six Adventure Packs) is the first run and is done. A set's player cards are automated with the set, since every deck-legal card has effect records.
 
-Built: the three scenarios of Children of Eorl (`src/campaign/playable.ts`; their readings are in `docs/scenarios/oaths-of-the-rohirrim/`), with the cycle's close (soak, coverage checks, audit sample). Built: The Aldburg Plot, with its eleven player cards (`TAP`, codes 301001 to 301011; readings in `docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md`). Built as data only: the other five Adventure Packs. Not built: their engine half, the standalone scenarios and Fell Summer.
+Built: Oaths of the Rohirrim, all nine scenarios and the player cards of the box and of each Adventure Pack (`src/campaign/playable.ts`; readings in `docs/scenarios/oaths-of-the-rohirrim/`), with the cycle's close (soak, coverage checks, audit sample). Not built: the standalone scenarios and Fell Summer.
 
 ## Open for the user
 

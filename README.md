@@ -114,7 +114,7 @@ The [install guide](guide/install.md#web-app) has the steps for each browser.
   </tr>
 </table>
 
-Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made scenarios come next: the [roadmap](guide/roadmap.md) lists them. There is no online multiplayer, and there won't be: the app is built for one device.
+Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made Oaths of the Rohirrim scenarios from A Long-extended Party are playable too, with their player cards. The [roadmap](guide/roadmap.md) lists the fan-made scenarios still to come. There is no online multiplayer, and there won't be: the app is built for one device.
 
 ## Private by design
 
@@ -136,7 +136,7 @@ Every official saga, campaign and cycle is playable, on Easy and Normal, and on 
 | [Check a download](guide/install.md#check-a-download-optional) | The SHA-256 of every file and the Android signing certificate |
 | [FAQ](guide/questions.md) | Hidden gestures, settings that are off by default, and where to find things |
 | [Accessibility](ACCESSIBILITY.md) | Screen readers, text size, contrast and motion: what works and what doesn't yet |
-| [Roadmap](guide/roadmap.md) | The fan-made scenarios that come next, in order |
+| [Roadmap](guide/roadmap.md) | The fan-made scenarios that are playable, and those still to come |
 | [Attribution](guide/attribution.md) | Where every card, rule and picture comes from |
 
 ## Get involved
