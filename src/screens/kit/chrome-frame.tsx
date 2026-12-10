@@ -401,9 +401,9 @@ export function ActionBar({ children, safe = true, testID, align = "auto" }: { c
 
 /**
  * Parchment sheet over the rail or a list, on the table sheets' frame. Repeats the step in an eyebrow. With a `footer` the sheet is capped at
- * `maxHeight`: the header and the children scroll and the footer stays pinned under them, so its buttons are never below the screen (a phone on its side). `lead` is a picture above the step (a feat's). `night` is the dark sheet of a feat on the Dark theme (docs/design-system-feats.md, A feat's sheet): the floating panel's fill and the Dark theme's text colours.
+ * `maxHeight`: the header and the children scroll and the footer stays pinned under them, so its buttons are never below the screen (a phone on its side). `lead` is a picture above the step (a feat's). `night` is the dark sheet of a feat on the Dark theme (docs/design-system-feats.md, A feat's sheet): the floating panel's fill and the Dark theme's text colours. `titleHidden` draws the title clear while the enlarged badge covers it and shows the name itself.
  */
-export function PaperSheet({ step, title, titleLabel, children, footer, maxHeight, lead, night = false }: { step?: string; title: string; titleLabel?: string; children: ReactNode; footer?: ReactNode; maxHeight?: DimensionValue; lead?: ReactNode; night?: boolean }) {
+export function PaperSheet({ step, title, titleLabel, children, footer, maxHeight, lead, night = false, titleHidden = false }: { step?: string; title: string; titleLabel?: string; children: ReactNode; footer?: ReactNode; maxHeight?: DimensionValue; lead?: ReactNode; night?: boolean; titleHidden?: boolean }) {
   // A sheet floating centred (SheetModal outside compact) is not pulled down from its top edge, so it has no grabber.
   const floating = useContext(SheetCornersContext) === "all";
   // The title is a header, and a screen reader's focus lands on it when the sheet opens or its title changes (docs/design-system.md, Screen reader).
@@ -415,7 +415,7 @@ export function PaperSheet({ step, title, titleLabel, children, footer, maxHeigh
       <View className="items-center">
         {lead ? <View className="mb-3">{lead}</View> : null}
         {step ? <Eyebrow tone={night ? "moon" : "inkLabel"}>{step}</Eyebrow> : null}
-        <Text ref={titleRef} accessibilityRole="header" {...(titleLabel != null ? { accessibilityLabel: titleLabel } : {})} className={`${step ? "mt-1 " : ""}text-center font-display text-title ${night ? "text-bone" : "text-ink"}`}>
+        <Text ref={titleRef} accessibilityRole="header" {...(titleLabel != null ? { accessibilityLabel: titleLabel } : {})} {...(titleHidden ? { style: { opacity: 0 } } : {})} className={`${step ? "mt-1 " : ""}text-center font-display text-title ${night ? "text-bone" : "text-ink"}`}>
           {title}
         </Text>
       </View>

@@ -1,45 +1,34 @@
-// The Feats screen's filters and folds (docs/design-system-feats.md, Feats screen): Show, Kind, the tiers whose Show more was pressed and whether the closed Nightmare row was opened. They last while the app
-// runs and are not saved, so they are one module store a screen reads with `useSyncExternalStore`; leaving the screen keeps Show and Kind (the player comes back to the list they set) and ends the rest.
+// The choices of a family's page (docs/design-system-feats.md, A family's page): Show (All, Earned or Not earned) and the view (Grid or List). Each lasts while the app runs and is not saved, so each is one
+// module store a screen reads with `useSyncExternalStore`; leaving a page keeps them (the player comes back to the list they set), and a page opened later starts from them.
 import { useSyncExternalStore } from "react";
 
-import type { Tier } from "../../campaign/feats/catalogue";
-import type { KindOption, ShowOption } from "./words";
+import type { ShowOption, ViewOption } from "./words";
 
-export type FeatFilters = { show: ShowOption; kind: KindOption; expanded: ReadonlySet<Tier>; nightmareOpen: boolean };
+type Choice<T> = { use: () => T; set: (next: T) => void };
 
-const START: FeatFilters = { show: "all", kind: "every", expanded: new Set(), nightmareOpen: false };
-let state: FeatFilters = START;
-const listeners = new Set<() => void>();
-
-function publish(next: FeatFilters): void {
-  state = next;
-  for (const listener of listeners) listener();
-}
-
-export const getFilters = (): FeatFilters => state;
-
-export function subscribeFilters(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
+function choiceStore<T>(first: T): Choice<T> {
+  let state = first;
+  const listeners = new Set<() => void>();
+  const get = (): T => state;
+  const subscribe = (listener: () => void): (() => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+  return {
+    use: () => useSyncExternalStore(subscribe, get, get),
+    set: (next) => {
+      state = next;
+      for (const listener of listeners) listener();
+    },
   };
 }
 
-export const useFilters = (): FeatFilters => useSyncExternalStore(subscribeFilters, getFilters, getFilters);
+const show = choiceStore<ShowOption>("all");
+const view = choiceStore<ViewOption>("grid");
 
-export const setShow = (show: ShowOption): void => publish({ ...state, show });
-export const setKind = (kind: KindOption): void => publish({ ...state, kind });
-export const clearFilters = (): void => publish({ ...state, show: "all", kind: "every" });
-export const expandTier = (tier: Tier): void => publish({ ...state, expanded: new Set([...state.expanded, tier]) });
-export const openNightmare = (): void => publish({ ...state, nightmareOpen: true });
-
-/** The folds end when the player leaves the screen: Show more and the Nightmare row start closed again. */
-export function endFolds(): void {
-  if (state.expanded.size === 0 && !state.nightmareOpen) return;
-  publish({ ...state, expanded: new Set(), nightmareOpen: false });
-}
-
-/** Everything back to the start (a test). */
-export function resetFilters(): void {
-  publish(START);
-}
+export const useShow = show.use;
+export const setShow = show.set;
+export const useView = view.use;
+export const setView = view.set;
