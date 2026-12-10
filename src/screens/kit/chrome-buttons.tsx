@@ -14,6 +14,7 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { Text, TextInput } from "../../ui/text";
 import { GlassIconButton } from "../../ui/buttons";
+import { useFocusRing } from "../../ui/focus-ring.ts";
 import { withSound } from "../../ui/sound/sound";
 import type { SoundSlot } from "../../ui/sound/slots";
 
@@ -136,8 +137,10 @@ export function SearchField({
   const palette = usePalette();
   const t = useTableTokens();
   const clears = search && value !== "";
+  // The capsule wears the focus ring (focus-ring.ts), as a Segmented option does; on the web the hook puts the input's own square outline out while it shows.
+  const ring = useFocusRing();
   return (
-    <View className={`min-h-touch min-w-0 flex-1 flex-row items-center gap-2.5 rounded-control pl-4 ${clears ? "pr-0" : "pr-4"}`} style={minWidth == null ? sunkSurface(t) : { ...sunkSurface(t), minWidth }}>
+    <View className={`min-h-touch min-w-0 flex-1 flex-row items-center gap-2.5 rounded-control pl-4 ${clears ? "pr-0" : "pr-4"}`} style={{ ...sunkSurface(t), ...(minWidth == null ? null : { minWidth }), ...ring.style }}>
       {search ? <Magnifier color={palette.faint} /> : null}
       <TextInput
         testID={testID}
@@ -149,7 +152,11 @@ export function SearchField({
         autoCapitalize="none"
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
-        onFocus={onFocus}
+        onFocus={() => {
+          ring.props.onFocus();
+          onFocus?.();
+        }}
+        onBlur={ring.props.onBlur}
         {...(onSubmit ? { onSubmitEditing: onSubmit, returnKeyType: "done" as const } : {})}
         className="min-h-touch min-w-0 flex-1 text-body text-bone"
       />
