@@ -4,12 +4,14 @@ import { Platform } from "react-native";
 
 import type { SharePicture } from "./card-skia.ts";
 
-export type PictureFile = { uri: string; name: string; remove: () => void };
+// `blob` is the web's copy of the bytes, which an image copy to the clipboard needs; the phone's file is read by its uri.
+export type PictureFile = { uri: string; name: string; blob: Blob | null; remove: () => void };
 
 export async function writePicture(picture: SharePicture, name: string): Promise<PictureFile> {
   if (Platform.OS === "web") {
-    const uri = URL.createObjectURL(new Blob([picture.bytes as BlobPart], { type: "image/png" }));
-    return { uri, name, remove: () => URL.revokeObjectURL(uri) };
+    const blob = new Blob([picture.bytes as BlobPart], { type: "image/png" });
+    const uri = URL.createObjectURL(blob);
+    return { uri, name, blob, remove: () => URL.revokeObjectURL(uri) };
   }
   const { File, Paths } = await import("expo-file-system");
   const file = new File(Paths.cache, name);
@@ -18,6 +20,7 @@ export async function writePicture(picture: SharePicture, name: string): Promise
   return {
     uri: file.uri,
     name,
+    blob: null,
     remove: () => {
       if (file.exists) file.delete();
     },

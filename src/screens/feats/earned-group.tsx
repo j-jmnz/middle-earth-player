@@ -11,18 +11,17 @@ import type { RunRecord } from "../../campaign/runs";
 import { announce } from "../../ui/announce";
 import { tickSent } from "../../ui/haptics";
 import { tableSettings } from "../../ui/table-settings";
-import { scenarioName } from "../data/campaign-data";
-import { cardNames } from "../data/card-names";
 import { useDatabases } from "../data/databases";
 import { firstTelling, getFeatNews, newFeatsOf, subscribeFeatNews } from "../data/feat-news";
 import { listFeats, type PendingRun } from "../data/feat-store";
 import { listRuns } from "../data/run-store";
 import { Label, Section } from "../kit/chrome";
 import { afterPaint } from "../nav/after-paint";
+import { earnedSheet } from "./earned-sheet";
 import { readMoved, type Moved } from "./read";
 import { FeatRow } from "./rows";
 import { FeatSheet } from "./sheet";
-import { earnedModel, type SheetModel } from "./sheet-model";
+import type { SheetModel } from "./sheet-model";
 import { groupAnnouncement, movedLine } from "./words";
 
 const NONE: readonly string[] = [];
@@ -78,8 +77,7 @@ export function FeatsEarned({ runId, pending, onOpenHistory }: { runId: string |
     const run = listRuns(user).find((one) => one.id === runId) ?? null;
     const held = listFeats(user).find((row) => row.id === feat.id);
     const game = run ?? pending()?.run ?? null;
-    const names = cardNames(catalog, game?.heroes.flat() ?? []);
-    setSheet(earnedModel(feat, held?.earnedAt ?? Date.now(), game, run != null, scenarioName, (code) => names.get(code) ?? code));
+    setSheet(earnedSheet(catalog, feat, held?.earnedAt ?? Date.now(), game, run != null));
   };
 
   // A line from an earlier read is not shown once Progress is turned off.

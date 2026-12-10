@@ -17,6 +17,8 @@ import { SheetModal } from "../kit/sheet-modal";
 import { backCloses, type Place } from "./enlarge-model";
 import { EnlargedBadge } from "./enlarged";
 import { FeatPicture } from "./picture";
+import { SharePanel } from "./share/share-panel";
+import { ShareButton } from "./share/share-button";
 import type { SheetModel } from "./sheet-model";
 import { ENLARGE_HINT, ENLARGE_LABEL, isCounted, progressWords, sheetEyebrow, sheetTitleLabel } from "./words";
 
@@ -64,6 +66,8 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
   const [place, setPlace] = useState<Place | null>(null);
   const closeLarge = useRef<(() => void) | null>(null);
   const badge = useRef<ComponentRef<typeof Pressable>>(null);
+  // The share sheet in this modal's place: Done, Back and the scrim return to the feat.
+  const [sharing, setSharing] = useState(false);
   const reader = useReaderMode();
   const enlarged = place != null;
   const wasEnlarged = useRef(false);
@@ -82,10 +86,13 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
   return (
     <SheetModal
       visible
-      onRequestClose={() => (backCloses(enlarged) === "badge" ? closeLarge.current?.() : onClose())}
-      scrimLabel="Close the feat"
+      onRequestClose={() => (backCloses(enlarged) === "badge" ? closeLarge.current?.() : sharing ? setSharing(false) : onClose())}
+      scrimLabel={sharing ? "Close the share sheet" : "Close the feat"}
       overlay={place ? <EnlargedBadge feat={feat} earned={model.earned} from={place} closeRef={closeLarge} onClose={() => setPlace(null)} /> : null}
     >
+      {sharing && model.share ? (
+        <SharePanel fields={model.share} onDone={() => setSharing(false)} maxHeight={height * SHEET_SHARE} />
+      ) : (
       <View importantForAccessibility={enlarged ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={enlarged} aria-hidden={enlarged}>
         <PaperSheet
           step={sheetEyebrow(feat, model.earned)}
@@ -126,8 +133,14 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
               <TextButton testID="feat-history" label="See this game in History" tone={night ? "accent" : "ink"} onPress={() => model.history && onHistory(model.history)} />
             </View>
           ) : null}
+          {model.earned && model.share ? (
+            <View className="mt-1 items-center">
+              <ShareButton testID="feat-share" label={`Share ${feat.name}`} night={night} onPress={() => setSharing(true)} />
+            </View>
+          ) : null}
         </PaperSheet>
       </View>
+      )}
     </SheetModal>
   );
 }

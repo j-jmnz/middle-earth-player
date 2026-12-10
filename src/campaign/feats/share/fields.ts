@@ -9,8 +9,8 @@ export type ShareGame = {
   seats: ShareSeat[];
   /** The mode in words ("True solo", "Two-handed"). */
   mode: string;
-  /** The difficulty in words ("Normal"). */
-  difficulty: string;
+  /** The difficulty in words ("Normal"); null for a game that did not keep its setup, which the card then leaves out. */
+  difficulty: string | null;
   rounds: number | null;
 };
 
@@ -64,9 +64,10 @@ export function eyebrowOf(f: ShareFields): string {
   return parts.join(SHARE_WORDS.separator);
 }
 
-/** "True solo · Normal · 9 rounds"; the rounds part is left out when null. */
+/** "True solo · Normal · 9 rounds"; the difficulty and the rounds are left out when null. */
 export function modeLine(g: ShareGame): string {
-  const parts = [g.mode, g.difficulty];
+  const parts = [g.mode];
+  if (g.difficulty !== null) parts.push(g.difficulty);
   if (g.rounds !== null) parts.push(`${g.rounds} ${g.rounds === 1 ? "round" : "rounds"}`);
   return parts.join(SHARE_WORDS.separator);
 }
