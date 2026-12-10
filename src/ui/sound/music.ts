@@ -6,7 +6,8 @@
 // The fades are equal-power. With Pause other apps' audio off, the music does not start while another app's audio plays (other-audio.native.ts); it pauses while the app is not in
 // front. The Music setting and its volume apply at once; a screen reader halves the volume. A bundle packed without the loops plays
 // none; the web and the desktop play the same loops (bundled.canvaskit.ts), and the desktop app starts them before a click (desktop/main.ts).
-// With Shuffle menu music on, each menu section plays a calm loop drawn at random in place of the menu's (menu-shuffle.ts).
+// With Shuffle menu music on, the menus play calm loops drawn at random in place of the menu's: a new one for each menu section, and
+// a new one each time a loop reaches its end, crossfading as a repeat does (menu-shuffle.ts).
 import { createAudioPlayer, type AudioPlayer } from "./audio-player";
 import { AppState } from "react-native";
 
@@ -74,6 +75,22 @@ const SHUFFLE_LOOPS: readonly MusicLoop[] = CALM_LOOPS.filter((loop) => bundledM
 // Draws the section's loop, never `heard`: the loop playing before the draw, so the change is heard.
 function drawShuffle(heard: MusicLoop | null): void {
   shuffledLoop = shuffleLoop(SHUFFLE_LOOPS, heard);
+}
+
+// Whether the voice is the menus' shuffled loop, which gives way to another drawn loop at its end instead of repeating.
+function shufflesOn(voice: Voice): boolean {
+  if (!tableSettings.getState().settings.menuShuffle || tableLoop != null || SHUFFLE_LOOPS.length < 2) return false;
+  return voice.loop === menuLoop();
+}
+
+// The shuffled loop reaches its last MUSIC_LEAD_SECONDS: another loop is drawn and crossfades in from its start (its file's lead-in)
+// while this copy fades out to its end. The finished copy is released, not parked.
+function advanceShuffle(voice: Voice): void {
+  voice.repeated = true;
+  remove(voice.next);
+  voice.next = null;
+  drawShuffle(voice.loop);
+  sync();
 }
 
 function newPlayer(loop: MusicLoop): AudioPlayer | null {
@@ -169,8 +186,12 @@ function tick(): void {
       }
       const { duration, currentTime, isLoaded } = voice.player;
       if (voice.target === 1 && !voice.repeated && isLoaded && duration > MUSIC_LEAD_SECONDS) {
-        if (!voice.next && currentTime >= duration - MUSIC_LEAD_SECONDS - PRELOAD_SECONDS) voice.next = newPlayer(voice.loop);
-        if (currentTime >= duration - MUSIC_LEAD_SECONDS) repeat(voice, currentTime, duration);
+        const shuffles = shufflesOn(voice);
+        if (!shuffles && !voice.next && currentTime >= duration - MUSIC_LEAD_SECONDS - PRELOAD_SECONDS) voice.next = newPlayer(voice.loop);
+        if (currentTime >= duration - MUSIC_LEAD_SECONDS) {
+          if (shuffles) advanceShuffle(voice);
+          else repeat(voice, currentTime, duration);
+        }
       }
     } catch (error) {
       audioFailed(error);
@@ -289,6 +310,8 @@ export function startMusic(): () => void {
     else if (state.settings.musicVolume !== before.settings.musicVolume) startClock();
   });
   const appState = AppState.addEventListener("change", onAppState);
+  // The settings may turn Shuffle menu music on after the first section was named, which then drew nothing: draw now.
+  if (tableSettings.getState().settings.menuShuffle && shuffledLoop == null) drawShuffle(null);
   setAppMusic("menu");
   return () => {
     settings();
@@ -302,6 +325,8 @@ export function startMusic(): () => void {
     parked = [];
     appLoop = null;
     tableLoop = null;
+    shuffledLoop = null;
+    menuSection = null;
     started = false;
   };
 }
