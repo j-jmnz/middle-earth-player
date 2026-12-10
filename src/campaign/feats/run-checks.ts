@@ -73,7 +73,8 @@ export function passes(run: RunRecord, check: Check, hero: HeroReader): boolean 
     case "heroesLeft":
       return play != null && play.heroesLeft.length > 0 && sum(play.heroesLeft) === check.exactly;
     case "committed":
-      return play != null && play.fewestCommitted === check.exactly;
+      // A set of facts older than `questSizes` still shows the least number committed.
+      return play != null && (play.questSizes ? play.questSizes.includes(check.exactly) : play.fewestCommitted === check.exactly);
     case "fact":
       return play != null && FACTS[check.fact](play) >= check.atLeast;
     case "coveredEveryPlayer":
@@ -82,11 +83,11 @@ export function passes(run: RunRecord, check: Check, hero: HeroReader): boolean 
       return play != null && play.endTraits.includes(check.trait);
     case "heroesOnlySphere": {
       const heroes = heroesOf(run, hero);
-      return heroes != null && heroes.length > 0 && heroes.every((one) => one.sphere === check.sphere);
+      return heroes != null && heroes.length >= 2 && heroes.every((one) => one.sphere === check.sphere);
     }
     case "oneSphere": {
       const heroes = heroesOf(run, hero);
-      return heroes != null && heroes.length > 0 && heroes[0]?.sphere != null && heroes.every((one) => one.sphere === heroes[0]?.sphere);
+      return heroes != null && heroes.length >= 2 && heroes[0]?.sphere != null && heroes.every((one) => one.sphere === heroes[0]?.sphere);
     }
     case "heroesOnlyTrait": {
       const heroes = heroesOf(run, hero);

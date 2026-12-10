@@ -10,9 +10,11 @@ import { isCharacterType, isLocationCard, printedOf, type PrintedCard } from "..
 import type { CardInstance, ScenarioState } from "../../rules/core/state.ts";
 
 import type { ReplayObserver } from "../replay.ts";
+import { marksFold, type Marks } from "./marks.ts";
 
-// The version of the shape below: a stored fact set of an unknown version is read as none. Version 2 added `destroyedAt`; a set of version 1 still reads, with that counter missing.
-export const PLAY_FACTS_VERSION = 2;
+// The version of the shape below: a stored fact set of an unknown version is read as none. Version 2 added `destroyedAt`; version 3 added `destroyedIn`, `questSizes` and `marks`. A set of an
+// older version still reads, with those missing (a reading that needs one is not met by it).
+export const PLAY_FACTS_VERSION = 3;
 
 /**
  * What happened in a game, as far as a feat reads it. A count of nothing is 0, never absent.
@@ -23,11 +25,14 @@ export const PLAY_FACTS_VERSION = 2;
  * - `mostAttackers`, `biggestAttack`: the most characters in, and the largest attack strength of, one players' attack that destroyed an enemy.
  * - `endTraits`: the printed traits of the enemies in play at the end (the staging area and engaged).
  * - `defences`, `cleanMost`, `coveredEveryPlayer`: the enemy attacks a character defended, the most of them in one round with no damage to a defender, and whether one character defended an attack against each player in one round (two-handed only).
- * - `destroyedAt`: for each enemy (a ship-enemy is one) by printed name, the round of each time it was destroyed (a printed achievement reads one boss by name: docs/plans/achievements-and-feats.md, The printed achievement lists). Missing on facts of version 1.
+ * - `destroyedAt`: for each enemy (a ship-enemy is one) by printed name, the round of each time it was destroyed (a printed achievement reads one boss by name: docs/brief.md, Feats). Missing on facts of version 1.
+ * - `destroyedIn`: the same by name, as `<round>:<phase>` of each destruction (two enemies destroyed in one phase of one round). Missing before version 3.
+ * - `questSizes`: the distinct numbers of characters committed to a quest that succeeded, ascending. Missing before version 3 (`fewestCommitted` still holds the least).
+ * - `marks`: the counters only a printed achievement reads (marks.ts). Missing before version 3.
  * - `explored`: the locations explored. `heroesDestroyed`, `alliesDestroyed`: the characters of the players' destroyed. `heroesLeft`: each seat's heroes in play at the end.
  */
 export type PlayFacts = {
-  version: 1 | typeof PLAY_FACTS_VERSION;
+  version: 1 | 2 | typeof PLAY_FACTS_VERSION;
   bestMargin: number;
   fewestCommitted: number | null;
   destroyed: number;
@@ -46,13 +51,16 @@ export type PlayFacts = {
   alliesDestroyed: number;
   heroesLeft: number[];
   destroyedAt?: Record<string, number[]>;
+  destroyedIn?: Record<string, string[]>;
+  questSizes?: number[];
+  marks?: Marks;
 };
 
 const count = z.number().int().nonnegative();
 
 /** What a run's `play` column must read as: a stored set of another version, or one with a wrong field, is read as none (`readPlayFacts`). */
 export const playFactsSchema = z.strictObject({
-  version: z.union([z.literal(1), z.literal(PLAY_FACTS_VERSION)]),
+  version: z.union([z.literal(1), z.literal(2), z.literal(PLAY_FACTS_VERSION)]),
   bestMargin: count,
   fewestCommitted: count.nullable(),
   destroyed: count,
@@ -71,6 +79,9 @@ export const playFactsSchema = z.strictObject({
   alliesDestroyed: count,
   heroesLeft: z.array(count),
   destroyedAt: z.record(z.string(), z.array(count)).optional(),
+  destroyedIn: z.record(z.string(), z.array(z.string())).optional(),
+  questSizes: z.array(count).optional(),
+  marks: z.record(z.string(), z.number()).optional(),
 });
 
 /** The facts a run's `play` column holds, or null for none or for a set this build does not read. */
@@ -128,6 +139,9 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
   let heroesDestroyed = 0;
   let alliesDestroyed = 0;
   const destroyedAt = new Map<string, number[]>();
+  const destroyedIn = new Map<string, string[]>();
+  const questSizes = new Set<number>();
+  const marksOf = marksFold(cards);
   let last = null as ScenarioState | null;
   let open = null as OpenAttack | null;
   let strikes = null as PlayerAttack | null;
@@ -160,6 +174,7 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
           if (step.willpower <= step.threat) return;
           bestMargin = Math.max(bestMargin, step.willpower - step.threat);
           const count = committedNow().size;
+          questSizes.add(count);
           fewestCommitted = fewestCommitted == null ? count : Math.min(fewestCommitted, count);
           return;
         }
@@ -209,11 +224,12 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
             if (placed > 0 && (printed.questPointsX || placed >= (printed.questPoints ?? 0))) explored += 1;
             return;
           }
-          if (printed.type === "enemy") destroyedAt.set(printed.name, [...(destroyedAt.get(printed.name) ?? []), before.round]);
           if (printed.type !== "enemy") return;
+          destroyedAt.set(printed.name, [...(destroyedAt.get(printed.name) ?? []), before.round]);
           destroyed += 1;
           const byAttackNow = strikes?.enemyId === step.targetId;
           const phase = byAttackNow ? "Combat" : before.phase;
+          destroyedIn.set(printed.name, [...(destroyedIn.get(printed.name) ?? []), `${before.round}:${phase}`]);
           bump(byPhase, phase);
           if (phase === "Combat") bump(combatByRound, String(before.round));
           for (const trait of printed.traits) bump(byTrait, trait);
@@ -230,6 +246,9 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
       }
     };
     for (const step of steps) note(step);
+    // A players' attack that is no longer being resolved kills nothing more: a later kill of the same enemy by another cause (direct damage in a later phase) is not the attack's.
+    if (after.pendingStrike == null) strikes = null;
+    marksOf.observe(before, after, steps);
     // The enemy attack ends with the combat phase, so a round's defences are counted once the phase is over; a round's attacks never resume.
     if (open && (after.phase !== "Combat" || after.round !== before.round)) closeAttack();
     last = after;
@@ -265,6 +284,9 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
       alliesDestroyed,
       heroesLeft,
       destroyedAt: Object.fromEntries([...destroyedAt].sort(([a], [b]) => (a < b ? -1 : 1))),
+      destroyedIn: Object.fromEntries([...destroyedIn].sort(([a], [b]) => (a < b ? -1 : 1))),
+      questSizes: [...questSizes].sort((a, b) => a - b),
+      marks: marksOf.marks(),
     };
   };
 

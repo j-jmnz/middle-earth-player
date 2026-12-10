@@ -61,6 +61,9 @@ describe("play facts", () => {
       alliesDestroyed: 0,
       heroesLeft: [],
       destroyedAt: {},
+      destroyedIn: {},
+      questSizes: [],
+      marks: {},
     });
   });
 
@@ -109,6 +112,32 @@ describe("play facts", () => {
     const state = play(fold, made, [{ type: "DeclareAttackers", enemyId: idOf(made, GUARDIAN), attackerIds: [made.hero] }]);
     expect(state.cards[idOf(made, GUARDIAN)]?.zone).toBe("engaged");
     expect(fold.facts().destroyed).toBe(0);
+  });
+
+  it("does not count a kill by another cause, in a later phase, as the earlier attack's", () => {
+    const made = table({ phase: "PlayerAttacks", engaged: [SPIDER] });
+    const fold = fresh(made);
+    const enemy = idOf(made, SPIDER);
+    // The attack leaves the Forest Spider alive and is over (nothing left to resolve).
+    const survived = play(fold, made, [{ type: "DeclareAttackers", enemyId: enemy, attackerIds: [made.hero, made.hero2] }]);
+    expect(survived.cards[enemy]?.zone).toBe("engaged");
+    // In the next quest phase, direct damage destroys it.
+    const next = { ...survived, phase: "Quest" as const, round: survived.round + 1 };
+    const dead = updateCard(next, enemy, { zone: "discard" });
+    fold.observe(next, dead, [{ kind: "destroy", targetId: enemy }], { type: "Pass" });
+    expect(fold.facts()).toMatchObject({ destroyed: 1, byAttack: 0, mostAttackers: 0, biggestAttack: 0, byPhase: { Quest: 1 }, mostInCombat: 0 });
+    expect(fold.facts().destroyedIn).toEqual({ "Forest Spider": [`${next.round}:Quest`] });
+  });
+
+  it("keeps every number of characters a successful quest was made with, so a quest of one is not hidden by one of none", () => {
+    const fold = factsFold(table({}).cards);
+    const solo = table({ phase: "Quest" });
+    play(fold, solo, [{ type: "Commit", cardIds: [solo.hero] }, { type: "Pass" }]);
+    expect(fold.facts().questSizes).toEqual([1]);
+    // A quest that succeeds with nothing committed (willpower from no character) is read at 0; the 1 stays.
+    const none = table({ phase: "Quest" });
+    fold.observe(none.state, none.state, [{ kind: "quest", willpower: 1, threat: 0, cause: { rule: "rr.step-3-4" } }], { type: "Pass" });
+    expect(fold.facts()).toMatchObject({ fewestCommitted: 0, questSizes: [0, 1] });
   });
 
   it("keeps the round of each time an enemy was destroyed, by its printed name", () => {

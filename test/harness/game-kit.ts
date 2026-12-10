@@ -2,6 +2,7 @@ import { checklist } from "../../src/campaign/checklist.ts";
 import { tableDigest } from "../../src/campaign/digest.ts";
 import type { LoadoutSeat } from "../../src/campaign/loadout.ts";
 import { emptyLog, poolCard, type CampaignLog } from "../../src/campaign/log.ts";
+import type { ReplayObserver } from "../../src/campaign/replay.ts";
 import { buildStart } from "../../src/campaign/start.ts";
 import { logFacts } from "../../src/campaign/log-facts.ts";
 import { namesTreasures } from "../../src/campaign/world.ts";
@@ -56,6 +57,20 @@ export async function standInWorld(codes: readonly string[], stats: HeroStats): 
 // `checks`) reads them from the one play instead of playing the game again (.claude/rules/code-standards.md, Test cost).
 export type PlayedGame = { start: StartScenario; kept: ScenarioState; state: ScenarioState; intents: PlayerIntent[]; steps: EngineStep[]; checks?: number[]; trail?: ScenarioState[]; stepsBy?: (readonly EngineStep[])[] };
 
+// The observer of the game being played, set by `observing` (a golden suite folds the facts of the one play it makes instead of playing it again).
+let observer: ReplayObserver | null = null;
+
+/** Runs `play` with `watch` handed every intent `playToEnd` accepts after the first seat's Keep: the state before and after, the steps and the intent. */
+export function observing<T>(watch: ReplayObserver, play: () => T): T {
+  const before = observer;
+  observer = watch;
+  try {
+    return play();
+  } finally {
+    observer = before;
+  }
+}
+
 /**
  * Plays a game from its start: the first seat keeps its opening hand (a second seat's Keep is the first of `intents`), then
  * `answer` gives every intent until the scenario is lost, or won and every Resolution choice is answered, or `limit` intents.
@@ -73,6 +88,7 @@ export function playToEnd(start: StartScenario, ctx: ReduceContext, answer: (sta
   for (let turn = 0; turn < limit && !state.lost && !(state.stageCleared && state.window == null); turn += 1) {
     const intent = answer(state, memory);
     const result = expectOk(reduce(state, intent, ctx));
+    observer?.(state, result.state, result.steps, intent);
     state = result.state;
     steps.push(...result.steps);
     intents.push(intent);
