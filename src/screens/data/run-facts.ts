@@ -29,10 +29,21 @@ export function rememberFacts<TRun>(user: UserDb<TRun>, runId: string, facts: Pl
 // The runs whose game was taken back while a replay for them may be under way: that replay's facts are not kept. A new replay for the run clears the mark.
 const forgotten = new Set<string>();
 
-/** Drops the facts of a run, and the ones a replay under way would give: its game was taken back. */
+// The replays under way, by run id: each is told when its game is taken back, so it stops and a second end of the game starts a fresh one (session/play-facts.ts).
+const abandons = new Map<string, () => void>();
+
+/** Registers what stops the replay under way for the run; it is called once, by `forgetFacts`. */
+export function onFactsForgotten(runId: string, abandon: () => void): void {
+  abandons.set(runId, abandon);
+}
+
+/** Drops the facts of a run, and the ones a replay under way would give: its game was taken back. The replay under way stops. */
 export function forgetFacts(runId: string | null): void {
   if (runId == null) return;
   kept.delete(runId);
+  const abandon = abandons.get(runId);
+  abandons.delete(runId);
+  abandon?.();
   forgotten.add(runId);
   for (const old of [...forgotten].slice(0, Math.max(0, forgotten.size - KEPT))) forgotten.delete(old);
 }

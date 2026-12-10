@@ -10,7 +10,7 @@ import { afterPaint } from "../nav/after-paint";
 import { markLanded } from "../data/feat-news";
 import { awardFeats, previewFeats } from "../data/feat-store";
 import { queueRun } from "../data/pending-runs";
-import { factsForgotten, factsOfRun, rememberFacts, wantFacts } from "../data/run-facts";
+import { factsForgotten, factsOfRun, onFactsForgotten, rememberFacts, wantFacts } from "../data/run-facts";
 import { flushRunsOnLeave } from "./flush-runs-on-leave";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
@@ -28,7 +28,7 @@ export function factsStarted(runId: string): boolean {
 
 /**
  * Starts the replay for `runId`: `make` builds the job (the opening of the game: heavy, so it runs in the first slice) and the slices follow, one a frame. Returns the cancel of the frames; a cancelled
- * job stays queued and is finished by the next flush. A game the player took back (`forgetFacts`) gives no facts: its replay ends without them. When the replay ends the judge runs again
+ * job stays queued and is finished by the next flush. A game the player took back (`forgetFacts`) gives no facts: its replay stops, and the next end of the game starts a new one. When the replay ends the judge runs again
  * (data/feat-store.ts), so a feat of the game's facts is earned when they land; a game with none (rebased onto a checkpoint) is judged too, on its run alone. `preview` builds the run of a game
  * that is not written yet, for the feats it would earn.
  */
@@ -41,6 +41,18 @@ export function startPlayFacts<TRun>(user: Db<TRun>, runId: string, make: () => 
   const open = (): FactsJob | null => {
     job ??= make();
     return job;
+  };
+  // The game was taken back (Undo): this replay ends with nothing, its queued job does nothing, and a second end of the game starts a fresh replay.
+  onFactsForgotten(runId, () => {
+    finished = true;
+    under.delete(runId);
+    stop();
+  });
+  let frame = 0;
+  let cancelStart = (): void => undefined;
+  const stop = (): void => {
+    cancelStart();
+    cancelAnimationFrame(frame);
   };
   const finish = (): void => {
     if (finished) return;
@@ -63,16 +75,12 @@ export function startPlayFacts<TRun>(user: Db<TRun>, runId: string, make: () => 
     finish();
   });
   flushRunsOnLeave();
-  let frame = 0;
   const slice = (): void => {
     if (finished) return;
     const current = factsForgotten(runId) ? null : open();
     if (!current || current.advance(SLICE_MS)) finish();
     else frame = requestAnimationFrame(slice);
   };
-  const cancelStart = afterPaint(slice);
-  return () => {
-    cancelStart();
-    cancelAnimationFrame(frame);
-  };
+  cancelStart = afterPaint(slice);
+  return stop;
 }

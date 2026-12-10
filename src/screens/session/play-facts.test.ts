@@ -122,6 +122,23 @@ describe("startPlayFacts", () => {
     expect(listRuns(user)[0]?.play).toEqual(FACTS);
   });
 
+  it("a second end after an Undo during the replay gets facts and feats", () => {
+    const user = openUser();
+    writeRun(user, { ...RUN, id: "standalone:g7" });
+    startPlayFacts(user, "standalone:g7", () => job(5), NO_HERO);
+    frame();
+    frame();
+    forgetFacts("standalone:g7");
+    expect(factsStarted("standalone:g7")).toBe(false);
+    // The second end of the game, with the same run id: a fresh replay starts while the old queued job is still in the queue.
+    const make = vi.fn(() => job(2));
+    startPlayFacts(user, "standalone:g7", make, NO_HERO, () => ({ ...RUN, id: "standalone:g7" }));
+    expect(make).not.toHaveBeenCalled();
+    flushRuns();
+    expect(make).toHaveBeenCalledTimes(1);
+    expect(listRuns(user)[0]?.play).toEqual(FACTS);
+  });
+
   it("leaves the job queued when the screen goes, and a flush finishes it", () => {
     const user = openUser();
     writeRun(user, { ...RUN, id: "standalone:g5" });
