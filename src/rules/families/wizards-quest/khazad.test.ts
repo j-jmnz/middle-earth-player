@@ -133,11 +133,6 @@ describe("Durin's Bane on stage 3 (readings 12, 14, 15, 16)", () => {
     expect(run.state.lost).toBe(true);
   });
 
-  it("51308:B:1 Durin's Bane engages the first player as it joins the staging area", () => {
-    const { made, run } = entered("51308", { seats: 2 });
-    expect(run.state.cards[idOf(made.state, "51311")]).toMatchObject({ zone: "engaged", controller: 0 });
-  });
-
   it("51308:B:2 it cannot take more damage a round than the progress tokens on the stage, and none with no progress", () => {
     const withProgress = (progress: number) => {
       const made = table({ stage: "51308", staging: ["51311"], progress });

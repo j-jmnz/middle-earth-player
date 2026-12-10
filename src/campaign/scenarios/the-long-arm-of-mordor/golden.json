@@ -31,7 +31,7 @@
 "lossReason":"No seats remain",
 "intents":[{"type":"Choose","optionId":"i72"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i72"]},{"type":"Pass"},{"type":"Pass"},{"type":"Travel","locationId":"i8"},{"type":"Pass"},{"type":"Engage","enemyId":"i75"},{"type":"Undefended","heroId":"i37"},{"type":"Choose","optionId":"i37"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i72"]},{"type":"Pass"},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Undefended","heroId":"i38"},{"type":"Choose","optionId":"i37"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i72"]},{"type":"Pass"},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Undefended","heroId":"i39"},{"type":"Choose","optionId":"i37"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i72"]},{"type":"Pass"},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Undefended","heroId":"i39"}],
 "checks":[2173176555,2274567584,47467507,2565278001,1320074630,626044491,1285982411,3243444533,2580478361,3301343828,2753223444,2198920615,4241267516,3214474432,231074551,2171305257,540110850,412935654,3414440620,726169843,3105666094,508756422,812066309,1225556206,1086662251,647960940,3955204116,3287182295,992531032,1719664098,1550029017,3795377661,1595709906,2270659293],
-"end":{"round":4,"lost":true,"cleared":false,"lossReason":"No seats remain","hash":"4648a9dadb4ab500dcd42109"}
+"end":{"round":4,"lost":true,"cleared":false,"lossReason":"No seats remain","hash":"2bca71834ea1bf53252b2469"}
 },
 {
 "name":"two-handed, lost, threat reaches 50",

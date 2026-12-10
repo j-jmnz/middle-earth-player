@@ -181,7 +181,8 @@ describe("19024 Hunting the Beast (stage 3)", () => {
   it("19024:A:1 two set-aside Dragon Signs are shuffled into the Caves deck, Cold-Drake is set aside with its damage, and a location for each player is added to the staging area", () => {
     for (const seats of [1, 2] as const) {
       const t = heathTable(world, { seats, stage: "19023", setAside: SIGNS(2), caves: [CODES.lostArmory, CODES.dragonSign, CODES.dragonSign], staging: [{ code: CODES.coldDrake, damage: 18, resources: 1 }, "f3"], discard: [CODES.mountainPass, CODES.creatureDen, "treachery"], deck: [CODES.caveEntrance] });
-      const run = resolveRecords(t.state, t.ctx, CODES.stage3, "whenRevealed", t.state.questStage ?? undefined);
+      // The stage 3 records run from a card of their own: stage 2 stays the current stage, so its side B text keeps Cold-Drake (18 damage) in play until the records set it aside.
+      const run = resolveRecords(t.state, t.ctx, CODES.stage3, "whenRevealed");
       expect(cavesOf(run.state).filter((code) => code === CODES.dragonSign), `${seats} seats`).toHaveLength(4);
       const drake = run.state.cards[idOf(run.state, CODES.coldDrake)]!;
       expect(drake).toMatchObject({ zone: "setAside", damage: 18, resources: 0 });

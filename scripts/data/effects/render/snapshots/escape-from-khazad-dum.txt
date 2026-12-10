@@ -126,6 +126,11 @@ Scenario piles that place cards with no record (quest: 51301 Out of the Depths; 
   51308:forced:2: Forced on the event returnedToStaging (heard about enemy (any player controls) or in the staging area, named "Durin's Bane")
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the enemy the event is about, in the staging area, engages the first player
+  51308:forced:3: Forced after a quest stage is revealed and its When Revealed effects have resolved, a parallel stage that replaces the stage before fires it too; the flip of the opening stage in the Setup does not
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) or in the staging area, named "Durin's Bane"
+    - the picked enemy, in the staging area, engages the first player
 
 51308:B:2 (back): Durin's Bane cannot take more than X damage each round, where X is the number of progress tokens on this stage.
   51308:constant:1: Constant
@@ -814,4 +819,4 @@ Scenario piles that place cards with no record (quest: 51301 Out of the Depths; 
     - choose attachment (you control)
     - discard the picked card
 
-(rendered pieces: 470 by template, 0 as JSON)
+(rendered pieces: 474 by template, 0 as JSON)

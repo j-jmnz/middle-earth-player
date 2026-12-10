@@ -77,7 +77,7 @@
 "lossReason":"No seats remain",
 "intents":[{"type":"Choose","optionId":"08036"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i32","i33"]},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Undefended","heroId":"i32"},{"type":"DeclareAttackers","enemyId":"i65","attackerIds":["i34"]},{"type":"DeclineAttack"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i32","i33"]},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Undefended","heroId":"i33"},{"type":"DeclareAttackers","enemyId":"i65","attackerIds":["i34"]},{"type":"DeclineAttack"},{"type":"Choose","optionId":"i32"},{"type":"Choose","optionId":"08037"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i32","i33"]},{"type":"Pass"},{"type":"Travel","locationId":"i71"},{"type":"Undefended","heroId":"i34"},{"type":"Undefended","heroId":"i34"},{"type":"Undefended","heroId":"i32"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i33"]},{"type":"Pass"},{"type":"DeclineTravel"},{"type":"Engage","enemyId":"i10"},{"type":"ChooseEnemy","enemyId":"i66"},{"type":"Undefended","heroId":"i33"}],
 "checks":[1407897310,3526968869,3217133482,2544345988,3309097244,2775568292,2295518288,4027957837,1595039409,702337458,3772322541,2093454307,3730565424,532199418,1263791168,196488915,3618633678,3814918404,3094864732,368802579,648368814,2105792772,1107519333,4035860468,3558458927,1058906524,556064441,1773917414,2851610195,2564084724,1551042992,2965639938,1779795621,3972715982,3000255487],
-"end":{"round":4,"lost":true,"cleared":false,"lossReason":"No seats remain","hash":"4ab7663006ee3708d7e1394e"}
+"end":{"round":4,"lost":true,"cleared":false,"lossReason":"No seats remain","hash":"7fcec9ce0d4412bc63c838a7"}
 },
 {
 "name":"two-handed loss: every hero destroyed",
