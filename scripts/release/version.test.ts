@@ -67,6 +67,13 @@ describe("the public site takes the highest release only (docs/releasing.md, Web
     expect(isHighestRelease("v0.4.1", tags)).toBe(false);
   });
 
+  it("takes a planned tag the repository does not hold yet as it takes a made one, and a rerun finds the same answer", () => {
+    expect(isHighestRelease("v0.10.1", tags)).toBe(true);
+    expect(isHighestRelease("v0.10.1", [...tags, "v0.10.1"])).toBe(true);
+    expect(isHighestRelease("v0.9.1", tags)).toBe(false);
+    expect(isHighestRelease("v0.1.0", [])).toBe(true);
+  });
+
   it("accepts the only release, and refuses a name that is no release tag", () => {
     expect(isHighestRelease("v0.1.0", ["v0.1.0"])).toBe(true);
     expect(isHighestRelease("main", tags)).toBe(false);

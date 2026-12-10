@@ -1,6 +1,6 @@
 // `pnpm webapp gate --tag <tag> [--subject "The account server"]`: says whether a release may deploy the public site (docs/releasing.md, Web app), or the account server (Account server),
-// whose Worker and migrations an older release must not put over a newer one either. It may only when its tag is the highest released
-// version among the repository's tags, so no older build ever replaces a newer one: a patch cut from a release branch after main shipped a higher version, and a rerun of
+// whose Worker and migrations an older release must not put over a newer one either. Both deploy before `publish` makes the tag, so the tag is planned and may not exist yet. It may only when its tag is the highest
+// among the repository's release tags and itself, so no older build ever replaces a newer one: a patch cut from a release branch after main shipped a higher version, and a rerun of
 // an older release's deploy, both skip. It writes `deploy=true|false` to GITHUB_OUTPUT and a line to the run summary. Run after `git fetch --tags`.
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";

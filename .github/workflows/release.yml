@@ -3,7 +3,7 @@ name: release
 # Cuts a release: the next version from the commits since the last tag, the same checks as test.yml, a signed Android APK,
 # an iOS IPA that players sign with SideStore or AltStore and the desktop installers for Windows, macOS and Linux, then the tag
 # and a GitHub release with generated notes and the SideStore/AltStore source.
-# The web app is built and checked beside them, and, when the Cloudflare secrets are set, deployed to the test site by a dry run and to the public site after a release is made.
+# The web app is built and checked beside them, and, when the Cloudflare secrets are set, deployed to the test site by a dry run and to the public site before a release is made.
 # docs/agents/release-standards.md sets the rules; docs/releasing.md says how to start it and what each job does. Start it
 # from the Actions tab, with `gh workflow run release.yml --ref main -f bump=auto -f dry_run=false`, or with the GitHub
 # API's workflow dispatch.
@@ -574,7 +574,7 @@ jobs:
   # The web app (docs/releasing.md, Web app): the export for Cloudflare, built once and checked as it is (the smoke restores its saved game from a backup file), in Chromium and in Playwright's WebKit at the same time. Like the
   # native builds it starts with the assets job and waits for it only before the export. A dry run on main or a release branch, where the Cloudflare secrets are, also deploys the same
   # build to the test site and loads that in both browsers, so Cloudflare's own handling of `_headers`, the Worker and the bucket is proved before a release. This job never touches the public
-  # site, and nothing waits for it but its own deploy: a failed web app build leaves the APK, the IPA and the desktop files as they are.
+  # site; the `webapp-deploy` job and `publish` wait for it, so a failed web app build holds the release back with the APK, the IPA and the desktop files.
   webapp:
     needs: [plan]
     runs-on: ubuntu-latest
@@ -666,37 +666,35 @@ jobs:
         run: |
           echo "::notice::The web app was built and checked here only, since this run has no Cloudflare secrets (docs/releasing.md, Web app). Nothing was deployed."
 
-  # The public site (docs/releasing.md, Web app): only a real release, only after `publish` made it, so the site never runs a version that was not released, and only the highest released version
-  # (`pnpm webapp gate`), so a patch from a release branch or a rerun of an older release never puts an older build on it. It deploys the export the `webapp` job built and checked (an artifact:
-  # a rebuild takes longer than the download, and would deploy bytes nobody checked), puts the files over the asset limit in the production bucket, runs wrangler deploy --env production and
-  # loads https://ringsplayer.app in both browsers. Nothing waits for it: when it fails, the release stands, the APK, the IPA and the desktop files are out, and `webapp-notes` says the web app
-  # was not updated.
+  # The public site (docs/releasing.md, Web app): only a real release, and before `publish` (user instruction, 2026-12-10), so a failed deploy holds the release back and no release is out with a site that was not
+  # updated. Like `accounts` it waits for the checks, the assets and every build `publish` needs, plus the `webapp` build, so a release whose builds failed never changes the public site. It deploys only the
+  # highest released version (`pnpm webapp gate`, which counts the planned tag as released), so a patch from a release branch or a rerun of an older release never puts an older build on it. It deploys the
+  # export the `webapp` job built and checked (an artifact: a rebuild takes longer than the download, and would deploy bytes nobody checked), puts the files over the asset limit in the production bucket,
+  # runs wrangler deploy --env production and loads https://ringsplayer.app in both browsers. `publish` waits for it and never runs after a failed or cancelled deploy; a deploy the gate skipped is a
+  # successful job whose `deployed` output is `false`, and `publish` then puts a line above the notes that says the web app was not updated.
   webapp-deploy:
-    needs: [plan, webapp, publish]
-    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.outputs.webapp_cloudflare == 'true' && needs.webapp.result == 'success' && needs.publish.result == 'success' }}
+    needs: [plan, checks, assets, android, ios, web, desktop, webapp]
+    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.outputs.webapp_cloudflare == 'true' && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.web.result == 'success' && needs.desktop.result == 'success' && needs.webapp.result == 'success' }}
     runs-on: ubuntu-latest
     environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 60
     permissions:
-      contents: write
+      contents: read
       actions: read
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       TAG: ${{ needs.plan.outputs.tag }}
-      GH_TOKEN: ${{ github.token }}
+    outputs:
+      deployed: ${{ steps.gate.outputs.deploy }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/install
-      # Every released tag, to know whether this release is the highest one.
+      # Every released tag, to know whether this release is the highest one. The tag of this release is not made yet: the gate counts it as planned.
       - id: gate
         name: Check that this is the highest released version
         run: |
           git fetch --tags --force --quiet origin
           pnpm --silent webapp gate --tag "$TAG"
-      # A skipped deploy leaves the notes' web app line untrue, so it says so.
-      - if: ${{ steps.gate.outputs.deploy != 'true' }}
-        name: Say the web app was not updated
-        run: .github/scripts/mark-webapp.sh skipped
       - if: ${{ steps.gate.outputs.deploy == 'true' }}
         name: Install the browsers
         timeout-minutes: 10
@@ -723,28 +721,6 @@ jobs:
         name: Check the public site in Chromium and WebKit
         timeout-minutes: 20
         run: pnpm webapp smoke --url https://ringsplayer.app --browser all
-      - if: ${{ success() && steps.gate.outputs.deploy == 'true' }}
-        name: Say the web app went out with the release
-        run: .github/scripts/mark-webapp.sh ok
-
-  # An error annotation and a line above the release's notes, so the page that says the web app is at its address does not claim an update that did not happen. A job of its own, so it
-  # runs when the deploy failed or was cancelled, once the release is out (`publish` needs the `webapp` build, so that build succeeded).
-  webapp-notes:
-    needs: [plan, webapp, publish, webapp-deploy]
-    if: ${{ always() && !inputs.dry_run && needs.plan.outputs.webapp_cloudflare == 'true' && needs.publish.result == 'success' && (needs.webapp.result != 'success' || needs.webapp-deploy.result != 'success') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    env:
-      TAG: ${{ needs.plan.outputs.tag }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Say the web app was not updated
-        run: |
-          echo "::error::The web app was not updated for $TAG: the release stands, the site still runs the version before (docs/releasing.md, Web app)."
-          .github/scripts/mark-webapp.sh failed
 
   # The account server's own Cloudflare token and account id must exist when the app's switch is on: a release then fails here, early, and says why (docs/releasing.md, Account server). No
   # checkout and no install, so nothing but this step sees the token.
@@ -854,8 +830,9 @@ jobs:
     # Nothing is released until every client is green (docs/agents/release-standards.md, Tags and releases): the checks, the phone builds, every desktop leg
     # (and the web export under them) and the web app's build and smoke must all have succeeded. A failed or cancelled leg holds the release; a rerun of the
     # failed jobs releases it. The account server's deploy must not have failed, and while the app's switch is on it must have succeeded (skipped is fine only while the switch is off).
-    needs: [plan, checks, assets, android, ios, web, desktop, webapp, accounts]
-    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.web.result == 'success' && needs.desktop.result == 'success' && needs.webapp.result == 'success' && needs.accounts.result != 'failure' && (needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success') }}
+    # The public site's deploy comes before the release too (user instruction, 2026-12-10): it must not have failed or been cancelled; skipped is fine (no Cloudflare secrets).
+    needs: [plan, checks, assets, android, ios, web, desktop, webapp, accounts, webapp-deploy]
+    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.web.result == 'success' && needs.desktop.result == 'success' && needs.webapp.result == 'success' && needs.accounts.result != 'failure' && (needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success') && needs.webapp-deploy.result != 'failure' && needs.webapp-deploy.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -898,7 +875,7 @@ jobs:
             case "$file" in *.sha256) ;; *) desktop+=(--desktop "$file") ;; esac
           done
           signed=(); if [ "$WINDOWS_SIGNED" = true ]; then signed=(--windows-signed); fi
-          # The web app deploys after the release (the webapp-deploy job), so the notes carry its address whenever the deploy is set up.
+          # The notes carry the web app's address whenever the deploy is set up.
           webapp=(); if [ "$WEBAPP" = true ]; then webapp=(--webapp); fi
           pnpm --silent release plan --bump "$BUMP" --expect "$TAG" --apk "$apk" --ipa "$ipa" "${desktop[@]}" "${signed[@]}" "${webapp[@]}" \
             --cert-sha256 "$(cat "$RUNNER_TEMP/out/certificate.sha256")" --notes "$RUNNER_TEMP/notes.md"
@@ -915,6 +892,13 @@ jobs:
           if [ "$GITHUB_REF_NAME" != main ]; then latest=false; fi
           gh release create "$TAG" "${assets[@]}" "$RUNNER_TEMP/out/source.json" \
             --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest="$latest"
+      # The deploy before this job skipped itself when a newer version is released, so the address in the notes is not a site that runs this release: a line above the notes says so.
+      - name: Say the web app was not updated
+        if: ${{ needs.webapp-deploy.outputs.deployed == 'false' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: .github/scripts/mark-webapp.sh skipped
       # Each issue the release's commits settle or refer to gets a comment naming the release, and each settled issue is closed
       # (docs/releasing.md, Issue comments). An issue never gets one release's comment twice. A failure here must not fail a release that is already out.
       - name: Comment on and close the issues the release settles
