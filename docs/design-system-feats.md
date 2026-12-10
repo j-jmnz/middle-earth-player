@@ -28,7 +28,7 @@ Sizes (a seat, the picture inside it): the shelf 72 (64), a row 56 (50), Latest 
 **Filters.** Two rows under the control, one choice in each, both radio groups with a label:
 
 - **Show** is a stretched `Segmented`: All, Earned, Ahead (`feats-show-*`).
-- **Kind** is a row of chips that scrolls sideways: Every kind, then Stone, Silver, Gold, Nightmare, Slayer, Kindred, Mithril (`feats-kind-*`). A chip is a 36 pt capsule in a 44 pt target on `chipSurface(on)`: tinted when chosen, tonal when not. The chosen chip is scrolled into view when the screen opens with a filter set. The row has 24 pt of padding at its ends and fades nothing.
+- **Kind** is a row of chips that scrolls sideways: Every kind, then Stone, Silver, Gold, Nightmare, Slayer, Kindred, Mithril (`feats-kind-*`). A chip is a 36 pt capsule in a 44 pt target on `chipSurface(on)`: tinted when chosen, tonal when not. The chosen chip is scrolled into view when the screen opens with a filter set. The row stays inside the page's width and fades nothing, so no ancestor scrolls with it on the web.
 
 A filter only hides sections and rows. A section that stays shows all its rows (no Show more), no count appears on a chip, and nothing sorts. Under a filtered list a **Clear filters** accent text button stands centred (`feats-clear`); an empty result is one muted body line, "No feats match these filters." with the button under it.
 
@@ -117,3 +117,7 @@ The user's canvas of eight screens is a layout proposal; these are the places it
 - **Where the group sits.** The canvas puts it under the score even on a Resolution with a choice; there it goes after the last choice (The end of a game).
 - **Settings' title.** The canvas says Playing; the category is Gameplay (`playing`).
 - **Rows shown.** The canvas shows a different number of rows in each section; every section shows three.
+- **Progress setting.** The design says On and Off; the control is a two-word `Segmented` over a boolean (`featsProgress`, `app-settings-feats-progress-on`, `-off`).
+- **A win's group.** A campaign win writes its run on Confirm and a standalone win when the outcome is left, so the group judges the run the screen will write once its play facts land (`previewFeats`, `feat-store.ts`); the rows are written with the run. The sheet of a game not yet written dates it at the press and has no "See this game in History".
+- **See this game in History.** It opens History scrolled to the game (the `game` route param); there is no detail view.
+- **The toast.** Only the first award tells by toast, and the hubs draw it (`useFirstAward`); a stray feat gets no toast.
