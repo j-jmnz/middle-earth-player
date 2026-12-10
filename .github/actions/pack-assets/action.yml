@@ -24,7 +24,7 @@ runs:
     # pdftoppm renders the campaign, boon and burden cards from FFG's PDFs (scripts/build/pack-scans.ts).
     - if: runner.os == 'Linux'
       shell: bash
-      run: "$GITHUB_WORKSPACE/.github/scripts/apt-install.sh" poppler-utils
+      run: .github/scripts/apt-install.sh poppler-utils
     - if: runner.os == 'macOS'
       shell: bash
       run: brew install poppler
