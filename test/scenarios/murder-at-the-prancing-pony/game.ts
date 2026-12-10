@@ -63,7 +63,7 @@ export type PonyGolden = { name: string; seatCount: 1 | 2; seed: number; difficu
 
 // The games to pin (at most 3000 intents in all, .claude/rules/code-standards.md, Test cost): wins true solo and two-handed on Normal, and the two ways to lose (threat 50, every hero destroyed). No Nightmare deck exists.
 export const PONY_GOLDENS: readonly PonyGolden[] = [
-  { name: "solo win", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "solo win", seatCount: 1, seed: 5, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "two-handed win", seatCount: 2, seed: 2, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "solo loss: threat 50", seatCount: 1, seed: 3, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
   { name: "two-handed loss: every hero destroyed", seatCount: 2, seed: 4, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },

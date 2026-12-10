@@ -1,4 +1,4 @@
-// The Saves page of Settings on the web and the desktop (docs/brief.md, Screens, Settings): the Online save panel (online-save/group.tsx), the Backup file panel with Make a backup and Restore beside each other, and the Account panel when signed in (the web app's downloads are Storage's, storage-page.tsx).
+// The Saves page of Settings on the web and the desktop (docs/brief.md, Screens, Settings): the Online save section (online-save/group.tsx), the Backup file section with Make a backup and Restore beside each other, and the Account section when signed in (the web app's downloads are Storage's, storage-page.tsx).
 // The phone's page is phone-saves.native.tsx. Restore asks in place before it replaces anything (ask-in-place.tsx) and refuses a file with a sentence that says why (backup-file.ts, REFUSALS).
 import { useEffect, useState } from "react";
 
@@ -64,7 +64,7 @@ export function BackupGroup() {
     setBusy(false);
   };
 
-  // The Online save panel stands first and the Account panel last (SavesPanels, online-save/group.tsx); the backup file's panel is what stands between them.
+  // The Online save section stands first and the Account section last (SavesPanels, online-save/group.tsx); the backup file's section is what stands between them.
   return (
     <SavesPanels>
       <BackupPanel

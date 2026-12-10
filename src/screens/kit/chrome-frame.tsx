@@ -35,6 +35,9 @@ import { ThemeContext, useResolvedTheme } from "../../ui/theme";
 // The music waits this long under the win or loss sting, then fades back in (docs/design-system-table.md, Sound).
 const STING_MS = 5000;
 
+// How much of the ground's colour `scrim` lays over the fog: at 0.65 the brightest crest keeps bone, accent, muted and danger text at 4.5:1 or more on a phone and in a desktop window.
+export const READING_SCRIM = 0.65;
+
 /**
  * The page: the ground and its fog (the scene), an optional art layer, then the content, inset 24 and starting under the top inset (useTopInset: the status bar is hidden, a notch or cutout is not); in landscape (the card and booklet
  * screens can turn with the phone) it is inset past the side safe areas too. `bleed` drops both, for a screen that opens on a
@@ -44,6 +47,8 @@ const STING_MS = 5000;
  * held by React Activity, and a theme change from above reaches its memoized parts only on their next own render, so a hub came back
  * from Settings with its History and gear still Dark. Read here, the change is an update of the hidden screen, which React applies
  * when it is shown; the theme it provides and the variables NativeWind's classes read then reach every part under it.
+ *
+ * `scrim` lays the ground's own colour over the fog at READING_SCRIM, for a page of reading text (Settings; docs/design-system.md, Backdrops).
  */
 export function Screen({
   children,
@@ -52,6 +57,7 @@ export function Screen({
   inset = true,
   bleed = false,
   art,
+  scrim = false,
   onKeyDown,
 }: {
   children: ReactNode;
@@ -63,6 +69,7 @@ export function Screen({
   bleed?: boolean;
   // The art layer between the fog and the content (HeroArt): a scene behind the hero words, up to the top edge.
   art?: ReactNode;
+  scrim?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const top = useTopInset();
@@ -75,6 +82,7 @@ export function Screen({
       <View className="flex-1" style={themeStyle}>
         <View testID={testID} collapsable={false} onKeyDown={onKeyDown} className="flex-1 overflow-hidden bg-night">
           <Backdrop scene={scene} />
+          {scrim ? <View pointerEvents="none" className="absolute inset-0 bg-night" style={{ opacity: READING_SCRIM }} /> : null}
           {art}
           {/* The top inset is a style, not NativeWind's pt-safe: one source of insets for the whole screen. */}
           <View className="flex-1" style={bleed ? undefined : { paddingTop: top, ...(inset ? { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s + insets.right } : {}) }}>

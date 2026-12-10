@@ -42,7 +42,6 @@ Scenario piles that place cards with no record (staging: 11041 Sahír's Ravager;
 
 11037:B:2 (back): Each Raider enemy revealed by the encounter deck enters play with 1 resource on it.
   11037:forced:1: Forced after a card is revealed (heard about Raider enemy (any player controls) or in the staging area; only when the encounter deck revealed it)
-    only if not (the When Revealed effects of this card are resolving now (a quest stage's side B holds from the moment it is revealed, but its text is not in force while side A's When Revealed is))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - place 1 resource tokens on the card the event is about
 
@@ -583,7 +582,6 @@ Scenario piles that place cards with no record (staging: 11041 Sahír's Ravager;
 
 904802:B:2 (back): Each Raider enemy revealed by the encounter deck enters play with 1 resource on it.
   904802:forced:1: Forced after a card is revealed (heard about Raider enemy (any player controls) or in the staging area; only when the encounter deck revealed it)
-    only if not (the When Revealed effects of this card are resolving now (a quest stage's side B holds from the moment it is revealed, but its text is not in force while side A's When Revealed is))
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - place 1 resource tokens on the card the event is about
 
@@ -712,4 +710,4 @@ Scenario piles that place cards with no record (staging: 11041 Sahír's Ravager;
     - if all of: (the attack has a defender) and (there is a location (any player controls) that prints the Aflame keyword to choose): choose location (any player controls) that prints the Aflame keyword
     - then, if all of: (the attack has a defender) and (there is a location (any player controls) that prints the Aflame keyword to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): the attack in progress sends its damage (the enemy's Attack less the Defense of the character that defends, all of it undefended) to the last picked card instead of the defending character, all to that one card
 
-(rendered pieces: 461 by template, 1 as JSON)
+(rendered pieces: 457 by template, 1 as JSON)

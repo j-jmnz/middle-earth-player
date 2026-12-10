@@ -1,5 +1,5 @@
-// The Saves page's panels on both pages (docs/architecture.md, Accounts; docs/design-system.md, Settings): the Online save panel first, the page's own Backup file panel (`children`) under it and, signed in, the
-// Account panel last; the Backup file panel stands alone while the account server is off. The Online save panel and the Account panel are shown only while the account server is live (account/host.ts, ACCOUNT_SERVER_LIVE). The page opening reads the device's own record and
+// The Saves page's sections on both pages (docs/architecture.md, Accounts; docs/design-system.md, Settings): the Online save section first, the page's own Backup file section (`children`) under it and, signed in, the
+// Account section last; the Backup file section stands alone while the account server is off. The Online save section and the Account section are shown only while the account server is live (account/host.ts, ACCOUNT_SERVER_LIVE). The page opening reads the device's own record and
 // makes no request signed out; signed in it asks the account server for the online save once, and again after each control. The browser comes back with a claim in the address
 // (`/settings/saves?claim=` on the web, `middleearthplayer://settings/saves?claim=` on the phone): it is taken once and removed from the address, so a reload or Back never claims twice.
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -21,10 +21,10 @@ import { SignedOutRow } from "./signed-out";
 // This client's io, made once when the group is first loaded, so a render reads no module state (docs/architecture.md, Accounts). Making it sends nothing and reads no token.
 const io = deviceIo();
 
-/** The page's panels: the Backup file panel alone while the account server is not live. `live` is a seam for the tests; the app passes nothing. */
+/** The page's sections: the Backup file section alone while the account server is not live. `live` is a seam for the tests; the app passes nothing. */
 export function SavesPanels({ live, children }: { live?: boolean; children: ReactNode }) {
   return (
-    <View testID="app-settings-saves" className="gap-3">
+    <View testID="app-settings-saves" className="gap-6">
       {accountLive(live) ? <OnlineSaveGroup>{children}</OnlineSaveGroup> : children}
     </View>
   );

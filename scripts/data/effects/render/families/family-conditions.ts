@@ -62,7 +62,6 @@ export const FAMILY_CONDITION_TEMPLATES: ConditionTemplates = {
   damageHere: (c) => ({ text: `this card holds at most ${str(c.max)} damage tokens`, read: ["max"] }),
   campaign: () => ({ text: "the scenario is played in Campaign Mode, which is when its campaign card is in the game", read: [] }),
   beldisBox: () => ({ text: "the acting player has a box left beside Beldis on the Campaign Log (four for each player; a game without the log's facts has none marked)", read: [] }),
-  revealing: () => ({ text: "the When Revealed effects of this card are resolving now (a quest stage's side B holds from the moment it is revealed, but its text is not in force while side A's When Revealed is)", read: [] }),
 };
 
 export const FAMILY_CONDITION_TEMPLATE_SAMPLES: Samples = {
@@ -114,5 +113,4 @@ export const FAMILY_CONDITION_TEMPLATE_SAMPLES: Samples = {
   damageHere: [{ kind: "damageHere", max: 0 }],
   campaign: [{ kind: "campaign" }],
   beldisBox: [{ kind: "beldisBox" }],
-  revealing: [{ kind: "revealing" }],
 };

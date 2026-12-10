@@ -100,7 +100,7 @@ const ROWS: readonly Row[] = [
 
   // 17106 The Crossroads Fort.
   { line: "17106:A:1", name: "Setup: the first player reveals a random set aside Harad objective and adds it to the staging area, its Guarded (location) resolves", layout: { side: "A", setAside: [SUMMONS], staging: [SERPENT], deck: ["f0", "place", "f3"] }, act: resolve(STAGE_1, "setup"), expect: [zone(SUMMONS, "staging"), attachedTo("place", SUMMONS), zone("f0", "encounterDiscard")] },
-  { line: "17106:A:1", name: "Setup: with no card of its type in the deck or the discard pile the objective is unguarded, so the stage claims it for a hero", layout: { side: "A", setAside: [SUMMONS], staging: [SERPENT], deck: ["f0"] }, act: resolve(STAGE_1, "setup"), expect: [attachedTo(SUMMONS, "dh1"), deckCount(1)] },
+  { line: "17106:A:1", name: "Setup: with no card of its type in the deck or the discard pile the objective is unguarded, so the stage claims it for a hero", layout: { setAside: [SUMMONS], staging: [SERPENT], deck: ["f0"] }, act: resolve(STAGE_1, "setup"), expect: [attachedTo(SUMMONS, "dh1"), deckCount(1)] },
   { line: "17106:B:1", name: "A Harad objective that is not attached is claimed by the first player and attached to a hero he controls", layout: { staging: [BANNER] }, act: CLAIM, expect: attachedTo(BANNER, "dh1") },
   { line: "17106:B:2", name: "The stage cannot be defeated while a Harad objective hangs on an encounter card", layout: { progress: 6, staging: ["place"], attached: [HUNG_ON(SUMMONS, "place")] }, act: quest("success"), expect: [zone(STAGE_1, "questStage"), zone(STAGE_2, "questDeck")] },
 

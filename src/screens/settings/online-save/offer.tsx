@@ -1,4 +1,4 @@
-// What the Online save panel offers while signed in: the state's one button, or its two choices with the later side's in the lit silver, or, in their place while a question stands,
+// What the Online save section offers while signed in: the state's one button, or its two choices with the later side's in the lit silver, or, in their place while a question stands,
 // that question (ask-in-place.tsx). The Replace answer is made only here, with the online save the question showed.
 import { View } from "react-native";
 

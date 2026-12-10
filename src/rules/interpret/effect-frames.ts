@@ -38,6 +38,7 @@ import { DEFENDERS_FRAME } from "../families/defense/defenders.ts";
 import { DONE } from "../families/deck/choose.ts";
 import { dealAttackShadow } from "../families/defense/listen.ts";
 import { discardShadowOf } from "../combat/shadow.ts";
+import { stageFrameOfBothSides, startsSideB } from "../families/quest/order.ts";
 
 export type EffectSpec = {
   frame: FrameName;
@@ -91,14 +92,16 @@ export type EffectSpec = {
 
 // A frame that can stop for a player. Its instructions wait in data, so settle resumes it.
 export function pushEffectFrame(state: ScenarioState, spec: EffectSpec, steps: EngineStep[]): ScenarioState {
+  const queue = spec.instructions.map((instruction, at): QueueItem => {
+    const cause = spec.causes?.[at] ?? spec.cause;
+    return { instruction, seat: spec.actor, chosen: null, ...(cause ? { cause } : {}) };
+  });
+  const bothSides = stageFrameOfBothSides(state, spec.frame, spec.sourceId, queue);
   const data: EffectData = {
     kind: "effect",
     effectId: spec.effectId,
     actor: spec.actor,
-    queue: spec.instructions.map((instruction, at): QueueItem => {
-      const cause = spec.causes?.[at] ?? spec.cause;
-      return { instruction, seat: spec.actor, chosen: null, ...(cause ? { cause } : {}) };
-    }),
+    queue,
     returned: 0,
     canceled: false,
     cancel: spec.cancel,
@@ -126,6 +129,7 @@ export function pushEffectFrame(state: ScenarioState, spec: EffectSpec, steps: E
     ...(spec.hold ? { hold: spec.hold } : {}),
     ...(spec.holdsEvents ? { holdsEvents: spec.holdsEvents } : {}),
     ...(spec.orderEvent ? { orderEvent: spec.orderEvent } : {}),
+    ...(bothSides ? { sideA: true } : {}),
   };
   return pushFrame(state, { frame: spec.frame, cardId: spec.sourceId, seat: spec.actor, peril: spec.peril, data }, steps);
 }
@@ -192,7 +196,8 @@ export function effectStep(state: ScenarioState, frame: Frame, ctx: ReduceContex
   }
   const [item, ...rest] = data.queue;
   if (data.canceled || !item) return reopen(releaseLooks(finishEvent(popFrame(state, steps), frame, data), data), data);
-  const advanced = patchTop(state, { data: { ...data, queue: rest } });
+  const flipped = startsSideB(data, item) ? { sideA: false } : {};
+  const advanced = patchTop(state, { data: { ...data, queue: rest, ...flipped } });
   return finishWhenDone(runItem(advanced, item, frame, data.returned, ctx, steps), frame.id);
 }
 

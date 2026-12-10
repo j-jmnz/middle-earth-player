@@ -95,7 +95,7 @@ export function SearchResults({ query, settings, always, onChange, onOpen }: { q
       {hits.map((hit) =>
         hit.kind === "setting" ? (
           <View key={hit.id}>
-            <Label tone="faint">{`In ${categoryOf(hit.home).title}`}</Label>
+            <Label>{`In ${categoryOf(hit.home).title}`}</Label>
             <SettingRow id={hit.id} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />
           </View>
         ) : (

@@ -6,3 +6,8 @@ const KEEPS_TABLE = [/^\/table\//, /^\/standalone\/table\//, /^\/rule\//, /^\/ca
 export function keepsTableMusic(pathname: string): boolean {
   return KEEPS_TABLE.some((route) => route.test(pathname));
 }
+
+/** The menu section a screen belongs to, for Shuffle menu music (src/ui/sound/menu-shuffle.ts): its first path part, the Home tab's "" included. */
+export function musicSection(pathname: string): string {
+  return pathname.split("/")[1] ?? "";
+}

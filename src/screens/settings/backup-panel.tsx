@@ -1,8 +1,8 @@
-// The Backup file panel of both Saves pages (web/backup-group.tsx, phone-saves.native.tsx; docs/design-system.md, Settings): the page's only panel while the account server is off, and the one under the
-// Online save panel when it is on. Make a backup and Restore as two secondary buttons side by side, one muted line under them, the last backup's time where the page keeps one, and the sentence a backup
+// The Backup file section of both Saves pages (web/backup-group.tsx, phone-saves.native.tsx; docs/design-system.md, Settings): the page's only section while the account server is off, and the one under the
+// Online save section when it is on. Make a backup and Restore as two secondary buttons side by side, one muted line under them, the last backup's time where the page keeps one, and the sentence a backup
 // or a restore left. Restore opens the file chooser; a picked file asks in place before it replaces anything (ask-in-place.tsx), and the question stands where the two buttons were.
 import { AskInPlace } from "../kit/ask-in-place";
-import { ButtonPair, Label, SecondaryButton, TilePanel } from "../kit/chrome";
+import { ButtonPair, Label, SecondaryButton, TitledSection } from "../kit/chrome";
 import { BACKUP_TITLE, backupNote, MAKE_BACKUP, RESTORE } from "./backup-words";
 
 type Props = {
@@ -24,7 +24,7 @@ type Props = {
 
 export function BackupPanel({ place, makeHint, timeLine, busy, picked, said, onBackUp, onPick, onRestore, onKeep }: Props) {
   return (
-    <TilePanel title={BACKUP_TITLE} testID="app-settings-backup">
+    <TitledSection title={BACKUP_TITLE} testID="app-settings-backup">
       {picked ? (
         <AskInPlace
           testID="app-settings-backup-ask"
@@ -45,6 +45,6 @@ export function BackupPanel({ place, makeHint, timeLine, busy, picked, said, onB
           {said.text}
         </Label>
       ) : null}
-    </TilePanel>
+    </TitledSection>
   );
 }
