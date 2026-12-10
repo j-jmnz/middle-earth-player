@@ -43,13 +43,16 @@ async function loadImage(source: number): Promise<SkImage | null> {
 }
 
 /** The font of a role at a size, and the Measure that reads it: one font for each (role, size) a card asks for. `dispose` releases every font made. */
-function fontsOf(faces: Record<FontRole, SkTypeface>): { font: PaintKit["font"]; measure: Measure; dispose: () => void } {
+export function fontsOf(faces: Record<FontRole, SkTypeface>): { font: PaintKit["font"]; measure: Measure; dispose: () => void } {
   const made = new Map<string, SkFont>();
   const font: PaintKit["font"] = (role, size) => {
     const key = `${role}:${size}`;
     let held = made.get(key);
     if (!held) {
       held = Skia.Font(faces[role], size);
+      // The advances are the font's own, unhinted and in whole points, so this measure matches the glyph-advance table the bot lays out with (discord/card-render.ts): Skia's default advances are hinted and differ by several pixels over a line.
+      held.setSubpixel(true);
+      held.setLinearMetrics(true);
       made.set(key, held);
     }
     return held;
