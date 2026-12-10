@@ -18,7 +18,6 @@ const OVER_LIMIT: Readonly<Record<string, number>> = {
   "src/play/layout/layout.test.ts": 584,
   "src/screens/images/queue.native.ts": 548,
   "src/play/choice/table-choice.test.ts": 503,
-  "src/effects/authored/raid-on-the-grey-havens.ts": 501,
 };
 
 function lineCount(file: string): number {

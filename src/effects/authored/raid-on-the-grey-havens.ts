@@ -81,7 +81,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 11037 Sahír's Advance. When Revealed: Na'asiyah and Captain Sahír join the staging area on their enemy sides, each player reveals the top card of the encounter deck, both get resources equal to the damage on
   // the Dream-chaser, and each other Raider enemy gets 1. Side B: progress on the quest removes damage from locations instead (the stage hears the amount); a Raider revealed by the encounter deck enters play with
-  // 1 resource (not while side A's When Revealed is resolving); Captain Sahír in the victory display and no damage on any location wins.
+  // 1 resource (side B is not in force while side A's When Revealed resolves: docs/brief.md, Core round); Captain Sahír in the victory display and no damage on any location wins.
   {
     id: "11037:whenRevealed:1",
     cardCode: "11037",
@@ -105,7 +105,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     trigger: "revealed",
     byEncounterDeck: true,
     subject: RAIDER,
-    condition: { kind: "not", condition: { kind: "revealing" } },
     instructions: [{ verb: "PlaceResourceTokens", amount: 1, on: "subject" }],
   },
   {
