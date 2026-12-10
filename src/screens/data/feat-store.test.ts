@@ -58,7 +58,7 @@ describe("the first award", () => {
       { id: "a-light-in-dark-places", earnedAt: 777, runId: "r1" },
     ]);
     // Not told for each: no run has news, and the one line is waiting.
-    expect(getFeatNews().byRun.size).toBe(0);
+    expect([newFeatsOf("r1"), newFeatsOf("r2")]).toEqual([[], []]);
     expect(getFeatNews().firstAward).toBe(true);
     expect(db.select().from(settings).all()).toContainEqual({ key: "feats-first-award", value: "tell" });
     // It runs once for a device: a second launch writes nothing, and a run that came after is the write's.
