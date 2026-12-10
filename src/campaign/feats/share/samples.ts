@@ -19,14 +19,14 @@ export const FEAT: ShareFields = {
   kind: "feat",
   label: "Silver",
   campaign: null,
-  badge: "three-hunters",
+  badge: "the-three-hunters",
   name: "The Three Hunters",
   condition: "Win with Aragorn, Legolas and Gimli among your heroes.",
   earnedAt: EARNED_AT,
   game: GAME,
 };
 
-export const FEAT_NO_GAME: ShareFields = { ...FEAT, label: "Slayer", badge: "slayer", name: "Slayer of Spiders", game: null };
+export const FEAT_NO_GAME: ShareFields = { ...FEAT, label: "Slayer", badge: "spider-slayer", name: "Slayer of Spiders", game: null };
 
 export const PRINTED: ShareFields = {
   kind: "printed",
