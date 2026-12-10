@@ -8,7 +8,7 @@ import { raiseThreat } from "../../../core/threat-dial.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { holds, hasTrait } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
-import { matchesPick } from "../../../interpret/pick.ts";
+import { pickCandidates } from "../../../interpret/pick.ts";
 import type { Focus } from "../../index.ts";
 import { queueFront } from "./queue.ts";
 
@@ -65,11 +65,11 @@ export function discardAnyCharacters(state: ScenarioState, focus: Focus, steps: 
 
 /** DamageEachRaiseByTrait: each card that matches takes the damage; the actor then raises their threat by 1 for each of them that has the trait and took it (the card is counted although the damage destroyed it). */
 export function damageEachRaiseByTrait(state: ScenarioState, instruction: InstructionOf<"DamageEachRaiseByTrait">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const at = { seat: focus.seat, sourceId: focus.sourceId, counting: true };
   const cause = currentCause(steps, UNATTRIBUTED);
   let next = state;
   let counted = 0;
-  for (const id of Object.keys(state.cards).filter((candidate) => matchesPick(state, candidate, instruction.pick, at, ctx))) {
+  // The pool of the pick, not every card that fits its filters: "each hero they control" leaves the heroes of the other players alone (the control of the pick is part of the pool).
+  for (const id of pickCandidates(state, instruction.pick, focus.seat, [], focus.sourceId, ctx, undefined, undefined, true)) {
     const noble = hasTrait(next, id, instruction.trait, ctx);
     const logged = steps.length;
     next = placeDamage(next, id, instruction.amount, ctx.cards, steps, "framework", cause);
