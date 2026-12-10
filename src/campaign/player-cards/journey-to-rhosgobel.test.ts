@@ -36,6 +36,10 @@ const LEGOLAS = "01005";
 const EOWYN = "01007";
 const DENETHOR = "01010";
 const SPEARMAN = "01029";
+// Mendor: an objective ally of the Revised Core Set campaign ("If Mendor leaves play, remove him from the game", 01135:A:4).
+const MENDOR = "01135";
+// Éomer: "Response: After a character leaves play, Éomer gets +2 [attack] until the end of the round. (Limit once per round.)"
+const EOMER = "07001";
 // Green Hill Country: a location of 3 quest points in scenario 1's encounter deck.
 const GREEN_HILL = "141036";
 const WEAK = "weak";
@@ -49,7 +53,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const codes = [IMRAHIL, QUEST, GIFTS, LANDROVAL, EYRIE, ESCORT, MATHOM, RADAGAST, GUARDIAN, HELM, THEODRED, GIMLI, LEGOLAS, EOWYN, DENETHOR, SPEARMAN, GREEN_HILL];
+  const codes = [IMRAHIL, QUEST, GIFTS, LANDROVAL, EYRIE, ESCORT, MATHOM, RADAGAST, GUARDIAN, HELM, THEODRED, GIMLI, LEGOLAS, EOWYN, DENETHOR, SPEARMAN, MENDOR, EOMER, GREEN_HILL];
   const cards = new Map([...starter.cards, ...(await loadPrinted(codes))]);
   cards.set(WEAK, definePrinted({ code: WEAK, name: "Weak", type: "enemy", threat: 1, engagementCost: 30, attack: 1, defense: 0, health: 3 }));
   base = { ...starter, cards };
@@ -79,6 +83,19 @@ describe("Prince Imrahil (02050:A:1)", () => {
     expect(again.state.cards[first]?.zone).toBe("discard");
     expect(triggers(again.state, tab)).not.toContain("02050:response:1");
     expect(again.state.cards[second]?.zone).toBe("play");
+  });
+
+  // An objective ally is both an objective and an ally (rm.grima-objective-ally): Mendor destroyed is a character that leaves play, though he
+  // is no longer in play when the Response is offered (issue #507). Éomer's Response reads the same filter.
+  it("02050:A:1 Prince Imrahil: readies after an objective ally leaves play", () => {
+    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: IMRAHIL, seat: 0 }, { code: EOMER, seat: 0 }, { code: PAL, seat: 1 }], allies: [{ code: MENDOR, seat: 1 }], engaged: [{ code: WEAK, seat: 0 }] });
+    const imrahil = idsOf(tab, IMRAHIL);
+    const mendor = idsOf(tab, MENDOR);
+    let run = destroyed(updateCard(tab.state, imrahil, { exhausted: true }), tab, mendor);
+    expect(run.state.cards[mendor]?.zone).not.toBe("play");
+    expect(triggers(run.state, tab)).toEqual(expect.arrayContaining(["02050:response:1", "07001:response:1"]));
+    run = sendUnledgered(run, { type: "Trigger", cardId: imrahil, effectId: "02050:response:1" }, tab.ctx);
+    expect(run.state.cards[imrahil]?.exhausted).toBe(false);
   });
 
   // An enemy is not a character: its destruction offers nothing.

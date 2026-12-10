@@ -53,7 +53,7 @@ export function answeringSeat(state: ScenarioState, listener: CardInstance, ctx:
 
 // Whether a card matches an effect's subject filter, from the listener's side: the filter's predicates, and whose card it
 // is (`control`, an enemy's `engaged`). Its zone is not read, so a card that just left play still matches.
-export function subjectMatches(state: ScenarioState, id: string, spec: PickSpec, listener: CardInstance, ctx: ReduceContext): boolean {
+export function subjectMatches(state: ScenarioState, id: string, spec: PickSpec, listener: CardInstance, ctx: ReduceContext, leftPlay?: boolean): boolean {
   const card = state.cards[id];
   if (!card) return false;
   const seat = answeringSeat(state, listener, ctx);
@@ -63,7 +63,12 @@ export function subjectMatches(state: ScenarioState, id: string, spec: PickSpec,
     if (spec.stagingOnly && card.zone !== "staging") return false;
   } else if (spec.control === "you" && card.controller !== seat) return false;
   else if (spec.control === "other" && (card.controller == null || card.controller === seat)) return false;
-  return matchesPick(state, id, spec, { seat, sourceId: listener.id, counting: true }, ctx);
+  return matchesPick(state, id, spec, { seat, sourceId: listener.id, counting: true, ...(leftPlay === true ? { leftPlay } : {}) }, ctx);
+}
+
+// The event announces that a player's card left play (its leaving, or a character's destruction): the card is read as it was in play.
+function leftPlayersControl(event: GameEvent): boolean {
+  return (event.trigger === "leftPlay" || event.trigger === "characterDestroyed") && event.seat != null;
 }
 
 // Whether an effect on this card hears the event. Without a subject an event about one card is heard by that card only
@@ -92,7 +97,7 @@ export function hears(state: ScenarioState, effect: Effect, listener: CardInstan
   if (effect.subject == null) return event.cardId == null || event.cardId === listener.id;
   if (effect.subject === "self") return about === listener.id;
   if (effect.subject === "host") return about != null && about === listener.host;
-  return about != null && subjectMatches(state, about, effect.subject, listener, ctx);
+  return about != null && subjectMatches(state, about, effect.subject, listener, ctx, leftPlayersControl(event));
 }
 
 // An ability that hears an event about its own card resolves from wherever the card went (rr.in-play-and-out-of-play: "after
