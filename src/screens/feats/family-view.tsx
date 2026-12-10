@@ -41,7 +41,8 @@ export function FamilyView({ tier }: { tier: Tier }) {
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View style={{ gap: 10 * s, paddingBottom: 10 * s }}>
-              <Text testID="feats-family-line" className="text-body text-muted">
+              {/* The meter under it says the count to a reader, so the line's spoken text is the subtitle alone. */}
+              <Text testID="feats-family-line" accessible accessibilityLabel={TIER_SECTIONS[tier]} className="text-body text-muted">
                 {TIER_SECTIONS[tier]} · <Text className="text-moon">{meterText(page.earned, page.total)}</Text>
               </Text>
               <FamilyMeter earned={page.earned} total={page.total} testID="feats-family-meter" />

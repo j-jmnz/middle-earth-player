@@ -7,9 +7,9 @@ import type { ShowOption } from "./words";
 let state: ShowOption = "all";
 const listeners = new Set<() => void>();
 
-export const getShow = (): ShowOption => state;
+const getShow = (): ShowOption => state;
 
-export function subscribeShow(listener: () => void): () => void {
+function subscribeShow(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);

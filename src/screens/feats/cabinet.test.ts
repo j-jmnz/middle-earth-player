@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FEATS, TIERS } from "../../campaign/feats/catalogue";
-import { COLUMNS, familyPage, familyTiles, isTier, latestIds, LATEST_SIZE, pageItems, resultCount, resultGroups, resultItems, STACK_SIZE } from "./cabinet";
+import { COLUMNS, familyPage, familyTiles, fillersOf, inLines, isTier, latestIds, LATEST_SIZE, pageItems, resultCount, resultGroups, resultItems, STACK_SIZE } from "./cabinet";
 import { meterAccess } from "./words";
 
 const ofTier = (tier: string) => FEATS.filter((feat) => feat.tier === tier).map((feat) => feat.id);
@@ -54,11 +54,20 @@ describe("a family's tile", () => {
 });
 
 describe("Latest", () => {
-  it("is the last four feats earned, the latest first, and empty when none is earned", () => {
-    expect(latestIds([])).toEqual([]);
-    expect(latestIds(["a", "b"])).toEqual(["b", "a"]);
-    expect(latestIds(["a", "b", "c", "d", "e", "f"])).toEqual(["f", "e", "d", "c"]);
-    expect(latestIds(["a", "b", "c", "d", "e", "f"])).toHaveLength(LATEST_SIZE);
+  const stamps = (ids: readonly string[]) => new Map(ids.map((id, index) => [id, 1_000 + index]));
+
+  it("is the last four feats earned, the newest first, and empty when none is earned", () => {
+    expect(latestIds([], new Map())).toEqual([]);
+    expect(latestIds(["a", "b"], stamps(["a", "b"]))).toEqual(["b", "a"]);
+    const six = ["a", "b", "c", "d", "e", "f"];
+    expect(latestIds(six, stamps(six))).toEqual(["f", "e", "d", "c"]);
+    expect(latestIds(six, stamps(six))).toHaveLength(LATEST_SIZE);
+  });
+
+  it("sorts by the time earned, and takes the row's place only to break a tie", () => {
+    // A row written late with an older time (a restore) is not the newest.
+    expect(latestIds(["a", "b", "c"], new Map([["a", 3_000], ["b", 1_000], ["c", 2_000]]))).toEqual(["a", "c", "b"]);
+    expect(latestIds(["a", "b", "c"], new Map([["a", 500], ["b", 500], ["c", 500]]))).toEqual(["c", "b", "a"]);
   });
 });
 
@@ -85,11 +94,17 @@ describe("a family's page", () => {
   });
 
   it("lays its cells out in lines of three", () => {
-    expect(COLUMNS).toBe(3);
     const items = pageItems(familyPage(FEATS, "silver", "all", earned).cells);
-    expect(items.every((item) => item.type === "line" && item.cells.length <= 3)).toBe(true);
+    expect(items.every((item) => item.type === "line" && item.cells.length <= COLUMNS)).toBe(true);
     expect(items.flatMap((item) => (item.type === "line" ? item.cells : [])).map((cell) => cell.feat.id)).toEqual(silver);
-    expect(items.slice(0, -1).every((item) => item.type === "line" && item.cells.length === 3)).toBe(true);
+    expect(items.slice(0, -1).every((item) => item.type === "line" && item.cells.length === COLUMNS)).toBe(true);
+  });
+
+  it("cuts items into lines and counts the places a short line leaves empty", () => {
+    expect(inLines([1, 2, 3, 4, 5, 6, 7], 3)).toEqual([[1, 2, 3], [4, 5, 6], [7]]);
+    expect(inLines([], 3)).toEqual([]);
+    expect(fillersOf([7], COLUMNS)).toBe(COLUMNS - 1);
+    expect(fillersOf([1, 2, 3], COLUMNS)).toBe(0);
   });
 
   it("knows a family from an address", () => {
@@ -126,7 +141,7 @@ describe("the search results", () => {
     const items = resultItems(resultGroups(FEATS, "win", new Map()));
     expect(items[0]?.type).toBe("head");
     for (const [index, item] of items.entries()) {
-      if (item.type === "line") expect(item.cells.length).toBeLessThanOrEqual(3);
+      if (item.type === "line") expect(item.cells.length).toBeLessThanOrEqual(COLUMNS);
       if (index > 0 && item.type === "head") expect(items[index - 1]?.type).toBe("line");
     }
     expect(new Set(items.map((item) => item.id)).size).toBe(items.length);

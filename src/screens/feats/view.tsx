@@ -55,7 +55,7 @@ export function FeatsView() {
   const items = searching ? resultItems(groups) : [];
   const sheets = searchSheets(printedSheets(data.printedDone, data.reached), query);
   const found = lists ? lineCount(sheets) : resultCount(groups);
-  const latest = latestIds(data.order).flatMap((id) => {
+  const latest = latestIds(data.order, earnedAt).flatMap((id) => {
     const feat: Feat | undefined = FEAT_BY_ID.get(id);
     const at = earnedAt.get(id);
     return feat && at != null ? [{ feat, at }] : [];
@@ -69,13 +69,13 @@ export function FeatsView() {
     feats.reread();
   };
 
-  // A polite line with the number of matches, once the player stops typing.
+  // A polite line with the number of matches, once the player stops typing or the part changes under a query.
   const sayFound = useEffectEvent(() => announce(resultAnnouncement(lists ? "achievement" : "feat", found)));
   useEffect(() => {
     if (!isSearching(query)) return;
     const timer = setTimeout(sayFound, ANNOUNCE_AFTER_MS);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, part]);
 
   const renderItem = ({ item }: { item: GridItem }) => (item.type === "head" ? <FamilyHead tier={item.tier} /> : <CellLine cells={item.cells} onOpen={(cell) => feats.open(cell.feat)} />);
   const empty = lists ? (
