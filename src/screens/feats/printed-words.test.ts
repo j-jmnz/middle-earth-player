@@ -33,7 +33,7 @@ describe("a booklet's sheet", () => {
 
   it("marks the lines the player ticks, and says so in what a screen reader hears", () => {
     const [emce] = printedSheets(none, none);
-    const byHand = emce?.rows.find((row) => row.id === "ered-mithrin.see-no-evil");
+    const byHand = emce?.rows.find((row) => row.id === "ered-mithrin.the-biggest-loser");
     const auto = emce?.rows.find((row) => row.id === "ered-mithrin.back-to-the-beginning");
     expect(byHand?.byHand).toBe(true);
     expect(auto?.byHand).toBe(false);

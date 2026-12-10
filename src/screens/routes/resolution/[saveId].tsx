@@ -17,7 +17,7 @@ import { ActionBar, BodyText, Label, StatTile, NavBar, OutcomeTitle, PrimaryButt
 import { campaignEnd } from "../../campaign/campaign-end";
 import { campaignOf, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { writeSave } from "../../data/campaign-store";
-import { campaignRunOf, openRunId, recordCampaignRun } from "../../data/run-writers";
+import { openRunId, pendingCampaignRun, recordCampaignRun } from "../../data/run-writers";
 import { useDatabases } from "../../data/databases";
 import { heroOfWorld } from "../../data/feat-store";
 import { goBack } from "../../nav/go-back";
@@ -59,8 +59,8 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
     if (lost) recordCampaignRun(user, opened.save(), opened.save(), session.world, game);
   }, [lost, user, opened, session, game]);
   // The run of this game, and the run the screen will write when it is a win: the Feats earned group tells what they earn.
-  const runId = useMemo(() => openRunId(opened.save(), game.scenarioId), [opened, game.scenarioId]);
-  const pendingRun = () => campaignRunOf(opened.save(), opened.save(), session.world, game);
+  const runId = useMemo(() => openRunId(session.save, game.scenarioId), [session, game.scenarioId]);
+  const pendingRun = () => pendingCampaignRun(opened.save(), session.world, game);
   // What happened in the game, for the feats: replayed after this screen's first paint, a few milliseconds a frame, once the game is over (docs/architecture.md, Persistence).
   usePlayFacts(user, lost || isWon(game), () => {
     const save = opened.save();

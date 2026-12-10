@@ -38,14 +38,17 @@ export default function StandaloneOutcome() {
   const session = useStandaloneSession(gameId);
   const finished = useMemo(() => (session?.ok ? finishStandalone(session.stored, session.world, session.game) : (session?.stored ?? null)), [session]);
   const ended = session?.ok === true && finished?.result != null;
+  const pendingRun = () => {
+    const run = session?.ok ? unsettledRunOf(user, session) : null;
+    return run ? { run, log: null } : null;
+  };
   // What happened in the game, for the feats: replayed after this screen's first paint, a few milliseconds a frame (docs/architecture.md, Persistence).
   usePlayFacts(user, ended, () => {
     const active = session?.ok ? session.stored.active : null;
     // The game is written when the player leaves: the feats it earns are told from the run this screen will write (feat-store.ts, previewFeats).
-    return session?.ok && active ? { runId: standaloneRunId(session.stored.id), job: () => factsJobOf(active, startOfStandalone(session.stored, session.world), contextOf(session.world)), hero: heroOfWorld(session.world), preview: () => unsettledRunOf(user, session) } : null;
+    return session?.ok && active ? { runId: standaloneRunId(session.stored.id), job: () => factsJobOf(active, startOfStandalone(session.stored, session.world), contextOf(session.world)), hero: heroOfWorld(session.world), preview: pendingRun } : null;
   });
   const runId = session?.ok ? standaloneRunId(session.stored.id) : null;
-  const pendingRun = () => (session?.ok ? unsettledRunOf(user, session) : null);
   // The details of the game, while its final state is at hand (a game reopened from the list keeps only its result).
   const report = useMemo(() => (session?.ok && finished?.result ? gameReport(session.game, session.world.cards, session.destroyedHeroes) : null), [session, finished]);
   // The store of the game that just ended, for Undo only: it takes the last move back and writes the shorter game, as the table's Undo does.

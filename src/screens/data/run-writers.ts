@@ -7,12 +7,13 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { setupOf, type RunSetup } from "../../campaign/run-facts/run-setup";
 import { campaignRunId, dealtHeroes, runOf, standaloneRunId, type RunRecord } from "../../campaign/runs";
 import type { Save } from "../../campaign/save";
+import { finish } from "../../campaign/session";
 import type { StandaloneGame } from "../../campaign/standalone";
 import type { World } from "../../campaign/world";
 import { ENGINE_VERSION, isContinued } from "../../campaign/replay";
 import type { ScenarioState } from "../../play/store/store";
 import { boxOf } from "./campaign-data";
-import { heroOfWorld, queueFeatAward } from "./feat-store";
+import { heroOfWorld, queueFeatAward, type PendingRun } from "./feat-store";
 import { knownDecks } from "./known-decks";
 import { factsOfRun } from "./run-facts";
 import { writeRun } from "./run-store";
@@ -65,6 +66,22 @@ export function campaignRunOf(before: Save, after: Save, world: World, state: Sc
     setup: setupOfLoadout(loadout, world),
     play: factsOfRun(id),
   });
+}
+
+// The save as Confirm will leave it; a scenario whose log cannot be written yet (a choice of the Resolution is open) keeps the save as it is.
+function finishedOrSame(before: Save, world: World, state: ScenarioState): Save {
+  try {
+    return finish(before, world, state);
+  } catch {
+    return before;
+  }
+}
+
+/** The run a campaign Resolution will write and the log that write leaves (a win's scenario completed, its fallen heroes added), built and not written: the feats the win earns are judged on both. Null while the scenario is going. */
+export function pendingCampaignRun(before: Save, world: World, state: ScenarioState): PendingRun | null {
+  const after = finishedOrSame(before, world, state);
+  const run = campaignRunOf(before, after, world, state);
+  return run ? { run, log: after.log } : null;
 }
 
 // The run is written, and the judge runs on the runs in the run's own queue (feat-store.ts): the feats this run earns are rows when its deferred work is flushed.

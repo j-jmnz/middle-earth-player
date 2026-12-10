@@ -9,13 +9,14 @@ import { PRINTED_LISTS, achievementsOf } from "../../campaign/achievements/catal
 import { judgePrinted, printedIdOf, printedKey, PRINTED_PREFIX } from "../../campaign/achievements/judge";
 import { READINGS } from "../../campaign/achievements/readings";
 import { FEATS } from "../../campaign/feats/catalogue";
-import { judge, type PrintedLists } from "../../campaign/feats/judge";
+import { judge, type CampaignSave, type PrintedLists } from "../../campaign/feats/judge";
 import type { HeroInfo, HeroReader } from "../../campaign/feats/run-checks";
 import type { World } from "../../campaign/world";
 import { cards } from "../../catalog/schema";
 import { traitTokens } from "../../catalog/deck-save";
 import type { FeatsOption } from "../../ui/table-settings";
 import { announceFeats, setFirstAward, tellFirstAward } from "./feat-news";
+import type { CampaignLog } from "../../campaign/log";
 import type { RunRecord } from "../../campaign/runs";
 import { queueRun } from "./pending-runs";
 import { knownSaves, listRunRows } from "./run-store";
@@ -24,6 +25,14 @@ import { feats, settings } from "./user-schema";
 type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
 const FIRST_AWARD_KEY = "feats-first-award";
+
+/** A run a screen will write and the campaign log as that write will leave it (a win's scenario completed, its fallen heroes added); null for a standalone game, which has no log. */
+export type PendingRun = { run: RunRecord; log: CampaignLog | null };
+
+/** The saves as the judge reads them: the log, the id and the campaign. The pending run's save reads the log its write will leave. */
+export function judgeSaves(saves: ReturnType<typeof knownSaves>, pending?: PendingRun | null): CampaignSave[] {
+  return saves.map(({ id, campaignId, log }) => ({ saveId: id, campaignId, log: pending?.log && id === pending.run.refId ? pending.log : log }));
+}
 
 /** The hero reader of a world: the printed name, sphere and traits of every catalog row the world holds. */
 export function heroOfWorld(world: Pick<World, "deckFacts">): HeroReader {
@@ -95,7 +104,7 @@ export function setPrintedTick<TRun>(user: UserDb<TRun>, hero: HeroReader, id: s
 
 // Judges the printed achievements and writes a row for each earned that has none. A row is only added here.
 function awardPrinted<TRun>(user: UserDb<TRun>, hero: HeroReader, runs: ReturnType<typeof listRunRows>, saves: ReturnType<typeof knownSaves>, now: number): void {
-  const earned = judgePrinted({ runs, saves: saves.map(({ id, campaignId, log }) => ({ saveId: id, campaignId, log })), hero });
+  const earned = judgePrinted({ runs, saves: judgeSaves(saves), hero });
   if (earned.length === 0) return;
   const held = new Set(user.select({ id: feats.id }).from(feats).where(like(feats.id, `${PRINTED_PREFIX}%`)).all().map((row) => row.id));
   const fresh = earned.filter((one) => !held.has(one.key));
@@ -113,7 +122,7 @@ export function awardFeats<TRun>(user: UserDb<TRun>, hero: HeroReader, runId: st
   const runs = listRunRows(user);
   const saves = knownSaves(user);
   awardPrinted(user, hero, runs, saves, now);
-  const judgement = judge(FEATS, { runs, saves: saves.map(({ id, campaignId, log }) => ({ saveId: id, campaignId, log })), hero, printed: printedLists(user) });
+  const judgement = judge(FEATS, { runs, saves: judgeSaves(saves), hero, printed: printedLists(user) });
   const held = new Set(user.select({ id: feats.id }).from(feats).where(notLike(feats.id, `${PRINTED_PREFIX}%`)).all().map((row) => row.id));
   const fresh = judgement.earned.filter((one) => !held.has(one.id));
   if (fresh.length === 0) return [];
@@ -126,14 +135,15 @@ export function awardFeats<TRun>(user: UserDb<TRun>, hero: HeroReader, runId: st
 }
 
 /**
- * The feats a run would earn if it were written now, announced for the run's screen and written nowhere. A win's run is written when the player confirms or leaves its result screen, so the screen
+ * The feats a run would earn if it were written now, with the campaign log as that write leaves it, announced for the run's screen and written nowhere. A win's run is written when the player confirms or leaves its result screen, so the screen
  * judges the run it will write (`campaignRunOf`, `standaloneRunOf`) as soon as its play facts are known and tells those. The rows come when the run is written (`awardFeats`), the same feats from the same
  * run. A run already written is that pass's, and nothing is announced here. Returns the ids announced.
  */
-export function previewFeats<TRun>(user: UserDb<TRun>, hero: HeroReader, run: RunRecord): string[] {
+export function previewFeats<TRun>(user: UserDb<TRun>, hero: HeroReader, pending: PendingRun): string[] {
+  const { run } = pending;
   const written = listRunRows(user);
   if (written.some((one) => one.id === run.id)) return [];
-  const judgement = judge(FEATS, { runs: [...written, run], saves: knownSaves(user).map(({ id, campaignId, log }) => ({ saveId: id, campaignId, log })), hero, printed: printedLists(user) });
+  const judgement = judge(FEATS, { runs: [...written, run], saves: judgeSaves(knownSaves(user), pending), hero, printed: printedLists(user) });
   const held = new Set(listFeats(user).map((row) => row.id));
   const fresh = judgement.earned.filter((one) => !held.has(one.id)).map((one) => one.id);
   announceFeats(run.id, fresh);

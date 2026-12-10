@@ -132,7 +132,7 @@ describe("startPlayFacts", () => {
     expect(factsStarted("standalone:g7")).toBe(false);
     // The second end of the game, with the same run id: a fresh replay starts while the old queued job is still in the queue.
     const make = vi.fn(() => job(2));
-    startPlayFacts(user, "standalone:g7", make, NO_HERO, () => ({ ...RUN, id: "standalone:g7" }));
+    startPlayFacts(user, "standalone:g7", make, NO_HERO, () => ({ run: { ...RUN, id: "standalone:g7" }, log: null }));
     expect(make).not.toHaveBeenCalled();
     flushRuns();
     expect(make).toHaveBeenCalledTimes(1);

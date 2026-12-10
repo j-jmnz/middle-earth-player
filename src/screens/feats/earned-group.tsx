@@ -15,7 +15,7 @@ import { scenarioName } from "../data/campaign-data";
 import { cardNames } from "../data/card-names";
 import { useDatabases } from "../data/databases";
 import { firstTelling, getFeatNews, newFeatsOf, subscribeFeatNews } from "../data/feat-news";
-import { listFeats } from "../data/feat-store";
+import { listFeats, type PendingRun } from "../data/feat-store";
 import { listRuns } from "../data/run-store";
 import { Label, Section } from "../kit/chrome";
 import { afterPaint } from "../nav/after-paint";
@@ -42,7 +42,7 @@ const landedOf = (runId: string | null): boolean => runId != null && getFeatNews
  * The group for the game of `runId`. `pending` builds the run the screen will write when the game is a win that is not written yet (feat-store.ts, `previewFeats`); it is read when a row is pressed and when the
  * facts have landed, never in a render. Two rows never share a place: the group is one block of rows and, under them, the progress line.
  */
-export function FeatsEarned({ runId, pending, onOpenHistory }: { runId: string | null; pending: () => RunRecord | null; onOpenHistory: (history: { refId: string; kind: RunRecord["kind"] }) => void }) {
+export function FeatsEarned({ runId, pending, onOpenHistory }: { runId: string | null; pending: () => PendingRun | null; onOpenHistory: (history: { refId: string; kind: RunRecord["kind"] }) => void }) {
   const { catalog, user } = useDatabases();
   const setting = useStore(tableSettings, (state) => state.settings.feats);
   const progressOn = useStore(tableSettings, (state) => state.settings.featsProgress);
@@ -77,7 +77,7 @@ export function FeatsEarned({ runId, pending, onOpenHistory }: { runId: string |
   const open = (feat: Feat) => {
     const run = listRuns(user).find((one) => one.id === runId) ?? null;
     const held = listFeats(user).find((row) => row.id === feat.id);
-    const game = run ?? pending();
+    const game = run ?? pending()?.run ?? null;
     const names = cardNames(catalog, game?.heroes.flat() ?? []);
     setSheet(earnedModel(feat, held?.earnedAt ?? Date.now(), game, run != null, scenarioName, (code) => names.get(code) ?? code));
   };

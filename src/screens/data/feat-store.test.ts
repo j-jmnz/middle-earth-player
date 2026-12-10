@@ -156,15 +156,35 @@ describe("a preview of a run not written yet", () => {
   it("announces the feats the run would earn, writes no row, and leaves the write to announce the same feats", () => {
     const { db } = openAt();
     const pending = run("r1");
-    expect(previewFeats(db, NO_HERO, pending)).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+    expect(previewFeats(db, NO_HERO, { run: pending, log: null })).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
     expect(newFeatsOf("r1")).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
     expect(listFeats(db)).toEqual([]);
     writeRun(db, pending);
     expect(awardFeats(db, NO_HERO, "r1")).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
     expect(newFeatsOf("r1")).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
     // A run that is written is the write's: a preview announces nothing for it, and nothing for a feat already held.
-    expect(previewFeats(db, NO_HERO, pending)).toEqual([]);
-    expect(previewFeats(db, NO_HERO, run("r2"))).toEqual([]);
+    expect(previewFeats(db, NO_HERO, { run: pending, log: null })).toEqual([]);
+    expect(previewFeats(db, NO_HERO, { run: run("r2"), log: null })).toEqual([]);
+  });
+});
+
+describe("a preview of a win that completes a campaign", () => {
+  const fellowship = SET_GROUPS.find((group) => group.id === "fellowship-of-the-ring")?.scenarios ?? [];
+
+  it("tells the feats of the campaign log as the win will write it, and none from the log as it stands", () => {
+    const { db } = openAt();
+    const save = createSave(db, "fellowship-of-the-ring", 1, { now: 5 });
+    const earlier = fellowship.slice(0, -1);
+    writeSave(db, { ...save, log: { ...save.log, completed: [...earlier] } });
+    earlier.forEach((scenarioId, at) => writeRun(db, run(`campaign:${save.id}:${scenarioId}:${at}`, { kind: "campaign", refId: save.id, campaignId: save.campaignId, scenarioId })));
+    const last = fellowship[fellowship.length - 1] ?? "";
+    const final = run(`campaign:${save.id}:${last}:9`, { kind: "campaign", refId: save.id, campaignId: save.campaignId, scenarioId: last });
+    const standing = previewFeats(db, NO_HERO, { run: final, log: save.log });
+    expect(standing).not.toContain("journeys-end");
+    forgetFeatNews(final.id);
+    const done = previewFeats(db, NO_HERO, { run: final, log: { ...save.log, completed: [...fellowship] } });
+    expect(done).toEqual(expect.arrayContaining(["journeys-end", "no-one-left-behind"]));
+    expect(listFeats(db)).toEqual([]);
   });
 });
 

@@ -3,12 +3,12 @@
 import { useEffect, useEffectEvent } from "react";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import type { RunRecord } from "../../campaign/runs";
 import type { HeroReader } from "../../campaign/feats/run-checks";
 import type { FactsJob } from "../../campaign/run-facts/play-facts-job";
+import type { PendingRun } from "../data/feat-store";
 import { startPlayFacts } from "./play-facts";
 
-export type FactsPlan = { runId: string; job: () => FactsJob | null; hero: HeroReader; preview?: () => RunRecord | null };
+export type FactsPlan = { runId: string; job: () => FactsJob | null; hero: HeroReader; preview?: () => PendingRun | null };
 
 export function usePlayFacts<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, over: boolean, plan: () => FactsPlan | null): void {
   const planned = useEffectEvent(plan);
