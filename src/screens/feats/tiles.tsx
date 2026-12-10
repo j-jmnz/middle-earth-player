@@ -15,7 +15,7 @@ import { usePalette } from "../kit/palette-hook";
 import { inLines, LATEST_SIZE, type FamilyTile } from "./cabinet";
 import { Fillers, HeadText } from "./cells";
 import { FeatPicture, paleSeat, readsBare } from "./picture";
-import { badgeLabel, badgeLine, countWords, LATEST_HEAD, meterAccess, tileLabel, TIER_SECTIONS, TIER_WORDS } from "./words";
+import { badgeLabel, countWords, LATEST_HEAD, meterAccess, tileLabel, TIER_SECTIONS, TIER_WORDS } from "./words";
 
 // The track is bone at 20% over the tile, so the bar's whole length shows beside its fill.
 const TRACK_ALPHA = 0.2;
@@ -113,9 +113,10 @@ export function TileGrid({ tiles, onOpen }: { tiles: readonly FamilyTile[]; onOp
   );
 }
 
-/** Latest: the last feats earned as small badges with their date, each opening its sheet. Not drawn when none is earned. On Light a badge that reads on the ground has no seat. */
+/** Latest: the last feats earned as small badges with their name (the cell's type, two lines), each opening its sheet. Not drawn when none is earned. On Light a badge that reads on the ground has no seat. */
 export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; at: number }[]; onOpen: (feat: Feat) => void }) {
   const s = useUiScale();
+  const { fontScale } = useWindowDimensions();
   const light = useTheme() === "light";
   if (feats.length === 0) return null;
   return (
@@ -127,7 +128,9 @@ export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; a
         {feats.map(({ feat, at }) => (
           <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at)} accessibilityHint="Opens the feat" onPress={() => onOpen(feat)} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
             <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground", false)} />
-            <Text className="text-center text-label text-muted">{badgeLine(at)}</Text>
+            <Text numberOfLines={capLines(2, fontScale)} className="mt-1 text-center font-display text-bone" style={{ fontSize: 12 * s, lineHeight: 16 * s, minHeight: 32 * s }}>
+              {feat.name}
+            </Text>
           </Pressable>
         ))}
         <Fillers line={feats} size={LATEST_SIZE} />
