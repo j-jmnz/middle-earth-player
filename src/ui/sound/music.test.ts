@@ -82,7 +82,10 @@ describe("music", () => {
   }
 
   it("draws one calm loop as the app opens with Shuffle menu music on, and repeats it with no new draw", () => {
+    const before = audio.players.length;
     reopenShuffled();
+    // The menu's loop is not heard first: the only player made at open is the drawn loop's.
+    expect(audio.players.slice(before).map((player) => player.source)).toEqual([2]);
     vi.advanceTimersByTime(FADE);
     const shire = playing()[0];
     expect(playing().map((player) => player.source)).toEqual([2]);
