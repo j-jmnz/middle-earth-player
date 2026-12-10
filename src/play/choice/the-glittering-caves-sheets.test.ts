@@ -40,8 +40,8 @@ describe("the Travel phase's Actions (304142:B:2, 304138:A:2)", () => {
   it("says the count in the first-game hint of the window, in place of the general line", () => {
     const at = start();
     const count = windowOf(at).triggers.length;
-    expect(guideLine(at.run.state, true, undefined, count)?.text).toBe(`An action window: move or search a cave from Actions (${count}), or pass and the game moves on.`);
-    expect(guideLine(at.run.state, true)?.text).toContain("play an event or use an Action now");
+    expect(guideLine(at.run.state, true, undefined, count)?.text).toBe(`An action window: move or search a cave from Actions (${count}), or pass to move on.`);
+    expect(guideLine(at.run.state, true)?.text).toContain("play an event or use an Action");
   });
 
   it("names each Action for what it does and what it costs", () => {

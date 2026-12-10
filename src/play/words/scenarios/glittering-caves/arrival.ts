@@ -89,5 +89,5 @@ export function travelActionsNote(game: ScenarioState, offered: readonly { cardI
 
 /** The first-game guide's line for that window: the same words with the count, in place of the general "An action window" line. */
 export function travelActionsGuide(count: number): string {
-  return `An action window: move or search a cave from Actions (${count}), or pass and the game moves on.`;
+  return `An action window: move or search a cave from Actions (${count}), or pass to move on.`;
 }
