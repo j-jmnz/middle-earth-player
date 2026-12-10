@@ -6,27 +6,28 @@ export const SHARE_LABEL = "Share";
 export const SHARE_TITLE = { feat: "Share this feat", printed: "Share this achievement" } as const;
 export const SIZE_WORDS: Readonly<Record<SizeName, string>> = { post: "Post", story: "Story" };
 export const LOOK_WORDS: Readonly<Record<Look, string>> = { light: "Light", dark: "Dark" };
-export const SIZE_OPTIONS = ["Post", "Story"] as const;
-export const LOOK_OPTIONS = ["Light", "Dark"] as const;
+export const SIZE_OPTIONS: readonly string[] = Object.values(SIZE_WORDS);
+export const LOOK_OPTIONS: readonly string[] = Object.values(LOOK_WORDS);
 export const SIZE_HEAD = "Size";
 export const LOOK_HEAD = "Look";
-export const ROWS_LABEL = "Game rows";
+export const ROWS_LABEL = "Show the game";
 export const ROWS_DETAIL = "The scenario, the heroes and the game";
 export const SHARE_PICTURE = "Share picture";
 export const COPY_TEXT = "Copy text";
 export const DONE = "Done";
 export const DRAWING = "Drawing the card";
-export const DRAW_FAILED = "The card could not be drawn. Choose another size or look, or close this and try again.";
+export const DRAW_FAILED = "The card could not be drawn. Copy text still works. Close this and try again.";
 
-/** What one tap of a hand-off did: the system share sheet took the picture, it went to the clipboard, a file was saved, the text was copied, or nothing worked. */
-export type Outcome = "shared" | "copied" | "saved" | "text" | "failed";
+/** What one tap of a hand-off did: the system share sheet took the picture, it went to the clipboard, a download started, the text was copied, or nothing worked (for the picture, or for the text). */
+export type Outcome = "shared" | "copied" | "saved" | "text" | "failed" | "textFailed";
 
 export const OUTCOME_WORDS: Readonly<Record<Outcome, string>> = {
   shared: "",
   copied: "Picture copied.",
-  saved: "Picture saved to your downloads.",
+  saved: "Picture sent to your downloads.",
   text: "Text copied.",
-  failed: "Could not do that. This device did not allow it.",
+  failed: "The picture could not be copied or saved.",
+  textFailed: "The text could not be copied.",
 };
 
 /** The size and look as the words the segmented controls show, and back. */
@@ -49,3 +50,6 @@ export function pictureName(fields: ShareFields, look: Look, size: SizeName): st
 
 /** What a draw is keyed on: everything the picture depends on. */
 export const drawKey = (fields: ShareFields, look: Look, size: SizeName): string => `${look}|${size}|${JSON.stringify(fields)}`;
+
+/** The preview's height as a share of the window's: the card above the choices, or at their left in a short window (a phone on its side), where the sheet has less height. */
+export const PREVIEW_HEIGHT_SHARE = { tall: 0.34, short: 0.46 } as const;

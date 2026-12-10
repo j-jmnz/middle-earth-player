@@ -1,8 +1,8 @@
-// The share sheet's content (docs/design-system-feats.md, The share sheet): the card drawn small, a Size and a Look choice, a switch that leaves out the game's rows (shown only when the card has them), and Share picture,
-// Copy text and Done. The card is drawn after the sheet opens (use-drawn-card.ts); the picture and the text are made on the device and go nowhere but the system share sheet, the clipboard or a download the player chose (PRIVACY.md).
-// One haptic plays when a hand-off is accepted, and nothing moves.
+// The share sheet's content (docs/design-system-feats.md, The share sheet): the card drawn small, a Size and a Look choice, a switch that leaves out the game's rows (shown only when the card has them), and, pinned
+// under them, the status line, Share picture, Copy text and Done. A short window (a phone on its side) puts the card at the left and the choices at the right. The card is drawn after the sheet opens
+// (use-drawn-card.ts); the picture and the text are made on the device and go nowhere but the system share sheet, the clipboard or a download the player chose (PRIVACY.md). One haptic plays when a hand-off is accepted, and nothing moves.
 import { Image } from "expo-image";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
 
 import { CARD_SIZES } from "../../../campaign/feats/share/layout.ts";
@@ -15,12 +15,13 @@ import { tickSent } from "../../../ui/haptics";
 import { Segmented } from "../../../ui/segmented";
 import { Text } from "../../../ui/text";
 import { useTheme } from "../../../ui/theme";
+import { useSizeClass } from "../../../ui/use-size-class";
 import { useUiScale } from "../../../ui/ui-scale";
 import { PaperSheet, PrimaryButton, SettingSwitch, TextButton } from "../../kit/chrome";
 import { usePalette } from "../../kit/palette-hook";
 import { copyText } from "../../table/clipboard";
-import { withoutGame } from "./share-fields";
 import { sendPicture } from "./send-picture";
+import { withoutGame } from "./share-fields";
 import {
   COPY_TEXT,
   DONE,
@@ -30,6 +31,7 @@ import {
   LOOK_OPTIONS,
   LOOK_WORDS,
   OUTCOME_WORDS,
+  PREVIEW_HEIGHT_SHARE,
   ROWS_DETAIL,
   ROWS_LABEL,
   SHARE_PICTURE,
@@ -43,32 +45,41 @@ import {
 } from "./share-words";
 import { useDrawnCard, type Drawn } from "./use-drawn-card";
 
-// The preview's height as a share of the window's, so the choices and the buttons stay in view.
-const PREVIEW_SHARE = 0.34;
+// The status line's height in points, kept whether it has words or not, so nothing under it moves when it fills.
+const STATUS_LINE = 20;
 
 async function copyShareText(text: string): Promise<Outcome> {
-  return (await copyText(text)) ? "text" : "failed";
+  return (await copyText(text)) ? "text" : "textFailed";
+}
+
+/** What a screen reader hears for the card: that it is drawing, that it failed, or what the finished card is. */
+function previewLabel(fields: ShareFields, look: Look, size: SizeName, drawn: Drawn): string {
+  if (drawn.status === "drawing") return DRAWING;
+  if (drawn.status === "error") return DRAW_FAILED;
+  return `The ${LOOK_WORDS[look].toLowerCase()} ${SIZE_WORDS[size].toLowerCase()} card of ${fields.name}`;
 }
 
 /** The card drawn small, in its own proportions; a quiet box of the same shape stands in while it draws, and says so when it could not. */
-function Preview({ fields, look, size, drawn }: { fields: ShareFields; look: Look; size: SizeName; drawn: Drawn }) {
+function Preview({ fields, look, size, drawn, share }: { fields: ShareFields; look: Look; size: SizeName; drawn: Drawn; share: number }) {
   const { height } = useWindowDimensions();
   const s = useUiScale();
   const night = useTheme() === "dark";
   const palette = usePalette();
   const box = CARD_SIZES[size];
-  const h = Math.round(height * PREVIEW_SHARE);
+  const h = Math.round(height * share);
   const w = Math.round((h * box.width) / box.height);
-  const frame = { width: w, height: h, borderRadius: 4 * s, overflow: "hidden" as const, backgroundColor: night ? palette.hairline : palette.inkLine };
+  // A pale paper fill on the parchment sheet and the quiet hairline fill on the dark one, so the words stand clear on both.
+  const frame = { width: w, height: h, borderRadius: 4 * s, overflow: "hidden" as const, backgroundColor: night ? palette.hairline : palette.paperPressed };
+  const error = drawn.status === "error";
   return (
-    <View className="items-center" testID="share-preview" accessible accessibilityRole="image" accessibilityLabel={`The ${LOOK_WORDS[look].toLowerCase()} ${SIZE_WORDS[size].toLowerCase()} card of ${fields.name}`}>
+    <View className="items-center" testID="share-preview" accessible accessibilityRole="image" accessibilityLabel={previewLabel(fields, look, size, drawn)}>
       <View style={frame} importantForAccessibility="no-hide-descendants">
         {drawn.status === "ready" ? (
           <Image testID="share-preview-image" source={{ uri: drawn.file.uri }} alt={DECORATIVE_ALT} contentFit="cover" style={{ width: w, height: h }} />
         ) : (
           <View className="flex-1 items-center justify-center" style={{ padding: 12 * s }}>
-            <Text testID={drawn.status === "error" ? "share-error" : "share-drawing"} className={`text-center text-label ${night ? "text-muted" : "text-inkMuted"}`}>
-              {drawn.status === "error" ? DRAW_FAILED : DRAWING}
+            <Text testID={error ? "share-error" : "share-drawing"} className={`text-center text-label ${night ? "text-muted" : "text-ink"}`}>
+              {error ? DRAW_FAILED : DRAWING}
             </Text>
           </View>
         )}
@@ -89,6 +100,7 @@ function Choice({ head, children }: { head: string; children: ReactNode }) {
 
 export function SharePanel({ fields, onDone, maxHeight }: { fields: ShareFields; onDone: () => void; maxHeight: number }) {
   const night = useTheme() === "dark";
+  const { short, s } = useSizeClass();
   const [size, setSize] = useState<SizeName>("post");
   const [look, setLook] = useState<Look>("light");
   const [rows, setRows] = useState(true);
@@ -96,10 +108,20 @@ export function SharePanel({ fields, onDone, maxHeight }: { fields: ShareFields;
   // The switch is for a card that has game rows; the card without them is the same card.
   const shown = rows ? fields : withoutGame(fields);
   const drawn = useDrawnCard(shown, look, size);
+  const failed = drawn.status === "error";
+  // The failure is spoken once, when it happens; the preview's label keeps it for a reader who comes to the card later.
+  useEffect(() => {
+    if (failed) announce(DRAW_FAILED);
+  }, [failed]);
   const say = (outcome: Outcome) => {
     const words = OUTCOME_WORDS[outcome];
     setSaid(words);
     if (words) announce(words);
+  };
+  // A new choice is a new card: what the last tap said is about the one before.
+  const choose = (change: () => void) => {
+    change();
+    setSaid("");
   };
   const sharePicture = () => {
     if (drawn.status !== "ready") return;
@@ -112,36 +134,68 @@ export function SharePanel({ fields, onDone, maxHeight }: { fields: ShareFields;
     });
   };
   const surface = night ? "night" : "paper";
+  const tone = night ? "accent" : "ink";
+  const preview = <Preview fields={shown} look={look} size={size} drawn={drawn} share={short ? PREVIEW_HEIGHT_SHARE.short : PREVIEW_HEIGHT_SHARE.tall} />;
+  const pictureButton = <PrimaryButton testID="share-picture" label={SHARE_PICTURE} surface={surface} disabled={drawn.status !== "ready"} onPress={sharePicture} />;
+  const textButtons = (
+    <>
+      <TextButton testID="share-copy-text" label={COPY_TEXT} tone={tone} onPress={copy} />
+      <TextButton testID="share-done" label={DONE} tone={tone} onPress={onDone} />
+    </>
+  );
+  const choices = (
+    <>
+      <Choice head={SIZE_HEAD}>
+        <Segmented options={SIZE_OPTIONS} value={SIZE_WORDS[size]} onChange={(word) => choose(() => setSize(sizeOf(word)))} testIDPrefix="share-size" accessibilityLabel={SIZE_HEAD} stretch />
+      </Choice>
+      <Choice head={LOOK_HEAD}>
+        <Segmented options={LOOK_OPTIONS} value={LOOK_WORDS[look]} onChange={(word) => choose(() => setLook(lookOf(word)))} testIDPrefix="share-look" accessibilityLabel={LOOK_HEAD} stretch />
+      </Choice>
+      {fields.game ? (
+        <View className="mt-2">
+          <SettingSwitch testID="share-rows" surface={surface} label={ROWS_LABEL} detail={ROWS_DETAIL} value={rows} onChange={(on) => choose(() => setRows(on))} />
+        </View>
+      ) : null}
+    </>
+  );
   return (
     <PaperSheet
       title={shareTitle(fields)}
       night={night}
       maxHeight={maxHeight}
       footer={
-        <View className="mt-4">
-          <PrimaryButton testID="share-picture" label={SHARE_PICTURE} surface={surface} disabled={drawn.status !== "ready"} onPress={sharePicture} />
-          <View className="mt-1 flex-row items-center justify-center" style={{ gap: 8 }}>
-            <TextButton testID="share-copy-text" label={COPY_TEXT} tone={night ? "accent" : "ink"} onPress={copy} />
-            <TextButton testID="share-done" label={DONE} tone={night ? "accent" : "ink"} onPress={onDone} />
-          </View>
+        <View className="mt-3">
+          <Text testID="share-said" className={`text-center text-label ${night ? "text-muted" : "text-inkMuted"}`} style={{ minHeight: STATUS_LINE * s }}>
+            {said}
+          </Text>
+          {short ? (
+            // A short window keeps the foot to one row, so the card and the choices have the height.
+            <View className="flex-row items-center" style={{ gap: 8 }}>
+              <View className="min-w-0 flex-1">{pictureButton}</View>
+              {textButtons}
+            </View>
+          ) : (
+            <>
+              {pictureButton}
+              <View className="mt-1 flex-row items-center justify-center" style={{ gap: 8 }}>
+                {textButtons}
+              </View>
+            </>
+          )}
         </View>
       }
     >
-      <Preview fields={shown} look={look} size={size} drawn={drawn} />
-      <Choice head={SIZE_HEAD}>
-        <Segmented options={SIZE_OPTIONS} value={SIZE_WORDS[size] as (typeof SIZE_OPTIONS)[number]} onChange={(word) => setSize(sizeOf(word))} testIDPrefix="share-size" accessibilityLabel={SIZE_HEAD} stretch />
-      </Choice>
-      <Choice head={LOOK_HEAD}>
-        <Segmented options={LOOK_OPTIONS} value={LOOK_WORDS[look] as (typeof LOOK_OPTIONS)[number]} onChange={(word) => setLook(lookOf(word))} testIDPrefix="share-look" accessibilityLabel={LOOK_HEAD} stretch />
-      </Choice>
-      {fields.game ? (
-        <View className="mt-2">
-          <SettingSwitch testID="share-rows" surface={surface} label={ROWS_LABEL} detail={ROWS_DETAIL} value={rows} onChange={setRows} />
+      {short ? (
+        <View className="flex-row items-start" style={{ gap: 16 * s }}>
+          {preview}
+          <View className="min-w-0 flex-1">{choices}</View>
         </View>
-      ) : null}
-      <Text testID="share-said" accessibilityLiveRegion="polite" className={`mt-3 min-h-[20px] text-center text-label ${night ? "text-muted" : "text-inkMuted"}`}>
-        {said}
-      </Text>
+      ) : (
+        <>
+          {preview}
+          {choices}
+        </>
+      )}
     </PaperSheet>
   );
 }
