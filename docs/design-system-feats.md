@@ -144,6 +144,18 @@ A feat, or a printed achievement, is shared as one picture the device draws (`dr
 - **Type.** The name is the display face and shrinks, then wraps to two lines, then is cut (`name.floor`). The other roles are Barlow. Each role has a floor so that it reads on a phone feed, where the card is about 360 px wide (a third of its size): the condition at least 40 px, the rows 36 px, the eyebrow and the row labels 32 and 28 px, the footer 30 px; the order stays name, condition, rows, eyebrow and footer. A longer text wraps or is cut by its line limit (the condition four lines, a row value three on Light and two on Dark), and the size never goes below its floor.
 - **The badge.** The picture is the feat's own 384 px file (`assets/images/feats/`), or the seal of a printed list, drawn with its shadow at the size `badge` gives each look and size, and smaller when the text leaves less room; below `badgeMin` it is left out and the space goes to the text. At about 1.7 to 1.9 times its pixels the relief reads a little soft at full size and sharp on a feed; no larger set of pictures is made.
 
+## The share sheet
+
+The **Share** button is an `ink` text button (accent on the dark sheet; `share-button.tsx`, `feat-share`) under See this game in History on an earned feat's sheet, and at the trailing edge under each done line of an achievement list (`printed-share-<id>`). The sheet's one primary stays Done. A feat ahead and a line not done have no Share button.
+
+It opens the share panel (`share-panel.tsx`) in the same modal for a feat (Done, Back and the scrim return to the feat's sheet) and in its own `SheetModal` for an achievement. The panel is a `PaperSheet` (parchment on Light, the dark sheet on Dark) titled "Share this feat" or "Share this achievement", centred, top to bottom:
+
+- **The preview** (`share-preview`): the card at 34% of the window's height in its own proportions (4:5 or 9:16), drawn after the sheet opens. A quiet box of the same shape says "Drawing the card" while it draws, and says the card could not be drawn, with what to do, when it fails; the buttons stay usable and Share picture waits for the picture. A screen reader hears one image, "The light post card of The Three Hunters".
+- **Size** (Post, Story) and **Look** (Light, Dark): a `Segmented` each (`share-size-*`, `share-look-*`), under a label in `inkMuted`.
+- **Game rows**: a `SettingSwitch` on the sheet's surface (`share-rows`, "The scenario, the heroes and the game"), shown only when the card has a game; on it leaves the rows in, off draws the card and the text without them.
+- **A line** for what a tap did ("Text copied.", "Picture copied.", "Picture saved to your downloads."), a polite live region and announced; blank for the system share sheet, which says it itself.
+- **Foot**: **Share picture** (`share-picture`, the primary, disabled while the card draws), then **Copy text** and **Done** as text buttons side by side. One haptic (`tickSent`) plays when a hand-off is accepted; nothing moves.
+
 ## Where the design departs from the canvas
 
 The user's canvas of eight screens is a layout proposal; these are the places it gives way to the design system or the rules in `docs/brief.md` (Feats).

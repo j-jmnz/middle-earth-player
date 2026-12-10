@@ -59,11 +59,13 @@ The browser build a developer serves from the source code (not the web app) has 
 
 ## Permissions
 
-On Android the app asks for `INTERNET`, for deck import, the update check, the pictures you download and the online save, `VIBRATE`, for haptics, and `MODIFY_AUDIO_SETTINGS`, which the sound library (`expo-audio`) declares to play its sounds; it changes no audio setting and records nothing. The storage libraries the sign-in uses (`expo-secure-store`, `expo-crypto`) add no permission. On iPhone and iPad the app asks for none. The desktop app asks for none and denies every permission request its window receives, except writing text to the clipboard. It never uses the camera, microphone, location, contacts or photos, and it never reads the clipboard.
+On Android the app asks for `INTERNET`, for deck import, the update check, the pictures you download and the online save, `VIBRATE`, for haptics, and `MODIFY_AUDIO_SETTINGS`, which the sound library (`expo-audio`) declares to play its sounds; it changes no audio setting and records nothing. The storage libraries the sign-in uses (`expo-secure-store`, `expo-crypto`) add no permission. On iPhone and iPad the app asks for none. The desktop app asks for none and denies every permission request its window receives, except writing text or a picture to the clipboard. It never uses the camera, microphone, location, contacts or photos, and it never reads the clipboard.
 
 With Bug report tools switched on in Settings (it is off by default), the table menu has Copy game state. Tapping it puts the open game on your clipboard as text. The app sends that text nowhere; it goes only where you paste it.
 
 On the Decks tab, Manage has Copy text on each deck, and the deck editor has Copy text and Share as text. Copy text puts the deck's card list on your clipboard as text, in the form RingsDB exports. Share as text hands the same text to your device's share sheet, and only the app you pick there receives it. The app itself sends that text nowhere.
+
+On the Feats screen, an earned feat's sheet and each done line of an achievement list have a Share button. It opens a preview of a card with the feat's or the achievement's name and text, and, if you leave them on, the scenario, the heroes' names and the game. The device draws the card and nothing is sent to make it. Share picture hands the picture to your device's share sheet on a phone, and only the app you pick there receives it; on the web and the desktop app it puts the picture on your clipboard, or saves it as a file in your downloads. Copy text puts the same words on your clipboard. The app sends neither the picture nor the text anywhere, and a picture file it makes in its cache for the share sheet is deleted when you close the preview.
 
 ## Installing
 
