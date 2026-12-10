@@ -27,6 +27,7 @@ import { extractAll, OFFICIAL_PDFS, parseColumns, publisherPdfs } from "./rules/
 import { buildSteps } from "./rules/steps.ts";
 import { buildAchievements } from "./rules/achievements.ts";
 import { buildEntries, indexSchema } from "./rules/spans.ts";
+import { renderIds, renderNames, shareLists } from "./share-lists.ts";
 
 // Offline and deterministic: data/raw -> data/cards. The same input writes the same bytes.
 // DATA_OUT overrides the output directory so data check can build into a temporary one.
@@ -79,7 +80,7 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   const columns = parseColumns(readFileSync(path.join(DATA_DIR, "rules", "columns.json"), "utf8"));
   const publisherDocs = publisherPdfs(sources.sources).filter((pdf) => columns[pdf.doc] !== undefined);
   const pinned = new Map([...(sources.sources.rules?.files ?? []), ...publisherDocs.flatMap((pdf) => sources.sources[pdf.source]?.files ?? [])].map((file) => [file.path, file.sha256]));
-  const { entries, steps } = log.step("rules", () => {
+  const { entries, steps, achievements } = log.step("rules", () => {
     const docs = extractAll(outDir, pinned, columns, [...OFFICIAL_PDFS, ...publisherDocs]);
     const ruleEntries = buildEntries(indexSchema.parse(JSON.parse(readFileSync(path.join(DATA_DIR, "rules", "index.json"), "utf8"))), docs);
     writeFileSync(path.join(outDir, "rules", "entries.json"), `[\n${ruleEntries.map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}\n]\n`);
@@ -87,7 +88,7 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
     writeFileSync(path.join(outDir, "rules", "achievements.json"), `[\n${achievements.map((entry) => `  ${JSON.stringify(entry)}`).join(",\n")}\n]\n`);
     const ruleSteps = buildSteps(readFileSync(path.join(DATA_DIR, "raw", "dragncards", "steps.json"), "utf8"), ruleEntries);
     writeFileSync(path.join(outDir, "rules", "steps.json"), `[\n${ruleSteps.map((step) => `  ${JSON.stringify(step)}`).join(",\n")}\n]\n`);
-    return { entries: ruleEntries, steps: ruleSteps };
+    return { entries: ruleEntries, steps: ruleSteps, achievements };
   });
   log.info(`rules: ${entries.length} entries, ${steps.length} framework steps`);
   const buildResult = log.step("scenarios", () => buildScenarios(raw, cards, overrides, entries));
@@ -159,6 +160,14 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   const asksOut = process.env.ASKS_OUT ?? path.join(ROOT, "src", "play", "words", "asks");
   mkdirSync(asksOut, { recursive: true });
   writeFileSync(path.join(asksOut, "index.ts"), renderAsksBarrel(asksNames));
+  // The lists the share to Discord reads, one for the account server and one for the bot (scripts/data/share-lists.ts).
+  const shareOut = process.env.SHARE_OUT ?? ROOT;
+  const lists = shareLists(cards, built.scenarios, built.campaigns.map(({ id, name }) => ({ id, name })), achievements);
+  mkdirSync(path.join(shareOut, "accounts"), { recursive: true });
+  mkdirSync(path.join(shareOut, "discord"), { recursive: true });
+  writeFileSync(path.join(shareOut, "accounts", "share-ids.generated.ts"), renderIds(lists));
+  writeFileSync(path.join(shareOut, "discord", "share-names.generated.ts"), renderNames(lists));
+  log.info(`share lists: ${lists.feats.length} feats, ${lists.printed.length} printed achievements, ${lists.scenarios.length} scenarios, ${lists.heroes.length} heroes`);
   const icons = log.step("icons", () => buildIcons(process.env.ICONS_OUT ?? path.join(ROOT, "assets", "icons"), process.env.ICON_MODULES_OUT ?? path.join(ROOT, "src", "ui", "icons")));
   log.info(`icons: ${icons.length} (${icons.filter((icon) => icon.kind === "vector").length} vector, ${icons.filter((icon) => icon.kind === "raster").length} raster)`);
   log.info(`effects: ${generated.effects.length} generated, ${generated.unmatched.length} lines without a template`);
