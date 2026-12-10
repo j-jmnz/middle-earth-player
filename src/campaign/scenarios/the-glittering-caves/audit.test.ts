@@ -1,4 +1,4 @@
-// Rules: rr.cannot, rr.immune, rr.engagement-check, rr.forced, rr.travel, alep.caves-movement, alep.caves-adjacent-connected (data/rules/entries.json); ledger lines 304112:A:1, 304118:A:2, 304124:A:1, 304131:A:1, 304134:A:1, 304136:A:1, 304141:A:1, 304132:A:1, 304140:A:1, 304115:A:1
+// Rules: rr.cannot, rr.immune, rr.engagement-check, rr.forced, rr.travel, alep.caves-movement, alep.caves-adjacent-connected (data/rules/entries.json); ledger lines 304112:A:1, 304112:A:2, 304115:A:1, 304116:A:2, 304118:A:2, 304124:A:1, 304127:A:1, 304129:A:2, 304131:A:1, 304132:A:1, 304133:A:1, 304134:A:1, 304140:A:1, 304141:A:1
 import { describe, expect } from "vitest";
 
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
@@ -45,7 +45,7 @@ describe("Helm Hammerhand cannot be engaged and is immune to player card effects
     // A player card (the hero) deals 2 damage to each: the plain enemy takes it, Helm does not.
     const hurt = (staging: string): number => {
       const one = table(effects, { phase: "Combat", staging: [staging], caves: { at: ["304130"], helm: "304141" } });
-      const pushed = pushEffectFrame({ ...opened(one).state, window: null, mode: "stopped" }, { frame: "ResolveEffect", sourceId: one.hero, actor: 0, peril: false, effectId: "test", instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", stagingOnly: true } }, { verb: "DamageCard", amount: 2, target: "picked" }], picked: [], cancel: null, blockCancel: null, cause: ruleCause("rr.damage") } as never, []);
+      const pushed = pushEffectFrame({ ...opened(one).state, window: null, mode: "stopped" }, { frame: "ResolveEffect", sourceId: one.hero, actor: 0, peril: false, effectId: "test", instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", stagingOnly: true } }, { verb: "DamageCard", amount: 2, target: "picked" }], picked: [], cancel: null, blockCancel: null, cause: ruleCause("rr.damage") }, []);
       const done = finish({ state: settle(pushed, one.ctx, []), steps: [] }, one.ctx);
       return damage(done.state, staging);
     };
@@ -73,11 +73,11 @@ describe("Dead End and Vast Cave act on the real phases", () => {
     };
     const byCard = (cave: string): boolean => {
       const { made, state } = tired(cave);
-      return run(made, state, { verb: "Ready", target: "self" } as never, { sourceId: made.hero }).cards[made.hero]?.exhausted === true;
+      return run(made, state, { verb: "Ready", target: "self" }, { sourceId: made.hero }).cards[made.hero]?.exhausted === true;
     };
     expect([byCard("304134"), byCard("304130")]).toEqual([true, false]);
     const made = table(effects, { phase: "Combat", exhaustedCards: ["dh1"], caves: { at: ["304134"] } });
-    const refreshed = drive(made, opened(made), (state) => state.phase === "Refresh" && state.window?.kind !== "choose" && state.round >= 0 && state.cards[made.hero]?.exhausted !== true);
+    const refreshed = drive(made, opened(made), (state) => state.phase === "Refresh" && state.window?.kind !== "choose" && state.cards[made.hero]?.exhausted !== true);
     expect(refreshed.state.cards[made.hero]?.exhausted).not.toBe(true);
   });
 });
@@ -108,10 +108,10 @@ describe("the Forced effects of the caves that discard", () => {
     const acts = [announce("movedToCave", undefined, { subject: cave }), ...answers.map((id) => answer(id))];
     return playedLayout("the-glittering-caves", { stage: "304142", caves: { at: [cave] }, ...layout }, acts, effects, true).run.state;
   };
-  const in_ = (state: ScenarioState, code: string): number => Object.values(state.cards).filter((card) => card.code === code && card.zone === "play").length;
+  const inPlay = (state: ScenarioState, code: string): number => Object.values(state.cards).filter((card) => card.code === code && card.zone === "play").length;
   lineSpec("304132:A:1", "Tunnel discards no character when you control exactly 6 (two heroes and four allies) and one when you control 7", (effects) => {
-    expect(in_(moved(effects, "304132", { play: ["ally", "ally", "ally", "ally"] }), "ally")).toBe(4);
-    expect(in_(moved(effects, "304132", { play: ["ally", "ally", "ally", "ally", "ally"] }, ["ally"]), "ally")).toBe(4);
+    expect(inPlay(moved(effects, "304132", { play: ["ally", "ally", "ally", "ally"] }), "ally")).toBe(4);
+    expect(inPlay(moved(effects, "304132", { play: ["ally", "ally", "ally", "ally", "ally"] }, ["ally"]), "ally")).toBe(4);
   });
 
   lineSpec("304140:A:1", "Stairwell discards attachments until no character has more than 2: 3 and 4 attachments on two heroes cost 1 and 2 discards", (effects) => {
@@ -188,9 +188,8 @@ describe("Twisting Paths", () => {
     const offeredAt = (cave: string): number => {
       const at = atTravel({ staging: ["304129"], caves: { at: [cave] } }, effects);
       const table = { state: at.run.state, ctx: at.made.ctx, cards: at.made.cards };
-      const attached = choose(table, runRecord(table, [{ verb: "AttachToCave" }] as never, { code: "304129", state: table.state }), idOf(table.state, "304130"));
-      const first = attached;
-      const ready = { made: at.made, run: { state: { ...first, phase: "Travel" as const, window: { kind: "pass" } as never, mode: "travel" as const }, steps: [] } };
+      const attached = choose(table, runRecord(table, [{ verb: "AttachToCave" }], { code: "304129", state: table.state }), idOf(table.state, "304130"));
+      const ready = { made: at.made, run: { state: { ...attached, phase: "Travel" as const, window: { kind: "pass" as const }, mode: "travel" as const }, steps: [] } };
       return triggersOf(ready, "304129").length;
     };
     expect(offeredAt("304130")).toBe(1);

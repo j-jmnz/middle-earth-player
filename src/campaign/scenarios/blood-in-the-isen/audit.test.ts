@@ -1,10 +1,10 @@
-// Rules: rr.defense-strength, rr.engaged, rr.forced, rr.shadow-effects, rr.damage, rr.travel, rr.modifiers, rr.doomed-x (data/rules/entries.json); ledger lines 306194:A:1, 306195:A:3, 306196:A:1, 306197:A:2, 306198:A:1, 306199:A:1, 306199:A:2, 306200:A:3, 306201:A:1, 306201:A:2, 306202:A:1 (docs/scenarios/oaths-of-the-rohirrim/blood-in-the-isen.md, Locations and treacheries)
+// Rules: rr.defense-strength, rr.engaged, rr.forced, rr.shadow-effects, rr.damage, rr.travel, rr.modifiers, rr.doomed-x (data/rules/entries.json); ledger lines 306193:A:2, 306195:A:3, 306196:A:1, 306197:A:2, 306198:A:1, 306199:A:1, 306199:A:2, 306200:A:3, 306201:A:1, 306201:A:2, 306202:A:1, 306204:A:1, 306205:A:1 (docs/scenarios/oaths-of-the-rohirrim/blood-in-the-isen.md, Locations and treacheries)
 import { describe, expect, it } from "vitest";
 
 import { endPhase, endRound, reveal, travel } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { fightEnemy, finish, idOf, opened, send, statOf, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { fightEnemy, finish, idOf, opened, resolveRecords, send, statOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { answering, damageOf, tokensOn, isenTable, ISEN } from "../../../../test/scenarios/blood-in-the-isen/moments.ts";
 import type { Effect } from "../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
@@ -121,18 +121,36 @@ describe("the Fords check and the treacheries with more than one player", () => 
     expect([threatOf(done, 0), threatOf(done, 1)]).toEqual([30, 28]);
   });
 
-  lineSpec("306205:A:1", "Open Rebellion hurts only the first player's heroes that hold a resource, and no hero of another player", (effects) => {
-    const done = playedLayout(ISEN, { ...STAGE_1A, seats: 2, deck: ["306205", "f0"], heroResources: 1 }, reveal("306205"), effects).run.state;
-    expect([damageOf(done, "dh1"), damageOf(done, "dh2"), damageOf(done, "dh3")]).toEqual([1, 1, 0]);
+  // Faramir (06081) is a Noble hero; the stand-in heroes dh1 to dh3 have no trait. `heroResources` gives each stand-in 1 resource.
+  const FARAMIR = "06081";
+  const rebellion = (effects: readonly Effect[], layout: Layout): ScenarioState => {
+    const table = isenTable({ ...STAGE_1A, seats: 2, threat: [40, 40], ...layout }, effects, [FARAMIR]);
+    return resolveRecords(table.state, table.ctx, "306205", "whenRevealed").state;
+  };
+  lineSpec("306205:A:1", "Open Rebellion hurts only the first player's heroes that hold a resource (not a hero with none, not another player's), and raises threat by 1 for each Noble hero hurt", (effects) => {
+    // Seat 0 is the first player: dh1 and dh2 hold a resource and are hurt; Faramir (Noble) holds none and is not; dh3 belongs to seat 1.
+    const first = rebellion(effects, { heroResources: 1, heroes: [{ code: FARAMIR, seat: 0, resources: 0 }] });
+    expect([damageOf(first, "dh1"), damageOf(first, "dh2"), damageOf(first, "dh3"), damageOf(first, FARAMIR)]).toEqual([1, 1, 0, 0]);
+    expect([threatOf(first, 0), threatOf(first, 1)], "no Noble hero was hurt").toEqual([40, 40]);
+    // Seat 1 is the first player: only dh3 and Faramir (with a resource) are hurt, and the one Noble hero hurt raises seat 1's threat by 1.
+    const second = rebellion(effects, { firstPlayer: 1, heroResources: 1, heroes: [{ code: FARAMIR, seat: 1, resources: 1 }] });
+    expect([damageOf(second, "dh1"), damageOf(second, "dh2"), damageOf(second, "dh3"), damageOf(second, FARAMIR)]).toEqual([0, 0, 1, 1]);
+    expect([threatOf(second, 0), threatOf(second, 1)]).toEqual([40, 41]);
   });
 
   lineSpec("306204:A:1", "Heavy Losses: a player with a damaged character raises threat by 1 for each and takes no damage; a player with none deals 1 damage to 3 different characters", (effects) => {
+    // Seat 0 has dh1 and dh2; seat 1 has dh3 and two allies.
     const layout: Layout = { ...STAGE_1A, seats: 2, deck: ["306204", "f0"], play: [{ code: "ally", seat: 1 }, { code: "ally", seat: 1 }] };
-    const hurt: Layout = { ...layout, play: [{ code: "ally", seat: 1 }, { code: "ally", seat: 1 }] };
-    const made = playedLayout(ISEN, hurt, reveal("306204"), effects, true).run.state;
-    // Nobody is damaged first: seat 0 (dh1, dh2) cannot reach 3 characters and damages both heroes; seat 1 (dh3 and two allies) damages all 3.
-    expect([damageOf(made, "dh1"), damageOf(made, "dh2"), damageOf(made, "dh3")]).toEqual([1, 1, 1]);
-    expect(Object.values(made.cards).filter((card) => card.code === "ally" && (card.damage ?? 0) === 1)).toHaveLength(2);
-    expect([threatOf(made, 0), threatOf(made, 1)]).toEqual([28, 28]);
+    const allies = (state: ScenarioState) => Object.values(state.cards).filter((card) => card.code === "ally");
+    // Nobody is damaged: seat 0 cannot reach 3 characters and damages both heroes; seat 1 damages 3 of dh3 and its two allies, which is all of them.
+    const clean = playedLayout(ISEN, layout, reveal("306204"), effects, true).run.state;
+    expect([damageOf(clean, "dh1"), damageOf(clean, "dh2"), damageOf(clean, "dh3")]).toEqual([1, 1, 1]);
+    expect(allies(clean).map((card) => card.damage ?? 0)).toEqual([1, 1]);
+    expect([threatOf(clean, 0), threatOf(clean, 1)]).toEqual([28, 28]);
+    // An ally of seat 1 is damaged: seat 1 raises threat by 1 and takes no damage, while seat 0 still damages its heroes.
+    const hurt = playedLayout(ISEN, { ...layout, play: [{ code: "ally", seat: 1, damage: 1 }, { code: "ally", seat: 1 }] }, reveal("306204"), effects, true).run.state;
+    expect([damageOf(hurt, "dh1"), damageOf(hurt, "dh2"), damageOf(hurt, "dh3")]).toEqual([1, 1, 0]);
+    expect(allies(hurt).map((card) => card.damage ?? 0).sort()).toEqual([0, 1]);
+    expect([threatOf(hurt, 0), threatOf(hurt, 1)]).toEqual([28, 29]);
   });
 });

@@ -1,4 +1,4 @@
-// Rules: rr.effects, rr.first-player, rr.damage, rr.traits (data/rules/entries.json); ledger lines 306203:A:1, 306204:A:1, 306205:A:1 (docs/scenarios/oaths-of-the-rohirrim/blood-in-the-isen.md, Locations and treacheries).
+// Rules: rr.effects, rr.first-player, rr.damage, rr.traits, rr.ownership-and-control (data/rules/entries.json); ledger lines 306203:A:1, 306204:A:1, 306205:A:1 (docs/scenarios/oaths-of-the-rohirrim/blood-in-the-isen.md, Locations and treacheries).
 // The one-off verbs of the treacheries of Blood in the Isen: Coordinated Assault's three kinds of thing to discard, Heavy Losses' characters discarded one at a time, Open Rebellion's damage and its count of Noble heroes.
 import type { Condition, Instruction, InstructionOf, PickSpec } from "../../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
@@ -63,12 +63,13 @@ export function discardAnyCharacters(state: ScenarioState, focus: Focus, steps: 
   ], steps);
 }
 
-/** DamageEachRaiseByTrait: each card that matches takes the damage; the actor then raises their threat by 1 for each of them that has the trait and took it (the card is counted although the damage destroyed it). */
+/** DamageEachRaiseByTrait: each card in the pick's pool (the cards that match its filters and its control, rr.ownership-and-control) takes the damage; the actor then raises their threat by 1 for each of them that has the trait and took it (the card is counted although the damage destroyed it). */
 export function damageEachRaiseByTrait(state: ScenarioState, instruction: InstructionOf<"DamageEachRaiseByTrait">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const cause = currentCause(steps, UNATTRIBUTED);
   let next = state;
   let counted = 0;
   // The pool of the pick, not every card that fits its filters: "each hero they control" leaves the heroes of the other players alone (the control of the pick is part of the pool).
+  // Counting is true because the verb reads every card of the pool, not a choice: the pick is not a player card effect choice, so immunity does not hide a card (see `counting` in pick.ts).
   for (const id of pickCandidates(state, instruction.pick, focus.seat, [], focus.sourceId, ctx, undefined, undefined, true)) {
     const noble = hasTrait(next, id, instruction.trait, ctx);
     const logged = steps.length;
