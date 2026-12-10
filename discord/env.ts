@@ -20,6 +20,8 @@ export interface Env {
   GITHUB_ISSUE_AUTHOR?: string;
   /** The one Discord server the bot answers commands from; unset, it answers none. */
   GUILD_ID?: string;
+  /** The channel (`#feats`) the bot posts the players' feat cards in; unset, it refuses a post (docs/discord-issues.md, Feats). */
+  FEATS_CHANNEL_ID?: string;
 }
 
 /** The part of the Worker's execution context the bot uses: work that goes on after the response is sent. */

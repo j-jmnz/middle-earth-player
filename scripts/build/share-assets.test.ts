@@ -1,4 +1,4 @@
-// The share card's advance table (share-advances.ts): the committed module is what the typefaces give, its measure agrees with a parse of the TTFs, and a sample card's draw list is the same
+// The share card's advance table (share-assets.ts): the committed module is what the typefaces give, its measure agrees with a parse of the TTFs, and a sample card's draw list is the same
 // whether the table or the parse measures it.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ALL_SAMPLES } from "../../src/campaign/feats/share/samples.ts";
 import { layoutCard, LOOK_NAMES, SIZE_NAMES, type FontRole, type Measure } from "../../src/campaign/feats/share/layout.ts";
 import { glyphOffsets, tableMeasure } from "../../src/campaign/feats/share/table-measure.ts";
-import { ADVANCES_MODULE, advancesModule, parseFont, ROLE_FILES } from "./share-advances.ts";
+import { ADVANCES_MODULE, advancesModule, BADGES_MODULE, badgesModule, parseFont, ROLE_FILES } from "./share-assets.ts";
 
 const ROLES = Object.keys(ROLE_FILES) as FontRole[];
 const fonts = Object.fromEntries(ROLES.map((role) => [role, parseFont(ROLE_FILES[role])])) as Record<FontRole, ReturnType<typeof parseFont>>;
@@ -20,8 +20,12 @@ const reference: Measure = (text, role, size, spacing) => {
 };
 
 describe("the share card's advance table", () => {
-  it("is what the four typefaces give (run pnpm assets share-advances)", () => {
+  it("is what the four typefaces give (run pnpm assets share-assets)", () => {
     expect(readFileSync(ADVANCES_MODULE, "utf8")).toBe(advancesModule());
+  });
+
+  it("imports every feat and seal picture into the bot's bundle (run pnpm assets share-assets)", () => {
+    expect(readFileSync(BADGES_MODULE, "utf8")).toBe(badgesModule());
   });
 
   it("measures lines as the parse of each typeface does, to a thousandth of a pixel", () => {

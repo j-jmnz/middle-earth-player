@@ -43,7 +43,7 @@ describe("the share lists", () => {
     expect([...HERO_CODES].sort()).toEqual([...heroCodes].sort());
     expect(HERO_NAMES["01001"]).toEqual(["Aragorn", false]);
     expect(SCENARIO_NAMES["the-horse-lords-ire"]?.[1]).toBe(true);
-    expect(SCENARIO_NAMES["passage-through-mirkwood"]?.[1]).toBe(false);
+    expect(SCENARIO_NAMES["passage-through-mirkwood"]).toEqual(["Passage Through Mirkwood", false]);
     expect(Object.values(HERO_NAMES).filter(([, fanMade]) => fanMade).length).toBeGreaterThan(0);
   });
 });

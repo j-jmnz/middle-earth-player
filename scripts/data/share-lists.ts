@@ -4,6 +4,7 @@
 import type { Card } from "../../src/catalog/card-facts.ts";
 import { PRINTED_LISTS } from "../../src/campaign/achievements/lists.ts";
 import { FEATS } from "../../src/campaign/feats/catalogue.ts";
+import { printedScenarioName } from "../../src/campaign/printed-name.ts";
 import type { AchievementEntry } from "./rules/achievements.ts";
 
 /** A feat of one game (its test reads one run) or of many games (docs/brief.md, Feats). The same rule as `isOneGame` in src/screens/feats/share/share-fields.ts, held equal by a test. */
@@ -37,7 +38,7 @@ export function shareLists(cards: readonly Card[], scenarios: readonly ShareScen
       // As the app's printedFields: the campaign is left out when it is only the list's own name.
       return { id: one.id, name: one.name, text: spoken(one.text), list: list.name, campaign: campaign !== null && campaign.toLowerCase() !== list.name.toLowerCase() ? campaign : null, seal: list.seal };
     }),
-    scenarios: scenarios.map((s) => ({ id: s.id, name: s.name, fanMade: s.origin != null })).sort((a, b) => a.id.localeCompare(b.id)),
+    scenarios: scenarios.map((s) => ({ id: s.id, name: printedScenarioName(s.name), fanMade: s.origin != null })).sort((a, b) => a.id.localeCompare(b.id)),
     heroes: cards.filter((card) => card.type === "hero").map((card) => ({ code: card.code, name: card.name, fanMade: card.origin != null })).sort((a, b) => a.code.localeCompare(b.code)),
   };
 }

@@ -1,4 +1,4 @@
-// Written by pnpm assets share-advances (scripts/build/share-advances.ts). Do not edit.
+// Written by pnpm assets share-assets (scripts/build/share-assets.ts). Do not edit.
 // The advance of each code point of the share card's typefaces, in font units (leaf of src/campaign/feats/share).
 import type { FontRole } from "./ops.ts";
 

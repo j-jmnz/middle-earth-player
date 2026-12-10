@@ -42,7 +42,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     thin: { steps: [{ script: "build/thin-map.ts" }], about: "applies the download list and the smaller scan map a pack wrote with PACK_DOWNLOADS=1: the build bundles only the pictures the site lacks and the app downloads the rest" },
     sounds: { steps: [sounds], about: "packs the cut sound effects into assets/sounds (--from <folder> cuts them first from unpacked Darkest Dungeon II banks; --check reads when each packed file is heard)" },
     music: { steps: [music], about: "packs the music loops into assets/music (--from <folder> cuts them first from the tracks of the score; --longer <factor> finds longer loops first)" },
-    "share-advances": { steps: [{ script: "build/share-advances.ts" }], about: "writes the glyph advances of the share card's four typefaces into src/campaign/feats/share/advances.generated.ts" },
+    "share-assets": { steps: [{ script: "build/share-assets.ts" }], about: "writes the glyph advances of the share card's four typefaces (src/campaign/feats/share/advances.generated.ts) and the bot's badge imports (discord/card-badges.generated.ts)" },
     "feats-baked": { steps: [{ script: "build/pack-feats.ts" }], about: "writes the bone-edged pictures of the feats into assets/images/feats/edge and the map src/screens/feats/files.generated.ts" },
     capture: { steps: [{ script: "showcase/capture.ts" }], about: "takes the README showcase's captures on the iOS simulators (--app <App.app>, macOS)" },
     showcase: { steps: [{ script: "showcase/build.ts" }], about: "turns the captures into the README's images, GIFs and contact sheet" },
