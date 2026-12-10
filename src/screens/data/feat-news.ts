@@ -11,9 +11,11 @@ export type FeatNews = {
   byRun: ReadonlyMap<string, readonly string[]>;
   // The first award earned feats on this device and has not been told yet.
   firstAward: boolean;
+  // The runs whose play facts have landed and been judged: a screen reads the progress of a game then.
+  landed: ReadonlySet<string>;
 };
 
-const EMPTY: FeatNews = { byRun: new Map(), firstAward: false };
+const EMPTY: FeatNews = { byRun: new Map(), firstAward: false, landed: new Set() };
 let news: FeatNews = EMPTY;
 const listeners = new Set<() => void>();
 
@@ -55,13 +57,21 @@ export function announceFeats(runId: string, ids: readonly string[]): void {
   publish({ ...news, byRun: new Map(news.byRun).set(runId, [...held, ...ids.filter((id) => !held.includes(id))]) });
 }
 
-/** Drops what a run's game earned: the screen told it, or an Undo took the game back. */
+/** Drops what a run's game earned and that its facts landed: an Undo took the game back. */
 export function forgetFeatNews(runId: string): void {
   told.delete(runId);
-  if (!news.byRun.has(runId)) return;
+  if (!news.byRun.has(runId) && !news.landed.has(runId)) return;
   const byRun = new Map(news.byRun);
   byRun.delete(runId);
-  publish({ ...news, byRun });
+  const landed = new Set(news.landed);
+  landed.delete(runId);
+  publish({ ...news, byRun, landed });
+}
+
+/** The play facts of the run's game have landed and the judge has run on them: a screen can read what the game moved. */
+export function markLanded(runId: string): void {
+  if (news.landed.has(runId)) return;
+  publish({ ...news, landed: new Set(news.landed).add(runId) });
 }
 
 /** The first award earned feats and none is told yet. */

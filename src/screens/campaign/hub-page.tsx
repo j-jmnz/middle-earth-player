@@ -11,6 +11,8 @@ import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { HeroArt } from "../art/art";
 import { HubHeader, Screen, ScreenScroll } from "../kit/chrome";
+import { ToastView } from "../kit/toast-view";
+import { useFirstAward } from "../feats/use-first-award";
 import { seedWidth } from "../nav/split-columns";
 import { useSplitColumns } from "../nav/use-split-columns";
 
@@ -114,6 +116,8 @@ export function HubPage({
   const s = useUiScale();
   const { head, art, wide } = useHubHead(headProps);
   const { hero, others, testID } = headProps;
+  // The first award's one line is a toast, told from the hub in front (feats/use-first-award.ts).
+  useFirstAward();
   return (
     // Over its scene the page takes the hero backdrop, whose fog stays below the picture (HeroArt draws its own over it).
     <Screen testID={testID} scene={art ? "hero" : "moon"} art={art}>
@@ -125,6 +129,7 @@ export function HubPage({
           {coming}
         </View>
       </ScreenScroll>
+      <ToastView />
     </Screen>
   );
 }
@@ -154,6 +159,7 @@ export function HubListPage<T extends { id: string; type: string }>({
   const { size, s, width: windowWidth } = useSizeClass();
   const { head, art, wide } = useHubHead(headProps);
   const { hero, others, testID } = headProps;
+  useFirstAward();
   // Outside compact the first frame takes the window less the page inset, plus the 8 the list reaches past it, so it opens in the column.
   const [listWidth, setListWidth] = useState(() => (size === "compact" ? 0 : seedWidth(size, windowWidth, s, 24) + 16 * s));
   const [listHeight, setListHeight] = useState(0);
@@ -189,6 +195,7 @@ export function HubListPage<T extends { id: string; type: string }>({
           ListFooterComponent={fill ? <View style={{ height: listHeight }} /> : null}
         />
       </View>
+      <ToastView />
     </Screen>
   );
 }

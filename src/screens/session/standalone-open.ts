@@ -16,8 +16,8 @@ import { fingerprintOf, sessionCacheOf } from "./cache";
 import { readStandalone, readStandaloneCheckpoint, writeStandalone, writeStandaloneActive, writeStandaloneCheckpoint, writeStandaloneReplaced, writeStandaloneUndone } from "../data/standalone-store";
 import { forgetFeatNews } from "../data/feat-news";
 import { forgetFacts } from "../data/run-facts";
-import { recordStandaloneRun } from "../data/run-writers";
-import { standaloneRunId } from "../../campaign/runs";
+import { recordStandaloneRun, standaloneRunOf } from "../data/run-writers";
+import { standaloneRunId, type RunRecord } from "../../campaign/runs";
 import { dealSeed } from "../nav/e2e";
 import { gameStore } from "./game-store";
 import { continueChoice, gameWorld, restartChoice, staleFields } from "./stale-game";
@@ -134,6 +134,14 @@ export function recordUnsettledRun<TRun>(user: Db<TRun>, session: Opened, finish
   if (finished.result == null) return;
   const { active } = session.stored;
   recordStandaloneRun(user, finished, session.world, session.game, active?.ended?.at ?? now, active?.activeMs ?? null, active != null && isContinued(active), active?.startedAt ?? null);
+}
+
+/** The run `recordUnsettledRun` writes, built and not written: the outcome judges it for the feats the game earns before the player leaves. Null while the game is on. */
+export function unsettledRunOf<TRun>(user: Db<TRun>, session: Opened, now: number = Date.now()): RunRecord | null {
+  const finished = finishStandalone(session.stored, session.world, session.game);
+  if (finished.result == null) return null;
+  const { active } = session.stored;
+  return standaloneRunOf(user, finished, session.world, session.game, active?.ended?.at ?? now, active?.activeMs ?? null, active != null && isContinued(active), active?.startedAt ?? null);
 }
 
 /** Delete from History on a game that is over and was never left: its run is recorded before the row goes. A game that will not replay, or is still on, writes nothing and never stops the delete. */

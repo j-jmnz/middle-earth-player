@@ -7,6 +7,7 @@ import type { RunRecord } from "../../campaign/runs";
 import type { HeroReader } from "../../campaign/feats/run-checks";
 import type { FactsJob } from "../../campaign/run-facts/play-facts-job";
 import { afterPaint } from "../nav/after-paint";
+import { markLanded } from "../data/feat-news";
 import { awardFeats, previewFeats } from "../data/feat-store";
 import { queueRun } from "../data/pending-runs";
 import { factsForgotten, factsOfRun, rememberFacts, wantFacts } from "../data/run-facts";
@@ -53,6 +54,7 @@ export function startPlayFacts<TRun>(user: Db<TRun>, runId: string, make: () => 
     // A win is written when its screen is left: the feats its run will earn are told from the run the screen builds (feat-store.ts, `previewFeats`).
     const pending = preview?.();
     if (pending) previewFeats(user, hero, pending);
+    markLanded(runId);
   };
   // The run's own queue: a read of the runs, or the app leaving the foreground, runs the rest of the replay now.
   queueRun(() => {

@@ -3,9 +3,9 @@
 // it. A card opens what it is (a playthrough's path; a game's table, outcome or a new deal). Manage, in the bar (or a long press on
 // a card), folds each card to its head and puts Archive or Restore and Delete in a band at its foot: Archive and Restore act at once
 // with Undo in a toast, Delete asks in place. The list is a FlashList of flat items (history/list.ts).
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useFocusEffect, useRouter, type Href } from "expo-router";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
 import type { RunKind, RunRecord } from "../../campaign/runs";
@@ -50,8 +50,8 @@ const foldUnit = (kind: RunKind): string => (kind === "campaign" ? "playthrough"
 // What managing can do to a playthrough or game: its name for the toast and a screen reader, and how to put it away, bring it back and delete it.
 type Managed = { id: string; name: string; described: string; sentence: string; archive: () => void; restore: () => void; remove: () => void };
 
-/** The History screen for one starting kind (the tab that opened it). */
-export function HistoryView({ initial }: { initial: RunKind }) {
+/** The History screen for one starting kind (the tab that opened it). `reveal` is the id of a playthrough or game to scroll to (a feat's sheet opens History on the game that earned it). */
+export function HistoryView({ initial, reveal = null }: { initial: RunKind; reveal?: string | null }) {
   const router = useRouter();
   const list = useListGutter();
   const bottom = useBottomInset();
@@ -63,6 +63,7 @@ export function HistoryView({ initial }: { initial: RunKind }) {
   // Manage puts the actions under each card; `asking` is the one whose Delete waits on its second tap. Both end when History loses focus.
   const [managing, setManaging] = useState(false);
   const [asking, setAsking] = useState<string | null>(null);
+  const listRef = useRef<FlashListRef<Item>>(null);
 
   const refresh = useCallback(() => {
     setLibrary(readLibrary(user));
@@ -98,6 +99,14 @@ export function HistoryView({ initial }: { initial: RunKind }) {
     finished: (ref) => ref.line.next.kind === "finished",
     playing: (game) => isOpenStatus(standaloneStatus(game)) && unsettledOutcome(game) == null,
   });
+  // A feat's game is scrolled to once the library is read.
+  const revealAt = reveal == null ? -1 : items.findIndex((item) => (item.type === "save" ? item.save.id : item.type === "game" ? item.game.id : null) === reveal);
+  const scrollToReveal = useEffectEvent(() => {
+    if (revealAt >= 0) listRef.current?.scrollToIndex({ index: revealAt, animated: false });
+  });
+  useEffect(() => {
+    scrollToReveal();
+  }, [library, reveal]);
   const anyRef = kind === "campaign" ? library.saves.length + library.archivedSaves.length > 0 : library.games.length + library.archivedGames.length > 0;
 
   const go = (href: Href) => () => router.push(href);
@@ -267,6 +276,7 @@ export function HistoryView({ initial }: { initial: RunKind }) {
       <NavBar onBack={() => goBack(router, kind === "campaign" ? "/" : "/scenarios")} backTestID="history-back" title="History" right={manage} />
       <View className="min-h-0 flex-1" testID="history-list" onLayout={list.onLayout}>
         <FlashList
+          ref={listRef}
           data={items}
           extraData={{ library, managing, asking, nameOf, faces }}
           keyExtractor={(item) => item.id}

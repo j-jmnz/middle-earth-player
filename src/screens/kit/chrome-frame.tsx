@@ -99,6 +99,7 @@ export function ScreenScroll({
   scrollRef,
   max,
   align = "center",
+  keepPosition = false,
 }: {
   children: ReactNode;
   top?: number;
@@ -108,6 +109,8 @@ export function ScreenScroll({
   max?: "readable" | "wide";
   // Where a capped column sits: centred (the default), or at the start of a pane the trail should stay at the edge of.
   align?: "center" | "start";
+  // Content added above what the player is reading (the Feats earned group) leaves that in place.
+  keepPosition?: boolean;
 }) {
   const { size, s } = useSizeClass();
   const cap = max ? capWidth(size, max, s) : null;
@@ -120,6 +123,7 @@ export function ScreenScroll({
       contentContainerStyle={{ paddingHorizontal: 8 * s, paddingTop: top * s, paddingBottom: bottom * s, ...(cap == null ? {} : { width: "100%", maxWidth: cap + 16 * s, alignSelf: align === "start" ? "flex-start" : "center" }) }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      {...(keepPosition ? { maintainVisibleContentPosition: { minIndexForVisible: 0 } } : {})}
     >
       {children}
     </ScrollView>
@@ -371,9 +375,9 @@ export function ActionBar({ children, safe = true, testID, align = "auto" }: { c
 
 /**
  * Parchment sheet over the rail or a list, on the table sheets' frame. Repeats the step in an eyebrow. With a `footer` the sheet is capped at
- * `maxHeight`: the header and the children scroll and the footer stays pinned under them, so its buttons are never below the screen (a phone on its side).
+ * `maxHeight`: the header and the children scroll and the footer stays pinned under them, so its buttons are never below the screen (a phone on its side). `lead` is a picture above the step (a feat's).
  */
-export function PaperSheet({ step, title, children, footer, maxHeight }: { step?: string; title: string; children: ReactNode; footer?: ReactNode; maxHeight?: DimensionValue }) {
+export function PaperSheet({ step, title, children, footer, maxHeight, lead }: { step?: string; title: string; children: ReactNode; footer?: ReactNode; maxHeight?: DimensionValue; lead?: ReactNode }) {
   // A sheet floating centred (SheetModal outside compact) is not pulled down from its top edge, so it has no grabber.
   const floating = useContext(SheetCornersContext) === "all";
   // The title is a header, and a screen reader's focus lands on it when the sheet opens or its title changes (docs/design-system.md, Screen reader).
@@ -383,6 +387,7 @@ export function PaperSheet({ step, title, children, footer, maxHeight }: { step?
     <>
       {floating ? null : <View className="mb-4 h-1 w-10 self-center rounded-control bg-inkLine" />}
       <View className="items-center">
+        {lead ? <View className="mb-3">{lead}</View> : null}
         {step ? <Eyebrow tone="inkLabel">{step}</Eyebrow> : null}
         <Text ref={titleRef} accessibilityRole="header" className={`${step ? "mt-1 " : ""}text-center font-display text-title text-ink`}>
           {title}
