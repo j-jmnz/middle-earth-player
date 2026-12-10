@@ -3,7 +3,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 
 import type { Env } from "./env.ts";
-import { postFeat, removePost, type Existing, type PostInput, type PostOutcome, type RemoveOutcome } from "./feat-post.ts";
+import { postFeat, removePost, removePosts, type Existing, type PostInput, type PostOutcome, type RemoveOutcome } from "./feat-post.ts";
 
 // The card's assets load on the first post: a dynamic import, which the bundler keeps in the one file but runs when first called.
 async function loadAssets() {
@@ -19,5 +19,10 @@ export class FeatPoster extends WorkerEntrypoint<Env> {
   /** Deletes one post. */
   remove(post: Existing): Promise<RemoveOutcome> {
     return removePost(this.env, post);
+  }
+
+  /** Deletes each of the posts (an account that is deleted or joined into another) and says how many it could not. */
+  removeMany(posts: Existing[]): Promise<{ failed: number }> {
+    return removePosts(this.env, posts);
   }
 }

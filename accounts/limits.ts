@@ -30,6 +30,9 @@ export const RATES = {
   upload: { max: 30, windowMs: HOUR },
   download: { max: 60, windowMs: HOUR },
   feats: { max: 60, windowMs: HOUR },
+  /** Posts to the Discord server (accounts/routes-post.ts): at most 10 an hour for an account. */
+  post: { max: 10, windowMs: HOUR },
+  unpost: { max: 30, windowMs: HOUR },
   link: { max: 20, windowMs: HOUR },
   join: { max: 10, windowMs: HOUR },
 } as const satisfies Record<string, Rate>;

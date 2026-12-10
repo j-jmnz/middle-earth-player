@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CardAssets } from "./card-render.ts";
 import type { Env } from "./env.ts";
-import { postFeat, removePost, type PostInput } from "./feat-post.ts";
+import { postFeat, removePost, removePosts, type PostInput } from "./feat-post.ts";
 
 vi.mock("./card-render.ts", () => ({ renderCard: async () => new Uint8Array([137, 80, 78, 71]) }));
 
@@ -138,5 +138,17 @@ describe("removePost", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     answers = { "DELETE /channels/feats/messages/900": [refuse(500)] };
     expect(await removePost(env, post)).toMatchObject({ ok: false });
+  });
+});
+
+describe("removePosts", () => {
+  it("deletes each message and counts the ones it could not", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    answers = {
+      "DELETE /channels/feats/messages/1": [() => new Response(null, { status: 204 })],
+      "DELETE /channels/feats/messages/2": [refuse(500)],
+      "DELETE /channels/feats/messages/3": [refuse(404)],
+    };
+    expect(await removePosts(env, [1, 2, 3].map((id) => ({ channelId: "feats", messageId: String(id) })))).toEqual({ failed: 1 });
   });
 });

@@ -20,11 +20,40 @@ export interface R2Bucket {
   list(options: { prefix: string; cursor?: string }): Promise<{ objects: { key: string }[]; truncated: boolean; cursor?: string }>;
 }
 
+/** A message the bot posted. */
+export interface BotMessage {
+  channelId: string;
+  messageId: string;
+}
+
+/** The ids of a share the bot makes a card of (accounts/routes-post.ts builds it from a validated request; discord/feat-card.ts, `PostRequest`, is the same shape: scripts/accounts/bot-contract.test.ts holds them equal). */
+export interface BotShare {
+  kind: "feat" | "printed";
+  id: string;
+  earnedOn: { year: number; month: number; day: number };
+  game: { scenarioId: string; seats: string[][]; difficulty: string | null; rounds: number | null } | null;
+}
+
+export type BotPostOutcome =
+  | { ok: true; replaced: boolean; channelId: string; messageId: string }
+  | { ok: false; reason: "not-member" | "channel-unset" | "unknown-id" | "unavailable"; message: string };
+export type BotRemoveOutcome = { ok: true } | { ok: false; message: string };
+
+/** The bot Worker's RPC entrypoint (discord/rpc.ts, `FeatPoster`), bound by name in wrangler.toml. The bot token stays in that Worker. */
+export interface BotService {
+  post(input: { discordId: string; request: BotShare; existing: BotMessage | null }): Promise<BotPostOutcome>;
+  remove(post: BotMessage): Promise<BotRemoveOutcome>;
+  /** Deletes each message and says how many it could not. */
+  removeMany(posts: BotMessage[]): Promise<{ failed: number }>;
+}
+
 export interface Env {
   /** The D1 database (`accounts`, `identities`, `sessions`, `saves` and the short-lived tables of migrations/). */
   DB: D1Db;
   /** The R2 bucket of the online saves, each file under `<account id>/<revision>`. */
   SAVES: R2Bucket;
+  /** The service binding to the bot's Worker (`BOT`, wrangler.toml). Unset, a post is refused as unavailable. */
+  BOT?: BotService;
   /** The origin of the web app: where `return=web` goes back to, and the one browser origin the CORS list adds to the desktop's. */
   WEB_ORIGIN: string;
   GOOGLE_CLIENT_ID: string;

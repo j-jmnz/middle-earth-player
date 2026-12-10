@@ -4,6 +4,7 @@ import type { Env } from "./env.ts";
 import { fail, json, readObject } from "./http.ts";
 import { accountRows, providersOf } from "./store-accounts.ts";
 import { foldFeats } from "./store-feats.ts";
+import { allMessages, foldPosts, shadowedPosts } from "./store-posts.ts";
 import { peekJoin, takeJoin } from "./store-pending.ts";
 import { deleteFiles, putSave, readFacts, readFile } from "./store-saves.ts";
 
@@ -12,7 +13,7 @@ const NO_CONTENT = (): Response => new Response(null, { status: 204, headers: { 
 /**
  * Joins the account named by a ticket (`POST /session`'s `conflict` answer) into the signed-in account. `keep` says whose online save stays: `mine` (the signed-in account's) or `theirs`
  * (the other account's file replaces it, and the file it replaced is the safety copy). The identity moves; so does any other identity of the other account whose provider the signed-in
- * account lacks. Its feats are folded into this account's (the earlier date of each). The other account's sessions, other rows and files are deleted, so a device signed in to it is signed out.
+ * account lacks. Its feats are folded into this account's (the earlier date of each), and its Discord posts too, except the ones of an item this account posted as well: those messages are deleted. The other account's sessions, other rows and files are deleted, so a device signed in to it is signed out.
  * The chosen save is made safe before anything of the other account goes, and the ticket is spent only after that: when an upload from another device of this account moves the online
  * save at that moment, the copy is tried again, and if it still cannot be made the answer is a 409 and nothing is deleted or spent, so the player can answer again.
  */
@@ -32,8 +33,11 @@ export const join = signedIn(async (call) => {
   const have = new Set<string>(await providersOf(env.DB, session.accountId));
   const theirs = await env.DB.prepare("SELECT provider, provider_id FROM identities WHERE account_id = ?").bind(from).all<{ provider: string; provider_id: string }>();
   const moves = theirs.results.filter((row) => !have.has(row.provider)).map((row) => env.DB.prepare("UPDATE identities SET account_id = ? WHERE provider = ? AND provider_id = ?").bind(session.accountId, row.provider, row.provider_id));
+  // The posts of the other account that this account's post of the same item shadows lose their row below, so their messages are deleted (best effort: the bot may be down).
+  const shadowed = await shadowedPosts(env.DB, from, session.accountId);
   // The identities left on the other account (a provider this account has) are deleted with it.
-  await env.DB.batch([foldFeats(env.DB, from, session.accountId), ...moves, ...accountRows(env.DB, from)]);
+  await env.DB.batch([foldFeats(env.DB, from, session.accountId), foldPosts(env.DB, from, session.accountId), ...moves, ...accountRows(env.DB, from)]);
+  await removeMessages(env, shadowed);
   await deleteFiles(env, from);
   return json({ providers: await providersOf(env.DB, session.accountId), save: await readFacts(env.DB, session.accountId, now) });
 });
@@ -52,8 +56,19 @@ async function copyTheirs(env: Env, from: string, into: string, now: number): Pr
   return false;
 }
 
-/** Deletes the account: its sessions, identities, rows and files. The files go before the rows, so no row names a file that outlives it, and once more after, for an upload that was running. */
+/** Asks the bot to delete messages it posted, once, and goes on when it cannot: a message left in the server is the lesser harm, and no request waits on it. */
+async function removeMessages(env: Env, messages: { channelId: string; messageId: string }[]): Promise<void> {
+  if (messages.length === 0 || !env.BOT) return;
+  try {
+    await env.BOT.removeMany(messages);
+  } catch {
+    // The bot's own log has the cause.
+  }
+}
+
+/** Deletes the account: its Discord posts (the bot is asked to delete the messages), sessions, identities, rows and files. The files go before the rows, so no row names a file that outlives it, and once more after, for an upload that was running. */
 export const deleteAccount = signedIn(async ({ env, session }) => {
+  await removeMessages(env, await allMessages(env.DB, session.accountId));
   await deleteFiles(env, session.accountId);
   await env.DB.batch(accountRows(env.DB, session.accountId));
   await deleteFiles(env, session.accountId);

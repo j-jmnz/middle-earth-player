@@ -99,3 +99,13 @@ export async function removePost(env: Env, post: Existing): Promise<RemoveOutcom
     return { ok: false, message: error instanceof Error ? error.message : "The delete failed" };
   }
 }
+
+// The most messages one removeMany deletes: an account holds one post for each feat and each printed achievement, so this is above any real account.
+const MAX_REMOVE = 200;
+
+/** Deletes each message one after the other (a rate limit is read by `send`) and says how many it could not. */
+export async function removePosts(env: Env, posts: Existing[]): Promise<{ failed: number }> {
+  let failed = 0;
+  for (const post of posts.slice(0, MAX_REMOVE)) if (!(await removePost(env, post)).ok) failed += 1;
+  return { failed: failed + Math.max(0, posts.length - MAX_REMOVE) };
+}
