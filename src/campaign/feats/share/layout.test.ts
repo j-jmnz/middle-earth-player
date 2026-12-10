@@ -4,7 +4,7 @@ import { CARD_SIZES, LOOK_NAMES, SIZE_NAMES, layoutCard, type Look, type Measure
 import type { ShareFields } from "./fields.ts";
 import { ALL_SAMPLES, FEAT, FEAT_NO_GAME, PRINTED, TWO_SEATS } from "./samples.ts";
 
-const measure: Measure = (text, _role, size, spacing) => text.length * (size * 0.5 + spacing);
+const measure: Measure = (text, _role, size, spacing) => text.length * (size * 0.4 + spacing);
 
 type Rect = { x1: number; x2: number; y1: number; y2: number };
 
@@ -122,7 +122,7 @@ describe("layoutCard", () => {
   });
 
   it("keeps the condition to four lines", () => {
-    const c = layoutCard({ ...FEAT, condition: "word ".repeat(300) }, "light", "post", measure).filter((o) => o.op === "text" && o.role === "body" && o.size === 32);
+    const c = layoutCard({ ...FEAT, condition: "word ".repeat(300) }, "light", "post", measure).filter((o) => o.op === "text" && o.role === "body" && o.size === 40);
     expect(c).toHaveLength(4);
   });
 });

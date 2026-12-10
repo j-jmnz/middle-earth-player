@@ -18,7 +18,7 @@ describe("shareText", () => {
 
   it("leaves the game lines out when there is no game", () => {
     expect(shareText(FEAT_NO_GAME)).toBe(
-      ["Slayer of Spiders · Slayer feat", FEAT_NO_GAME.condition, "Middle-Earth Player · ringsplayer.app"].join("\n"),
+      ["Spider Slayer · Slayer feat", FEAT_NO_GAME.condition, "Middle-Earth Player · ringsplayer.app"].join("\n"),
     );
   });
 

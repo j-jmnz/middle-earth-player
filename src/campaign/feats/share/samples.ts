@@ -14,7 +14,7 @@ export const GAME: ShareGame = {
   rounds: 9,
 };
 
-/** The Three Hunters, Silver. */
+/** The Three Hunters, Silver; `FEAT_NO_GAME` is Spider Slayer with no game. */
 export const FEAT: ShareFields = {
   kind: "feat",
   label: "Silver",
@@ -26,7 +26,7 @@ export const FEAT: ShareFields = {
   game: GAME,
 };
 
-export const FEAT_NO_GAME: ShareFields = { ...FEAT, label: "Slayer", badge: "spider-slayer", name: "Slayer of Spiders", game: null };
+export const FEAT_NO_GAME: ShareFields = { ...FEAT, label: "Slayer", badge: "spider-slayer", name: "Spider Slayer", condition: "Destroy 50 Spider enemies.", game: null };
 
 export const PRINTED: ShareFields = {
   kind: "printed",
