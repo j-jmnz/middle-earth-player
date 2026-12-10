@@ -1,0 +1,122 @@
+// Every number and colour of the two looks, in one place (leaf of src/campaign/feats/share). The designer tunes a look here and touches no logic.
+// Colours come from the app's tokens (src/ui/tokens.ts), copied because this folder imports nothing outside itself.
+import type { FontRole, Look, SizeName } from "./ops.ts";
+
+/** The two canvas sizes, in pixels: a post and a story. */
+export const CARD_SIZES: Record<SizeName, { width: number; height: number }> = {
+  post: { width: 1080, height: 1350 },
+  story: { width: 1080, height: 1920 },
+};
+
+export const SIZE_NAMES: readonly SizeName[] = ["post", "story"];
+export const LOOK_NAMES: readonly Look[] = ["light", "dark"];
+
+/** "#RRGGBB" and an alpha as "rgba(r,g,b,a)". */
+export function rgba(hex: string, alpha: number): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
+type TextStyle = { role: FontRole; size: number; spacing: number; lineHeight: number };
+
+export type LookSpec = {
+  colors: {
+    eyebrow: string;
+    name: string;
+    condition: string;
+    label: string;
+    value: string;
+    footer: string;
+    /** The measuring lines and the rule. */
+    line: string;
+    shadow: string;
+  };
+  /** The left and right margin. */
+  margin: number;
+  /** Space kept free at the top and the bottom of each size (a story's top and bottom sit under the app's own bars). */
+  inset: Record<SizeName, { top: number; bottom: number }>;
+  /** The badge's square, per size. */
+  badge: Record<SizeName, number>;
+  /** A badge smaller than this is left out and the space goes to the text. */
+  badgeMin: number;
+  shadow: { blur: number; dx: number; dy: number };
+  /** The two measuring lines (Light): their distance from the badge, the end ticks' length and the lines' width. Null on Dark. */
+  measuring: { offset: number; tick: number; width: number } | null;
+  eyebrow: TextStyle & { maxLines: number };
+  name: TextStyle & { floor: number; step: number; maxLines: number };
+  condition: TextStyle & { maxLines: number };
+  /** The scenario, heroes and game lines. On Light a label column of `labelWidth` leads each; on Dark `labelWidth` is 0 and the label size is not used. */
+  details: {
+    label: TextStyle;
+    value: TextStyle;
+    labelWidth: number;
+    labelGap: number;
+    maxLinesPerValue: number;
+    rowGap: number;
+    ruleWidth: number;
+  };
+  footer: TextStyle & { gap: number };
+  gaps: { badgeToText: number; eyebrowToName: number; nameToCondition: number; conditionToDetails: number };
+  /** The share of the free height that goes above the stack (Light) or above the badge (Dark), with a game and without one. */
+  freeAbove: { game: number; noGame: number };
+};
+
+const INK = "#221E17";
+const INK_MUTED = "#5C4F3D";
+const INK_LABEL = "#6B4E1C";
+const INK_LINE = "#4A3A24";
+
+export const LIGHT: LookSpec = {
+  colors: { eyebrow: INK_LABEL, name: INK, condition: INK_MUTED, label: INK_LABEL, value: INK, footer: INK_MUTED, line: rgba(INK_LINE, 0.25), shadow: rgba(INK_LINE, 0.4) },
+  margin: 96,
+  inset: { post: { top: 88, bottom: 76 }, story: { top: 250, bottom: 250 } },
+  badge: { post: 580, story: 700 },
+  badgeMin: 140,
+  shadow: { blur: 36, dx: 0, dy: 26 },
+  measuring: { offset: 40, tick: 22, width: 2 },
+  eyebrow: { role: "bodySemi", size: 24, spacing: 6, lineHeight: 34, maxLines: 2 },
+  name: { role: "display", size: 88, spacing: 0, lineHeight: 100, floor: 56, step: 4, maxLines: 2 },
+  condition: { role: "body", size: 32, spacing: 0, lineHeight: 44, maxLines: 4 },
+  details: {
+    label: { role: "bodySemi", size: 20, spacing: 4, lineHeight: 40 },
+    value: { role: "bodySemi", size: 30, spacing: 0, lineHeight: 40 },
+    labelWidth: 190,
+    labelGap: 24,
+    maxLinesPerValue: 2,
+    rowGap: 18,
+    ruleWidth: 2,
+  },
+  footer: { role: "body", size: 22, spacing: 0, lineHeight: 30, gap: 48 },
+  gaps: { badgeToText: 48, eyebrowToName: 20, nameToCondition: 24, conditionToDetails: 40 },
+  freeAbove: { game: 0.35, noGame: 0.5 },
+};
+
+export const DARK: LookSpec = {
+  colors: { eyebrow: "#8FA894", name: "#EEF2EC", condition: "#A6ADB5", label: "#A6ADB5", value: "#EEF2EC", footer: "#A6ADB5", line: rgba("#A6ADB5", 0.25), shadow: rgba("#000000", 0.7) },
+  margin: 96,
+  inset: { post: { top: 88, bottom: 76 }, story: { top: 250, bottom: 250 } },
+  badge: { post: 640, story: 780 },
+  badgeMin: 140,
+  shadow: { blur: 48, dx: 0, dy: 34 },
+  measuring: null,
+  eyebrow: { role: "bodySemi", size: 24, spacing: 6, lineHeight: 34, maxLines: 2 },
+  name: { role: "display", size: 116, spacing: 0, lineHeight: 128, floor: 64, step: 4, maxLines: 2 },
+  condition: { role: "body", size: 32, spacing: 0, lineHeight: 44, maxLines: 4 },
+  details: {
+    label: { role: "bodySemi", size: 20, spacing: 4, lineHeight: 40 },
+    value: { role: "bodySemi", size: 30, spacing: 0, lineHeight: 42 },
+    labelWidth: 0,
+    labelGap: 0,
+    maxLinesPerValue: 2,
+    rowGap: 12,
+    ruleWidth: 0,
+  },
+  footer: { role: "body", size: 22, spacing: 0, lineHeight: 30, gap: 56 },
+  gaps: { badgeToText: 44, eyebrowToName: 20, nameToCondition: 24, conditionToDetails: 40 },
+  freeAbove: { game: 0.4, noGame: 0.4 },
+};
+
+export const LOOKS: Record<Look, LookSpec> = { light: LIGHT, dark: DARK };
+
+// Where a baseline sits in a line box: the glyphs' top is this share of the size above it.
+export const ASCENT = 0.8;
