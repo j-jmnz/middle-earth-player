@@ -31,7 +31,7 @@ describe("verb flags", () => {
 
   it("mark exactly the verbs that reach into the collection", () => {
     expect(sorted(collectionVerbs("hero"))).toEqual(["AttachCollectionHero", "SwapHero", "TakeHeroFromCollection"]);
-    expect(sorted(collectionVerbs("card"))).toEqual(["TakeCardFromCollection"]);
+    expect(sorted(collectionVerbs("card"))).toEqual(["ShuffleIntoEncounterDeck", "TakeCardFromCollection"]);
     expect(sorted(collectionVerbs("event"))).toEqual(["AddEventsToHand"]);
     expect(sorted(collectionVerbs("attachment"))).toEqual(["AttachFromCollection", "TakeAttachmentFromCollection"]);
     expect(sorted(collectionVerbs("treasure"))).toEqual(["AttachRandomTreasure", "ChooseRandomTreasure", "ClaimRandomTreasure", "SearchGuardForTreasure"]);
