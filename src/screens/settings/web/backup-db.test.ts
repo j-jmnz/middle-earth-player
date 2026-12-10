@@ -202,6 +202,18 @@ describe("restoreBackup and the feats", () => {
     expect(feats(target.client)).toEqual([{ id: "kept", earned_at: 100, run_id: null }]);
   });
 
+  it("keeps the device's first-award mark through a file made before it, and takes the file's when the device has none", async () => {
+    const mark = (client: AsyncSqlite) => client.raw.prepare("SELECT value FROM settings WHERE key = 'feats-first-award'").all();
+    const target = await live();
+    target.client.raw.exec("INSERT INTO settings (key, value) VALUES ('feats-first-award', 'true')");
+    expect(await restoreBackup(target.db as never, await backupWith(() => undefined))).toEqual({ ok: true });
+    expect(mark(target.client)).toEqual([{ value: "true" }]);
+    const bare = await live();
+    const file = await backupWith((client) => client.raw.exec("INSERT INTO settings (key, value) VALUES ('feats-first-award', 'true')"));
+    expect(await restoreBackup(bare.db as never, file)).toEqual({ ok: true });
+    expect(mark(bare.client)).toEqual([{ value: "true" }]);
+  });
+
   it("refuses a file whose feat row does not read, changing nothing", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const target = await live();

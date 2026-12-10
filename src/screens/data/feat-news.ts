@@ -3,6 +3,9 @@
 // screen reads with `useSyncExternalStore`; the line's words are here and nowhere else (docs/brief.md, Feats).
 import { showToast } from "../kit/toast";
 
+/** The `settings` key of the mark that says the first award ran (feat-store.ts); a restore keeps the device's own (settings/web/backup-db.ts). */
+export const FIRST_AWARD_MARK = "feats-first-award";
+
 /** The one line the first award tells. It names the screen and counts nothing. */
 export const FIRST_AWARD_LINE = "Feats you have already earned are on the Feats screen.";
 
@@ -40,13 +43,19 @@ export function newFeatsOf(runId: string): readonly string[] {
   return news.byRun.get(runId) ?? NONE;
 }
 
-// The runs whose group has played its haptic and announcement: once for a game, not again on a re-render, a return to the screen or an Undo-and-end (the Undo forgets the run).
+// The runs whose group has played its haptic and announcement: once for a game's telling, not again on a re-render or a return to the screen. An Undo takes the game back and forgets the run, so the
+// next end of that game is a new telling with its own haptic. Only the latest few are kept, so the set never grows without bound.
+const TOLD_KEPT = 32;
 const told = new Set<string>();
 
 /** True the first time it is asked for a run since the run's news was last forgotten: the group plays its one haptic and says its one line then. */
 export function firstTelling(runId: string): boolean {
   if (told.has(runId)) return false;
   told.add(runId);
+  for (const old of told) {
+    if (told.size <= TOLD_KEPT) break;
+    told.delete(old);
+  }
   return true;
 }
 

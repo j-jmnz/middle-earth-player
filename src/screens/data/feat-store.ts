@@ -15,7 +15,7 @@ import type { World } from "../../campaign/world";
 import { cards } from "../../catalog/schema";
 import { traitTokens } from "../../catalog/deck-save";
 import type { FeatsOption } from "../../ui/table-settings";
-import { announceFeats, setFirstAward, tellFirstAward } from "./feat-news";
+import { announceFeats, FIRST_AWARD_MARK, setFirstAward, tellFirstAward } from "./feat-news";
 import type { CampaignLog } from "../../campaign/log";
 import type { RunRecord } from "../../campaign/runs";
 import { queueRun } from "./pending-runs";
@@ -24,7 +24,7 @@ import { feats, settings } from "./user-schema";
 
 type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
-const FIRST_AWARD_KEY = "feats-first-award";
+const FIRST_AWARD_KEY = FIRST_AWARD_MARK;
 
 /** A run a screen will write and the campaign log as that write will leave it (a win's scenario completed, its fallen heroes added); null for a standalone game, which has no log. */
 export type PendingRun = { run: RunRecord; log: CampaignLog | null };

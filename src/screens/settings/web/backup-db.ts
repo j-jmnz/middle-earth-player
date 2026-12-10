@@ -8,6 +8,7 @@ import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { deserializeDatabaseAsync, type SQLiteDatabase } from "expo-sqlite";
 
 import migrations from "../../../../drizzle/migrations";
+import { FIRST_AWARD_MARK } from "../../data/feat-news";
 import { readSaveChecked } from "../../data/campaign-store";
 import { readStandalone } from "../../data/standalone-store";
 import { hasForeignSchema, hasSqliteHeader, restoredTables, schemaVerdict, type Refusal, type SchemaRow } from "./backup-file";
@@ -74,6 +75,8 @@ export async function replaceFrom(live: SQLiteDatabase, copy: SQLiteDatabase): P
   const tables = restoredTables(await tableNames(live)).filter((name) => copied.has(name));
   await live.execAsync("BEGIN IMMEDIATE");
   try {
+    // A backup from before the first award has no mark: the device's own mark stays, so the line is not told again.
+    const mark = tables.includes("settings") ? await live.getFirstAsync<{ value: string }>("SELECT value FROM settings WHERE key = ?", [FIRST_AWARD_MARK]) : null;
     for (const table of tables) {
       await live.execAsync(`DELETE FROM ${quoted(table)}`);
       for (const row of await copy.getAllAsync<Record<string, string | number | null>>(`SELECT * FROM ${quoted(table)}`)) {
@@ -81,6 +84,7 @@ export async function replaceFrom(live: SQLiteDatabase, copy: SQLiteDatabase): P
         await live.runAsync(`INSERT INTO ${quoted(table)} (${columns.map(quoted).join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`, columns.map((column) => row[column] ?? null));
       }
     }
+    if (mark) await live.runAsync("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING", [FIRST_AWARD_MARK, mark.value]);
     if (copied.has("feats")) await mergeFeats(live, copy);
     await live.execAsync("COMMIT");
   } catch (error: unknown) {
