@@ -111,7 +111,7 @@ export default function Collection() {
         <ScreenTitle>Collection</ScreenTitle>
       </View>
       <BodyText tone="muted" className="mt-1">
-        {fan ? "Turn on the fan-made sets you play. The deck builder and the picture downloads then include them." : "Turn on what you own. The card pool and the deck builder then show only these cards."}
+        {fan ? "Turn on the fan-made sets you play to add them to the deck builder and picture downloads." : "Turn on what you own, and the card pool and deck builder show only those cards."}
       </BodyText>
       {sourced ? (
         <View className="mt-3">

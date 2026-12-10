@@ -6,7 +6,7 @@ const KEY = "middle-earth-player.restored";
 
 /** What the Saves group says after a restore has reloaded the page: the backup's file name. */
 export function restoredLine(name: string): string {
-  return `Restored ${name}. Every campaign, game, deck, run and setting on ${THIS_PLACE} is now the backup's.`;
+  return `Restored ${name}. Everything on ${THIS_PLACE} now comes from that backup.`;
 }
 
 /** Leave the restored file's name for the page that opens after the reload. */

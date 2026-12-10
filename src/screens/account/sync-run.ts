@@ -11,9 +11,10 @@ import { hasSqliteHeader, REFUSALS } from "../settings/web/backup-file";
 import { restoreKeepingWebRow } from "../settings/web/web-row-keep";
 import { downloadOnline, putOnline } from "./api";
 import { readDeviceChange } from "./device-change";
+import { exclusively } from "./restore-lock";
 import type { SaveFacts } from "./facts";
 import type { AccountIo } from "./io";
-import { CHANGED_AGAIN, failed, NOT_ASKED, refusalText, RESTORED, said, UPLOADED, type Say } from "./words";
+import { CHANGED_AGAIN, failed, noSavesToUpload, NOT_ASKED, refusalText, RESTORED, said, UPLOADED, type Say } from "./words";
 
 /**
  * The player's answer to a question that said what would be replaced. Only the control that asked makes one; no run function makes it for itself. `seen` is the revision of the online save
@@ -43,12 +44,19 @@ async function fileOf(user: ExpoSQLiteDatabase): Promise<Uint8Array | null> {
  * Uploads the device's saves. The runs still queued are written first, so the file holds them. The request names the revision the device last synced with; when the online save is at
  * another one the server refuses and nothing is uploaded: the result is `conflict`, with what the server holds. `replace` is the player's answer that the online save the question showed may be
  * replaced: the request then names that revision, so an online save that changed after the question is refused like any other.
- * On success the device stores the new revision, its change marker and the time.
+ * On success the device stores the new revision, its change marker and the time. It runs alone, like a restore and a get (restore-lock.ts), so no restore changes the tables during the read.
  */
-export async function upload(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answered): Promise<UploadResult> {
+export function upload(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answered): Promise<UploadResult> {
+  return exclusively(() => uploadAlone(user, io, replace));
+}
+
+/** The upload for a caller that already holds the lock (the automatic upload, which holds it across its whole read). */
+export async function uploadAlone(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answered): Promise<UploadResult> {
   flushRuns();
   const stored = await io.tokens.read();
   const change = readDeviceChange(user);
+  // An empty device never replaces an online save, with a question or without: its database holds nothing a player could want online.
+  if (!change.hasSaves) return { kind: "failed", say: failed(noSavesToUpload(io.place)) };
   const bytes = await fileOf(user);
   if (!bytes) return { kind: "failed", say: failed("Your saves could not be read for the upload.") };
   const result = await putOnline(io, bytes, { base: replace?.asked === true ? replace.seen : stored.revision, changedAt: change.changedAt ?? io.now() });
@@ -67,13 +75,20 @@ function restoreFile(user: ExpoSQLiteDatabase, bytes: Uint8Array): Promise<Resto
 }
 
 /**
- * Gets the online save and puts it over the device's saves, through the checks of a file restore. Without the player's answer nothing is fetched or changed. The runs still queued are
+ * Gets the online save and puts it over the device's saves, through the checks of a file restore. Without the player's answer nothing is fetched or changed, and if the online save is no longer
+ * the one the answer's question showed (`seen`) nothing is changed either. The runs still queued are
  * written first, into the database the restore replaces. On success the device stores the revision it now has and its change marker, and the app starts again (`io.reload`).
  */
-export async function get(user: ExpoSQLiteDatabase, io: AccountIo, answered: Answered): Promise<GetResult> {
+export function get(user: ExpoSQLiteDatabase, io: AccountIo, answered: Answered): Promise<GetResult> {
+  return exclusively(() => getAlone(user, io, answered));
+}
+
+async function getAlone(user: ExpoSQLiteDatabase, io: AccountIo, answered: Answered): Promise<GetResult> {
   if (answered.asked !== true) return { kind: "failed", say: failed(NOT_ASKED) };
   const file = await downloadOnline(io);
   if (!file.ok) return { kind: "failed", say: failed(refusalText(file.refusal.reason, file.refusal.retryAfter)) };
+  // The question showed one online save: when another device uploaded since, the file that came is not the one the player saw, and nothing is restored (the same check an upload makes with `base`).
+  if (file.value.revision !== answered.seen) return { kind: "failed", say: failed(CHANGED_AGAIN) };
   if (!hasSqliteHeader(file.value.bytes)) return { kind: "failed", say: failed(REFUSALS.notDatabase) };
   flushRuns();
   const restored = await restoreFile(user, file.value.bytes);

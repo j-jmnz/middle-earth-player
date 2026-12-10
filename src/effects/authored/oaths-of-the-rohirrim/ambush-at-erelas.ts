@@ -303,7 +303,7 @@ const REGULAR: readonly (Effect | ReturnType<typeof copyLine>)[] = [
       { verb: "ShuffleEncounterDeck" },
     ],
   },
-  { id: "300087:forced:1", cardCode: "300087", lines: ["300087:B:1"], timing: "forced", trigger: "addedToStaging", subject: SUBJECT_ENEMY, condition: { kind: "not", condition: { kind: "revealing" } }, instructions: [{ verb: "CheckSubjectEngagement" }] },
+  { id: "300087:forced:1", cardCode: "300087", lines: ["300087:B:1"], timing: "forced", trigger: "addedToStaging", subject: SUBJECT_ENEMY, instructions: [{ verb: "CheckSubjectEngagement" }] },
   {
     id: "300087:action:1",
     cardCode: "300087",

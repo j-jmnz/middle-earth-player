@@ -1,11 +1,11 @@
 // Settings' About page (docs/design-system.md, Settings): the app and card data versions, a later release while one is offered, Check for
-// updates with Check now, Bug report tools, the credits, the notice and links about this app, and Reset all settings, which asks twice, in place, as Delete does
+// updates with Check now, Bug report tools, the credits and the notice and links about this app under section headings, and, under a Reset heading of its own, Reset all settings in the danger colour, which asks twice, in place, as Delete does
 // (ask-in-place.tsx). The question is the last thing on the page, so the page's scroll moves fully above the dock while it asks.
 import { useEffect, useState, type ComponentRef, type RefObject } from "react";
 import { ScrollView, View } from "react-native";
 import { useStore } from "zustand";
 
-import { BodyText, Eyebrow, Label, TextButton } from "../kit/chrome";
+import { BodyText, Label, Section, TextButton } from "../kit/chrome";
 import { AskInPlace } from "../kit/ask-in-place";
 import { CATALOG_VERSION } from "../../catalog/version";
 import { SettingRow } from "../../play/chrome/setting-row";
@@ -70,35 +70,24 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
         </Label>
       ) : null}
       <SettingRow id="debugTools" settings={settings} onChange={onChange} always={[]} testPrefix="app-settings" />
-      <View className="pt-2 pb-1">
-        <Eyebrow header testID="app-settings-credits-official-title">
-          {OFFICIAL_CREDITS_TITLE}
-        </Eyebrow>
-      </View>
+      <Section title={OFFICIAL_CREDITS_TITLE} testID="app-settings-credits-official-title" className="pt-3" />
       <Label testID="app-settings-credits">{OFFICIAL_CREDITS}</Label>
       <Label className="pb-2" testID="app-settings-credits-feats">
         {FEATS_CREDITS}
       </Label>
-      <View className="pt-2 pb-1">
-        <Eyebrow header testID="app-settings-credits-fan-made-title">
-          {FAN_MADE_CREDITS_TITLE}
-        </Eyebrow>
-      </View>
+      <Section title={FAN_MADE_CREDITS_TITLE} testID="app-settings-credits-fan-made-title" className="pt-3" />
       <Label testID="app-settings-credits-fan-made">{FAN_MADE_CREDITS}</Label>
       <View className="-mx-3 items-start pb-2">
         <TextButton label={FAN_MADE_SITE_LABEL} tone="accent" testID="app-settings-alep-site" accessibilityHint={FAN_MADE_SITE_HINT} onPress={() => openPublisherSite("alep")} />
         <TextButton label={FAN_MADE_SUPPORT_LABEL} tone="accent" testID="app-settings-alep-support" accessibilityHint={FAN_MADE_SUPPORT_HINT} onPress={() => openPublisherSupport("alep")} />
       </View>
-      <View className="pt-2 pb-1">
-        <Eyebrow header testID="app-settings-this-app-title">
-          {THIS_APP_TITLE}
-        </Eyebrow>
-      </View>
+      <Section title={THIS_APP_TITLE} testID="app-settings-this-app-title" className="pt-3" />
       <Label testID="app-settings-unofficial">{UNOFFICIAL_NOTICE}</Label>
       <View className="-mx-3 items-start pb-2">
         <TextButton label="Privacy policy" tone="accent" testID="app-settings-privacy" accessibilityHint={PRIVACY_HINT} onPress={openPrivacyPolicy} />
         <TextButton label={SUPPORT_APP_LABEL} tone="accent" testID="app-settings-support" accessibilityHint={SUPPORT_APP_HINT} onPress={openSupport} />
       </View>
+      <Section title="Reset" testID="app-settings-reset-title" className="pt-3" />
       {confirming ? (
         <AskInPlace
           testID="app-settings-restore-ask"
@@ -117,7 +106,7 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
         />
       ) : (
         <View className="-mx-3 items-start">
-          <TextButton label="Reset all settings" tone="muted" testID="app-settings-restore" onPress={() => setConfirming(true)} />
+          <TextButton label="Reset all settings" tone="danger" testID="app-settings-restore" onPress={() => setConfirming(true)} />
         </View>
       )}
     </View>

@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 
 import { dealtCodes } from "../../../groups/scenario-sets";
-import { scenarioFacts, type BriefingSeat } from "../../../../campaign/briefing";
+import { scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campaign/briefing";
 import { dealStandalone, standaloneBriefing, type StandaloneInput, type StandaloneLoadout } from "../../../../campaign/standalone";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { loadWorld } from "../../../../campaign/world";
@@ -13,6 +13,7 @@ import type { Difficulty } from "../../../../catalog/scenario-data";
 import { EFFECTS } from "../../../../effects";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ScenarioBanner, useBriefingDecks } from "../../../briefing/parts";
 import { SeatPicker } from "../../../briefing/seat-picker";
+import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaign-data";
 import { BodyText, Section, Segmented } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
@@ -46,14 +47,15 @@ export default function StandaloneBriefing() {
   const briefingDecks = useBriefingDecks(campaign?.saga ?? false);
   const { savedDecks, candidates } = briefingDecks;
 
+  const casual = useCasualDecks();
   const seats: BriefingSeat[] = useMemo(
     () =>
       Array.from({ length: seatCount }, (_, index) => {
         const deck = savedDecks.find((item) => item.id === picked[index]);
         // The side deck goes with every new deal, empty or not (BriefingSeat).
-        return { deckId: deck?.id ?? null, heroes: deck?.heroes ?? [], deck: expand(deck?.cards), side: expand(deck?.side) };
+        return { deckId: deck?.id ?? null, heroes: deck?.heroes ?? [], deck: expand(deck?.cards), side: expand(deck?.side), ...seatMinimum(deck, casual) };
       }),
-    [seatCount, savedDecks, picked],
+    [seatCount, savedDecks, picked, casual],
   );
 
   // The world is built from the scenario and these codes (the Ring-bearers, every saved deck's heroes, the picked decks' cards), as one
@@ -98,7 +100,7 @@ export default function StandaloneBriefing() {
     const loadout: StandaloneLoadout = {
       scenarioId: scenario.id,
       difficulty,
-      seats: seats.map((seat) => ({ deckId: seat.deckId, heroes: [...seat.heroes], deck: [...seat.deck], side: [...(seat.side ?? [])] })),
+      seats: seats.map(storedSeat),
       ringBearer,
     };
     try {

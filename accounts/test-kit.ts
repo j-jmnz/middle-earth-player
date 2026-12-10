@@ -210,25 +210,37 @@ export async function pkce(): Promise<{ verifier: string; challenge: string }> {
 export interface Flow {
   verifier: string;
   challenge: string;
-  /** The answer of the callback. */
+  /** What the browser ends on: the callback's answer for a `web` sign-in or a refused one, and the answer of Continue for `app` and `poll`. */
   back: Reply;
+  /** The confirm page the callback showed before the app got the claim (`app` and `poll`), or null. */
+  confirm: Reply | null;
   /** The claim the callback handed to the browser (in the address back, or on the page), or "" when it handed none. */
   claim: string;
   /** The answer of `GET /sign-in`: the redirect to the provider. */
   start: Reply;
 }
 
-/** A sign-in up to the callback: the browser goes to the provider and comes back with `code`. `POST /session` with `verifier` is left to the test. */
+/** The sealed value a confirm page posts, or null when the reply is not one. */
+export const confirmValue = (reply: Reply): string | null => /name="value" value="([A-Za-z0-9_-]+)"/.exec(reply.text)?.[1] ?? null;
+
+/** What a browser does with the callback's answer: a confirm page is answered with its Continue button (`POST /continue`), and the claim is read from the address or the code page. */
+export async function finishBrowsing(env: Env, callback: Reply): Promise<{ confirm: Reply | null; back: Reply; claim: string }> {
+  const value = confirmValue(callback);
+  const back = value === null ? callback : await send(env, "POST", "/continue", { body: new URLSearchParams({ value }).toString(), headers: { "content-type": "application/x-www-form-urlencoded" } });
+  const location = back.headers.get("location");
+  const claim = location ? (new URL(location).searchParams.get("claim") ?? "") : (/class="code">([A-Z0-9 ]+)</.exec(back.text)?.[1] ?? "");
+  return { confirm: value === null ? null : callback, back, claim };
+}
+
+/** A sign-in up to the callback: the browser goes to the provider and comes back with `code`, and presses Continue where the server asks. `POST /session` with `verifier` is left to the test. */
 export async function browse(env: Env, provider: "google" | "discord", code: string, options: { kind?: string; link?: string } = {}): Promise<Flow> {
   const { verifier, challenge } = await pkce();
   const link = options.link ? `&link=${options.link}` : "";
   const start = await send(env, "GET", `/sign-in/${provider}?challenge=${challenge}&return=${options.kind ?? "app"}${link}`);
   const startAt = start.headers.get("location");
   const state = startAt ? new URL(startAt).searchParams.get("state") : null;
-  const back = await send(env, "GET", `/callback/${provider}?state=${state ?? "none"}&code=${code}`);
-  const location = back.headers.get("location");
-  const claim = location ? (new URL(location).searchParams.get("claim") ?? "") : (/class="code">([A-Z0-9 ]+)</.exec(back.text)?.[1] ?? "");
-  return { verifier, challenge, start, back, claim };
+  const callback = await send(env, "GET", `/callback/${provider}?state=${state ?? "none"}&code=${code}`);
+  return { verifier, challenge, start, ...(await finishBrowsing(env, callback)) };
 }
 
 /** The body of `POST /session` for a flow: the verifier and the claim the browser was handed. */

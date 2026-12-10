@@ -254,7 +254,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         sourceId: revealed ?? source,
         ...(revealed && source ? { about: [revealed, source] } : {}),
         timing: "Action",
-        note: hide ? `Hide ${hide.x}: willpower ${hide.willpower} against threat ${hide.threat}.` : (fortitude ?? escape ?? burgle ?? "Actions may be used before this resolves."),
+        note: hide ? `Hide ${hide.x}: willpower ${hide.willpower} against threat ${hide.threat}.` : (fortitude ?? escape ?? burgle ?? "You can use Actions before this resolves."),
         hide,
         options: triggerOptions(game, ctx, legal, names),
         pass: "Continue",

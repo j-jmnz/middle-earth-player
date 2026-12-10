@@ -122,7 +122,7 @@ export async function pictures(run: Run, dir: string | null): Promise<string> {
   await open(page, base, BRIEFING, "briefing");
   await page.waitForSelector('[data-testid="briefing-offline-line"]', { timeout: 20_000 });
   const line = await text(page, "briefing-offline-line");
-  assert(/^You are offline\. \d+ cards? will be drawn as text\.$/.test(line), `the offline line says "${line}"`);
+  assert(/^You're offline\. \d+ cards? will show as text\.$/.test(line), `the offline line says "${line}"`);
   assert((await scanSources(page, "briefing-scenario-cards")).length === 0, "a picture is drawn offline that is not on the device");
   assert((await text(page, "briefing-campaign-card")).length > 0, "the campaign card's row is empty");
   await goOnline(run, "briefing");

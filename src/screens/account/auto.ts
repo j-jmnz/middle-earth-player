@@ -6,15 +6,16 @@ import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
 import { readOnline } from "./api";
 import { readDeviceChange } from "./device-change";
+import { busy, exclusively } from "./restore-lock";
 import type { AccountIo } from "./io";
 import { compareLatest } from "./latest";
-import { upload } from "./sync-run";
+import { uploadAlone } from "./sync-run";
 
 /** The shortest time between two automatic uploads. The server allows a few dozen an hour (accounts/limits.ts, RATES); this keeps far under it. */
 export const AUTO_INTERVAL_MS = 30 * 60 * 1000;
 
 /** What a run did, for the tests; the app reads none of it. */
-export type AutoOutcome = "off" | "signed-out" | "recent" | "idle" | "uploaded" | "conflict" | "failed";
+export type AutoOutcome = "off" | "signed-out" | "recent" | "idle" | "busy" | "uploaded" | "conflict" | "failed";
 
 async function run(user: ExpoSQLiteDatabase, io: AccountIo): Promise<AutoOutcome> {
   const stored = await io.tokens.read();
@@ -26,15 +27,18 @@ async function run(user: ExpoSQLiteDatabase, io: AccountIo): Promise<AutoOutcome
   const online = await readOnline(io);
   if (!online.ok) return "failed";
   const latest = compareLatest({ deviceChangedAt: change.changedAt, syncedRevision: stored.revision, syncedMarker: stored.marker, marker: change.marker, hasSaves: change.hasSaves, online: online.value.save });
-  if (latest.state !== "device") return "idle";
-  const result = await upload(user, io);
+  if (latest.state !== "device" || !change.hasSaves) return "idle";
+  const result = await uploadAlone(user, io);
   return result.kind === "done" ? "uploaded" : result.kind === "conflict" ? "conflict" : "failed";
 }
 
 /** One automatic upload, if it is due. Never throws and never asks the player anything. */
 export async function autoUpload(user: ExpoSQLiteDatabase, io: AccountIo): Promise<AutoOutcome> {
   try {
-    return await run(user, io);
+    // A restore replaces the tables one after the other: the upload waits for the next run rather than send half a database.
+    if (busy()) return "busy";
+    // The run holds the connection while it reads the whole file, so a restore that starts meanwhile waits for it.
+    return await exclusively(() => run(user, io));
   } catch {
     return "failed";
   }

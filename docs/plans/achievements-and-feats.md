@@ -4,7 +4,7 @@ The app records achievements and feats; the rules are in `docs/brief.md` (Feats)
 
 ## 7. The account's copy
 
-Not built, and built only after the online save is live (`docs/phases/STATUS.md`, Standing decisions).
+Not built. The online save is live, so this is the next section.
 
 - **Server**: a `feats` table beside `saves` in `accounts/`, with one request to send the device's rows and get the account's. The server keeps the union and the earlier date; it never deletes a row but with the account.
 - **Client**: the automatic upload and the Saves page's controls send and take the rows with the save, inside the files that `scripts/checks/account-contained.test.ts` allows. The Feats screen reads the device's rows and never names an account.

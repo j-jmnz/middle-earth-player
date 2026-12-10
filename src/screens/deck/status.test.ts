@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { DeckSaveCard } from "../../catalog/deck-save";
-import { deckNote, fanMadeLine, copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
+import { deckNote, fanMadeLine, copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSizeLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
 
 function fact(name: string, typeCode: string, deckLimit: number | null = 3): DeckSaveCard {
   return { name, typeCode, sphereCode: "lore", deckLimit, deckLegal: true, traits: null };
@@ -31,6 +31,9 @@ describe("deckReadiness", () => {
     expect(deckReadiness({ name: "x", heroes: ["h1"], cards: allies.slice(0, 15) }, facts)).toEqual({ ready: false, text: "Needs 5 more cards" });
     expect(deckReadiness({ name: "x", heroes: ["h1"], cards: [...allies.slice(0, 16), { code: "a16", count: 1 }] }, facts)).toEqual({ ready: false, text: "Needs 1 more card" });
     expect(deckReadiness({ name: "x", heroes: [], cards: allies }, facts)).toEqual({ ready: false, text: "Needs a hero" });
+    // With a lower minimum (minimum.ts) the same 45 cards are ready, and 27 need three more.
+    expect(deckReadiness({ name: "x", heroes: ["h1"], cards: allies.slice(0, 15) }, facts, true, 30)).toEqual({ ready: true, text: "" });
+    expect(deckReadiness({ name: "x", heroes: ["h1"], cards: allies.slice(0, 9) }, facts, true, 30)).toEqual({ ready: false, text: "Needs 3 more cards" });
   });
 
   it("leaves Encounter cards out of the count it says is missing (hrd.encounter-keyword)", () => {
@@ -85,6 +88,17 @@ describe("deck lines", () => {
   it("shows the card count on a cover or row only while the deck is short", () => {
     expect(deckShortLine({ cards: [{ code: "a0", count: 48 }] }, facts)).toBe("48 of 50 cards");
     expect(deckShortLine({ cards: allies }, facts)).toBeNull();
+    // Under 50 and not short of its own minimum: the count with why the deck is ready.
+    expect(deckSizeLine({ cards: [{ code: "a0", count: 42 }] }, facts, 30)).toBe("42 cards · Casual size");
+    expect(deckShortLine({ cards: [{ code: "a0", count: 42 }] }, facts, 30)).toBeNull();
+    expect(deckSizeLine({ cards: [{ code: "a0", count: 29 }] }, facts, 30)).toBe("29 of 30 cards");
+    expect(deckSizeLine({ cards: [{ code: "a0", count: 47 }] }, facts, 0)).toBe("47 cards · As printed");
+    expect(deckSizeLine({ cards: allies }, facts, 30)).toBeNull();
+    // A contract's size is the deck's minimum (minimum.ts): 45 of an exact 50 is short, never a casual deck.
+    expect(deckSizeLine({ cards: [{ code: "a0", count: 45 }] }, facts, 50)).toBe("45 of 50 cards");
+    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 3 }] }, facts, 30)).toBe("1 hero · 3 of 30 cards");
+    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 47 }] }, facts, 0)).toBe("1 hero · 47 cards, As printed");
+    expect(deckCountLine({ heroes: ["h1"], cards: [{ code: "a0", count: 42 }] }, facts, 30)).toBe("1 hero · 42 cards, Casual size");
   });
 
   // Bond of Friendship (22147) is a contract: it is no deck card, so 49 cards and the contract are 49 of 50, not 50 (#349).

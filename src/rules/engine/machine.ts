@@ -170,7 +170,7 @@ export function applyIntent(
       if (askingToLook(state)) return chooseLookDone(state, ctx);
       return askingToShift(state) ? chooseShift(state, intent.optionId, ctx) : applyChoice(state, intent.optionId);
     case "ChooseResolution":
-      return applyResolution(state, intent.optionId);
+      return applyResolution(state, intent.optionId, ctx);
     case "Travel":
       return travelIntent(state, intent.locationId, ctx, steps);
     case "DeclineTravel":

@@ -44,6 +44,20 @@ async function signedIn(client: string): Promise<TestIo> {
 const saveIds = (client: ReturnType<typeof openMemory>): string[] => (client.raw.prepare("SELECT id FROM saves ORDER BY id").all() as { id: string }[]).map((row) => row.id);
 
 describe("upload", () => {
+  it("does not send an empty device's database, with or without an answer, and the online save stays", async () => {
+    const a = await device(1, 1000);
+    const io = await signedIn("web");
+    expect((await upload(a.db, io)).kind).toBe("done");
+    const empty = drizzleOf(openMemory());
+    await migrate(empty as never, migrations as never);
+    const emptyDb = empty as never as Parameters<typeof upload>[0];
+    const stored = await io.tokens.read();
+    expect(await upload(emptyDb, io)).toMatchObject({ kind: "failed", say: { failed: true } });
+    expect(await upload(emptyDb, io, { asked: true, seen: stored.revision })).toMatchObject({ kind: "failed" });
+    expect((await io.tokens.read()).revision).toBe(stored.revision);
+    expect((await send(server.kit.env, "GET", "/save", { token: stored.token ?? "" })).at("save.revision")).toBe(stored.revision);
+  });
+
   it("stores the revision, the change marker and the time, and sends the change time, the client and the version", async () => {
     const a = await device(1, 1000);
     const io = await signedIn("web");
@@ -159,7 +173,7 @@ describe("get", () => {
     const first = await signedIn("web");
     const second = await signedIn("desktop");
     await upload(a.db, first);
-    const got = await get(b.db, second, ASKED);
+    const got = await get(b.db, second, { asked: true, seen: (await first.tokens.read()).revision });
     expect(got).toEqual({ kind: "done", say: { text: "Restored from the online save. The app is starting again.", failed: false } });
     expect(second.reloads).toBe(1);
     expect(saveIds(b.client)).toEqual([a.saveId]);
@@ -190,12 +204,31 @@ describe("get", () => {
     const b = await device(2, 2000);
     const io = await signedIn("desktop");
     const answer = (bytes: Uint8Array) => serverIo(server, { tokens: io.tokens, fetch: async () => new Response(bytes as BodyInit, { status: 200, headers: { "x-revision": "r9", "x-changed-at": "10" } }) });
-    const photo = await get(b.db, answer(new TextEncoder().encode("a holiday photo")), ASKED);
+    const seen: Answered = { asked: true, seen: "r9" };
+    const photo = await get(b.db, answer(new TextEncoder().encode("a holiday photo")), seen);
     expect(photo).toEqual({ kind: "failed", say: { text: "That file is not a Middle-earth Player backup.", failed: true } });
-    const broken = await get(b.db, answer(new TextEncoder().encode("SQLite format 3\u0000 and then nothing a database holds")), ASKED);
+    const broken = await get(b.db, answer(new TextEncoder().encode("SQLite format 3\u0000 and then nothing a database holds")), seen);
     expect(broken.kind).toBe("failed");
     expect(saveIds(b.client)).toEqual([b.saveId]);
     expect((await io.tokens.read()).revision).toBeNull();
+  });
+
+  it("restores nothing when another device uploaded after the question was shown", async () => {
+    const a = await device(1, 1000);
+    const b = await device(1, 2000);
+    const first = await signedIn("web");
+    const third = await signedIn("phone");
+    const second = await signedIn("desktop");
+    const shown = await upload(a.db, first);
+    const seen = shown.kind === "done" ? shown.online.revision : "";
+    // The player sees `seen` on the question; another device uploads before Replace is tapped.
+    writeActive(a.db, { id: a.saveId, active: null }, 5000);
+    expect((await upload(a.db, third, { asked: true, seen })).kind).toBe("done");
+    const got = await get(b.db, second, { asked: true, seen });
+    expect(got).toMatchObject({ kind: "failed", say: { failed: true, text: expect.stringContaining("changed again") } });
+    expect(second.reloads).toBe(0);
+    expect(saveIds(b.client)).toEqual([b.saveId]);
+    expect((await second.tokens.read()).revision).toBeNull();
   });
 
   it("says there is no online save when the server has none", async () => {

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { TextButton } from "../../ui/buttons.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { REVEAL_REDUCED_LINE, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_PROGRESS_OFF_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, type AlwaysRow } from "./settings-words.ts";
+import { REVEAL_REDUCED_LINE, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_PROGRESS_OFF_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, MUSIC_OFF_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, type AlwaysRow } from "./settings-words.ts";
 import { SETTING_TITLES, type SettingId } from "./settings-catalog.ts";
 import { platformLine, TABLE_LIST_DETAIL } from "./settings-platform.ts";
 import { CHECK_LINE } from "../../ui/update/offer.ts";
@@ -26,10 +26,14 @@ export function SettingChoice({ title, detail, children, testID, dim = false }: 
   const s = useUiScale();
   // `dim`: the setting has no effect now (as a switch's, setting-switch.tsx); it still saves.
   return (
-    <View testID={testID} className="min-h-touch" style={{ paddingVertical: 6 * s, gap: 6 * s, opacity: dim ? 0.75 : 1 }}>
+    <View testID={testID} className="min-h-touch" style={{ paddingVertical: 10 * s, gap: 8 * s, opacity: dim ? 0.75 : 1 }}>
       <View>
         <Text className="text-body font-semibold text-bone">{title}</Text>
-        {detail ? <Text className="text-label text-muted">{detail}</Text> : null}
+        {detail ? (
+          <Text className="text-label text-muted" style={{ marginTop: 2 * s }}>
+            {detail}
+          </Text>
+        ) : null}
       </View>
       {children}
     </View>
@@ -122,6 +126,11 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       return <SettingSwitch roomy label={title} detail={line(platformLine(MUSIC_LINE))} hint={platformLine(MUSIC_LINE)} value={settings.music} onChange={(music) => onChange({ music })} testID={tid("music")} />;
     case "musicVolume":
       return <VolumeSlider label={title} value={settings.musicVolume} dim={!settings.music} onChange={(musicVolume) => onChange({ musicVolume })} testID={tid("music-volume")} />;
+    case "menuShuffle": {
+      // With Music off the row is dimmed and says why, as the reveal rows do under Reduce motion.
+      const shuffleLine = settings.music ? MENU_SHUFFLE_LINE : MUSIC_OFF_LINE;
+      return <SettingSwitch roomy label={title} detail={line(shuffleLine)} hint={shuffleLine} dim={!settings.music} value={settings.menuShuffle} onChange={(menuShuffle) => onChange({ menuShuffle })} testID={tid("menu-shuffle")} />;
+    }
     case "stopOtherAudio":
       return <SettingSwitch roomy label={title} detail={line(STOP_OTHER_AUDIO_LINE)} hint={STOP_OTHER_AUDIO_LINE} value={settings.stopOtherAudio} onChange={(stopOtherAudio) => onChange({ stopOtherAudio })} testID={tid("stop-other-audio")} />;
     case "guide":
@@ -136,6 +145,8 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       return <SettingSwitch roomy label={title} detail={line(TIMING_TIPS_LINE)} hint={TIMING_TIPS_LINE} value={settings.timingTips} onChange={(timingTips) => onChange({ timingTips })} testID={tid("timing-tips")} />;
     case "awake":
       return <SettingSwitch roomy label={title} detail={line(platformLine(AWAKE_LINE))} hint={platformLine(AWAKE_LINE)} value={settings.keepAwake} onChange={(keepAwake) => onChange({ keepAwake })} testID={tid("awake")} />;
+    case "casualDecks":
+      return <SettingSwitch roomy label={title} detail={line(CASUAL_DECKS_LINE)} hint={CASUAL_DECKS_LINE} value={settings.casualDecks} onChange={(casualDecks) => onChange({ casualDecks })} testID={tid("casual-decks")} />;
     case "checkUpdates":
       return <SettingSwitch roomy label={title} detail={line(CHECK_LINE)} hint={CHECK_LINE} value={settings.checkUpdates} onChange={(checkUpdates) => onChange({ checkUpdates })} testID={tid("check-updates")} />;
     case "debugTools":

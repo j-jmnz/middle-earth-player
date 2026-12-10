@@ -86,7 +86,7 @@ export function PartyHeroes({
         ) : null}
       </View>
       {played.map((item) => (
-        <Label key={item.code} tone="muted" className="mt-2">{`${nameOf(item.code)} plays for ${nameOf(item.out)} in this campaign. The saved deck is not changed.`}</Label>
+        <Label key={item.code} tone="muted" className="mt-2">{`${nameOf(item.code)} plays for ${nameOf(item.out)} in this campaign. Your saved deck doesn't change.`}</Label>
       ))}
       {campaign?.canTrade ? (
         <View className="-mx-3 mt-1 items-start">

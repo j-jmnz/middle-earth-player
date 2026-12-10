@@ -1,5 +1,5 @@
-// The calls to the account server (docs/architecture.md, Accounts; accounts/ is the other half), each with a time limit, each returning a value or a refusal that words.ts turns into a
-// sentence. A call that needs the session sends the token as `Authorization: Bearer`; a 401 to one ends the session here (the token is cleared and the page says so), so no caller forgets to.
+// The calls to the account server (docs/architecture.md, Accounts; accounts/ is the other half), each with a time limit that covers the answer's body as well as its start, and a size limit on
+// that body, each returning a value or a refusal that words.ts turns into a sentence. A call that needs the session sends the token as `Authorization: Bearer`; a 401 to one ends the session here (the token is cleared and the page says so), so no caller forgets to.
 // Every answer is read through answers.ts and facts.ts.
 import { parseFileHeaders, parseGrant, parseJoined, parseLink, parseWho, type Grant } from "./answers";
 import { asRecord, parseSaveField, type SaveFacts } from "./facts";
@@ -28,36 +28,84 @@ export type Reason =
 export type Refusal = { reason: Reason; online?: SaveFacts | null; retryAfter?: number };
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; refusal: Refusal };
 
-/** A call that carries JSON, and the longest a call that carries a whole file may take. A request that has not answered by then is dropped. */
+/** A call that carries JSON, and the longest a call that carries a whole file may take. A request that has not answered, body included, by then is dropped. */
 export const JSON_TIMEOUT_MS = 15_000;
 export const FILE_TIMEOUT_MS = 120_000;
+
+/** The largest answer read: the server's answers in JSON are a few hundred bytes, and a file is at most the server's cap (accounts/limits.ts, MAX_SAVE_BYTES) of 32 MiB. A longer one is not read. */
+export const JSON_MAX_BYTES = 64 * 1024;
+export const FILE_MAX_BYTES = 33 * 1024 * 1024;
 
 const KNOWN: ReadonlySet<string> = new Set<Reason>(["unauthorized", "not_ready", "rate_limited", "too_large", "not_a_backup", "conflict", "not_found", "unavailable", "bad_request", "forbidden"]);
 
 const refused = (reason: Reason, more: Omit<Refusal, "reason"> = {}): { ok: false; refusal: Refusal } => ({ ok: false, refusal: { reason, ...more } });
 const done = <T>(value: T): { ok: true; value: T } => ({ ok: true, value });
 
-type Call = { method: string; route: string; token: string | null; json?: unknown; bytes?: Uint8Array; ms: number };
+type Call = { method: string; route: string; token: string | null; json?: unknown; bytes?: Uint8Array; ms: number; maxBytes: number };
 
-// The answer, or why there is none: a request that cannot be made or answered is `offline`, one that outlasts its limit `timeout`.
-async function send(io: AccountIo, call: Call): Promise<AccountResponse | "offline" | "timeout"> {
-  const controller = new AbortController();
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, call.ms);
+// The answer, or why there is none: a request that cannot be made or answered is `offline`, one that outlasts its limit `timeout`. The timer is the caller's and runs on until the body is read.
+async function send(io: AccountIo, call: Call, signal: AbortSignal): Promise<AccountResponse | "offline"> {
   try {
     const headers: Record<string, string> = {};
     if (call.token) headers["authorization"] = `Bearer ${call.token}`;
     if (call.json !== undefined) headers["content-type"] = "application/json";
     const body = call.json !== undefined ? JSON.stringify(call.json) : call.bytes;
-    return await io.fetch(`${ACCOUNT_HOST}${call.route}`, { method: call.method, headers, ...(body !== undefined ? { body } : {}), signal: controller.signal });
+    return await io.fetch(`${ACCOUNT_HOST}${call.route}`, { method: call.method, headers, ...(body !== undefined ? { body } : {}), signal });
   } catch {
-    return timedOut ? "timeout" : "offline";
-  } finally {
-    clearTimeout(timer);
+    return "offline";
   }
+}
+
+// Rejects when `signal` aborts, even if the platform's body read never ends.
+function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    if (signal.aborted) return reject(new Error("The answer took too long"));
+    signal.addEventListener("abort", () => reject(new Error("The answer took too long")), { once: true });
+    work.then(resolve, reject);
+  });
+}
+
+// A body read in pieces, stopped (and the rest cancelled) at the first piece that takes it past `maxBytes`, so a server that sends for ever holds no more than the limit in memory.
+async function readStream(body: NonNullable<AccountResponse["body"]>, maxBytes: number): Promise<ArrayBuffer> {
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done || !value) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      throw new Error("The answer is too long");
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return out.buffer;
+}
+
+/**
+ * The answer with its body read once, within the time limit and at most `maxBytes` (a longer `content-length` is refused before a byte is read, and a body that turns out longer is dropped as soon as it passes the limit when the platform gives a stream), so a
+ * broken server cannot hold a button or the device's memory.
+ */
+function bounded(response: AccountResponse, maxBytes: number, signal: AbortSignal): AccountResponse {
+  let body: Promise<ArrayBuffer> | null = null;
+  const bytes = (): Promise<ArrayBuffer> => {
+    body ??= (async () => {
+      const declared = Number(response.headers.get("content-length"));
+      if (Number.isFinite(declared) && declared > maxBytes) throw new Error("The answer is too long");
+      const buffer = await untilAborted(response.body ? readStream(response.body, maxBytes) : response.arrayBuffer(), signal);
+      if (buffer.byteLength > maxBytes) throw new Error("The answer is too long");
+      return buffer;
+    })();
+    return body;
+  };
+  return { status: response.status, headers: response.headers, arrayBuffer: bytes, json: async () => JSON.parse(new TextDecoder().decode(await bytes())) as unknown };
 }
 
 async function refusalOf(response: AccountResponse): Promise<Refusal> {
@@ -86,30 +134,47 @@ export async function endSession(io: AccountIo): Promise<void> {
   io.session.getState().set({ kind: "ended" });
 }
 
-// One call: the answer read by `read`, or the refusal. `signedIn` calls send the stored token; none stored is `unauthorized` with nothing sent.
-async function run<T>(io: AccountIo, call: Omit<Call, "token" | "ms"> & { signedIn: boolean; ms?: number; ok?: readonly number[] }, read: (response: AccountResponse) => Promise<T | null>): Promise<ApiResult<T>> {
-  const token = call.signedIn ? (await io.tokens.read()).token : null;
+type Options = Omit<Call, "token" | "ms" | "maxBytes"> & { signedIn: boolean; withToken?: boolean; ms?: number; ok?: readonly number[]; maxBytes?: number };
+
+// One call: the answer read by `read`, or the refusal. `signedIn` calls send the stored token; none stored is `unauthorized` with nothing sent. `withToken` sends the stored token when there
+// is one without needing it (a link grant is collected only by the session that asked for the link, accounts/routes-session.ts); a 401 to it ends nothing.
+async function run<T>(io: AccountIo, call: Options, read: (response: AccountResponse) => Promise<T | null>): Promise<ApiResult<T>> {
+  const token = call.signedIn || call.withToken === true ? (await io.tokens.read()).token : null;
   if (call.signedIn && !token) return refused("unauthorized");
-  const response = await send(io, { ...call, token, ms: call.ms ?? JSON_TIMEOUT_MS });
-  if (response === "offline" || response === "timeout") return refused(response);
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, call.ms ?? JSON_TIMEOUT_MS);
+  try {
+    return await answered(io, call, token, controller.signal, read);
+  } catch {
+    return refused(timedOut ? "timeout" : "bad_answer");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function answered<T>(io: AccountIo, call: Options, token: string | null, signal: AbortSignal, read: (response: AccountResponse) => Promise<T | null>): Promise<ApiResult<T>> {
+  const maxBytes = call.maxBytes ?? JSON_MAX_BYTES;
+  const raw = await send(io, { ...call, token, ms: call.ms ?? JSON_TIMEOUT_MS, maxBytes }, signal);
+  if (raw === "offline") return refused(signal.aborted ? "timeout" : "offline");
+  const response = bounded(raw, maxBytes, signal);
   if (response.status === 401 && call.signedIn) {
     await endSession(io);
     return refused("unauthorized");
   }
   if (!(call.ok ?? [200]).includes(response.status)) return { ok: false, refusal: await refusalOf(response) };
-  try {
-    const value = await read(response);
-    return value === null ? refused("bad_answer") : done(value);
-  } catch {
-    return refused("bad_answer");
-  }
+  const value = await read(response);
+  return value === null ? refused("bad_answer") : done(value);
 }
 
 const readJson = <T>(parse: (body: unknown) => T | null) => async (response: AccountResponse): Promise<T | null> => parse(await response.json());
 const nothing = async (): Promise<true> => true;
 
 /** `POST /session`: the result of a sign-in, from the verifier and the claim the browser was handed. `not_ready` is a wrong or missing claim, or a sign-in that has not finished. */
-export const collectGrant = (io: AccountIo, verifier: string, claim: string): Promise<ApiResult<Grant>> => run(io, { method: "POST", route: "/session", signedIn: false, json: { verifier, claim } }, readJson(parseGrant));
+export const collectGrant = (io: AccountIo, verifier: string, claim: string): Promise<ApiResult<Grant>> => run(io, { method: "POST", route: "/session", signedIn: false, withToken: true, json: { verifier, claim } }, readJson(parseGrant));
 
 /** `GET /session`: the providers of the signed-in account and when the session ends. */
 export const whoAmI = (io: AccountIo) => run(io, { method: "GET", route: "/session", signedIn: true }, readJson(parseWho));
@@ -144,7 +209,7 @@ export type Downloaded = { bytes: Uint8Array; revision: string; changedAt: numbe
 
 /** `GET /save/file` (the online save) or `GET /save/previous` (the safety copy): the file and the revision and time its headers carry. */
 export const downloadOnline = (io: AccountIo, which: "file" | "previous" = "file"): Promise<ApiResult<Downloaded>> =>
-  run(io, { method: "GET", route: `/save/${which}`, signedIn: true, ms: FILE_TIMEOUT_MS }, async (response) => {
+  run(io, { method: "GET", route: `/save/${which}`, signedIn: true, ms: FILE_TIMEOUT_MS, maxBytes: FILE_MAX_BYTES }, async (response) => {
     const head = parseFileHeaders(response.headers);
     return head ? { bytes: new Uint8Array(await response.arrayBuffer()), ...head } : null;
   });

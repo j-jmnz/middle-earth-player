@@ -9,7 +9,7 @@ import { drizzleOf, openMemory } from "../../../test/harness/sqlite-async";
 import { createSave, writeActive } from "../data/campaign-store";
 import { AUTO_INTERVAL_MS, autoUpload } from "./auto";
 import { finishSignIn, signIn } from "./sign-in-run";
-import { upload } from "./sync-run";
+import { upload, uploadAlone } from "./sync-run";
 import { browser, serverIo, startServer, stopServer, type Server } from "./test-server";
 import type { TestIo } from "./test-io";
 
@@ -71,6 +71,16 @@ describe("when it does nothing", () => {
     await made.io.tokens.merge({ auto: true, expiresAt: made.io.now() - 1 });
     expect(await autoUpload(made.a.db, made.io)).toBe("signed-out");
     expect([...off.calls, ...made.calls]).toEqual([]);
+  });
+
+  it("never sends an empty database over an online save, though its stored revision still matches", async () => {
+    // A reinstalled phone keeps its secure storage: the record says the online revision is synced, the new database is empty.
+    const { io, calls } = await changed();
+    await io.tokens.merge({ auto: true, marker: "from-the-old-install", uploadedAt: null });
+    const empty = drizzleOf(openMemory());
+    await migrate(empty as never, migrations as never);
+    expect(await autoUpload(empty as never as Db, io)).toBe("idle");
+    expect(calls).toEqual(["GET /save"]);
   });
 
   it("waits out the interval after an upload, and then uploads", async () => {
@@ -169,7 +179,7 @@ describe("when it fails", () => {
     io.fetch = async (url, init) => {
       if (init.method === "PUT") {
         puts.push(url);
-        await upload(other.db, second.io, { asked: true, seen: (await io.tokens.read()).revision });
+        await uploadAlone(other.db, second.io, { asked: true, seen: (await io.tokens.read()).revision });
       }
       return real(url, init);
     };

@@ -15,11 +15,16 @@ export interface Call {
 
 export type SignedIn = Call & { session: SessionRow };
 
-/** The live session of the request, or the 401 to answer. */
-export async function authenticate(call: Call): Promise<SessionRow | Response> {
+/** The live session of the request's bearer token, or null when there is none. */
+export async function sessionIfAny(call: Call): Promise<SessionRow | null> {
   const header = call.request.headers.get("authorization") ?? "";
   const token = /^Bearer (\S+)$/.exec(header)?.[1];
-  const session = token ? await sessionOf(call.env.DB, token, call.now) : null;
+  return token ? sessionOf(call.env.DB, token, call.now) : null;
+}
+
+/** The live session of the request, or the 401 to answer. */
+export async function authenticate(call: Call): Promise<SessionRow | Response> {
+  const session = await sessionIfAny(call);
   return session ?? fail(401, "unauthorized", "Sign in again: the session is missing, ended or expired");
 }
 

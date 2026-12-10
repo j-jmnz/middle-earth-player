@@ -89,11 +89,11 @@ export default function CampaignSetup() {
       {continues.length > 0 ? (
         <View className="gap-2" testID="continue-saga">
           <Section title="Continue the saga" className="mt-4" />
-          <Text className="text-label text-muted">{id === RETURN_OF_THE_KING_CAMPAIGN ? "The heroes, fallen heroes, threat penalties (each player's own included), pool, captives, notes and the enemies under The Black Gate of a finished campaign carry on. The finished campaign is not changed." : "The heroes, fallen heroes, threat penalty, pool, captives and notes of a finished campaign carry on. The finished campaign is not changed."}</Text>
+          <Text className="text-label text-muted">{id === RETURN_OF_THE_KING_CAMPAIGN ? "Heroes, fallen heroes, threat penalties (yours and each player's), the pool, captives, notes and the enemies under The Black Gate carry over from the finished campaign. That campaign stays as it is." : "A finished campaign's heroes, fallen heroes, threat penalty, pool, captives and notes carry over. The finished campaign stays as it is."}</Text>
           <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={`Continue the saga in ${name}`}>
             <RadioTile selected={continuing == null} testID="continue-none" label={`Start a new saga, ${name}`} onPress={() => setContinuing(null)} className="min-h-touch justify-center rounded-item px-4 py-2">
               <Text className={continuing == null ? "text-body font-semibold text-bone" : "text-body text-muted"}>Start a new saga</Text>
-              <Text className="text-label text-muted">An empty log: no heroes and no captives carried.</Text>
+              <Text className="text-label text-muted">A fresh log with no heroes or captives carried over.</Text>
             </RadioTile>
             {continues.map((choice) => {
               const selected = continuing === choice.saveId;

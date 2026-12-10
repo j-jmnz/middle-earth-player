@@ -29,6 +29,14 @@ describe("the device's change signal", () => {
     expect(readDeviceChange(db).marker).toBe(first.marker);
   });
 
+  it("counts a deck as something a player made, and a setting alone as nothing", async () => {
+    const db = await open();
+    putSetting(db, "sound", { on: true });
+    expect(readDeviceChange(db).hasSaves).toBe(false);
+    db.insert(decks).values({ id: "d1", name: "A", heroes: [], cards: [], updatedAt: 4000 }).run();
+    expect(readDeviceChange(db)).toMatchObject({ hasSaves: true, changedAt: 4000 });
+  });
+
   it("takes the time of the last save write, and moves the marker with it", async () => {
     const db = await open();
     const save = createSave(db, "fellowship-of-the-ring", 1, { now: 1000 });

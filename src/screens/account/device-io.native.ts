@@ -11,13 +11,14 @@ import { openInSystemBrowser } from "./open";
 import { securePending } from "./pending";
 import { platformFetch } from "./real-io";
 import { sessionStore } from "./session";
+import { SECURE_OPTIONS } from "./secure-options";
 import { deviceTokenStore } from "./token-store";
 
 export function makeDeviceIo(): AccountIo {
   return {
     fetch: platformFetch,
     tokens: deviceTokenStore,
-    pending: securePending({ read: (key) => SecureStore.getItemAsync(key), write: (key, value) => SecureStore.setItemAsync(key, value), remove: (key) => SecureStore.deleteItemAsync(key) }),
+    pending: securePending({ read: (key) => SecureStore.getItemAsync(key, SECURE_OPTIONS), write: (key, value) => SecureStore.setItemAsync(key, value, SECURE_OPTIONS), remove: (key) => SecureStore.deleteItemAsync(key, SECURE_OPTIONS) }),
     session: sessionStore,
     open: openInSystemBrowser((url) => Linking.openURL(url)),
     returnKind: "app",

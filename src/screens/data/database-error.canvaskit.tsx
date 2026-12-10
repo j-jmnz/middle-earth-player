@@ -22,7 +22,7 @@ export function DatabaseError({ message }: { message: string }) {
         <ScreenTitle>Your saves</ScreenTitle>
       </View>
       <BodyText testID="database-error" tone="danger" className="mt-6">
-        Your saves could not be read just now.
+        {"Your saves couldn't be read just now."}
       </BodyText>
       <BodyText tone="muted" className="mt-2">
         Nothing was changed. Try again in a moment.

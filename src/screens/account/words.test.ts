@@ -14,13 +14,20 @@ import {
   deviceLine,
   joinAsk,
   joinSide,
+  joinTile,
+  keepSave,
   onlineLine,
   otherProviderLine,
   readFailed,
   withLatest,
   refusalText,
   signInLabel,
-  signedInLine,
+  signOutDetail,
+  SIGNED_OUT_LINE,
+  PRIVACY_LINE,
+  accountNote,
+  deviceSide,
+  onlineSide,
   stateWords,
   uploadedLine,
   whenText,
@@ -36,9 +43,9 @@ afterEach(() => vi.useRealTimers());
 describe("the automatic upload's words", () => {
   it("say what it does on each platform, in the place's name, and what it never does", () => {
     const phone = autoHelp("this device", false);
-    expect(phone).toBe("Uploads this device's saves when you leave the app, if the online save did not change since. It never changes the saves on this device.");
-    expect(autoHelp("this computer", false)).toBe("Uploads this computer's saves when you leave the app, if the online save did not change since. It never changes the saves on this computer.");
-    expect(autoHelp("this device", true)).toBe("Uploads this device's saves when the app or this page opens, if the online save did not change since. It never changes the saves on this device.");
+    expect(phone).toBe("When you leave the app. It never changes the saves on this device.");
+    expect(autoHelp("this computer", false)).toBe("When you leave the app. It never changes the saves on this computer.");
+    expect(autoHelp("this device", true)).toBe("When the app or this page opens. It never changes the saves on this device.");
   });
 
   it("show the time of the last upload", () => {
@@ -83,7 +90,10 @@ describe("the five states", () => {
 
   it("does not say twice that nothing is online: the Online line says it and the state line gives the next step", () => {
     expect(words({ state: "none-online", hasSaves: true })).toMatchObject({ line: "Upload to put a copy of your saves online.", button: { label: "Upload this device's saves", ask: null } });
-    expect(words({ state: "none-online", hasSaves: false })).toMatchObject({ line: "There are no saves on this device to upload.", button: null });
+    expect(words({ state: "none-online", hasSaves: false })).toMatchObject({ line: "There are no saves on this device to upload. Play a game first.", button: null });
+    // An empty device meeting an online save says so, not that the online save changed since the last sync.
+    expect(words({ state: "online", empty: true })).toMatchObject({ line: "There are no saves on this device. Get the online save to play it here.", button: { label: "Get the online save" } });
+    expect(stateWords({ state: "online", empty: true }, [], "this computer").line).toBe("There are no saves on this computer. Get the online save to play it here.");
     expect(words({ state: "none-online", hasSaves: true }).line).not.toMatch(/nothing|online yet/i);
     expect(onlineLine(null, NOON)).toBe("Online: nothing yet");
   });
@@ -103,10 +113,10 @@ describe("the five states", () => {
   });
 
   it("asks which side is replaced and says so when that side changed later", () => {
-    expect(choiceAsk("device", "online", PLACE)).toBe("This replaces the online save, which changed later, with the saves on this device.");
+    expect(choiceAsk("device", "online", PLACE)).toBe("This replaces the online save with the saves on this device. The online save changed later.");
     expect(choiceAsk("device", "device", PLACE)).toBe("This replaces the online save with the saves on this device.");
-    expect(choiceAsk("online", "device", PLACE)).toBe("This replaces everything on this device, which changed later, settings included, with the online save: every campaign, game, deck and run.");
-    expect(choiceAsk("online", "online", "this computer")).toBe("This replaces everything on this computer, settings included, with the online save: every campaign, game, deck and run.");
+    expect(choiceAsk("online", "device", PLACE)).toBe("This replaces everything on this device, settings included, with the online save. This device changed later.");
+    expect(choiceAsk("online", "online", "this computer")).toBe("This replaces everything on this computer, settings included, with the online save.");
   });
 
   it("names the other provider's button in the nothing-online state while the account has one provider only", () => {
@@ -146,7 +156,44 @@ describe("two accounts that met", () => {
 describe("the labels", () => {
   it("name the provider and the account", () => {
     expect([signInLabel("google"), signInLabel("discord"), addLabel("discord"), addLabel("google")]).toEqual(["Sign in with Google", "Sign in with Discord", "Add Discord", "Add Google"]);
-    expect(signedInLine("google", "frodo@shire.example")).toBe("Signed in with Google as frodo@shire.example");
+    expect(accountNote("google", "frodo@shire.example")).toBe("Google \u00B7 frodo@shire.example");
+    expect(signOutDetail("this phone")).toBe("Your saves stay on this phone");
+  });
+
+  it("keep what signing in does apart from what the server keeps, so the panel shows the second as a muted line", () => {
+    expect(SIGNED_OUT_LINE).toBe("Sign in to keep one copy of your saves online and move them to another device.");
+    expect(PRIVACY_LINE).toBe("The server keeps that copy and the id that Google or Discord gives it. It keeps no email, no name and no picture.");
+  });
+});
+
+describe("a side tile", () => {
+  const year = (at: number) => new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(at));
+  const clock = (at: number) => new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(at));
+  const solid = (text: string) => text.replace(/\s/g, "\u00a0");
+  // The same time as the device's tile gives it on a day that is not today, its spaces not breaking.
+  const later = (at: number) => `${solid(year(at))}, ${solid(clock(at))}`;
+
+  it("names the place and shows the time alone in large type today, with Today under it", () => {
+    expect(deviceSide(EARLIER, NOON, "this computer")).toEqual({ name: "This computer", time: solid(clock(EARLIER)), source: "Today" });
+    expect(deviceSide(null, NOON, "this device")).toEqual({ name: "This device", time: "No changes yet", source: null });
+  });
+
+  it("puts the day in the large line when the time is not today, so the older side never looks newer", () => {
+    expect(deviceSide(YESTERDAY, NOON, "this device")).toEqual({ name: "This device", time: later(YESTERDAY), source: null });
+    expect(onlineSide(online(YESTERDAY, "phone"), NOON)).toEqual({ name: "Online", time: later(YESTERDAY), source: "From the phone app" });
+    const lastYear = new Date(2025, 10, 9, 19, 43, 0).getTime();
+    expect(deviceSide(lastYear, NOON, "this device").time).toContain("2025");
+  });
+
+  it("says where the online save came from, and nothing yet when there is none", () => {
+    expect(onlineSide(online(EARLIER, "web"), NOON)).toEqual({ name: "Online", time: solid(clock(EARLIER)), source: "From the web app" });
+    expect(onlineSide(null, NOON)).toEqual({ name: "Online", time: "Nothing yet", source: null });
+  });
+
+  it("names a join's side by its accounts and gives its button the provider's name", () => {
+    expect(joinTile(["google"], online(EARLIER, "desktop"), NOON)).toEqual({ name: "Your Google account", time: solid(clock(EARLIER)), source: "From the desktop app" });
+    expect(joinTile(["discord"], null, NOON)).toEqual({ name: "Your Discord account", time: "Nothing yet", source: null });
+    expect([keepSave(["discord"]), keepSave(["google"])]).toEqual(["Keep the Discord save", "Keep the Google save"]);
   });
 });
 

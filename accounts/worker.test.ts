@@ -90,10 +90,10 @@ describe("the scheduled run", () => {
   it("deletes expired sign-ins, grants and counts", async () => {
     const worker = (await import("./worker.ts")).default;
     await signIn(kit.env, "google", "g-1");
-    kit.db.sqlite.exec("INSERT INTO states VALUES ('s', 'google', 'c', 'web', NULL, 1)");
+    kit.db.sqlite.exec("INSERT INTO spent_states VALUES ('s', 1)");
     kit.db.sqlite.exec("INSERT INTO rates VALUES ('a:upload', 1, 2, 5)");
     await worker.scheduled(null, kit.env, { waitUntil: (promise) => void promise });
-    expect(kit.db.rows("SELECT * FROM states")).toHaveLength(0);
+    expect(kit.db.rows<{ state_hash: string }>("SELECT * FROM spent_states").map((row) => row.state_hash)).not.toContain("s");
     expect(kit.db.rows("SELECT * FROM rates")).toHaveLength(0);
     expect(kit.db.rows("SELECT * FROM sessions")).toHaveLength(1);
   });

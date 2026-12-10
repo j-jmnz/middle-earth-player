@@ -2,7 +2,7 @@ name: release
 
 # Cuts a release: the next version from the commits since the last tag, the same checks as test.yml, a signed Android APK,
 # an iOS IPA that players sign with SideStore or AltStore and the desktop installers for Windows, macOS and Linux, then the tag
-# and a GitHub release with generated notes and the SideStore/AltStore source; and, when the Apple signing is set up, the iOS build on TestFlight as an optional extra.
+# and a GitHub release with generated notes and the SideStore/AltStore source.
 # The web app is built and checked beside them, and, when the Cloudflare secrets are set, deployed to the test site by a dry run and to the public site after a release is made.
 # docs/agents/release-standards.md sets the rules; docs/releasing.md says how to start it and what each job does. Start it
 # from the Actions tab, with `gh workflow run release.yml --ref main -f bump=auto -f dry_run=false`, or with the GitHub
@@ -17,7 +17,7 @@ on:
         options: [auto, patch, minor, major]
         default: auto
       dry_run:
-        description: "Build and check only: the builds are workflow artifacts, no tag, release or TestFlight upload is made"
+        description: "Build and check only: the builds are workflow artifacts, no tag or release is made"
         type: boolean
         default: true
       add_desktop_from_run:
@@ -47,9 +47,9 @@ jobs:
       tag: ${{ steps.plan.outputs.tag }}
       version: ${{ steps.plan.outputs.version }}
       android_signed: ${{ steps.signing.outputs.android }}
-      ios_signed: ${{ steps.signing.outputs.ios }}
       desktop_signed: ${{ steps.signing.outputs.desktop }}
       webapp_cloudflare: ${{ steps.signing.outputs.webapp }}
+      accounts_live: ${{ steps.live.outputs.live }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,38 +58,34 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+      # The app's switch for the account server (src/screens/account/host.ts): when it is on, this release must ship with a working server (docs/releasing.md, Account server).
+      - name: Read the account server switch
+        id: live
+        run: |
+          live=false
+          if grep -qx 'export const ACCOUNT_SERVER_LIVE = true;' src/screens/account/host.ts; then live=true; fi
+          echo "live=$live" >> "$GITHUB_OUTPUT"
       - name: Plan the version and notes
         id: plan
         env:
           BUMP: ${{ inputs.bump }}
           DRY_RUN: ${{ inputs.dry_run }}
-          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
         run: pnpm --silent release plan --bump "$BUMP" --github-output $([ "$DRY_RUN" = "true" ] && echo --dry-run)
-      # A release needs the Android key; the Apple signing is optional and turns on TestFlight (docs/releasing.md, Signing).
+      # A release needs the Android key (docs/releasing.md, Signing).
       - name: Signing
         id: signing
         env:
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           WINDOWS_CERT: ${{ secrets.WINDOWS_CERT_BASE64 }}
           WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
           CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          android=false; ios=false; desktop=false; webapp=false
+          android=false; desktop=false; webapp=false
           if [ -n "$ANDROID_KEYSTORE" ]; then android=true
           elif [ "$DRY_RUN" = "true" ]; then echo "::warning::No ANDROID_* secrets: the dry-run APK is signed with the debug key."
           else echo "::error::A release needs the ANDROID_* secrets (docs/releasing.md, Android key)."; exit 1; fi
-          apple=0
-          for value in "$ASC_KEY" "$ASC_KEY_ID" "$ASC_ISSUER_ID" "$TEAM_ID"; do
-            if [ -n "$value" ]; then apple=$((apple + 1)); fi
-          done
-          if [ "$apple" = 4 ]; then ios=true
-          elif [ "$apple" -gt 0 ]; then echo "::warning::The Apple signing is only partly set up, so TestFlight is skipped (docs/releasing.md, TestFlight (optional))."; fi
           # The desktop installers are unsigned unless the optional Windows certificate is set (docs/releasing.md, Desktop signing).
           if [ -n "$WINDOWS_CERT" ] && [ -n "$WINDOWS_CERT_PASSWORD" ]; then desktop=true
           elif [ -n "$WINDOWS_CERT$WINDOWS_CERT_PASSWORD" ]; then echo "::warning::The Windows certificate is only partly set up, so the Windows installer is unsigned (docs/releasing.md, Desktop signing)."; fi
@@ -98,7 +94,6 @@ jobs:
           elif [ -n "$CLOUDFLARE_TOKEN$CLOUDFLARE_ACCOUNT" ]; then echo "::warning::The Cloudflare settings are only partly set up, so the web app is built and checked but not deployed (docs/releasing.md, Web app)."
           elif [ "$DRY_RUN" != "true" ]; then echo "::warning::No Cloudflare settings: this release does not update the web app (docs/releasing.md, Web app)."; fi
           echo "android=$android" >> "$GITHUB_OUTPUT"
-          echo "ios=$ios" >> "$GITHUB_OUTPUT"
           echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
           echo "webapp=$webapp" >> "$GITHUB_OUTPUT"
 
@@ -123,9 +118,9 @@ jobs:
       R2_BUCKET: ${{ vars.R2_BUCKET || secrets.R2_BUCKET }}
       # The pack lists a fan-made picture for download only when this is set and the production fan-made bucket holds its file (docs/development.md, Fan-made pictures in a build).
       PACK_FAN_MADE: "1"
-      # The pack reads the fan-made files from that bucket through Wrangler, so the builds list them before this release's web deploy makes the site serve them. Without the secrets it asks the site.
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # The pack lists for download each official picture the public site serves, and writes the scan map of the rest beside the pictures (docs/development.md, Official pictures in a build): the
+      # phone and desktop builds apply both with `pnpm assets thin` and bundle only the pictures the site lacks. When the site does not answer, every picture stays bundled.
+      PACK_DOWNLOADS: "1"
     # The cache keys this job used, which the cleanup job keeps.
     outputs:
       caches: ${{ steps.pack.outputs.caches }}
@@ -134,8 +129,13 @@ jobs:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The pack reads the fan-made files from that bucket through Wrangler, so the builds list them before this release's web deploy makes the site serve them. Without the secrets it asks the site.
+      # The token goes to the pack step alone: the install step and every other step of the job never hold it (docs/releasing.md, Web app).
       - id: pack
         uses: ./.github/actions/pack-assets
+        with:
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: assets
@@ -249,6 +249,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
+      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build).
+      - name: Leave the downloaded pictures out of the bundle
+        run: pnpm --silent assets thin
       - name: Build the release APK
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -320,17 +323,14 @@ jobs:
     # The Xcode 27 image: an app built with an SDK older than iOS 27.1 runs letterboxed on a folding iPhone's inner screen,
     # in a compatibility window that also ignores the table's landscape lock. macos-latest has only Xcode 26.
     runs-on: xcode-27
-    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 180
     permissions:
       contents: read
       actions: read
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
-      # app.config.js stamps the version, the build number and, for TestFlight, the signing team from these.
+      # app.config.js stamps the version and the build number from this.
       APP_VERSION: ${{ needs.plan.outputs.version }}
-      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-      SIGNED: ${{ needs.plan.outputs.ios_signed }}
       IPA_NAME: middle-earth-player${{ inputs.dry_run && '-dry-run' || '' }}.ipa
       MIN_IOS_SDK: "27.1"
     outputs:
@@ -384,28 +384,20 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
-      # One archive. Without the Apple signing it is unsigned; with it, Xcode signs it automatically through the App Store
-      # Connect API key (docs/releasing.md, TestFlight (optional)). SideStore and AltStore re-sign either with the player's Apple ID.
+      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build).
+      - name: Leave the downloaded pictures out of the bundle
+        run: pnpm --silent assets thin
+      # One unsigned archive: SideStore and AltStore sign it with the player's Apple ID.
       - name: Archive
-        env:
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
         run: |
           workspace=$(ls -d ios/*.xcworkspace | head -1)
           scheme=$(basename "$workspace" .xcworkspace)
           archive="$RUNNER_TEMP/app.xcarchive"
-          if [ "$SIGNED" = "true" ]; then
-            echo "$ASC_KEY" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
-            signing=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          else
-            signing=(CODE_SIGNING_ALLOWED=NO)
-          fi
           # On the command line, so they reach every target, the pods included. Xcode 26's compilation cache works with
           # its explicit modules, which ccache cannot cache; the archive needs no editor index.
           set -o pipefail
           xcodebuild -quiet -workspace "$workspace" -scheme "$scheme" -configuration Release -destination generic/platform=iOS \
-            -archivePath "$archive" archive "${signing[@]}" \
+            -archivePath "$archive" archive CODE_SIGNING_ALLOWED=NO \
             COMPILATION_CACHE_ENABLE_CACHING=YES COMPILER_INDEX_STORE_ENABLE=NO \
             2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
           du -sh ~/Library/Developer/Xcode/DerivedData/CompilationCache.noindex || true
@@ -423,23 +415,6 @@ jobs:
           # A GitHub release asset is at most 2 GiB.
           if [ "$size" -ge 2147483648 ]; then echo "::error::$IPA_NAME is over the 2 GiB release asset limit"; exit 1; fi
           (cd "$RUNNER_TEMP/out" && shasum -a 256 "$IPA_NAME" > "$IPA_NAME.sha256")
-          if [ "$SIGNED" != "true" ]; then exit 0; fi
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0"><dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>export</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>teamID</key><string>$APPLE_TEAM_ID</string>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-          </dict></plist>
-          PLIST
-          xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" "${signing[@]}"
-          mkdir -p "$RUNNER_TEMP/testflight"
-          mv "$RUNNER_TEMP"/export/*.ipa "$RUNNER_TEMP/testflight/middle-earth-player-${{ needs.plan.outputs.tag }}-testflight.ipa"
-          rm -f "$RUNNER_TEMP/AuthKey.p8"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios
@@ -451,13 +426,6 @@ jobs:
         with:
           path: ${{ steps.metro.outputs.path }}
           key: ${{ steps.metro.outputs.key }}
-      - if: env.SIGNED == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: testflight
-          path: ${{ runner.temp }}/testflight/
-          retention-days: 14
-          compression-level: 0
 
   # The web export every desktop installer carries, built once: it is the same on every OS (docs/releasing.md, Jobs). Like the native builds it starts
   # beside the assets job and waits for them; CanvasKit's wasm and pdf.js are copied from node_modules, so only the pictures, booklets, catalog, sounds and music come from the artifact.
@@ -490,6 +458,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
+      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build).
+      - name: Leave the downloaded pictures out of the bundle
+        run: pnpm --silent assets thin
       - name: Export the web build for the desktop
         run: |
           pnpm --silent assets canvaskit pdfjs
@@ -618,7 +589,7 @@ jobs:
       # The runner's cache holds no fan-made file: the build fetches each pinned one first and lists them all (docs/development.md, Fan-made pictures in a build).
       PACK_FAN_MADE: "1"
     outputs:
-      caches: ${{ steps.install.outputs.key }} ${{ steps.metro.outputs.key }}
+      caches: ${{ steps.install.outputs.key }} ${{ steps.metro.outputs.key }} ${{ steps.webkit.outputs.key }}
     steps:
       # The export of about 1.25 GB, the packed assets and their download, the dependencies and two browsers need more room than the runner leaves free (docs/releasing.md, Web app).
       - name: Free disk space
@@ -631,12 +602,16 @@ jobs:
         with:
           platform: webapp
       # Both browsers while the assets are packed. WebKit is Playwright's own build of Safari's engine, which is not iOS (docs/development.md, The web app on Cloudflare); its system libraries come from
-      # apt, and Chromium's only when the runner image lacks them.
+      # apt, from a cache of their packages and under a time limit (.github/actions/webkit-libraries), and Chromium's only when the runner image lacks them.
       - name: Install the browsers
+        timeout-minutes: 10
         run: |
           pnpm exec playwright install chromium webkit
           .github/scripts/linux-browser-deps.sh "$(node -e 'console.log(require("playwright").chromium.executablePath())')"
-          pnpm exec playwright install-deps webkit
+      - id: webkit
+        name: Install WebKit's libraries
+        timeout-minutes: 15
+        uses: ./.github/actions/webkit-libraries
       - name: Wait for the assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -724,10 +699,14 @@ jobs:
         run: .github/scripts/mark-webapp.sh skipped
       - if: ${{ steps.gate.outputs.deploy == 'true' }}
         name: Install the browsers
+        timeout-minutes: 10
         run: |
           pnpm exec playwright install chromium webkit
           .github/scripts/linux-browser-deps.sh "$(node -e 'console.log(require("playwright").chromium.executablePath())')"
-          pnpm exec playwright install-deps webkit
+      - if: ${{ steps.gate.outputs.deploy == 'true' }}
+        name: Install WebKit's libraries
+        timeout-minutes: 15
+        uses: ./.github/actions/webkit-libraries
       - if: ${{ steps.gate.outputs.deploy == 'true' }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -748,8 +727,8 @@ jobs:
         name: Say the web app went out with the release
         run: .github/scripts/mark-webapp.sh ok
 
-  # An error annotation and a line above the release's notes, so the page that says the web app is at its address does not claim an update that did not happen. A job of its own, since
-  # `webapp-deploy` does not run at all when the `webapp` build failed or was cancelled; it runs when either job did not succeed, once the release is out.
+  # An error annotation and a line above the release's notes, so the page that says the web app is at its address does not claim an update that did not happen. A job of its own, so it
+  # runs when the deploy failed or was cancelled, once the release is out (`publish` needs the `webapp` build, so that build succeeded).
   webapp-notes:
     needs: [plan, webapp, publish, webapp-deploy]
     if: ${{ always() && !inputs.dry_run && needs.plan.outputs.webapp_cloudflare == 'true' && needs.publish.result == 'success' && (needs.webapp.result != 'success' || needs.webapp-deploy.result != 'success') }}
@@ -767,13 +746,35 @@ jobs:
           echo "::error::The web app was not updated for $TAG: the release stands, the site still runs the version before (docs/releasing.md, Web app)."
           .github/scripts/mark-webapp.sh failed
 
-  # The account server (docs/releasing.md, Account server): deployed with the web app's Cloudflare settings, to the test target on a dry run and to production on a real release. It waits for the
-  # checks, the assets and the two phone builds `publish` needs, so a release whose builds failed never changes the production server, and `publish` waits for it: a deploy that FAILED holds the
-  # release back (a release that names a server which is not there), a skipped one does not. Production takes only the highest released version, as the public site does, so an older release never
-  # puts an older Worker over a newer schema. While `accounts/wrangler.toml` holds a placeholder (the owner has not made the resources yet) the step skips with a notice instead of failing.
+  # The account server's own Cloudflare token and account id must exist when the app's switch is on: a release then fails here, early, and says why (docs/releasing.md, Account server). No
+  # checkout and no install, so nothing but this step sees the token.
+  accounts-check:
+    needs: plan
+    if: ${{ needs.plan.result == 'success' && !inputs.dry_run && needs.plan.outputs.accounts_live == 'true' }}
+    runs-on: ubuntu-latest
+    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check that the account server's settings are set
+        env:
+          ACCOUNTS_TOKEN: ${{ secrets.ACCOUNTS_CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$ACCOUNTS_TOKEN" ] || [ -z "$ACCOUNT_ID" ]; then
+            echo "::error::ACCOUNT_SERVER_LIVE is true, so this release must ship with the account server, and the secrets ACCOUNTS_CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID of the release environment are not both set (docs/releasing.md, Account server)."
+            exit 1
+          fi
+
+  # The account server (docs/releasing.md, Account server): deployed with its own Cloudflare token, which no other job reads, to the test target on a dry run and to production on a real release. It
+  # waits for the checks, the assets and the two phone builds `publish` needs, so a release whose builds failed never changes the production server, and `publish` waits for it. While the app's
+  # switch is on, `publish` needs the deploy to have succeeded (a server that is not up holds the release back); while it is off, a skipped deploy does not hold it. Production takes only the
+  # highest released version, as the public site does, so an older release never puts an older Worker over a newer schema. While the app's switch is off and `accounts/wrangler.toml` holds a
+  # placeholder, or the token is not set, the step skips with a notice instead of failing, so a release works before the owner has made the resources.
   accounts:
-    needs: [plan, checks, assets, android, ios]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.plan.outputs.webapp_cloudflare == 'true' }}
+    needs: [plan, accounts-check, checks, assets, android, ios]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.accounts-check.result != 'failure' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' }}
     runs-on: ubuntu-latest
     environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 20
@@ -782,25 +783,46 @@ jobs:
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       TAG: ${{ needs.plan.outputs.tag }}
+      LIVE: ${{ needs.plan.outputs.accounts_live }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/install
+      # The settings come first, so a release with no account token waits for no checkout and no install.
+      - id: settings
+        name: Check that the account server's settings are set
+        env:
+          ACCOUNTS_TOKEN: ${{ secrets.ACCOUNTS_CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ -n "$ACCOUNTS_TOKEN" ] && [ -n "$ACCOUNT_ID" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          if [ "$LIVE" = true ] && [ "$DRY_RUN" != true ]; then
+            echo "::error::ACCOUNT_SERVER_LIVE is true and the account server's secrets are not set (docs/releasing.md, Account server)."
+            exit 1
+          fi
+          echo "::notice::The account server was not deployed: ACCOUNTS_CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set (docs/releasing.md, Account server)."
+      - if: ${{ steps.settings.outputs.ready == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: ${{ steps.settings.outputs.ready == 'true' }}
+        uses: ./.github/actions/install
       - id: gate
         name: Check that this is the highest released version
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && steps.settings.outputs.ready == 'true' }}
         run: |
           git fetch --tags --force --quiet origin
           pnpm --silent webapp gate --tag "$TAG" --subject "The account server"
       - name: Deploy the account server
-        if: ${{ inputs.dry_run || steps.gate.outputs.deploy == 'true' }}
+        if: ${{ steps.settings.outputs.ready == 'true' && (inputs.dry_run || steps.gate.outputs.deploy == 'true') }}
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ACCOUNTS_CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           DEPLOY_TARGET: ${{ inputs.dry_run && 'test' || 'live' }}
         run: |
           target=test
           if [ "$DEPLOY_TARGET" = live ]; then target=production; fi
-          pnpm accounts deploy --target "$target" --skip-unfilled
+          # A placeholder skips the deploy only while the app's switch is off: with it on the release needs the server.
+          flags=--skip-unfilled
+          if [ "$LIVE" = true ] && [ "$target" = production ]; then flags=; fi
+          pnpm accounts deploy --target "$target" $flags
 
   # Deletes the cache entries this run's keys replaced, on this run's branch only, once both builds have saved theirs; a
   # dry run tidies its own branch (docs/releasing.md, Caches).
@@ -829,18 +851,16 @@ jobs:
           .github/scripts/prune-caches.sh
 
   publish:
-    # The desktop build and the web export it needs are not waited on for success: a failed leg must not hold back the APK and the IPA
-    # (docs/releasing.md, Jobs). The phone builds and the checks must all have succeeded. The account server's deploy must not have failed (skipped is fine: no server was set up, or no Cloudflare settings).
-    needs: [plan, checks, assets, android, ios, desktop, accounts]
-    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.accounts.result != 'failure' }}
+    # Nothing is released until every client is green (docs/agents/release-standards.md, Tags and releases): the checks, the phone builds, every desktop leg
+    # (and the web export under them) and the web app's build and smoke must all have succeeded. A failed or cancelled leg holds the release; a rerun of the
+    # failed jobs releases it. The account server's deploy must not have failed, and while the app's switch is on it must have succeeded (skipped is fine only while the switch is off).
+    needs: [plan, checks, assets, android, ios, web, desktop, webapp, accounts]
+    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.web.result == 'success' && needs.desktop.result == 'success' && needs.webapp.result == 'success' && needs.accounts.result != 'failure' && (needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: write
       issues: write
-    outputs:
-      # A rerun that found its release already out and only added the desktop app; TestFlight has had that build already.
-      added: ${{ steps.released.outputs.released }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -849,17 +869,6 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      # A rerun of failed jobs after this job went out without the desktop app (its build was cancelled or failed, then rerun):
-      # the tag exists, so the release is not made again and the desktop files are added to it instead.
-      - id: released
-        name: Check whether the release is out
-        env:
-          TAG: ${{ needs.plan.outputs.tag }}
-          DESKTOP_RESULT: ${{ needs.desktop.result }}
-        run: |
-          if ! git rev-parse --verify --quiet "refs/tags/$TAG" > /dev/null; then echo "released=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if [ "$DESKTOP_RESULT" != success ]; then echo "::error::$TAG is already released and the desktop build did not finish, so there is nothing to add."; exit 1; fi
-          echo "released=true" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: android
@@ -869,33 +878,25 @@ jobs:
           name: ios
           path: ${{ runner.temp }}/out
       # The three OSes' installers and their .sha256 files, into the same folder.
-      - if: ${{ needs.desktop.result == 'success' }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: desktop-*
           merge-multiple: true
           path: ${{ runner.temp }}/out
       - name: Write the notes and the SideStore/AltStore source
-        if: ${{ steps.released.outputs.released != 'true' }}
         env:
           BUMP: ${{ inputs.bump }}
           TAG: ${{ needs.plan.outputs.tag }}
-          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
           WINDOWS_SIGNED: ${{ needs.plan.outputs.desktop_signed }}
           WEBAPP: ${{ needs.plan.outputs.webapp_cloudflare }}
-          DESKTOP_RESULT: ${{ needs.desktop.result }}
         run: |
           apk=$(ls "$RUNNER_TEMP"/out/*.apk)
           ipa=$(ls "$RUNNER_TEMP"/out/*.ipa)
           # A missing OS leaves its glob unexpanded, so the plan fails on it instead of publishing without that installer.
-          # A desktop build that did not succeed ships nothing of it: the notes say so (--desktop-missing).
-          desktop=(--desktop-missing)
-          if [ "$DESKTOP_RESULT" = success ]; then
-            desktop=()
-            for file in "$RUNNER_TEMP"/out/*-win-x64.* "$RUNNER_TEMP"/out/*-mac-universal.* "$RUNNER_TEMP"/out/*-linux-x64.*; do
-              case "$file" in *.sha256) ;; *) desktop+=(--desktop "$file") ;; esac
-            done
-          fi
+          desktop=()
+          for file in "$RUNNER_TEMP"/out/*-win-x64.* "$RUNNER_TEMP"/out/*-mac-universal.* "$RUNNER_TEMP"/out/*-linux-x64.*; do
+            case "$file" in *.sha256) ;; *) desktop+=(--desktop "$file") ;; esac
+          done
           signed=(); if [ "$WINDOWS_SIGNED" = true ]; then signed=(--windows-signed); fi
           # The web app deploys after the release (the webapp-deploy job), so the notes carry its address whenever the deploy is set up.
           webapp=(); if [ "$WEBAPP" = true ]; then webapp=(--webapp); fi
@@ -903,34 +904,19 @@ jobs:
             --cert-sha256 "$(cat "$RUNNER_TEMP/out/certificate.sha256")" --notes "$RUNNER_TEMP/notes.md"
           pnpm --silent release source --tag "$TAG" --ipa "$ipa" --notes "$RUNNER_TEMP/notes.md" --out "$RUNNER_TEMP/out/source.json"
       - name: Tag and release
-        if: ${{ steps.released.outputs.released != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.plan.outputs.tag }}
-          DESKTOP_RESULT: ${{ needs.desktop.result }}
         run: |
           assets=("$RUNNER_TEMP"/out/*.apk "$RUNNER_TEMP"/out/*.apk.sha256 "$RUNNER_TEMP"/out/*.ipa "$RUNNER_TEMP"/out/*.ipa.sha256)
-          if [ "$DESKTOP_RESULT" = success ]; then
-            assets+=("$RUNNER_TEMP"/out/*-win-x64.* "$RUNNER_TEMP"/out/*-mac-universal.* "$RUNNER_TEMP"/out/*-linux-x64.*)
-          fi
+          assets+=("$RUNNER_TEMP"/out/*-win-x64.* "$RUNNER_TEMP"/out/*-mac-universal.* "$RUNNER_TEMP"/out/*-linux-x64.*)
           # A patch cut from a release/vX.Y branch does not take "Latest" from a newer line on main.
           latest=true
           if [ "$GITHUB_REF_NAME" != main ]; then latest=false; fi
           gh release create "$TAG" "${assets[@]}" "$RUNNER_TEMP/out/source.json" \
             --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --latest="$latest"
-      - name: Add the desktop app to the release
-        if: ${{ steps.released.outputs.released == 'true' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.plan.outputs.tag }}
-          OUT: ${{ runner.temp }}/out
-          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
-          WINDOWS_SIGNED: ${{ needs.plan.outputs.desktop_signed }}
-          WEBAPP: ${{ needs.plan.outputs.webapp_cloudflare }}
-        run: .github/scripts/add-desktop.sh
       # Each issue the release's commits settle or refer to gets a comment naming the release, and each settled issue is closed
-      # (docs/releasing.md, Issue comments). It runs on the rerun that adds the desktop app too, so a release whose comments failed
-      # gets them; an issue never gets one release's comment twice. A failure here must not fail a release that is already out.
+      # (docs/releasing.md, Issue comments). An issue never gets one release's comment twice. A failure here must not fail a release that is already out.
       - name: Comment on and close the issues the release settles
         continue-on-error: true
         env:
@@ -943,59 +929,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/publish-installs.sh
-      # The TestFlight job reads the same notes; the tag now exists, so it cannot plan them again.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: notes
-          path: ${{ runner.temp }}/notes.md
-          retention-days: 14
-          overwrite: true
-
-  # The optional TestFlight channel, only when the Apple signing is set up. After the release, so a rerun of this job alone
-  # finishes a release whose upload failed.
-  testflight:
-    needs: [plan, ios, publish]
-    # An explicit test: the implicit success() would also skip it when the optional desktop build, upstream of publish, failed.
-    if: ${{ !cancelled() && needs.publish.result == 'success' && needs.publish.outputs.added != 'true' && needs.plan.outputs.ios_signed == 'true' }}
-    runs-on: macos-latest
-    environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
-    timeout-minutes: 90
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: testflight
-          path: ${{ runner.temp }}/ios
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: notes
-          path: ${{ runner.temp }}
-      # fastlane's pilot uploads the build, waits for Apple to process it, sets What to Test from the notes and gives it to
-      # the external group, which sends the first build of each version to Beta App Review.
-      - name: Upload to TestFlight
-        env:
-          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_KEY_BASE64 }}
-          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-          PILOT_GROUPS: ${{ vars.TESTFLIGHT_GROUP || 'Players' }}
-          PILOT_DISTRIBUTE_EXTERNAL: "true"
-          PILOT_NOTIFY_EXTERNAL_TESTERS: "true"
-          FASTLANE_SKIP_UPDATE_CHECK: "1"
-          FASTLANE_HIDE_CHANGELOG: "1"
-          # The pinned fastlane gem, checked against the sha256 RubyGems lists for it. Its dependencies resolve at install.
-          FASTLANE_VERSION: 2.242.0
-          FASTLANE_SHA256: c1df04d5ba83049b239c9979727c2adf05f19e8bd8ad9e183a3df27029d16d2e
-        run: |
-          (cd "$RUNNER_TEMP" && gem fetch fastlane -v "$FASTLANE_VERSION")
-          echo "$FASTLANE_SHA256  $RUNNER_TEMP/fastlane-$FASTLANE_VERSION.gem" | shasum -a 256 -c -
-          export GEM_HOME="$RUNNER_TEMP/gems" GEM_PATH="$RUNNER_TEMP/gems"
-          gem install "$RUNNER_TEMP/fastlane-$FASTLANE_VERSION.gem" --no-document --install-dir "$GEM_HOME"
-          fastlane() { "$GEM_HOME/bin/fastlane" "$@"; }
-          node -e 'const fs = require("node:fs"); fs.writeFileSync(process.argv[1], JSON.stringify({ key_id: process.env.ASC_KEY_ID, issuer_id: process.env.ASC_ISSUER_ID, key: Buffer.from(process.env.ASC_KEY, "base64").toString("utf8"), in_house: false }))' "$RUNNER_TEMP/asc-key.json"
-          # What to Test is the notes' player part (scripts/release/player-notes.ts: up to the first closed block or How to
-          # update) and holds at most 4000 characters.
-          export PILOT_CHANGELOG="$(awk '/^<details>$/ || /^## How to update$/ { exit } { print }' "$RUNNER_TEMP/notes.md" | head -c 3900)"
-          fastlane pilot upload --api_key_path "$RUNNER_TEMP/asc-key.json" --ipa "$(ls "$RUNNER_TEMP"/ios/*.ipa)"
-          rm -f "$RUNNER_TEMP/asc-key.json"
 
   # Adds the desktop app to a release that went out without it, from the installers a later attempt of that release's run
   # built and launched (docs/releasing.md, Add the desktop app to a release). A rerun of an old run uses that run's workflow,
@@ -1059,7 +992,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
           OUT: ${{ runner.temp }}/out
-          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
           WINDOWS_SIGNED: ${{ secrets.WINDOWS_CERT_BASE64 != '' && secrets.WINDOWS_CERT_PASSWORD != '' }}
           WEBAPP: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         run: .github/scripts/add-desktop.sh

@@ -23,7 +23,7 @@ import type { IconName } from "../../ui/icon-map";
 import { longPressA11y } from "../../ui/long-press-action";
 import { useOpenFocus } from "../../ui/use-open-focus";
 import { SheetCornersContext, SheetFrame } from "../../play/choice/sheet-paper";
-import { nightFade, panelSurface, rowSurface, selectedWash, tileSurface } from "../../ui/surfaces";
+import { DISABLED_OPACITY, nightFade, panelSurface, rowSurface, selectedWash, tileSurface } from "../../ui/surfaces";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
 import { ACTION_GROUP, MEDIUM_ACTION_GROUP, capWidth } from "../../ui/size-class";
@@ -35,6 +35,9 @@ import { ThemeContext, useResolvedTheme } from "../../ui/theme";
 // The music waits this long under the win or loss sting, then fades back in (docs/design-system-table.md, Sound).
 const STING_MS = 5000;
 
+// How much of the ground's colour `scrim` lays over the fog: at 0.65 the brightest crest keeps bone, accent, muted and danger text at 4.5:1 or more on a phone and in a desktop window.
+export const READING_SCRIM = 0.65;
+
 /**
  * The page: the ground and its fog (the scene), an optional art layer, then the content, inset 24 and starting under the top inset (useTopInset: the status bar is hidden, a notch or cutout is not); in landscape (the card and booklet
  * screens can turn with the phone) it is inset past the side safe areas too. `bleed` drops both, for a screen that opens on a
@@ -44,6 +47,8 @@ const STING_MS = 5000;
  * held by React Activity, and a theme change from above reaches its memoized parts only on their next own render, so a hub came back
  * from Settings with its History and gear still Dark. Read here, the change is an update of the hidden screen, which React applies
  * when it is shown; the theme it provides and the variables NativeWind's classes read then reach every part under it.
+ *
+ * `scrim` lays the ground's own colour over the fog at READING_SCRIM, for a page of reading text (Settings; docs/design-system.md, Backdrops).
  */
 export function Screen({
   children,
@@ -52,6 +57,7 @@ export function Screen({
   inset = true,
   bleed = false,
   art,
+  scrim = false,
   onKeyDown,
 }: {
   children: ReactNode;
@@ -63,6 +69,7 @@ export function Screen({
   bleed?: boolean;
   // The art layer between the fog and the content (HeroArt): a scene behind the hero words, up to the top edge.
   art?: ReactNode;
+  scrim?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const top = useTopInset();
@@ -75,6 +82,7 @@ export function Screen({
       <View className="flex-1" style={themeStyle}>
         <View testID={testID} collapsable={false} onKeyDown={onKeyDown} className="flex-1 overflow-hidden bg-night">
           <Backdrop scene={scene} />
+          {scrim ? <View pointerEvents="none" className="absolute inset-0 bg-night" style={{ opacity: READING_SCRIM }} /> : null}
           {art}
           {/* The top inset is a style, not NativeWind's pt-safe: one source of insets for the whole screen. */}
           <View className="flex-1" style={bleed ? undefined : { paddingTop: top, ...(inset ? { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s + insets.right } : {}) }}>
@@ -212,6 +220,10 @@ export function ListRow({
   trailing,
   detailIcons,
   selected,
+  tone = "bone",
+  chevron = true,
+  disabled = false,
+  accessibilityHint,
 }: {
   label: string;
   detail?: string;
@@ -226,6 +238,13 @@ export function ListRow({
   leading?: ReactNode;
   trailing?: ReactNode;
   selected?: boolean;
+  // Danger for a row that deletes or ends something; the label's colour only.
+  tone?: "bone" | "danger";
+  // False for a row that does something where it stands and opens nothing.
+  chevron?: boolean;
+  // Dimmed while another action runs; the row keeps its place.
+  disabled?: boolean;
+  accessibilityHint?: string;
 }) {
   const palette = usePalette();
   const t = useTableTokens();
@@ -237,7 +256,9 @@ export function ListRow({
       testID={testID}
       collapsable={false}
       accessibilityRole="button"
-      accessibilityState={selected == null ? undefined : { selected }}
+      accessibilityHint={accessibilityHint}
+      accessibilityState={selected == null ? { disabled } : { selected, disabled }}
+      disabled={disabled}
       {...(onLongPress ? longPressA11y(longPressLabel, onLongPress) : null)}
       onPress={withSound(onPress, "ui.confirm")}
       onLongPress={onLongPress}
@@ -246,11 +267,11 @@ export function ListRow({
     >
       {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
       {({ pressed }) => (
-        <View className="min-h-14 flex-row items-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 10 * s, ...(selected ? selectedWash(t) : rowSurface(pressed, t)) }}>
+        <View className="min-h-14 flex-row items-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 10 * s, ...(selected ? selectedWash(t) : rowSurface(pressed && !disabled, t)), ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
           {selected ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3 * s, backgroundColor: palette.accentHigh }} /> : null}
           {leading ? <View className="mr-3">{leading}</View> : null}
           <View className="flex-1">
-            <Text className={`font-display text-heading ${selected ? "text-accentHigh" : "text-bone"}`}>{label}</Text>
+            <Text className={`font-display text-heading ${selected ? "text-accentHigh" : tone === "danger" ? "text-danger" : "text-bone"}`}>{label}</Text>
             {detail ? (
               <View className="mt-0.5 flex-row items-center gap-1.5">
                 {detailIcons}
@@ -258,9 +279,11 @@ export function ListRow({
               </View>
             ) : null}
           </View>
-          <View className="w-6 items-center">
-            <Chevron direction="right" color={palette.faint} size={8} />
-          </View>
+          {chevron ? (
+            <View className="w-6 items-center">
+              <Chevron direction="right" color={palette.faint} size={8} />
+            </View>
+          ) : null}
         </View>
       )}
     </Pressable>
@@ -277,8 +300,10 @@ export function Panel({
   unfilled = false,
   className,
   padded = true,
+  testID,
 }: {
   children: ReactNode;
+  testID?: string;
   pressed?: boolean;
   unfilled?: boolean;
   className?: string;
@@ -289,6 +314,7 @@ export function Panel({
   const look = panelSurface(pressed, t);
   return (
     <View
+      testID={testID}
       className={`rounded-container ${padded ? "p-4" : "overflow-hidden"}${className ? ` ${className}` : ""}`}
       style={unfilled ? { backgroundColor: withAlphaHex(t.raised, 0.35) } : look}
     >

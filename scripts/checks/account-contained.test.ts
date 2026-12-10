@@ -133,7 +133,7 @@ describe("the check's own reading", () => {
     mkdirSync(root, { recursive: true });
     try {
       const outsider = ".agent/contained-check/outsider.ts";
-      writeFileSync(path.join(ROOT, outsider), 'import { OnlineSave } from "../../src/screens/settings/online-save/group";\nexport { OnlineSave };\n');
+      writeFileSync(path.join(ROOT, outsider), 'import { SavesPanels } from "../../src/screens/settings/online-save/group";\nexport { SavesPanels };\n');
       expect(importersOf([outsider], [], insideGroup)).toEqual([outsider]);
       const relay = ".agent/contained-check/online-save-x.ts";
       writeFileSync(path.join(ROOT, relay), 'export * from "../../src/screens/account/session";\n');

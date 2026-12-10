@@ -50,7 +50,7 @@
   </tr>
   <tr>
     <td valign="top"><img src=".github/readme/feature-decks.svg" width="40" height="40" alt=""><br><strong>Deck builder</strong><br>Every player card, the official pre-built decks, and import from a RingsDB link.</td>
-    <td valign="top"><img src=".github/readme/feature-booklets.svg" width="40" height="40" alt=""><br><strong>Rules at hand</strong><br>The rules reference, the printed booklets and a glossary, open from the table. Every card picture comes with the app.</td>
+    <td valign="top"><img src=".github/readme/feature-booklets.svg" width="40" height="40" alt=""><br><strong>Rules at hand</strong><br>The rules reference, the printed booklets and a glossary, open from the table. The app downloads every card picture one time and keeps it.</td>
     <td valign="top"><img src=".github/readme/feature-screen-readers.svg" width="40" height="40" alt=""><br><strong>Screen readers</strong><br>With a screen reader on, the table becomes a list of zones and cards. Mouse and keyboard work on a computer.</td>
   </tr>
 </table>

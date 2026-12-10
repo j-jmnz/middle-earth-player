@@ -39,6 +39,6 @@ describe("the restore note", () => {
   });
 
   it("names the file and says what was replaced", () => {
-    expect(restoredLine("a.backup")).toBe("Restored a.backup. Every campaign, game, deck, run and setting on this computer is now the backup's.");
+    expect(restoredLine("a.backup")).toBe("Restored a.backup. Everything on this computer now comes from that backup.");
   });
 });

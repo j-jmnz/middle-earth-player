@@ -122,6 +122,14 @@ describe("parseSettings card pictures and moving fog", () => {
   });
 });
 
+describe("parseSettings casual deck size", () => {
+  it("defaults to off, replaces a wrong type and round-trips on", () => {
+    expect(DEFAULT_SETTINGS.casualDecks).toBe(false);
+    expect(parseSettings({ casualDecks: 30 }).casualDecks).toBe(false);
+    expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, casualDecks: true }))).casualDecks).toBe(true);
+  });
+});
+
 describe("parseSettings explain timing words", () => {
   it("defaults to off, replaces a wrong type and round-trips on", () => {
     expect(DEFAULT_SETTINGS.timingTips).toBe(false);

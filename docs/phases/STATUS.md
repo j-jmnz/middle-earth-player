@@ -27,7 +27,7 @@ Open work that users filed is tracked as GitHub issues. Read the issue of the ar
 ## Standing decisions
 - An account exists only for the online save, and sign-in is only on Settings, Saves (user, 2026-12-08). The group stays hidden until `ACCOUNT_SERVER_LIVE` is true, which needs the owner's Cloudflare and OAuth resources (`docs/releasing.md`, Account server).
 - On Dark, a feat's picture has no seat: a thin bone edge follows its broken outline, on a dark sheet; Light keeps the seat and the parchment sheet (user, 2026-12-10; `docs/design-system-feats.md`, The picture and its seat).
-- The feats' account copy and the lists for each campaign wait in `docs/plans/achievements-and-feats.md`; the copy waits for `ACCOUNT_SERVER_LIVE`.
+- The feats' account copy and the lists for each campaign are open in `docs/plans/achievements-and-feats.md`.
 - A scenario has a `-lost` save fixture and no `-won` one; no agent searches for a won game, and `--won` and `--search` run only when the user asks (user, 2026-11-22; `docs/architecture.md`, Tests).
 - Sources are online; no physical card or box check (user, 2026-10-24). The nine MEC109 cards rest on the older printing's scans.
 - Every Rules Reference action window opens; Responses are offered as soon as their trigger resolves; deckbuilding follows the Rules Reference (one to three heroes, no sphere match on save) (user, 2026-10-25).
@@ -55,3 +55,4 @@ Open work that users filed is tracked as GitHub issues. Read the issue of the ar
 - Saves stay synchronous on desktop and web, as on the phone; the web waits for the database on a clock deadline, not a spin count (user instruction, 2026-11-16; `src/screens/data/web/sync-wait.ts`).
 - The web app's origin `https://ringsplayer.app` never changes after the first release, and only `release.yml` deploys the public site, for the highest released version (user decisions, 2026-11-23, 2026-12-01; `docs/releasing.md`, Web app).
 - The web app has no test meter, probe, debug address parameter or log endpoint (user instruction, 2026-12-01).
+- Nothing is released until every client is green: phones, every desktop leg and the web app's build and smoke (user instruction, 2026-12-09; `docs/agents/release-standards.md`, Tags and releases).

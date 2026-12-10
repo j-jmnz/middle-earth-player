@@ -39,7 +39,7 @@ describe("stop presets", () => {
 
   it("sets the Key moments list to the default stops, and gives each preset a one-line result", () => {
     expect(presetStops("key")).toEqual(DEFAULT_STOPS);
-    for (const preset of STOP_PRESETS) expect(PRESET_NOTES[preset]).toMatch(/^The table pauses .+\.$/);
+    for (const preset of STOP_PRESETS) expect(PRESET_NOTES[preset]).toMatch(/^[A-Z].+\.$/);
   });
 
   it("names the four presets", () => {

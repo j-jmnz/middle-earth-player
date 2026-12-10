@@ -6,6 +6,10 @@ import { explainingTimeout } from "./webapp-smoke-why.ts";
 
 export const TIMEOUT = 90_000;
 
+// The words of the first launch's question about pictures that the smoke looks for (ASK_SENTENCE in src/screens/images/web/words.ts). webapp-smoke-words.test.ts fails when the
+// sentence no longer holds them, so a reworded question names this line and not a release run.
+export const ASK_PHRASE = "Card pictures are saved on this device";
+
 /** Thrown by a check that finds nothing to check (the export has no such file): the run records it as skipped, with this reason. */
 export class Skipped extends Error {}
 

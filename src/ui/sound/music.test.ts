@@ -46,7 +46,7 @@ vi.mock("./audio-player", () => ({
   },
 }));
 
-const { fadeLevel, MUSIC_TICK_MS, quietMusic, setTableMusic, startMusic } = await import("./music.ts");
+const { fadeLevel, MUSIC_TICK_MS, quietMusic, setMenuSection, setTableMusic, startMusic } = await import("./music.ts");
 
 // Long enough for any fade (1.5 s) to finish.
 const FADE = MUSIC_TICK_MS * 20;
@@ -60,7 +60,7 @@ beforeEach(() => {
   audio.other = false;
   audio.reader = false;
   audio.stops = false;
-  tableSettings.getState().update({ music: true, musicVolume: 0.5 });
+  tableSettings.getState().update({ music: true, musicVolume: 0.5, menuShuffle: false });
   stop = startMusic();
 });
 
@@ -71,6 +71,41 @@ afterEach(() => {
 });
 
 describe("music", () => {
+  // The bundle here holds two calm loops, the menu's (1) and Shire (2), and the Nazgûl's combat loop (3), so each draw has one answer.
+  it("plays a calm loop drawn in each menu section while Shuffle menu music is on, and the menu's loop again once it is off", () => {
+    setMenuSection("");
+    vi.advanceTimersByTime(FADE);
+    // Turned on, it draws away from the menu's loop at once.
+    tableSettings.getState().update({ menuShuffle: true });
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([2]);
+    // Moving within the section keeps its loop; another section draws one that is not the loop heard just before.
+    setMenuSection("");
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([2]);
+    setMenuSection("decks");
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([1]);
+    tableSettings.getState().update({ menuShuffle: false });
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([1]);
+  });
+
+  it("leaves a table, in the layout's order, for one drawn loop that is not the table's", () => {
+    tableSettings.getState().update({ menuShuffle: true });
+    setMenuSection("table");
+    setTableMusic("shire");
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([2]);
+    const before = audio.players.length;
+    setMenuSection("");
+    setTableMusic(null);
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([1]);
+    // The menu's loop was parked when the table opened and comes back: no player is made that no one hears.
+    expect(audio.players.length).toBe(before);
+  });
+
   it("fades the menu's loop in to the music volume, equal-power", () => {
     expect(playing().map((player) => player.source)).toEqual([1]);
     vi.advanceTimersByTime(FADE);

@@ -5,6 +5,7 @@ export * from "./chrome-frame";
 export * from "./chrome-marks";
 export * from "./chrome-panes";
 export * from "./chrome-text";
+export * from "./chrome-tiles";
 export * from "../nav/tab-bar";
 export { markedSphere, sphereWord, type MarkedSphere } from "./sphere-mark";
 export { FanMadeMark, PublisherPanel, SourceControl } from "./fan-made-parts";

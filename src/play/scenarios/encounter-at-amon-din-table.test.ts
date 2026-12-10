@@ -365,7 +365,7 @@ describe("Lord Alcaron's Response window (06070:A:2)", () => {
   it("keeps the plain sentence in another scenario's Response window", () => {
     const made = table({ stage: protect, active: { code: farmhouse, resources: 3 }, staging: [{ code: rescued, resources: 2 }, dead, hamlet], play: [alcaron] });
     const revealed = revealFromTop(made.state, made.ctx, CODES.trapped, []).state;
-    expect(noteOf(made, { ...revealed, scenarioId: "the-stewards-fear" })).toBe("A Response may be used now, or passed.");
+    expect(noteOf(made, { ...revealed, scenarioId: "the-stewards-fear" })).toBe("You can use a Response now, or pass.");
   });
 });
 

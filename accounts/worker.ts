@@ -5,12 +5,13 @@ import type { Call } from "./auth.ts";
 import { originAllowed, preflight, withCors } from "./cors.ts";
 import type { Context, Env } from "./env.ts";
 import { fail } from "./http.ts";
+import { errorPage, PAGE_LINES } from "./pages.ts";
 import { isProvider } from "./providers.ts";
 import { purgeRates } from "./rates.ts";
 import { deleteAccount, join } from "./routes-account.ts";
 import { getFacts, getFile, getPrevious, putFile } from "./routes-save.ts";
 import { createFromGrant, makeLink, signOut, whoAmI } from "./routes-session.ts";
-import { callback, signIn } from "./routes-signin.ts";
+import { callback, proceed, signIn } from "./routes-signin.ts";
 import { purgePending } from "./store-pending.ts";
 import { purgeSafetyCopies } from "./store-saves.ts";
 
@@ -27,8 +28,8 @@ const API: Record<string, Partial<Record<string, Handler>>> = {
   "/save/previous": { GET: getPrevious },
 };
 
-// The routes a browser is sent to, not called from a page: a top-level navigation has no CORS origin to check.
-const BROWSER = /^\/(sign-in|callback)\/([a-z]+)$/;
+// The routes a browser is sent to, not called from a page: a top-level navigation has no CORS origin to check. `/continue` is the confirm page's own form, which posts from this origin.
+const BROWSER = /^\/(sign-in|callback)\/([a-z]+)$|^\/continue$/;
 
 function notAllowed(methods: string[]): Response {
   const response = fail(405, "method_not_allowed", `Use ${methods.join(", ")}`);
@@ -39,6 +40,7 @@ function notAllowed(methods: string[]): Response {
 async function route(call: Call): Promise<Response> {
   const { request, url } = call;
   const browser = BROWSER.exec(url.pathname);
+  if (url.pathname === "/continue") return request.method === "POST" ? proceed(call) : notAllowed(["POST"]);
   if (browser) {
     const provider = browser[2] ?? "";
     if (!isProvider(provider)) return fail(404, "not_found", "No such provider");
@@ -47,7 +49,7 @@ async function route(call: Call): Promise<Response> {
   }
   const methods = Object.prototype.hasOwnProperty.call(API, url.pathname) ? API[url.pathname] : undefined;
   if (!methods) return fail(404, "not_found", "No such route");
-  const handler = methods[request.method];
+  const handler = Object.prototype.hasOwnProperty.call(methods, request.method) ? methods[request.method] : undefined;
   if (!handler) return notAllowed(Object.keys(methods));
   return handler(call);
 }
@@ -62,7 +64,8 @@ export default {
       const response = await route(call);
       return BROWSER.test(url.pathname) ? response : withCors(env, request, response);
     } catch {
-      // The cause is not logged (no request logs): a client gets a plain failure and tries again.
+      // The cause is not logged (no request logs): a client gets a plain failure and tries again. A browser route answers in a page.
+      if (BROWSER.test(url.pathname)) return errorPage(503, PAGE_LINES.unavailable);
       return withCors(env, request, fail(500, "internal", "The account server failed: try again"));
     }
   },

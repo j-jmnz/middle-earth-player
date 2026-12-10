@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GRANT_MS, MAX_CLAIM_TRIES, STATE_MS } from "./limits.ts";
-import { browse, collect, makeKit, pkce, send, stubProviders, WEB_ORIGIN, type Kit } from "./test-kit.ts";
+import { browse, collect, finishBrowsing, makeKit, pkce, send, stubProviders, WEB_ORIGIN, type Kit } from "./test-kit.ts";
 
 let kit: Kit;
 
@@ -85,7 +85,8 @@ describe("GET /callback/<provider>", () => {
     const { challenge } = await pkce();
     const start = await send(kit.env, "GET", `/sign-in/google?challenge=${challenge}&return=app`);
     const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
-    expect((await send(kit.env, "GET", `/callback/google?state=${state}&code=g-1`)).status).toBe(302);
+    // The first callback shows the confirm page; the same state is spent once the provider proved an identity.
+    expect((await send(kit.env, "GET", `/callback/google?state=${state}&code=g-1`)).status).toBe(200);
     expect((await send(kit.env, "GET", `/callback/google?state=${state}&code=g-1`)).status).toBe(400);
   });
 
@@ -175,8 +176,7 @@ describe("POST /session", () => {
     const start = await send(kit.env, "GET", `/sign-in/discord?challenge=${challenge}&return=poll`);
     const state = new URL(start.headers.get("location") ?? "").searchParams.get("state");
     expect((await send(kit.env, "POST", "/session", { json: { verifier } })).status).toBe(404);
-    const page = await send(kit.env, "GET", `/callback/discord?state=${state}&code=d-1`);
-    const claim = /class="code">([A-Z0-9 ]+)</.exec(page.text)?.[1] ?? "";
+    const { claim } = await finishBrowsing(kit.env, await send(kit.env, "GET", `/callback/discord?state=${state}&code=d-1`));
     const done = await send(kit.env, "POST", "/session", { json: { verifier, claim } });
     expect(done.status).toBe(200);
     expect(done.at("label")).toBe("Frodo");

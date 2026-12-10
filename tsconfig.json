@@ -24,6 +24,7 @@
   "exclude": [
     "node_modules",
     ".claude",
+    "assets/scans",
     "desktop/build",
     "desktop/out",
     "webapp/build",

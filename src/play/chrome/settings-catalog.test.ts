@@ -23,6 +23,7 @@ describe("the categories", () => {
   it("keep Performance to the two settings that ease the device, and Keep screen on in Gameplay", () => {
     expect(CATEGORIES.find((each) => each.id === "performance")?.rows).toEqual(["quality", "fog"]);
     expect(homeOf("awake")).toBe("playing");
+    expect(homeOf("casualDecks")).toBe("playing");
   });
 
   it("put the two feats settings last in Gameplay, and find them by feat, achievement and badge", () => {
@@ -127,7 +128,8 @@ describe("the search", () => {
   it("finds a setting by the words a player uses, once, with its home", () => {
     expect(ids("vibrate")).toEqual(["setting:haptics"]);
     expect(ids("vibrate", COMPUTER)).toEqual([]);
-    expect(ids("soundtrack")).toEqual(["setting:music", "setting:musicVolume"]);
+    expect(ids("soundtrack")).toEqual(["setting:music", "setting:musicVolume", "setting:menuShuffle"]);
+    expect(ids("randomize")).toEqual(["setting:menuShuffle"]);
     expect(ids("dark")).toContain("setting:theme");
     expect(searchSettings("contrast", PHONE).filter((hit) => hit.id === "contrast")).toEqual([{ kind: "setting", id: "contrast", home: "look" }]);
   });

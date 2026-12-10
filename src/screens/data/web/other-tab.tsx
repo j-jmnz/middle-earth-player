@@ -23,7 +23,7 @@ export function OtherTab() {
       </View>
       <BodyText className="mt-6">Only one tab or window can use your games at a time.</BodyText>
       <BodyText tone="muted" className="mt-2">
-        Close this one and go back to the other. If you closed the other one, this page opens the app by itself in a moment.
+        Close this one and switch back. If you already closed the other, this page opens the app in a moment.
       </BodyText>
       <View className="mt-6 flex-row">
         <PrimaryButton label="Try again" testID="other-tab-retry" onPress={reload} />

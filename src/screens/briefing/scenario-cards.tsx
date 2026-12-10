@@ -42,7 +42,7 @@ export function ScenarioCards({ campaignCard, stages, onOpen }: { campaignCard?:
           {later && warning ? (
             <SpoilerAsk
               testID="briefing-quest-spoiler"
-              text="The later quest cards show what this scenario holds before you meet it. Read them anyway?"
+              text="The later quest cards spoil what's ahead in this scenario. Read them anyway?"
               showLabel="Show all stages"
               onShow={() => {
                 setWarning(false);
