@@ -76,7 +76,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   if (expanded) {
     // The list and the presets at the left; the picked category, or the search's results, at the right in a reading column.
     return (
-      <Screen scene="calm" testID="app-settings">
+      <Screen scene="calm" scrim testID="app-settings">
         {header("Settings")}
         <TwoPane
           kind="list-detail"
@@ -103,7 +103,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
 
   if (category) {
     return (
-      <Screen scene="calm" testID="app-settings">
+      <Screen scene="calm" scrim testID="app-settings">
         {header(categoryOf(category).title)}
         <ScreenScroll top={8} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max="readable">
           {page(category)}
@@ -113,7 +113,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   }
 
   return (
-    <Screen scene="calm" testID="app-settings">
+    <Screen scene="calm" scrim testID="app-settings">
       {header("Settings")}
       <ScreenScroll top={4} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max="readable">
         {searchField}

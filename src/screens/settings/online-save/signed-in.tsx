@@ -1,6 +1,6 @@
-// The Online save panel when signed in, and the page's panels around it (docs/architecture.md, Accounts; docs/design-system.md, Settings): two side tiles, the device's and the online save's, the later one
-// marked Latest in text over the lighter wash, the state's line, its one button or two choices (offer.tsx), then the Upload automatically tile; the Backup file panel (`children`) and the Account
-// panel (account-panel.tsx) follow. Whatever replaces saves asks in place first, as a file restore does; the question names which side is replaced, and the answer carries the online save the question showed.
+// The Online save section when signed in, and the page's sections around it (docs/architecture.md, Accounts; docs/design-system.md, Settings): two side tiles, the device's and the online save's, the later one
+// marked Latest in text over the lighter wash, the state's line, its one button or two choices (offer.tsx), then the Upload automatically switch; the Backup file section (`children`) and the Account
+// section (account-section.tsx) follow. Whatever replaces saves asks in place first, as a file restore does; the question names which side is replaced, and the answer carries the online save the question showed.
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
@@ -8,7 +8,7 @@ import type { Provider } from "../../account/facts";
 import type { SessionState } from "../../account/session";
 import type { Answered } from "../../account/sync-run";
 import { AUTO_LABEL, autoHelp, CHECK_AGAIN, LATEST, TITLE, type Place, type Say } from "../../account/words";
-import { BodyText, Label, SecondaryButton, SettingSwitch, SideTile, SideTiles, SwitchTile, TilePanel } from "../../kit/chrome";
+import { BodyText, Label, SecondaryButton, SettingSwitch, SideTile, SideTiles, TitledSection } from "../../kit/chrome";
 import { useUiScale } from "../../../ui/ui-scale";
 import { AccountPanel } from "./account-panel";
 import { Offer, type Asking } from "./offer";
@@ -33,7 +33,7 @@ type Props = {
   children: ReactNode;
 };
 
-/** The panel whose control ran last: the sentence it left is drawn there. */
+/** The section whose control ran last: the sentence it left is drawn there. */
 type Where = "online" | "account";
 
 /** `run`, with `note` called first. */
@@ -51,7 +51,7 @@ export function SignedIn({ state, view, said, place, webApp, busy, onUpload, onG
   const plan = planOf(view, state.provider, state.providers, place);
   const shown = view.read.kind === "ready" ? (view.read.online?.revision ?? null) : null;
   const tiles = plan.tiles;
-  // A control notes the panel it ran in, so the sentence it leaves is drawn there.
+  // A control notes the section it ran in, so the sentence it leaves is drawn there.
   const online = () => setWhere("online");
   const account = () => setWhere("account");
   const deleteNow = () => {
@@ -62,7 +62,7 @@ export function SignedIn({ state, view, said, place, webApp, busy, onUpload, onG
     <>
       <View testID="app-settings-online">
         <View testID="app-settings-online-group">
-          <TilePanel title={TITLE} testID="app-settings-online-row">
+          <TitledSection title={TITLE} testID="app-settings-online-row">
             {tiles ? (
               <SideTiles>
                 <SideTile {...tiles.device} mark={tiles.device.latest ? LATEST : null} testID="app-settings-online-device" />
@@ -91,10 +91,8 @@ export function SignedIn({ state, view, said, place, webApp, busy, onUpload, onG
               onGet={noting(online, onGet)}
             />
             <Said said={where === "online" ? said : null} />
-            <SwitchTile>
-              <SettingSwitch roomy label={AUTO_LABEL} detail={autoHelp(place, webApp)} hint={autoHelp(place, webApp)} value={view.auto} onChange={noting(online, onAuto)} testID="app-settings-online-auto" />
-            </SwitchTile>
-          </TilePanel>
+            <SettingSwitch roomy label={AUTO_LABEL} detail={autoHelp(place, webApp)} hint={autoHelp(place, webApp)} value={view.auto} onChange={noting(online, onAuto)} testID="app-settings-online-auto" />
+          </TitledSection>
         </View>
       </View>
       {children}
