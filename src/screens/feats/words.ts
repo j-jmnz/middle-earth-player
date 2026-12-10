@@ -62,6 +62,11 @@ export function unitOf(feat: Feat): string {
   }
 }
 
+const SINGULAR: Readonly<Record<string, string>> = { wins: "win", scenarios: "scenario", enemies: "enemy", campaigns: "campaign", feats: "feat", heroes: "hero", decks: "deck" };
+
+/** The unit for a count: "1 win", "14 wins". */
+export const unitFor = (feat: Feat, count: number): string => (count === 1 ? unitOf(feat).replace(/\b[a-z]+\b/, (word) => SINGULAR[word] ?? word) : unitOf(feat));
+
 /** A feat that counts: its goal is more than one. */
 export const isCounted = (progress: Progress | undefined): progress is Progress => progress != null && progress.need > 1;
 
@@ -103,7 +108,7 @@ export const sectionLabel = (tier: Tier, earned: number): string => `${TIER_WORD
 export const groupAnnouncement = (names: readonly string[]): string => `Feats earned: ${names.join(", ")}`;
 
 /** The one line under the group with Progress on: "A Hundred Victories: 14 wins". */
-export const movedLine = (feat: Feat, progress: Progress): string => `${feat.name}: ${progress.have} ${unitOf(feat)}`;
+export const movedLine = (feat: Feat, progress: Progress): string => `${feat.name}: ${progress.have} ${unitFor(feat, progress.have)}`;
 
 /** "Win a Nightmare game to see them" as the closed row's label. */
 export const closedLabel = (): string => `${TIER_WORDS.nightmare}, ${TIER_SECTIONS.nightmare.toLowerCase()}. ${NIGHTMARE_CLOSED}`;

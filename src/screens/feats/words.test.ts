@@ -85,6 +85,8 @@ describe("progress", () => {
 
   it("is one line for a counted feat the game moved", () => {
     expect(movedLine(feat("a-hundred-victories"), { have: 14, need: 100 })).toBe("A Hundred Victories: 14 wins");
+    expect(movedLine(feat("a-hundred-victories"), { have: 1, need: 100 })).toBe("A Hundred Victories: 1 win");
+    expect(movedLine(feat("true-silver"), { have: 1, need: 69 })).toBe("True-silver: 1 feat earned");
   });
 });
 
