@@ -18,6 +18,18 @@ import { FEAT_EDGE_FILES, FEAT_FILES } from "./files.generated";
 /** The tiers whose pictures are dark and take the pale seat; Kindred and Mithril are pale and take the dark one. */
 export const paleSeat = (tier: Tier): boolean => tier !== "kindred" && tier !== "mithril";
 
+/** Where a badge stands on Light: on a family's tile or straight on the ground (Latest, the enlarged badge). */
+export type LightGround = "tile" | "ground";
+
+// The tiers whose pictures fall under the share that reads (a quarter of their opaque pixels at 3:1) when drawn with no seat, by ground and state; measured in docs/design-system-feats.md, The picture and its seat.
+const SEATED_ON_LIGHT: Readonly<Record<LightGround, Readonly<Record<"earned" | "locked", readonly Tier[]>>>> = {
+  tile: { earned: ["mithril"], locked: ["gold", "kindred", "mithril"] },
+  ground: { earned: ["mithril"], locked: ["gold", "slayer", "kindred", "mithril"] },
+};
+
+/** Whether a picture of this tier and state reads on Light with no seat. A stack takes the least favourable of its states: `locked` true when any badge in it is not earned. */
+export const readsBare = (tier: Tier, ground: LightGround, locked: boolean): boolean => !SEATED_ON_LIGHT[ground][locked ? "locked" : "earned"].includes(tier);
+
 /** The share of the seat the picture fills. */
 export const PICTURE_SHARE = 0.88;
 /** How strong the picture of a feat not earned is drawn, in its own colours. */
@@ -28,9 +40,10 @@ export const EDGE_CANVAS = 512 / 384;
 
 /**
  * The picture of feat `id`, `size` points wide at Medium (the box), the badge inside it at 88%. On Dark it has the bone edge and no seat; `seated` keeps the seat on both themes (a seal on parchment, whose seat is the
- * dark tile as before). `locked` draws the same file dimmed.
+ * dark tile as before). `locked` draws the same file dimmed. `bare` draws no seat on Light, for a badge on a ground it reads on (`readsBare`) or inside a seat of its own; `radius` is the seat's corner in points at
+ * Medium (the item radius, scaled with the size when the picture is drawn large).
  */
-export function FeatPicture({ id, tier, size, locked = false, seated = false, testID }: { id: string; tier: Tier; size: number; locked?: boolean; seated?: boolean; testID?: string }) {
+export function FeatPicture({ id, tier, size, locked = false, seated = false, bare = false, radius, testID }: { id: string; tier: Tier; size: number; locked?: boolean; seated?: boolean; bare?: boolean; radius?: number; testID?: string }) {
   const s = useUiScale();
   const t = useTableTokens();
   const edged = useTheme() === "dark" && !seated;
@@ -39,9 +52,9 @@ export function FeatPicture({ id, tier, size, locked = false, seated = false, te
   const drawn = edged ? Math.round(inner * EDGE_CANVAS) : inner;
   const files = edged ? FEAT_EDGE_FILES : FEAT_FILES;
   const source = files[id];
-  const seat = edged ? null : featSeatSurface(paleSeat(tier), t);
+  const seat = edged || (bare && !seated) ? null : featSeatSurface(paleSeat(tier), t);
   return (
-    <View testID={testID} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: box, height: box, borderRadius: ITEM_RADIUS * s, alignItems: "center", justifyContent: "center", ...seat }}>
+    <View testID={testID} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: box, height: box, borderRadius: (radius ?? ITEM_RADIUS) * s, alignItems: "center", justifyContent: "center", ...seat }}>
       {source != null ? (
         <Image
           source={source}
