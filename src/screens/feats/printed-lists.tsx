@@ -102,7 +102,7 @@ function Sheet({ sheet, onClose, onTick }: { sheet: PrintedSheet; onClose: () =>
   return (
     <View testID={`printed-sheet-${list.id}`} className="rounded-container" style={{ padding: 14 * s, ...parchmentSurface(t) }}>
       <Pressable testID={`printed-close-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={`${listLabel(list, sheet.done)}. Close the list`} accessibilityState={{ expanded: true }} onPress={onClose} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
-        <FeatPicture id={list.seal} tier="kindred" size={76} />
+        <FeatPicture id={list.seal} tier="kindred" size={76} seated />
         <View className="min-w-0 flex-1">
           <Text className="text-label text-inkLabel" style={{ textTransform: "uppercase", letterSpacing: 1 * s }}>
             {LIST_EYEBROW}

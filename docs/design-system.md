@@ -102,7 +102,7 @@ The table's copy of the tokens (`tokens.ts`) carries keys that are not colours o
 | `noticeSurface(alpha)` | night at `alpha`, no gradient or lit edge, a soft drop shadow | raisedTop at `alpha` | The table's last-move line (90%), and at 98% the table menu and a pile's list (user request, 2026-11-08) |
 | `selectedRingOf()` | `0 0 0 2px` accentHigh and a silver glow | `0 0 0 2px` accent and a soft green glow | What is selected: a cover, a cell, a tile |
 | `selectedWash()` | glow at 16% fading to 5% across | accent at the same | The selected row, with a 3 pt accentHigh bar at its leading edge |
-| `featSeatSurface(pale)` | `paperPressed` under a dark picture, `#0C0E11` under a pale one; flat, the same on both themes | same | The seat under a feat's picture (`docs/design-system-feats.md`, The picture and its seat) |
+| `featSeatSurface(pale)` | none: the picture has a baked bone edge (user instruction, 2026-12-10) | `paperPressed` under a dark picture, `#0C0E11` under a pale one; flat | The seat under a feat's picture, Light only and under a seal on parchment (`docs/design-system-feats.md`, The picture and its seat) |
 | `parchmentSurface()` | paper, paperPressed at 70%, paperEdge at the rim; an inset burnt shadow and a deep drop | same, a softer drop | The campaign log, the table's paper sheets and reading panels |
 | `nightFade(from, to)`, `topShade()` | the ground rising over a picture | same | Words over art |
 

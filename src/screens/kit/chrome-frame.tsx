@@ -375,9 +375,9 @@ export function ActionBar({ children, safe = true, testID, align = "auto" }: { c
 
 /**
  * Parchment sheet over the rail or a list, on the table sheets' frame. Repeats the step in an eyebrow. With a `footer` the sheet is capped at
- * `maxHeight`: the header and the children scroll and the footer stays pinned under them, so its buttons are never below the screen (a phone on its side). `lead` is a picture above the step (a feat's).
+ * `maxHeight`: the header and the children scroll and the footer stays pinned under them, so its buttons are never below the screen (a phone on its side). `lead` is a picture above the step (a feat's). `night` is the dark sheet of a feat on the Dark theme (docs/design-system-feats.md, A feat's sheet): the floating panel's fill and the Dark theme's text colours.
  */
-export function PaperSheet({ step, title, children, footer, maxHeight, lead }: { step?: string; title: string; children: ReactNode; footer?: ReactNode; maxHeight?: DimensionValue; lead?: ReactNode }) {
+export function PaperSheet({ step, title, children, footer, maxHeight, lead, night = false }: { step?: string; title: string; children: ReactNode; footer?: ReactNode; maxHeight?: DimensionValue; lead?: ReactNode; night?: boolean }) {
   // A sheet floating centred (SheetModal outside compact) is not pulled down from its top edge, so it has no grabber.
   const floating = useContext(SheetCornersContext) === "all";
   // The title is a header, and a screen reader's focus lands on it when the sheet opens or its title changes (docs/design-system.md, Screen reader).
@@ -385,20 +385,20 @@ export function PaperSheet({ step, title, children, footer, maxHeight, lead }: {
   useOpenFocus(titleRef, title);
   const head = (
     <>
-      {floating ? null : <View className="mb-4 h-1 w-10 self-center rounded-control bg-inkLine" />}
+      {floating ? null : <View className={`mb-4 h-1 w-10 self-center rounded-control ${night ? "bg-hairline" : "bg-inkLine"}`} />}
       <View className="items-center">
         {lead ? <View className="mb-3">{lead}</View> : null}
-        {step ? <Eyebrow tone="inkLabel">{step}</Eyebrow> : null}
-        <Text ref={titleRef} accessibilityRole="header" className={`${step ? "mt-1 " : ""}text-center font-display text-title text-ink`}>
+        {step ? <Eyebrow tone={night ? "moon" : "inkLabel"}>{step}</Eyebrow> : null}
+        <Text ref={titleRef} accessibilityRole="header" className={`${step ? "mt-1 " : ""}text-center font-display text-title ${night ? "text-bone" : "text-ink"}`}>
           {title}
         </Text>
       </View>
       <View className="mt-5">{children}</View>
     </>
   );
-  if (footer == null) return <SheetFrame animated={false}>{head}</SheetFrame>;
+  if (footer == null) return <SheetFrame animated={false} night={night}>{head}</SheetFrame>;
   return (
-    <SheetFrame animated={false} {...(maxHeight != null ? { maxHeight } : {})}>
+    <SheetFrame animated={false} night={night} {...(maxHeight != null ? { maxHeight } : {})}>
       <ScrollView style={{ flexShrink: 1 }} showsVerticalScrollIndicator={false}>
         {head}
       </ScrollView>
