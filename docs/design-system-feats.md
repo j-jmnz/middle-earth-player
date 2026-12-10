@@ -1,6 +1,6 @@
 # Design system — Feats
 
-The look of the Feats screens: the Feats screen with its Printed lists part, a feat's sheet, the Feats earned group at the end of a game, the toast and the settings. What a feat is, the order of the tiers and the Decisions are in `docs/plans/achievements-and-feats.md`; the colours, type, surfaces and components are `docs/design-system.md`, and every piece here is built from them. The pictures are the 384 px PNGs in `assets/images/feats/`, one for each feat (its id) and `seal-*` for the printed lists.
+The look of the Feats screens: the Feats screen with its Printed lists part, a feat's sheet, the Feats earned group at the end of a game, the toast and the settings. What a feat is, the order of the tiers and the Decisions are in `docs/brief.md` (Feats; the ids and conditions are `src/campaign/feats/catalogue.ts`); the colours, type, surfaces and components are `docs/design-system.md`, and every piece here is built from them. The pictures are the 384 px PNGs in `assets/images/feats/`, one for each feat (its id) and `seal-*` for the printed lists.
 
 ## The picture and its seat
 
@@ -34,7 +34,7 @@ A filter only hides sections and rows. A section that stays shows all its rows (
 
 **Latest** is first when no filter is set: a `rowSurface` item with the seat at 88, the eyebrow Latest in moon over the name (heading type), the condition (body, muted) and a label line with the date and the scenario ("Journey Along the Anduin · 2 December 2026"); one press opens the feat's sheet and the row has a chevron. With no feat earned it is one muted body line: "Feats are recorded at the end of a game."
 
-**A section** for each tier, in the order of the plan, headed by `Section`: the tier word in Marcellus SC 15 in moon, then the screen name in label type, muted, and at the end "9 earned" (label type, faint). The tier words are Stone, Silver, Gold, Nightmare, Slayer, Kindred and Mithril; the screen names are First steps, Ways to play, Long roads, For Nightmare games, Foes destroyed, Decks of one people and The last one. There is no total and no percentage. A tier with nothing earned says "0 earned". The Show filter hides a section with nothing to show under it.
+**A section** for each tier, in the order of the catalogue, headed by `Section`: the tier word in Marcellus SC 15 in moon, then the screen name in label type, muted, and at the end "9 earned" (label type, faint). The tier words are Stone, Silver, Gold, Nightmare, Slayer, Kindred and Mithril; the screen names are First steps, Ways to play, Long roads, For Nightmare games, Foes destroyed, Decks of one people and The last one. There is no total and no percentage. A tier with nothing earned says "0 earned". The Show filter hides a section with nothing to show under it.
 
 **The shelf** is the earned feats in the order earned, as a wrapping grid of cells with the picture (seat 72) and the name under it, centred in Marcellus SC 12 / 16, up to three lines. The columns are the room over `84 × UI scale`, at least two, so a 342 pt column holds four at Medium, three at Extra large, and a name never breaks inside a word. A cell is one pressable and opens the sheet. A cell has no wash, ring or word beside the name: it is earned because it is on the shelf and the section says so.
 
@@ -70,7 +70,7 @@ On the web and the desktop the group and the line are the same. In Expanded the 
 
 ## The toast
 
-A feat earned outside a game (a deck feat, the first award) is one `showToast` line: "Feat earned: Gathering of the Company", or "3 feats earned" for several, in bone, with no Undo, no icon and no picture. It follows the toast's own rules (`src/screens/kit/toast.ts`: one at a time, a polite live region). Its haptic is `tickSent`. Quiet and Off show none.
+Only the first award tells by toast: one `showToast` line, "Feats you have already earned are on the Feats screen." (`FIRST_AWARD_LINE`, `src/screens/data/feat-news.ts`), in bone, with no Undo, no icon, no picture and no count. It follows the toast's own rules (`src/screens/kit/toast.ts`: one at a time, a polite live region). Its haptic is `tickSent`. Quiet and Off show none. No other feat tells by toast.
 
 ## The settings for feats
 
@@ -86,7 +86,7 @@ Both rows answer a search for feats, achievement and badge. There are no panels 
 
 The second part of the Feats route (`feats-part-lists`). The list is a `FlashList` of one **list row** for each booklet's list: the seal (seat dark on Light, the bone edge on Dark, 52), the list's name in heading type, a muted label "As printed in the campaign booklet · 3 done" (no total) and a chevron; the list that is open is not a row but the parchment sheet itself.
 
-**The sheet** is one `parchmentSurface` panel (`rounded-container`, 14 pt of padding), on the ground in the list, the same on both themes, in ink; its seal keeps the dark seat on both themes. Its head: the seal at 76 beside the eyebrow "Achievement list" in `inkLabel`, the name in title type, and the line "As printed in the campaign booklet · 3 done" in `inkMuted`. Then the achievements in the printed order, a row for each: a 24 pt check at the leading edge (a square with the item radius 6, an ink check when done, an empty box when not; it is the row's state, spoken as a checkbox), the printed name in Marcellus SC 15 ink followed by its printed text in body type, ink, as one paragraph exactly as quoted; a done row adds "Done" in label type bold, `inkLabel`, under it. Rows are separated by a rule in `inkLine` at 25%. A line the app cannot decide has a **dashed** box and "You tick this one by hand" in `inkLabel` under it, and the whole row is the control (44 pt target at least); every other check is not pressable. Campaign-only achievements are their own part under a label-type bold `inkLabel` heading "Campaign-only Achievements". A line for a late card shows once its scenario is reached (the plan's Decisions). The sheet grows with its text and scrolls with the list; at 200% text the check stays at the top left of its row.
+**The sheet** is one `parchmentSurface` panel (`rounded-container`, 14 pt of padding), on the ground in the list, the same on both themes, in ink; its seal keeps the dark seat on both themes. Its head: the seal at 76 beside the eyebrow "Achievement list" in `inkLabel`, the name in title type, and the line "As printed in the campaign booklet · 3 done" in `inkMuted`. Then the achievements in the printed order, a row for each: a 24 pt check at the leading edge (a square with the item radius 6, an ink check when done, an empty box when not; it is the row's state, spoken as a checkbox), the printed name in Marcellus SC 15 ink followed by its printed text in body type, ink, as one paragraph exactly as quoted; a done row adds "Done" in label type bold, `inkLabel`, under it. Rows are separated by a rule in `inkLine` at 25%. A line the app cannot decide has a **dashed** box and "You tick this one by hand" in `inkLabel` under it, and the whole row is the control (44 pt target at least); every other check is not pressable. Campaign-only achievements are their own part under a label-type bold `inkLabel` heading "Campaign-only Achievements". A line for a late card shows once its scenario is reached (`docs/brief.md`, Feats). The sheet grows with its text and scrolls with the list; at 200% text the check stays at the top left of its row.
 
 ## Screen reader
 
@@ -108,12 +108,12 @@ The only size check on a web export is the per-file limit of 25 MiB (`ASSET_FILE
 
 ## Where the design departs from the canvas
 
-The user's canvas of eight screens is a layout proposal; these are the places it gives way to the design system or the plan.
+The user's canvas of eight screens is a layout proposal; these are the places it gives way to the design system or the rules in `docs/brief.md` (Feats).
 
 - **A selected capsule.** The Feats capsule on Campaigns has a silver ring; it has none, since a ring means selected. The canvas's filter chips are a solid accent fill when chosen; the system's chosen chip is the tint (`chipSurface(on)`), and Show is a `Segmented`.
 - **A bare picture.** The canvas draws each picture on the page with a 1 pt outline round the box. On Light pictures sit on a seat with no outline (no hairline borders); on Dark they have the baked bone edge, which follows the picture's own outline and is no box.
 - **Borders.** The dashed rules between the sheet's rows and the settings' panels are gone: rows are told apart by space, and settings rows have no panel. The feat sheet is parchment on Light, like every sheet that records; on Dark it is a dark sheet, as the canvas draws it.
-- **A bar on the Resolution.** The canvas shows a progress bar in a rule-bordered block under the group; the plan says one line, so it is one line.
+- **A bar on the Resolution.** The canvas shows a progress bar in a rule-bordered block under the group; Feats says one line, so it is one line.
 - **Where the group sits.** The canvas puts it under the score even on a Resolution with a choice; there it goes after the last choice (The end of a game).
 - **Settings' title.** The canvas says Playing; the category is Gameplay (`playing`).
 - **Rows shown.** The canvas shows a different number of rows in each section; every section shows three.
@@ -121,4 +121,4 @@ The user's canvas of eight screens is a layout proposal; these are the places it
 - **Progress setting.** The design says On and Off; the control is a two-word `Segmented` over a boolean (`featsProgress`, `app-settings-feats-progress-on`, `-off`).
 - **A win's group.** A campaign win writes its run on Confirm and a standalone win when the outcome is left, so the group judges the run the screen will write once its play facts land (`previewFeats`, `feat-store.ts`); the rows are written with the run. The sheet of a game not yet written dates it at the press and has no "See this game in History".
 - **See this game in History.** It opens History scrolled to the game (the `game` route param); there is no detail view.
-- **The toast.** Only the first award tells by toast, and the hubs draw it (`useFirstAward`); a stray feat gets no toast.
+- **The toast.** Only the first award tells by toast, and the hubs draw it (`useFirstAward`); a stray feat gets no toast and no count.

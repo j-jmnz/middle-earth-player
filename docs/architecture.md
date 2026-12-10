@@ -145,6 +145,8 @@ src/rules/              the engine
   combat/  quest/  setup/  player/      combat and shadows; quest, staging, travel; setup and resolution; actions and costs
   families/<family>/    one mechanic family's engine: index.ts (its run) and its parts; families/index.ts orders them
 src/campaign/           saves, log, loadout, start, briefing, resolution, XP, runs, standalone games, playable list
+  run-facts/            the facts of a finished game: setup facts and the play-facts fold over a replay
+  feats/  achievements/   the feat catalogue, its judge and the set; the printed achievement lists and their readings
   scenarios/<scenario-id>/   that scenario's tests and its golden game (golden.json)
   starter/              the starter-deck tests and goldens
   fixtures/             the save fixtures (scripts/e2e/fixtures.ts writes them); registry.ts names them by scenario
@@ -158,9 +160,10 @@ src/screens/            the app around the table
   routes/               Expo Router pages only (each file is a URL)
   kit/  nav/  art/  data/      the chrome UI kit and palette; navigation and insets; backdrops and hero art; databases, schema and stores
   deck/  pool/  campaign/  briefing/  history/  session/  table/  settings/  rules/  images/  booklets/
+  feats/                the Feats screen, its sheet, the printed lists and the end-of-game telling
   account/              the client of the account server (Accounts): its calls, the sign-in and sync runs, the comparison, the words; only the Saves pages and the app's root import it
-test/                   test support: harness/, scenarios/<scenario-id>/ (scene.ts, game.ts)
-scripts/                commands: data/ (sync, build, check, query, effects), build/ (catalog, scans, booklets), desktop/ (dev, build, pack), docs/, e2e/, card-smoke/, checks/ (a11y-web, desktop-smoke), browser/ (the web export in Chromium for pnpm browser and the a11y check), game/ (pnpm game: a fixture or golden as text), tools/ (pnpm move), log.ts
+test/                   test support: harness/ (feats/: the feat cases), scenarios/<scenario-id>/ (scene.ts, game.ts)
+scripts/                commands: data/ (sync, build, check, query, effects), feats/ (the catalogue printed as English), build/ (catalog, scans, booklets), desktop/ (dev, build, pack), docs/, e2e/, card-smoke/, checks/ (a11y-web, desktop-smoke), browser/ (the web export in Chromium for pnpm browser and the a11y check), game/ (pnpm game: a fixture or golden as text), tools/ (pnpm move), log.ts
 desktop/                the Electron shell, outside the app's bundle (main, preload, serve, policy, identity, bounds, menu); imports nothing from src/. Built into desktop/build and desktop/out (gitignored)
 accounts/               the account server, a Cloudflare Worker outside the app (Accounts); imports nothing from src/
 discord/                the Discord issue bot, a Cloudflare Worker outside the app (docs/discord-issues.md); imports nothing from src/
