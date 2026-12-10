@@ -7,7 +7,7 @@ import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useStore } from "zustand";
 
-import { Column, IconButton, Screen, ScreenScroll, ScreenTitle, SearchField, Section, TwoPane } from "../kit/chrome";
+import { Column, IconButton, Screen, ScreenScroll, ScreenTitle, SearchField, TwoPane } from "../kit/chrome";
 import { goBack } from "../nav/go-back";
 import { cardNames } from "../data/card-names";
 import { useDatabases } from "../data/databases";
@@ -92,7 +92,10 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
           }
           end={
             <ScreenScroll key={query ? "search" : picked} top={8} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max="readable" align="start">
-              <Section title={query ? "Found" : categoryOf(picked).title} />
+              {/* The open page's title in the title face, a step above its own section headings. */}
+              <View className="pb-2">
+                <ScreenTitle size="title">{query ? "Found" : categoryOf(picked).title}</ScreenTitle>
+              </View>
               {query ? results : page(picked)}
             </ScreenScroll>
           }

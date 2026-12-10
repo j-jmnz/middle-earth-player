@@ -38,7 +38,7 @@ export function AccountPanel({ provider, label, place, add, busy, deleting, said
   }, [deleting]);
   return (
     <TitledSection title={ACCOUNT_TITLE} right={accountNote(provider, label)} testID="app-settings-account">
-      {/* ListRow leaves 6 pt under itself; the group takes the last one back so the section's gap is the foot. */}
+      {/* ListRow leaves 6 pt under itself; the group takes the last one back, so the section ends at its last row. */}
       <View className="-mb-1.5">
         {add ? <ListRow label={addLabel(add)} testID={`app-settings-online-add-${add}`} accessibilityHint="Opens the sign-in in your browser" disabled={busy} onPress={() => onAdd(add)} /> : null}
         <ListRow label={SIGN_OUT} detail={signOutDetail(place)} chevron={false} testID="app-settings-online-sign-out" accessibilityHint="Signs out. Your saves and the online save stay" disabled={busy} onPress={onSignOut} />

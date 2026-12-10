@@ -1,4 +1,4 @@
-// The Saves page of Settings on a phone and a tablet (docs/brief.md, Persistence and shipping; user decision, 2026-11-23): the Backup file section (backup-section.tsx) in the words of the web's page, with the
+// The Saves page of Settings on a phone and a tablet (docs/brief.md, Persistence and shipping; user decision, 2026-11-23): the Backup file section (backup-panel.tsx) in the words of the web's page, with the
 // file the web and the desktop make (web/backup-group.tsx is their page), so a game moves between every client. Restore asks in place before it replaces anything. The Online save section stands above it and
 // the Account section under it (online-save/group.tsx).
 import { useState } from "react";

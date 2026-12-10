@@ -11,7 +11,10 @@ import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 
-/** A section with no box: its title as every Settings section's (a screen reader hears a heading), `right` in muted at the title's end, and what it holds under it, 10 pt apart. */
+/**
+ * A section with no box: its title as every Settings section's (a screen reader hears a heading), `right` in muted at the title's end, and what it holds under it, 10 pt apart.
+ * `right` (an account's email) takes the half of the row the title leaves and wraps there, so a long one never squeezes the title.
+ */
 export function TitledSection({ title, right, testID, children }: { title: string; right?: string; testID?: string; children: ReactNode }) {
   return (
     <View testID={testID} className="gap-2.5">
@@ -19,7 +22,7 @@ export function TitledSection({ title, right, testID, children }: { title: strin
         title={title}
         right={
           right ? (
-            <Text numberOfLines={1} className="min-w-0 shrink text-label text-muted">
+            <Text className="min-w-0 flex-1 text-right text-label text-muted">
               {right}
             </Text>
           ) : undefined

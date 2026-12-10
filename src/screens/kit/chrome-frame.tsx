@@ -48,8 +48,7 @@ export const READING_SCRIM = 0.65;
  * from Settings with its History and gear still Dark. Read here, the change is an update of the hidden screen, which React applies
  * when it is shown; the theme it provides and the variables NativeWind's classes read then reach every part under it.
  *
- * `scrim` lays the ground's own colour over the fog at READING_SCRIM, for a page of reading text (Settings): the fog still drifts under it,
- * but its brightest crest keeps muted text at 4.5:1 or more (docs/design-system.md, Backdrops).
+ * `scrim` lays the ground's own colour over the fog at READING_SCRIM, for a page of reading text (Settings; docs/design-system.md, Backdrops).
  */
 export function Screen({
   children,

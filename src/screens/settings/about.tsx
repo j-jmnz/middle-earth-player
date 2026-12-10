@@ -1,5 +1,5 @@
 // Settings' About page (docs/design-system.md, Settings): the app and card data versions, a later release while one is offered, Check for
-// updates with Check now, Bug report tools, the credits and the notice and links about this app under section headings, and Reset all settings in the danger colour, which asks twice, in place, as Delete does
+// updates with Check now, Bug report tools, the credits and the notice and links about this app under section headings, and, under a Reset heading of its own, Reset all settings in the danger colour, which asks twice, in place, as Delete does
 // (ask-in-place.tsx). The question is the last thing on the page, so the page's scroll moves fully above the dock while it asks.
 import { useEffect, useState, type ComponentRef, type RefObject } from "react";
 import { ScrollView, View } from "react-native";
@@ -86,6 +86,7 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
         <TextButton label="Privacy policy" tone="accent" testID="app-settings-privacy" accessibilityHint={PRIVACY_HINT} onPress={openPrivacyPolicy} />
         <TextButton label={SUPPORT_APP_LABEL} tone="accent" testID="app-settings-support" accessibilityHint={SUPPORT_APP_HINT} onPress={openSupport} />
       </View>
+      <Section title="Reset" testID="app-settings-reset-title" className="pt-3" />
       {confirming ? (
         <AskInPlace
           testID="app-settings-restore-ask"

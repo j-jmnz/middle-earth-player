@@ -1,6 +1,6 @@
 // The Online save section when signed in, and the page's sections around it (docs/architecture.md, Accounts; docs/design-system.md, Settings): two side tiles, the device's and the online save's, the later one
 // marked Latest in text over the lighter wash, the state's line, its one button or two choices (offer.tsx), then the Upload automatically switch; the Backup file section (`children`) and the Account
-// section (account-section.tsx) follow. Whatever replaces saves asks in place first, as a file restore does; the question names which side is replaced, and the answer carries the online save the question showed.
+// section (account-panel.tsx) follow. Whatever replaces saves asks in place first, as a file restore does; the question names which side is replaced, and the answer carries the online save the question showed.
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 
