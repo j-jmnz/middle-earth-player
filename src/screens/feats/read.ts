@@ -22,13 +22,12 @@ export type FeatsData = {
   progress: ReadonlyMap<string, Progress>;
   // The runs by id: the games that earned the feats shown, and the runs the sheet reads.
   runs: ReadonlyMap<string, RunRecord>;
-  nightmareWon: boolean;
   // The printed achievements the device holds (earned or ticked, in any save), by id, and the scenarios the player has reached: one with a run on the device or won in a campaign log.
   printedDone: ReadonlySet<string>;
   reached: ReadonlySet<string>;
 };
 
-export const NO_FEATS: FeatsData = { order: [], earned: new Map(), progress: new Map(), runs: new Map(), nightmareWon: false, printedDone: new Set(), reached: new Set() };
+export const NO_FEATS: FeatsData = { order: [], earned: new Map(), progress: new Map(), runs: new Map(), printedDone: new Set(), reached: new Set() };
 
 type Entry = { key: string; judgement: Judgement };
 let last: Entry | null = null;
@@ -77,7 +76,6 @@ export function readFeats<TCat, TRun>(catalog: BaseSQLiteDatabase<"sync", TCat>,
     earned: new Map(rows.map((row) => [row.id, { earnedAt: row.earnedAt, runId: row.runId }])),
     progress: judgement.progress,
     runs: new Map(runs.map((run) => [run.id, run])),
-    nightmareWon: runs.some((run) => run.result === "won" && run.setup?.difficulty === "Nightmare"),
     printedDone: new Set(listPrinted(user).map((row) => row.id)),
     reached: new Set([...runs.map((run) => run.scenarioId), ...saves.flatMap((save) => save.log.completed)]),
   };

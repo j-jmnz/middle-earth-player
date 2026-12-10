@@ -1,23 +1,26 @@
-// The words of the Feats screens (words.ts): what a screen reader hears for a cell, a row, Latest and a section (the name, the tier in words, earned or not earned), the progress lines, the sheet's rows, and
-// that every feat has a tier word, a unit when it counts and a "What counts" line.
+// The words of the Feats screens (words.ts): the family subtitles, the counts, what a screen reader hears for a tile, a badge cell and the sheet (the name, the tier in words, earned or not earned), the progress
+// lines, the sheet's rows, and that every feat has a tier word, a unit when it counts and a "What counts" line.
 import { describe, expect, it } from "vitest";
 
 import { FEAT_BY_ID, FEATS, TIERS } from "../../campaign/feats/catalogue";
 import { runOf } from "../../../test/harness/feats/runs";
 import {
-  aheadLine,
+  badgeLabel,
+  badgeLine,
+  countWords,
+  emptyPageLine,
+  meterText,
+  shortDay,
+  tileLabel,
+  NOT_EARNED,
+  SHOW_WORDS,
   aheadRows,
   cellLabel,
   dayWords,
   earnedRows,
   groupAnnouncement,
-  latestLabel,
-  latestLine,
-  moreLabel,
   movedLine,
   progressWords,
-  rowLabel,
-  sectionLabel,
   sheetEyebrow,
   sheetTitleLabel,
   TIER_SECTIONS,
@@ -33,27 +36,30 @@ const feat = (id: string) => {
 };
 
 describe("what a screen reader hears", () => {
-  it("says the name, the tier in words and the state for a shelf cell, which is earned", () => {
+  it("says the name, the tier in words and the state for a Feats earned row", () => {
     expect(cellLabel(feat("the-three-hunters"))).toBe("The Three Hunters, silver feat, earned");
   });
 
-  it("says the name, tier, state, the condition and the progress as a sentence for a row", () => {
-    expect(rowLabel(feat("captain-of-the-west"), { have: 14, need: 124 })).toBe("Captain of the West, gold feat, not earned. Win every scenario of the set. 14 of 124 scenarios won");
-    // A feat that does not count says no progress.
-    expect(rowLabel(feat("onward"), { have: 0, need: 1 })).toBe("Onward, stone feat, not earned. Quest successfully by 20 or more.");
-  });
-
-  it("says the name, tier and date, with the scenario, for Latest", () => {
+  it("says the name, tier, state and date for a badge cell, Latest and a search result, and no date for one not earned", () => {
     const at = Date.UTC(2026, 11, 2, 12);
-    expect(latestLabel(feat("the-three-hunters"), at, "Journey Along the Anduin")).toBe("Latest feat: The Three Hunters, silver, earned 2 December 2026 in Journey Along the Anduin");
-    expect(latestLine(at, "Journey Along the Anduin")).toBe("Journey Along the Anduin · 2 December 2026");
-    expect(latestLine(at, null)).toBe("2 December 2026");
+    expect(badgeLabel(feat("the-three-hunters"), at)).toBe("The Three Hunters, silver feat, earned 2 December 2026");
+    expect(badgeLabel(feat("captain-of-the-west"), null)).toBe("Captain of the West, gold feat, not earned");
+    expect(badgeLine(at)).toBe("2 Dec 2026");
+    expect(shortDay(at)).toBe("2 Dec 2026");
+    expect(badgeLine(null)).toBe("Not earned");
     expect(dayWords(at)).toBe("2 December 2026");
   });
 
-  it("says the tier, the screen name and how many are earned for a section head, and the tier for Show more", () => {
-    expect(sectionLabel("silver", 3)).toBe("Silver, ways to play, 3 earned");
-    expect(moreLabel(11, "silver")).toBe("Show 11 more Silver feats");
+  it("says the family, its subtitle and its count for a tile, as one sentence", () => {
+    expect(tileLabel("silver", 7, 18)).toBe("Silver, Many paths, 7 of 18 earned");
+    expect(tileLabel("mithril", 0, 1)).toBe("Mithril, Beyond all price, 0 of 1 earned");
+    expect(countWords(7, 18)).toBe("7 of 18");
+    expect(meterText(1, 1)).toBe("1 of 1 earned");
+  });
+
+  it("says why a family's page is empty for the Show choice", () => {
+    expect(emptyPageLine("earned")).toBe("No feat of this family is earned yet.");
+    expect(emptyPageLine("ahead")).toBe("Every feat of this family is earned.");
   });
 
   it("announces the group once, with the names", () => {
@@ -65,6 +71,8 @@ describe("what a screen reader hears", () => {
       expect(TIER_WORDS[tier]).toBeTruthy();
       expect(TIER_SECTIONS[tier]).toBeTruthy();
     }
+    // The subtitles the user chose (user instruction, 2026-12-10).
+    expect(TIER_SECTIONS).toEqual({ stone: "The road begins", silver: "Many paths", gold: "Songs of renown", nightmare: "Shadows deepen", slayer: "Bane of the Enemy", kindred: "Fellowship of kin", mithril: "Beyond all price" });
     for (const one of FEATS) {
       expect(cellLabel(one)).toContain(one.name);
       expect(cellLabel(one)).toContain(`${TIER_WORDS[one.tier].toLowerCase()} feat`);
@@ -76,8 +84,6 @@ describe("what a screen reader hears", () => {
 describe("progress", () => {
   it("is told in the feat's own words, with the count and its goal", () => {
     expect(progressWords(feat("a-hundred-victories"), { have: 14, need: 100 })).toBe("14 of 100 wins");
-    expect(aheadLine(feat("a-hundred-victories"), { have: 14, need: 100 })).toBe("Not earned · 14 of 100 wins");
-    expect(aheadLine(feat("onward"), { have: 0, need: 1 })).toBe("Not earned");
     expect(unitOf(feat("orc-slayer"))).toBe("Orc enemies destroyed");
     expect(unitOf(feat("through-shadow"))).toBe("Nightmare scenarios won");
     expect(unitOf(feat("the-free-peoples"))).toBe("heroes");
@@ -122,5 +128,10 @@ describe("the sheet's rows", () => {
   it("names the feat, its tier and its state in the title a screen reader reads", () => {
     expect(sheetTitleLabel(feat("the-three-hunters"), true)).toBe("The Three Hunters. Silver feat, earned");
     expect(sheetTitleLabel(feat("captain-of-the-west"), false)).toBe("Captain of the West. Gold feat, not earned");
+  });
+
+  it("names the three Show choices with the words the rows use", () => {
+    expect(Object.values(SHOW_WORDS)).toEqual(["All", "Earned", "Not earned"]);
+    expect(SHOW_WORDS.ahead).toBe(NOT_EARNED);
   });
 });

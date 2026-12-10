@@ -1,4 +1,4 @@
-// The Printed lists part of the Feats route (docs/design-system-feats.md, Printed lists): a row for each booklet's list (the seal, the name, "As printed in the campaign booklet · 3 done", a chevron) and, for the
+// The Achievements part of the Feats route (docs/design-system-feats.md, Achievements): a row for each booklet's list (the seal, the name, "As printed in the campaign booklet · 3 done", a chevron) and, for the
 // list that is open, one parchment sheet in its place: the seal, the printed lines in their order with a check each, and the Campaign-only Achievements apart. A line the app decides shows its state and is not
 // pressable; a line it cannot decide has a dashed box and is the control the player ticks by hand (docs/brief.md, Feats). The words and the model are in printed-words.ts.
 import { useState } from "react";
@@ -10,15 +10,17 @@ import { Text } from "../../ui/text";
 import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
-import { Chevron } from "../kit/chrome";
+import { BodyText, Chevron } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
 import { FeatPicture } from "./picture";
-import { BY_HAND_WORDS, CAMPAIGN_ONLY_HEAD, DONE_WORD, LIST_EYEBROW, doneLine, listLabel, printedSheets, rowLabel, textParts, type PrintedRow, type PrintedSheet } from "./printed-words";
+import { isSearching, noAchievementMatch } from "./search";
+import { BY_HAND_WORDS, CAMPAIGN_ONLY_HEAD, DONE_WORD, LIST_EYEBROW, doneLine, listLabel, rowLabel, textParts, type PrintedRow, type PrintedSheet } from "./printed-words";
 
 type Props = {
-  // The ids of the printed achievements the device holds, and the scenarios the player has reached.
-  held: ReadonlySet<string>;
-  reached: ReadonlySet<string>;
+  // The sheets to show (printed-words.ts), cut to the lines that match the search when there is one.
+  sheets: readonly PrintedSheet[];
+  // What the player typed: a list with a match stands open, and none says so.
+  query: string;
   // The player ticked or unticked a line the app cannot decide.
   onTick: (id: string, on: boolean) => void;
 };
@@ -93,27 +95,44 @@ function Lines({ rows, onTick }: { rows: readonly PrintedRow[]; onTick: (id: str
   );
 }
 
-/** The parchment sheet of the open list. Its head is the control that closes it. */
-function Sheet({ sheet, onClose, onTick }: { sheet: PrintedSheet; onClose: () => void; onTick: (id: string, on: boolean) => void }) {
+/** The seal and the words at the head of a sheet. */
+function SheetHead({ sheet }: { sheet: PrintedSheet }) {
+  const s = useUiScale();
+  const { list } = sheet;
+  return (
+    <>
+      <FeatPicture id={list.seal} tier="kindred" size={76} seated />
+      <View className="min-w-0 flex-1">
+        <Text className="text-label text-inkLabel" style={{ textTransform: "uppercase", letterSpacing: 1 * s }}>
+          {LIST_EYEBROW}
+        </Text>
+        <Text className="font-display text-ink" style={{ fontSize: 22 * s, lineHeight: 28 * s }}>
+          {list.name}
+        </Text>
+        <Text className="text-label text-inkMuted">{doneLine(sheet.done)}</Text>
+      </View>
+    </>
+  );
+}
+
+/** The parchment sheet of the open list. Its head is the control that closes it, except while a search holds it open (`onClose` is null). */
+function Sheet({ sheet, onClose, onTick }: { sheet: PrintedSheet; onClose: (() => void) | null; onTick: (id: string, on: boolean) => void }) {
   const s = useUiScale();
   const t = useTableTokens();
   const palette = usePalette();
   const { list } = sheet;
   return (
     <View testID={`printed-sheet-${list.id}`} className="rounded-container" style={{ padding: 14 * s, ...parchmentSurface(t) }}>
-      <Pressable testID={`printed-close-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={`${listLabel(list, sheet.done)}. Close the list`} accessibilityState={{ expanded: true }} onPress={onClose} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
-        <FeatPicture id={list.seal} tier="kindred" size={76} seated />
-        <View className="min-w-0 flex-1">
-          <Text className="text-label text-inkLabel" style={{ textTransform: "uppercase", letterSpacing: 1 * s }}>
-            {LIST_EYEBROW}
-          </Text>
-          <Text className="font-display text-ink" style={{ fontSize: 22 * s, lineHeight: 28 * s }}>
-            {list.name}
-          </Text>
-          <Text className="text-label text-inkMuted">{doneLine(sheet.done)}</Text>
+      {onClose ? (
+        <Pressable testID={`printed-close-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={`${listLabel(list, sheet.done)}. Close the list`} accessibilityState={{ expanded: true }} onPress={onClose} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
+          <SheetHead sheet={sheet} />
+          <Chevron direction="down" color={palette.inkLabel} size={9} />
+        </Pressable>
+      ) : (
+        <View accessible accessibilityRole="header" accessibilityLabel={listLabel(list, sheet.done)} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
+          <SheetHead sheet={sheet} />
         </View>
-        <Chevron direction="down" color={palette.inkLabel} size={9} />
-      </Pressable>
+      )}
       <View className="mt-2">
         <Lines rows={sheet.rows} onTick={onTick} />
       </View>
@@ -151,12 +170,27 @@ function ListRow({ sheet, onOpen }: { sheet: PrintedSheet; onOpen: () => void })
   );
 }
 
-export function PrintedLists({ held, reached, onTick }: Props) {
+export function PrintedLists({ sheets, query, onTick }: Props) {
   const [open, setOpen] = useState<string | null>(null);
-  const sheets = printedSheets(held, reached);
+  const searching = isSearching(query);
+  if (searching && sheets.length === 0) {
+    return (
+      <BodyText tone="muted" className="pt-3 text-center" testID="feats-lists-empty">
+        {noAchievementMatch(query)}
+      </BodyText>
+    );
+  }
   return (
     <View testID="feats-lists" className="pt-3" style={{ gap: 10 }}>
-      {sheets.map((sheet) => (open === sheet.list.id ? <Sheet key={sheet.list.id} sheet={sheet} onClose={() => setOpen(null)} onTick={onTick} /> : <ListRow key={sheet.list.id} sheet={sheet} onOpen={() => setOpen(sheet.list.id)} />))}
+      {sheets.map((sheet) =>
+        searching ? (
+          <Sheet key={sheet.list.id} sheet={sheet} onClose={null} onTick={onTick} />
+        ) : open === sheet.list.id ? (
+          <Sheet key={sheet.list.id} sheet={sheet} onClose={() => setOpen(null)} onTick={onTick} />
+        ) : (
+          <ListRow key={sheet.list.id} sheet={sheet} onOpen={() => setOpen(sheet.list.id)} />
+        ),
+      )}
     </View>
   );
 }

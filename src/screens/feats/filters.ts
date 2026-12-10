@@ -1,45 +1,24 @@
-// The Feats screen's filters and folds (docs/design-system-feats.md, Feats screen): Show, Kind, the tiers whose Show more was pressed and whether the closed Nightmare row was opened. They last while the app
-// runs and are not saved, so they are one module store a screen reads with `useSyncExternalStore`; leaving the screen keeps Show and Kind (the player comes back to the list they set) and ends the rest.
+// The Show choice of a family's page (docs/design-system-feats.md, A family's page): All, Earned or Not earned. It lasts while the app runs and is not saved, so it is one module store a screen reads with
+// `useSyncExternalStore`; leaving a page keeps it (the player comes back to the list they set), and a page opened later starts from it.
 import { useSyncExternalStore } from "react";
 
-import type { Tier } from "../../campaign/feats/catalogue";
-import type { KindOption, ShowOption } from "./words";
+import type { ShowOption } from "./words";
 
-export type FeatFilters = { show: ShowOption; kind: KindOption; expanded: ReadonlySet<Tier>; nightmareOpen: boolean };
-
-const START: FeatFilters = { show: "all", kind: "every", expanded: new Set(), nightmareOpen: false };
-let state: FeatFilters = START;
+let state: ShowOption = "all";
 const listeners = new Set<() => void>();
 
-function publish(next: FeatFilters): void {
-  state = next;
-  for (const listener of listeners) listener();
-}
+const getShow = (): ShowOption => state;
 
-export const getFilters = (): FeatFilters => state;
-
-export function subscribeFilters(listener: () => void): () => void {
+function subscribeShow(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
 }
 
-export const useFilters = (): FeatFilters => useSyncExternalStore(subscribeFilters, getFilters, getFilters);
+export const useShow = (): ShowOption => useSyncExternalStore(subscribeShow, getShow, getShow);
 
-export const setShow = (show: ShowOption): void => publish({ ...state, show });
-export const setKind = (kind: KindOption): void => publish({ ...state, kind });
-export const clearFilters = (): void => publish({ ...state, show: "all", kind: "every" });
-export const expandTier = (tier: Tier): void => publish({ ...state, expanded: new Set([...state.expanded, tier]) });
-export const openNightmare = (): void => publish({ ...state, nightmareOpen: true });
-
-/** The folds end when the player leaves the screen: Show more and the Nightmare row start closed again. */
-export function endFolds(): void {
-  if (state.expanded.size === 0 && !state.nightmareOpen) return;
-  publish({ ...state, expanded: new Set(), nightmareOpen: false });
-}
-
-/** Everything back to the start (a test). */
-export function resetFilters(): void {
-  publish(START);
+export function setShow(show: ShowOption): void {
+  state = show;
+  for (const listener of listeners) listener();
 }
