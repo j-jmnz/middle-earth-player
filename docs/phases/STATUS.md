@@ -25,9 +25,9 @@ Open work that users filed is tracked as GitHub issues. Read the issue of the ar
 - More undo opportunity: #165.
 
 ## Standing decisions
-- An account exists only for the online save, and sign-in is only on Settings, Saves (user, 2026-12-08). The group stays hidden until `ACCOUNT_SERVER_LIVE` is true, which needs the owner's Cloudflare and OAuth resources (`docs/releasing.md`, Account server).
+- An account exists for the online save and for the copy of the earned feats, and sign-in is only on Settings, Saves (user, 2026-12-08; user review, 2026-12-10). The group stays hidden until `ACCOUNT_SERVER_LIVE` is true, which needs the owner's Cloudflare and OAuth resources (`docs/releasing.md`, Account server).
 - On Dark, a feat's picture has no seat: a thin bone edge follows its broken outline, on a dark sheet; Light keeps the seat and the parchment sheet (user, 2026-12-10; `docs/design-system-feats.md`, The picture and its seat).
-- The feats' account copy and the lists for each campaign are open in `docs/plans/achievements-and-feats.md`.
+- The lists for each campaign are open in `docs/plans/achievements-and-feats.md`.
 - A scenario has a `-lost` save fixture and no `-won` one; no agent searches for a won game, and `--won` and `--search` run only when the user asks (user, 2026-11-22; `docs/architecture.md`, Tests).
 - Sources are online; no physical card or box check (user, 2026-10-24). The nine MEC109 cards rest on the older printing's scans.
 - Every Rules Reference action window opens; Responses are offered as soon as their trigger resolves; deckbuilding follows the Rules Reference (one to three heroes, no sphere match on save) (user, 2026-10-25).

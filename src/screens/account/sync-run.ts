@@ -9,8 +9,10 @@ import { webPrefsStore } from "../browser/prefs";
 import { exportBackup, restoreBackup, type RestoreResult } from "../settings/web/backup-db";
 import { hasSqliteHeader, REFUSALS } from "../settings/web/backup-file";
 import { restoreKeepingWebRow } from "../settings/web/web-row-keep";
+import { shareableFeats, takeFeats } from "../data/feat-merge";
 import { downloadOnline, putOnline } from "./api";
 import { readDeviceChange } from "./device-change";
+import { syncFeats } from "./feats-run";
 import { exclusively } from "./restore-lock";
 import type { SaveFacts } from "./facts";
 import type { AccountIo } from "./io";
@@ -44,7 +46,7 @@ async function fileOf(user: ExpoSQLiteDatabase): Promise<Uint8Array | null> {
  * Uploads the device's saves. The runs still queued are written first, so the file holds them. The request names the revision the device last synced with; when the online save is at
  * another one the server refuses and nothing is uploaded: the result is `conflict`, with what the server holds. `replace` is the player's answer that the online save the question showed may be
  * replaced: the request then names that revision, so an online save that changed after the question is refused like any other.
- * On success the device stores the new revision, its change marker and the time. It runs alone, like a restore and a get (restore-lock.ts), so no restore changes the tables during the read.
+ * The device's feats and the account's are merged first (feats-run.ts), whatever the save's answer. On success the device stores the new revision, its change marker and the time. It runs alone, like a restore and a get (restore-lock.ts), so no restore changes the tables during the read.
  */
 export function upload(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answered): Promise<UploadResult> {
   return exclusively(() => uploadAlone(user, io, replace));
@@ -54,6 +56,8 @@ export function upload(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answer
 export async function uploadAlone(user: ExpoSQLiteDatabase, io: AccountIo, replace?: Answered): Promise<UploadResult> {
   flushRuns();
   const stored = await io.tokens.read();
+  // The feats go first, so the file holds the account's too, and an empty device still takes them.
+  await syncFeats(user, io);
   const change = readDeviceChange(user);
   // An empty device never replaces an online save, with a question or without: its database holds nothing a player could want online.
   if (!change.hasSaves) return { kind: "failed", say: failed(noSavesToUpload(io.place)) };
@@ -77,7 +81,7 @@ function restoreFile(user: ExpoSQLiteDatabase, bytes: Uint8Array): Promise<Resto
 /**
  * Gets the online save and puts it over the device's saves, through the checks of a file restore. Without the player's answer nothing is fetched or changed, and if the online save is no longer
  * the one the answer's question showed (`seen`) nothing is changed either. The runs still queued are
- * written first, into the database the restore replaces. On success the device stores the revision it now has and its change marker, and the app starts again (`io.reload`).
+ * written first, into the database the restore replaces. The device's feats are kept through the restore and merged with the account's (feats-run.ts). On success the device stores the revision it now has and its change marker, and the app starts again (`io.reload`).
  */
 export function get(user: ExpoSQLiteDatabase, io: AccountIo, answered: Answered): Promise<GetResult> {
   return exclusively(() => getAlone(user, io, answered));
@@ -91,8 +95,12 @@ async function getAlone(user: ExpoSQLiteDatabase, io: AccountIo, answered: Answe
   if (file.value.revision !== answered.seen) return { kind: "failed", say: failed(CHANGED_AGAIN) };
   if (!hasSqliteHeader(file.value.bytes)) return { kind: "failed", say: failed(REFUSALS.notDatabase) };
   flushRuns();
+  // The restore replaces the device's feats with the file's: the device's own go back in after it, so no feat earned here is lost to the save the player chose.
+  const kept = shareableFeats(user);
   const restored = await restoreFile(user, file.value.bytes);
   if (!restored.ok) return { kind: "failed", say: failed(REFUSALS[restored.reason]) };
+  takeFeats(user, kept);
+  await syncFeats(user, io);
   await io.tokens.merge({ revision: file.value.revision, marker: readDeviceChange(user).marker });
   io.reload();
   return { kind: "done", say: said(RESTORED) };

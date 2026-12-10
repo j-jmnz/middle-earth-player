@@ -1,6 +1,5 @@
 // The automatic upload (docs/architecture.md, Accounts): with the Upload automatically switch on and a session stored, one run reads the device's change
-// and the online save, and uploads only when the device changed and the online save did not, and only when the last upload is older than the interval. Any other state does nothing,
-// so it never replaces what another device uploaded. It never passes `replace`, never gets the online save, and says nothing on a failure: the next run tries again. A 401 ends the
+// and the online save, and uploads only when the device changed and the online save did not, and only when the last upload is older than the interval. In any other state it only exchanges the feats (feats-run.ts), so it never replaces what another device uploaded. It never passes `replace`, never gets the online save, and says nothing on a failure: the next run tries again. A 401 ends the
 // session as every call does (api.ts), which the Saves page alone says. With the switch off or no token it reads the one stored record and makes no request.
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
@@ -8,6 +7,7 @@ import { readOnline } from "./api";
 import { readDeviceChange } from "./device-change";
 import { busy, exclusively } from "./restore-lock";
 import type { AccountIo } from "./io";
+import { syncFeats } from "./feats-run";
 import { compareLatest } from "./latest";
 import { uploadAlone } from "./sync-run";
 
@@ -15,7 +15,7 @@ import { uploadAlone } from "./sync-run";
 export const AUTO_INTERVAL_MS = 30 * 60 * 1000;
 
 /** What a run did, for the tests; the app reads none of it. */
-export type AutoOutcome = "off" | "signed-out" | "recent" | "idle" | "busy" | "uploaded" | "conflict" | "failed";
+export type AutoOutcome = "off" | "signed-out" | "recent" | "idle" | "feats" | "busy" | "uploaded" | "conflict" | "failed";
 
 async function run(user: ExpoSQLiteDatabase, io: AccountIo): Promise<AutoOutcome> {
   const stored = await io.tokens.read();
@@ -27,7 +27,11 @@ async function run(user: ExpoSQLiteDatabase, io: AccountIo): Promise<AutoOutcome
   const online = await readOnline(io);
   if (!online.ok) return "failed";
   const latest = compareLatest({ deviceChangedAt: change.changedAt, syncedRevision: stored.revision, syncedMarker: stored.marker, marker: change.marker, hasSaves: change.hasSaves, online: online.value.save });
-  if (latest.state !== "device" || !change.hasSaves) return "idle";
+  // The saves need no upload: the feats still meet the account's (a device that did not change, or one the online save is ahead of, never gets them any other way).
+  if (latest.state !== "device" || !change.hasSaves) {
+    if (stored.featsAt !== null && now - stored.featsAt < AUTO_INTERVAL_MS) return "idle";
+    return (await syncFeats(user, io)) ? "feats" : "idle";
+  }
   const result = await uploadAlone(user, io);
   return result.kind === "done" ? "uploaded" : result.kind === "conflict" ? "conflict" : "failed";
 }
