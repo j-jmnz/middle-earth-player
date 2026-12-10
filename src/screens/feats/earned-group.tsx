@@ -1,5 +1,5 @@
-// The Feats earned group at the end of a game (docs/design-system-feats.md, The end of a game): under the score on the Resolution and the standalone outcome, one row for each feat the game earned, built like a Feats
-// row without its Not earned line. It appears when the game's facts have been judged, with no animation and no reserved space: a game that earned none shows nothing, and the group is drawn where it never
+// The Feats earned group at the end of a game (docs/design-system-feats.md, The end of a game): under the score on the Resolution and the standalone outcome, one row for each feat the game earned, built like a list row.
+// It appears when the game's facts have been judged, with no animation and no reserved space: a game that earned none shows nothing, and the group is drawn where it never
 // moves a control (the screens put it after the last choice and above the report; the ActionBar stands outside the scroll). One haptic and one polite announcement play the first time it is shown for a game.
 // Quiet and Off show nothing and play nothing. With Progress at the end of a game on, one muted line names a counted feat the game moved, with the group or alone.
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
@@ -92,7 +92,7 @@ export function FeatsEarned({ runId, pending, onOpenHistory }: { runId: string |
           <Section title="Feats earned" testID="feats-earned" />
           <View className="gap-1.5 pt-1">
             {feats.map((feat) => (
-              <FeatRow key={feat.id} feat={feat} earned onPress={() => open(feat)} />
+              <FeatRow key={feat.id} feat={feat} onPress={() => open(feat)} />
             ))}
           </View>
         </>

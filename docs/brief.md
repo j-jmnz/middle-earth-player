@@ -698,7 +698,7 @@ The app records what a player has done: the achievement lists the campaign bookl
 
 - **An account may hold achievements and feats** (user instruction, 2026-12-08). Sign-in stays on Settings, Saves.
 - **Two words.** An achievement is an entry of a printed list, with its printed name and text. A feat is the app's own, and no screen shows one as printed. One screen, Feats, has both, in two parts: Feats and Achievements (user instruction, 2026-12-10).
-- **No points, ranks or rarity figures.** The app has one player and no server in the play loop. The screen says how many feats are earned, with no total or percentage.
+- **No points, ranks or rarity figures.** The app has one player and no server in the play loop. Each family on the Feats screen shows how many of its own feats are earned, as a count ("7 of 18") and a meter (user instruction, 2026-12-10). There is no total across all feats, no percentage text and nothing outside the Feats screen.
 - **Nothing is hidden.** A feat shows its name and full condition before it is earned. A printed achievement that names a late card shows once its scenario is reached.
 - **No feat repeats another.** A condition that every win meets, or that another feat already gives, is not a feat. No feat is for a loss or for luck. A counted feat counts different things (scenarios, heroes, decks), so each step is a new way to play.
 - **Two exceptions count repetition** (user instruction, 2026-12-09): A Hundred Victories counts wins and the Slayer family counts enemies destroyed, across all games and with no time limit. No other feat does.
