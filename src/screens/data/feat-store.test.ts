@@ -6,8 +6,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import migrations from "../../../drizzle/migrations";
 import { quietPlay, runOf } from "../../../test/harness/feats/runs";
+import { SET_GROUPS } from "../../campaign/feats/set";
 import type { RunRecord } from "../../campaign/runs";
 import { getFeatNews, newFeatsOf, setFirstAward, tellFirstAward, FIRST_AWARD_LINE } from "./feat-news";
+import { createSave, writeSave } from "./campaign-store";
 import { awardAtLaunch, awardFeats, featsOfRun, firstAward, listFeats, queueFeatAward } from "./feat-store";
 import { flushRuns } from "./pending-runs";
 import { deleteRun, writeRun } from "./run-store";
@@ -91,6 +93,29 @@ describe("the first award", () => {
   });
 });
 
+describe("what an earlier game can earn", () => {
+  const fellowship = SET_GROUPS.find((group) => group.id === "fellowship-of-the-ring")?.scenarios ?? [];
+
+  it("earns a completed campaign from its log, with no hero fallen, and not Faithful Company when a run of it is back-filled", () => {
+    const { db } = openAt();
+    const save = createSave(db, "fellowship-of-the-ring", 1, { now: 5 });
+    writeSave(db, { ...save, log: { ...save.log, completed: [...fellowship] } });
+    fellowship.forEach((scenarioId, at) => writeRun(db, run(`campaign:${save.id}:${scenarioId}:${at}`, { kind: "campaign", refId: save.id, campaignId: save.campaignId, scenarioId, backfilled: at === 2 })));
+    firstAward(db, NO_HERO, 9);
+    expect(ids(db)).toEqual(expect.arrayContaining(["journeys-end", "no-one-left-behind"]));
+    expect(ids(db)).not.toContain("faithful-company");
+    // A log's feat names the last run of its save (the one that completed it), and none for a save with no run.
+    expect(listFeats(db).find((row) => row.id === "journeys-end")?.runId).toBe(`campaign:${save.id}:${fellowship[fellowship.length - 1]}:${fellowship.length - 1}`);
+  });
+
+  it("does not earn a feat that reads a play fact from a run that has none", () => {
+    const { db } = openAt();
+    writeRun(db, run("r1", { play: null, setup: null }));
+    firstAward(db, NO_HERO, 1);
+    expect(ids(db)).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+  });
+});
+
 describe("the write", () => {
   it("adds the rows a run earns when its deferred work is flushed, and announces them for the run", () => {
     const { db } = openAt();
@@ -118,7 +143,7 @@ describe("the write", () => {
     writeRun(db, run("r1", { result: "lost" }));
     awardFeats(db, NO_HERO, "r1", 10);
     expect(ids(db)).toEqual(["the-road-goes-ever-on"]);
-    rememberFacts(db, "r1", quietPlay({ bestMargin: 12 }));
+    rememberFacts(db, "r1", quietPlay({ bestMargin: 25 }));
     expect(awardFeats(db, NO_HERO, "r1", 20)).toEqual(["onward"]);
     expect(listFeats(db)).toContainEqual({ id: "onward", earnedAt: 20, runId: "r1" });
   });

@@ -15,7 +15,7 @@ export const STONE_AND_SILVER: readonly FeatCase[] = [
   { id: "gathering-of-the-company", yes: () => [known({}, {}, { seats: [{ deckId: "d", prebuilt: false, packs: null }] })], no: () => [known({}, {}, { seats: [{ deckId: "d", prebuilt: true, packs: null }] }), runOf()] },
   { id: "lone-wanderer", yes: () => play({ fewestCommitted: 1 }), no: () => [...play({ fewestCommitted: 2 }), ...play({ fewestCommitted: null }), runOf()] },
   { id: "the-tale-begins", yes: () => [runOf({ scenarioId: "a-shadow-of-the-past" })], no: () => [runOf({ scenarioId: "a-knife-in-the-dark" }), lost({ scenarioId: "a-shadow-of-the-past" })] },
-  { id: "onward", yes: () => play({ bestMargin: 10 }), no: () => play({ bestMargin: 9 }) },
+  { id: "onward", yes: () => play({ bestMargin: 20 }), no: () => play({ bestMargin: 19 }) },
   { id: "together-we-strike", yes: () => play({ mostAttackers: 3 }), no: () => play({ mostAttackers: 2 }) },
   { id: "swift-arrows", yes: () => play({ mostInCombat: 2 }), no: () => play({ mostInCombat: 1 }) },
   { id: "shield-wall", yes: () => play({ cleanMost: 3 }), no: () => play({ cleanMost: 2 }) },

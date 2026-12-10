@@ -27,7 +27,7 @@ const COUNTS: readonly (readonly [string, string, number])[] = [
   ["warg-slayer", "Warg", 45],
   ["troll-slayer", "Troll", 25],
   ["barrow-bane", "Undead", 100],
-  ["scourge-of-the-corsairs", "Corsair", 200],
+  ["scourge-of-the-corsairs", "Corsair", 130],
   ["ringwraith-slayer", "Nazgûl", 25],
   ["dragon-slayer", "Dragon", 1],
 ];
