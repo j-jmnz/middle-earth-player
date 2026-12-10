@@ -12,6 +12,7 @@ import { useSizeClass } from "../../ui/use-size-class";
 import { scenarioName } from "../data/campaign-data";
 import { cardNames } from "../data/card-names";
 import { useDatabases } from "../data/databases";
+import { heroOfCatalog, setPrintedTick } from "../data/feat-store";
 import { BodyText, NavBar, Screen, TextButton } from "../kit/chrome";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
@@ -123,6 +124,12 @@ export function FeatsView() {
     }
   };
 
+  // A tick of a line the app cannot decide: written, the feats judged again (Keeper of the Lists reads it), and the screen read again.
+  const tick = (id: string, on: boolean) => {
+    setPrintedTick(user, heroOfCatalog(catalog, [...data.runs.values()].flatMap((run) => run.heroes.flat())), id, on);
+    setData(readFeats(catalog, user));
+  };
+
   const lists = part === "Printed lists";
   return (
     <Screen testID="feats" scene="calm">
@@ -152,7 +159,7 @@ export function FeatsView() {
             </View>
           }
           ListFooterComponent={<View className="pb-safe" />}
-          ListEmptyComponent={lists ? <PrintedLists /> : null}
+          ListEmptyComponent={lists ? <PrintedLists held={data.printedDone} reached={data.reached} onTick={tick} /> : null}
           renderItem={renderItem}
         />
       </View>

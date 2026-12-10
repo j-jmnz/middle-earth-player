@@ -4,11 +4,11 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { FEATS, type Feat } from "../../campaign/feats/catalogue";
-import { judge, type Judgement, type Progress } from "../../campaign/feats/judge";
+import { judge, type Judgement, type PrintedLists, type Progress } from "../../campaign/feats/judge";
 import type { HeroReader } from "../../campaign/feats/run-checks";
 import type { RunRecord } from "../../campaign/runs";
 import { CATALOG_VERSION } from "../../catalog/version";
-import { heroOfCatalog, listFeats } from "../data/feat-store";
+import { heroOfCatalog, listFeats, listPrinted, printedLists } from "../data/feat-store";
 import { knownSaves, listRuns } from "../data/run-store";
 import { isCounted } from "./words";
 
@@ -23,25 +23,29 @@ export type FeatsData = {
   // The runs by id: the games that earned the feats shown, and the runs the sheet reads.
   runs: ReadonlyMap<string, RunRecord>;
   nightmareWon: boolean;
+  // The printed achievements the device holds (earned or ticked, in any save), by id, and the scenarios the player has reached: one with a run on the device or won in a campaign log.
+  printedDone: ReadonlySet<string>;
+  reached: ReadonlySet<string>;
 };
 
-export const NO_FEATS: FeatsData = { order: [], earned: new Map(), progress: new Map(), runs: new Map(), nightmareWon: false };
+export const NO_FEATS: FeatsData = { order: [], earned: new Map(), progress: new Map(), runs: new Map(), nightmareWon: false, printedDone: new Set(), reached: new Set() };
 
 type Entry = { key: string; judgement: Judgement };
 let last: Entry | null = null;
 
-/** What a judgement depends on, as one string: the runs (their id, and whether the facts and the setup a feat reads are there), the parts of each log the judge reads, and the card data's version. */
-export function judgementKey(runs: readonly RunRecord[], saves: ReturnType<typeof knownSaves>): string {
+/** What a judgement depends on, as one string: the runs (their id, and whether the facts and the setup a feat reads are there), the parts of each log the judge reads, the printed achievements held and the card data's version. */
+export function judgementKey(runs: readonly RunRecord[], saves: ReturnType<typeof knownSaves>, printed?: PrintedLists): string {
   const runPart = runs.map((run) => `${run.id}${run.play ? "p" : "-"}${run.setup ? "s" : "-"}`).join(",");
   const savePart = saves.map((save) => `${save.id}:${save.log.completed.join("+")}:${JSON.stringify(save.log.fallenHeroesBySeat)}`).join(";");
-  return `${CATALOG_VERSION}|${runPart}|${savePart}`;
+  const printedPart = printed ? [...printed.earned].sort().join(",") : "";
+  return `${CATALOG_VERSION}|${runPart}|${savePart}|${printedPart}`;
 }
 
 /** The judge's reading of the device, from the cache while nothing it depends on has changed. */
-export function judgeDevice(runs: readonly RunRecord[], saves: ReturnType<typeof knownSaves>, hero: HeroReader): Judgement {
-  const key = judgementKey(runs, saves);
+export function judgeDevice(runs: readonly RunRecord[], saves: ReturnType<typeof knownSaves>, hero: HeroReader, printed?: PrintedLists): Judgement {
+  const key = judgementKey(runs, saves, printed);
   if (last?.key === key) return last.judgement;
-  const judgement = judge(FEATS, { runs, saves: saves.map(({ id, campaignId, log }) => ({ saveId: id, campaignId, log })), hero });
+  const judgement = judge(FEATS, { runs, saves: saves.map(({ id, campaignId, log }) => ({ saveId: id, campaignId, log })), hero, ...(printed ? { printed } : {}) });
   last = { key, judgement };
   return judgement;
 }
@@ -55,13 +59,17 @@ export function forgetJudgement(): void {
 export function readFeats<TCat, TRun>(catalog: BaseSQLiteDatabase<"sync", TCat>, user: UserDb<TRun>): FeatsData {
   const rows = listFeats(user);
   const runs = listRuns(user);
-  const judgement = judgeDevice(runs, knownSaves(user), heroOfCatalog(catalog, runs.flatMap((run) => run.heroes.flat())));
+  const saves = knownSaves(user);
+  const printed = printedLists(user);
+  const judgement = judgeDevice(runs, saves, heroOfCatalog(catalog, runs.flatMap((run) => run.heroes.flat())), printed);
   return {
     order: rows.map((row) => row.id),
     earned: new Map(rows.map((row) => [row.id, { earnedAt: row.earnedAt, runId: row.runId }])),
     progress: judgement.progress,
     runs: new Map(runs.map((run) => [run.id, run])),
     nightmareWon: runs.some((run) => run.result === "won" && run.setup?.difficulty === "Nightmare"),
+    printedDone: new Set(listPrinted(user).map((row) => row.id)),
+    reached: new Set([...runs.map((run) => run.scenarioId), ...saves.flatMap((save) => save.log.completed)]),
   };
 }
 
@@ -77,8 +85,9 @@ export function readMoved<TCat, TRun>(catalog: BaseSQLiteDatabase<"sync", TCat>,
   if (!withRun.some((run) => run.id === runId)) return [];
   const saves = knownSaves(user);
   const hero = heroOfCatalog(catalog, withRun.flatMap((run) => run.heroes.flat()));
-  const after = judgeDevice(withRun, saves, hero);
-  const before = judge(FEATS, { runs: withRun.filter((run) => run.id !== runId), saves: saves.map(({ id, campaignId, log }) => ({ saveId: id, campaignId, log })), hero });
+  const printed = printedLists(user);
+  const after = judgeDevice(withRun, saves, hero, printed);
+  const before = judge(FEATS, { runs: withRun.filter((run) => run.id !== runId), saves: saves.map(({ id, campaignId, log }) => ({ saveId: id, campaignId, log })), hero, printed });
   return FEATS.flatMap((feat) => {
     const now = after.progress.get(feat.id);
     const was = before.progress.get(feat.id);

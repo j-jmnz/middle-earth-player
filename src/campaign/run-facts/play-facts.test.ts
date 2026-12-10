@@ -60,6 +60,7 @@ describe("play facts", () => {
       heroesDestroyed: 0,
       alliesDestroyed: 0,
       heroesLeft: [],
+      destroyedAt: {},
     });
   });
 
@@ -108,6 +109,15 @@ describe("play facts", () => {
     const state = play(fold, made, [{ type: "DeclareAttackers", enemyId: idOf(made, GUARDIAN), attackerIds: [made.hero] }]);
     expect(state.cards[idOf(made, GUARDIAN)]?.zone).toBe("engaged");
     expect(fold.facts().destroyed).toBe(0);
+  });
+
+  it("keeps the round of each time an enemy was destroyed, by its printed name", () => {
+    const made = table({ staging: [PATROL] });
+    const enemy = idOf(made, PATROL);
+    const fold = fresh(made);
+    const after = updateCard(made.state, enemy, { zone: "discard" });
+    fold.observe(made.state, after, [{ kind: "destroy", targetId: enemy }], { type: "Pass" });
+    expect(fold.facts().destroyedAt).toEqual({ "East Bight Patrol": [made.state.round] });
   });
 
   it("counts the enemies destroyed in one combat phase, by any means", () => {

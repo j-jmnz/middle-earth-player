@@ -11,8 +11,8 @@ import type { CardInstance, ScenarioState } from "../../rules/core/state.ts";
 
 import type { ReplayObserver } from "../replay.ts";
 
-// The version of the shape below: a stored fact set of another version is read as none.
-export const PLAY_FACTS_VERSION = 1;
+// The version of the shape below: a stored fact set of an unknown version is read as none. Version 2 added `destroyedAt`; a set of version 1 still reads, with that counter missing.
+export const PLAY_FACTS_VERSION = 2;
 
 /**
  * What happened in a game, as far as a feat reads it. A count of nothing is 0, never absent.
@@ -23,10 +23,11 @@ export const PLAY_FACTS_VERSION = 1;
  * - `mostAttackers`, `biggestAttack`: the most characters in, and the largest attack strength of, one players' attack that destroyed an enemy.
  * - `endTraits`: the printed traits of the enemies in play at the end (the staging area and engaged).
  * - `defences`, `cleanMost`, `coveredEveryPlayer`: the enemy attacks a character defended, the most of them in one round with no damage to a defender, and whether one character defended an attack against each player in one round (two-handed only).
+ * - `destroyedAt`: for each enemy (a ship-enemy is one) by printed name, the round of each time it was destroyed (a printed achievement reads one boss by name: docs/plans/achievements-and-feats.md, The printed achievement lists). Missing on facts of version 1.
  * - `explored`: the locations explored. `heroesDestroyed`, `alliesDestroyed`: the characters of the players' destroyed. `heroesLeft`: each seat's heroes in play at the end.
  */
 export type PlayFacts = {
-  version: typeof PLAY_FACTS_VERSION;
+  version: 1 | typeof PLAY_FACTS_VERSION;
   bestMargin: number;
   fewestCommitted: number | null;
   destroyed: number;
@@ -44,13 +45,14 @@ export type PlayFacts = {
   heroesDestroyed: number;
   alliesDestroyed: number;
   heroesLeft: number[];
+  destroyedAt?: Record<string, number[]>;
 };
 
 const count = z.number().int().nonnegative();
 
 /** What a run's `play` column must read as: a stored set of another version, or one with a wrong field, is read as none (`readPlayFacts`). */
 export const playFactsSchema = z.strictObject({
-  version: z.literal(PLAY_FACTS_VERSION),
+  version: z.union([z.literal(1), z.literal(PLAY_FACTS_VERSION)]),
   bestMargin: count,
   fewestCommitted: count.nullable(),
   destroyed: count,
@@ -68,6 +70,7 @@ export const playFactsSchema = z.strictObject({
   heroesDestroyed: count,
   alliesDestroyed: count,
   heroesLeft: z.array(count),
+  destroyedAt: z.record(z.string(), z.array(count)).optional(),
 });
 
 /** The facts a run's `play` column holds, or null for none or for a set this build does not read. */
@@ -124,6 +127,7 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
   let explored = 0;
   let heroesDestroyed = 0;
   let alliesDestroyed = 0;
+  const destroyedAt = new Map<string, number[]>();
   let last = null as ScenarioState | null;
   let open = null as OpenAttack | null;
   let strikes = null as PlayerAttack | null;
@@ -205,6 +209,7 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
             if (placed > 0 && (printed.questPointsX || placed >= (printed.questPoints ?? 0))) explored += 1;
             return;
           }
+          if (printed.type === "enemy") destroyedAt.set(printed.name, [...(destroyedAt.get(printed.name) ?? []), before.round]);
           if (printed.type !== "enemy") return;
           destroyed += 1;
           const byAttackNow = strikes?.enemyId === step.targetId;
@@ -259,6 +264,7 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
       heroesDestroyed,
       alliesDestroyed,
       heroesLeft,
+      destroyedAt: Object.fromEntries([...destroyedAt].sort(([a], [b]) => (a < b ? -1 : 1))),
     };
   };
 

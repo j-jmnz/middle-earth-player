@@ -10,7 +10,7 @@ import { isWin, heroCodes, passesAll, type HeroReader } from "./run-checks.ts";
 import { SET_GROUPS, SET_NIGHTMARE, type SetGroup } from "./set.ts";
 
 /** What the judge reads of a saved campaign: the save, the campaign it plays and the part of its log a test reads. */
-export type CampaignSave = { saveId: string; campaignId: string; log: Pick<CampaignLog, "completed" | "fallenHeroesBySeat"> };
+export type CampaignSave = { saveId: string; campaignId: string; log: Pick<CampaignLog, "completed" | "fallenHeroesBySeat"> & Partial<Pick<CampaignLog, "encounterPool" | "treasures" | "xpGained" | "modes" | "heroesBySeat">> };
 
 /** The printed achievement lists: each list's achievements, and the ones the player has completed. A later section reads them from the booklets. */
 export type PrintedLists = { lists: readonly { id: string; achievements: readonly string[] }[]; earned: ReadonlySet<string> };
