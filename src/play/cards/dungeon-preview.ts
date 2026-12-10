@@ -266,7 +266,7 @@ function heathDetail(game: ScenarioState, ctx: ReduceContext, card: ScenarioStat
 // A card held engaged with each player (Cold-Drake under a Withered Heath stage, Old Man Willow, the Carn Dûm, Cirith Ungol and Fate of Wilderland cards): the words that say what the flag does.
 function engagedWithAllWords(game: ScenarioState, card: ScenarioState["cards"][string]): string | null {
   if ((card.zone !== "staging" && card.zone !== "engaged") || !flagged(game, card.id, "engagedWithAll")) return null;
-  return "Engaged with each player from the staging area. It attacks every player in the combat phase, any player's characters can attack it, and it adds no Threat.";
+  return "Engaged with each player from the staging area. It attacks every player in the combat phase, any player's characters can attack it, and it still adds its Threat.";
 }
 
 // "N of 4 Dragon Signs in the victory display; 4 discover a treasure." (12175:B:7): the signs of the game, and how many the Resolution's treasure takes, read from the record.

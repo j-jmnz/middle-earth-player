@@ -17,7 +17,7 @@ import { racingTest } from "./race.ts";
 import { convertAttachedAlly, returnConvertedAlly } from "./convert.ts";
 import { modifyHeld } from "./held.ts";
 import { discardedTypesAmount, discardCopiesOfLooked } from "./cards.ts";
-import { attachShadowToAttacker, guardCondition } from "./guard.ts";
+import { attachShadowToAttacker } from "./guard.ts";
 import { discardUnderDial, putUnderDial } from "./dial.ts";
 import { eliminateIfDeckEmpty, pickSideQuestInEncounter, shuffleUnderIntoDecks, shuffleUnderThenDraw, trimDeck } from "./deck.ts";
 import { defenderBarredByEngagement, mordorSweep } from "./engage.ts";
@@ -130,7 +130,7 @@ export const manifest: RulesFamily = {
   name: "mordor",
   verbs: ["AttachTreachery", "ModifyHeld", "AddRandomSetAsideToStaging", "ConvertAttachedAlly", "ReturnConvertedAlly", "ResolveActiveTravel", "KeepDealtShadow", "ResolveHeldShadowEffects", "PlaceResourcePerDiscarded", "RevealFacedownUnder", "BarDamageToEngaged", "ShuffleStagesUnder", "PickLowestDefense", "RevealPowerOfMordor", "PutUnderDial", "DiscardUnderDial", "DiscardCopiesOfLooked", "AttachShadowToAttacker", "BuildCircuit", "PlaceCircuitObjectives", "RacingTest", "PlaceWainridersDamage", "RemoveWainridersDamage", "UndefeatRaceStage", "AdvanceChallengers", "FinishRaceStage", "TrimDeck", "PickSideQuestInEncounter", "ShuffleUnderIntoDecks", "EliminateIfDeckEmpty", "AttachRandomCaptives", "PlaceWardensUnderCamps", "ReleaseWarden", "FreeCampCaptive", "LimitDeckSize", "ShuffleStagedCodes", "PlacePowerCardUnderSideQuests", "PlaceDeckCardsUnder", "PlaceUnderPicked", "RevealFaceupUnder", "DiscardRandomUnder", "TakeFromUnderPicked", "DamageExhaustedDiscardAttachment"],
   run,
-  condition: (state, condition, scope, ctx) => mordorCondition(state, condition, scope) ?? circuitCondition(state, condition, scope) ?? guardCondition(state, condition, scope) ?? controlsOutnumberStaging(state, condition, ctx),
+  condition: (state, condition, scope, ctx) => mordorCondition(state, condition, scope) ?? circuitCondition(state, condition, scope) ?? controlsOutnumberStaging(state, condition, ctx),
   amount: (state, found, scope, ctx) => discardedTypesAmount(state, found, ctx) ?? circuitAmount(state, found, ctx) ?? archeryTotalAmount(state, found, scope, ctx),
   settle: { sweep: (state, ctx, steps) => circuitSweep(mordorSweep(state, ctx, steps), ctx) },
   combat: { defense: defenderBarredByEngagement },

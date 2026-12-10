@@ -193,7 +193,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
         { verb: "ModifyStat", stat: "indestructible", amount: 1, until: "whileSourceInPlay", holders: COLD_DRAKE },
         { verb: "ModifyStat", stat: "engagedWithAll", amount: 1, until: "whileSourceInPlay", holders: COLD_DRAKE },
         { verb: "ModifyStat", stat: "cannotBeEngaged", amount: 1, until: "whileSourceInPlay", holders: COLD_DRAKE },
-        { verb: "ModifyStat", stat: "noThreatContribution", amount: 1, until: "whileSourceInPlay", holders: COLD_DRAKE },
         { verb: "ModifyStat", stat: "attackableByAny", amount: 1, until: "whileSourceInPlay", holders: COLD_DRAKE },
       ],
     },

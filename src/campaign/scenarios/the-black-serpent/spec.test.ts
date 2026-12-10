@@ -107,7 +107,7 @@ const ROWS: readonly Row[] = [
   // 17107 Battle in the Camp.
   { line: "17107:A:1", name: "When Revealed: the discard pile is shuffled into the deck and the first player reveals a random set aside Harad objective", layout: { stage: STAGE_2, side: "A", setAside: [BANNER], discard: ["f3"], deck: ["f0"] }, act: resolve(STAGE_2, "whenRevealed"), expect: [zone(BANNER, "staging"), deckCount(1)] },
   { line: "17107:B:1", name: "A Harad objective that is not attached is claimed by the first player and attached to a hero he controls", layout: { stage: STAGE_2, staging: [BANNER] }, act: CLAIM, expect: attachedTo(BANNER, "dh1") },
-  { line: "17107:B:2", name: "The Black Serpent is considered engaged with each player who controls a Harad objective and adds no Threat to the staging area", layout: { stage: STAGE_2, staging: [SERPENT, BANNER] }, act: CLAIM, expect: [flag(SERPENT, "engagedWithClaimers"), flag(SERPENT, "noThreatContribution")] },
+  { line: "17107:B:2", name: "The Black Serpent is considered engaged with each player who controls a Harad objective and still adds its Threat to the staging area", layout: { stage: STAGE_2, staging: [SERPENT, BANNER] }, act: CLAIM, expect: [flag(SERPENT, "engagedWithClaimers"), flag(SERPENT, "noThreatContribution", false)] },
   { line: "17107:B:3", name: "The stage cannot be defeated while a Harad objective hangs on an encounter card", layout: { stage: STAGE_2, progress: 6, staging: ["place"], attached: [HUNG_ON(SUMMONS, "place")] }, act: quest("success"), expect: [zone(STAGE_2, "questStage"), zone(STAGE_3, "questDeck")] },
 
   // 17108 Defeat the Serpent.

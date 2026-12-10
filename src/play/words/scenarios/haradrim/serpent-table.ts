@@ -10,11 +10,11 @@ export const consideredChipText = (seats: readonly number[], seatCount: number):
 /** The reader's words for the chip: "Considered engaged with Player 1 and Player 2" (it stays in the staging area). */
 export const consideredSpeech = (seats: readonly number[], seatCount: number): string => (seatCount > 1 ? `Considered engaged with ${seats.map((seat) => `Player ${seat + 1}`).join(" and ")}` : "Considered engaged with you");
 
-/** The quest readout's note for an enemy that is considered engaged with the player shown and adds no Threat: "City Guard: engaged, adds no threat" (short, so a phone's readout keeps it whole). */
+/** The quest readout's note for an enemy that is considered engaged with the player shown and adds no Threat (a card took its Threat out): "Hill Troll: engaged, adds no threat" (short, so a phone's readout keeps it whole). */
 export const addsNoThreatNote = (name: string): string => `${name}: engaged, adds no threat`;
 
 /** The preview line of an enemy considered engaged: who, and that it stays in the staging area. `adds` says whether it still adds its Threat to the staging area. */
-export const consideredPreview = (who: string, adds: boolean): string => `Considered engaged with ${who}, so it stays in the staging area and never engages anyone.${adds ? "" : " It adds no Threat while a player controls a Harad objective."}`;
+export const consideredPreview = (who: string, adds: boolean): string => `Considered engaged with ${who}, so it stays in the staging area and never engages anyone.${adds ? "" : " It adds no Threat to the staging area now."}`;
 
 /** The chip on an objective an encounter card guards. */
 export const GUARDED_CHIP = "Guarded";

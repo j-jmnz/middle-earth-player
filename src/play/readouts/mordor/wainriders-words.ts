@@ -61,7 +61,7 @@ export function needWords(stat: Parameters<typeof raceStatName>[0], result: stri
 /** The seat mark while Wainrider Champion is considered engaged: "P1 · In", solo "Champ In" (the City Guard's form; "Champ · In" is wider than a caption). */
 export const championMarkLabel = (seat: number | null): string => (seat == null ? "Champ In" : `P${seat + 1} · In`);
 
-export const championMarkWords = (seatCount: number, seat: number): string => `Wainrider Champion is considered engaged with ${seatWho(seatCount, seat)}: it attacks in the combat phase and may be attacked, and adds no Threat to the staging area.`;
+export const championMarkWords = (seatCount: number, seat: number): string => `Wainrider Champion is considered engaged with ${seatWho(seatCount, seat)}: it attacks in the combat phase and may be attacked, and it still adds its Threat to the staging area.`;
 
 /** Wainrider Champion's preview line while it is considered engaged. */
-export const championCardWords = (engaged: readonly string[], solo: boolean): string => `Considered engaged with ${listAnd(engaged)} while The Challengers are at The Wainriders' stage. It stays in the staging area, attacks ${solo ? "you" : "them"} in the combat phase and adds no Threat.`;
+export const championCardWords = (engaged: readonly string[], solo: boolean): string => `Considered engaged with ${listAnd(engaged)} while The Challengers are at The Wainriders' stage. It stays in the staging area, attacks ${solo ? "you" : "them"} in the combat phase and still adds its Threat.`;

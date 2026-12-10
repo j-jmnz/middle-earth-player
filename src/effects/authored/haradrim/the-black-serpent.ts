@@ -362,7 +362,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
     timing: "constant",
     instructions: [
       { verb: "ModifyStat", stat: "engagedWithClaimers", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, names: ["The Black Serpent"] } },
-      { verb: "ModifyStat", stat: "noThreatContribution", amount: 1, until: "whileSourceInPlay", holders: { type: "enemy", control: "any", staging: true, names: ["The Black Serpent"] }, when: { kind: "canPick", pick: HARAD_CONTROLLED } },
     ],
   },
   cannotDefeatLine(STAGE_2, "17107:B:3", "17107:constant:3"),

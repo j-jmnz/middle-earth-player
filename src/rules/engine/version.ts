@@ -244,9 +244,14 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 78, scenarios: ["the-uruk-hai"], note: "At the end of The Uruk-hai, a player whose contract sets how many heroes they start with keeps that many heroes in the campaign log instead of 3: 4 with Bond of Friendship, 1 with The Grey Wanderer." },
   { version: 79, scenarios: ["helms-deep"], note: "When The Defense of Helm's Deep has 8 tokens while stage 4B is the current quest, the players advance to stage 5A and do not lose the game: that stage is not defeated." },
   { version: 80, scenarios: "all", note: "Raiment of War is a restricted attachment for every card that reads one, and counts as 2 of them: Forth, The Three Hunters! makes the first one played on a hero cost 1 less, flips with one on each hero, and gives +2 Willpower for it on side B; War Axe gives +2 Attack for it; a hero that cannot have restricted attachments cannot take it. The Horse Lord's Ire exhausts Raiment of War and a Wild Stallion on an ally, and no longer exhausts Snowmane on Théoden." },
+  {
+    version: 81,
+    scenarios: ["challenge-of-the-wainriders", "escape-from-khazad-dum", "fire-in-the-night", "journey-in-the-dark", "the-battle-of-five-armies", "the-black-serpent", "the-city-of-ulfast", "the-fate-of-wilderland", "the-mines-of-moria", "the-old-forest", "the-ring-goes-south", "the-ruins-of-belegost", "the-tower-of-cirith-ungol", "the-withered-heath"],
+    note: "An enemy that stays in the staging area but is considered to be engaged with players, like the Watcher in the Water, the Balrog or Durin's Bane, now adds its Threat to the staging area when the quest resolves.",
+  },
 ];
 
-export const ENGINE_VERSION = 80;
+export const ENGINE_VERSION = 81;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

@@ -52,9 +52,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   {"id":"142043:forced:2","cardCode":"142043","lines":["142043:A:2"],"timing":"forced","trigger":"endOfPhase","condition":PHASE_QUEST,"instructions":[{"verb":"Pick","pick":BALROG_IN_STAGING},{"verb":"AttackFromStaging","who":"firstPlayer"}]},
 
   // 142044 The Balrog (Indestructible is a keyword). Nobody engages it, it is immune to player card effects with the shadow cards dealt to it, it stays in the
-  // staging area but is considered engaged with the first player (adds no Threat there), and only the first player declares attackers against it.
+  // staging area but is considered engaged with the first player (it still adds its Threat there: docs/brief.md, Considered to be engaged), and only the first player declares attackers against it.
   {"id":"142044:constant:1","cardCode":"142044","lines":["142044:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotBeOptionallyEngaged","amount":1,"until":"whileSourceInPlay"},{"verb":"ModifyStat","stat":"immuneToPlayerCards","amount":1,"until":"whileSourceInPlay"},{"verb":"ModifyStat","stat":"shadowsImmune","amount":1,"until":"whileSourceInPlay"}]},
-  {"id":"142044:constant:2","cardCode":"142044","lines":["142044:A:2"],"timing":"constant","condition":IN_STAGING,"instructions":[{"verb":"ModifyStat","stat":"engagedWithFirst","amount":1,"until":"whileSourceInPlay"},{"verb":"ModifyStat","stat":"cannotBeEngaged","amount":1,"until":"whileSourceInPlay"},{"verb":"ModifyStat","stat":"noThreatContribution","amount":1,"until":"whileSourceInPlay"}]},
+  {"id":"142044:constant:2","cardCode":"142044","lines":["142044:A:2"],"timing":"constant","condition":IN_STAGING,"instructions":[{"verb":"ModifyStat","stat":"engagedWithFirst","amount":1,"until":"whileSourceInPlay"},{"verb":"ModifyStat","stat":"cannotBeEngaged","amount":1,"until":"whileSourceInPlay"}]},
 
   // 142045 Orc-chieftain: no attachments, no ally defends against it; it engages the first player at the beginning of each encounter phase.
   {"id":"142045:constant:1","cardCode":"142045","lines":["142045:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"},{"verb":"Restrict","what":"defend","allies":true}]},

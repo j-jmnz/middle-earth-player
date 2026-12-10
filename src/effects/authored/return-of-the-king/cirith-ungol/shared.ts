@@ -20,7 +20,7 @@ export const WATCHERS_IN_STAGING: PickSpec = { type: "enemy", control: "any", st
 // "The Two Watchers is in play", on either side.
 export const WATCHERS_IN_PLAY = { kind: "any", conditions: [{ kind: "inPlay", code: WATCHERS_LOCATION, is: true }, { kind: "inPlay", code: WATCHERS_ENEMY, is: true }] } satisfies Cond;
 
-// The enemy side of The Two Watchers, considered engaged with each player while it is in the staging area (146066:B:2, 146068:B:2): the Watcher in the Water's four flags (142024:A:2).
+// The enemy side of The Two Watchers, considered engaged with each player while it is in the staging area (146066:B:2, 146068:B:2): the Watcher in the Water's flags (142024:A:2).
 export const CONSIDERED_ENGAGED: Instruction[] = consideredEngaged(WATCHERS_IN_STAGING);
 
 // "Discard cards from the top of the encounter deck until an enemy is discarded. If there is a copy of that enemy in the staging area, discard that copy as well. If there is not, add the discarded enemy to the staging area." (146019:A:1, 146067:B:1.)
