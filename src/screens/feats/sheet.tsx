@@ -17,6 +17,7 @@ import { SheetModal } from "../kit/sheet-modal";
 import { backCloses, type Place } from "./enlarge-model";
 import { EnlargedBadge } from "./enlarged";
 import { FeatPicture } from "./picture";
+import { RemovePost } from "./share/discord-post";
 import { ShareButton } from "./share/share-button";
 import { SharePanel } from "./share/share-panel";
 import type { SheetModel } from "./sheet-model";
@@ -97,7 +98,7 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
       overlay={place ? <EnlargedBadge feat={feat} earned={model.earned} from={place} closeRef={closeLarge} onClose={() => setPlace(null)} /> : null}
     >
       {sharing && model.share ? (
-        <SharePanel fields={model.share} onDone={() => setSharing(false)} maxHeight={height * SHEET_SHARE} />
+        <SharePanel fields={model.share} onDone={() => setSharing(false)} onLeave={onClose} maxHeight={height * SHEET_SHARE} />
       ) : (
         <View importantForAccessibility={enlarged ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={enlarged} aria-hidden={enlarged}>
           <PaperSheet
@@ -144,6 +145,7 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
                 <ShareButton testID="feat-share" label={`Share ${feat.name}`} night={night} onPress={() => setSharing(true)} />
               </View>
             ) : null}
+            {model.earned && model.share ? <RemovePost id={model.share.post.id} night={night} /> : null}
           </PaperSheet>
         </View>
       )}

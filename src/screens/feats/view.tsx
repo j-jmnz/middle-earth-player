@@ -8,7 +8,7 @@ import { View } from "react-native";
 
 import type { PrintedList } from "../../campaign/achievements/catalogue";
 import { FEAT_BY_ID, FEATS, type Feat, type Tier } from "../../campaign/feats/catalogue";
-import type { ShareFields } from "../../campaign/feats/share/fields";
+import type { Sharing } from "./share/share-fields";
 import { announce } from "../../ui/announce";
 import { Segmented } from "../../ui/segmented";
 import { useUiScale } from "../../ui/ui-scale";
@@ -46,7 +46,7 @@ export function FeatsView() {
   // What the player typed; it ends when the screen is left.
   const [query, setQuery] = useState("");
   // The card a done line shares; it ends when the screen is left.
-  const [shared, setShared] = useState<ShareFields | null>(null);
+  const [shared, setShared] = useState<Sharing | null>(null);
   useFocusEffect(
     useCallback(
       () => () => {

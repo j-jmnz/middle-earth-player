@@ -21,7 +21,8 @@ import { PaperSheet, PrimaryButton, SettingSwitch, TextButton } from "../../kit/
 import { usePalette } from "../../kit/palette-hook";
 import { copyText } from "../../table/clipboard";
 import { sendPicture } from "./send-picture";
-import { withoutGame } from "./share-fields";
+import { useDiscordPost } from "./discord-post";
+import { withoutGame, type Sharing } from "./share-fields";
 import {
   COPY_TEXT,
   DONE,
@@ -98,7 +99,8 @@ function Choice({ head, children }: { head: string; children: ReactNode }) {
   );
 }
 
-export function SharePanel({ fields, onDone, maxHeight }: { fields: ShareFields; onDone: () => void; maxHeight: number }) {
+/** `onLeave` closes the whole sheet before Settings opens (a feat's sheet closes with it); it is `onDone` when the panel stands alone. */
+export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sharing; onDone: () => void; onLeave?: () => void; maxHeight: number }) {
   const night = useTheme() === "dark";
   const { short, s } = useSizeClass();
   const [size, setSize] = useState<SizeName>("post");
@@ -113,11 +115,12 @@ export function SharePanel({ fields, onDone, maxHeight }: { fields: ShareFields;
   useEffect(() => {
     if (failed) announce(DRAW_FAILED);
   }, [failed]);
-  const say = (outcome: Outcome) => {
-    const words = OUTCOME_WORDS[outcome];
+  const sayWords = (words: string) => {
     setSaid(words);
     if (words) announce(words);
   };
+  const say = (outcome: Outcome) => sayWords(OUTCOME_WORDS[outcome]);
+  const discord = useDiscordPost({ fields, rows, say: sayWords, onLeave: onLeave ?? onDone, maxHeight });
   // A new choice is a new card: what the last tap said is about the one before.
   const choose = (change: () => void) => {
     change();
@@ -140,24 +143,43 @@ export function SharePanel({ fields, onDone, maxHeight }: { fields: ShareFields;
   const textButtons = (
     <>
       <TextButton testID="share-copy-text" label={COPY_TEXT} tone={tone} onPress={copy} />
+      {discord.extras}
       <TextButton testID="share-done" label={DONE} tone={tone} onPress={onDone} />
     </>
   );
+  const sizeChoice = (
+    <Choice head={SIZE_HEAD}>
+      <Segmented options={SIZE_OPTIONS} value={SIZE_WORDS[size]} onChange={(word) => choose(() => setSize(sizeOf(word)))} testIDPrefix="share-size" accessibilityLabel={SIZE_HEAD} stretch />
+    </Choice>
+  );
+  const lookChoice = (
+    <Choice head={LOOK_HEAD}>
+      <Segmented options={LOOK_OPTIONS} value={LOOK_WORDS[look]} onChange={(word) => choose(() => setLook(lookOf(word)))} testIDPrefix="share-look" accessibilityLabel={LOOK_HEAD} stretch />
+    </Choice>
+  );
   const choices = (
     <>
-      <Choice head={SIZE_HEAD}>
-        <Segmented options={SIZE_OPTIONS} value={SIZE_WORDS[size]} onChange={(word) => choose(() => setSize(sizeOf(word)))} testIDPrefix="share-size" accessibilityLabel={SIZE_HEAD} stretch />
-      </Choice>
-      <Choice head={LOOK_HEAD}>
-        <Segmented options={LOOK_OPTIONS} value={LOOK_WORDS[look]} onChange={(word) => choose(() => setLook(lookOf(word)))} testIDPrefix="share-look" accessibilityLabel={LOOK_HEAD} stretch />
-      </Choice>
+      {short ? (
+        // A short window sets Size and Look side by side, so the Discord control fits under the switch without a scroll.
+        <View className="flex-row" style={{ gap: 12 * s }}>
+          <View className="min-w-0 flex-1">{sizeChoice}</View>
+          <View className="min-w-0 flex-1">{lookChoice}</View>
+        </View>
+      ) : (
+        <>
+          {sizeChoice}
+          {lookChoice}
+        </>
+      )}
       {fields.game ? (
         <View className="mt-2">
           <SettingSwitch testID="share-rows" surface={surface} label={ROWS_LABEL} detail={ROWS_DETAIL} value={rows} onChange={(on) => choose(() => setRows(on))} />
         </View>
       ) : null}
+      {short && discord.button ? <View className="mt-2">{discord.button}</View> : null}
     </>
   );
+  if (discord.confirm) return discord.confirm;
   return (
     <PaperSheet
       title={shareTitle(fields)}
@@ -177,6 +199,7 @@ export function SharePanel({ fields, onDone, maxHeight }: { fields: ShareFields;
           ) : (
             <>
               {pictureButton}
+              {discord.button ? <View className="mt-2">{discord.button}</View> : null}
               <View className="mt-1 flex-row items-center justify-center" style={{ gap: 8 }}>
                 {textButtons}
               </View>

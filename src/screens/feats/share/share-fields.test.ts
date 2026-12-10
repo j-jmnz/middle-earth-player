@@ -31,6 +31,13 @@ describe("a feat's fields", () => {
     expect(f.game && seatLines(f.game)).toEqual(["A · B · X (fan-made)", "D"]);
   });
 
+  it("keeps the ids a post sends beside the names: the feat, the day, the scenario, the heroes' codes for each seat, the difficulty and the rounds", () => {
+    const f = featFields(feat("the-three-hunters"), AT, run, scenario, hero);
+    expect(f.post).toEqual({ kind: "feat", id: "the-three-hunters", earnedOn: ON, game: { scenarioId: "journey-along-the-anduin", seats: [["a", "b", "x"], ["d"]], difficulty: "Normal", rounds: 9 } });
+    expect(featFields(feat("the-three-hunters"), AT, { ...run, setup: null }, scenario, hero).post.game?.difficulty).toBeNull();
+    expect(featFields(feat("spider-slayer"), AT, run, scenario, hero).post.game).toBeNull();
+  });
+
   it("leaves out the difficulty of a run that kept no setup", () => {
     const f = featFields(feat("the-three-hunters"), AT, { ...run, setup: null }, scenario, hero);
     expect(f.game && gameLine(f.game)).toBe("Journey Along the Anduin · Two-handed · 9 rounds");
@@ -90,6 +97,7 @@ describe("a printed achievement's fields", () => {
 
   it("quotes the printed name and line, names its list and is never a feat", () => {
     const f = printedFields({ id: one.id, name: one.name, text: one.text, done: true, byHand: false }, list, "Ered Mithrin", AT);
+    expect(f.post).toEqual({ kind: "printed", id: one.id, earnedOn: ON, game: null });
     expect(f).toMatchObject({ kind: "printed", label: list.name, campaign: null, badge: list.seal, name: one.name, game: null, earnedOn: ON });
     expect(shareText(f)).toContain(`${one.name} · ${list.name} achievement`);
     expect(shareText(f)).not.toMatch(/\bfeat\b/i);

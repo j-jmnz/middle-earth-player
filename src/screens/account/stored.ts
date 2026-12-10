@@ -16,9 +16,11 @@ export type Stored = {
   /** When the feats last went to the account and came back (ms since 1970): the automatic upload's own interval for them. */
   featsAt: number | null;
   auto: boolean;
+  /** Whether the player confirmed the first post to the Discord server on this account (the share sheet asks once). A new session asks again. */
+  postsConfirmed: boolean;
 };
 
-export const EMPTY_STORED: Stored = { token: null, expiresAt: null, label: null, provider: null, providers: [], revision: null, marker: null, uploadedAt: null, featsAt: null, auto: false };
+export const EMPTY_STORED: Stored = { token: null, expiresAt: null, label: null, provider: null, providers: [], revision: null, marker: null, uploadedAt: null, featsAt: null, auto: false, postsConfirmed: false };
 
 /** The device's account record: where the token and the sync state are kept. `merge` changes the named fields and returns the result. */
 export type TokenStore = {
@@ -54,6 +56,7 @@ export function parseStored(raw: string | null): Stored {
     uploadedAt: time(row["uploadedAt"]),
     featsAt: time(row["featsAt"]),
     auto: row["auto"] === true,
+    postsConfirmed: row["postsConfirmed"] === true,
   };
 }
 

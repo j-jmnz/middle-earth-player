@@ -20,11 +20,12 @@ const MAY_IMPORT: readonly RegExp[] = [/^src\/screens\/account\//, GROUP, ...SAV
 
 /**
  * The files outside those that may import one module file each: the app's root starts the automatic upload there (auto-mount.ts), and the Settings search reads whether the server is live
- * (host.ts, `ACCOUNT_SERVER_LIVE`), so the account words are not offered before it is.
+ * (host.ts, `ACCOUNT_SERVER_LIVE`), so the account words are not offered before it is, and the share sheet's Discord control reads the standing and the live posts (feat-post-use.ts).
  */
 const ENTRY: Readonly<Record<string, readonly string[]>> = {
   "src/screens/routes/_layout.tsx": ["src/screens/account/auto-mount"],
   "src/screens/settings/platform.ts": ["src/screens/account/host"],
+  "src/screens/feats/share/discord-post.tsx": ["src/screens/account/feat-post-use"],
 };
 
 /** The files that may write the account server's address: the host constant, the desktop shell's request policy and server headers, the web app's site headers, the deploy script, and this test. */
