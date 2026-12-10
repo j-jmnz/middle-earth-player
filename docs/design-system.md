@@ -102,6 +102,7 @@ The table's copy of the tokens (`tokens.ts`) carries keys that are not colours o
 | `noticeSurface(alpha)` | night at `alpha`, no gradient or lit edge, a soft drop shadow | raisedTop at `alpha` | The table's last-move line (90%), and at 98% the table menu and a pile's list (user request, 2026-11-08) |
 | `selectedRingOf()` | `0 0 0 2px` accentHigh and a silver glow | `0 0 0 2px` accent and a soft green glow | What is selected: a cover, a cell, a tile |
 | `selectedWash()` | glow at 16% fading to 5% across | accent at the same | The selected row, with a 3 pt accentHigh bar at its leading edge |
+| `featSeatSurface(pale)` | `paperPressed` under a dark picture, `#0C0E11` under a pale one; flat, the same on both themes | same | The seat under a feat's picture (`docs/design-system-feats.md`, The picture and its seat) |
 | `parchmentSurface()` | paper, paperPressed at 70%, paperEdge at the rim; an inset burnt shadow and a deep drop | same, a softer drop | The campaign log, the table's paper sheets and reading panels |
 | `nightFade(from, to)`, `topShade()` | the ground rising over a picture | same | Words over art |
 
@@ -389,6 +390,10 @@ The list is a `FlashList` of flat items (`libraryItems`, `history/list.ts`), typ
 **Where a card leads.** A playthrough's card opens its path (spoken as the playthrough's words, hint "Opens the campaign"), archived or not; the log is one tap from there. A game's (`gameDestination`) opens its table while it is playing ("Resume …"), its outcome once it has a run, or once it is over and was never left ("Outcome of …", the chip says Won or Lost), else the briefing to deal it again ("Play again …"); a game with neither a run nor a loadout does not open.
 
 **Manage.** Manage, or a long press on a card (as on Decks), shows each card's head alone (no runs) so the list scans, and puts a band at the foot of each playthrough's and game's card, inside its corners on the card's fill darkened by night at 30% (as a deck cover's): Archive (`archive-<id>`) or, on an archived one, Restore (`restore-<id>`), in the accent, and Delete (`delete-<id>`) in danger. Archive and Restore act at once and say so in the toast with Undo ("Archived Fellowship of the Ring"); Archive opens the Archived fold, so the card is seen landing there. Delete asks in place (`AskInPlace`, Components) and says the sentence to a screen reader: the danger sentence naming the playthrough or game and what is lost (a playthrough's log, pool and open scenario; the decks stay), then Delete for good (`delete-yes-<id>`) beside Keep (`delete-no-<id>`). Deleting a playthrough with a scenario open records that scenario's run first, and the toast says "Deleted …". The toast keeps clear of the home indicator (`useBottomInset`), since a pushed screen has no dock under it. Every action names its playthrough or game to a screen reader. Manage ends when History loses focus or the kind changes. Nothing edits or deletes a run.
+
+### Feats
+
+The Feats screen, a feat's sheet, the Feats earned group at the end of a game, the toast, the settings and the Printed lists are in `docs/design-system-feats.md`. A Feats capsule stands beside History on Campaigns and Scenarios.
 
 ### Briefing
 
