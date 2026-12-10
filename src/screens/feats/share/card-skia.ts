@@ -1,7 +1,7 @@
 // Draws one share card with Skia, off screen: loads the typefaces (once for the app) and the card's own pictures, lays the card out with the real font metrics, paints it
-// into a surface and encodes the PNG. Everything made here but the typefaces is released before the call returns. Run only after Skia is ready: draw-share-card.ts waits
-// for CanvasKit on the web before it imports this file.
-import { ImageFormat, loadData, Skia, type SkFont, type SkImage, type SkTypeface } from "@shopify/react-native-skia";
+// into a surface and encodes the PNG. Everything made here but the typefaces (the fonts, the pictures, the surface) is released before the call returns. Run only after Skia is ready:
+// draw-share-card.canvaskit.ts waits for CanvasKit on the web before it imports this file.
+import { ImageFormat, loadData, Skia, type SkFont, type SkImage, type SkSurface, type SkTypeface } from "@shopify/react-native-skia";
 
 import type { ShareFields } from "../../../campaign/feats/share/fields.ts";
 import { CARD_SIZES, layoutCard, type FontRole, type Look, type Measure, type SizeName } from "../../../campaign/feats/share/layout.ts";
@@ -42,8 +42,8 @@ async function loadImage(source: number): Promise<SkImage | null> {
   return loadData(source, (data) => Skia.Image.MakeImageFromEncoded(data));
 }
 
-/** The font of a role at a size, and the Measure that reads it: one font for each (role, size) a card asks for. */
-function fontsOf(faces: Record<FontRole, SkTypeface>): { font: PaintKit["font"]; measure: Measure } {
+/** The font of a role at a size, and the Measure that reads it: one font for each (role, size) a card asks for. `dispose` releases every font made. */
+function fontsOf(faces: Record<FontRole, SkTypeface>): { font: PaintKit["font"]; measure: Measure; dispose: () => void } {
   const made = new Map<string, SkFont>();
   const font: PaintKit["font"] = (role, size) => {
     const key = `${role}:${size}`;
@@ -54,23 +54,31 @@ function fontsOf(faces: Record<FontRole, SkTypeface>): { font: PaintKit["font"];
     }
     return held;
   };
-  return { font, measure: (text, role, size, spacing) => glyphRun(font(role, size), text, spacing).width };
+  const dispose = () => {
+    for (const held of made.values()) held.dispose();
+    made.clear();
+  };
+  return { font, measure: (text, role, size, spacing) => glyphRun(font(role, size), text, spacing).width, dispose };
 }
 
 /** Draws `fields` as the card of a look and size. Rejects when a font or the surface cannot be made. */
 export async function drawCard(fields: ShareFields, look: Look, size: SizeName): Promise<SharePicture> {
   const faces = await typefacesOnce();
-  const { font, measure } = fontsOf(faces);
-  const ops = layoutCard(fields, look, size, measure);
-  const { width, height } = CARD_SIZES[size];
-  const [ground, badge] = await Promise.all([loadImage(GROUND_FILES[groundKey(look, size)]), loadBadge(fields)]);
-  const surface = Skia.Surface.Make(width, height);
-  if (!surface) {
-    ground?.dispose();
-    badge?.dispose();
-    throw new Error("The share card's surface could not be made.");
-  }
+  const { font, measure, dispose: disposeFonts } = fontsOf(faces);
+  let surface: SkSurface | null = null;
+  let ground: SkImage | null = null;
+  let badge: SkImage | null = null;
   try {
+    const ops = layoutCard(fields, look, size, measure);
+    const { width, height } = CARD_SIZES[size];
+    // A picture that loaded is released even when the other one did not.
+    const loaded = await Promise.allSettled([loadImage(GROUND_FILES[groundKey(look, size)]), loadBadge(fields)]);
+    ground = loaded[0].status === "fulfilled" ? loaded[0].value : null;
+    badge = loaded[1].status === "fulfilled" ? loaded[1].value : null;
+    const failed = loaded.find((one) => one.status === "rejected");
+    if (failed) throw failed.reason;
+    surface = Skia.Surface.Make(width, height);
+    if (!surface) throw new Error("The share card's surface could not be made.");
     paintOps(surface.getCanvas(), ops, { font, ground: () => ground, badge: () => badge });
     const image = surface.makeImageSnapshot();
     try {
@@ -79,9 +87,10 @@ export async function drawCard(fields: ShareFields, look: Look, size: SizeName):
       image.dispose();
     }
   } finally {
-    surface.dispose();
+    surface?.dispose();
     ground?.dispose();
     badge?.dispose();
+    disposeFonts();
   }
 }
 

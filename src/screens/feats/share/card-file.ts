@@ -10,11 +10,3 @@ export async function drawToFile(fields: ShareFields, look: Look, size: SizeName
   const picture = await drawShareCard(fields, look, size);
   return writePicture(picture, pictureName(fields, look, size));
 }
-
-/** Releases a file a draw may still be writing. */
-export function release(pending: Promise<PictureFile>): void {
-  pending.then(
-    (file) => file.remove(),
-    () => undefined,
-  );
-}

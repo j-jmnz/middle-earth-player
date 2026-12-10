@@ -125,8 +125,9 @@ export function allowExternal(url: string): boolean {
 }
 
 /**
- * Every permission request (camera, microphone, notifications, geolocation, clipboard read, ...) is denied but one: writing text to the clipboard, which
- * the table's Copy game state does when the player taps it (src/screens/table/clipboard.ts). The app never reads the clipboard.
+ * Every permission request (camera, microphone, notifications, geolocation, clipboard read, ...) is denied but one: the sanitized clipboard write (text or a PNG),
+ * which the table's Copy game state and a feat's Copy text use for text (src/screens/table/clipboard.ts) and a share card's Share picture uses for the image
+ * (src/screens/feats/share/send-picture.ts), each when the player taps it. The app never reads the clipboard.
  */
 export function allowPermission(permission?: string): boolean {
   return permission === "clipboard-sanitized-write";
