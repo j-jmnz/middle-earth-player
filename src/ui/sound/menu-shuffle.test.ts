@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { shuffleLoop } from "./menu-shuffle.ts";
-import { CALM_LOOPS } from "./music-map.ts";
+import { CALM_LOOPS, MUSIC_SCENARIOS, tableMusic } from "./music-map.ts";
 
 describe("shuffleLoop", () => {
   it("draws from the loops other than the one heard just before", () => {
@@ -16,9 +16,12 @@ describe("shuffleLoop", () => {
     expect(shuffleLoop([], null)).toBeNull();
   });
 
-  it("draws only from the calm loops: the menu's and the scenarios' calm loops, no combat loop", () => {
+  it("draws only from the calm loops: the menu's and the scenarios' calm loops, no loop a scenario plays for a fight", () => {
     expect(CALM_LOOPS).toContain("menu");
     expect(CALM_LOOPS).toContain("shire");
-    for (const combat of ["nazgul", "weathertop", "khazad", "uruk", "helmsdeep", "pelennor", "crackofdoom"] as const) expect(CALM_LOOPS, combat).not.toContain(combat);
+    for (const id of MUSIC_SCENARIOS) {
+      const combat = tableMusic(id, true);
+      expect(CALM_LOOPS, `${id}: ${combat}`).not.toContain(combat);
+    }
   });
 });

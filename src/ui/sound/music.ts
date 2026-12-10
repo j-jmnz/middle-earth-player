@@ -11,7 +11,7 @@ import { createAudioPlayer, type AudioPlayer } from "./audio-player";
 import { AppState } from "react-native";
 
 import { accessibility } from "../accessibility.ts";
-import { tableSettings } from "../table-settings.ts";
+import { tableSettings, type TableSettings } from "../table-settings.ts";
 import { bundledMusic } from "./bundled";
 import { shuffleLoop } from "./menu-shuffle.ts";
 import { MUSIC_LEAD_SECONDS } from "./music-lead.ts";
@@ -56,13 +56,25 @@ function otherAudioNow(): boolean {
 
 // The loop that should be heard now, or null for silence.
 function wanted(): MusicLoop | null {
-  const { music, musicVolume, menuShuffle } = tableSettings.getState().settings;
+  const { music, musicVolume } = tableSettings.getState().settings;
   if (!MUSIC_BUNDLED || !music || musicVolume <= 0 || otherAudio || Date.now() < quietUntil) return null;
-  return tableLoop ?? (menuShuffle && appLoop ? (shuffledLoop ?? appLoop) : appLoop);
+  return tableLoop ?? menuLoop();
+}
+
+// The loop the menus play: the one drawn for the section while Shuffle menu music is on, the menu's otherwise; none before the music starts.
+function menuLoop(): MusicLoop | null {
+  if (appLoop == null) return null;
+  if (!tableSettings.getState().settings.menuShuffle) return appLoop;
+  return shuffledLoop ?? appLoop;
 }
 
 // The calm loops this bundle carries, for the shuffle to draw from: never a combat loop.
 const SHUFFLE_LOOPS: readonly MusicLoop[] = CALM_LOOPS.filter((loop) => bundledMusic[loop] != null);
+
+// Draws the section's loop, never `heard`: the loop playing before the draw, so the change is heard.
+function drawShuffle(heard: MusicLoop | null): void {
+  shuffledLoop = shuffleLoop(SHUFFLE_LOOPS, heard);
+}
 
 function newPlayer(loop: MusicLoop): AudioPlayer | null {
   const source = bundledMusic[loop];
@@ -210,12 +222,22 @@ export function setAppMusic(loop: MusicLoop | null): void {
   sync();
 }
 
-/** The menu section the screens show (a tab, or a screen's first path part): entering another draws the loop Shuffle menu music plays. */
+/**
+ * The menu section the screens show (a tab, or a screen's first path part): entering another, with Shuffle menu music on, draws the
+ * loop it plays. Called before a table's loop is released (setTableMusic(null)), so the draw avoids the table's loop and only the
+ * drawn loop starts.
+ */
 export function setMenuSection(section: string): void {
   if (section === menuSection) return;
   menuSection = section;
-  shuffledLoop = shuffleLoop(SHUFFLE_LOOPS, shuffledLoop);
+  if (!tableSettings.getState().settings.menuShuffle) return;
+  drawShuffle(tableLoop ?? menuLoop());
   sync();
+}
+
+// Whether a settings change can change the loop wanted.
+function changesWanted(state: TableSettings, before: TableSettings): boolean {
+  return state.stopOtherAudio !== before.stopOtherAudio || state.menuShuffle !== before.menuShuffle || state.music !== before.music || (state.musicVolume > 0) !== (before.musicVolume > 0);
 }
 
 /** The loop an open table asks for, or null when the player has left the table. */
@@ -261,7 +283,9 @@ export function startMusic(): () => void {
   otherAudio = otherAudioNow();
   const settings = tableSettings.subscribe((state, before) => {
     if (state.settings.stopOtherAudio !== before.settings.stopOtherAudio) otherAudio = otherAudioNow();
-    if (state.settings.stopOtherAudio !== before.settings.stopOtherAudio || state.settings.menuShuffle !== before.settings.menuShuffle || state.settings.music !== before.settings.music || (state.settings.musicVolume > 0) !== (before.settings.musicVolume > 0)) sync();
+    // Shuffle menu music turned on draws away from the loop heard with it off.
+    if (state.settings.menuShuffle && !before.settings.menuShuffle) drawShuffle(tableLoop ?? appLoop);
+    if (changesWanted(state.settings, before.settings)) sync();
     else if (state.settings.musicVolume !== before.settings.musicVolume) startClock();
   });
   const appState = AppState.addEventListener("change", onAppState);
@@ -278,8 +302,6 @@ export function startMusic(): () => void {
     parked = [];
     appLoop = null;
     tableLoop = null;
-    menuSection = null;
-    shuffledLoop = null;
     started = false;
   };
 }

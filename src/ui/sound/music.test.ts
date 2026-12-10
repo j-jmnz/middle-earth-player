@@ -71,31 +71,39 @@ afterEach(() => {
 });
 
 describe("music", () => {
-  it("plays a calm loop drawn at random in each menu section while Shuffle menu music is on, and the menu's loop again once it is off", () => {
+  // The bundle here holds two calm loops, the menu's (1) and Shire (2), and the Nazgûl's combat loop (3), so each draw has one answer.
+  it("plays a calm loop drawn in each menu section while Shuffle menu music is on, and the menu's loop again once it is off", () => {
     setMenuSection("");
+    vi.advanceTimersByTime(FADE);
+    // Turned on, it draws away from the menu's loop at once.
     tableSettings.getState().update({ menuShuffle: true });
     vi.advanceTimersByTime(FADE);
-    const first = playing().map((player) => player.source);
-    expect(first).toHaveLength(1);
+    expect(playing().map((player) => player.source)).toEqual([2]);
     // Moving within the section keeps its loop; another section draws one that is not the loop heard just before.
     setMenuSection("");
     vi.advanceTimersByTime(FADE);
-    expect(playing().map((player) => player.source)).toEqual(first);
+    expect(playing().map((player) => player.source)).toEqual([2]);
     setMenuSection("decks");
     vi.advanceTimersByTime(FADE);
-    const second = playing().map((player) => player.source);
-    expect(second).toHaveLength(1);
-    expect(second).not.toEqual(first);
-    // Only the calm loops are drawn: the menu's and Shire, never the Nazgûl's combat loop.
-    expect([...first, ...second].sort()).toEqual([1, 2]);
-    // A table's loop still wins over the shuffle.
-    setTableMusic("nazgul");
-    vi.advanceTimersByTime(FADE);
-    expect(playing().map((player) => player.source)).toEqual([3]);
-    setTableMusic(null);
+    expect(playing().map((player) => player.source)).toEqual([1]);
     tableSettings.getState().update({ menuShuffle: false });
     vi.advanceTimersByTime(FADE);
     expect(playing().map((player) => player.source)).toEqual([1]);
+  });
+
+  it("leaves a table, in the layout's order, for one drawn loop that is not the table's", () => {
+    tableSettings.getState().update({ menuShuffle: true });
+    setMenuSection("table");
+    setTableMusic("shire");
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([2]);
+    const before = audio.players.length;
+    setMenuSection("");
+    setTableMusic(null);
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([1]);
+    // The menu's loop was parked when the table opened and comes back: no player is made that no one hears.
+    expect(audio.players.length).toBe(before);
   });
 
   it("fades the menu's loop in to the music volume, equal-power", () => {

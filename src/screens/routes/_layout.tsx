@@ -206,11 +206,11 @@ export default function RootLayout() {
     if (databases) primeSounds(SCREEN_SOUNDS);
   }, [databases]);
   // A screen that is neither the table nor one read from it hands the music back to the menu's loop (route-music.ts); each section
-  // it enters draws the loop Shuffle menu music plays.
+  // it enters draws the loop Shuffle menu music plays, before the table's loop is released, so only the drawn loop starts.
   const pathname = usePathname();
   useEffect(() => {
-    if (!keepsTableMusic(pathname)) setTableMusic(null);
     setMenuSection(musicSection(pathname));
+    if (!keepsTableMusic(pathname)) setTableMusic(null);
   }, [pathname]);
 
   useEffect(() => {

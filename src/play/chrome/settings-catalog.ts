@@ -127,7 +127,7 @@ export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
   soundVolume: "effects volume audio sfx loud quiet louder softer",
   music: "audio soundtrack score song film mute quiet",
   musicVolume: "audio soundtrack score loud quiet louder softer",
-  menuShuffle: "audio soundtrack score song random randomize randomise shuffle tabs menus clips",
+  menuShuffle: "audio soundtrack score song random randomize randomise shuffle variety different playlist mix",
   stopOtherAudio: "stop other audio music podcast spotify apps background mix pause interrupt",
   guide: "first-game first game guide tutorial help hint learn new beginner",
   stops: "stops on pause stop step skip pass auto",
