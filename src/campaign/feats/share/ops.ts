@@ -12,7 +12,7 @@ export type Measure = (text: string, role: FontRole, sizePx: number, letterSpaci
 
 /** The ground picture of a look and size, drawn over the whole canvas. */
 export type GroundOp = { op: "ground"; look: Look; size: SizeName; x: number; y: number; width: number; height: number };
-/** The soft shadow under the badge: the badge's box, offset by dx and dy, blurred by `blur`, in `color` (an rgba string). */
+/** The soft shadow under the badge: an ellipse in the box, offset by dx and dy, blurred by `blur`, in `color` (an rgba string). The layout has already shrunk the badge's box to the ellipse's. */
 export type ShadowOp = { op: "shadow"; x: number; y: number; width: number; height: number; dx: number; dy: number; blur: number; color: string };
 /** The badge's picture in a square box. `badge` is the key the caller gave in the fields; `source` says whether it is a feat's picture or a list's seal. */
 export type BadgeOp = { op: "badge"; source: "feat" | "printed"; badge: string; x: number; y: number; size: number };

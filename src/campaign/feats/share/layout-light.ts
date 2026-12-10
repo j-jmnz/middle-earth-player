@@ -4,7 +4,7 @@ import { block, ellipsize } from "./fit.ts";
 import { SHARE_WORDS, dateLine, markedName, modeLine, seatLines, type ShareFields } from "./fields.ts";
 import { CARD_SIZES, LIGHT, type LookSpec } from "./looks.ts";
 import type { LineOp, Measure, Op, SizeName } from "./ops.ts";
-import { footerPiece, headerPiece, place, stack, textPiece, widthOf, type Piece } from "./pieces.ts";
+import { footerPiece, headerPiece, place, plainDetails, shadowOf, stack, textPiece, widthOf, type Piece } from "./pieces.ts";
 
 // One row: the label in the left column on the baseline of the value's first line, the value lines in the right column.
 function row(label: string, valueLines: string[], spec: LookSpec, inner: number, measure: Measure): Piece {
@@ -16,7 +16,7 @@ function row(label: string, valueLines: string[], spec: LookSpec, inner: number,
   return { height: value.height, ops: [...lab.ops, ...value.ops] };
 }
 
-/** The rows: scenario, heroes (one line per seat) and game; none when there is no game. */
+/** The rows: scenario, heroes (one line per seat) and game, with a label column; none when there is no game. A game whose rows would need more lines than the look allows is set full width with no labels (plainDetails). */
 function rowsPiece(f: ShareFields, spec: LookSpec, inner: number, measure: Measure): Piece {
   const g = f.game;
   if (!g) return { height: 0, ops: [] };
@@ -24,10 +24,14 @@ function rowsPiece(f: ShareFields, spec: LookSpec, inner: number, measure: Measu
   const valueWidth = inner - d.labelWidth - d.labelGap;
   const w = widthOf(measure, d.value, d.value.size);
   const lines = (t: string) => block(t, valueWidth, d.maxLinesPerValue, w);
+  const scenario = lines(markedName(g.scenario));
+  const heroes = seatLines(g).flatMap(lines);
+  const game = lines(modeLine(g));
+  if (scenario.length + heroes.length + game.length > d.labelledMaxLines) return plainDetails(f, spec, inner, measure);
   const rows = [
-    row(SHARE_WORDS.scenarioLabel, lines(markedName(g.scenario)), spec, inner, measure),
-    row(SHARE_WORDS.heroesLabel, seatLines(g).flatMap(lines), spec, inner, measure),
-    row(SHARE_WORDS.gameLabel, lines(modeLine(g)), spec, inner, measure),
+    row(SHARE_WORDS.scenarioLabel, scenario, spec, inner, measure),
+    row(SHARE_WORDS.heroesLabel, heroes, spec, inner, measure),
+    row(SHARE_WORDS.gameLabel, game, spec, inner, measure),
   ];
   return stack(rows, d.rowGap);
 }
@@ -54,11 +58,11 @@ export function layoutLight(f: ShareFields, size: SizeName, measure: Measure): O
   const spec = LIGHT;
   const { width: W, height: H } = CARD_SIZES[size];
   const inner = W - 2 * spec.margin;
-  const head = headerPiece(f, spec, W / 2, inner, "centre", measure);
+  const head = headerPiece(f, spec, W / 2, inner, "centre", size, measure);
   const rows = rowsPiece(f, spec, inner, measure);
   const rule: Piece = { height: spec.details.ruleWidth, ops: [{ op: "line", x1: spec.margin, y1: 0, x2: W - spec.margin, y2: 0, width: spec.details.ruleWidth, color: spec.colors.line }] };
   const text = f.game ? stack([head, rule, rows], spec.gaps.conditionToDetails) : head;
-  const foot = footerPiece(dateLine(f.earnedAt), spec, inner, measure);
+  const foot = footerPiece(dateLine(f.earnedOn), spec, inner, measure);
   const top = spec.inset[size].top;
   const regionBottom = H - spec.inset[size].bottom - foot.height - spec.footer.gap;
   const m = spec.measuring;
@@ -73,8 +77,7 @@ export function layoutLight(f: ShareFields, size: SizeName, measure: Measure): O
   let textTop = y0;
   if (shown) {
     const bx = (W - badge) / 2;
-    const s = spec.shadow;
-    ops.push({ op: "shadow", x: bx, y: y0, width: badge, height: badge, dx: s.dx, dy: s.dy, blur: s.blur, color: spec.colors.shadow });
+    ops.push(shadowOf(bx, y0, badge, spec));
     ops.push({ op: "badge", source: f.kind, badge: f.badge, x: bx, y: y0, size: badge });
     ops.push(...measuringLines(bx, y0, badge, spec));
     textTop = y0 + badge + (m ? m.offset + m.tick / 2 : 0) + spec.gaps.badgeToText;

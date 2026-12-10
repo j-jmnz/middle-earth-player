@@ -39,11 +39,13 @@ export type LookSpec = {
   badge: Record<SizeName, number>;
   /** A badge smaller than this is left out and the space goes to the text. */
   badgeMin: number;
-  shadow: { blur: number; dx: number; dy: number };
+  /** The badge's shadow: an ellipse in the badge's box shrunk by `inset` (a share of the badge's side) at each edge, moved by dx and dy, blurred. */
+  shadow: { blur: number; dx: number; dy: number; inset: number };
   /** The two measuring lines (Light): their distance from the badge, the end ticks' length and the lines' width. Null on Dark. */
   measuring: { offset: number; tick: number; width: number } | null;
   eyebrow: TextStyle & { maxLines: number };
-  name: TextStyle & { floor: number; step: number; maxLines: number };
+  /** The name shrinks from `size` to `floor`, then wraps to the lines of the card's size (a story has room for one more) and is cut at the last. */
+  name: TextStyle & { floor: number; step: number; maxLines: Record<SizeName, number> };
   condition: TextStyle & { maxLines: number };
   /** The scenario, heroes and game lines. On Light a label column of `labelWidth` leads each; on Dark `labelWidth` is 0 and the label size is not used. */
   details: {
@@ -52,10 +54,13 @@ export type LookSpec = {
     labelWidth: number;
     labelGap: number;
     maxLinesPerValue: number;
+    /** Light: the rows with a label column hold at most this many value lines in all; a game that needs more sets the rows full width without the labels, as Dark does, so the badge keeps its size. */
+    labelledMaxLines: number;
     rowGap: number;
     ruleWidth: number;
   };
-  footer: TextStyle & { gap: number };
+  /** The foot: the date at the left in `dateShare` of the width, the app's line at the right, `columnGap` between; `gap` is the space above it. */
+  footer: TextStyle & { gap: number; dateShare: number; columnGap: number };
   gaps: { badgeToText: number; eyebrowToName: number; nameToCondition: number; conditionToDetails: number };
   /** The share of the free height that goes above the stack (Light) or above the badge (Dark), with a game and without one. */
   freeAbove: { game: number; noGame: number };
@@ -67,15 +72,15 @@ const INK_LABEL = "#6B4E1C";
 const INK_LINE = "#4A3A24";
 
 export const LIGHT: LookSpec = {
-  colors: { eyebrow: INK_LABEL, name: INK, condition: INK_MUTED, label: INK_LABEL, value: INK, footer: INK_MUTED, line: rgba(INK_LINE, 0.25), shadow: rgba(INK_LINE, 0.4) },
+  colors: { eyebrow: INK_LABEL, name: INK, condition: INK_MUTED, label: INK, value: INK, footer: INK_MUTED, line: rgba(INK_LINE, 0.25), shadow: rgba(INK_LINE, 0.4) },
   margin: 96,
   inset: { post: { top: 88, bottom: 76 }, story: { top: 250, bottom: 250 } },
   badge: { post: 580, story: 740 },
   badgeMin: 140,
-  shadow: { blur: 36, dx: 0, dy: 26 },
+  shadow: { blur: 36, dx: 0, dy: 26, inset: 0.04 },
   measuring: { offset: 40, tick: 22, width: 2 },
   eyebrow: { role: "bodySemi", size: 32, spacing: 6, lineHeight: 42, maxLines: 2 },
-  name: { role: "display", size: 96, spacing: 0, lineHeight: 108, floor: 60, step: 4, maxLines: 2 },
+  name: { role: "display", size: 96, spacing: 0, lineHeight: 108, floor: 60, step: 4, maxLines: { post: 2, story: 3 } },
   condition: { role: "body", size: 40, spacing: 0, lineHeight: 54, maxLines: 4 },
   details: {
     label: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 46 },
@@ -83,10 +88,11 @@ export const LIGHT: LookSpec = {
     labelWidth: 230,
     labelGap: 24,
     maxLinesPerValue: 3,
+    labelledMaxLines: 6,
     rowGap: 18,
     ruleWidth: 2,
   },
-  footer: { role: "body", size: 30, spacing: 0, lineHeight: 40, gap: 48 },
+  footer: { role: "body", size: 30, spacing: 0, lineHeight: 40, gap: 48, dateShare: 0.4, columnGap: 24 },
   gaps: { badgeToText: 48, eyebrowToName: 20, nameToCondition: 24, conditionToDetails: 40 },
   freeAbove: { game: 0.35, noGame: 0.5 },
 };
@@ -97,10 +103,10 @@ export const DARK: LookSpec = {
   inset: { post: { top: 88, bottom: 76 }, story: { top: 250, bottom: 250 } },
   badge: { post: 640, story: 740 },
   badgeMin: 140,
-  shadow: { blur: 48, dx: 0, dy: 34 },
+  shadow: { blur: 48, dx: 0, dy: 34, inset: 0.04 },
   measuring: null,
   eyebrow: { role: "bodySemi", size: 32, spacing: 6, lineHeight: 42, maxLines: 2 },
-  name: { role: "display", size: 116, spacing: 0, lineHeight: 128, floor: 64, step: 4, maxLines: 2 },
+  name: { role: "display", size: 116, spacing: 0, lineHeight: 128, floor: 64, step: 4, maxLines: { post: 2, story: 3 } },
   condition: { role: "body", size: 40, spacing: 0, lineHeight: 54, maxLines: 4 },
   details: {
     label: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 46 },
@@ -108,10 +114,11 @@ export const DARK: LookSpec = {
     labelWidth: 0,
     labelGap: 0,
     maxLinesPerValue: 2,
+    labelledMaxLines: 0,
     rowGap: 12,
     ruleWidth: 0,
   },
-  footer: { role: "body", size: 30, spacing: 0, lineHeight: 40, gap: 56 },
+  footer: { role: "body", size: 30, spacing: 0, lineHeight: 40, gap: 56, dateShare: 0.4, columnGap: 24 },
   gaps: { badgeToText: 44, eyebrowToName: 20, nameToCondition: 24, conditionToDetails: 40 },
   freeAbove: { game: 0.4, noGame: 0.4 },
 };

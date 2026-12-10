@@ -1,7 +1,7 @@
 // The card's words (the eyebrow, the date, the fan-made mark, the game line).
 import { describe, expect, it } from "vitest";
 import { SHARE_WORDS, dateLine, eyebrowOf, gameLine, markedName, modeLine, seatLines } from "./fields.ts";
-import { EARNED_AT, FEAT, FEAT_NO_GAME, GAME, PRINTED, TWO_SEATS } from "./samples.ts";
+import { EARNED_ON, FEAT, FEAT_NO_GAME, GAME, PRINTED, TWO_SEATS } from "./samples.ts";
 
 describe("share fields", () => {
   it("writes a feat's eyebrow with its tier or family", () => {
@@ -16,10 +16,10 @@ describe("share fields", () => {
     expect(eyebrowOf(PRINTED)).not.toMatch(/\bfeat\b/i);
   });
 
-  it("writes the date as day, month name and year in UTC", () => {
-    expect(dateLine(EARNED_AT)).toBe("10 December 2026");
-    expect(dateLine(Date.UTC(2027, 0, 1, 0, 0, 0))).toBe("1 January 2027");
-    expect(dateLine(Date.UTC(2027, 0, 1, 23, 59, 59))).toBe("1 January 2027");
+  it("writes the day it is given as day, month name and year", () => {
+    expect(dateLine(EARNED_ON)).toBe("10 December 2026");
+    expect(dateLine({ year: 2027, month: 1, day: 1 })).toBe("1 January 2027");
+    expect(dateLine({ year: 2026, month: 2, day: 28 })).toBe("28 February 2026");
   });
 
   it("marks a fan-made name with the word and nothing else", () => {

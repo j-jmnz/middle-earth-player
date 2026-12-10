@@ -5,11 +5,14 @@ export type Width = (text: string) => number;
 
 const ELLIPSIS = "…";
 
-/** The text cut so that it and an ellipsis fit in `maxWidth`; the text itself when it fits. */
+/** The text cut so that it and an ellipsis fit in `maxWidth`; the text itself when it fits. The cut falls between words; a first word wider than the line is cut inside the word. */
 export function ellipsize(text: string, maxWidth: number, w: Width): string {
   if (w(text) <= maxWidth) return text;
   let s = text.trimEnd();
-  while (s.length > 0 && w(s + ELLIPSIS) > maxWidth) s = s.slice(0, -1).trimEnd();
+  while (s.length > 0 && w(s + ELLIPSIS) > maxWidth) {
+    const space = s.lastIndexOf(" ");
+    s = (space > 0 ? s.slice(0, space) : s.slice(0, -1)).trimEnd();
+  }
   return s + ELLIPSIS;
 }
 
@@ -56,6 +59,23 @@ export function clampLines(lines: string[], maxLines: number, maxWidth: number, 
 /** The text wrapped to `maxLines` lines. */
 export function block(text: string, maxWidth: number, maxLines: number, w: Width): string[] {
   return clampLines(wrap(text, maxWidth, w), maxLines, maxWidth, w);
+}
+
+/**
+ * The text wrapped to the narrowest width that still gives the lines the full width gives, so the lines are of near one length and no line holds one word alone
+ * (a centred top line of a card). Text that fits one line, or that is cut at `maxLines`, is the plain `block`.
+ */
+export function balancedBlock(text: string, maxWidth: number, maxLines: number, w: Width): string[] {
+  const plain = wrap(text, maxWidth, w);
+  if (plain.length < 2 || plain.length > maxLines) return block(text, maxWidth, maxLines, w);
+  let low = 0;
+  let high = maxWidth;
+  while (high - low > 1) {
+    const mid = Math.floor((low + high) / 2);
+    if (wrap(text, mid, w).length <= plain.length) high = mid;
+    else low = mid;
+  }
+  return wrap(text, high, w);
 }
 
 /** A name on one line at the largest size from `size` down to `floor` (steps of `step`) that fits; at the floor it wraps, and past `maxLines` it is cut. */

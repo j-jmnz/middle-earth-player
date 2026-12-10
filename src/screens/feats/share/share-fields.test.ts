@@ -8,7 +8,7 @@ import { gameLine, markedName, seatLines, type ShareName } from "../../../campai
 import { shareText } from "../../../campaign/feats/share/text";
 import { runOf } from "../../../../test/harness/feats/runs";
 import { aheadModel, earnedModel } from "../sheet-model";
-import { featFields, isOneGame, printedFields, withoutGame } from "./share-fields";
+import { dayOf, featFields, isOneGame, printedFields, withoutGame } from "./share-fields";
 import { drawKey, pictureName } from "./share-words";
 
 const feat = (id: string) => {
@@ -16,7 +16,9 @@ const feat = (id: string) => {
   if (!found) throw new Error(id);
   return found;
 };
-const AT = Date.UTC(2026, 11, 10, 12);
+// Built in the device's zone, as the sheet reads it: the card prints the day the player's calendar shows.
+const AT = new Date(2026, 11, 10, 23, 30).getTime();
+const ON = { year: 2026, month: 12, day: 10 };
 const scenario: ShareName = { name: "Journey Along the Anduin", fanMade: false };
 const hero = (code: string): ShareName => ({ name: code.toUpperCase(), fanMade: code === "x" });
 const run = runOf({ id: "r1", scenarioId: "journey-along-the-anduin", seatCount: 2, rounds: 9, heroes: [["a", "b", "x"], ["d"]], setup: { difficulty: "Normal", modeCard: null, seats: [] } });
@@ -24,7 +26,7 @@ const run = runOf({ id: "r1", scenarioId: "journey-along-the-anduin", seatCount:
 describe("a feat's fields", () => {
   it("carries the game of the run that earned a feat of one game, heroes by name", () => {
     const f = featFields(feat("the-three-hunters"), AT, run, scenario, hero);
-    expect(f).toMatchObject({ kind: "feat", label: "Silver", badge: "the-three-hunters", name: "The Three Hunters", earnedAt: AT, campaign: null });
+    expect(f).toMatchObject({ kind: "feat", label: "Silver", badge: "the-three-hunters", name: "The Three Hunters", earnedOn: ON, campaign: null });
     expect(f.game && gameLine(f.game)).toBe("Journey Along the Anduin · Two-handed · Normal · 9 rounds");
     expect(f.game && seatLines(f.game)).toEqual(["A · B · X (fan-made)", "D"]);
   });
@@ -45,6 +47,23 @@ describe("a feat's fields", () => {
       expect(f.game, id).toBeNull();
       expect(shareText(f), id).not.toMatch(/Heroes:|Anduin/);
     }
+  });
+
+  it("gives a cover and Keeper of the Lists no game, and a Slayer-tier feat that reads one game its game", () => {
+    for (const id of ["a-cycle-complete", "a-victory-in-every-land", "captain-of-the-west", "keeper-of-the-lists"]) {
+      expect(isOneGame(feat(id)), id).toBe(false);
+      expect(featFields(feat(id), AT, run, scenario, hero).game, id).toBeNull();
+    }
+    expect(feat("keeper-of-the-lists").condition.form).toBe("printedList");
+    expect(feat("a-cycle-complete").condition.form).toBe("cover");
+    expect(feat("flame-of-udun").tier).toBe("slayer");
+    expect(featFields(feat("flame-of-udun"), AT, run, scenario, hero).game).not.toBeNull();
+  });
+
+  it("reads the day in the device's zone, not UTC's", () => {
+    expect(dayOf(new Date(2026, 11, 10, 0, 5).getTime())).toEqual(ON);
+    expect(dayOf(new Date(2026, 11, 10, 23, 55).getTime())).toEqual(ON);
+    expect(dayOf(new Date(2027, 0, 1, 0, 1).getTime())).toEqual({ year: 2027, month: 1, day: 1 });
   });
 
   it("gives a feat of one game no game when its run is gone", () => {
@@ -71,7 +90,7 @@ describe("a printed achievement's fields", () => {
 
   it("quotes the printed name and line, names its list and is never a feat", () => {
     const f = printedFields({ id: one.id, name: one.name, text: one.text, done: true, byHand: false }, list, "Ered Mithrin", AT);
-    expect(f).toMatchObject({ kind: "printed", label: list.name, campaign: null, badge: list.seal, name: one.name, game: null, earnedAt: AT });
+    expect(f).toMatchObject({ kind: "printed", label: list.name, campaign: null, badge: list.seal, name: one.name, game: null, earnedOn: ON });
     expect(shareText(f)).toContain(`${one.name} · ${list.name} achievement`);
     expect(shareText(f)).not.toMatch(/\bfeat\b/i);
   });

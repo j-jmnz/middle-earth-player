@@ -1,5 +1,5 @@
 // Paints the share card's draw list onto a Skia canvas, op by op, in list order (campaign/feats/share/ops.ts). The phone, the web and the desktop run this same file;
-// the web imports it only once CanvasKit is ready (draw-share-card.ts). The pictures and fonts come in as `PaintKit`, so this file loads nothing and releases nothing.
+// the web imports it only once CanvasKit is ready (draw-share-card.canvaskit.ts). The pictures and fonts come in as `PaintKit`, so this file loads nothing and releases nothing.
 import { BlurStyle, FilterMode, MipmapMode, PaintStyle, Skia, type SkCanvas, type SkFont, type SkImage } from "@shopify/react-native-skia";
 
 import type { FontRole, Op } from "../../../campaign/feats/share/layout.ts";
@@ -30,12 +30,12 @@ export function paintOps(canvas: SkCanvas, ops: readonly Op[], kit: PaintKit): v
       const image = kit.ground(op.look, op.size);
       if (image) drawPicture(canvas, image, op.x, op.y, op.width, op.height);
     } else if (op.op === "shadow") {
-      // The badge's box as an ellipse at the offset, blurred; the sigma is the op's blur in pixels.
+      // The op's box as an ellipse at the offset, blurred; the sigma is the op's blur in pixels.
       withPaint((paint) => {
         paint.setColor(Skia.Color(op.color));
         const blur = Skia.MaskFilter.MakeBlur(BlurStyle.Normal, op.blur, true);
         paint.setMaskFilter(blur);
-        canvas.drawOval(Skia.XYWHRect(op.x + op.width * 0.04 + op.dx, op.y + op.height * 0.04 + op.dy, op.width * 0.92, op.height * 0.92), paint);
+        canvas.drawOval(Skia.XYWHRect(op.x + op.dx, op.y + op.dy, op.width, op.height), paint);
         blur.dispose();
       });
     } else if (op.op === "badge") {

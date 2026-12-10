@@ -62,8 +62,8 @@ describe("paintOps", () => {
     expect(calls.map((c) => c.fn)).toEqual(["drawImageRectOptions", "drawOval", "drawImageRectOptions", "drawLine", "drawGlyphs"]);
     // The ground fills the op's rectangle.
     expect(calls[0]?.args[2]).toEqual({ x: 0, y: 0, w: 1080, h: 1350 });
-    // The shadow is the badge box shrunk to an ellipse and moved by the offset.
-    expect(calls[1]?.args[0]).toEqual({ x: 100 + 8 + 10, y: 100 + 8 + 20, w: 184, h: 184 });
+    // The shadow is the op's box as an ellipse, moved by the offset.
+    expect(calls[1]?.args[0]).toEqual({ x: 100 + 10, y: 100 + 20, w: 200, h: 200 });
     // The badge fills its square.
     expect(calls[2]?.args[2]).toEqual({ x: 100, y: 100, w: 200, h: 200 });
     expect(calls[3]?.args.slice(0, 4)).toEqual([0, 5, 50, 5]);

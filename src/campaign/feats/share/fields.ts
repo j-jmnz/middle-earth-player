@@ -14,6 +14,9 @@ export type ShareGame = {
   rounds: number | null;
 };
 
+/** A calendar day: the year, the month from 1 to 12 and the day of the month. */
+export type ShareDay = { year: number; month: number; day: number };
+
 export type ShareFields = {
   kind: "feat" | "printed";
   /** A feat: the tier or family word as the sheet says it ("Silver", "Slayer"). A printed achievement: its list's name. */
@@ -25,7 +28,8 @@ export type ShareFields = {
   name: string;
   /** A feat's description, or the printed line as printed. */
   condition: string;
-  earnedAt: number;
+  /** The day it was earned, as the player's calendar reads it (the caller reads it in the device's zone, as the feat's sheet does); the card prints it as the date. */
+  earnedOn: ShareDay;
   /** The game that earned it; null for a printed achievement and for a feat many games earned. */
   game: ShareGame | null;
 };
@@ -45,10 +49,9 @@ export const SHARE_WORDS = {
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/** "10 December 2026". Read in UTC, not the device's zone or locale, so the same feat prints the same date on every device and in the Worker. */
-export function dateLine(ms: number): string {
-  const d = new Date(ms);
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()] ?? ""} ${d.getUTCFullYear()}`;
+/** "10 December 2026". The day is the caller's: no zone or locale is read here, so the same day prints the same words on every device and in the Worker. */
+export function dateLine(on: ShareDay): string {
+  return `${on.day} ${MONTHS[on.month - 1] ?? ""} ${on.year}`;
 }
 
 /** A name with the fan-made word after it when it is fan-made. */

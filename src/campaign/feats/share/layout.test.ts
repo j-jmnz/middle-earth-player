@@ -121,6 +121,39 @@ describe("layoutCard", () => {
     expect(longest.at(-1)).toMatchObject({ text: expect.stringMatching(/…$/) });
   });
 
+  it("lets a story's name take a third line and cuts it between words", () => {
+    const name = (f: ShareFields, size: SizeName) => layoutCard(f, "light", size, measure).filter((o) => o.op === "text" && o.role === "display");
+    const base = "The Unbroken Fellowship Who Walked Beneath the Mountain and Returned Unharmed to the Shire";
+    const long = { ...FEAT, name: `${base} ${base}` };
+    const post = name(long, "post");
+    const story = name(long, "story");
+    expect(post).toHaveLength(2);
+    expect(story).toHaveLength(3);
+    for (const lines of [post, story]) {
+      const last = lines.at(-1);
+      const text = last?.op === "text" ? last.text : "";
+      expect(text).toMatch(/…$/);
+      // Every word kept is a whole word of the name.
+      for (const word of text.slice(0, -1).split(" ")) expect(long.name.split(" ")).toContain(word);
+    }
+  });
+
+  it("sets Light's rows full width, with no labels, when the label column would make them too tall", () => {
+    const light = texts(TWO_SEATS, "light");
+    expect(light).not.toContain("HEROES");
+    expect(light.join(" ")).toContain("Prince Imrahil");
+    expect(texts(FEAT, "light")).toContain("HEROES");
+    const badge = (f: ShareFields) => layoutCard(f, "light", "post", measure).find((o) => o.op === "badge");
+    expect(badge(TWO_SEATS)?.op === "badge" && badge(TWO_SEATS)?.size).toBeGreaterThan(300);
+  });
+
+  it("breaks a printed achievement's eyebrow into near-equal lines", () => {
+    const eyebrow = layoutCard(PRINTED, "light", "post", measure).filter((o) => o.op === "text" && o.role === "bodySemi" && o.size === 32);
+    expect(eyebrow.length).toBeLessThanOrEqual(2);
+    const lines = eyebrow.flatMap((o) => (o.op === "text" ? [o.text] : []));
+    expect(lines.join(" ")).toBe("ACHIEVEMENT · HERO ACHIEVEMENTS · THE HOBBIT");
+  });
+
   it("keeps the condition to four lines", () => {
     const c = layoutCard({ ...FEAT, condition: "word ".repeat(300) }, "light", "post", measure).filter((o) => o.op === "text" && o.role === "body" && o.size === 40);
     expect(c).toHaveLength(4);

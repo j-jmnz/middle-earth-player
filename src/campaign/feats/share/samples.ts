@@ -1,8 +1,8 @@
 // Sample fields for the folder's tests and for a drawer's checks (leaf of src/campaign/feats/share).
-import type { ShareFields, ShareGame } from "./fields.ts";
+import type { ShareDay, ShareFields, ShareGame } from "./fields.ts";
 
-/** 10 December 2026, 12:00 UTC. */
-export const EARNED_AT = Date.UTC(2026, 11, 10, 12, 0, 0);
+/** 10 December 2026. */
+export const EARNED_ON: ShareDay = { year: 2026, month: 12, day: 10 };
 
 const hero = (name: string, fanMade = false) => ({ name, fanMade });
 
@@ -22,7 +22,7 @@ export const FEAT: ShareFields = {
   badge: "the-three-hunters",
   name: "The Three Hunters",
   condition: "Win with Aragorn, Legolas and Gimli among your heroes.",
-  earnedAt: EARNED_AT,
+  earnedOn: EARNED_ON,
   game: GAME,
 };
 
@@ -35,7 +35,7 @@ export const PRINTED: ShareFields = {
   badge: "seal-hobbit",
   name: "Dragon's Bane",
   condition: "Defeat Smaug with no hero destroyed.",
-  earnedAt: EARNED_AT,
+  earnedOn: EARNED_ON,
   game: null,
 };
 

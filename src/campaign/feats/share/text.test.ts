@@ -11,6 +11,7 @@ describe("shareText", () => {
         "Win with Aragorn, Legolas and Gimli among your heroes.",
         "Passage Through Mirkwood · True solo · Normal · 9 rounds",
         "Heroes: Aragorn · Legolas · Gimli",
+        "10 December 2026",
         "Middle-Earth Player · ringsplayer.app",
       ].join("\n"),
     );
@@ -18,7 +19,7 @@ describe("shareText", () => {
 
   it("leaves the game lines out when there is no game", () => {
     expect(shareText(FEAT_NO_GAME)).toBe(
-      ["Spider Slayer · Slayer feat", FEAT_NO_GAME.condition, "Middle-Earth Player · ringsplayer.app"].join("\n"),
+      ["Spider Slayer · Slayer feat", FEAT_NO_GAME.condition, "10 December 2026", "Middle-Earth Player · ringsplayer.app"].join("\n"),
     );
   });
 
@@ -33,6 +34,11 @@ describe("shareText", () => {
     expect(lines[3]).toMatch(/^Heroes: .* \/ .*$/);
     expect(lines[3]).toContain("Elfhelm of Rohan (fan-made)");
     expect(lines[2]).toContain("(fan-made) · Two-handed · Nightmare · 12 rounds");
+  });
+
+  it("puts the date before the app's line, on a printed achievement too", () => {
+    const lines = shareText(PRINTED).split("\n");
+    expect(lines.slice(-2)).toEqual(["10 December 2026", "Middle-Earth Player · ringsplayer.app"]);
   });
 
   it("keeps a long name whole", () => {
