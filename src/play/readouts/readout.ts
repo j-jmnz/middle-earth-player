@@ -275,7 +275,7 @@ function commitWords(game: ScenarioState, ctx: ReduceContext, picked: readonly s
     const type = card ? ctx.cards.get(card.code)?.type : undefined;
     return card != null && (type === "hero" || type === "ally") && !card.exhausted && !card.committed && !picked.includes(id);
   }).length;
-  // An enemy considered engaged that adds no Threat is said before the enemies to face, so a narrow dock still reads it.
+  // An enemy considered engaged whose Threat a player card took out (Radagast's Cunning) is said before the enemies to face, so a narrow dock still reads it.
   const quiet = addsNoThreatNotes(game, seat, cardName);
   const enemies = enemiesToFace(game, ctx, seat);
   if (enemies.length === 0) return `${reveals}. Ready after this: ${ready}${quiet}`;
