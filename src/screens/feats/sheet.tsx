@@ -86,15 +86,16 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
       scrimLabel="Close the feat"
       overlay={place ? <EnlargedBadge feat={feat} earned={model.earned} from={place} closeRef={closeLarge} onClose={() => setPlace(null)} /> : null}
     >
-      <View importantForAccessibility={enlarged ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={enlarged}>
+      <View importantForAccessibility={enlarged ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={enlarged} aria-hidden={enlarged}>
         <PaperSheet
           step={sheetEyebrow(feat, model.earned)}
           title={feat.name}
           titleLabel={sheetTitleLabel(feat, model.earned)}
           night={night}
+          titleHidden={enlarged}
           maxHeight={height * SHEET_SHARE}
           lead={
-            <Pressable ref={badge} testID="feat-sheet-enlarge" collapsable={false} accessibilityRole="button" accessibilityLabel={ENLARGE_LABEL} accessibilityHint={ENLARGE_HINT} onPress={enlarge}>
+            <Pressable ref={badge} testID="feat-sheet-enlarge" collapsable={false} accessibilityRole="button" accessibilityLabel={ENLARGE_LABEL} accessibilityHint={ENLARGE_HINT} onPress={enlarge} style={{ opacity: enlarged ? 0 : 1 }}>
               <FeatPicture id={feat.id} tier={feat.tier} size={144} locked={!model.earned} testID="feat-sheet-picture" />
             </Pressable>
           }
