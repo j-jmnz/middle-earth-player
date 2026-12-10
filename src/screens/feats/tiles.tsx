@@ -4,54 +4,77 @@
 import { Pressable, useWindowDimensions, View } from "react-native";
 
 import type { Feat, Tier } from "../../campaign/feats/catalogue";
-import { tileSurface } from "../../ui/surfaces";
+import { ITEM_RADIUS } from "../../ui/radius";
+import { featSeatSurface, tileSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
+import { useTheme } from "../../ui/theme";
 import { withAlphaHex } from "../../ui/tokens";
 import { capLines, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { usePalette } from "../kit/palette-hook";
-import type { FamilyTile } from "./cabinet";
-import { FeatPicture } from "./picture";
+import { inLines, LATEST_SIZE, type FamilyTile } from "./cabinet";
+import { Fillers, HeadText } from "./cells";
+import { FeatPicture, paleSeat, readsBare } from "./picture";
 import { badgeLabel, badgeLine, countWords, LATEST_HEAD, meterAccess, tileLabel, TIER_SECTIONS, TIER_WORDS } from "./words";
 
-/** A family's completion meter: a thin track and a fill of the share earned, the same colour for every family. */
-export function FamilyMeter({ earned, total, testID }: { earned: number; total: number; testID: string }) {
+// The track is bone at 20% over the tile, so the bar's whole length shows beside its fill.
+const TRACK_ALPHA = 0.2;
+
+/**
+ * A family's completion meter: a thin track and a fill of the share earned, the same colour for every family. It is a progress bar to a screen reader; `accessible` false hides it where the words beside it say the
+ * same (a tile).
+ */
+export function FamilyMeter({ earned, total, testID, accessible = true }: { earned: number; total: number; testID: string; accessible?: boolean }) {
   const palette = usePalette();
   const s = useUiScale();
   const share = total <= 0 ? 0 : Math.max(0, Math.min(1, earned / total));
+  const reading = accessible ? { accessible: true as const, ...meterAccess(earned, total) } : { accessible: false as const, importantForAccessibility: "no-hide-descendants" as const, accessibilityElementsHidden: true, "aria-hidden": true };
   return (
-    <View testID={testID} accessible {...meterAccess(earned, total)} className="overflow-hidden rounded-control" style={{ height: 6 * s, backgroundColor: withAlphaHex(palette.bone, 0.12) }}>
+    <View testID={testID} {...reading} className="overflow-hidden rounded-control" style={{ height: 6 * s, backgroundColor: withAlphaHex(palette.bone, TRACK_ALPHA) }}>
       <View className="rounded-control" style={{ height: 6 * s, width: `${Math.round(share * 100)}%`, backgroundColor: palette.moon }} />
     </View>
   );
 }
 
-/** Up to three badges in a small stack, each over the one before: earned ones in full colour, the rest dimmed as the picture does. */
+/**
+ * Up to three badges in a small stack, each over the one before: earned ones in full colour, the rest dimmed as the picture does. On Light a tier whose pictures do not read on the tile with no seat (`readsBare`) has
+ * one seat behind the whole stack, not one under each badge; a lone badge keeps its own.
+ */
 function BadgeStack({ tile }: { tile: FamilyTile }) {
   const s = useUiScale();
+  const t = useTableTokens();
+  const light = useTheme() === "light";
   const size = 44;
+  const bare = light && readsBare(tile.tier, "tile", tile.stack.some((badge) => !badge.earned));
+  const grouped = light && !bare && tile.stack.length > 1;
+  const seat = grouped ? { borderRadius: ITEM_RADIUS * s, ...featSeatSurface(paleSeat(tile.tier), t) } : null;
   return (
-    <View className="flex-row" style={{ height: size * s }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      {tile.stack.map((badge, at) => (
-        <View key={badge.featId} style={{ marginLeft: at === 0 ? 0 : -(size / 2) * s, zIndex: tile.stack.length - at }}>
-          <FeatPicture id={badge.featId} tier={tile.tier} size={size} locked={!badge.earned} />
-        </View>
-      ))}
+    <View className="self-start" style={{ padding: light ? 4 * s : 0, ...seat }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <View className="flex-row" style={{ height: size * s }}>
+        {tile.stack.map((badge, at) => (
+          <View key={badge.featId} style={{ marginLeft: at === 0 ? 0 : -(size / 2) * s, zIndex: tile.stack.length - at }}>
+            <FeatPicture id={badge.featId} tier={tile.tier} size={size} locked={!badge.earned} bare={bare || grouped} />
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
 
-/** One family: the stack, the name with its count beside it, the subtitle and the meter. Mithril is one wide tile with its badge at the left. */
-export function FamilyTileView({ tile, wide = false, onPress }: { tile: FamilyTile; wide?: boolean; onPress: () => void }) {
+/**
+ * One family: the stack, the name with its count beside it, the subtitle and the meter, which sits at the bottom of the tile so the meters of a line align when one tile is taller. A family that stands alone in its
+ * line (the last of an odd count: Mithril) is wide, with its badge at the left. The tile is one stop for a screen reader, so its meter is hidden.
+ */
+function FamilyTileView({ tile, wide = false, onPress }: { tile: FamilyTile; wide?: boolean; onPress: () => void }) {
   const s = useUiScale();
   const t = useTableTokens();
   const { fontScale } = useWindowDimensions();
   return (
     <Pressable testID={`feats-tile-${tile.tier}`} collapsable={false} accessibilityRole="button" accessibilityLabel={tileLabel(tile.tier, tile.earned, tile.total)} accessibilityHint="Opens the family" onPress={onPress} className="min-w-0 flex-1">
       {({ pressed }) => (
-        <View className={`rounded-container ${wide ? "flex-row items-center" : ""}`} style={{ padding: 10 * s, gap: 6 * s, ...tileSurface(pressed, t) }}>
+        <View className={`flex-1 rounded-container ${wide ? "flex-row items-center" : ""}`} style={{ padding: 10 * s, gap: 6 * s, ...tileSurface(pressed, t) }}>
           <BadgeStack tile={tile} />
-          <View className="min-w-0 flex-1" style={{ gap: 2 * s }}>
+          <View className="min-w-0 flex-1 self-stretch" style={{ gap: 2 * s }}>
             <View className="flex-row flex-wrap items-end justify-between" style={{ columnGap: 6 * s }}>
               <Text numberOfLines={capLines(1, fontScale)} className="font-display text-bone" style={{ fontSize: 17 * s, lineHeight: 22 * s }}>
                 {TIER_WORDS[tile.tier]}
@@ -63,8 +86,8 @@ export function FamilyTileView({ tile, wide = false, onPress }: { tile: FamilyTi
             <Text numberOfLines={capLines(1, fontScale)} className="text-label text-muted">
               {TIER_SECTIONS[tile.tier]}
             </Text>
-            <View style={{ paddingTop: 4 * s }}>
-              <FamilyMeter earned={tile.earned} total={tile.total} testID={`feats-meter-${tile.tier}`} />
+            <View className="mt-auto" style={{ paddingTop: 4 * s }}>
+              <FamilyMeter earned={tile.earned} total={tile.total} testID={`feats-meter-${tile.tier}`} accessible={false} />
             </View>
           </View>
         </View>
@@ -73,11 +96,10 @@ export function FamilyTileView({ tile, wide = false, onPress }: { tile: FamilyTi
   );
 }
 
-/** The tiles: two in a line, and the last, when it stands alone (Mithril), wide. */
+/** The tiles: two in a line, and the last of an odd count, standing alone, wide. */
 export function TileGrid({ tiles, onOpen }: { tiles: readonly FamilyTile[]; onOpen: (tier: Tier) => void }) {
   const s = useUiScale();
-  const lines: (readonly FamilyTile[])[] = [];
-  for (let at = 0; at < tiles.length; at += 2) lines.push(tiles.slice(at, at + 2));
+  const lines = inLines(tiles, 2);
   return (
     <View style={{ gap: 10 * s }}>
       {lines.map((line) => (
@@ -91,27 +113,24 @@ export function TileGrid({ tiles, onOpen }: { tiles: readonly FamilyTile[]; onOp
   );
 }
 
-/** Latest: the last feats earned as small badges with their date, each opening its sheet. Not drawn when none is earned. */
+/** Latest: the last feats earned as small badges with their date, each opening its sheet. Not drawn when none is earned. On Light a badge that reads on the ground has no seat. */
 export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; at: number }[]; onOpen: (feat: Feat) => void }) {
   const s = useUiScale();
+  const light = useTheme() === "light";
   if (feats.length === 0) return null;
   return (
     <View testID="feats-latest" style={{ paddingBottom: 12 * s }}>
-      <Text accessibilityRole="header" className="font-display text-moon" style={{ fontSize: 15 * s, lineHeight: 20 * s, letterSpacing: 1 * s }}>
-        {LATEST_HEAD}
-      </Text>
+      <View accessibilityRole="header">
+        <HeadText>{LATEST_HEAD}</HeadText>
+      </View>
       <View className="flex-row" style={{ paddingTop: 4 * s }}>
         {feats.map(({ feat, at }) => (
           <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at)} accessibilityHint="Opens the feat" onPress={() => onOpen(feat)} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
-            <FeatPicture id={feat.id} tier={feat.tier} size={52} />
-            <Text className="text-center text-label text-muted" style={{ fontSize: 11 * s, lineHeight: 15 * s }}>
-              {badgeLine(at)}
-            </Text>
+            <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground", false)} />
+            <Text className="text-center text-label text-muted">{badgeLine(at)}</Text>
           </Pressable>
         ))}
-        {Array.from({ length: Math.max(0, 4 - feats.length) }, (_, at) => (
-          <View key={`gap-${at}`} className="min-w-0 flex-1" />
-        ))}
+        <Fillers line={feats} size={LATEST_SIZE} />
       </View>
     </View>
   );
