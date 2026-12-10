@@ -99,7 +99,6 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat engagedWithFirst 1, while this card is in play
     - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
-    - this card: stat noThreatContribution 1, while this card is in play
 
 ## 142045 Orc-chieftain
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -544,4 +543,4 @@ Scenario piles that place cards with no record (staging: 142052 Mines of Moria; 
     - when the attack in progress ends:
       - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): all progress on the current quest is removed (the encounter side quest that is the current quest while there is one, else the main quest card)
 
-(rendered pieces: 292 by template, 0 as JSON)
+(rendered pieces: 291 by template, 0 as JSON)

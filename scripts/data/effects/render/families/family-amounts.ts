@@ -17,7 +17,7 @@ export function familyAmount(expr: Obj): Made | null {
   if (expr.loot != null && typeof expr.loot === "object") return { text: lootAmountText(expr), read: ["loot"] };
   if (typeof expr.captured === "string") return { text: CAPTURED[expr.captured] ?? str(expr.captured), read: ["captured"] };
   if (expr.excessOf === "subject") return { text: "the damage the card the event is about took beyond its remaining hit points when it was dealt (its hit points as the table shows them, a boost counts)", read: ["excessOf"] };
-  if (expr.stagingEnemyThreat === true) return { text: "the total Threat of each enemy in the staging area as the table shows it (no location; an enemy in the staging area counts even when it adds no Threat there, the Champion considered engaged included)", read: ["stagingEnemyThreat"] };
+  if (expr.stagingEnemyThreat === true) return { text: "the total Threat of each enemy in the staging area as the table shows it (no location; an enemy in the staging area counts even when it adds no Threat there)", read: ["stagingEnemyThreat"] };
   if (expr.excess === true) return { text: "the damage the attack in progress sent on past its defender", read: ["excess"] };
   if (expr.grappled === true) return { text: "the number of enemies grappled with locations in the staging area", read: ["grappled"] };
   if (expr.ungrappled === true) return { text: "the number of locations in play (in the staging area or active) with no enemy grappled with them", read: ["ungrappled"] };

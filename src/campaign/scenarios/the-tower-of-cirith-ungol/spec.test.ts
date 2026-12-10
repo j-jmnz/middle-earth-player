@@ -71,7 +71,7 @@ const ROWS: readonly Row[] = [
   { line: "146063:A:2", name: "Shadow: +1 Attack", layout: STAGE2, act: attack("f3", { shadow: "146063", undefended: true }), expect: damageOn("dh1", 2) },
 
   { line: "146066:B:1", name: "each non-unique location in the staging area gets -1 Threat", layout: { staging: ["place"] }, act: [], expect: stat("place", "threat", 1) },
-  { line: "146066:B:2", name: "The Two Watchers' enemy side is considered engaged with each player and adds no threat to the staging area", layout: { staging: [WATCHERS] }, act: [], expect: [flag(WATCHERS, "engagedWithAll"), flag(WATCHERS, "attackableByAny")] },
+  { line: "146066:B:2", name: "The Two Watchers' enemy side is considered engaged with each player and still adds its Threat to the staging area", layout: { staging: [WATCHERS] }, act: [], expect: [flag(WATCHERS, "engagedWithAll"), flag(WATCHERS, "attackableByAny"), flag(WATCHERS, "noThreatContribution", false)] },
 
   { line: "146067:A:1", name: "When Revealed: the discard pile is shuffled into the deck and one enemy for each player is discarded and added to the staging area", layout: { ...STAGE2, seats: 2, discard: ["f3"], deck: ["treachery", "f0", "f3"] }, act: resolve("146067", "whenRevealed"), expect: [zone("f3", "staging"), zone("f0", "staging")] },
   { line: "146067:B:1", name: "at the beginning of the quest phase an enemy is discarded from the encounter deck and added to the staging area", layout: { ...STAGE2, deck: ["treachery", "f3"] }, act: resolve("146067", "forced"), expect: zone("f3", "staging") },

@@ -74,11 +74,11 @@ describe("22066 Wainrider Champion", () => {
     expect(made.ctx.cards.get(CHAMPION)?.keywords.immuneToPlayerCardEffects).toBe(true);
   });
 
-  lineSpec("22066:A:3", "it is considered engaged with each player only while The Challengers is at The Wainriders' stage, adds no Threat then and each player may attack it", (effects) => {
+  lineSpec("22066:A:3", "it is considered engaged with each player only while The Challengers is at The Wainriders' stage, still adds its Threat then and each player may attack it", (effects) => {
     const made = table({ seats: 2, staging: [CHAMPION] }, effects);
     const same = circuit(made);
     expect(consideredEngagedSeats(same, idOf(same, CHAMPION), [0, 1])).toEqual([0, 1]);
-    expect([flagged(same, idOf(same, CHAMPION), "noThreatContribution"), flagged(same, idOf(same, CHAMPION), "attackableByAny")]).toEqual([true, true]);
+    expect([flagged(same, idOf(same, CHAMPION), "noThreatContribution"), flagged(same, idOf(same, CHAMPION), "attackableByAny")]).toEqual([false, true]);
     const apart = circuit(made, 1);
     expect(consideredEngagedSeats(apart, idOf(apart, CHAMPION), [0, 1])).toEqual([]);
     expect(flagged(apart, idOf(apart, CHAMPION), "noThreatContribution")).toBe(false);

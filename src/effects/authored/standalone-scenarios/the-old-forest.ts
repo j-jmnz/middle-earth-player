@@ -86,7 +86,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
   stageTwoAdvance("147005"),
 
   // 147006 The Wicked Willow. Old Man Willow and Withywindle come from the set-aside pile to the staging area (added, not revealed), then the first player reveals one encounter card fewer than the players. Side B: Old Man Willow is held in the staging area, considered engaged with each player (it attacks each
-  // in turn with a shadow card each, has no Threat in the staging area: rr.engaged) and any character may attack it; defeating the stage wins the game.
+  // in turn with a shadow card each, its Threat still counts in the staging area: docs/brief.md, Considered to be engaged) and any character may attack it; defeating the stage wins the game.
   {
     id: "147006:whenRevealed:1",
     cardCode: STAGE_3,

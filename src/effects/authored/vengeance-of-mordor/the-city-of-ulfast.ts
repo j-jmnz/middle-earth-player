@@ -6,7 +6,7 @@ import { copyLine, withCopies } from "../reprint.ts";
 
 // Records for The City of Ulfast (Vengeance of Mordor part 5, no campaign card): City Guard and the stages Searching for Ulchor, Trying to Blend In, Drawing Attention and Ulchor's Trap, the Ulfast and Servants of Sauron cards and the side quest Cat and Mouse. Every line is read from the scan
 // ledger (data/printed/vengeance-of-mordor.json); the readings are in docs/scenarios/vengeance-of-mordor/the-city-of-ulfast.md (Readings). The resources lie on the main quest, the stage now (`stat: resources, of: questStage`); a stage B puts 1 on itself at the end of the round and takes 5
-// engagement cost off City Guard for each. City Guard is considered engaged with each player whose threat is at or above its engagement cost (`engagedByCost`, mordor guard.ts): it attacks each of them in the combat phase and adds no Threat only while it is engaged with each player.
+// engagement cost off City Guard for each. City Guard is considered engaged with each player whose threat is at or above its engagement cost (`engagedByCost`, mordor guard.ts): it attacks each of them in the combat phase and adds its Threat to the staging area all the while (docs/brief.md, Considered to be engaged).
 // Rules: rr.engaged, rr.resources, rr.cannot, rr.forced, rr.the-word-choose, rr.first-player, rr.attachment-cards, rr.shadow-effects, rr.travel, rr.reveal, rr.the-letter-x, rr.then, faq.enemy-attacks-outside-combat (data/rules/entries.json)
 const CITY_GUARD: PickSpec = { type: "enemy", control: "any", staging: true, names: ["City Guard"] };
 const CITY_GUARD_PICKED: Instruction = { verb: "Pick", pick: CITY_GUARD };
@@ -44,7 +44,7 @@ const STAGE_B = (code: string, cap: number): readonly Effect[] => [
 export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
   [
     // 22037 City Guard (Immune to player card effects and Indestructible are keywords). A:2: Threat X. A:3: it cannot leave the staging area and cannot be engaged by the engagement check; it is considered engaged with each player whose threat is equal to or higher than its engagement cost
-    // (`engagedByCost`, whose amount is the printed engagement cost, so the modifiers on the stat move the bar), read live; while it is engaged with a player it adds no Threat to the staging area (rr.engaged, as Dagnir).
+    // (`engagedByCost`, whose amount is the printed engagement cost, so the modifiers on the stat move the bar), read live; it stays in the staging area and adds its Threat there (rr.staging-area, as Dagnir).
     { id: "22037:constant:1", cardCode: "22037", lines: ["22037:A:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "threat", amount: X, until: "whileSourceInPlay", target: "self" }] },
     {
       id: "22037:constant:2",
@@ -57,7 +57,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
         { verb: "ModifyStat", stat: "engagedByCost", amount: { stat: "engagementCost", of: "self", printed: true }, until: "whileSourceInPlay", target: "self" },
       ],
     },
-    { id: "22037:constant:3", cardCode: "22037", lines: ["22037:A:3"], timing: "constant", condition: { kind: "engagedByCostWithEach" }, instructions: [{ verb: "ModifyStat", stat: "noThreatContribution", amount: 1, until: "whileSourceInPlay", target: "self" }] },
 
     // 22038 Ulfast Sentry. A:1: Attack X (its printed Threat is 2). A:2: after it engages you, you choose: 1 resource on the main quest, or it makes an immediate attack against you (the engaged player chooses, the reading in the scenario file).
     { id: "22038:constant:1", cardCode: "22038", lines: ["22038:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "attack", amount: X, until: "whileSourceInPlay", target: "self" }] },

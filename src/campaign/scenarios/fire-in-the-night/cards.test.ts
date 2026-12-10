@@ -81,11 +81,12 @@ describe("19074 Dagnir", () => {
     }
   });
 
-  it("19074:A:3 with at least 3 side quests in the victory display he is considered engaged with each player, as the Watcher in the Water is: no Threat, every player's characters can attack him, and he attacks every player in the combat phase", () => {
+  it("19074:A:3 with at least 3 side quests in the victory display he is considered engaged with each player, as the Watcher in the Water is: he still adds his Threat, every player's characters can attack him, and he attacks every player in the combat phase", () => {
     const t = nightTable(world, { seats: 2, phase: "Combat", staging: [CODES.dagnir], victory: victory(3), deck: ["f0", "f0", "f0"] });
     const id = idOf(t.state, CODES.dagnir);
-    for (const flag of ["engagedWithAll", "noThreatContribution", "attackableByAny", "cannotBeEngaged"] as const) expect(flagged(t.state, id, flag), flag).toBe(true);
-    expect(stagingThreat(t.state, world.cards)).toBe(0);
+    for (const flag of ["engagedWithAll", "attackableByAny", "cannotBeEngaged"] as const) expect(flagged(t.state, id, flag), flag).toBe(true);
+    expect(flagged(t.state, id, "noThreatContribution")).toBe(false);
+    expect(stagingThreat(t.state, world.cards)).toBe(4);
     expect(canAttack(t.state, 0, t.hero, id, world.cards)).toBe(true);
     expect(canAttack(t.state, 1, t.seat1Hero ?? "", id, world.cards)).toBe(true);
     // The combat phase: he attacks each of the two players in turn order.

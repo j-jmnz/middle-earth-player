@@ -245,9 +245,14 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 79, scenarios: ["helms-deep"], note: "When The Defense of Helm's Deep has 8 tokens while stage 4B is the current quest, the players advance to stage 5A and do not lose the game: that stage is not defeated." },
   { version: 80, scenarios: "all", note: "Raiment of War is a restricted attachment for every card that reads one, and counts as 2 of them: Forth, The Three Hunters! makes the first one played on a hero cost 1 less, flips with one on each hero, and gives +2 Willpower for it on side B; War Axe gives +2 Attack for it; a hero that cannot have restricted attachments cannot take it. The Horse Lord's Ire exhausts Raiment of War and a Wild Stallion on an ally, and no longer exhausts Snowmane on Théoden." },
   { version: 81, scenarios: "all", note: "The text on side B of a quest card starts to work when the card is flipped, after its side A Setup or When Revealed is done: on The Road to Isengard, Denethor's Setup adds his 2 resources before Rouse the Ents stops the players from gaining resources; in Lost in Mirkwood, the cards a stage reveals as it arrives do not gain its surge; in Escape from Khazad-dûm, Durin's Bane engages once stage 3 is flipped; in Desert Crossing, a stage whose own When Revealed reaches 60 loses once it is flipped, after its other steps; in Murder at the Prancing Pony, stage 2B no longer hears the progress placed before it is flipped; in The Wastes of Eriador, stage 1B no longer raises threat for the Night that the Setup makes." },
+  {
+    version: 82,
+    scenarios: ["challenge-of-the-wainriders", "escape-from-khazad-dum", "fire-in-the-night", "journey-in-the-dark", "the-battle-of-five-armies", "the-black-serpent", "the-city-of-ulfast", "the-fate-of-wilderland", "the-mines-of-moria", "the-old-forest", "the-ring-goes-south", "the-ruins-of-belegost", "the-tower-of-cirith-ungol", "the-withered-heath"],
+    note: "An enemy that stays in the staging area but is considered to be engaged with players, like the Watcher in the Water, the Balrog or Durin's Bane, now adds its Threat to the staging area when the quest resolves.",
+  },
 ];
 
-export const ENGINE_VERSION = 81;
+export const ENGINE_VERSION = 82;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

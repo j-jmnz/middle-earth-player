@@ -147,7 +147,8 @@ describe("Durin's Bane on stage 3 (readings 12, 14, 15, 16)", () => {
   it("51309:B:2 it is considered engaged with each player and cannot leave the staging area, with no progress needed", () => {
     const made = table({ stage: "51309", staging: ["51311"] });
     const flags = made.state.modifiers.filter((modifier) => modifier.instanceId === idOf(made.state, "51311")).map((modifier) => modifier.stat);
-    expect(flags).toEqual(expect.arrayContaining(["engagedWithAll", "cannotBeEngaged", "noThreatContribution", "attackableByAny", "cannotLeaveStaging"]));
+    expect(flags).toEqual(expect.arrayContaining(["engagedWithAll", "cannotBeEngaged", "attackableByAny", "cannotLeaveStaging"]));
+    expect(flags).not.toContain("noThreatContribution");
   });
 });
 
