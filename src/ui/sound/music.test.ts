@@ -46,7 +46,7 @@ vi.mock("./audio-player", () => ({
   },
 }));
 
-const { fadeLevel, MUSIC_TICK_MS, quietMusic, setMenuSection, setTableMusic, startMusic } = await import("./music.ts");
+const { fadeLevel, MUSIC_TICK_MS, quietMusic, setTableMusic, startMusic } = await import("./music.ts");
 
 // Long enough for any fade (1.5 s) to finish.
 const FADE = MUSIC_TICK_MS * 20;
@@ -71,73 +71,52 @@ afterEach(() => {
 });
 
 describe("music", () => {
-  // The bundle here holds two calm loops, the menu's (1) and Shire (2), and the Nazgûl's combat loop (3), so each draw has one answer.
-  it("plays a calm loop drawn in each menu section while Shuffle menu music is on, and the menu's loop again once it is off", () => {
-    setMenuSection("");
+  // The bundle here holds two calm loops, the menu's (1) and Shire (2), and the Nazgûl's combat loop (3).
+  // Opens the app again with Shuffle menu music stored on, the draw landing on Shire.
+  function reopenShuffled(): void {
+    stop();
+    tableSettings.getState().update({ menuShuffle: true });
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.99);
+    stop = startMusic();
+    random.mockRestore();
+  }
+
+  it("draws one calm loop as the app opens with Shuffle menu music on, and repeats it with no new draw", () => {
+    reopenShuffled();
     vi.advanceTimersByTime(FADE);
-    // Turned on, it draws away from the menu's loop at once.
+    const shire = playing()[0];
+    expect(playing().map((player) => player.source)).toEqual([2]);
+    if (shire) shire.currentTime = 58.62;
+    vi.advanceTimersByTime(MUSIC_TICK_MS + FADE);
+    expect(playing().map((player) => player.source)).toEqual([2]);
+    expect(shire?.removed).toBe(true);
+  });
+
+  it("goes back to the drawn loop when a table closes", () => {
+    reopenShuffled();
+    vi.advanceTimersByTime(FADE);
+    setTableMusic("nazgul");
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([3]);
+    const before = audio.players.length;
+    setTableMusic(null);
+    vi.advanceTimersByTime(FADE);
+    expect(playing().map((player) => player.source)).toEqual([2]);
+    // The drawn loop was parked when the table opened and comes back: no player is made that no one hears.
+    expect(audio.players.length).toBe(before);
+  });
+
+  it("draws away from the menu's loop when the setting is turned on, and keeps that draw until the app closes", () => {
+    vi.advanceTimersByTime(FADE);
     tableSettings.getState().update({ menuShuffle: true });
     vi.advanceTimersByTime(FADE);
     expect(playing().map((player) => player.source)).toEqual([2]);
-    // Moving within the section keeps its loop; another section draws one that is not the loop heard just before.
-    setMenuSection("");
-    vi.advanceTimersByTime(FADE);
-    expect(playing().map((player) => player.source)).toEqual([2]);
-    setMenuSection("decks");
-    vi.advanceTimersByTime(FADE);
-    expect(playing().map((player) => player.source)).toEqual([1]);
     tableSettings.getState().update({ menuShuffle: false });
     vi.advanceTimersByTime(FADE);
     expect(playing().map((player) => player.source)).toEqual([1]);
-  });
-
-  it("draws another calm loop at the end of each shuffled loop, crossfading as a repeat does, and releases the one that ended", () => {
     tableSettings.getState().update({ menuShuffle: true });
     vi.advanceTimersByTime(FADE);
-    const shire = playing()[0];
-    expect(shire?.source).toBe(2);
-    // No next copy of a shuffled loop is loaded: another loop follows it.
-    if (shire) shire.currentTime = 55;
-    vi.advanceTimersByTime(MUSIC_TICK_MS);
-    expect(audio.players.filter((player) => player.source === 2)).toHaveLength(1);
-    if (shire) shire.currentTime = 58.62;
-    vi.advanceTimersByTime(MUSIC_TICK_MS);
-    expect(playing().map((player) => player.source).sort()).toEqual([1, 2]);
-    vi.advanceTimersByTime(FADE);
-    expect(shire?.removed).toBe(true);
-    const menu = playing()[0];
-    expect(menu?.source).toBe(1);
-    // The next end draws again, never the loop that ends: a new copy of Shire from its start.
-    if (menu) menu.currentTime = 58.62;
-    vi.advanceTimersByTime(MUSIC_TICK_MS + FADE);
     expect(playing().map((player) => player.source)).toEqual([2]);
-    expect(playing()[0]).not.toBe(shire);
-  });
-
-  it("repeats a table's loop with Shuffle menu music on", () => {
-    tableSettings.getState().update({ menuShuffle: true });
-    setTableMusic("shire");
-    vi.advanceTimersByTime(FADE);
-    const shire = playing()[0];
-    if (shire) shire.currentTime = 58.62;
-    vi.advanceTimersByTime(MUSIC_TICK_MS + FADE);
-    expect(playing().map((player) => player.source)).toEqual([2]);
-    expect(shire?.removed).toBe(true);
-  });
-
-  it("leaves a table, in the layout's order, for one drawn loop that is not the table's", () => {
-    tableSettings.getState().update({ menuShuffle: true });
-    setMenuSection("table");
-    setTableMusic("shire");
-    vi.advanceTimersByTime(FADE);
-    expect(playing().map((player) => player.source)).toEqual([2]);
-    const before = audio.players.length;
-    setMenuSection("");
-    setTableMusic(null);
-    vi.advanceTimersByTime(FADE);
-    expect(playing().map((player) => player.source)).toEqual([1]);
-    // The menu's loop was parked when the table opened and comes back: no player is made that no one hears.
-    expect(audio.players.length).toBe(before);
   });
 
   it("fades the menu's loop in to the music volume, equal-power", () => {
