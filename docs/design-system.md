@@ -394,7 +394,7 @@ The list is a `FlashList` of flat items (`libraryItems`, `history/list.ts`), typ
 
 ### Feats
 
-The Feats screen, a feat's sheet, the Feats earned group at the end of a game, the toast, the settings and the Achievements part are in `docs/design-system-feats.md`. A Feats capsule stands beside History on Campaigns and Scenarios.
+The Feats screen (the Cabinet of families and a family's page), a feat's sheet with its enlarged badge, the Feats earned group at the end of a game, the toast, the settings and the Achievements part are in `docs/design-system-feats.md`. A Feats capsule stands beside History on Campaigns and Scenarios.
 
 ### Briefing
 

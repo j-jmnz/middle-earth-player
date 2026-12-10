@@ -19,6 +19,7 @@ export function SheetModal({
   onRequestClose,
   scrimLabel,
   animationType = "fade",
+  overlay,
   children,
 }: {
   visible: boolean;
@@ -26,6 +27,8 @@ export function SheetModal({
   onRequestClose: () => void;
   scrimLabel: string;
   animationType?: "none" | "fade" | "slide";
+  // Drawn over the sheet and its scrim, filling the window (the Feats sheet's enlarged badge). It owns its own close.
+  overlay?: ReactNode;
   children: ReactNode;
 }) {
   const palette = usePalette();
@@ -42,6 +45,7 @@ export function SheetModal({
         <SheetCornersContext.Provider value={floating ? "all" : "top"}>
           {floating ? <View style={{ width: "100%", maxWidth: SHEET_MAX * s }}>{children}</View> : children}
         </SheetCornersContext.Provider>
+        {overlay}
       </View>
     </Modal>
   );
