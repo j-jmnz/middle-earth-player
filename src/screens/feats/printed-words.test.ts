@@ -1,4 +1,4 @@
-// Rules: emce.achievement-list, emce.achievements-campaign-only, dcce.achievement-list, dcce.achievements-campaign-only (data/rules/entries.json). The Printed lists part's model and words: the printed order, the
+// Rules: emce.achievement-list, emce.achievements-campaign-only, dcce.achievement-list, dcce.achievements-campaign-only (data/rules/entries.json). The Achievements part's model and words: the printed order, the
 // Campaign-only lines apart, a count with no total, a late line left out until its scenario is reached, the lines to tick, and the icons of the booklet's text. No game is played.
 import { describe, expect, it } from "vitest";
 

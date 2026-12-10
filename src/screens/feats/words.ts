@@ -18,12 +18,11 @@ export const TIER_SECTIONS: Readonly<Record<Tier, string>> = {
   mithril: "Beyond all price",
 };
 
-const NOT_EARNED_WORD = "Not earned";
+export const NOT_EARNED = "Not earned";
 export const SHOW_OPTIONS = ["all", "earned", "ahead"] as const;
 export type ShowOption = (typeof SHOW_OPTIONS)[number];
-export const SHOW_WORDS: Readonly<Record<ShowOption, string>> = { all: "All", earned: "Earned", ahead: NOT_EARNED_WORD };
+export const SHOW_WORDS: Readonly<Record<ShowOption, string>> = { all: "All", earned: "Earned", ahead: NOT_EARNED };
 
-export const NOT_EARNED = "Not earned";
 export const LATEST_HEAD = "Latest";
 
 /** A family's count, "7 of 18": its own feats only, never a total across the families and never a percentage (docs/brief.md, Feats). */

@@ -1,5 +1,5 @@
 // What the Feats screen's two levels show (docs/design-system-feats.md, Feats screen, A family's page): the tile of each family, Latest, a family's page and the search results grouped by family. Pure, so a test
-// reads it. Each family counts its own feats earned; nothing here adds the families together or tells a share (docs/brief.md, Feats).
+// reads it. Each family has a count of its own feats earned and a meter; nothing here adds the families together or gives a percentage as text (docs/brief.md, Feats).
 import { TIERS, type Feat, type Tier } from "../../campaign/feats/catalogue";
 import { featMatches, isSearching } from "./search";
 import type { ShowOption } from "./words";
@@ -14,6 +14,19 @@ export type FamilyTile = { tier: Tier; earned: number; total: number; stack: rea
 
 const featsOf = (catalogue: readonly Feat[], tier: Tier): Feat[] => catalogue.filter((feat) => feat.tier === tier);
 
+/** How many of `feats` are earned: the one count a tile and a page both show. */
+const countEarned = (feats: readonly Feat[], has: (id: string) => boolean): number => feats.filter((feat) => has(feat.id)).length;
+
+/** Items cut into lines of `size`; the last line may be shorter. */
+export function inLines<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let at = 0; at < items.length; at += size) out.push(items.slice(at, at + size));
+  return out;
+}
+
+/** The empty places that keep each item of a short line as wide as in a full one. */
+export const fillersOf = (line: readonly unknown[], size: number): number => Math.max(0, size - line.length);
+
 /**
  * The tile of each family, in the catalogue's order. The stack holds up to three badges: the feats earned, the latest first, then the feats not earned in the catalogue's order. `earnedOrder` is the ids in the
  * order earned.
@@ -26,20 +39,24 @@ export function familyTiles(catalogue: readonly Feat[], earnedOrder: readonly st
     const earned = earnedOrder.filter((id) => own.has(id)).reverse();
     const ahead = whole.filter((feat) => !earnedSet.has(feat.id)).map((feat) => feat.id);
     const stack = [...earned.map((featId) => ({ featId, earned: true })), ...ahead.map((featId) => ({ featId, earned: false }))].slice(0, STACK_SIZE);
-    return { tier, earned: earned.length, total: whole.length, stack };
+    return { tier, earned: countEarned(whole, earnedSet.has.bind(earnedSet)), total: whole.length, stack };
   });
 }
 
-/** The last feats earned, the latest first: none for a player with none earned. */
-export const latestIds = (earnedOrder: readonly string[]): string[] => earnedOrder.slice(-LATEST_SIZE).reverse();
+/** The last feats earned, the newest by the time earned first and the row's place in `earnedOrder` only to break a tie: none for a player with none earned. */
+export function latestIds(earnedOrder: readonly string[], earnedAt: ReadonlyMap<string, number>): string[] {
+  const place = new Map(earnedOrder.map((id, at) => [id, at]));
+  const stamp = (id: string) => earnedAt.get(id) ?? 0;
+  return [...earnedOrder].sort((a, b) => stamp(b) - stamp(a) || (place.get(b) ?? 0) - (place.get(a) ?? 0)).slice(0, LATEST_SIZE);
+}
 
 export type FamilyCell = { feat: Feat; earnedAt: number | null };
 
+const cellsOf = (feats: readonly Feat[], earnedAt: ReadonlyMap<string, number>): FamilyCell[] => feats.map((feat) => ({ feat, earnedAt: earnedAt.get(feat.id) ?? null }));
+
 /** A family's cells in the catalogue's order, for the Show choice. `earnedAt` is the stored time of each feat earned. */
-export function familyCells(catalogue: readonly Feat[], tier: Tier, show: ShowOption, earnedAt: ReadonlyMap<string, number>): FamilyCell[] {
-  return featsOf(catalogue, tier)
-    .map((feat) => ({ feat, earnedAt: earnedAt.get(feat.id) ?? null }))
-    .filter((cell) => show === "all" || (show === "earned") === (cell.earnedAt != null));
+function familyCells(catalogue: readonly Feat[], tier: Tier, show: ShowOption, earnedAt: ReadonlyMap<string, number>): FamilyCell[] {
+  return cellsOf(featsOf(catalogue, tier), earnedAt).filter((cell) => show === "all" || (show === "earned") === (cell.earnedAt != null));
 }
 
 export type FamilyPage = { tier: Tier; earned: number; total: number; cells: FamilyCell[] };
@@ -47,7 +64,7 @@ export type FamilyPage = { tier: Tier; earned: number; total: number; cells: Fam
 /** The page of one family: its counts (of the whole family, whatever Show hides) and its cells. */
 export function familyPage(catalogue: readonly Feat[], tier: Tier, show: ShowOption, earnedAt: ReadonlyMap<string, number>): FamilyPage {
   const whole = featsOf(catalogue, tier);
-  return { tier, earned: whole.filter((feat) => earnedAt.has(feat.id)).length, total: whole.length, cells: familyCells(catalogue, tier, show, earnedAt) };
+  return { tier, earned: countEarned(whole, (id) => earnedAt.has(id)), total: whole.length, cells: familyCells(catalogue, tier, show, earnedAt) };
 }
 
 export type ResultGroup = { tier: Tier; cells: FamilyCell[] };
@@ -56,9 +73,7 @@ export type ResultGroup = { tier: Tier; cells: FamilyCell[] };
 export function resultGroups(catalogue: readonly Feat[], query: string, earnedAt: ReadonlyMap<string, number>): ResultGroup[] {
   if (!isSearching(query)) return [];
   return TIERS.flatMap((tier) => {
-    const cells = featsOf(catalogue, tier)
-      .filter((feat) => featMatches(feat, query))
-      .map((feat) => ({ feat, earnedAt: earnedAt.get(feat.id) ?? null }));
+    const cells = cellsOf(featsOf(catalogue, tier).filter((feat) => featMatches(feat, query)), earnedAt);
     return cells.length > 0 ? [{ tier, cells }] : [];
   });
 }
@@ -76,11 +91,7 @@ export type GridItem =
   | { type: "head"; id: string; tier: Tier }
   | { type: "line"; id: string; cells: readonly FamilyCell[] };
 
-function lines(prefix: string, cells: readonly FamilyCell[]): GridItem[] {
-  const items: GridItem[] = [];
-  for (let at = 0; at < cells.length; at += COLUMNS) items.push({ type: "line", id: `${prefix}-${cells[at]?.feat.id}`, cells: cells.slice(at, at + COLUMNS) });
-  return items;
-}
+const lines = (prefix: string, cells: readonly FamilyCell[]): GridItem[] => inLines(cells, COLUMNS).map((line) => ({ type: "line", id: `${prefix}-${line[0]?.feat.id}`, cells: line }));
 
 /** A family page's cells as lines of three. */
 export const pageItems = (cells: readonly FamilyCell[]): GridItem[] => lines("page", cells);
