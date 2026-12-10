@@ -159,6 +159,12 @@ Scripts are grouped as `pnpm <group> <command> [args]`, and running `pnpm <group
 
 Scripts log to stderr. Pass `--verbose` or `--quiet`, or set `LOG_LEVEL` to `debug`, `info`, `warn`, `error` or `silent`.
 
+### Feat commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm feats render [feat-id \| tier ...]` | Prints each feat's condition as English (`src/campaign/feats/render.ts`) beside its description, marking `DRIFT` where they differ; `src/campaign/feats/catalogue.test.ts` fails on a drift. |
+
 ## The web app on Cloudflare
 
 The release workflow deploys the web app (`docs/releasing.md`, Web app); this section is how to build and check it here.

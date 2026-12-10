@@ -60,6 +60,9 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     open: { steps: [{ script: "data/effects/open.ts" }], about: "rewrites src/effects/open-lines.ts" },
     reach: { steps: [{ script: "data/effects/reach.ts" }], about: "the cards whose render or records differ from <base-ref>, by card with the printed line (it cannot see a change in engine code that no record shows)" },
   },
+  feats: {
+    render: { steps: [{ script: "feats/render.ts" }], about: "prints each feat's condition as English beside its description, DRIFT where they differ ([feat-id | tier ...])" },
+  },
   scenario: {
     new: { steps: [{ script: "tools/scenario-new.ts" }], about: "writes and registers a scenario's skeleton files (--dry-run first)" },
     pack: { steps: [{ script: "tools/author-pack.ts" }], about: "writes .agent/pack/<id>.md, the scenario author's context" },
