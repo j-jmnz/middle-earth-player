@@ -7,6 +7,8 @@ import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { spawn } from "../../core/zones.ts";
 import { hero, send, table, type Table } from "../defense/table.ts";
+import { effectsOfCard } from "../misc/text.ts";
+import { unflippedStage } from "./order.ts";
 
 // Rules: rr.quest-cards-quest-deck, rr.quest-advancement, dcce.heading, ltp.victory-display (data/rules/entries.json); ledger lines 11016:A:1, 11016:B:3,
 // 11017:B:3. A quest whose stages say LookAtStages is ordered by its quest deck: ShuffleStages puts the stage 2 cards in a random order above stage 3, the
@@ -110,5 +112,82 @@ describe("LookAtStages (11016:B:3, 11017:B:3)", () => {
     const last: ScenarioState = { ...state, questDeck: [] };
     const done = play(updateCard(last, last.questStage!, { progress: 2 }), { ...t, state: last }, "next2");
     expect(done.stageCleared).toBe(true);
+  });
+});
+
+describe("unflippedStage (rr.setup, step 7; emce.gundabad-quest-deck)", () => {
+  // The records of a stage with text on both sides, and of one with a record that implements lines of both.
+  const setup: Effect = { id: "qs:setup:1", cardCode: "qs", lines: ["qs:A:1"], timing: "setup", instructions: [{ verb: "ShuffleEncounterDeck" }] };
+  const bar: Effect = { id: "qs:constant:1", cardCode: "qs", lines: ["qs:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotGainResources", amount: 1, until: "whileSourceInPlay", target: "table" }] };
+  const both: Effect = { id: "qs:forced:1", cardCode: "qs", lines: ["qs:A:2", "qs:B:2"], timing: "forced", trigger: "endOfRound", instructions: [{ verb: "ShuffleEncounterDeck" }] };
+  const records = [setup, bar, both];
+  const CTX = { effects: records };
+  const NO_FRAMES = { stack: [] as ScenarioState["stack"] };
+  const card = (zone: "questStage" | "questDeck" | "staging", face: "A" | "B") => ({ id: "s1", zone, face });
+  // A frame of the stage that resolves the record `effectId`.
+  const frameOf = (effectId: string, frame: "setup" | "whenRevealed" = "whenRevealed"): ScenarioState["stack"][number] => ({ id: `f-${effectId}`, frame, cardId: "s1", seat: 0, peril: false, step: 0, data: { kind: "effect", effectId, actor: 0, queue: [], returned: 0, canceled: false, cancel: null, blockCancel: null, uncancelable: false, wait: null } });
+  const whenRevealedA: Effect = { id: "qs:whenRevealed:1", cardCode: "qs", lines: ["qs:A:3"], timing: "whenRevealed", instructions: [{ verb: "ShuffleEncounterDeck" }] };
+  const whenRevealedB: Effect = { id: "qs:whenRevealed:2", cardCode: "qs", lines: ["qs:B:3"], timing: "whenRevealed", instructions: [{ verb: "ShuffleEncounterDeck" }] };
+
+  it("a quest stage that shows side A has only the records of side A and of both sides, and the same list each time", () => {
+    const shown = unflippedStage(NO_FRAMES, CTX, card("questStage", "A"), records);
+    expect(shown).toEqual([setup, both]);
+    expect(unflippedStage(NO_FRAMES, CTX, card("questStage", "A"), records)).toBe(shown);
+  });
+
+  it("a stage that shows side B keeps its side A records, and a card outside the quest stage zone keeps every record", () => {
+    expect(unflippedStage(NO_FRAMES, CTX, card("questStage", "B"), records)).toBe(records);
+    expect(unflippedStage(NO_FRAMES, CTX, card("questDeck", "A"), records)).toBe(records);
+    expect(unflippedStage(NO_FRAMES, CTX, card("staging", "A"), records)).toBe(records);
+  });
+
+  it("a stage that shows side B has only its side A records while a Setup or When Revealed frame printed on side A is on the stack, and all of them once only side B frames are", () => {
+    const all = [...records, whenRevealedA, whenRevealedB];
+    const reading = { effects: all };
+    const stage = card("questStage", "B");
+    expect(unflippedStage({ stack: [frameOf("qs:whenRevealed:1")] }, reading, stage, all)).toEqual([setup, both, whenRevealedA]);
+    expect(unflippedStage({ stack: [frameOf("qs:whenRevealed:1")] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [frameOf("qs:setup:1", "setup")] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [frameOf("qs:whenRevealed:2")] }, reading, stage, all)).toBe(all);
+    expect(unflippedStage({ stack: [] }, reading, stage, all)).toBe(all);
+    // A frame of another card does not count.
+    expect(unflippedStage({ stack: [{ ...frameOf("qs:whenRevealed:1"), cardId: "other" }] }, reading, stage, all)).toBe(all);
+  });
+
+  it("a frame that holds lines of both sides shows side A until its first side B instruction starts (`sideA`)", () => {
+    const all = [...records, whenRevealedA, whenRevealedB];
+    const reading = { effects: all };
+    const stage = card("questStage", "B");
+    const merged = (sideA: boolean) => { const frame = frameOf("qs:whenRevealed:1"); return { ...frame, data: { ...frame.data, sideA } } as ScenarioState["stack"][number]; };
+    expect(unflippedStage({ stack: [merged(true)] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [merged(false)] }, reading, stage, all)).toBe(all);
+  });
+
+  it("a side A frame whose instructions are done shows side B to a Forced effect or Response resolving directly above it, and side A while instructions are left or another frame is above", () => {
+    const all = [...records, whenRevealedA];
+    const reading = { effects: all };
+    const stage = card("questStage", "B");
+    const done = frameOf("qs:whenRevealed:1");
+    const left = { ...done, data: { ...done.data, queue: [{ instruction: { verb: "ShuffleEncounterDeck" }, seat: 0, chosen: null }] } } as ScenarioState["stack"][number];
+    const above = (frame: "forced" | "response" | "reveal") => ({ ...frameOf("qs:forced:1"), id: "f-above", frame, cardId: "enemy" }) as ScenarioState["stack"][number];
+    expect(unflippedStage({ stack: [done, above("forced")] }, reading, stage, all)).toBe(all);
+    expect(unflippedStage({ stack: [done, above("response")] }, reading, stage, all)).toBe(all);
+    expect(unflippedStage({ stack: [done] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [done, above("reveal")] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [left, above("forced")] }, reading, stage, all)).not.toContain(bar);
+  });
+
+  it("a stage with no side B record keeps its own list", () => {
+    const sideA = [setup, both];
+    expect(unflippedStage(NO_FRAMES, CTX, card("questStage", "A"), sideA)).toBe(sideA);
+  });
+
+  it("the constant of side B is no modifier while the current stage shows side A, and is one once it is flipped", () => {
+    const built = table({ cards: [hero("aragorn"), definePrinted({ code: "qs", name: "qs", type: "quest", questPoints: 2 })], effects: records, heroes: [{ code: "aragorn" }] });
+    const spawned = spawn(built.state, "qs", { zone: "questStage" });
+    const sideA = updateCard({ ...spawned.state, questStage: spawned.id }, spawned.id, { face: "A" });
+    expect(effectsOfCard(sideA, built.ctx, sideA.cards[spawned.id]!).map((effect) => effect.id)).toEqual(["qs:setup:1", "qs:forced:1"]);
+    const sideB = updateCard(sideA, spawned.id, { face: "B" });
+    expect(effectsOfCard(sideB, built.ctx, sideB.cards[spawned.id]!).map((effect) => effect.id)).toEqual(["qs:setup:1", "qs:constant:1", "qs:forced:1"]);
   });
 });

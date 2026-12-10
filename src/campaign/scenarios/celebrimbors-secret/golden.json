@@ -44,7 +44,7 @@
 "lossReason":"q1 left play",
 "intents":[{"type":"Choose","optionId":"i47"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i48","i49"]},{"type":"Pass"},{"type":"Travel","locationId":"i47"},{"type":"DeclineEngage"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i48","i49"]},{"type":"Pass"},{"type":"Travel","locationId":"i17"},{"type":"DeclineEngage"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i48","i49"]},{"type":"Pass"},{"type":"Travel","locationId":"i84"},{"type":"DeclineEngage"},{"type":"Choose","optionId":"i82"},{"type":"Choose","optionId":"i6"},{"type":"Undefended","heroId":"i48"},{"type":"Undefended","heroId":"i49"},{"type":"Pass"},{"type":"Pass"},{"type":"Commit","cardIds":["i48","i49"]},{"type":"Pass"},{"type":"Choose","optionId":"i48"},{"type":"Choose","optionId":"i82"},{"type":"Choose","optionId":"i4"},{"type":"Choose","optionId":"i7"},{"type":"Undefended","heroId":"i50"},{"type":"Choose","optionId":"i8"},{"type":"Undefended","heroId":"i48"}],
 "checks":[2592857870,2461552105,2394104148,3983598510,1651396882,1589327572,177741013,4057341826,636899663,4048803801,1571354450,611461603,320085004,1556998355,3514587150,2735434652,3641135535,1147618870,3313442998,3313442998,4254637175,4204995429,1934691197,2957532818,3676351607,1418393425,3366881433,2126211886,2126211886,369614717,4097144713,2966909796,3796329943,144319655],
-"end":{"round":4,"lost":true,"cleared":false,"lossReason":"q1 left play","hash":"e967f016d446c1f4cb67748a"}
+"end":{"round":4,"lost":true,"cleared":false,"lossReason":"q1 left play","hash":"5771fc3bbfa5bd7c37a61ce7"}
 },
 {
 "name":"solo loss: The Secret Chamber goes under The Orcs' Search",

@@ -89,8 +89,8 @@ describe("17106:A:1 RevealRandomSetAside: the first player reveals a random set 
     expect(run.state.cards[objective]?.attachments).toHaveLength(1);
   });
 
-  it("leaves the objective unguarded when no card of its type is in the deck or the discard pile (user ruling, docs/scenarios/ered-mithrin.md), so the stage claims it for a hero", () => {
-    const made = table({ side: "A", setAside: [SUMMONS], staging: [SERPENT], deck: ["16043", "16042", "17103"] });
+  it("leaves the objective unguarded when no card of its type is in the deck or the discard pile (user ruling, docs/scenarios/ered-mithrin.md), so the stage, once it shows side B, claims it for a hero", () => {
+    const made = table({ setAside: [SUMMONS], staging: [SERPENT], deck: ["16043", "16042", "17103"] });
     const run = resolveRecords(made.state, made.ctx, "17106", "setup", idOf(made.state, "17106"));
     const summons = run.state.cards[idOf(run.state, SUMMONS)];
     expect(summons).toMatchObject({ zone: "attached", host: made.hero, claimed: true, attachments: [] });

@@ -7,10 +7,11 @@
 import type { Effect } from "../../../catalog/boundary.ts";
 
 import { shuffleIds } from "../../core/seed.ts";
-import type { CardInstance, ScenarioState } from "../../core/state.ts";
+import type { CardInstance, EffectData, FrameName, QueueItem, ScenarioState } from "../../core/state.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import { moveCard } from "../../core/zones.ts";
-import { recordSide } from "../dreamchaser/faces.ts";
+import { lineSide, recordSide, withoutSideB } from "../dreamchaser/faces.ts";
+import { effectById } from "../../windows/listen.ts";
 import { headingIs } from "../sea/heading.ts";
 
 /** The quest advances in the order of its quest deck: some stage of it names LookAtStages, or is a stage of a quest deck whose cards flip at the quest phase (FlipAtQuestPhase, Mount Gundabad). */
@@ -29,12 +30,49 @@ export function deckStage(state: Pick<ScenarioState, "stages">, code: string): b
 }
 
 /**
- * The records of a stage 2 of Mount Gundabad's quest deck that work now: it shows side A from its reveal until the beginning of the quest phase, and only the text printed on side A works until then (emce.gundabad-quest-deck). Any other card keeps its records;
- * other quests flip a stage as it arrives and keep a stage's side A text beside its side B.
+ * The records of the current quest card that work now. A quest card shows side A until its side A text is done, then side B (ltp.quest-advancement: "players
+ * follow the instructions presented on the stage A side of the card, and then flip the card to the stage B side"; rr.setup, step 7). So only the text printed
+ * on side A works while the card shows side A, and while a Setup or When Revealed line printed on side A (or on both sides) is still resolving in a frame of the
+ * card: the first stage during Setup, a stage as the quest advances to it, and a stage 2 of Mount Gundabad's quest deck from its reveal until the beginning of
+ * the quest phase (emce.gundabad-quest-deck). Any other card keeps its records: a stage that shows side B keeps its side A text beside its side B. Every reader
+ * of the current stage's records goes through here.
  */
-export function unflippedStage(state: Pick<ScenarioState, "stages">, instance: Pick<CardInstance, "zone" | "face">, records: readonly Effect[]): readonly Effect[] {
-  if (instance.zone !== "questStage" || instance.face !== "A" || !state.stages.some((stage) => stage.deck === true)) return records;
-  return records.filter((effect) => recordSide(effect) !== "B");
+export function unflippedStage(state: Pick<ScenarioState, "stack">, ctx: { effects: readonly Effect[] }, instance: Pick<CardInstance, "id" | "zone" | "face">, records: readonly Effect[]): readonly Effect[] {
+  if (instance.zone !== "questStage") return records;
+  const sideA = withoutSideB(records);
+  if (sideA === records) return records;
+  return instance.face === "A" || revealingSideA(state, ctx, instance.id) ? sideA : records;
+}
+
+// Whether a frame of the stage that resolves a Setup or When Revealed line printed on side A (or on both sides) is still on the stack. A frame that holds
+// lines of both sides shows side A until its first side B instruction starts (`sideA`). A frame whose instructions are all done, with a Forced effect or a
+// Response its last one triggered resolving above it, has finished its side A text: the card is flipped, and that effect sees side B (Thaurdir's "After
+// Thaurdir is flipped" attack, 10128:A:4, once Midwinter's Crux's When Revealed has flipped him, 10126:A:1).
+function revealingSideA(state: Pick<ScenarioState, "stack">, ctx: { effects: readonly Effect[] }, id: string): boolean {
+  return state.stack.some((frame, at) => {
+    if (frame.cardId !== id || (frame.frame !== "whenRevealed" && frame.frame !== "setup") || frame.data.kind !== "effect") return false;
+    const above = state.stack[at + 1];
+    if (frame.data.queue.length === 0 && frame.data.wait == null && (above?.frame === "forced" || above?.frame === "response")) return false;
+    if (frame.data.sideA !== undefined) return frame.data.sideA;
+    const effect = effectById(ctx, frame.data.effectId);
+    return effect == null || recordSide(effect) !== "B";
+  });
+}
+
+/** A Setup or When Revealed frame of the current quest card whose instructions implement lines of both sides: it is pushed showing side A (`EffectData.sideA`). */
+export function stageFrameOfBothSides(state: Pick<ScenarioState, "cards">, frame: FrameName, sourceId: string | null, queue: readonly QueueItem[]): boolean {
+  if ((frame !== "whenRevealed" && frame !== "setup") || sourceId == null || state.cards[sourceId]?.zone !== "questStage") return false;
+  return queue.some((item) => causeSide(item) === "A") && queue.some((item) => causeSide(item) === "B");
+}
+
+/** The first side B instruction of such a frame starts: the card shows side B from now on. */
+export function startsSideB(data: EffectData, item: QueueItem): boolean {
+  return data.sideA === true && causeSide(item) === "B";
+}
+
+// The side of the printed line a queued instruction implements, or undefined when it names no line.
+function causeSide(item: QueueItem): string | undefined {
+  return item.cause && "line" in item.cause ? lineSide(item.cause.line) : undefined;
 }
 
 /** The side a stage shows as the quest arrives at it: side A for a stage of a quest deck that flips at the quest phase, else side B. */
