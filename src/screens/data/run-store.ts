@@ -6,8 +6,9 @@ import { readRunSetup } from "../../campaign/run-facts/run-setup";
 import { backfillRuns, type KnownGame, type KnownSave, type RunRecord } from "../../campaign/runs";
 import { parseLog, parseSeatCount } from "../../campaign/save";
 import { parseStandaloneLoadout, parseStandaloneResult } from "../../campaign/standalone";
+import { forgetFeatNews } from "./feat-news";
 import { flushRuns } from "./pending-runs";
-import { runs, saves, settings, standaloneGames } from "./user-schema";
+import { feats, runs, saves, settings, standaloneGames } from "./user-schema";
 
 // user.db `runs`: written when a scenario ends, read by History. The rules stay in src/campaign/runs.ts.
 type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
@@ -19,15 +20,24 @@ export function writeRun<TRun>(user: UserDb<TRun>, run: RunRecord): void {
   user.insert(runs).values(run).onConflictDoNothing().run();
 }
 
-/** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. */
+/** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. The feats whose row names the run go with it (a feat of no run stays). */
 export function deleteRun<TRun>(user: UserDb<TRun>, id: string): void {
-  user.delete(runs).where(eq(runs.id, id)).run();
+  user.transaction((tx) => {
+    tx.delete(feats).where(eq(feats.runId, id)).run();
+    tx.delete(runs).where(eq(runs.id, id)).run();
+  });
+  forgetFeatNews(id);
 }
 
 /** Every run in the order it was written (the queued ones flushed first); History sorts and groups them (history/list.ts). */
 export function listRuns<TRun>(user: UserDb<TRun>): RunRecord[] {
   // A run queued by a tap that has not been written yet (table-session.ts, recordUnclosedRun) is written first.
   flushRuns();
+  return listRunRows(user);
+}
+
+/** The runs as written, oldest first, with no flush: the work that runs inside the queue reads them so (feat-store.ts). */
+export function listRunRows<TRun>(user: UserDb<TRun>): RunRecord[] {
   return user
     .select()
     .from(runs)
@@ -36,7 +46,7 @@ export function listRuns<TRun>(user: UserDb<TRun>): RunRecord[] {
     .map((row) => ({ ...row, seatCount: parseSeatCount(row.seatCount), setup: readRunSetup(row.setup), play: readPlayFacts(row.play) }));
 }
 
-function knownSaves<TRun>(user: UserDb<TRun>): KnownSave[] {
+export function knownSaves<TRun>(user: UserDb<TRun>): KnownSave[] {
   return user
     .select()
     .from(saves)

@@ -39,6 +39,9 @@ const runRow = z.object({
   play: nullOr(jsonColumn(z.json())),
 });
 
+// The columns of `feats` (user-schema.ts, feats): a time and the run that earned it, or none.
+const featRow = z.object({ id: z.string().min(1), earned_at: z.number(), run_id: z.string().nullable() });
+
 const settingRow = z.object({ key: z.string(), value: jsonColumn(z.json()) });
 
 /** Whether a raw `decks` row (its JSON columns still text, `updatedAt` and `position` as selected) reads as a deck. */
@@ -54,4 +57,9 @@ export function runRowReads(raw: unknown): boolean {
 /** Whether a raw `settings` row holds a key and a JSON value. */
 export function settingRowReads(raw: unknown): boolean {
   return settingRow.safeParse(raw).success;
+}
+
+/** Whether a raw `feats` row reads as a feat. */
+export function featRowReads(raw: unknown): boolean {
+  return featRow.safeParse(raw).success;
 }

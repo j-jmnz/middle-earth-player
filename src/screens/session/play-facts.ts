@@ -3,8 +3,10 @@
 // it at once and a run never lacks the facts its player's game gave. A job runs once for a run; a result screen shown again, or hidden and shown, starts none more.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
+import type { HeroReader } from "../../campaign/feats/run-checks";
 import type { FactsJob } from "../../campaign/run-facts/play-facts-job";
 import { afterPaint } from "../nav/after-paint";
+import { awardFeats } from "../data/feat-store";
 import { queueRun } from "../data/pending-runs";
 import { factsForgotten, factsOfRun, rememberFacts, wantFacts } from "../data/run-facts";
 import { flushRunsOnLeave } from "./flush-runs-on-leave";
@@ -24,9 +26,10 @@ export function factsStarted(runId: string): boolean {
 
 /**
  * Starts the replay for `runId`: `make` builds the job (the opening of the game: heavy, so it runs in the first slice) and the slices follow, one a frame. Returns the cancel of the frames; a cancelled
- * job stays queued and is finished by the next flush. A game the player took back (`forgetFacts`) gives no facts: its replay ends without them.
+ * job stays queued and is finished by the next flush. A game the player took back (`forgetFacts`) gives no facts: its replay ends without them. When the replay ends the judge runs again
+ * (data/feat-store.ts), so a feat of the game's facts is earned when they land; a game with none (rebased onto a checkpoint) is judged too, on its run alone.
  */
-export function startPlayFacts<TRun>(user: Db<TRun>, runId: string, make: () => FactsJob | null): () => void {
+export function startPlayFacts<TRun>(user: Db<TRun>, runId: string, make: () => FactsJob | null, hero: HeroReader): () => void {
   if (factsStarted(runId)) return () => undefined;
   wantFacts(runId);
   under.add(runId);
@@ -42,6 +45,8 @@ export function startPlayFacts<TRun>(user: Db<TRun>, runId: string, make: () => 
     under.delete(runId);
     const facts = job?.facts() ?? null;
     if (facts && !factsForgotten(runId)) rememberFacts(user, runId, facts);
+    // A game taken back has no run left to judge; the pass reads the runs that are there.
+    if (!factsForgotten(runId)) awardFeats(user, hero, runId);
   };
   // The run's own queue: a read of the runs, or the app leaving the foreground, runs the rest of the replay now.
   queueRun(() => {

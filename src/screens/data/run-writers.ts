@@ -12,6 +12,7 @@ import type { World } from "../../campaign/world";
 import { ENGINE_VERSION, isContinued } from "../../campaign/replay";
 import type { ScenarioState } from "../../play/store/store";
 import { boxOf } from "./campaign-data";
+import { heroOfWorld, queueFeatAward } from "./feat-store";
 import { knownDecks } from "./known-decks";
 import { factsOfRun } from "./run-facts";
 import { writeRun } from "./run-store";
@@ -57,8 +58,14 @@ export function recordCampaignRun<TRun>(user: UserDb<TRun>, before: Save, after:
     setup: setupOfLoadout(loadout, world),
     play: factsOfRun(id),
   });
-  if (run) writeRun(user, run);
+  if (run) recorded(user, run, world);
   return run;
+}
+
+// The run is written, and the judge runs on the runs in the run's own queue (feat-store.ts): the feats this run earns are rows when its deferred work is flushed.
+function recorded<TRun>(user: UserDb<TRun>, run: RunRecord, world: World): void {
+  writeRun(user, run);
+  queueFeatAward(user, heroOfWorld(world), run.id);
 }
 
 /**
@@ -94,6 +101,6 @@ export function recordStandaloneRun<TRun>(
     setup: setupOfLoadout(game.loadout, world),
     play: factsOfRun(standaloneRunId(game.id)),
   });
-  if (run) writeRun(user, run);
+  if (run) recorded(user, run, world);
   return run;
 }

@@ -175,3 +175,47 @@ describe("restoreBackup", () => {
     expect(target.client.raw.inTransaction).toBe(false);
   });
 });
+
+// The feats a restore merges (backup-db.ts, replaceFrom): the union of the device's rows and the file's, the earlier time for a feat in both, no row removed.
+describe("restoreBackup and the feats", () => {
+  const feats = (client: AsyncSqlite) => client.raw.prepare("SELECT id, earned_at, run_id FROM feats ORDER BY id").all();
+  const insert = (client: AsyncSqlite, rows: string) => client.raw.exec(`INSERT INTO feats (id, earned_at, run_id) VALUES ${rows}`);
+
+  it("keeps the union, with the earlier time and its run for a feat in both, and removes none", async () => {
+    const target = await live();
+    insert(target.client, "('both-early-here', 100, 'run-here'), ('both-early-file', 900, 'run-here'), ('only-here', 500, NULL)");
+    const file = await backupWith((client) => insert(client, "('both-early-here', 300, 'run-file'), ('both-early-file', 200, 'run-file'), ('only-file', 400, 'run-file')"));
+    expect(await restoreBackup(target.db as never, file)).toEqual({ ok: true });
+    expect(feats(target.client)).toEqual([
+      { id: "both-early-file", earned_at: 200, run_id: "run-file" },
+      { id: "both-early-here", earned_at: 100, run_id: "run-here" },
+      { id: "only-file", earned_at: 400, run_id: "run-file" },
+      { id: "only-here", earned_at: 500, run_id: null },
+    ]);
+  });
+
+  it("keeps the device's feats through a file made before the table, which restores with its runs", async () => {
+    const target = await live();
+    insert(target.client, "('kept', 100, NULL)");
+    const older = await backupWith(() => undefined, 13);
+    expect(await restoreBackup(target.db as never, older)).toEqual({ ok: true });
+    expect(feats(target.client)).toEqual([{ id: "kept", earned_at: 100, run_id: null }]);
+  });
+
+  it("refuses a file whose feat row does not read, changing nothing", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const target = await live();
+    insert(target.client, "('kept', 100, NULL)");
+    const bad = await backupWith((client) => client.raw.exec("INSERT INTO feats (id, earned_at, run_id) VALUES ('x', 'yesterday', NULL)"));
+    expect(await restoreBackup(target.db as never, bad)).toEqual({ ok: false, reason: "unreadable" });
+    expect(feats(target.client)).toEqual([{ id: "kept", earned_at: 100, run_id: null }]);
+  });
+
+  it("carries the feats of a backup of one database into another", async () => {
+    const source = await live();
+    insert(source.client, "('a', 1, 'r')");
+    const target = await openAt();
+    expect(await restoreBackup(target.db as never, await exportBackup(source.db as never))).toEqual({ ok: true });
+    expect(feats(target.client)).toEqual([{ id: "a", earned_at: 1, run_id: "r" }]);
+  });
+});

@@ -139,6 +139,15 @@ export const runs = sqliteTable("runs", {
   play: text("play", { mode: "json" }).$type<StoredJson | null>(),
 });
 
+// One row per feat earned (src/campaign/feats, docs/architecture.md, Persistence, Feats): the feat's id, the time the row was written and the run that earned it (null for a feat
+// no run completes: a campaign log's). A row is only ever added; an Undo that takes a run back deletes the rows that name it, and a restore keeps the union of the device's rows and the file's.
+// The time is shown on the feat's sheet and nothing reads it. No foreign key: a run can leave (a restore) and the feat stays.
+export const feats = sqliteTable("feats", {
+  id: text("id").primaryKey(),
+  earnedAt: integer("earned_at").notNull(),
+  runId: text("run_id"),
+});
+
 export const meta = sqliteTable(
   "meta",
   {

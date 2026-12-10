@@ -1,0 +1,158 @@
+// The feats table and its writes (feat-store.ts): the migration that adds it, the first award over what a device already holds, the pass after a run is written and again when its play facts land,
+// and an Undo that takes a run back. No game is played: the runs are written by hand (`.claude/rules/code-standards.md`, Test cost).
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import migrations from "../../../drizzle/migrations";
+import { quietPlay, runOf } from "../../../test/harness/feats/runs";
+import type { RunRecord } from "../../campaign/runs";
+import { getFeatNews, newFeatsOf, setFirstAward, tellFirstAward, FIRST_AWARD_LINE } from "./feat-news";
+import { awardAtLaunch, awardFeats, featsOfRun, firstAward, listFeats, queueFeatAward } from "./feat-store";
+import { flushRuns } from "./pending-runs";
+import { deleteRun, writeRun } from "./run-store";
+import { rememberFacts } from "./run-facts";
+import { settings } from "./user-schema";
+import { getToast } from "../kit/toast";
+
+const NO_HERO = () => undefined;
+
+function openAt(count: number = migrations.journal.entries.length) {
+  const sqlite = new Database(":memory:");
+  for (const entry of migrations.journal.entries.slice(0, count)) {
+    const key = `m${entry.idx.toString().padStart(4, "0")}` as keyof typeof migrations.migrations;
+    for (const statement of migrations.migrations[key].split("--> statement-breakpoint")) if (statement.trim()) sqlite.exec(statement.trim());
+  }
+  return { sqlite, db: drizzle(sqlite) };
+}
+
+const run = (id: string, over: Partial<RunRecord> = {}): RunRecord => runOf({ id, scenarioId: "a-knife-in-the-dark", ...over });
+const ids = (db: ReturnType<typeof openAt>["db"]) => listFeats(db).map((row) => row.id);
+
+beforeEach(() => {
+  flushRuns();
+  setFirstAward(false);
+});
+
+describe("the feats table", () => {
+  it("is added by a migration that keeps every run, and starts empty", () => {
+    const { sqlite, db } = openAt(14);
+    sqlite.exec("INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes) VALUES ('old', 'campaign', 's', 'b', 'x', 'won', 1, '[]')");
+    for (const statement of migrations.migrations.m0014.split("--> statement-breakpoint")) if (statement.trim()) sqlite.exec(statement.trim());
+    expect(listFeats(db)).toEqual([]);
+    expect(sqlite.prepare("SELECT id FROM runs").all()).toEqual([{ id: "old" }]);
+  });
+});
+
+describe("the first award", () => {
+  it("judges the runs already on the device once, writes a row for each feat with the run that earned it, and tells one line", () => {
+    const { db } = openAt();
+    writeRun(db, run("r1"));
+    writeRun(db, run("r2", { result: "lost" }));
+    expect(firstAward(db, NO_HERO, 777)).toBe(2);
+    expect(listFeats(db)).toEqual([
+      { id: "the-road-goes-ever-on", earnedAt: 777, runId: "r1" },
+      { id: "a-light-in-dark-places", earnedAt: 777, runId: "r1" },
+    ]);
+    // Not told for each: no run has news, and the one line is waiting.
+    expect(getFeatNews().byRun.size).toBe(0);
+    expect(getFeatNews().firstAward).toBe(true);
+    expect(db.select().from(settings).all()).toContainEqual({ key: "feats-first-award", value: true });
+    // It runs once for a device: a second launch writes nothing, and a run that came after is the write's.
+    writeRun(db, run("r3"));
+    expect(firstAward(db, NO_HERO, 999)).toBeNull();
+    expect(listFeats(db)).toHaveLength(2);
+  });
+
+  it("tells nothing when it earns nothing, and the line is told once, naming the screen with no count", () => {
+    const { db } = openAt();
+    expect(firstAward(db, NO_HERO)).toBe(0);
+    expect(getFeatNews().firstAward).toBe(false);
+    setFirstAward(true);
+    expect(tellFirstAward()).toBe(true);
+    expect(getToast()?.text).toBe(FIRST_AWARD_LINE);
+    expect(FIRST_AWARD_LINE).toMatch(/Feats screen/);
+    expect(FIRST_AWARD_LINE).not.toMatch(/\d/);
+    expect(tellFirstAward()).toBe(false);
+  });
+
+  it("is tried again at the next launch when it fails, and leaves no mark", () => {
+    const { db } = openAt();
+    writeRun(db, run("r1"));
+    const catalog = { select: () => ({ from: () => ({ where: () => ({ all: () => [] }) }) }) };
+    awardAtLaunch(db, catalog as never);
+    expect(ids(db)).toContain("a-light-in-dark-places");
+    // A catalog that throws is logged, not raised.
+    const other = openAt();
+    writeRun(other.db, run("r1"));
+    awardAtLaunch(other.db, {} as never);
+    expect(listFeats(other.db)).toEqual([]);
+    expect(other.db.select().from(settings).all()).toEqual([]);
+  });
+});
+
+describe("the write", () => {
+  it("adds the rows a run earns when its deferred work is flushed, and announces them for the run", () => {
+    const { db } = openAt();
+    writeRun(db, run("r1"));
+    queueFeatAward(db, NO_HERO, "r1");
+    expect(listFeats(db)).toEqual([]);
+    flushRuns();
+    expect(ids(db)).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+    expect(newFeatsOf("r1")).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+    expect(featsOfRun(db, "r1")).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+  });
+
+  it("never changes a row: a second pass keeps the date and the run, and announces nothing again", () => {
+    const { db } = openAt();
+    writeRun(db, run("r1"));
+    awardFeats(db, NO_HERO, "r1", 10);
+    writeRun(db, run("r2"));
+    expect(awardFeats(db, NO_HERO, "r2", 20)).toEqual([]);
+    expect(listFeats(db).every((row) => row.earnedAt === 10 && row.runId === "r1")).toBe(true);
+    expect(newFeatsOf("r2")).toEqual([]);
+  });
+
+  it("earns a feat of the play facts when they land after the run was written", () => {
+    const { db } = openAt();
+    writeRun(db, run("r1", { result: "lost" }));
+    awardFeats(db, NO_HERO, "r1", 10);
+    expect(ids(db)).toEqual(["the-road-goes-ever-on"]);
+    rememberFacts(db, "r1", quietPlay({ bestMargin: 12 }));
+    expect(awardFeats(db, NO_HERO, "r1", 20)).toEqual(["onward"]);
+    expect(listFeats(db)).toContainEqual({ id: "onward", earnedAt: 20, runId: "r1" });
+  });
+
+  it("is a record in every Feats setting: the write reads no setting", () => {
+    const { db } = openAt();
+    writeRun(db, run("r1"));
+    db.insert(settings).values({ key: "feats", value: "off" }).run();
+    awardFeats(db, NO_HERO, "r1");
+    expect(ids(db)).toContain("a-light-in-dark-places");
+  });
+});
+
+describe("Undo", () => {
+  it("deletes the rows that name the run it takes back, keeps the rest, and drops the run's news", () => {
+    const { db } = openAt();
+    writeRun(db, run("keep"));
+    awardFeats(db, NO_HERO, "keep", 1);
+    writeRun(db, run("undone", { result: "lost", rounds: 3 }));
+    db.$client.exec("INSERT INTO feats (id, earned_at, run_id) VALUES ('from-undone', 2, 'undone'), ('from-a-log', 3, NULL)");
+    awardFeats(db, NO_HERO, "undone", 4);
+    deleteRun(db, "undone");
+    expect(ids(db).sort()).toEqual(["a-light-in-dark-places", "from-a-log", "the-road-goes-ever-on"].sort());
+    expect(listFeats(db).filter((row) => row.runId === "undone")).toEqual([]);
+    expect(newFeatsOf("undone")).toEqual([]);
+  });
+
+  it("lets the game that ends again earn the feat again", () => {
+    const { db } = openAt();
+    writeRun(db, run("r1"));
+    awardFeats(db, NO_HERO, "r1", 1);
+    deleteRun(db, "r1");
+    expect(listFeats(db)).toEqual([]);
+    writeRun(db, run("r1"));
+    expect(awardFeats(db, NO_HERO, "r1", 2)).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+  });
+});

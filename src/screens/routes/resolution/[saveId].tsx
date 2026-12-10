@@ -19,6 +19,7 @@ import { campaignOf, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { writeSave } from "../../data/campaign-store";
 import { openRunId, recordCampaignRun } from "../../data/run-writers";
 import { useDatabases } from "../../data/databases";
+import { heroOfWorld } from "../../data/feat-store";
 import { goBack } from "../../nav/go-back";
 import { GameReportView } from "../../campaign/game-report";
 import { CardLines } from "../../campaign/card-lines";
@@ -61,7 +62,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
     const save = opened.save();
     const runId = openRunId(save, game.scenarioId);
     const active = save.active;
-    return runId != null && active ? { runId, job: () => factsJobOf(active, startOfSave(save, session.world), contextOf(session.world)) } : null;
+    return runId != null && active ? { runId, job: () => factsJobOf(active, startOfSave(save, session.world), contextOf(session.world)), hero: heroOfWorld(session.world) } : null;
   });
   // The path the game was opened from is usually below the outcome: pop back to it. A replace would stack a second path on it, and
   // Back from there would open the same path again. With no path below (a cold start, Continue from the campaign list), it replaces.

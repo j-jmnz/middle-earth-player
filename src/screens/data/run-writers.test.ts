@@ -13,6 +13,8 @@ import type { World as CampaignWorld } from "../../campaign/world";
 import type { StandaloneGame } from "../../campaign/standalone";
 import { writeSave } from "./campaign-store";
 import { PLAY_FACTS_VERSION, type PlayFacts } from "../../campaign/run-facts/play-facts";
+import { listFeats } from "./feat-store";
+import { flushRuns } from "./pending-runs";
 import { rememberFacts } from "./run-facts";
 import { listRuns } from "./run-store";
 import { recordCampaignRun, recordStandaloneRun } from "./run-writers";
@@ -68,6 +70,16 @@ describe("the campaign run writer", () => {
     const run = recordCampaignRun(user, before, { ...before, active: null, loadout: null }, asWorld(), play(2));
     expect(run?.result).toBe("won");
     expect(run?.reward).toBeNull();
+  });
+
+  it("queues the judge with the run: its feats are rows once the run's queue is flushed, and the world's heroes are read", () => {
+    const user = openUser();
+    const before = openSave(1, 7);
+    recordCampaignRun(user, before, before, asWorld(), play(1), 10);
+    expect(listFeats(user)).toEqual([]);
+    flushRuns();
+    expect(listFeats(user).map((row) => row.id)).toContain("the-road-goes-ever-on");
+    expect(listFeats(user).every((row) => row.runId === `campaign:save-a:${scenario.id}:1:7` || row.runId === null)).toBe(true);
   });
 
   it("a second call for the same attempt writes nothing", () => {

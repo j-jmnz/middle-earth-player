@@ -18,6 +18,7 @@ import { useSizeClass } from "../../../../ui/use-size-class";
 import { GameReportView } from "../../../campaign/game-report";
 import { scenarioName } from "../../../data/campaign-data";
 import { useDatabases } from "../../../data/databases";
+import { heroOfWorld } from "../../../data/feat-store";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
 import { comparisonLossNote } from "../../../../play/readouts/against-the-shadow/amon-din";
@@ -39,7 +40,7 @@ export default function StandaloneOutcome() {
   // What happened in the game, for the feats: replayed after this screen's first paint, a few milliseconds a frame (docs/architecture.md, Persistence).
   usePlayFacts(user, ended, () => {
     const active = session?.ok ? session.stored.active : null;
-    return session?.ok && active ? { runId: standaloneRunId(session.stored.id), job: () => factsJobOf(active, startOfStandalone(session.stored, session.world), contextOf(session.world)) } : null;
+    return session?.ok && active ? { runId: standaloneRunId(session.stored.id), job: () => factsJobOf(active, startOfStandalone(session.stored, session.world), contextOf(session.world)), hero: heroOfWorld(session.world) } : null;
   });
   // The details of the game, while its final state is at hand (a game reopened from the list keeps only its result).
   const report = useMemo(() => (session?.ok && finished?.result ? gameReport(session.game, session.world.cards, session.destroyedHeroes) : null), [session, finished]);

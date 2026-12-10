@@ -14,6 +14,8 @@ import { factsStarted, startPlayFacts } from "./play-facts";
 
 const FACTS: PlayFacts = { version: PLAY_FACTS_VERSION, bestMargin: 1, fewestCommitted: 1, destroyed: 0, byPhase: {}, byAttack: 0, byTrait: {}, mostInCombat: 0, mostAttackers: 0, biggestAttack: 0, endTraits: [], defences: 0, cleanMost: 0, coveredEveryPlayer: false, explored: 0, heroesDestroyed: 0, alliesDestroyed: 0, heroesLeft: [] };
 
+const NO_HERO = () => undefined;
+
 function openUser() {
   const sqlite = new Database(":memory:");
   for (const entry of migrations.journal.entries) {
@@ -63,7 +65,7 @@ describe("startPlayFacts", () => {
     const user = openUser();
     writeRun(user, { ...RUN, id: "standalone:g1" });
     const make = vi.fn(() => job(3));
-    startPlayFacts(user, "standalone:g1", make);
+    startPlayFacts(user, "standalone:g1", make, NO_HERO);
     expect(make).not.toHaveBeenCalled();
     frame();
     expect(make).not.toHaveBeenCalled();
@@ -81,7 +83,7 @@ describe("startPlayFacts", () => {
     const user = openUser();
     writeRun(user, { ...RUN, id: "standalone:g2" });
     const slow = job(100);
-    startPlayFacts(user, "standalone:g2", () => slow);
+    startPlayFacts(user, "standalone:g2", () => slow, NO_HERO);
     expect(pendingRuns()).toBe(1);
     flushRuns();
     expect(listRuns(user)[0]?.play).toEqual(FACTS);
@@ -95,10 +97,10 @@ describe("startPlayFacts", () => {
   it("starts one replay for a run, whatever number of times a screen asks", () => {
     const user = openUser();
     const make = vi.fn(() => job(2));
-    startPlayFacts(user, "standalone:g3", make);
-    startPlayFacts(user, "standalone:g3", make);
+    startPlayFacts(user, "standalone:g3", make, NO_HERO);
+    startPlayFacts(user, "standalone:g3", make, NO_HERO);
     for (let at = 0; at < 6; at += 1) frame();
-    startPlayFacts(user, "standalone:g3", make);
+    startPlayFacts(user, "standalone:g3", make, NO_HERO);
     // The queued job of the finished replay does nothing when it is flushed.
     flushRuns();
     expect(make).toHaveBeenCalledTimes(1);
@@ -107,7 +109,7 @@ describe("startPlayFacts", () => {
   it("keeps no facts for a game that was taken back, before or during its replay", () => {
     const user = openUser();
     writeRun(user, { ...RUN, id: "standalone:g4" });
-    startPlayFacts(user, "standalone:g4", () => job(3));
+    startPlayFacts(user, "standalone:g4", () => job(3), NO_HERO);
     frame();
     frame();
     forgetFacts("standalone:g4");
@@ -115,7 +117,7 @@ describe("startPlayFacts", () => {
     expect(factsOfRun("standalone:g4")).toBeNull();
     expect(listRuns(user)[0]?.play).toBeNull();
     // The game ends again: the replay that follows is wanted.
-    startPlayFacts(user, "standalone:g4", () => job(1));
+    startPlayFacts(user, "standalone:g4", () => job(1), NO_HERO);
     for (let at = 0; at < 6; at += 1) frame();
     expect(listRuns(user)[0]?.play).toEqual(FACTS);
   });
@@ -123,7 +125,7 @@ describe("startPlayFacts", () => {
   it("leaves the job queued when the screen goes, and a flush finishes it", () => {
     const user = openUser();
     writeRun(user, { ...RUN, id: "standalone:g5" });
-    const cancel = startPlayFacts(user, "standalone:g5", () => job(100));
+    const cancel = startPlayFacts(user, "standalone:g5", () => job(100), NO_HERO);
     cancel();
     flushRuns();
     expect(listRuns(user)[0]?.play).toEqual(FACTS);
@@ -131,7 +133,7 @@ describe("startPlayFacts", () => {
 
   it("keeps nothing for a game with no replay", () => {
     const user = openUser();
-    startPlayFacts(user, "standalone:g6", () => null);
+    startPlayFacts(user, "standalone:g6", () => null, NO_HERO);
     frame();
     frame();
     expect(factsOfRun("standalone:g6")).toBeNull();
