@@ -33,7 +33,7 @@ export function isFanMadeUrl(url: URL): boolean {
  * host is allowed only on one of these exact paths, over https with no port and no credentials. The sign-in itself is not a request of the window: it opens in the system browser (`allowExternal`).
  */
 export const ACCOUNT_SITE = "https://account.ringsplayer.app";
-export const ACCOUNT_API_PATHS: readonly string[] = ["/session", "/session/link", "/account/join", "/account", "/save", "/save/file", "/save/previous"];
+export const ACCOUNT_API_PATHS: readonly string[] = ["/session", "/session/link", "/account/join", "/account", "/save", "/save/file", "/save/previous", "/feats"];
 const SIGN_IN_PATH = /^\/sign-in\/(google|discord)$/;
 const SIGN_IN_QUERY_KEYS: readonly string[] = ["challenge", "return", "link"];
 

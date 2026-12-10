@@ -90,6 +90,8 @@ export function accountRows(db: D1Db, accountId: string): D1Statement[] {
     // A sign-in of one of its identities that nobody collected yet names the identity, not the account.
     db.prepare("DELETE FROM grants WHERE EXISTS (SELECT 1 FROM identities WHERE identities.account_id = ? AND identities.provider = grants.provider AND identities.provider_id = grants.provider_id)").bind(accountId),
     db.prepare("DELETE FROM identities WHERE account_id = ?").bind(accountId),
+    db.prepare("DELETE FROM feats WHERE account_id = ?").bind(accountId),
+    db.prepare("DELETE FROM feat_syncs WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM saves WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM accounts WHERE id = ?").bind(accountId),
   ];

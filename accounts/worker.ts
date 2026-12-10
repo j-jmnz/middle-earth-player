@@ -9,6 +9,7 @@ import { errorPage, PAGE_LINES } from "./pages.ts";
 import { isProvider } from "./providers.ts";
 import { purgeRates } from "./rates.ts";
 import { deleteAccount, join } from "./routes-account.ts";
+import { postFeats } from "./routes-feats.ts";
 import { getFacts, getFile, getPrevious, putFile } from "./routes-save.ts";
 import { createFromGrant, makeLink, signOut, whoAmI } from "./routes-session.ts";
 import { callback, proceed, signIn } from "./routes-signin.ts";
@@ -23,6 +24,7 @@ const API: Record<string, Partial<Record<string, Handler>>> = {
   "/session/link": { POST: makeLink },
   "/account/join": { POST: join },
   "/account": { DELETE: deleteAccount },
+  "/feats": { POST: postFeats },
   "/save": { GET: getFacts, PUT: putFile },
   "/save/file": { GET: getFile },
   "/save/previous": { GET: getPrevious },

@@ -29,7 +29,15 @@ export interface Rate {
 export const RATES = {
   upload: { max: 30, windowMs: HOUR },
   download: { max: 60, windowMs: HOUR },
+  feats: { max: 60, windowMs: HOUR },
   link: { max: 20, windowMs: HOUR },
   join: { max: 10, windowMs: HOUR },
 } as const satisfies Record<string, Rate>;
 export type RateKind = keyof typeof RATES;
+
+/** The most feat rows one request holds. The ids are the known feats (feat-ids.ts), so a request over this is not from the app. */
+export const MAX_FEAT_ROWS = 500;
+/** The largest body of `POST /feats`, in bytes. */
+export const MAX_FEATS_BODY = 64 * 1024;
+/** The earliest date a feat row may carry (1 January 2020): an earlier one is moved to it. A later one than the server's clock is moved back to the clock, as the save's time of change is. */
+export const FEAT_EPOCH = Date.UTC(2020, 0, 1);
