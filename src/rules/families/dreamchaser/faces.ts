@@ -12,11 +12,16 @@ const FACE_FREE: ReadonlySet<string> = new Set(["questStage", "questDeck", "camp
 
 const SIDES = new WeakMap<Effect, "A" | "B" | null>();
 
+/** The side a ledger line is printed on ("41004:B:1" is on side B). */
+export function lineSide(line: string): string | undefined {
+  return line.split(":")[1];
+}
+
 /** The side every line of the record is on, or null when it implements lines of both sides. */
 export function recordSide(effect: Effect): "A" | "B" | null {
   const known = SIDES.get(effect);
   if (known !== undefined) return known;
-  const sides = new Set(effect.lines.map((line) => line.split(":")[1]));
+  const sides = new Set(effect.lines.map(lineSide));
   const side = sides.size === 1 ? (sides.has("B") ? "B" : sides.has("A") ? "A" : null) : null;
   SIDES.set(effect, side);
   return side;

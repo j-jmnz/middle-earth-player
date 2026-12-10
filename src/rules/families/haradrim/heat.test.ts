@@ -147,8 +147,8 @@ describe("the loss at 60 (16068:B:3, 16069:B:2, 16070:B:3)", () => {
     expect(temperatureOf(revealed.state)).toBe(60);
     expect(revealed.state.lost).toBe(true);
     expect(revealed.state.lossReason).toBe("The temperature reached 60");
-    // The A steps came first: the discarded card was shuffled into the deck before the loss.
-    expect(revealed.state.cards[idOf(revealed.state, "16023")]?.zone).not.toBe("encounterDiscard");
+    // The A steps came first: the discarded card was shuffled into the deck and revealed (its Surge reveals the deck's card too), before the loss.
+    expect(["16023", "16025"].map((code) => revealed.state.cards[idOf(revealed.state, code)]?.zone)).toEqual(["staging", "staging"]);
   });
 
   it("a stage at 59 is not lost while nothing changes the temperature, and a lowering at 0 changes nothing", () => {

@@ -7,10 +7,10 @@
 import type { Effect } from "../../../catalog/boundary.ts";
 
 import { shuffleIds } from "../../core/seed.ts";
-import type { CardInstance, ScenarioState } from "../../core/state.ts";
+import type { CardInstance, EffectData, FrameName, QueueItem, ScenarioState } from "../../core/state.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import { moveCard } from "../../core/zones.ts";
-import { recordSide, withoutSideB } from "../dreamchaser/faces.ts";
+import { lineSide, recordSide, withoutSideB } from "../dreamchaser/faces.ts";
 import { effectById } from "../../windows/listen.ts";
 import { headingIs } from "../sea/heading.ts";
 
@@ -57,6 +57,22 @@ function revealingSideA(state: Pick<ScenarioState, "stack">, ctx: { effects: rea
     const effect = effectById(ctx, frame.data.effectId);
     return effect == null || recordSide(effect) !== "B";
   });
+}
+
+/** A Setup or When Revealed frame of the current quest card whose instructions implement lines of both sides: it is pushed showing side A (`EffectData.sideA`). */
+export function stageFrameOfBothSides(state: Pick<ScenarioState, "cards">, frame: FrameName, sourceId: string | null, queue: readonly QueueItem[]): boolean {
+  if ((frame !== "whenRevealed" && frame !== "setup") || sourceId == null || state.cards[sourceId]?.zone !== "questStage") return false;
+  return queue.some((item) => causeSide(item) === "A") && queue.some((item) => causeSide(item) === "B");
+}
+
+/** The first side B instruction of such a frame starts: the card shows side B from now on. */
+export function startsSideB(data: EffectData, item: QueueItem): boolean {
+  return data.sideA === true && causeSide(item) === "B";
+}
+
+// The side of the printed line a queued instruction implements, or undefined when it names no line.
+function causeSide(item: QueueItem): string | undefined {
+  return item.cause && "line" in item.cause ? lineSide(item.cause.line) : undefined;
 }
 
 /** The side a stage shows as the quest arrives at it: side A for a stage of a quest deck that flips at the quest phase, else side B. */

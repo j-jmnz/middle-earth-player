@@ -1,7 +1,7 @@
 // Rules: hrd.heat-tracker, rr.modifiers, rr.threat-threat-dial (data/rules/entries.json); ledger lines 16068:A:1, 16068:B:2, 16068:B:3, 16023:A:3, 16026:A:1, 16025:A:1.
 //
 // The heat tracker of Desert Crossing: the temperature is one modifier of the table (`temperature`, until the end of the game, absent until Setup sets it); each verb replaces it, never adds a second. Raise and Lower do nothing before Setup,
-// never take it below 0, and queue the table event `temperatureChanged` when the value moves (Set queues none), which the stages' loss at 60 answers as soon as the value is reached, in the middle of an effect too.
+// never take it below 0, and queue the table event `temperatureChanged` when the value moves (Set queues none), which the stages' loss at 60 answers as soon as the value is reached, in the middle of an effect too. During a stage's own side A steps its side B loss is not in force: the settle sweep (`stageLossSweep`) applies it once the stage is flipped.
 import type { Amount, Condition, Instruction } from "../../../catalog/boundary.ts";
 
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
@@ -25,7 +25,7 @@ export function withTemperature(state: ScenarioState, value: number): ScenarioSt
   return { ...state, modifiers: [...others, { instanceId: "table", sourceId: "table", stat: "temperature", amount: value, until: "endOfGame" }] };
 }
 
-/** The loss a stage in play prints for the temperature ("If the temperature is 60 or higher, the players lose the game"): its own record's reason when the record's condition holds now, else null. A constant, so the loss comes at once, before the rest of the effect that raised it. */
+/** The loss a stage in play prints for the temperature ("If the temperature is 60 or higher, the players lose the game"): its own record's reason when the record's condition holds now, else null. A constant, so the loss comes at once, before the rest of the effect that raised it; during the stage's own side A steps it is hidden (`unflippedStage`) until the flip. */
 function stageLoss(state: ScenarioState, focus: Focus, ctx: ReduceContext): ScenarioState | null {
   const stage = state.questStage ? state.cards[state.questStage] : undefined;
   if (!stage || state.lost) return null;

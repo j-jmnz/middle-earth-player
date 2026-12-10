@@ -38,6 +38,7 @@ import { DEFENDERS_FRAME } from "../families/defense/defenders.ts";
 import { DONE } from "../families/deck/choose.ts";
 import { dealAttackShadow } from "../families/defense/listen.ts";
 import { discardShadowOf } from "../combat/shadow.ts";
+import { stageFrameOfBothSides, startsSideB } from "../families/quest/order.ts";
 
 export type EffectSpec = {
   frame: FrameName;
@@ -91,8 +92,7 @@ export function pushEffectFrame(state: ScenarioState, spec: EffectSpec, steps: E
     const cause = spec.causes?.[at] ?? spec.cause;
     return { instruction, seat: spec.actor, chosen: null, ...(cause ? { cause } : {}) };
   });
-  const stage = (spec.frame === "whenRevealed" || spec.frame === "setup") && spec.sourceId != null && state.cards[spec.sourceId]?.zone === "questStage";
-  const bothSides = stage && queue.some((item) => causeSide(item) === "A") && queue.some((item) => causeSide(item) === "B");
+  const bothSides = stageFrameOfBothSides(state, spec.frame, spec.sourceId, queue);
   const data: EffectData = {
     kind: "effect",
     effectId: spec.effectId,
@@ -191,8 +191,7 @@ export function effectStep(state: ScenarioState, frame: Frame, ctx: ReduceContex
   }
   const [item, ...rest] = data.queue;
   if (data.canceled || !item) return reopen(releaseLooks(finishEvent(popFrame(state, steps), frame, data), data), data);
-  // The first side B instruction of a quest card's frame starts: the card shows side B from now on.
-  const flipped = data.sideA === true && causeSide(item) === "B" ? { sideA: false } : {};
+  const flipped = startsSideB(data, item) ? { sideA: false } : {};
   const advanced = patchTop(state, { data: { ...data, queue: rest, ...flipped } });
   return finishWhenDone(runItem(advanced, item, frame, data.returned, ctx, steps), frame.id);
 }
@@ -445,9 +444,4 @@ function arrangeTop(state: ScenarioState, item: QueueItem): ScenarioState {
   const next = topFrame(arranged)?.data;
   if (next?.kind !== "effect") return arranged;
   return patchTop(arranged, { data: { ...next, queue: [{ ...item, chosen: null, offset: offset + 1 }, ...next.queue] } });
-}
-
-// The side of the printed line a queued instruction implements ("<code>:<side>:<n>"), or null when it names no line.
-function causeSide(item: QueueItem): string | null {
-  return item.cause && "line" in item.cause ? (item.cause.line.split(":")[1] ?? null) : null;
 }

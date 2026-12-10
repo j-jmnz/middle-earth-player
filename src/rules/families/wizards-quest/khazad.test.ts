@@ -133,15 +133,6 @@ describe("Durin's Bane on stage 3 (readings 12, 14, 15, 16)", () => {
     expect(run.state.lost).toBe(true);
   });
 
-  it("51308:B:1 Durin's Bane stays in the staging area while the 3A steps resolve and engages the first player once the stage is revealed", () => {
-    const { made, run } = entered("51308", { seats: 2 });
-    expect(run.state.cards[idOf(made.state, "51311")]).toMatchObject({ zone: "staging", controller: null });
-    const flipped = table({ stage: "51308", staging: ["51311"], seats: 2, phase: "Quest" });
-    const steps: EngineStep[] = [];
-    const after = settle(fireForced({ ...flipped.state, window: null }, { trigger: "afterStageRevealed", seat: 0, cardId: idOf(flipped.state, "51308") }, flipped.ctx, steps), flipped.ctx, steps);
-    expect(after.cards[idOf(flipped.state, "51311")]).toMatchObject({ zone: "engaged", controller: 0 });
-  });
-
   it("51308:B:2 it cannot take more damage a round than the progress tokens on the stage, and none with no progress", () => {
     const withProgress = (progress: number) => {
       const made = table({ stage: "51308", staging: ["51311"], progress });

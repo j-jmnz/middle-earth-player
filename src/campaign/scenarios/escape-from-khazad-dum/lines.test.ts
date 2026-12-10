@@ -12,6 +12,8 @@ import { restricted } from "../../../rules/interpret/restrictions.ts";
 import { spawn } from "../../../rules/core/zones.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import { finish, idOf, resolveRecords, send, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
+import { quest } from "../../../../test/harness/card-spec.ts";
 
 // The quest cards a Quick-build game keeps: 1A, one stage 2 and one stage 3 (the Setup of 51301), so a stage number is the printed one.
 const realStages = (stage: string | undefined): string[] => (stage != null && ["51307", "51308", "51309"].includes(stage) ? ["51301", "51303", stage] : ["51301", ["51303", "51304", "51305"].includes(stage ?? "") ? (stage as string) : "51303", "51307"]);
@@ -60,13 +62,12 @@ describe("the stage 2 and 3 cards' own flags", () => {
     expect(withProgress(3)).toEqual({ cap: 3, none: false });
   });
 
-  it("51308:A:1 with two players Durin's Bane, staged by the 3A steps, cannot take damage and attacks at once; it engages the first player once the stage is flipped", () => {
-    const made = table({ stage: "51308", seats: 2, setAside: ["51311"], deck: ["f0", "f0"], phase: "Quest" });
-    const run = resolveRecords(made.state, made.ctx, "51308", "whenRevealed", idOf(made.state, "51308"));
-    const bane = idOf(made.state, "51311");
-    expect(run.state.cards[bane]).toMatchObject({ zone: "staging", controller: null });
-    expect(flagged(run.state, bane, "cannotTakeDamage")).toBe(true);
-    expect(run.state.pendingAttack ? run.state.cards[run.state.pendingAttack.enemyId]?.code : null).toBe("51311");
+  it("51308:A:1 and 51308:B:1 a successful quest advances to Last Lord of Moria: the 3A steps stage Durin's Bane, and it engages the first player once the stage is flipped", () => {
+    const done = playedLayout("escape-from-khazad-dum", { stage: "51303", stages: ["51303", "51308"], progress: 30, setAside: ["51311"], deck: ["f0", "f0", "f0"], phase: "Quest" }, [quest("success")]);
+    const state = done.run.state;
+    expect(state.cards[state.questStage ?? ""]?.code).toBe("51308");
+    expect(state.cards[idOf(state, "51311")]).toMatchObject({ zone: "engaged", controller: 0 });
+    expect(flagged(state, idOf(state, "51311"), "cannotTakeDamage")).toBe(true);
   });
 });
 

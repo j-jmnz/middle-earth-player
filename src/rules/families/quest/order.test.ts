@@ -154,6 +154,29 @@ describe("unflippedStage (rr.setup, step 7; emce.gundabad-quest-deck)", () => {
     expect(unflippedStage({ stack: [{ ...frameOf("qs:whenRevealed:1"), cardId: "other" }] }, reading, stage, all)).toBe(all);
   });
 
+  it("a frame that holds lines of both sides shows side A until its first side B instruction starts (`sideA`)", () => {
+    const all = [...records, whenRevealedA, whenRevealedB];
+    const reading = { effects: all };
+    const stage = card("questStage", "B");
+    const merged = (sideA: boolean) => { const frame = frameOf("qs:whenRevealed:1"); return { ...frame, data: { ...frame.data, sideA } } as ScenarioState["stack"][number]; };
+    expect(unflippedStage({ stack: [merged(true)] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [merged(false)] }, reading, stage, all)).toBe(all);
+  });
+
+  it("a side A frame whose instructions are done shows side B to a Forced effect or Response resolving directly above it, and side A while instructions are left or another frame is above", () => {
+    const all = [...records, whenRevealedA];
+    const reading = { effects: all };
+    const stage = card("questStage", "B");
+    const done = frameOf("qs:whenRevealed:1");
+    const left = { ...done, data: { ...done.data, queue: [{ instruction: { verb: "ShuffleEncounterDeck" }, seat: 0, chosen: null }] } } as ScenarioState["stack"][number];
+    const above = (frame: "forced" | "response" | "reveal") => ({ ...frameOf("qs:forced:1"), id: "f-above", frame, cardId: "enemy" }) as ScenarioState["stack"][number];
+    expect(unflippedStage({ stack: [done, above("forced")] }, reading, stage, all)).toBe(all);
+    expect(unflippedStage({ stack: [done, above("response")] }, reading, stage, all)).toBe(all);
+    expect(unflippedStage({ stack: [done] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [done, above("reveal")] }, reading, stage, all)).not.toContain(bar);
+    expect(unflippedStage({ stack: [left, above("forced")] }, reading, stage, all)).not.toContain(bar);
+  });
+
   it("a stage with no side B record keeps its own list", () => {
     const sideA = [setup, both];
     expect(unflippedStage(NO_FRAMES, CTX, card("questStage", "A"), sideA)).toBe(sideA);
