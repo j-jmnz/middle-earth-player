@@ -146,7 +146,7 @@ describe("What the table says of the considered-engaged Serpent, a guarded objec
     return { t, game };
   };
 
-  it("17107:B:2 says the Serpent is engaged with the player who holds an objective: a chip, the empty engagement word, the quest note and its preview", () => {
+  it("17107:B:2 says the Serpent is engaged with the player who holds an objective: a chip, the empty engagement word, no quest note (it adds its Threat) and its preview", () => {
     const { t, game: bare } = stage2({ claimed: [{ code: BANNER, by: "dh1" }] });
     const game = syncConstants(bare, t.ctx);
     const serpent = idOf(game, SERPENT);
@@ -160,6 +160,15 @@ describe("What the table says of the considered-engaged Serpent, a guarded objec
     expect(consideredChip(none, idOf(none, SERPENT))).toBeNull();
     expect(emptyEngagedWord(none, 0, name)).toBe("No enemy engaged");
     expect(addsNoThreatNotes(none, 0, name)).toBe("");
+  });
+
+  it("17107:B:2 says the Serpent adds no Threat once a player card takes its Threat out (Radagast's Cunning, 01065:A:1)", () => {
+    const { t, game: bare } = stage2({ claimed: [{ code: BANNER, by: "dh1" }] });
+    const synced = syncConstants(bare, t.ctx);
+    const serpent = idOf(synced, SERPENT);
+    const game = { ...synced, modifiers: [...synced.modifiers, { instanceId: serpent, sourceId: serpent, stat: "noThreatContribution" as const, amount: 1, until: "endOfPhase" as const }] };
+    expect(addsNoThreatNotes(game, 0, (id) => game.cards[id]?.code ?? id)).toBe(" · 17094: engaged, adds no threat");
+    expect(serpentDetail(game, t.ctx, serpent)).toContain("It adds no Threat to the staging area now.");
   });
 
   it("17107:B:2 names the players in a two-handed game", () => {

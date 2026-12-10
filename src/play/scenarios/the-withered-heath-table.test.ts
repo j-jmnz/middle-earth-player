@@ -48,6 +48,13 @@ describe("Cold-Drake at stage 2 (19023:B:2, 19023:B:3)", () => {
     expect(detail(t, CODES.coldDrake)).toBe("Engaged with each player from the staging area. It attacks every player in the combat phase, any player's characters can attack it, and it still adds its Threat. Takes at most 6 damage each round (6 more this round). Never has more than 18 damage, and stays in play even then.");
   });
 
+  it("says it adds no Threat now once a player card takes its Threat out (Radagast's Cunning, 01065:A:1)", () => {
+    const t = heathTable(world, { stage: "19023", staging: [CODES.coldDrake] });
+    const id = idOf(t.state, CODES.coldDrake);
+    const state = { ...t.state, modifiers: [...t.state.modifiers, { instanceId: id, sourceId: id, stat: "noThreatContribution" as const, amount: 1, until: "endOfPhase" as const }] };
+    expect(dungeonDetail(state, t.ctx, id, nameOf(t))).toContain("any player's characters can attack it, and it adds no Threat now.");
+  });
+
   it("counts the damage it has taken this round", () => {
     const t = heathTable(world, { stage: "19023", staging: [CODES.coldDrake] });
     const drake = idOf(t.state, CODES.coldDrake);
