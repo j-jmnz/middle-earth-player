@@ -1,6 +1,7 @@
 // The segmented switch (docs/design-system.md, Components): two to four words in a tonal capsule track with no edge, a word optionally
 // led by a game icon. It lives in src/play, in the table tokens, because the table's settings panel uses it too and src/play cannot
 // import src/screens; chrome-buttons.tsx re-exports it.
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { useFocusRing } from "./focus-ring.ts";
@@ -23,6 +24,7 @@ export function Segmented<T extends string>({
   compact = false,
   words,
   icons,
+  glyphs,
   testIDs,
   labels,
 }: {
@@ -41,6 +43,8 @@ export function Segmented<T extends string>({
   // An icon before an option's word (the Eye of Sauron before Nightmare on the briefing): threat red on the selected option, muted
   // otherwise, so the option not picked never outshouts the one that is. The word stays, so it reads.
   icons?: Partial<Record<T, IconName>>;
+  // A drawn mark in place of the word, for a switch of two views (Grid, List) that has no game icon: given the colour for its state (bone selected, muted otherwise). The option's `labels` entry is then its spoken name.
+  glyphs?: Partial<Record<T, (color: string) => ReactNode>>;
   // An option's test id when it is not `<prefix>-<option>` (Campaigns' seats keep `seats-1`), and what a screen reader hears for it when the word alone is not enough.
   testIDs?: Partial<Record<T, string>>;
   labels?: Partial<Record<T, string>>;
@@ -70,6 +74,7 @@ export function Segmented<T extends string>({
           label={labels?.[option]}
           word={words?.[option] ?? option}
           icon={icons?.[option]}
+          glyph={glyphs?.[option]}
           selected={option === value}
           stretch={stretch}
           compact={compact}
@@ -86,7 +91,7 @@ export function Segmented<T extends string>({
 }
 
 // One option of the track. The focus ring (focus-ring.ts) is on a view around the thumb, whose own overflow would clip it.
-function SegmentOption({ testID, label, word, icon, selected, stretch, compact, thumb, slop, onPress }: { testID: string; label?: string; word: string; icon?: IconName; selected: boolean; stretch: boolean; compact: boolean; thumb: number; slop: number; onPress: () => void }) {
+function SegmentOption({ testID, label, word, icon, glyph, selected, stretch, compact, thumb, slop, onPress }: { testID: string; label?: string; word: string; icon?: IconName; glyph?: (color: string) => ReactNode; selected: boolean; stretch: boolean; compact: boolean; thumb: number; slop: number; onPress: () => void }) {
   const t = useTableTokens();
   const s = useUiScale();
   const ring = useFocusRing();
@@ -112,7 +117,8 @@ function SegmentOption({ testID, label, word, icon, selected, stretch, compact, 
             style={{ minHeight: thumb, borderRadius: thumb / 2, overflow: "hidden", ...(selected ? segmentSurface(t, pressed) : segmentRestSurface(pressed, t)) }}
           >
             {icon ? <GameIcon name={icon} size={(compact ? 14 : 16) * s} tint={selected ? "threat" : "muted"} /> : null}
-            <Text numberOfLines={stretch ? 2 : 1} className={`${stretch ? "text-center " : ""}${compact ? "text-label" : "text-body"} ${selected ? "font-semibold text-bone" : "text-muted"}`}>{word}</Text>
+            {glyph ? glyph(selected ? t.bone : t.muted) : null}
+            {glyph ? null : <Text numberOfLines={stretch ? 2 : 1} className={`${stretch ? "text-center " : ""}${compact ? "text-label" : "text-body"} ${selected ? "font-semibold text-bone" : "text-muted"}`}>{word}</Text>}
           </View>
         </View>
       )}

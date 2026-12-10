@@ -13,6 +13,8 @@ import {
   shortDay,
   tileLabel,
   NOT_EARNED,
+  lineTone,
+  nameTone,
   rowLabel,
   VIEW_OPTIONS,
   VIEW_WORDS,
@@ -29,7 +31,7 @@ import {
   TIER_SECTIONS,
   TIER_WORDS,
   unitOf,
-  whatCounts,
+  howToEarn,
 } from "./words";
 
 const feat = (id: string) => {
@@ -79,7 +81,7 @@ describe("what a screen reader hears", () => {
     for (const one of FEATS) {
       expect(cellLabel(one)).toContain(one.name);
       expect(cellLabel(one)).toContain(`${TIER_WORDS[one.tier].toLowerCase()} feat`);
-      expect(whatCounts(one).length, one.id).toBeGreaterThan(10);
+      expect(howToEarn(one).length, one.id).toBeGreaterThan(10);
     }
   });
 });
@@ -147,7 +149,18 @@ describe("the list view", () => {
 
   it("reads a row as the badge's sentence and the whole condition", () => {
     const one = feat("captain-of-the-west");
-    expect(rowLabel(one, null)).toBe(`${badgeLabel(one, null)}. ${one.description}`);
-    expect(rowLabel(one, Date.UTC(2026, 11, 2, 12))).toContain("earned 2 December 2026. ");
+    expect(rowLabel(one, null, undefined)).toBe(`${badgeLabel(one, null)}. ${one.description}`);
+    expect(rowLabel(one, Date.UTC(2026, 11, 2, 12), undefined)).toContain("earned 2 December 2026. ");
+    // A counted feat not earned says its progress last; an earned one and a feat of one do not.
+    const counted = feat("a-hundred-victories");
+    expect(rowLabel(counted, null, { have: 14, need: 100 })).toBe(`${badgeLabel(counted, null)}. ${counted.description}. 14 of 100 wins`);
+    expect(rowLabel(counted, null, { have: 0, need: 100 })).toContain(". 0 of 100 wins");
+    expect(rowLabel(counted, 1_000, { have: 100, need: 100 })).not.toContain("of 100");
+    expect(rowLabel(counted, null, { have: 0, need: 1 })).toBe(`${badgeLabel(counted, null)}. ${counted.description}`);
+  });
+
+  it("tones the name and the line of a feat the same on a cell and a row", () => {
+    expect([nameTone(true), nameTone(false)]).toEqual(["text-bone", "text-muted"]);
+    expect([lineTone(true), lineTone(false)]).toEqual(["text-muted", "text-faint"]);
   });
 });

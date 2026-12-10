@@ -21,14 +21,13 @@ export const paleSeat = (tier: Tier): boolean => tier !== "kindred" && tier !== 
 /** Where a badge stands on Light: on a family's tile or straight on the ground (Latest, the enlarged badge). */
 export type LightGround = "tile" | "ground";
 
-// The tiers whose pictures fall under the share that reads (a quarter of their opaque pixels at 3:1) when drawn with no seat, by ground and state; measured in docs/design-system-feats.md, The picture and its seat.
-const SEATED_ON_LIGHT: Readonly<Record<LightGround, Readonly<Record<"earned" | "locked", readonly Tier[]>>>> = {
-  tile: { earned: ["mithril"], locked: ["gold", "kindred", "mithril"] },
-  ground: { earned: ["mithril"], locked: ["gold", "slayer", "kindred", "mithril"] },
-};
+// The tiers whose pictures fall under the share that reads (a quarter of their opaque pixels at 3:1) when drawn with no seat; measured in docs/design-system-feats.md, The picture and its seat. A tile's stack is drawn
+// in full colour whatever its state, so a tile has one list; on the ground a feat not earned (the enlarged badge) has its own, longer one.
+const SEATED_ON_TILE: readonly Tier[] = ["mithril"];
+const SEATED_ON_GROUND: Readonly<Record<"earned" | "locked", readonly Tier[]>> = { earned: ["mithril"], locked: ["gold", "slayer", "kindred", "mithril"] };
 
-/** Whether a picture of this tier and state reads on Light with no seat. A stack takes the least favourable of its states: `locked` true when any badge in it is not earned. */
-export const readsBare = (tier: Tier, ground: LightGround, locked: boolean): boolean => !SEATED_ON_LIGHT[ground][locked ? "locked" : "earned"].includes(tier);
+/** Whether a picture of this tier reads on Light with no seat. `locked` (a feat not earned, drawn dimmed) counts on the ground only: a tile's badges are never dimmed. */
+export const readsBare = (tier: Tier, ground: LightGround, locked = false): boolean => !(ground === "tile" ? SEATED_ON_TILE : SEATED_ON_GROUND[locked ? "locked" : "earned"]).includes(tier);
 
 /** The share of the seat the picture fills. */
 export const PICTURE_SHARE = 0.88;

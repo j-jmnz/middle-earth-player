@@ -29,19 +29,14 @@ describe("a family's tile", () => {
     expect(tiles.find((tile) => tile.tier === "gold")?.earned).toBe(0);
   });
 
-  it("stacks up to three badges, the feats earned first (the latest first, in full colour) and then the feats not earned in the catalogue's order", () => {
+  it("stacks up to three badges, the feats earned first (the latest first) and then the feats not earned in the catalogue's order", () => {
     const silver = ofTier("silver");
     const order = [silver[4] ?? "", silver[2] ?? ""];
     const tile = familyTiles(FEATS, order).find((one) => one.tier === "silver");
-    expect(tile?.stack).toEqual([
-      { featId: silver[2], earned: true },
-      { featId: silver[4], earned: true },
-      { featId: silver[0], earned: false },
-    ]);
-    expect(familyTiles(FEATS, []).find((one) => one.tier === "silver")?.stack.every((badge) => !badge.earned)).toBe(true);
+    expect(tile?.stack).toEqual([{ featId: silver[2] }, { featId: silver[4] }, { featId: silver[0] }]);
+    expect(familyTiles(FEATS, []).find((one) => one.tier === "silver")?.stack.map((badge) => badge.featId)).toEqual(silver.slice(0, STACK_SIZE));
     for (const one of familyTiles(FEATS, FEATS.map((feat) => feat.id))) {
       expect(one.stack.length, one.tier).toBe(Math.min(STACK_SIZE, one.total));
-      expect(one.stack.every((badge) => badge.earned), one.tier).toBe(true);
     }
     // Mithril's stack is its one badge.
     expect(familyTiles(FEATS, []).at(-1)?.stack).toHaveLength(1);

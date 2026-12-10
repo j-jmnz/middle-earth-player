@@ -45,7 +45,7 @@ function BadgeStack({ tile }: { tile: FamilyTile }) {
   const t = useTableTokens();
   const light = useTheme() === "light";
   const size = 44;
-  const bare = light && readsBare(tile.tier, "tile", false);
+  const bare = light && readsBare(tile.tier, "tile");
   const grouped = light && !bare && tile.stack.length > 1;
   const seat = grouped ? { borderRadius: ITEM_RADIUS * s, ...featSeatSurface(paleSeat(tile.tier), t) } : null;
   return (
@@ -127,7 +127,7 @@ export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; a
       <View className="flex-row" style={{ paddingTop: 4 * s }}>
         {feats.map(({ feat, at }) => (
           <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at)} accessibilityHint="Opens the feat" onPress={() => onOpen(feat)} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
-            <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground", false)} />
+            <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground")} />
             <Text numberOfLines={capLines(2, fontScale)} className="mt-1 text-center font-display text-bone" style={{ fontSize: 12 * s, lineHeight: 16 * s, minHeight: 32 * s }}>
               {feat.name}
             </Text>

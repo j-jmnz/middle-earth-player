@@ -97,11 +97,16 @@ export const cellLabel = (feat: Feat): string => `${feat.name}, ${tierPhrase(fea
 /** A badge cell of a family's page, of Latest or of a search result: "The Three Hunters, silver feat, earned 2 December 2026", or "..., not earned". */
 export const badgeLabel = (feat: Feat, at: number | null): string => `${feat.name}, ${tierPhrase(feat)}, ${at == null ? stateWord(false) : `${stateWord(true)} ${dayWords(at)}`}`;
 
-/** A row of the list view to a screen reader: the badge's sentence, then the whole condition, "The Three Hunters, silver feat, not earned. Win with ...". */
-export const rowLabel = (feat: Feat, at: number | null): string => `${badgeLabel(feat, at)}. ${feat.description}`;
+/** A row of the list view to a screen reader: the badge's sentence, then the whole condition and, for a counted feat not earned, its progress: "A Hundred Victories, gold feat, not earned. Win ... . 14 of 100 wins". */
+export const rowLabel = (feat: Feat, at: number | null, progress: Progress | undefined): string =>
+  `${badgeLabel(feat, at)}. ${feat.description}${at == null && isCounted(progress) ? `. ${progressWords(feat, progress)}` : ""}`;
 
 /** The line under a badge: the date earned, or "Not earned". */
 export const badgeLine = (at: number | null): string => (at == null ? NOT_EARNED : shortDay(at));
+
+/** The tone classes of a feat's name and of its line (the date or "Not earned"), on a cell and on a row: bone and muted when earned, muted and faint when not. */
+export const nameTone = (earned: boolean): string => (earned ? "text-bone" : "text-muted");
+export const lineTone = (earned: boolean): string => (earned ? "text-muted" : "text-faint");
 
 /** The label of the badge on a feat's sheet, and the hint that says what a press does. */
 export const ENLARGE_LABEL = "Enlarge badge";
@@ -115,7 +120,7 @@ export const groupAnnouncement = (names: readonly string[]): string => `Feats ea
 export const movedLine = (feat: Feat, progress: Progress): string => `${feat.name}: ${progress.have} ${unitFor(feat, progress.have)}`;
 
 /** What counts toward a feat, for its sheet's How to earn it row. */
-export function whatCounts(feat: Feat): string {
+export function howToEarn(feat: Feat): string {
   const condition = feat.condition;
   switch (condition.form) {
     case "run":
@@ -168,7 +173,7 @@ export function earnedRows(at: number, run: RunRecord | null, scenario: string |
 /** The four rows of a feat ahead. */
 export function aheadRows(feat: Feat, progress: Progress | undefined): SheetRow[] {
   return [
-    { label: "How to earn it", value: whatCounts(feat) },
+    { label: "How to earn it", value: howToEarn(feat) },
     { label: "From your games", value: fromYourGames(feat, progress) },
     { label: "Time limit", value: TIME_LIMIT_VALUE },
     { label: "Does it unlock anything", value: UNLOCKS_VALUE },

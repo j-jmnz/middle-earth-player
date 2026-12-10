@@ -11,14 +11,17 @@ import { useUiScale } from "../../ui/ui-scale";
 import { BodyText, NavBar, Screen } from "../kit/chrome";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
-import { familyPage, pageItems, pageRows, type GridItem, type PageItem } from "./cabinet";
+import { familyPage, pageItems, pageRows, type GridItem, type RowItem } from "./cabinet";
 import { CellLine } from "./cells";
 import { setShow, setView, useShow, useView } from "./filters";
 import { FeatRow } from "./list-rows";
 import { FeatSheetHost } from "./sheet-host";
 import { FamilyMeter } from "./tiles";
 import { useFeats } from "./use-feats";
+import { GridGlyph, ListGlyph } from "./view-glyphs";
 import { emptyPageLine, meterText, SHOW_OPTIONS, SHOW_WORDS, TIER_SECTIONS, TIER_WORDS, VIEW_OPTIONS, VIEW_WORDS } from "./words";
+
+const VIEW_GLYPHS = { grid: (color: string) => <GridGlyph color={color} />, list: (color: string) => <ListGlyph color={color} /> };
 
 export function FamilyView({ tier }: { tier: Tier }) {
   const router = useRouter();
@@ -28,13 +31,12 @@ export function FamilyView({ tier }: { tier: Tier }) {
   const view = useView();
   const feats = useFeats();
   const page = familyPage(FEATS, tier, show, feats.earnedAt);
-  const items: (GridItem | PageItem)[] = view === "list" ? pageRows(page.cells) : pageItems(page.cells);
+  const items: (GridItem | RowItem)[] = view === "list" ? pageRows(page.cells) : pageItems(page.cells);
   return (
     <Screen testID={`feats-family-${tier}`} scene="calm">
       <NavBar onBack={() => goBack(router, "/feats")} backTestID="feats-family-back" backLabel="Feats" title={TIER_WORDS[tier]} />
       <View className="min-h-0 flex-1" testID="feats-family-list" onLayout={list.onLayout}>
         <FlashList
-          key={view}
           data={items}
           extraData={{ data: feats.data, show, view }}
           keyExtractor={(item) => item.id}
@@ -49,11 +51,11 @@ export function FamilyView({ tier }: { tier: Tier }) {
                 {TIER_SECTIONS[tier]} · <Text className="text-moon">{meterText(page.earned, page.total)}</Text>
               </Text>
               <FamilyMeter earned={page.earned} total={page.total} testID="feats-family-meter" />
-              <View className="flex-row items-center" style={{ gap: 8 * s }}>
+              <View className="flex-row items-center" style={{ gap: 14 * s }}>
                 <View className="min-w-0 flex-1">
                   <Segmented options={SHOW_OPTIONS} value={show} onChange={setShow} testIDPrefix="feats-show" accessibilityLabel="Show" words={SHOW_WORDS} stretch />
                 </View>
-                <Segmented options={VIEW_OPTIONS} value={view} onChange={setView} testIDPrefix="feats-view" accessibilityLabel="View" words={VIEW_WORDS} />
+                <Segmented options={VIEW_OPTIONS} value={view} onChange={setView} testIDPrefix="feats-view" accessibilityLabel="View" words={VIEW_WORDS} labels={VIEW_WORDS} glyphs={VIEW_GLYPHS} compact />
               </View>
             </View>
           }

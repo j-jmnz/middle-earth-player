@@ -9,7 +9,7 @@ export const STACK_SIZE = 3;
 /** Feats in Latest. */
 export const LATEST_SIZE = 4;
 
-export type StackBadge = { featId: string; earned: boolean };
+export type StackBadge = { featId: string };
 export type FamilyTile = { tier: Tier; earned: number; total: number; stack: readonly StackBadge[] };
 
 const featsOf = (catalogue: readonly Feat[], tier: Tier): Feat[] => catalogue.filter((feat) => feat.tier === tier);
@@ -38,7 +38,7 @@ export function familyTiles(catalogue: readonly Feat[], earnedOrder: readonly st
     const own = new Set(whole.map((feat) => feat.id));
     const earned = earnedOrder.filter((id) => own.has(id)).reverse();
     const ahead = whole.filter((feat) => !earnedSet.has(feat.id)).map((feat) => feat.id);
-    const stack = [...earned.map((featId) => ({ featId, earned: true })), ...ahead.map((featId) => ({ featId, earned: false }))].slice(0, STACK_SIZE);
+    const stack = [...earned.map((featId) => ({ featId })), ...ahead.map((featId) => ({ featId }))].slice(0, STACK_SIZE);
     return { tier, earned: countEarned(whole, earnedSet.has.bind(earnedSet)), total: whole.length, stack };
   });
 }
@@ -87,9 +87,7 @@ export const isTier = (value: string | null): value is Tier => value != null && 
 /** Cells in a line of the grid, on a family's page and in the search results. */
 export const COLUMNS = 3;
 
-export type PageItem =
-  | { type: "line"; id: string; cells: readonly FamilyCell[] }
-  | { type: "row"; id: string; cell: FamilyCell };
+export type RowItem = { type: "row"; id: string; cell: FamilyCell };
 
 export type GridItem =
   | { type: "head"; id: string; tier: Tier }
@@ -104,4 +102,4 @@ export const pageItems = (cells: readonly FamilyCell[]): GridItem[] => lines("pa
 export const resultItems = (groups: readonly ResultGroup[]): GridItem[] => groups.flatMap((group) => [{ type: "head" as const, id: `head-${group.tier}`, tier: group.tier }, ...lines(group.tier, group.cells)]);
 
 /** A family page's cells as one row each, in the same order, for the list view. */
-export const pageRows = (cells: readonly FamilyCell[]): PageItem[] => cells.map((cell) => ({ type: "row", id: `row-${cell.feat.id}`, cell }));
+export const pageRows = (cells: readonly FamilyCell[]): RowItem[] => cells.map((cell) => ({ type: "row", id: `row-${cell.feat.id}`, cell }));
