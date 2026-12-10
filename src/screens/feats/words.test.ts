@@ -19,6 +19,7 @@ import {
   rowLabel,
   sectionLabel,
   sheetEyebrow,
+  sheetTitleLabel,
   TIER_SECTIONS,
   TIER_WORDS,
   unitOf,
@@ -116,5 +117,10 @@ describe("the sheet's rows", () => {
   it("says the tier and the state in the eyebrow", () => {
     expect(sheetEyebrow(feat("the-three-hunters"), true)).toBe("Silver · Earned");
     expect(sheetEyebrow(feat("captain-of-the-west"), false)).toBe("Gold · Not earned");
+  });
+
+  it("names the feat, its tier and its state in the title a screen reader reads", () => {
+    expect(sheetTitleLabel(feat("the-three-hunters"), true)).toBe("The Three Hunters. Silver feat, earned");
+    expect(sheetTitleLabel(feat("captain-of-the-west"), false)).toBe("Captain of the West. Gold feat, not earned");
   });
 });

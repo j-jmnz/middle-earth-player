@@ -118,4 +118,5 @@ export function alwaysCodes(alwaysUse: readonly string[], effects: readonly { id
 // The feats settings (docs/design-system-feats.md, The settings for feats).
 export const FEATS_LINE = "On: the end of a game shows the feats it earned. Quiet: nothing is shown, and the Feats screen stays. Off: the Feats capsule is hidden too.";
 export const FEATS_PROGRESS_LINE = "One line for a counted feat that the game moved.";
+export const FEATS_PROGRESS_OFF_LINE = "Shown only when Feats is On.";
 export const FEATS_NOTE = "Feats are recorded in every mode, so nothing is lost when you turn them on again. They never send a notification, never expire, never read the clock and never unlock or change anything in play.";

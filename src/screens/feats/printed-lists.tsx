@@ -31,7 +31,7 @@ function Paragraph({ row }: { row: PrintedRow }) {
   return (
     <Text className="text-body text-ink" style={{ lineHeight: 21 * s }}>
       <Text className="font-display text-ink" style={{ fontSize: 15 * s }}>
-        {row.name}:
+        {/[?!]$/.test(row.name) ? row.name : `${row.name}:`}
       </Text>
       {" "}
       {textParts(row.text).map((part, at) => (part.kind === "text" ? part.text : <GameIcon key={at} name={part.name} size={14 * s} tint="ink" label={part.word} />))}

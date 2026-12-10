@@ -174,5 +174,11 @@ export function aheadRows(feat: Feat, progress: Progress | undefined): SheetRow[
   ];
 }
 
+/** What a screen reader hears for a sheet's title: "The Three Hunters. Silver feat, earned" (the eyebrow's "·" is not read as a sentence). */
+export function sheetTitleLabel(feat: Feat, earned: boolean): string {
+  const tier = tierPhrase(feat);
+  return `${feat.name}. ${tier.charAt(0).toUpperCase()}${tier.slice(1)}, ${earned ? "earned" : NOT_EARNED.toLowerCase()}`;
+}
+
 /** The eyebrow of a sheet: "Silver · Earned", "Gold · Not earned". */
 export const sheetEyebrow = (feat: Feat, earned: boolean): string => `${TIER_WORDS[feat.tier]} · ${earned ? "Earned" : NOT_EARNED}`;

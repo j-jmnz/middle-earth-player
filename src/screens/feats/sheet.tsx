@@ -13,7 +13,7 @@ import { usePalette } from "../kit/palette-hook";
 import { SheetModal } from "../kit/sheet-modal";
 import { FeatPicture } from "./picture";
 import type { SheetModel } from "./sheet-model";
-import { isCounted, progressWords, sheetEyebrow } from "./words";
+import { isCounted, progressWords, sheetEyebrow, sheetTitleLabel } from "./words";
 
 // The sheet's height as a share of the window's, so Done is on screen whatever the window.
 const SHEET_SHARE = 0.9;
@@ -60,6 +60,7 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
       <PaperSheet
         step={sheetEyebrow(feat, model.earned)}
         title={feat.name}
+        titleLabel={sheetTitleLabel(feat, model.earned)}
         night={night}
         maxHeight={height * SHEET_SHARE}
         lead={<FeatPicture id={feat.id} tier={feat.tier} size={144} locked={!model.earned} testID="feat-sheet-picture" />}

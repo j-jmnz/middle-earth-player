@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { TextButton } from "../../ui/buttons.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { REVEAL_REDUCED_LINE, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, type AlwaysRow } from "./settings-words.ts";
+import { REVEAL_REDUCED_LINE, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_PROGRESS_OFF_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, type AlwaysRow } from "./settings-words.ts";
 import { SETTING_TITLES, type SettingId } from "./settings-catalog.ts";
 import { platformLine, TABLE_LIST_DETAIL } from "./settings-platform.ts";
 import { CHECK_LINE } from "../../ui/update/offer.ts";
@@ -143,7 +143,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "feats":
       return <ChoiceRow title={title} detail={line(FEATS_LINE)} id={tid("feats")} options={FEATS_OPTIONS} words={FEATS_WORDS} value={settings.feats} onChange={(feats) => onChange({ feats })} />;
     case "featsProgress":
-      return <ChoiceRow title={title} detail={line(FEATS_PROGRESS_LINE)} id={tid("feats-progress")} options={ON_OFF} words={ON_OFF_WORDS} value={settings.featsProgress ? "on" : "off"} onChange={(next) => onChange({ featsProgress: next === "on" })} />;
+      return <ChoiceRow title={title} detail={settings.feats === "on" ? line(FEATS_PROGRESS_LINE) : FEATS_PROGRESS_OFF_LINE} id={tid("feats-progress")} options={ON_OFF} words={ON_OFF_WORDS} value={settings.featsProgress ? "on" : "off"} onChange={(next) => onChange({ featsProgress: next === "on" })} dim={settings.feats !== "on"} />;
     case "always":
       return (
         <SettingChoice title={title} detail={line(always.length > 0 ? ALWAYS_LINE : ALWAYS_EMPTY_LINE)} testID={tid("always")}>

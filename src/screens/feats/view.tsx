@@ -4,9 +4,9 @@
 import { FlashList } from "@shopify/flash-list";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
-import { FEAT_BY_ID, FEATS, type Feat } from "../../campaign/feats/catalogue";
+import { FEAT_BY_ID, FEATS, type Feat, type Tier } from "../../campaign/feats/catalogue";
 import { Segmented } from "../../ui/segmented";
 import { useSizeClass } from "../../ui/use-size-class";
 import { scenarioName } from "../data/campaign-data";
@@ -18,7 +18,7 @@ import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
 import { clearFilters, endFolds, expandTier, openNightmare, setKind, setShow, useFilters } from "./filters";
 import { FilterRows } from "./filter-rows";
-import { featItems, type FeatItem } from "./items";
+import { featItems, ROWS_SHOWN, type FeatItem } from "./items";
 import { PrintedLists } from "./printed-lists";
 import { NO_FEATS, readFeats, type FeatsData } from "./read";
 import { CELL_WIDTH, ClosedNightmare, FeatRow, LatestRow, SectionHead, ShelfLine } from "./rows";
@@ -37,11 +37,14 @@ export function FeatsView() {
   const list = useListGutter();
   const { catalog, user } = useDatabases();
   const { s, width } = useSizeClass();
+  const { fontScale } = useWindowDimensions();
   const filters = useFilters();
   const [data, setData] = useState<FeatsData>(NO_FEATS);
   const [part, setPart] = useState<PartWord>("Feats");
   const [sheet, setSheet] = useState<SheetModel | null>(null);
   const [listWidth, setListWidth] = useState(width - 48);
+  // The tier whose Show more was just pressed: the first row it added takes a screen reader's focus.
+  const [opened, setOpened] = useState<Tier | null>(null);
 
   // Read when the screen is shown; the folds (Show more, the opened Nightmare row) end when it is left.
   useFocusEffect(
@@ -49,12 +52,13 @@ export function FeatsView() {
       setData(readFeats(catalog, user));
       return () => {
         endFolds();
+        setOpened(null);
         setSheet(null);
       };
     }, [catalog, user]),
   );
 
-  const columns = Math.max(2, Math.floor((listWidth - 2 * list.inset) / (CELL_WIDTH * s)));
+  const columns = Math.max(2, Math.floor((listWidth - 2 * list.inset) / (CELL_WIDTH * s * fontScale)));
   const items = featItems({ catalogue: FEATS, earnedOrder: data.order, show: filters.show, kind: filters.kind, columns, expanded: filters.expanded, nightmareOpen: filters.nightmareOpen, nightmareWon: data.nightmareWon });
 
   // A press on a feat builds its sheet from what the screen read: the record of an earned feat, the progress of one ahead.
@@ -96,15 +100,18 @@ export function FeatsView() {
         const feat = featOf(item.featId);
         if (!feat) return null;
         return (
-          <View className="pb-1.5">
-            <FeatRow feat={feat} progress={data.progress.get(feat.id)} onPress={() => open(feat)} />
+          <View className="pb-1.5" style={item.at === 0 && item.afterShelf ? { paddingTop: 10 * s } : undefined}>
+            <FeatRow feat={feat} progress={data.progress.get(feat.id)} focus={opened === item.tier && item.at === ROWS_SHOWN} onPress={() => open(feat)} />
           </View>
         );
       }
       case "more":
         return (
           <View className="items-center">
-            <TextButton tone="accent" testID={`feats-more-${item.tier}`} label={moreWords(item.count)} accessibilityLabel={moreLabel(item.count, item.tier)} onPress={() => expandTier(item.tier)} />
+            <TextButton tone="accent" testID={`feats-more-${item.tier}`} label={moreWords(item.count)} accessibilityLabel={moreLabel(item.count, item.tier)} onPress={() => {
+                setOpened(item.tier);
+                expandTier(item.tier);
+              }} />
           </View>
         );
       case "closed":

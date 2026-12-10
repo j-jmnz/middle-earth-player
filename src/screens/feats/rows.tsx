@@ -1,12 +1,15 @@
 // The pieces of the Feats list and of the end-of-game group (docs/design-system-feats.md, Feats screen, The end of a game): a shelf cell, a row, Latest, a section head and the closed Nightmare row.
 // Nothing here casts a shadow, blurs or filters (the rows live in a FlashList: docs/design-system.md, Performance). Each is one pressable that a screen reader hears as one sentence; the picture is hidden.
-import { Pressable, View } from "react-native";
+import { useEffect, useRef, type ComponentRef, type RefObject } from "react";
+import { Pressable, useWindowDimensions, View } from "react-native";
 
 import type { Feat, Tier } from "../../campaign/feats/catalogue";
 import type { Progress } from "../../campaign/feats/judge";
 import { rowSurface, textSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
-import { useUiScale } from "../../ui/ui-scale";
+import { useReaderMode } from "../../ui/screen-reader";
+import { capLines, useUiScale } from "../../ui/ui-scale";
+import { focusNode, SETTLE_MS } from "../../ui/use-reader-focus";
 import { useSizeClass } from "../../ui/use-size-class";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { Chevron, Eyebrow, Label, ProgressBar } from "../kit/chrome";
@@ -14,16 +17,27 @@ import { usePalette } from "../kit/palette-hook";
 import { FeatPicture } from "./picture";
 import { aheadLine, cellLabel, closedLabel, earnedWords, isCounted, latestLabel, latestLine, NIGHTMARE_CLOSED, rowLabel, sectionLabel, TIER_SECTIONS, TIER_WORDS } from "./words";
 
-/** The width a shelf cell asks for at Medium: the columns are the room over this times the UI scale, at least two. */
+/** The width a shelf cell asks for at Medium: the columns are the room over this times the UI scale and the phone's text size, at least two. */
 export const CELL_WIDTH = 84;
 
-/** One feat on the shelf: its picture (seat 72) and its name under it, centred in Marcellus SC 12/16, up to three lines. No wash, ring or word beside the name: it is earned because it is on the shelf. */
+// Moves a screen reader's focus to the row after Show more added it (reader mode only; the wait lets the list lay out). A row that is not the first new one does nothing.
+function useRowFocus(ref: RefObject<ComponentRef<typeof View> | null>, on: boolean, key: string): void {
+  const reader = useReaderMode();
+  useEffect(() => {
+    if (!on || !reader) return undefined;
+    const timer = setTimeout(() => focusNode(ref.current), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [on, reader, key, ref]);
+}
+
+/** One feat on the shelf: its picture (seat 72) and its name under it, centred in Marcellus SC 12/16, up to three lines at the phone's default text size and the whole name above it (capLines). No wash, ring or word beside the name: it is earned because it is on the shelf. */
 export function FeatCell({ feat, onPress }: { feat: Feat; onPress: () => void }) {
   const s = useUiScale();
+  const { fontScale } = useWindowDimensions();
   return (
     <Pressable testID={`feat-cell-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={cellLabel(feat)} accessibilityHint="Opens the feat" onPress={onPress} className="min-w-0 flex-1 items-center" style={{ paddingVertical: 6 * s }}>
       <FeatPicture id={feat.id} tier={feat.tier} size={72} />
-      <Text numberOfLines={3} className="mt-1.5 text-center font-display text-bone" style={{ fontSize: 12 * s, lineHeight: 16 * s }}>
+      <Text numberOfLines={capLines(3, fontScale)} className="mt-1.5 text-center font-display text-bone" style={{ fontSize: 12 * s, lineHeight: 16 * s }}>
         {feat.name}
       </Text>
     </Pressable>
@@ -49,12 +63,16 @@ export function ShelfLine({ feats, columns, onOpen }: { feats: readonly Feat[]; 
  * A feat as a row: the picture on its seat at the top left, the name in heading type, the full condition in body type (never cut) and, for a feat ahead, the label line "Not earned" with its count and a
  * thin bar when it counts. An `earned` row (the Feats earned group) is the colour picture at 64 with no Not earned line. It grows with its text; the picture stays at the top.
  */
-export function FeatRow({ feat, progress, earned = false, onPress }: { feat: Feat; progress?: Progress | undefined; earned?: boolean; onPress: () => void }) {
+export function FeatRow({ feat, progress, earned = false, focus = false, onPress }: { feat: Feat; progress?: Progress | undefined; earned?: boolean; focus?: boolean; onPress: () => void }) {
   const s = useUiScale();
   const t = useTableTokens();
   const palette = usePalette();
+  // A screen reader's focus moves to this row when it is the first one Show more has just added.
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  useRowFocus(ref, focus, feat.id);
   return (
     <Pressable
+      ref={ref}
       testID={earned ? `feat-earned-${feat.id}` : `feat-row-${feat.id}`}
       collapsable={false}
       accessibilityRole="button"
@@ -88,13 +106,14 @@ export function FeatRow({ feat, progress, earned = false, onPress }: { feat: Fea
   );
 }
 
-/** Latest: the last feat earned, first in the list when no filter is set. The picture stacks over the text under 320 pt of width or past 130% text. */
+/** Latest: the last feat earned, first in the list when no filter is set. The picture stacks over the text under 320 pt of width, at a UI scale of 130% or more, or past 130% phone text. */
 export function LatestRow({ feat, at, scenario, onPress }: { feat: Feat; at: number; scenario: string | null; onPress: () => void }) {
   const s = useUiScale();
   const { width } = useSizeClass();
   const t = useTableTokens();
   const palette = usePalette();
-  const stacked = width < 320 || s > 1.3;
+  const { fontScale } = useWindowDimensions();
+  const stacked = width < 320 || s >= 1.3 || fontScale > 1.3;
   return (
     <Pressable testID="feats-latest" collapsable={false} accessibilityRole="button" accessibilityLabel={latestLabel(feat, at, scenario)} accessibilityHint="Opens the feat" onPress={onPress}>
       {({ pressed }) => (

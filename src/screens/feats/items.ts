@@ -7,7 +7,7 @@ export type FeatItem =
   | { type: "latest"; id: string; featId: string }
   | { type: "head"; id: string; tier: Tier; earned: number }
   | { type: "shelf"; id: string; tier: Tier; featIds: readonly string[] }
-  | { type: "row"; id: string; featId: string }
+  | { type: "row"; id: string; featId: string; tier: Tier; at: number; afterShelf: boolean }
   | { type: "more"; id: string; tier: Tier; count: number }
   | { type: "closed"; id: string }
   | { type: "clear"; id: string }
@@ -65,7 +65,7 @@ export function featItems(input: ItemsInput): FeatItem[] {
     chunks(shelf, columns).forEach((line, at) => items.push({ type: "shelf", id: `shelf-${tier}-${at}`, tier, featIds: line }));
     // A filtered section shows all its rows; an unfiltered one the first three and Show more for the rest.
     const open = set || expanded.has(tier) || rows.length <= ROWS_SHOWN;
-    for (const feat of open ? rows : rows.slice(0, ROWS_SHOWN)) items.push({ type: "row", id: `row-${feat.id}`, featId: feat.id });
+    (open ? rows : rows.slice(0, ROWS_SHOWN)).forEach((feat, at) => items.push({ type: "row", id: `row-${feat.id}`, featId: feat.id, tier, at, afterShelf: shelf.length > 0 }));
     if (!open) items.push({ type: "more", id: `more-${tier}`, tier, count: rows.length - ROWS_SHOWN });
   }
   // An empty result says so in one line; Clear filters stands under every filtered list.
