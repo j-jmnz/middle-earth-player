@@ -1,8 +1,7 @@
-// The feats' baked pictures and the map of their files (docs/design-system-feats.md, The picture and its seat). A feat not earned shows its picture in luminance grey, baked here because a Feats row lives in a
-// FlashList, where nothing is filtered (docs/design-system.md, Performance): each `assets/images/feats/<id>.png` is written to `assets/images/feats/locked/<id>.png` with Rec. 709 weights on the sRGB values,
-// its alpha kept, the same size, as an 8-bit palette PNG. On the Dark theme a picture has no seat but a bone edge (a thin pale line on its own outline, a faint pale halo, a soft dark shadow), baked the same way
-// for the same reason, on a canvas padded so the halo and shadow are not cut: `edge/<id>.png` from the earned picture and `edge-locked/<id>.png` from the grey one. The map `src/screens/feats/files.generated.ts` names
-// every file for the screens' static `require`s (Metro needs literal paths). All are committed; `pnpm assets feats-baked` writes them again, and a test (pack-feats.test.ts) fails when one is missing or stale.
+// The feats' baked pictures and the map of their files (docs/design-system-feats.md, The picture and its seat). On the Dark theme a picture has no seat but a bone edge (a thin pale line on its own outline, a faint
+// pale halo, a soft dark shadow), baked because a Feats row lives in a FlashList, where nothing is filtered (docs/design-system.md, Performance), on a canvas padded so the halo and shadow are not cut:
+// `assets/images/feats/edge/<id>.png` from `assets/images/feats/<id>.png`. A feat not earned uses the same files, dimmed by the screen. The map `src/screens/feats/files.generated.ts` names every file for the
+// screens' static `require`s (Metro needs literal paths). All are committed; `pnpm assets feats-baked` writes them again, and a test (pack-feats.test.ts) fails when one is missing or stale.
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,9 +13,7 @@ import { bytes, isDirectRun, runScript, type Log } from "../log.ts";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export const FEATS_DIR = path.join(ROOT, "assets", "images", "feats");
-export const LOCKED_DIR = path.join(FEATS_DIR, "locked");
 export const EDGE_DIR = path.join(FEATS_DIR, "edge");
-export const EDGE_LOCKED_DIR = path.join(FEATS_DIR, "edge-locked");
 export const FILES_MODULE = path.join(ROOT, "src", "screens", "feats", "files.generated.ts");
 
 /** The ids of the pictures in the feats folder: every feat's id and each printed list's `seal-*`, sorted. */
@@ -25,24 +22,6 @@ export function pictureIds(dir: string = FEATS_DIR): string[] {
     .filter((file) => file.endsWith(".png"))
     .map((file) => file.slice(0, -".png".length))
     .sort();
-}
-
-/** One pixel's luminance with Rec. 709 weights on the sRGB values. */
-export const grey = (red: number, green: number, blue: number): number => Math.round(0.2126 * red + 0.7152 * green + 0.0722 * blue);
-
-/** The grey picture of a file: the same size, each pixel's colour its luminance, its alpha kept. */
-export async function greyPicture(file: string): Promise<Buffer> {
-  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const out = Buffer.from(data);
-  for (let at = 0; at < out.length; at += 4) {
-    const value = grey(out[at] ?? 0, out[at + 1] ?? 0, out[at + 2] ?? 0);
-    out[at] = value;
-    out[at + 1] = value;
-    out[at + 2] = value;
-  }
-  return sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } })
-    .png({ palette: true, colours: 256, effort: 10 })
-    .toBuffer();
 }
 
 /** The padding, in pixels, round a picture `width` wide on the edge canvas: a sixth of it a side, which holds the shadow's reach (the canvas is 4/3 as wide). */
@@ -62,7 +41,7 @@ async function layer(alpha: Buffer, width: number, height: number, colour: { r: 
 }
 
 /**
- * The bone-edged picture of a file or a baked picture: it on a canvas padded by `edgePad`, over a soft dark shadow (down and blurred), a faint pale halo and a thin pale line that follows its own alpha, so the chips and
+ * The bone-edged picture of a file or a picture: it on a canvas padded by `edgePad`, over a soft dark shadow (down and blurred), a faint pale halo and a thin pale line that follows its own alpha, so the chips and
  * cracks of its outline still show (user instruction, 2026-12-10). The sizes are those of the prototype's CSS for an 84 pt picture, in pixels of a 384 px one.
  */
 export async function edgePicture(input: string | Buffer): Promise<Buffer> {
@@ -82,49 +61,34 @@ export async function edgePicture(input: string | Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-/** The text of the map module for these ids, one require for each earned and each grey file. */
+/** The text of the map module for these ids, one require for each plain and each bone-edged file. */
 export function filesModule(ids: readonly string[]): string {
   const rows = (folder: string) => ids.map((id) => `  "${id}": require("../../../assets/images/feats/${folder}${id}.png") as number,`).join("\n");
   return `// Written by pnpm assets feats-baked (scripts/build/pack-feats.ts). Do not edit.
-// The asset of each feat's picture, earned, in grey, and with a bone edge, for expo-image. Imported by components only: Node tests read the folder.
+// The asset of each feat's picture, plain and with a bone edge, for expo-image. Imported by components only: Node tests read the folder.
 export const FEAT_FILES: Readonly<Record<string, number>> = {
 ${rows("")}
 };
 
-export const FEAT_LOCKED_FILES: Readonly<Record<string, number>> = {
-${rows("locked/")}
-};
-
-// The bone-edged pictures of the Dark theme (no seat), earned and in grey.
+// The bone-edged pictures of the Dark theme (no seat).
 export const FEAT_EDGE_FILES: Readonly<Record<string, number>> = {
 ${rows("edge/")}
-};
-
-export const FEAT_EDGE_LOCKED_FILES: Readonly<Record<string, number>> = {
-${rows("edge-locked/")}
 };
 `;
 }
 
-export async function packFeats(log: Log, dir: string = FEATS_DIR, locked: string = LOCKED_DIR, module: string = FILES_MODULE, edge: string = EDGE_DIR, edgeLocked: string = EDGE_LOCKED_DIR): Promise<number> {
+export async function packFeats(log: Log, dir: string = FEATS_DIR, module: string = FILES_MODULE, edge: string = EDGE_DIR): Promise<number> {
   if (!existsSync(dir)) throw new Error(`No feat pictures at ${dir}`);
-  for (const folder of [locked, edge, edgeLocked]) mkdirSync(folder, { recursive: true });
+  mkdirSync(edge, { recursive: true });
   const ids = pictureIds(dir);
   let total = 0;
   for (const id of ids) {
-    const greyBytes = await greyPicture(path.join(dir, `${id}.png`));
-    const baked: [string, Buffer][] = [
-      [locked, greyBytes],
-      [edge, await edgePicture(path.join(dir, `${id}.png`))],
-      [edgeLocked, await edgePicture(greyBytes)],
-    ];
-    for (const [folder, data] of baked) {
-      writeFileSync(path.join(folder, `${id}.png`), data);
-      total += data.length;
-    }
+    const data = await edgePicture(path.join(dir, `${id}.png`));
+    writeFileSync(path.join(edge, `${id}.png`), data);
+    total += data.length;
   }
   writeFileSync(module, filesModule(ids));
-  log.info(`${ids.length} pictures baked three ways, ${bytes(total)}`);
+  log.info(`${ids.length} pictures baked with a bone edge, ${bytes(total)}`);
   return ids.length;
 }
 

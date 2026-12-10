@@ -9,5 +9,5 @@ export function FeatsCapsule() {
   const router = useRouter();
   const shown = useStore(tableSettings, (state) => state.settings.feats !== "off");
   if (!shown) return null;
-  return <PillButton label="Feats" testID="feats-open" accessibilityLabel="Feats: the feats you have earned and the printed lists" onPress={() => router.push("/feats")} />;
+  return <PillButton label="Feats" testID="feats-open" accessibilityLabel="Feats: the feats you have earned and the achievements" onPress={() => router.push("/feats")} />;
 }

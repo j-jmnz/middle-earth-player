@@ -71,7 +71,7 @@ export const OFFICIAL_CREDITS_TITLE = "Cards, data and type";
 export const OFFICIAL_CREDITS =
   "Card data comes from RingsDB, Hall of Beorn and DragnCards. The type is Marcellus SC and Barlow Semi Condensed, under the SIL Open Font License.";
 
-export const FEATS_CREDITS = "The pictures for feats and printed lists were made by a machine with Higgsfield (GPT Image 2.6).";
+export const FEATS_CREDITS = "The pictures for feats and achievements were made by a machine with Higgsfield (GPT Image 2.6).";
 
 // The block about the app as a whole: the unofficial notice, then the privacy policy and Support this app.
 export const THIS_APP_TITLE = "This app";

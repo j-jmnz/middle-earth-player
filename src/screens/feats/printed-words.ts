@@ -1,4 +1,4 @@
-// The words and the model of the Printed lists part (docs/design-system-feats.md, Printed lists): what each booklet's sheet shows, line by line, from the printed achievements, the ones the device holds and the
+// The words and the model of the Achievements part (docs/design-system-feats.md, Achievements): what each booklet's sheet shows, line by line, from the printed achievements, the ones the device holds and the
 // scenarios the player has reached. The names and texts are the booklet's, quoted. Pure, so a test reads them.
 import { ACHIEVEMENTS, PRINTED_LISTS, type Achievement, type PrintedList } from "../../campaign/achievements/catalogue";
 import { isShown } from "../../campaign/achievements/late";

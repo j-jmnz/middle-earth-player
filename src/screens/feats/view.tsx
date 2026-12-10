@@ -1,32 +1,37 @@
-// The Feats screen (docs/design-system-feats.md, Feats screen): a pushed route with Back, a two-part control (Feats, Printed lists), two filter rows, and a FlashList of flat items (items.ts): Latest, a section
-// for each tier with its shelf of earned feats and its rows of feats ahead, Show more, the closed Nightmare row, Clear filters. A press on a feat opens its sheet. What it reads is read on focus (read.ts); the
+// The Feats screen (docs/design-system-feats.md, Feats screen): a pushed route with Back, a two-part control (Feats, Achievements), a search field, two filter rows, and a FlashList of flat items (items.ts): Latest, a section
+// for each tier with its shelf of earned feats and its rows of feats not earned, Show more, the closed Nightmare row, Clear filters. A press on a feat opens its sheet. What it reads is read on focus (read.ts); the
 // filters are the module store of filters.ts and last while the app runs. Nothing here counts what is left or sorts by what is nearest.
 import { FlashList } from "@shopify/flash-list";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
 
 import { FEAT_BY_ID, FEATS, type Feat, type Tier } from "../../campaign/feats/catalogue";
+import { announce } from "../../ui/announce";
 import { Segmented } from "../../ui/segmented";
 import { useSizeClass } from "../../ui/use-size-class";
 import { scenarioName } from "../data/campaign-data";
 import { cardNames } from "../data/card-names";
 import { useDatabases } from "../data/databases";
 import { heroOfCatalog, setPrintedTick } from "../data/feat-store";
-import { BodyText, NavBar, Screen, TextButton } from "../kit/chrome";
+import { BodyText, NavBar, Screen, SearchField, TextButton } from "../kit/chrome";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
 import { clearFilters, endFolds, expandTier, openNightmare, setKind, setShow, useFilters } from "./filters";
 import { FilterRows } from "./filter-rows";
-import { featItems, ROWS_SHOWN, type FeatItem } from "./items";
+import { featItems, ROWS_SHOWN, shownCount, type FeatItem } from "./items";
 import { PrintedLists } from "./printed-lists";
+import { printedSheets } from "./printed-words";
 import { NO_FEATS, readFeats, type FeatsData } from "./read";
 import { CELL_WIDTH, ClosedNightmare, FeatRow, LatestRow, SectionHead, ShelfLine } from "./rows";
+import { isSearching, lineCount, noFeatMatch, resultAnnouncement, searchSheets } from "./search";
 import { FeatSheet } from "./sheet";
 import { aheadModel, earnedModel, type SheetModel } from "./sheet-model";
 import { EMPTY_LATEST, moreLabel, moreWords, NO_MATCH } from "./words";
 
-const PARTS = ["Feats", "Printed lists"] as const;
+const PARTS = ["Feats", "Achievements"] as const;
+// How long the field rests before the number of matches is announced.
+const ANNOUNCE_AFTER_MS = 700;
 type PartWord = (typeof PARTS)[number];
 
 const featOf = (id: string): Feat | undefined => FEAT_BY_ID.get(id);
@@ -42,6 +47,8 @@ export function FeatsView() {
   const [data, setData] = useState<FeatsData>(NO_FEATS);
   const [part, setPart] = useState<PartWord>("Feats");
   const [sheet, setSheet] = useState<SheetModel | null>(null);
+  // What the player typed; it ends when the screen is left.
+  const [query, setQuery] = useState("");
   const [listWidth, setListWidth] = useState(width - 48);
   // The tier whose Show more was just pressed: the first row it added takes a screen reader's focus.
   const [opened, setOpened] = useState<Tier | null>(null);
@@ -54,14 +61,15 @@ export function FeatsView() {
         endFolds();
         setOpened(null);
         setSheet(null);
+        setQuery("");
       };
     }, [catalog, user]),
   );
 
   const columns = Math.max(2, Math.floor((listWidth - 2 * list.inset) / (CELL_WIDTH * s * fontScale)));
-  const items = featItems({ catalogue: FEATS, earnedOrder: data.order, show: filters.show, kind: filters.kind, columns, expanded: filters.expanded, nightmareOpen: filters.nightmareOpen, nightmareWon: data.nightmareWon });
+  const items = featItems({ catalogue: FEATS, earnedOrder: data.order, show: filters.show, kind: filters.kind, columns, expanded: filters.expanded, nightmareOpen: filters.nightmareOpen, nightmareWon: data.nightmareWon, query });
 
-  // A press on a feat builds its sheet from what the screen read: the record of an earned feat, the progress of one ahead.
+  // A press on a feat builds its sheet from what the screen read: the record of an earned feat, the progress of one not earned.
   const open = (feat: Feat) => {
     const row = data.earned.get(feat.id);
     if (!row) {
@@ -119,7 +127,7 @@ export function FeatsView() {
       case "empty":
         return (
           <BodyText tone="muted" className="pt-2 text-center" testID="feats-empty">
-            {NO_MATCH}
+            {isSearching(query) ? noFeatMatch(query) : NO_MATCH}
           </BodyText>
         );
       case "clear":
@@ -137,7 +145,16 @@ export function FeatsView() {
     setData(readFeats(catalog, user));
   };
 
-  const lists = part === "Printed lists";
+  const lists = part === "Achievements";
+  const sheets = searchSheets(printedSheets(data.printedDone, data.reached), query);
+  const found = lists ? lineCount(sheets) : shownCount(items);
+  // A polite line with the number of matches, once the player stops typing.
+  const sayFound = useEffectEvent(() => announce(resultAnnouncement(lists ? "achievement" : "feat", found)));
+  useEffect(() => {
+    if (!isSearching(query)) return;
+    const timer = setTimeout(sayFound, ANNOUNCE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [query]);
   return (
     <Screen testID="feats" scene="calm">
       <NavBar onBack={() => goBack(router, "/")} backTestID="feats-back" title="Feats" />
@@ -151,7 +168,8 @@ export function FeatsView() {
       >
         <FlashList
           data={lists ? [] : items}
-          extraData={{ data, columns, filters }}
+          extraData={{ data, columns, filters, query }}
+          keyboardShouldPersistTaps="handled"
           keyExtractor={(item) => item.id}
           getItemType={(item) => item.type}
           style={{ flex: 1 }}
@@ -160,13 +178,23 @@ export function FeatsView() {
           ListHeaderComponent={
             <View>
               <View className="pb-1 pt-1">
-                <Segmented options={PARTS} value={part} onChange={setPart} testIDPrefix="feats-part" testIDs={{ Feats: "feats-part-feats", "Printed lists": "feats-part-lists" }} accessibilityLabel="Part" stretch />
+                <Segmented options={PARTS} value={part} onChange={setPart} testIDPrefix="feats-part" testIDs={{ Feats: "feats-part-feats", Achievements: "feats-part-lists" }} accessibilityLabel="Part" stretch />
+              </View>
+              <View className="flex-row pb-1 pt-1">
+                <SearchField
+                  testID="feats-search"
+                  value={query}
+                  onChangeText={setQuery}
+                  placeholder={lists ? "Search achievements" : "Search feats"}
+                  accessibilityLabel={lists ? "Search achievements" : "Search feats"}
+                  accessibilityHint={lists ? "Finds an achievement by its printed name or text" : "Finds a feat by its name or what it asks"}
+                />
               </View>
               {lists ? null : <FilterRows show={filters.show} kind={filters.kind} onShow={setShow} onKind={setKind} />}
             </View>
           }
           ListFooterComponent={<View className="pb-safe" />}
-          ListEmptyComponent={lists ? <PrintedLists held={data.printedDone} reached={data.reached} onTick={tick} /> : null}
+          ListEmptyComponent={lists ? <PrintedLists sheets={sheets} query={query} onTick={tick} /> : null}
           renderItem={renderItem}
         />
       </View>
