@@ -21,7 +21,7 @@ export const paleSeat = (tier: Tier): boolean => tier !== "kindred" && tier !== 
 /** The share of the seat the picture fills. */
 export const PICTURE_SHARE = 0.88;
 /** How strong the picture of a feat not earned is drawn, in its own colours. */
-export const LOCKED_OPACITY = 0.55;
+export const LOCKED_OPACITY = 0.6;
 
 /** The width of an edge file over the picture's own (a 384 px picture on a 512 px canvas, scripts/build/pack-feats.ts, `edgePad`). */
 export const EDGE_CANVAS = 512 / 384;
