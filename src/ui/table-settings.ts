@@ -75,6 +75,10 @@ export type TableSettings = {
   // Bug report tools: the table menu gains Copy game state, which copies the whole game, hidden cards included, as text for a bug report
   // (src/play/store/debug-snapshot.ts). Off by default.
   debugTools: boolean;
+  // Feats (docs/design-system-feats.md, The settings for feats): On tells the feats a game earned at its end; Quiet tells nothing and keeps the Feats screen; Off hides the way in too. Feats are recorded in all three.
+  feats: FeatsOption;
+  // Progress at the end of a game: one line that names a counted feat the game moved. Off at first.
+  featsProgress: boolean;
 };
 
 export const UI_SCALE_OPTIONS = ["small", "medium", "large", "xlarge"] as const;
@@ -93,6 +97,8 @@ export const TITLE_FACE_OPTIONS = ["carved", "plain"] as const;
 export type TitleFaceOption = (typeof TITLE_FACE_OPTIONS)[number];
 export const REVEAL_WAIT_OPTIONS = ["auto", "tap"] as const;
 export type RevealWaitOption = (typeof REVEAL_WAIT_OPTIONS)[number];
+export const FEATS_OPTIONS = ["on", "quiet", "off"] as const;
+export type FeatsOption = (typeof FEATS_OPTIONS)[number];
 export const CARD_QUALITY_OPTIONS = ["high", "low"] as const;
 export type CardQualityOption = (typeof CARD_QUALITY_OPTIONS)[number];
 
@@ -105,7 +111,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, feats: "on", featsProgress: false };
 
 /** Settings read back from storage: unknown keys dropped, missing ones defaulted, wrong types replaced. */
 export function parseSettings(raw: unknown): TableSettings {
@@ -147,6 +153,8 @@ export function parseSettings(raw: unknown): TableSettings {
     timingTips: flag(value.timingTips, DEFAULT_SETTINGS.timingTips),
     checkUpdates: flag(value.checkUpdates, DEFAULT_SETTINGS.checkUpdates),
     debugTools: flag(value.debugTools, DEFAULT_SETTINGS.debugTools),
+    feats: FEATS_OPTIONS.find((option) => option === value.feats) ?? DEFAULT_SETTINGS.feats,
+    featsProgress: flag(value.featsProgress, DEFAULT_SETTINGS.featsProgress),
   };
 }
 

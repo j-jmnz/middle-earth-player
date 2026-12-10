@@ -36,11 +36,18 @@ export function openRunId(save: Pick<Save, "id" | "active">, scenarioId: string)
  * already on the log was won before and earns nothing again. Returns the run, or null while the scenario is still going.
  */
 export function recordCampaignRun<TRun>(user: UserDb<TRun>, before: Save, after: Save, world: World, state: ScenarioState, now: number = Date.now()): RunRecord | null {
+  const run = campaignRunOf(before, after, world, state, now);
+  if (run) recorded(user, run, world);
+  return run;
+}
+
+/** The run `recordCampaignRun` writes, built and not written: the Resolution judges it before a win is confirmed (feat-store.ts, `previewFeats`). Null while the scenario is still going. */
+export function campaignRunOf(before: Save, after: Save, world: World, state: ScenarioState, now: number = Date.now()): RunRecord | null {
   const { active, loadout } = before;
   const id = openRunId(before, state.scenarioId);
   if (!active || !loadout || id == null) return null;
   const fresh = !before.log.completed.includes(state.scenarioId) && after.log.completed.includes(state.scenarioId);
-  const run = runOf({
+  return runOf({
     id,
     kind: "campaign",
     refId: before.id,
@@ -58,8 +65,6 @@ export function recordCampaignRun<TRun>(user: UserDb<TRun>, before: Save, after:
     setup: setupOfLoadout(loadout, world),
     play: factsOfRun(id),
   });
-  if (run) recorded(user, run, world);
-  return run;
 }
 
 // The run is written, and the judge runs on the runs in the run's own queue (feat-store.ts): the feats this run earns are rows when its deferred work is flushed.
@@ -82,8 +87,15 @@ export function recordStandaloneRun<TRun>(
   rebased: boolean = game.active != null && isContinued(game.active),
   startedAt: number | null = game.active?.startedAt ?? null,
 ): RunRecord | null {
+  const run = standaloneRunOf(user, game, world, state, now, activeMs, rebased, startedAt);
+  if (run) recorded(user, run, world);
+  return run;
+}
+
+/** The run `recordStandaloneRun` writes, built and not written (the outcome judges it before the game is left). */
+export function standaloneRunOf<TRun>(user: UserDb<TRun>, game: StandaloneGame, world: World, state: ScenarioState, now: number = Date.now(), activeMs: number | null = game.active?.activeMs ?? null, rebased: boolean = game.active != null && isContinued(game.active), startedAt: number | null = game.active?.startedAt ?? null): RunRecord | null {
   const dealt = user.select({ createdAt: standaloneGames.createdAt }).from(standaloneGames).where(eq(standaloneGames.id, game.id)).get();
-  const run = runOf({
+  return runOf({
     id: standaloneRunId(game.id),
     kind: "standalone",
     refId: game.id,
@@ -101,6 +113,4 @@ export function recordStandaloneRun<TRun>(
     setup: setupOfLoadout(game.loadout, world),
     play: factsOfRun(standaloneRunId(game.id)),
   });
-  if (run) recorded(user, run, world);
-  return run;
 }

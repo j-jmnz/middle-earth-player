@@ -3,7 +3,7 @@
 import { Platform } from "react-native";
 
 import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
-import type { CardQualityOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
+import type { CardQualityOption, FeatsOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 
 // The themes go by Middle-earth names: Ringwraith is the dark theme, Rivendell the light. A screen reader hears which is which (THEME_LABELS).
@@ -17,6 +17,7 @@ export const TABLE_LIST_WORDS: Readonly<Record<TableListOption, string>> = { sys
 export const CONFIRM_TIME_WORDS: Readonly<Record<ConfirmTimeOption, string>> = { standard: "Standard", long: "Long", none: "No limit", once: "One tap" };
 export const STRONG_OUTLINES_WORDS: Readonly<Record<StrongOutlinesOption, string>> = { system: "Auto", always: "On", off: "Off" };
 export const TITLE_FACE_WORDS: Readonly<Record<TitleFaceOption, string>> = { carved: "Carved", plain: "Plain" };
+export const FEATS_WORDS: Readonly<Record<FeatsOption, string>> = { on: "On", quiet: "Quiet", off: "Off" };
 export const QUALITY_WORDS: Readonly<Record<CardQualityOption, string>> = { high: "High", low: "Low" };
 
 // Each row's detail states what the setting changes, in the player's words. The settings that make the game run smoother sit in the
@@ -67,6 +68,8 @@ export const OFFICIAL_CREDITS_TITLE = "Cards, data and type";
 export const OFFICIAL_CREDITS =
   "Card data comes from RingsDB, Hall of Beorn and DragnCards. The type is Marcellus SC and Barlow Semi Condensed, under the SIL Open Font License.";
 
+export const FEATS_CREDITS = "The pictures for feats and printed lists were made by a machine with Higgsfield (GPT Image 2.6).";
+
 // The block about the app as a whole: the unofficial notice, then the privacy policy and Support this app.
 export const THIS_APP_TITLE = "This app";
 export const UNOFFICIAL_NOTICE = "This is a fan-made, unofficial app, not made, endorsed or sponsored by Fantasy Flight Games or Asmodee.";
@@ -111,3 +114,8 @@ export function alwaysCodes(alwaysUse: readonly string[], effects: readonly { id
   }
   return [...codes];
 }
+
+// The feats settings (docs/design-system-feats.md, The settings for feats).
+export const FEATS_LINE = "On: the end of a game shows the feats it earned. Quiet: nothing is shown, and the Feats screen stays. Off: the Feats capsule is hidden too.";
+export const FEATS_PROGRESS_LINE = "One line for a counted feat that the game moved.";
+export const FEATS_NOTE = "Feats are recorded in every mode, so nothing is lost when you turn them on again. They never send a notification, never expire, never read the clock and never unlock or change anything in play.";

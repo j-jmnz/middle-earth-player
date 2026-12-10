@@ -7,7 +7,7 @@ import { Label } from "../kit/chrome";
 import { SettingRows } from "../../play/chrome/setting-row";
 import { categoryOf, rowsFor, type CategoryId } from "../../play/chrome/settings-catalog";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
-import type { AlwaysRow } from "../../play/chrome/settings-words";
+import { FEATS_NOTE, type AlwaysRow } from "../../play/chrome/settings-words";
 import type { TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
 import { AboutPage } from "./about";
@@ -40,6 +40,11 @@ export function CategoryPage({
         </Label>
       ) : null}
       {id === "saves" ? saves : <SettingRows rows={rowsFor(category.rows, SETTINGS_PLATFORM)} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />}
+      {id === "playing" ? (
+        <Label testID="app-settings-feats-note" className="pt-1">
+          {FEATS_NOTE}
+        </Label>
+      ) : null}
     </View>
   );
 }

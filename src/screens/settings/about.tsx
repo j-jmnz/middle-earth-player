@@ -9,7 +9,7 @@ import { BodyText, Eyebrow, Label, TextButton } from "../kit/chrome";
 import { AskInPlace } from "../kit/ask-in-place";
 import { CATALOG_VERSION } from "../../catalog/version";
 import { SettingRow } from "../../play/chrome/setting-row";
-import { FAN_MADE_CREDITS, FAN_MADE_CREDITS_TITLE, FAN_MADE_SITE_HINT, FAN_MADE_SITE_LABEL, FAN_MADE_SUPPORT_HINT, FAN_MADE_SUPPORT_LABEL, OFFICIAL_CREDITS, OFFICIAL_CREDITS_TITLE, PRIVACY_HINT, SUPPORT_APP_HINT, SUPPORT_APP_LABEL, THIS_APP_TITLE, UNOFFICIAL_NOTICE } from "../../play/chrome/settings-words";
+import { FAN_MADE_CREDITS, FAN_MADE_CREDITS_TITLE, FAN_MADE_SITE_HINT, FAN_MADE_SITE_LABEL, FAN_MADE_SUPPORT_HINT, FAN_MADE_SUPPORT_LABEL, FEATS_CREDITS, OFFICIAL_CREDITS, OFFICIAL_CREDITS_TITLE, PRIVACY_HINT, SUPPORT_APP_HINT, SUPPORT_APP_LABEL, THIS_APP_TITLE, UNOFFICIAL_NOTICE } from "../../play/chrome/settings-words";
 import { deviceUiScale } from "./device-scale";
 import { restoreDefaults, tableSettings, type TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
@@ -75,8 +75,9 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
           {OFFICIAL_CREDITS_TITLE}
         </Eyebrow>
       </View>
-      <Label className="pb-2" testID="app-settings-credits">
-        {OFFICIAL_CREDITS}
+      <Label testID="app-settings-credits">{OFFICIAL_CREDITS}</Label>
+      <Label className="pb-2" testID="app-settings-credits-feats">
+        {FEATS_CREDITS}
       </Label>
       <View className="pt-2 pb-1">
         <Eyebrow header testID="app-settings-credits-fan-made-title">

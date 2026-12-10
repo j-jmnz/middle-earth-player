@@ -11,7 +11,9 @@ import type { HeroInfo, HeroReader } from "../../campaign/feats/run-checks";
 import type { World } from "../../campaign/world";
 import { cards } from "../../catalog/schema";
 import { traitTokens } from "../../catalog/deck-save";
-import { announceFeats, setFirstAward } from "./feat-news";
+import type { FeatsOption } from "../../ui/table-settings";
+import { announceFeats, setFirstAward, tellFirstAward } from "./feat-news";
+import type { RunRecord } from "../../campaign/runs";
 import { queueRun } from "./pending-runs";
 import { knownSaves, listRunRows } from "./run-store";
 import { feats, settings } from "./user-schema";
@@ -67,6 +69,21 @@ export function awardFeats<TRun>(user: UserDb<TRun>, hero: HeroReader, runId: st
   return added;
 }
 
+/**
+ * The feats a run would earn if it were written now, announced for the run's screen and written nowhere. A win's run is written when the player confirms or leaves its result screen, so the screen
+ * judges the run it will write (`campaignRunOf`, `standaloneRunOf`) as soon as its play facts are known and tells those. The rows come when the run is written (`awardFeats`), the same feats from the same
+ * run. A run already written is that pass's, and nothing is announced here. Returns the ids announced.
+ */
+export function previewFeats<TRun>(user: UserDb<TRun>, hero: HeroReader, run: RunRecord): string[] {
+  const written = listRunRows(user);
+  if (written.some((one) => one.id === run.id)) return [];
+  const judgement = judge(FEATS, { runs: [...written, run], saves: knownSaves(user).map(({ id, campaignId, log }) => ({ saveId: id, campaignId, log })), hero });
+  const held = new Set(user.select({ id: feats.id }).from(feats).all().map((row) => row.id));
+  const fresh = judgement.earned.filter((one) => !held.has(one.id)).map((one) => one.id);
+  announceFeats(run.id, fresh);
+  return fresh;
+}
+
 /** Awards after a run is written, in the run's own queue: it runs when the run's other deferred work does (a read of the runs, the app leaving the foreground). A pass that throws is a record's failure and stops nothing. */
 export function queueFeatAward<TRun>(user: UserDb<TRun>, hero: HeroReader, runId: string): void {
   queueRun(() => {
@@ -79,22 +96,53 @@ export function featsOfRun<TRun>(user: UserDb<TRun>, runId: string): string[] {
   return user.select({ id: feats.id }).from(feats).where(and(eq(feats.runId, runId), isNotNull(feats.runId))).all().map((row) => row.id);
 }
 
+/** The mark's value while the first award has earned feats and its line is not told yet; `true` is a pass that has nothing left to tell. */
+const TELL = "tell";
+
+const firstAwardMark = <TRun>(user: UserDb<TRun>): unknown => user.select({ value: settings.value }).from(settings).where(eq(settings.key, FIRST_AWARD_KEY)).get()?.value;
+const writeMark = <TRun>(user: UserDb<TRun>, value: boolean | typeof TELL): void => {
+  user.insert(settings).values({ key: FIRST_AWARD_KEY, value }).onConflictDoUpdate({ target: settings.key, set: { value } }).run();
+};
+
 /**
  * The first launch with this build (a `settings` mark records it): judges the runs and logs already on the device and writes what they earn, with no notice for each. The rows and the mark go in
- * together. What it earned is told once, as one line (feat-news.ts, `tellFirstAward`). Returns how many rows it wrote, or null when it already ran.
+ * together; the mark says "tell" while earned feats wait for their one line (feat-news.ts, `tellFirstAward`) and is written `true` only once the line is told or nothing is to be told
+ * (`settleFirstAward`), so a launch killed before a screen tells it still tells it next time. Returns how many rows it wrote, or null when it already ran.
  */
 export function firstAward<TRun>(user: UserDb<TRun>, hero: HeroReader, now: number = Date.now()): number | null {
-  if (user.select({ key: settings.key }).from(settings).where(eq(settings.key, FIRST_AWARD_KEY)).get()) return null;
+  if (firstAwardMark(user) !== undefined) return null;
   const added = awardFeats(user, hero, null, now);
-  user.insert(settings).values({ key: FIRST_AWARD_KEY, value: true }).onConflictDoNothing().run();
+  writeMark(user, added.length > 0 ? TELL : true);
   if (added.length > 0) setFirstAward(true);
   return added.length;
+}
+
+/**
+ * Tells the first award's line when a screen that draws the toast is up, or lets it go: with the Feats setting On the line is told once and the mark is written after; with Quiet or Off there
+ * is nothing to tell and the mark is written at once. Returns true when the line was told. A mark that is not "tell" leaves everything as it is.
+ */
+export function settleFirstAward<TRun>(user: UserDb<TRun>, feats: FeatsOption): boolean {
+  if (firstAwardMark(user) !== TELL) {
+    setFirstAward(false);
+    return false;
+  }
+  if (feats !== "on") {
+    setFirstAward(false);
+    writeMark(user, true);
+    return false;
+  }
+  const told = tellFirstAward();
+  if (told) writeMark(user, true);
+  return told;
 }
 
 /** The launch pass: the first award, with the heroes read from the catalog. A failure is logged and tried again at the next launch (the mark is not written). */
 export function awardAtLaunch<TCat, TRun>(user: UserDb<TRun>, catalog: BaseSQLiteDatabase<"sync", TCat>): void {
   try {
-    if (user.select({ key: settings.key }).from(settings).where(eq(settings.key, FIRST_AWARD_KEY)).get()) return;
+    const mark = firstAwardMark(user);
+    // The pass ran at an earlier launch and its line was never told: it waits for a screen again.
+    if (mark === TELL) setFirstAward(true);
+    if (mark !== undefined) return;
     const codes = listRunRows(user).flatMap((run) => run.heroes.flat());
     firstAward(user, heroOfCatalog(catalog, codes));
   } catch (error: unknown) {

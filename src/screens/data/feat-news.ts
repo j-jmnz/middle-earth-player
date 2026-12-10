@@ -31,9 +31,21 @@ export function subscribeFeatNews(listener: () => void): () => void {
   };
 }
 
-/** The feats the run's game earned and no screen has told yet. */
+const NONE: readonly string[] = [];
+
+/** The feats the run's game earned and no screen has told yet. One stable array while nothing changes, so a screen can read it with `useSyncExternalStore`. */
 export function newFeatsOf(runId: string): readonly string[] {
-  return news.byRun.get(runId) ?? [];
+  return news.byRun.get(runId) ?? NONE;
+}
+
+// The runs whose group has played its haptic and announcement: once for a game, not again on a re-render, a return to the screen or an Undo-and-end (the Undo forgets the run).
+const told = new Set<string>();
+
+/** True the first time it is asked for a run since the run's news was last forgotten: the group plays its one haptic and says its one line then. */
+export function firstTelling(runId: string): boolean {
+  if (told.has(runId)) return false;
+  told.add(runId);
+  return true;
 }
 
 /** Adds feats earned by the run's game (a second pass for the same run adds to the first). */
@@ -45,6 +57,7 @@ export function announceFeats(runId: string, ids: readonly string[]): void {
 
 /** Drops what a run's game earned: the screen told it, or an Undo took the game back. */
 export function forgetFeatNews(runId: string): void {
+  told.delete(runId);
   if (!news.byRun.has(runId)) return;
   const byRun = new Map(news.byRun);
   byRun.delete(runId);

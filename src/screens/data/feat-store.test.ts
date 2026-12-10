@@ -8,9 +8,9 @@ import migrations from "../../../drizzle/migrations";
 import { quietPlay, runOf } from "../../../test/harness/feats/runs";
 import { SET_GROUPS } from "../../campaign/feats/set";
 import type { RunRecord } from "../../campaign/runs";
-import { getFeatNews, newFeatsOf, setFirstAward, tellFirstAward, FIRST_AWARD_LINE } from "./feat-news";
+import { forgetFeatNews, getFeatNews, newFeatsOf, setFirstAward, tellFirstAward, FIRST_AWARD_LINE } from "./feat-news";
 import { createSave, writeSave } from "./campaign-store";
-import { awardAtLaunch, awardFeats, featsOfRun, firstAward, listFeats, queueFeatAward } from "./feat-store";
+import { awardAtLaunch, awardFeats, featsOfRun, firstAward, listFeats, previewFeats, queueFeatAward, settleFirstAward } from "./feat-store";
 import { flushRuns } from "./pending-runs";
 import { deleteRun, writeRun } from "./run-store";
 import { rememberFacts } from "./run-facts";
@@ -34,6 +34,7 @@ const ids = (db: ReturnType<typeof openAt>["db"]) => listFeats(db).map((row) => 
 beforeEach(() => {
   flushRuns();
   setFirstAward(false);
+  for (const id of ["r1", "r2", "r3"]) forgetFeatNews(id);
 });
 
 describe("the feats table", () => {
@@ -59,7 +60,7 @@ describe("the first award", () => {
     // Not told for each: no run has news, and the one line is waiting.
     expect(getFeatNews().byRun.size).toBe(0);
     expect(getFeatNews().firstAward).toBe(true);
-    expect(db.select().from(settings).all()).toContainEqual({ key: "feats-first-award", value: true });
+    expect(db.select().from(settings).all()).toContainEqual({ key: "feats-first-award", value: "tell" });
     // It runs once for a device: a second launch writes nothing, and a run that came after is the write's.
     writeRun(db, run("r3"));
     expect(firstAward(db, NO_HERO, 999)).toBeNull();
@@ -76,6 +77,41 @@ describe("the first award", () => {
     expect(FIRST_AWARD_LINE).toMatch(/Feats screen/);
     expect(FIRST_AWARD_LINE).not.toMatch(/\d/);
     expect(tellFirstAward()).toBe(false);
+  });
+
+  it("keeps the line until it is told: a launch killed before a screen tells it tells it again, and the mark is written only after", () => {
+    const { db } = openAt();
+    writeRun(db, run("r1"));
+    firstAward(db, NO_HERO, 1);
+    // The process ends here. The next launch finds the rows and the mark, and arms the line again.
+    setFirstAward(false);
+    awardAtLaunch(db, {} as never);
+    expect(getFeatNews().firstAward).toBe(true);
+    expect(db.select().from(settings).all()).toContainEqual({ key: "feats-first-award", value: "tell" });
+    expect(settleFirstAward(db, "on")).toBe(true);
+    expect(getToast()?.text).toBe(FIRST_AWARD_LINE);
+    expect(db.select().from(settings).all()).toContainEqual({ key: "feats-first-award", value: true });
+    // Told once: a later launch and a later screen tell nothing.
+    awardAtLaunch(db, {} as never);
+    expect(getFeatNews().firstAward).toBe(false);
+    expect(settleFirstAward(db, "on")).toBe(false);
+  });
+
+  it("lets the line go under Quiet and Off, and writes the mark then", () => {
+    for (const setting of ["quiet", "off"] as const) {
+      const { db } = openAt();
+      writeRun(db, run("r1"));
+      firstAward(db, NO_HERO, 1);
+      expect(settleFirstAward(db, setting)).toBe(false);
+      expect(getFeatNews().firstAward).toBe(false);
+      expect(db.select().from(settings).all()).toContainEqual({ key: "feats-first-award", value: true });
+    }
+  });
+
+  it("writes the mark true at once when the pass earns nothing", () => {
+    const { db } = openAt();
+    firstAward(db, NO_HERO);
+    expect(db.select().from(settings).all()).toContainEqual({ key: "feats-first-award", value: true });
   });
 
   it("is tried again at the next launch when it fails, and leaves no mark", () => {
@@ -113,6 +149,22 @@ describe("what an earlier game can earn", () => {
     writeRun(db, run("r1", { play: null, setup: null }));
     firstAward(db, NO_HERO, 1);
     expect(ids(db)).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+  });
+});
+
+describe("a preview of a run not written yet", () => {
+  it("announces the feats the run would earn, writes no row, and leaves the write to announce the same feats", () => {
+    const { db } = openAt();
+    const pending = run("r1");
+    expect(previewFeats(db, NO_HERO, pending)).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+    expect(newFeatsOf("r1")).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+    expect(listFeats(db)).toEqual([]);
+    writeRun(db, pending);
+    expect(awardFeats(db, NO_HERO, "r1")).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+    expect(newFeatsOf("r1")).toEqual(["the-road-goes-ever-on", "a-light-in-dark-places"]);
+    // A run that is written is the write's: a preview announces nothing for it, and nothing for a feat already held.
+    expect(previewFeats(db, NO_HERO, pending)).toEqual([]);
+    expect(previewFeats(db, NO_HERO, run("r2"))).toEqual([]);
   });
 });
 

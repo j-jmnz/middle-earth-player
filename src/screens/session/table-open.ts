@@ -22,6 +22,7 @@ import { readCheckpoint, readSaveChecked, writeActive, writeCheckpoint, writeRep
 import { replayForTable, type ReplayedGame } from "./open-game";
 import { flushRunsOnLeave } from "./flush-runs-on-leave";
 import { flushRuns, queueRun } from "../data/pending-runs";
+import { forgetFeatNews } from "../data/feat-news";
 import { forgetFacts } from "../data/run-facts";
 import { openRunId, recordCampaignRun } from "../data/run-writers";
 import { deleteRun } from "../data/run-store";
@@ -117,7 +118,12 @@ export function restartTable<TCatalog, TUser>(catalog: Db<TCatalog>, user: Db<TU
 
 // An Undo: the shorter game is written, and the play facts the longer one gave its run (or was giving) are dropped, since the game that ends again may differ.
 function takenBack<TRun>(user: Db<TRun>, save: Save): void {
-  if (save.loadout) forgetFacts(openRunId(save, save.loadout.scenarioId));
+  if (save.loadout) {
+    const runId = openRunId(save, save.loadout.scenarioId);
+    forgetFacts(runId);
+    // The feats the longer game was going to earn are not told for the shorter one.
+    if (runId != null) forgetFeatNews(runId);
+  }
   writeUndone(user, save);
 }
 

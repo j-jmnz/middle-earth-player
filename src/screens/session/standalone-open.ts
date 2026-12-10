@@ -14,6 +14,7 @@ import { replayForTable, type ReplayedGame } from "./open-game";
 import type { PlayClock } from "./play-clock";
 import { fingerprintOf, sessionCacheOf } from "./cache";
 import { readStandalone, readStandaloneCheckpoint, writeStandalone, writeStandaloneActive, writeStandaloneCheckpoint, writeStandaloneReplaced, writeStandaloneUndone } from "../data/standalone-store";
+import { forgetFeatNews } from "../data/feat-news";
 import { forgetFacts } from "../data/run-facts";
 import { recordStandaloneRun } from "../data/run-writers";
 import { standaloneRunId } from "../../campaign/runs";
@@ -111,6 +112,7 @@ export function standaloneStore<TRun>(session: Opened, user: Db<TRun>): Standalo
 // An Undo: the shorter game is written, and the play facts the longer one gave its run (or was giving) are dropped, since the game that ends again may differ.
 function takenBack<TRun>(user: Db<TRun>, game: StandaloneGame): void {
   forgetFacts(standaloneRunId(game.id));
+  forgetFeatNews(standaloneRunId(game.id));
   writeStandaloneUndone(user, game);
 }
 

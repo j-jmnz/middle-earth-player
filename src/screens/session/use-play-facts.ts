@@ -3,17 +3,18 @@
 import { useEffect, useEffectEvent } from "react";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
+import type { RunRecord } from "../../campaign/runs";
 import type { HeroReader } from "../../campaign/feats/run-checks";
 import type { FactsJob } from "../../campaign/run-facts/play-facts-job";
 import { startPlayFacts } from "./play-facts";
 
-export type FactsPlan = { runId: string; job: () => FactsJob | null; hero: HeroReader };
+export type FactsPlan = { runId: string; job: () => FactsJob | null; hero: HeroReader; preview?: () => RunRecord | null };
 
 export function usePlayFacts<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, over: boolean, plan: () => FactsPlan | null): void {
   const planned = useEffectEvent(plan);
   useEffect(() => {
     if (!over) return undefined;
     const next = planned();
-    return next ? startPlayFacts(user, next.runId, next.job, next.hero) : undefined;
+    return next ? startPlayFacts(user, next.runId, next.job, next.hero, next.preview) : undefined;
   }, [user, over]);
 }
