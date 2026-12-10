@@ -52,7 +52,7 @@ export function advancesModule(): string {
     return `  ${role}: { unitsPerEm: ${table.unitsPerEm}, notdef: ${table.notdef}, advances: { ${entries.join(", ")} } },`;
   });
   return [
-    "// Written by pnpm assets share-assets (scripts/build/share-assets.ts). Do not edit.",
+    "// Written by pnpm assets share-assets. Do not edit.",
     "// The advance of each code point of the share card's typefaces, in font units (leaf of src/campaign/feats/share).",
     'import type { FontRole } from "./ops.ts";',
     "",
