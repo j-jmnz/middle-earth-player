@@ -128,7 +128,7 @@ export function compareVersions(a: Version, b: Version): number {
 
 /**
  * Whether `tag` is the highest released version among `tags` (the tags of the repository; a name that is no release tag is
- * ignored). The public site only ever takes the highest release, so a patch cut from a release branch after `main` shipped
+ * ignored; `tag` itself may be in the list or not, since the site deploys before the release makes its tag). The public site only ever takes the highest release, so a patch cut from a release branch after `main` shipped
  * a higher version, and a rerun of an older release's deploy, never put an older build on it (docs/releasing.md, Web app).
  */
 export function isHighestRelease(tag: string, tags: readonly string[]): boolean {
