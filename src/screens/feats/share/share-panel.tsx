@@ -122,7 +122,7 @@ export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sha
     if (words) announce(words);
   };
   const say = (outcome: Outcome) => sayWords(OUTCOME_WORDS[outcome]);
-  const discord = useDiscordPost({ fields: feat, rows, look, say: sayWords, onLeave: onLeave ?? onDone, maxHeight });
+  const discord = useDiscordPost({ fields: feat, rows, look, drawn: size === "post" ? drawn : null, say: sayWords, onLeave: onLeave ?? onDone, maxHeight });
   // A new choice is a new card: what the last tap said is about the one before.
   const choose = (change: () => void) => {
     change();
