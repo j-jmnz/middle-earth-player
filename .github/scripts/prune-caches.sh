@@ -15,7 +15,18 @@ retired=(setup-java-Linux-x64-gradle- gradle-home- gradle-deps- ccache-ios- scan
 
 caches="repos/$GITHUB_REPOSITORY/actions/caches"
 read -r -a keep <<< "$KEEP"
-entries=$(gh api --paginate -X GET "$caches" -f per_page=100 --jq '.actions_caches[] | [.id, .ref, .key, .size_in_bytes] | @tsv')
+# The list can come back cut off ("unexpected end of JSON input") when the API has a short fault: it is asked again, and
+# when it still fails the run is told and nothing is deleted. Pruning is housekeeping, so it never fails a release.
+entries=""
+for attempt in 1 2 3; do
+  if entries=$(gh api --paginate -X GET "$caches" -f per_page=100 --jq '.actions_caches[] | [.id, .ref, .key, .size_in_bytes] | @tsv'); then break; fi
+  entries=""
+  if [ "$attempt" -eq 3 ]; then
+    echo "::warning::The cache list could not be read after 3 tries, so no cache was deleted on $GITHUB_REF (docs/releasing.md, Caches)."
+    exit 0
+  fi
+  sleep $((attempt * 10))
+done
 keys=$(cut -f3 <<< "$entries")
 
 kept() { local key; for key in "${keep[@]}"; do [ "$key" = "$1" ] && return 0; done; return 1; }
@@ -44,7 +55,10 @@ while IFS=$'\t' read -r id ref key size; do
     done
   fi
   if [ -z "$reason" ]; then continue; fi
-  gh api -X DELETE "$caches/$id" --silent
+  if ! gh api -X DELETE "$caches/$id" --silent; then
+    echo "::warning::The cache $key could not be deleted; the next release run tries again."
+    continue
+  fi
   freed=$((freed + size))
   report+=("| \`$key\` | $((size / 1048576)) MB | $reason |")
 done <<< "$entries"
