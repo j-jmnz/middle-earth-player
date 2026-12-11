@@ -7,6 +7,7 @@ import { runOf } from "../../../test/harness/feats/runs";
 import {
   badgeLabel,
   badgeLine,
+  cellLine,
   countWords,
   emptyPageLine,
   meterText,
@@ -159,8 +160,17 @@ describe("the list view", () => {
     expect(rowLabel(counted, null, { have: 0, need: 1 })).toBe(`${badgeLabel(counted, null)}. ${counted.description}`);
   });
 
-  it("tones the name and the line of a feat the same on a cell and a row", () => {
+  it("tones the name of a feat the same on a cell and a row, and a row's line muted or faint", () => {
     expect([nameTone(true), nameTone(false)]).toEqual(["text-bone", "text-muted"]);
     expect([lineTone(true), lineTone(false)]).toEqual(["text-muted", "text-faint"]);
+  });
+
+  it("puts the date in the accent under an earned cell, and the progress or Not earned in faint under one not earned", () => {
+    const at = Date.UTC(2026, 11, 2, 12);
+    expect(cellLine(at, { have: 3, need: 5 })).toEqual({ text: "2 Dec 2026", tone: "text-accent" });
+    expect(cellLine(null, { have: 12, need: 25 })).toEqual({ text: "12 / 25", tone: "text-faint" });
+    expect(cellLine(null, { have: 0, need: 100 })).toEqual({ text: "0 / 100", tone: "text-faint" });
+    expect(cellLine(null, { have: 0, need: 1 })).toEqual({ text: NOT_EARNED, tone: "text-faint" });
+    expect(cellLine(null, undefined)).toEqual({ text: NOT_EARNED, tone: "text-faint" });
   });
 });

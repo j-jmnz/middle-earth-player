@@ -108,6 +108,12 @@ export const badgeLine = (at: number | null): string => (at == null ? NOT_EARNED
 export const nameTone = (earned: boolean): string => (earned ? "text-bone" : "text-muted");
 export const lineTone = (earned: boolean): string => (earned ? "text-muted" : "text-faint");
 
+/** The line under a cell's name: the date earned, in the accent; for a counted feat not earned its progress, "12 / 25"; else "Not earned". Both of those in faint. */
+export function cellLine(at: number | null, progress: Progress | undefined): { text: string; tone: string } {
+  if (at != null) return { text: shortDay(at), tone: "text-accent" };
+  return { text: isCounted(progress) ? `${progress.have} / ${progress.need}` : NOT_EARNED, tone: "text-faint" };
+}
+
 /** The label of the badge on a feat's sheet, and the hint that says what a press does. */
 export const ENLARGE_LABEL = "Enlarge badge";
 export const ENLARGE_HINT = "Shows the badge large";
