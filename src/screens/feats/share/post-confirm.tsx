@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { Text } from "../../../ui/text";
 import { useTheme } from "../../../ui/theme";
 import { PaperSheet, PrimaryButton, TextButton } from "../../kit/chrome";
-import { CONFIRM_CANCEL, CONFIRM_NOTE, CONFIRM_POST, CONFIRM_TITLE, HOLDS_HEAD, NAME_HEAD, PICTURE_NOTE, WHERE_HEAD } from "./discord-words";
+import { CONFIRM_CANCEL, CONFIRM_NOTE, CONFIRM_POST, CONFIRM_TITLE, HOLDS_HEAD, NAME_HEAD, WHERE_HEAD } from "./discord-words";
 
 function Fact({ head, words, testID }: { head: string; words: string; testID: string }) {
   const night = useTheme() === "dark";
@@ -36,9 +36,6 @@ export function PostConfirm({ where, name, holds, onPost, onCancel, maxHeight }:
       <Fact head={WHERE_HEAD} words={where} testID="share-discord-where" />
       <Fact head={NAME_HEAD} words={name} testID="share-discord-name" />
       <Fact head={HOLDS_HEAD} words={holds} testID="share-discord-holds" />
-      <Text testID="share-discord-picture" className={`mt-2 text-body ${night ? "text-bone" : "text-ink"}`}>
-        {PICTURE_NOTE}
-      </Text>
       <Text className={`mt-3 text-label ${night ? "text-muted" : "text-inkMuted"}`}>{CONFIRM_NOTE}</Text>
     </PaperSheet>
   );

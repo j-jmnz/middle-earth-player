@@ -1,6 +1,7 @@
 // What a post to the project's Discord server sends (docs/architecture.md, Accounts; docs/design-system-feats.md, The share sheet): ids and numbers only, never the card's words or a picture, so a changed app cannot make the
 // bot post other content. `SharePost` is kept beside a card's `ShareFields` and holds the ids the card's names came from; `postRequest` turns it into the body of `POST /feats/post`. Leaf of src/campaign/feats/share.
 import type { ShareDay } from "./fields.ts";
+import type { Look } from "./ops.ts";
 
 /** The game a feat of one game was earned in, by ids: the scenario, the heroes' card codes for each seat, the difficulty and the rounds. */
 export type PostGame = { scenarioId: string; seats: string[][]; difficulty: "Easy" | "Normal" | "Nightmare" | null; rounds: number | null };
@@ -8,18 +9,18 @@ export type PostGame = { scenarioId: string; seats: string[][]; difficulty: "Eas
 /** What identifies the shared item: the feat's id or the printed achievement's id, the day, and the game when the card has one. */
 export type SharePost = { kind: "feat" | "printed"; id: string; earnedOn: ShareDay; game: PostGame | null };
 
-/** The body of `POST /feats/post` (accounts/routes-post.ts, readShare). */
-export type PostRequest = { kind: "feat" | "printed"; id: string; earnedOn: ShareDay; game?: PostGame };
+/** The body of `POST /feats/post` (accounts/routes-post.ts, readShare). `look` is the share sheet's Look choice: the bot draws that look; a server from before it ignores the field and posts the Dark card. */
+export type PostRequest = { kind: "feat" | "printed"; id: string; earnedOn: ShareDay; look: Look; game?: PostGame };
 
 // The server takes one or two seats of one to four heroes.
 const MAX_SEATS = 2;
 const MAX_HEROES = 4;
 
-/** The request of a share. `withGame` is the share sheet's Show the game switch: off sends no game. A game the server would refuse for its shape is left out, so the post still goes, with no game rows. */
-export function postRequest(post: SharePost, withGame: boolean): PostRequest {
+/** The request of a share in a `look`. `withGame` is the share sheet's Show the game switch: off sends no game. A game the server would refuse for its shape is left out, so the post still goes, with no game rows. */
+export function postRequest(post: SharePost, withGame: boolean, look: Look): PostRequest {
   const { kind, id, earnedOn, game } = post;
   const fits = game !== null && game.seats.length >= 1 && game.seats.length <= MAX_SEATS && game.seats.every((seat) => seat.length >= 1 && seat.length <= MAX_HEROES);
-  return withGame && game && fits ? { kind, id, earnedOn, game } : { kind, id, earnedOn };
+  return withGame && game && fits ? { kind, id, earnedOn, look, game } : { kind, id, earnedOn, look };
 }
 
 /** Why a post or a remove did not go, as the share sheet words it (src/screens/feats/share/discord-words.ts). The server's reasons are accounts/routes-post.ts, `Reason`; `offline` and `outdated` are the app's own. */
