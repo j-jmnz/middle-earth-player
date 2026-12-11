@@ -88,6 +88,7 @@ export function hasTrait(state: ScenarioState, id: string, trait: string, ctx: R
 function countsAsRecords(state: ScenarioState, id: string, ctx: ReduceContext): { trait?: string }[] {
   const instance = state.cards[id];
   if (!instance || instance.zone !== "attached" || instance.host == null) return [];
+  if (flagged(state, id, "countsAsSong")) return [{ trait: "Song" }];
   return ctx.effects.flatMap((effect) =>
     effect.cardCode === instance.code && effect.timing === "constant" ? effect.instructions.flatMap((instruction) => (instruction.verb === "CountsAs" ? [instruction] : [])) : [],
   );

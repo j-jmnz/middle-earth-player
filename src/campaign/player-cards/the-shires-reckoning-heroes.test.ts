@@ -7,6 +7,7 @@ import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { heldAmount, updateCard } from "../../rules/core/state.ts";
 import { } from "../../rules/interpret/conditions.ts";
+import { textBlank } from "../../rules/families/attachments/hold.ts";
 import { destroyCard } from "../../rules/core/destroy.ts";
 import { settle } from "../../rules/engine/machine.ts";
 import { eliminationLevel } from "../../rules/core/eliminate.ts";
@@ -63,6 +64,37 @@ describe("Goldberry (307003:A:1)", () => {
     expect(run.state.cards[goldberry]?.exhausted).toBe(false);
     expect(run.state.cards[elena]?.exhausted).toBe(true);
     expect(run.state.cards[hobbit]?.exhausted).toBe(true);
+  });
+});
+
+describe("Goldberry (307003:A:2)", () => {
+  // "Response: After you play a Song event, attach it to a Minstrel character. It counts as a Song attachment with a blank text box. (Limit once per round.)":
+  // the played Hey Dol! is attached to Tom and counts as one of his Song attachments (his Willpower X is 1), its text blank; a second Song event the same round is not offered the Response.
+  lineSpec("307003:A:2", "Goldberry: a played Song event is attached to a Minstrel character as a Song attachment, once per round", (effects) => {
+    const tab = table(effects, { heroes: [{ code: GOLDBERRY, seat: 0 }, { code: TOM, seat: 0 }], hand: [{ code: HEY_DOL, seat: 0 }, { code: HEY_DOL, seat: 0 }] });
+    const [first, second] = tab.ids[HEY_DOL] ?? [];
+    const tom = idsOf(tab, TOM);
+    let run = play(begin(tab.state), tab, first ?? "");
+    run = chooseIfAsked(run, tab, "decline");
+    expect(triggers(run.state, tab)).toContain("307003:response:1");
+    run = trigger(run, tab, idsOf(tab, GOLDBERRY), "307003:response:1");
+    run = chooseIfAsked(run, tab, tom);
+    expect(run.state.cards[first ?? ""]).toMatchObject({ zone: "attached", host: tom });
+    expect(stat(run.state, tab, tom, "willpower")).toBe(1);
+    expect(textBlank(run.state, first ?? "", tab.ctx.cards)).toBe(true);
+    run = chooseIfAsked(play(run, tab, second ?? ""), tab, "decline");
+    expect(triggers(run.state, tab)).not.toContain("307003:response:1");
+  });
+});
+
+describe("Goldberry's limit", () => {
+  it("307003:A:2 Goldberry: a second Song event in the same round is not offered the Response", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: GOLDBERRY, seat: 0 }, { code: TOM, seat: 0 }], hand: [{ code: HEY_DOL, seat: 0 }, { code: HEY_DOL, seat: 0 }] });
+    const [first, second] = tab.ids[HEY_DOL] ?? [];
+    let run = chooseIfAsked(play(begin(tab.state), tab, first ?? ""), tab, "decline");
+    run = chooseIfAsked(trigger(run, tab, idsOf(tab, GOLDBERRY), "307003:response:1"), tab, idsOf(tab, TOM));
+    run = chooseIfAsked(play(run, tab, second ?? ""), tab, "decline");
+    expect(triggers(run.state, tab)).not.toContain("307003:response:1");
   });
 });
 

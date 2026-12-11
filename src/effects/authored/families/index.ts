@@ -12,9 +12,10 @@ import * as sidequests from "./sidequests.ts";
 import * as misc from "./misc.ts";
 import * as sea from "./sea.ts";
 import * as playerObjectives from "./player-objectives.ts";
+import * as shire from "./shire.ts";
 
 // Records written by mechanic family rather than by pack (docs/agents/effect-authoring.md).
-const FAMILIES = [attack, defense, encounter, quest, play, costs, deck, attachments, sidequests, misc, sea, playerObjectives];
+const FAMILIES = [attack, defense, encounter, quest, play, costs, deck, attachments, sidequests, misc, sea, playerObjectives, shire];
 
 export const FAMILY_AUTHORED_EFFECTS: readonly Effect[] = FAMILIES.flatMap((family) => family.RECORDS);
 export const FAMILY_AUTHORED_REPLACES: readonly string[] = FAMILIES.flatMap((family) => family.REPLACES);
