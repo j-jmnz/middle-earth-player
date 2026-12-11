@@ -37,7 +37,7 @@ describe("POST /feats/post", () => {
     expect(reply.status).toBe(200);
     expect(reply.at("result")).toBe("posted");
     expect(reply.at("post.id")).toBe("the-three-hunters");
-    expect(kit.bot.posts).toEqual([{ discordId: "discord-id-1", existing: null, request: { kind: "feat", id: "the-three-hunters", earnedOn, game } }]);
+    expect(kit.bot.posts).toEqual([{ discordId: "discord-id-1", existing: null, request: { kind: "feat", id: "the-three-hunters", earnedOn, look: "dark", game } }]);
     expect(rows()).toEqual([{ item_id: "the-three-hunters", channel_id: "feats", message_id: "message-1" }]);
     expect(JSON.stringify(kit.bot.posts)).not.toContain("free words");
   });
@@ -101,6 +101,25 @@ describe("POST /feats/post", () => {
     delete unbound.BOT;
     expect((await send(unbound, "POST", "/feats/post", { token, json: hunters })).at("reason")).toBe("unavailable");
     expect(rows()).toHaveLength(0);
+  });
+
+  it("forwards the look the app chose, and Dark for an app that sends none", async () => {
+    await post({ ...hunters, look: "light" });
+    expect(kit.bot.posts.at(-1)?.request.look).toBe("light");
+    await post({ ...hunters, look: "dark" });
+    expect(kit.bot.posts.at(-1)?.request.look).toBe("dark");
+    await post({ kind: "feat", id: "the-three-hunters", earnedOn, game });
+    expect(kit.bot.posts.at(-1)?.request.look).toBe("dark");
+  });
+
+  it("refuses a look that is not Light or Dark, and asks no one", async () => {
+    const before = kit.bot.posts.length;
+    for (const look of ["Light", "sepia", "", null, 1, ["light"], { look: "light" }]) {
+      kit.db.sqlite.exec("DELETE FROM rates");
+      const reply = await post({ ...hunters, look });
+      expect([reply.status, reply.at("reason")], JSON.stringify(look)).toEqual([400, "bad-request"]);
+    }
+    expect(kit.bot.posts).toHaveLength(before);
   });
 
   it("refuses an id it does not know and asks no one", async () => {

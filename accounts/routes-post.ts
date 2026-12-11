@@ -95,11 +95,14 @@ export function readShare(body: Record<string, unknown> | null, now: number): Bo
   const known = kind === "feat" ? Object.prototype.hasOwnProperty.call(FEAT_FORMS, id) : PRINTED_IDS.has(id);
   const earnedOn = dayOf(body["earnedOn"], now);
   if (!earnedOn) return "bad-request";
+  // A request with no look is from an app that has none to choose (it posted the Dark card); any other value is not a look.
+  const look = body["look"];
+  if (look !== undefined && look !== "light" && look !== "dark") return "bad-request";
   if (!known) return "unknown-id";
   const wantsGame = kind === "feat" && FEAT_FORMS[id] === "game";
   const game = wantsGame ? gameOf(body["game"]) : null;
   if (typeof game === "string") return game;
-  return { kind, id, earnedOn, game };
+  return { kind, id, earnedOn, look: look ?? "dark", game };
 }
 
 /** The Discord id of the account's linked Discord sign-in, or null. */

@@ -5,7 +5,13 @@ import type { CardAssets } from "./card-render.ts";
 import type { Env } from "./env.ts";
 import { postFeat, removePost, removePosts, type PostInput } from "./feat-post.ts";
 
-vi.mock("./card-render.ts", () => ({ renderCard: async () => new Uint8Array([137, 80, 78, 71]) }));
+const drawn: string[] = [];
+vi.mock("./card-render.ts", () => ({
+  renderCard: async (_fields: unknown, look: string) => {
+    drawn.push(look);
+    return new Uint8Array([137, 80, 78, 71]);
+  },
+}));
 
 const env: Env = { DISCORD_PUBLIC_KEY: "k", DISCORD_APPLICATION_ID: "1", DISCORD_BOT_TOKEN: "bot-token", GITHUB_TOKEN: "g", GITHUB_WEBHOOK_SECRET: "w", GITHUB_REPO: "o/r", GUILD_ID: "guild", FEATS_CHANNEL_ID: "feats" };
 const assets = async (): Promise<CardAssets> => ({ wasm: new Uint8Array(), fonts: [], ground: () => null, badge: () => null });
@@ -46,6 +52,15 @@ const sent = (call: Call | undefined): { payload: Record<string, unknown>; file:
 };
 
 describe("postFeat", () => {
+  it("draws the look the request names, and Dark when it names none", async () => {
+    drawn.length = 0;
+    for (const look of ["light", "dark", undefined] as const) {
+      answers = { "GET /guilds/guild/members/42": [member], "POST /channels/feats/messages": [created()] };
+      await postFeat(env, { ...input, request: { ...input.request, ...(look ? { look } : {}) } }, assets);
+    }
+    expect(drawn).toEqual(["light", "dark", "dark"]);
+  });
+
   it("posts the drawn card with the player's name as text, no mention, and the embed's fields", async () => {
     answers = { "GET /guilds/guild/members/42": [member], "POST /channels/feats/messages": [created()] };
     const outcome = await postFeat(env, input, assets);
