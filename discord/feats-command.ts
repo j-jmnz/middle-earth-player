@@ -30,6 +30,7 @@ const minutes = (seconds: number): string => `${Math.max(1, Math.ceil(seconds / 
 // What to say for a read that gave no account, or null when it did.
 function noAccount(read: ReadOutcome): string | null {
   if (read.kind === "unlinked") return NOT_LINKED;
+  if (read.kind === "unset") return NOT_SET_UP;
   if (read.kind === "unavailable") return UNAVAILABLE;
   if (read.kind === "limited") return `You showed your feats in #feats a few times already. Try again in ${minutes(read.retryAfter)}.`;
   return null;

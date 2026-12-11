@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"types":["node"]},"include":["test/scenarios/zz-scaffold-check-2831-the-drowned-ruins/game.ts","test/scenarios/zz-scaffold-check-2831-the-hunt-for-gollum/game.ts","test/scenarios/zz-scaffold-check-2831-misuse/game.ts","expo-env.d.ts","nativewind-env.d.ts"]}

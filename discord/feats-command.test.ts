@@ -40,18 +40,21 @@ let calls: Call[];
 let accounts: Record<string, AccountFeats>;
 let limited = false;
 let down = false;
+let refusal = 0;
 
 beforeEach(() => {
   calls = [];
   accounts = {};
   limited = false;
   down = false;
+  refusal = 0;
   vi.stubGlobal("fetch", async (input: string | URL, init: RequestInit = {}) => {
     const url = String(input);
     const body = typeof init.body === "string" ? (JSON.parse(init.body) as unknown) : init.body;
     calls.push({ method: init.method ?? "GET", url, headers: new Headers(init.headers), body });
     if (url === "https://accounts.example/bot/feats") {
       if (down) return new Response("boom", { status: 500 });
+      if (refusal) return Response.json({ error: "refused" }, { status: refusal });
       const { discordId, share } = body as { discordId: string; share?: boolean };
       const account = accounts[discordId];
       if (!account) return Response.json({ linked: false });
@@ -146,6 +149,13 @@ describe("/feats", () => {
   it("says so when the account server is not set up or does not answer", async () => {
     await run(command(), { ACCOUNTS_URL: undefined });
     expect(lastEdit().content).toContain("not set up");
+    // The account server has no key (503) or another key (401): the keys are not set up, and a later try does not help.
+    for (const status of [503, 401]) {
+      refusal = status;
+      await run(command());
+      expect(lastEdit().content).toContain("not set up");
+    }
+    refusal = 0;
     down = true;
     await run(command());
     expect(lastEdit().content).toContain("could not read your feats");

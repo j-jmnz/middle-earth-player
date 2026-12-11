@@ -8,6 +8,8 @@ export type ReadOutcome =
   | { kind: "unlinked" }
   /** A public copy asked more often than the account's rate allows (accounts/limits.ts, `RATES.share`). */
   | { kind: "limited"; retryAfter: number }
+  /** The account server has no key for this read (503), or the bot's key is not the server's (401): the keys are not set up (docs/discord-issues.md, Connect `/feats` to the account server). */
+  | { kind: "unset" }
   /** The address or the key is not set, or the server did not answer as the account server does. */
   | { kind: "unavailable" };
 
@@ -34,6 +36,10 @@ export async function readAccount(env: Env, discordId: string, share: boolean): 
       body: JSON.stringify({ discordId, ...(share ? { share: true } : {}) }),
       signal: AbortSignal.timeout(8000),
     });
+    if (response.status === 503 || response.status === 401) {
+      console.error(`The account server refused the read with ${response.status}: set FEATS_READ_KEY there to the value of ACCOUNTS_READ_KEY here`);
+      return { kind: "unset" };
+    }
     if (!response.ok) return { kind: "unavailable" };
     const body: unknown = await response.json();
     if (!isRecord(body)) return { kind: "unavailable" };

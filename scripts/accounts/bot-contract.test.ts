@@ -68,7 +68,7 @@ describe("the bot's read of the account server", () => {
         expect(typeof linked.account.lastUpload).toBe("number");
       }
       expect((await readAccount(bot, "1000000000000000777", false)).kind).toBe("unlinked");
-      expect((await readAccount({ ...bot, ACCOUNTS_READ_KEY: "wrong" }, "1000000000000000001", false)).kind).toBe("unavailable");
+      expect((await readAccount({ ...bot, ACCOUNTS_READ_KEY: "wrong" }, "1000000000000000001", false)).kind).toBe("unset");
       for (let at = 0; at < RATES.share.max; at += 1) expect((await readAccount(bot, "1000000000000000001", true)).kind).toBe("linked");
       expect(await readAccount(bot, "1000000000000000001", true)).toMatchObject({ kind: "limited" });
     } finally {
