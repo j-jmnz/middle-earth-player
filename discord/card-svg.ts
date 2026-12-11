@@ -2,7 +2,7 @@
 // Every text op is set glyph by glyph at the offsets of the advance table, as the phone sets it, so a line has the width the layout measured and no kerning or ligature moves it. The pictures
 // are named here and handed to the renderer as bytes (card-render.ts), so the SVG holds no data URI and no address. The shadow is a radial gradient, not a blur, which costs the Worker less.
 import { glyphOffsets } from "../src/campaign/feats/share/table-measure.ts";
-import type { FontRole, Measure, Op } from "../src/campaign/feats/share/layout.ts";
+import { DIMMED_ALPHA, type FontRole, type Measure, type Op } from "../src/campaign/feats/share/layout.ts";
 
 /** The typeface of each role: the family names the TTFs carry and the weight that picks the file. */
 const FACES: Record<FontRole, { family: string; weight: number }> = {
@@ -73,7 +73,7 @@ export function opsToSvg(ops: readonly Op[], canvas: { width: number; height: nu
       body.push(`<ellipse cx="${num(op.x + rx + op.dx)}" cy="${num(op.y + ry + op.dy)}" rx="${num((rx / Math.max(rx, ry)) * reach)}" ry="${num((ry / Math.max(rx, ry)) * reach)}" fill="url(#s${i})"/>`);
     } else if (op.op === "badge") {
       const name = badgeName(op.source, op.badge);
-      if (hasPicture(name)) body.push(`<image href="${PICTURE_HOST}${name}" x="${num(op.x)}" y="${num(op.y)}" width="${num(op.size)}" height="${num(op.size)}"/>`);
+      if (hasPicture(name)) body.push(`<image href="${PICTURE_HOST}${name}" x="${num(op.x)}" y="${num(op.y)}" width="${num(op.size)}" height="${num(op.size)}"${op.dimmed === true ? ` opacity="${DIMMED_ALPHA}"` : ""}/>`);
     } else if (op.op === "line") {
       const paint = paintOf(op.color);
       body.push(`<line x1="${num(op.x1)}" y1="${num(op.y1)}" x2="${num(op.x2)}" y2="${num(op.y2)}" stroke="${paint.fill}" stroke-opacity="${num(paint.opacity)}" stroke-width="${num(op.width)}"/>`);

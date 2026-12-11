@@ -55,16 +55,22 @@ export function widthOf(measure: Measure, s: { role: FontRole; spacing: number }
   return (t) => measure(t, s.role, size, s.spacing);
 }
 
-/** The eyebrow, the name and the condition, each fitted: the eyebrow wrapped to near-equal lines and cut at two, the name shrunk, wrapped and cut (at the lines the size allows), the condition cut to four. */
-export function headerPiece(f: ShareFields, spec: LookSpec, x: number, maxWidth: number, align: Align, size: SizeName, measure: Measure): Piece {
+/** The eyebrow, the name and the condition of a card, each fitted: the eyebrow wrapped to near-equal lines and cut at two, the name shrunk, wrapped and cut (at the lines the size allows), the condition cut to four (none when null). */
+export function textHeader(eyebrowText: string, nameText: string, conditionText: string | null, spec: LookSpec, x: number, maxWidth: number, align: Align, size: SizeName, measure: Measure): Piece {
   const e = spec.eyebrow;
-  const eyebrow = textPiece(balancedBlock(eyebrowOf(f), maxWidth, e.maxLines, widthOf(measure, e, e.size)), e, spec.colors.eyebrow, x, maxWidth, align);
+  const eyebrow = textPiece(balancedBlock(eyebrowText, maxWidth, e.maxLines, widthOf(measure, e, e.size)), e, spec.colors.eyebrow, x, maxWidth, align);
   const n = spec.name;
-  const fit = fitName(f.name, maxWidth, { ...n, maxLines: n.maxLines[size] }, (px) => widthOf(measure, n, px));
+  const fit = fitName(nameText, maxWidth, { ...n, maxLines: n.maxLines[size] }, (px) => widthOf(measure, n, px));
   const name = textPiece(fit.lines, { ...n, size: fit.size, lineHeight: Math.round((n.lineHeight * fit.size) / n.size) }, spec.colors.name, x, maxWidth, align);
+  if (conditionText === null) return stack([eyebrow, name], spec.gaps.eyebrowToName);
   const c = spec.condition;
-  const condition = textPiece(block(f.condition, maxWidth, c.maxLines, widthOf(measure, c, c.size)), c, spec.colors.condition, x, maxWidth, align);
+  const condition = textPiece(block(conditionText, maxWidth, c.maxLines, widthOf(measure, c, c.size)), c, spec.colors.condition, x, maxWidth, align);
   return stack([eyebrow, name, condition], [spec.gaps.eyebrowToName, spec.gaps.nameToCondition]);
+}
+
+/** The header of a feat or a printed achievement. */
+export function headerPiece(f: ShareFields, spec: LookSpec, x: number, maxWidth: number, align: Align, size: SizeName, measure: Measure): Piece {
+  return textHeader(eyebrowOf(f), f.name, f.condition, spec, x, maxWidth, align, size, measure);
 }
 
 /** The foot: the date at the left and the app's line at the right, on one baseline. */
@@ -85,13 +91,28 @@ export function shadowOf(x: number, y: number, badge: number, spec: LookSpec): S
   return { op: "shadow", x: x + inset, y: y + inset, width: badge - 2 * inset, height: badge - 2 * inset, dx: s.dx, dy: s.dy, blur: s.blur, color: spec.colors.shadow };
 }
 
+/** Blocks of text without labels, full width, one under another: each group's texts are wrapped to the look's lines for a value and set together. */
+export function plainBlocks(groups: string[][], spec: LookSpec, inner: number, measure: Measure): Piece {
+  const d = spec.details;
+  const w = widthOf(measure, d.value, d.value.size);
+  const lines = (t: string) => block(t, inner, d.maxLinesPerValue, w);
+  const piece = (texts: string[]) => textPiece(texts.flatMap(lines), d.value, spec.colors.value, spec.margin, inner, "left");
+  return stack(groups.map(piece), d.rowGap);
+}
+
 /** The game and the heroes without labels, full width: the game on one block, then a block of the seats' lines (a line a seat). Dark's rows, and Light's when a label column would make them too tall. */
 export function plainDetails(f: ShareFields, spec: LookSpec, inner: number, measure: Measure): Piece {
   const g = f.game;
   if (!g) return { height: 0, ops: [] };
+  return plainBlocks([[gameLine(g)], seatLines(g)], spec, inner, measure);
+}
+
+/** One row: the label in the left column on the baseline of the value's first line, the value lines in the right column. */
+export function labelledRow(label: string, valueLines: string[], spec: LookSpec, inner: number, measure: Measure): Piece {
   const d = spec.details;
-  const w = widthOf(measure, d.value, d.value.size);
-  const lines = (t: string) => block(t, inner, d.maxLinesPerValue, w);
-  const piece = (ls: string[]) => textPiece(ls, d.value, spec.colors.value, spec.margin, inner, "left");
-  return stack([piece(lines(gameLine(g))), piece(seatLines(g).flatMap(lines))], d.rowGap);
+  const valueX = spec.margin + d.labelWidth + d.labelGap;
+  const value = textPiece(valueLines, d.value, spec.colors.value, valueX, spec.margin + inner - valueX, "left");
+  const text = widthOf(measure, d.label, d.label.size);
+  const lab = textPiece([ellipsize(label, d.labelWidth, text)], d.label, spec.colors.label, spec.margin, d.labelWidth, "left", d.value.size);
+  return { height: value.height, ops: [...lab.ops, ...value.ops] };
 }

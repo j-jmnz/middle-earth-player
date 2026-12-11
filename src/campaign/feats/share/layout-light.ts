@@ -1,20 +1,10 @@
 // The Light card: a museum record on parchment (leaf of src/campaign/feats/share). The badge is laid down as a find with its shadow and two
 // measuring lines that carry no number; under it, centred, the eyebrow, the name and the condition; then a rule and the scenario, heroes and game rows.
-import { block, ellipsize } from "./fit.ts";
+import { block } from "./fit.ts";
 import { SHARE_WORDS, dateLine, markedName, modeLine, seatLines, type ShareFields } from "./fields.ts";
 import { CARD_SIZES, LIGHT, type LookSpec } from "./looks.ts";
 import type { LineOp, Measure, Op, SizeName } from "./ops.ts";
-import { footerPiece, headerPiece, place, plainDetails, shadowOf, stack, textPiece, widthOf, type Piece } from "./pieces.ts";
-
-// One row: the label in the left column on the baseline of the value's first line, the value lines in the right column.
-function row(label: string, valueLines: string[], spec: LookSpec, inner: number, measure: Measure): Piece {
-  const d = spec.details;
-  const valueX = spec.margin + d.labelWidth + d.labelGap;
-  const value = textPiece(valueLines, d.value, spec.colors.value, valueX, spec.margin + inner - valueX, "left");
-  const text = widthOf(measure, d.label, d.label.size);
-  const lab = textPiece([ellipsize(label, d.labelWidth, text)], d.label, spec.colors.label, spec.margin, d.labelWidth, "left", d.value.size);
-  return { height: value.height, ops: [...lab.ops, ...value.ops] };
-}
+import { footerPiece, headerPiece, labelledRow, place, plainDetails, shadowOf, stack, widthOf, type Piece } from "./pieces.ts";
 
 /** The rows: scenario, heroes (one line per seat) and game, with a label column; none when there is no game. A game whose rows would need more lines than the look allows is set full width with no labels (plainDetails). */
 function rowsPiece(f: ShareFields, spec: LookSpec, inner: number, measure: Measure): Piece {
@@ -29,9 +19,9 @@ function rowsPiece(f: ShareFields, spec: LookSpec, inner: number, measure: Measu
   const game = lines(modeLine(g));
   if (scenario.length + heroes.length + game.length > d.labelledMaxLines) return plainDetails(f, spec, inner, measure);
   const rows = [
-    row(SHARE_WORDS.scenarioLabel, scenario, spec, inner, measure),
-    row(SHARE_WORDS.heroesLabel, heroes, spec, inner, measure),
-    row(SHARE_WORDS.gameLabel, game, spec, inner, measure),
+    labelledRow(SHARE_WORDS.scenarioLabel, scenario, spec, inner, measure),
+    labelledRow(SHARE_WORDS.heroesLabel, heroes, spec, inner, measure),
+    labelledRow(SHARE_WORDS.gameLabel, game, spec, inner, measure),
   ];
   return stack(rows, d.rowGap);
 }

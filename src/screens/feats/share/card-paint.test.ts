@@ -1,7 +1,7 @@
 import type { SkCanvas, SkFont, SkImage } from "@shopify/react-native-skia";
 import { describe, expect, test, vi } from "vitest";
 
-import type { Op } from "../../../campaign/feats/share/layout.ts";
+import { DIMMED_ALPHA, type Op } from "../../../campaign/feats/share/layout.ts";
 
 // A paint that records what it was set to; a canvas that records its calls.
 vi.mock("@shopify/react-native-skia", () => {
@@ -10,6 +10,7 @@ vi.mock("@shopify/react-native-skia", () => {
     return {
       state,
       setAntiAlias: () => undefined,
+      setAlphaf: (a: unknown) => (state.alpha = a),
       setColor: (c: unknown) => (state.color = c),
       setStyle: (s: unknown) => (state.style = s),
       setStrokeWidth: (w: unknown) => (state.width = w),
@@ -69,6 +70,17 @@ describe("paintOps", () => {
     expect(calls[3]?.args.slice(0, 4)).toEqual([0, 5, 50, 5]);
     // Right-aligned text: the run is 2 glyphs of 10 plus 2 spacing each = 24 wide, so it starts 24 left of x; baseline is the op's y.
     expect(calls[4]?.args.slice(2, 4)).toEqual([76, 500]);
+  });
+
+  test("a dimmed badge is drawn with the dimmed opacity, and a plain one with no paint", () => {
+    const { canvas, calls } = fakeCanvas();
+    const ops: Op[] = [
+      { op: "badge", source: "feat", badge: "a", x: 0, y: 0, size: 10 },
+      { op: "badge", source: "feat", badge: "b", x: 20, y: 0, size: 10, dimmed: true },
+    ];
+    paintOps(canvas, ops, { font: () => font, ground: () => null, badge: () => image });
+    expect(calls[0]?.args[5]).toBeUndefined();
+    expect((calls[1]?.args[5] as { state: { alpha: number } }).state.alpha).toBe(DIMMED_ALPHA);
   });
 
   test("a picture the kit lacks is left out", () => {

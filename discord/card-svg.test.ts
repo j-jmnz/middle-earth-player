@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { layoutCard, type Op } from "../src/campaign/feats/share/layout.ts";
-import { FEAT, PRINTED } from "../src/campaign/feats/share/samples.ts";
+import { FAMILY_LARGE, FEAT, PRINTED } from "../src/campaign/feats/share/samples.ts";
 import { glyphOffsets, tableMeasure } from "../src/campaign/feats/share/table-measure.ts";
 import { badgeName, groundName, opsToSvg, paintOf, PICTURE_HOST } from "./card-svg.ts";
 
@@ -39,6 +39,12 @@ describe("opsToSvg", () => {
     const xs = glyphOffsets(text.text, text.role, text.size, text.letterSpacing).map((offset) => Math.round((left + offset) * 100) / 100).join(" ");
     expect(svg).toContain(`<text x="${xs}"`);
     expect(xs.split(" ")).toHaveLength([...text.text].length);
+  });
+
+  it("draws a dimmed badge of a family card at the dimmed opacity and the others at full strength", () => {
+    const family = opsToSvg(layoutCard(FAMILY_LARGE, "light", "post", measure), canvas, all, measure);
+    expect(family.match(/ opacity="0\.32"/g)).toHaveLength(12);
+    expect(svg).not.toContain(' opacity="0.32"');
   });
 
   it("escapes the text of a name", () => {

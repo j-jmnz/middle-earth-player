@@ -1,8 +1,8 @@
 // Paints the share card's draw list onto a Skia canvas, op by op, in list order (campaign/feats/share/ops.ts). The phone, the web and the desktop run this same file;
 // the web imports it only once CanvasKit is ready (draw-share-card.canvaskit.ts). The pictures and fonts come in as `PaintKit`, so this file loads nothing and releases nothing.
-import { BlurStyle, FilterMode, MipmapMode, PaintStyle, Skia, type SkCanvas, type SkFont, type SkImage } from "@shopify/react-native-skia";
+import { BlurStyle, FilterMode, MipmapMode, PaintStyle, Skia, type SkCanvas, type SkFont, type SkImage, type SkPaint } from "@shopify/react-native-skia";
 
-import type { FontRole, Op } from "../../../campaign/feats/share/layout.ts";
+import { DIMMED_ALPHA, type FontRole, type Op } from "../../../campaign/feats/share/layout.ts";
 import { glyphRun, leftEdge } from "./card-text.ts";
 
 /** What the ops draw with. A picture that is null is left out of the card (a missing badge leaves the space empty). */
@@ -12,12 +12,12 @@ export type PaintKit = {
   badge: (source: "feat" | "printed", key: string) => SkImage | null;
 };
 
-function drawPicture(canvas: SkCanvas, image: SkImage, x: number, y: number, width: number, height: number): void {
-  canvas.drawImageRectOptions(image, Skia.XYWHRect(0, 0, image.width(), image.height()), Skia.XYWHRect(x, y, width, height), FilterMode.Linear, MipmapMode.None);
+function drawPicture(canvas: SkCanvas, image: SkImage, x: number, y: number, width: number, height: number, paint?: SkPaint): void {
+  canvas.drawImageRectOptions(image, Skia.XYWHRect(0, 0, image.width(), image.height()), Skia.XYWHRect(x, y, width, height), FilterMode.Linear, MipmapMode.None, paint);
 }
 
 // A paint is made for one op and released at its end, so a card leaves none behind.
-function withPaint(draw: (paint: ReturnType<typeof Skia.Paint>) => void): void {
+function withPaint(draw: (paint: SkPaint) => void): void {
   const paint = Skia.Paint();
   paint.setAntiAlias(true);
   draw(paint);
@@ -40,7 +40,15 @@ export function paintOps(canvas: SkCanvas, ops: readonly Op[], kit: PaintKit): v
       });
     } else if (op.op === "badge") {
       const image = kit.badge(op.source, op.badge);
-      if (image) drawPicture(canvas, image, op.x, op.y, op.size, op.size);
+      if (image && op.dimmed === true) {
+        // A feat not earned: the same picture at the dimmed opacity.
+        withPaint((paint) => {
+          paint.setAlphaf(DIMMED_ALPHA);
+          drawPicture(canvas, image, op.x, op.y, op.size, op.size, paint);
+        });
+      } else if (image) {
+        drawPicture(canvas, image, op.x, op.y, op.size, op.size);
+      }
     } else if (op.op === "line") {
       withPaint((paint) => {
         paint.setColor(Skia.Color(op.color));

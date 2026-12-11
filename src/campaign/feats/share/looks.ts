@@ -30,6 +30,9 @@ export type LookSpec = {
     /** The measuring lines and the rule. */
     line: string;
     shadow: string;
+    /** The family card's meter: the earned part and the track under it. */
+    meterFill: string;
+    meterTrack: string;
   };
   /** The left and right margin. */
   margin: number;
@@ -64,7 +67,27 @@ export type LookSpec = {
   gaps: { badgeToText: number; eyebrowToName: number; nameToCondition: number; conditionToDetails: number };
   /** The share of the free height that goes above the stack (Light) or above the badge (Dark), with a game and without one. */
   freeAbove: { game: number; noGame: number };
+  /** The game card's feats earned (a grid of small badges with their names, cut to the room there is, then "and N more") and Dark's large numeral over it. */
+  strip: {
+    columns: number;
+    badge: number;
+    gap: number;
+    rowGap: number;
+    nameGap: number;
+    name: TextStyle;
+    nameLines: number;
+    more: TextStyle;
+    heading: TextStyle;
+    headingGap: number;
+    /** Dark only (null on Light, which sets the score in a labelled row): the numeral, its caption and the space under it. */
+    numeral: { number: TextStyle; label: TextStyle; gap: number } | null;
+  };
+  /** The family card: the largest badge in its grid, the grid's gaps, the count with its meter and the legend of Earned and Not earned. */
+  family: { badgeMax: number; badgeMin: number; gap: number; count: TextStyle; countGap: number; meter: { height: number; gap: number }; legend: { badge: number; gap: number; itemGap: number; text: TextStyle }; gridGap: number };
 };
+
+/** How much of a dimmed badge shows (a feat not earned on a family card): the app and the bot draw it at this opacity. */
+export const DIMMED_ALPHA = 0.32;
 
 const INK = "#221E17";
 const INK_MUTED = "#5C4F3D";
@@ -72,7 +95,7 @@ const INK_LABEL = "#6B4E1C";
 const INK_LINE = "#4A3A24";
 
 export const LIGHT: LookSpec = {
-  colors: { eyebrow: INK_LABEL, name: INK, condition: INK_MUTED, label: INK, value: INK, footer: INK_MUTED, line: rgba(INK_LINE, 0.25), shadow: rgba(INK_LINE, 0.4) },
+  colors: { eyebrow: INK_LABEL, name: INK, condition: INK_MUTED, label: INK, value: INK, footer: INK_MUTED, line: rgba(INK_LINE, 0.25), shadow: rgba(INK_LINE, 0.4), meterFill: INK_LABEL, meterTrack: rgba(INK_LINE, 0.2) },
   margin: 96,
   inset: { post: { top: 88, bottom: 76 }, story: { top: 250, bottom: 250 } },
   badge: { post: 580, story: 740 },
@@ -95,10 +118,33 @@ export const LIGHT: LookSpec = {
   footer: { role: "body", size: 30, spacing: 0, lineHeight: 40, gap: 48, dateShare: 0.4, columnGap: 24 },
   gaps: { badgeToText: 48, eyebrowToName: 20, nameToCondition: 24, conditionToDetails: 40 },
   freeAbove: { game: 0.35, noGame: 0.5 },
+  strip: {
+    columns: 4,
+    badge: 132,
+    gap: 24,
+    rowGap: 30,
+    nameGap: 12,
+    name: { role: "bodySemi", size: 26, spacing: 0, lineHeight: 32 },
+    nameLines: 2,
+    more: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 36 },
+    heading: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 46 },
+    headingGap: 14,
+    numeral: null,
+  },
+  family: {
+    badgeMax: 300,
+    badgeMin: 96,
+    gap: 22,
+    gridGap: 26,
+    count: { role: "display", size: 56, spacing: 0, lineHeight: 68 },
+    countGap: 22,
+    meter: { height: 16, gap: 36 },
+    legend: { badge: 44, gap: 12, itemGap: 48, text: { role: "bodySemi", size: 30, spacing: 0, lineHeight: 44 } },
+  },
 };
 
 export const DARK: LookSpec = {
-  colors: { eyebrow: "#8FA894", name: "#EEF2EC", condition: "#A6ADB5", label: "#A6ADB5", value: "#EEF2EC", footer: "#A6ADB5", line: rgba("#A6ADB5", 0.25), shadow: rgba("#000000", 0.7) },
+  colors: { eyebrow: "#8FA894", name: "#EEF2EC", condition: "#A6ADB5", label: "#A6ADB5", value: "#EEF2EC", footer: "#A6ADB5", line: rgba("#A6ADB5", 0.25), shadow: rgba("#000000", 0.7), meterFill: "#8FA894", meterTrack: rgba("#A6ADB5", 0.22) },
   margin: 96,
   inset: { post: { top: 88, bottom: 76 }, story: { top: 250, bottom: 250 } },
   badge: { post: 640, story: 740 },
@@ -121,6 +167,29 @@ export const DARK: LookSpec = {
   footer: { role: "body", size: 30, spacing: 0, lineHeight: 40, gap: 56, dateShare: 0.4, columnGap: 24 },
   gaps: { badgeToText: 44, eyebrowToName: 20, nameToCondition: 24, conditionToDetails: 40 },
   freeAbove: { game: 0.4, noGame: 0.4 },
+  strip: {
+    columns: 4,
+    badge: 150,
+    gap: 24,
+    rowGap: 30,
+    nameGap: 12,
+    name: { role: "bodySemi", size: 26, spacing: 0, lineHeight: 32 },
+    nameLines: 2,
+    more: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 36 },
+    heading: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 46 },
+    headingGap: 14,
+    numeral: { number: { role: "display", size: 240, spacing: 0, lineHeight: 250 }, label: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 40 }, gap: 8 },
+  },
+  family: {
+    badgeMax: 300,
+    badgeMin: 96,
+    gap: 22,
+    gridGap: 26,
+    count: { role: "display", size: 72, spacing: 0, lineHeight: 84 },
+    countGap: 22,
+    meter: { height: 16, gap: 36 },
+    legend: { badge: 44, gap: 12, itemGap: 48, text: { role: "bodySemi", size: 30, spacing: 0, lineHeight: 44 } },
+  },
 };
 
 export const LOOKS: Record<Look, LookSpec> = { light: LIGHT, dark: DARK };
