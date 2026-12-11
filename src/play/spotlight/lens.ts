@@ -20,8 +20,10 @@ export const LENS = {
   // The lens is at least this wide at its widest, as a share of the stage's width, and wider where the cards need it: the cards of a phone's
   // stage fill most of its width, so the rim of a lens clear over them lies near or past the screen's sides and shows its points at the top and the foot.
   minWidth: 0.36,
-  // Its points lie this far (as a share of the stage's height) above and below the stage's middle.
+  // Its points lie at most this far (as a share of the stage's height) above and below the stage's middle; the top one is held below the top bar (`lensOf`).
   reach: 1,
+  // The lens is never shorter than this share of the cards' half height beyond it, so the cards' corners are not out at its points.
+  tipRoom: 1.25,
   // Where the cubic's control points lie along the half height: nearer 1 is a fuller belly and sharper points.
   belly: 0.7,
   // Room kept clear around the cards' box, in card heights (the camera pushes in to `push`, the stage shakes, the readouts stand under the feet).
@@ -59,10 +61,13 @@ export function lensHalfWidth(lens: Lens, dy: number): number {
   return lens.side * halfAt(lens.reach, dy);
 }
 
-/** The lens for a screen of `width` × `height` and the stages it must keep clear: wide enough at its widest and over the cards' corners. */
-export function lensOf(width: number, height: number, stages: readonly Stage[]): Lens {
+/**
+ * The lens for a screen of `width` × `height` and the stages it must keep clear: wide enough at its widest and over the cards' corners. Its top point is held
+ * at `top` (the foot of the top bar, in screen points), so the bar and its phase rail lie in the dark with the rest of the stage; cards that stand taller than
+ * that keep the lens tall enough to hold them (`LENS.tipRoom`).
+ */
+export function lensOf(width: number, height: number, stages: readonly Stage[], top: number): Lens {
   const cy = height * SPOT.centerY;
-  const reach = height * LENS.reach;
   let left = Infinity;
   let right = -Infinity;
   for (const stage of stages) {
@@ -76,17 +81,18 @@ export function lensOf(width: number, height: number, stages: readonly Stage[]):
   // The widest need: each corner of the box (halved width and height about the middle), pushed in, with its room.
   const room = LENS.pad * cardH;
   const halfW = Number.isFinite(left) ? ((right - left) / 2) * LENS.push + room : 0;
-  const halfUp = (cardH * 0.5 + 0) * LENS.push + room;
+  const halfUp = cardH * 0.5 * LENS.push + room;
   const halfDown = (cardH * 0.5 + LENS.below * cardH) * LENS.push + room;
+  const reach = Math.min(height * LENS.reach, Math.max(cy - top, Math.max(halfUp, halfDown) * LENS.tipRoom));
   const need = Math.max(halfW / halfAt(reach, halfUp), halfW / halfAt(reach, halfDown), 0);
   // `side` is the x of a cubic's control points over 0.75: the belly's widest x is 0.75 of it.
   const widest = (width * LENS.minWidth) / 2;
   return { cx, cy, reach, side: Math.max(need, widest / 0.75) };
 }
 
-/** The lens for a plan's attacks: it keeps every attack's cards clear. */
-export function lensForPlan(width: number, height: number, clashes: readonly ClashPlan[]): Lens {
-  return lensOf(width, height, clashes.map((clash) => clash.stage));
+/** The lens for a plan's attacks: it keeps every attack's cards clear, and its top point is at `top`, the foot of the top bar. */
+export function lensForPlan(width: number, height: number, clashes: readonly ClashPlan[], top: number): Lens {
+  return lensOf(width, height, clashes.map((clash) => clash.stage), top);
 }
 
 /** The lens as an SVG path, from the top point down the right side and back up the left. */

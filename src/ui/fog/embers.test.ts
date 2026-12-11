@@ -69,4 +69,11 @@ describe("emberAt", () => {
     expect(at.u).toBeGreaterThanOrEqual(0);
     expect(at.u).toBeLessThan(1);
   });
+
+  it("starts none inside a clear stretch, and some on each side of it", () => {
+    const list = emberList({ ...embers, count: 40, from: { x: [0, 1], y: [0.55, 1] }, clear: [0.1, 0.9] });
+    expect(list.filter((e) => e.x > 0.1 && e.x < 0.9)).toEqual([]);
+    expect(list.some((e) => e.x <= 0.1)).toBe(true);
+    expect(list.some((e) => e.x >= 0.9)).toBe(true);
+  });
 });

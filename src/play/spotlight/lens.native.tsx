@@ -17,9 +17,9 @@ import type { ClashPlan } from "./plan.ts";
 import { BED, bedEmbers, LENS, lensForPlan, lensPath, usesLens } from "./lens.ts";
 
 /** The dark of the Mordor stage: a flat night, the night beyond the lens, and the lens's rim of fire, all at `dark` (0..1, the run's ramp). */
-export function LensDark({ width, height, dark, clashes, t, s }: { width: number; height: number; dark: SharedValue<number>; clashes: readonly ClashPlan[]; t: TableTokens; s: number }) {
+export function LensDark({ width, height, dark, clashes, t, s, barFoot }: { width: number; height: number; dark: SharedValue<number>; clashes: readonly ClashPlan[]; t: TableTokens; s: number; barFoot: number }) {
   const flat = useDerivedValue(() => SPOT_FOG.flat.mordor * dark.get());
-  const path = lensPath(lensForPlan(width, height, clashes));
+  const path = lensPath(lensForPlan(width, height, clashes, barFoot));
   const { halo, band, core } = LENS;
   return (
     <>
@@ -69,8 +69,8 @@ export function EmberBed({ at, width, height, frame, dark, drift, start, k, t }:
   );
 }
 
-/** The stage's dark for the theme: the lens on Mordor, the black fog on the others (`FogDark`). */
-export function StageDark({ width, height, dark, now, drift, theme, t, s, clashes }: { width: number; height: number; dark: SharedValue<number>; now: SharedValue<number>; drift: boolean; theme: ThemeName; t: TableTokens; s: number; clashes: readonly ClashPlan[] }) {
-  if (usesLens(theme)) return <LensDark width={width} height={height} dark={dark} clashes={clashes} t={t} s={s} />;
+/** The stage's dark for the theme: the lens on Mordor (its top at `barFoot`, the top bar's foot), the black fog on the others (`FogDark`). */
+export function StageDark({ width, height, dark, now, drift, theme, t, s, clashes, barFoot }: { width: number; height: number; dark: SharedValue<number>; now: SharedValue<number>; drift: boolean; theme: ThemeName; t: TableTokens; s: number; clashes: readonly ClashPlan[]; barFoot: number }) {
+  if (usesLens(theme)) return <LensDark width={width} height={height} dark={dark} clashes={clashes} t={t} s={s} barFoot={barFoot} />;
   return <FogDark width={width} height={height} dark={dark} now={now} drift={drift} theme={theme} t={t} />;
 }

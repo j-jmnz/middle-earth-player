@@ -13,6 +13,8 @@ export type Embers = {
   count: number;
   // Where an ember starts: x and y ranges.
   from: { x: readonly [number, number]; y: readonly [number, number] };
+  // A stretch of the x range kept clear (the column a page's words stand in): the embers start on either side of it, none inside.
+  clear?: readonly [number, number];
   rise: number;
   // Seconds an ember lives, the shortest and the longest.
   life: readonly [number, number];
@@ -59,6 +61,17 @@ function seeded(seed: number): () => number {
   };
 }
 
+/** The x of the ember at `at` (0 to 1) along the band: spread over the band, or over the two stretches either side of its `clear` one. */
+function xAt(embers: Embers, at: number): number {
+  const [from, to] = embers.from.x;
+  const clear = embers.clear;
+  if (!clear) return from + (to - from) * at;
+  const left = Math.max(0, clear[0] - from);
+  const right = Math.max(0, to - clear[1]);
+  const along = at * (left + right);
+  return along < left ? from + along : clear[1] + (along - left);
+}
+
 const between = (range: readonly [number, number], at: number): number => range[0] + (range[1] - range[0]) * at;
 
 /** The embers of a scene, in order: each spread over the band, with a life, a size and a point in its loop of its own. */
@@ -68,7 +81,7 @@ export function emberList(embers: Embers): Ember[] {
     const life = between(embers.life, next());
     // The first embers are spread over the band so none begins in the same place or moment as the next.
     return {
-      x: between(embers.from.x, (index + next()) / embers.count),
+      x: xAt(embers, (index + next()) / embers.count),
       y: between(embers.from.y, next()),
       rise: embers.rise,
       life,

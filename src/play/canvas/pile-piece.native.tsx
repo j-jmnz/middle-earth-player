@@ -133,7 +133,7 @@ export function Pile({
   if (slot.count === 0) {
     return (
       <Group>
-        <RoundedRect x={x} y={y} width={w} height={h} r={radius} color={t.hairline} style="stroke" strokeWidth={1 * s}>
+        <RoundedRect x={x} y={y} width={w} height={h} r={radius} color={t.accentLine} style="stroke" strokeWidth={1 * s}>
           <DashPathEffect intervals={[4 * s, 4 * s]} />
         </RoundedRect>
         {label ? <PileWord word={word} x={x} y={y + h / 2 + 4 * s} w={w} fonts={fonts} t={t} s={s} /> : null}

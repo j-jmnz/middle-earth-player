@@ -241,7 +241,8 @@ const mordorScene = (picture: PictureName | undefined, embers?: Embers, pinned?:
   ...(pinned ? { pinned } : {}),
 });
 
-const PLAIN_EMBERS: Embers = { count: 14, from: { x: [0.04, 0.96], y: [0.55, 1] }, rise: 0.45, life: [11, 18], size: [0.8, 1.8], sway: 10, alpha: 0.85, rgb: FIRE };
+// The menu pages' embers rise at the sides, clear of the column the words stand in (`clear`), so none passes behind a chip or a line of text.
+const PLAIN_EMBERS: Embers = { count: 14, from: { x: [0, 1], y: [0.55, 1] }, clear: [0.1, 0.9], rise: 0.45, life: [11, 18], size: [0.8, 1.8], sway: 10, alpha: 0.85, rgb: FIRE };
 
 export const mordorScenes: Record<SceneName, Scene> = {
   moon: mordorScene("plain", PLAIN_EMBERS),
