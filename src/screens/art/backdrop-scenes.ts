@@ -245,7 +245,8 @@ const mordorScene = (picture: PictureName | undefined, embers?: Embers, pinned?:
   ...(pinned ? { pinned } : {}),
 });
 
-// The menu pages' embers rise at the sides, clear of the column the words stand in (`clear`), so none passes behind a chip or a line of text.
+// The menu pages' embers rise over the whole width: the far and middle grains (small, dim, short crossings) cross the column the words stand in, the middle ones with less light there, and only the near
+// layer (large, blurred) keeps clear of it (`clear`, src/ui/fog/embers.ts), so no blur passes behind a chip or a line of text.
 const PLAIN_EMBERS: Embers = { count: 14, from: { x: [0, 1], y: [0.55, 1] }, clear: [0.05, 0.95], rise: 0.45, life: [11, 18], size: [1.1, 2.3], sway: 10, alpha: 0.85, rgb: FIRE, depth: DEPTH };
 
 export const mordorScenes: Record<SceneName, Scene> = {

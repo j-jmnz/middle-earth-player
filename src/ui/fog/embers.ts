@@ -60,7 +60,8 @@ export type Embers = {
   count: number;
   // Where an ember starts: x and y ranges.
   from: { x: readonly [number, number]; y: readonly [number, number] };
-  // A stretch of the x range kept clear (the column a page's words stand in): the embers start on either side of it, none inside, and no gust carries one into it.
+  // The stretch of the x range the page's words stand in. The near layer (large, blurred) keeps clear of it: its embers start on either side of it, none inside, and no
+  // gust carries one into it. The far and middle layers (small, short crossings) spread over the whole band, and a middle one that starts in the column has less light (`COLUMN_LIGHT`).
   clear?: readonly [number, number];
   rise: number;
   // Seconds an ember lives, the shortest and the longest.
@@ -116,10 +117,10 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** The x of the ember at `at` (0 to 1) along the band: spread over the band, or over the two stretches either side of its `clear` one. */
-function xAt(embers: Embers, at: number): number {
+/** The x of the ember at `at` (0 to 1) along the band: spread over the band, or, for a near one, over the two stretches either side of its `clear` one. */
+function xAt(embers: Embers, at: number, near: boolean): number {
   const [from, to] = embers.from.x;
-  const clear = embers.clear;
+  const clear = near ? embers.clear : undefined;
   if (!clear) return from + (to - from) * at;
   const left = Math.max(0, clear[0] - from);
   const right = Math.max(0, to - clear[1]);
@@ -128,6 +129,9 @@ function xAt(embers: Embers, at: number): number {
 }
 
 const between = (range: readonly [number, number], at: number): number => range[0] + (range[1] - range[0]) * at;
+
+// The share of its light a middle ember keeps when it starts in the column the words stand in, so a grain behind a line of text does not break its contrast.
+const COLUMN_LIGHT = 0.6;
 
 // The narrowest screen a clear stretch is kept clear on, in points: a gust is held to the side of it its ember started on.
 const NARROWEST = 320;
@@ -188,9 +192,10 @@ export function emberList(embers: Embers): Ember[] {
     const layer: Layer = depth && roll < depth.far ? "far" : depth && roll < depth.far + depth.near ? "near" : "mid";
     const by = LAYERS[layer];
     const life = between(embers.life, next()) * by.life;
-    const x = xAt(embers, (index + next()) / embers.count);
-    // A gust stays on its ember's own side of the clear stretch.
-    const clear = embers.clear;
+    const x = xAt(embers, (index + next()) / embers.count, layer === "near");
+    // A near ember's gust stays on its own side of the clear stretch.
+    const clear = layer === "near" ? embers.clear : undefined;
+    const inColumn = layer === "mid" && embers.clear !== undefined && x > embers.clear[0] && x < embers.clear[1];
     const hold: readonly [number, number] = !clear ? [-Infinity, Infinity] : x <= clear[0] ? [-Infinity, (clear[0] - x) * NARROWEST] : [(clear[1] - x) * NARROWEST, Infinity];
     const rise = embers.rise * by.rise;
     const path = climb(next, rise, embers.sway * 1.6 * by.gust, hold);
@@ -203,7 +208,7 @@ export function emberList(embers: Embers): Ember[] {
       life,
       offset: next() * life,
       size: between(embers.size, next()) * by.size,
-      alpha: embers.alpha * by.alpha * (0.55 + next() * 0.45),
+      alpha: embers.alpha * by.alpha * (0.55 + next() * 0.45) * (inColumn ? COLUMN_LIGHT : 1),
       rgb: embers.rgb[index % embers.rgb.length] ?? [255, 255, 255],
       layer,
       form: streak ? "streak" : cinder ? "cinder" : "dot",

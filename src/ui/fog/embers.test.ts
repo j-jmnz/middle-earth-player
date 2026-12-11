@@ -32,18 +32,28 @@ describe("emberList", () => {
     expect(Math.max(...xs)).toBeGreaterThan(0.8);
   });
 
-  it("starts none inside a clear stretch, and some on each side of it, and no gust carries one in", () => {
-    const list = emberList({ ...embers, count: 120, sway: 30, from: { x: [0, 1], y: [0.55, 1] }, clear: [0.1, 0.9], depth: { far: 0.3, near: 0.2 } });
-    expect(list.filter((e) => e.x > 0.1 && e.x < 0.9)).toEqual([]);
-    expect(list.some((e) => e.x <= 0.1)).toBe(true);
-    expect(list.some((e) => e.x >= 0.9)).toBe(true);
-    for (const ember of list) {
+  it("keeps the near layer out of a clear stretch, on both sides of it, and no gust carries one in; the far and middle layers spread over the whole band", () => {
+    const list = emberList({ ...embers, count: 240, sway: 30, from: { x: [0, 1], y: [0.55, 1] }, clear: [0.1, 0.9], depth: { far: 0.3, near: 0.2 } });
+    const near = list.filter((e) => e.layer === "near");
+    expect(near.length).toBeGreaterThan(20);
+    expect(near.filter((e) => e.x > 0.1 && e.x < 0.9)).toEqual([]);
+    expect(near.some((e) => e.x <= 0.1)).toBe(true);
+    expect(near.some((e) => e.x >= 0.9)).toBe(true);
+    for (const ember of near) {
       for (let at = 0; at < ember.path.length; at += 3) {
         const x = ember.x * 320 + (ember.path[at + 1] ?? 0);
         if (ember.x <= 0.1) expect(x).toBeLessThanOrEqual(0.1 * 320 + 1e-9);
         else expect(x).toBeGreaterThanOrEqual(0.9 * 320 - 1e-9);
       }
     }
+    for (const layer of ["far", "mid"] as const) expect(list.some((e) => e.layer === layer && e.x > 0.3 && e.x < 0.7), layer).toBe(true);
+  });
+
+  it("gives a middle ember that starts in the column less light than the same ember outside it", () => {
+    const open = emberList({ ...embers, count: 200, depth: { far: 0.3, near: 0.2 } });
+    const column = emberList({ ...embers, count: 200, depth: { far: 0.3, near: 0.2 }, clear: [0.1, 0.9] });
+    const dimmed = column.filter((e, at) => e.layer === "mid" && e.x > 0.1 && e.x < 0.9 && open[at]?.alpha !== undefined && e.alpha < (open[at]?.alpha ?? 0));
+    expect(dimmed.length).toBeGreaterThan(10);
   });
 });
 

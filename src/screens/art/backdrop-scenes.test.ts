@@ -14,7 +14,7 @@ describe("Mordor's scenes", () => {
     for (const name of NAMES) expect(mordorScenes[name].fog, name).toEqual([]);
   });
 
-  it("keep the menus' column clear to the page's margin and blur no near grain over the defeat and victory text", () => {
+  it("keep the near layer out of the menus' column to the page's margin and blur no near grain over the defeat and victory text", () => {
     for (const name of ["moon", "hero", "path", "calm"] as const) expect(mordorScenes[name].embers?.clear).toEqual([0.05, 0.95]);
     for (const name of ["ember", "victory"] as const) expect(mordorScenes[name].embers?.depth?.near).toBe(0);
   });
