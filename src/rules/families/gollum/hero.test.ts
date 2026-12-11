@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { eliminateEmpties } from "../../core/eliminate.ts";
 import { updateCard } from "../../core/state.ts";
-import { moveCard } from "../../core/zones.ts";
+import { moveCard, spawn } from "../../core/zones.ts";
+import { syncConstants } from "../../interpret/constants.ts";
+import { immuneToSource } from "../misc/guards.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { idOf, opened, resolveRecords, revealedTop, run, send, tableFromLayout, type LayoutTable } from "../../../../test/harness/scene-kit.ts";
 
@@ -49,6 +51,15 @@ describe("Stinker", () => {
 });
 
 describe("Gollum, the enemy side of Sméagol", () => {
+  it("is immune to the effects of cards without the Gollum trait (21073:constant:1, 21073:A:1)", () => {
+    const made = table({ staging: ["01096"] });
+    const id = idOf(made.state, SMEAGOL);
+    const state = syncConstants(flipped(made), made.ctx);
+    const stinker = spawn(state, STINKER, { zone: "encounterDiscard" });
+    expect(immuneToSource(stinker.state, id, idOf(state, "01096"), made.ctx)).toBe(true);
+    expect(immuneToSource(stinker.state, id, stinker.id, made.ctx)).toBe(false);
+  });
+
   it("flips back to Sméagol when defeated: exhausted, with no tokens, at his old place among his owner's heroes (21073:A:3)", () => {
     const made = table();
     const id = idOf(made.state, SMEAGOL);
@@ -81,5 +92,13 @@ describe("Gollum, the enemy side of Sméagol", () => {
     const id = idOf(made.state, SMEAGOL);
     const state = flipped(made);
     expect(state.cards[id]).toMatchObject({ code: GOLLUM, zone: "engaged", controller: 1, owner: 0 });
+  });
+
+  it("engages the new first player when the first player he was engaged with is eliminated (21073:A:2, rr.player-elimination)", () => {
+    const made = table({ seats: 2, firstPlayer: 1 });
+    const id = idOf(made.state, SMEAGOL);
+    const state = run(made, flipped(made), { verb: "EliminatePlayer" }, { seat: 1 });
+    expect(state.seats[1]?.eliminated).toBe(true);
+    expect(state.cards[id]).toMatchObject({ code: GOLLUM, zone: "engaged", controller: 0 });
   });
 });

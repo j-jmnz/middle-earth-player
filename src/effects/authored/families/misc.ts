@@ -162,10 +162,13 @@ export const RECORDS: readonly Effect[] = [
     {"verb":"RaiseThreat","amount":2,"who":"actor","when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"enemy","control":"any","engaged":"you","names":["Gollum"]}}}},
     {"verb":"RaiseThreat","amount":4,"who":"actor","when":{"kind":"canPick","pick":{"type":"enemy","control":"any","engaged":"you","names":["Gollum"]}}},
     {"verb":"ShuffleSelfIntoEncounterDeck"}]},
-  // 21073 Gollum, the enemy side of Sméagol. He is immune to non-Gollum card effects and always engages the first player: when he engages another player, and when the token passes, he moves to the first player. Forced: defeated, he flips back to Sméagol.
+  // 21073 Gollum, the enemy side of Sméagol. He is immune to non-Gollum card effects and always engages the first player: when he engages another player, when the token passes and when he comes to the staging area, he engages the first player. Forced: defeated, he flips back to Sméagol.
   {"id":"21073:constant:1","cardCode":"21073","lines":["21073:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"immuneToNonGollum","amount":1,"until":"whileSourceInPlay","target":"self"}]},
   {"id":"21073:triggered:1","cardCode":"21073","lines":["21073:A:2"],"timing":"triggered","trigger":"engaged","subject":"self","instructions":[{"verb":"FollowFirstPlayer"}]},
-  {"id":"21073:triggered:2","cardCode":"21073","lines":["21073:A:2"],"timing":"triggered","trigger":"firstPlayerTokenPassed","instructions":[{"verb":"FollowFirstPlayer"}]},
+  {"id":"21073:triggered:2","cardCode":"21073","lines":["21073:A:2"],"timing":"triggered","trigger":"firstPlayerTokenPassed","instructions":[{"verb":"FollowFirstPlayer"},{"verb":"EngageFirstPlayer"}]},
+  // In the staging area (his player eliminated, rr.player-elimination) he engages the first player at once.
+  {"id":"21073:triggered:3","cardCode":"21073","lines":["21073:A:2"],"timing":"triggered","trigger":"addedToStaging","subject":"self","instructions":[{"verb":"EngageFirstPlayer"}]},
+  {"id":"21073:triggered:4","cardCode":"21073","lines":["21073:A:2"],"timing":"triggered","trigger":"returnedToStaging","subject":"self","instructions":[{"verb":"EngageFirstPlayer"}]},
   {"id":"21073:forced:1","cardCode":"21073","lines":["21073:A:3"],"timing":"forced","trigger":"enemyDestroyed","subject":"self","instructions":[{"verb":"FlipEnemyToHero","code":"21072"}]},
 
   // The saga heroes. "The first player gains control": ControlledBy; "the players lose the game": LoseGame when the hero leaves play.
