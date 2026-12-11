@@ -2,13 +2,16 @@
 
 A third theme beside Ringwraith and Rivendell (user request, 2026-12-11). Black stone, and red in every tone; the Eye's fire is the accent. It has no fog: the screens, the table and the combat spotlight each get a ground of their own. Every screen and the table change with it, as they do between the two themes there are.
 
-The proposals are on a design canvas, private to the user (`Mordor theme proposals`): the palette, every control, three menu backdrops, three board grounds and the spotlight. The sections below are written for an orchestrator to run in order. Section 3 waits for the user's choice.
+The proposals and the chosen direction are on a design canvas, private to the user (`Mordor theme proposals`): the palette, every control, the screens on their pictures and the spotlight. The sections below are written for an orchestrator to run in order.
 
-## Open decisions
+## Direction
 
-- **Menu backdrop**: A, the Lidless Eye under the title; B, ash and embers; C, the Cracks of Doom. Agent recommendation: A.
-- **Board ground**: A, the plain of Gorgoroth; B, under the Eye; C, the river of fire. Agent recommendation: C, since it is the quietest ground under the cards and its seam marks the two sides.
-- **The Eye opens with threat** (board B, or A and C with a small Eye above the rail). Not in this plan unless the user asks.
+The user chose it on the canvas (user decision, 2026-12-11).
+
+- **Menus**: a picture of a plain of black rock under a red glow, with no Eye. The app draws embers over it and moves them.
+- **Table**: a picture of black rock with a small Eye at the top edge, half out of the frame, over the phase rail. The rail's words stay readable. The ground does not move.
+- **The Eye** is the book's: rimmed with fire, with a black slit for a pupil. It does not copy the films' design.
+- **The pictures** are generated (Higgsfield, 2K) and committed with the app, so it works with no network. The masters are in the user's Higgsfield gallery and on the canvas.
 
 ## Roles of the colours
 
@@ -51,18 +54,25 @@ Exit: no file outside the palette, the tokens and the scenes holds a Mordor colo
 
 ## 3. Backdrops with no fog
 
-`src/screens/art/backdrop-scenes.ts` gains the Mordor scenes, each with `fog: []`, and `Scene` gains the layers the chosen proposal needs. Both backdrops draw them: Skia on a phone (`backdrop.native.tsx`), CSS on the web (`backdrop.tsx`). The seven scene names stay; no screen picks a new one.
+`src/screens/art/backdrop-scenes.ts` gains the Mordor scenes, each with `fog: []`. `Scene` gains two layers: `picture` (a bundled picture that covers the screen) and `embers` (how many, where they start, how fast they rise). Both backdrops draw them: Skia on a phone (`backdrop.native.tsx`), CSS on the web (`backdrop.tsx`). The seven scene names stay; no screen picks a new one.
 
-- **A, the Eye**: one layer, `eye` (its centre, width, how far it is open, its glow and the cone of light under it). A scene places it: high and right for `moon`, low and left for `path`, almost shut for `calm`, shut for `victory`. The hero veil (`heroVeil.mordor`) is the Eye under the title.
-- **B, ash and embers**: a horizon glow and two particle fields.
-- **C, the Cracks of Doom**: fissures as path data, made once from a seed, drawn as a blurred red stroke under a thin pale one.
-- **Motion** runs under the gate the fog has (`src/screens/art/backdrop-drift.ts`): Reduce motion, the setting, an idle player and low power each hold it. The setting keeps its key (`fogDrift`), so no save changes; its title becomes "Moving background" and its line says what moves in each theme.
-- **Reading pages** keep the scrim (`READING_SCRIM`): check bone, muted, accent and danger at 4.5:1 over the brightest part of each scene, as the fog's crest is checked now.
-- **Cost**: a still scene draws once. Measure the frame time of the moving layers on the web build before and after, as `.claude/rules/code-standards.md` (Making a change) says.
+| Scene | Picture | Embers |
+| --- | --- | --- |
+| moon, hero, path, calm | The plain | A few, from the lower half |
+| ember | The ember: an angry glow high on the left | More |
+| victory | The victory: the fire dies and a pale light breaks behind the outcome word | Few |
+| table | The table (section 4) | None |
+
+- **Shapes**: each menu picture has a portrait and a landscape render; the screen takes the one nearer its shape and covers itself with it. Bundle them as WebP at the sizes the largest phone, tablet and desktop window need, and measure what they add to the app.
+- **Colour**: grade each picture so its darkest rock is `night` and nothing in it is a neutral grey.
+- **The hero veil** (`heroVeil.mordor`) is nothing: the scenario's picture falls to the ground as it does on Rivendell's `hero` scene.
+- **Embers** are drawn by the app, never in the picture, so the loop has no jump. They run under the gate the fog has (`src/screens/art/backdrop-drift.ts`): Reduce motion, the setting, an idle player and low power each hold them. The setting keeps its key (`fogDrift`), so no save changes; its title becomes "Moving background" and its line says what moves in each theme.
+- **Reading pages** keep the scrim (`READING_SCRIM`). Check bone, muted, accent and danger at 4.5:1 over the brightest part of each picture, with and without the scrim, as the fog's crest is checked now. Darken the picture where a pair fails; do not move the words.
+- **Cost**: a still picture draws once. Measure the frame time of the embers on the web build before and after, as `.claude/rules/code-standards.md` (Making a change) says.
 
 ## 4. The table's ground
 
-The `table` scene of section 3, with the chosen board ground: the enemy's side hot, the fellowship's side dark, and no zone boxes. The cards sit on it, so nothing bright lies under a card's text, and nothing under the cards moves sideways.
+The `table` scene: one landscape picture, covering the table from its top edge. The Eye is no wider than the phase rail's middle word and sits above it; a test holds the rail's words at 4.5:1 on what is under them. The glow stays in the top third, so the threat dial, the red rings and the cards read on dark rock. Nothing under the cards moves. A table wider or taller than the picture keeps the Eye at the top centre and lets the sides fall to `felt`.
 
 ## 5. The combat spotlight
 
@@ -71,7 +81,7 @@ The stage is always dark and draws with the Dark tokens on every theme. On Mordo
 ## 6. Docs and pictures
 
 - `docs/design-system.md`: Direction, Color, Backdrops, Settings; `docs/design-system-table.md`: Spotlight, Overview; `docs/design-system-feats.md`: The picture and its seat. Each states three themes.
-- `README.md` (Two themes becomes Three themes, with Mordor's pictures from `scripts/showcase/`), `ACCESSIBILITY.md` (Reduce motion holds the moving background).
+- `README.md` (Two themes becomes Three themes, with Mordor's pictures from `scripts/showcase/`, and a line that says the Mordor backdrops are generated pictures), `ACCESSIBILITY.md` (Reduce motion holds the moving background).
 - `PRIVACY.md` does not change: the theme is one more value of a setting that is stored now.
 
 ## Checks
