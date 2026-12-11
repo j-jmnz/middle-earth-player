@@ -256,6 +256,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 86, scenarios: "all", note: "Once a Response has canceled a shadow effect, a second cancel of it is no longer offered, and a card that cannot ready, like an attachment under Frozen Solid, is not readied by a card effect of any source." },
   { version: 87, scenarios: ["blood-in-the-isen"], note: "Open Rebellion damages only the first player's heroes that hold a resource, not the heroes of the other players." },
   { version: 88, scenarios: "all", note: "A player objective in a deck is set aside at the deal and put into play at the end of Setup, where each player may opt in to it; only a player that opted in uses its Actions and Responses." },
+  { version: 88, scenarios: "all", note: "A card that adds itself to the victory display as a cost can do so from the discard pile, and damage that an enemy would take can be increased before Toughness reduces it." },
 ];
 
 export const ENGINE_VERSION = 88;

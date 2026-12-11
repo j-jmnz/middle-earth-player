@@ -193,10 +193,8 @@ export const pickSchema = z.strictObject({
   // An attachment whose host has this trait and is in this state ("a Staff attachment on an Istari character", 308011:B:1); `highestPrintedX`: an enemy whose highest printed attribute (Threat, Attack, Defense or hit points) is the X the event was played for ("X is that enemy's highest printed attribute", 308010:A:2). Read by src/rules/families/fellsummer/pick.ts.
   hostWith: z.strictObject({ trait: z.string().min(1).optional(), state: z.enum(["ready", "exhausted"]).optional() }).optional(),
   highestPrintedX: z.literal(true).optional(),
-  // Fangs in the Dark (src/rules/families/fellsummer/pick.ts): `doomedWord`, the printed text box holds the word "doomed" and is not blank (309037:A:1); `betweenWalls`, an ally an arrangement of Ring Wall A put between the Walls (309047:A:2); `fearAttached`, an enemy that holds the flag of an Oathbreaker ally attached to it as a Fear attachment (a stat condition reads no CountsAs trait, 309041:A:2).
-  doomedWord: z.literal(true).optional(),
-  // An attachment that is not on a character: unattached, or attached to an enemy, a location, a quest or a threat dial ("if it is not attached to a character", 310075:A:1).
-  notOnCharacter: z.literal(true).optional(),
+  // Fangs in the Dark (src/rules/families/fellsummer/pick.ts): `doomedWord`, the printed text box holds the word "doomed" and is not blank (309037:A:1); `betweenWalls`, an ally an arrangement of Ring Wall A put between the Walls (309047:A:2); `fearAttached`, an enemy that holds the flag of an Oathbreaker ally attached to it as a Fear attachment (a stat condition reads no CountsAs trait, 309041:A:2); `notOnCharacter`, an attachment on no character: unattached or on an enemy, a location or a quest ("if it is not attached to a character", 310075:A:1).
+  doomedWord: z.literal(true).optional(), notOnCharacter: z.literal(true).optional(),
   betweenWalls: z.literal(true).optional(),
   fearAttached: z.literal(true).optional(),
   // A card that prints flavor text (`hasFlavor` of its catalog row; "If that card has flavor text", 307009:A:1). Read by src/rules/interpret/pick.ts.

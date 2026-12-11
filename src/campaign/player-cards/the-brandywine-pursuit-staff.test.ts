@@ -1,4 +1,4 @@
-// Rules: rr.action, rr.response, rr.attachment-cards, rr.staging-area, rr.damage, rr.progress, rr.cost (data/rules/entries.json).
+// Rules: rr.action, rr.response, rr.attachment-cards, rr.staging-area, rr.damage, rr.cost (data/rules/entries.json).
 // Púkel-man, Chieftain's Staff and Ghân-buri-Ghân of The Brandywine Pursuit (310074, 310082, 310083; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card (data/printed/player-cards.json). The table kit is test/player-cards/tbp-kit.ts.
 import { describe, expect } from "vitest";
 
@@ -69,7 +69,7 @@ describe("Chieftain's Staff (310083:A:3)", () => {
   });
 });
 
-describe("Ghân-buri-Ghân (310074:A:1)", () => {
+describe("Ghân-buri-Ghân (310074:A:1): a second use in the round is not offered", () => {
   // "Planning Action: Search the top 10 cards of the encounter deck for a location, reveal it, and shuffle the encounter deck. Then, search the top 10 cards of your deck for a lore attachment, play it for no cost, and shuffle your deck. (Limit once per round.)"
   lineSpec("310074:A:1", "Ghân-buri-Ghân: searches the encounter deck for a location, and the player deck for a lore attachment played for no cost", (effects) => {
     const tab = table(effects, { heroes: [{ code: GHAN, seat: 0 }], deck: [FOE, LOC3, FOE], playerDeck: [{ code: LORE_CARD, seat: 0 }, { code: LORE_ATT, seat: 0 }] });

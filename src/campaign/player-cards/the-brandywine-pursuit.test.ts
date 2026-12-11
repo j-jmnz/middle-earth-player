@@ -1,4 +1,4 @@
-// Rules: rr.action, rr.response, rr.threat, rr.sentinel, rr.ranged, rr.lasting-effects, rr.limits (data/rules/entries.json).
+// Rules: rr.action, rr.response, rr.threat-threat-dial, rr.sentinel, rr.ranged, rr.lasting-effects, rr.limits (data/rules/entries.json).
 // The Drúedain heroes and allies of The Brandywine Pursuit (310074 to 310080; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card (data/printed/player-cards.json). The table kit is test/player-cards/tbp-kit.ts.
 import { describe, expect } from "vitest";
 
@@ -65,7 +65,7 @@ describe("Mushroom Gatherer (310077:A:2)", () => {
   });
 });
 
-describe("Ose-bori-Ose (310075:A:1)", () => {
+describe("Ose-bori-Ose (310075:A:1): the considered threat ends at the end of the round", () => {
   // "Response: After you play a lore attachment, if it is not attached to a character, your threat is considered to be 20 until the end of the round.":
   // a Lore attachment played into the staging area (310081, a Trap) is attached to no character, so the threat is considered 20 (Secrecy and the dial: the reader `seatThreat`); one played on a hero is not.
   const ose = (effects: Parameters<typeof table>[0]) => table(effects, { heroes: [{ code: OSE, seat: 0 }, { code: WOSE, seat: 0 }], hand: [{ code: DARTS, seat: 0 }, { code: LORE_ATT, seat: 0 }], staging: [FOE] });

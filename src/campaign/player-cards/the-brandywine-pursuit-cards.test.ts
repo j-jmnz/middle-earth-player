@@ -1,4 +1,4 @@
-// Rules: rr.action, rr.response, rr.attachment-cards, rr.staging-area, rr.damage, rr.progress (data/rules/entries.json).
+// Rules: rr.action, rr.response, rr.attachment-cards, rr.staging-area, rr.damage (data/rules/entries.json).
 // The Drúedain allies and attachments of The Brandywine Pursuit (310078 to 310083; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card (data/printed/player-cards.json). The table kit is test/player-cards/tbp-kit.ts.
 import { describe, expect } from "vitest";
 

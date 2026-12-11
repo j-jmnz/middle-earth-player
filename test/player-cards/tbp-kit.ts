@@ -1,4 +1,4 @@
-// Rules: rr.action, rr.response, rr.attachment-cards, rr.threat (data/rules/entries.json).
+// Rules: rr.action, rr.response, rr.attachment-cards, rr.threat-threat-dial (data/rules/entries.json).
 // The table kit of the player-card tests of The Brandywine Pursuit (310074 to 310084; A Long-extended Party, fan-made: docs/brief.md, Fan-made content): the printed cards, the stand-ins and the table builder. Importing it registers the `beforeAll` that loads the printed cards, so a test file imports it once, at the top.
 import { beforeAll } from "vitest";
 

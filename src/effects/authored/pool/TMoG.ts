@@ -16,6 +16,10 @@ export const RECORDS: readonly Effect[] = [
   { id: "505003:action:1", cardCode: "505003", lines: ["505003:A:2"], timing: "action", cost: { kind: "addSelfToVictory" }, instructions: [{ verb: "LowerThreat", amount: 3, who: "actor" }] },
   // 505004 Sword-sheath (A:1 is the template's): after the attached hero attacks and destroys an enemy engaged with the player, the Sword-sheath (the cost) and a ready Weapon attachment on the hero (the first instruction, with a condition that it can be paid) exhaust to draw 1 card.
   { id: "505004:response:1", cardCode: "505004", lines: ["505004:A:2"], timing: "response", trigger: "attackDestroyedEngaged", subject: "host", eventSeat: "you", cost: { kind: "exhaustSelf" }, condition: { kind: "all", conditions: [HOST_HERO, { kind: "canPick", pick: WEAPON_ON_HOST }] }, instructions: [{ verb: "Pick", pick: WEAPON_ON_HOST }, { verb: "Exhaust", target: { kind: "picked" } }, { verb: "Draw", amount: 1 }] },
+  // 505062 The Gifts of Galadriel. A:2: the contract is flipped as it is set up (the Setup effects of a contract run before the first round). A:1 (the deck's half and half) is a deckbuilding rule and B:2 (the attachment played on an otherwise ineligible character) are not recorded.
+  { id: "505062:setup:1", cardCode: "505062", lines: ["505062:A:2"], timing: "setup", instructions: [{ verb: "FlipCard" }] },
+  // 505062 B:1: Galadriel is played from the hand of the player for no cost and with no resource match.
+  { id: "505062:action:1", cardCode: "505062", lines: ["505062:B:1"], timing: "action", instructions: [{ verb: "PlayFromHand", pick: { type: "ally", control: "you", names: ["Galadriel"] }, free: true, noMatch: true }] },
 ];
 
 export const REPLACES: readonly string[] = [];

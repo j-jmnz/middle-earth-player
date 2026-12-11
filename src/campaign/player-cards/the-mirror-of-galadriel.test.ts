@@ -4,12 +4,15 @@ import { describe, expect } from "vitest";
 
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { atDefense, attacking, destroyed, endRound, hosts as hostsFor, passAll, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
-import { begin, idsOf } from "../../../test/harness/scene.ts";
-import { ALLY, ARCHER, CARD, DWARF, GOLDEN_HAIR, GREEN_HILL, HOBBIT, LEADER, PHIAL, RIDER, SILVAN, SILVER_BELT, SWORD_SHEATH, WARRIOR, WEAK, WEAPON, table, trigger } from "../../../test/player-cards/tmog-kit.ts";
+import { accepted, begin, idsOf, send } from "../../../test/harness/scene.ts";
+import { ALLY, ARCHER, CARD, DWARF, GALADRIEL, GIFTS, GOLDEN_HAIR, GREEN_HILL, HOBBIT, LEADER, PHIAL, RIDER, SILVAN, SILVER_BELT, SWORD_SHEATH, WARRIOR, WEAK, WEAPON, base, table, trigger } from "../../../test/player-cards/tmog-kit.ts";
+import { definePrinted } from "../../rules/core/printed.ts";
+import { codes, fixtureDefinition } from "../../rules/core/test-fixture.ts";
 import { updateCard } from "../../rules/core/state.ts";
+import { startScenario } from "../../rules/engine/reduce.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 
-describe("Silver Belt (505001:A:1)", () => {
+describe("Silver Belt (505001:A:1): a second Belt on one hero is not offered", () => {
   // "Attach to a Silvan or Hobbit hero. Limit 1 per hero.": the Hobbit and the Silvan hero are hosts, the Warrior and the ally are not; a hero with a Silver Belt is no host for a second one.
   lineSpec("505001:A:1", "Silver Belt: attaches to a Silvan or Hobbit hero, 1 per hero", (effects) => {
     const tab = table(effects, { heroes: [{ code: HOBBIT, seat: 0 }, { code: SILVAN, seat: 0 }, { code: WARRIOR, seat: 0 }, { code: LEADER, seat: 0 }], allies: [{ code: ALLY, seat: 0 }], hand: [{ code: SILVER_BELT, seat: 0 }, { code: SILVER_BELT, seat: 0 }] });
@@ -21,7 +24,7 @@ describe("Silver Belt (505001:A:1)", () => {
   });
 });
 
-describe("Silver Belt (505001:A:2)", () => {
+describe("Silver Belt (505001:A:2): the bonus ends at the end of the round", () => {
   const belted = (effects: Parameters<typeof table>[0]) => table(effects, { heroes: [{ code: HOBBIT, seat: 0 }, { code: LEADER, seat: 0 }, { code: WARRIOR, seat: 1 }], allies: [{ code: ALLY, seat: 0 }, { code: ALLY, seat: 1 }], attached: [{ code: SILVER_BELT, host: HOBBIT }], seats: 2 });
   // "Response: After a character you control leaves play, exhaust Silver Belt to give attached hero +1 Attack and +1 Defense until the end of the round.": the player's ally is destroyed; the Belt exhausts, the Hobbit has +1 Attack and +1 Defense, and the bonus ends with the round.
   lineSpec("505001:A:2", "Silver Belt: after a character leaves play, exhaust to give attached hero +1 Attack and +1 Defense until the end of the round", (effects) => {
@@ -58,7 +61,7 @@ describe("Silver Belt (505001:A:2)", () => {
   });
 });
 
-describe("Phial of Galadriel (505002:A:2)", () => {
+describe("Phial of Galadriel (505002:A:2): the bonus ends at the end of the phase", () => {
   // The Black Rider attacks the seat it is engaged with, with Green Hill Country (Shadow: +1 Attack) as its shadow card; seat 0's Hobbit holds the Phial, seat 1 has a Warrior.
   const attacked = (effects: Parameters<typeof table>[0], engagedSeat: 0 | 1) => {
     const tab = table(effects, { seats: 2, heroes: [{ code: HOBBIT, seat: 0 }, { code: LEADER, seat: 0 }, { code: WARRIOR, seat: 1 }], attached: [{ code: PHIAL, host: HOBBIT }], engaged: [{ code: RIDER, seat: engagedSeat }], deck: [GREEN_HILL] });
@@ -93,7 +96,7 @@ describe("Phial of Galadriel (505002:A:2)", () => {
   });
 });
 
-describe("Golden Hair (505003:A:1)", () => {
+describe("Golden Hair (505003:A:1): a fourth copy is refused again once 3 lie in the victory display", () => {
   // "Attach to a Dwarf hero.": only the Dwarf hero is a host.
   lineSpec("505003:A:1", "Golden Hair: attaches to a Dwarf hero", (effects) => {
     const tab = table(effects, { heroes: [{ code: DWARF, seat: 0 }, { code: WARRIOR, seat: 0 }, { code: HOBBIT, seat: 0 }], hand: [{ code: GOLDEN_HAIR, seat: 0 }] });
@@ -145,5 +148,37 @@ describe("Sword-sheath (505004:A:2)", () => {
     expect(triggers(kill(other).state, other)).not.toContain("505004:response:1");
     const bare = sheathed(effects, { weapon: false });
     expect(triggers(kill(bare).state, bare)).not.toContain("505004:response:1");
+  });
+});
+
+describe("The Gifts of Galadriel (505062:B:1)", () => {
+  // "Action: Play ally Galadriel from your hand for no cost. You do not need a resource match.": the Hobbit (spirit) pays nothing for the leadership ally and no hero matches her sphere; another ally in the hand is not offered by the Action.
+  lineSpec("505062:B:1", "The Gifts of Galadriel: plays the ally Galadriel from the hand for no cost and with no resource match", (effects) => {
+    const tab = table(effects, { heroes: [{ code: HOBBIT, seat: 0 }], allies: [{ code: GIFTS, seat: 0 }], hand: [{ code: GALADRIEL, seat: 0 }, { code: ALLY, seat: 0 }] });
+    const gifts = idsOf(tab, GIFTS);
+    const flipped = { ...tab, state: updateCard(tab.state, gifts, { face: "B" as const }) };
+    const galadriel = idsOf(flipped, GALADRIEL);
+    const before = flipped.state.cards[idsOf(flipped, HOBBIT)]?.resources ?? 0;
+    expect(triggers(begin(flipped.state).state, flipped)).toContain("505062:action:1");
+    const run = trigger(begin(flipped.state), flipped, gifts, "505062:action:1");
+    const run2 = run.state.window?.kind === "choose" ? send(run, { type: "Choose", optionId: galadriel }, flipped.ctx) : run;
+    expect(run2.state.cards[galadriel]?.zone).toBe("play");
+    expect(run2.state.cards[idsOf(flipped, ALLY)]?.zone).toBe("hand");
+    expect(run2.state.cards[idsOf(flipped, HOBBIT)]?.resources ?? 0).toBe(before);
+  });
+});
+
+describe("The Gifts of Galadriel (505062:A:2)", () => {
+  // "Setup: Flip this card over.": a deck holding the contract starts with it in play, and the Setup effect (505062:setup:1) shows side B.
+  lineSpec("505062:A:2", "The Gifts of Galadriel: the Setup flips the contract to side B", (effects) => {
+    const filler = codes("f", 20);
+    const cards = new Map([...base.cards, ...filler.map((code) => [code, definePrinted({ code, name: code, type: "event", sphere: "neutral", cost: 0 })] as const)]);
+    const dealt = startScenario(
+      { seatCount: 1, seed: 3, threatModifier: 0, definition: fixtureDefinition(["stage"]), seats: [{ heroes: [HOBBIT], deck: [GIFTS, ...filler] }], encounterDeck: [], questDeck: ["stage"] },
+      { effects, cards },
+    );
+    const ctx = { effects, cards };
+    const started = accepted(dealt, { type: "Keep" }, ctx).state;
+    expect(Object.values(started.cards).find((card) => card.code === GIFTS)).toMatchObject({ zone: "play", face: "B" });
   });
 });

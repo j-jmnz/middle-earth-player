@@ -30,6 +30,7 @@ export const WARRIOR = "warrior";
 export const LEADER = "leader";
 export const ARCHER = "archer";
 export const ALLY = "ally";
+export const GALADRIEL = "galadriel";
 
 export let base: Awaited<ReturnType<typeof starterBase>>;
 
@@ -50,6 +51,7 @@ beforeAll(async () => {
   cards.set(WARRIOR, definePrinted({ code: WARRIOR, name: "Warrior", type: "hero", sphere: "tactics", threat: 7, willpower: 1, attack: 2, defense: 1, health: 3, traits: ["Warrior"] }));
   cards.set(ARCHER, definePrinted({ code: ARCHER, name: "Archer", type: "hero", sphere: "tactics", threat: 7, willpower: 1, attack: 2, defense: 1, health: 3, keywords: { ranged: true } }));
   cards.set(LEADER, definePrinted({ code: LEADER, name: "Leader", type: "hero", sphere: "leadership", threat: 7, willpower: 1, attack: 1, defense: 1, health: 3 }));
+  cards.set(GALADRIEL, definePrinted({ code: GALADRIEL, name: "Galadriel", type: "ally", sphere: "leadership", cost: 3, willpower: 2, attack: 1, defense: 1, health: 3, isUnique: true }));
   cards.set(ALLY, definePrinted({ code: ALLY, name: "Ally", type: "ally", sphere: "neutral", cost: 1, willpower: 0, attack: 1, defense: 1, health: 3 }));
   const stage = starter.definition.stages[0]?.code;
   const printed = stage ? cards.get(stage) : undefined;
