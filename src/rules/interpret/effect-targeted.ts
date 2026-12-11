@@ -122,8 +122,14 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
       return sourceId ? notMounts(state, restrictedAttachments(state, sourceId, ctx), ctx) : [];
     case "ShuffleOutOfPlayIntoEncounterDeck":
       return outOfPlayChoices(state, instruction.code);
-    case "ReadyHero":
     case "BarAttack":
+      // The enemy a card reference names (the card an `Each` picked), engaged with the seat and not immune to the effect: nobody is asked.
+      if (instruction.target) {
+        const named = refCard(state, instruction.target, frameScope(state, item.seat, sourceId));
+        return named && targetCandidates(state, { ...instruction, scope: "own" }, item.seat, ctx).includes(named) ? [named] : [];
+      }
+      return targetCandidates(state, instruction, item.seat, ctx);
+    case "ReadyHero":
     case "PlaceProgressOnLocation":
       return targetCandidates(state, instruction, item.seat, ctx);
     default:

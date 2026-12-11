@@ -12,7 +12,7 @@ import { hostOf } from "./amounts.ts";
 import { countsAsAttachment, hasTrait } from "./conditions.ts";
 import { hungOnEncounter } from "../families/objectives/pick.ts";
 import { attachmentsPickMatches } from "../families/attachments/pick.ts";
-import { costsPickMatches, highestCost } from "../families/costs/pick.ts";
+import { costsPickMatches, highestCost, higherThreatCostThanHost } from "../families/costs/pick.ts";
 import { shownSphere, spheresOf } from "../families/costs/pay.ts";
 import { attackPickMatches } from "../families/attack/pick.ts";
 import { miscPickMatches } from "../families/misc/pick.ts";
@@ -244,6 +244,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   if (spec.affectable && immuneToSource(state, id, at.sourceId, ctx)) return false;
   if (spec.trait && !hasTrait(state, id, spec.trait, ctx)) return false;
   if (spec.traits && !spec.traits.some((trait) => hasTrait(state, id, trait, ctx))) return false;
+  if (spec.printedTrait && !printed.traits.includes(spec.printedTrait)) return false;
   if (spec.notTraits && spec.notTraits.some((trait) => hasTrait(state, id, trait, ctx))) return false;
   if (spec.names && !spec.names.includes(printed.name)) return false;
   const spheres = spec.sphere || spec.spheres || spec.nonNeutral || spec.exceptSphere ? spheresOf(state, id, printed.sphere, ctx) : [];
@@ -275,6 +276,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   if (at.swaps && !swappable(state, id, ctx)) return false;
   // The costs family's filters: a pool's size, a Valour ability, a lower threat cost, a pool that paid (families/costs/pick.ts).
   if (!costsPickMatches(state, id, spec, at.picked, ctx, at.subject)) return false;
+  if (spec.higherThanHost && !higherThreatCostThanHost(state, id, at.sourceId, ctx)) return false;
   if (spec.on && !onHost(state, instance.host, spec.on, asking, ctx)) return false;
   if (spec.notHost && at.sourceId != null && hostOf(state, at.sourceId) === id) return false;
   if (spec.engagedThisRound && heldAmount(state, id, "engagedThisRound") <= 0) return false;

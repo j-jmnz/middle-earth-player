@@ -177,6 +177,10 @@ export const pickSchema = z.strictObject({
   // A hero whose threat cost is lower than that of the first card the effect picked ("each hero with lower threat cost than the
   // chosen hero").
   lowerThreatCost: z.boolean().optional(),
+  // A hero whose threat cost is higher than that of the hero the source card is attached to ("attach it to a hero with a higher threat cost than the attached hero", 307018:A:3). Read by src/rules/families/costs/pick.ts.
+  higherThanHost: z.literal(true).optional(),
+  // A card whose printed Traits hold this one: a Trait another card grants does not count ("a hero with the printed Minstrel trait", 307016:A:1; rr.printed). Read by src/rules/interpret/pick.ts.
+  printedTrait: z.string().min(1).optional(),
   // A card whose pool paid resources for the card the answered event is about, when it was played this round ("if you paid
   // all of its cost from a single hero's resource pool, that hero ...").
   paidFor: z.literal("subject").optional(),
