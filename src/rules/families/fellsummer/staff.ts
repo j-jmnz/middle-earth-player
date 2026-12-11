@@ -1,6 +1,7 @@
 // Rules: rr.action, rr.exhausted, rr.the-word-choose (data/rules/entries.json); ledger lines 308011:B:1, 308011:B:2.
 // The Staff attachments Rods of the Five reads: the card an attachment is on is readied or exhausted with it, and the Staff's own action runs without its cost, the actor choosing two different options of it.
 import type { Instruction } from "../../../catalog/boundary.ts";
+import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { exhaustCard, lastPicked, readyCard } from "../../interpret/player-verbs.ts";
 import { resolveAmount } from "../../interpret/amounts.ts";
 import { pushEffectFrame } from "../../interpret/effect-frames.ts";
@@ -38,5 +39,5 @@ export function resolveStaffOptions(state: ScenarioState, instruction: Extract<I
   if (!staff || !choice) return state;
   const count = resolveAmount(state, instruction.count, { actor: focus.seat, sourceId: focus.sourceId }, ctx);
   const chooses: Choose[] = Array.from({ length: Math.min(count, choice.options.length) }, () => ({ ...choice, different: true }));
-  return pushEffectFrame(state, { frame: "ResolveEffect", sourceId: staffId, actor: focus.seat, peril: false, effectId: `${staff.code}:staff-options`, instructions: chooses, cancel: null, blockCancel: null }, steps);
+  return pushEffectFrame(state, { frame: "ResolveEffect", sourceId: staffId, actor: focus.seat, peril: false, effectId: `${staff.code}:staff-options`, instructions: chooses, cancel: null, blockCancel: null, cause: currentCause(steps, UNATTRIBUTED) }, steps);
 }
