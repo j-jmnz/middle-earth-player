@@ -1,7 +1,7 @@
-// The Mordor stage on the layer's canvas (spotlight/lens.ts; docs/design-system-table.md, Spotlight): the dark beyond a clear lens, and the
-// bed of embers where the black fog bank lies on the other themes. It has the fog's draw's timing and its inputs: the run's
-// `dark` ramp, the attack's own fog clock (`frame.fogT`) and the Moving background setting (`drift`). Per frame it draws one clipped
-// rect, the bed's glow and `BED.count` small embers, all in the middle layer, so some are dots, some streaks and some cinders; each runs a few worklets (its place in its life, its light and its place, and a cinder's turn: src/ui/fog/embers.native.tsx).
+// The Mordor stage on the layer's canvas (spotlight/bed.ts; docs/design-system-table.md, Spotlight): an even night over the whole stage, and the
+// bed of embers where the black fog bank lies on the other themes. The night follows the fog's draw's ramp (the run's `dark`); the bed has its
+// timing and inputs: the attack's own fog clock (`frame.fogT`) and the Moving background setting (`drift`). Per frame the bed draws
+// its glow rect and `BED.count` small embers, all in the middle layer, so some are dots, some streaks and some cinders; each runs a few worklets (its place in its life, its light and its place, and a cinder's turn: src/ui/fog/embers.native.tsx).
 import { Group, Rect, vec } from "@shopify/react-native-skia";
 import { useDerivedValue, type SharedValue } from "react-native-reanimated";
 
@@ -12,23 +12,12 @@ import { EllipseGradient } from "../../ui/fog/fog.native.tsx";
 import { hexBytes, withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import type { Frame } from "./beats.ts";
 import { SPOT_FOG, type Feet } from "./fog.ts";
-import type { ClashPlan } from "./plan.ts";
-import { BED, bedEmbers, LENS, lensForPlan, lensPath, usesLens } from "./lens.ts";
+import { BED, bedEmbers, usesEmbers } from "./bed.ts";
 
-/** The dark of the Mordor stage: a flat night and the night beyond the lens, both at `dark` (0..1, the run's ramp). */
-export function LensDark({ width, height, dark, clashes, t, barFoot }: { width: number; height: number; dark: SharedValue<number>; clashes: readonly ClashPlan[]; t: TableTokens; barFoot: number }) {
+/** The dark of the Mordor stage: an even night over the whole stage, the same at every point, at `SPOT_FOG.flat.mordor` of `dark` (0..1, the run's ramp). */
+export function EvenDark({ width, height, dark, t }: { width: number; height: number; dark: SharedValue<number>; t: TableTokens }) {
   const flat = useDerivedValue(() => SPOT_FOG.flat.mordor * dark.get());
-  const path = lensPath(lensForPlan(width, height, clashes, barFoot));
-  return (
-    <>
-      <Rect x={0} y={0} width={width} height={height} color={t.night} opacity={flat} />
-      <Group opacity={dark}>
-        <Group clip={path} invertClip>
-          <Rect x={0} y={0} width={width} height={height} color={t.night} opacity={LENS.dark} />
-        </Group>
-      </Group>
-    </>
-  );
+  return <Rect x={0} y={0} width={width} height={height} color={t.night} opacity={flat} />;
 }
 
 /**
@@ -60,8 +49,8 @@ export function EmberBed({ at, width, height, frame, dark, drift, start, k, t }:
   );
 }
 
-/** The stage's dark for the theme: the lens on Mordor (its top at `barFoot`, the top bar's foot), the black fog on the others (`FogDark`). */
-export function StageDark({ width, height, dark, now, drift, theme, t, clashes, barFoot }: { width: number; height: number; dark: SharedValue<number>; now: SharedValue<number>; drift: boolean; theme: ThemeName; t: TableTokens; clashes: readonly ClashPlan[]; barFoot: number }) {
-  if (usesLens(theme)) return <LensDark width={width} height={height} dark={dark} clashes={clashes} t={t} barFoot={barFoot} />;
+/** The stage's dark for the theme: the even night on Mordor, the black fog on the others (`FogDark`). */
+export function StageDark({ width, height, dark, now, drift, theme, t }: { width: number; height: number; dark: SharedValue<number>; now: SharedValue<number>; drift: boolean; theme: ThemeName; t: TableTokens }) {
+  if (usesEmbers(theme)) return <EvenDark width={width} height={height} dark={dark} t={t} />;
   return <FogDark width={width} height={height} dark={dark} now={now} drift={drift} theme={theme} t={t} />;
 }

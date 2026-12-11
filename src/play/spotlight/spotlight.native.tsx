@@ -15,13 +15,12 @@ import { scheduleOnRN } from "react-native-worklets";
 import type { BackImages, Fonts } from "../canvas/pieces.native.tsx";
 import type { IconName } from "../../ui/icon-map.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
-import { barTopOf, TOP_BAR } from "../chrome/top-bar-layout.ts";
 import { rgbOf, type Emitters } from "./atlas.ts";
 import { burstGap, darkAt, frameAt, landTimes, punchAt, spotlightRun, windowOf, type Frame } from "./beats.ts";
 import { BurnLayer } from "./burn.native.tsx";
 import { FeetFog } from "./fog.native.tsx";
-import { EmberBed, StageDark } from "./lens.native.tsx";
-import { usesLens } from "./lens.ts";
+import { EmberBed, StageDark } from "./bed.native.tsx";
+import { usesEmbers } from "./bed.ts";
 import { Flash, Glint, Pool, RimGlow, Ring } from "./fx.native.tsx";
 import { GaugeView } from "./gauge.native.tsx";
 import { AttackValue, Chip, FocusVeil, Matchup, Note, Result } from "./hud.native.tsx";
@@ -157,7 +156,7 @@ function ClashView({ plan, index, total, now, dark, punch, ...common }: Common &
             </FlyingCard>
           );
         })}
-        {usesLens(common.theme) ? (
+        {usesEmbers(common.theme) ? (
           <EmberBed at={feet} width={area.width} height={area.height} frame={frame} dark={dark} drift={common.drift} start={run.start} k={k} t={t} />
         ) : (
           <FeetFog at={feet} width={area.width} height={area.height} frame={frame} dark={dark} drift={common.drift} start={run.start} k={k} />
@@ -188,10 +187,8 @@ function ClashView({ plan, index, total, now, dark, punch, ...common }: Common &
  */
 export function Spotlight({ plan, progress, ...common }: Common & { plan: SpotlightPlan; progress: SharedValue<number> }) {
   const { k, t } = common;
-  const { width, height, safe } = plan.area;
+  const { width, height } = plan.area;
   const { clashes } = plan;
-  // The foot of the top bar: the Mordor lens's top point lies there (lens.ts).
-  const barFoot = barTopOf(safe.top, common.s) + TOP_BAR * common.s;
   // Not `Math.max(1, …)`: the React Compiler fails to generate a call on a global's method here.
   const run = spotlightRun(clashes.length, k);
   const total = run > 1 ? run : 1;
@@ -212,7 +209,7 @@ export function Spotlight({ plan, progress, ...common }: Common & { plan: Spotli
   const first = clashes[0]?.stage;
   return (
     <Group>
-      <StageDark width={width} height={height} dark={dark} now={now} drift={common.drift} theme={common.theme} t={t} clashes={clashes} barFoot={barFoot} />
+      <StageDark width={width} height={height} dark={dark} now={now} drift={common.drift} theme={common.theme} t={t} />
       {first ? <Pool cx={width / 2} cy={first.target.y + first.target.h / 2} cardH={first.cardH} dark={dark} t={t} /> : null}
       {clashes.map((clash, index) => (
         <ClashView key={`${plan.seq}:${index}`} plan={clash} index={index} total={clashes.length} now={now} dark={dark} punch={punch} area={plan.area} {...common} />

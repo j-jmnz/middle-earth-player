@@ -19,7 +19,7 @@ import { burnEffect } from "./burn.native.tsx";
 import type { SpotlightLayerProps } from "./handoff.ts";
 import { useSpriteTexture } from "./particles.native.tsx";
 import { EDGE_FOG } from "./fog.ts";
-import { usesLens } from "./lens.ts";
+import { usesEmbers } from "./bed.ts";
 import { useSharedImage } from "../canvas/table-assets.native.ts";
 import { useSpotFonts, useTableFonts } from "../canvas/table-fonts.native.ts";
 import { usePlainTitles } from "../../ui/display-prefs.ts";
@@ -55,7 +55,7 @@ export const SpotlightLayer = memo(function SpotlightLayer({ handoff, picture, p
   const drift = useStore(tableSettings, (state) => state.settings.fogDrift);
   const canPlay = useSpotlightScale() > 0;
   useEffect(() => {
-    if (canPlay && !usesLens(theme)) warmFog(EDGE_FOG);
+    if (canPlay && !usesEmbers(theme)) warmFog(EDGE_FOG);
   }, [canPlay, theme]);
   if (!playing || !plan || !progress) return null;
   return (
