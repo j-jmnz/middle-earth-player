@@ -557,12 +557,16 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: pnpm --silent desktop stage --out "$RUNNER_TEMP/out" --github-output $([ "$DRY_RUN" = "true" ] && echo --suffix -dry-run)
       # The packed app, not the checkout's: it must start, be cross-origin isolated, load a picture and a booklet page from its own bundle and
-      # make no request off app://, and report the tag's version.
-      - name: Launch the packed app
+      # make no request off app://, and report the tag's version. A failed smoke never holds a release (user instruction, 2026-12-11): it warns, and the installers go out.
+      - id: smoke
+        name: Launch the packed app
         timeout-minutes: 15
+        continue-on-error: true
         env:
           APP: ${{ steps.stage.outputs.app }}
         run: pnpm desktop smoke --app "$APP" --require-bundle --expect-version "$APP_VERSION"
+      - if: ${{ steps.smoke.outcome == 'failure' }}
+        run: echo "::warning::The desktop smoke failed on ${{ matrix.os }}; the release goes on. Its step above says which check failed."
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-${{ matrix.os }}
@@ -626,11 +630,16 @@ jobs:
           pnpm --silent assets canvaskit pdfjs
           pnpm --silent webapp build --skip-assets --stand-in-audio
           du -sh webapp/build/web
-      # Chromium and WebKit run side by side, each in a process of its own with its own port and browser profile; their output is printed in a block each, and the step fails when either fails.
+      # Chromium and WebKit run side by side, each in a process of its own with its own port and browser profile; their output is printed in a block each, and a browser that fails runs once more.
       # The saved game the checks need is restored from a backup file by the app's own Restore; the export itself is loaded from Cloudflare below, and after the public deploy.
-      - name: Check the web app in Chromium and WebKit
+      # A failed smoke never holds a release (user instruction, 2026-12-11): it warns, and the export is still deployed.
+      - id: smoke
+        name: Check the web app in Chromium and WebKit
         timeout-minutes: 20
+        continue-on-error: true
         run: pnpm webapp smoke --browser all
+      - if: ${{ steps.smoke.outcome == 'failure' }}
+        run: echo "::warning::The web app smoke failed; the release goes on. Its step above says which check failed."
       # The deploy job downloads this, so the site that goes out is the build that was checked. Three days, so a rerun of a failed deploy finds it.
       # include-hidden-files: the export has `.assetsignore` and `_expo/.routes.json`.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -658,6 +667,7 @@ jobs:
       - name: Check the test site in Chromium and WebKit
         if: ${{ steps.test-site.outcome == 'success' }}
         timeout-minutes: 20
+        continue-on-error: true
         env:
           SITE: ${{ steps.test-site.outputs.url }}
         run: pnpm webapp smoke --url "$SITE" --browser all
@@ -718,9 +728,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm webapp deploy --target production
       - if: ${{ steps.gate.outputs.deploy == 'true' }}
+        id: public-smoke
         name: Check the public site in Chromium and WebKit
         timeout-minutes: 20
+        continue-on-error: true
         run: pnpm webapp smoke --url https://ringsplayer.app --browser all
+      - if: ${{ steps.public-smoke.outcome == 'failure' }}
+        run: echo "::warning::The public site's smoke failed; the release goes on. Its step above says which check failed."
 
   # The account server's own Cloudflare token and account id must exist when the app's switch is on: a release then fails here, early, and says why (docs/releasing.md, Account server). No
   # checkout and no install, so nothing but this step sees the token.
@@ -828,7 +842,7 @@ jobs:
 
   publish:
     # Nothing is released until every client is green (docs/agents/release-standards.md, Tags and releases): the checks, the phone builds, every desktop leg
-    # (and the web export under them) and the web app's build and smoke must all have succeeded. A failed or cancelled leg holds the release; a rerun of the
+    # (and the web export under them) and the web app's build must all have succeeded. A failed smoke only warns, so it holds nothing. A failed or cancelled leg holds the release; a rerun of the
     # failed jobs releases it. The account server's deploy must not have failed, and while the app's switch is on it must have succeeded (skipped is fine only while the switch is off).
     # The public site's deploy comes before the release too (user instruction, 2026-12-10): it must not have failed or been cancelled; skipped is fine (no Cloudflare secrets).
     needs: [plan, checks, assets, android, ios, web, desktop, webapp, accounts, webapp-deploy]
