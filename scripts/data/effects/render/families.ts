@@ -9,7 +9,7 @@ import { BREE_SAMPLES, BREE_TEMPLATES } from "./bree.ts";
 import { CAVES_CONDITION_SAMPLES, CAVES_CONDITION_TEMPLATES, CAVES_SAMPLES, CAVES_TEMPLATES } from "./caves.ts";
 import { EORL_SAMPLES, EORL_TEMPLATES } from "./eorl.ts";
 import { FAMILY_CONDITION_TEMPLATES, FAMILY_CONDITION_TEMPLATE_SAMPLES } from "./families/family-conditions.ts";
-import { GOLLUM_SAMPLES, GOLLUM_TEMPLATES } from "./families/gollum.ts";
+import { GOLLUM_SAMPLES, GOLLUM_TEMPLATES } from "./gollum.ts";
 import { GRAPPLE_SAMPLES, GRAPPLE_TEMPLATES } from "./families/grapple.ts";
 import { ISEN_CONDITIONS, ISEN_CONDITION_SAMPLES, ISEN_SAMPLES, ISEN_TEMPLATES } from "./isen.ts";
 import { MORDOR_CONDITIONS, MORDOR_CONDITION_SAMPLES, MORDOR_SAMPLES, MORDOR_TEMPLATES } from "./families/mordor.ts";

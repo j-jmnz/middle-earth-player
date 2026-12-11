@@ -1,6 +1,6 @@
 // The gollum family's pieces (src/catalog/families/gollum.ts): templates for the verbs of the one Gollum / Sméagol card of The Passage of the Marshes and the hero / enemy card Sméagol / Gollum of
 // A Shadow in the East, and the samples read-fields.test.ts checks them with.
-import { str, type Obj } from "../kit.ts";
+import { str, type Obj } from "./kit.ts";
 
 type Made = { text: string; read: readonly string[] };
 
