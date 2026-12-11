@@ -1,4 +1,5 @@
-// The feats' baked pictures (pack-feats.ts): every feat and every printed list's seal has a bone-edged file, the edge keeps the picture whole on a padded canvas, and the map of files is the one the script writes.
+// The feats' baked pictures (pack-feats.ts): every feat and every printed list's seal has a bone-edged file and a grey file, the edge keeps the picture whole on a padded canvas, the grey file is grey, and the map of
+// files is the one the script writes.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -6,7 +7,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { FEATS } from "../../src/campaign/feats/catalogue.ts";
-import { EDGE_DIR, edgePad, edgePicture, FEATS_DIR, FILES_MODULE, filesModule, pictureIds } from "./pack-feats.ts";
+import { EDGE_DIR, edgePad, edgePicture, FEATS_DIR, FILES_MODULE, filesModule, GREY_DIR, GREY_WIDTH, greyPicture, pictureIds } from "./pack-feats.ts";
 
 describe("the bone-edged feat pictures", () => {
   it("has a picture for every feat and a bone-edged file for every feat and seal, on the padded canvas", async () => {
@@ -44,6 +45,22 @@ describe("the bone-edged feat pictures", () => {
   it("writes the same edge file again from the picture", async () => {
     const earned = path.join(FEATS_DIR, "orc-slayer.png");
     expect((await edgePicture(earned)).equals(readFileSync(path.join(EDGE_DIR, "orc-slayer.png")))).toBe(true);
+  });
+
+  it("has a grey file for every feat and seal: narrower, with every opaque pixel grey", async () => {
+    for (const id of pictureIds()) {
+      const { data, info } = await sharp(path.join(GREY_DIR, `${id}.png`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      expect([info.width, info.channels], id).toEqual([GREY_WIDTH, 4]);
+      for (let at = 0; at < data.length; at += 4 * 97) {
+        if ((data[at + 3] ?? 0) < 8) continue;
+        expect([data[at + 1], data[at + 2]], id).toEqual([data[at], data[at]]);
+      }
+    }
+  });
+
+  it("writes the same grey file again from the picture", async () => {
+    const earned = path.join(FEATS_DIR, "orc-slayer.png");
+    expect((await greyPicture(earned)).equals(readFileSync(path.join(GREY_DIR, "orc-slayer.png")))).toBe(true);
   });
 
   it("keeps the map of files in step with the folder", () => {
