@@ -1,8 +1,8 @@
 // Pieces of the card (leaf of src/campaign/feats/share): a block of ops with a height, its y measured from its own top. Stacked and then
 // shifted into place, so the rules of spacing are written once for both looks.
-import { balancedBlock, block, ellipsize, fitName } from "./fit.ts";
+import { balancedBlock, block, ellipsize, fitName, markedBlock } from "./fit.ts";
 import { ASCENT, type LookSpec } from "./looks.ts";
-import { SHARE_WORDS, eyebrowOf, gameLine, seatLines, type ShareFields } from "./fields.ts";
+import { SHARE_WORDS, eyebrowOf, gameLine, markParts, seatLines, type ShareFields, type ShareName } from "./fields.ts";
 import type { Align, FontRole, Measure, Op, ShadowOp, SizeName } from "./ops.ts";
 
 export type Piece = { height: number; ops: Op[] };
@@ -56,11 +56,12 @@ export function widthOf(measure: Measure, s: { role: FontRole; spacing: number }
 }
 
 /** The eyebrow, the name and the condition of a card, each fitted: the eyebrow wrapped to near-equal lines and cut at two, the name shrunk, wrapped and cut (at the lines the size allows), the condition cut to four (none when null). */
-export function textHeader(eyebrowText: string, nameText: string, conditionText: string | null, spec: LookSpec, x: number, maxWidth: number, align: Align, size: SizeName, measure: Measure): Piece {
+export function textHeader(eyebrowText: string, nameText: string | ShareName, conditionText: string | null, spec: LookSpec, x: number, maxWidth: number, align: Align, size: SizeName, measure: Measure, extraNameLines: number = 0): Piece {
   const e = spec.eyebrow;
   const eyebrow = textPiece(balancedBlock(eyebrowText, maxWidth, e.maxLines, widthOf(measure, e, e.size)), e, spec.colors.eyebrow, x, maxWidth, align);
   const n = spec.name;
-  const fit = fitName(nameText, maxWidth, { ...n, maxLines: n.maxLines[size] }, (px) => widthOf(measure, n, px));
+  const [nameOnly, mark] = typeof nameText === "string" ? [nameText, ""] : markParts(nameText);
+  const fit = fitName(nameOnly, maxWidth, { ...n, maxLines: n.maxLines[size] + extraNameLines }, (px) => widthOf(measure, n, px), mark);
   const name = textPiece(fit.lines, { ...n, size: fit.size, lineHeight: Math.round((n.lineHeight * fit.size) / n.size) }, spec.colors.name, x, maxWidth, align);
   if (conditionText === null) return stack([eyebrow, name], spec.gaps.eyebrowToName);
   const c = spec.condition;
@@ -92,10 +93,18 @@ export function shadowOf(x: number, y: number, badge: number, spec: LookSpec): S
 }
 
 /** Blocks of text without labels, full width, one under another: each group's texts are wrapped to the look's lines for a value and set together. */
-export function plainBlocks(groups: string[][], spec: LookSpec, inner: number, measure: Measure): Piece {
+export function plainBlocks(groups: string[][], spec: LookSpec, inner: number, measure: Measure, scenario?: ShareName): Piece {
   const d = spec.details;
   const w = widthOf(measure, d.value, d.value.size);
-  const lines = (t: string) => block(t, inner, d.maxLinesPerValue, w);
+  // A text that starts with a fan-made scenario's name and mark is cut inside the name, before the mark (a game line "<scenario> (fan-made) · Two-handed ...").
+  const [scenarioName, scenarioMark] = scenario ? markParts(scenario) : ["", ""];
+  const lines = (t: string): string[] => {
+    const cut = block(t, inner, d.maxLinesPerValue, w);
+    if (scenarioMark === "" || !t.startsWith(scenarioName + scenarioMark) || cut.join(" ").includes(scenarioMark)) return cut;
+    const rest = t.slice(scenarioName.length + scenarioMark.length);
+    const head = markedBlock(scenarioName, scenarioMark, inner, d.maxLinesPerValue, w);
+    return [...head, ...block(rest.replace(/^\s*·\s*/, ""), inner, Math.max(1, d.maxLinesPerValue - head.length), w)].slice(0, d.maxLinesPerValue);
+  };
   const piece = (texts: string[]) => textPiece(texts.flatMap(lines), d.value, spec.colors.value, spec.margin, inner, "left");
   return stack(groups.map(piece), d.rowGap);
 }
@@ -104,7 +113,7 @@ export function plainBlocks(groups: string[][], spec: LookSpec, inner: number, m
 export function plainDetails(f: ShareFields, spec: LookSpec, inner: number, measure: Measure): Piece {
   const g = f.game;
   if (!g) return { height: 0, ops: [] };
-  return plainBlocks([[gameLine(g)], seatLines(g)], spec, inner, measure);
+  return plainBlocks([[gameLine(g)], seatLines(g)], spec, inner, measure, g.scenario);
 }
 
 /** One row: the label in the left column on the baseline of the value's first line, the value lines in the right column. */

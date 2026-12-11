@@ -20,18 +20,19 @@ export function layoutFamily(f: FamilyFields, look: Look, size: SizeName, measur
   const meter = meterPiece(count.earned, count.total, spec, spec.margin, inner);
   const rule: Piece = look === "light" ? { height: spec.details.ruleWidth, ops: [{ op: "line", x1: spec.margin, y1: 0, x2: W - spec.margin, y2: 0, width: spec.details.ruleWidth, color: spec.colors.line }] } : { height: 0, ops: [] };
   const sample = f.feats[0]?.badge ?? "";
-  const legend = legendPiece(sample, spec, spec.margin, inner, at, measure);
+  const earned = f.feats.some((feat) => feat.earned);
+  const legend = legendPiece(sample, { earned, notEarned: f.feats.some((feat) => !feat.earned) }, spec, spec.margin, inner, at, measure);
   const foot = footerPiece(dateLine(cardDay(f)), spec, inner, measure);
   const top = spec.inset[size].top;
   const regionBottom = H - spec.inset[size].bottom - foot.height - spec.footer.gap;
   const before = stack([head, stack([countText, meter], fam.countGap), rule], fam.meter.gap);
   const room = regionBottom - top - before.height - legend.height - 2 * fam.gridGap;
-  const grid = familyGrid(f.feats.length, spec, inner, room);
+  const grid = familyGrid(f.feats.length, spec, size, inner, room);
   const badges = grid.badge >= fam.badgeMin ? familyBadges(f.feats, spec, spec.margin, inner, grid, at) : { height: 0, ops: [] };
   const text = stack([before, badges, legend], fam.gridGap);
   const free = Math.max(0, regionBottom - top - text.height);
   const ops: Op[] = [{ op: "ground", look, size, x: 0, y: 0, width: W, height: H }];
-  ops.push(...place(text, top + free * spec.freeAbove.noGame));
+  ops.push(...place(text, top + free * (size === "story" ? spec.freeAbove.story : spec.freeAbove.noGame)));
   ops.push(...place(foot, H - spec.inset[size].bottom - foot.height));
   return ops;
 }

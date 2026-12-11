@@ -66,7 +66,7 @@ export type LookSpec = {
   footer: TextStyle & { gap: number; dateShare: number; columnGap: number };
   gaps: { badgeToText: number; eyebrowToName: number; nameToCondition: number; conditionToDetails: number };
   /** The share of the free height that goes above the stack (Light) or above the badge (Dark), with a game and without one. */
-  freeAbove: { game: number; noGame: number };
+  freeAbove: { game: number; noGame: number; /** A game card and a family card on the story size: the block sits in the middle of the free height. */ story: number };
   /** The game card's feats earned (a grid of small badges with their names, cut to the room there is, then "and N more") and Dark's large numeral over it. */
   strip: {
     columns: number;
@@ -76,7 +76,8 @@ export type LookSpec = {
     rowGap: number;
     nameGap: number;
     name: TextStyle;
-    nameLines: number;
+    /** The lines a feat's name may take under its badge, per size (a story has room for one more). */
+    nameLines: Record<SizeName, number>;
     more: TextStyle;
     heading: TextStyle;
     headingGap: number;
@@ -84,7 +85,7 @@ export type LookSpec = {
     numeral: { number: TextStyle; label: TextStyle; gap: number; compact: TextStyle } | null;
   };
   /** The family card: the largest badge in its grid, the grid's gaps, the count with its meter and the legend of Earned and Not earned. */
-  family: { badgeMax: number; badgeMin: number; gap: number; count: TextStyle; countGap: number; meter: { height: number; gap: number }; legend: { badge: number; gap: number; itemGap: number; text: TextStyle }; gridGap: number };
+  family: { badgeMax: Record<SizeName, number>; /** A family of at most `upTo` feats draws them larger, up to `max`. */ few: { upTo: number; max: Record<SizeName, number> }; /** The opacity of a badge not earned: Dark lifts it so it reads on the felt. */ dimAlpha: number; badgeMin: number; gap: number; count: TextStyle; countGap: number; meter: { height: number; gap: number }; legend: { badge: number; gap: number; itemGap: number; text: TextStyle }; gridGap: number };
 };
 
 /** How much of a dimmed badge shows (a feat not earned on a family card): the app and the bot draw it at this opacity. */
@@ -118,7 +119,7 @@ export const LIGHT: LookSpec = {
   },
   footer: { role: "body", size: 30, spacing: 0, lineHeight: 40, gap: 48, dateShare: 0.4, columnGap: 24 },
   gaps: { badgeToText: 48, eyebrowToName: 20, nameToCondition: 24, conditionToDetails: 40 },
-  freeAbove: { game: 0.35, noGame: 0.5 },
+  freeAbove: { game: 0.35, noGame: 0.5, story: 0.5 },
   strip: {
     columns: 4,
     badge: { post: 168, story: 200 },
@@ -126,14 +127,16 @@ export const LIGHT: LookSpec = {
     rowGap: 30,
     nameGap: 12,
     name: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 34 },
-    nameLines: 2,
+    nameLines: { post: 2, story: 3 },
     more: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 36 },
     heading: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 46 },
     headingGap: 14,
     numeral: null,
   },
   family: {
-    badgeMax: 300,
+    badgeMax: { post: 300, story: 340 },
+    few: { upTo: 4, max: { post: 420, story: 520 } },
+    dimAlpha: 0.32,
     badgeMin: 96,
     gap: 22,
     gridGap: 26,
@@ -167,7 +170,7 @@ export const DARK: LookSpec = {
   },
   footer: { role: "body", size: 30, spacing: 0, lineHeight: 40, gap: 56, dateShare: 0.4, columnGap: 24 },
   gaps: { badgeToText: 44, eyebrowToName: 20, nameToCondition: 24, conditionToDetails: 40 },
-  freeAbove: { game: 0.4, noGame: 0.4 },
+  freeAbove: { game: 0.4, noGame: 0.4, story: 0.5 },
   strip: {
     columns: 4,
     badge: { post: 184, story: 200 },
@@ -175,14 +178,16 @@ export const DARK: LookSpec = {
     rowGap: 30,
     nameGap: 12,
     name: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 34 },
-    nameLines: 2,
+    nameLines: { post: 2, story: 3 },
     more: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 36 },
     heading: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 46 },
     headingGap: 14,
     numeral: { number: { role: "display", size: 240, spacing: 0, lineHeight: 250 }, label: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 40 }, gap: 8, compact: { role: "display", size: 120, spacing: 0, lineHeight: 130 } },
   },
   family: {
-    badgeMax: 300,
+    badgeMax: { post: 300, story: 340 },
+    few: { upTo: 4, max: { post: 420, story: 520 } },
+    dimAlpha: 0.5,
     badgeMin: 96,
     gap: 22,
     gridGap: 26,

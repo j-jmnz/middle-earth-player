@@ -61,13 +61,16 @@ describe("the game card and the family card", () => {
     expect(dark).toEqual(expect.arrayContaining(["VICTORY", "SCORE", "164", "Passage Through Mirkwood", "True solo · Normal · 9 rounds"]));
   });
 
-  it("shows a lost game with no score and no feats, and Dark's numeral is the rounds", () => {
+  it("shows a lost game with no score and no feats, and Dark has no big numeral for it", () => {
     const light = words(GAME_LOST, "light");
     expect(light).toContain("DEFEAT");
     expect(light).not.toContain("SCORE");
     expect(light).not.toContain("FEATS EARNED");
     expect(badges(GAME_LOST, "light")).toHaveLength(0);
-    expect(words(GAME_LOST, "dark")).toEqual(expect.arrayContaining(["ROUNDS", "6"]));
+    const dark = words(GAME_LOST, "dark");
+    expect(dark).toEqual(expect.arrayContaining(["DEFEAT", "True solo · Normal · 6 rounds"]));
+    expect(dark).not.toContain("ROUNDS");
+    expect(dark).not.toContain("SCORE");
   });
 
   it("says that a scenario that ends when the last player falls ends", () => {
@@ -78,6 +81,56 @@ describe("the game card and the family card", () => {
     const text = words(GAME_MANY, "dark").join(" ");
     expect(text).toContain("(fan-made)");
     expect(words(GAME_MANY, "dark").filter((t) => t.includes("Prince Imrahil") || t.includes("Elfhelm"))).toHaveLength(2);
+  });
+
+  it("keeps the fan-made mark when a scenario's name is cut, on every card kind and both looks", () => {
+    const longName = { name: "The Long Dark Road Through the Mountains of Shadow and Beyond ".repeat(6).trim(), fanMade: true };
+    const game = { ...GAME_WON.game, scenario: longName };
+    const cards = [
+      { ...GAME_WON, game },
+      { ...GAME_LOST, game },
+      { ...CARD_SAMPLES["feat"]!, game },
+    ] as Parameters<typeof layoutCard>[0][];
+    for (const card of cards) {
+      for (const look of LOOK_NAMES) {
+        for (const size of SIZE_NAMES) {
+          const all = words(card, look, size);
+          const cut = all.filter((t) => t.includes("…"));
+          expect(cut.length, `${card.kind} ${look} ${size}`).toBeGreaterThan(0);
+          expect(cut.some((t) => t.endsWith("… (fan-made)")), `${card.kind} ${look} ${size}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it("sets a game card and a family card on the story in the middle of the free height", () => {
+    const span = (card: Parameters<typeof layoutCard>[0], look: "light" | "dark") => {
+      const body = ops(card, look, "story").filter((o) => o.op === "text" && o.y < CARD_SIZES.story.height - 300);
+      const ys = body.map((o) => (o.op === "text" ? o.y : 0));
+      return { first: Math.min(...ys), last: Math.max(...ys) };
+    };
+    for (const look of LOOK_NAMES) {
+      for (const card of [GAME_WON, FAMILY_ONE]) {
+        const { first, last } = span(card, look);
+        const above = first - 250;
+        const below = CARD_SIZES.story.height - 250 - 40 - 48 - last;
+        expect(Math.abs(above - below), `${card.kind} ${look}`).toBeLessThan(260);
+      }
+    }
+  });
+
+  it("lists only the kinds of badge a family has, and draws a family of few feats large", () => {
+    expect(words(FAMILY_FULL, "light")).toContain("Earned");
+    expect(words(FAMILY_FULL, "light")).not.toContain("Not earned");
+    expect(words(FAMILY_EMPTY, "dark")).toContain("Not earned");
+    expect(words(FAMILY_EMPTY, "dark")).not.toContain("Earned");
+    const one = Math.max(...badges(FAMILY_ONE, "dark", "story").map((b) => b.size));
+    const many = Math.max(...badges(FAMILY_LARGE, "dark", "story").map((b) => b.size));
+    expect(one).toBeGreaterThan(340);
+    expect(one).toBeGreaterThan(many);
+    // A badge not earned is drawn lighter on Dark than the Light card's, so it reads on the felt.
+    const dim = (look: "light" | "dark") => badges(FAMILY_EMPTY, look).find((b) => b.dimmed === true)?.alpha;
+    expect(dim("dark")).toBeGreaterThan(dim("light") ?? 1);
   });
 
   it("cuts the feats to the room there is and says how many more", () => {

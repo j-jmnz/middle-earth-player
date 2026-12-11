@@ -78,16 +78,31 @@ export function balancedBlock(text: string, maxWidth: number, maxLines: number, 
   return wrap(text, high, w);
 }
 
-/** A name on one line at the largest size from `size` down to `floor` (steps of `step`) that fits; at the floor it wraps, and past `maxLines` it is cut. */
+/**
+ * A name wrapped to `maxLines` with its mark (" (fan-made)") after it. The name is cut first and the mark is appended to the cut: a name that is too long ends "Name… (fan-made)", so the only mark of a fan-made
+ * scenario is never the part that is lost.
+ */
+export function markedBlock(name: string, mark: string, maxWidth: number, maxLines: number, w: Width): string[] {
+  if (mark === "") return block(name, maxWidth, maxLines, w);
+  const whole = wrap(name + mark, maxWidth, w);
+  if (whole.length <= maxLines) return whole;
+  const kept = wrap(name, maxWidth, w).slice(0, maxLines - 1);
+  const rest = name.slice(kept.join(" ").length).trim();
+  // The last line holds the rest of the name cut to leave room for the mark, then the mark.
+  return [...kept, ellipsize(rest, maxWidth - w(mark), w) + mark];
+}
+
+/** A name on one line at the largest size from `size` down to `floor` (steps of `step`) that fits; at the floor it wraps, and past `maxLines` it is cut (before its `mark`, which stays). */
 export function fitName(
   name: string,
   maxWidth: number,
   o: { size: number; floor: number; step: number; maxLines: number },
   widthAt: (size: number) => Width,
+  mark: string = "",
 ): { size: number; lines: string[] } {
   for (let size = o.size; size > o.floor; size -= o.step) {
-    if (widthAt(size)(name) <= maxWidth) return { size, lines: [name] };
+    if (widthAt(size)(name + mark) <= maxWidth) return { size, lines: [name + mark] };
   }
   const w = widthAt(o.floor);
-  return { size: o.floor, lines: block(name, maxWidth, o.maxLines, w) };
+  return { size: o.floor, lines: markedBlock(name, mark, maxWidth, o.maxLines, w) };
 }

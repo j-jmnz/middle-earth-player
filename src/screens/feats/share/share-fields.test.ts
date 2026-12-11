@@ -4,8 +4,9 @@ import { describe, expect, it } from "vitest";
 
 import { ACHIEVEMENTS, PRINTED_LISTS } from "../../../campaign/achievements/catalogue";
 import { FEAT_BY_ID } from "../../../campaign/feats/catalogue";
-import { gameLine, markedName, seatLines, type ShareName } from "../../../campaign/feats/share/fields";
+import { gameLine, markedName, modeWord, seatLines, type ShareName } from "../../../campaign/feats/share/fields";
 import { shareText } from "../../../campaign/feats/share/text";
+import { seatWord } from "../../data/seats";
 import { runOf } from "../../../../test/harness/feats/runs";
 import { aheadModel, earnedModel } from "../sheet-model";
 import { dayOf, featFields, isOneGame, printedFields, withoutGame } from "./share-fields";
@@ -122,5 +123,11 @@ describe("the picture's name", () => {
   it("is the feat's name in lower case with the look and the size", () => {
     expect(pictureName(featFields(feat("the-three-hunters"), AT, null, null, hero), "dark", "story")).toBe("the-three-hunters-dark-story.png");
     expect(pictureName({ ...featFields(feat("the-three-hunters"), AT, null, null, hero), name: "Dúnhere's Ride!" }, "light", "post")).toBe("dunhere-s-ride-light-post.png");
+  });
+});
+
+describe("the mode words", () => {
+  it("are the share card's, which the bot's card prints", () => {
+    expect([seatWord(1), seatWord(2)]).toEqual([modeWord(1), modeWord(2)]);
   });
 });

@@ -1,7 +1,7 @@
 // The Light card: a museum record on parchment (leaf of src/campaign/feats/share). The badge is laid down as a find with its shadow and two
 // measuring lines that carry no number; under it, centred, the eyebrow, the name and the condition; then a rule and the scenario, heroes and game rows.
-import { block } from "./fit.ts";
-import { SHARE_WORDS, dateLine, markedName, modeLine, seatLines, type ShareFields } from "./fields.ts";
+import { block, markedBlock } from "./fit.ts";
+import { SHARE_WORDS, dateLine, markParts, modeLine, seatLines, type ShareFields } from "./fields.ts";
 import { CARD_SIZES, LIGHT, type LookSpec } from "./looks.ts";
 import type { LineOp, Measure, Op, SizeName } from "./ops.ts";
 import { footerPiece, headerPiece, labelledRow, place, plainDetails, shadowOf, stack, widthOf, type Piece } from "./pieces.ts";
@@ -14,7 +14,8 @@ function rowsPiece(f: ShareFields, spec: LookSpec, inner: number, measure: Measu
   const valueWidth = inner - d.labelWidth - d.labelGap;
   const w = widthOf(measure, d.value, d.value.size);
   const lines = (t: string) => block(t, valueWidth, d.maxLinesPerValue, w);
-  const scenario = lines(markedName(g.scenario));
+  const [scenarioName, scenarioMark] = markParts(g.scenario);
+  const scenario = markedBlock(scenarioName, scenarioMark, valueWidth, d.maxLinesPerValue, w);
   const heroes = seatLines(g).flatMap(lines);
   const game = lines(modeLine(g));
   if (scenario.length + heroes.length + game.length > d.labelledMaxLines) return plainDetails(f, spec, inner, measure);

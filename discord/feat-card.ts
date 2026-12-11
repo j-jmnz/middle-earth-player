@@ -1,6 +1,6 @@
 // What the bot makes of a post request (docs/discord-issues.md, Feats): the ids the account server sends become the card's fields and the message's embed. The names, conditions and lists come from
 // share-names.generated.ts, which the data build writes from the app's own catalogues; nothing the player typed reaches the card, so a changed app cannot make the bot post other words.
-import { dateLine, markedName, modeLine, seatLines, SHARE_WORDS, type ShareDay, type ShareFields, type ShareGame, type ShareName } from "../src/campaign/feats/share/fields.ts";
+import { dateLine, markedName, modeLine, modeWord, seatLines, SHARE_WORDS, type ShareDay, type ShareFields, type ShareGame, type ShareName } from "../src/campaign/feats/share/fields.ts";
 import { FEAT_NAMES, HERO_NAMES, PRINTED_NAMES, SCENARIO_NAMES } from "./share-names.generated.ts";
 
 /** The ids of one share, as the account server sends them. */
@@ -15,15 +15,13 @@ export type PostRequest = {
 
 const named = ([name, fanMade]: readonly [string, boolean]): ShareName => ({ name, fanMade });
 
-/** The mode in words, as the app says it (src/screens/data/seats.ts, `seatWord`): one seat is true solo, two are two-handed. */
-const modeOf = (seats: number): string => (seats === 1 ? "True solo" : "Two-handed");
 
 function gameOf(game: NonNullable<PostRequest["game"]>): ShareGame | null {
   const scenario = SCENARIO_NAMES[game.scenarioId];
   if (!scenario || game.seats.length < 1) return null;
   const seats = game.seats.map((codes) => codes.map((code) => HERO_NAMES[code]));
   if (seats.some((heroes) => heroes.length < 1 || heroes.some((hero) => hero === undefined))) return null;
-  return { scenario: named(scenario), seats: seats.map((heroes) => ({ heroes: heroes.map((hero) => named(hero!)) })), mode: modeOf(game.seats.length), difficulty: game.difficulty, rounds: game.rounds };
+  return { scenario: named(scenario), seats: seats.map((heroes) => ({ heroes: heroes.map((hero) => named(hero!)) })), mode: modeWord(game.seats.length), difficulty: game.difficulty, rounds: game.rounds };
 }
 
 /**

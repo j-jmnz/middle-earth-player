@@ -44,6 +44,9 @@ export const SHARE_WORDS = {
   scenarioLabel: "SCENARIO",
   heroesLabel: "HEROES",
   gameLabel: "GAME",
+  /** The two modes by name: one seat is true solo, two are two-handed (src/screens/data/seats.ts takes its words from here). */
+  trueSolo: "True solo",
+  twoHanded: "Two-handed",
   brand: "Middle-Earth Player · ringsplayer.app",
 } as const;
 
@@ -52,6 +55,14 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 /** "10 December 2026". The day is the caller's: no zone or locale is read here, so the same day prints the same words on every device and in the Worker. */
 export function dateLine(on: ShareDay): string {
   return `${on.day} ${MONTHS[on.month - 1] ?? ""} ${on.year}`;
+}
+
+/** The mode in words for a game of `seatCount` seats. */
+export const modeWord = (seatCount: number): string => (seatCount === 1 ? SHARE_WORDS.trueSolo : SHARE_WORDS.twoHanded);
+
+/** A name and its mark apart (the mark is empty for a name that is not fan-made), so a layout that has to cut the name cuts it before the mark. */
+export function markParts(n: ShareName): [string, string] {
+  return [n.name, n.fanMade ? SHARE_WORDS.fanMade : ""];
 }
 
 /** A name with the fan-made word after it when it is fan-made. */

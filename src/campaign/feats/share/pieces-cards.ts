@@ -21,7 +21,8 @@ export function featStrip(feats: readonly CardFeat[], spec: LookSpec, size: Size
   if (feats.length === 0) return NOTHING;
   const cell = (width - (s.columns - 1) * s.gap) / s.columns;
   const badge = s.badge[size];
-  const rowHeight = badge + s.nameGap + s.nameLines * s.name.lineHeight;
+  const nameLines = s.nameLines[size];
+  const rowHeight = badge + s.nameGap + nameLines * s.name.lineHeight;
   const tall = (rows: number) => rows * rowHeight + (rows - 1) * s.rowGap;
   const rowsFor = (room: number) => Math.floor((room + s.rowGap) / (rowHeight + s.rowGap));
   const need = Math.ceil(feats.length / s.columns);
@@ -38,7 +39,7 @@ export function featStrip(feats: readonly CardFeat[], spec: LookSpec, size: Size
     const cx = left + (i % s.columns) * (cell + s.gap) + cell / 2;
     const top = row * (rowHeight + s.rowGap);
     ops.push({ op: "badge", source: "feat", badge: feat.badge, x: cx - badge / 2, y: top, size: badge });
-    const name = textPiece(block(feat.name, cell, s.nameLines, w), s.name, spec.colors.value, cx, cell, "centre");
+    const name = textPiece(block(feat.name, cell, nameLines, w), s.name, spec.colors.value, cx, cell, "centre");
     ops.push(...name.ops.map((o) => (o.op === "text" ? { ...o, y: o.y + top + badge + s.nameGap } : o)));
   });
   let height = tall(rows);
@@ -51,14 +52,15 @@ export function featStrip(feats: readonly CardFeat[], spec: LookSpec, size: Size
 }
 
 /** The size and columns of a family's grid: the largest badge that fits the width and the height, over the column counts that make rows of a tidy length. */
-export function familyGrid(count: number, spec: LookSpec, width: number, maxHeight: number): { columns: number; badge: number } {
+export function familyGrid(count: number, spec: LookSpec, size: SizeName, width: number, maxHeight: number): { columns: number; badge: number } {
   const f = spec.family;
+  const badgeMax = count <= f.few.upTo ? f.few.max[size] : f.badgeMax[size];
   let best = { columns: 1, badge: 0 };
   for (let columns = 1; columns <= Math.max(1, Math.min(count, 8)); columns += 1) {
     const rows = Math.ceil(count / columns);
     const byWidth = (width - (columns - 1) * f.gap) / columns;
     const byHeight = (maxHeight - (rows - 1) * f.gap) / rows;
-    const badge = Math.floor(Math.min(f.badgeMax, byWidth, byHeight));
+    const badge = Math.floor(Math.min(badgeMax, byWidth, byHeight));
     if (badge > best.badge) best = { columns, badge };
   }
   return { columns: best.columns, badge: Math.max(best.badge, 0) };
@@ -73,7 +75,7 @@ export function familyBadges(feats: readonly FamilyFeat[], spec: LookSpec, x: nu
     const inRow = Math.min(grid.columns, feats.length - row * grid.columns);
     const left = startOf(x, width, inRow * grid.badge + (inRow - 1) * f.gap, place);
     const base = { op: "badge" as const, source: "feat" as const, badge: feat.badge, x: left + (i % grid.columns) * (grid.badge + f.gap), y: row * (grid.badge + f.gap), size: grid.badge };
-    return feat.earned ? base : { ...base, dimmed: true };
+    return feat.earned ? base : { ...base, dimmed: true, alpha: f.dimAlpha };
   });
   return { height: rows * grid.badge + (rows - 1) * f.gap, ops };
 }
@@ -88,18 +90,22 @@ export function meterPiece(earned: number, total: number, spec: LookSpec, x: num
   return { height: m.height, ops };
 }
 
-/** The legend under the grid: a small badge in colour with "Earned", a dimmed one with "Not earned". Its first badge is any feat's picture. */
-export function legendPiece(sample: string, spec: LookSpec, x: number, width: number, place: Place, measure: Measure): Piece {
+/** The legend under the grid: a small badge in colour with "Earned" and a dimmed one with "Not earned", each only when the grid shows such a badge. Its badges are any feat's picture. */
+export function legendPiece(sample: string, kinds: { earned: boolean; notEarned: boolean }, spec: LookSpec, x: number, width: number, place: Place, measure: Measure): Piece {
   const l = spec.family.legend;
   const w = widthOf(measure, l.text, l.text.size);
-  const items = [{ word: CARD_WORDS.earned, dimmed: false }, { word: CARD_WORDS.notEarned, dimmed: true }];
+  const items = [
+    { word: CARD_WORDS.earned, dimmed: false, shown: kinds.earned },
+    { word: CARD_WORDS.notEarned, dimmed: true, shown: kinds.notEarned },
+  ].filter((item) => item.shown);
+  if (items.length === 0) return NOTHING;
   const widths = items.map((item) => l.badge + l.gap + w(item.word));
   const used = widths.reduce((a, b) => a + b, 0) + l.itemGap * (items.length - 1);
   let at = startOf(x, width, used, place);
   const ops: Op[] = [];
   items.forEach((item, i) => {
     const badge: Op = { op: "badge", source: "feat", badge: sample, x: at, y: (l.text.lineHeight - l.badge) / 2, size: l.badge };
-    ops.push(item.dimmed ? { ...badge, dimmed: true } : badge);
+    ops.push(item.dimmed ? { ...badge, dimmed: true, alpha: spec.family.dimAlpha } : badge);
     ops.push(...textPiece([item.word], l.text, spec.colors.value, at + l.badge + l.gap, w(item.word), "left").ops);
     at += (widths[i] ?? 0) + l.itemGap;
   });

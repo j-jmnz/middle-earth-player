@@ -43,7 +43,7 @@ export function paintOps(canvas: SkCanvas, ops: readonly Op[], kit: PaintKit): v
       if (image && op.dimmed === true) {
         // A feat not earned: the same picture at the dimmed opacity.
         withPaint((paint) => {
-          paint.setAlphaf(DIMMED_ALPHA);
+          paint.setAlphaf(op.alpha ?? DIMMED_ALPHA);
           drawPicture(canvas, image, op.x, op.y, op.size, op.size, paint);
         });
       } else if (image) {

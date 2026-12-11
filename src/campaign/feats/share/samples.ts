@@ -75,28 +75,29 @@ export const ALL_SAMPLES: Record<string, ShareFields> = {
   twoSeats: TWO_SEATS,
 };
 
-const FEAT_NAMES = [
-  "The Road Goes Ever On",
-  "A Light in Dark Places",
-  "Gathering of the Company",
-  "Lone Wanderer",
-  "The Tale Begins",
-  "Onward",
-  "Together We Strike",
-  "Swift Arrows",
-  "Shield-wall",
-  "Not All Who Wander",
-  "The Blade Reforged",
-  "The Unbroken Fellowship Who Walked Beneath the Mountain",
-  "Beyond the Edge of the Map",
-  "A Victory in Every Land",
-  "Bane of the Spiders",
-  "Fellowship of Kin",
-  "Songs of Renown",
-  "Beyond All Price",
+// Real feats with their own pictures (assets/images/feats), so a drawn sample shows what a card shows.
+const SAMPLE_FEATS = [
+  { badge: "the-road-goes-ever-on", name: "The Road Goes Ever On" },
+  { badge: "a-light-in-dark-places", name: "A Light in Dark Places" },
+  { badge: "gathering-of-the-company", name: "Gathering of the Company" },
+  { badge: "lone-wanderer", name: "Lone Wanderer" },
+  { badge: "onward", name: "Onward" },
+  { badge: "stand-together", name: "Stand Together" },
+  { badge: "swift-arrows", name: "Swift Arrows" },
+  { badge: "shield-wall", name: "Shield-wall" },
+  { badge: "not-all-who-wander", name: "Not All Who Wander" },
+  { badge: "the-blade-reforged", name: "The Blade Reforged" },
+  { badge: "the-free-peoples", name: "The Unbroken Fellowship Who Walked Beneath the Mountain" },
+  { badge: "a-victory-in-every-land", name: "A Victory in Every Land" },
+  { badge: "spider-slayer", name: "Bane of the Spiders" },
+  { badge: "stout-hearts", name: "Stout Hearts" },
+  { badge: "none-shall-fall", name: "None Shall Fall" },
+  { badge: "many-paths", name: "Many Paths" },
+  { badge: "not-one-lost", name: "Not One Lost" },
+  { badge: "back-again", name: "Back Again" },
 ];
 
-const feats = (count: number) => FEAT_NAMES.slice(0, count).map((name, i) => ({ badge: `feat-${i}`, name }));
+const feats = (count: number) => SAMPLE_FEATS.slice(0, count);
 
 /** A win with three feats earned. */
 export const GAME_WON: GameFields = { kind: "game", outcome: "won", game: GAME, score: 164, feats: feats(3), endedOn: EARNED_ON };
