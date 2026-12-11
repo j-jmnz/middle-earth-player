@@ -3,15 +3,15 @@
 import path from "node:path";
 import sharp from "sharp";
 
+import { linearChannel, luminanceOf } from "../kit/colour-math.ts";
 import { palettes } from "../kit/palette.js";
+import { hexBytes } from "../../ui/tokens.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 
 export type Raw = { data: Buffer; width: number; height: number };
 /** A box of pixels: its left and top edge, and its width and height. */
 export type Rect = { x: number; y: number; w: number; h: number };
-
-export const channels = (hex: string) => [16, 8, 0].map((shift) => (Number.parseInt(hex.slice(1), 16) >> shift) & 255) as [number, number, number];
 
 const pictures = new Map<string, Raw>();
 /** A file of the repository (`assets/...`) as raw RGB, read once. */
@@ -24,14 +24,13 @@ export async function read(file: string): Promise<Raw> {
   return raw;
 }
 
-const linear = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 // Relative luminance of every pixel, with the scrim laid over it (the ground's own colour at `scrim`) in sRGB, as the page's View blends it.
 function luminances({ data, width, height }: Raw, scrim: number): Float64Array {
-  const ground = channels(palettes.mordor.night);
+  const ground = hexBytes(palettes.mordor.night);
   const out = new Float64Array(width * height);
   for (let i = 0; i < width * height; i++) {
     const [r, g, b] = [0, 1, 2].map((c) => (data[i * 3 + c] ?? 0) * (1 - scrim) + ground[c]! * scrim) as [number, number, number];
-    out[i] = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+    out[i] = luminanceOf(linearChannel(r), linearChannel(g), linearChannel(b));
   }
   return out;
 }

@@ -4,13 +4,10 @@
 // are paused with the fog's gate (`running`), and every ember loops from nothing to nothing, so a loop has no jump.
 import { StyleSheet, View } from "react-native";
 
-import { emberLight, emberList, type Ember, type Embers } from "../../../ui/fog/embers";
+import { emberLight, emberList, GLOW, type Ember, type Embers } from "../../../ui/fog/embers";
 import { DRIFT_HZ } from "../../../ui/fog/fog";
 
 type WebStyle = Record<string, string | number>;
-
-// A dot's glow reaches this many times its size (embers.native.tsx).
-const GLOW = 3;
 
 // The light of an ember over its life, as keyframes of its own `--a` (the brightest it gets).
 const LIGHT_STOPS = [0, 0.06, 0.12, 0.2, 0.35, 0.45, 0.55, 0.65, 0.75, 0.9, 1] as const;

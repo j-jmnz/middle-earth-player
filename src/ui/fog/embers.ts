@@ -5,6 +5,9 @@
  * over its `life`, sways a little as it goes and fades in and out, so it is clear at both ends of its loop and the loop has no jump.
  */
 
+/** How many times its size an ember's glow reaches (the phone's dot and the web's element draw the same). */
+export const GLOW = 3;
+
 /** A scene's embers. Coordinates are fractions of the screen (x of width, y of height); `rise` is the height an ember climbs in one life. */
 export type Embers = {
   count: number;

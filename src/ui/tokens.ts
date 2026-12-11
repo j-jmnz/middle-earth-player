@@ -202,8 +202,13 @@ export function fillAlpha(t: TableTokens, alpha: number): number {
   return t.veil === "solid" ? 1 : alpha;
 }
 
+/** The red, green and blue bytes (0..255) of a "#RRGGBB" colour. */
+export function hexBytes(hex: string): [number, number, number] {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
 /** A token at some opacity, so the palette drift test covers tints too (`#RRGGBB` in, `rgba(...)` out). */
 export function withAlphaHex(hex: string, alpha: number): string {
-  const value = Number.parseInt(hex.slice(1), 16);
-  return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${alpha})`;
+  return `rgba(${hexBytes(hex).join(",")},${alpha})`;
 }

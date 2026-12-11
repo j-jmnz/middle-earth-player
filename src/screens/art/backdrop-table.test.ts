@@ -1,9 +1,10 @@
-// Mordor's table picture (docs/design-system-table.md, Canvas): the Eye is no wider than the phase rail's narrowest word and stands above it, the rail's words and the dials
+// Mordor's table picture (docs/design-system-table.md, Overview): the Eye is no wider than the phase rail's narrowest word and stands above it, the rail's words and the dials
 // read on the rock beside them, and the glow stays in the top third. The picture is laid at its own size from the top edge, centred on the window (TABLE_PICTURE), so the
 // rail, which stands on the window's middle, is always under the same part of it; the numbers below are the rail's, in points at Medium, from its code and a measured table.
 import { describe, expect, it } from "vitest";
 
 import { BAR_TOP, RAIL_MAX, TOP_BAR } from "../../play/chrome/top-bar-layout.ts";
+import { hexBytes } from "../../ui/tokens.ts";
 import { luminance } from "../kit/colour-math.ts";
 import { palettes } from "../kit/palette.js";
 import { mordorScenes, scenes, scenesByTheme, TABLE_PICTURE } from "./backdrop-scenes.ts";
@@ -81,7 +82,7 @@ describe("the table's picture", () => {
 
   it("falls into the ground at its sides and foot, so the felt takes over with no seam", async () => {
     const raw = await read(TABLE_PICTURE.file);
-    const night = [0, 1, 2].map((c) => [5, 2, 2][c]!);
+    const night = hexBytes(palette.night);
     const near = (x: number, y: number) => [0, 1, 2].every((c) => Math.abs(raw.data[(y * raw.width + x) * 3 + c]! - night[c]!) <= 6);
     for (let y = 0; y < raw.height; y += 8) {
       expect(near(0, y), `left edge row ${y}`).toBe(true);

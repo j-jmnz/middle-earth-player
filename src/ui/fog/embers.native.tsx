@@ -2,25 +2,27 @@
 // clock (fog.native.tsx, useDriftClock), so they run under the same gate as the fog and stand still when it does. They are the whole of their canvas,
 // so a step redraws a few dozen dots and never the picture under them.
 import { Canvas, Circle, Group, RadialGradient, vec } from "@shopify/react-native-skia";
+import type { ComponentProps } from "react";
 import { StyleSheet } from "react-native";
 import { useDerivedValue, type SharedValue } from "react-native-reanimated";
 
-import { emberAt, emberList, type Ember, type Embers } from "./embers.ts";
+import { emberAt, emberList, GLOW, type Ember, type Embers } from "./embers.ts";
 
-// A dot's glow reaches this many times its size.
-const GLOW = 3;
+// The names of Skia's blend modes a component takes as a prop.
+type SkiaBlendMode = ComponentProps<typeof Circle>["blendMode"];
 
-function Dot({ ember, seconds, width, height }: { ember: Ember; seconds: SharedValue<number>; width: number; height: number }) {
+/** One ember: a small gradient dot moved and faded on `seconds`; `blendMode` adds its light to what is under it (the spotlight's bed). */
+export function Dot({ ember, seconds, width, height, blendMode }: { ember: Ember; seconds: SharedValue<number>; width: number; height: number; blendMode?: SkiaBlendMode }) {
   const transform = useDerivedValue(() => {
-    const at = emberAt(ember, seconds.value, width, height);
+    const at = emberAt(ember, seconds.get(), width, height);
     return [{ translateX: at.x }, { translateY: at.y }];
   });
-  const opacity = useDerivedValue(() => emberAt(ember, seconds.value, width, height).alpha / ember.alpha);
+  const opacity = useDerivedValue(() => emberAt(ember, seconds.get(), width, height).alpha / ember.alpha);
   const rgb = ember.rgb.join(",");
   const r = ember.size * GLOW;
   return (
     <Group transform={transform} opacity={opacity}>
-      <Circle cx={0} cy={0} r={r}>
+      <Circle cx={0} cy={0} r={r} blendMode={blendMode}>
         <RadialGradient c={vec(0, 0)} r={r} positions={[0, 1 / GLOW, 1]} colors={[`rgba(${rgb},${ember.alpha})`, `rgba(${rgb},${ember.alpha * 0.45})`, `rgba(${rgb},0)`]} />
       </Circle>
     </Group>
