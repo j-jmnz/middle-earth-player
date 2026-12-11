@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 
+import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { capLines, useUiScale } from "../../ui/ui-scale";
 import { Label } from "../kit/chrome";
@@ -28,7 +29,7 @@ function BadgeCell({ cell, progress, fit, onPress }: { cell: FamilyCell; progres
   const line = cellLine(earnedAt, progress);
   const lineHeight = fit.name + 4;
   return (
-    <Pressable testID={`feat-cell-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={cellSpoken(feat, earnedAt, progress)} accessibilityHint="Opens the feat" onPress={onPress} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 4 * s }}>
+    <Pressable testID={`feat-cell-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={cellSpoken(feat, earnedAt, progress)} accessibilityHint="Opens the feat" onPress={withSound(onPress, "ui.pick")} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 4 * s }}>
       <FeatSeat id={feat.id} tier={feat.tier} seat={fit.seat} earned={earned} />
       <Text numberOfLines={capLines(2, fontScale)} className={`text-center font-display ${nameTone(earned)}`} style={{ marginTop: 8 * s, fontSize: fit.name * s, lineHeight: lineHeight * s, minHeight: 2 * lineHeight * s }}>
         {feat.name}

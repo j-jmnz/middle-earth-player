@@ -3,6 +3,7 @@
 import { Pressable, View } from "react-native";
 
 import type { Progress } from "../../campaign/feats/judge";
+import { withSound } from "../../ui/sound/sound";
 import { rowSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
@@ -28,7 +29,7 @@ export function FeatRow({ cell, progress, onPress }: { cell: FamilyCell; progres
       accessibilityRole="button"
       accessibilityLabel={rowLabel(feat, earnedAt, progress)}
       accessibilityHint="Opens the feat"
-      onPress={onPress}
+      onPress={withSound(onPress, "ui.pick")}
       style={{ minHeight: 44 * s, borderBottomWidth: 1, borderBottomColor: palette.hairline }}
     >
       {({ pressed }) => (

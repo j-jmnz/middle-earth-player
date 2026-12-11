@@ -5,6 +5,7 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 
 import type { Feat, Tier } from "../../campaign/feats/catalogue";
 import { ITEM_RADIUS } from "../../ui/radius";
+import { withSound } from "../../ui/sound/sound";
 import { featSeatSurface, tileSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useTheme } from "../../ui/theme";
@@ -127,7 +128,7 @@ export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; a
       </View>
       <View className="flex-row" style={{ paddingTop: 4 * s }}>
         {feats.map(({ feat, at }) => (
-          <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at)} accessibilityHint="Opens the feat" onPress={() => onOpen(feat)} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
+          <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at)} accessibilityHint="Opens the feat" onPress={withSound(() => onOpen(feat), "ui.pick")} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
             <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground")} />
             <Text numberOfLines={capLines(2, fontScale)} className="mt-1 text-center font-display text-bone" style={{ fontSize: 12 * s, lineHeight: 16 * s, minHeight: 32 * s }}>
               {feat.name}
