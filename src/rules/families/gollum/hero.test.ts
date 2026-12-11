@@ -33,6 +33,30 @@ describe("Stinker", () => {
     expect(state.seats[0]?.engaged).toContain(id);
   });
 
+  it("ends the effects that lasted on Sméagol: the hero leaves play and Gollum enters it (vom.smeagol-gollum)", () => {
+    const made = table();
+    const id = idOf(made.state, SMEAGOL);
+    const boosted = run(made, made.state, { verb: "ModifyStat", stat: "defense", amount: 2, until: "endOfRound", target: "self" }, { sourceId: id });
+    expect(boosted.modifiers.some((modifier) => modifier.instanceId === id)).toBe(true);
+    expect(flipped({ ...made, state: boosted }).modifiers.some((modifier) => modifier.instanceId === id && modifier.stat === "defense")).toBe(false);
+  });
+
+  it("records Sméagol's owner, not the player who controls him now, as Gollum's owner (rr.ownership-and-control)", () => {
+    const made = table({ seats: 2 });
+    const id = idOf(made.state, SMEAGOL);
+    const taken = updateCard(moveCard(made.state, id, { zone: "heroes", seat: 1 }), id, { owner: 0, controller: 1 });
+    expect(flipped({ ...made, state: taken }).cards[id]).toMatchObject({ code: GOLLUM, owner: 0 });
+  });
+
+  it("only surges when neither Sméagol nor Gollum is in play (21071:A:2)", () => {
+    const made = table();
+    const id = idOf(made.state, SMEAGOL);
+    const gone = moveCard(made.state, id, { zone: "discard", seat: 0 });
+    const state = revealedTop({ ...made, state: gone }, STINKER);
+    expect(state.cards[id]).toMatchObject({ code: SMEAGOL, zone: "discard" });
+    expect(state.pendingAttack).toBeNull();
+  });
+
   it("makes the Gollum in play attack, and flips no hero, when he is engaged (21071:A:2)", () => {
     const made = table();
     const once = flipped(made);
@@ -68,6 +92,16 @@ describe("Gollum, the enemy side of Sméagol", () => {
     expect(state.cards[id]).toMatchObject({ code: SMEAGOL, zone: "heroes", controller: 0, damage: 0, exhausted: true });
     expect(state.cards[id]?.other).toBeUndefined();
     expect(state.seats[0]?.heroes.indexOf(id)).toBe(slot);
+  });
+
+  it("stays an enemy when his owner is out of the game (21073:A:3)", () => {
+    const made = table({ seats: 2, firstPlayer: 1 });
+    const id = idOf(made.state, SMEAGOL);
+    const out = run(made, flipped(made), { verb: "EliminatePlayer" }, { seat: 0 });
+    expect(out.seats[0]?.eliminated).toBe(true);
+    const state = run(made, out, { verb: "DamageCard", amount: 3, target: "self" }, { sourceId: id });
+    expect(state.cards[id]?.code).toBe(GOLLUM);
+    expect(state.seats[0]?.heroes).not.toContain(id);
   });
 
   it("keeps his owner in the game while he is their last hero (ALeP 3.333)", () => {

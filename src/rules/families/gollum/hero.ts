@@ -4,6 +4,7 @@
 import type { InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
+import { endLastingOn } from "../../core/lasting.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { inPlay, moveCard } from "../../core/zones.ts";
@@ -23,11 +24,14 @@ export const heroAsEnemy = (card: CardInstance): boolean => card.other != null &
 /** FlipHeroToEnemy: the hero in play with the code `hero` shows its enemy side, its tokens discarded, ready and engaged with its owner. */
 export function flipHeroToEnemy(state: ScenarioState, instruction: InstructionOf<"FlipHeroToEnemy">, steps: EngineStep[]): ScenarioState {
   const hero = Object.values(state.cards).find((card) => card.code === instruction.hero && card.zone === "heroes" && card.controller != null);
-  const seat = hero?.controller;
-  if (!hero || seat == null) return state;
-  const slot = Math.max(0, state.seats[seat]?.heroes.indexOf(hero.id) ?? 0);
-  const turned = updateCard(state, hero.id, { ...NO_TOKENS, code: instruction.code, other: hero.code, owner: seat, heroSlot: slot, exhausted: false });
-  return queueEvent(engageWith(turned, seat, hero.id, steps), { trigger: "flippedOver", seat: null, cardId: hero.id });
+  const controller = hero?.controller;
+  if (!hero || controller == null) return state;
+  // Engaged with his owner, who may not be the player that controls the hero now (rr.ownership-and-control).
+  const owner = hero.owner ?? controller;
+  const slot = Math.max(0, state.seats[controller]?.heroes.indexOf(hero.id) ?? 0);
+  // The hero leaves play and the enemy enters it: an effect that lasted on the hero ends (heroes and engaged are both in play, so moveCard keeps them).
+  const turned = updateCard(endLastingOn(state, hero.id), hero.id, { ...NO_TOKENS, code: instruction.code, other: hero.code, owner, heroSlot: slot, exhausted: false });
+  return queueEvent(engageWith(turned, owner, hero.id, steps), { trigger: "flippedOver", seat: null, cardId: hero.id });
 }
 
 /** FlipEnemyToHero: the source enemy, a flipped hero, shows its hero side again among its owner's heroes, exhausted, with no tokens. Nothing happens for an owner out of the game. */

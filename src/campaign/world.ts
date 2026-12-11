@@ -109,9 +109,12 @@ export function dealtCodes(loadout: { ringBearer: string | null; seats: readonly
 // and those the taken cards' records take in turn (Sméagol's Setup takes Stinker, whose When Revealed flips him to Gollum: 21072:A:2, 21071:A:2).
 export function gameCodes(campaign: CampaignData, scenario: AnyScenarioData, effects: readonly Effect[], extra: Iterable<string> = []): string[] {
   const codes = new Set(worldCodes(campaign, scenario, effects, extra));
-  for (let size = -1; size !== codes.size; ) {
-    size = codes.size;
+  // Until a pass adds no code (a fixed point): each pass reads the records of the codes the last one added.
+  let added = true;
+  while (added) {
+    const before = codes.size;
     for (const code of collectionTaken(effects, codes)) codes.add(code);
+    added = codes.size > before;
   }
   return [...codes];
 }
