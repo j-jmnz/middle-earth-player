@@ -168,14 +168,25 @@ async function picture(session: Session): Promise<string> {
   return "a scan loaded from app://";
 }
 
+// The words on the screen, on one line, so a check that timed out says where the app stopped (still installing, an error, another route).
+async function shownText(page: Page): Promise<string> {
+  const text = await page.evaluate(() => document.body.innerText).catch(() => "");
+  const line = text.replace(/\s+/g, " ").trim();
+  return line === "" ? "nothing" : `"${line.slice(0, 300)}" at ${page.url()}`;
+}
+
 async function booklet(session: Session): Promise<string> {
   const { page } = session;
   await page.goto(`${APP_ORIGIN}/booklet/learn-to-play`);
-  await page.waitForSelector('[data-testid="booklet-page"]', { state: "attached", timeout: TIMEOUT });
-  await page.waitForFunction(() => {
-    const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="booklet-page"]');
-    return canvas !== null && canvas.width > 100 && canvas.style.width !== "";
-  }, null, { timeout: TIMEOUT });
+  try {
+    await page.waitForSelector('[data-testid="booklet-page"]', { state: "attached", timeout: TIMEOUT });
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="booklet-page"]');
+      return canvas !== null && canvas.width > 100 && canvas.style.width !== "";
+    }, null, { timeout: TIMEOUT });
+  } catch (error) {
+    throw new Error(`${error instanceof Error ? error.message.split("\n")[0] : String(error)}; the screen showed: ${await shownText(page)}`);
+  }
   await page.waitForTimeout(1500);
   const distinct = await page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="booklet-page"]');
