@@ -14,7 +14,7 @@ const PACKS = {
   TSR: { prefix: "307", total: 23, playable: Array.from({ length: 22 }, (_, i) => `3070${String(i + 1).padStart(2, "0")}`) },
   THo: { prefix: "503", total: 20, playable: ["503069"] },
   SNiB: { prefix: "308", total: 11, playable: Array.from({ length: 11 }, (_, i) => `3080${String(i + 1).padStart(2, "0")}`) },
-  FitD: { prefix: "309", total: 14, playable: Array.from({ length: 14 }, (_, i) => `3090${String(i + 37)}`) },
+  FitD: { prefix: "309", total: 14, playable: Array.from({ length: 14 }, (_, i) => `3090${String(i + 37)}`).filter((code) => code !== "309046" && code !== "309047") },
   TMoG: { prefix: "505", total: 15, playable: ["505001", "505002", "505003", "505004", "505062"] },
   TBP: { prefix: "310", total: 11, playable: Array.from({ length: 11 }, (_, i) => `3100${String(i + 74)}`) },
 } as const;
@@ -37,9 +37,9 @@ describe("the player cards of the later ALeP packs", () => {
     ).toEqual([...want.playable].sort());
   });
 
-  it("keeps the treasures, the Thorin's Company contract, Master Burglar and the Hobbit heroes of a scenario out of the deck pool", () => {
+  it("keeps Ring Wall A and B (Cannot be included in a deck), the treasures, the Thorin's Company contract, Master Burglar and the Hobbit heroes of a scenario out of the deck pool", () => {
     const out = cards.filter((card) => card.deckLegal === false && card.origin?.publisher === "alep").map((card) => card.code);
-    for (const code of ["503007", "503008", "503023", "503070", "503071", "505009", "505018", "307023"]) expect(out, code).toContain(code);
+    for (const code of ["503007", "503008", "503023", "503070", "503071", "505009", "505018", "307023", "309046", "309047"]) expect(out, code).toContain(code);
   });
 
   it("reads Hungry Creature from its picture as an enemy", () => {
