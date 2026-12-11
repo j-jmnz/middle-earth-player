@@ -99,6 +99,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("phase"), is: phaseNameSchema }),
   // The game is in this round ("during the first round of the game", 141078:A:2). The Setup is before round 1.
   z.strictObject({ kind: z.literal("round"), is: z.number().int().positive() }),
+  // The game is in this round or a later one ("You cannot trigger this effect during the first 3 rounds": min 4, 501053:A:3).
+  z.strictObject({ kind: z.literal("roundAtLeast"), min: z.number().int().positive() }),
   // The named phase has just ended: the engine has moved on and its boundary (Forced effects at the end of the phase) has not yet been crossed ("The players can only advance at the end of the quest phase", 40004:B:3).
   z.strictObject({ kind: z.literal("phaseEnded"), is: phaseNameSchema }),
   // The encounter deck or discard pile holds a card with this code or trait.

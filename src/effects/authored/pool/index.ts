@@ -72,8 +72,11 @@ import * as packTMV from "./TMV.ts";
 import * as packTRD from "./TRD.ts";
 import * as packTRG from "./TRG.ts";
 import * as packTSF from "./TSF.ts";
+import * as packTNaA from "./TNaA.ts";
 import * as packTSR from "./TSR.ts";
+import * as packTSoEr from "./TSoEr.ts";
 import * as packTSoH from "./TSoH.ts";
+import * as packTHo from "./THo.ts";
 import * as packTTT from "./TTT.ts";
 import * as packTWH from "./TWH.ts";
 import * as packTWoR from "./TWoR.ts";
@@ -162,8 +165,11 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packTRD,
   packTRG,
   packTSF,
+  packTNaA,
   packTSR,
+  packTSoEr,
   packTSoH,
+  packTHo,
   packTTT,
   packTWH,
   packTWoR,

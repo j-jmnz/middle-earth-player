@@ -2,7 +2,7 @@
 // options, what each answer writes, the fallen hero a boon brings back, the heroes a player drops from the Campaign Log, and the enemies recorded from under a card. Each reads the state and
 // the log's hero lists (`campaignFacts.heroLog`) and returns the Resolution log; src/rules/setup/resolution.ts opens the windows and calls these.
 import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
-import { deckRulesOf } from "../../../catalog/deck-rules.ts";
+import { deckRulesOf, heroLimit } from "../../../catalog/deck-rules.ts";
 import type { Earned, ResolutionLog } from "../../core/campaign-state.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -83,8 +83,8 @@ function nonFellowship(state: ScenarioState, seat: number): string[] {
 // (docs/scenarios/the-two-towers/the-uruk-hai.md, Contracts in the Uruk-hai's hero trim). The contract is in its owner's play area from the Setup on.
 export function trimLimit(state: ScenarioState, seat: number, limit: number, ctx: ReduceContext): number {
   const contracts = Object.values(state.cards).filter((card) => (card.owner ?? card.controller) === seat && ctx.cards.get(card.code)?.type === "contract").map((card) => card.code);
-  const rule = deckRulesOf(ctx.effects, contracts).find((item) => item.kind === "heroes");
-  return rule?.kind === "heroes" ? rule.max : limit;
+  const rules = deckRulesOf(ctx.effects, contracts);
+  return rules.some((item) => item.kind === "heroes") ? heroLimit(rules) : limit;
 }
 
 /** The heroes a seat must choose one of to remove: its non-Fellowship heroes while it lists more than its limit (`trimLimit`), else none. */

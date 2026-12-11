@@ -10,13 +10,15 @@ import { pickSchema } from "../effect-schema-pick.ts";
 // A deckbuilding rule a contract prints on its side A (src/catalog/deck-rules.ts reads them): `noCards`, "Your deck cannot include
 // ally cards"; `copies`, no more than this many copies of a title; `heroes`, how many starting heroes (and, with `differentSpheres`,
 // each of a different sphere); `size`, the deck holds at least `min` or exactly `exactly` cards; `perSphere`, exactly this many
-// cards of each of the Leadership, Lore, Spirit and Tactics spheres.
+// cards of each of the Leadership, Lore, Spirit and Tactics spheres; `contracts`, the deck may hold up to `max` different contracts ("you can choose 2
+// additional contracts for this game", 503069:A:1; the rules of every contract in the deck apply, and rules that contrast refuse the deck).
 export const deckRuleSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("noCards"), type: z.enum(["ally", "attachment"]) }),
   z.strictObject({ kind: z.literal("copies"), max: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("heroes"), max: z.number().int().positive(), differentSpheres: z.boolean().optional() }),
   z.strictObject({ kind: z.literal("size"), min: z.number().int().positive().optional(), exactly: z.number().int().positive().optional() }),
   z.strictObject({ kind: z.literal("perSphere"), count: z.number().int().positive() }),
+  z.strictObject({ kind: z.literal("contracts"), max: z.number().int().positive() }),
 ]);
 export type DeckRule = z.infer<typeof deckRuleSchema>;
 

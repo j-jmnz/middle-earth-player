@@ -243,7 +243,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   }
   if (spec.affectable && immuneToSource(state, id, at.sourceId, ctx)) return false;
   if (spec.trait && !hasTrait(state, id, spec.trait, ctx)) return false;
-  if ((spec.traits && !spec.traits.some((trait) => hasTrait(state, id, trait, ctx))) || (spec.printedTrait && !printed.traits.includes(spec.printedTrait))) return false;
+  if ((spec.traits && !spec.traits.some((trait) => hasTrait(state, id, trait, ctx))) || (spec.printedTrait && !printed.traits.includes(spec.printedTrait)) || (spec.hasFlavor && !printed.hasFlavor)) return false;
   if (spec.notTraits && spec.notTraits.some((trait) => hasTrait(state, id, trait, ctx))) return false;
   if (spec.names && !spec.names.includes(printed.name)) return false;
   const spheres = spec.sphere || spec.spheres || spec.nonNeutral || spec.exceptSphere ? spheresOf(state, id, printed.sphere, ctx) : [];

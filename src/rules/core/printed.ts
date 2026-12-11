@@ -9,7 +9,7 @@ export type PrintedSource = Pick<
   | "questPoints" | "victory" | "isUnique" | "engagementCost" | "keywords" | "campaignKind" | "burdenSet" | "backType" | "encounterSet"
 > & {
   // The printed type line ("Objective Location"): the Lost in Mirkwood objective-locations are objectives that travel, explore and count as locations (rr.victory, ledger lines 18029:A:2, 18029:A:3).
-  typeName?: string;
+  typeName?: string; hasFlavor?: boolean;
   // The stats of the Upgraded side, side B (a catalog row carries them as `upgraded`, a data/cards record as `back`).
   upgraded?: UpgradedStats | null;
   back?: Card["back"];
@@ -127,7 +127,7 @@ export type PrintedCard = {
   burdenSet: string | null;
   backType: "player" | "encounter" | null;
   // An Objective-Location (Lost in Mirkwood, 18029 to 18032): an objective card that the players travel to, that takes progress as the active location and goes to the victory display explored. `type` stays "objective" (it is guarded, claimed and revealed as an objective).
-  objectiveLocation: boolean;
+  objectiveLocation: boolean; hasFlavor: boolean; // hasFlavor: the card prints flavor text (307009:A:1), false where no source says
   // The printed type line ("Objective Ally", "Ship-objective"), empty where the source gives none; the table's preview names an objective by it.
   typeName: string;
   // The copies the card allows in a deck, when the catalog states it (rr.deckbuilding; read by AddEventsToHand, 40009:B:2). Absent where the engine never needs it.
@@ -234,7 +234,7 @@ export function definePrinted(
     burdenSet: null,
     backType: null,
     ship: null,
-    objectiveLocation: false,
+    objectiveLocation: false, hasFlavor: false,
     typeName: "",
     encounterSet: null,
     upgraded: null,
@@ -453,7 +453,7 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
     burdenSet: card.burdenSet,
     backType: card.backType,
     ship,
-    objectiveLocation: card.typeName === "Objective Location",
+    objectiveLocation: card.typeName === "Objective Location", hasFlavor: card.hasFlavor === true,
     typeName: card.typeName ?? "",
     encounterSet: card.encounterSet,
     upgraded: card.upgraded ?? upgradedOfBack(card.back),

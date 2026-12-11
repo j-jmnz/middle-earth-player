@@ -8,6 +8,7 @@ import { attachTo, moveCard } from "../../core/zones.ts";
 import { flipCard } from "./contract.ts";
 import { attachLoot, buildLootDeck } from "./loot.ts";
 import { shuffleSetAside, takeRevealed } from "./encounter.ts";
+import { startingPickMatches } from "./starting.ts";
 import type { Focus } from "../index.ts";
 
 // Rules: rr.player-elimination (data/rules/entries.json).
@@ -48,4 +49,4 @@ function attachSetupCard(state: ScenarioState, focus: Focus): ScenarioState {
   return attachTo(moveCard(state, source.id, { zone: "play", seat: focus.seat }), source.id, host);
 }
 
-export const manifest: RulesFamily = { name: "sidequests", verbs: ["EliminatePlayer", "AttachSelf", "ShuffleSetAsideIntoEncounterDeck", "FlipCard", "BuildLootDeck", "AttachLoot", "TakeRevealedCard", "RemoveFromCampaignPool"], run };
+export const manifest: RulesFamily = { name: "sidequests", verbs: ["EliminatePlayer", "AttachSelf", "ShuffleSetAsideIntoEncounterDeck", "FlipCard", "BuildLootDeck", "AttachLoot", "TakeRevealedCard", "RemoveFromCampaignPool"], run, pick: (state, id, spec, _at, ctx) => startingPickMatches(state, id, spec, ctx) };

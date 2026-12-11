@@ -45,6 +45,8 @@ export const MOUNT = "mount";
 export const HOBBIT = "hobbit";
 export const PLACE = "place";
 export const PLAIN = "plain";
+// A card that prints flavor text (the catalog's hasFlavor), for Bilbo Baggins; CARD prints none.
+export const FLAVOR = "flavor";
 export const WARRIOR = "warrior";
 export const SPIRIT = "spirit";
 export const GEAR = "gear";
@@ -76,6 +78,7 @@ beforeAll(async () => {
   cards.set(TREACHERY, definePrinted({ code: TREACHERY, name: "Treachery", type: "treachery" }));
   cards.set(GEAR, definePrinted({ code: GEAR, name: "Gear", type: "attachment", sphere: "leadership", cost: 0, keywords: { restricted: true } }));
   cards.set(FOE1, definePrinted({ code: FOE1, name: "Foe", type: "enemy", threat: 1, engagementCost: 50, attack: 1, defense: 1, health: 9 }));
+  cards.set(FLAVOR, definePrinted({ code: FLAVOR, name: "Flavor", type: "event", sphere: "leadership", cost: 0, hasFlavor: true }));
   cards.set(PLAIN, definePrinted({ code: PLAIN, name: "Plain", type: "attachment", sphere: "leadership", cost: 0 }));
   base = { ...starter, cards };
 });

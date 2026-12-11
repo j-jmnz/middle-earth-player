@@ -187,6 +187,11 @@ export const pickSchema = z.strictObject({
   higherThanHost: z.literal(true).optional(),
   // A card whose printed Traits hold this one: a Trait another card grants does not count ("a hero with the printed Minstrel trait", 307016:A:1; rr.printed). Read by src/rules/interpret/pick.ts.
   printedTrait: z.string().min(1).optional(),
+  // A hero chosen at the start of the game, a card of the deck-building choice ("your starting heroes", 501053:A:1). `startingPartner`: a starting hero whose seat has another starting hero with this printed sphere ("a resource icon matching the other hero's printed sphere"). Read by src/rules/families/sidequests/starting.ts.
+  startingHero: z.literal(true).optional(),
+  startingPartner: z.enum(["leadership", "tactics", "spirit", "lore"]).optional(),
+  // A card that prints flavor text (`hasFlavor` of its catalog row; "If that card has flavor text", 307009:A:1). Read by src/rules/interpret/pick.ts.
+  hasFlavor: z.literal(true).optional(),
   // A card whose pool paid resources for the card the answered event is about, when it was played this round ("if you paid
   // all of its cost from a single hero's resource pool, that hero ...").
   paidFor: z.literal("subject").optional(),

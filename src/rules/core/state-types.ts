@@ -120,6 +120,8 @@ export type CardInstance = {
   // A card put into play for a time ("At the end of the round, or if those heroes leave play, remove them from the game", 11212:A:2): when it leaves play it is removed from the game
   // (keywords.ts defeatedDestination). The end of the round is a delayed effect of the PutIntoPlay that set this.
   temporary?: true;
+  // A hero chosen at the start of the game, marked only in a game whose records read it ("your starting heroes", 501053:A:1; families/sidequests/starting.ts).
+  startingHero?: true;
   // On an attachment: the id of the hero card from the collection attached to it, whose game text and resource icon its host has.
   lends?: string;
   // A double-sided card whose two sides are two catalog cards (the Grotto and Underwater locations, dcce.grotto-deck): the code of the side it does not show. `code` is the side it shows, so every read of the card (traits, Threat, records) sees the side faceup; a flip swaps the two (families/uncharted/grotto.ts).

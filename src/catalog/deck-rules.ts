@@ -51,27 +51,53 @@ export function deckSizeOfCodes(effects: readonly Effect[], codes: Iterable<stri
     DECK_SIZES.set(effects, sizes);
   }
   if (sizes.size === 0) return null;
+  // Of several contracts' sizes the highest holds (a deck whose contracts ask for sizes that contrast is refused, contrastingRules).
+  let found: number | null = null;
   for (const code of codes) {
     const size = sizes.get(code);
-    if (size != null) return size;
+    if (size != null && (found == null || size > found)) found = size;
   }
-  return null;
+  return found;
 }
 
-/** How many starting heroes a deck holding these cards may have: `heroLimit` of its contract's rules, read from an index so a list screen can ask for every card. */
+/** How many starting heroes a deck holding these cards may have: `heroLimit` of its contracts' rules (the lowest, when several contracts set one), read from an index so a list screen can ask for every card. */
 export function heroLimitOfCodes(effects: readonly Effect[], codes: Iterable<string>): number {
   const limits = heroLimitsOf(effects);
   if (limits.size === 0) return 3;
+  let least: number | null = null;
   for (const code of codes) {
     const limit = limits.get(code);
-    if (limit != null) return limit;
+    if (limit != null && (least == null || limit < least)) least = limit;
   }
-  return 3;
+  return least ?? 3;
 }
 
-// How many starting heroes the rules allow: three, unless the contract says otherwise ("You cannot choose more than 1 starting
-// hero", "you may choose 4 heroes instead of 3").
+// How many starting heroes the rules allow: three, unless a contract says otherwise ("You cannot choose more than 1 starting
+// hero", "you may choose 4 heroes instead of 3"). With several contracts the lowest limit holds: each contract's rule must be met.
 export function heroLimit(rules: readonly DeckRule[]): number {
-  for (const rule of rules) if (rule.kind === "heroes") return rule.max;
-  return 3;
+  let least: number | null = null;
+  for (const rule of rules) if (rule.kind === "heroes" && (least == null || rule.max < least)) least = rule.max;
+  return least ?? 3;
+}
+
+/** How many contracts a deck may hold: one, or what a contract in it says ("you can choose 2 additional contracts", Beyond the Original Bargain: three). */
+export function contractLimit(rules: readonly DeckRule[]): number {
+  let most = 1;
+  for (const rule of rules) if (rule.kind === "contracts" && rule.max > most) most = rule.max;
+  return most;
+}
+
+/**
+ * The first pair of rules that no deck can meet together, in words, or null: two exact sizes that differ, an exact size below another contract's least size, or two cards-per-sphere counts that differ
+ * (alep.faq-503069: contracts "with contrasting deckbuilding restrictions" cannot be combined, as Bond of Friendship and A Perilous Voyage cannot).
+ */
+export function contrastingRules(rules: readonly DeckRule[]): string | null {
+  const sizes = rules.flatMap((rule) => (rule.kind === "size" ? [rule] : []));
+  const exact = sizes.flatMap((rule) => (rule.exactly != null ? [rule.exactly] : []));
+  const least = Math.max(0, ...sizes.flatMap((rule) => (rule.min != null ? [rule.min] : [])));
+  if (new Set(exact).size > 1) return "Two contracts ask for different deck sizes.";
+  if (exact.length > 0 && Math.min(...exact) < least) return `A contract asks for exactly ${Math.min(...exact)} cards and another for at least ${least}.`;
+  const counts = new Set(rules.flatMap((rule) => (rule.kind === "perSphere" ? [rule.count] : [])));
+  if (counts.size > 1) return "Two contracts ask for different numbers of cards per sphere.";
+  return null;
 }

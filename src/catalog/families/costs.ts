@@ -28,8 +28,8 @@ const VERBS = [
   // allies").
   z.strictObject({ verb: z.literal("CannotPayFor"), pick: pickSchema, ...when }),
   // Constant: the source hero (or each hero that matches `holders`, from the source controller's side) gets `less` lower
-  // threat cost. Setup adds threat costs after it (rr.setup step 2); a threat cost below 0 counts as 0 (rr.modifiers).
-  z.strictObject({ verb: z.literal("ThreatCost"), less: positiveAmountSchema, holders: pickSchema.optional(), ...when }),
+  // threat cost. Setup adds threat costs after it (rr.setup step 2); a threat cost below 0 counts as 0 (rr.modifiers). `raise`: the amount is added instead ("get +4 threat cost", 501053:A:1).
+  z.strictObject({ verb: z.literal("ThreatCost"), less: positiveAmountSchema, raise: z.literal(true).optional(), holders: pickSchema.optional(), ...when }),
   // Constant on a card in hand, an additional cost to play it: its player discards this many other cards from their hand
   // (chosen when it is played). It cannot be played without them.
   z.strictObject({ verb: z.literal("PlayCost"), discard: z.number().int().positive(), ...when }),

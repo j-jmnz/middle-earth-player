@@ -53,6 +53,8 @@ export const cardSchema = z.strictObject({
   // encounter card to the encounter deck. Null for quest, campaign and nightmare cards.
   backType: z.enum(["player", "encounter"]).nullable(),
   hasErrata: z.boolean(),
+  // The card prints flavor text under its text box: RingsDB's `flavor` for a card it has; false for a card only Hall of Beorn or DragnCards lists (no record reads it there). A record reads it ("if that card has flavor text", 307009:A:1).
+  hasFlavor: z.boolean(),
   // RingsDB prints the errata line in place of the text. Null when the card has none.
   errata: z.string().nullable(),
   // RingsDB's image path. Null for cards RingsDB does not have.

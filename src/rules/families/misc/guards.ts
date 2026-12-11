@@ -58,5 +58,6 @@ export function mayGainResources(state: ScenarioState, heroId: string, sourceId:
   // A card effect (the source is a card) of any kind: "cannot gain resources from card effects" (148013:A:1).
   if (flagged(state, heroId, "noCardResources")) return false;
   if (flagged(state, heroId, "noNonTreasureResources") && printed.type !== "treasure") return false;
+  if (flagged(state, heroId, "noAttachmentResources") && printed.type === "attachment") return false;
   return true;
 }

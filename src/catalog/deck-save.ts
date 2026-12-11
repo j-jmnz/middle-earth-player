@@ -1,5 +1,5 @@
 import type { DeckRule } from "./deck-rules.ts";
-import { heroLimit } from "./deck-rules.ts";
+import { contractLimit, contrastingRules, heroLimit } from "./deck-rules.ts";
 
 export type DeckSaveCard = {
   name: string;
@@ -101,7 +101,17 @@ export function deckSaveRefusal(
   // A player objective is put into play from outside the deck as a contract is (alep.faq-player-objectives), so it counts toward no minimum either.
   const cards = cardEntries.filter((card) => !isContract(card.code) && facts.get(card.code)?.typeCode !== "player-objective");
   const contractCount = contracts.reduce((sum, card) => sum + card.count, 0);
-  if (contractCount > 1) return { cardCode: contracts[1]?.code ?? null, cardName: facts.get(contracts[1]?.code ?? "")?.name ?? null, rule: "At most one contract." };
+  // One contract, or up to the most a contract in the deck allows (Beyond the Original Bargain: 3), each a different card (503069:A:1).
+  const contractMax = contractLimit(rules);
+  if (contractCount > contractMax) return { cardCode: contracts[contractMax]?.code ?? contracts[1]?.code ?? null, cardName: facts.get(contracts[contractMax]?.code ?? contracts[1]?.code ?? "")?.name ?? null, rule: contractMax === 1 ? "At most one contract." : `At most ${contractMax} contracts.` };
+  const contractTitles = new Set<string>();
+  for (const card of contracts) {
+    const name = facts.get(card.code)?.name ?? card.code;
+    if (card.count > 1 || contractTitles.has(name)) return named(card.code, name, "Each contract must be different.");
+    contractTitles.add(name);
+  }
+  const contrast = contractCount > 1 ? contrastingRules(rules) : null;
+  if (contrast) return { cardCode: contracts[1]?.code ?? null, cardName: facts.get(contracts[1]?.code ?? "")?.name ?? null, rule: `${contrast} Those contracts cannot be combined.` };
   const codes = [...heroCodes, ...cardEntries.map((card) => card.code)];
   for (const code of codes) {
     const fact = facts.get(code);
@@ -181,9 +191,12 @@ export function deckSaveRefusal(
 
   let total = 0;
   for (const card of combined) total += card.count;
-  const sizeRule = rules.find((rule): rule is Extract<DeckRule, { kind: "size" }> => rule.kind === "size");
-  if (sizeRule?.exactly != null && total !== sizeRule.exactly) return { cardCode: null, cardName: null, rule: total < sizeRule.exactly ? `At least ${sizeRule.exactly} cards.` : `Exactly ${sizeRule.exactly} cards.` };
-  const least = sizeRule?.min ?? minimum;
+  // Each contract's size rule holds: an exact size, and the highest least size (contrasting ones are refused above).
+  const sizeRules = rules.filter((rule): rule is Extract<DeckRule, { kind: "size" }> => rule.kind === "size");
+  const exactly = sizeRules.find((rule) => rule.exactly != null)?.exactly;
+  if (exactly != null && total !== exactly) return { cardCode: null, cardName: null, rule: total < exactly ? `At least ${exactly} cards.` : `Exactly ${exactly} cards.` };
+  const mins = sizeRules.flatMap((rule) => (rule.min != null ? [rule.min] : []));
+  const least = mins.length > 0 ? Math.max(...mins) : minimum;
   if (total < least) return { cardCode: null, cardName: null, rule: `At least ${least} cards.` };
   const perSphere = rules.find((rule): rule is Extract<DeckRule, { kind: "perSphere" }> => rule.kind === "perSphere");
   if (perSphere) {

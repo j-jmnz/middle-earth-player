@@ -7707,7 +7707,12 @@
         "You may look at other players' hands at any time.",
         "Action: Choose an Item attachment in play or in a player's hand. Pay X resources to attach it to Lobelia Sackville-Baggins, even if she is ineligible for it. X is its printed cost. (Limit once per round.)"
       ],
-      "inert": [],
+      "inert": [
+        {
+          "line": 1,
+          "reason": "The two-handed peek shows the whole seat, so every player already sees the other players' hands at any time: the app needs no rule for this line (user decision, 2026-10-26)."
+        }
+      ],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null

@@ -3,6 +3,7 @@
 // (data/printed/player-cards.json, read against the publisher's pictures). The table kit is test/player-cards/tsr-kit.ts.
 import { describe, expect, it } from "vitest";
 
+import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { heldAmount, updateCard } from "../../rules/core/state.ts";
@@ -11,9 +12,9 @@ import { } from "../../rules/core/destroy.ts";
 import { } from "../../rules/engine/machine.ts";
 import { } from "../../rules/core/eliminate.ts";
 import { } from "../../rules/families/player-objectives/secrecy.ts";
-import { begin, idsOf, send } from "../../../test/harness/scene.ts";
+import { begin, idsOf, send, type Run, type Table } from "../../../test/harness/scene.ts";
 import { atDefense, canPlay, choices, combat, enter, fillers, hosts, passAll, play, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
-import { BELL, BILBO, CARD, DAUGHTER, ELENA, ENT, FATTY, FOE1, GEAR, GOLDBERRY, HEY_DOL, HOBBIT, HORN, ITEM, LAMENTER, LOBELIA, LYRE, MOUNT, PARTY, PLACE, SING, SLAYING, SLUMBER, SPIRIT, SPOONS, TOM, WALKING_SONG, WARRIOR, WEAK, started, table, trigger } from "../../../test/player-cards/tsr-kit.ts";
+import { BELL, BILBO, CARD, DAUGHTER, ELENA, ENT, FATTY, FLAVOR, FOE1, GEAR, GOLDBERRY, HEY_DOL, HOBBIT, HORN, ITEM, LAMENTER, LOBELIA, LYRE, MOUNT, PARTY, PLACE, SING, SLAYING, SLUMBER, SPIRIT, SPOONS, TOM, WALKING_SONG, WARRIOR, WEAK, started, table, trigger } from "../../../test/player-cards/tsr-kit.ts";
 
 const hand = (state: { seats: readonly { hand: readonly string[] }[]; cards: Record<string, { code: string }> }, seat = 0): string[] => (state.seats[seat]?.hand ?? []).map((id) => state.cards[id]?.code ?? "");
 
@@ -50,6 +51,51 @@ describe("An Unexpected Party (307005:A:1)", () => {
     expect(hand(run.state).sort()).toEqual([LYRE, BILBO]);
     expect(run.state.window?.kind).not.toBe("choose");
     expect(run.state.seats[0]?.deck).toHaveLength(10);
+  });
+});
+
+describe("Bilbo Baggins (307009:A:1)", () => {
+  // "Response: After Bilbo Baggins commits to the quest, look at the top card of your deck. If that card has flavor text, you may (choose 1): leave it there, discard it, or spend 1 Lore resource to add it to your hand.":
+  // the top card prints flavor text, so the three options come; each is checked on the deck, the hand, the discard pile and the Lore hero's pool.
+  const committed = (effects: readonly Effect[], top: string, resources = 6) => {
+    const tab = table(effects, { start: "quest", heroes: [{ code: HOBBIT, seat: 0 }], allies: [{ code: BILBO, seat: 0 }], playerDeck: [top, CARD, CARD, CARD].map((code) => ({ code, seat: 0 })) }, resources);
+    const bilbo = idsOf(tab, BILBO);
+    const run = send(begin(tab.state), { type: "Commit", cardIds: [bilbo] }, tab.ctx);
+    return { tab, bilbo, hero: idsOf(tab, HOBBIT), top: idsOf(tab, top), run };
+  };
+  // The look at the top card is a window of its own: it is passed to reach the choice.
+  const respond = (run: Run, tab: Table, bilbo: string): Run => send(trigger(run, tab, bilbo, "307009:response:1"), { type: "Pass" }, tab.ctx);
+  const deckCodes = (state: { seats: readonly { deck: readonly string[] }[]; cards: Record<string, { code: string }> }): string[] => (state.seats[0]?.deck ?? []).map((id) => state.cards[id]?.code ?? "");
+
+  lineSpec("307009:A:1", "Bilbo Baggins: with flavor text on the top card, leave it, discard it or spend 1 Lore to take it", (effects) => {
+    const { tab, bilbo, hero, top, run: start } = committed(effects, FLAVOR);
+    expect(triggers(start.state, tab)).toContain("307009:response:1");
+    const asked = respond(start, tab, bilbo);
+    expect(choices(asked.state, tab)).toEqual(["leave", "discard", "take"]);
+    const left = send(asked, { type: "Choose", optionId: "leave" }, tab.ctx);
+    expect(deckCodes(left.state)[0]).toBe(FLAVOR);
+    const discarded = send(asked, { type: "Choose", optionId: "discard" }, tab.ctx);
+    expect(deckCodes(discarded.state)).toEqual([CARD, CARD, CARD]);
+    expect(discarded.state.seats[0]?.discard).toContain(top);
+    const taken = send(asked, { type: "Choose", optionId: "take" }, tab.ctx);
+    expect(taken.state.seats[0]?.hand).toContain(top);
+    expect(deckCodes(taken.state)).toEqual([CARD, CARD, CARD]);
+    expect(taken.state.cards[hero]?.resources).toBe(5);
+  });
+
+  // The top card prints no flavor text: the Response looks, and nothing is offered or moved.
+  lineSpec("307009:A:1", "Bilbo Baggins: with no flavor text on the top card nothing is offered", (effects) => {
+    const { tab, bilbo, run: start } = committed(effects, CARD);
+    const looked = respond(start, tab, bilbo);
+    expect(looked.state.window?.kind).not.toBe("choose");
+    expect(deckCodes(looked.state)).toEqual([CARD, CARD, CARD, CARD]);
+  });
+
+  // With no Lore resource to spend the card cannot be taken, but it can still be left or discarded.
+  lineSpec("307009:A:1", "Bilbo Baggins: taking the card needs a Lore resource", (effects) => {
+    const { tab, bilbo, run: start } = committed(effects, FLAVOR, 0);
+    const asked = respond(start, tab, bilbo);
+    expect(choices(asked.state, tab)).toEqual(["leave", "discard"]);
   });
 });
 

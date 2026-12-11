@@ -39,6 +39,7 @@ export function printedFromRow(row: CatalogRow): PrintedCard {
     burdenSet: row.burdenSet,
     backType: backOf(row.backType),
     typeName: row.typeName,
+    hasFlavor: row.hasFlavor,
     encounterSet: row.encounterSet,
   });
   // An event's own deck limit, which a card that adds events from the collection keeps (Silent Mist, 40009:B:2); only a card that can be added carries it.
