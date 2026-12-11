@@ -24,4 +24,8 @@ describe("the feats seed script", () => {
     expect(feats.filter((row) => !(row.feat_id in FEAT_FORMS))).toEqual([]);
     expect(printed.filter((row) => !PRINTED_IDS.has(row.printed_id))).toEqual([]);
   });
+
+  it("holds no compound SELECT, which D1 refuses past a few terms", () => {
+    expect(SEED.replaceAll(/--.*$/gm, "")).not.toMatch(/\b(UNION|INTERSECT|EXCEPT)\b/i);
+  });
 });
