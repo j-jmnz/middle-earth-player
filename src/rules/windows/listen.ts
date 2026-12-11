@@ -52,18 +52,45 @@ export function answeringSeat(state: ScenarioState, listener: CardInstance, ctx:
 }
 
 // Whether a card matches an effect's subject filter, from the listener's side: the filter's predicates, and whose card it
-// is (`control`, an enemy's `engaged`). Its zone is not read, so a card that just left play still matches.
-export function subjectMatches(state: ScenarioState, id: string, spec: PickSpec, listener: CardInstance, ctx: ReduceContext): boolean {
+// is (`control`, an enemy's `engaged`). Its zone is not read, so a card that just left play still matches. `left` is set when the card left play
+// as a character with the answered event (leftAsCharacter): it is read as it was in play, under the control of the seat it left (`left.seat`), though a card removed from the game has no controller.
+export function subjectMatches(state: ScenarioState, id: string, spec: PickSpec, listener: CardInstance, ctx: ReduceContext, left?: { seat: number | null }): boolean {
   const card = state.cards[id];
   if (!card) return false;
   const seat = answeringSeat(state, listener, ctx);
+  const controller = left ? left.seat : card.controller;
   if (spec.type === "enemy") {
     // An enemy in the staging area that is considered engaged with the player is engaged with him (rr.engaged).
     if (spec.engaged != null && !engagedAs(state, id, spec.engaged, seat)) return false;
     if (spec.stagingOnly && card.zone !== "staging") return false;
-  } else if (spec.control === "you" && card.controller !== seat) return false;
-  else if (spec.control === "other" && (card.controller == null || card.controller === seat)) return false;
-  return matchesPick(state, id, spec, { seat, sourceId: listener.id, counting: true }, ctx);
+  } else if (spec.control === "you" && controller !== seat) return false;
+  else if (spec.control === "other" && (controller == null || controller === seat)) return false;
+  return matchesPick(state, id, spec, { seat, sourceId: listener.id, counting: true, ...(left ? { leftPlay: true } : {}) }, ctx);
+}
+
+/** Whether the event announces that a character left play (its destruction, or its leaving from a player's control or as a character nobody controls, `asCharacter`): the card is read as it was in play, so an objective ally is still an ally (PickContext.leftPlay; rm.grima-objective-ally). */
+// A player's attachment that leaves play has a seat too: the mark reads only the objective-ally type (pick-type.ts), and no objective ally attaches to a card a player controls.
+export function leftAsCharacter(event: GameEvent): boolean {
+  return event.trigger === "characterDestroyed" || (event.trigger === "leftPlay" && (event.seat != null || event.asCharacter === true));
+}
+
+// The effects whose conditions read the answered event's card (`matches` on `card: "subject"`), by record.
+const READS_SUBJECT = new WeakMap<Effect, boolean>();
+function readsSubject(effect: Effect): boolean {
+  let reads = READS_SUBJECT.get(effect);
+  if (reads == null) {
+    reads = JSON.stringify(effect).includes('"card":"subject"');
+    READS_SUBJECT.set(effect, reads);
+  }
+  return reads;
+}
+
+/** The scope and frame mark of an event about an objective that left play as a character (`subjectLeftPlay`), for an effect that reads its subject: a `matches` condition on it reads it as the ally it was.
+ * A hero or an ally reads its printed type anyway, and an effect that does not read the subject has no use for it, so their frames carry no mark. */
+export function subjectLeftPlayOf(state: ScenarioState, event: GameEvent, effect: Effect, ctx: ReduceContext): { subjectLeftPlay?: true } {
+  const about = aboutCard(event);
+  const card = about == null ? undefined : state.cards[about];
+  return card != null && leftAsCharacter(event) && readsSubject(effect) && printedOf(ctx.cards, card.code).type === "objective" ? { subjectLeftPlay: true } : {};
 }
 
 // Whether an effect on this card hears the event. Without a subject an event about one card is heard by that card only
@@ -92,7 +119,7 @@ export function hears(state: ScenarioState, effect: Effect, listener: CardInstan
   if (effect.subject == null) return event.cardId == null || event.cardId === listener.id;
   if (effect.subject === "self") return about === listener.id;
   if (effect.subject === "host") return about != null && about === listener.host;
-  return about != null && subjectMatches(state, about, effect.subject, listener, ctx);
+  return about != null && subjectMatches(state, about, effect.subject, listener, ctx, leftAsCharacter(event) ? { seat: event.seat } : undefined);
 }
 
 // An ability that hears an event about its own card resolves from wherever the card went (rr.in-play-and-out-of-play: "after

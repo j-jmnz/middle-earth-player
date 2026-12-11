@@ -9,7 +9,8 @@ import { FAN_MADE_PUBLISHERS } from "../src/catalog/publishers.ts";
 import { FAN_MADE_PATH as APP_FAN_MADE_PATH, FAN_MADE_SITE as APP_FAN_MADE_SITE } from "../src/screens/images/fan-made/files.ts";
 import { PICTURES_PATH as APP_PICTURES_PATH } from "../src/screens/images/official/backend.canvaskit.ts";
 import { isPictureName as appIsPictureName, OFFICIAL_PATH as APP_OFFICIAL_PATH, OFFICIAL_SITE as APP_OFFICIAL_SITE, officialUrl as appOfficialUrl } from "../src/screens/images/official/files.ts";
-import { ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isPictureName, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
+import { INVITE_URL } from "../src/screens/feats/share/discord-words.ts";
+import { ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, DISCORD_INVITE, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isPictureName, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = "app://middle-earth-player";
@@ -155,6 +156,12 @@ describe("allowExternal", () => {
     expect([...PUBLISHER_PAGES].sort()).toEqual([...pages].sort());
     for (const page of pages) expect(allowExternal(page), page).toBe(true);
     for (const url of ["https://alongextendedparty.com/other/", "http://alongextendedparty.com/", "https://alongextendedparty.com.evil.test/", "https://user@alongextendedparty.com/", "https://alongextendedparty.com:8443/"]) expect(allowExternal(url), url).toBe(false);
+  });
+
+  it("opens the project's Discord invite in the browser, and no other invite", () => {
+    expect(DISCORD_INVITE).toBe(INVITE_URL);
+    expect(allowExternal(DISCORD_INVITE)).toBe(true);
+    for (const url of ["https://discord.gg/other", "http://discord.gg/9tY2jVy32", "https://discord.gg/9tY2jVy32/x", "https://discord.com/invite/9tY2jVy32", "https://discord.gg.evil.test/9tY2jVy32"]) expect(allowExternal(url), url).toBe(false);
   });
 
   // The sign-in is the one address on the account host that opens in the system browser (src/screens/account/sign-in-run.ts): its path and its query keys are exact.

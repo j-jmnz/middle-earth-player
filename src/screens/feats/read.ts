@@ -24,10 +24,12 @@ export type FeatsData = {
   runs: ReadonlyMap<string, RunRecord>;
   // The printed achievements the device holds (earned or ticked, in any save), by id, and the scenarios the player has reached: one with a run on the device or won in a campaign log.
   printedDone: ReadonlySet<string>;
+  // When each of them was written (the tick's time, or the game's that earned it).
+  printedAt: ReadonlyMap<string, number>;
   reached: ReadonlySet<string>;
 };
 
-export const NO_FEATS: FeatsData = { order: [], earned: new Map(), progress: new Map(), runs: new Map(), printedDone: new Set(), reached: new Set() };
+export const NO_FEATS: FeatsData = { order: [], earned: new Map(), progress: new Map(), runs: new Map(), printedDone: new Set(), printedAt: new Map(), reached: new Set() };
 
 type Entry = { key: string; judgement: Judgement };
 let last: Entry | null = null;
@@ -70,13 +72,15 @@ export function readFeats<TCat, TRun>(catalog: BaseSQLiteDatabase<"sync", TCat>,
   const rows = listFeats(user);
   const saves = knownSaves(user);
   const printed = printedLists(user);
+  const printedRows = listPrinted(user);
   const judgement = judgeDevice(runs, judgeSaves(saves), heroOfCatalog(catalog, runs.flatMap((run) => run.heroes.flat())), printed);
   return {
     order: rows.map((row) => row.id),
     earned: new Map(rows.map((row) => [row.id, { earnedAt: row.earnedAt, runId: row.runId }])),
     progress: judgement.progress,
     runs: new Map(runs.map((run) => [run.id, run])),
-    printedDone: new Set(listPrinted(user).map((row) => row.id)),
+    printedDone: new Set(printedRows.map((row) => row.id)),
+    printedAt: new Map(printedRows.map((row) => [row.id, row.earnedAt])),
     reached: new Set([...runs.map((run) => run.scenarioId), ...saves.flatMap((save) => save.log.completed)]),
   };
 }

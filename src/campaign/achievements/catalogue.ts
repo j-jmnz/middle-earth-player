@@ -20,13 +20,7 @@ export type Achievement = z.infer<typeof achievementSchema>;
 /** Every printed achievement, booklet by booklet, in the printed order. */
 export const ACHIEVEMENTS: readonly Achievement[] = z.array(achievementSchema).parse(raw);
 
-/** A booklet's list: its id (the booklet's rules document), the campaign it belongs to, its name and the seal the screen draws (a picture of assets/images/feats). */
-export type PrintedList = { id: string; campaignId: string; name: string; seal: string };
-
-export const PRINTED_LISTS: readonly PrintedList[] = [
-  { id: "emce", campaignId: "ered-mithrin", name: "Ered Mithrin", seal: "seal-ered-mithrin" },
-  { id: "dcce", campaignId: "dream-chaser", name: "Dream-chaser", seal: "seal-dream-chaser" },
-];
+export { PRINTED_LISTS, type PrintedList } from "./lists.ts";
 
 export const ACHIEVEMENT_BY_ID: ReadonlyMap<string, Achievement> = new Map(ACHIEVEMENTS.map((one) => [one.id, one]));
 

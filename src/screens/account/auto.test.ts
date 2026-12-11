@@ -90,7 +90,7 @@ describe("when it does nothing", () => {
     expect(calls).toEqual([]);
     io.clock.at += 2000;
     expect(await autoUpload(a.db, io)).toBe("uploaded");
-    expect(calls).toEqual(["GET /save", "PUT /save"]);
+    expect(calls).toEqual(["GET /save", "POST /feats", "PUT /save", "POST /feats"]);
   });
 
   it("uploads only in the state where the device changed and the online save did not", async () => {
@@ -122,8 +122,11 @@ describe("when it does nothing", () => {
     const a = await device(1000);
     const made = await signedIn("web");
     await made.io.tokens.merge({ auto: true });
+    // The saves need no upload; the feats still meet the account's, and only once in an interval.
+    expect(await autoUpload(a.db, made.io)).toBe("feats");
+    expect(made.calls).toEqual(["GET /save", "POST /feats"]);
     expect(await autoUpload(a.db, made.io)).toBe("idle");
-    expect(made.calls).toEqual(["GET /save"]);
+    expect(made.calls).toEqual(["GET /save", "POST /feats", "GET /save"]);
     expect(server.kit.bucket.files.size).toBe(0);
   });
 });
@@ -133,12 +136,12 @@ describe("when it uploads", () => {
     const { a, io, calls } = await changed();
     await io.tokens.merge({ auto: true, uploadedAt: 0 });
     expect(await autoUpload(a.db, io)).toBe("uploaded");
-    expect(calls).toEqual(["GET /save", "PUT /save"]);
+    expect(calls).toEqual(["GET /save", "POST /feats", "PUT /save", "POST /feats"]);
     expect((await io.tokens.read()).uploadedAt).toBe(io.now());
     io.clock.at += AUTO_INTERVAL_MS + 1;
     calls.length = 0;
-    expect(await autoUpload(a.db, io)).toBe("idle");
-    expect(calls).toEqual(["GET /save"]);
+    expect(await autoUpload(a.db, io)).toBe("feats");
+    expect(calls).toEqual(["GET /save", "POST /feats"]);
   });
 });
 

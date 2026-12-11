@@ -48,9 +48,11 @@ function inlineSql(): Plugin {
 export default defineConfig({
   plugins: [inlineSql(), greenStamp()],
   resolve: {
-    alias: {
-      "@": path.resolve(root, "src"),
-    },
+    alias: [
+      { find: "@", replacement: path.resolve(root, "src") },
+      // The bot Worker imports resvg's module as a compiled `.wasm`, which Node cannot load; the one test that renders feeds the bytes itself (discord/card-test-assets.ts).
+      { find: /^@resvg\/resvg-wasm\/index_bg\.wasm$/, replacement: path.resolve(root, "discord/wasm-stub.ts") },
+    ],
   },
   test: {
     environment: "node",

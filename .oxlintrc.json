@@ -256,7 +256,10 @@
           {
             "target": "./discord",
             "from": "./src",
-            "message": "discord/ (the Discord issue bot) imports nothing from src/: it runs as a Cloudflare Worker."
+            "except": [
+              "./campaign/feats/share"
+            ],
+            "message": "discord/ (the Discord issue bot, a Cloudflare Worker) imports only src/campaign/feats/share, the leaf folder that holds the share card's layout, and nothing else under src/."
           },
           {
             "target": "./webapp",

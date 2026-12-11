@@ -159,6 +159,7 @@ export function SecondaryButton({
   edged = false,
   lit = false,
   tight = false,
+  paper = false,
   accessibilityLabel,
   accessibilityHint,
   expanded,
@@ -175,6 +176,8 @@ export function SecondaryButton({
   edged?: boolean;
   lit?: boolean;
   tight?: boolean;
+  // On a parchment sheet: an ink wash under ink words, as the glass button's paper face.
+  paper?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   // Set for a button that opens and closes a list under it: a screen reader says whether it is open.
@@ -184,13 +187,13 @@ export function SecondaryButton({
   const t = useTableTokens();
   const s = useUiScale();
   const toneColor = tone === "danger" ? t.danger : tone === "bone" ? t.bone : t.accent;
-  const color = lit ? t.onAccent : toneColor;
+  const color = lit ? t.onAccent : paper ? t.ink : toneColor;
   // The edge takes its width out of the side padding, so the capsule keeps its size, armed or not.
   const edgeWidth = edged ? 1.5 * s : 0;
   const edge = edged ? { borderWidth: edgeWidth, borderColor: lit ? "transparent" : t.accent } : {};
   const row = tight ? 40 * s : touch(s, 44);
   const slop = touchSlop(s, row);
-  const ring = useFocusRing();
+  const ring = useFocusRing(paper);
   return (
     <Pressable
       {...ring.props}
@@ -214,7 +217,7 @@ export function SecondaryButton({
               minHeight: tight ? 36 * s : touch(s, 44),
               minWidth: touch(s, 44),
               paddingHorizontal: 18 * s - edgeWidth,
-              ...(lit ? accentPlate(pressed && !disabled, t) : slateSurface(pressed && !disabled, t)),
+              ...(lit ? accentPlate(pressed && !disabled, t) : paper ? { backgroundColor: withAlphaHex(t.ink, 0.08), ...(pressed && !disabled ? { filter: PRESSED_FILTER } : {}) } : slateSurface(pressed && !disabled, t)),
               ...edge,
               ...(disabled ? { opacity: DISABLED_OPACITY } : {}),
             }}

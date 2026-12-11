@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
+import type { PrintedList } from "../../campaign/achievements/catalogue";
 import { GameIcon } from "../../ui/game-icon";
 import { parchmentSurface, rowSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
@@ -14,6 +15,7 @@ import { BodyText, Chevron } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
 import { FeatPicture } from "./picture";
 import { isSearching, noAchievementMatch } from "./search";
+import { ShareButton } from "./share/share-button";
 import { BY_HAND_WORDS, CAMPAIGN_ONLY_HEAD, DONE_WORD, LIST_EYEBROW, doneLine, listLabel, rowLabel, textParts, type PrintedRow, type PrintedSheet } from "./printed-words";
 
 type Props = {
@@ -23,6 +25,10 @@ type Props = {
   query: string;
   // The player ticked or unticked a line the app cannot decide.
   onTick: (id: string, on: boolean) => void;
+  // The player taps Share on a done line (share-button.tsx).
+  onShare: (row: PrintedRow, list: PrintedList) => void;
+  // Whether a done line has what its card needs (the date it was done); a line that has not gets no Share.
+  canShare: (id: string) => boolean;
 };
 
 const CHECK = 24;
@@ -66,30 +72,34 @@ function RowBody({ row }: { row: PrintedRow }) {
   );
 }
 
-/** One line of a sheet. A line to tick is the whole row as a control (44 pt at least); any other is not pressable. */
-function Line({ row, first, onTick }: { row: PrintedRow; first: boolean; onTick: (id: string, on: boolean) => void }) {
+/** One line of a sheet. A line to tick is the whole text as a control (44 pt at least); any other is not pressable. A done line's Share stands at the right of its Done line, beside the line's own control and not inside it, so a press on one never reaches the other. */
+function Line({ row, first, canShare, onTick, onShare }: { row: PrintedRow; first: boolean; canShare: boolean; onTick: (id: string, on: boolean) => void; onShare: (row: PrintedRow) => void }) {
   const s = useUiScale();
   const palette = usePalette();
-  const frame = { paddingVertical: 10 * s, minHeight: 44 * s, borderTopWidth: first ? 0 : 1, borderTopColor: withAlphaHex(palette.inkLine, 0.25) };
-  if (!row.byHand) {
-    return (
-      <View testID={`printed-${row.id}`} accessible accessibilityRole="checkbox" accessibilityState={{ checked: row.done, disabled: true }} accessibilityLabel={rowLabel(row)} style={frame}>
-        <RowBody row={row} />
-      </View>
-    );
-  }
-  return (
-    <Pressable testID={`printed-${row.id}`} collapsable={false} accessibilityRole="checkbox" accessibilityState={{ checked: row.done }} accessibilityLabel={rowLabel(row)} onPress={() => onTick(row.id, !row.done)} style={frame}>
+  const frame = { flexDirection: "row" as const, alignItems: "flex-end" as const, borderTopWidth: first ? 0 : 1, borderTopColor: withAlphaHex(palette.inkLine, 0.25) };
+  const target = { flex: 1, minWidth: 0, paddingVertical: 10 * s, minHeight: 44 * s };
+  const body = !row.byHand ? (
+    <View testID={`printed-${row.id}`} accessible accessibilityRole="checkbox" accessibilityState={{ checked: row.done, disabled: true }} accessibilityLabel={rowLabel(row)} style={target}>
+      <RowBody row={row} />
+    </View>
+  ) : (
+    <Pressable testID={`printed-${row.id}`} collapsable={false} accessibilityRole="checkbox" accessibilityState={{ checked: row.done }} accessibilityLabel={rowLabel(row)} onPress={() => onTick(row.id, !row.done)} style={target}>
       <RowBody row={row} />
     </Pressable>
   );
+  return (
+    <View style={frame}>
+      {body}
+      {row.done && canShare ? <ShareButton testID={`printed-share-${row.id}`} label={`Share ${row.name}`} onPress={() => onShare(row)} /> : null}
+    </View>
+  );
 }
 
-function Lines({ rows, onTick }: { rows: readonly PrintedRow[]; onTick: (id: string, on: boolean) => void }) {
+function Lines({ rows, canShare, onTick, onShare }: { rows: readonly PrintedRow[]; canShare: (id: string) => boolean; onTick: (id: string, on: boolean) => void; onShare: (row: PrintedRow) => void }) {
   return (
     <View>
       {rows.map((row, at) => (
-        <Line key={row.id} row={row} first={at === 0} onTick={onTick} />
+        <Line key={row.id} row={row} first={at === 0} canShare={canShare(row.id)} onTick={onTick} onShare={onShare} />
       ))}
     </View>
   );
@@ -116,11 +126,12 @@ function SheetHead({ sheet }: { sheet: PrintedSheet }) {
 }
 
 /** The parchment sheet of the open list. Its head is the control that closes it, except while a search holds it open (`onClose` is null). */
-function Sheet({ sheet, onClose, onTick }: { sheet: PrintedSheet; onClose: (() => void) | null; onTick: (id: string, on: boolean) => void }) {
+function Sheet({ sheet, onClose, onTick, onShare, canShare }: { sheet: PrintedSheet; onClose: (() => void) | null; onTick: (id: string, on: boolean) => void; onShare: (row: PrintedRow, list: PrintedList) => void; canShare: (id: string) => boolean }) {
   const s = useUiScale();
   const t = useTableTokens();
   const palette = usePalette();
   const { list } = sheet;
+  const share = (row: PrintedRow) => onShare(row, list);
   return (
     <View testID={`printed-sheet-${list.id}`} className="rounded-container" style={{ padding: 14 * s, ...parchmentSurface(t) }}>
       {onClose ? (
@@ -134,14 +145,14 @@ function Sheet({ sheet, onClose, onTick }: { sheet: PrintedSheet; onClose: (() =
         </View>
       )}
       <View className="mt-2">
-        <Lines rows={sheet.rows} onTick={onTick} />
+        <Lines rows={sheet.rows} canShare={canShare} onTick={onTick} onShare={share} />
       </View>
       {sheet.campaignRows.length > 0 ? (
         <View testID={`printed-campaign-${list.id}`} className="mt-3">
           <Text accessibilityRole="header" className="text-label font-bold text-inkLabel" style={{ paddingBottom: 4 * s }}>
             {CAMPAIGN_ONLY_HEAD}
           </Text>
-          <Lines rows={sheet.campaignRows} onTick={onTick} />
+          <Lines rows={sheet.campaignRows} canShare={canShare} onTick={onTick} onShare={share} />
         </View>
       ) : null}
     </View>
@@ -170,7 +181,7 @@ function ListRow({ sheet, onOpen }: { sheet: PrintedSheet; onOpen: () => void })
   );
 }
 
-export function PrintedLists({ sheets, query, onTick }: Props) {
+export function PrintedLists({ sheets, query, onTick, onShare, canShare }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const searching = isSearching(query);
   if (searching && sheets.length === 0) {
@@ -184,9 +195,9 @@ export function PrintedLists({ sheets, query, onTick }: Props) {
     <View testID="feats-lists" className="pt-3" style={{ gap: 10 }}>
       {sheets.map((sheet) =>
         searching ? (
-          <Sheet key={sheet.list.id} sheet={sheet} onClose={null} onTick={onTick} />
+          <Sheet key={sheet.list.id} sheet={sheet} onClose={null} onTick={onTick} onShare={onShare} canShare={canShare} />
         ) : open === sheet.list.id ? (
-          <Sheet key={sheet.list.id} sheet={sheet} onClose={() => setOpen(null)} onTick={onTick} />
+          <Sheet key={sheet.list.id} sheet={sheet} onClose={() => setOpen(null)} onTick={onTick} onShare={onShare} canShare={canShare} />
         ) : (
           <ListRow key={sheet.list.id} sheet={sheet} onOpen={() => setOpen(sheet.list.id)} />
         ),

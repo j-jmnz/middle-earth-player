@@ -12,7 +12,7 @@ import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starte
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { combat, endRound, hosts, play, playerTableFor, stat, triggers } from "../../../test/harness/player-table.ts";
+import { combat, destroyed, endRound, hosts, play, playerTableFor, stat, triggers } from "../../../test/harness/player-table.ts";
 
 const STEED = "300016";
 // Thengel (Spirit, Rohan) and Herubrand (Tactics, Rohan) are Rohan heroes; Ingold (Gondor) is not. Deeping Bowman is a Rohan ally.
@@ -25,6 +25,8 @@ const WORTHY = "300019";
 const THEODWYN = "300015";
 const SCOUT = "01016";
 const LURKER = "lurker";
+// Mendor: a unique objective ally ("If Mendor leaves play, remove him from the game", 01135:A:4).
+const MENDOR = "01135";
 
 let base: Awaited<ReturnType<typeof starterBase>>;
 
@@ -32,7 +34,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([STEED, THENGEL, HERUBRAND, INGOLD, BOWMAN, WORTHY, THEODWYN, SCOUT]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([STEED, THENGEL, HERUBRAND, INGOLD, BOWMAN, WORTHY, THEODWYN, SCOUT, MENDOR]))]);
   cards.set(LURKER, definePrinted({ code: LURKER, name: "Lurker", type: "enemy", threat: 1, engagementCost: 50, attack: 1, defense: 0, health: 9 }));
   base = { ...starter, cards };
 });
@@ -95,6 +97,18 @@ describe("Light-footed Steed (300016:A:2)", () => {
     const run = trigger(tab, discard(tab, begun, SCOUT));
     expect(run.state.cards[herubrand]?.exhausted).toBe(false);
     expect(stat(run.state, tab, herubrand, "attack")).toBe(2);
+  });
+
+  // An objective ally is both an objective and an ally (rm.grima-objective-ally): Mendor, unique, is a character that left play for the
+  // Response and for its Then, though he is removed from the game when it resolves.
+  it("300016:A:2 Light-footed Steed: an objective ally that leaves play is a unique character", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: HERUBRAND, seat: 0 }], attached: [{ code: STEED, host: HERUBRAND }], allies: [{ code: MENDOR, seat: 0 }], staging: [LURKER] });
+    const herubrand = idsOf(tab, HERUBRAND);
+    const left = destroyed(updateCard(tab.state, herubrand, { exhausted: true }), tab, idsOf(tab, MENDOR));
+    expect(triggers(left.state, tab)).toContain("300016:response:1");
+    const run = trigger(tab, left);
+    expect(run.state.cards[herubrand]?.exhausted).toBe(false);
+    expect(stat(run.state, tab, herubrand, "attack")).toBe(2 + 1);
   });
 
   // Herubrand is ready: there is nothing to ready, so the Response is not offered.

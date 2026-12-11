@@ -12,6 +12,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import { engageWith } from "../../quest/quest.ts";
 import { attackWith } from "../attack/immediate.ts";
 import type { Focus } from "../index.ts";
+import { flipEnemyToHero, flipHeroToEnemy, HERO_GOLLUM } from "./hero.ts";
 
 export const GOLLUM = "144075";
 export const SMEAGOL = "144076";
@@ -50,9 +51,9 @@ export function followFirstPlayer(state: ScenarioState, focus: Focus, steps: Eng
   return engageWith(state, state.firstPlayer, card.id, steps);
 }
 
-/** GollumAttacks: the Gollum in play, engaged with a player, attacks them now. */
+/** GollumAttacks: the Gollum in play, engaged with a player, attacks them now: the one card's Gollum, or the hero Sméagol's (hero.ts). */
 export function gollumAttacks(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  const id = showing(state, GOLLUM);
+  const id = showing(state, GOLLUM) ?? Object.values(state.cards).find((card) => card.code === HERO_GOLLUM && card.zone === "engaged")?.id;
   return id && state.cards[id]?.zone === "engaged" ? attackWith(state, id, ctx, steps) : state;
 }
 
@@ -64,9 +65,13 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return followFirstPlayer(state, focus, steps);
     case "GollumAttacks":
       return gollumAttacks(state, ctx, steps);
+    case "FlipHeroToEnemy":
+      return flipHeroToEnemy(state, instruction, steps);
+    case "FlipEnemyToHero":
+      return flipEnemyToHero(state, instruction, focus);
     default:
       return null;
   }
 }
 
-export const manifest: RulesFamily = { name: "gollum", verbs: ["FlipGollum", "FollowFirstPlayer", "GollumAttacks"], run };
+export const manifest: RulesFamily = { name: "gollum", verbs: ["FlipGollum", "FollowFirstPlayer", "GollumAttacks", "FlipHeroToEnemy", "FlipEnemyToHero"], run };

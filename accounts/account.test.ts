@@ -164,6 +164,17 @@ describe("an identity that has an account of its own", () => {
     expect(kit.bucket.files.size).toBe(2);
   });
 
+  it("folds the other account's feats into this one with the earlier date of each, whichever save stays", async () => {
+    const day = Date.now() - 86_400_000;
+    await send(kit.env, "POST", "/feats", { token: google, json: { feats: [{ id: "onward", earnedAt: day + 500 }, { id: "swift-arrows", earnedAt: day }] } });
+    await send(kit.env, "POST", "/feats", { token: discord, json: { feats: [{ id: "onward", earnedAt: day }, { id: "shield-wall", earnedAt: day + 7 }] } });
+    const ticket = String((await conflict()).at("ticket"));
+    await send(kit.env, "POST", "/account/join", { token: google, json: { ticket, keep: "theirs" } });
+    const rows = (await send(kit.env, "POST", "/feats", { token: google, json: { feats: [] } })).at("feats") as { id: string; earnedAt: number }[];
+    expect(rows).toEqual([{ id: "onward", earnedAt: day }, { id: "swift-arrows", earnedAt: day }, { id: "shield-wall", earnedAt: day + 7 }]);
+    expect(count("feats")).toBe(3);
+  });
+
   it("leaves no request count of the account the join deleted", async () => {
     const discordAccount = kit.db.rows<{ account_id: string }>("SELECT account_id FROM identities WHERE provider_id = 'discord-id-1'")[0]?.account_id ?? "none";
     const ticket = String((await conflict()).at("ticket"));

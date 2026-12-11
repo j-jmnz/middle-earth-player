@@ -4,11 +4,10 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
 import type { Feat } from "../../campaign/feats/catalogue";
-import { scenarioName } from "../data/campaign-data";
-import { cardNames } from "../data/card-names";
 import { useDatabases } from "../data/databases";
 import { NO_FEATS, readFeats, type FeatsData } from "./read";
-import { aheadModel, earnedModel, type SheetModel } from "./sheet-model";
+import { earnedSheet } from "./earned-sheet";
+import { aheadModel, type SheetModel } from "./sheet-model";
 
 export type FeatsRead = {
   data: FeatsData;
@@ -41,8 +40,7 @@ export function useFeats(): FeatsRead {
       return;
     }
     const run = row.runId == null ? null : (data.runs.get(row.runId) ?? null);
-    const names = cardNames(catalog, run?.heroes.flat() ?? []);
-    setSheet(earnedModel(feat, row.earnedAt, run, run != null, scenarioName, (code) => names.get(code) ?? code));
+    setSheet(earnedSheet(catalog, feat, row.earnedAt, run, run != null));
   };
   const earnedAt = new Map([...data.earned].map(([id, row]) => [id, row.earnedAt]));
   return { data, sheet, open, closeSheet: () => setSheet(null), reread: load, earnedAt };

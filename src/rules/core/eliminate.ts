@@ -2,6 +2,7 @@
 import { runAtEnd } from "../combat/attack-end.ts";
 import { threatSaved } from "../families/quest/threat.ts";
 import { GOLLUM, SMEAGOL, isGollum } from "../families/gollum/index.ts";
+import { heroAsEnemy } from "../families/gollum/hero.ts";
 import { DIRE_ELIMINATION_LEVEL } from "../families/black-gate/dire.ts";
 import { heroWaiting } from "../families/deck/hero.ts";
 import { seatThreat } from "../families/play/hooks.ts";
@@ -153,6 +154,19 @@ export function raiseEliminates(state: ScenarioState, seat: number, raise: numbe
   return livingSeats(state).includes(seat) && seatThreat(state, seat) + raise >= eliminationLevel(state, seat);
 }
 
+// Whether a seat with no hero in play still has one that was not killed (rr.player-elimination), so it stays in the game.
+function heroKeptAway(state: ScenarioState, index: number): boolean {
+  const cards = Object.values(state.cards);
+  // A hero an enemy guards is in play, not killed (Carried Away, 18074:B:1): its owner is not out of heroes while it is held (a held ally is no hero: it has neither `guardedHero` nor `heroSlot`).
+  if (cards.some((card) => heldHero(card) && (card.guardedHero === true || card.heroSlot != null) && card.owner === index)) return true;
+  // A hero in a captured deck or under a card: the seat stays while one of its heroes is captured (families/captured/).
+  if (state.capture != null && cards.some((card) => card.zone === "captured" && card.heroSlot != null && card.owner === index)) return true;
+  // A hero shuffled into the deck (Lost and Alone) waits to be drawn (families/deck/hero.ts).
+  if (heroWaiting(state, index)) return true;
+  // A hero that shows its enemy side: Sméagol flipped to Gollum keeps his player in the game (ALeP 3.333; families/gollum/hero.ts).
+  return cards.some((card) => heroAsEnemy(card) && card.owner === index);
+}
+
 // `final`: the play sweep has already let an ally gain the hero card type, so a seat in heroSavers with no heroes is eliminated now.
 export function eliminateEmpties(state: ScenarioState, steps: EngineStep[], final = false): ScenarioState {
   let next = state;
@@ -160,15 +174,9 @@ export function eliminateEmpties(state: ScenarioState, steps: EngineStep[], fina
     const seat = next.seats[index];
     if (!seat || seat.eliminated) continue;
     const level = eliminationLevel(next, index);
-    if (!final && seat.threat < level && seat.heroes.length === 0 && (state.heroSavers ?? []).includes(index)) continue;
-    // A hero an enemy guards is in play, not killed (Carried Away, 18074:B:1; rr.player-elimination): its owner is not out of heroes while it is held (a held ally is no hero: it has neither `guardedHero` nor `heroSlot`).
-    const held = seat.threat < level && seat.heroes.length === 0 && Object.values(next.cards).some((card) => heldHero(card) && (card.guardedHero === true || card.heroSlot != null) && card.owner === index);
-    if (held) continue;
-    // A hero in a captured deck or under a card is not killed (rr.player-elimination): a seat whose last hero in play left play stays in the game while one of its heroes is captured (families/captured/).
-    const captured = seat.threat < level && seat.heroes.length === 0 && next.capture != null && Object.values(next.cards).some((card) => card.zone === "captured" && card.heroSlot != null && card.owner === index);
-    if (captured) continue;
-    // A hero shuffled into the deck (Lost and Alone) is not killed: its seat stays while it waits to be drawn (families/deck/hero.ts).
-    if (seat.threat < level && seat.heroes.length === 0 && heroWaiting(next, index)) continue;
+    const heroless = seat.threat < level && seat.heroes.length === 0;
+    if (heroless && !final && (state.heroSavers ?? []).includes(index)) continue;
+    if (heroless && heroKeptAway(next, index)) continue;
     if (seat.threat >= level || seat.heroes.length === 0) {
       // A card that keeps the seat in the game at its threat elimination level is asked instead (10124:A:2).
       const saved = seat.heroes.length > 0 ? threatSaved(next, index) : null;

@@ -27,8 +27,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
   [
     // 05025 Celador (ally objective, Gondor Ranger). A:1: while he lies in the staging area he is committed to the current quest: `committedInStaging` counts his Willpower, Attack under Battle or Defense under Siege in the quest total and makes him a character
     // committed to the quest for every pick and count; `guardedAlly` makes him an ally in play that leaves play as a guarded ally does (announced, hit by effects on characters), under nobody's control. Both end when a player takes control of him and he leaves the staging area.
-    // A:2: two Forced effects, one for each event: after the players quest unsuccessfully (the event is queued for each seat: the first player's hears it, as 19155:A:2) and after any character leaves play (a hero, an ally, a Guardian once a player controls it), 1 damage to him.
-    // The Guardian that leaves play after a player took control is an objective in the discard pile by then, so a third record hears the Ranger objectives. A:3: the copy of Mendor's line.
+    // A:2: two Forced effects, one for each event: after the players quest unsuccessfully (the event is queued for each seat: the first player's hears it, as 19155:A:2) and after any character leaves play (a hero, an ally, a Guardian
+    // in the staging area or once a player controls it: an objective ally that leaves play as a character is still one, PickContext.leftPlay), 1 damage to him. A:3: the copy of Mendor's line.
     {
       id: "05025:constant:1",
       cardCode: "05025",
@@ -48,15 +48,6 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       timing: "forced",
       trigger: "leftPlay",
       subject: { type: "character", control: "any", other: true },
-      instructions: [{ verb: "DamageCard", amount: 1, target: "self" }],
-    },
-    {
-      id: "05025:forced:3",
-      cardCode: "05025",
-      lines: ["05025:A:2"],
-      timing: "forced",
-      trigger: "leftPlay",
-      subject: { type: "objective", control: "any", trait: "Ranger", other: true },
       instructions: [{ verb: "DamageCard", amount: 1, target: "self" }],
     },
     copyLine("01135:A:4", "05025:A:3"),

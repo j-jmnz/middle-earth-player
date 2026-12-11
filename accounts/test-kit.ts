@@ -7,7 +7,7 @@ import path from "node:path";
 import { vi } from "vitest";
 
 import { base64url, sha256url } from "./encode.ts";
-import type { D1Db, D1Statement, Env, R2Bucket } from "./env.ts";
+import type { BotMessage, BotPostOutcome, BotRemoveOutcome, BotService, BotShare, D1Db, D1Statement, Env, R2Bucket } from "./env.ts";
 import worker from "./worker.ts";
 
 const MIGRATIONS = readdirSync(path.join(import.meta.dirname, "migrations")).sort().map((name) => readFileSync(path.join(import.meta.dirname, "migrations", name), "utf8"));
@@ -105,18 +105,57 @@ export class FakeR2 implements R2Bucket {
   }
 }
 
+/** The bot Worker's binding, answered in memory: it records each call and gives the next message id. `answer` decides the outcome of a post (a member by default); `down` makes every call throw. */
+export class FakeBot implements BotService {
+  posts: { discordId: string; request: BotShare; existing: BotMessage | null }[] = [];
+  removed: BotMessage[] = [];
+  answer: (input: { discordId: string; existing: BotMessage | null }) => BotPostOutcome | null = () => null;
+  failRemove = false;
+  down = false;
+  /** When set, a post waits for it before it answers: a test holds two requests in flight at once. */
+  gate: Promise<void> | null = null;
+  private count = 0;
+
+  async post(input: { discordId: string; request: BotShare; existing: BotMessage | null }): Promise<BotPostOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.posts.push(input);
+    if (this.gate) await this.gate;
+    const refused = this.answer(input);
+    if (refused) return refused;
+    if (input.existing) return { ok: true, replaced: true, channelId: input.existing.channelId, messageId: input.existing.messageId };
+    this.count += 1;
+    return { ok: true, replaced: false, channelId: "feats", messageId: `message-${this.count}` };
+  }
+
+  async remove(post: BotMessage): Promise<BotRemoveOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    if (this.failRemove) return { ok: false, message: "Discord refused" };
+    this.removed.push(post);
+    return { ok: true };
+  }
+
+  async removeMany(posts: BotMessage[]): Promise<{ failed: number }> {
+    if (this.down) throw new Error("the bot is down");
+    this.removed.push(...posts);
+    return { failed: 0 };
+  }
+}
+
 export interface Kit {
   env: Env;
   db: FakeD1;
   bucket: FakeR2;
+  bot: FakeBot;
 }
 
 export function makeKit(overrides: Partial<Env> = {}): Kit {
   const db = new FakeD1();
   const bucket = new FakeR2();
+  const bot = new FakeBot();
   const env: Env = {
     DB: db,
     SAVES: bucket,
+    BOT: bot,
     WEB_ORIGIN,
     GOOGLE_CLIENT_ID: "google-app",
     DISCORD_CLIENT_ID: "discord-app",
@@ -125,7 +164,7 @@ export function makeKit(overrides: Partial<Env> = {}): Kit {
     GRANT_KEY: "a long test key for the grants",
     ...overrides,
   };
-  return { env, db, bucket };
+  return { env, db, bucket, bot };
 }
 
 /** What a stub provider says about a code: the id it gives the player and the text the label shows. */
@@ -194,7 +233,10 @@ export async function send(env: Env, method: string, route: string, options: { t
   // A request from the network carries its length; a Request made here does not, so the header is set as a client sets it.
   if (options.body instanceof Uint8Array && !headers.has("content-length")) headers.set("content-length", String(options.body.byteLength));
   const request = new Request(`${HOST}${route}`, { method, headers, redirect: "manual", body: options.json !== undefined ? JSON.stringify(options.json) : (options.body ?? null) });
-  const response = await worker.fetch(request, env);
+  // The work after the response (`waitUntil`) is awaited before the reply returns, so a test reads what it did.
+  const after: Promise<unknown>[] = [];
+  const response = await worker.fetch(request, env, { waitUntil: (work) => void after.push(work) });
+  await Promise.all(after);
   const bytes = new Uint8Array(await response.arrayBuffer());
   const text = new TextDecoder().decode(bytes);
   const json: unknown = (response.headers.get("content-type") ?? "").includes("json") ? JSON.parse(text) : null;

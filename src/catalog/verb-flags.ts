@@ -10,7 +10,7 @@ export type SetupRuns = "top" | "inForEachPlayer" | "inEach" | "inChoose";
 
 // What a record that names the verb needs from the player's collection (src/campaign/world.ts loadWorld):
 // - "hero": it chooses a hero card of the collection, so every deck-legal hero is loaded.
-// - "card": it takes the card with its `code` from the collection, so that code is loaded whether or not the scenario deals it.
+// - "card": it takes the card with its `code` from the collection or the box, so that code is loaded whether or not the scenario deals it (Sméagol's Stinker, 21072:A:2).
 // - "treasure": it draws from the treasures of the catalog, so every treasure card is loaded (Ered Mithrin, emce.treasure).
 // - "event": it chooses an event card of the collection, so every deck-legal event is loaded (The Hunt for the Dreadnaught's Silent Mist).
 // - "ally": it chooses an ally of the collection with the Trait its `trait` names, so every deck-legal ally with that Trait is loaded (Widfast, 301002:A:1).
