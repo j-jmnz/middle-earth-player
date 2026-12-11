@@ -37,7 +37,9 @@ export type CardType =
   | "player-side-quest"
   | "contract"
   // An encounter side quest (Fire in the Night, emce.side-quests): a quest card with an encounter card back. It is revealed into the staging area and may be the current quest, as a player side quest in play may (families/sidequests/play.ts) (families/wilderland/night-quest.ts).
-  | "encounter-side-quest" | "cave";
+  | "encounter-side-quest" | "cave"
+  // A player objective (A Long-extended Party's The Shire's Reckoning, docs/scenarios/alep-player-cards.md): a player card the engine holds as a card with no play action yet.
+  | "player-objective";
 
 export type Keywords = {
   surge: boolean;
@@ -399,7 +401,7 @@ export function playsOntoHost(printed: PrintedCard): boolean {
 
 // A treasure is a player card ("Treasure is a new type of player card", emce.treasure).
 export function isPlayerType(printed: PrintedCard): boolean {
-  return isCharacterType(printed) || printed.type === "attachment" || printed.type === "event" || printed.type === "player-side-quest" || printed.type === "contract" || printed.type === "treasure";
+  return isCharacterType(printed) || printed.type === "attachment" || printed.type === "event" || printed.type === "player-side-quest" || printed.type === "contract" || printed.type === "treasure" || printed.type === "player-objective";
 }
 
 // A player card: a card of a player's deck, so its effects are player card effects. An objective hero a player controls "functions the same as a regular hero" (hrd.objective-heroes, Yazan 16033), so it is one, though its back is an encounter back.
@@ -410,7 +412,7 @@ export function isPlayerCard(printed: PrintedCard): boolean {
   return isPlayerType(printed) && printed.backType !== "encounter";
 }
 
-const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest", "cave"];
+const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest", "cave", "player-objective"];
 const SPHERES: readonly Sphere[] = ["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"];
 
 // The engine-facing subset of a data/cards record. A type or sphere the engine does not know fails loudly.
