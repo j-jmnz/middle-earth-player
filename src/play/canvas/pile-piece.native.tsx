@@ -4,7 +4,7 @@
 import { Circle, DashPathEffect, Group, Image, Path, RoundedRect, Text, type SkImage, vec } from "@shopify/react-native-skia";
 
 import { NAME_LINE } from "./badge-room.ts";
-import { Back, Outlined, PICTURE_SAMPLING, shadowOf, stripOf, type BackImages, type Fonts } from "./pieces.native.tsx";
+import { Back, CardEdge, Outlined, PICTURE_SAMPLING, shadowOf, stripOf, type BackImages, type Fonts } from "./pieces.native.tsx";
 import { cardCorner } from "../../ui/card-corner.ts";
 import type { CardSlot } from "../layout/layout.ts";
 import { FOLD_WORD, foldCount } from "../layout/row-fold.ts";
@@ -46,7 +46,10 @@ function VictoryFan({ slot, fan, t, s }: { slot: CardSlot; fan: readonly (SkImag
                 <Image image={image} x={x} y={y} width={w} height={h} fit="cover" sampling={PICTURE_SAMPLING} />
               </Group>
             ) : (
-              <RoundedRect x={x} y={y} width={w} height={h} r={radius} color={t.raised} />
+              <>
+                <RoundedRect x={x} y={y} width={w} height={h} r={radius} color={t.raised} />
+                <CardEdge x={x} y={y} w={w} h={h} radius={radius} t={t} s={s} />
+              </>
             )}
           </Group>
         );
@@ -158,6 +161,7 @@ export function Pile({
         // A face-up top whose file is missing shows its name, so a discard pile never looks like a deck.
         <Group>
           <RoundedRect x={x} y={y} width={w} height={h} r={radius} color={t.raised} />
+          <CardEdge x={x} y={y} w={w} h={h} radius={radius} t={t} s={s} />
           <Group clip={{ x: x + 3 * s, y: y + 3 * s, width: w - 6 * s, height: h - 21 * s }}>
             {wrapName(name, w - 10 * s, (text) => fonts.names.getTextWidth(text)).map((line, index) => (
               <Text key={index} x={x + 5 * s} y={y + (15 + index * NAME_LINE) * s} text={line} font={fonts.names} color={t.bone} />

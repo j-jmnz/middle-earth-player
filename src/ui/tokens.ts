@@ -74,6 +74,8 @@ export const tableTokens = {
   veil: "clear",
   // Not a palette key: "red" where a red haze lies under the engagement area's enemies, "none" where the theme's picture already carries the light (Mordor).
   haze: "red",
+  // Not a palette key: "none", or the colour of a thin edge round a card drawn as a name on raised night (a missing picture), where raised night would sink into the theme's picture (Mordor).
+  edge: "none",
 } as const;
 
 export type TableToken = keyof typeof tableTokens;
@@ -133,6 +135,7 @@ const lightTableTokens: TableTokens = {
   parchmentRim: "#503719",
   veil: "clear",
   haze: "red",
+  edge: "none",
 };
 
 // Mordor: black stone and red (docs/design-system.md, Color). Its depth is Dark: panels lift with black shadow, and the haze and the lit
@@ -184,6 +187,7 @@ const mordorTableTokens: TableTokens = {
   flash: "#FFF1D6",
   parchmentRim: "#5A2A14",
   haze: "none",
+  edge: "#8A3F28",
 };
 
 export const tableTokensByTheme: { readonly dark: TableTokens; readonly light: TableTokens; readonly mordor: TableTokens } = { dark: tableTokens, light: lightTableTokens, mordor: mordorTableTokens };

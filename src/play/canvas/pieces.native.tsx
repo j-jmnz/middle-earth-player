@@ -143,6 +143,12 @@ export function Back({ x, y, w, h, encounter, backs, t, s }: { x: number; y: num
   );
 }
 
+/** A thin edge round a card drawn as a name on raised night, on the themes whose picture would swallow it (`t.edge`); nothing on the others. */
+export function CardEdge({ x, y, w, h, radius, t, s }: { x: number; y: number; w: number; h: number; radius: number; t: TableTokens; s: number }) {
+  if (t.edge === "none") return null;
+  return <RoundedRect x={x + 0.5 * s} y={y + 0.5 * s} width={w - 1 * s} height={h - 1 * s} r={Math.max(0, radius - 0.5 * s)} color={t.edge} style="stroke" strokeWidth={1 * s} />;
+}
+
 /** One card at its slot, upright: its picture, its name on raised night while the file is missing, or its back. */
 export function CardBody({
   slot,
@@ -188,6 +194,7 @@ export function CardBody({
       ) : (
         <Group>
           <RoundedRect x={x} y={y} width={w} height={h} r={radius} color={t.raised} />
+          <CardEdge x={x} y={y} w={w} h={h} radius={radius} t={t} s={s} />
           <Group clip={{ x: x + 3 * s, y: y + 3 * s, width: bare === 1 ? w - 6 * s : (slot.shown ?? w) - 4 * s, height: h - 6 * s }}>
             {/* A card its guard lies over (`shown`) names itself smaller, in the part the guard leaves bare. */}
             <Group transform={[{ translateX: x + 5 * s }, { translateY: y + 15 * s }, { scale: placed?.scale ?? bare }]}>
