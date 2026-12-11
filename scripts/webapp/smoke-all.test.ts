@@ -3,13 +3,14 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { childArguments, report, runAll, runEngine, type EngineRun } from "./smoke-all.ts";
 
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  vi.unstubAllEnvs();
 });
 
 const run = (browser: "chromium" | "webkit", code: number, output = `${browser} output\n`, ms = 60_000): EngineRun => ({ browser, code, output, ms });
@@ -53,6 +54,8 @@ describe("runAll", () => {
   });
 
   it("runs a failed engine once more and passes when its second run passes", async () => {
+    // runAll prints the GitHub Actions form on CI; this test reads the plain one.
+    vi.stubEnv("GITHUB_ACTIONS", "false");
     const calls: string[] = [];
     let printed = "";
     const flaky = async (browser: "chromium" | "webkit") => {
