@@ -16,6 +16,7 @@ import {
   sourceRows,
   startSource,
   poolCountLine,
+  poolDetail,
   shownCost,
   traitChooserRows,
   typeRequestWords,
@@ -107,6 +108,11 @@ describe("filterPool", () => {
   it("shows the cost on the row, or a hero's threat when cost is empty", () => {
     expect(shownCost({ cost: null, threat: 5 })).toBe("5");
     expect(shownCost({ cost: "3", threat: 5 })).toBe("3");
+  });
+
+  it("leaves the cost part out of a row for a type that has no cost or threat", () => {
+    expect(poolDetail({ typeName: "Contract", sphereName: null, cost: null, threat: null })).not.toMatch(/—/);
+    expect(poolDetail({ typeName: "Hero", sphereName: "Tactics", cost: null, threat: 9 })).toMatch(/· 9$/);
   });
 
   it("keeps the cards inside each stat range, and none without the stat", () => {

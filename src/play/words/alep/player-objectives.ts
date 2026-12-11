@@ -20,10 +20,16 @@ export function objectiveBranchWords(choose: ChooseInstruction, optionId: string
   return `Raise your threat${by == null ? "" : ` by ${by}`} to opt in to ${name}`;
 }
 
-/** "Use Tower of Orthanc: all other players and the cards they control are immune to Faramir and its Doomed keyword" and "Do not use Tower of Orthanc": the two branches of the question put before a player card's Doomed (families/player-objectives/shield.ts). Null for any other Choose. */
+/** "Use Tower of Orthanc" and "Do not use Tower of Orthanc": the two branches of the question put before a player card's Doomed (families/player-objectives/shield.ts). Null for any other Choose. */
 export function towerBranchWords(choose: ChooseInstruction, optionId: string, card: string | null): string | null {
   const shield = choose.options.find((option) => option.id === "shield");
   if (!shield || !shield.instructions.some((instruction) => instruction.verb === "ShieldOthers") || !choose.options.some((option) => option.id === "pass")) return null;
-  const name = card ?? "this card";
-  return optionId === "pass" ? "Do not use Tower of Orthanc" : `Use Tower of Orthanc: all other players and the cards they control are immune to ${name} and its Doomed keyword`;
+  return optionId === "pass" ? "Do not use Tower of Orthanc" : "Use Tower of Orthanc";
+}
+
+/** The sentence under the "Use Tower of Orthanc" row: who is immune, and to what. Null for any other branch. */
+export function towerBranchDetail(choose: ChooseInstruction, optionId: string, card: string | null): string | null {
+  const shield = choose.options.find((option) => option.id === "shield");
+  if (optionId !== "shield" || !shield || !shield.instructions.some((instruction) => instruction.verb === "ShieldOthers")) return null;
+  return `All other players and the cards they control are immune to ${card ?? "this card"} and its Doomed keyword.`;
 }

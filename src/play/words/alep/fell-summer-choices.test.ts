@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Instruction } from "../../../catalog/boundary.ts";
 import { RECORDS } from "../../../effects/authored/pool/SNiB.ts";
-import { fellSummerBranchWords } from "./fell-summer-choices.ts";
+import { fellSummerBranchDetail, fellSummerBranchWords } from "./fell-summer-choices.ts";
 
 type ChooseInstruction = Extract<Instruction, { verb: "Choose" }>;
 const chooseOf = (id: string): ChooseInstruction => {
@@ -24,8 +24,9 @@ describe("308005:A:2 the Chariot Racer's token", () => {
 describe("308007:A:2 Blue Staff's three branches", () => {
   it("words the search, the threat cut and the resource", () => {
     const choose = chooseOf("308007:action:1");
-    expect(fellSummerBranchWords(choose, "search", null)).toBe("Search your deck for a card and add it to your hand, then shuffle it");
-    expect(fellSummerBranchWords(choose, "threat", null)).toBe("Reduce each player's threat increase for questing unsuccessfully this round by 3");
+    expect(fellSummerBranchWords(choose, "search", null)).toBe("Search the top 10 cards of your deck for a side quest or Spell card");
+    expect(fellSummerBranchDetail(choose, "search")).toBe("Add the card you choose to your hand, then shuffle your deck.");
+    expect(fellSummerBranchWords(choose, "threat", null)).toBe("Cut the threat from a failed quest by 3");
     expect(fellSummerBranchWords(choose, "resource", null)).toBe("Add 1 resource to the attached hero's pool");
   });
 

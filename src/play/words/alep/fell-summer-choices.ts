@@ -13,8 +13,17 @@ export function fellSummerBranchWords(choose: ChooseInstruction, optionId: strin
   // Blue Staff's three branches: no other card offers this set of options, so an official branch is never worded here.
   const staff = ["search", "threat", "resource"].every((id) => choose.options.some((entry) => entry.id === id));
   if (first?.verb === "PlaceAttributeToken" && second == null) return `Place 1 ${capital(first.stat)} token on ${card ?? "this card"}`;
-  if (staff && first?.verb === "ReduceQuestThreat" && second == null && typeof first.amount === "number") return `Reduce each player's threat increase for questing unsuccessfully this round by ${first.amount}`;
+  if (staff && first?.verb === "ReduceQuestThreat" && second == null && typeof first.amount === "number") return `Cut the threat from a failed quest by ${first.amount}`;
   if (staff && first?.verb === "AddResources" && first.to === "host" && second == null && typeof first.amount === "number") return `Add ${first.amount} resource${first.amount === 1 ? "" : "s"} to the attached hero's pool`;
-  if (staff && first?.verb === "Choose" && second?.verb === "ShuffleDeck") return "Search your deck for a card and add it to your hand, then shuffle it";
+  if (staff && first?.verb === "Choose" && second?.verb === "ShuffleDeck") return "Search the top 10 cards of your deck for a side quest or Spell card";
+  return null;
+}
+
+/** The sentence under a Blue Staff row whose label is short: what the search does after it, and what the threat cut cuts. Null for any other branch. */
+export function fellSummerBranchDetail(choose: ChooseInstruction, optionId: string): string | null {
+  const staff = ["search", "threat", "resource"].every((id) => choose.options.some((entry) => entry.id === id));
+  if (!staff) return null;
+  if (optionId === "search") return "Add the card you choose to your hand, then shuffle your deck.";
+  if (optionId === "threat") return "Each player's threat increase for questing unsuccessfully is smaller this round.";
   return null;
 }
