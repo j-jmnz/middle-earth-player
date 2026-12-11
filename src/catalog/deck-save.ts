@@ -189,6 +189,12 @@ export function deckSaveRefusal(
       for (const card of combined) if (traitTokens(facts.get(card.code)?.traits ?? null).includes(rule.trait)) held += card.count;
       if (held < rule.min) return { cardCode: null, cardName: null, rule: `A card in the deck needs at least ${rule.min} ${rule.trait} cards in the deck (it has ${held}).` };
     }
+    if (rule.kind === "halves") {
+      const counts = rule.types.map((type) => combined.reduce((sum, card) => sum + (facts.get(card.code)?.typeCode === type ? card.count : 0), 0));
+      const other = combined.find((card) => !rule.types.includes(facts.get(card.code)?.typeCode as (typeof rule.types)[number]));
+      if (other) return named(other.code, facts.get(other.code)?.name ?? other.code, `The contract allows only ${rule.types[0]} and ${rule.types[1]} cards.`);
+      if (counts[0] !== counts[1]) return { cardCode: null, cardName: null, rule: `Exactly half ${rule.types[0]} and half ${rule.types[1]} cards (it has ${counts[0]} and ${counts[1]}).` };
+    }
     if (rule.kind === "noCards") {
       const found = combined.find((card) => facts.get(card.code)?.typeCode === rule.type);
       if (found) return named(found.code, facts.get(found.code)?.name ?? found.code, `The contract forbids ${rule.type} cards.`);

@@ -36,6 +36,9 @@ const VERBS = [
   // The last picked attachment, from its owner's hand, goes onto the source card in play, whatever its host rules and its Guarded (X) keyword say ("Attach an Artifact card from your hand to Saruman. Ignore eligibility and the guarded (X) keyword", 309038:A:2).
   z.strictObject({ verb: z.literal("AttachPickedToSource"), ...when }),
   z.strictObject({ verb: z.literal("ReturnFearAttachment"), damage: z.number().int().positive(), ...when }),
+  // A constant on a card in play ("exhaust either Galadriel or The Gifts of Galadriel to attach it to a character that would be ineligible due to its Traits or resource icons", 505062:B:2): while a card that matches `payers` can pay (the controller has one that is ready) and the Forced record `response` has uses left,
+  // the hosts offered for an attachment the controller plays or puts into play also hold the characters that fail only on Traits or resource icons (families/fellsummer/gifts.ts, alep.faq-505062). `response` then pays and gives the draw or the resource when it is attached there.
+  z.strictObject({ verb: z.literal("AttachBeyondTraits"), payers: pickSchema, response: z.string().min(1), ...when }),
 ] as const;
 
 // `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it. `betweenWalls`: held by an ally an arrangement of Ring Wall A put between the Walls (ClearWallRow ends the arrangement). `fearAttached`: held by an enemy an Oathbreaker ally is attached to as a Fear attachment (the pick filter fearAttached). `discardGrantPlays`: held by a seat until the end of the round, the plays of a DiscardPlayGrant it has made.

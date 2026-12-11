@@ -257,6 +257,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 87, scenarios: ["blood-in-the-isen"], note: "Open Rebellion damages only the first player's heroes that hold a resource, not the heroes of the other players." },
   { version: 88, scenarios: "all", note: "A player objective in a deck is set aside at the deal and put into play at the end of Setup, where each player may opt in to it; only a player that opted in uses its Actions and Responses." },
   { version: 88, scenarios: "all", note: "A card that adds itself to the victory display as a cost can do so from the discard pile, and damage that an enemy would take can be increased before Toughness reduces it." },
+  { version: 88, scenarios: "all", note: "With The Gifts of Galadriel, a player may exhaust Galadriel or the contract to attach an attachment to a character that is ineligible only by Traits or resource icons, then draw a card or add a resource." },
 ];
 
 export const ENGINE_VERSION = 88;

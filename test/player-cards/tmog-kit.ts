@@ -14,6 +14,10 @@ export const PHIAL = "505002";
 export const GOLDEN_HAIR = "505003";
 export const SWORD_SHEATH = "505004";
 export const GIFTS = "505062";
+// Official attachments with host rules: a Lore character, Elrond only, a hero.
+export const BURNING_BRAND = "02033";
+export const VILYA = "04137";
+export const GONDORIAN_SHIELD = "06005";
 // The Black Rider (Attack 5) attacks with Green Hill Country (Shadow: +1 Attack) as its shadow card.
 export const RIDER = "141039";
 export const GREEN_HILL = "141036";
@@ -38,7 +42,7 @@ export const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([SILVER_BELT, PHIAL, GOLDEN_HAIR, SWORD_SHEATH, GIFTS, RIDER, GREEN_HILL]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([SILVER_BELT, PHIAL, GOLDEN_HAIR, SWORD_SHEATH, GIFTS, RIDER, GREEN_HILL, BURNING_BRAND, VILYA, GONDORIAN_SHIELD]))]);
   cards.set("stage", definePrinted({ code: "stage", name: "Stage", type: "quest", questPoints: 5 }));
   cards.set(FOE, definePrinted({ code: FOE, name: "Foe", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 2, health: 9 }));
   cards.set(BRUTE, definePrinted({ code: BRUTE, name: "Brute", type: "enemy", threat: 2, engagementCost: 50, attack: 3, defense: 1, health: 5, traits: ["Orc"] }));

@@ -1,4 +1,4 @@
-// Rules: alep.attribute-tokens, alep.faq-308010 (data/rules/entries.json); ledger lines 308004:A:1, 308005:A:2, 308010:A:1.
+// Rules: alep.attribute-tokens, alep.faq-308010, alep.faq-505062 (data/rules/entries.json); ledger lines 308004:A:1, 308005:A:2, 308010:A:1, 505062:B:2.
 // The condition `fellSummer`: room for another attribute token, quest points left on the main quest card, fewer copies in play than characters with the limiting trait.
 import type { Condition } from "../../../catalog/boundary.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -10,6 +10,7 @@ import type { Scope } from "../../interpret/conditions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { questPointsOf } from "../../quest/quest.ts";
 import { constantInstructions } from "../../interpret/constant-records.ts";
+import { giftedAttach, otherControls } from "./gifts.ts";
 import { tokenRoom } from "./tokens.ts";
 
 type FellSummer = Extract<Condition, { kind: "fellSummer" }>;
@@ -28,6 +29,10 @@ export function fellSummerHolds(state: ScenarioState, condition: FellSummer, sco
       const active = state.activeLocation ? state.cards[state.activeLocation] : undefined;
       return active != null && inPlay(active.zone) && modifiedStat(state, active, "threat", ctx.cards) >= (condition.min ?? 1);
     }
+    case "giftedAttach":
+      return giftedAttach(state, scope.subject, scope.other, scope.eventSeat, ctx);
+    case "otherControlsSubject":
+      return otherControls(state, scope.subject, scope.sourceId);
     case "underLimit": {
       if (!source) return false;
       const name = printedOf(ctx.cards, source.code).name;

@@ -6,6 +6,9 @@ import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { atDefense, attacking, destroyed, endRound, hosts as hostsFor, passAll, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 import { accepted, begin, idsOf, send } from "../../../test/harness/scene.ts";
 import { ALLY, ARCHER, CARD, DWARF, GALADRIEL, GIFTS, GOLDEN_HAIR, GREEN_HILL, HOBBIT, LEADER, PHIAL, RIDER, SILVAN, SILVER_BELT, SWORD_SHEATH, WARRIOR, WEAK, WEAPON, base, table, trigger } from "../../../test/player-cards/tmog-kit.ts";
+import { deckRulesOf } from "../../catalog/deck-rules.ts";
+import { deckSaveRefusal } from "../../catalog/deck-save.ts";
+import type { DeckSaveCard } from "../../catalog/deck-save.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
 import { codes, fixtureDefinition } from "../../rules/core/test-fixture.ts";
 import { updateCard } from "../../rules/core/state.ts";
@@ -180,5 +183,19 @@ describe("The Gifts of Galadriel (505062:A:2)", () => {
     const ctx = { effects, cards };
     const started = accepted(dealt, { type: "Keep" }, ctx).state;
     expect(Object.values(started.cards).find((card) => card.code === GIFTS)).toMatchObject({ zone: "play", face: "B" });
+  });
+});
+
+describe("The Gifts of Galadriel (505062:A:1): a deck of exactly half allies and half attachments", () => {
+  const FACT = (typeCode: string): DeckSaveCard => ({ name: typeCode, typeCode, sphereCode: "neutral", deckLimit: null, deckLegal: true, traits: null });
+  const facts = (): Map<string, DeckSaveCard> => new Map<string, DeckSaveCard>([["h", FACT("hero")], [GIFTS, FACT("contract")], ["a1", { ...FACT("ally"), name: "A1" }], ["a2", { ...FACT("ally"), name: "A2" }], ["t1", { ...FACT("attachment"), name: "T1" }], ["t2", { ...FACT("attachment"), name: "T2" }], ["e1", { ...FACT("event"), name: "E1" }]]);
+  // "Your deck must be exactly half allies and half attachments.": the deck cards (not the hero, not the contract) are allies and attachments in equal numbers, counting copies. No other card is in it (Reading: the whole deck is half and half).
+  lineSpec("505062:A:1", "The Gifts of Galadriel: the deck holds as many allies as attachments and no other card", (effects) => {
+    const rules = deckRulesOf(effects, [GIFTS]);
+    const check = (cards: [string, number][]) => deckSaveRefusal(["h"], [{ code: GIFTS, count: 1 }, ...cards.map(([code, count]) => ({ code, count }))], facts(), [], rules, 1);
+    expect(check([["a1", 3], ["a2", 3], ["t1", 3], ["t2", 3]])).toBeNull();
+    expect(check([["a1", 3], ["a2", 3], ["t1", 3], ["t2", 2]])?.rule ?? "no refusal").toMatch(/Exactly half ally and half attachment cards \(it has 6 and 5\)/);
+    expect(check([["a1", 3], ["t1", 3], ["e1", 1]])?.rule ?? "no refusal").toMatch(/allows only ally and attachment/);
+    expect(deckSaveRefusal(["h"], [{ code: "a1", count: 3 }, { code: "t1", count: 2 }, { code: "t2", count: 1 }], facts(), [], [], 1)).toBeNull();
   });
 });

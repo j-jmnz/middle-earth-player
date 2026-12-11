@@ -144,8 +144,8 @@ const ANNOUNCEMENT_FLAG_RECORDS: ReadonlySet<string> = new Set(["302052:constant
   // "+1 Attack for each character not currently committed" while the flag holds, because a modifier made by the When Revealed effect fixes its amount when it resolves.
   const LASTING_CONSTANT_RECORDS: ReadonlySet<string> = new Set(["05049:constant:1"]);
 
-  // A record that carries out a second line of its card with the first, in one verb: 301029:whenRevealed:1 holds the ally under Misty Street (A:1) and returns it ready when the location leaves play (the Forced A:2), both by HoldPickedUnder `returnsReady` (families/wizards-quest/held.ts), so no record of its own hears A:2. 302049:constant:1 is the top of X for Breath of Arda's Action (A:1): the `MaxX` record its cost reads (families/misc/cost.ts).
-  const CARRIED_OUT_WITH_RECORDS: ReadonlySet<string> = new Set(["301029:whenRevealed:1", "302049:constant:1"]);
+  // A record that carries out a second line of its card with the first, in one verb: 301029:whenRevealed:1 holds the ally under Misty Street (A:1) and returns it ready when the location leaves play (the Forced A:2), both by HoldPickedUnder `returnsReady` (families/wizards-quest/held.ts), so no record of its own hears A:2. 302049:constant:1 is the top of X for Breath of Arda's Action (A:1): the `MaxX` record its cost reads (families/misc/cost.ts). 505062:constant:2 and 505062:forced:1 carry out the Response of The Gifts of Galadriel (B:2): the first widens the hosts the player may choose when it plays or puts into play an attachment, the second pays and rewards when the attach lands on one of the added hosts (families/fellsummer/gifts.ts).
+  const CARRIED_OUT_WITH_RECORDS: ReadonlySet<string> = new Set(["301029:whenRevealed:1", "302049:constant:1", "505062:constant:2", "505062:forced:1"]);
 
   const lineOf = (id: string): string => printedLine(lines, id) ?? "";
 

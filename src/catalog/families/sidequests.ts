@@ -24,6 +24,8 @@ export const deckRuleSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("notInDeck") }),
   z.strictObject({ kind: z.literal("traitCards"), trait: z.string().min(1), min: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("onePlayer") }),
+  // `halves`: the deck cards (no hero, contract or player objective) are exactly half of the first type and half of the second ("Your deck must be exactly half allies and half attachments", 505062:A:1): no other card, and as many of one as of the other.
+  z.strictObject({ kind: z.literal("halves"), types: z.tuple([z.enum(["ally", "attachment", "event"]), z.enum(["ally", "attachment", "event"])]) }),
 ]);
 export type DeckRule = z.infer<typeof deckRuleSchema>;
 

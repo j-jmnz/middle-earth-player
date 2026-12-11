@@ -10,6 +10,4 @@ export const OPEN_LINES: readonly string[] = [
   "310084:B:3",
   "310084:B:4",
   "310084:B:5",
-  "505062:A:1",
-  "505062:B:2",
 ];
