@@ -1,6 +1,8 @@
 // `pnpm desktop smoke`: the desktop app launched through Playwright's `_electron` and checked end to end (docs/architecture.md, Desktop). It exports the web build with the
 // e2e seed (EXPO_PUBLIC_E2E_SEED=1, so the fixture route writes saves) and EXPO_PUBLIC_DESKTOP=1 into desktop/build/web-e2e, bundles the shell, and opens the app on a fresh
-// profile. Each check prints ok, FAIL with its message, or skipped; the run fails if any failed:
+// profile. Each check prints ok, FAIL with its message, warned, or skipped; the run fails if any failed. The booklet check only warns (on GitHub
+// Actions as a run annotation): it timed out on runners where the same build rendered elsewhere, and booklets are an extra, so it does not hold a release
+// (user instruction, 2026-12-11). The checks:
 //   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag, the window's full screen and the two picture folders (fan-made, and official in a build that downloads them);
 //   - /e2e/duo seeds a save and /table/save-e2e-duo draws the table on a canvas (a pixel read of a screenshot, not the reader table);
 //   - a card picture loads from the bundle, and a booklet page renders (skipped when the export carries no pictures or no booklets: the release job packs them; the picture is also skipped for a build that downloads its official pictures);
@@ -10,7 +12,7 @@
 //   - no request left app:// but a packed release build's update check (every request the window made is counted), no CSP violation or page error came up, and then a navigation away and a request to another host are refused;
 //   - after closing and opening the app again on the same profile, the campaign list still shows the seeded save.
 // Flags (scripts/desktop/smoke-args.ts): --skip-build reuses the last export and bundle; --app <path> launches a packed app (an installer's unpacked app or an AppImage)
-// instead of the checkout's, which has no seeded export, so the seeded checks are skipped; with --require-bundle the picture and booklet checks must pass instead of being skipped
+// instead of the checkout's, which has no seeded export, so the seeded checks are skipped; with --require-bundle the picture and booklet checks run instead of being skipped
 // for want of local packs, and --expect-version <x.y.z> fails unless the app reports it (the release job's launch check). On Linux without a display the script runs itself under xvfb-run.
 // The app is opened by scripts/desktop/launch.ts. A packed app's version is read from its app.asar (scripts/desktop/asar.ts), and the save-dialog check, which needs the main
 // process, runs on the checkout's shell only.
@@ -68,9 +70,9 @@ async function goto(page: Page, route: string, ready: string): Promise<void> {
   await page.waitForSelector(`[data-testid="${ready}"]`, { timeout: TIMEOUT });
 }
 
-type Result = { name: string; verdict: "ok" | "FAIL" | "skipped"; detail?: string };
+type Result = { name: string; verdict: "ok" | "FAIL" | "warned" | "skipped"; detail?: string };
 
-async function check(results: Result[], log: Log, name: string, run: () => Promise<string | void>): Promise<boolean> {
+async function check(results: Result[], log: Log, name: string, run: () => Promise<string | void>, blocking = true): Promise<boolean> {
   try {
     const detail = await run();
     results.push({ name, verdict: "ok", ...(detail ? { detail } : {}) });
@@ -78,8 +80,12 @@ async function check(results: Result[], log: Log, name: string, run: () => Promi
     return true;
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
-    results.push({ name, verdict: "FAIL", detail });
-    log.error(`FAIL     ${name}: ${detail}`);
+    results.push({ name, verdict: blocking ? "FAIL" : "warned", detail });
+    if (blocking) log.error(`FAIL     ${name}: ${detail}`);
+    else {
+      log.warn(`warned   ${name}: ${detail}`);
+      if (process.env["GITHUB_ACTIONS"] === "true") process.stdout.write(`::warning title=Desktop smoke: ${name}::${detail.replace(/\r?\n/g, " ")}\n`);
+    }
     return false;
   }
 }
@@ -321,7 +327,7 @@ async function main(log: Log): Promise<void> {
     if (downloadsPictures(requireBundle)) skip(results, log, "picture from the bundle", "this build downloads its official pictures");
     else if (requireBundle || scansPacked()) await check(results, log, "picture from the bundle", () => picture(first));
     else skip(results, log, "picture from the bundle", "no scans packed");
-    if (requireBundle || bookletsPacked()) await check(results, log, "booklet page renders", () => booklet(first));
+    if (requireBundle || bookletsPacked()) await check(results, log, "booklet page renders", () => booklet(first), false);
     else skip(results, log, "booklet page renders", "no booklets packed");
     await check(results, log, "fan-made pictures over app://", () => fanMadeCheck(first.page, userData, packed === null ? listNamesPictures() : null));
     await check(results, log, "official pictures over app://", () => fanMadeCheck(first.page, userData, packed === null ? listNamesOfficial() : null, OFFICIAL));
@@ -365,7 +371,8 @@ async function main(log: Log): Promise<void> {
   }
   const failed = results.filter((result) => result.verdict === "FAIL");
   const passed = results.filter((result) => result.verdict === "ok").length;
-  log.info(`${passed} of ${results.length} checks passed, ${results.filter((result) => result.verdict === "skipped").length} skipped, in ${duration(performance.now() - started)}`);
+  const warned = results.filter((result) => result.verdict === "warned").length;
+  log.info(`${passed} of ${results.length} checks passed, ${warned > 0 ? `${warned} warned, ` : ""}${results.filter((result) => result.verdict === "skipped").length} skipped, in ${duration(performance.now() - started)}`);
   if (failed.length > 0) throw new Error(`${failed.length} desktop smoke check${failed.length === 1 ? "" : "s"} failed: ${failed.map((result) => result.name).join(", ")}`);
 }
 
