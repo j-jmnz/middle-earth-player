@@ -3,39 +3,44 @@
 // cooled body with its glow, the hot body over it that fades away as it cools), a streak a thin gradient bar turned along its path, a cinder a
 // flake that fakes its turn in depth with a scale that swings through nothing and back (a negative scale shows its other side). They are
 // the whole of their canvas, so a step redraws a few dozen grains and never the picture under them. A worklet allocates only the one
-// small transform array Skia takes.
+// transform array Skia takes, written as one literal; a cinder has a second worklet for its turn, and every ember one for its place in its life and one for its light.
 import { Blur, Canvas, Circle, Group, LinearGradient, Path, RadialGradient, RoundedRect, vec } from "@shopify/react-native-skia";
 import type { ComponentProps } from "react";
 import { StyleSheet } from "react-native";
 import { useDerivedValue, type SharedValue } from "react-native-reanimated";
 
-import { BODY, CINDER_SHAPE, cinderAngle, cinderHeight, cinderWidth, COOLED, emberDx, emberDy, emberGlow, emberHeading, emberHot, emberLight, emberList, emberSize, emberU, FLAKE, GLOW_RIM, HEAT, STREAK, type Ember, type Embers } from "./embers.ts";
+import { BODY, CINDER_SHAPE, cinderAngle, cinderHeight, cinderWidth, COOLED, emberDx, emberDy, emberGlow, emberHeading, emberHot, emberLight, emberList, emberSize, emberU, FLAKE, GLOW_RIM, HEAT, STREAK, type Ember, type Embers, type Stops } from "./embers.ts";
 
 // The names of Skia's blend modes a component takes as a prop.
 type SkiaBlendMode = ComponentProps<typeof Circle>["blendMode"];
-type Stops = readonly (readonly [number, string])[];
 
 const positionsOf = (stops: Stops): number[] => stops.map(([place]) => place);
 const colorsOf = (stops: Stops): string[] => stops.map(([, color]) => color);
 
 type Props = { ember: Ember; seconds: SharedValue<number>; width: number; height: number; blendMode?: SkiaBlendMode };
 
-// The ember's place in its life, its place on the screen as a transform with `extra` after it, and its light.
-function useMotion({ ember, seconds, width, height }: Props, heading: boolean) {
+// The ember's place in its life and its light, the same for every form.
+function useLife({ ember, seconds }: Props) {
   const u = useDerivedValue(() => emberU(ember, seconds.get()));
-  const move = useDerivedValue(() => {
-    const at = u.get();
-    const to = [{ translateX: ember.x * width + emberDx(ember, at) }, { translateY: (ember.y + emberDy(ember, at)) * height }];
-    return heading ? [...to, { rotate: emberHeading(ember, at, height) }] : to;
-  });
   const light = useDerivedValue(() => ember.alpha * emberLight(ember, u.get()));
-  const hot = useDerivedValue(() => emberHot(ember, u.get()));
-  return { move, light, hot };
+  return { u, light };
+}
+
+// Where the ember is on the screen, as a transform.
+function useMove({ ember, width, height }: Props, u: SharedValue<number>) {
+  return useDerivedValue(() => [{ translateX: ember.x * width + emberDx(ember, u.get()) }, { translateY: (ember.y + emberDy(ember, u.get())) * height }]);
+}
+
+// Where a streak is, turned along its path.
+function useMoveTurned({ ember, width, height }: Props, u: SharedValue<number>) {
+  return useDerivedValue(() => [{ translateX: ember.x * width + emberDx(ember, u.get()) }, { translateY: (ember.y + emberDy(ember, u.get())) * height }, { rotate: emberHeading(ember, u.get(), height) }]);
 }
 
 function Dot(props: Props) {
   const { ember, blendMode } = props;
-  const { move, light, hot } = useMotion(props, false);
+  const { u, light } = useLife(props);
+  const move = useMove(props, u);
+  const hot = useDerivedValue(() => emberHot(ember, u.get()));
   const { glow, body } = emberSize(ember);
   const cooled: Stops = [...COOLED, [BODY, emberGlow(ember, GLOW_RIM)], [1, emberGlow(ember, 0)]];
   return (
@@ -53,7 +58,8 @@ function Dot(props: Props) {
 
 function Streak(props: Props) {
   const { ember, blendMode } = props;
-  const { move, light } = useMotion(props, true);
+  const { u, light } = useLife(props);
+  const move = useMoveTurned(props, u);
   const { width, length } = emberSize(ember);
   return (
     <Group transform={move} opacity={light}>
@@ -70,7 +76,8 @@ function Streak(props: Props) {
 
 function Cinder(props: Props) {
   const { ember, seconds, blendMode } = props;
-  const { move, light } = useMotion(props, false);
+  const { u, light } = useLife(props);
+  const move = useMove(props, u);
   const { glow, flake } = emberSize(ember);
   const turn = useDerivedValue(() => {
     const clock = seconds.get();

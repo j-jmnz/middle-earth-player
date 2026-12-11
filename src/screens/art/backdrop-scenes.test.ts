@@ -14,6 +14,11 @@ describe("Mordor's scenes", () => {
     for (const name of NAMES) expect(mordorScenes[name].fog, name).toEqual([]);
   });
 
+  it("keep the menus' column clear to the page's margin and blur no near grain over the defeat and victory text", () => {
+    for (const name of ["moon", "hero", "path", "calm"] as const) expect(mordorScenes[name].embers?.clear).toEqual([0.05, 0.95]);
+    for (const name of ["ember", "victory"] as const) expect(mordorScenes[name].embers?.depth?.near).toBe(0);
+  });
+
   it("lay the plain under the menus, the ember under the log and a lost game, the victory under a win, and its own picture, laid from the top edge, under the table", () => {
     expect(["moon", "hero", "path", "calm"].map((name) => mordorScenes[name as SceneName].picture)).toEqual(["plain", "plain", "plain", "plain"]);
     expect(mordorScenes.ember.picture).toBe("ember");

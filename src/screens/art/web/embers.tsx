@@ -1,60 +1,47 @@
 // Embers in CSS (src/ui/fog/embers.ts; docs/design-system.md, Backdrops): each ember is one mover and the grain inside it, animated by transform and opacity, so the compositor
-// moves them and no script runs per frame. The mover climbs along the ember's own path (keyframes of its own, added to the page once for each ember: the same path the phone reads, as
+// moves them and no script runs per frame. The mover climbs along the ember's own path (keyframes of its own, added to the page once for each scene's embers, in an insertion effect: the same path the phone reads, as
 // `translate(x, calc(var(--h) * y))`, so the page's height is a variable and a resize adds no rule) and flickers at the ember's own stops; a dot's hot body fades over its cooled one,
 // a streak turns along its path and a cinder turns in depth (a 3D rotation under a perspective). They step at DRIFT_HZ as the fog does, so the page is composited that many times a
 // second: a timing function applies to each interval between two keyframes, so each interval carries its own share of the steps. An ember's start in its loop is a negative delay, so
 // the scene opens with them spread over their lives; the animations are paused with the fog's gate (`running`), and every ember loops from dark to dark, so a loop has no jump.
+import { useInsertionEffect } from "react";
 import { StyleSheet, View } from "react-native";
 
-import { BODY, CINDER_SHAPE, COOLED, emberGlow, emberList, emberSize, FLAKE, GLOW_RIM, HEAT, STREAK, type Ember, type Embers } from "../../../ui/fog/embers";
+import { BODY, CINDER_SHAPE, COOLED, emberGlow, emberList, emberSize, FLAKE, GLOW_RIM, HEAT, STREAK, type Ember, type Embers, type Stops } from "../../../ui/fog/embers";
 import { DRIFT_HZ } from "../../../ui/fog/fog";
+import { emberRules, SPIN_RULE } from "./embers-keyframes";
 
 type WebStyle = Record<string, string | number>;
-type Stops = readonly (readonly [number, string])[];
 
-// A streak's turn along its path is a fixed angle in the keyframes, which hold no height: it is worked out for a screen this tall.
-const REFERENCE_HEIGHT = 700;
-
-const percent = (at: number): string => `${Math.round(at * 10000) / 100}%`;
 // Stops of a gradient as CSS, their places in `scale` pixels.
 const css = (stops: Stops, scale: number): string => stops.map(([place, color]) => `${color} ${Math.round(place * scale * 100) / 100}px`).join(", ");
 
-// A keyframe of `rows` at `at`, with the steps its interval to the next one takes of an ember of `life` seconds: whole counts of the page's DRIFT_HZ frames.
-const frame = (at: number, next: number, life: number, body: string): string => `${percent(at)} { ${body} animation-timing-function: steps(${Math.max(1, Math.round((next - at) * life * DRIFT_HZ))}, end); }`;
-
-/** The keyframes of one ember: its climb (`move`), its flicker and its cooling. */
-function rules(ember: Ember, name: string): string[] {
-  const { path, flicker, life } = ember;
-  const move = [];
-  for (let at = 0; at < path.length; at += 3) {
-    const next = path[at + 3] ?? 1;
-    const turn = ember.form === "streak" ? ` rotate(${Math.atan2(((path[at + 5] ?? 0) - (path[at + 2] ?? 0)) * REFERENCE_HEIGHT, (path[at + 4] ?? 0) - (path[at + 1] ?? 0)) + Math.PI / 2}rad)` : "";
-    move.push(frame(path[at] ?? 0, next, life, `transform: translate(${Math.round((path[at + 1] ?? 0) * 100) / 100}px, calc(var(--h) * ${Math.round((path[at + 2] ?? 0) * 10000) / 10000}))${turn};`));
-  }
-  const light = [];
-  for (let at = 0; at < flicker.length; at += 2) light.push(frame(flicker[at] ?? 0, flicker[at + 2] ?? 1, life, `opacity: calc(var(--a) * ${Math.round((flicker[at + 1] ?? 0) * 100) / 100});`));
-  const cool = [frame(0, ember.cool, life, "opacity: 1;"), frame(ember.cool, 1, life, "opacity: 1;"), `100% { opacity: 0; }`];
-  return [`@keyframes ${name}-move { ${move.join(" ")} }`, `@keyframes ${name}-light { ${light.join(" ")} }`, `@keyframes ${name}-cool { ${cool.join(" ")} }`];
+/** A name for a scene's keyframes, from its numbers alone: two scenes of one name would be the same scene. */
+function sceneKey(embers: Embers): string {
+  let hash = 2166136261;
+  for (const char of JSON.stringify(embers)) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
+  return hash.toString(36);
 }
 
-const named = new WeakMap<Ember, string>();
+const nameOf = (key: string, index: number): string => `ember-${key}-${index}`;
+
+// The keys of the scenes whose keyframes are in the page.
+const added = new Set<string>();
 let sheet: CSSStyleSheet | null = null;
 
-/** The name an ember's keyframes go by: they are added to the page the first time the ember is drawn, once. */
-function keyframesOf(ember: Ember): string {
-  const known = named.get(ember);
-  if (known) return known;
-  if (typeof document === "undefined") return "ember-none";
+/** Adds a scene's keyframes to the page, once: the ember's own, in the same order as the list. */
+function addRules(key: string, list: readonly Ember[]): void {
+  if (typeof document === "undefined" || added.has(key)) return;
   if (!sheet) {
     const style = document.createElement("style");
     document.head.appendChild(style);
     sheet = style.sheet;
-    sheet?.insertRule(`@keyframes ember-spin { 0% { transform: perspective(60px) rotateX(0deg) rotateY(0deg) rotate(0deg); } 100% { transform: perspective(60px) rotateX(calc(360deg * var(--f))) rotateY(calc(540deg * var(--f))) rotate(calc(160deg * var(--f))); } }`);
+    sheet?.insertRule(SPIN_RULE);
   }
-  const name = `ember-${(sheet?.cssRules.length ?? 0)}`;
-  for (const rule of rules(ember, name)) sheet?.insertRule(rule, sheet.cssRules.length);
-  named.set(ember, name);
-  return name;
+  added.add(key);
+  list.forEach((ember, index) => {
+    for (const rule of emberRules(ember, nameOf(key, index))) sheet?.insertRule(rule, sheet.cssRules.length);
+  });
 }
 
 function animation(name: string, seconds: number, delay: number, state: string): WebStyle {
@@ -128,11 +115,13 @@ function grainStyles(ember: Ember, name: string, state: string): WebStyle[] {
 /** A scene's embers over its picture: one mover for each ember, which takes no touches. */
 export function EmberField({ embers, height, running }: { embers: Embers; height: number; running: boolean }) {
   const list = emberList(embers);
+  const key = sceneKey(embers);
+  useInsertionEffect(() => addRules(key, list), [key, list]);
   const state = running ? "running" : "paused";
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {list.map((ember, index) => {
-        const name = keyframesOf(ember);
+        const name = nameOf(key, index);
         return (
           <View key={index} style={moverStyle(ember, name, height, state) as object}>
             {grainStyles(ember, name, state).map((style, at) => (

@@ -1,7 +1,7 @@
 // The Mordor stage on the layer's canvas (spotlight/lens.ts; docs/design-system-table.md, Spotlight): the dark beyond a clear lens, and the
 // bed of embers where the black fog bank lies on the other themes. It has the fog's draw's timing and its inputs: the run's
 // `dark` ramp, the attack's own fog clock (`frame.fogT`) and the Moving background setting (`drift`). Per frame it draws one clipped
-// rect, the bed's glow and `BED.count` small embers moved by one worklet each (src/ui/fog/embers.native.tsx).
+// rect, the bed's glow and `BED.count` small embers, all in the middle layer, so some are dots, some streaks and some cinders; each runs a few worklets (its place in its life, its light and its place, and a cinder's turn: src/ui/fog/embers.native.tsx).
 import { Group, Rect, vec } from "@shopify/react-native-skia";
 import { useDerivedValue, type SharedValue } from "react-native-reanimated";
 

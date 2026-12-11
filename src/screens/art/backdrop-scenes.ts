@@ -231,6 +231,8 @@ const mordorGrit = { opacity: 0.12, blend: "overlay" } as const;
 const FIRE = [[255, 197, 107], [242, 160, 58], [242, 160, 58], [184, 80, 28], [196, 42, 32]] as const;
 // The share of a scene's embers far away (small, dim, slow) and near (large, blurred, quick); the rest lie in the middle.
 const DEPTH = { far: 0.45, near: 0.1 } as const;
+// The defeat and victory screens have body text across the whole width and no clear stretch, so no blurred near grain crosses it.
+const FAR_ONLY = { far: 0.45, near: 0 } as const;
 const PALE = [[255, 224, 174], [255, 197, 107], [242, 160, 58]] as const;
 
 const mordorScene = (picture: PictureName | undefined, embers?: Embers, pinned?: PinnedPicture): Scene => ({
@@ -244,15 +246,15 @@ const mordorScene = (picture: PictureName | undefined, embers?: Embers, pinned?:
 });
 
 // The menu pages' embers rise at the sides, clear of the column the words stand in (`clear`), so none passes behind a chip or a line of text.
-const PLAIN_EMBERS: Embers = { count: 14, from: { x: [0, 1], y: [0.55, 1] }, clear: [0.1, 0.9], rise: 0.45, life: [11, 18], size: [1.1, 2.3], sway: 10, alpha: 0.85, rgb: FIRE, depth: DEPTH };
+const PLAIN_EMBERS: Embers = { count: 14, from: { x: [0, 1], y: [0.55, 1] }, clear: [0.05, 0.95], rise: 0.45, life: [11, 18], size: [1.1, 2.3], sway: 10, alpha: 0.85, rgb: FIRE, depth: DEPTH };
 
 export const mordorScenes: Record<SceneName, Scene> = {
   moon: mordorScene("plain", PLAIN_EMBERS),
   hero: mordorScene("plain", PLAIN_EMBERS),
   path: mordorScene("plain", PLAIN_EMBERS),
   calm: mordorScene("plain", PLAIN_EMBERS),
-  ember: mordorScene("ember", { count: 30, from: { x: [0, 0.8], y: [0.45, 1] }, rise: 0.55, life: [9, 15], size: [1.2, 2.8], sway: 12, alpha: 0.95, rgb: FIRE, depth: DEPTH }),
-  victory: mordorScene("victory", { count: 8, from: { x: [0.1, 0.9], y: [0.5, 1] }, rise: 0.4, life: [14, 20], size: [1.1, 2.1], sway: 8, alpha: 0.6, rgb: PALE, depth: DEPTH }),
+  ember: mordorScene("ember", { count: 30, from: { x: [0, 0.8], y: [0.45, 1] }, rise: 0.55, life: [9, 15], size: [1.2, 2.8], sway: 12, alpha: 0.95, rgb: FIRE, depth: FAR_ONLY }),
+  victory: mordorScene("victory", { count: 8, from: { x: [0.1, 0.9], y: [0.5, 1] }, rise: 0.4, life: [14, 20], size: [1.1, 2.1], sway: 8, alpha: 0.6, rgb: PALE, depth: FAR_ONLY }),
   table: mordorScene(undefined, undefined, TABLE_PICTURE),
 };
 

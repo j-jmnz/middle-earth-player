@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cinderAngle, cinderHeight, cinderWidth, emberDx, emberDy, emberHeading, emberHot, emberLight, emberList, emberU, LAYERS, type Embers } from "./embers.ts";
+import { cinderAngle, cinderHeight, cinderWidth, emberDx, emberDy, emberHeading, emberHot, pathHeading, SPIN, emberLight, emberList, emberU, LAYERS, type Embers } from "./embers.ts";
 
 const embers: Embers = { count: 12, from: { x: [0.1, 0.9], y: [0.55, 1] }, rise: 0.45, life: [10, 16], size: [1.2, 2.6], sway: 10, alpha: 0.8, rgb: [[255, 197, 107], [196, 42, 32]] };
 const deep: Embers = { ...embers, count: 300, depth: { far: 0.45, near: 0.1 } };
@@ -125,6 +125,20 @@ describe("a climb", () => {
   });
 });
 
+describe("a streak's heading", () => {
+  const streak = emberList(deep).find((x) => x.form === "streak")!;
+
+  it("turns the last row along the step before it, not past the end of the path", () => {
+    const rows = streak.path.length / 3;
+    const last = streak.path.length - 3;
+    const dx = streak.path[last + 1]! - streak.path[last - 2]!;
+    const dy = (streak.path[last + 2]! - streak.path[last - 1]!) * 700;
+    expect(pathHeading(streak.path, rows - 1, 700)).toBeCloseTo(Math.atan2(dy, dx) + Math.PI / 2, 9);
+    expect(pathHeading(streak.path, rows - 1, 700)).toBe(pathHeading(streak.path, rows - 2, 700));
+    expect(emberHeading(streak, 1 - 1e-9, 700)).toBe(pathHeading(streak.path, rows - 2, 700));
+  });
+});
+
 describe("light and heat", () => {
   const list = emberList(deep);
 
@@ -162,6 +176,12 @@ describe("light and heat", () => {
     expect(emberU(e, -e.offset)).toBeCloseTo(0, 9);
   });
 
+  it("gives a round grain of the middle layer a higher floor than the rest", () => {
+    const dots = list.filter((x) => x.layer === "mid" && x.form === "dot");
+    expect(dots.length).toBeGreaterThan(10);
+    for (const e of dots) for (let n = 2; n < e.flicker.length - 4; n += 2) expect(e.flicker[n + 1]).toBeGreaterThanOrEqual(0.6);
+  });
+
   it("turns a cinder through nothing and over, so it shows both its sides", () => {
     const e = list.find((x) => x.form === "cinder")!;
     const widths = Array.from({ length: 200 }, (_, n) => cinderWidth(e, n * 0.05));
@@ -169,5 +189,7 @@ describe("light and heat", () => {
     expect(Math.max(...widths)).toBeGreaterThan(0.9);
     expect(Math.abs(cinderHeight(e, 1.3))).toBeLessThanOrEqual(1);
     expect(cinderAngle(e, 2) - cinderAngle(e, 1)).not.toBe(0);
+    // It starts `tilt` of the way round its turn on every axis, as the browser's delay puts it.
+    expect(cinderWidth(e, 0)).toBeCloseTo(Math.cos(2 * Math.PI * SPIN.y * e.flip * e.tilt), 9);
   });
 });

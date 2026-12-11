@@ -5,7 +5,9 @@
  * height over its `life` along a path of its own: uneven steps, sudden gusts sideways and now and then a downdraft. It is white-hot at
  * the core, orange in the body and red at the rim, flickers at uneven stops, cools to red in the second half of its life and goes out, so
  * it is dark at both ends of its loop and the loop has no jump. Every number an ember has is a function of its seed (`emberList`) and the
- * clock, so a draw and a redraw, a phone and a browser, agree.
+ * clock, so a draw and a redraw agree. The phone and the browser read the same path, light, cooling and cinder turns (`SPIN`); they differ only in
+ * how a cinder's turn in depth is drawn (a scale on the phone, a perspective in CSS) and in the height a streak's heading is worked out for
+ * (the phone's real one, the browser's `REFERENCE_HEIGHT`, because its keyframes hold no height).
  */
 
 /** How many times its body an ember's glow reaches: the drawn circle's radius is `size` times this, and the body is `BODY` of it. */
@@ -13,7 +15,8 @@ export const GLOW = 3;
 export const BODY = 0.5;
 
 /** The light of an ember's body, the hot one over the cooled one, as (place from 0 at the middle to 1 at the glow's edge, colour) stops. */
-export const HEAT: readonly (readonly [number, string])[] = [
+export type Stops = readonly (readonly [number, string])[];
+export const HEAT: Stops = [
   [0, "#FFFBEA"],
   [0.09, "#FFE19A"],
   [0.19, "#FFB24A"],
@@ -21,7 +24,7 @@ export const HEAT: readonly (readonly [number, string])[] = [
   [0.425, "rgba(160,30,8,0.55)"],
   [BODY, "rgba(120,10,4,0)"],
 ];
-export const COOLED: readonly (readonly [number, string])[] = [
+export const COOLED: Stops = [
   [0, "#FF8A3A"],
   [0.175, "#D2421A"],
   [0.35, "#8A1A08"],
@@ -37,8 +40,8 @@ export function emberGlow(ember: Ember, alpha: number): string {
   return `rgba(${Math.round((r + FIRE_GLOW[0]) / 2)},${Math.round((g + FIRE_GLOW[1]) / 2)},${Math.round((b + FIRE_GLOW[2]) / 2)},${alpha})`;
 }
 /** A streak's colours from its head to its tail, and a cinder's from its hot side to its cooled side: (place, colour). */
-export const STREAK: readonly (readonly [number, string])[] = [[0, "#FFFADC"], [0.25, "#FFC56B"], [0.6, "rgba(229,98,30,0.75)"], [1, "rgba(140,20,6,0)"]];
-export const FLAKE: readonly (readonly [number, string])[] = [[0, "#FFD27A"], [0.3, "#F07A28"], [0.7, "#8E1C0A"], [1, "#3A0804"]];
+export const STREAK: Stops = [[0, "#FFFADC"], [0.25, "#FFC56B"], [0.6, "rgba(229,98,30,0.75)"], [1, "rgba(140,20,6,0)"]];
+export const FLAKE: Stops = [[0, "#FFD27A"], [0.3, "#F07A28"], [0.7, "#8E1C0A"], [1, "#3A0804"]];
 /** A cinder's outline, as points on a flake of radius 1 about its middle. */
 export const CINDER_SHAPE: readonly (readonly [number, number])[] = [[-1, -0.2], [-0.3, -0.8], [0.7, -0.6], [1, 0.1], [0.4, 0.8], [-0.6, 0.6]];
 
@@ -160,13 +163,17 @@ function climb(next: () => number, rise: number, gust: number, hold: readonly [n
   return path;
 }
 
-/** An ember's light: dark, then uneven stops of 0.35 to 1 every 3 to 11 percent of its life, a last low one and dark again. */
-function flickers(next: () => number): number[] {
+/** An ember's light: dark, then uneven stops of `floor` to 1 every 3 to 11 percent of its life, a last low one and dark again. */
+function flickers(next: () => number, floor: number): number[] {
   const out = [0, 0];
-  for (let at = 0.04; at < 0.92; at += 0.03 + next() * 0.08) out.push(at, 0.35 + next() * 0.65);
+  for (let at = 0.04; at < 0.92; at += 0.03 + next() * 0.08) out.push(at, floor + next() * (1 - floor));
   out.push(0.96, 0.2 + next() * 0.3, 1, 0);
   return out;
 }
+
+// A round grain of the middle layer dips less than the rest, so it does not blink like a firefly.
+const DOT_FLOOR = 0.6;
+const FLOOR = 0.35;
 
 const lists = new WeakMap<Embers, Ember[]>();
 
@@ -201,7 +208,7 @@ export function emberList(embers: Embers): Ember[] {
       layer,
       form: streak ? "streak" : cinder ? "cinder" : "dot",
       path,
-      flicker: flickers(next),
+      flicker: flickers(next, !streak && !cinder && layer === "mid" ? DOT_FLOOR : FLOOR),
       cool: 0.35 + next() * 0.3,
       blur: by.blur,
       stretch: 3.5 + next() * 2.5,
@@ -258,13 +265,19 @@ export function emberDy(ember: Ember, u: number): number {
   return columnAt(ember.path, 3, 2, u);
 }
 
+/** The way a streak points along the step that starts at `row` of `path` (rows are triples; the last row takes the step before it), in radians, for a screen `height` tall. */
+export function pathHeading(path: readonly number[], row: number, height: number): number {
+  "worklet";
+  const at = Math.max(0, Math.min(row * 3, path.length - 6));
+  const dx = (path[at + 4] ?? 0) - (path[at + 1] ?? 0);
+  const dy = ((path[at + 5] ?? 0) - (path[at + 2] ?? 0)) * height;
+  return Math.atan2(dy, dx) + Math.PI / 2;
+}
+
 /** The way a streak points at `u`, in radians: along its path's step. */
 export function emberHeading(ember: Ember, u: number, height: number): number {
   "worklet";
-  const at = stepOf(ember.path, 3, u);
-  const dx = (ember.path[at + 4] ?? 0) - (ember.path[at + 1] ?? 0);
-  const dy = ((ember.path[at + 5] ?? 0) - (ember.path[at + 2] ?? 0)) * height;
-  return Math.atan2(dy, dx) + Math.PI / 2;
+  return pathHeading(ember.path, stepOf(ember.path, 3, u) / 3, height);
 }
 
 /** How lit an ember is at `u`, from 0 to 1 of its `alpha`: dark at both ends, flickering between. */
@@ -279,16 +292,19 @@ export function emberHot(ember: Ember, u: number): number {
   return u <= ember.cool ? 1 : Math.max(0, 1 - (u - ember.cool) / (1 - ember.cool));
 }
 
+/** How many turns a cinder makes about each axis in one `spin`, times its direction: the rotateX, rotateY and rotate of the browser's keyframe, and what the phone's scales and angle follow. */
+export const SPIN = { x: 1, y: 1.5, z: 4 / 9 };
+
 /** A cinder's turn about its two axes and the plane at `seconds`: how wide and how tall it shows (negative is its other side) and its angle in radians. */
 export function cinderWidth(ember: Ember, seconds: number): number {
   "worklet";
-  return Math.cos(2 * Math.PI * (1.5 * ember.flip * (seconds / ember.spin) + ember.tilt));
+  return Math.cos(2 * Math.PI * SPIN.y * ember.flip * (seconds / ember.spin + ember.tilt));
 }
 export function cinderHeight(ember: Ember, seconds: number): number {
   "worklet";
-  return Math.cos(2 * Math.PI * (seconds / ember.spin + ember.tilt * 0.5));
+  return Math.cos(2 * Math.PI * SPIN.x * ember.flip * (seconds / ember.spin + ember.tilt));
 }
 export function cinderAngle(ember: Ember, seconds: number): number {
   "worklet";
-  return 2 * Math.PI * (0.45 * ember.flip * (seconds / ember.spin) + ember.tilt);
+  return 2 * Math.PI * SPIN.z * ember.flip * (seconds / ember.spin + ember.tilt);
 }

@@ -98,8 +98,8 @@ export function lensPath(lens: Lens): string {
   return `M${cx} ${cy - reach}C${cx + side} ${cy - d} ${cx + side} ${cy + d} ${cx} ${cy + reach}C${cx - side} ${cy + d} ${cx - side} ${cy - d} ${cx} ${cy - reach}Z`;
 }
 
-// The bed of embers where the fog bank lies, the backdrop's grains with no depth layers: as many as a bank can take on a phone, with the lifetimes of the backdrop's embers and the
-// sizes of the spotlight's own (sparks, a few points).
+// The bed of embers where the fog bank lies: the backdrop's grains with no depth layers, so all in the middle layer (dots, streaks and cinders, each a few worklets on a phone): as many
+// as a bank can take, with short lives and the spotlight's own sizes (a few points).
 export const BED = {
   count: 22,
   // The bed's glow (as an ellipse like the bank's, `SPOT_FOG.feetWidth`), its opacity at the middle, and its reach in the group's width.
