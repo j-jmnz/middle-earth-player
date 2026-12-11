@@ -35,7 +35,11 @@ function Avatar() {
 function Picture({ drawn }: { drawn: Drawn }) {
   const palette = usePalette();
   const box = { ...PICTURE, borderRadius: 8, overflow: "hidden" as const, backgroundColor: palette.hairline };
-  return <View style={box}>{drawn.status === "ready" ? <Image testID="share-discord-picture" source={{ uri: drawn.file.uri }} alt={DECORATIVE_ALT} contentFit="cover" style={PICTURE} /> : null}</View>;
+  return (
+    <View style={box} importantForAccessibility="no-hide-descendants">
+      {drawn.status === "ready" ? <Image testID="share-discord-picture" source={{ uri: drawn.file.uri }} alt={DECORATIVE_ALT} contentFit="cover" style={PICTURE} /> : null}
+    </View>
+  );
 }
 
 /** The Post size drawn here, for a panel that shows the Story size. */
@@ -62,7 +66,7 @@ function Preview({ name, card, look, drawn }: { name: string; card: ShareCard; l
         <Avatar />
       </View>
       <View className="min-w-0 flex-1" importantForAccessibility="no-hide-descendants">
-        <View className="flex-row flex-wrap items-baseline" style={{ columnGap: 6 }}>
+        <View className="flex-row flex-wrap items-end" style={{ columnGap: 6 }}>
           <Text testID="share-discord-name" className="text-body font-semibold text-bone">
             {name}
           </Text>
