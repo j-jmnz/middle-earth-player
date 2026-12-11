@@ -98,7 +98,7 @@ export function lensPath(lens: Lens): string {
   return `M${cx} ${cy - reach}C${cx + side} ${cy - d} ${cx + side} ${cy + d} ${cx} ${cy + reach}C${cx - side} ${cy + d} ${cx - side} ${cy - d} ${cx} ${cy - reach}Z`;
 }
 
-// The bed of embers where the fog bank lies: as many as a bank can take on a phone, with the lifetimes of the backdrop's embers and the
+// The bed of embers where the fog bank lies, the backdrop's grains with no depth layers: as many as a bank can take on a phone, with the lifetimes of the backdrop's embers and the
 // sizes of the spotlight's own (sparks, a few points).
 export const BED = {
   count: 22,

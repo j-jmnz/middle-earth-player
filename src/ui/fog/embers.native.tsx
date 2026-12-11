@@ -1,32 +1,101 @@
-// Embers on a phone (src/ui/fog/embers.ts; docs/design-system.md, Backdrops): one small glowing dot for each ember, moved and faded on the drift
-// clock (fog.native.tsx, useDriftClock), so they run under the same gate as the fog and stand still when it does. They are the whole of their canvas,
-// so a step redraws a few dozen dots and never the picture under them.
-import { Canvas, Circle, Group, RadialGradient, vec } from "@shopify/react-native-skia";
+// Embers on a phone (src/ui/fog/embers.ts; docs/design-system.md, Backdrops): each ember is moved, lit and cooled on the drift clock
+// (fog.native.tsx, useDriftClock), so they run under the same gate as the fog and stand still when it does. A dot is two gradient circles (the
+// cooled body with its glow, the hot body over it that fades away as it cools), a streak a thin gradient bar turned along its path, a cinder a
+// flake that fakes its turn in depth with a scale that swings through nothing and back (a negative scale shows its other side). They are
+// the whole of their canvas, so a step redraws a few dozen grains and never the picture under them. A worklet allocates only the one
+// small transform array Skia takes.
+import { Blur, Canvas, Circle, Group, LinearGradient, Path, RadialGradient, RoundedRect, vec } from "@shopify/react-native-skia";
 import type { ComponentProps } from "react";
 import { StyleSheet } from "react-native";
 import { useDerivedValue, type SharedValue } from "react-native-reanimated";
 
-import { emberAt, emberList, GLOW, type Ember, type Embers } from "./embers.ts";
+import { BODY, CINDER_SHAPE, cinderAngle, cinderHeight, cinderWidth, COOLED, emberDx, emberDy, emberGlow, emberHeading, emberHot, emberLight, emberList, emberSize, emberU, FLAKE, GLOW_RIM, HEAT, STREAK, type Ember, type Embers } from "./embers.ts";
 
 // The names of Skia's blend modes a component takes as a prop.
 type SkiaBlendMode = ComponentProps<typeof Circle>["blendMode"];
+type Stops = readonly (readonly [number, string])[];
 
-/** One ember: a small gradient dot moved and faded on `seconds`; `blendMode` adds its light to what is under it (the spotlight's bed). */
-export function Dot({ ember, seconds, width, height, blendMode }: { ember: Ember; seconds: SharedValue<number>; width: number; height: number; blendMode?: SkiaBlendMode }) {
-  const transform = useDerivedValue(() => {
-    const at = emberAt(ember, seconds.get(), width, height);
-    return [{ translateX: at.x }, { translateY: at.y }];
+const positionsOf = (stops: Stops): number[] => stops.map(([place]) => place);
+const colorsOf = (stops: Stops): string[] => stops.map(([, color]) => color);
+
+type Props = { ember: Ember; seconds: SharedValue<number>; width: number; height: number; blendMode?: SkiaBlendMode };
+
+// The ember's place in its life, its place on the screen as a transform with `extra` after it, and its light.
+function useMotion({ ember, seconds, width, height }: Props, heading: boolean) {
+  const u = useDerivedValue(() => emberU(ember, seconds.get()));
+  const move = useDerivedValue(() => {
+    const at = u.get();
+    const to = [{ translateX: ember.x * width + emberDx(ember, at) }, { translateY: (ember.y + emberDy(ember, at)) * height }];
+    return heading ? [...to, { rotate: emberHeading(ember, at, height) }] : to;
   });
-  const opacity = useDerivedValue(() => emberAt(ember, seconds.get(), width, height).alpha / ember.alpha);
-  const rgb = ember.rgb.join(",");
-  const r = ember.size * GLOW;
+  const light = useDerivedValue(() => ember.alpha * emberLight(ember, u.get()));
+  const hot = useDerivedValue(() => emberHot(ember, u.get()));
+  return { move, light, hot };
+}
+
+function Dot(props: Props) {
+  const { ember, blendMode } = props;
+  const { move, light, hot } = useMotion(props, false);
+  const { glow, body } = emberSize(ember);
+  const cooled: Stops = [...COOLED, [BODY, emberGlow(ember, GLOW_RIM)], [1, emberGlow(ember, 0)]];
   return (
-    <Group transform={transform} opacity={opacity}>
-      <Circle cx={0} cy={0} r={r} blendMode={blendMode}>
-        <RadialGradient c={vec(0, 0)} r={r} positions={[0, 1 / GLOW, 1]} colors={[`rgba(${rgb},${ember.alpha})`, `rgba(${rgb},${ember.alpha * 0.45})`, `rgba(${rgb},0)`]} />
+    <Group transform={move} opacity={light}>
+      {ember.blur > 0 ? <Blur blur={ember.blur} /> : null}
+      <Circle cx={0} cy={0} r={glow} blendMode={blendMode}>
+        <RadialGradient c={vec(0, 0)} r={glow} positions={positionsOf(cooled)} colors={colorsOf(cooled)} />
+      </Circle>
+      <Circle cx={0} cy={0} r={glow} opacity={hot} blendMode={blendMode}>
+        <RadialGradient c={vec(-0.16 * body, -0.24 * body)} r={glow} positions={positionsOf(HEAT)} colors={colorsOf(HEAT)} />
       </Circle>
     </Group>
   );
+}
+
+function Streak(props: Props) {
+  const { ember, blendMode } = props;
+  const { move, light } = useMotion(props, true);
+  const { width, length } = emberSize(ember);
+  return (
+    <Group transform={move} opacity={light}>
+      {ember.blur > 0 ? <Blur blur={ember.blur} /> : null}
+      <Circle cx={0} cy={0} r={length * 0.55} blendMode={blendMode}>
+        <RadialGradient c={vec(0, 0)} r={length * 0.55} positions={[0, 1]} colors={[emberGlow(ember, GLOW_RIM), emberGlow(ember, 0)]} />
+      </Circle>
+      <RoundedRect x={-width / 2} y={-length / 2} width={width} height={length} r={width / 2} blendMode={blendMode}>
+        <LinearGradient start={vec(0, -length / 2)} end={vec(0, length / 2)} positions={positionsOf(STREAK)} colors={colorsOf(STREAK)} />
+      </RoundedRect>
+    </Group>
+  );
+}
+
+function Cinder(props: Props) {
+  const { ember, seconds, blendMode } = props;
+  const { move, light } = useMotion(props, false);
+  const { glow, flake } = emberSize(ember);
+  const turn = useDerivedValue(() => {
+    const clock = seconds.get();
+    return [{ rotate: cinderAngle(ember, clock) }, { scaleX: cinderWidth(ember, clock) }, { scaleY: cinderHeight(ember, clock) }];
+  });
+  const outline = `${CINDER_SHAPE.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x * flake} ${y * flake}`).join("")}Z`;
+  return (
+    <Group transform={move} opacity={light}>
+      <Circle cx={0} cy={0} r={glow} blendMode={blendMode}>
+        <RadialGradient c={vec(0, 0)} r={glow} positions={[0, 1]} colors={[emberGlow(ember, GLOW_RIM), emberGlow(ember, 0)]} />
+      </Circle>
+      <Group transform={turn}>
+        <Path path={outline} blendMode={blendMode}>
+          <LinearGradient start={vec(-flake, -flake)} end={vec(flake, flake)} positions={positionsOf(FLAKE)} colors={colorsOf(FLAKE)} />
+        </Path>
+      </Group>
+    </Group>
+  );
+}
+
+/** One ember: a glowing dot, a streak or a tumbling cinder, moved on `seconds`; `blendMode` adds its light to what is under it (the spotlight's bed). */
+export function Grain(props: Props) {
+  if (props.ember.form === "streak") return <Streak {...props} />;
+  if (props.ember.form === "cinder") return <Cinder {...props} />;
+  return <Dot {...props} />;
 }
 
 /** A scene's embers over its picture, on a canvas of their own that takes no touches. */
@@ -35,7 +104,7 @@ export function EmberField({ embers, seconds, width, height }: { embers: Embers;
   return (
     <Canvas pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
       {list.map((ember, index) => (
-        <Dot key={index} ember={ember} seconds={seconds} width={width} height={height} />
+        <Grain key={index} ember={ember} seconds={seconds} width={width} height={height} />
       ))}
     </Canvas>
   );

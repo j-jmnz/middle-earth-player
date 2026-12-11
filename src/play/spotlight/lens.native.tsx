@@ -7,7 +7,7 @@ import { useDerivedValue, type SharedValue } from "react-native-reanimated";
 
 import { FogDark } from "./fog.native.tsx";
 import type { ThemeName } from "../../ui/theme.ts";
-import { Dot } from "../../ui/fog/embers.native.tsx";
+import { Grain } from "../../ui/fog/embers.native.tsx";
 import { EllipseGradient } from "../../ui/fog/fog.native.tsx";
 import { hexBytes, withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import type { Frame } from "./beats.ts";
@@ -54,7 +54,7 @@ export function EmberBed({ at, width, height, frame, dark, drift, start, k, t }:
         <EllipseGradient cx={cx} cy={cy} rx={rx} ry={ry} positions={[0, 0.45, 1]} colors={[withAlphaHex(t.accentDeep, BED.glow), withAlphaHex(t.threat, BED.glow * 0.4), withAlphaHex(t.threat, 0)]} />
       </Rect>
       {embers.map((ember, index) => (
-        <Dot key={index} ember={ember} seconds={seconds} width={width} height={height} blendMode="plus" />
+        <Grain key={index} ember={ember} seconds={seconds} width={width} height={height} blendMode="plus" />
       ))}
     </Group>
   );

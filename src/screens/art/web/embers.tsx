@@ -1,105 +1,143 @@
-// Embers in CSS (src/ui/fog/embers.ts; docs/design-system.md, Backdrops): each ember is three elements, one that rises, one inside it that sways and the dot inside that,
-// which fades in and out, all animated by transform and opacity, so the compositor moves them and no script runs per frame. They step at DRIFT_HZ as the fog does, so the page is
-// composited that many times a second: a timing function applies to each interval between two keyframes, so the rise has two keyframes and the light has evenly spaced
-// ones, each with its share of the steps. An ember's start in its loop is a negative delay, so the scene opens with them spread over their lives; the animations
-// are paused with the fog's gate (`running`), and every ember loops from nothing to nothing, so a loop has no jump.
+// Embers in CSS (src/ui/fog/embers.ts; docs/design-system.md, Backdrops): each ember is one mover and the grain inside it, animated by transform and opacity, so the compositor
+// moves them and no script runs per frame. The mover climbs along the ember's own path (keyframes of its own, added to the page once for each ember: the same path the phone reads, as
+// `translate(x, calc(var(--h) * y))`, so the page's height is a variable and a resize adds no rule) and flickers at the ember's own stops; a dot's hot body fades over its cooled one,
+// a streak turns along its path and a cinder turns in depth (a 3D rotation under a perspective). They step at DRIFT_HZ as the fog does, so the page is composited that many times a
+// second: a timing function applies to each interval between two keyframes, so each interval carries its own share of the steps. An ember's start in its loop is a negative delay, so
+// the scene opens with them spread over their lives; the animations are paused with the fog's gate (`running`), and every ember loops from dark to dark, so a loop has no jump.
 import { StyleSheet, View } from "react-native";
 
-import { emberLight, emberList, GLOW, type Ember, type Embers } from "../../../ui/fog/embers";
+import { BODY, CINDER_SHAPE, COOLED, emberGlow, emberList, emberSize, FLAKE, GLOW_RIM, HEAT, STREAK, type Ember, type Embers } from "../../../ui/fog/embers";
 import { DRIFT_HZ } from "../../../ui/fog/fog";
 
 type WebStyle = Record<string, string | number>;
+type Stops = readonly (readonly [number, string])[];
 
-// The light of an ember over its life is this many evenly spaced intervals of keyframes of its own `--a` (the brightest it gets); each interval takes 1 / LIGHT_INTERVALS of the page's steps.
-const LIGHT_INTERVALS = 20;
+// A streak's turn along its path is a fixed angle in the keyframes, which hold no height: it is worked out for a screen this tall.
+const REFERENCE_HEIGHT = 700;
 
-/** The keyframes rules every ember shares, added to the page once as the module loads: the rise by `--dy`, the light by `--a`, and the sway by `--sway`. */
-function installKeyframes(): void {
-  const light = Array.from({ length: LIGHT_INTERVALS + 1 }, (_, n) => `${(n * 100) / LIGHT_INTERVALS}% { opacity: calc(var(--a) * ${emberLight(n / LIGHT_INTERVALS).toFixed(3)}); }`).join(" ");
-  const style = document.createElement("style");
-  style.textContent =
-    `@keyframes ember-rise { 0% { transform: translateY(0px); } 100% { transform: translateY(var(--dy)); } } ` +
-    `@keyframes ember-light { ${light} } ` +
-    `@keyframes ember-sway { 0% { transform: translateX(0px); } 25% { transform: translateX(var(--sway)); } 50% { transform: translateX(0px); } 75% { transform: translateX(calc(var(--sway) * -1)); } 100% { transform: translateX(0px); } }`;
-  document.head.appendChild(style);
+const percent = (at: number): string => `${Math.round(at * 10000) / 100}%`;
+// Stops of a gradient as CSS, their places in `scale` pixels.
+const css = (stops: Stops, scale: number): string => stops.map(([place, color]) => `${color} ${Math.round(place * scale * 100) / 100}px`).join(", ");
+
+// A keyframe of `rows` at `at`, with the steps its interval to the next one takes of an ember of `life` seconds: whole counts of the page's DRIFT_HZ frames.
+const frame = (at: number, next: number, life: number, body: string): string => `${percent(at)} { ${body} animation-timing-function: steps(${Math.max(1, Math.round((next - at) * life * DRIFT_HZ))}, end); }`;
+
+/** The keyframes of one ember: its climb (`move`), its flicker and its cooling. */
+function rules(ember: Ember, name: string): string[] {
+  const { path, flicker, life } = ember;
+  const move = [];
+  for (let at = 0; at < path.length; at += 3) {
+    const next = path[at + 3] ?? 1;
+    const turn = ember.form === "streak" ? ` rotate(${Math.atan2(((path[at + 5] ?? 0) - (path[at + 2] ?? 0)) * REFERENCE_HEIGHT, (path[at + 4] ?? 0) - (path[at + 1] ?? 0)) + Math.PI / 2}rad)` : "";
+    move.push(frame(path[at] ?? 0, next, life, `transform: translate(${Math.round((path[at + 1] ?? 0) * 100) / 100}px, calc(var(--h) * ${Math.round((path[at + 2] ?? 0) * 10000) / 10000}))${turn};`));
+  }
+  const light = [];
+  for (let at = 0; at < flicker.length; at += 2) light.push(frame(flicker[at] ?? 0, flicker[at + 2] ?? 1, life, `opacity: calc(var(--a) * ${Math.round((flicker[at + 1] ?? 0) * 100) / 100});`));
+  const cool = [frame(0, ember.cool, life, "opacity: 1;"), frame(ember.cool, 1, life, "opacity: 1;"), `100% { opacity: 0; }`];
+  return [`@keyframes ${name}-move { ${move.join(" ")} }`, `@keyframes ${name}-light { ${light.join(" ")} }`, `@keyframes ${name}-cool { ${cool.join(" ")} }`];
 }
 
-if (typeof document !== "undefined") installKeyframes();
+const named = new WeakMap<Ember, string>();
+let sheet: CSSStyleSheet | null = null;
 
-function emberStyles(ember: Ember, height: number, running: boolean): { rise: WebStyle; sway: WebStyle; dot: WebStyle } {
-  const r = Math.round(ember.size * GLOW * 10) / 10;
-  const rgb = ember.rgb.join(",");
-  const state = running ? "running" : "paused";
-  // A step is a whole count of the page's DRIFT_HZ frames; the sway's four stretches each take a quarter of its loop.
-  const riseSteps = Math.max(1, Math.round(ember.life * DRIFT_HZ));
-  const lightSteps = Math.max(1, Math.round((ember.life * DRIFT_HZ) / LIGHT_INTERVALS));
-  const period = ember.life / ember.turns;
-  const swaySteps = Math.max(1, Math.round((period / 4) * DRIFT_HZ));
+/** The name an ember's keyframes go by: they are added to the page the first time the ember is drawn, once. */
+function keyframesOf(ember: Ember): string {
+  const known = named.get(ember);
+  if (known) return known;
+  if (typeof document === "undefined") return "ember-none";
+  if (!sheet) {
+    const style = document.createElement("style");
+    document.head.appendChild(style);
+    sheet = style.sheet;
+    sheet?.insertRule(`@keyframes ember-spin { 0% { transform: perspective(60px) rotateX(0deg) rotateY(0deg) rotate(0deg); } 100% { transform: perspective(60px) rotateX(calc(360deg * var(--f))) rotateY(calc(540deg * var(--f))) rotate(calc(160deg * var(--f))); } }`);
+  }
+  const name = `ember-${(sheet?.cssRules.length ?? 0)}`;
+  for (const rule of rules(ember, name)) sheet?.insertRule(rule, sheet.cssRules.length);
+  named.set(ember, name);
+  return name;
+}
+
+function animation(name: string, seconds: number, delay: number, state: string): WebStyle {
+  return { animationName: name, animationDuration: `${seconds}s`, animationTimingFunction: "linear", animationIterationCount: "infinite", animationDelay: `${-delay}s`, animationPlayState: state };
+}
+
+/** The mover: at the ember's start, 0 × 0, so its children are placed about its point; it moves, and its light flickers. */
+function moverStyle(ember: Ember, name: string, height: number, state: string): WebStyle {
+  const both = animation(`${name}-move, ${name}-light`, ember.life, ember.offset, state);
   return {
-    rise: {
-      position: "absolute",
-      left: `${ember.x * 100}%`,
-      top: `${ember.y * 100}%`,
-      width: 0,
-      height: 0,
-      // A string: react-native-web gives a number a "px", and calc(var(--a) * n) would then not be an opacity.
-      "--a": String(ember.alpha),
-      "--dy": `${-Math.round(ember.rise * height)}px`,
-      willChange: "transform",
-      animationName: "ember-rise",
-      animationDuration: `${ember.life}s`,
-      animationTimingFunction: `steps(${riseSteps}, end)`,
-      animationIterationCount: "infinite",
-      animationDelay: `${-ember.offset}s`,
-      animationPlayState: state,
-    },
-    sway: {
-      position: "absolute",
-      left: 0,
-      top: 0,
-      width: 0,
-      height: 0,
-      "--sway": `${Math.round(ember.sway * 10) / 10}px`,
-      willChange: "transform",
-      animationName: "ember-sway",
-      animationDuration: `${period}s`,
-      animationTimingFunction: `steps(${swaySteps}, end)`,
-      animationIterationCount: "infinite",
-      animationDelay: `${-(ember.phase * period + ember.offset)}s`,
-      animationPlayState: state,
-    },
-    dot: {
-      position: "absolute",
-      left: -r,
-      top: -r,
-      width: r * 2,
-      height: r * 2,
-      borderRadius: r,
-      backgroundImage: `radial-gradient(circle, rgba(${rgb},1) 0%, rgba(${rgb},0.45) ${Math.round(100 / GLOW)}%, rgba(${rgb},0) 100%)`,
-      opacity: 0,
-      willChange: "opacity",
-      animationName: "ember-light",
-      animationDuration: `${ember.life}s`,
-      animationTimingFunction: `steps(${lightSteps}, end)`,
-      animationIterationCount: "infinite",
-      animationDelay: `${-ember.offset}s`,
-      animationPlayState: state,
-    },
+    position: "absolute",
+    left: `${ember.x * 100}%`,
+    top: `${ember.y * 100}%`,
+    width: 0,
+    height: 0,
+    "--a": String(ember.alpha),
+    "--h": `${Math.round(height)}px`,
+    willChange: "transform, opacity",
+    ...(ember.blur > 0 ? { filter: `blur(${ember.blur}px)` } : {}),
+    ...both,
   };
 }
 
-/** A scene's embers over its picture: one rising layer for each ember, which takes no touches. */
+const centred = (radius: number): WebStyle => ({ position: "absolute", left: -radius, top: -radius, width: radius * 2, height: radius * 2, borderRadius: radius });
+
+// The grain's own elements, each as a style: a dot is its cooled body and glow, then its hot body over it.
+function dotStyles(ember: Ember, name: string, state: string): WebStyle[] {
+  const { glow } = emberSize(ember);
+  const cooled = `${css(COOLED, glow)}, ${emberGlow(ember, GLOW_RIM)} ${Math.round(BODY * glow * 100) / 100}px, ${emberGlow(ember, 0)} ${Math.round(glow * 100) / 100}px`;
+  return [
+    { ...centred(glow), backgroundImage: `radial-gradient(circle ${glow}px at 50% 50%, ${cooled})` },
+    { ...centred(glow), backgroundImage: `radial-gradient(circle ${glow}px at ${50 - 8 * BODY}% ${50 - 12 * BODY}%, ${css(HEAT, glow)})`, opacity: 0, ...animation(`${name}-cool`, ember.life, ember.offset, state) },
+  ];
+}
+
+function streakStyles(ember: Ember): WebStyle[] {
+  const { width, length } = emberSize(ember);
+  const reach = length * 0.55;
+  return [
+    { ...centred(reach), backgroundImage: `radial-gradient(circle closest-side, ${emberGlow(ember, GLOW_RIM)} 0%, ${emberGlow(ember, 0)} 100%)` },
+    { position: "absolute", left: -width / 2, top: -length / 2, width, height: length, borderRadius: width, backgroundImage: `linear-gradient(180deg, ${STREAK.map(([place, color]) => `${color} ${place * 100}%`).join(", ")})` },
+  ];
+}
+
+function cinderStyles(ember: Ember, state: string): WebStyle[] {
+  const { glow, flake } = emberSize(ember);
+  const polygon = CINDER_SHAPE.map(([x, y]) => `${(x + 1) * 50}% ${(y + 1) * 50}%`).join(", ");
+  return [
+    { ...centred(glow), backgroundImage: `radial-gradient(circle closest-side, ${emberGlow(ember, GLOW_RIM)} 0%, ${emberGlow(ember, 0)} 100%)` },
+    {
+      position: "absolute",
+      left: -flake,
+      top: -flake,
+      width: flake * 2,
+      height: flake * 2,
+      clipPath: `polygon(${polygon})`,
+      backgroundImage: `linear-gradient(135deg, ${FLAKE.map(([place, color]) => `${color} ${place * 100}%`).join(", ")})`,
+      "--f": String(ember.flip),
+      ...animation("ember-spin", ember.spin, ember.tilt * ember.spin, state),
+      animationTimingFunction: `steps(${Math.max(1, Math.round(ember.spin * DRIFT_HZ))}, end)`,
+    },
+  ];
+}
+
+function grainStyles(ember: Ember, name: string, state: string): WebStyle[] {
+  if (ember.form === "streak") return streakStyles(ember);
+  if (ember.form === "cinder") return cinderStyles(ember, state);
+  return dotStyles(ember, name, state);
+}
+
+/** A scene's embers over its picture: one mover for each ember, which takes no touches. */
 export function EmberField({ embers, height, running }: { embers: Embers; height: number; running: boolean }) {
   const list = emberList(embers);
+  const state = running ? "running" : "paused";
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {list.map((ember, index) => {
-        const styles = emberStyles(ember, height, running);
+        const name = keyframesOf(ember);
         return (
-          <View key={index} style={styles.rise as object}>
-            <View style={styles.sway as object}>
-              <View style={styles.dot as object} />
-            </View>
+          <View key={index} style={moverStyle(ember, name, height, state) as object}>
+            {grainStyles(ember, name, state).map((style, at) => (
+              <View key={at} style={style as object} />
+            ))}
           </View>
         );
       })}
