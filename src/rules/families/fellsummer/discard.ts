@@ -1,4 +1,4 @@
-// Rules: rr.initiating-abilities-playing-cards, rr.victory-display, alep.faq-309049 (data/rules/entries.json); ledger line 309049:B:2.
+// Rules: rr.initiating-abilities-playing-cards, rr.victory (data/rules/entries.json); ledger line 309049:B:2.
 // "While this quest is in the victory display, any player can play Oathbreaker allies in their discard pile as if they were in their hand by also raising their own threat by 1 as an additional cost. (Limit 3 times per round for each player.)":
 // a `DiscardPlayGrant` constant on a card in the victory display lets each seat play the allies that match from its discard pile; the play raises the seat's threat and counts toward the limit.
 import type { Instruction } from "../../../catalog/boundary.ts";

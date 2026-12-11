@@ -1,4 +1,4 @@
-// Rules: rr.deckbuilding, rr.victory-display, rr.play-and-put-into-play, rr.multiple-players (data/rules/entries.json).
+// Rules: rr.deckbuilding, rr.victory, rr.play-and-put-into-play, rr.multiple-defenders (data/rules/entries.json).
 // Fulfil Your Oath and the Oathbreaker allies of Fangs in the Dark (309039 to 309041, 309049; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card (data/printed/player-cards.json).
 import { describe, expect, it } from "vitest";
 

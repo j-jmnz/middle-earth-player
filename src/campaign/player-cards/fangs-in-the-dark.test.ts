@@ -1,4 +1,4 @@
-// Rules: rr.action, rr.response, rr.limits, rr.exhausted, rr.doomed (data/rules/entries.json), alep.faq-309037, alep.faq-309048.
+// Rules: rr.action, rr.response, rr.limits, rr.exhausted, rr.doomed-x (data/rules/entries.json), alep.faq-309037, alep.faq-309048.
 // The allies, Castellan Wilhelm's elimination level, Lord of Isengard and The White of Fangs in the Dark (309037 to 309048; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card
 // (data/printed/player-cards.json). The table kit is test/player-cards/fitd-kit.ts.
 import { describe, expect, it } from "vitest";

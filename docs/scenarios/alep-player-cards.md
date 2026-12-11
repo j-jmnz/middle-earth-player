@@ -25,7 +25,7 @@ A card only its scenario deals or names is in `outOfScope` in `data/overrides.js
 ## Readings
 
 - **Hungry Creature (`307023`).** RingsDB lists it as a player card. Its picture is a red encounter enemy with "-" for every stat. The card is an enemy, not deck-legal (override `cards` in `data/overrides.json`); its ledger lines are read from the picture because The Riddle-game deals it. Source: the picture, which wins over a source (`.claude/rules/authority.md`).
-- **Ring Wall A and Ring Wall B (`309046`, `309047`).** Their type is Attachment, so the catalog calls them deck-legal. The printed text says they cannot be included in a deck: Castellan Wilhelm puts them into play (`alep.faq-309037`). Keeping them out of a deck pool is the work of the effect records.
+- **Ring Wall A and Ring Wall B (`309046`, `309047`).** Their type is Attachment, so the catalog calls them deck-legal. The printed text says they cannot be included in a deck: Castellan Wilhelm puts them into play (`alep.faq-309037`). They are `outOfScope` in `data/overrides.json` (not deck-legal), and their lines are covered by records.
 - **Two-sided cards.** The ledger holds the lines of each side under its own side key, with no "Side A" label.
 
 ## Errata and FAQ
@@ -64,6 +64,19 @@ The rules sheet of the pack (data/rules/alep-strange-news-in-bree.md; the Turnco
 - **Emissary of the East (`308008`).** Researched (`alep.faq-308008`). The threat cut counts Easterling and Harad characters the player controls that are not committed to the quest, as the failed quest is resolved; the Response is heard when such a character exhausts as part of a player card effect or the exhaust cost of a player card, never when it quests, attacks or defends. The progress goes on the current quest.
 - **You Cannot Pass! (`308009`).** Recommended. The player pays 1 resource; "then, you may place You Cannot Pass! on top of your deck" is a choice made when the event resolves. The Response is heard when the event is discarded from the top of the deck by a card effect or the round's draw, and gives +6 Attack to an Istari character the player controls.
 - **Rods of the Five side B (`308011:B:1`, `B:2`).** Recommended. "A Staff attachment on an Istari character" is a ready Staff attachment the player controls whose host has the Istari trait; the second Action also exhausts the host (so the host and the Staff are both ready) and resolves 2 different options of the Staff's Action (`ResolveStaffOptions`), the player choosing, without the Staff's exhaust cost.
+
+### Fangs in the Dark
+
+All readings below are `recommended`: the URLs read (https://retrotcg.net/uncharted/lord-of-the-rings-lcg/alep-fangs-in-the-dark/309049, https://www.hallofbeorn.com/LotR/Details/Fulfil-Your-Oath-SideA-FitD, https://ringsdb.com/card/309049) print the card text only and hold no ruling, and a web search found no discussion; `alep.faq-309037`, `alep.faq-309038`, `alep.faq-309039` and `alep.faq-309050` settle what they name.
+
+- **Castellan Wilhelm (`309037:A:1`).** Recommended. "The word doomed in their text box" is read from the printed text box of an ally the seat controls; a blanked text box does not count. The raise is added to the seat's elimination level.
+- **Ring Wall Sentry (`309042:A:1`).** Recommended (`alep.faq-309050` on the duration). "Each copy" is every copy in play when the Action resolves; a copy that enters later gains no sentinel.
+- **Ring Wall A and B (`309046`, `309047`).** Recommended. "Between the Walls" is a mark on the allies chosen by the Action, kept while Ring Wall A is in play; Ring Wall B is a Response to an ally with the mark declared as defender. A player holds at most 2 Wall cards.
+- **Oathbreaker allies (`309039` to `309041`).** Recommended. Each ally cannot enter play while Fulfil Your Oath is outside the victory display. A Fear attachment is an Oathbreaker ally that counts as an attachment while it lies on an enemy; it can be attached to an enemy in the staging area only.
+- **Army of the Dead (`309044:A:2`).** Recommended. Each chosen Fear attachment deals 2 damage to its enemy and stays in play as an ally of its controller.
+- **Fulfil Your Oath (`309049`).** Recommended. Side A is put into play at Setup, and a hero named Aragorn counts once for each different Aragorn in play for the 3 progress. The play-from-discard grant works three times a round for all players together.
+- **Saruman (`309038`).** Recommended (`alep.faq-309038`). The Artifacts on him cannot be discarded by an encounter card effect; moving them and returning them to hand is not barred by a record.
+- **Tower of Orthanc side B (`309050:B:1`).** Open: the immunity of all other players and their cards to one card's effects needs a window that shields them until the effect resolves (`alep.faq-309050`); no record is written.
 
 ## The Nine are Abroad, The Siege of Erebor, The Hobbit
 
