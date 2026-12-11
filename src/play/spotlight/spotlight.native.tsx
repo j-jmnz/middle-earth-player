@@ -212,7 +212,7 @@ export function Spotlight({ plan, progress, ...common }: Common & { plan: Spotli
   const first = clashes[0]?.stage;
   return (
     <Group>
-      <StageDark width={width} height={height} dark={dark} now={now} drift={common.drift} theme={common.theme} t={t} s={common.s} clashes={clashes} barFoot={barFoot} />
+      <StageDark width={width} height={height} dark={dark} now={now} drift={common.drift} theme={common.theme} t={t} clashes={clashes} barFoot={barFoot} />
       {first ? <Pool cx={width / 2} cy={first.target.y + first.target.h / 2} cardH={first.cardH} dark={dark} t={t} /> : null}
       {clashes.map((clash, index) => (
         <ClashView key={`${plan.seq}:${index}`} plan={clash} index={index} total={clashes.length} now={now} dark={dark} punch={punch} area={plan.area} {...common} />

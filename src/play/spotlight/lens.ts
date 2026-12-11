@@ -1,5 +1,5 @@
 // The combat spotlight's stage on the Mordor theme (docs/design-system-table.md, Spotlight): no black fog, but the dark closing in as
-// the Eye's pupil, a tall lens clear over the cards with a rim of fire, and a bed of embers where the fog bank lies on the other themes.
+// the Eye's pupil, a tall lens clear over the cards, and a bed of embers where the fog bank lies on the other themes.
 // Pure geometry and numbers; spotlight/lens.native.tsx draws it. The lens is one cubic on each side, pointed at the top and the foot,
 // past the screen's edges, and sized from the cards' box so it is always clear over them.
 import { emberList, type Ember, type Embers } from "../../ui/fog/embers.ts";
@@ -30,10 +30,6 @@ export const LENS = {
   pad: 0.05,
   push: 1.04,
   below: 0.2,
-  // The rim of fire, widest and softest first: (width in pt, blur in pt, share of the rim's opacity) for the red halo, the orange band and the pale gold core.
-  halo: { width: 26, blur: 11, alpha: 0.5 },
-  band: { width: 5, blur: 1.5, alpha: 0.95 },
-  core: { width: 1.5, blur: 0, alpha: 1 },
 } as const;
 
 export type Lens = { cx: number; cy: number; reach: number; side: number };

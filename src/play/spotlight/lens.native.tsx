@@ -1,9 +1,8 @@
-// The Mordor stage on the layer's canvas (spotlight/lens.ts; docs/design-system-table.md, Spotlight): the dark beyond a lens with a rim of
-// fire, and the bed of embers where the black fog bank lies on the other themes. It has the fog's draw's timing and its inputs: the run's
+// The Mordor stage on the layer's canvas (spotlight/lens.ts; docs/design-system-table.md, Spotlight): the dark beyond a clear lens, and the
+// bed of embers where the black fog bank lies on the other themes. It has the fog's draw's timing and its inputs: the run's
 // `dark` ramp, the attack's own fog clock (`frame.fogT`) and the Moving background setting (`drift`). Per frame it draws one clipped
-// rect, three stroked paths (the halo and the band blurred by Skia's mask blur on the one fixed path), the bed's glow and
-// `BED.count` small gradient dots moved by one worklet each; nothing is built in a worklet but the dots' two small arrays.
-import { BlurMask, Group, Path, Rect, vec } from "@shopify/react-native-skia";
+// rect, the bed's glow and `BED.count` small embers moved by one worklet each (src/ui/fog/embers.native.tsx).
+import { Group, Rect, vec } from "@shopify/react-native-skia";
 import { useDerivedValue, type SharedValue } from "react-native-reanimated";
 
 import { FogDark } from "./fog.native.tsx";
@@ -16,11 +15,10 @@ import { SPOT_FOG, type Feet } from "./fog.ts";
 import type { ClashPlan } from "./plan.ts";
 import { BED, bedEmbers, LENS, lensForPlan, lensPath, usesLens } from "./lens.ts";
 
-/** The dark of the Mordor stage: a flat night, the night beyond the lens, and the lens's rim of fire, all at `dark` (0..1, the run's ramp). */
-export function LensDark({ width, height, dark, clashes, t, s, barFoot }: { width: number; height: number; dark: SharedValue<number>; clashes: readonly ClashPlan[]; t: TableTokens; s: number; barFoot: number }) {
+/** The dark of the Mordor stage: a flat night and the night beyond the lens, both at `dark` (0..1, the run's ramp). */
+export function LensDark({ width, height, dark, clashes, t, barFoot }: { width: number; height: number; dark: SharedValue<number>; clashes: readonly ClashPlan[]; t: TableTokens; barFoot: number }) {
   const flat = useDerivedValue(() => SPOT_FOG.flat.mordor * dark.get());
   const path = lensPath(lensForPlan(width, height, clashes, barFoot));
-  const { halo, band, core } = LENS;
   return (
     <>
       <Rect x={0} y={0} width={width} height={height} color={t.night} opacity={flat} />
@@ -28,13 +26,6 @@ export function LensDark({ width, height, dark, clashes, t, s, barFoot }: { widt
         <Group clip={path} invertClip>
           <Rect x={0} y={0} width={width} height={height} color={t.night} opacity={LENS.dark} />
         </Group>
-        <Path path={path} style="stroke" strokeWidth={halo.width * s} color={t.threat} opacity={halo.alpha} blendMode="plus">
-          <BlurMask blur={halo.blur * s} style="normal" />
-        </Path>
-        <Path path={path} style="stroke" strokeWidth={band.width * s} color={t.accent} opacity={band.alpha} blendMode="plus">
-          <BlurMask blur={band.blur * s} style="normal" />
-        </Path>
-        <Path path={path} style="stroke" strokeWidth={core.width * s} color={t.accentHigh} opacity={core.alpha} />
       </Group>
     </>
   );
@@ -70,7 +61,7 @@ export function EmberBed({ at, width, height, frame, dark, drift, start, k, t }:
 }
 
 /** The stage's dark for the theme: the lens on Mordor (its top at `barFoot`, the top bar's foot), the black fog on the others (`FogDark`). */
-export function StageDark({ width, height, dark, now, drift, theme, t, s, clashes, barFoot }: { width: number; height: number; dark: SharedValue<number>; now: SharedValue<number>; drift: boolean; theme: ThemeName; t: TableTokens; s: number; clashes: readonly ClashPlan[]; barFoot: number }) {
-  if (usesLens(theme)) return <LensDark width={width} height={height} dark={dark} clashes={clashes} t={t} s={s} barFoot={barFoot} />;
+export function StageDark({ width, height, dark, now, drift, theme, t, clashes, barFoot }: { width: number; height: number; dark: SharedValue<number>; now: SharedValue<number>; drift: boolean; theme: ThemeName; t: TableTokens; clashes: readonly ClashPlan[]; barFoot: number }) {
+  if (usesLens(theme)) return <LensDark width={width} height={height} dark={dark} clashes={clashes} t={t} barFoot={barFoot} />;
   return <FogDark width={width} height={height} dark={dark} now={now} drift={drift} theme={theme} t={t} />;
 }
