@@ -48,6 +48,10 @@ export const PLAIN = "plain";
 export const WARRIOR = "warrior";
 export const SPIRIT = "spirit";
 export const GEAR = "gear";
+export const PRESENT = "present";
+export const TREACHERY = "treachery";
+// The Birthday-present stand-in: an attachment with a Guarded record (the app's own are encounter-guarded treasures).
+export const PRESENT_RECORD: Effect = { id: "present:constant:1", cardCode: PRESENT, lines: ["present:A:1"], timing: "constant", instructions: [{ verb: "Guarded", types: ["enemy"] }] };
 export const FOE1 = "foe1";
 export const BILBO_HERO = "02001";
 
@@ -68,6 +72,8 @@ beforeAll(async () => {
   cards.set(PLACE, definePrinted({ code: PLACE, name: "Place", type: "location", threat: 1, questPoints: 5 }));
   cards.set(WARRIOR, definePrinted({ code: WARRIOR, name: "Warrior", type: "hero", sphere: "tactics", threat: 7, willpower: 1, attack: 2, defense: 1, health: 3, traits: ["Warrior"] }));
   cards.set(SPIRIT, definePrinted({ code: SPIRIT, name: "Spirit", type: "hero", sphere: "spirit", threat: 6, willpower: 1, attack: 1, defense: 1, health: 3 }));
+  cards.set(PRESENT, definePrinted({ code: PRESENT, name: "Present", type: "attachment", sphere: "neutral", cost: 0, traits: ["Item"] }));
+  cards.set(TREACHERY, definePrinted({ code: TREACHERY, name: "Treachery", type: "treachery" }));
   cards.set(GEAR, definePrinted({ code: GEAR, name: "Gear", type: "attachment", sphere: "leadership", cost: 0, keywords: { restricted: true } }));
   cards.set(FOE1, definePrinted({ code: FOE1, name: "Foe", type: "enemy", threat: 1, engagementCost: 50, attack: 1, defense: 1, health: 9 }));
   cards.set(PLAIN, definePrinted({ code: PLAIN, name: "Plain", type: "attachment", sphere: "leadership", cost: 0 }));
@@ -79,9 +85,9 @@ export const trigger = (run: Run, tab: Table, cardId: string, effectId: string, 
 export const withScene = (effects: readonly Effect[], scene: Scene = {}, resources = 6): Table => table(effects, scene, resources);
 
 // A game of the fixture quest as it starts: the heroes and the deck of one player, the opening hand kept so that the Setup lines of the heroes resolve.
-export function started(effects: readonly Effect[], heroes: readonly string[], deck: readonly string[], seed = 4): { state: ScenarioState; ctx: { effects: readonly Effect[]; cards: typeof base.cards } } {
+export function started(effects: readonly Effect[], heroes: readonly string[], deck: readonly string[], seed = 4, encounterDeck: readonly string[] = []): { state: ScenarioState; ctx: { effects: readonly Effect[]; cards: typeof base.cards } } {
   const ctx = { effects, cards: base.cards };
-  let state = startScenario({ seatCount: 1, seed, threatModifier: 0, definition: fixtureDefinition(["stage"]), seats: [{ heroes: [...heroes], deck: [...deck] }], encounterDeck: [], questDeck: ["stage"] }, ctx);
+  let state = startScenario({ seatCount: 1, seed, threatModifier: 0, definition: fixtureDefinition(["stage"]), seats: [{ heroes: [...heroes], deck: [...deck] }], encounterDeck: [...encounterDeck], questDeck: ["stage"] }, ctx);
   for (let guard = 0; guard < 6 && state.window?.kind === "mulligan"; guard += 1) {
     const kept = reduce(state, { type: "Keep" }, ctx);
     if (kept.ok) state = kept.state;

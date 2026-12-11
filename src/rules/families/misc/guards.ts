@@ -10,11 +10,14 @@ import type { ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
 import { resourcesBarredByPlayerCard } from "../ring-maker/player-bars.ts";
 
+// The contract the flag immuneExceptRiddleGame lets through (307022, The Riddle-game).
+const RIDDLE_GAME = "307022";
+
 // Whether the effect of the source card may not choose or affect the target: the target is immune to cards without a Trait and
 // the source has none of it. A rule (no source card) is not a card effect.
 export function immuneToSource(state: ScenarioState, targetId: string, sourceId: string | null, ctx: ReduceContext): boolean {
   if (!sourceId || sourceId === targetId || state.modifiers.length === 0 || !state.cards[sourceId]) return false;
-  if (flagged(state, targetId, "immuneToCardEffects")) return true;
+  if (flagged(state, targetId, "immuneToCardEffects") || (flagged(state, targetId, "immuneExceptRiddleGame") && state.cards[sourceId]?.code !== RIDDLE_GAME)) return true;
   if (flagged(state, targetId, "immuneToNonMaster") && !hasTrait(state, sourceId, "Master", ctx)) return true;
   if (flagged(state, targetId, "immuneToNonGollum") && !hasTrait(state, sourceId, "Gollum", ctx)) return true;
   return false;

@@ -31,6 +31,9 @@ export const pickSchema = z.strictObject({
   // An attachment the source hero may take by paying its printed cost from the resource pools of its player's heroes, whatever their sphere (307004:A:2): the heroes hold enough, the card may stay on the source hero (Limit 1 per hero, a bar on its attachments)
   // though it is "ineligible". Read by the shire family (families/shire/pick.ts).
   payableAttach: z.literal(true).optional(),
+  // The hero The Riddle-game chose (`thief`) or the attachment it attached (`present`), by the flag its Setup put on it (307022:A:1); `costOfOther`: a card whose printed cost (none counts 0) is the Threat (none counts 0) of the card the answered event dealt (307023:A:2). Read by the shire family.
+  riddleRole: z.enum(["thief", "present"]).optional(),
+  costOfOther: z.literal(true).optional(),
   // Which staging area the staging cards of the filter are in once stages are separate (Breaking of the Fellowship, mec109.multiple-staging-areas):
   // the chooser's own (`own`, the default: "the staging area", "this stage"), the shared area stage 2B deals out (`shared`), or any seat's (`any`:
   // "in any staging area"). Read by src/rules/interpret/pick.ts; a game with one staging area ignores it.
