@@ -70,7 +70,7 @@ describe("309050:B:1 the question put before a player card's Doomed", () => {
   const choose = RECORDS.find((record) => record.id === "309050:response:1");
   const asking = { verb: "Choose" as const, who: "actor" as const, options: [{ id: "shield", instructions: choose?.instructions ?? [] }, { id: "pass", instructions: [] }] };
   it("names each branch, and leaves any other Choose alone", () => {
-    expect(towerBranchWords(asking as never, "shield", "Faramir")).toBe("Use Tower of Orthanc: all other players and the cards they control are immune to Faramir");
+    expect(towerBranchWords(asking as never, "shield", "Faramir")).toBe("Use Tower of Orthanc: all other players and the cards they control are immune to Faramir and its Doomed keyword");
     expect(towerBranchWords(asking as never, "pass", "Faramir")).toBe("Do not use Tower of Orthanc");
     expect(towerBranchWords({ ...asking, options: [{ id: "shield", instructions: [] }, { id: "pass", instructions: [] }] } as never, "shield", null)).toBeNull();
   });

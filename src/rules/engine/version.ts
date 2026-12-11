@@ -256,10 +256,15 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 86, scenarios: "all", note: "Once a Response has canceled a shadow effect, a second cancel of it is no longer offered, and a card that cannot ready, like an attachment under Frozen Solid, is not readied by a card effect of any source." },
   { version: 87, scenarios: ["blood-in-the-isen"], note: "Open Rebellion damages only the first player's heroes that hold a resource, not the heroes of the other players." },
   { version: 88, scenarios: "all", note: "A player objective in a deck is set aside at the deal and put into play at the end of Setup, where each player may opt in to it; only a player that opted in uses its Actions and Responses." },
-  { version: 88, scenarios: "all", note: "A card that adds itself to the victory display as a cost can do so from the discard pile, and damage that an enemy would take can be increased before Toughness reduces it." },
+  { version: 88, scenarios: "all", note: "A card that adds itself to the victory display as a cost, like Golden Hair, cannot pay that cost while its copy limit in the victory display is full; it can pay it from the discard pile too. Damage that an enemy would take can be increased before Toughness reduces it." },
   { version: 88, scenarios: "all", note: "With The Gifts of Galadriel, a player may exhaust Galadriel or the contract to attach an attachment to a character that is ineligible only by Traits or resource icons, then draw a card or add a resource." },
   { version: 88, scenarios: "all", note: "With The Last Alliance, the first ally of the second trait each round costs 1 less while more characters have the first trait, and its Action marks a card so that its printed trait words also read as the other trait." },
   { version: 88, scenarios: "all", note: "With Masters of the Forest, the players that opted in ignore \"immune to player card effects\" and the attachment bars on non-unique enemies and locations; with Tower of Orthanc, a player that opted in can make the other players and their cards immune to a card whose Doomed it triggers." },
+  { version: 88, scenarios: "all", note: "With Saruman, an Artifact attached to a character cannot be attached to another card, returned to a hand or discarded except by Saruman, and Restricted neither counts nor discards it." },
+  { version: 88, scenarios: "all", note: "With Tower of Orthanc, the question and the Doomed raise of a played card come before the play is announced, so a Response to the played card sees the raised threat." },
+  { version: 88, scenarios: "all", note: "Hey Dol! Merry Dol! and Ghân-buri-Ghân do nothing after \"then\" when the first part did not resolve in full: less threat lowered than asked, or a search that finds no card." },
+  { version: 88, scenarios: "all", note: "Luin Cultist's discount is spent only by a card played from your hand, and Lobelia Sackville-Baggins may pay for an attachment with the resources of any non-hero card you control." },
+  { version: 88, scenarios: "all", note: "A player card cost that exhausts a named character counts as part of a player card effect, and with The Last Alliance a marked card reads the trait words of its conditions and stat effects as \"A or B\"." },
 ];
 
 export const ENGINE_VERSION = 88;

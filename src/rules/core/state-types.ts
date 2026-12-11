@@ -1,6 +1,7 @@
 // The shape of a game: the scenario state the reducer returns, its seats, cards, windows and undo log. The helpers that read
 // and build it are in state.ts, which re-exports every type here.
 import type { Instruction, ScenarioDefinition } from "../../catalog/boundary.ts";
+
 import type { DelayedEffect, Frame, GameEvent, HideFailure, Modifier, PendingAttack, PendingStrike, UsedEffect } from "../windows/frame-types.ts";
 import type { EngineStep, PlayerIntent } from "./intents.ts";
 import type { CampaignFacts, ResolutionLog } from "./campaign-state.ts";
@@ -11,8 +12,10 @@ import type { CavesState } from "../families/eorl/caves/types.ts";
 import type { PileZone } from "./piles.ts";
 import type { Discount } from "./discount-types.ts";
 import type { ModeName, Phase } from "./mode-types.ts";
+import type { Window } from "./window-types.ts";
 
 export type { Discount, ModeName, Phase };
+export type { Window };
 export type {
   DelayedEffect,
   EffectData,
@@ -210,29 +213,6 @@ export type Seat = {
   deckAttached?: readonly string[];
 };
 
-export type Window =
-  | { kind: "mulligan" }
-  | { kind: "pass" }
-  | { kind: "travel" }
-  | { kind: "optionalEngage" }
-  | { kind: "chooseEnemy"; reason: "engagement" | "attack"; seat: number; options: readonly string[] }
-  | { kind: "defense"; enemyId: string; seat: number }
-  // `seat`: separate stages total archery per stage, and only that stage's seat assigns it (mec109.multiple-staging-areas).
-  | { kind: "archery"; total: number; seat?: number }
-  // `targets`: a card opened the window (OfferAttacks): the seat may attack only these enemies, each once, as extra attacks.
-  | { kind: "playerAttack"; targets?: readonly string[] }
-  | { kind: "hideCommit"; seat: number }
-  | { kind: "fortitudeCommit"; seat: number }
-  | { kind: "escapeCommit"; seat: number }
-  | { kind: "frameAction" }
-  | { kind: "choose"; seat: number; options: readonly string[] }
-  | { kind: "cancelOffer"; seat: number }
-  | { kind: "response"; seat: number }
-  // A card shown to a player (the top of the encounter deck). The player closes it with a pass.
-  | { kind: "look"; seat: number; cardIds: readonly string[]; side?: "A" }
-  // The scenario is won: a player answers the choice that Resolution instruction `step` opens.
-  | { kind: "resolution"; step: number; seat: number };
-
 export type UndoLog = {
   phase: Phase;
   snapshot: ScenarioState | null;
@@ -420,7 +400,8 @@ export type ScenarioState = {
   // loot deck each seat has built, top card first (families/sidequests/loot.ts).
   lootPlan?: readonly (readonly string[])[];
   lootDecks?: readonly (readonly string[])[];
-  traitPairs?: readonly (readonly [string, string] | null)[]; // each seat's The Last Alliance pair, null for none (StartSeat.traits; families/alliance/)
+  // Each seat's The Last Alliance pair, null for none (StartSeat.traits; families/alliance/).
+  traitPairs?: readonly (readonly [string, string] | null)[];
   // The cards a player removed from the campaign pool during the game ("remove it from the campaign pool"), with the seat that
   // held the copy; the campaign log drops that entry when the scenario is won (campaign/log.ts).
   removedFromPool?: readonly { code: string; seat: number | null }[];

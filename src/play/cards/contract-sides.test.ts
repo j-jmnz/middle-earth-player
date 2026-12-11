@@ -13,6 +13,8 @@ describe("contract sides", () => {
   it("leaves a one-sided contract and any other card whole", () => {
     expect(contractSides("contract", "You cannot include more than 1 copy of a card, by title, in your deck.")).toBeNull();
     expect(contractSides("hero", BURGLAR)).toBeNull();
+    // A player objective (Keep It Secret) prints two sides as a contract does.
+    expect(contractSides("player-objective", BURGLAR)).toEqual(contractSides("contract", BURGLAR));
     expect(contractSides("contract", null)).toBeNull();
   });
 });

@@ -113,7 +113,7 @@ describe("Lord of Isengard (309045:A:1, A:2)", () => {
     expect(choices(full.state, exhaustedPalantir)).toContain("deck");
   });
 
-  // "an exhausted Palantir": the title of card 06090. Palantír of Orthanc (143020) is another card with another title, so an exhausted one on Saruman leaves the search at the top 5 (docs/scenarios/alep-player-cards.md, Lord of Isengard).
+  // "an exhausted Palantir": the title of card 06090. Palantír of Orthanc (143020) is another card with another title, so an exhausted one on Saruman leaves the search at the top 5 (docs/scenarios/alep-player-cards.md, Fangs in the Dark).
   it("309045:A:2 Lord of Isengard: an exhausted Palantír of Orthanc does not open the whole deck", () => {
     const deck = [{ code: CARD, seat: 0 }, { code: CARD, seat: 0 }, { code: CARD, seat: 0 }, { code: CARD, seat: 0 }, { code: CARD, seat: 0 }, { code: ARTIFACT, seat: 0 }];
     const tab = table(EFFECTS, { heroes: [{ code: SARUMAN, seat: 0 }], attached: [{ code: LORD, host: SARUMAN }, { code: PALANTIR_ORTHANC, host: SARUMAN }], playerDeck: deck });

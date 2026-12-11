@@ -2,8 +2,11 @@
 // names the holders of a constant modifier, and says which cards a trigger hears about.
 import { z } from "zod";
 
+import { alepPickFields } from "./pick/alep-fields.ts";
+
 // "guardian": the player guarding Gollum (Return to Mirkwood, sotm.guarding-gollum; src/rules/families/guardian/). Resolved by `seatFor` (src/rules/interpret/verbs.ts) and by a Choose (src/rules/windows/choices.ts).
 export const whoSchema = z.enum(["actor", "firstPlayer", "guardian"]);
+
 export const sphereSchema = z.enum(["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"]);
 
 // The cards or players a Pick offers. `control` is whose cards: yours, or any player's (`other`: another player's). `from` is
@@ -11,6 +14,7 @@ export const sphereSchema = z.enum(["leadership", "tactics", "spirit", "lore", "
 // or only exhausted cards. `different` leaves out cards this effect has already picked. `attackableByPicked` keeps the enemies
 // the last picked character could attack. `type: player` picks a seat that is still in the game.
 export const pickSchema = z.strictObject({
+  ...alepPickFields,
   // `attachment`: a card of the attachment type in play that the chooser controls (141071:A:2). `treachery` and `objective`
   // match an encounter card's printed type ("a treachery card just revealed").
   type: z.enum(["hero", "ally", "character", "enemy", "location", "player", "card", "attachment", "treachery", "objective"]),
@@ -27,12 +31,6 @@ export const pickSchema = z.strictObject({
   inStormcallerArea: z.literal(true).optional(),
   // With `type: card`: only the cards of the riddle area (Dungeons Deep and Caverns Dim, hob.riddle-area): stage 2, Gollum, Bilbo Baggins and the Ring attached to him while they are in it. Read by src/rules/interpret/pick.ts through the riddles family's pool.
   riddleArea: z.literal(true).optional(),
-  // An attachment the source hero may take by paying its printed cost from the resource pools of its player's heroes, whatever their sphere (307004:A:2): the heroes hold enough, the card may stay on the source hero (Limit 1 per hero, a bar on its attachments)
-  // though it is "ineligible". Read by the shire family (families/shire/pick.ts).
-  payableAttach: z.literal(true).optional(),
-  // The hero The Riddle-game chose (`thief`) or the attachment it attached (`present`), by the flag its Setup put on it (307022:A:1); `costOfOther`: a card whose printed cost (none counts 0) is the Threat (none counts 0) of the card the answered event dealt (307023:A:2). Read by the shire family.
-  riddleRole: z.enum(["thief", "present"]).optional(),
-  costOfOther: z.literal(true).optional(),
   // Which staging area the staging cards of the filter are in once stages are separate (Breaking of the Fellowship, mec109.multiple-staging-areas):
   // the chooser's own (`own`, the default: "the staging area", "this stage"), the shared area stage 2B deals out (`shared`), or any seat's (`any`:
   // "in any staging area"). Read by src/rules/interpret/pick.ts; a game with one staging area ignores it.
@@ -67,7 +65,6 @@ export const pickSchema = z.strictObject({
   spheres: z.array(sphereSchema).min(1).optional(),
   // A hero with this printed resource icon ("each hero you control with a printed Spirit resource icon").
   printedIcon: sphereSchema.optional(),
-  allianceTrait: z.enum(["first", "second"]).optional(), // the first or second trait of the asking seat's The Last Alliance pair (300085:B:1; families/alliance/)
   // `loot`: the loot cards of the chooser's that guard a location, under it (The Burglar's Turn, 22024).
   // `encounterDiscard`: the encounter discard pile, the card discarded last first ("the opposing team chooses a card in the encounter discard pile", 51116:A:1, docs/scenarios/standalone-scenarios/the-woodland-realm.md, The Woodland Realm, reading 3).
   // `ravenDeck`: the cards of The Antlered Crown's Raven deck, top first ("each player chooses 1 different enemy from the Raven deck", 08147:A:1; rm.raven-deck); with `different`, a title an earlier pick of the effect took is not offered again.
@@ -183,22 +180,6 @@ export const pickSchema = z.strictObject({
   // A hero whose threat cost is lower than that of the first card the effect picked ("each hero with lower threat cost than the
   // chosen hero").
   lowerThreatCost: z.boolean().optional(),
-  // A hero whose threat cost is higher than that of the hero the source card is attached to ("attach it to a hero with a higher threat cost than the attached hero", 307018:A:3). Read by src/rules/families/costs/pick.ts.
-  higherThanHost: z.literal(true).optional(),
-  // A card whose printed Traits hold this one: a Trait another card grants does not count ("a hero with the printed Minstrel trait", 307016:A:1; rr.printed). Read by src/rules/interpret/pick.ts.
-  printedTrait: z.string().min(1).optional(),
-  // A hero chosen at the start of the game, a card of the deck-building choice ("your starting heroes", 501053:A:1). `startingPartner`: a starting hero whose seat has another starting hero with this printed sphere ("a resource icon matching the other hero's printed sphere"). Read by src/rules/families/sidequests/starting.ts.
-  startingHero: z.literal(true).optional(),
-  startingPartner: z.enum(["leadership", "tactics", "spirit", "lore"]).optional(),
-  // An attachment whose host has this trait and is in this state ("a Staff attachment on an Istari character", 308011:B:1); `highestPrintedX`: an enemy whose highest printed attribute (Threat, Attack, Defense or hit points) is the X the event was played for ("X is that enemy's highest printed attribute", 308010:A:2). Read by src/rules/families/fellsummer/pick.ts.
-  hostWith: z.strictObject({ trait: z.string().min(1).optional(), state: z.enum(["ready", "exhausted"]).optional() }).optional(),
-  highestPrintedX: z.literal(true).optional(),
-  // Fangs in the Dark (src/rules/families/fellsummer/pick.ts): `doomedWord`, the printed text box holds the word "doomed" and is not blank (309037:A:1); `betweenWalls`, an ally an arrangement of Ring Wall A put between the Walls (309047:A:2); `fearAttached`, an enemy that holds the flag of an Oathbreaker ally attached to it as a Fear attachment (a stat condition reads no CountsAs trait, 309041:A:2); `notOnCharacter`, an attachment on no character: unattached or on an enemy, a location or a quest ("if it is not attached to a character", 310075:A:1).
-  doomedWord: z.literal(true).optional(), notOnCharacter: z.literal(true).optional(),
-  betweenWalls: z.literal(true).optional(),
-  fearAttached: z.literal(true).optional(),
-  // A card that prints flavor text (`hasFlavor` of its catalog row; "If that card has flavor text", 307009:A:1). Read by src/rules/interpret/pick.ts.
-  hasFlavor: z.literal(true).optional(),
   // A card whose pool paid resources for the card the answered event is about, when it was played this round ("if you paid
   // all of its cost from a single hero's resource pool, that hero ...").
   paidFor: z.literal("subject").optional(),

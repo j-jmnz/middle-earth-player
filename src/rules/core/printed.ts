@@ -1,7 +1,10 @@
 import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
 import { clueType } from "../families/eorl/clues.ts";
+import { derivedPrinted } from "./derived-card.ts";
 import { isTurncoatCode, turncoatOf } from "./turncoat-card.ts";
+
+export { DEAD_SUFFIX, FALLEN_SUFFIX, SHIP_SUFFIX, fallenBase, isReanimatedCode, isShipObjectiveCode, reanimatedBase, shipObjectiveCode } from "./derived-card.ts";
 
 // The part of a data/cards record the engine reads. A catalog row maps onto it (src/campaign/cards.ts).
 export type PrintedSource = Pick<
@@ -10,7 +13,11 @@ export type PrintedSource = Pick<
   | "questPoints" | "victory" | "isUnique" | "engagementCost" | "keywords" | "campaignKind" | "burdenSet" | "backType" | "encounterSet"
 > & {
   // The printed type line ("Objective Location"): the Lost in Mirkwood objective-locations are objectives that travel, explore and count as locations (rr.victory, ledger lines 18029:A:2, 18029:A:3).
-  typeName?: string; hasFlavor?: boolean; text?: string | null; // text: only whether it holds the word "doomed" is kept (`doomedWord`)
+  typeName?: string;
+  // Whether the card prints flavor text (307009:A:1).
+  hasFlavor?: boolean;
+  // The text box: only whether it holds the word "doomed" is kept (`doomedWord`).
+  text?: string | null;
   // The stats of the Upgraded side, side B (a catalog row carries them as `upgraded`, a data/cards record as `back`).
   upgraded?: UpgradedStats | null;
   back?: Card["back"];
@@ -128,7 +135,11 @@ export type PrintedCard = {
   burdenSet: string | null;
   backType: "player" | "encounter" | null;
   // An Objective-Location (Lost in Mirkwood, 18029 to 18032): an objective card that the players travel to, that takes progress as the active location and goes to the victory display explored. `type` stays "objective" (it is guarded, claimed and revealed as an objective).
-  objectiveLocation: boolean; hasFlavor: boolean; doomedWord: boolean; // hasFlavor: the card prints flavor text (307009:A:1); doomedWord: the text box holds the word "doomed" (309037:A:1)
+  objectiveLocation: boolean;
+  // The card prints flavor text (307009:A:1).
+  hasFlavor: boolean;
+  // The text box holds the word "doomed" (309037:A:1).
+  doomedWord: boolean;
   // The printed type line ("Objective Ally", "Ship-objective"), empty where the source gives none; the table's preview names an objective by it.
   typeName: string;
   // The copies the card allows in a deck, when the catalog states it (rr.deckbuilding; read by AddEventsToHand, 40009:B:2). Absent where the engine never needs it.
@@ -235,7 +246,9 @@ export function definePrinted(
     burdenSet: null,
     backType: null,
     ship: null,
-    objectiveLocation: false, hasFlavor: false, doomedWord: false,
+    objectiveLocation: false,
+    hasFlavor: false,
+    doomedWord: false,
     typeName: "",
     encounterSet: null,
     upgraded: null,
@@ -251,107 +264,13 @@ const BUILT_IN: ReadonlyMap<string, PrintedCard> = new Map([
   [ORC_GUARD_CODE, definePrinted({ code: ORC_GUARD_CODE, name: "Orc Guard", type: "enemy", threat: 0, engagementCost: 0, attack: 1, defense: 1, health: 1 })],
 ]);
 
-// A hero that Fallen Into Evil (142083) made an enemy keeps its card with the code `<code>~enemy`: "Attached hero loses the hero card type and gains the enemy
-// card type with Threat equal to its Willpower and engagement cost equal to its threat cost". The printed card is made from the hero's; its game text is blank.
-export const FALLEN_SUFFIX = "~enemy";
-const FALLEN = new WeakMap<PrintedCard, PrintedCard>();
-// A Ship enemy that a player took control of as a Ship-objective (Corsair Skirmisher, 12125:A:3) keeps its card with the code `<code>~ship`: "It loses the Ship-Enemy card type and gains the Ship-Objective
-// card type ... with Willpower equal to its Threat". The printed card is made from the enemy's: its Attack, Defense, hit points, Traits and keywords stay, its Threat and engagement cost go, and its game
-// text is blank (the Response was for the enemy). The sea family turns the card back into the enemy when it leaves play (families/sea/skirmisher.ts).
-export const SHIP_SUFFIX = "~ship";
-
-// A player card reanimated (The Dread Realm, mec108.reanimated-dead) keeps its card with the code `<code>~dead`: it lies facedown and acts as an Undead enemy with 0 engagement cost, 2 Threat, 2 Attack, 2 Defense and 2 hit points, with no game text of its own. The
-// engine puts the printed code back when the card leaves play, for its owner's discard pile (zones.ts moveCard). Only a card with this code is affected, so no other game reads it.
-export const DEAD_SUFFIX = "~dead";
-const DEAD = new WeakMap<PrintedCard, PrintedCard>();
-
-/** Whether the code is that of a Reanimated Dead (a card turned facedown into an Undead enemy). */
-export function isReanimatedCode(code: string): boolean {
-  return code.endsWith(DEAD_SUFFIX);
-}
-
-/** The printed code of a card turned into a Reanimated Dead. The table never shows it (picture-key.ts keeps the suffix, so a facedown player card is never drawn as its face or named by it). */
-export function reanimatedBase(code: string): string {
-  return isReanimatedCode(code) ? code.slice(0, -DEAD_SUFFIX.length) : code;
-}
-
-function reanimatedOf(card: PrintedCard): PrintedCard {
-  let made = DEAD.get(card);
-  if (!made) {
-    made = definePrinted({ code: card.code + DEAD_SUFFIX, name: "Reanimated Dead", type: "enemy", traits: ["Undead"], threat: 2, engagementCost: 0, attack: 2, defense: 2, health: 2 });
-    DEAD.set(card, made);
-  }
-  return made;
-}
-const SHIPPED = new WeakMap<PrintedCard, PrintedCard>();
-
-// The code of a ship-objective made from a Ship enemy, and the enemy's own code for it.
-export function shipObjectiveCode(code: string): string {
-  return code + SHIP_SUFFIX;
-}
-export function isShipObjectiveCode(code: string): boolean {
-  return code.endsWith(SHIP_SUFFIX);
-}
-
-// The card's own code for the code of a derived card (a fallen hero, a Ship enemy taken as a Ship-objective or an enemy that holds turncoat), or the code itself.
-export function fallenBase(code: string): string {
-  return code.replace(/~(ship|enemy|turncoat)$/, "");
-}
-
-function shipObjectiveOf(enemy: PrintedCard): PrintedCard {
-  let made = SHIPPED.get(enemy);
-  if (!made) {
-    made = definePrinted({
-      code: shipObjectiveCode(enemy.code),
-      name: enemy.name,
-      type: "objective",
-      ship: "objective",
-      traits: enemy.traits,
-      willpower: enemy.threat ?? 0,
-      attack: enemy.attack,
-      defense: enemy.defense,
-      health: enemy.health,
-      isUnique: false,
-      encounterSet: enemy.encounterSet,
-      keywords: { ...enemy.keywords, boarding: null },
-    });
-    SHIPPED.set(enemy, made);
-  }
-  return made;
-}
-
-function fallenOf(hero: PrintedCard): PrintedCard {
-  let made = FALLEN.get(hero);
-  if (!made) {
-    made = definePrinted({
-      code: hero.code + FALLEN_SUFFIX,
-      name: hero.name,
-      type: "enemy",
-      traits: hero.traits,
-      // An ally made an enemy prints no Threat for it (Secret Cultist, 21039:A:1): 0.
-      threat: hero.type === "ally" ? 0 : (hero.willpower ?? 0),
-      engagementCost: hero.threat ?? 0,
-      attack: hero.attack,
-      defense: hero.defense,
-      health: hero.health,
-      isUnique: hero.isUnique,
-    });
-    FALLEN.set(hero, made);
-  }
-  return made;
-}
-
 export function printedOf(cards: ReadonlyMap<string, PrintedCard>, code: string): PrintedCard {
   const card = cards.get(code) ?? BUILT_IN.get(code);
   if (card) return card;
-  const dead = isReanimatedCode(code) ? cards.get(reanimatedBase(code)) : undefined;
-  if (dead) return reanimatedOf(dead);
-  const enemy = code.endsWith(SHIP_SUFFIX) ? cards.get(fallenBase(code)) : undefined;
-  if (enemy) return shipObjectiveOf(enemy);
+  const derived = derivedPrinted(cards, code);
+  if (derived) return derived;
   if (isTurncoatCode(code)) return turncoatOf(cards, code);
-  const hero = code.endsWith(FALLEN_SUFFIX) ? cards.get(fallenBase(code)) : undefined;
-  if (!hero) throw new Error(`Missing printed card ${code}`);
-  return fallenOf(hero);
+  throw new Error(`Missing printed card ${code}`);
 }
 
 export function spherePays(pool: Sphere | null, cost: Sphere | null): boolean {
@@ -453,7 +372,9 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
     burdenSet: card.burdenSet,
     backType: card.backType,
     ship,
-    objectiveLocation: card.typeName === "Objective Location", hasFlavor: card.hasFlavor === true, doomedWord: /\bdoomed\b/i.test(card.text ?? ""),
+    objectiveLocation: card.typeName === "Objective Location",
+    hasFlavor: card.hasFlavor === true,
+    doomedWord: /\bdoomed\b/i.test(card.text ?? ""),
     typeName: card.typeName ?? "",
     encounterSet: card.encounterSet,
     upgraded: card.upgraded ?? upgradedOfBack(card.back),

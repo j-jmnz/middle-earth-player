@@ -21,6 +21,10 @@ import { deckRoute, isDeckZone, joinPile, leavePile, shufflePile, type PileZone 
 import { isReanimatedCode, ORC_GUARD_CODE, reanimatedBase } from "./printed.ts";
 import { flagged, inPlay, updateCard, updateCards, withSeat, type CardFace, type CardInstance, type ScenarioState, type ZoneName } from "./state.ts";
 import { cannotLeaveStaging } from "./staging-bar.ts";
+import { cardsUnder, shadowCards } from "./under.ts";
+
+export { cardsUnder, playerCardsUnder, shadowCards } from "./under.ts";
+
 export type Destination =
   | { zone: "deck" | "hand" | "discard" | "heroes" | "play" | "engaged" | "seatStaging"; seat: number }
   // `area`: with `staging`, once stages are separate, the seat whose staging area the card goes into (families/breaking/areas.ts); the card is in
@@ -174,15 +178,6 @@ function withExtraShadows(state: ScenarioState, enemy: CardInstance, ids: readon
   return { ...state, cards: { ...state.cards, [enemy.id]: next } };
 }
 
-// The cards facedown under a location (141049:A:1), in instance id order (the order the cards were made, not the order
-// they were placed): the rules give the cards under a location no order, and the id keeps the list stable.
-export function cardsUnder(state: ScenarioState, locationId: string): string[] {
-  return Object.values(state.cards)
-    .filter((card) => card.zone === "under" && card.host === locationId)
-    .sort((left, right) => left.id.localeCompare(right.id, undefined, { numeric: true }))
-    .map((card) => card.id);
-}
-
 // The cards stacked under a host (`stackedAt` set), the first placed first, those `keep` accepts: a threat dial's cards, a quest card's, an enemy's loot pile.
 export const stackedUnder = (state: ScenarioState, host: string, keep: (card: CardInstance) => boolean = () => true): string[] => cardsUnder(state, host).filter((id) => state.cards[id]?.stackedAt != null && keep(state.cards[id] as CardInstance)).sort((left, right) => (state.cards[left]?.stackedAt ?? 0) - (state.cards[right]?.stackedAt ?? 0));
 // The card goes under the host, after the cards the host holds, with `patch` (owner, face, loot) applied. A loot pile loses cards from anywhere in it, so its next place is one past the highest held (the count would repeat a place); every other stack keeps the count.
@@ -191,18 +186,6 @@ export const stackUnder = (state: ScenarioState, id: string, host: string, patch
 
 // The attachments on a card with the loot guarding it, for the readers of this file's zones (attached.ts).
 export { attachmentsOn } from "./attached.ts";
-
-// The facedown player cards under a location (Truly Lost, 18075:A:1): the cards under it that a player owns, in instance id order.
-export function playerCardsUnder(state: ScenarioState, locationId: string): string[] {
-  // Poison under a character is a facedown player card too, but not one a card of the scenario holds under a location (families/poison).
-  return cardsUnder(state, locationId).filter((id) => state.cards[id]?.owner != null && state.cards[id]?.poison !== true);
-}
-
-// Every shadow card dealt to the enemy, the first one first.
-export function shadowCards(instance: CardInstance | undefined): string[] {
-  if (!instance) return [];
-  return [...(instance.shadowId ? [instance.shadowId] : []), ...(instance.extraShadowIds ?? [])];
-}
 
 export function unhost(state: ScenarioState, id: string): ScenarioState {
   const current = state.cards[id];
@@ -382,7 +365,8 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   const leavingPlay = current.zone === "play" || current.zone === "heroes" || current.zone === "attached";
   let next = detach(state, id);
   if ((leavingPlay || guardLeaves(current, dest)) && current.host) next = unhost(next, id);
-  let moved = dropMark(stampEntry(attach(next, id, dest), id, current.zone), id, dest.zone); // The Last Alliance's mark ends in a deck
+  // The Last Alliance's mark ends when the card goes into a deck.
+  let moved = dropMark(stampEntry(attach(next, id, dest), id, current.zone), id, dest.zone);
   // A Captive that leaves the captive zone is a Captive no more, and no seat holds it (families/captives): the discard pile it went to was read above.
   if (current.captive === true && dest.zone !== "captive") moved = updateCard(moved, id, { captive: undefined, owner: undefined, heroSlot: undefined });
   // A captured card that leaves the zone is no one's but its owner's again (mec108.captured-cards); a card that enters play from out of play with Capture X captures (families/captured/entry.ts).

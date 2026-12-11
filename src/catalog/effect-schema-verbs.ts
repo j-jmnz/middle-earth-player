@@ -182,10 +182,8 @@ export const simpleVerbs = [
   z.strictObject({ verb: z.literal("ShuffleIntoDeck"), ...searchSelector, each: z.literal(true).optional(), who: z.literal("firstPlayer").optional(), ...when }),
   // Finds a card in the encounter deck or discard pile and reveals it. `cost`: the search is a Travel cost the players must be able to pay, so it needs a card to find ("Travel: The first player searches ... for a Warg enemy", 10024:A:2; rr.travel); read by the angmar family. `to: "engaged"`: the enemy found is revealed and put into play engaged with the revealing player instead of staged ("reveal it, and put it into play engaged with you", 143065:A:2).
   // `deckOnly`: the encounter deck alone is searched, not its discard pile ("Search the encounter deck for 1 copy of Prison Cell", 10039:A:2). `victory`: the victory display too ("search the encounter deck, discard pile and victory display for Rescue Iârion", 903702:A:1); a card found there was not revealed from the deck (09016:A:3).
-  // A Shadow effect with it runs in a frame, as its reveal waits for the card's When Revealed ("Search the encounter deck for a treachery card ... and reveal it", 901807:A:2).
-  verbFlags(z.strictObject({ verb: z.literal("SearchReveal"), ...searchSelector, who: whoSchema, to: z.enum(["staging", "engaged"]).optional(), cost: z.literal(true).optional(),
-    // `full`: a search that finds no card is not resolved in full, so the text after "then" is not attempted (rr.then, 310074:A:1).
-    full: z.literal(true).optional(), deckOnly: z.literal(true).optional(), victory: z.literal(true).optional(), ...when }), { runsInFrame: true }),
+  // `full`: a search that finds no card is not resolved in full, so the text after "then" is not attempted (rr.then, 310074:A:1). A Shadow effect with it runs in a frame, as its reveal waits for the card's When Revealed ("Search the encounter deck for a treachery card ... and reveal it", 901807:A:2).
+  verbFlags(z.strictObject({ verb: z.literal("SearchReveal"), ...searchSelector, who: whoSchema, to: z.enum(["staging", "engaged"]).optional(), cost: z.literal(true).optional(), full: z.literal(true).optional(), deckOnly: z.literal(true).optional(), victory: z.literal(true).optional(), ...when }), { runsInFrame: true }),
   // Finds a card in the encounter deck or discard pile and puts it out without revealing it. With `each`, every card that
   // matches goes ("add each Nazgûl enemy found to the staging area", 141027:A:1) and nobody chooses.
   verbFlags(z.strictObject({
@@ -369,8 +367,7 @@ export const simpleVerbs = [
   z.strictObject({ verb: z.literal("PlayOnlyIf"), condition: conditionSchema, ...when }),
   z.strictObject({ verb: z.literal("PlayFromDiscard"), only: z.boolean().optional(), oncePerRound: z.literal(true).optional(), ...when }),
   verb("EntersPlayExhausted"),
-  // The next card the actor (or the picked player) plays that matches costs less, once, until the phase or round ends ("Reduce
-  // the cost of the next Silvan ally you play this phase by 1"). `min`: not below this ("to a minimum of 1").
+  // The next card the actor (or the picked player) plays that matches costs less, once, until the phase or round ends ("Reduce the cost of the next Silvan ally you play this phase by 1"). `min`: not below this ("to a minimum of 1").
   z.strictObject({
     verb: z.literal("ReduceNextCost"),
     pick: pickSchema,
@@ -378,7 +375,7 @@ export const simpleVerbs = [
     // `used`: until a card spends it ("the next card you play"). `who: any`: the next one any player plays ("the next Silvan
     // ally played this phase"). `hostSphere`: only a card of the sphere of the source's host, read now. The card that spends it
     // gains Doomed `doomed` (each player raises their threat as it is played, rr.doomed-x), needs no resource match (`noMatch`)
-    // and cannot quest this round (`cannotQuest`). With one of those the discount is made even when its amount comes to 0.
+    // and cannot quest this round (`cannotQuest`). With one of those the discount is made even when its amount comes to 0. `fromHand`: only a card played from the hand spends it ("the next Spell card played from your hand").
     until: z.enum(["endOfPhase", "endOfRound", "used"]),
     min: z.number().int().min(0).optional(),
     who: z.enum(["actor", "picked", "any"]).optional(),
@@ -386,7 +383,6 @@ export const simpleVerbs = [
     doomed: z.number().int().positive().optional(),
     noMatch: z.boolean().optional(),
     cannotQuest: z.boolean().optional(),
-    // `fromHand`: only a card played from the hand spends it, not one played from the discard pile ("the next Spell card played from your hand").
     fromHand: z.literal(true).optional(),
     ...when,
   }),
