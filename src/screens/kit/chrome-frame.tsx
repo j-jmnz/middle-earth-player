@@ -31,12 +31,12 @@ import { touch, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { ThemeContext, useResolvedTheme } from "../../ui/theme";
+import { READING_SCRIM } from "./reading-scrim";
 
 // The music waits this long under the win or loss sting, then fades back in (docs/design-system-table.md, Sound).
 const STING_MS = 5000;
 
-// How much of the ground's colour `scrim` lays over the fog: at 0.65 the brightest crest keeps bone, accent, muted and danger text at 4.5:1 or more on a phone and in a desktop window.
-export const READING_SCRIM = 0.65;
+export { READING_SCRIM };
 
 /**
  * The page: the ground and its fog (the scene), an optional art layer, then the content, inset 24 and starting under the top inset (useTopInset: the status bar is hidden, a notch or cutout is not); in landscape (the card and booklet

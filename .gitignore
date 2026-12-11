@@ -96,6 +96,8 @@ assets/scans/.packed.json
 *.png
 !assets/images/*.png
 !assets/images/**/*.png
+# Mordor's backdrop pictures (docs/design-system.md, Backdrops) ship with the app
+!assets/images/mordor/*.webp
 !assets/expo.icon/**/*.png
 # the README hero's app icon and the screen animations
 !.github/readme/*.png

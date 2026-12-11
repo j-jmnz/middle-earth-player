@@ -11,10 +11,35 @@
  * Fog drifts sideways, very slowly, like a bank in a light wind (user request, 2026-10-30): each texture moves at its own speed (the
  * haze slower than the banks, so they part a little; the ember the other way), its mask stays put, and a scene can slow it all
  * (`drift`). Reduced motion holds it still.
+ *
+ * Mordor has no fog (user decision, 2026-12-11): its scenes lay a bundled picture over the ground (`picture`) and the app moves small embers over
+ * it (`embers`), under the fog's gate. The pictures are generated, graded to the theme's night and held to the reading contrast by
+ * src/screens/art/backdrop-contrast.test.ts.
  */
+import type { Embers } from "../../ui/fog/embers";
 import { banks, type Ellipse, type FogLayer, type FogSet, type FogTexture } from "../../ui/fog/fog";
 
 export type SceneName = "moon" | "hero" | "path" | "ember" | "calm" | "victory" | "table";
+
+/** Mordor's pictures: the plain of black rock under a red glow, the angry ember and the victory's pale light. */
+export type PictureName = "plain" | "ember" | "victory";
+
+/** The files of each picture, a portrait and a landscape render (WebP, graded; backdrop-pictures.ts requires them). */
+export const PICTURE_FILES: Readonly<Record<PictureName, { portrait: string; landscape: string }>> = {
+  plain: { portrait: "assets/images/mordor/plain-portrait.webp", landscape: "assets/images/mordor/plain-landscape.webp" },
+  ember: { portrait: "assets/images/mordor/ember-portrait.webp", landscape: "assets/images/mordor/ember-landscape.webp" },
+  victory: { portrait: "assets/images/mordor/victory-portrait.webp", landscape: "assets/images/mordor/victory-landscape.webp" },
+};
+
+// The shapes of the two renders (width over height), from the files.
+const PORTRAIT_SHAPE = 1080 / 1910;
+const LANDSCAPE_SHAPE = 1920 / 1433;
+
+/** The render a screen takes: the one nearer its own shape (by the ratio of the shapes), which then covers the screen. */
+export function pictureShape(width: number, height: number): "portrait" | "landscape" {
+  const shape = Math.max(width, 1) / Math.max(height, 1);
+  return Math.abs(Math.log(shape / PORTRAIT_SHAPE)) <= Math.abs(Math.log(shape / LANDSCAPE_SHAPE)) ? "portrait" : "landscape";
+}
 
 /** A shaft of light: a quadrilateral in fractions of the box, lit at its top and gone at its foot, blurred soft. */
 export type Beam = { points: readonly (readonly [x: number, y: number])[]; opacity: number };
@@ -40,6 +65,10 @@ export type Scene = {
   grit: { opacity: number; blend: "overlay" | "multiply" };
   // How fast the fog drifts, a share of each texture's own speed (1 when left out).
   drift?: number;
+  // A bundled picture that covers the screen over the ground, under everything else (Mordor).
+  picture?: PictureName;
+  // Embers the app draws and moves over the picture (Mordor); they run on the fog's clock and under its gate.
+  embers?: Embers;
 };
 
 const GROUND = "#030405";
@@ -176,12 +205,43 @@ export const lightScenes: Record<SceneName, Scene> = {
   }),
 };
 
-// Mordor draws Ringwraith's fog scenes until it has scenes of its own.
-export const scenesByTheme = { dark: scenes, light: lightScenes, mordor: scenes } as const;
+// Mordor: black rock under the Eye's red glow, with no fog. Each menu scene is a picture and a few embers rising from the lower half; the ember
+// scene is the angry glow high on the left with more of them, the victory the fire dying under a pale light, with few. The table keeps a plain
+// ground until its own picture (docs/design-system-table.md). The ground is the theme's night (palette.js), the rim falls to it.
+const MORDOR_NIGHT = "#050202";
+const mordorVignette = { rgb: "5,2,2", alpha: 0.6, from: 0.55 };
+const mordorGrit = { opacity: 0.12, blend: "overlay" } as const;
+// The Eye's fire in the palette's tones: accentHigh, accent, accentDeep and the blood (threat).
+const FIRE = [[255, 197, 107], [242, 160, 58], [255, 197, 107], [184, 80, 28], [196, 42, 32]] as const;
+const PALE = [[255, 224, 174], [255, 197, 107], [242, 160, 58]] as const;
+
+const mordorScene = (picture: PictureName | undefined, embers?: Embers): Scene => ({
+  ground: { kind: "solid", color: MORDOR_NIGHT },
+  fog: [],
+  vignette: mordorVignette,
+  grit: mordorGrit,
+  ...(picture ? { picture } : {}),
+  ...(embers ? { embers } : {}),
+});
+
+const PLAIN_EMBERS: Embers = { count: 14, from: { x: [0.04, 0.96], y: [0.55, 1] }, rise: 0.45, life: [11, 18], size: [1.2, 2.6], sway: 10, alpha: 0.85, rgb: FIRE };
+
+export const mordorScenes: Record<SceneName, Scene> = {
+  moon: mordorScene("plain", PLAIN_EMBERS),
+  hero: mordorScene("plain", PLAIN_EMBERS),
+  path: mordorScene("plain", PLAIN_EMBERS),
+  calm: mordorScene("plain", PLAIN_EMBERS),
+  ember: mordorScene("ember", { count: 30, from: { x: [0, 0.8], y: [0.45, 1] }, rise: 0.55, life: [9, 15], size: [1.2, 3], sway: 12, alpha: 0.95, rgb: FIRE }),
+  victory: mordorScene("victory", { count: 8, from: { x: [0.1, 0.9], y: [0.5, 1] }, rise: 0.4, life: [14, 20], size: [1, 2], sway: 8, alpha: 0.6, rgb: PALE }),
+  table: mordorScene(undefined),
+};
+
+export const scenesByTheme = { dark: scenes, light: lightScenes, mordor: mordorScenes } as const;
 
 /**
  * What the Campaigns art draws over its own picture (HeroArt), in fractions of the art's box. Dark: a bank of fog under the title,
- * clear above it. Light: the morning glow and its beams, and a warm glow behind the title.
+ * clear above it. Light: the morning glow and its beams, and a warm glow behind the title. Mordor has none: the scenario's picture falls to the ground,
+ * as it does on Rivendell's `hero` scene.
  */
 export const heroVeil = {
   dark: banks(MOON, 1, { cx: 0.5, cy: 0.74, rx: 1.1, ry: 0.42 }),

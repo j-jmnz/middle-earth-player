@@ -1,14 +1,17 @@
-import { BlurMask, Canvas, Group, LinearGradient, Paint, Path, RadialGradient, Rect, vec } from "@shopify/react-native-skia";
+import { BlurMask, Canvas, Group, Image, LinearGradient, Paint, Path, RadialGradient, Rect, vec } from "@shopify/react-native-skia";
 import { PixelRatio, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 
 import type { ReactNode } from "react";
 
 import { gritTexture, gritVeil, gritVeilMatrix, rgbOf, type FogLayer } from "../../ui/fog/fog";
+import { EmberField } from "../../ui/fog/embers.native";
 import { EllipseGradient, Fog, Tile, useDriftClock } from "../../ui/fog/fog.native";
 import { useTheme } from "../../ui/theme";
 import { useDriftRunning } from "./backdrop-drift";
-import { scenesByTheme, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
+import { PICTURES } from "./backdrop-pictures";
+import { pictureShape, scenesByTheme, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
+import { usePicture } from "./picture-store.native";
 
 // The grit is finer than a point, so its tile is drawn at the screen's own pixels.
 const gritScale = () => Math.min(PixelRatio.get(), 3);
@@ -73,13 +76,17 @@ function SceneCanvas({ width, height, soft, children }: { width: number; height:
  * ground, at a pixel a point when it has fog (SceneCanvas), since only the fog moves and this canvas is what a frame draws. Over it the
  * grit, finer than a point, on a canvas at the screen's pixels that is drawn once: a canvas cannot blend into the one under it, so the
  * grit is black laid over the scene and the scene is lifted to match (gritVeil). On Light only the table has fog, so a Light page's
- * scene is drawn once per size too.
+ * scene is drawn once per size too. Mordor has no fog: its scene is the ground and a bundled picture covering the screen (the render nearer its shape,
+ * decoded once for every screen, picture-store.native.ts), drawn once at the screen's pixels, and its embers are a canvas of their own over everything
+ * (embers.native.tsx) that the drift clock moves, so a step never redraws the picture.
  */
 export function Backdrop({ scene }: { scene: SceneName }) {
   const { width, height } = useWindowDimensions();
   const s = scenesByTheme[useTheme()][scene];
   const { ground, vignette, grit } = s;
-  const seconds = useDriftClock(s.fog.length > 0 ? (s.drift ?? 1) : 0, useDriftRunning());
+  // The clock runs for the fog, or for the embers when a scene has no fog.
+  const seconds = useDriftClock(s.fog.length > 0 ? (s.drift ?? 1) : s.embers ? 1 : 0, useDriftRunning());
+  const picture = usePicture(s.picture ? PICTURES[s.picture][pictureShape(width, height)] : null);
   const still = useSharedValue(0);
   const veil = gritVeil(grit);
   // Colour dodge by a grey g gives scene / (1 - g): the lift.
@@ -101,6 +108,7 @@ export function Backdrop({ scene }: { scene: SceneName }) {
             />
           </Rect>
         )}
+        {picture ? <Image image={picture} x={0} y={0} width={width} height={height} fit="cover" /> : null}
         {s.wash ? <WashLayer wash={s.wash} width={width} height={height} /> : null}
         {s.fog.map((layer, index) => (
           <Fog key={index} layer={layer} width={width} height={height} seconds={seconds} />
@@ -116,6 +124,7 @@ export function Backdrop({ scene }: { scene: SceneName }) {
           <Tile texture={gritTexture} scale={gritScale()} seconds={still} matrix={gritVeilMatrix(veil.alpha)} />
         </Rect>
       </Canvas>
+      {s.embers ? <EmberField embers={s.embers} seconds={seconds} width={width} height={height} /> : null}
     </View>
   );
 }
