@@ -37,12 +37,15 @@ const cards = new Map<string, PrintedCard>([
   // An event with Doomed 2 that makes every player draw a card, and an ally with Doomed 1.
   ["doomy", definePrinted({ code: "doomy", name: "Doomy", type: "event", sphere: "neutral", cost: 0, keywords: { doomed: 2 } as PrintedCard["keywords"] })],
   ["scout", definePrinted({ code: "scout", name: "Scout", type: "ally", sphere: "neutral", cost: 0, willpower: 1, attack: 1, defense: 1, health: 2, keywords: { doomed: 1 } as PrintedCard["keywords"] })],
+  // An ally with Doomed 1 whose Response reads the threat: "after you play" is heard only once the Doomed raise has been made (rr.doomed-x).
+  ["watch", definePrinted({ code: "watch", name: "Watch", type: "ally", sphere: "neutral", cost: 0, willpower: 1, attack: 1, defense: 1, health: 2, keywords: { doomed: 1 } as PrintedCard["keywords"] })],
 ]);
 const ENEMY = { type: "enemy", control: "any", staging: true } as const;
 const records: readonly Effect[] = [
   ...RECORDS,
   { id: "zap:action:1", cardCode: "zap", lines: [], timing: "action", instructions: [{ verb: "Pick", pick: ENEMY }, { verb: "DamageCard", amount: 1, target: "picked" }] },
   { id: "snare:attaches:1", cardCode: "snare", lines: [], timing: "constant", instructions: [{ verb: "AttachesTo", hosts: [{ type: "enemy", control: "any", staging: true }] }] },
+  { id: "watch:response:1", cardCode: "watch", lines: [], timing: "response", trigger: "enteredPlay", subject: "self", condition: { kind: "threat", min: 21 }, instructions: [{ verb: "Draw", amount: 1 }] },
   { id: "doomy:action:1", cardCode: "doomy", lines: [], timing: "action", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Draw", amount: 1 }] }] },
 ];
 const ctx = { effects: records, cards };
@@ -226,6 +229,21 @@ describe("309050:B:1 Tower of Orthanc shields the other players from the card wh
     expect(threat(after, 0) - threat(state, 0)).toBe(1);
     expect(threat(after, 1) - threat(state, 1)).toBe(0);
     expect(after.modifiers.some((modifier) => modifier.stat === "towerShield" || modifier.stat === "doomedPending")).toBe(false);
+  });
+
+  // rr.doomed-x: the raise is part of playing the card, so a Response to "after you play" sees the raised threat, with the Tower question or without it.
+  it("a Response to the played card is heard after the Doomed raise, whether the question is answered or not", () => {
+    const offered = (from: ScenarioState) => legalIntents(from, ctx).some((intent) => intent.type === "Trigger" && intent.effectId === "watch:response:1");
+    // The Response reads a threat of 21: only the Doomed raise (20 + 1) brings the seat to it, so it is heard only if the raise came first.
+    const raised = (from: ScenarioState): ScenarioState => ({ ...from, seats: [{ ...from.seats[0]!, threat: 20 }, from.seats[1]!] });
+    const quiet = spawn(raised(ready({ 0: "stayOut", 1: "stayOut" })), "watch", { zone: "hand", seat: 0 }).state;
+    expect(offered(send({ ...quiet, activeSeat: 0 }, { type: "PlayCard", cardId: cardIn(quiet, "watch", 0), payments: [] }))).toBe(true);
+    const tower = spawn(raised(ready({ 0: "optIn", 1: "stayOut" })), "watch", { zone: "hand", seat: 0 }).state;
+    const asking = send({ ...tower, activeSeat: 0 }, { type: "PlayCard", cardId: cardIn(tower, "watch", 0), payments: [] });
+    expect(asked(asking)).toBe(true);
+    expect(offered(asking)).toBe(false);
+    expect(offered(send(asking, { type: "Choose", optionId: "pass" }))).toBe(true);
+    expect(offered(send(asking, { type: "Choose", optionId: "shield" }))).toBe(true);
   });
 
   it("with one player there is nobody to shield and no question", () => {

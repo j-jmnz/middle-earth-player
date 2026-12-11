@@ -65,6 +65,11 @@ export function shieldOthers(state: ScenarioState, focus: Focus): ScenarioState 
   return { ...state, modifiers: [...state.modifiers, { instanceId: focus.sourceId, sourceId: focus.sourceId, stat: "towerShield", amount: focus.seat + 1, until: "endOfGame" }] };
 }
 
+/** A played card's Doomed X still waits for its question and raise: the events of the play wait behind it, so a Response to the played card hears the threat after the raise (rr.doomed-x). */
+export function doomedWaiting(state: ScenarioState): boolean {
+  return state.modifiers.length > 0 && state.modifiers.some((modifier) => modifier.stat === "doomedPending");
+}
+
 // The settle sweep: each `doomedPending` becomes the frame that asks and raises (the window a play interrupts opens again after it), and a shield whose card no frame holds any more is dropped.
 export function settleDoomed(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (!state.modifiers.some((modifier) => modifier.stat === "towerShield" || modifier.stat === "doomedPending")) return state;
@@ -83,6 +88,7 @@ export function settleDoomed(state: ScenarioState, ctx: ReduceContext, steps: En
         instructions: [{ verb: "Doomed", amount: pending.amount }],
         cancel: null,
         blockCancel: null,
+        holdsEvents: true,
         cause: ruleCause("rr.doomed-x"),
         ...(next.window ? { resume: { window: next.window, seat: next.activeSeat } } : {}),
       },
