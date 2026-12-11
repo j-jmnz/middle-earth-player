@@ -5,6 +5,7 @@ import { gameReads } from "../core/game-reads.ts";
 import type { Effect } from "../../catalog/boundary.ts";
 
 import { enforceRestricted, hostTakesControl, playCost } from "./attach.ts";
+import { grantedFromDiscard, payDiscardGrant } from "../families/fellsummer/discard.ts";
 import { discardGrantHosts, discardGranted, spendDiscardGrant } from "../families/angmar/discard-play.ts";
 import { discardsLocked } from "../families/angmar/lock.ts";
 import { announceEventAction } from "../families/deck/pressure.ts";
@@ -65,6 +66,8 @@ export function playCard(
   const fromDiscard = instance.zone === "discard";
   // The card's own permission (`PlayFromDiscard`) is the one used while it is allowed and not spent this round; otherwise a grant is (Stalwart).
   const ownPermission = fromDiscard && ownDiscardPermission(state, instance.id, ctx);
+  // A grant in the victory display (Fulfil Your Oath) plays an ally from the discard pile for a threat raise (families/fellsummer/discard.ts).
+  if (fromDiscard && !ownPermission && !intent.hostId && grantedFromDiscard(state, seat, ctx).includes(intent.cardId)) next = payDiscardGrant(next, seat, intent.cardId, ctx, steps);
   if (instance.zone === "discard") {
     // The permission an attachment came from the discard pile on is used up with it.
     if (!ownPermission && intent.hostId) next = spendDiscardGrant(next, intent.hostId);
@@ -210,7 +213,7 @@ export function discardPlayable(state: ScenarioState, seat: number, ctx: ReduceC
   if (discardsLocked(state)) return [];
   const own = (state.seats[seat]?.discard ?? []).filter((id) => ownDiscardPermission(state, id, ctx));
   // An attachment Stalwart lets its hero's controller play from the discard pile (families/angmar/discard-play.ts).
-  const granted = discardGranted(state, seat, ctx).filter((id) => !own.includes(id));
+  const granted = [...discardGranted(state, seat, ctx), ...grantedFromDiscard(state, seat, ctx)].filter((id) => !own.includes(id));
   return granted.length > 0 ? [...own, ...granted] : own;
 }
 
@@ -219,7 +222,7 @@ export function playWindowReason(state: ScenarioState, cardId: string, ctx: Redu
   if (state.window?.kind !== "pass" && state.window?.kind !== "frameAction") return "That intent is not legal in this window";
   const instance = state.cards[cardId];
   const fromDeck = instance?.zone === "deck" && playableFromDeck(state, cardId, state.activeSeat, ctx);
-  const fromDiscard = instance?.zone === "discard" && !discardsLocked(state) && (ownDiscardPermission(state, instance.id, ctx) || discardGranted(state, state.activeSeat, ctx).includes(instance.id));
+  const fromDiscard = instance?.zone === "discard" && !discardsLocked(state) && (ownDiscardPermission(state, instance.id, ctx) || discardGranted(state, state.activeSeat, ctx).includes(instance.id) || grantedFromDiscard(state, state.activeSeat, ctx).includes(instance.id));
   // The faceup top card of the deck whose once-per-phase play is spent (142002:A:1) says so, not that it is out of the hand.
   const spentTop = instance?.zone === "deck" && !fromDeck && state.seats[state.activeSeat]?.deck[0] === cardId && deckTopFaceUp(state, state.activeSeat, ctx);
   if (spentTop && instance.controller === state.activeSeat) return "The top card of the deck was already played from this phase";

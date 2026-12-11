@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { CatalogFamily } from "../family-manifest.ts";
 import { amountSchema, positiveAmountSchema } from "../effect-schema-amount.ts";
 import { conditionSchema, when } from "../effect-schema-conditions.ts";
+import { pickSchema } from "../effect-schema-pick.ts";
 
 const VERBS = [
   // A constant marker on an attachment ("Attached card gains turncoat", 308010:A:1): while the source is attached to a printed enemy, the enemy holds turncoat (alep.turncoat-enemies): it is an ally under the control of the source's controller. The settle sweep of the family turns the enemy and turns it back
@@ -28,10 +29,13 @@ const VERBS = [
   // Removes the allies the source Ring Wall put between the Walls before a new arrangement ("Arrange up to X allies you control into a row between your Wall attachments", 309046:A:2; alep.faq-309046): the flag `betweenWalls` it gave ends.
   z.strictObject({ verb: z.literal("ClearWallRow"), ...when }),
   // The last picked Fear attachment (an Oathbreaker ally attached to an enemy): the enemy it is attached to takes `damage`, and the attachment returns to its controller's play area as an ally ("Deal 2 damage to the enemy and return that attachment to your play area as an ally", 309044:A:2).
+  // A constant on a card in the victory display ("any player can play Oathbreaker allies in their discard pile as if they were in their hand by also raising their own threat by 1 as an additional cost. (Limit 3 times per round for each player.)", 309049:B:2):
+  // each player may play the allies that match `pick` from their discard pile, the seat's threat rising by `threat` as an additional cost, `perRound` times a round (families/fellsummer/discard.ts).
+  z.strictObject({ verb: z.literal("DiscardPlayGrant"), pick: pickSchema, threat: z.number().int().positive(), perRound: z.number().int().positive(), ...when }),
   z.strictObject({ verb: z.literal("ReturnFearAttachment"), damage: z.number().int().positive(), ...when }),
 ] as const;
 
-// `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it. `betweenWalls`: held by an ally an arrangement of Ring Wall A put between the Walls (ClearWallRow ends the arrangement). `fearAttached`: held by an enemy an Oathbreaker ally is attached to as a Fear attachment (the pick filter fearAttached).
-const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls", "fearAttached"] as const;
+// `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it. `betweenWalls`: held by an ally an arrangement of Ring Wall A put between the Walls (ClearWallRow ends the arrangement). `fearAttached`: held by an enemy an Oathbreaker ally is attached to as a Fear attachment (the pick filter fearAttached). `discardGrantPlays`: held by a seat until the end of the round, the plays of a DiscardPlayGrant it has made.
+const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls", "fearAttached", "discardGrantPlays"] as const;
 
 export const manifest = { name: "fellsummer", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;

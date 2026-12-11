@@ -3,9 +3,10 @@
 import { describe, expect, it } from "vitest";
 
 import { lineSpec } from "../../../test/harness/line-spec.ts";
-import { attacking, canPlay as canPlayCard, choices, fillers, passAll, play, triggers } from "../../../test/harness/player-table.ts";
+import { attacking, canPlay as canPlayCard, choices, discarded, fillers, passAll, play, triggers } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
 import { ARMY, BRUTE, CARD, DWELLER, FOE, KING, LEADER, MAN_OF_MOUNTAIN, OATH, OATHBREAKER, WARRIOR, pickEach, started, table, trigger } from "../../../test/player-cards/fitd-kit.ts";
+import type { Effect } from "../../catalog/boundary.ts";
 import { deckSaveRefusal } from "../../catalog/deck-save.ts";
 import { deckRulesOf, onePlayerCodes } from "../../catalog/deck-rules.ts";
 import type { DeckSaveCard } from "../../catalog/deck-save.ts";
@@ -88,6 +89,33 @@ describe("Fulfil Your Oath (309049:A:3, B:1)", () => {
     expect(inPlay.length).toBe(3);
     expect(run.state.seats[0]?.hand.some((id) => run.state.cards[id]?.code === OATHBREAKER)).toBe(false);
   });
+});
+
+describe("Fulfil Your Oath (309049:B:2)", () => {
+  // "While this quest is in the victory display, any player can play Oathbreaker allies in their discard pile as if they were in their hand by also raising their own threat by 1 as an additional cost. (Limit 3 times per round for each player.)":
+  // with side B up in the victory display, the Oathbreaker allies in the discard pile are playable, each play raises the threat by 1, the fourth in a round is refused; side A up grants nothing.
+  const grantCheck = (effects: readonly Effect[]) => {
+    const scene = { start: "planning" as const, heroes: [{ code: LEADER, seat: 0 }] };
+    const { tab, ids } = discarded(table(effects, { ...scene, victory: [OATH] }), [[OATHBREAKER, 0], [OATHBREAKER, 0], [OATHBREAKER, 0], [OATHBREAKER, 0], [CARD, 0]]);
+    const quest = idsOf(tab, OATH);
+    const state = settle(queueEvent({ ...tab.state, window: null }, { trigger: "questDefeated", seat: 0, cardId: quest, subject: quest }), tab.ctx, []);
+    const flipped = begin({ ...state, window: { kind: "pass" }, mode: "planning", phase: "Planning", activeSeat: 0 });
+    const inDiscard = (run: { state: typeof state }) => run.state.seats[0]!.discard.filter((id) => run.state.cards[id]?.code === OATHBREAKER);
+    let run = flipped;
+    const start = run.state.seats[0]?.threat ?? 0;
+    for (let index = 0; index < 3; index += 1) {
+      const next = inDiscard(run)[0];
+      expect(next).toBeDefined();
+      run = play(run, tab, next!);
+      expect(run.state.cards[next!]?.zone).toBe("play");
+      expect(run.state.seats[0]?.threat).toBe(start + index + 1);
+    }
+    expect(inDiscard(run).length).toBe(1);
+    expect(canPlayCard(run.state, tab, inDiscard(run)[0]!)).toBe(false);
+    expect(canPlayCard(begin(tab.state).state, tab, ids[0]!)).toBe(false);
+  };
+  lineSpec("309049:B:2", "Fulfil Your Oath: plays Oathbreaker allies from the discard pile, threat +1 each, 3 times per round", grantCheck);
+  it("309049:constant:2 the fourth play is refused again in the round", () => grantCheck(EFFECTS));
 });
 
 describe("Dweller of Dunharrow and Man of the Mountain (309039:A:2, 309040:A:2)", () => {

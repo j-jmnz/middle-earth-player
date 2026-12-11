@@ -21,6 +21,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "AttributeTokenCap":
     case "CannotEnterUnless":
     case "ControlLimit":
+    case "DiscardPlayGrant":
       return state;
     case "ReturnFearAttachment":
       return returnFearAttachment(state, instruction, focus, ctx, steps);
@@ -41,7 +42,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "fellsummer",
-  verbs: ["GrantTurncoat", "LimitPerTrait", "PlaceAttributeToken", "AttributeTokenCap", "ReduceQuestThreat", "ResolveStaffOptions", "HostOfPicked", "CannotEnterUnless", "ControlLimit", "ClearWallRow", "ReturnFearAttachment"],
+  verbs: ["GrantTurncoat", "LimitPerTrait", "PlaceAttributeToken", "AttributeTokenCap", "ReduceQuestThreat", "ResolveStaffOptions", "HostOfPicked", "CannotEnterUnless", "ControlLimit", "ClearWallRow", "ReturnFearAttachment", "DiscardPlayGrant"],
   run,
   settle: { sweep: turncoatSweep },
   condition: (state, condition, scope, ctx) => (condition.kind === "fellSummer" ? fellSummerHolds(state, condition, scope, ctx) : null),
