@@ -73,11 +73,23 @@ export function leftAsCharacter(event: GameEvent): boolean {
   return event.trigger === "characterDestroyed" || (event.trigger === "leftPlay" && (event.seat != null || event.asCharacter === true));
 }
 
-/** The scope and frame mark of an event about an objective that left play as a character (`subjectLeftPlay`): a `matches` condition on the subject reads it as the ally it was. A hero or an ally reads its printed type anyway, so its frames carry no mark. */
-export function subjectLeftPlayOf(state: ScenarioState, event: GameEvent, ctx: ReduceContext): { subjectLeftPlay?: true } {
+// The effects whose conditions read the answered event's card (`matches` on `card: "subject"`), by record.
+const READS_SUBJECT = new WeakMap<Effect, boolean>();
+function readsSubject(effect: Effect): boolean {
+  let reads = READS_SUBJECT.get(effect);
+  if (reads == null) {
+    reads = JSON.stringify(effect).includes('"card":"subject"');
+    READS_SUBJECT.set(effect, reads);
+  }
+  return reads;
+}
+
+/** The scope and frame mark of an event about an objective that left play as a character (`subjectLeftPlay`), for an effect that reads its subject: a `matches` condition on it reads it as the ally it was.
+ * A hero or an ally reads its printed type anyway, and an effect that does not read the subject has no use for it, so their frames carry no mark. */
+export function subjectLeftPlayOf(state: ScenarioState, event: GameEvent, effect: Effect, ctx: ReduceContext): { subjectLeftPlay?: true } {
   const about = aboutCard(event);
   const card = about == null ? undefined : state.cards[about];
-  return card != null && leftAsCharacter(event) && printedOf(ctx.cards, card.code).type === "objective" ? { subjectLeftPlay: true } : {};
+  return card != null && leftAsCharacter(event) && readsSubject(effect) && printedOf(ctx.cards, card.code).type === "objective" ? { subjectLeftPlay: true } : {};
 }
 
 // Whether an effect on this card hears the event. Without a subject an event about one card is heard by that card only
