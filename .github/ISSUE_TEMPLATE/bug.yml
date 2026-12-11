@@ -18,8 +18,6 @@ body:
     attributes:
       label: Platform
       description: iOS, Android or web, the device, and the app commit if you built it yourself.
-    validations:
-      required: true
   - type: textarea
     id: logs
     attributes:

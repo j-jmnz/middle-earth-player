@@ -7,8 +7,6 @@ body:
     attributes:
       label: Scenario
       description: The scenario or campaign, and the mode (normal, Easy, Nightmare).
-    validations:
-      required: true
   - type: textarea
     id: what
     attributes:
@@ -21,8 +19,6 @@ body:
     attributes:
       label: Printed source
       description: The card's printed text, or the rule and where it is printed (campaign booklet, Learn to Play, Rules Reference, FAQ), with the page if you can.
-    validations:
-      required: true
   - type: textarea
     id: steps
     attributes:
