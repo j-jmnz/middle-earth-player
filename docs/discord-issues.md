@@ -64,7 +64,7 @@ A player with a linked Discord sign-in taps Post to the Discord server on a feat
 - **Achievements** answers with a second private reply: each printed list as "<List> · 3 of 30" with the names of the ticked lines.
 - **One feat** answers with menus of the earned feats (25 to a menu, newest first, at most five menus). Choosing one draws that feat's Dark card (the same drawing as a post) and shows it with the feat's fields in a private reply. The account holds no game facts, so the card has no scenario, heroes or game, even for a feat that one game earned.
 - **Show in #feats** posts a public copy of the summary to the `FEATS_CHANNEL_ID` channel, whichever channel the member is in, as the bot: the member's server nickname or display name in plain text with every mention off, and the same embed under the title "Feats" with no buttons. It is not the current channel. The bot reads the account again for it and the account server counts the read: at most `RATES.share` public copies an hour for an account (`accounts/limits.ts`; the bot keeps no state). Every copy is a new message. The member then gets a private line with a link to it.
-- **Failures** are said to the member in plain words: the server is not set up (`ACCOUNTS_URL` or `ACCOUNTS_READ_KEY` is unset), the account server did not answer, the bot may not post in the channel, or a feat that the account does not hold.
+- **Failures** are said to the member in plain words: the server is not set up (`ACCOUNTS_URL` or `ACCOUNTS_READ_KEY` is unset, or the account server has no `FEATS_READ_KEY` or another one), the account server did not answer, the bot may not post in the channel, or a feat that the account does not hold.
 
 ## How it works
 
@@ -183,7 +183,7 @@ This step turns on The /feats command. The account server (`docs/development.md`
 2. In the `discord` folder run `npx wrangler secret put ACCOUNTS_READ_KEY` and paste the key. In the `accounts` folder run `npx wrangler secret put FEATS_READ_KEY --env production` and paste the same key (without `--env production` for the test server).
 3. `ACCOUNTS_URL` is a variable in `discord/wrangler.toml`: the production server. To try the test server, change it to the test Worker's address for that deploy.
 
-Until both keys are set and equal, `/feats` answers that it could not read the feats. The bot calls the account server over HTTPS, so that call needs no deploy order. The production account server binds this bot (`BOT`), so deploy this Worker first. The account server's test target has no `BOT` binding: a post there answers that posting is unavailable. It has its own `FEATS_READ_KEY`, which the bot never uses.
+Until both keys are set and equal, `/feats` answers that the feats are not set up on the server: the account server answers 503 with no `FEATS_READ_KEY` and 401 with another one. To check a target, send `POST /bot/feats` with no key: 401 says its key is set, 503 that it is not. The bot calls the account server over HTTPS, so that call needs no deploy order. The production account server binds this bot (`BOT`), so deploy this Worker first. The account server's test target has no `BOT` binding: a post there answers that posting is unavailable. It has its own `FEATS_READ_KEY`, which the bot never uses.
 
 ### Register the commands
 
