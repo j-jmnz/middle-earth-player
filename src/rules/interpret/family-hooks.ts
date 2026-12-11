@@ -1,6 +1,6 @@
 // How the core calls the hooks of the mechanic families (docs/architecture.md, Mechanic families): each function walks a family list, rulesFamilies() by
 // default (registered by families/index.ts; withFamilies swaps it for a test). A hook returns a new state or the same object, never a changed one.
-import type { Amount, Condition, Instruction, PickSpec } from "../../catalog/boundary.ts";
+import type { Amount, Condition, Effect, Instruction, PickSpec } from "../../catalog/boundary.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { PrintedCard } from "../core/printed.ts";
 import type { ScenarioState } from "../core/state.ts";
@@ -66,6 +66,7 @@ type Hooked = {
   readonly questResult: readonly RulesFamily[];
   readonly idle: readonly RulesFamily[];
   readonly idleCards: readonly RulesFamily[];
+  readonly triggerBar: readonly RulesFamily[];
 };
 const hookedBy = new WeakMap<readonly RulesFamily[], Hooked>();
 
@@ -94,6 +95,7 @@ function hooked(families: readonly RulesFamily[]): Hooked {
       questResult: families.filter((family) => family.questResult != null),
       idle: families.filter((family) => family.idle != null),
       idleCards: families.filter((family) => family.idleCards != null),
+      triggerBar: families.filter((family) => family.triggerBar != null),
     };
     hookedBy.set(families, found);
   }
@@ -333,6 +335,15 @@ export function familyIdleCards(state: ScenarioState, instruction: Instruction, 
   for (const family of hooked(families).idleCards) {
     const cards = family.idleCards?.(state, instruction, sourceId, frame, ctx);
     if (cards != null) return cards;
+  }
+  return null;
+}
+
+/** Why a family bars the seat from using this Action or Response, or null when none does (families/player-objectives/opt-in.ts). */
+export function familyTriggerBar(state: ScenarioState, effect: Effect, sourceId: string, seat: number, ctx: ReduceContext, families: readonly RulesFamily[] = active()): string | null {
+  for (const family of hooked(families).triggerBar) {
+    const reason = family.triggerBar?.(state, effect, sourceId, seat, ctx);
+    if (reason != null) return reason;
   }
   return null;
 }

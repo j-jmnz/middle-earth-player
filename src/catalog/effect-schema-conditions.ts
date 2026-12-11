@@ -395,6 +395,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // `offered`: the source riddle card is being revealed from the encounter deck while no card ignores riddles, so the first player may answer its riddle instead of resolving it. `shadow`: the source enemy was dealt a shadow card that has a riddle. `answering`: a riddle is being answered
   // in the running effect (Bilbo's Magic Ring's discard action is offered then).
   z.strictObject({ kind: z.literal("riddle"), is: z.enum(["complete", "offered", "shadow", "answering"]) }),
+  // The acting player opted in to the source player objective (alep.faq-player-objectives). Read by the player-objectives family (families/player-objectives/opt-in.ts).
+  z.strictObject({ kind: z.literal("optedIn") }),
   // The encounter deck holds no card ("if there are no cards left in the encounter deck", 131024:B:1). Read by the sack family (src/rules/families/sack/).
   z.strictObject({ kind: z.literal("encounterDeckEmpty") }),
   // Bilbo Baggins has the card with code `key` attached and his pool holds the Baggins resources the travel costs: `amount`, or `reduced` while the card with code `purse` is attached too ("Players cannot travel to Troll Cave unless Bilbo Baggins has the Troll Key attached and the first player spends 5 Baggins resources", 131037:A:2). Read by the sack family.

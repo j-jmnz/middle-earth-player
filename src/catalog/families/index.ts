@@ -61,11 +61,12 @@ import { manifest as haradrim } from "./haradrim.ts";
 import { manifest as mordor } from "./mordor.ts";
 import { manifest as ringMaker } from "./ring-maker.ts";
 import { manifest as eorl } from "./eorl.ts";
+import { manifest as playerObjectives } from "./player-objectives.ts";
 
 // The mechanic families, in the order their verbs, triggers and flags join the shared enums (docs/architecture.md, Mechanic families). A new family is
 // one file here and one in src/rules/families, and one line in this list and one in the rules list.
 export const CATALOG_FAMILIES = [
-  attack, defense, encounter, quest, play, costs, deck, attachments, sidequests, misc, burden, south, campaign, objectives, prisoner, dungeon, caves, nightmare, moria, breaking, dreamchaser, sea, uncharted, aflame, stormcaller, grapple, island, wilderland, pursuit, captives, fortress, wizardry, mire, gollum, harad, greyCompany, pelennor, cirithUngol, blackGate, mountDoom, angmar, captured, escape, guardian, longDark, nameless, flame, smaug, erech, investigation, wizardsQuest, poison, westernLands, sack, riddles, burgle, pelargir, armies, ringMaker, haradrim, mordor, eorl,
+  attack, defense, encounter, quest, play, costs, deck, attachments, sidequests, misc, burden, south, campaign, objectives, prisoner, dungeon, caves, nightmare, moria, breaking, dreamchaser, sea, uncharted, aflame, stormcaller, grapple, island, wilderland, pursuit, captives, fortress, wizardry, mire, gollum, harad, greyCompany, pelennor, cirithUngol, blackGate, mountDoom, angmar, captured, escape, guardian, longDark, nameless, flame, smaug, erech, investigation, wizardsQuest, poison, westernLands, sack, riddles, burgle, pelargir, armies, ringMaker, haradrim, mordor, eorl, playerObjectives,
 ] as const;
 
 export const FAMILY_VERBS = collect(CATALOG_FAMILIES, "verbs");

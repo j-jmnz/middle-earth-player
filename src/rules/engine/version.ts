@@ -255,9 +255,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 85, scenarios: ["the-aldburg-plot"], note: "Spreading Inferno flips over when the location it guards is a Suspicious location that flips over as it is explored." },
   { version: 86, scenarios: "all", note: "Once a Response has canceled a shadow effect, a second cancel of it is no longer offered, and a card that cannot ready, like an attachment under Frozen Solid, is not readied by a card effect of any source." },
   { version: 87, scenarios: ["blood-in-the-isen"], note: "Open Rebellion damages only the first player's heroes that hold a resource, not the heroes of the other players." },
+  { version: 88, scenarios: "all", note: "A player objective in a deck is set aside at the deal and put into play at the end of Setup, where each player may opt in to it; only a player that opted in uses its Actions and Responses." },
 ];
 
-export const ENGINE_VERSION = 87;
+export const ENGINE_VERSION = 88;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

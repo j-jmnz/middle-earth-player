@@ -11,6 +11,7 @@ import { questStageStart } from "../families/quest/setup.ts";
 import { pushCardEffects } from "../interpret/effect-frames.ts";
 import { timeOnReveal } from "../families/angmar/time.ts";
 import { placeContracts } from "../families/sidequests/contract.ts";
+import { dealObjectives } from "../families/player-objectives/place.ts";
 import { setAsideEncounterCards } from "../families/sidequests/encounter.ts";
 import { pushPlayerSetup } from "../families/sidequests/setup.ts";
 import { drawOpeningHand, runInstruction, type ReduceContext } from "../interpret/interpret.ts";
@@ -182,6 +183,8 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
     state = setAsideEncounterCards(state, index, ctx);
     // A contract in the deck begins the game in its player's play area (families/sidequests/contract.ts).
     state = placeContracts(state, index, ctx);
+    // A player objective is set aside until the end of Setup (families/player-objectives/place.ts).
+    state = dealObjectives(state, index, ctx);
     // Threat costs lowered by a card in play ("Each hero you control with a printed Lore resource icon gets -1 threat cost").
     threat -= threatCostCut(state, index, ctx);
     // A campaign's reduction of the starting threat (Fend Off Despair, 10173:A:2) never takes a seat below 0.

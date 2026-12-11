@@ -5,6 +5,7 @@ import { costsOf } from "../../catalog/costs.ts";
 import { playCost } from "./attach.ts";
 import type { EngineStep, Payment } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
+import { familyTriggerBar } from "../interpret/family-hooks.ts";
 import { readyNamedCard } from "../interpret/restrictions.ts";
 import { destroyCard, placeDamage, raiseThreat } from "../core/keywords.ts";
 import { deckPlayHero, markDeckPlay } from "./deck-play.ts";
@@ -159,7 +160,7 @@ export function offerable(state: ScenarioState, effect: Effect, sourceId: string
 export function usable(state: ScenarioState, effect: Effect, sourceId: string, seat: number, ctx: ReduceContext, event?: GameEvent): boolean {
   const source = state.cards[sourceId];
   if (!source || limitSpent(state, effect, sourceId, seat)) return false;
-  return costsOf(effect).every((cost) => payable(state, cost, source, seat, ctx)) && noChangeReason(state, effect, sourceId, seat, ctx, event) == null;
+  return familyTriggerBar(state, effect, sourceId, seat, ctx) == null && costsOf(effect).every((cost) => payable(state, cost, source, seat, ctx)) && noChangeReason(state, effect, sourceId, seat, ctx, event) == null;
 }
 
 // Why this use is refused, or null. `payments` is what the player offers toward a resource cost.
@@ -175,6 +176,8 @@ export function usageReason(
   const source = state.cards[sourceId];
   if (!source) return "That effect cannot be triggered";
   if (limitSpent(state, effect, sourceId, seat)) return "That effect has already been used";
+  const barred = familyTriggerBar(state, effect, sourceId, seat, ctx);
+  if (barred != null) return barred;
   const costs = costsOf(effect);
   const event = costs.find((cost) => cost.kind === "playEvent");
   if (event) {

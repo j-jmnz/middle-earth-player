@@ -69,7 +69,7 @@ Each is added where the first set that prints it is built, by the recipe the rac
 
 - Built (Children of Eorl): Devoted, Looter X and Vast (`src/rules/families/eorl/`; `docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary). The Archery X, Guarded and Time 3 forms are official tokens the records value.
 - Built (the Adventure Packs): the keywords Steeds (Fire on the Eastemnet) and Frostbite (The Gap of Rohan) and the card type Cave (The Glittering Caves), each in the engine half of its scenario (`docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary).
-- Card types the engine does not know: Region (The Nine are Abroad). Player Objective is read as data (`player-objective`; `docs/scenarios/alep-player-cards.md`, Card types); its engine half comes with The Shire's Reckoning.
+- Card types the engine does not know: Region (The Nine are Abroad). Player Objective is built (`player-objective`, the `player-objectives` family; `docs/scenarios/alep-player-cards.md`, Card types).
 
 A keyword or type that only a fan-made set prints never changes how an official card plays (`docs/brief.md`, Fan-made content).
 

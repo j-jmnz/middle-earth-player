@@ -38,6 +38,7 @@ import { claimedEffectWords } from "./objective.ts";
 import { objectiveTokensWords } from "./scenarios/assault.ts";
 import { seatChoiceRow } from "./scenarios/against-the-shadow/blood-choice.ts";
 import { keepBranchWords } from "./keep-or-discard.ts";
+import { objectiveBranchWords } from "./alep/player-objectives.ts";
 import { isenBranchWords } from "./scenarios/blood-in-the-isen/choose.ts";
 
 export type ChoiceNames = {
@@ -84,6 +85,8 @@ export function branchWords(choose: ChooseInstruction, optionId: string, game: S
   if (!option) return capital(optionId);
   const refresh = readyPaymentWords(choose, option, game, names, sourceId);
   if (refresh) return refresh;
+  const opting = objectiveBranchWords(choose, optionId, game, ctx, sourceId ? names.card(sourceId) : null);
+  if (opting) return opting;
   // A Forced effect that discards its own card unless the player pays (131010:A:2): each row says what it does to the card.
   const keep = sourceId ? keepBranchWords(choose, optionId, names.card(sourceId), (instructions) => capital(instructions.map((instruction) => instructionWords(instruction, game, names, sourceId)).filter((text): text is string => text != null).join(", then "))) : null;
   if (keep) return keep;
