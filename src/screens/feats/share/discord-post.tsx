@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Linking, View } from "react-native";
 
+import type { Look } from "../../../campaign/feats/share/layout.ts";
 import { postRequest, type PostOutcome, type PostWhy } from "../../../campaign/feats/share/post.ts";
 import { announce } from "../../../ui/announce";
 import { tickSent } from "../../../ui/haptics";
@@ -29,7 +30,7 @@ const sendsToSettings = (why: PostWhy): boolean => why === "not-signed-in" || wh
  * The control's pieces for a share panel: the question before the first post (`confirm`, shown in the panel's place while it is not null), the capsule (`button`) and the text buttons beside Copy text (`extras`: Remove post
  * for a live post, the invite for a refused member). `say` writes the panel's status line and announces it; `onLeave` closes the sheet before Settings opens.
  */
-export function useDiscordPost({ fields, rows, say, onLeave, maxHeight }: { fields: Sharing | null; rows: boolean; say: (words: string) => void; onLeave: () => void; maxHeight: number }): { confirm: ReactNode; button: ReactNode; extras: ReactNode } {
+export function useDiscordPost({ fields, rows, look, say, onLeave, maxHeight }: { fields: Sharing | null; rows: boolean; look: Look; say: (words: string) => void; onLeave: () => void; maxHeight: number }): { confirm: ReactNode; button: ReactNode; extras: ReactNode } {
   const night = useTheme() === "dark";
   const router = useRouter();
   // A game card and a family card have no post: the server takes a feat or an achievement only, so nothing is read for them.
@@ -50,7 +51,7 @@ export function useDiscordPost({ fields, rows, say, onLeave, maxHeight }: { fiel
   const send = () => {
     setBusy("posting");
     setRefused(null);
-    posting.post(postRequest(fields.post, rows)).then((outcome) => {
+    posting.post(postRequest(fields.post, rows, look)).then((outcome) => {
       setBusy(null);
       settle(outcome);
     });

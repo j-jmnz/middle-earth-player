@@ -44,7 +44,7 @@ export async function postFeat(env: Env, input: PostInput, assets: () => Promise
   try {
     const member = await memberOf(env, input.discordId);
     if (!member) return { ok: false, reason: "not-member", message: "The Discord account is not a member of the server" };
-    const png = await renderCard(fields, "dark", "post", await assets());
+    const png = await renderCard(fields, input.request.look ?? "dark", "post", await assets());
     const body = () => form(contentOf(fields, memberName(member)), embedOf(fields), png);
     const old = input.existing;
     if (old && old.channelId === channel) {

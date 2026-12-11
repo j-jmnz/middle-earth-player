@@ -49,57 +49,57 @@ describe("the standing of a stored record", () => {
 describe("a post", () => {
   it("puts one post in #feats for a linked member, by ids, and the feat is live", async () => {
     const io = await signedIn("discord");
-    const outcome = await postToDiscord(io, postRequest({ ...HUNTERS }, true));
+    const outcome = await postToDiscord(io, postRequest({ ...HUNTERS }, true, "light"));
     expect(outcome).toEqual({ kind: "posted", replaced: false });
     expect(server.kit.bot.posts).toHaveLength(1);
-    expect(server.kit.bot.posts[0]?.request).toEqual({ kind: "feat", id: "the-three-hunters", earnedOn, game });
+    expect(server.kit.bot.posts[0]?.request).toEqual({ kind: "feat", id: "the-three-hunters", earnedOn, look: "light", game });
     expect([...(livePosts.getState().ids ?? [])]).toEqual(["the-three-hunters"]);
   });
 
   it("sends no game when the switch is off", async () => {
     const io = await signedIn("discord");
-    await postToDiscord(io, postRequest(HUNTERS, false));
+    await postToDiscord(io, postRequest(HUNTERS, false, "dark"));
     expect(server.kit.bot.posts[0]?.request.game).toBeNull();
   });
 
   it("replaces the earlier post of the same feat", async () => {
     const io = await signedIn("discord");
-    await postToDiscord(io, postRequest(HUNTERS, true));
-    expect(await postToDiscord(io, postRequest(HUNTERS, true))).toEqual({ kind: "posted", replaced: true });
+    await postToDiscord(io, postRequest(HUNTERS, true, "dark"));
+    expect(await postToDiscord(io, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "posted", replaced: true });
     expect(livePosts.getState().ids?.size).toBe(1);
   });
 
   it("is refused with no Discord linked, and the post is not made", async () => {
     const io = await signedIn("google");
-    expect(await postToDiscord(io, postRequest(HUNTERS, true))).toEqual({ kind: "refused", why: "no-discord" });
+    expect(await postToDiscord(io, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "refused", why: "no-discord" });
     expect(server.kit.bot.posts).toHaveLength(0);
   });
 
   it("is refused for a Discord account that is not a member", async () => {
     const io = await signedIn("discord");
     server.kit.bot.answer = () => ({ ok: false, reason: "not-member", message: "no" });
-    expect(await postToDiscord(io, postRequest(HUNTERS, true))).toEqual({ kind: "refused", why: "not-member" });
+    expect(await postToDiscord(io, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "refused", why: "not-member" });
     expect(livePosts.getState().ids).toBeNull();
   });
 
   it("is refused signed out with nothing sent, and ends a session the server no longer knows", async () => {
     const calls: string[] = [];
     const out = testIo({ fetch: async (url) => (calls.push(url), reply(200, {})) });
-    expect(await postToDiscord(out, postRequest(HUNTERS, true))).toEqual({ kind: "refused", why: "not-signed-in" });
+    expect(await postToDiscord(out, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "refused", why: "not-signed-in" });
     expect(calls).toEqual([]);
     const io = await signedIn("discord");
     await io.tokens.merge({ token: "not-a-session" });
-    expect(await postToDiscord(io, postRequest(HUNTERS, true))).toEqual({ kind: "refused", why: "not-signed-in" });
+    expect(await postToDiscord(io, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "refused", why: "not-signed-in" });
     expect((await io.tokens.read()).token).toBeNull();
   });
 
   it("says unavailable when the bot is down, and offline with no network", async () => {
     const io = await signedIn("discord");
     server.kit.bot.down = true;
-    expect(await postToDiscord(io, postRequest(HUNTERS, true))).toEqual({ kind: "refused", why: "unavailable" });
+    expect(await postToDiscord(io, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "refused", why: "unavailable" });
     const lost = testIo({ fetch: async () => { throw new Error("offline"); } });
     await lost.tokens.merge({ token: "t", expiresAt: NOW + 1000 });
-    expect(await postToDiscord(lost, postRequest(HUNTERS, true))).toEqual({ kind: "refused", why: "offline" });
+    expect(await postToDiscord(lost, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "refused", why: "offline" });
   });
 
   it("reads every reason of the server and the wait of a rate limit", async () => {
@@ -108,18 +108,18 @@ describe("a post", () => {
     for (const [status, reason, why] of cases) {
       const io = answer(status, reason);
       await io.tokens.merge({ token: "t", expiresAt: NOW + 1000 });
-      expect(await postToDiscord(io, postRequest(HUNTERS, true)), reason).toEqual({ kind: "refused", why });
+      expect(await postToDiscord(io, postRequest(HUNTERS, true, "dark")), reason).toEqual({ kind: "refused", why });
     }
     const limited = answer(429, "rate-limited", { "retry-after": "750" });
     await limited.tokens.merge({ token: "t", expiresAt: NOW + 1000 });
-    expect(await postToDiscord(limited, postRequest(HUNTERS, true))).toEqual({ kind: "refused", why: "rate-limited", retryAfter: 750 });
+    expect(await postToDiscord(limited, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "refused", why: "rate-limited", retryAfter: 750 });
   });
 });
 
 describe("the live posts and Remove post", () => {
   it("lists the live posts, removes one, and answers removed again for a post that is gone", async () => {
     const io = await signedIn("discord");
-    await postToDiscord(io, postRequest(HUNTERS, true));
+    await postToDiscord(io, postRequest(HUNTERS, true, "dark"));
     livePosts.setState({ ids: null });
     await refreshLivePosts(io);
     expect([...(livePosts.getState().ids ?? [])]).toEqual(["the-three-hunters"]);
@@ -131,7 +131,7 @@ describe("the live posts and Remove post", () => {
 
   it("keeps the post when the bot cannot delete it, and says to try again", async () => {
     const io = await signedIn("discord");
-    await postToDiscord(io, postRequest(HUNTERS, true));
+    await postToDiscord(io, postRequest(HUNTERS, true, "dark"));
     server.kit.bot.failRemove = true;
     expect(await removeDiscordPost(io, "the-three-hunters")).toEqual({ kind: "refused", why: "unavailable" });
     expect(livePosts.getState().ids?.has("the-three-hunters")).toBe(true);
@@ -151,7 +151,7 @@ describe("the live posts and Remove post", () => {
 
   it("keeps what it held when the answer fails", async () => {
     const io = await signedIn("discord");
-    await postToDiscord(io, postRequest(HUNTERS, true));
+    await postToDiscord(io, postRequest(HUNTERS, true, "dark"));
     server.kit.bot.down = true;
     const lost = testIo({ fetch: async () => { throw new Error("offline"); }, tokens: io.tokens });
     await refreshLivePosts(lost);
@@ -173,12 +173,12 @@ describe("the first post's confirmation", () => {
 describe("the live posts held for the session", () => {
   it("are forgotten when the player signs out, deletes the account or signs in again as another", async () => {
     const io = await signedIn("discord");
-    await postToDiscord(io, postRequest(HUNTERS, false));
+    await postToDiscord(io, postRequest(HUNTERS, false, "dark"));
     expect(livePosts.getState().ids?.size).toBe(1);
     await signOut(io);
     expect(livePosts.getState().ids).toBeNull();
     const next = await signedIn("discord");
-    await postToDiscord(next, postRequest(HUNTERS, false));
+    await postToDiscord(next, postRequest(HUNTERS, false, "dark"));
     expect(livePosts.getState().ids?.size).toBe(1);
     await deleteAccount(next);
     expect(livePosts.getState().ids).toBeNull();

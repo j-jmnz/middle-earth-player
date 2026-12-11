@@ -1,5 +1,6 @@
 // What the bot makes of a post request (docs/discord-issues.md, Feats): the ids the account server sends become the card's fields and the message's embed. The names, conditions and lists come from
 // share-names.generated.ts, which the data build writes from the app's own catalogues; nothing the player typed reaches the card, so a changed app cannot make the bot post other words.
+import type { Look } from "../src/campaign/feats/share/layout.ts";
 import { dateLine, markedName, modeLine, modeWord, seatLines, SHARE_WORDS, type ShareDay, type ShareFields, type ShareGame, type ShareName } from "../src/campaign/feats/share/fields.ts";
 import { FEAT_NAMES, HERO_NAMES, PRINTED_NAMES, SCENARIO_NAMES } from "./share-names.generated.ts";
 
@@ -9,6 +10,8 @@ export type PostRequest = {
   /** The feat's id or the printed achievement's id. */
   id: string;
   earnedOn: ShareDay;
+  /** The look of the card the player chose in the share sheet. Missing (an account server from before the choice) means Dark. */
+  look?: Look;
   /** The game that earned a feat of one game; null for any other. The heroes are card codes, a list for each seat. */
   game: { scenarioId: string; seats: string[][]; difficulty: string | null; rounds: number | null } | null;
 };
@@ -52,7 +55,7 @@ export type Embed = { title: string; color: number; image: { url: string }; fiel
 
 /** The file name of the card in the message; the embed's image points at it. */
 export const CARD_FILE = "card.png";
-/** The embed's side colour: the Dark card's eyebrow green. */
+/** The embed's side colour: the Dark card's eyebrow green, for either look. */
 export const EMBED_COLOR = 0x8fa894;
 
 /** The embed's fields: the name as its title and, as fields, what it is, the condition, then the scenario, the heroes and the game of a feat of one game. A printed achievement is never called a feat. */

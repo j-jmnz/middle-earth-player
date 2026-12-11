@@ -5,7 +5,14 @@ import type { CardAssets } from "./card-render.ts";
 import type { Env } from "./env.ts";
 import { postFeat, removePost, removePosts, type PostInput } from "./feat-post.ts";
 
-vi.mock("./card-render.ts", () => ({ renderCard: async () => new Uint8Array([137, 80, 78, 71]) }));
+// Hoisted with the mock below, so the factory never reads it before it exists.
+const { drawn } = vi.hoisted(() => ({ drawn: [] as string[] }));
+vi.mock("./card-render.ts", () => ({
+  renderCard: async (_fields: unknown, look: string) => {
+    drawn.push(look);
+    return new Uint8Array([137, 80, 78, 71]);
+  },
+}));
 
 const env: Env = { DISCORD_PUBLIC_KEY: "k", DISCORD_APPLICATION_ID: "1", DISCORD_BOT_TOKEN: "bot-token", GITHUB_TOKEN: "g", GITHUB_WEBHOOK_SECRET: "w", GITHUB_REPO: "o/r", GUILD_ID: "guild", FEATS_CHANNEL_ID: "feats" };
 const assets = async (): Promise<CardAssets> => ({ wasm: new Uint8Array(), fonts: [], ground: () => null, badge: () => null });
@@ -46,6 +53,15 @@ const sent = (call: Call | undefined): { payload: Record<string, unknown>; file:
 };
 
 describe("postFeat", () => {
+  it("draws the look the request names, and Dark when it names none", async () => {
+    drawn.length = 0;
+    for (const look of ["light", "dark", undefined] as const) {
+      answers = { "GET /guilds/guild/members/42": [member], "POST /channels/feats/messages": [created()] };
+      await postFeat(env, { ...input, request: { ...input.request, ...(look ? { look } : {}) } }, assets);
+    }
+    expect(drawn).toEqual(["light", "dark", "dark"]);
+  });
+
   it("posts the drawn card with the player's name as text, no mention, and the embed's fields", async () => {
     answers = { "GET /guilds/guild/members/42": [member], "POST /channels/feats/messages": [created()] };
     const outcome = await postFeat(env, input, assets);
@@ -86,6 +102,15 @@ describe("postFeat", () => {
     expect(outcome).toEqual({ ok: true, replaced: true, channelId: "feats", messageId: "777" });
     expect(sent(calls.at(-1)).payload["attachments"]).toEqual([{ id: 0, filename: "card.png" }]);
     expect(calls.some((call) => call.method === "POST")).toBe(false);
+  });
+
+  it("replaces a Light post with a Dark one when the player shares again in the other look", async () => {
+    answers = { "GET /guilds/guild/members/42": [member, member], "POST /channels/feats/messages": [created("777")], "PATCH /channels/feats/messages/777": [created("777")] };
+    drawn.length = 0;
+    expect(await postFeat(env, { ...input, request: { ...input.request, look: "light" } }, assets)).toMatchObject({ ok: true, replaced: false, messageId: "777" });
+    const outcome = await postFeat(env, { ...input, request: { ...input.request, look: "dark" }, existing: { channelId: "feats", messageId: "777" } }, assets);
+    expect(outcome).toEqual({ ok: true, replaced: true, channelId: "feats", messageId: "777" });
+    expect(drawn).toEqual(["light", "dark"]);
   });
 
   it("posts a new message when the earlier one is gone", async () => {

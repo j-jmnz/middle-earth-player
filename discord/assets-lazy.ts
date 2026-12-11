@@ -7,7 +7,7 @@ export async function loadAssets(): Promise<CardAssets> {
   return (await import("./card-assets.ts")).assets;
 }
 
-/** The Dark post card for `fields`, as PNG bytes: the card the bot posts and shows. */
+/** The Dark post card for `fields`, as PNG bytes: the card `/feats` shows in its private One feat reply. A post to #feats draws the look the player chose (feat-post.ts). */
 export async function drawDark(fields: ShareFields): Promise<Uint8Array> {
   const [{ renderCard }, assets] = await Promise.all([import("./card-render.ts"), loadAssets()]);
   return renderCard(fields, "dark", "post", assets);
