@@ -7,14 +7,21 @@ import { shareableFeats, shareablePrinted, takeFeats, type FeatRow } from "../da
 import { syncFeatRows } from "./api";
 import type { AccountIo } from "./io";
 
-/**
- * Sends `rows` (the device's feats unless the caller read them earlier), takes what the account answers and stores the time. Returns whether the exchange was made. `withTicks` also sends the printed
- * achievements the device's save holds, which REPLACE the account's set (an untick leaves the server). Only a caller whose save is the one kept sets it: an upload that the server accepted, and a get
- * after the restore; a merge on its own never does, so a device the player has not chosen yet (a new one meeting an online save) cannot empty the account's set. The account's set is not taken back.
- */
-export async function syncFeats(user: ExpoSQLiteDatabase, io: AccountIo, rows: readonly FeatRow[] = shareableFeats(user), withTicks = false): Promise<boolean> {
+/** What `syncFeats` sends besides the feats. */
+export type FeatsSyncOptions = {
+  /** The device's feats, when the caller read them earlier; unset, they are read now. */
+  rows?: readonly FeatRow[];
+  /**
+   * Also sends the printed achievements the device's save holds, which REPLACE the account's set (an untick leaves the server). Only a caller whose save is the one kept sets it: an upload that the server
+   * accepted, and a get after the restore; a merge on its own never does, so a device the player has not chosen yet (a new one meeting an online save) cannot empty the account's set. The account's set is not taken back.
+   */
+  withTicks?: boolean;
+};
+
+/** Sends the device's feats, takes what the account answers and stores the time. Returns whether the exchange was made. */
+export async function syncFeats(user: ExpoSQLiteDatabase, io: AccountIo, options: FeatsSyncOptions = {}): Promise<boolean> {
   try {
-    const answer = await syncFeatRows(io, rows, withTicks ? shareablePrinted(user) : undefined);
+    const answer = await syncFeatRows(io, options.rows ?? shareableFeats(user), options.withTicks === true ? shareablePrinted(user) : undefined);
     if (!answer.ok) return false;
     takeFeats(user, answer.value);
     await io.tokens.merge({ featsAt: io.now() });

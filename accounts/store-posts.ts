@@ -1,5 +1,5 @@
 // The account's live posts in the Discord server (migrations/0006_feat_posts.sql): one row for each feat or printed achievement, where the bot's message is. A second post of the same item replaces
-// the row's message; the account's deletion removes the rows (store-accounts.ts, `accountRows`).
+// the row's message (a compare-and-set, `putPost`); the account's deletion removes the rows (store-accounts.ts, `accountRows`).
 import type { D1Db, D1Statement } from "./env.ts";
 
 export interface PostRow {
@@ -24,13 +24,29 @@ export async function listPosts(db: D1Db, accountId: string): Promise<PostRow[]>
   return rows.results.map(rowOf);
 }
 
-/** Records the post, replacing the account's row of the same item. The insert selects from `accounts`, so an account deleted meanwhile takes no row: false then. */
-export async function putPost(db: D1Db, accountId: string, post: PostRow): Promise<boolean> {
-  const result = await db
-    .prepare("INSERT INTO feat_posts (account_id, item_id, channel_id, message_id, posted_at) SELECT id, ?, ?, ?, ? FROM accounts WHERE id = ? ON CONFLICT (account_id, item_id) DO UPDATE SET channel_id = excluded.channel_id, message_id = excluded.message_id, posted_at = excluded.posted_at")
-    .bind(post.id, post.channelId, post.messageId, post.postedAt, accountId)
-    .run();
+/** Where a live post is. */
+export type Place = { channelId: string; messageId: string };
+
+/**
+ * Records the post if the account's row of the item still is `expected` (null: there is none yet): a compare-and-set, so of two requests that both read the same row and both made a message only one
+ * writes, and the other's message is the orphan its caller removes. The insert selects from `accounts`, so an account deleted meanwhile takes no row. False when nothing was written.
+ */
+export async function putPost(db: D1Db, accountId: string, post: PostRow, expected: Place | null): Promise<boolean> {
+  const result = expected
+    ? await db
+        .prepare("UPDATE feat_posts SET channel_id = ?, message_id = ?, posted_at = ? WHERE account_id = ? AND item_id = ? AND channel_id = ? AND message_id = ?")
+        .bind(post.channelId, post.messageId, post.postedAt, accountId, post.id, expected.channelId, expected.messageId)
+        .run()
+    : await db
+        .prepare("INSERT INTO feat_posts (account_id, item_id, channel_id, message_id, posted_at) SELECT id, ?, ?, ?, ? FROM accounts WHERE id = ? ON CONFLICT (account_id, item_id) DO NOTHING")
+        .bind(post.id, post.channelId, post.messageId, post.postedAt, accountId)
+        .run();
   return result.meta.changes > 0;
+}
+
+/** Whether the account still exists. */
+export async function accountExists(db: D1Db, accountId: string): Promise<boolean> {
+  return (await db.prepare("SELECT 1 AS one FROM accounts WHERE id = ?").bind(accountId).first<{ one: number }>()) !== null;
 }
 
 export async function deletePost(db: D1Db, accountId: string, itemId: string): Promise<void> {

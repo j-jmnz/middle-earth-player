@@ -33,7 +33,7 @@ export function useDiscordPost({ fields, rows, say, onLeave, maxHeight }: { fiel
   const night = useTheme() === "dark";
   const router = useRouter();
   // A game card and a family card have no post: the server takes a feat or an achievement only, so nothing is read for them.
-  const posting = usePosting(fields?.post.id ?? "", fields?.kind === "printed", fields !== null);
+  const posting = usePosting(fields?.post.id ?? "", true, fields !== null);
   const [busy, setBusy] = useState<Busy>(null);
   const [asking, setAsking] = useState(false);
   // What the server said last: a refusal that changes the control until the next post.

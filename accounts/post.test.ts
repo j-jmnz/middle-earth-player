@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RATES } from "./limits.ts";
+import worker from "./worker.ts";
 import { backup, browse, collect, makeKit, send, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
 
 let kit: Kit;
@@ -273,5 +274,81 @@ describe("a post and the account", () => {
       expect(rows()).toEqual([{ item_id: "the-three-hunters", channel_id: "feats", message_id: "mine-1" }]);
       expect(kit.bot.removed).toEqual([{ channelId: "feats", messageId: "message-1" }]);
     });
+
+    it("answers before the bot has deleted the shadowed message", async () => {
+      const mine = kit.db.rows<{ account_id: string }>("SELECT account_id FROM identities WHERE provider = 'google'")[0]?.account_id ?? "";
+      kit.db.sqlite.exec(`INSERT INTO feat_posts VALUES ('${mine}', 'the-three-hunters', 'feats', 'mine-1', 1)`);
+      await post(hunters);
+      kit.bot.removeMany = () => new Promise(() => undefined);
+      const code = String((await send(kit.env, "POST", "/session/link", { token: google })).at("code"));
+      const flow = await browse(kit.env, "discord", "d-1", { link: code });
+      const answer = await send(kit.env, "POST", "/session", { token: google, json: collect(flow) });
+      const after: Promise<unknown>[] = [];
+      const body = JSON.stringify({ ticket: String(answer.at("ticket")), keep: "mine" });
+      const request = new Request("https://account.example/account/join", { method: "POST", headers: { authorization: `Bearer ${google}`, "content-type": "application/json" }, body });
+      const response = await worker.fetch(request, kit.env, { waitUntil: (work) => void after.push(work) });
+      expect(response.status).toBe(200);
+      expect(after).toHaveLength(1);
+      expect(rows()).toHaveLength(1);
+    });
+  });
+});
+
+describe("two requests that post the same item at once", () => {
+  it("keep one message: the one that lost the row is asked to be removed", async () => {
+    let release: () => void = () => undefined;
+    kit.bot.gate = new Promise<void>((resolve) => (release = resolve));
+    const first = post(hunters);
+    const second = post(hunters);
+    // Both read "no post yet" and both reach the bot before either writes its row.
+    while (kit.bot.posts.length < 2) await new Promise((resolve) => setTimeout(resolve, 1));
+    release();
+    const answers = await Promise.all([first, second]);
+    expect(answers.map((answer) => answer.status)).toEqual([200, 200]);
+    expect(rows()).toHaveLength(1);
+    const kept = rows()[0]?.message_id;
+    expect(kit.bot.removed.map((one) => one.messageId)).toEqual(["message-1", "message-2"].filter((id) => id !== kept));
+    expect(answers.map((answer) => answer.at("result")).sort()).toEqual(["posted", "replaced"]);
+  });
+
+  it("remove the message of a request whose account was deleted meanwhile", async () => {
+    let release: () => void = () => undefined;
+    kit.bot.gate = new Promise<void>((resolve) => (release = resolve));
+    const pending = post(hunters);
+    while (kit.bot.posts.length < 1) await new Promise((resolve) => setTimeout(resolve, 1));
+    expect((await send(kit.env, "DELETE", "/account", { token })).status).toBe(204);
+    release();
+    expect((await pending).status).toBe(401);
+    expect(kit.bot.removed.map((one) => one.messageId)).toEqual(["message-1"]);
+  });
+});
+
+describe("deleting an account", () => {
+  it("answers before the bot has deleted the messages: the delete is left to the work after the response", async () => {
+    await post(hunters);
+    kit.bot.removeMany = () => new Promise(() => undefined);
+    const after: Promise<unknown>[] = [];
+    const response = await worker.fetch(new Request("https://account.example/account", { method: "DELETE", headers: { authorization: `Bearer ${token}` } }), kit.env, { waitUntil: (work) => void after.push(work) });
+    expect(response.status).toBe(204);
+    expect(after).toHaveLength(1);
+    expect(rows()).toHaveLength(0);
+  });
+
+  it("succeeds with only the statements of the Worker before the feats, posts and ticks existed", async () => {
+    await post(hunters);
+    await send(kit.env, "POST", "/feats", { token, json: { feats: [{ id: "the-road-goes-ever-on", earnedAt: Date.now() - 1000 }], printed: [{ id: "ered-mithrin.see-no-evil", tickedAt: Date.now() - 500 }] } });
+    const count = (table: string) => Number(kit.db.rows<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`)[0]?.n);
+    for (const table of ["feats", "feat_syncs", "printed_ticks", "feat_posts"]) expect(count(table), table).toBe(1);
+    // The old account delete (before migrations 0005 to 0007), as a rolled-back Worker runs it.
+    const accountId = kit.db.rows<{ id: string }>("SELECT id FROM accounts")[0]?.id ?? "";
+    const old = [
+      "DELETE FROM sessions WHERE account_id = ?",
+      "DELETE FROM links WHERE account_id = ?",
+      "DELETE FROM identities WHERE account_id = ?",
+      "DELETE FROM saves WHERE account_id = ?",
+      "DELETE FROM accounts WHERE id = ?",
+    ];
+    await kit.db.batch(old.map((sql) => kit.db.prepare(sql).bind(accountId)));
+    for (const table of ["accounts", "feats", "feat_syncs", "printed_ticks", "feat_posts"]) expect(count(table), table).toBe(0);
   });
 });

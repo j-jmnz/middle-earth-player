@@ -39,10 +39,13 @@ export function usePosting(id: string, refresh: boolean, enabled: boolean = true
   useEffect(() => {
     if (!live) return undefined;
     let current = true;
-    void readRecord().then((record) => {
-      if (current) setRead(record);
-    });
-    if (refresh) void refreshLivePosts(deviceIo());
+    // A record that cannot be read leaves the control hidden (standing null); the sheet is never blocked.
+    readRecord()
+      .then((record) => {
+        if (current) setRead(record);
+      })
+      .catch(() => undefined);
+    if (refresh) refreshLivePosts(deviceIo()).catch(() => undefined);
     return () => {
       current = false;
     };

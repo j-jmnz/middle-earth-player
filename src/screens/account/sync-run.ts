@@ -66,7 +66,7 @@ export async function uploadAlone(user: ExpoSQLiteDatabase, io: AccountIo, repla
   const result = await putOnline(io, bytes, { base: replace?.asked === true ? replace.seen : stored.revision, changedAt: change.changedAt ?? io.now() });
   if (result.ok) {
     // The device's save is now the online save: its printed achievements replace the account's set (feats-run.ts).
-    await syncFeats(user, io, undefined, true);
+    await syncFeats(user, io, { withTicks: true });
     await io.tokens.merge({ revision: result.value.revision, marker: change.marker, uploadedAt: io.now() });
     return { kind: "done", say: said(UPLOADED), online: result.value };
   }
@@ -102,8 +102,8 @@ async function getAlone(user: ExpoSQLiteDatabase, io: AccountIo, answered: Answe
   const restored = await restoreFile(user, file.value.bytes);
   if (!restored.ok) return { kind: "failed", say: failed(REFUSALS[restored.reason]) };
   takeFeats(user, kept);
-  // A restore merges the file's printed achievements into the device's, as it does feats; what the device then holds replaces the account's set (feats-run.ts).
-  await syncFeats(user, io, undefined, true);
+  // The restore merged the file's printed rows into the device's, as it merged its feats (settings/web/backup-db.ts, `mergeFeats`); the union the device now holds replaces the account's set (feats-run.ts).
+  await syncFeats(user, io, { withTicks: true });
   await io.tokens.merge({ revision: file.value.revision, marker: readDeviceChange(user).marker });
   io.reload();
   return { kind: "done", say: said(RESTORED) };

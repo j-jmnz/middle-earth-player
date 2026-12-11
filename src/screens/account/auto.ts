@@ -23,7 +23,7 @@ async function run(user: ExpoSQLiteDatabase, io: AccountIo): Promise<AutoOutcome
   const now = io.now();
   if (!stored.token || (stored.expiresAt !== null && stored.expiresAt <= now)) return "signed-out";
   if (stored.uploadedAt !== null && now - stored.uploadedAt < AUTO_INTERVAL_MS) return "recent";
-  const change = readDeviceChange(user);
+  const change = readDeviceChange(user, stored.marker);
   const online = await readOnline(io);
   if (!online.ok) return "failed";
   const latest = compareLatest({ deviceChangedAt: change.changedAt, syncedRevision: stored.revision, syncedMarker: stored.marker, marker: change.marker, hasSaves: change.hasSaves, online: online.value.save });

@@ -63,7 +63,8 @@ export function foldFeats(db: D1Db, from: string, into: string): D1Statement {
 
 /**
  * The statements of a join for the printed achievements: the chosen save's set stays. `keep: "theirs"` (the other account's online save replaces this account's) puts the other account's set in place of this
- * account's; `"mine"` leaves this account's. The other account's rows go with it (`accountRows`).
+ * account's; `"mine"` leaves this account's. The other account's rows go with it (`accountRows`). When the other account never sent a set (it sent no `printed`), `"theirs"` leaves this account's set empty
+ * until the device that is signed in uploads or gets again, which sends the save's set (feats-run.ts): the account's set is a copy of a save, and the save the player chose is the one that counts.
  */
 export function foldPrinted(db: D1Db, from: string, into: string, keep: "mine" | "theirs"): D1Statement[] {
   if (keep === "mine") return [];

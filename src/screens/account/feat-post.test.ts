@@ -6,7 +6,7 @@ import { postRequest } from "../../campaign/feats/share/post.ts";
 import { NO_SESSION } from "./api";
 import { confirmPosting, livePosts, postToDiscord, refreshLivePosts, removeDiscordPost, standingOf } from "./feat-post";
 import { EMPTY_STORED } from "./stored";
-import { finishSignIn, signIn } from "./sign-in-run";
+import { deleteAccount, finishSignIn, signIn, signOut } from "./sign-in-run";
 import { browser, serverIo, startServer, stopServer, type Server } from "./test-server";
 import { NOW, reply, testIo, type TestIo } from "./test-io";
 
@@ -167,5 +167,23 @@ describe("the first post's confirmation", () => {
     expect((await io.tokens.read()).postsConfirmed).toBe(true);
     await io.tokens.merge(NO_SESSION);
     expect((await io.tokens.read()).postsConfirmed).toBe(false);
+  });
+});
+
+describe("the live posts held for the session", () => {
+  it("are forgotten when the player signs out, deletes the account or signs in again as another", async () => {
+    const io = await signedIn("discord");
+    await postToDiscord(io, postRequest(HUNTERS, false));
+    expect(livePosts.getState().ids?.size).toBe(1);
+    await signOut(io);
+    expect(livePosts.getState().ids).toBeNull();
+    const next = await signedIn("discord");
+    await postToDiscord(next, postRequest(HUNTERS, false));
+    expect(livePosts.getState().ids?.size).toBe(1);
+    await deleteAccount(next);
+    expect(livePosts.getState().ids).toBeNull();
+    livePosts.setState({ ids: new Set(["the-three-hunters"]) });
+    await signedIn("discord");
+    expect(livePosts.getState().ids).toBeNull();
   });
 });

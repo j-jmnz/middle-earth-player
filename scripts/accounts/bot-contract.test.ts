@@ -24,18 +24,17 @@ describe("the bot's RPC", () => {
     expectTypeOf<FeatPoster["removeMany"]>().toEqualTypeOf<BotService["removeMany"]>();
   });
 
-  it("is bound by both account targets to the bot's Worker and its entrypoint class", () => {
+  it("is bound by the production account server only, to the bot's Worker and its entrypoint class", () => {
     const toml = read("accounts", "wrangler.toml");
     const bot = /^name\s*=\s*"([^"]+)"/m.exec(read("discord", "wrangler.toml"))?.[1];
     expect(bot).toBe("middle-earth-issues");
     expect(read("discord", "entry.ts")).toContain('export { FeatPoster } from "./rpc.ts"');
-    for (const target of ["test", "production"] as const) {
-      const part = targetPart(toml, target);
-      const table = target === "test" ? "[[services]]" : "[[env.production.services]]";
-      const block = part.slice(part.indexOf(table));
-      expect(part, target).toContain(table);
-      expect(block, target).toMatch(/binding = "BOT"\s+service = "middle-earth-issues"\s+entrypoint = "FeatPoster"/);
-    }
+    const production = targetPart(toml, "production");
+    const block = production.slice(production.indexOf("[[env.production.services]]"));
+    expect(production).toContain("[[env.production.services]]");
+    expect(block).toMatch(/binding = "BOT"\s+service = "middle-earth-issues"\s+entrypoint = "FeatPoster"/);
+    // The test target posts to no server: a binding there would reach the production bot.
+    expect(targetPart(toml, "test")).not.toMatch(/\[\[services\]\]|binding = "BOT"/);
   });
 
   it("gives the bot's Worker the CPU the card needs and the bundled files", () => {

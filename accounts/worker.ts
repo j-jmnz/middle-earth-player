@@ -62,10 +62,10 @@ async function route(call: Call): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, context?: Context): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return preflight(env, request);
-    const call: Call = { env, request, url, now: Date.now() };
+    const call: Call = { env, request, url, now: Date.now(), after: (work) => (context ? context.waitUntil(work) : void work.catch(() => undefined)) };
     if (!BROWSER.test(url.pathname) && !originAllowed(env, request)) return fail(403, "forbidden", "This origin may not use the account server");
     try {
       const response = await route(call);

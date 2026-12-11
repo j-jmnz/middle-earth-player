@@ -10,7 +10,7 @@ import { json, readObject } from "./http.ts";
 import { RATES, type RateKind } from "./limits.ts";
 import { countRequest } from "./rates.ts";
 import { FEAT_FORMS, HERO_CODES, PRINTED_IDS, SCENARIO_IDS } from "./share-ids.generated.ts";
-import { deletePost, getPost, listPosts, putPost } from "./store-posts.ts";
+import { accountExists, deletePost, getPost, listPosts, putPost } from "./store-posts.ts";
 import type { SessionRow } from "./store-accounts.ts";
 
 export type Reason = "not-signed-in" | "no-discord" | "not-member" | "unknown-id" | "bad-request" | "rate-limited" | "channel-unset" | "unavailable";
@@ -130,12 +130,13 @@ export async function postToDiscord(call: Call): Promise<Response> {
   }
   if (!outcome.ok) return refused(outcome.reason, outcome.reason === "unavailable" ? undefined : { message: outcome.message });
   const post = { id: share.id, channelId: outcome.channelId, messageId: outcome.messageId, postedAt: now };
-  if (!(await putPost(env.DB, session.accountId, post))) {
-    // The account was deleted while the card was drawn: the message has no row to remove it, so it is removed now.
-    await env.BOT.remove({ channelId: post.channelId, messageId: post.messageId }).catch(() => undefined);
-    return refused("not-signed-in");
-  }
-  return json({ result: earlier ? "replaced" : "posted", post: { id: post.id, postedAt: post.postedAt } });
+  if (await putPost(env.DB, session.accountId, post, existing)) return json({ result: outcome.replaced ? "replaced" : "posted", post: { id: post.id, postedAt: post.postedAt } });
+  // The row is not what this request read: the account was deleted while the card was drawn, or another request of the account posted or removed the same item. The message this request made (or edited) has no
+  // row that holds it, so the bot is asked to remove it, and the player is answered with what is live.
+  await env.BOT.remove({ channelId: post.channelId, messageId: post.messageId }).catch(() => undefined);
+  if (!(await accountExists(env.DB, session.accountId))) return refused("not-signed-in");
+  const live = await getPost(env.DB, session.accountId, share.id);
+  return live ? json({ result: "replaced", post: { id: live.id, postedAt: live.postedAt } }) : refused("unavailable");
 }
 
 /** Removes the player's post of the item `?id=`: the bot deletes the message and the row goes. A post that is not there is removed already, so that is the same answer. */

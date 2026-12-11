@@ -94,12 +94,30 @@ describe("the account's printed achievements follow the save the player keeps", 
     expect(shareablePrinted(phone).map((row) => row.id)).toEqual([P1]);
   });
 
-  it("a tick moves the device's change marker only while a tick exists, and an untick moves it back", async () => {
+  it("a tick moves the device's change marker, and an untick moves it back", async () => {
     const db = await device(1000, []);
     const bare = readDeviceChange(db).marker;
-    expect(bare).not.toContain("ticks");
+    expect(bare).toContain("ticks=0,0");
     const ticked = await device(1000, [{ key: printedKey(P1), at: T }]);
     expect(readDeviceChange(ticked).marker).toContain("ticks=1");
     expect(readDeviceChange(ticked).marker).not.toBe(bare);
+    expect(readDeviceChange(await device(1000, [])).marker).toBe(bare);
+  });
+
+  it("compares a marker stored before the ticks were read without them, so the update alone is no change", async () => {
+    const ticked = await device(1000, [{ key: printedKey(P1), at: T }]);
+    // The marker the device stored with the version before this one: the whole form without its ticks part.
+    const before = readDeviceChange(ticked).marker.split(";").filter((part) => !part.startsWith("ticks=")).join(";");
+    expect(readDeviceChange(ticked, before).marker).toBe(before);
+    // A marker stored after the update has the part, and a tick since then moves it.
+    const stored = readDeviceChange(ticked).marker;
+    expect(readDeviceChange(ticked, stored).marker).toBe(stored);
+    (ticked as never as { insert: (table: typeof feats) => { values: (row: unknown) => { run: () => void } } }).insert(feats).values({ id: printedKey(P2), earnedAt: T + 1, runId: null }).run();
+    expect(readDeviceChange(ticked, stored).marker).not.toBe(stored);
+    // A device with no tick when it stored, and a tick since: the stored marker has the part (0 ticks), so the tick reads as a change.
+    const bare = await device(1000, []);
+    const storedBare = readDeviceChange(bare).marker;
+    (bare as never as { insert: (table: typeof feats) => { values: (row: unknown) => { run: () => void } } }).insert(feats).values({ id: printedKey(P1), earnedAt: T, runId: null }).run();
+    expect(readDeviceChange(bare, storedBare).marker).not.toBe(storedBare);
   });
 });

@@ -62,10 +62,14 @@ function note(content: string): Response {
 
 // Why the bot refuses the interaction, or null. Discord's own command permissions are a server setting an admin can
 // widen, and a bot added to a second server would answer there too, so the Worker checks both itself. With GUILD_ID
-// unset it refuses every command.
-function refusal(env: Env, interaction: Interaction, moderatorOnly = true): string | null {
-  if (!env.GUILD_ID || interaction.guild_id !== env.GUILD_ID) return "I only work on the Middle-Earth Player server.";
-  if (!moderatorOnly) return null;
+// unset it refuses every command. `serverRefusal` is the check every member's command needs; `moderatorRefusal` adds the permission an issue needs.
+function serverRefusal(env: Env, interaction: Interaction): string | null {
+  return !env.GUILD_ID || interaction.guild_id !== env.GUILD_ID ? "I only work on the Middle-Earth Player server." : null;
+}
+
+function moderatorRefusal(env: Env, interaction: Interaction): string | null {
+  const refused = serverRefusal(env, interaction);
+  if (refused) return refused;
   const permissions = interaction.member?.permissions;
   const bits = permissions && /^\d+$/.test(permissions) ? BigInt(permissions) : 0n;
   if ((bits & (ADMINISTRATOR | MANAGE_MESSAGES)) === 0n) return "Only members with the Manage Messages permission can create an issue.";
@@ -156,7 +160,7 @@ const isFeatsRequest = (interaction: Interaction): boolean =>
 
 // Answers at once with a private "thinking" reply and does the work after it (feats-command.ts): the three seconds Discord allows hold no matter how long the account server takes.
 function feats(env: Env, interaction: Interaction, context: Context, draw: Draw): Response {
-  const refused = refusal(env, interaction, false);
+  const refused = serverRefusal(env, interaction);
   if (refused) return note(refused);
   context.waitUntil(answerFeats(env, interaction, draw));
   return json({ type: DEFERRED_CHANNEL_MESSAGE, data: { flags: EPHEMERAL } });
@@ -174,7 +178,7 @@ export const makeWorker = (draw: Draw) => ({
     if (interaction.type === PING) return json({ type: PONG });
     // `/feats` and its buttons are for every member of the server: the guild check stays, the Manage Messages check does not.
     if (isFeatsRequest(interaction)) return feats(env, interaction, context, draw);
-    const refused = interaction.type === APPLICATION_COMMAND || interaction.type === MODAL_SUBMIT ? refusal(env, interaction) : null;
+    const refused = interaction.type === APPLICATION_COMMAND || interaction.type === MODAL_SUBMIT ? moderatorRefusal(env, interaction) : null;
     if (refused) return note(refused);
     if (interaction.type === APPLICATION_COMMAND) return openForm(env, interaction);
     if (interaction.type === MODAL_SUBMIT) return submitForm(env, interaction, context);

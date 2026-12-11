@@ -7,6 +7,7 @@ import type { FeatRow, PrintedTick } from "../data/feat-merge";
 import { asRecord, parseFeatRows, parseSaveField, type SaveFacts } from "./facts";
 import { ACCOUNT_HOST } from "./host";
 import type { AccountIo, AccountResponse } from "./io";
+import { forgetLivePosts } from "./live-posts";
 import type { Stored } from "./stored";
 
 /** Why a call did not give its value. */
@@ -132,6 +133,7 @@ export const NO_SESSION: Partial<Stored> = { token: null, expiresAt: null, label
 
 /** The end of a session the server refused: the token, the label and the sync state go, and the page says it ended. */
 export async function endSession(io: AccountIo): Promise<void> {
+  forgetLivePosts();
   await io.tokens.merge(NO_SESSION);
   io.session.getState().set({ kind: "ended" });
 }

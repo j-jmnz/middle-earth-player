@@ -112,11 +112,14 @@ export class FakeBot implements BotService {
   answer: (input: { discordId: string; existing: BotMessage | null }) => BotPostOutcome | null = () => null;
   failRemove = false;
   down = false;
+  /** When set, a post waits for it before it answers: a test holds two requests in flight at once. */
+  gate: Promise<void> | null = null;
   private count = 0;
 
   async post(input: { discordId: string; request: BotShare; existing: BotMessage | null }): Promise<BotPostOutcome> {
     if (this.down) throw new Error("the bot is down");
     this.posts.push(input);
+    if (this.gate) await this.gate;
     const refused = this.answer(input);
     if (refused) return refused;
     if (input.existing) return { ok: true, replaced: true, channelId: input.existing.channelId, messageId: input.existing.messageId };
@@ -230,7 +233,10 @@ export async function send(env: Env, method: string, route: string, options: { t
   // A request from the network carries its length; a Request made here does not, so the header is set as a client sets it.
   if (options.body instanceof Uint8Array && !headers.has("content-length")) headers.set("content-length", String(options.body.byteLength));
   const request = new Request(`${HOST}${route}`, { method, headers, redirect: "manual", body: options.json !== undefined ? JSON.stringify(options.json) : (options.body ?? null) });
-  const response = await worker.fetch(request, env);
+  // The work after the response (`waitUntil`) is awaited before the reply returns, so a test reads what it did.
+  const after: Promise<unknown>[] = [];
+  const response = await worker.fetch(request, env, { waitUntil: (work) => void after.push(work) });
+  await Promise.all(after);
   const bytes = new Uint8Array(await response.arrayBuffer());
   const text = new TextDecoder().decode(bytes);
   const json: unknown = (response.headers.get("content-type") ?? "").includes("json") ? JSON.parse(text) : null;

@@ -13,7 +13,7 @@ const NO_CONTENT = (): Response => new Response(null, { status: 204, headers: { 
 /**
  * Joins the account named by a ticket (`POST /session`'s `conflict` answer) into the signed-in account. `keep` says whose online save stays: `mine` (the signed-in account's) or `theirs`
  * (the other account's file replaces it, and the file it replaced is the safety copy). The identity moves; so does any other identity of the other account whose provider the signed-in
- * account lacks. Its feats are folded into this account's (the earlier date of each) and its printed achievements replace this account's when `keep` is `theirs` (the chosen save's set stays), and its Discord posts too, except the ones of an item this account posted as well: those messages are deleted. The other account's sessions, other rows and files are deleted, so a device signed in to it is signed out.
+ * account lacks. Its feats are folded into this account's (the earlier date of each) and its printed achievements replace this account's when `keep` is `theirs` (the chosen save's set stays), and its Discord posts too, except the ones of an item this account posted as well: those messages are deleted after the response is sent. The other account's sessions, other rows and files are deleted, so a device signed in to it is signed out.
  * The chosen save is made safe before anything of the other account goes, and the ticket is spent only after that: when an upload from another device of this account moves the online
  * save at that moment, the copy is tried again, and if it still cannot be made the answer is a 409 and nothing is deleted or spent, so the player can answer again.
  */
@@ -37,7 +37,7 @@ export const join = signedIn(async (call) => {
   const shadowed = await shadowedPosts(env.DB, from, session.accountId);
   // The identities left on the other account (a provider this account has) are deleted with it.
   await env.DB.batch([foldFeats(env.DB, from, session.accountId), ...foldPrinted(env.DB, from, session.accountId, keep), foldPosts(env.DB, from, session.accountId), ...moves, ...accountRows(env.DB, from)]);
-  await removeMessages(env, shadowed);
+  call.after(removeMessages(env, shadowed));
   await deleteFiles(env, from);
   return json({ providers: await providersOf(env.DB, session.accountId), save: await readFacts(env.DB, session.accountId, now) });
 });
@@ -56,7 +56,7 @@ async function copyTheirs(env: Env, from: string, into: string, now: number): Pr
   return false;
 }
 
-/** Asks the bot to delete messages it posted, once, and goes on when it cannot: a message left in the server is the lesser harm, and no request waits on it. */
+/** Asks the bot to delete messages it posted, once, and says nothing when it cannot: a message left in the server is the lesser harm. It runs after the response (`call.after`), for Discord's rate limits can make it longer than the app waits. It never rejects. */
 async function removeMessages(env: Env, messages: { channelId: string; messageId: string }[]): Promise<void> {
   if (messages.length === 0 || !env.BOT) return;
   try {
@@ -66,11 +66,15 @@ async function removeMessages(env: Env, messages: { channelId: string; messageId
   }
 }
 
-/** Deletes the account: its Discord posts (the bot is asked to delete the messages), sessions, identities, rows and files. The files go before the rows, so no row names a file that outlives it, and once more after, for an upload that was running. */
-export const deleteAccount = signedIn(async ({ env, session }) => {
-  await removeMessages(env, await allMessages(env.DB, session.accountId));
+/**
+ * Deletes the account: its sessions, identities, rows and files, and the bot is asked to delete its Discord posts after the response is sent (the message list is read first, for the rows go). The files go before the rows,
+ * so no row names a file that outlives it, and once more after, for an upload that was running.
+ */
+export const deleteAccount = signedIn(async ({ env, session, after }) => {
+  const messages = await allMessages(env.DB, session.accountId);
   await deleteFiles(env, session.accountId);
   await env.DB.batch(accountRows(env.DB, session.accountId));
   await deleteFiles(env, session.accountId);
+  after(removeMessages(env, messages));
   return NO_CONTENT();
 });

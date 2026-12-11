@@ -1,11 +1,10 @@
 // Posting a feat or a printed achievement to the project's Discord server, from the share sheet (docs/architecture.md, Accounts; docs/design-system-feats.md, The share sheet). The sheet asks for nothing but a post
 // or a remove, each only when the player taps it, and `GET /feats/posts` when a feat's sheet opens so Remove post shows for a live post; a signed-out device makes no request. The answer is a `PostOutcome`
 // (campaign/feats/share/post.ts) that the sheet words. A 401 ends the session as every call does (api.ts). The live posts are one small store the sheet subscribes to.
-import { createStore } from "zustand/vanilla";
-
 import type { PostOutcome, PostRequest } from "../../campaign/feats/share/post.ts";
 import { livePostIds, postFeat, unpostFeat, type Refusal } from "./api";
 import type { AccountIo } from "./io";
+import { livePosts, setLivePosts } from "./live-posts";
 import type { Stored } from "./stored";
 
 /** Where the account stands for a post: no session, a session with no Discord linked, or a session that can try. Whether the Discord account is a member is only known from the server's answer. */
@@ -18,10 +17,9 @@ export function standingOf(stored: Stored, now: number): { standing: Standing; n
   return { standing: "ready", name: stored.provider === "discord" ? stored.label : null };
 }
 
-/** The live posts' ids; `null` until the first answer. */
-export const livePosts = createStore<{ ids: ReadonlySet<string> | null }>()(() => ({ ids: null }));
+export { livePosts };
 
-const setIds = (ids: ReadonlySet<string> | null): void => livePosts.setState({ ids });
+const setIds = setLivePosts;
 
 const asWhy = (refusal: Refusal): PostOutcome => {
   const { reason, retryAfter } = refusal;

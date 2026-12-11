@@ -2,7 +2,7 @@
 -- same feat replaces the first and the player can remove it. `item_id` is a feat's id or a printed achievement's id. The row holds no card, no name and no Discord id (the account's Discord identity is in `identities`).
 -- It goes with the account.
 CREATE TABLE feat_posts (
-  account_id TEXT NOT NULL REFERENCES accounts (id),
+  account_id TEXT NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
   item_id TEXT NOT NULL,
   channel_id TEXT NOT NULL,
   message_id TEXT NOT NULL,
