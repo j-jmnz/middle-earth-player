@@ -2,17 +2,40 @@
 // them as `DeckRule` instructions (src/catalog/families/sidequests.ts) and deckSaveRefusal (deck-save.ts) applies them.
 import type { Effect } from "./boundary.ts";
 import type { DeckRule } from "./families/sidequests.ts";
-import { traitTokens, type DeckSaveCard } from "./deck-save.ts";
+
+export type DeckSaveCard = {
+  name: string;
+  typeCode: string;
+  sphereCode: string | null;
+  deckLimit: number | null;
+  deckLegal: boolean;
+  traits: string | null;
+  /** Present on some catalog rows. The save check does not read it. */
+  campaignId?: string | null;
+};
+
+export function traitTokens(traits: string | null): string[] {
+  if (!traits) return [];
+  const tokens: string[] = [];
+  for (const part of traits.split(".")) {
+    const token = part.trim();
+    if (token.length > 0) tokens.push(token);
+  }
+  return tokens;
+}
 
 export type { DeckRule };
 
+/** A deck rule with the card that prints it, so a refusal can name the card. */
+export type SourcedDeckRule = DeckRule & { cardCode?: string };
+
 // The deckbuilding rules of these cards (a deck's contract): the `DeckRule` instructions of their constant records.
-export function deckRulesOf(effects: readonly Effect[], codes: Iterable<string>): DeckRule[] {
+export function deckRulesOf(effects: readonly Effect[], codes: Iterable<string>): SourcedDeckRule[] {
   const wanted = new Set(codes);
-  const rules: DeckRule[] = [];
+  const rules: SourcedDeckRule[] = [];
   for (const effect of effects) {
     if (effect.timing !== "constant" || !wanted.has(effect.cardCode)) continue;
-    for (const instruction of effect.instructions) if (instruction.verb === "DeckRule") rules.push(instruction.rule);
+    for (const instruction of effect.instructions) if (instruction.verb === "DeckRule") rules.push({ ...instruction.rule, cardCode: effect.cardCode });
   }
   return rules;
 }
@@ -103,13 +126,19 @@ export function contrastingRules(rules: readonly DeckRule[]): string | null {
   return null;
 }
 
+// The onePlayer cards, built once for an effect list like the hero limits.
+const ONE_PLAYER = new WeakMap<readonly Effect[], ReadonlySet<string>>();
+
 /** The cards whose record says that no other player's deck may hold a copy (`onePlayer`): the codes a loadout check counts across its seats' decks. */
 export function onePlayerCodes(effects: readonly Effect[]): ReadonlySet<string> {
+  const known = ONE_PLAYER.get(effects);
+  if (known) return known;
   const found = new Set<string>();
   for (const effect of effects) {
     if (effect.timing !== "constant") continue;
     for (const instruction of effect.instructions) if (instruction.verb === "DeckRule" && instruction.rule.kind === "onePlayer") found.add(effect.cardCode);
   }
+  ONE_PLAYER.set(effects, found);
   return found;
 }
 

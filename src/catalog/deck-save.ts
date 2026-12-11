@@ -1,16 +1,7 @@
-import type { DeckRule } from "./deck-rules.ts";
-import { contractLimit, contrastingRules, heroLimit, traitPairOf } from "./deck-rules.ts";
+import { contractLimit, contrastingRules, heroLimit, traitPairOf, traitTokens, type DeckRule, type DeckSaveCard, type SourcedDeckRule } from "./deck-rules.ts";
 
-export type DeckSaveCard = {
-  name: string;
-  typeCode: string;
-  sphereCode: string | null;
-  deckLimit: number | null;
-  deckLegal: boolean;
-  traits: string | null;
-  /** Present on some catalog rows. The save check does not read it. */
-  campaignId?: string | null;
-};
+export { traitTokens, type DeckSaveCard };
+
 
 export type DeckSaveEntry = {
   code: string;
@@ -32,16 +23,6 @@ export type DeckRestriction =
   | { cardCode: string; kind: "trait"; trait: string }
   | { cardCode: string; kind: "sphere"; sphere: string }
   | { cardCode: string; kind: "campaignId" };
-
-export function traitTokens(traits: string | null): string[] {
-  if (!traits) return [];
-  const tokens: string[] = [];
-  for (const part of traits.split(".")) {
-    const token = part.trim();
-    if (token.length > 0) tokens.push(token);
-  }
-  return tokens;
-}
 
 export function formatDeckRefusal(refusal: Pick<DeckSaveRefusal, "cardName" | "rule">): string {
   if (refusal.cardName && refusal.cardName.length > 0) return `${refusal.cardName}: ${refusal.rule}`;
@@ -103,7 +84,7 @@ export function deckSaveRefusal(
   cardEntries: readonly DeckSaveEntry[],
   facts: ReadonlyMap<string, DeckSaveCard>,
   restrictions: readonly DeckRestriction[] = [],
-  rules: readonly DeckRule[] = [],
+  rules: readonly SourcedDeckRule[] = [],
   minimum: number = DECK_MINIMUM,
 ): DeckSaveRefusal | null {
   const isContract = (code: string) => facts.get(code)?.typeCode === "contract";
@@ -205,7 +186,10 @@ export function deckSaveRefusal(
     if (rule.kind === "copies") {
       for (const [name, title] of byTitle) if (title.count > rule.max) return named(title.code, name, `At most ${rule.max} ${rule.max === 1 ? "copy" : "copies"} by title.`);
     }
-    if (rule.kind === "notInDeck") return { cardCode: null, cardName: null, rule: "A card in the deck cannot be included in a deck." };
+    if (rule.kind === "notInDeck") {
+      const name = rule.cardCode == null ? null : (facts.get(rule.cardCode)?.name ?? null);
+      return { cardCode: rule.cardCode ?? null, cardName: name, rule: name == null ? "A card in the deck cannot be included in a deck." : "Cannot be included in a deck." };
+    }
     if (rule.kind === "traitCards") {
       let held = 0;
       for (const card of combined) if (traitTokens(facts.get(card.code)?.traits ?? null).includes(rule.trait)) held += card.count;

@@ -13,6 +13,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount } from "../../core/state.ts";
 import { shownSphere } from "../costs/pay.ts";
 import { seatThreat } from "../play/hooks.ts";
+import { secrecyLevel } from "../player-objectives/secrecy.ts";
 
 // What the first applying constant `verb` record of a card with a printed cost of X gives (its amount), or null when the card has none: the X a record fixes (`FixedX`) or the most a player may choose (`MaxX`).
 function constantX(state: ScenarioState, cardId: string, ctx: ReduceContext, verb: "FixedX" | "MaxX"): number | null {
@@ -58,10 +59,10 @@ function shownSphereOf(state: ScenarioState, id: string, ctx: ReduceContext): Sp
 }
 
 // The Secrecy the constants of the seat's cards in play give the card, and the seat's threat allows (Secrecy X: X less while the
-// player's threat is 20 or less).
+// player's threat is within the secrecy level, 20 or more).
 export function grantedSecrecy(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): number {
   const card = state.cards[cardId];
-  if (!card || seatThreat(state, seat) > 20) return 0;
+  if (!card || seatThreat(state, seat) > secrecyLevel(state, seat)) return 0;
   const sphere = printedOf(ctx.cards, card.code).sphere;
   let total = 0;
   for (const { source, instruction } of constantInstructions(state, ctx)) {

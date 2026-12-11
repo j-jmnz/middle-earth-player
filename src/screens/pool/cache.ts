@@ -102,6 +102,7 @@ function fanMadePacks<TRun>(catalog: Db<TRun>, held: ReadonlySet<string>): FanMa
       .from(cards)
       .innerJoin(campaigns, eq(cards.campaignId, campaigns.id))
       .where(isNotNull(cards.origin))
+      .orderBy(cards.packCode, campaigns.name)
       .all()
       .map((row) => [row.pack, row.box] as const),
   );

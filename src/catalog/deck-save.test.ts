@@ -55,6 +55,14 @@ function fill(
 }
 
 describe("deckSaveRefusal", () => {
+  it("names the card that cannot be included in a deck (309046:A:1)", () => {
+    const { codes, facts } = heroes(["leadership"]);
+    const cards = fill(facts, 49, "leadership");
+    facts.set("309046", card({ name: "Ring Wall A", typeCode: "attachment", deckLimit: 1 }));
+    const refusal = deckSaveRefusal(codes, [...cards, { code: "309046", count: 1 }], facts, [], [{ kind: "notInDeck", cardCode: "309046" }]);
+    expect(refusal).toEqual({ cardCode: "309046", cardName: "Ring Wall A", rule: "Cannot be included in a deck." });
+  });
+
   it("saves three heroes and 50 matching cards", () => {
     const { codes, facts } = heroes(["leadership", "tactics", "spirit"]);
     const cards = fill(facts, 50, "leadership");

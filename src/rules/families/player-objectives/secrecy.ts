@@ -1,6 +1,6 @@
 // Rules: alep.faq-player-objectives, trg.secrecy (data/rules/entries.json); ledger lines 307021:B:1, 307021:B:2.
 // The secrecy level: a player is in secrecy while their threat is at most 20, a level Keep It Secret raises ("Raise your secrecy level by 1 for the remainder of the game"). The raise is the flag `secrecyRaise` the seat holds;
-// every Secrecy check reads the level here (player/cost-rules.ts, player/attach.ts).
+// every Secrecy check reads the level here (player/cost-rules.ts, player/attach.ts, families/misc/cost.ts).
 import type { Condition } from "../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount, livingSeats } from "../../core/state.ts";
