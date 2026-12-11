@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { CatalogFamily } from "../family-manifest.ts";
 import { amountSchema, positiveAmountSchema } from "../effect-schema-amount.ts";
-import { when } from "../effect-schema-conditions.ts";
+import { conditionSchema, when } from "../effect-schema-conditions.ts";
 
 const VERBS = [
   // A constant marker on an attachment ("Attached card gains turncoat", 308010:A:1): while the source is attached to a printed enemy, the enemy holds turncoat (alep.turncoat-enemies): it is an ally under the control of the source's controller. The settle sweep of the family turns the enemy and turns it back
@@ -21,9 +21,15 @@ const VERBS = [
   z.strictObject({ verb: z.literal("ResolveStaffOptions"), count: positiveAmountSchema, ...when }),
   // Readies (`ready`) or exhausts (`exhaust`) the card the last picked attachment is attached to (308011:B:1, B:2).
   z.strictObject({ verb: z.literal("HostOfPicked"), act: z.enum(["ready", "exhaust"]), ...when }),
+  // A constant on a card ("Cannot enter play unless Fulfil Your Oath is in the victory display", 309039:A:1): the card is neither played nor put into play while the condition does not hold (families/fellsummer/bars.ts).
+  z.strictObject({ verb: z.literal("CannotEnterUnless"), condition: conditionSchema, ...when }),
+  // A constant on a card ("You cannot control more than 2 Wall cards", 309046:A:1): no card with `trait` enters play under the control of a player who controls `max` of them (families/fellsummer/bars.ts).
+  z.strictObject({ verb: z.literal("ControlLimit"), trait: z.string().min(1), max: z.number().int().positive(), ...when }),
+  // Removes the allies the source Ring Wall put between the Walls before a new arrangement ("Arrange up to X allies you control into a row between your Wall attachments", 309046:A:2; alep.faq-309046): the flag `betweenWalls` it gave ends.
+  z.strictObject({ verb: z.literal("ClearWallRow"), ...when }),
 ] as const;
 
-// `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it.
-const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise"] as const;
+// `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it. `betweenWalls`: held by an ally an arrangement of Ring Wall A put between the Walls (ClearWallRow ends the arrangement).
+const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls"] as const;
 
 export const manifest = { name: "fellsummer", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;

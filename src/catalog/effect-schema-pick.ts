@@ -195,6 +195,8 @@ export const pickSchema = z.strictObject({
   highestPrintedX: z.literal(true).optional(),
   // A card whose printed text box holds the word "doomed" and whose text box is not blank ("each ally you control with the word doomed in their text box", 309037:A:1). Read by src/rules/families/fellsummer/pick.ts.
   doomedWord: z.literal(true).optional(),
+  // A card an ally arrangement put between the Walls ("an ally between your Wall attachments", 309047:A:2): it holds the flag `betweenWalls`. Read by src/rules/families/fellsummer/pick.ts.
+  betweenWalls: z.literal(true).optional(),
   // A card that prints flavor text (`hasFlavor` of its catalog row; "If that card has flavor text", 307009:A:1). Read by src/rules/interpret/pick.ts.
   hasFlavor: z.literal(true).optional(),
   // A card whose pool paid resources for the card the answered event is about, when it was played this round ("if you paid

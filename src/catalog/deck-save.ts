@@ -183,6 +183,12 @@ export function deckSaveRefusal(
     if (rule.kind === "copies") {
       for (const [name, title] of byTitle) if (title.count > rule.max) return named(title.code, name, `At most ${rule.max} ${rule.max === 1 ? "copy" : "copies"} by title.`);
     }
+    if (rule.kind === "notInDeck") return { cardCode: null, cardName: null, rule: "A card in the deck cannot be included in a deck." };
+    if (rule.kind === "traitCards") {
+      let held = 0;
+      for (const card of combined) if (traitTokens(facts.get(card.code)?.traits ?? null).includes(rule.trait)) held += card.count;
+      if (held < rule.min) return { cardCode: null, cardName: null, rule: `A card in the deck needs at least ${rule.min} ${rule.trait} cards in the deck (it has ${held}).` };
+    }
     if (rule.kind === "noCards") {
       const found = combined.find((card) => facts.get(card.code)?.typeCode === rule.type);
       if (found) return named(found.code, facts.get(found.code)?.name ?? found.code, `The contract forbids ${rule.type} cards.`);

@@ -19,6 +19,11 @@ export const deckRuleSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("size"), min: z.number().int().positive().optional(), exactly: z.number().int().positive().optional() }),
   z.strictObject({ kind: z.literal("perSphere"), count: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("contracts"), max: z.number().int().positive() }),
+  // A player card that prints its own deckbuilding rule (Fangs in the Dark): `notInDeck`, "Cannot be included in a deck" (the Ring Walls); `traitCards`, the deck holds at least `min` other cards with the trait ("unless you also include at least 3 Oathbreaker cards",
+  // 309049:A:1); `onePlayer`, no other player's deck holds a copy ("if another player has included this card in their deck", read where the seats' decks are known: campaign/briefing.ts).
+  z.strictObject({ kind: z.literal("notInDeck") }),
+  z.strictObject({ kind: z.literal("traitCards"), trait: z.string().min(1), min: z.number().int().positive() }),
+  z.strictObject({ kind: z.literal("onePlayer") }),
 ]);
 export type DeckRule = z.infer<typeof deckRuleSchema>;
 

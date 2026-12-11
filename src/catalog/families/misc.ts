@@ -92,6 +92,8 @@ const FLAGS = [
   // chooses or affects it.
   "immuneToNonMaster",
   "immuneToNonGollum",
+  // The holder is immune to the effects of cards that are not Wall cards ("Wall cards are immune to non-Wall card effects", 309046:A:1).
+  "immuneToNonWall",
   // The holder is immune to the effects of player cards that are not Fellowship cards ("Immune to non-Fellowship player card effects", 144075:A:1): no such card's effect chooses or affects it (families/misc/guards.ts).
   "immuneToNonFellowship",
   // The holder is immune to card effects ("Messenger of the King is immune to card effects while attached character is in play", 22134:B:3): no other

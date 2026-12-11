@@ -19,6 +19,7 @@ export function immuneToSource(state: ScenarioState, targetId: string, sourceId:
   if (!sourceId || sourceId === targetId || state.modifiers.length === 0 || !state.cards[sourceId]) return false;
   if (flagged(state, targetId, "immuneToCardEffects") || (flagged(state, targetId, "immuneExceptRiddleGame") && state.cards[sourceId]?.code !== RIDDLE_GAME)) return true;
   if (flagged(state, targetId, "immuneToNonMaster") && !hasTrait(state, sourceId, "Master", ctx)) return true;
+  if (flagged(state, targetId, "immuneToNonWall") && !hasTrait(state, sourceId, "Wall", ctx)) return true;
   if (flagged(state, targetId, "immuneToNonGollum") && !hasTrait(state, sourceId, "Gollum", ctx)) return true;
   return false;
 }

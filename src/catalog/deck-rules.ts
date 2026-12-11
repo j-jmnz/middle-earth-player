@@ -101,3 +101,13 @@ export function contrastingRules(rules: readonly DeckRule[]): string | null {
   if (counts.size > 1) return "Two contracts ask for different numbers of cards per sphere.";
   return null;
 }
+
+/** The cards whose record says that no other player's deck may hold a copy (`onePlayer`): the codes a loadout check counts across its seats' decks. */
+export function onePlayerCodes(effects: readonly Effect[]): ReadonlySet<string> {
+  const found = new Set<string>();
+  for (const effect of effects) {
+    if (effect.timing !== "constant") continue;
+    for (const instruction of effect.instructions) if (instruction.verb === "DeckRule" && instruction.rule.kind === "onePlayer") found.add(effect.cardCode);
+  }
+  return found;
+}

@@ -2,7 +2,7 @@
 // mec109.setup (data/rules/entries.json). The briefing turns a loadout (one saved deck per seat and the Ring-bearer slot)
 // into either the opening start the checklist produces or the sentences that refuse it. Pure: the screen shows what
 // this returns and deals only when `dealable` is true.
-import { deckRulesOf, heroLimit } from "../catalog/deck-rules.ts";
+import { deckRulesOf, heroLimit, onePlayerCodes } from "../catalog/deck-rules.ts";
 import { deckReadyRefusal } from "../catalog/deck-ready.ts";
 import { formatDeckRefusal } from "../catalog/deck-save.ts";
 import { lootCodes, lootRuleOf } from "../catalog/loot.ts";
@@ -170,6 +170,11 @@ export function loadoutProblems(input: LoadoutInput, fallen: readonly string[], 
       if (fallen.includes(code)) problems.push({ rule: "A fallen hero cannot start", message: `${nameOf(code)} is a fallen hero and cannot start.` });
     }
   });
+  // "Cannot be included in your deck if another player has included this card in their deck" (309049:A:1): a card that two seats' decks hold is refused.
+  for (const code of onePlayerCodes(world.effects)) {
+    const holders = input.seats.slice(0, input.seatCount).filter((seat) => seat.deck.includes(code)).length;
+    if (holders > 1) problems.push({ rule: "One player holds the card", message: `${nameOf(code)} can be in the deck of one player only.` });
+  }
   const loadout = loadoutOf(input);
   if (problems.length === 0) {
     for (const error of validateLoadout(loadout, world.cards, world.campaign.saga, bans, discovered, sagaRulesOf(world), stolen)) problems.push({ rule: RULE_OF[error.rule] ?? error.rule, message: error.message });

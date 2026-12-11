@@ -4,7 +4,7 @@
 import type { PickSpec } from "../../../catalog/boundary.ts";
 import { textBlank } from "../attachments/hold.ts";
 import { printedOf } from "../../core/printed.ts";
-import type { ScenarioState } from "../../core/state.ts";
+import { flagged, type ScenarioState } from "../../core/state.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { PickContext } from "../../interpret/pick.ts";
@@ -27,5 +27,6 @@ export function fellSummerPickMatches(state: ScenarioState, id: string, spec: Pi
   }
   if (spec.highestPrintedX && at.x != null && highestPrinted(state, id, ctx) !== at.x) return false;
   if (spec.doomedWord && (!printedOf(ctx.cards, state.cards[id]?.code ?? "").doomedWord || textBlank(state, id, ctx.cards))) return false;
+  if (spec.betweenWalls && !flagged(state, id, "betweenWalls")) return false;
   return true;
 }

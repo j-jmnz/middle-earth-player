@@ -5,8 +5,11 @@ import { beforeAll } from "vitest";
 
 import type { Effect } from "../../src/catalog/boundary.ts";
 import { definePrinted } from "../../src/rules/core/printed.ts";
+import type { ScenarioState } from "../../src/rules/core/state.ts";
+import { fixtureDefinition } from "../../src/rules/core/test-fixture.ts";
+import { reduce, startScenario } from "../../src/rules/engine/reduce.ts";
 import { loadPrinted } from "../harness/catalog.ts";
-import { playerTableFor } from "../harness/player-table.ts";
+import { choices, playerTableFor } from "../harness/player-table.ts";
 import { type Run, type Table, send } from "../harness/scene.ts";
 import { starterBase } from "../scenarios/a-shadow-of-the-past/starter-scene.ts";
 
@@ -66,3 +69,27 @@ beforeAll(async () => {
 export const trigger = (run: Run, tab: Table, cardId: string, effectId: string, payments?: { heroId: string; amount: number }[]): Run => send(run, { type: "Trigger", cardId, effectId, ...(payments ? { payments } : {}) }, tab.ctx);
 
 export const withScene = (effects: readonly Effect[], scene: Parameters<typeof table>[1] = {}, resources = 6): Table => table(effects, scene, resources);
+
+// A game of the fixture quest as it starts: the heroes and the deck of one or two players, the opening hand kept so that the Setup lines of the heroes resolve.
+export function started(effects: readonly Effect[], seats: readonly { heroes: readonly string[]; deck: readonly string[] }[], seed = 4): { state: ScenarioState; ctx: { effects: readonly Effect[]; cards: typeof base.cards } } {
+  const ctx = { effects, cards: base.cards };
+  let state = startScenario({ seatCount: seats.length === 2 ? 2 : 1, seed, threatModifier: 0, definition: fixtureDefinition(["stage"]), seats: seats.map((seat) => ({ heroes: [...seat.heroes], deck: [...seat.deck] })), encounterDeck: [], questDeck: ["stage"] }, ctx);
+  for (let guard = 0; guard < 6 && state.window?.kind === "mulligan"; guard += 1) {
+    const kept = reduce(state, { type: "Keep" }, ctx);
+    if (kept.ok) state = kept.state;
+  }
+  return { state, ctx };
+}
+
+/** Answers the picks of an `Each ... up to` the player is asked, choosing the cards of `wanted` that are offered and then `done` when it is offered. */
+export function pickEach(run: Run, tab: Table, wanted: readonly string[]): Run {
+  let current = run;
+  for (let guard = 0; guard < 12 && current.state.window?.kind === "choose"; guard += 1) {
+    const offered = choices(current.state, tab);
+    const next = wanted.find((id) => offered.includes(id));
+    const answer = next ?? (offered.includes("done") ? "done" : undefined);
+    if (answer == null) break;
+    current = send(current, { type: "Choose", optionId: answer }, tab.ctx);
+  }
+  return current;
+}
