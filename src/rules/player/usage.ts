@@ -123,7 +123,8 @@ function payable(state: ScenarioState, cost: Cost, source: CardInstance, seat: n
     // An attachment whose host just left play answers from its owner's discard pile (families/attachments/hold.ts hostDefeated).
     case "addSelfToVictory":
       if (cost.fromHand === true) return source.zone === "hand" && !victoryFull(state, source.id, ctx);
-      return inPlay(source.zone) || source.zone === "discard";
+      // A card in play adds itself only while the display holds fewer copies than its limit allows ("Limit 3 copies of Golden Hair in the victory display", 505003:A:1).
+      return (inPlay(source.zone) || source.zone === "discard") && !victoryFull(state, source.id, ctx);
     case "discardSelf":
     case "damageSelf":
     case "returnSelfToHand":

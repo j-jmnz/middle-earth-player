@@ -11,8 +11,10 @@ export function toughnessOf(state: ScenarioState, id: string, printed: PrintedCa
   return printed.type === "enemy" ? (printed.keywords.toughness ?? 0) + heldAmount(state, id, "toughness") : 0;
 }
 
+// The damage increase an enemy holds ("When the attached enemy would take any amount of damage, increase that amount by 1", 310081:A:3): added to any amount above 0 before Toughness reduces it (rr.damage step 1, rr.modifiers).
 export function placedAmount(state: ScenarioState, id: string, printed: PrintedCard, amount: number): number {
-  return Math.max(0, amount - toughnessOf(state, id, printed));
+  const more = amount > 0 && printed.type === "enemy" ? heldAmount(state, id, "damageIncrease") : 0;
+  return Math.max(0, amount + more - toughnessOf(state, id, printed));
 }
 
 // Whether a card's printed keywords count: a card whose printed text box is blank has none of them, unless a keepsKeywords modifier says they stay (09054:A:1); one gained from another source stays (rr.blank).

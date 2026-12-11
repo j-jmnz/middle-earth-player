@@ -1,9 +1,9 @@
 // Rules: rr.exhausted, rr.the-word-choose (data/rules/entries.json); ledger lines 308010:A:2, 308011:B:1, 308011:B:2.
-// The pick filters of the Fell Summer cards: `hostWith`, an attachment whose host has a trait and is ready or exhausted (the Staff on an Istari character, 308011:B:1); `doomedWord`, a card with the word "doomed" in its printed text box that is not blanked (309037:A:1); `highestPrintedX`, an enemy whose highest printed attribute (Threat, Attack,
+// The pick filters of the Fell Summer cards: `hostWith`, an attachment whose host has a trait and is ready or exhausted (the Staff on an Istari character, 308011:B:1); `notOnCharacter`, an attachment not on a character (310075:A:1); `doomedWord`, a card with the word "doomed" in its printed text box that is not blanked (309037:A:1); `highestPrintedX`, an enemy whose highest printed attribute (Threat, Attack,
 // Defense or hit points) is the X the player chose to pay, once X is known (Word of Persuasion, 308010:A:2).
 import type { PickSpec } from "../../../catalog/boundary.ts";
 import { textBlank } from "../attachments/hold.ts";
-import { printedOf } from "../../core/printed.ts";
+import { isCharacterType, printedOf } from "../../core/printed.ts";
 import { flagged, type ScenarioState } from "../../core/state.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -27,6 +27,10 @@ export function fellSummerPickMatches(state: ScenarioState, id: string, spec: Pi
   }
   if (spec.highestPrintedX && at.x != null && highestPrinted(state, id, ctx) !== at.x) return false;
   if (spec.doomedWord && (!printedOf(ctx.cards, state.cards[id]?.code ?? "").doomedWord || textBlank(state, id, ctx.cards))) return false;
+  if (spec.notOnCharacter) {
+    const host = state.cards[state.cards[id]?.host ?? ""];
+    if (host && isCharacterType(printedOf(ctx.cards, host.code))) return false;
+  }
   if (spec.fearAttached && !flagged(state, id, "fearAttached")) return false;
   if (spec.betweenWalls && !flagged(state, id, "betweenWalls")) return false;
   return true;

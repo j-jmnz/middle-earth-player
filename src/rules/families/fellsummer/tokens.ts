@@ -5,6 +5,7 @@ import { addModifier } from "../../core/modified-stat.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
+import { lastPicked } from "../../interpret/player-verbs.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import type { Focus } from "../index.ts";
 
@@ -27,9 +28,11 @@ export function tokenRoom(state: ScenarioState, id: string, stat: Stat, ctx: Red
   return cap === null || heldAmount(state, id, MARKS[stat]) < cap;
 }
 
-/** PlaceAttributeToken: the source takes 1 token of the stat, unless it holds as many of that kind as it may. */
+/** PlaceAttributeToken: the source (the last picked card with `target: picked`) takes 1 token of the stat, unless it holds as many of that kind as it may. A Threat token is a +1 modifier of the card's Threat that lasts while it is in play (alep.attribute-tokens). */
 export function placeAttributeToken(state: ScenarioState, instruction: Extract<Instruction, { verb: "PlaceAttributeToken" }>, focus: Focus, ctx: ReduceContext): ScenarioState {
-  const id = focus.sourceId;
-  if (!id || !state.cards[id] || !tokenRoom(state, id, instruction.stat, ctx)) return state;
+  const id = instruction.target === "picked" ? lastPicked(state) : focus.sourceId;
+  if (!id || !state.cards[id]) return state;
+  if (instruction.stat === "threat") return addModifier(state, id, id, "threat", 1, "whileSourceInPlay");
+  if (!tokenRoom(state, id, instruction.stat, ctx)) return state;
   return addModifier(addModifier(state, id, id, instruction.stat, 1, "whileSourceInPlay"), id, id, MARKS[instruction.stat], 1, "whileSourceInPlay");
 }

@@ -74,6 +74,8 @@ import * as packTRD from "./TRD.ts";
 import * as packTRG from "./TRG.ts";
 import * as packTSF from "./TSF.ts";
 import * as packTNaA from "./TNaA.ts";
+import * as packTMoG from "./TMoG.ts";
+import * as packTBP from "./TBP.ts";
 import * as packSNiB from "./SNiB.ts";
 import * as packTSR from "./TSR.ts";
 import * as packTSoEr from "./TSoEr.ts";
@@ -169,6 +171,8 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packTRG,
   packTSF,
   packTNaA,
+  packTMoG,
+  packTBP,
   packSNiB,
   packTSR,
   packTSoEr,

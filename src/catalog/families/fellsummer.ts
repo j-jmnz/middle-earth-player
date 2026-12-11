@@ -13,8 +13,9 @@ const VERBS = [
   z.strictObject({ verb: z.literal("GrantTurncoat"), ...when }),
   // A constant marker on a card ("Limit 1 copy in play per Istari character in play", 308010:A:1): no more copies of the source's title are in play than characters with `trait` are in play; the family discards the excess, the first player choosing which (alep.faq-308010). Read by the condition `fellSummer` `underLimit`.
   z.strictObject({ verb: z.literal("LimitPerTrait"), trait: z.string().min(1), ...when }),
-  // Places 1 attribute token of `stat` on the source (alep.attribute-tokens): the card has +1 of that attribute for each token (the stat modifier lasts while the card is in play, which is when the tokens are removed too). A constant marker `AttributeTokenCap` holds the most of one kind a card may have.
-  z.strictObject({ verb: z.literal("PlaceAttributeToken"), stat: z.enum(["willpower", "attack", "defense"]), ...when }),
+  // Places 1 attribute token of `stat` on the source (alep.attribute-tokens), or on the last picked card with `target: picked` ("place 1 Threat token on any 1 location in the staging area", 310079:A:2): the card has +1 of that attribute for each token (the stat modifier lasts while the card is in play, which is when the tokens are removed too).
+  // A constant marker `AttributeTokenCap` holds the most of one kind a card may have.
+  z.strictObject({ verb: z.literal("PlaceAttributeToken"), stat: z.enum(["willpower", "attack", "defense", "threat"]), target: z.literal("picked").optional(), ...when }),
   z.strictObject({ verb: z.literal("AttributeTokenCap"), max: z.number().int().positive(), ...when }),
   // "Reduce each player's threat increase for questing unsuccessfully by N" (308007:A:2 until the end of the round; 308008:A:1 as a constant, N read from the controller's table): the threat a failed quest raises is N less, to 0 at least (rr.step-3-4).
   z.strictObject({ verb: z.literal("ReduceQuestThreat"), amount: amountSchema, until: z.literal("endOfRound").optional(), ...when }),
@@ -38,6 +39,7 @@ const VERBS = [
 ] as const;
 
 // `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it. `betweenWalls`: held by an ally an arrangement of Ring Wall A put between the Walls (ClearWallRow ends the arrangement). `fearAttached`: held by an enemy an Oathbreaker ally is attached to as a Fear attachment (the pick filter fearAttached). `discardGrantPlays`: held by a seat until the end of the round, the plays of a DiscardPlayGrant it has made.
-const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls", "fearAttached", "discardGrantPlays", "artifactsBound"] as const;
+// `threatConsidered`: held by a seat until the end of the round, the threat the seat is considered to have ("your threat is considered to be 20", 310075:A:1); seatThreat (families/play/hooks.ts) reads it. `damageIncrease`: held by an enemy, the damage it would take is greater by that amount (310081:A:3).
+const FLAGS = ["threatConsidered", "damageIncrease", "tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls", "fearAttached", "discardGrantPlays", "artifactsBound"] as const;
 
 export const manifest = { name: "fellsummer", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;

@@ -6,7 +6,7 @@ import type { Effect } from "../../../catalog/boundary.ts";
 const unattached = { kind: "matches", card: "self", pick: { type: "attachment", control: "any", attached: false } } as const;
 
 // "Play ~ into the staging area unattached. If unattached, attach ~ to the next eligible enemy that enters the staging area."
-function stagingTrap(code: string, play: string, attach: string, constant = 1, triggered = 1): Effect[] {
+export function stagingTrap(code: string, play: string, attach: string, constant = 1, triggered = 1): Effect[] {
   return [
     { id: `${code}:constant:${constant}`, cardCode: code, lines: [play], timing: "constant", instructions: [{ verb: "PlayInto", into: "staging" }] },
     {

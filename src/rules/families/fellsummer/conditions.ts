@@ -5,6 +5,7 @@ import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { inPlay } from "../../core/state.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
+import { modifiedStat } from "../../core/modified-stat.ts";
 import type { Scope } from "../../interpret/conditions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { questPointsOf } from "../../quest/quest.ts";
@@ -22,6 +23,10 @@ export function fellSummerHolds(state: ScenarioState, condition: FellSummer, sco
       const stage = state.questStage ? state.cards[state.questStage] : undefined;
       const points = stage ? questPointsOf(state, stage, ctx.cards) : null;
       return stage != null && points != null && points - stage.progress >= (condition.min ?? 1);
+    }
+    case "activeThreat": {
+      const active = state.activeLocation ? state.cards[state.activeLocation] : undefined;
+      return active != null && inPlay(active.zone) && modifiedStat(state, active, "threat", ctx.cards) >= (condition.min ?? 1);
     }
     case "underLimit": {
       if (!source) return false;
