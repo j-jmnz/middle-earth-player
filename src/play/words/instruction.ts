@@ -95,6 +95,9 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       return `remove ${questProgressMoved(game, instruction)} progress from the quest`;
     case "PlaceQuestProgress":
       return `place ${questProgressMoved(game, instruction)} progress on the quest`;
+    // Progress on the main quest card itself, past the active location (Variag Recluse, 308004:A:1).
+    case "AddStageProgress":
+      return `place ${typeof instruction.amount === "number" ? instruction.amount : "X"} progress on the main quest`;
     case "ShuffleOutOfPlayIntoEncounterDeck":
       return `shuffle an out-of-play ${names.code(instruction.code)} into the encounter deck`;
     case "GainSurge":

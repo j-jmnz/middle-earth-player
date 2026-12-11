@@ -38,6 +38,7 @@ import { claimedEffectWords } from "./objective.ts";
 import { objectiveTokensWords } from "./scenarios/assault.ts";
 import { seatChoiceRow } from "./scenarios/against-the-shadow/blood-choice.ts";
 import { keepBranchWords } from "./keep-or-discard.ts";
+import { fellSummerBranchWords } from "./alep/fell-summer-choices.ts";
 import { objectiveBranchWords, towerBranchWords } from "./alep/player-objectives.ts";
 import { isenBranchWords } from "./scenarios/blood-in-the-isen/choose.ts";
 
@@ -87,6 +88,8 @@ export function branchWords(choose: ChooseInstruction, optionId: string, game: S
   if (refresh) return refresh;
   const opting = objectiveBranchWords(choose, optionId, game, ctx, sourceId ? names.card(sourceId) : null);
   if (opting) return opting;
+  const fellSummer = fellSummerBranchWords(choose, optionId, sourceId ? names.card(sourceId) : null);
+  if (fellSummer) return fellSummer;
   const tower = towerBranchWords(choose, optionId, sourceId ? names.card(sourceId) : null);
   if (tower) return tower;
   // A Forced effect that discards its own card unless the player pays (131010:A:2): each row says what it does to the card.
