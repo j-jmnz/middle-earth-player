@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from "react";
-import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
+import { assetUri } from "../../ui/asset-uri";
 import { useTheme } from "../../ui/theme";
 import { useUiScale } from "../../ui/ui-scale";
 import { useDriftRunning } from "./backdrop-drift";
 import { driftLoop, fogGroups, fogMatrix, gritTexture, maskStops, rgbOf, type FogGroup, type FogLayer, type FogTexture } from "../../ui/fog/fog";
-import { PICTURES, TABLE_PICTURE_ASSET } from "./backdrop-pictures";
+import { PICTURES, pinnedAsset } from "./backdrop-pictures";
 import { pictureShape, scenesByTheme, type PinnedPicture, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
 import { browserBake, tileStore } from "./web/baked-tiles";
 import { EmberField } from "./web/embers";
@@ -187,7 +188,7 @@ function washStyle(wash: Wash): WebStyle {
 
 /** A scene's picture, covering the window: the portrait or the landscape render, whichever is nearer its shape. */
 function Picture({ name, width, height }: { name: keyof typeof PICTURES; width: number; height: number }) {
-  const uri = Image.resolveAssetSource(PICTURES[name][pictureShape(width, height)])?.uri;
+  const uri = assetUri(PICTURES[name][pictureShape(width, height)]);
   if (!uri) return null;
   const style: WebStyle = { backgroundImage: `url("${uri}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" };
   return <View style={[StyleSheet.absoluteFill, style as object]} />;
@@ -195,7 +196,8 @@ function Picture({ name, width, height }: { name: keyof typeof PICTURES; width: 
 
 /** A picture laid at its own size (in points at Medium, times the table's UI scale) from the top edge, centred on the window; the ground shows beside and under it. */
 function PinnedLayer({ picture, scale, width }: { picture: PinnedPicture; scale: number; width: number }) {
-  const uri = Image.resolveAssetSource(TABLE_PICTURE_ASSET)?.uri;
+  const asset = pinnedAsset(picture);
+  const uri = asset === null ? null : assetUri(asset);
   if (!uri) return null;
   const w = picture.width * scale;
   const style: WebStyle = { left: (width - w) / 2, top: 0, width: w, height: picture.height * scale, backgroundImage: `url("${uri}")`, backgroundSize: "100% 100%", backgroundRepeat: "no-repeat" };

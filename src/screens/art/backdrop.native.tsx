@@ -5,14 +5,14 @@ import { useSharedValue } from "react-native-reanimated";
 import type { ReactNode } from "react";
 
 import { gritTexture, gritVeil, gritVeilMatrix, rgbOf, type FogLayer } from "../../ui/fog/fog";
+import { useSharedImage } from "../../play/canvas/table-assets.native";
 import { EmberField } from "../../ui/fog/embers.native";
 import { EllipseGradient, Fog, Tile, useDriftClock } from "../../ui/fog/fog.native";
 import { useTheme } from "../../ui/theme";
 import { useUiScale } from "../../ui/ui-scale";
 import { useDriftRunning } from "./backdrop-drift";
-import { PICTURES, TABLE_PICTURE_ASSET } from "./backdrop-pictures";
+import { PICTURES, pinnedAsset } from "./backdrop-pictures";
 import { pictureShape, scenesByTheme, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
-import { usePicture } from "./picture-store.native";
 
 // The grit is finer than a point, so its tile is drawn at the screen's own pixels.
 const gritScale = () => Math.min(PixelRatio.get(), 3);
@@ -78,7 +78,7 @@ function SceneCanvas({ width, height, soft, children }: { width: number; height:
  * grit, finer than a point, on a canvas at the screen's pixels that is drawn once: a canvas cannot blend into the one under it, so the
  * grit is black laid over the scene and the scene is lifted to match (gritVeil). On Light only the table has fog, so a Light page's
  * scene is drawn once per size too. Mordor has no fog: its scene is the ground and a bundled picture covering the screen (the render nearer its shape, or on the table one picture laid at its own size from the top edge,
- * decoded once for every screen, picture-store.native.ts), drawn once at the screen's pixels, and its embers are a canvas of their own over everything
+ * decoded once for every screen, table-assets.native.ts), drawn once at the screen's pixels, and its embers are a canvas of their own over everything
  * (embers.native.tsx) that the drift clock moves, so a step never redraws the picture.
  */
 export function Backdrop({ scene }: { scene: SceneName }) {
@@ -87,10 +87,10 @@ export function Backdrop({ scene }: { scene: SceneName }) {
   const { ground, vignette, grit } = s;
   // The clock runs for the fog, or for the embers when a scene has no fog.
   const seconds = useDriftClock(s.fog.length > 0 ? (s.drift ?? 1) : s.embers ? 1 : 0, useDriftRunning());
-  const picture = usePicture(s.picture ? PICTURES[s.picture][pictureShape(width, height)] : null);
+  const picture = useSharedImage(s.picture ? PICTURES[s.picture][pictureShape(width, height)] : null);
   // The table's picture, at its own size (backdrop-scenes.ts, TABLE_PICTURE) times the table's UI scale.
   const scale = useUiScale();
-  const pinned = usePicture(s.pinned ? TABLE_PICTURE_ASSET : null);
+  const pinned = useSharedImage(s.pinned ? pinnedAsset(s.pinned) : null);
   const still = useSharedValue(0);
   const veil = gritVeil(grit);
   // Colour dodge by a grey g gives scene / (1 - g): the lift.
