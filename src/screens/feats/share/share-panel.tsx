@@ -19,6 +19,7 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { PaperSheet, PrimaryButton, SettingSwitch, TextButton } from "../../kit/chrome";
 import { usePalette } from "../../kit/palette-hook";
 import { copyText } from "../../table/clipboard";
+import { WITHOUT_GAME } from "./discord-words";
 import { sendPicture } from "./send-picture";
 import { useDiscordPost } from "./discord-post";
 import { isFeatCard, withoutGame, type ShareInput } from "./share-fields";
@@ -137,16 +138,24 @@ export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sha
       say(outcome);
     });
   };
+  // The switch is above the foot and decides what the post holds: while it is off the foot says so beside the Discord control.
+  const gameOff = feat?.game != null && !rows;
   const surface = night ? "night" : "paper";
   const tone = night ? "accent" : "ink";
-  const preview = <Preview fields={shown} look={look} size={size} drawn={drawn} share={short ? PREVIEW_HEIGHT_SHARE.short : PREVIEW_HEIGHT_SHARE.tall} />;
+  // A short window with large text has no height for two rows of buttons under the choices: Done stays pinned beside Share picture, and Copy text with the post's own buttons go at the end of what scrolls.
+  const roomy = !short || s < 1.15;
+  const preview = <Preview fields={shown} look={look} size={size} drawn={drawn} share={((short ? PREVIEW_HEIGHT_SHARE.short : PREVIEW_HEIGHT_SHARE.tall) * (roomy ? 1 : 0.7)) / Math.max(1, s)} />;
   const pictureButton = <PrimaryButton testID="share-picture" label={SHARE_PICTURE} surface={surface} disabled={drawn.status !== "ready"} onPress={sharePicture} />;
-  const textButtons = (
+  const copyButton = <TextButton testID="share-copy-text" label={COPY_TEXT} tone={tone} onPress={copy} />;
+  const doneButton = <TextButton testID="share-done" label={DONE} tone={tone} onPress={onDone} />;
+  const textButtons = roomy ? (
     <>
-      <TextButton testID="share-copy-text" label={COPY_TEXT} tone={tone} onPress={copy} />
+      {copyButton}
       {discord.extras}
-      <TextButton testID="share-done" label={DONE} tone={tone} onPress={onDone} />
+      {doneButton}
     </>
+  ) : (
+    doneButton
   );
   const sizeChoice = (
     <Choice head={SIZE_HEAD}>
@@ -178,6 +187,12 @@ export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sha
         </View>
       ) : null}
       {short && discord.button ? <View className="mt-2">{discord.button}</View> : null}
+      {roomy ? null : (
+        <View className="mt-1 flex-row flex-wrap items-center justify-center" style={{ columnGap: 8 }}>
+          {copyButton}
+          {discord.extras}
+        </View>
+      )}
     </>
   );
   if (discord.confirm) return discord.confirm;
@@ -193,15 +208,26 @@ export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sha
           </Text>
           {short ? (
             // A short window keeps the foot to one row, so the card and the choices have the height.
-            <View className="flex-row items-center" style={{ gap: 8 }}>
-              <View className="min-w-0 flex-1">{pictureButton}</View>
+            <View className="flex-row flex-wrap items-center justify-center" style={{ gap: 8 }}>
+              <View className="min-w-0 flex-1" style={{ minWidth: 160 * s }}>
+                {pictureButton}
+              </View>
               {textButtons}
             </View>
           ) : (
             <>
               {pictureButton}
-              {discord.button ? <View className="mt-2">{discord.button}</View> : null}
-              <View className="mt-1 flex-row items-center justify-center" style={{ gap: 8 }}>
+              {discord.button ? (
+                <View className="mt-2">
+                  {discord.button}
+                  {gameOff ? (
+                    <Text testID="share-without-game" className={`mt-1 text-center text-label ${night ? "text-muted" : "text-inkMuted"}`}>
+                      {WITHOUT_GAME}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
+              <View className="mt-1 flex-row flex-wrap items-center justify-center" style={{ columnGap: 8 }}>
                 {textButtons}
               </View>
             </>

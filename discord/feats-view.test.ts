@@ -20,7 +20,7 @@ describe("the summary", () => {
     expect(embed.fields.map((field) => field.name)).toEqual([`Stone · 3 of ${inFamily("Stone").length}`, `Slayer · 2 of ${inFamily("Slayer").length}`]);
     expect(embed.fields[0]?.value).toBe(stones.map((id) => FEAT_NAMES[id]?.[0]).join(", "));
     expect(embed.description).toContain(`Latest: **${FEAT_NAMES[slayers[1] ?? ""]?.[0]}** · Slayer · <t:${Math.floor((T + 1) / 1000)}:D>`);
-    expect(embed.description).toContain(`Last upload: <t:${Math.floor((T + 5000) / 1000)}:D>`);
+    expect(embed.description).toContain(`Synced from the app: <t:${Math.floor((T + 5000) / 1000)}:D>`);
   });
 
   it("shows no total, no percentage and no rank", () => {
@@ -32,7 +32,7 @@ describe("the summary", () => {
 
   it("says so for an account with no feat and leaves out an id the lists do not know", () => {
     const empty = summaryEmbed({ feats: [{ id: "a-feat-of-a-newer-app", earnedAt: T }], printed: [], lastUpload: null }, "Your feats");
-    expect(empty.description).toBe("No feats earned yet.\nNothing uploaded yet.");
+    expect(empty.description).toBe("No feats earned yet.\nNot synced from the app yet.");
     expect(empty.fields).toEqual([]);
   });
 
@@ -67,7 +67,7 @@ describe("the achievements", () => {
 describe("the buttons and the picker", () => {
   it("disables a button with nothing behind it", () => {
     const [row] = summaryButtons({ feats: [], printed: [], lastUpload: null });
-    expect((row?.components as { label: string; disabled?: boolean }[]).map((button) => [button.label, button.disabled === true])).toEqual([["Achievements", true], ["One feat", true], ["Show in #feats", true]]);
+    expect((row?.components as { label: string; disabled?: boolean }[]).map((button) => [button.label, button.disabled === true])).toEqual([["Achievements", true], ["Show one feat", true], ["Show in #feats", true]]);
     const [full] = summaryButtons(everything());
     expect((full?.components as { disabled?: boolean }[]).some((button) => button.disabled)).toBe(false);
   });

@@ -5,8 +5,8 @@ import type { PostOutcome, PostWhy } from "../../../campaign/feats/share/post.ts
 export const CHANNEL = "#feats";
 export const SERVER_NAME = "Middle-Earth Player";
 
-/** The project's page with the invite to the server (README, Get involved). Opened in the browser; a desktop window allows this GitHub page. */
-export const INVITE_PAGE_URL = "https://github.com/j-jmnz/middle-earth-player#get-involved";
+/** The project's invite to the server (README, Get involved). It opens in the browser; the desktop's policy allows exactly this address (desktop/policy.ts, `DISCORD_INVITE`). */
+export const INVITE_URL = "https://discord.gg/9tY2jVy32";
 
 export const POST_LABEL = "Post to the Discord server";
 export const REPLACE_LABEL = "Replace Discord post";
@@ -26,6 +26,10 @@ export const CONFIRM_CANCEL = "Cancel";
 export const WHERE_HEAD = "Where it goes";
 export const NAME_HEAD = "The name it shows";
 export const HOLDS_HEAD = "What it holds";
+/** Which picture goes to the server: the Dark card the server draws, whatever look the sheet shows. */
+export const PICTURE_NOTE = "The picture is the Dark card the server draws, not the one above.";
+/** The foot's line while the switch leaves the game out, so a post that holds no game says so beside the control that sends it. */
+export const WITHOUT_GAME = "Without the game";
 export const CONFIRM_NOTE = "You can remove the post later with Remove post.";
 
 /** Where the post goes. */

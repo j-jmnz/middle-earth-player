@@ -80,6 +80,8 @@ export const DEV_ORIGIN = "http://localhost:8081";
 // The pages Settings opens in the browser (src/screens/settings/links.ts): the project's GitHub, and the fan-made publisher's site and support page
 // (src/catalog/publishers.ts; desktop/ imports nothing from src/, so policy.test.ts holds the two equal).
 export const PUBLISHER_PAGES: readonly string[] = ["https://alongextendedparty.com/", "https://alongextendedparty.com/support-us/"];
+/** The project's Discord invite (README, Get involved), which a feat's share sheet opens for a player who is not in the server (src/screens/feats/share/discord-words.ts, `INVITE_URL`, which policy.test.ts holds equal). */
+export const DISCORD_INVITE = "https://discord.gg/9tY2jVy32";
 const GITHUB_HOST = "github.com";
 const GITHUB_PROJECT = "/j-jmnz/middle-earth-player";
 
@@ -113,13 +115,13 @@ export function allowNavigation(url: string, dev: boolean): boolean {
   return parsed !== null && (isApp(parsed) || (dev && parsed.origin === DEV_ORIGIN));
 }
 
-/** Whether a link the page opens in a new window goes to the system browser: https, on the project's GitHub page, one of the publisher's two pages or the account server's sign-in address, with no credentials. */
+/** Whether a link the page opens in a new window goes to the system browser: https, on the project's GitHub page, one of the publisher's two pages, the project's Discord invite or the account server's sign-in address, with no credentials. */
 export function allowExternal(url: string): boolean {
   const parsed = parse(url);
   // Plain https with no port and no credentials, for the publisher's pages and for GitHub alike.
   if (parsed === null || parsed.protocol !== "https:" || parsed.port !== "" || parsed.username !== "" || parsed.password !== "") return false;
   if (isAccountSignInUrl(parsed)) return true;
-  if (PUBLISHER_PAGES.includes(parsed.href)) return true;
+  if (PUBLISHER_PAGES.includes(parsed.href) || parsed.href === DISCORD_INVITE) return true;
   if (parsed.hostname !== GITHUB_HOST) return false;
   return parsed.pathname === GITHUB_PROJECT || parsed.pathname.startsWith(`${GITHUB_PROJECT}/`);
 }

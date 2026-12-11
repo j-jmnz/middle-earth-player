@@ -12,14 +12,14 @@ import { Text } from "../../../ui/text";
 import { useTheme } from "../../../ui/theme";
 import { usePosting } from "../../account/feat-post-use";
 import { SecondaryButton, TextButton } from "../../kit/chrome";
-import { INVITE_LABEL, INVITE_PAGE_URL, LINK_LABEL, POST_LABEL, POSTING_LABEL, REMOVE_LABEL, REMOVING_LABEL, REPLACE_LABEL, SETTINGS_HINT, SIGN_IN_LABEL, holdsWords, nameWords, postedSaid, removeSaid, whereWords } from "./discord-words";
+import { INVITE_LABEL, INVITE_URL, LINK_LABEL, POST_LABEL, POSTING_LABEL, REMOVE_LABEL, REMOVING_LABEL, REPLACE_LABEL, SETTINGS_HINT, SIGN_IN_LABEL, holdsWords, nameWords, postedSaid, removeSaid, whereWords } from "./discord-words";
 import { PostConfirm } from "./post-confirm";
 import type { Sharing } from "./share-fields";
 
 type Busy = "posting" | "removing" | null;
 
 const openInvite = (): void => {
-  Linking.openURL(INVITE_PAGE_URL).catch(() => undefined);
+  Linking.openURL(INVITE_URL).catch(() => undefined);
 };
 
 /** Whether a refusal says the account cannot post at all until the player changes it in Settings. */

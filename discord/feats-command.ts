@@ -1,5 +1,5 @@
 // The `/feats` command and its buttons (docs/discord-issues.md, The /feats command). A member runs it and gets a reply only they see: their latest feat, their earned feats by family with each family's count,
-// and the date of the last upload, with three buttons: Achievements (the ticked printed achievements by list), One feat (a menu, then that feat's card) and Show in #feats (a public copy in the feats channel).
+// and the date of the last upload, with three buttons: Achievements (the ticked printed achievements by list), Show one feat (a menu, then that feat's card) and Show in #feats (a public copy in the feats channel).
 // The member is always the one Discord names in the interaction (`member.user.id`), read again on every click: the buttons' custom ids hold no id, there is no member option, so no member reads another's feats.
 // Every interaction is answered at once with a deferred, private reply and the work follows in `waitUntil`, because Discord wants an answer in three seconds.
 import { discord, DiscordError, editOriginal, memberName, type Env } from "./env.ts";

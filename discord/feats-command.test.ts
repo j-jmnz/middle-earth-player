@@ -112,7 +112,7 @@ describe("/feats", () => {
     const reply = lastEdit();
     expect(reply.embeds[0].title).toBe("Your feats");
     expect(reply.embeds[0].fields[0].name).toBe(`Stone · 3 of ${stone.length}`);
-    expect(reply.components[0].components.map((button: { label: string; custom_id: string }) => [button.label, button.custom_id])).toEqual([["Achievements", CUSTOM.achievements], ["One feat", CUSTOM.one], ["Show in #feats", CUSTOM.show]]);
+    expect(reply.components[0].components.map((button: { label: string; custom_id: string }) => [button.label, button.custom_id])).toEqual([["Achievements", CUSTOM.achievements], ["Show one feat", CUSTOM.one], ["Show in #feats", CUSTOM.show]]);
     expect(reply.allowed_mentions).toEqual({ parse: [] });
     // Nothing public: the channel was not written to.
     expect(calls.some((call) => call.url.endsWith("/channels/feats/messages"))).toBe(false);
@@ -176,7 +176,7 @@ describe("the buttons", () => {
     expect(reads()).toHaveLength(before);
   });
 
-  it("One feat shows menus of the earned feats, newest first, and a pick draws that feat's card", async () => {
+  it("Show one feat shows menus of the earned feats, newest first, and a pick draws that feat's card", async () => {
     accounts["55"] = frodoHas;
     await run(click(CUSTOM.one));
     const rows = lastEdit().components as { components: { options: { value: string; label: string }[] }[] }[];

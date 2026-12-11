@@ -16,7 +16,7 @@ import { Chevron, Chip, FanMadeMark, Label, TextButton } from "../kit/chrome";
 import { HeroTile, heroFace, PARTY_TILE_HEIGHT, type HeroFace } from "../art/hero-tile";
 import type { CardChip, CardLine, CardState } from "./entries";
 import { HeroTrio } from "../art/hero-trio";
-import { ShareButton } from "../feats/share/share-button";
+import { SHARE_LABEL } from "../feats/share/share-words";
 import { runDate, runDetail } from "./words";
 import { usePalette } from "../kit/palette-hook";
 import { useUiScale } from "../../ui/ui-scale";
@@ -76,6 +76,8 @@ export function HistoryCard({
 }) {
   const palette = usePalette();
   const t = useTableTokens();
+  // The runs a Share button is for: a game's one run, or each run of a playthrough.
+  const shares = gameRun ? [gameRun] : runs;
   return (
     <View className="overflow-hidden rounded-item">
       <Pressable
@@ -117,13 +119,22 @@ export function HistoryCard({
               ) : null}
             </View>
             {party ? <RunParty heroes={party} faces={faces} nameOf={nameOf} testID={`${testID}-party`} /> : null}
-            {gameRun && onShare ? <RunShare run={gameRun} onShare={onShare} /> : null}
             {runs.map((run) => (
-              <RunLine key={run.id} run={run} nameOf={nameOf} faces={faces} onShare={onShare ?? null} />
+              <RunLine key={run.id} run={run} nameOf={nameOf} faces={faces} />
             ))}
           </View>
         )}
       </Pressable>
+      {/* The Share buttons are outside the card's press, as the managing band is: a screen reader reaches each one on its own, and a press on one never opens the card. */}
+      {shares.length > 0 && onShare ? (
+        <View style={rowSurface(false, t)}>
+          <View className="flex-row flex-wrap px-1 pb-1" testID={`${testID}-shares`}>
+            {shares.map((run) => (
+              <RunShare key={run.id} run={run} named={shares.length > 1} onShare={onShare} />
+            ))}
+          </View>
+        </View>
+      ) : null}
       {/* The band darkens the card's fill, as a deck cover's managing row does. */}
       {footer ? (
         <View style={rowSurface(false, t)}>
@@ -140,7 +151,7 @@ export function HistoryCard({
  * One run inside a playthrough's card, told apart by the space above it: the scenario with Won or Lost, the date at the end, a
  * loss's cause in danger, and the rounds, threat and, on a win, the score and what it earned (`runDetail`).
  */
-function RunLine({ run, nameOf, faces, onShare }: { run: RunRecord; nameOf: (code: string) => string; faces: ReadonlyMap<string, HeroFace>; onShare: ((run: RunRecord) => void) | null }) {
+function RunLine({ run, nameOf, faces }: { run: RunRecord; nameOf: (code: string) => string; faces: ReadonlyMap<string, HeroFace> }) {
   const date = runDate(run);
   const detail = runDetail(run, nameOf);
   const won = run.result === "won";
@@ -163,18 +174,25 @@ function RunLine({ run, nameOf, faces, onShare }: { run: RunRecord; nameOf: (cod
       ) : null}
       {detail ? <Text className="mt-0.5 text-label text-muted">{detail}</Text> : null}
       <RunParty heroes={run.heroes} faces={faces} nameOf={nameOf} testID={`run-${run.id}-party`} />
-      {onShare ? <RunShare run={run} onShare={onShare} /> : null}
     </View>
   );
 }
 
-/** The Share button under a game's party: it shares that game's card (docs/design-system-feats.md, The share sheet). It stands inside the card's press, and a press on it does not open the card. */
-function RunShare({ run, onShare }: { run: RunRecord; onShare: (run: RunRecord) => void }) {
+/**
+ * The Share button of a run, in the band under the card: it shares that game's card (docs/design-system-feats.md, The share sheet). A playthrough lists several, so each one names its scenario in its words; a
+ * game's one button is plain Share.
+ */
+function RunShare({ run, named, onShare }: { run: RunRecord; named: boolean; onShare: (run: RunRecord) => void }) {
   const night = useTheme() === "dark";
+  const scenario = scenarioName(run.scenarioId);
   return (
-    <View className="mt-1 flex-row">
-      <ShareButton testID={`run-share-${run.id}`} label={`Share ${scenarioName(run.scenarioId)}, ${run.result === "won" ? "won" : "lost"}`} night={night} onPress={() => onShare(run)} />
-    </View>
+    <TextButton
+      testID={`run-share-${run.id}`}
+      label={named ? `Share ${scenario}` : SHARE_LABEL}
+      accessibilityLabel={`Share ${scenario}, ${run.result === "won" ? "won" : "lost"}`}
+      tone={night ? "accent" : "ink"}
+      onPress={() => onShare(run)}
+    />
   );
 }
 

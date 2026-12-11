@@ -81,7 +81,7 @@ export function summaryEmbed(account: AccountFeats, title: string): ListEmbed {
   const earned = earnedFeats(account);
   const latest = earned.reduce<(typeof earned)[number] | null>((best, feat) => (best === null || feat.earnedAt >= best.earnedAt ? feat : best), null);
   const lines = [latest ? `Latest: **${plainName(latest.name)}** · ${latest.family} · ${stamp(latest.earnedAt)}` : "No feats earned yet."];
-  lines.push(account.lastUpload ? `Last upload: ${stamp(account.lastUpload)}` : "Nothing uploaded yet.");
+  lines.push(account.lastUpload ? `Synced from the app: ${stamp(account.lastUpload)}` : "Not synced from the app yet.");
   const totals = familyTotals();
   return fitted((cap) => {
     const fields: EmbedField[] = [];
@@ -106,7 +106,7 @@ export function achievementsEmbed(account: AccountFeats, title: string): ListEmb
   return fitted((cap) => ({
     title,
     color: EMBED_COLOR,
-    description: account.lastUpload ? `Last upload: ${stamp(account.lastUpload)}` : "Nothing uploaded yet.",
+    description: account.lastUpload ? `Synced from the app: ${stamp(account.lastUpload)}` : "Not synced from the app yet.",
     fields: [...byList].map(([list, entry]) => ({ name: `${list} · ${entry.names.length} of ${entry.all}`, value: entry.names.length > 0 ? listOf(entry.names, cap) : "None ticked yet." })),
   }));
 }
@@ -119,7 +119,7 @@ export function summaryButtons(account: AccountFeats): Row[] {
   const hasFeats = earnedFeats(account).length > 0;
   const hasPrinted = account.printed.some((row) => row.id in PRINTED_NAMES);
   const button = (label: string, custom_id: string, disabled: boolean): Button => ({ type: 2, style: 2, label, custom_id, ...(disabled ? { disabled: true } : {}) });
-  return [{ type: 1, components: [button("Achievements", CUSTOM.achievements, !hasPrinted), button("One feat", CUSTOM.one, !hasFeats), button("Show in #feats", CUSTOM.show, !hasFeats)] }];
+  return [{ type: 1, components: [button("Achievements", CUSTOM.achievements, !hasPrinted), button("Show one feat", CUSTOM.one, !hasFeats), button("Show in #feats", CUSTOM.show, !hasFeats)] }];
 }
 
 /** Menus of the earned feats, newest first, 25 to a menu, at most five menus: Discord's limits for one message. */
