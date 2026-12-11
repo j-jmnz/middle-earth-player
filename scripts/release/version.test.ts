@@ -91,4 +91,30 @@ describe("a change in a player's words (docs/agents/release-standards.md, Releas
     expect(wordsOf(plain)).toEqual({ text: "Add Nightmare scenarios", pullRequest: 372 });
     expect(wordsOf(parseCommit("Add open-source community files", ""))).toEqual({ text: "Add open-source community files", pullRequest: undefined });
   });
+
+  it("reads a labelled line wrapped over several lines whole, up to the next paragraph, label or issue line", () => {
+    const body = [
+      "Why.",
+      "",
+      "Notes: The first post to Discord now shows a preview of the post and",
+      "asks in one line.",
+      "Highlight: Earned feats now sit in a lit seat with a check, feats not earned",
+      "  stay dim.",
+      "Highlight: One more.",
+      "Breaking: Saved decks from before 1.0 are",
+      "dropped.",
+      "Settles #12",
+      "",
+      "### style: Show a preview",
+      "Notes: Ignored, a later Notes line.",
+    ].join("\n");
+    expect(parseCommit("style: Show a preview (#540)", body)).toMatchObject({
+      notes: "The first post to Discord now shows a preview of the post and asks in one line.",
+      highlights: ["Earned feats now sit in a lit seat with a check, feats not earned stay dim.", "One more."],
+      breaking: ["Saved decks from before 1.0 are dropped."],
+      closes: [12],
+    });
+    expect(parseCommit("fix: Keep it", "Notes: Ends here.\nMeasure: 3 s to 1 s.").notes).toBe("Ends here.");
+    expect(parseCommit("fix: Keep it", "Notes: Ends here.\n- a list item").notes).toBe("Ends here.");
+  });
 });

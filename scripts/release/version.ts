@@ -29,9 +29,9 @@ export type Change = {
 export const BUMP_REQUESTS: readonly BumpRequest[] = ["auto", "patch", "minor", "major"];
 const TAG = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const TYPED = new RegExp(`^(${COMMIT_TYPES.join("|")}): (.+)$`);
-const BREAKING = /^Breaking: *(.+)$/gm;
-const NOTES = /^Notes: *(.+)$/m;
-const HIGHLIGHT = /^Highlight: *(.+)$/gm;
+// A line that starts a body paragraph of its own, so it ends the labelled line above it: a blank line, a heading, a list item, another
+// label (`Measure:`, `Pipeline measure:`) or an issue line.
+const PARAGRAPH_START = /^(\s*$|#|[-*] |[A-Za-z][\w-]*(?: [\w-]+)?:(?: |$)|(?:settle[sd]?|close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\b:? *#\d)/i;
 // The pull request number GitHub's squash puts at the end of a subject.
 const PULL_REQUEST = / \(#(\d+)\)$/;
 // A line that names issues: `Settles #12`, `Settles: #12, #13`, `Refs #14`, and GitHub's closing keywords of older commits.
@@ -69,12 +69,35 @@ export function plainMarkdown(text: string): string {
   return text.replace(/[\\`[<]/g, "\\$&").replace(/@|:\/\/|www\./gi, "$&\u200b");
 }
 
+/**
+ * The text of each `<label>:` line of a body, in order. A body is wrapped near 72 columns (.claude/rules/commit-standards.md, Body), so a
+ * labelled line goes on over the lines below it until a line that starts a paragraph of its own; the lines are joined with a space.
+ */
+export function labelled(body: string, label: string): string[] {
+  const start = new RegExp(`^${label}: *(.*)$`);
+  const found: string[] = [];
+  let open: string[] | null = null;
+  for (const line of body.split(/\r?\n/)) {
+    const match = start.exec(line);
+    if (match) {
+      if (open) found.push(open.join(" "));
+      open = [match[1].trim()];
+    } else if (open && !PARAGRAPH_START.test(line)) open.push(line.trim());
+    else if (open) {
+      found.push(open.join(" "));
+      open = null;
+    }
+  }
+  if (open) found.push(open.join(" "));
+  return found.filter((text) => text !== "");
+}
+
 export function parseCommit(subject: string, body: string): Change {
   const match = TYPED.exec(subject.trim());
-  const breaking = [...body.matchAll(BREAKING)].map((line) => line[1].trim());
+  const breaking = labelled(body, "Breaking");
   const issues = issuesOf(body);
-  const notes = NOTES.exec(body)?.[1]?.trim();
-  const highlights = [...body.matchAll(HIGHLIGHT)].map((line) => line[1].trim());
+  const notes = labelled(body, "Notes")[0];
+  const highlights = labelled(body, "Highlight");
   const words = { ...(notes ? { notes } : {}), ...(highlights.length > 0 ? { highlights } : {}) };
   if (!match) return { type: undefined, summary: subject.trim(), breaking, ...issues, ...words };
   return { type: match[1] as CommitType, summary: match[2], breaking, ...issues, ...words };
