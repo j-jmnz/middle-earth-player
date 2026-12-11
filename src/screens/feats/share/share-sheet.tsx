@@ -1,4 +1,4 @@
-// The share sheet on its own, for a printed achievement (docs/design-system-feats.md, The share sheet): a `SheetModal` around the share panel. A feat's sheet shows the same panel in its own modal instead
+// The share sheet on its own, for a printed achievement, a game and a family (docs/design-system-feats.md, The share sheet): a `SheetModal` around the share panel. A feat's sheet shows the same panel in its own modal instead
 // (sheet.tsx), since two modals never stand one over the other on the phone.
 import { useWindowDimensions } from "react-native";
 

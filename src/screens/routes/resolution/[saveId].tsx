@@ -72,8 +72,8 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   });
   const feats = (
     <>
-      <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />
       <GameShare runId={runId} pending={pendingRun} />
+      <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />
     </>
   );
   // The path the game was opened from is usually below the outcome: pop back to it. A replace would stack a second path on it, and

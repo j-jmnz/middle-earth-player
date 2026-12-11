@@ -1,4 +1,4 @@
-// The Share button of a game that just ended (docs/design-system-feats.md, The end of a game): a text button under the score and the Feats earned group on the Resolution and the standalone outcome. It opens the share
+// The Share button of a game that just ended (docs/design-system-feats.md, The end of a game): a text button under the score tiles and above the Feats earned group on the Resolution and the standalone outcome. It opens the share
 // sheet on the game card, built from the run of the game when the button is pressed: the run the screen will write, or the written one, and the feats the game earned. The screen's one primary stays Done.
 // With Feats On only, as the group is.
 import { useState } from "react";

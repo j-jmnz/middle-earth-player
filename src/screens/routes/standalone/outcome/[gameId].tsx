@@ -154,8 +154,8 @@ export default function StandaloneOutcome() {
   const twoPane = size === "expanded" && report != null;
   const feats = ended ? (
     <>
-      <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />
       <GameShare runId={runId} pending={pendingRun} />
+      <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />
     </>
   ) : null;
 

@@ -32,6 +32,8 @@ vi.mock("@shopify/react-native-skia", () => {
   };
 });
 
+// The worker shares its module cache between files (isolate off): card-skia.test.ts loads card-paint.ts over its own Skia mock, so this file loads it again over this one.
+vi.resetModules();
 const { paintOps } = await import("./card-paint.ts");
 
 function fakeCanvas() {
