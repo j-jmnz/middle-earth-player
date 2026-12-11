@@ -83,6 +83,11 @@ function Preview({ fields, look, size, drawn, share }: { fields: ShareCard; look
             <Text testID={error ? "share-error" : "share-drawing"} className={`text-center text-label ${night ? "text-muted" : "text-ink"}`}>
               {error ? DRAW_FAILED : DRAWING}
             </Text>
+            {drawn.status === "error" && drawn.reason !== "" ? (
+              <Text testID="share-error-reason" className={`mt-2 text-center text-label ${night ? "text-muted" : "text-inkMuted"}`} style={{ opacity: 0.7 }}>
+                {drawn.reason}
+              </Text>
+            ) : null}
           </View>
         )}
       </View>

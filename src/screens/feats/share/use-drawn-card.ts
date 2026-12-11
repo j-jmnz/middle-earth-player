@@ -6,9 +6,10 @@ import type { Look, ShareCard, SizeName } from "../../../campaign/feats/share/la
 import { drawToFile } from "./card-file";
 import { createDrawCache } from "./draw-cache";
 import type { PictureFile } from "./picture-file";
-import { drawKey } from "./share-words";
+import { drawKey, failureWords } from "./share-words";
 
-export type Drawn = { status: "drawing" } | { status: "ready"; file: PictureFile } | { status: "error" };
+// `reason` is the failed draw's own message, shown small under the box's words so a player can report it: a draw that fails on one platform only cannot be seen from another.
+export type Drawn = { status: "drawing" } | { status: "ready"; file: PictureFile } | { status: "error"; reason: string };
 
 const DRAWING: Drawn = { status: "drawing" };
 const NOTHING = { key: "", drawn: DRAWING };
@@ -25,9 +26,10 @@ export function useDrawnCard(fields: ShareCard, look: Look, size: SizeName): Dra
       (file) => {
         if (!gate.signal.aborted) setResult({ key, drawn: { status: "ready", file } });
       },
-      () => {
+      (error: unknown) => {
         cache.forget(key);
-        if (!gate.signal.aborted) setResult({ key, drawn: { status: "error" } });
+        console.warn("The share card could not be drawn", error);
+        if (!gate.signal.aborted) setResult({ key, drawn: { status: "error", reason: failureWords(error) } });
       },
     );
     return () => {

@@ -27,8 +27,8 @@ describe("the first post's question", () => {
 
 describe("what a post says", () => {
   it("says where it was posted, and when it replaced an earlier post", () => {
-    expect(postedSaid({ kind: "posted", replaced: false })).toBe("Posted in #feats.");
-    expect(postedSaid({ kind: "posted", replaced: true })).toBe("Posted in #feats. It replaces your earlier post.");
+    expect(postedSaid({ kind: "posted", replaced: false, url: null })).toBe("Posted in #feats.");
+    expect(postedSaid({ kind: "posted", replaced: true, url: null })).toBe("Posted in #feats. It replaces your earlier post.");
   });
 
   it("words every reason", () => {
@@ -52,5 +52,15 @@ describe("what a post says", () => {
     expect(removeSaid({ kind: "removed" })).toBe("Post removed.");
     expect(removeSaid({ kind: "refused", why: "unavailable" })).toBe("The post could not be removed. It is still there. Try again.");
     expect(removeSaid({ kind: "refused", why: "offline" })).toMatch(/still there/);
+  });
+});
+
+describe("failureWords", () => {
+  it("is the failed draw's own message on one line, cut when long, and empty for a value with no words", async () => {
+    const { failureWords } = await import("./share-words.ts");
+    expect(failureWords(new Error("Value is undefined,\n  expected an Object"))).toBe("Value is undefined, expected an Object");
+    expect(failureWords("no surface")).toBe("no surface");
+    expect(failureWords(undefined)).toBe("");
+    expect(failureWords(new Error("x".repeat(400)))).toHaveLength(160);
   });
 });

@@ -24,5 +24,6 @@ function layoutOf(card: ShareCard, look: Look, size: SizeName, measure: Measure)
 export function layoutCard(card: ShareCard, look: Look, size: SizeName, measure: Measure): Op[] {
   const ops = layoutOf(card, look, size, measure);
   // The pieces are built top to bottom; the list is painted ground, shadow, badge, lines, then text (a stable sort keeps each kind's order).
-  return ops.toSorted((a, b) => PAINT_ORDER[a.op] - PAINT_ORDER[b.op]);
+  // A copy sorted in place, not `toSorted`: the phone's JavaScript engine (Hermes) may not have the ES2023 array methods, and the call then throws on the phone only.
+  return [...ops].sort((a, b) => PAINT_ORDER[a.op] - PAINT_ORDER[b.op]);
 }
