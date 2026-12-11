@@ -71,7 +71,7 @@ export function subjectMatches(state: ScenarioState, id: string, spec: PickSpec,
 export function hears(state: ScenarioState, effect: Effect, listener: CardInstance, event: GameEvent, ctx: ReduceContext): boolean {
   if (!triggerHears(effect.trigger, event.trigger)) return false;
   // A card whose printed text box is blank has none of its abilities (rr.blank).
-  if (textBlank(state, listener.id, ctx.cards)) return false;
+  if (!effect.unblankable && textBlank(state, listener.id, ctx.cards)) return false;
   // A character that cannot trigger its effect cannot use its own Responses (Sacked!, 02048:A:1).
   if (effect.timing === "response" && (flagged(state, listener.id, "cannotTriggerEffects") || (listener.controller != null && flagged(state, `seat:${listener.controller}`, "cannotTriggerEffects")))) return false;
   // Unconscious characters cannot trigger abilities, Forced ones included (hob.unconscious-characters).

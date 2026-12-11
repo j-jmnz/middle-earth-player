@@ -50,6 +50,10 @@ export const RECORDS: readonly Effect[] = [
   // 307020 Golden Horn. Restricted is a keyword the engine reads.
   {"id":"307020:constant:1","cardCode":"307020","lines":["307020:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"},"hosts":[{"type":"hero","control":"any","sphere":"tactics"},{"type":"hero","control":"any","trait":"Minstrel"}]}]},
   {"id":"307020:action:1","cardCode":"307020","lines":["307020:A:2"],"timing":"action","condition":{"kind":"all","conditions":[{"kind":"canPick","pick":{"type":"attachment","control":"you","trait":"Instrument","state":"ready"}},{"kind":"canPick","pick":{"type":"enemy","control":"any","stagingOnly":true}}]},"instructions":[{"verb":"Pick","pick":{"type":"attachment","control":"you","trait":"Instrument","state":"ready"}},{"verb":"Exhaust","target":{"kind":"picked"}},{"verb":"Pick","pick":{"type":"enemy","control":"any","stagingOnly":true}},{"verb":"DamageCard","amount":1,"when":{"kind":"all","conditions":[{"kind":"less","left":0,"right":{"stat":"threat","of":"picked"}},{"kind":"less","left":{"stat":"threat","of":"picked"},"right":2}]}},{"verb":"ModifyStat","stat":"threat","amount":-1,"until":"endOfPhase","target":"picked"}]},
+  // 307014 Frodo Baggins
+  {"id":"307014:action:1","cardCode":"307014","lines":["307014:A:1"],"timing":"action","limit":"oncePerGame","cost":{"kind":"exhaustSelf"},"condition":{"kind":"canPick","pick":{"type":"card","control":"you","from":"discard"}},"instructions":[{"verb":"Pick","pick":{"type":"card","control":"you","from":"discard"}},{"verb":"MovePicked","to":"hand"}]},
+  {"id":"307014:forced:1","cardCode":"307014","lines":["307014:A:2"],"timing":"forced","trigger":"characterDestroyed","subject":"self","unblankable":true,"instructions":[{"verb":"LoseGame","reason":"Frodo Baggins was destroyed"}]},
+  {"id":"307014:forced:2","cardCode":"307014","lines":["307014:A:2"],"timing":"forced","trigger":"discardedFromPlay","subject":"self","unblankable":true,"instructions":[{"verb":"LoseGame","reason":"Frodo Baggins was discarded from play by a card effect"}]},
 ];
 
 export const REPLACES: readonly string[] = [];

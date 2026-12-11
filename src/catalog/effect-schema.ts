@@ -351,6 +351,8 @@ export const effectSchema = z.strictObject({
   limit: limitSchema.optional(),
   // Records of one card that print one limit between them share it: each use of any of them counts for each ("Response: After you play a Song card ... (Limit once per phase.)" is a record for an attachment played and one for an event resolved, 307002:A:2). Every record of the group names the same string.
   limitGroup: z.string().min(1).optional(),
+  // The record holds while the card's text box is blank: no card effect can blank or change this text (alep.faq-307014, Frodo Baggins' "the players lose the game"). Read by `hears`.
+  unblankable: z.literal(true).optional(),
   // One cost, or several paid together ("Exhaust ~ and raise your threat by 1").
   cost: z.union([costSchema, z.array(costSchema).min(1)]).optional(),
   subject: subjectSchema.optional(),

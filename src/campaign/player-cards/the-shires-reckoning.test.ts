@@ -7,9 +7,11 @@ import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { heldAmount, updateCard } from "../../rules/core/state.ts";
 import { hasTrait } from "../../rules/interpret/conditions.ts";
+import { destroyCard } from "../../rules/core/destroy.ts";
+import { settle } from "../../rules/engine/machine.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { atDefense, canPlay, choices, combat, enter, fillers, hosts, passAll, play, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
-import { BELL, BILBO, CARD, DAUGHTER, ELENA, ENT, FATTY, FOE1, GEAR, GOLDBERRY, HEY_DOL, HOBBIT, HORN, ITEM, LAMENTER, LOBELIA, LYRE, MOUNT, PARTY, PLACE, SING, SLAYING, SLUMBER, SPIRIT, SPOONS, TOM, WALKING_SONG, WARRIOR, WEAK, started, table, trigger } from "../../../test/player-cards/tsr-kit.ts";
+import { atDefense, canPlay, choices, combat, destroyed, discarded as discardedTo, enter, fillers, hosts, passAll, play, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
+import { BELL, BILBO, CARD, DAUGHTER, ELENA, ENT, FATTY, FOE1, FRODO, GEAR, GOLDBERRY, HEY_DOL, HOBBIT, HORN, ITEM, LAMENTER, LOBELIA, LYRE, MOUNT, PARTY, PLACE, SING, SLAYING, SLUMBER, SPIRIT, SPOONS, TOM, WALKING_SONG, WARRIOR, WEAK, started, table, trigger } from "../../../test/player-cards/tsr-kit.ts";
 
 const hand = (state: { seats: readonly { hand: readonly string[] }[]; cards: Record<string, { code: string }> }, seat = 0): string[] => (state.seats[seat]?.hand ?? []).map((id) => state.cards[id]?.code ?? "");
 
@@ -364,6 +366,33 @@ describe("Bilbo's Spoons (307018:A:1, A:2, A:3)", () => {
     const highest = enter(top.state, top, "planning");
     expect(highest.state.cards[idsOf(top, SPOONS)]?.zone).toBe("discard");
     expect(highest.state.cards[elena]?.attachments).not.toContain(idsOf(top, SPOONS));
+  });
+});
+
+describe("Frodo Baggins (307014:A:1, A:2)", () => {
+  // "Action: Exhaust Frodo Baggins to return a card from your discard pile to your hand. (Limit once per game.)": the Action exhausts Frodo and takes a discarded card to the hand;
+  // after one use, even with Frodo readied again, it is not offered a second time.
+  lineSpec("307014:A:1", "Frodo Baggins: exhaust to return a card from the discard pile to the hand, once per game", (effects) => {
+    const base = table(effects, { heroes: [{ code: ELENA, seat: 0 }], allies: [{ code: FRODO, seat: 0 }] });
+    const { tab, ids } = discardedTo(base, [[LYRE, 0]]);
+    const frodo = idsOf(tab, FRODO);
+    let run = trigger(begin(tab.state), tab, frodo, "307014:action:1");
+    expect(run.state.cards[frodo]?.exhausted).toBe(true);
+    expect(run.state.cards[ids[0] ?? ""]?.zone).toBe("hand");
+    run = { ...run, state: updateCard(run.state, frodo, { exhausted: false }) };
+    expect(triggers(run.state, tab)).not.toContain("307014:action:1");
+  });
+
+  // "If Frodo Baggins is destroyed, or if he is discarded from play by a card effect, the players lose the game.": 9 damage destroys him and the game is lost;
+  // a card effect that discards him from play loses it too; a blank text box (the flag a card effect sets) does not save the players.
+  lineSpec("307014:A:2", "Frodo Baggins: destroyed or discarded from play by a card effect, the players lose", (effects) => {
+    const tab = table(effects, { heroes: [{ code: ELENA, seat: 0 }], allies: [{ code: FRODO, seat: 0 }] });
+    const frodo = idsOf(tab, FRODO);
+    const blanked = { ...tab.state, modifiers: [...tab.state.modifiers, { instanceId: frodo, sourceId: frodo, stat: "blankText" as const, amount: 1, until: "endOfGame" as const }] };
+    expect(destroyed(blanked, tab, frodo).state.lost).toBe(true);
+    const discard = settle(destroyCard(tab.state, frodo, tab.ctx.cards, []), tab.ctx, []);
+    expect(discard.lost).toBe(true);
+    expect(tab.state.lost).not.toBe(true);
   });
 });
 
