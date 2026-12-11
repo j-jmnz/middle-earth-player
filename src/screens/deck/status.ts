@@ -1,5 +1,5 @@
 import { deckReadyRefusal, encounterKeywordCodes } from "../../catalog/deck-ready";
-import { DECK_MINIMUM, formatDeckRefusal, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
+import { DECK_MINIMUM, formatDeckRefusal, outsideDeckType, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
 import { lootCodes, lootRuleOf, lootWords, type LootRule } from "../../catalog/loot";
 import { EFFECTS } from "../../effects";
 import { fanMadeShown, namesWords, publisherName } from "../data/fan-made";
@@ -40,13 +40,14 @@ export function cardCopies(cards: DeckContent["cards"]): number {
   return cards.reduce((sum, card) => sum + card.count, 0);
 }
 
+
 /**
- * The deck's cards against its minimum (rr.deckbuilding), as the ready check counts them: a contract is no deck card (deck-save.ts),
+ * The deck's cards against its minimum (rr.deckbuilding), as the ready check counts them: a contract and a player objective are no deck cards (deck-save.ts),
  * and a card with the Encounter keyword does not count toward the minimum (hrd.encounter-keyword, deck-ready.ts).
  */
 export function deckCardCount(cards: DeckContent["cards"], faces: CountFaces): number {
   const encounter = encounterKeywordCodes(EFFECTS);
-  return cards.reduce((sum, card) => sum + (faces.get(card.code)?.typeCode === "contract" || encounter.has(card.code) ? 0 : card.count), 0);
+  return cards.reduce((sum, card) => sum + (outsideDeckType(faces.get(card.code)?.typeCode) || encounter.has(card.code) ? 0 : card.count), 0);
 }
 
 /**
@@ -156,12 +157,13 @@ export function startingThreat(heroes: readonly string[], faces: ReadonlyMap<str
   return total;
 }
 
-const TYPE_ORDER = ["ally", "attachment", "event", "contract", "player-side-quest", "treasure"];
+const TYPE_ORDER = ["ally", "attachment", "event", "contract", "player-objective", "player-side-quest", "treasure"];
 const TYPE_TITLE: Readonly<Record<string, string>> = {
   ally: "Allies",
   attachment: "Attachments",
   event: "Events",
   contract: "Contracts",
+  "player-objective": "Player objectives",
   "player-side-quest": "Side quests",
   treasure: "Treasures",
 };
@@ -284,12 +286,12 @@ export function costCurve(cards: readonly { code: string; count: number }[], fac
   return { counts, average: copies === 0 ? null : Math.round((total / copies) * 10) / 10 };
 }
 
-/** The deck's cards by sphere, in copies, largest first: the editor's sphere bar. Heroes are not counted; they show as icons. */
-export function sphereSplit(cards: readonly { code: string; count: number }[], faces: ReadonlyMap<string, Pick<DeckFace, "sphereCode" | "sphereName">>): { code: string; name: string; count: number }[] {
+/** The deck's cards by sphere, in copies, largest first: the editor's sphere bar. Heroes are not counted; they show as icons, and a contract or a player objective is no deck card. */
+export function sphereSplit(cards: readonly { code: string; count: number }[], faces: ReadonlyMap<string, Pick<DeckFace, "sphereCode" | "sphereName"> & Partial<Pick<DeckFace, "typeCode">>>): { code: string; name: string; count: number }[] {
   const split = new Map<string, { code: string; name: string; count: number }>();
   for (const card of cards) {
     const face = faces.get(card.code);
-    if (!face?.sphereCode) continue;
+    if (!face?.sphereCode || outsideDeckType(face.typeCode)) continue;
     const entry = split.get(face.sphereCode) ?? { code: face.sphereCode, name: face.sphereName ?? face.sphereCode, count: 0 };
     entry.count += card.count;
     split.set(face.sphereCode, entry);

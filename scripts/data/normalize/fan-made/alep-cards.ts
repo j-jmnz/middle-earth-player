@@ -10,7 +10,10 @@ import type { RawData } from "../load-raw.ts";
 // A card's uuid (DragnCards' `databaseId`, RingsDB's `octgnid`, the Drive picture's file name) is its OctgnGuid; its code is the collector number under the product's prefix
 // (overrides.productCodes), the code RingsDB gives the player cards.
 type DragnRow = Record<string, string>;
-type Raw = Pick<RawData, "dragnSides" | "scenarios">;
+type Raw = Pick<RawData, "dragnSides" | "scenarios"> & Partial<Pick<RawData, "ringsdb">>;
+
+// DragnCards writes a typographic apostrophe in a pack name ("The Shire’s Reckoning"); the product name, RingsDB and Hall of Beorn write a straight one.
+const straight = (name: string | undefined): string => (name ?? "").replaceAll("\u2019", "'");
 
 // The type a DragnCards row of the cycle names, as Hall of Beorn names it. A row of another type (a card the sets do not print yet) stops the build instead of being dropped.
 const HOB_TYPE: Readonly<Record<string, string>> = {
@@ -27,6 +30,7 @@ const HOB_TYPE: Readonly<Record<string, string>> = {
   Quest: "Quest",
   // DragnCards' "Side Quest" is the encounter deck's (the player side quests of a later set are typed in their own table, Player Side Quest).
   "Side Quest": "Encounter_Side_Quest",
+  "Player Objective": "Player_Objective",
 };
 
 // The twelve cards of The Glittering Caves' encounter set Exploring the Caves are caves, a card type of their own (docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary): the rules sheet's "The Cave Card Type". DragnCards has no such
@@ -70,18 +74,27 @@ function slugsOf(raw: Pick<RawData, "scenarios">, product: ProductDef): Map<stri
   return slugs;
 }
 
-/** The Hall of Beorn card of each non-rules card of every fan-made product whose table is in the DragnCards `alep` branch. */
+/** The uuids RingsDB lists in a product's packs with the collector number it gives each: the player cards of a product whose scenario is not built (ProductDef.playerCardsOnly). RingsDB's number is the one the code is made of, where DragnCards numbers a hero "0.A". */
+function listedUuids(raw: Raw, product: ProductDef): Map<string, number> {
+  return new Map(product.packs.flatMap((pack) => (raw.ringsdb?.get(pack) ?? []).flatMap((card): [string, number][] => (card.octgnid ? [[card.octgnid.toLowerCase(), card.position]] : []))));
+}
+
+/** The Hall of Beorn card of each non-rules card of every fan-made product whose table is in the DragnCards `alep` branch; of a player-cards-only product, each card RingsDB lists. */
 export function alepCards(raw: Raw): HobCard[] {
   const cards: HobCard[] = [];
   for (const product of PRODUCTS.filter((item) => item.publisher !== undefined && item.load === "dragncards")) {
     const slugs = slugsOf(raw, product);
+    const playerUuids = product.playerCardsOnly ? listedUuids(raw, product) : null;
     const quests = raw.scenarios.filter((scenario) => scenario.Product === product.name).flatMap((scenario) => scenario.QuestCards);
     for (const [id, sides] of raw.dragnSides) {
       const front = sides.a;
-      if (!front || front.packName !== `ALeP - ${product.name}` || front.type === "Rules") continue;
-      const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : HOB_TYPE[front.type ?? ""];
+      if (!front || straight(front.packName) !== `ALeP - ${product.name}` || front.type === "Rules") continue;
+      const listedNumber = playerUuids?.get(id.toLowerCase());
+      if (playerUuids !== null && listedNumber === undefined) continue;
+      // DragnCards files a player side quest (Fulfil Your Oath) as a "Side Quest" too: in a player-cards-only product every card is RingsDB's player card, so it is the player kind.
+      const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : front.type === "Side Quest" && playerUuids !== null ? "Player_Side_Quest" : HOB_TYPE[front.type ?? ""];
       if (!type) throw new Error(`${product.name} ${front.name}: the DragnCards type ${front.type} has no Hall of Beorn type (scripts/data/normalize/fan-made/alep-cards.ts)`);
-      const number = Number(front.numberInPack);
+      const number = listedNumber ?? Number(front.numberInPack);
       if (!Number.isInteger(number) || number < 1) throw new Error(`${product.name} ${front.name}: no collector number (${front.numberInPack})`);
       const base = {
         IsUnique: front.unique === "1",

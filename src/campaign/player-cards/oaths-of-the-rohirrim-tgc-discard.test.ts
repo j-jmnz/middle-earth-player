@@ -281,7 +281,10 @@ describe("Relic of Nargothrond (304108:A:1, A:3)", () => {
     const gone = passAll(used(attached, tab, relic, "304108:action:1"), tab.ctx);
     expect(gone.state.cards[relic]?.zone).toBe("discard");
     // The own permission is spent for the round; the grant is not.
-    expect(discardPlayable(gone.state, 0, tab.ctx)).toContain(relic);
+    const playable = discardPlayable(gone.state, 0, tab.ctx);
+    expect(playable).toContain(relic);
+    // A card both grants name is offered once, and every card offered is playable (playWindowReason reads the same list).
+    expect(new Set(playable).size).toBe(playable.length);
     expect(canPlay(gone.state, tab, relic)).toBe(true);
     const again = play(gone, tab, relic, idsOf(tab, NOLDOR));
     expect(again.state.cards[relic]).toMatchObject({ zone: "play", host: idsOf(tab, NOLDOR) });

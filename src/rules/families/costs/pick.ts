@@ -45,6 +45,12 @@ export function highestCost(state: ScenarioState, found: readonly string[], ctx:
   }, "highest");
 }
 
+// A hero with a higher threat cost than the hero the source card is attached to (`higherThanHost`).
+export function higherThreatCostThanHost(state: ScenarioState, id: string, sourceId: string | null | undefined, ctx: ReduceContext): boolean {
+  const host = sourceId ? state.cards[sourceId]?.host : null;
+  return host != null && state.cards[host] != null && threatCostOf(state, id, ctx) > threatCostOf(state, host, ctx);
+}
+
 export function costsPickMatches(state: ScenarioState, id: string, spec: PickSpec, picked: readonly string[] | undefined, ctx: ReduceContext, answered?: string | null): boolean {
   const instance = state.cards[id];
   if (!instance) return false;

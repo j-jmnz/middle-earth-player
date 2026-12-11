@@ -76,9 +76,9 @@ export function playTargets(state: ScenarioState, seat: number, code: string, ct
  * the staging area of a Guarded card, else the cards it may be attached to for the seat (`attachmentHostIds`, with its options).
  * `guarded: false` leaves the Guarded card's staging area out (a card put into play is guarded first, putAttachmentIntoPlay).
  */
-export function playPlaces(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: { byEffect?: boolean; anySeat?: boolean; guarded?: false } = {}): string[] {
+export function playPlaces(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: { byEffect?: boolean; anySeat?: boolean; guarded?: false; cardId?: string } = {}): string[] {
   const pseudo = options.guarded === false && !playIntoRule(ctx, code) ? null : playTargets(state, seat, code, ctx);
-  return pseudo ?? attachmentHostIds(state, seat, code, ctx, { ...(options.byEffect != null ? { byEffect: options.byEffect } : {}), ...(options.anySeat != null ? { anySeat: options.anySeat } : {}) });
+  return pseudo ?? attachmentHostIds(state, seat, code, ctx, { ...(options.byEffect != null ? { byEffect: options.byEffect } : {}), ...(options.anySeat != null ? { anySeat: options.anySeat } : {}), ...(options.cardId != null ? { cardId: options.cardId } : {}) });
 }
 
 // Moves an attachment where a pseudo host puts it: the staging area, unattached, or a seat's play area (that seat controls it).
@@ -211,8 +211,8 @@ export function attachSourceTo(state: ScenarioState, instruction: Extract<Instru
   if (!source || !target || target.id === source.id || target.id === source.host || !inPlay(source.zone) || !inPlay(target.zone)) return state;
   // A Trap waiting in a staging area takes only an enemy that enters that area once stages are separate (mec109.multiple-staging-areas).
   if (source.zone === "staging" && areaHeadOf(state, source.id) !== areaHeadOf(state, target.id)) return state;
-  if (!playerCardEffectCanChoose(printedOf(ctx.cards, target.code), state, target.id) || attachBlocked(state, ctx, target.id, source.code)) return state;
   const seat = source.controller ?? focus.seat;
+  if (!playerCardEffectCanChoose(printedOf(ctx.cards, target.code), state, target.id, null, source.id) || attachBlocked(state, ctx, target.id, source.code, seat)) return state;
   const old = source.host ? state.cards[source.host] : undefined;
   let moved = old ? updateCard(state, old.id, { attachments: old.attachments.filter((other) => other !== source.id) }) : state;
   moved = updateCard(moved, source.id, { host: null });

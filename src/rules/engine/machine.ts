@@ -46,6 +46,7 @@ import { effectsOf } from "../windows/listen.ts";
 import { engagesAgain, optionallyEngaged } from "../families/quest/engage.ts";
 import { noteOptionalEngage } from "../families/pelargir/optional-engage.ts";
 import { syncThreatSaves } from "../families/quest/threat.ts";
+import { doomedWaiting } from "../families/player-objectives/shield.ts";
 import { attachedHearsHostDamage, eventWaits } from "../families/defense/listen.ts";
 import { announceShadowsDealt } from "../families/defense/shadow.ts";
 import { attackedEarly, earlyAttacks } from "../families/defense/order.ts";
@@ -89,7 +90,7 @@ export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineSt
       }
     }
     // An event waits behind the damage it follows while that damage is still being answered (rr.cancel).
-    if (current.pendingEvents?.length && !current.lost && !current.stageCleared && !current.failure && canAnnounce(current) && !eventWaits(current)) {
+    if (current.pendingEvents?.length && !current.lost && !current.stageCleared && !current.failure && canAnnounce(current) && !eventWaits(current) && !doomedWaiting(current)) {
       const announced = drainEvents(current, ctx, steps);
       if (announced !== current) {
         current = announced;

@@ -3,6 +3,7 @@
 import { Pressable, View } from "react-native";
 
 import type { Feat } from "../../campaign/feats/catalogue";
+import { withSound } from "../../ui/sound/sound";
 import { rowSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
@@ -18,7 +19,7 @@ export function FeatRow({ feat, onPress }: { feat: Feat; onPress: () => void }) 
   const t = useTableTokens();
   const palette = usePalette();
   return (
-    <Pressable testID={`feat-earned-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={cellLabel(feat)} accessibilityHint="Opens the feat" onPress={onPress}>
+    <Pressable testID={`feat-earned-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={cellLabel(feat)} accessibilityHint="Opens the feat" onPress={withSound(onPress, "ui.pick")}>
       {({ pressed }) => (
         <View className="flex-row items-start rounded-item" style={{ minHeight: 80 * s, padding: 12 * s, gap: 12 * s, ...rowSurface(pressed, t) }}>
           <FeatPicture id={feat.id} tier={feat.tier} size={64} />

@@ -233,12 +233,6 @@ export function listedBoxes(source: Source = "Official"): readonly Box[] {
   return BOXES.filter((box) => onSource(box.campaignId, source));
 }
 
-/** The name of the one box a publisher's sets are the player cards of ("Oaths of the Rohirrim"), or null when the publisher has none or several (the Collection then names no box). */
-export function boxNameOf(publisher: string): string | null {
-  const boxes = BOXES.filter((box) => publisherOfCampaign(box.campaignId) === publisher);
-  return boxes.length === 1 ? boxes[0]!.name : null;
-}
-
 /** Whether the build holds a fan-made campaign (Campaign Mode, `kind: "campaign"`): the Campaigns tab shows its Source control only then. */
 export function hasFanMadeCampaign(): boolean {
   return campaignIds().some((id) => publisherOfCampaign(id) !== null && campaignOf(id)?.kind !== "cycle");

@@ -322,20 +322,6 @@ function sphereChoices(rows: readonly FilterRow[]): { code: string; name: string
   return [...known, ...rest];
 }
 
-/** The pool's card types in the game's order: the type chips over the list (the sheet leaves the type to them). */
-export function typeChoices(rows: readonly { typeCode: string; typeName: string }[]): { code: string; name: string }[] {
-  const order = ["hero", "ally", "attachment", "event", "contract", "player-side-quest"];
-  const byCode = new Map<string, string>();
-  for (const row of rows) {
-    if (!byCode.has(row.typeCode)) byCode.set(row.typeCode, row.typeName);
-  }
-  const known = order.filter((code) => byCode.has(code)).map((code) => ({ code, name: byCode.get(code) ?? code }));
-  const rest = [...byCode.entries()]
-    .filter(([code]) => !order.includes(code))
-    .map(([code, name]) => ({ code, name }));
-  return [...known, ...rest];
-}
-
 function traitChoices(rows: readonly FilterRow[]): string[] {
   const tokens = new Set<string>();
   for (const row of rows) {

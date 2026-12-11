@@ -10,8 +10,9 @@ import { sameTitle, type TitleBan } from "./saga.ts";
 // scenarios in the saga expansions").
 
 // `loot`: the loot deck the seat's contract takes from its side deck (The Burglar's Turn, src/catalog/loot.ts). Absent for none.
+// `traits`: the two traits the seat's contract names (The Last Alliance, src/catalog/deck-rules.ts). Absent for none.
 // `heroLimit`: the most starting heroes the deck's rules allow (src/catalog/deck-rules.ts, `heroLimit`: four under Bond of Friendship). Absent for three.
-export type LoadoutSeat = { heroes: readonly string[]; deck: readonly string[]; loot?: readonly string[]; heroLimit?: number };
+export type LoadoutSeat = { heroes: readonly string[]; deck: readonly string[]; loot?: readonly string[]; traits?: readonly [string, string]; heroLimit?: number };
 
 // A hero a campaign refuses in a scenario, with the rule that says so. Campaign Mode only: a standalone game is not bound by it.
 export type HeroBan = { code: string; name: string; rule: string };

@@ -138,6 +138,12 @@ export async function openApp(options: AppOptions): Promise<App> {
     await page.goto(new URL(route, options.base).toString());
     await page.waitForSelector(opts.wait ? selectorOf(opts.wait) : "[data-testid]", { timeout: TIMEOUT });
     await page.waitForTimeout(opts.settle ?? DEFAULT_SETTLE);
+    // The web app's first-launch question about pictures covers every screen until it is answered: take its "Download as I play" choice so a script reaches the screen it opened.
+    const asked = page.locator('[aria-label="Choose Download as I play"]');
+    if (await asked.count()) {
+      await asked.click({ timeout: TAP_TIMEOUT });
+      await page.waitForTimeout(opts.settle ?? DEFAULT_SETTLE);
+    }
     return page;
   };
 

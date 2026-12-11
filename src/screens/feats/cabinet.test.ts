@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FEATS, TIERS } from "../../campaign/feats/catalogue";
-import { COLUMNS, familyPage, familyTiles, fillersOf, inLines, isTier, latestIds, LATEST_SIZE, pageItems, pageRows, resultCount, resultGroups, resultItems, STACK_SIZE } from "./cabinet";
+import { COLUMNS, familyPage, rightPane, familyTiles, fillersOf, inLines, isTier, latestIds, LATEST_SIZE, pageItems, pageRows, resultCount, resultGroups, resultItems, STACK_SIZE } from "./cabinet";
 import { meterAccess } from "./words";
 
 const ofTier = (tier: string) => FEATS.filter((feat) => feat.tier === tier).map((feat) => feat.id);
@@ -148,5 +148,12 @@ describe("the search results", () => {
       if (index > 0 && item.type === "head") expect(items[index - 1]?.type).toBe("line");
     }
     expect(new Set(items.map((item) => item.id)).size).toBe(items.length);
+  });
+
+  it("fills the right pane of an expanded window with the lists on Achievements, the results under a query, else the family", () => {
+    expect(rightPane(true, false)).toBe("lists");
+    expect(rightPane(true, true)).toBe("lists");
+    expect(rightPane(false, true)).toBe("results");
+    expect(rightPane(false, false)).toBe("family");
   });
 });

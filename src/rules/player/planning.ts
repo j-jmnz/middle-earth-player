@@ -5,6 +5,7 @@ import { gameReads } from "../core/game-reads.ts";
 import type { Effect } from "../../catalog/boundary.ts";
 
 import { enforceRestricted, hostTakesControl, playCost } from "./attach.ts";
+import { grantedFromDiscard, payDiscardGrant } from "../families/fellsummer/discard.ts";
 import { discardGrantHosts, discardGranted, spendDiscardGrant } from "../families/angmar/discard-play.ts";
 import { discardsLocked } from "../families/angmar/lock.ts";
 import { announceEventAction } from "../families/deck/pressure.ts";
@@ -22,6 +23,7 @@ import { exhaustSlack, extraCostReason } from "../families/costs/play.ts";
 import { alternativeActions, eventLimitReason, noteEventLimits, payingSlack } from "../families/deck/play.ts";
 import { gainedDoomed } from "../families/deck/gains-doomed.ts";
 import { doomedRaise } from "../families/deck/rules.ts";
+import { deferDoomed } from "../families/player-objectives/shield.ts";
 import { chosenX, maxX } from "../families/misc/cost.ts";
 import { playBlocked } from "../families/sidequests/contract.ts";
 import { enterStaging, inPlayLimitReason } from "../families/sidequests/play.ts";
@@ -52,6 +54,7 @@ export function playCard(
   }
   let instance = next.cards[intent.cardId];
   if (!instance) return next;
+  const playedFrom = instance.zone;
   const printed = printedOf(ctx.cards, instance.code);
   const seat = state.activeSeat;
   // The top card of the deck, played as if it were in the hand: the permission is used up, and the card leaves the deck.
@@ -65,6 +68,8 @@ export function playCard(
   const fromDiscard = instance.zone === "discard";
   // The card's own permission (`PlayFromDiscard`) is the one used while it is allowed and not spent this round; otherwise a grant is (Stalwart).
   const ownPermission = fromDiscard && ownDiscardPermission(state, instance.id, ctx);
+  // A grant in the victory display (Fulfil Your Oath) plays an ally from the discard pile for a threat raise (families/fellsummer/discard.ts).
+  if (fromDiscard && !ownPermission && !intent.hostId && grantedFromDiscard(state, seat, ctx).includes(intent.cardId)) next = payDiscardGrant(next, seat, intent.cardId, ctx, steps);
   if (instance.zone === "discard") {
     // The permission an attachment came from the discard pile on is used up with it.
     if (!ownPermission && intent.hostId) next = spendDiscardGrant(next, intent.hostId);
@@ -72,14 +77,17 @@ export function playCard(
     instance = next.cards[intent.cardId] ?? instance;
   }
   // The discount it used is spent, and the card joins this round's plays.
-  next = spendDiscount(next, intent.cardId, seat, ctx);
+  next = spendDiscount(next, intent.cardId, seat, ctx, playedFrom);
   next = withPlayed(next, intent.cardId, instance.code, seat);
   if (ownPermission && gameReads(next, ctx, '"PlayFromDiscard","oncePerRound":true')) next = markFromDiscard(next, intent.cardId);
   // Doomed X: each player raises their threat by X when the card is played (rr.doomed-x), less a reduction the seat holds for
   // its next Doomed event (families/deck/rules.ts).
   const doomed = doomedRaise(next, seat, printed, gainedDoomed(next, intent.cardId, seat, ctx));
   next = doomed.state;
-  if (doomed.amount > 0) {
+  // Tower of Orthanc asks before the raise: the raise then waits for the settle sweep (families/player-objectives/shield.ts).
+  const deferred = deferDoomed(next, seat, intent.cardId, intent.hostId, doomed.amount, ctx);
+  if (deferred) next = deferred;
+  else if (doomed.amount > 0) {
     for (const index of livingSeats(next)) next = raiseThreat(next, index, doomed.amount, steps, ruleCause("rr.doomed-x"));
   }
   if (printed.type === "event") {
@@ -204,13 +212,18 @@ function ownDiscardPermission(state: ScenarioState, cardId: string, ctx: ReduceC
   return card != null && discardPlay(ctx, card.code).allowed && !discardSpent(state, cardId, ctx);
 }
 
+// The cards of the seat's discard pile that a card in play lets it play from there (Stalwart, the fellsummer grants), each once.
+function discardGrants(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
+  return [...new Set([...discardGranted(state, seat, ctx), ...grantedFromDiscard(state, seat, ctx)])];
+}
+
 // The cards of the seat's discard pile its text lets it play from there.
 export function discardPlayable(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
   // The Power of Angmar: a card's own text cannot take it out of the discard pile (families/angmar/lock.ts).
   if (discardsLocked(state)) return [];
   const own = (state.seats[seat]?.discard ?? []).filter((id) => ownDiscardPermission(state, id, ctx));
   // An attachment Stalwart lets its hero's controller play from the discard pile (families/angmar/discard-play.ts).
-  const granted = discardGranted(state, seat, ctx).filter((id) => !own.includes(id));
+  const granted = discardGrants(state, seat, ctx).filter((id) => !own.includes(id));
   return granted.length > 0 ? [...own, ...granted] : own;
 }
 
@@ -219,7 +232,7 @@ export function playWindowReason(state: ScenarioState, cardId: string, ctx: Redu
   if (state.window?.kind !== "pass" && state.window?.kind !== "frameAction") return "That intent is not legal in this window";
   const instance = state.cards[cardId];
   const fromDeck = instance?.zone === "deck" && playableFromDeck(state, cardId, state.activeSeat, ctx);
-  const fromDiscard = instance?.zone === "discard" && !discardsLocked(state) && (ownDiscardPermission(state, instance.id, ctx) || discardGranted(state, state.activeSeat, ctx).includes(instance.id));
+  const fromDiscard = instance?.zone === "discard" && !discardsLocked(state) && (ownDiscardPermission(state, instance.id, ctx) || discardGrants(state, state.activeSeat, ctx).includes(instance.id));
   // The faceup top card of the deck whose once-per-phase play is spent (142002:A:1) says so, not that it is out of the hand.
   const spentTop = instance?.zone === "deck" && !fromDeck && state.seats[state.activeSeat]?.deck[0] === cardId && deckTopFaceUp(state, state.activeSeat, ctx);
   if (spentTop && instance.controller === state.activeSeat) return "The top card of the deck was already played from this phase";
@@ -271,10 +284,10 @@ export function playReason(
     if (!intent.hostId) return "Choose a host";
     const host = state.cards[intent.hostId];
     if (!playHosts(state, instance, ctx).includes(intent.hostId)) {
-      if (host && !playerCardEffectCanChoose(printedOf(ctx.cards, host.code), state, host.id, printed)) {
+      if (host && !playerCardEffectCanChoose(printedOf(ctx.cards, host.code), state, host.id, printed, intent.cardId)) {
         return "Immune to player card effects";
       }
-      if (host && attachBlocked(state, ctx, host.id, instance.code)) return "That card cannot have that attachment";
+      if (host && attachBlocked(state, ctx, host.id, instance.code, state.activeSeat)) return "That card cannot have that attachment";
       return "That host is illegal";
     }
   }
@@ -286,8 +299,8 @@ export function playReason(
 
 // The hosts the engine accepts for this attachment card: the staging area or a seat's play area for a card that goes there (families/attachments/play.ts),
 // else the cards it may attach to. One played from the discard pile by Stalwart goes onto that hero only (the permission is the hero's).
-function playHosts(state: ScenarioState, instance: { code: string; zone: string }, ctx: ReduceContext): readonly string[] {
-  const targets = playPlaces(state, state.activeSeat, instance.code, ctx);
+function playHosts(state: ScenarioState, instance: { id: string; code: string; zone: string }, ctx: ReduceContext): readonly string[] {
+  const targets = playPlaces(state, state.activeSeat, instance.code, ctx, { cardId: instance.id });
   const grantOnly = instance.zone === "discard" && !discardPlay(ctx, instance.code).allowed;
   if (!grantOnly) return targets;
   const granted = discardGrantHosts(state, state.activeSeat);

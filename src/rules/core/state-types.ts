@@ -12,8 +12,10 @@ import type { CavesState } from "../families/eorl/caves/types.ts";
 import type { PileZone } from "./piles.ts";
 import type { Discount } from "./discount-types.ts";
 import type { ModeName, Phase } from "./mode-types.ts";
+import type { Window } from "./window-types.ts";
 
 export type { Discount, ModeName, Phase };
+export type { Window };
 export type {
   DelayedEffect,
   EffectData,
@@ -120,6 +122,8 @@ export type CardInstance = {
   // A card put into play for a time ("At the end of the round, or if those heroes leave play, remove them from the game", 11212:A:2): when it leaves play it is removed from the game
   // (keywords.ts defeatedDestination). The end of the round is a delayed effect of the PutIntoPlay that set this.
   temporary?: true;
+  // A hero chosen at the start of the game, marked only in a game whose records read it ("your starting heroes", 501053:A:1; families/sidequests/starting.ts).
+  startingHero?: true;
   // On an attachment: the id of the hero card from the collection attached to it, whose game text and resource icon its host has.
   lends?: string;
   // A double-sided card whose two sides are two catalog cards (the Grotto and Underwater locations, dcce.grotto-deck): the code of the side it does not show. `code` is the side it shows, so every read of the card (traits, Threat, records) sees the side faceup; a flip swaps the two (families/uncharted/grotto.ts).
@@ -208,29 +212,6 @@ export type Seat = {
   // Encounter cards attached to the top of this seat's deck, oldest first (Iron Shackles, 01105:A:1; families/dungeon.ts). Absent when none.
   deckAttached?: readonly string[];
 };
-
-export type Window =
-  | { kind: "mulligan" }
-  | { kind: "pass" }
-  | { kind: "travel" }
-  | { kind: "optionalEngage" }
-  | { kind: "chooseEnemy"; reason: "engagement" | "attack"; seat: number; options: readonly string[] }
-  | { kind: "defense"; enemyId: string; seat: number }
-  // `seat`: separate stages total archery per stage, and only that stage's seat assigns it (mec109.multiple-staging-areas).
-  | { kind: "archery"; total: number; seat?: number }
-  // `targets`: a card opened the window (OfferAttacks): the seat may attack only these enemies, each once, as extra attacks.
-  | { kind: "playerAttack"; targets?: readonly string[] }
-  | { kind: "hideCommit"; seat: number }
-  | { kind: "fortitudeCommit"; seat: number }
-  | { kind: "escapeCommit"; seat: number }
-  | { kind: "frameAction" }
-  | { kind: "choose"; seat: number; options: readonly string[] }
-  | { kind: "cancelOffer"; seat: number }
-  | { kind: "response"; seat: number }
-  // A card shown to a player (the top of the encounter deck). The player closes it with a pass.
-  | { kind: "look"; seat: number; cardIds: readonly string[]; side?: "A" }
-  // The scenario is won: a player answers the choice that Resolution instruction `step` opens.
-  | { kind: "resolution"; step: number; seat: number };
 
 export type UndoLog = {
   phase: Phase;
@@ -419,6 +400,8 @@ export type ScenarioState = {
   // loot deck each seat has built, top card first (families/sidequests/loot.ts).
   lootPlan?: readonly (readonly string[])[];
   lootDecks?: readonly (readonly string[])[];
+  // Each seat's The Last Alliance pair, null for none (StartSeat.traits; families/alliance/).
+  traitPairs?: readonly (readonly [string, string] | null)[];
   // The cards a player removed from the campaign pool during the game ("remove it from the campaign pool"), with the seat that
   // held the copy; the campaign log drops that entry when the scenario is won (campaign/log.ts).
   removedFromPool?: readonly { code: string; seat: number | null }[];

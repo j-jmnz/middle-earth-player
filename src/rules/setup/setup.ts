@@ -11,6 +11,8 @@ import { questStageStart } from "../families/quest/setup.ts";
 import { pushCardEffects } from "../interpret/effect-frames.ts";
 import { timeOnReveal } from "../families/angmar/time.ts";
 import { placeContracts } from "../families/sidequests/contract.ts";
+import { markStartingHeroes } from "../families/sidequests/starting.ts";
+import { dealObjectives } from "../families/player-objectives/place.ts";
 import { setAsideEncounterCards } from "../families/sidequests/encounter.ts";
 import { pushPlayerSetup } from "../families/sidequests/setup.ts";
 import { drawOpeningHand, runInstruction, type ReduceContext } from "../interpret/interpret.ts";
@@ -62,6 +64,8 @@ export type StartSeat = {
   setAside?: readonly string[];
   // The 14 Item or Artifact attachments a Burglar's Turn player chose from their collection: their loot deck (families/sidequests/loot.ts).
   loot?: readonly string[];
+  // The two traits a Last Alliance player named (families/alliance/): the pair the deck holds (src/catalog/deck-rules.ts).
+  traits?: readonly [string, string];
 };
 
 // The zones a scenario deals: every pile but the Evil Creatures discard pile, which starts empty.
@@ -182,6 +186,10 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
     state = setAsideEncounterCards(state, index, ctx);
     // A contract in the deck begins the game in its player's play area (families/sidequests/contract.ts).
     state = placeContracts(state, index, ctx);
+    // "Your starting heroes" are marked while a record reads them (families/sidequests/starting.ts), before the threat costs they change are added up.
+    state = markStartingHeroes(state, index, ctx);
+    // A player objective is set aside until the end of Setup (families/player-objectives/place.ts).
+    state = dealObjectives(state, index, ctx);
     // Threat costs lowered by a card in play ("Each hero you control with a printed Lore resource icon gets -1 threat cost").
     threat -= threatCostCut(state, index, ctx);
     // A campaign's reduction of the starting threat (Fend Off Despair, 10173:A:2) never takes a seat below 0.
@@ -189,6 +197,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
     state = shuffleZone(state, index);
   }
   if (input.seats.some((seat) => (seat.loot?.length ?? 0) > 0)) state = { ...state, lootPlan: input.seats.slice(0, input.seatCount).map((seat) => seat.loot ?? []) };
+  if (input.seats.some((seat) => seat.traits != null)) state = { ...state, traitPairs: input.seats.slice(0, input.seatCount).map((seat) => seat.traits ?? null) };
   // The sea family's routes for the cards that do not go to the encounter discard pile (families/sea/routes.ts): only in a game with ships.
   state = stampRoutes(state, ctx.cards, corsairTrait(ctx.effects, input.definition.modeCard?.code));
   // The starting threat level, for a card that reduces threat back to it (04053:A:2).

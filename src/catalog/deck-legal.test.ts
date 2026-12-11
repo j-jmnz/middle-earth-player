@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { deckLegal } from "./deck-legal.ts";
 
-const PLAYER_TYPES = ["hero", "ally", "attachment", "event", "contract", "player-side-quest"] as const;
+const PLAYER_TYPES = ["hero", "ally", "attachment", "event", "contract", "player-side-quest", "player-objective"] as const;
 const NON_PLAYER_TYPES = [
   "campaign",
   "encounter",

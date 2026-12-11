@@ -20,16 +20,16 @@ export function openDataDatabase(dataDir = DATA_DIR): DatabaseSync {
     create table cards (code text primary key, name text, type text, typeName text, sphere text, traits text, isUnique integer,
       cost text, deckLimit integer, threat integer, willpower integer, attack integer, defense integer, health integer,
       questPoints integer, victory integer, engagementCost integer, quantity integer, easyQuantity integer, encounterSet text,
-      stage text, keywords text, timings text, text text, shadowText text, back text, hasErrata integer, errata text,
+      stage text, keywords text, timings text, text text, shadowText text, back text, hasErrata integer, hasFlavor integer, errata text,
       imagesrc text, deckLegal integer, printings text);
     create table scenario_cards (scenario text, code text, pile text, normal integer, easy integer);
     create table rules (id text primary key, doc text, page integer, title text, text text, terms text);
     create table rulings (id text, date text, code text, text text, reading text);
   `);
   const json = (value: unknown) => (value == null ? null : JSON.stringify(value));
-  const insertCard = db.prepare(`insert into cards values (${Array.from({ length: 31 }, () => "?").join(",")})`);
+  const insertCard = db.prepare(`insert into cards values (${Array.from({ length: 32 }, () => "?").join(",")})`);
   for (const c of loadCards(dataDir)) {
-    insertCard.run(c.code, c.name, c.type, c.typeName, c.sphere, json(c.traits), +c.isUnique, c.cost, c.deckLimit, c.threat, c.willpower, c.attack, c.defense, c.health, c.questPoints, c.victory, c.engagementCost, c.quantity, c.easyQuantity, c.encounterSet, c.stage, json(c.keywords), json(c.timings), c.text, c.shadowText, json(c.back), +c.hasErrata, c.errata, c.imagesrc, +c.deckLegal, json(c.printings));
+    insertCard.run(c.code, c.name, c.type, c.typeName, c.sphere, json(c.traits), +c.isUnique, c.cost, c.deckLimit, c.threat, c.willpower, c.attack, c.defense, c.health, c.questPoints, c.victory, c.engagementCost, c.quantity, c.easyQuantity, c.encounterSet, c.stage, json(c.keywords), json(c.timings), c.text, c.shadowText, json(c.back), +c.hasErrata, +c.hasFlavor, c.errata, c.imagesrc, +c.deckLegal, json(c.printings));
   }
   const insertPlacement = db.prepare("insert into scenario_cards values (?,?,?,?,?)");
   for (const scenario of loadScenarios(undefined, dataDir)) for (const card of scenario.cards) insertPlacement.run(scenario.id, card.code, card.pile, card.normal, card.easy);

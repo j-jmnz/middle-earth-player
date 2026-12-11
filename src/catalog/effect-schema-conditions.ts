@@ -99,6 +99,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("phase"), is: phaseNameSchema }),
   // The game is in this round ("during the first round of the game", 141078:A:2). The Setup is before round 1.
   z.strictObject({ kind: z.literal("round"), is: z.number().int().positive() }),
+  // The game is in this round or a later one ("You cannot trigger this effect during the first 3 rounds": min 4, 501053:A:3).
+  z.strictObject({ kind: z.literal("roundAtLeast"), min: z.number().int().positive() }),
   // The named phase has just ended: the engine has moved on and its boundary (Forced effects at the end of the phase) has not yet been crossed ("The players can only advance at the end of the quest phase", 40004:B:3).
   z.strictObject({ kind: z.literal("phaseEnded"), is: phaseNameSchema }),
   // The encounter deck or discard pile holds a card with this code or trait.
@@ -134,6 +136,7 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The attack in progress has no defender (declared or considered). `is: false`: it has one (an attack is in progress and defended): "Defending player must discard 1 ally card ... (2 allies instead if this attack is undefended)", 00012:A:3.
   z.strictObject({ kind: z.literal("undefended"), is: z.boolean().optional() }),
   // `type`: only a card of this printed type counts ("discard cards from the top of the encounter deck until an enemy is discarded" is offered while an enemy is left in the deck, 146061:A:1). `victory`: the victory display is read too (146036:A:2).
+  // A kind with a `trait` that a Last Alliance mark widens is listed in TRAIT_CONDITIONS (src/rules/families/alliance/widen.ts).
   z.strictObject({ kind: z.literal("searchable"), trait: z.string().min(1).optional(), code: z.string().min(1).optional(), type: z.enum(["enemy", "location", "treachery", "objective", "encounter-side-quest"]).optional(), deckOnly: z.literal(true).optional(), victory: z.literal(true).optional() }),
   // Some card matches this pick (for the actor now): a choice that could be made.
   z.strictObject({ kind: z.literal("canPick"), pick: pickSchema }),
@@ -395,6 +398,12 @@ const atomSchema = z.discriminatedUnion("kind", [
   // `offered`: the source riddle card is being revealed from the encounter deck while no card ignores riddles, so the first player may answer its riddle instead of resolving it. `shadow`: the source enemy was dealt a shadow card that has a riddle. `answering`: a riddle is being answered
   // in the running effect (Bilbo's Magic Ring's discard action is offered then).
   z.strictObject({ kind: z.literal("riddle"), is: z.enum(["complete", "offered", "shadow", "answering"]) }),
+  // The acting player opted in to the source player objective (alep.faq-player-objectives). Read by the player-objectives family (families/player-objectives/opt-in.ts).
+  z.strictObject({ kind: z.literal("optedIn") }),
+  // There are at least `min` living players and each is in secrecy: its threat is at most its secrecy level, 20 raised by what the player holds (`secrecyRaise`): "if there are at least 3 players in the game and each player is in secrecy" (307021:B:2). Read by the player-objectives family (families/player-objectives/secrecy.ts).
+  z.strictObject({ kind: z.literal("eachInSecrecy"), min: z.number().int().positive() }),
+  // The actor controls more characters with the first (or the second) of the two traits their The Last Alliance names than characters with the other ("While you control more A characters than B characters", 300085:B:1; families/alliance/).
+  z.strictObject({ kind: z.literal("allianceMore"), over: z.enum(["first", "second"]) }),
   // The encounter deck holds no card ("if there are no cards left in the encounter deck", 131024:B:1). Read by the sack family (src/rules/families/sack/).
   z.strictObject({ kind: z.literal("encounterDeckEmpty") }),
   // Bilbo Baggins has the card with code `key` attached and his pool holds the Baggins resources the travel costs: `amount`, or `reduced` while the card with code `purse` is attached too ("Players cannot travel to Troll Cave unless Bilbo Baggins has the Troll Key attached and the first player spends 5 Baggins resources", 131037:A:2). Read by the sack family.

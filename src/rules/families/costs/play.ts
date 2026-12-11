@@ -30,6 +30,7 @@ import { livingSeats } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import { gameReads } from "../../core/game-reads.ts";
 import { allyPools, cannotPay, cardRules, distinctRule, noteSpentToPlay, payerOk } from "./pay.ts";
+import { deferDoomed } from "../player-objectives/shield.ts";
 
 type PlayIntent = Extract<PlayerIntent, { type: "PlayCard" }>;
 type PlayFromHand = Extract<Instruction, { verb: "PlayFromHand" }>;
@@ -118,7 +119,10 @@ export function afterPlay(before: ScenarioState, state: ScenarioState, intent: P
   if (last?.id === intent.cardId && intent.hostId != null && gameReads(next, ctx, '"ReduceFirstOnOtherHost"')) next = { ...next, played: [...(next.played ?? []).slice(0, -1), { ...last, host: intent.hostId }] };
   const discount = discountFor(before, intent.cardId, seat, ctx);
   // "That card gains Doomed 1": each player raises their threat as it is played (rr.doomed-x, rr.keywords: it stacks).
-  if (discount?.doomed) for (const index of livingSeats(next)) next = raiseThreat(next, index, discount.doomed, steps, ruleCause("rr.doomed-x"));
+  // Tower of Orthanc asks first, so the raise then waits (families/player-objectives/shield.ts).
+  const asked = discount?.doomed ? deferDoomed(next, seat, intent.cardId, intent.hostId, discount.doomed, ctx) : null;
+  if (asked) next = asked;
+  else if (discount?.doomed) for (const index of livingSeats(next)) next = raiseThreat(next, index, discount.doomed, steps, ruleCause("rr.doomed-x"));
   // "Those allies cannot quest this round."
   if (discount?.cannotQuest && printed.type !== "event") next = addModifier(next, intent.cardId, discount.sourceId || intent.cardId, "cannotQuest", 1, "endOfRound");
   if (playsOntoHost(printed) && intent.hostId) next = queueEvent(next, { trigger: "attached", seat, subject: intent.cardId, other: intent.hostId, byPlay: true });

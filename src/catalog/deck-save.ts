@@ -1,16 +1,7 @@
-import type { DeckRule } from "./deck-rules.ts";
-import { heroLimit } from "./deck-rules.ts";
+import { contractLimit, contrastingRules, heroLimit, traitPairOf, traitTokens, type DeckRule, type DeckSaveCard, type SourcedDeckRule } from "./deck-rules.ts";
 
-export type DeckSaveCard = {
-  name: string;
-  typeCode: string;
-  sphereCode: string | null;
-  deckLimit: number | null;
-  deckLegal: boolean;
-  traits: string | null;
-  /** Present on some catalog rows. The save check does not read it. */
-  campaignId?: string | null;
-};
+export { traitTokens, type DeckSaveCard };
+
 
 export type DeckSaveEntry = {
   code: string;
@@ -32,16 +23,6 @@ export type DeckRestriction =
   | { cardCode: string; kind: "trait"; trait: string }
   | { cardCode: string; kind: "sphere"; sphere: string }
   | { cardCode: string; kind: "campaignId" };
-
-export function traitTokens(traits: string | null): string[] {
-  if (!traits) return [];
-  const tokens: string[] = [];
-  for (const part of traits.split(".")) {
-    const token = part.trim();
-    if (token.length > 0) tokens.push(token);
-  }
-  return tokens;
-}
 
 export function formatDeckRefusal(refusal: Pick<DeckSaveRefusal, "cardName" | "rule">): string {
   if (refusal.cardName && refusal.cardName.length > 0) return `${refusal.cardName}: ${refusal.rule}`;
@@ -80,11 +61,21 @@ function combinedCounts(cards: readonly DeckSaveEntry[]): DeckSaveEntry[] {
   return combined;
 }
 
+/** A contract and a player objective are put into play from outside the deck (alep.faq-player-objectives): no deck card, no count toward the minimum. */
+export function outsideDeckType(typeCode: string | null | undefined): boolean {
+  return typeCode === "contract" || typeCode === "player-objective";
+}
+
+/** A card type the side deck never holds: a hero has its own place, and so has what is put into play from outside the deck. */
+export function sideRefusedType(typeCode: string | null | undefined): boolean {
+  return typeCode === "hero" || outsideDeckType(typeCode);
+}
+
 // The Rules Reference's deckbuilding rules (rr.deckbuilding): 1 to 3 heroes, at least 50 player cards, and at most 3
 // copies of a title, whichever printings they are. A card's sphere does not have to match a hero to be in a deck: it
 // needs a matching hero to be played (rr.resource-match), which the table checks.
 //
-// A contract in the deck is no deck card: it does not count toward the minimum, and the deckbuilding rules on its side A (`rules`,
+// A contract or a player objective in the deck is no deck card: it does not count toward the minimum, and the deckbuilding rules on its side A (`rules`,
 // deck-rules.ts) change the deck: no allies, one copy by title, one starting hero, exactly 50 cards with 10 of each sphere, at least
 // 100 cards. `minimum` is the least number of cards where no contract sets a size: 50, less for a casual deck or a printed list
 // (docs/brief.md, Deckbuilding).
@@ -93,14 +84,37 @@ export function deckSaveRefusal(
   cardEntries: readonly DeckSaveEntry[],
   facts: ReadonlyMap<string, DeckSaveCard>,
   restrictions: readonly DeckRestriction[] = [],
-  rules: readonly DeckRule[] = [],
+  rules: readonly SourcedDeckRule[] = [],
   minimum: number = DECK_MINIMUM,
 ): DeckSaveRefusal | null {
   const isContract = (code: string) => facts.get(code)?.typeCode === "contract";
   const contracts = cardEntries.filter((card) => isContract(card.code));
-  const cards = cardEntries.filter((card) => !isContract(card.code));
+  // A player objective is put into play from outside the deck as a contract is (alep.faq-player-objectives), so it counts toward no minimum either.
+  const cards = cardEntries.filter((card) => !outsideDeckType(facts.get(card.code)?.typeCode));
   const contractCount = contracts.reduce((sum, card) => sum + card.count, 0);
-  if (contractCount > 1) return { cardCode: contracts[1]?.code ?? null, cardName: facts.get(contracts[1]?.code ?? "")?.name ?? null, rule: "At most one contract." };
+  // One contract, or up to the most a contract in the deck allows (Beyond the Original Bargain: 3), each a different card (503069:A:1).
+  const contractMax = contractLimit(rules);
+  if (contractCount > contractMax) {
+    // The contract that goes over the limit: the one whose copies reach past it (a 2-copy entry names itself).
+    let running = 0;
+    let over: (typeof contracts)[number] | undefined;
+    for (const card of contracts) {
+      running += card.count;
+      if (running > contractMax) {
+        over = card;
+        break;
+      }
+    }
+    return { cardCode: over?.code ?? null, cardName: facts.get(over?.code ?? "")?.name ?? null, rule: contractMax === 1 ? "At most one contract." : `At most ${contractMax} contracts.` };
+  }
+  const contractTitles = new Set<string>();
+  for (const card of contracts) {
+    const name = facts.get(card.code)?.name ?? card.code;
+    if (card.count > 1 || contractTitles.has(name)) return named(card.code, name, "Each contract must be different.");
+    contractTitles.add(name);
+  }
+  const contrast = contractCount > 1 ? contrastingRules(rules) : null;
+  if (contrast) return { cardCode: contracts[1]?.code ?? null, cardName: facts.get(contracts[1]?.code ?? "")?.name ?? null, rule: `${contrast} Those contracts cannot be combined.` };
   const codes = [...heroCodes, ...cardEntries.map((card) => card.code)];
   for (const code of codes) {
     const fact = facts.get(code);
@@ -172,6 +186,24 @@ export function deckSaveRefusal(
     if (rule.kind === "copies") {
       for (const [name, title] of byTitle) if (title.count > rule.max) return named(title.code, name, `At most ${rule.max} ${rule.max === 1 ? "copy" : "copies"} by title.`);
     }
+    if (rule.kind === "notInDeck") {
+      const name = rule.cardCode == null ? null : (facts.get(rule.cardCode)?.name ?? null);
+      return { cardCode: rule.cardCode ?? null, cardName: name, rule: name == null ? "A card in the deck cannot be included in a deck." : "Cannot be included in a deck." };
+    }
+    if (rule.kind === "traitCards") {
+      let held = 0;
+      for (const card of combined) if (traitTokens(facts.get(card.code)?.traits ?? null).includes(rule.trait)) held += card.count;
+      if (held < rule.min) return { cardCode: null, cardName: null, rule: `A card in the deck needs at least ${rule.min} ${rule.trait} cards in the deck (it has ${held}).` };
+    }
+    if (rule.kind === "twoTraits" && !traitPairOf(rule, heroCodes, combined, facts)) {
+      return { cardCode: null, cardName: null, rule: `Two traits must split the starting heroes and the allies: each has exactly one, with at least ${rule.heroes} hero and ${rule.allies} allies of each.` };
+    }
+    if (rule.kind === "halves") {
+      const counts = rule.types.map((type) => combined.reduce((sum, card) => sum + (facts.get(card.code)?.typeCode === type ? card.count : 0), 0));
+      const other = combined.find((card) => !rule.types.includes(facts.get(card.code)?.typeCode as (typeof rule.types)[number]));
+      if (other) return named(other.code, facts.get(other.code)?.name ?? other.code, `The contract allows only ${rule.types[0]} and ${rule.types[1]} cards.`);
+      if (counts[0] !== counts[1]) return { cardCode: null, cardName: null, rule: `Exactly half ${rule.types[0]} and half ${rule.types[1]} cards (it has ${counts[0]} and ${counts[1]}).` };
+    }
     if (rule.kind === "noCards") {
       const found = combined.find((card) => facts.get(card.code)?.typeCode === rule.type);
       if (found) return named(found.code, facts.get(found.code)?.name ?? found.code, `The contract forbids ${rule.type} cards.`);
@@ -180,9 +212,12 @@ export function deckSaveRefusal(
 
   let total = 0;
   for (const card of combined) total += card.count;
-  const sizeRule = rules.find((rule): rule is Extract<DeckRule, { kind: "size" }> => rule.kind === "size");
-  if (sizeRule?.exactly != null && total !== sizeRule.exactly) return { cardCode: null, cardName: null, rule: total < sizeRule.exactly ? `At least ${sizeRule.exactly} cards.` : `Exactly ${sizeRule.exactly} cards.` };
-  const least = sizeRule?.min ?? minimum;
+  // Each contract's size rule holds: an exact size, and the highest least size (contrasting ones are refused above).
+  const sizeRules = rules.filter((rule): rule is Extract<DeckRule, { kind: "size" }> => rule.kind === "size");
+  const exactly = sizeRules.find((rule) => rule.exactly != null)?.exactly;
+  if (exactly != null && total !== exactly) return { cardCode: null, cardName: null, rule: total < exactly ? `At least ${exactly} cards.` : `Exactly ${exactly} cards.` };
+  const mins = sizeRules.flatMap((rule) => (rule.min != null ? [rule.min] : []));
+  const least = mins.length > 0 ? Math.max(...mins) : minimum;
   if (total < least) return { cardCode: null, cardName: null, rule: `At least ${least} cards.` };
   const perSphere = rules.find((rule): rule is Extract<DeckRule, { kind: "perSphere" }> => rule.kind === "perSphere");
   if (perSphere) {

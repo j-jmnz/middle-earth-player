@@ -7,7 +7,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { addDiscount, stackingDiscount } from "../costs/discounts.ts";
 import type { Focus } from "../index.ts";
 
-/** GrantNextSecrecy: a Secrecy discount for the next card the actor plays this phase. */
+/** GrantNextSecrecy: a Secrecy discount for the next card the actor plays this phase, or this round with `until` ("the next card you play this round gains secrecy 1", 307021:B:2). */
 export function grantNextSecrecy(state: ScenarioState, instruction: Extract<Instruction, { verb: "GrantNextSecrecy" }>, focus: Focus): ScenarioState {
-  return addDiscount(state, stackingDiscount(focus.seat, focus.sourceId, { amount: instruction.amount, until: "endOfPhase", secrecy: true }));
+  return addDiscount(state, stackingDiscount(focus.seat, focus.sourceId, { amount: instruction.amount, until: instruction.until ?? "endOfPhase", secrecy: true }));
 }

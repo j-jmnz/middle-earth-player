@@ -1,31 +1,34 @@
-// The words of the Discord control (discord-words.ts): each outcome's line, the first-post question's three facts, and the wait of a rate limit.
+// The words of the Discord control (discord-words.ts): each outcome's line, the first-post question's words, and the wait of a rate limit.
 import { describe, expect, it } from "vitest";
 
-import { FEAT, FEAT_NO_GAME, PRINTED } from "../../../campaign/feats/share/samples.ts";
-import { holdsWords, nameWords, postedSaid, removeSaid, waitWords, whereWords } from "./discord-words";
+import { FEAT } from "../../../campaign/feats/share/samples.ts";
+import { CONFIRM_LINE, CONFIRM_POST, CONFIRM_TITLE, nameWords, postedSaid, previewWords, removeSaid, waitWords } from "./discord-words";
+import { cardWords } from "./share-words";
 
 describe("the first post's question", () => {
-  it("says where it goes: #feats on the project's server, to everyone who reads it, with no ping", () => {
-    expect(whereWords()).toBe("#feats on the Middle-Earth Player Discord server. Everyone who can read that channel sees it. It pings no one.");
+  it("asks about the channel, and names who sees the post", () => {
+    expect(CONFIRM_TITLE).toBe("Post to #feats?");
+    expect(CONFIRM_POST).toBe("Post to #feats");
+    expect(CONFIRM_LINE).toBe("Everyone on the Middle-Earth Player server can see it. You can remove it later.");
   });
 
   it("names the linked Discord name when the session is Discord's, and the member's own name otherwise", () => {
-    expect(nameWords("Frodo")).toBe("Frodo, or your nickname on the server if you set one.");
-    expect(nameWords(null)).toBe("Your nickname on the server, or your Discord display name.");
+    expect(nameWords("Frodo")).toBe("Frodo");
+    expect(nameWords(null)).toBe("Your server nickname");
   });
 
-  it("lists what the post holds, by what is shared and the switch", () => {
-    expect(holdsWords(FEAT, true)).toBe("The feat, its condition and the day it was earned, the scenario, the heroes and the game, as a picture and fields.");
-    expect(holdsWords(FEAT, false)).toBe("The feat, its condition and the day it was earned, as a picture and fields.");
-    expect(holdsWords(FEAT_NO_GAME, true)).toBe("The feat, its condition and the day it was earned, as a picture and fields.");
-    expect(holdsWords(PRINTED, true)).toBe("The achievement, its printed line, its list and the day it was done, as a picture and fields.");
+  it("reads the preview as one sentence: the name, the channel and the card, or what the box says while it draws or after it failed", () => {
+    const card = cardWords(FEAT, "light", "post");
+    expect(previewWords("Frodo", card, "ready")).toBe("Preview: Frodo in #feats, the light post card of The Three Hunters");
+    expect(previewWords("Frodo", card, "drawing")).toBe("Preview: Frodo in #feats. Drawing the card.");
+    expect(previewWords("Frodo", card, "error")).toBe("Preview: Frodo in #feats. The card could not be drawn here. The post still goes.");
   });
 });
 
 describe("what a post says", () => {
   it("says where it was posted, and when it replaced an earlier post", () => {
-    expect(postedSaid({ kind: "posted", replaced: false })).toBe("Posted in #feats.");
-    expect(postedSaid({ kind: "posted", replaced: true })).toBe("Posted in #feats. It replaces your earlier post.");
+    expect(postedSaid({ kind: "posted", replaced: false, url: null })).toBe("Posted in #feats.");
+    expect(postedSaid({ kind: "posted", replaced: true, url: null })).toBe("Posted in #feats. It replaces your earlier post.");
   });
 
   it("words every reason", () => {
@@ -49,5 +52,15 @@ describe("what a post says", () => {
     expect(removeSaid({ kind: "removed" })).toBe("Post removed.");
     expect(removeSaid({ kind: "refused", why: "unavailable" })).toBe("The post could not be removed. It is still there. Try again.");
     expect(removeSaid({ kind: "refused", why: "offline" })).toMatch(/still there/);
+  });
+});
+
+describe("failureWords", () => {
+  it("is the failed draw's own message on one line, cut when long, and empty for a value with no words", async () => {
+    const { failureWords } = await import("./share-words.ts");
+    expect(failureWords(new Error("Value is undefined,\n  expected an Object"))).toBe("Value is undefined, expected an Object");
+    expect(failureWords("no surface")).toBe("no surface");
+    expect(failureWords(undefined)).toBe("");
+    expect(failureWords(new Error("x".repeat(400)))).toHaveLength(160);
   });
 });

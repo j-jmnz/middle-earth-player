@@ -50,7 +50,7 @@ describe("a post", () => {
   it("puts one post in #feats for a linked member, by ids, and the feat is live", async () => {
     const io = await signedIn("discord");
     const outcome = await postToDiscord(io, postRequest({ ...HUNTERS }, true, "light"));
-    expect(outcome).toEqual({ kind: "posted", replaced: false });
+    expect(outcome).toEqual({ kind: "posted", replaced: false, url: null });
     expect(server.kit.bot.posts).toHaveLength(1);
     expect(server.kit.bot.posts[0]?.request).toEqual({ kind: "feat", id: "the-three-hunters", earnedOn, look: "light", game });
     expect([...(livePosts.getState().ids ?? [])]).toEqual(["the-three-hunters"]);
@@ -65,7 +65,7 @@ describe("a post", () => {
   it("replaces the earlier post of the same feat", async () => {
     const io = await signedIn("discord");
     await postToDiscord(io, postRequest(HUNTERS, true, "dark"));
-    expect(await postToDiscord(io, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "posted", replaced: true });
+    expect(await postToDiscord(io, postRequest(HUNTERS, true, "dark"))).toEqual({ kind: "posted", replaced: true, url: null });
     expect(livePosts.getState().ids?.size).toBe(1);
   });
 
@@ -185,5 +185,15 @@ describe("the live posts held for the session", () => {
     livePosts.setState({ ids: new Set(["the-three-hunters"]) });
     await signedIn("discord");
     expect(livePosts.getState().ids).toBeNull();
+  });
+});
+
+describe("the address of a post in the answer", () => {
+  it("is kept when it is a post on Discord and dropped when it is any other address", async () => {
+    const { parsePostAnswer } = await import("./answers");
+    const url = "https://discord.com/channels/1234567890123/2234567890123/3234567890123";
+    expect(parsePostAnswer({ result: "posted", post: { id: "x", postedAt: 1, url } }, null)).toEqual({ kind: "posted", replaced: false, url });
+    expect(parsePostAnswer({ result: "replaced", post: { id: "x", postedAt: 1, url: "https://evil.test/channels/1/2/3" } }, null)).toEqual({ kind: "posted", replaced: true, url: null });
+    expect(parsePostAnswer({ result: "posted", post: { id: "x", postedAt: 1 } }, null)).toEqual({ kind: "posted", replaced: false, url: null });
   });
 });

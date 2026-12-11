@@ -63,7 +63,8 @@ describe("paintOps", () => {
     });
     expect(asked).toEqual(["g:light-post", "b:feat:k"]);
     expect(calls.map((c) => c.fn)).toEqual(["drawImageRectOptions", "drawOval", "drawImageRectOptions", "drawLine", "drawGlyphs"]);
-    // The ground fills the op's rectangle.
+    // The ground is drawn with no paint argument, and fills the op's rectangle.
+    expect(calls[0]?.args).toHaveLength(5);
     expect(calls[0]?.args[2]).toEqual({ x: 0, y: 0, w: 1080, h: 1350 });
     // The shadow is the op's box as an ellipse, moved by the offset.
     expect(calls[1]?.args[0]).toEqual({ x: 100 + 10, y: 100 + 20, w: 200, h: 200 });
@@ -81,7 +82,8 @@ describe("paintOps", () => {
       { op: "badge", source: "feat", badge: "b", x: 20, y: 0, size: 10, dimmed: true },
     ];
     paintOps(canvas, ops, { font: () => font, ground: () => null, badge: () => image });
-    expect(calls[0]?.args[5]).toBeUndefined();
+    // No sixth argument at all: the phone's Skia throws on an `undefined` paint.
+    expect(calls[0]?.args).toHaveLength(5);
     expect((calls[1]?.args[5] as { state: { alpha: number } }).state.alpha).toBe(DIMMED_ALPHA);
   });
 

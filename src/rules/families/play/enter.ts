@@ -23,6 +23,7 @@ import { inPlay, livingSeats, updateCard } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import { putAttachmentIntoPlay } from "../attachments/play.ts";
 import { playBlocked } from "../sidequests/contract.ts";
+import { putSideQuestIntoPlay } from "../sidequests/play.ts";
 import { noteHandPlay } from "../wilderland/rounds.ts";
 import type { Focus } from "../index.ts";
 import { lastPickedSeat, markPicked, namedCard, queueFront, scheduleFor } from "./refs.ts";
@@ -103,6 +104,8 @@ export function putIntoPlay(state: ScenarioState, instruction: PutIntoPlay, focu
     const placed = putAttachmentIntoPlay(state, instruction, id, focus, ctx, steps);
     return card.zone === "hand" && placed.cards[id] != null && inPlay(placed.cards[id]?.zone ?? "removed") ? noteHandPlay(placed, ctx, card.controller ?? card.owner ?? focus.seat, id) : placed;
   }
+  // A player side quest enters the staging area (families/sidequests/play.ts).
+  if (id && card && printedOf(ctx.cards, card.code).type === "player-side-quest") return putSideQuestIntoPlay(state, id, card.controller ?? card.owner ?? focus.seat, ctx);
   if (!id || !card || !canEnter(state, id, ctx, instruction.ignoreUnique === true)) return state;
   let seat: number | null = focus.seat;
   if (instruction.who === "owner") seat = card.owner ?? card.controller ?? focus.seat;

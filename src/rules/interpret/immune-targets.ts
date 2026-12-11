@@ -26,7 +26,7 @@ const PERIPHERAL = new Set(["DealShadowTo", "DiscardShadowOf", "LookAtShadow"]);
 export function immuneTo(state: ScenarioState, id: string, sourceId: string | null, ctx: ReduceContext): boolean {
   const card = state.cards[id];
   if (!card || !sourceId || id === sourceId || !inPlay(card.zone)) return false;
-  if (isPlayerCardEffect(state, ctx.cards, sourceId) && !playerCardEffectCanChoose(printedOf(ctx.cards, card.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) return true;
+  if (isPlayerCardEffect(state, ctx.cards, sourceId) && !playerCardEffectCanChoose(printedOf(ctx.cards, card.code), state, id, sourcePrinted(state, ctx.cards, sourceId), sourceId)) return true;
   return immuneToSource(state, id, sourceId, ctx);
 }
 

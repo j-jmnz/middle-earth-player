@@ -5,6 +5,7 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 
 import type { Feat, Tier } from "../../campaign/feats/catalogue";
 import { ITEM_RADIUS } from "../../ui/radius";
+import { withSound } from "../../ui/sound/sound";
 import { featSeatSurface, tileSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useTheme } from "../../ui/theme";
@@ -22,16 +23,17 @@ const TRACK_ALPHA = 0.2;
 
 /**
  * A family's completion meter: a thin track and a fill of the share earned, the same colour for every family. It is a progress bar to a screen reader; `accessible` false hides it where the words beside it say the
- * same (a tile).
+ * same (a tile, a family row). `height` is 6 pt unless given (a family row's is 4); `tone` is moon unless given (a family row's is the accent).
  */
-export function FamilyMeter({ earned, total, testID, accessible = true }: { earned: number; total: number; testID: string; accessible?: boolean }) {
+export function FamilyMeter({ earned, total, testID, accessible = true, height, tone }: { earned: number; total: number; testID: string; accessible?: boolean; height?: number; tone?: "moon" | "accent" }) {
   const palette = usePalette();
   const s = useUiScale();
   const share = total <= 0 ? 0 : Math.max(0, Math.min(1, earned / total));
+  const tall = (height ?? 6) * s;
   const reading = accessible ? { accessible: true as const, ...meterAccess(earned, total) } : { accessible: false as const, importantForAccessibility: "no-hide-descendants" as const, accessibilityElementsHidden: true, "aria-hidden": true };
   return (
-    <View testID={testID} {...reading} className="overflow-hidden rounded-control" style={{ height: 6 * s, backgroundColor: withAlphaHex(palette.bone, TRACK_ALPHA) }}>
-      <View className="rounded-control" style={{ height: 6 * s, width: `${Math.round(share * 100)}%`, backgroundColor: palette.moon }} />
+    <View testID={testID} {...reading} className="overflow-hidden rounded-control" style={{ height: tall, backgroundColor: withAlphaHex(palette.bone, TRACK_ALPHA) }}>
+      <View className="rounded-control" style={{ height: tall, width: `${Math.round(share * 100)}%`, backgroundColor: tone === "accent" ? palette.accent : palette.moon }} />
     </View>
   );
 }
@@ -126,7 +128,7 @@ export function LatestStrip({ feats, onOpen }: { feats: readonly { feat: Feat; a
       </View>
       <View className="flex-row" style={{ paddingTop: 4 * s }}>
         {feats.map(({ feat, at }) => (
-          <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at)} accessibilityHint="Opens the feat" onPress={() => onOpen(feat)} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
+          <Pressable key={feat.id} testID={`feats-latest-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, at)} accessibilityHint="Opens the feat" onPress={withSound(() => onOpen(feat), "ui.pick")} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 2 * s }}>
             <FeatPicture id={feat.id} tier={feat.tier} size={52} bare={light && readsBare(feat.tier, "ground")} />
             <Text numberOfLines={capLines(2, fontScale)} className="mt-1 text-center font-display text-bone" style={{ fontSize: 12 * s, lineHeight: 16 * s, minHeight: 32 * s }}>
               {feat.name}

@@ -12,8 +12,12 @@ export type PaintKit = {
   badge: (source: "feat" | "printed", key: string) => SkImage | null;
 };
 
+// A picture with no paint is drawn with five arguments: the phone's Skia reads a sixth argument as a paint unless it is null, so an `undefined` there throws, which CanvasKit on the web does not.
 function drawPicture(canvas: SkCanvas, image: SkImage, x: number, y: number, width: number, height: number, paint?: SkPaint): void {
-  canvas.drawImageRectOptions(image, Skia.XYWHRect(0, 0, image.width(), image.height()), Skia.XYWHRect(x, y, width, height), FilterMode.Linear, MipmapMode.None, paint);
+  const from = Skia.XYWHRect(0, 0, image.width(), image.height());
+  const to = Skia.XYWHRect(x, y, width, height);
+  if (paint) canvas.drawImageRectOptions(image, from, to, FilterMode.Linear, MipmapMode.None, paint);
+  else canvas.drawImageRectOptions(image, from, to, FilterMode.Linear, MipmapMode.None);
 }
 
 // A paint is made for one op and released at its end, so a card leaves none behind.

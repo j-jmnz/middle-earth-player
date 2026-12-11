@@ -1,6 +1,6 @@
 // What a mechanic family adds to the rules: the runner of its verbs (docs/architecture.md, Mechanic families). Each
 // src/rules/families/<family>/index.ts exports one `manifest`; src/rules/families/index.ts lists them in play order.
-import type { Amount, Condition, Instruction, PickSpec } from "../../catalog/boundary.ts";
+import type { Amount, Condition, Effect, Instruction, PickSpec } from "../../catalog/boundary.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { PrintedCard } from "../core/printed.ts";
 import type { ScenarioState } from "../core/state.ts";
@@ -108,6 +108,9 @@ export type IdleCardsHook = (state: ScenarioState, instruction: Instruction, sou
 /** Whether a family keeps the encounter discard pile from being shuffled back into an empty encounter deck now (resetEncounterDeck in verbs.ts): true holds the reset. Asked after the core's own checks; with no family answering true the reset runs as the rules read. */
 export type DeckResetHook = { readonly hold?: (state: ScenarioState, ctx: ReduceContext) => boolean };
 
+/** Why a family bars this seat from using an Action or Response (a player objective only the players that opted in use), or null: asked where a use is offered and where it is refused. */
+export type TriggerBarHook = (state: ScenarioState, effect: Effect, sourceId: string, seat: number, ctx: ReduceContext) => string | null;
+
 export type RulesFamily = {
   /** The folder name, which is also the catalog file name in src/catalog/families. */
   readonly name: string;
@@ -135,4 +138,5 @@ export type RulesFamily = {
   readonly questResult?: QuestResultHook;
   readonly idle?: IdleHook;
   readonly idleCards?: IdleCardsHook;
+  readonly triggerBar?: TriggerBarHook;
 };

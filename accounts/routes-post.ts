@@ -3,7 +3,7 @@
 // (share-ids.generated.ts), the limits and the bot's answer on the membership, then asks the bot's Worker (the `BOT` service binding) to draw the card and post it. No text and no picture of the player's is in the
 // path, so a changed app cannot make the bot post other words. The server cannot prove a feat was earned: it was earned on the device.
 //
-// Every answer to a post or a remove is `{ result, ... }`: `posted`, `replaced` or `removed` with the live post, or `refused` with a `reason` the app reads and a `message` for a person.
+// Every answer to a post or a remove is `{ result, ... }`: `posted`, `replaced` or `removed` with the live post (a post that went also has its address on Discord, `post.url`), or `refused` with a `reason` the app reads and a `message` for a person.
 import { sessionIfAny, type Call } from "./auth.ts";
 import type { BotMessage, BotShare } from "./env.ts";
 import { json, readObject } from "./http.ts";
@@ -105,6 +105,15 @@ export function readShare(body: Record<string, unknown> | null, now: number): Bo
   return { kind, id, earnedOn, look: look ?? "dark", game };
 }
 
+/** A Discord id is a snowflake: digits only. */
+const SNOWFLAKE = /^\d{5,25}$/;
+
+/** The address of a post on Discord, which the app offers as a link after a post, or undefined when the bot named no server (a bot from before it did) or an id is not one. */
+export function postUrl(guildId: unknown, channelId: string, messageId: string): string | undefined {
+  if (typeof guildId !== "string" || ![guildId, channelId, messageId].every((id) => SNOWFLAKE.test(id))) return undefined;
+  return `https://discord.com/channels/${guildId}/${channelId}/${messageId}`;
+}
+
 /** The Discord id of the account's linked Discord sign-in, or null. */
 async function discordIdOf(call: Call, accountId: string): Promise<string | null> {
   const row = await call.env.DB.prepare("SELECT provider_id FROM identities WHERE account_id = ? AND provider = 'discord'").bind(accountId).first<{ provider_id: string }>();
@@ -133,7 +142,8 @@ export async function postToDiscord(call: Call): Promise<Response> {
   }
   if (!outcome.ok) return refused(outcome.reason, outcome.reason === "unavailable" ? undefined : { message: outcome.message });
   const post = { id: share.id, channelId: outcome.channelId, messageId: outcome.messageId, postedAt: now };
-  if (await putPost(env.DB, session.accountId, post, existing)) return json({ result: outcome.replaced ? "replaced" : "posted", post: { id: post.id, postedAt: post.postedAt } });
+  const url = postUrl(outcome.guildId, post.channelId, post.messageId);
+  if (await putPost(env.DB, session.accountId, post, existing)) return json({ result: outcome.replaced ? "replaced" : "posted", post: { id: post.id, postedAt: post.postedAt, ...(url ? { url } : {}) } });
   // The row is not what this request read: the account was deleted while the card was drawn, or another request of the account posted or removed the same item. The message this request made (or edited) has no
   // row that holds it, so the bot is asked to remove it, and the player is answered with what is live.
   await env.BOT.remove({ channelId: post.channelId, messageId: post.messageId }).catch(() => undefined);

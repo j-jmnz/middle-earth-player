@@ -7,6 +7,7 @@ import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, S
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
 import { deckMinimum, useCasualDecks } from "../deck/minimum";
 import { cardCopies, deckCardCount, deckCountLine, deckLootRule } from "../deck/status";
+import { sideRefusedType } from "../../catalog/deck-save";
 import { lootCodes } from "../../catalog/loot";
 import { useDatabases } from "../data/databases";
 import { enqueueImageDownloads } from "../images/queue";
@@ -17,14 +18,14 @@ import { cardsWord } from "../groups/card-group";
 import { addingView, browseView } from "./view";
 import { PoolCardCell, PoolCardRow, type PoolRowCard } from "./cards";
 import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns, recyclePool } from "./grid";
-import { applyTypeRequest, emptyPoolFilter, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, poolCountLine, typeRequestWords, type PoolFilter } from "./filter";
+import { applyTypeRequest, emptyPoolFilter, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, poolCountLine, typeChoices, typeRequestWords, type PoolFilter } from "./filter";
 import { useSourcedPool, usePoolSources } from "./source";
 import { unownedCodes } from "../../catalog/collection";
 import { NO_SET_ON_LINE } from "../data/fan-made";
 import { collectionPacks } from "../collection/sets";
 import { useNotOwned } from "../collection/store";
 import { openFanMadeCollection } from "../collection/open";
-import { PoolFilterSheet, typeChoices } from "./filter-sheet";
+import { PoolFilterSheet } from "./filter-sheet";
 import { SphereToggles, TypeChips } from "./filter-rows";
 import { PoolSortSheet, SortButton } from "./sort-sheet";
 import { FilterButton } from "./sheet-parts";
@@ -206,8 +207,8 @@ export function CardPoolBody({
       const count = draftCopyCount(draft, item.code, item.typeCode);
       const full = draftAddRefused(draft, item, lookup, target);
       const side = target === "side";
-      // A hero or a contract has no stepper while adding to the side deck: it never goes there.
-      const offSide = side && (item.typeCode === "hero" || item.typeCode === "contract");
+      // A hero, a contract or a player objective has no stepper while adding to the side deck: it never goes there.
+      const offSide = side && sideRefusedType(item.typeCode);
       const stepper = adding && !offSide;
       // While sorted by a stat, each card shows its number for it.
       const stat = sortedStat(item, sort);

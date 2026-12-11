@@ -84,8 +84,13 @@ export const resultCount = (groups: readonly ResultGroup[]): number => groups.re
 /** Whether a route param names a family. */
 export const isTier = (value: string | null): value is Tier => value != null && (TIERS as readonly string[]).includes(value);
 
-/** Cells in a line of the grid, on a family's page and in the search results. */
+/** Cells in a line of the grid on a phone, on a family's page and in the search results; a wider column holds more (`gridFit`, grid-fit.ts). */
 export const COLUMNS = 3;
+
+/** What the right pane of an expanded window holds: the printed lists on the Achievements part, the results while a query is in the field, else the selected family. */
+export type RightPane = "lists" | "results" | "family";
+
+export const rightPane = (lists: boolean, searching: boolean): RightPane => (lists ? "lists" : searching ? "results" : "family");
 
 export type RowItem = { type: "row"; id: string; cell: FamilyCell };
 
@@ -93,13 +98,14 @@ export type GridItem =
   | { type: "head"; id: string; tier: Tier }
   | { type: "line"; id: string; cells: readonly FamilyCell[] };
 
-const lines = (prefix: string, cells: readonly FamilyCell[]): GridItem[] => inLines(cells, COLUMNS).map((line) => ({ type: "line", id: `${prefix}-${line[0]?.feat.id}`, cells: line }));
+const lines = (prefix: string, cells: readonly FamilyCell[], columns: number): GridItem[] => inLines(cells, columns).map((line) => ({ type: "line", id: `${prefix}-${columns}-${line[0]?.feat.id}`, cells: line }));
 
-/** A family page's cells as lines of three. */
-export const pageItems = (cells: readonly FamilyCell[]): GridItem[] => lines("page", cells);
+/** A family page's cells as lines of `columns` (three on a phone). */
+export const pageItems = (cells: readonly FamilyCell[], columns: number = COLUMNS): GridItem[] => lines("page", cells, columns);
 
-/** The search results as a family heading over lines of three, for each family that has a match. */
-export const resultItems = (groups: readonly ResultGroup[]): GridItem[] => groups.flatMap((group) => [{ type: "head" as const, id: `head-${group.tier}`, tier: group.tier }, ...lines(group.tier, group.cells)]);
+/** The search results as a family heading over lines of `columns`, for each family that has a match. */
+export const resultItems = (groups: readonly ResultGroup[], columns: number = COLUMNS): GridItem[] =>
+  groups.flatMap((group) => [{ type: "head" as const, id: `head-${group.tier}`, tier: group.tier }, ...lines(group.tier, group.cells, columns)]);
 
 /** A family page's cells as one row each, in the same order, for the list view. */
 export const pageRows = (cells: readonly FamilyCell[]): RowItem[] => cells.map((cell) => ({ type: "row", id: `row-${cell.feat.id}`, cell }));

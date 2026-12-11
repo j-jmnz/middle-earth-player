@@ -193,6 +193,17 @@ export function featSeatSurface(pale: boolean, t: TableTokens = dark): Surface {
   return { backgroundColor: pale ? t.paperPressed : (isLight(t) ? dark.dusk : t.dusk) };
 }
 
+/** The glow of an earned feat's seat at this strength at the ring. */
+export const FEAT_GLOW_ALPHA = 0.25;
+
+/**
+ * The soft accent glow round an earned feat's seat (docs/design-system-feats.md, Earned and not earned), for a square box centred on the seat and larger than it: a radial fill from `FEAT_GLOW_ALPHA` at the
+ * ring (`edge`, the seat's share of the box in per cent) to nothing at the box's edge. A fill, not a shadow, so a FlashList row can hold it (docs/design-system.md, Performance).
+ */
+export function featGlowSurface(edge: number, t: TableTokens = dark): Surface {
+  return { backgroundColor: "transparent", backgroundImage: `radial-gradient(50% 50% at 50% 50%, ${withAlphaHex(t.accent, FEAT_GLOW_ALPHA)} ${edge}%, ${withAlphaHex(t.accent, 0)} 100%)` };
+}
+
 /** Night rising over a picture from `from` (a fraction of the height) to solid at `to`, so words can sit on it. */
 export function nightFade(from: number, to: number, base?: string, t: TableTokens = dark): Surface {
   const edge = base ?? t.night;

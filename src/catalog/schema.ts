@@ -69,6 +69,7 @@ export const cards = sqliteTable("cards", {
   upgraded: text("upgraded", { mode: "json" }).$type<UpgradedStats>(),
   text: text("text"),
   hasErrata: integer("has_errata", { mode: "boolean" }).notNull(),
+  hasFlavor: integer("has_flavor", { mode: "boolean" }).notNull().default(false),
   errata: text("errata"),
   // The picture to download: a RingsDB path, or the full Hall of Beorn or DragnCards scan URL where RingsDB has none.
   imagesrc: text("imagesrc"),

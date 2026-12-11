@@ -111,6 +111,16 @@ describe("deck lines", () => {
     expect(deckCountLine({ heroes: ["h1"], cards }, faces)).toBe("1 hero · 49 of 50 cards");
   });
 
+  // Keep It Secret (307021) is a player objective: it is put into play from outside the deck (alep.faq-player-objectives), so it is no deck card either.
+  it("does not count a player objective toward the deck's fifty", () => {
+    const faces = new Map(facts);
+    faces.set("307021", { ...fact("Keep It Secret", "player-objective", 1), sphereCode: "neutral" });
+    const cards = [...allies.slice(0, 16), { code: "a16", count: 1 }, { code: "307021", count: 1 }];
+    expect(deckCardCount(cards, faces)).toBe(49);
+    expect(deckShortLine({ cards }, faces)).toBe("49 of 50 cards");
+    expect(deckReadiness({ name: "x", heroes: ["h1"], cards }, faces).ready).toBe(false);
+  });
+
   it("shows the count on a cover or row unless the words already say how many cards the deck needs", () => {
     expect(shortToShow("48 of 50 cards", { ready: false, text: "Needs 2 more cards" })).toBeNull();
     expect(shortToShow("49 of 50 cards", { ready: false, text: "Needs 1 more card" })).toBeNull();
@@ -147,6 +157,15 @@ describe("deckSections", () => {
       "Other cards · 1",
       "x1",
     ]);
+  });
+
+  it("heads a player objective as Player objectives after the contracts, not under Other cards", () => {
+    const rows = deckSections([
+      { code: "o1", count: 1, name: "Keep It Secret", typeCode: "player-objective" },
+      { code: "c1", count: 1, name: "Bond of Friendship", typeCode: "contract" },
+      { code: "s1", count: 1, name: "Quest", typeCode: "player-side-quest" },
+    ]);
+    expect(rows.filter((row) => row.kind === "type").map((row) => row.title)).toEqual(["Allies", "Attachments", "Events", "Contracts", "Player objectives", "Side quests"]);
   });
 
   it("always heads allies, attachments and events, with an empty row for a type the deck lacks", () => {
@@ -213,6 +232,16 @@ describe("deck curve and spheres", () => {
       ["lore", 4],
       ["tactics", 2],
     ]);
+  });
+
+  it("leaves a contract and a player objective out of the sphere split", () => {
+    const withTypes = new Map<string, { sphereCode: string | null; sphereName: string | null; typeCode: string }>([
+      ["e", { sphereCode: "neutral", sphereName: "Neutral", typeCode: "event" }],
+      ["o", { sphereCode: "neutral", sphereName: "Neutral", typeCode: "player-objective" }],
+      ["c", { sphereCode: "neutral", sphereName: "Neutral", typeCode: "contract" }],
+    ]);
+    const split = sphereSplit([{ code: "e", count: 2 }, { code: "o", count: 1 }, { code: "c", count: 1 }], withTypes);
+    expect(split.map((entry) => [entry.code, entry.count])).toEqual([["neutral", 2]]);
   });
 });
 

@@ -5,7 +5,6 @@ import { View } from "react-native";
 
 import { setOwnership, unownedCodes } from "../../catalog/collection";
 import { publisherName, setName, NOT_OFFICIAL_LINE } from "../data/fan-made";
-import { boxNameOf } from "../data/campaign-data";
 import { collectionSource } from "../data/source-view";
 import { BodyText, NavBar, Screen, ScreenTitle, Section, SourceControl, TextButton } from "../kit/chrome";
 import { FanMadePointer } from "../collection/fan-made-pointer";
@@ -49,7 +48,7 @@ export default function Collection() {
   const notOwned = useMemo(() => new Set(notOwnedList), [notOwnedList]);
   const ownedCards = pool.length - useMemo(() => unownedCodes(pool, collectionPacks(), notOwned), [pool, notOwned]).size;
   const officialRows = useMemo(() => collectionRows(collectionSets(), pool, new Map(packs.map((pack) => [pack.code, pack.name]))), [pool, packs]);
-  const fanRows = useMemo(() => fanMadeRows(fanMade.packs, fanMade.rows, { publisherName, setName, boxOf: boxNameOf, notOfficial: NOT_OFFICIAL_LINE }), [fanMade]);
+  const fanRows = useMemo(() => fanMadeRows(fanMade.packs, fanMade.rows, { publisherName, setName, notOfficial: NOT_OFFICIAL_LINE }), [fanMade]);
   const rows = fan ? fanRows : officialRows;
   const every = useMemo(() => rows.flatMap((row) => (row.kind === "set" ? row.entry.codes : [])), [rows]);
   // Fan-made packs count as "not owned" while off, so one row draws and switches as an official one does.

@@ -25,7 +25,7 @@ export function attackWords(instruction: Instruction): string | null {
       // Body Count (50728:A:2): the threat raise that waits for the attack to end and counts only a destroyed character.
       return bodyCount(instruction.instructions);
     case "QuestProgress":
-      return `place ${typeof instruction.amount === "number" ? instruction.amount : "X"} progress on the current quest`;
+      return instruction.main === true ? `place ${typeof instruction.amount === "number" ? instruction.amount : "X"} progress on the main quest; the active location takes it first` : `place ${typeof instruction.amount === "number" ? instruction.amount : "X"} progress on the current quest`;
     case "ExcessDamageTo":
       return "assign the attack's excess damage to that enemy";
     case "Commit":

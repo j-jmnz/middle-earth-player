@@ -142,7 +142,7 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     return { text: `${text}${typeof i.perHero === "string" ? ` for each ${i.perHero} hero` : ""}${i.from === "bottom" ? " from the bottom of the deck" : ""}`, read: ["who", "amount", "perHero", "from"] };
   },
   RaiseThreat: (i, ctx) => ({ text: `raise threat by ${i.amount === undefined ? "1" : amount(i.amount, ctx)} (${who(i.who ?? "actor")})${isObj(i.perCommitted) ? ` for each ${typeof i.perCommitted.exceptSphere === "string" ? `non-${i.perCommitted.exceptSphere} ` : ""}${str(i.perCommitted.type)} committed to the quest` : ""}`, read: ["amount", "who", "perCommitted"] }),
-  LowerThreat: (i, ctx) => ({ text: `lower threat by ${amount(i.amount, ctx)} (${who(i.who)})`, read: ["amount", "who"] }),
+  LowerThreat: (i, ctx) => ({ text: `lower threat by ${amount(i.amount, ctx)} (${who(i.who)})${i.full === true ? "; a reduction that falls short is not resolved in full, so the text after \"then\" is not attempted (rr.then)" : ""}`, read: ["amount", "who", "full"] }),
   ReturnToStaging: (i, ctx) => {
     const found = isObj(i.target) ? i.target : null;
     if (found?.kind === "engagedEnemies") return { text: `return ${found.pick === "choose" ? "one enemy" : "every enemy"}${typeof found.trait === "string" ? ` with the trait ${found.trait}` : ""}${typeof found.keyword === "string" ? ` with the ${found.keyword} keyword` : ""} engaged with ${found.who === "actor" ? "the acting player" : "a player"}${found.pick === "choose" ? " (that player picks which)" : ""} to the staging area`, read: ["target"] };
@@ -310,8 +310,8 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     read: ["amount", "who", "remember", "raiseStagingByCost", "raiseByCost"],
   }),
   SearchReveal: (i) => ({
-    text: `the ${i.who === "firstPlayer" ? "first player" : "acting player"} searches the encounter deck${i.deckOnly === true ? " (not its discard pile)" : " and discard pile"}${i.victory === true ? " and the victory display (a card found in either is not revealed from the encounter deck)" : ""} for ${typeof i.code === "string" ? `the card with code ${i.code}, a ` : ""}${typeof i.title === "string" ? `the card titled "${i.title}", a ` : ""}${typeof i.trait === "string" ? `a ${i.trait} ` : Array.isArray(i.traits) ? `a ${i.traits.map(str).join(" or ")} ` : "a "}${typeof i.type === "string" ? i.type : "card"}, reveals it and ${i.to === "engaged" ? "puts it into play engaged with them" : "adds it to the staging area"}${i.cost === true ? " (a Travel cost: payable only when a card is found)" : ""}`,
-    read: ["trait", "traits", "type", "who", "to", "cost", "code", "title", "deckOnly", "victory"],
+    text: `the ${i.who === "firstPlayer" ? "first player" : "acting player"} searches ${typeof i.top === "number" ? `the top ${i.top} cards of the encounter deck` : `the encounter deck${i.deckOnly === true ? " (not its discard pile)" : " and discard pile"}`}${i.victory === true ? " and the victory display (a card found in either is not revealed from the encounter deck)" : ""} for ${typeof i.code === "string" ? `the card with code ${i.code}, a ` : ""}${typeof i.title === "string" ? `the card titled "${i.title}", a ` : ""}${typeof i.trait === "string" ? `a ${i.trait} ` : Array.isArray(i.traits) ? `a ${i.traits.map(str).join(" or ")} ` : "a "}${typeof i.type === "string" ? i.type : "card"}, reveals it and ${i.to === "engaged" ? "puts it into play engaged with them" : "adds it to the staging area"}${i.cost === true ? " (a Travel cost: payable only when a card is found)" : ""}${i.full === true ? "; a search that finds no card is not resolved in full, so the text after \"then\" is not attempted (rr.then)" : ""}`,
+    read: ["trait", "traits", "type", "who", "to", "cost", "code", "title", "deckOnly", "victory", "top", "full"],
   }),
   EndQuestPhase: (i) => ({ text: i.own === true ? "end the acting player's own quest phase (no more cards are revealed for him, his characters stop being committed and his quest is not resolved; the other players finish theirs)" : "end the quest phase at once (no quest resolution)", read: ["own"] }),
   ImmediateAttack: (i, ctx) => ({
@@ -465,7 +465,9 @@ export function renderInstruction(value: unknown, ctx: Ctx, depth = 0, later = f
   if (!made) return [`${pad}- ${jsonOf(ctx, value.verb, value)}`];
   // A ModifyStat that keeps a stat condition does not gate the step: the modifier carries it and the stat reads it each time (modified-stat.ts).
   const kept = value.verb === "ModifyStat" && isObj(value.when) && value.when.kind === "holderEngaged";
-  const when = kept ? `while ${renderCondition(value.when, ctx)} (a lasting effect: it follows the game as it changes, faq.lasting-effects): ` : isObj(value.when) ? `${later ? "then, " : ""}if ${renderCondition(value.when, ctx)}${later ? " (checked when this step runs, after the steps above; not tied to whether they did anything)" : ""}: ` : "";
+  // A stat that goes to holders while "this card is attacking" is read for each holder: the one that attacks gets it.
+  const perHolder = value.verb === "ModifyStat" && isObj(value.holders) && isObj(value.when) && value.when.kind === "attacking" && value.when.card === undefined;
+  const when = perHolder ? `while ${renderCondition(value.when, ctx).replace("this card is attacking", "the holder is attacking")}: ` : kept ? `while ${renderCondition(value.when, ctx)} (a lasting effect: it follows the game as it changes, faq.lasting-effects): ` : isObj(value.when) ? `${later ? "then, " : ""}if ${renderCondition(value.when, ctx)}${later ? " (checked when this step runs, after the steps above; not tied to whether they did anything)" : ""}: ` : "";
   const text = done(ctx, `${when}${made.text}`, value, ["verb", "when", ...made.read]);
   const lines = [`${pad}- ${text}`];
   if (value.verb === "Choose") {

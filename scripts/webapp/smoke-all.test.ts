@@ -1,15 +1,16 @@
-// `--browser all` (smoke-all.ts): each engine's arguments, one block of output for each, both runs at once, and a failure of either fails the whole.
+// `--browser all` (smoke-all.ts): each engine's arguments, one block of output for each, both runs at once, a failed engine run once more, and a failure of either twice fails the whole.
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { childArguments, report, runAll, runEngine, type EngineRun } from "./smoke-all.ts";
 
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  vi.unstubAllEnvs();
 });
 
 const run = (browser: "chromium" | "webkit", code: number, output = `${browser} output\n`, ms = 60_000): EngineRun => ({ browser, code, output, ms });
@@ -50,6 +51,29 @@ describe("runAll", () => {
     expect(await runAll([], fake(0), () => undefined)).toBe(true);
     expect(events.slice(0, 2).sort()).toEqual(["start chromium", "start webkit"]);
     expect(await runAll([], fake(1), () => undefined)).toBe(false);
+  });
+
+  it("runs a failed engine once more and passes when its second run passes", async () => {
+    // runAll prints the GitHub Actions form on CI; this test reads the plain one.
+    vi.stubEnv("GITHUB_ACTIONS", "false");
+    const calls: string[] = [];
+    let printed = "";
+    const flaky = async (browser: "chromium" | "webkit") => {
+      calls.push(browser);
+      const code = browser === "chromium" && calls.filter((name) => name === "chromium").length === 1 ? 1 : 0;
+      return run(browser, code, `${browser} run ${calls.length}\n`);
+    };
+    expect(await runAll([], flaky, (text) => (printed = text))).toBe(true);
+    expect(calls.sort()).toEqual(["chromium", "chromium", "webkit"]);
+    expect(printed).toContain("===== webapp smoke on chromium: first run FAILED in 60 s =====");
+    expect(printed.split("\n").at(-1)).toContain("chromium passed on its second run (60 s)");
+    expect(printed.split("\n").at(-1)).toContain("180 s one after the other");
+  });
+
+  it("fails an engine that fails both runs, and names it on GitHub Actions", () => {
+    const text = report([{ ...run("chromium", 1, "second\n"), first: run("chromium", 1, "first\n") }, run("webkit", 0)], 130_000, true);
+    expect(text).toContain("::warning::webapp smoke on chromium: the first run FAILED in 60 s, so it ran again\n::group::webapp smoke on chromium: first run\nfirst\n::endgroup::");
+    expect(text).toContain("::error::webapp smoke on chromium: FAILED twice in 60 s\nsecond");
   });
 });
 

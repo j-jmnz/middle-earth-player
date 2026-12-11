@@ -68,6 +68,29 @@ function resolving(state: ScenarioState, cardId: string): boolean {
   return state.stack.some((frame) => frame.data.kind === "effect" && frame.cardId === cardId);
 }
 
+// The scope a Response's condition and effect read: who answers, and what the event says (the phase, the subject, the second card, the amount as X or as the damage dealt).
+function responseScope(state: ScenarioState, event: GameEvent, effect: Effect, answering: number, sourceId: string, ctx: ReduceContext) {
+  const subject = aboutCard(event);
+  const damaged = event.trigger === "damageDealt" || event.trigger === "damaged" || event.trigger === "damagedByAttack";
+  return {
+    actor: answering,
+    sourceId,
+    returned: 0,
+    eventSeat: event.seat,
+    ...(event.phase ? { phase: event.phase } : {}),
+    ...(subject ? { subject } : {}),
+    ...subjectLeftPlayOf(state, event, effect, ctx),
+    ...(event.explored ? { explored: true } : {}),
+    ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}),
+    ...(event.byPlayerCard ? { byPlayerCard: true } : {}),
+    ...(event.notTop ? { notTop: true } : {}),
+    ...(event.fromStaging ? { fromStaging: true } : {}),
+    ...(event.other ? { other: event.other } : {}),
+    ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
+    ...(damaged ? { dealt: event.amount ?? 0 } : {}),
+  };
+}
+
 // Responses are optional. After an event, each Response that applies is offered to the seat that
 // controls its card (the first player, for an encounter or quest card). A seat may use it or pass.
 // `only` narrows the records by `whenFirst`: "when" takes those that resolve before the event's Forced effects, "rest" the others; unset takes all.
@@ -103,7 +126,7 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, onl
       const answering = answeredSeat(state, effect, event, instance.id, seat);
       if (answering == null || !order.includes(answering) || (locked != null && answering !== locked)) continue;
       // `other`: the second card the event names ("After a Trap card you control is attached to an enemy": the new host).
-      const scope = { actor: answering, sourceId: instance.id, returned: 0, eventSeat: event.seat, ...(event.phase ? { phase: event.phase } : {}), ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...subjectLeftPlayOf(state, event, effect, ctx), ...(event.explored ? { explored: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.notTop ? { notTop: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.other ? { other: event.other } : {}), ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}), ...(event.trigger === "damageDealt" || event.trigger === "damaged" || event.trigger === "damagedByAttack" ? { dealt: event.amount ?? 0 } : {}) };
+      const scope = responseScope(state, event, effect, answering, instance.id, ctx);
       if (effect.condition && !holds(state, effect.condition, scope, ctx)) continue;
       // "Any player may trigger this response": each seat is offered it, the controller first.
       // While a Peril card's staging resolves the other players cannot trigger Responses, whoever "any player may" names (mec109.peril).

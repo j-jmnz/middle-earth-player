@@ -5,7 +5,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Segmented } from "../kit/chrome";
-import { hasSideB, sideBRow } from "./card-back";
+import { hasSideB, sideARow, sideBRow } from "./card-back";
 import { useCardPicture, type CardRow } from "./card-detail";
 
 export const CARD_SIDES = ["A", "B"] as const;
@@ -17,7 +17,7 @@ export function useCardSide(row: CardRow | undefined, first: CardSide) {
   const [side, setSide] = useState<CardSide>(first);
   const twoSided = row != null && hasSideB(row);
   const back = twoSided && side === "B";
-  const shown = row && back ? sideBRow(row) : row;
+  const shown = row && back ? sideBRow(row) : row ? sideARow(row) : row;
   const picture = useCardPicture(row ? (back ? `${row.code}.B` : row.code) : null, (back ? row?.backImagesrc : row?.imagesrc) ?? null);
   return { twoSided, side: back ? ("B" as const) : ("A" as const), setSide, shown, picture };
 }

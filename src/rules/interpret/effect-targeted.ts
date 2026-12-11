@@ -9,7 +9,7 @@ import { immuneTo } from "./immune-targets.ts";
 import { askTarget } from "../windows/choices.ts";
 import { hasTrait } from "./conditions.ts";
 import { greatestChallenge, outOfPlayChoices, searchable } from "./search.ts";
-import { applyTargetVerb, targetCandidates } from "./effect-verbs.ts";
+import { applyTargetVerb, markShort, targetCandidates } from "./effect-verbs.ts";
 import { startReveal } from "../windows/frames.ts";
 import { currentCause, UNATTRIBUTED } from "../core/cause.ts";
 import type { EngineStep } from "../core/intents.ts";
@@ -76,7 +76,7 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
     case "AttachSelf": {
       const code = sourceId ? state.cards[sourceId]?.code : undefined;
       const unlimited = (instruction.to.kind === "character" || instruction.to.kind === "hero") && instruction.to.unlimited === true;
-      const free = (id: string): boolean => (unlimited || !(state.cards[id]?.attachments ?? []).some((other) => state.cards[other]?.code === code)) && (code == null || !attachBlocked(state, ctx, id, code));
+      const free = (id: string): boolean => (unlimited || !(state.cards[id]?.attachments ?? []).some((other) => state.cards[other]?.code === code)) && (code == null || !attachBlocked(state, ctx, id, code, sourceId));
       // The character the event is about, or the defender: one host, nobody asked (families/wilderland/attach-event.ts).
       if (instruction.to.kind === "subject" || instruction.to.kind === "defender") return [eventCharacterHost(state, instruction.to.kind, sourceId ?? null, ctx)].filter((id): id is string => id != null);
       if (instruction.to.kind === "character") {
@@ -122,8 +122,14 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
       return sourceId ? notMounts(state, restrictedAttachments(state, sourceId, ctx), ctx) : [];
     case "ShuffleOutOfPlayIntoEncounterDeck":
       return outOfPlayChoices(state, instruction.code);
-    case "ReadyHero":
     case "BarAttack":
+      // The enemy a card reference names (the card an `Each` picked), engaged with the seat and not immune to the effect: nobody is asked.
+      if (instruction.target) {
+        const named = refCard(state, instruction.target, frameScope(state, item.seat, sourceId));
+        return named && targetCandidates(state, { ...instruction, scope: "own" }, item.seat, ctx).includes(named) ? [named] : [];
+      }
+      return targetCandidates(state, instruction, item.seat, ctx);
+    case "ReadyHero":
     case "PlaceProgressOnLocation":
       return targetCandidates(state, instruction, item.seat, ctx);
     default:
@@ -174,9 +180,10 @@ export function targeted(state: ScenarioState, item: QueueItem, frame: Frame, ct
     ids = found.slice(0, 1);
   }
   const applied = applyTargeted(seeded, item, ids, frame.cardId, ctx, steps);
-  // A search of the encounter deck looks at its cards (901506:A:1, families/encounter/looked.ts).
+  // A search of the encounter deck looks at its cards (901506:A:1, families/encounter/looked.ts), also a full search that finds none.
   const searched = (item.instruction.verb === "SearchMove" || item.instruction.verb === "SearchReveal") && state.encounterDeck.length > 0;
-  return searched ? announceLooked(applied, ctx, item.seat) : applied;
+  const looked = searched ? announceLooked(applied, ctx, item.seat) : applied;
+  return item.instruction.verb === "SearchReveal" && item.instruction.full === true && ids.length === 0 ? markShort(looked, ctx) : looked;
 }
 
 function applyTargeted(

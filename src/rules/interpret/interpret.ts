@@ -161,7 +161,7 @@ function runTwinned(state: ScenarioState, instruction: Instruction, focus: Focus
     case "Exhaust": {
       const target = instruction.target;
       const id = target?.kind === "byCode" || target?.kind === "byName" ? readyNamedCard(state, ctx, target, instruction.who === "firstPlayer" ? state.firstPlayer : null, focus.seat)?.id : focus.sourceId;
-      return id ? exhaustCard(state, id) : state;
+      return id ? exhaustCard(state, id, playerSource(state, focus.sourceId, ctx)) : state;
     }
     case "Ready":
       return focus.sourceId ? readyWithThen(state, focus.sourceId, ctx, playerSource(state, focus.sourceId, ctx)) : state;
@@ -312,7 +312,7 @@ function damageTargets(
     if (!instance) continue;
     const printed = printedOf(ctx.cards, instance.code);
     if (printed.type !== "enemy") continue;
-    if (playerEffect && !playerCardEffectCanChoose(printed, state, id, sourcePrinted(state, ctx.cards, sourceId))) continue;
+    if (playerEffect && !playerCardEffectCanChoose(printed, state, id, sourcePrinted(state, ctx.cards, sourceId), sourceId)) continue;
     ids.push(id);
   }
   return ids;

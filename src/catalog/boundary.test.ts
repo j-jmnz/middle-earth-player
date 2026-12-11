@@ -148,9 +148,9 @@ describe("catalog boundary", () => {
   });
 
   it("strips unknown card keys and keeps a string cost", () => {
-    const parsed = ringsDbCardSchema.parse(minimalCard({ cost: "X", flavor: "not stored" }));
+    const parsed = ringsDbCardSchema.parse(minimalCard({ cost: "X", unknownKey: "not stored" }));
     expect(parsed.cost).toBe("X");
-    expect(parsed).not.toHaveProperty("flavor");
+    expect(parsed).not.toHaveProperty("unknownKey");
     expect(ringsDbCardSchema.safeParse(minimalCard({ cost: 1 })).success).toBe(false);
   });
 

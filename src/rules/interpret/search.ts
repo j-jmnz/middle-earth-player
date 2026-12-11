@@ -4,6 +4,7 @@ import { isSafeLocation } from "../families/angmar/safe.ts";
 import { printedOf } from "../core/printed.ts";
 import type { ScenarioState } from "../core/state.ts";
 import type { ReduceContext } from "./interpret.ts";
+import { traitWords } from "../families/alliance/widen.ts";
 
 // Cards in the encounter deck, then the discard pile, that match a code, a trait and a printed type.
 // The out-of-play copies of a card that "shuffle 1 out of play Ringwraith into the encounter deck" (141026:B:2, 141051:A:2,
@@ -52,8 +53,8 @@ export function searchable(
       const printed = printedOf(ctx.cards, instance.code);
       if (selector.code != null && printed.code !== selector.code) continue;
       if (selector.title != null && printed.name !== selector.title) continue;
-      if (selector.trait != null && !printed.traits.includes(selector.trait)) continue;
-      if (selector.traits != null && !selector.traits.some((trait) => printed.traits.includes(trait))) continue;
+      if (selector.trait != null && !traitWords(selector.trait).some((word) => printed.traits.includes(word))) continue;
+      if (selector.traits != null && !selector.traits.some((trait) => traitWords(trait).some((word) => printed.traits.includes(word)))) continue;
       if ((selector.type != null && printed.type !== selector.type) || (selector.nonUnique === true && printed.isUnique) || (selector.unique === true && !printed.isUnique)) continue;
       if (selector.safe === true && !isSafeLocation(state, id, ctx)) continue;
       if (costLimit != null && (printed.cost ?? Infinity) > costLimit) continue;

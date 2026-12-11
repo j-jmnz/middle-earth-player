@@ -5,6 +5,7 @@ import { memo } from "react";
 import { Pressable, View } from "react-native";
 
 import { FanMadeMark, TextButton, ToggleChip } from "../kit/chrome";
+import { sideRefusedType } from "../../catalog/deck-save";
 import { CountStepper } from "../kit/count-stepper";
 import { MARK_HEIGHT, MoveMark } from "./move-mark";
 import { announceDraftChange, changeDraftCount, draftAddRefused, draftMoveRefused, targetPicks, type DraftAdd, type DraftPicks, type DraftPile, type TitleLookup } from "./draft";
@@ -124,9 +125,9 @@ export function moveRefusedCodes(picks: DraftPicks, deckCards: readonly EditorCa
   return out;
 }
 
-/** Whether a card has a move mark: a side deck holds no hero and no contract, so those in the deck have none. */
+/** Whether a card has a move mark: a side deck holds no hero, contract or player objective, so those in the deck have none. */
 export function hasMoveMark(card: Pick<EditorCard, "pile" | "typeCode">): boolean {
-  return card.pile === "side" || (card.typeCode !== "hero" && card.typeCode !== "contract");
+  return card.pile === "side" || !sideRefusedType(card.typeCode);
 }
 
 type DeckCardCellProps = {

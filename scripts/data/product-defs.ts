@@ -24,7 +24,11 @@ export type ProductDef = {
   packs: readonly string[];
   // The campaign whose generated effects file (src/effects/generated/<id>.ts) holds the box's cards: the Oath is in two
   // campaigns, and its records live once, with the box it is printed in.
-  home: string;
+  // A product whose scenario is not built (a pack of A Long-extended Party's cycles other than Oaths of the Rohirrim) has none: its cards belong to no campaign until it is.
+  home: string | null;
+  // The box's scenario is not built: only its player cards are, the DragnCards rows that RingsDB lists in the product's pack (normalize/fan-made/alep-cards.ts), so no
+  // encounter or quest card is built and no scenario is demanded of Hall of Beorn's list. The scenario's phase removes the flag, with the product's `home`.
+  playerCardsOnly?: boolean;
   // Where a scenario's piles come from. "dragncards": the Q0C load list, with the quest card's Setup text as the check
   // (phase 8d). "setup": Hall of Beorn's counts lead and the printed Setup text places them (DragnCards has no such deck).
   load: "dragncards" | "setup";
@@ -179,6 +183,16 @@ export const PRODUCTS: readonly ProductDef[] = [
   { name: "The Glittering Caves", publisher: "alep", packs: ["TGC"], home: "oaths-of-the-rohirrim", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   { name: "Mustering of the Rohirrim", publisher: "alep", packs: ["MotR"], home: "oaths-of-the-rohirrim", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   { name: "Blood in the Isen", publisher: "alep", packs: ["BitI"], home: "oaths-of-the-rohirrim", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
+  // The ALeP packs whose scenarios are not built (docs/scenarios/alep-player-cards.md): their player cards only, as RingsDB lists them. The Scouring of the Shire (TSotS) and The Mirror
+  // of Galadriel Set 2 (TMoG2) are not here, since RingsDB lists in them no player card that is in scope.
+  { name: "The Nine are Abroad", publisher: "alep", packs: ["TNaA"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
+  { name: "The Siege of Erebor", publisher: "alep", packs: ["TSoEr"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
+  { name: "The Shire's Reckoning", publisher: "alep", packs: ["TSR"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
+  { name: "The Hobbit", publisher: "alep", packs: ["THo"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
+  { name: "Strange News in Bree", publisher: "alep", packs: ["SNiB"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
+  { name: "Fangs in the Dark", publisher: "alep", packs: ["FitD"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
+  { name: "The Mirror of Galadriel", publisher: "alep", packs: ["TMoG"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
+  { name: "The Brandywine Pursuit", publisher: "alep", packs: ["TBP"], home: null, load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, playerCardsOnly: true },
 ];
 
 // Every saga box's reprint, once each, in campaign order.
@@ -189,7 +203,7 @@ export const REPRINT_PACKS: ReadonlySet<string> = new Set(REPRINTS.map((reprint)
 // The catalog's `cards.campaign_id`: the campaign a pack's cards belong to. A product with a twin pack (the Fellowship boxes, whose
 // MEC109 printing is not a catalog pack) is tagged through that pack; the others through their own packs. Derived from PRODUCTS.
 export const PACK_CAMPAIGN: ReadonlyMap<string, string> = new Map(
-  PRODUCTS.flatMap((product) => (product.twinPack ? [product.twinPack] : product.packs).map((pack): [string, string] => [pack, product.home])),
+  PRODUCTS.flatMap((product) => (product.home === null ? [] : (product.twinPack ? [product.twinPack] : product.packs).map((pack): [string, string] => [pack, product.home as string]))),
 );
 
 // A product the table does not hold is a build error, never an empty default.

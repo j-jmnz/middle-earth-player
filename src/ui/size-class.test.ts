@@ -60,6 +60,8 @@ describe("size class", () => {
     expect(capWidth("medium", "readable")).toBe(READABLE);
     expect(capWidth("expanded", "wide")).toBe(WIDE);
     expect(capWidth("medium", "readable", 1.15)).toBeCloseTo(READABLE * 1.15, 6);
+    expect(capWidth("expanded", 860, 1.15)).toBeCloseTo(860 * 1.15, 6);
+    expect(capWidth("compact", 860)).toBeNull();
   });
 
   it("centres a capped column with a gutter, and none in compact", () => {

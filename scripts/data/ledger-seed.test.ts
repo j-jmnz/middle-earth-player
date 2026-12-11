@@ -102,6 +102,8 @@ describe("ledger seed", () => {
     expect(playerScopeCodes([], ["06107", "02033"], cards)).toEqual(["02033", "06107"]);
     expect(playerScopeCodes(["HoN"], ["06107"], cards)).toContain("06107");
     expect(() => playerScopeCodes([], ["141025"], cards)).toThrow(/Not a deck-legal player card/);
+    // A fan-made card its pack lists without making it deck-legal (a treasure a contract uses) is named by its code.
+    expect(playerScopeCodes([], ["307023"], cards)).toEqual(["307023"]);
     expect(PLAYER_CODES.every((code) => playerScopeCodes([], [code], cards).length === 1)).toBe(true);
   });
 

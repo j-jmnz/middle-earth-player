@@ -12,6 +12,7 @@ export function exhaustHeard(state: ScenarioState, ctx: ReduceContext): boolean 
   return gameReads(state, ctx, '"trigger":"exhausted"');
 }
 
+// `byPlayerCard`: a player card's effect or cost exhausts it ("as part of a player card effect", 308008:A:2), not the quest, an attack or a defense.
 // A ready card exhausts by a game step (it commits to the quest, attacks, defends, pays an exhaust cost) with the rest of the
 // patch, and the exhaustion is announced to "After ~ exhausts". The event is queued only in a game with a card that hears it,
 // so every other game plays as before. A card that is already exhausted gets the patch and no event.
@@ -20,7 +21,7 @@ export function exhaustAnnounced(
   id: string,
   ctx: ReduceContext,
   patch: Partial<CardInstance> = {},
-  event: Pick<GameEvent, "occurrence"> = {},
+  event: Pick<GameEvent, "occurrence" | "byPlayerCard"> = {},
 ): ScenarioState {
   const card = state.cards[id];
   if (!card) return state;

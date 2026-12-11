@@ -61,14 +61,18 @@ export function showsRail(size: SizeClass): boolean {
   return size === "expanded";
 }
 
+/** How wide a column may get: a reading column (640), a wide one (1040), or a screen's own cap in logical points (the Feats grid's 860). */
+export type ColumnCap = "readable" | "wide" | number;
+
 /** A column's widest width in screen points, or null in compact, where the column is the screen. */
-export function capWidth(size: SizeClass, max: "readable" | "wide", scale = 1): number | null {
+export function capWidth(size: SizeClass, max: ColumnCap, scale = 1): number | null {
   if (size === "compact") return null;
-  return (max === "readable" ? READABLE : WIDE) * scale;
+  const points = max === "readable" ? READABLE : max === "wide" ? WIDE : max;
+  return points * scale;
 }
 
 /** The inset on each side of a list `width` wide that centres a capped column; 0 in compact or when the list is already narrower. */
-export function gutter(width: number, size: SizeClass, max: "readable" | "wide", scale = 1): number {
+export function gutter(width: number, size: SizeClass, max: ColumnCap, scale = 1): number {
   const cap = capWidth(size, max, scale);
   if (cap == null) return 0;
   return Math.max(0, Math.floor((width - cap) / 2));

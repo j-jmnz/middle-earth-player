@@ -28,8 +28,8 @@ const VERBS = [
   // allies").
   z.strictObject({ verb: z.literal("CannotPayFor"), pick: pickSchema, ...when }),
   // Constant: the source hero (or each hero that matches `holders`, from the source controller's side) gets `less` lower
-  // threat cost. Setup adds threat costs after it (rr.setup step 2); a threat cost below 0 counts as 0 (rr.modifiers).
-  z.strictObject({ verb: z.literal("ThreatCost"), less: positiveAmountSchema, holders: pickSchema.optional(), ...when }),
+  // threat cost. Setup adds threat costs after it (rr.setup step 2); a threat cost below 0 counts as 0 (rr.modifiers). `raise`: the amount is added instead ("get +4 threat cost", 501053:A:1).
+  z.strictObject({ verb: z.literal("ThreatCost"), less: positiveAmountSchema, raise: z.literal(true).optional(), holders: pickSchema.optional(), ...when }),
   // Constant on a card in hand, an additional cost to play it: its player discards this many other cards from their hand
   // (chosen when it is played). It cannot be played without them.
   z.strictObject({ verb: z.literal("PlayCost"), discard: z.number().int().positive(), ...when }),
@@ -37,8 +37,8 @@ const VERBS = [
   // lowering the cost by 1. The payment says how many: the cost not paid in resources is paid by exhausting them.
   z.strictObject({ verb: z.literal("ExhaustToReduce"), pick: pickSchema, ...when }),
   // The source attachment moves to another card it may be attached to (not its current host), chosen by the actor. `card: picked`: the last picked attachment moves instead ("Ready an attachment. You may move it to
-  // an eligible character.", 11204:A:5).
-  z.strictObject({ verb: z.literal("Reattach"), card: z.literal("picked").optional(), ...when }),
+  // an eligible character.", 11204:A:5). `to: encounterCard`: the new host is an enemy, a location or an objective ("to another eligible encounter card", 310078:A:1).
+  z.strictObject({ verb: z.literal("Reattach"), card: z.literal("picked").optional(), to: z.literal("encounterCard").optional(), ...when }),
   // The actor chooses a number X from `min` (1 by default) up to the smallest of `max`, and the effect's X is that number.
   // Nothing happens, and the effect's X stays, when no number can be chosen.
   z.strictObject({ verb: z.literal("ChooseX"), max: z.array(amountSchema).min(1), min: z.number().int().min(0).optional(), ...when }),
@@ -51,7 +51,7 @@ const VERBS = [
   // a hero for each resource: their own heroes, or (`group`) any player's ("the players as a group may spend 2 Leadership
   // resources"). With fewer resources than that, nothing is spent: an option that spends names the `resources` condition.
   // `paid` is engine use: the pools chosen so far, one entry per resource. `target`: the resources come from that card's own pool, nobody chooses ("spend 1 resource from that hero's pool", 04016:A:1); a pool with fewer spends nothing.
-  z.strictObject({ verb: z.literal("SpendResources"), amount: positiveAmountSchema, target: z.enum(["picked", "subject", "host", "self"]).optional(), sphere: spendIcon.optional(), group: z.boolean().optional(), paid: z.array(z.string()).optional(), ...when }),
+  z.strictObject({ verb: z.literal("SpendResources"), amount: positiveAmountSchema, target: z.enum(["picked", "subject", "host", "self"]).optional(), sphere: spendIcon.optional(), group: z.boolean().optional(), anyPool: z.boolean().optional(), paid: z.array(z.string()).optional(), ...when }),
   // Each hero the actor (or the picked player) controls gains `amount` resources; with `unspent`, only each one that did not
   // spend a resource this round.
   // Setup, in a top-level ForEachPlayer: "Each player adds 1 resource to each of his heroes' resource pools" (51201:A:1).

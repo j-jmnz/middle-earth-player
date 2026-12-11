@@ -65,7 +65,7 @@ describe("postFeat", () => {
   it("posts the drawn card with the player's name as text, no mention, and the embed's fields", async () => {
     answers = { "GET /guilds/guild/members/42": [member], "POST /channels/feats/messages": [created()] };
     const outcome = await postFeat(env, input, assets);
-    expect(outcome).toEqual({ ok: true, replaced: false, channelId: "feats", messageId: "900" });
+    expect(outcome).toEqual({ ok: true, replaced: false, guildId: "guild", channelId: "feats", messageId: "900" });
     const call = calls.find((one) => one.method === "POST");
     const { payload, file } = sent(call);
     expect(payload["content"]).toBe("**Frodo Baggins** earned the feat **The Three Hunters**");
@@ -99,7 +99,7 @@ describe("postFeat", () => {
   it("replaces an earlier post by editing its message with the new card", async () => {
     answers = { "GET /guilds/guild/members/42": [member], "PATCH /channels/feats/messages/777": [created("777")] };
     const outcome = await postFeat(env, { ...input, existing: { channelId: "feats", messageId: "777" } }, assets);
-    expect(outcome).toEqual({ ok: true, replaced: true, channelId: "feats", messageId: "777" });
+    expect(outcome).toEqual({ ok: true, replaced: true, guildId: "guild", channelId: "feats", messageId: "777" });
     expect(sent(calls.at(-1)).payload["attachments"]).toEqual([{ id: 0, filename: "card.png" }]);
     expect(calls.some((call) => call.method === "POST")).toBe(false);
   });
@@ -109,13 +109,13 @@ describe("postFeat", () => {
     drawn.length = 0;
     expect(await postFeat(env, { ...input, request: { ...input.request, look: "light" } }, assets)).toMatchObject({ ok: true, replaced: false, messageId: "777" });
     const outcome = await postFeat(env, { ...input, request: { ...input.request, look: "dark" }, existing: { channelId: "feats", messageId: "777" } }, assets);
-    expect(outcome).toEqual({ ok: true, replaced: true, channelId: "feats", messageId: "777" });
+    expect(outcome).toEqual({ ok: true, replaced: true, guildId: "guild", channelId: "feats", messageId: "777" });
     expect(drawn).toEqual(["light", "dark"]);
   });
 
   it("posts a new message when the earlier one is gone", async () => {
     answers = { "GET /guilds/guild/members/42": [member], "PATCH /channels/feats/messages/777": [refuse(404)], "POST /channels/feats/messages": [created("901")] };
-    expect(await postFeat(env, { ...input, existing: { channelId: "feats", messageId: "777" } }, assets)).toEqual({ ok: true, replaced: false, channelId: "feats", messageId: "901" });
+    expect(await postFeat(env, { ...input, existing: { channelId: "feats", messageId: "777" } }, assets)).toEqual({ ok: true, replaced: false, guildId: "guild", channelId: "feats", messageId: "901" });
   });
 
   it("deletes an earlier post in another channel and posts in the current one", async () => {

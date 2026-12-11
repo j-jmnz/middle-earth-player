@@ -122,9 +122,9 @@ export class FakeBot implements BotService {
     if (this.gate) await this.gate;
     const refused = this.answer(input);
     if (refused) return refused;
-    if (input.existing) return { ok: true, replaced: true, channelId: input.existing.channelId, messageId: input.existing.messageId };
+    if (input.existing) return { ok: true, replaced: true, guildId: "guild", channelId: input.existing.channelId, messageId: input.existing.messageId };
     this.count += 1;
-    return { ok: true, replaced: false, channelId: "feats", messageId: `message-${this.count}` };
+    return { ok: true, replaced: false, guildId: "guild", channelId: "feats", messageId: `message-${this.count}` };
   }
 
   async remove(post: BotMessage): Promise<BotRemoveOutcome> {

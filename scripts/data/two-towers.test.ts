@@ -69,13 +69,13 @@ describe("The Two Towers codes", () => {
     expect(aragorn?.printings.map((printing) => printing.pack)).toEqual(["ToS", "TTwT"]);
     // RingsDB's marked-up text, not the ledger's plain words (printed.ts, applyPrinted).
     expect(aragorn?.text).toContain("<b>Action:</b> Spend 2 resources from Aragorn's resource pool to ready a hero.");
-    // Every deck-legal ToS and LoS record, fields other than printings, as it was before the TTwT printing (a digest of each, `two-towers-ringsdb.json`).
+    // Every deck-legal ToS and LoS record, fields other than printings and hasFlavor (added later), as it was before the TTwT printing (a digest of each, `two-towers-ringsdb.json`).
     const digests: Record<string, string> = JSON.parse(readFileSync(path.join(import.meta.dirname, "two-towers-ringsdb.json"), "utf8"));
     expect(Object.keys(digests)).toHaveLength(27);
     for (const [code, digest] of Object.entries(digests)) {
       const card = byCode.get(code);
       expect(card, code).toBeDefined();
-      const { printings, ...rest } = card!;
+      const { printings, hasFlavor: _hasFlavor, ...rest } = card!;
       const packs = printings.map((printing) => printing.pack);
       expect(packs[0], code).toMatch(/^(ToS|LoS)$/);
       expect(packs.at(-1), code).toBe("TTwT");

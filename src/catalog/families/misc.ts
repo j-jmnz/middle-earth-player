@@ -92,6 +92,8 @@ const FLAGS = [
   // chooses or affects it.
   "immuneToNonMaster",
   "immuneToNonGollum",
+  // The holder is immune to the effects of cards that are not Wall cards ("Wall cards are immune to non-Wall card effects", 309046:A:1).
+  "immuneToNonWall",
   // The holder is immune to the effects of player cards that are not Fellowship cards ("Immune to non-Fellowship player card effects", 144075:A:1): no such card's effect chooses or affects it (families/misc/guards.ts).
   "immuneToNonFellowship",
   // The holder is immune to card effects ("Messenger of the King is immune to card effects while attached character is in play", 22134:B:3): no other
@@ -105,6 +107,8 @@ const FLAGS = [
   // The holder gains no resources from player card effects (1), or from cards that are not treasures (2).
   "noPlayerCardResources",
   "noNonTreasureResources",
+  // The holder, a hero, gains no resources from the effects of attachment cards ("cannot gain resources from attachment card effects", 501053:A:1).
+  "noAttachmentResources",
   // The holder, a hero, gains no resources from card effects ("that player's heroes cannot gain resources from card effects", 148013:A:1): the resources a hero collects in the resource phase are not a card effect (mayGainResources, families/misc/guards.ts).
   "noCardResources",
   // The holder (an enemy) deals no damage in the attack it makes ("this attack deals no damage").

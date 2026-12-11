@@ -2,6 +2,8 @@
 // names the holders of a constant modifier, and says which cards a trigger hears about.
 import { z } from "zod";
 
+import { alepPickFields } from "./pick/alep-fields.ts";
+
 // "guardian": the player guarding Gollum (Return to Mirkwood, sotm.guarding-gollum; src/rules/families/guardian/). Resolved by `seatFor` (src/rules/interpret/verbs.ts) and by a Choose (src/rules/windows/choices.ts).
 export const whoSchema = z.enum(["actor", "firstPlayer", "guardian"]);
 
@@ -12,6 +14,7 @@ export const sphereSchema = z.enum(["leadership", "tactics", "spirit", "lore", "
 // or only exhausted cards. `different` leaves out cards this effect has already picked. `attackableByPicked` keeps the enemies
 // the last picked character could attack. `type: player` picks a seat that is still in the game.
 export const pickSchema = z.strictObject({
+  ...alepPickFields,
   // `attachment`: a card of the attachment type in play that the chooser controls (141071:A:2). `treachery` and `objective`
   // match an encounter card's printed type ("a treachery card just revealed").
   type: z.enum(["hero", "ally", "character", "enemy", "location", "player", "card", "attachment", "treachery", "objective"]),
@@ -141,7 +144,7 @@ export const pickSchema = z.strictObject({
   defending: z.boolean().optional(),
   // A card with an attachment on it; with `trait`, an attachment with that trait. `none`: a card with no such attachment ("Limit 1 per hero": 18048:A:1).
   // `names`: an attachment with one of these titles ("a character with Círdan's Blessing on it", 11201:A:4).
-  hasAttachment: z.strictObject({ trait: z.string().min(1).optional(), playerCard: z.boolean().optional(), treasure: z.literal(true).optional(), names: z.array(z.string().min(1)).min(1).optional(), none: z.literal(true).optional() }).optional(),
+  hasAttachment: z.strictObject({ guarded: z.literal(true).optional(), trait: z.string().min(1).optional(), playerCard: z.boolean().optional(), treasure: z.literal(true).optional(), names: z.array(z.string().min(1)).min(1).optional(), none: z.literal(true).optional() }).optional(),
   // A card attached to the source (`source`), to the source's host (`host`), to the active location (`activeLocation`), or to
   // the defending character (`defender`).
   attachedTo: z.enum(["source", "host", "activeLocation", "defender"]).optional(),
@@ -156,7 +159,7 @@ export const pickSchema = z.strictObject({
     committed: z.boolean().optional(),
   }).optional(),
   // An attachment attached to an enemy (`enemy`) or to a location (`location`), whoever controls the attachment ("1 enemy attachment", "1 location attachment", 306203:A:1). Read by the eorl family (eorl/isen/pick.ts).
-  hostedBy: z.enum(["enemy", "location"]).optional(),
+  hostedBy: z.enum(["enemy", "location", "encounter"]).optional(),
   // Not the card the source is attached to ("each other questing character" on an attachment).
   notHost: z.boolean().optional(),
   // An enemy that engaged a player this round (a Shadow card: "if it was engaged this round", 142026:A:3).

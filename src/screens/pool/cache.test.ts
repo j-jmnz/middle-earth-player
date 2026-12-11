@@ -29,7 +29,7 @@ describe("the pool cache", () => {
     for (const { code } of fanMade) expect(pool.everyByCode.get(code)?.origin, code).toBe("alep");
     expect(pool.fanMade.rows.every((row) => row.origin === "alep" && row.originVersion !== null)).toBe(true);
     expect(pool.packs.filter((pack) => fanMadePacks.has(pack.code))).toEqual([]);
-    expect(pool.fanMade.packs.map((pack) => [pack.code, pack.publisher])).toEqual(["CoE", "TAP", "FotE", "TGoR", "TGC", "MotR", "BitI"].map((code) => [code, "alep"]));
+    expect(pool.fanMade.packs.map((pack) => [pack.code, pack.publisher])).toEqual(["CoE", "TAP", "FotE", "TGoR", "TGC", "MotR", "BitI", "TSR", "SNiB", "FitD", "TBP", "TNaA", "TSoEr", "THo", "TMoG"].map((code) => [code, "alep"]));
   });
 
   it("reads no fan-made row on the phone and the desktop app, where the screens offer none", () => {

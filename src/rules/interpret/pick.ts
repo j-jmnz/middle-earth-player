@@ -5,13 +5,12 @@ import { discardLockedFor } from "../families/angmar/lock.ts";
 import { heroLockedInDiscard, highestToughness, shadowCardsLocked } from "../families/nightmare/pick.ts";
 import { captiveIds } from "../families/captives/values.ts";
 import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
-
 import { attachmentHostIds } from "../player/attach.ts";
 import { canAttack, characters, legalAttackEnemies } from "../combat/combat.ts";
 import { hostOf } from "./amounts.ts";
 import { hasTrait } from "./conditions.ts";
 import { hungOnEncounter } from "../families/objectives/pick.ts";
-import { attachmentsPickMatches } from "../families/attachments/pick.ts";
+import { attachmentsPickMatches, isGuarded } from "../families/attachments/pick.ts";
 import { costsPickMatches, highestCost } from "../families/costs/pick.ts";
 import { shownSphere, spheresOf } from "../families/costs/pay.ts";
 import { attackPickMatches } from "../families/attack/pick.ts";
@@ -21,6 +20,7 @@ import { atCavePick } from "../families/eorl/caves/pick.ts";
 import { familyPickMatches, familyPool } from "./family-hooks.ts";
 import { immuneToSource } from "../families/misc/guards.ts";
 import { countsExtra } from "../families/misc/traits.ts";
+import { widenSpec } from "../families/alliance/widen.ts";
 import { isRestricted, restrictedExtra } from "../families/misc/restricted.ts";
 import { seatThreat } from "../families/play/hooks.ts";
 import { playPickMatches } from "../families/play/pick.ts";
@@ -30,7 +30,7 @@ import { attachmentsOn, lootUnder } from "../core/attached.ts";
 import { lookedPool } from "../families/deck/pick.ts";
 import type { ReduceContext } from "./interpret.ts";
 import { topmostMatching } from "./topmost.ts";
-import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, sourcePrinted, uniqueBlocked } from "../core/keywords.ts";
+import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, shieldedSeat, sourcePrinted, uniqueBlocked } from "../core/keywords.ts";
 import { flaggedByClass } from "../core/holder-classes.ts";
 import { cardTypeOf, isCharacterType, isQuestCardType, isSideQuestType, isPlayerType, printedOf } from "../core/printed.ts";
 import { activeFor, firstPlayerFor, headOf, sharedStaging, sharing } from "../families/breaking/areas.ts";
@@ -223,9 +223,10 @@ function maxCostOf(state: ScenarioState, max: NonNullable<PickSpec["maxCost"]>, 
 }
 
 // Whether one card matches a filter's predicates (not its zone): what the filter reads of the card itself.
-export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at: PickContext, ctx: ReduceContext): boolean {
+export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, at: PickContext, ctx: ReduceContext): boolean {
   const instance = state.cards[id];
   if (!instance) return false;
+  const spec = widenSpec(state, plain, at.sourceId); // a card The Last Alliance marked reads its Trait words as "A or B"
   const printed = printedOf(ctx.cards, instance.code);
   const asking = spec.who === "firstPlayer" ? firstPlayerFor(state, at.seat) : at.seat;
   const picked = at.picked ?? [];
@@ -309,7 +310,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
     const found = attachmentsOn(state, id).some((attachmentId) => {
       const attachment = state.cards[attachmentId];
       if (!attachment) return false;
-      if (want.trait && !hasTrait(state, attachmentId, want.trait, ctx)) return false;
+      if ((want.guarded && !isGuarded(state, attachmentId)) || (want.trait && !hasTrait(state, attachmentId, want.trait, ctx))) return false;
       if (want.names && !want.names.includes(printedOf(ctx.cards, attachment.code).name)) return false;
       if (want.playerCard && !isPlayerType(printedOf(ctx.cards, attachment.code))) return false;
       if (want.treasure && printedOf(ctx.cards, attachment.code).type !== "treasure") return false;
@@ -412,7 +413,7 @@ function candidatesOf(
   event?: { subject?: string | null; other?: string | null; discards?: boolean; spends?: boolean; places?: boolean; leaves?: boolean; swaps?: boolean },
 ): string[] {
   const asking = spec.who === "firstPlayer" ? firstPlayerFor(state, seat) : seat;
-  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && seatPickMatches(state, index, spec, ctx, picked) && (spec.atCave !== true || atCavePick(state, `seat:${index}`, sourceId))).map((index) => `seat:${index}`);
+  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && !shieldedSeat(state, index, sourceId) && seatPickMatches(state, index, spec, ctx, picked) && (spec.atCave !== true || atCavePick(state, `seat:${index}`, sourceId))).map((index) => `seat:${index}`);
   if (spec.hostForPicked) {
     const card = state.cards[picked.at(-1) ?? ""];
     // An attachment already on a card moves to another one ("attach Dúnedain Warning to another hero", 02026:A:3). The pick's own `control` says whose characters may take it (`you`, `other`, `any`), within the hosts the card's record allows (a card with none: the characters of every seat unless the pick says `you`).
@@ -432,7 +433,7 @@ function candidatesOf(
     if (spec.attachedTo && spec.controlled && instance.controller == null) return false;
     // Only an attachment a player may discard is offered for one (141071:A:2): a Permanent card on a hero is not.
     if (spec.type === "attachment" && !counting && printedOf(ctx.cards, instance.code).keywords.permanent && (state.cards[instance.host ?? ""]?.zone === "heroes" || state.cards[instance.host ?? ""]?.captive === true)) return false;
-    if ((playerEffect && spec.shadowReach !== true && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
+    if ((playerEffect && spec.shadowReach !== true && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId), sourceId)) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
     // "Immune to non-Master card effects": a card without that Trait cannot choose or affect it (families/misc/guards.ts).
     if (!counting && immuneToSource(state, id, sourceId, ctx)) return false;
     return matchesPick(state, id, spec, at, ctx);
