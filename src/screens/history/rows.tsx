@@ -183,7 +183,7 @@ function RunLine({ run, nameOf, faces }: { run: RunRecord; nameOf: (code: string
  * game's one button is plain Share.
  */
 function RunShare({ run, named, onShare }: { run: RunRecord; named: boolean; onShare: (run: RunRecord) => void }) {
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   const scenario = scenarioName(run.scenarioId);
   return (
     <TextButton

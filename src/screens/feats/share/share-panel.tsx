@@ -65,7 +65,7 @@ function previewLabel(fields: ShareCard, look: Look, size: SizeName, drawn: Draw
 function Preview({ fields, look, size, drawn, share }: { fields: ShareCard; look: Look; size: SizeName; drawn: Drawn; share: number }) {
   const { height } = useWindowDimensions();
   const s = useUiScale();
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   const palette = usePalette();
   const box = CARD_SIZES[size];
   const h = Math.round(height * share);
@@ -96,7 +96,7 @@ function Preview({ fields, look, size, drawn, share }: { fields: ShareCard; look
 }
 
 function Choice({ head, children }: { head: string; children: ReactNode }) {
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   return (
     <View className="mt-3">
       <Text className={`mb-1 text-label ${night ? "text-muted" : "text-inkMuted"}`}>{head}</Text>
@@ -107,7 +107,7 @@ function Choice({ head, children }: { head: string; children: ReactNode }) {
 
 /** `onLeave` closes the whole sheet before Settings opens (a feat's sheet closes with it); it is `onDone` when the panel stands alone. */
 export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: ShareInput; onDone: () => void; onLeave?: () => void; maxHeight: number }) {
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   const { short, s } = useSizeClass();
   const [size, setSize] = useState<SizeName>("post");
   const [look, setLook] = useState<Look>("light");

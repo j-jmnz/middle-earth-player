@@ -15,8 +15,10 @@ describe("global.css :root defaults", () => {
     expect(declared).toEqual(themeVars("dark"));
   });
 
-  it("has a light twin with the same tokens", () => {
+  it("has a light twin and a Mordor twin with the same tokens", () => {
     expect(Object.keys(themeVars("light"))).toEqual(Object.keys(themeVars("dark")));
     expect(Object.keys(palettes.light)).toEqual(Object.keys(palettes.dark));
+    expect(Object.keys(themeVars("mordor"))).toEqual(Object.keys(themeVars("dark")));
+    expect(Object.keys(palettes.mordor)).toEqual(Object.keys(palettes.dark));
   });
 });

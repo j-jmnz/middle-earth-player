@@ -78,7 +78,7 @@ void runScript("showcase-build", async (log) => {
   const present = new Set(readdirSync(raw));
   for (const shot of SHOTS) {
     for (const device of shot.devices) {
-      for (const theme of ["dark", "light"] as const) {
+      for (const theme of ["dark", "light", "mordor"] as const) {
         const name = captureName(device, theme, shot.id);
         const source = path.join(raw, `${name}.png`);
         if (!present.has(path.basename(source))) {

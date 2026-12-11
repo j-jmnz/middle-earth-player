@@ -28,7 +28,7 @@ const CARD_CORNER = 4;
 /** A person's outline on the disc: the app does not know the Discord avatar, so the disc stands in for it. The disc is the ground on Dark and the lit paper on Light, so it stands out from the tonal box. */
 function Avatar() {
   const palette = usePalette();
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   const s = useUiScale();
   const line = { borderWidth: 1.5, borderColor: palette.faint };
   const head = 12 * s;
@@ -44,7 +44,7 @@ function Avatar() {
 /** The card the post sends, or a quiet box of its size that says it is drawing or could not be drawn, as the panel's does: the post goes either way. */
 function Picture({ drawn }: { drawn: Drawn }) {
   const palette = usePalette();
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   const s = useUiScale();
   const size = { width: PICTURE_WIDTH * s, height: PICTURE_HEIGHT * s };
   const box = { ...size, borderRadius: CARD_CORNER * s, overflow: "hidden" as const, backgroundColor: night ? palette.hairline : palette.paperPressed };
@@ -102,7 +102,7 @@ function DrawnPreview({ name, preview }: { name: string; preview: PostPreview })
 }
 
 export function PostConfirm({ name, preview, onPost, onCancel, maxHeight }: { name: string; preview: PostPreview; onPost: () => void; onCancel: () => void; maxHeight: number }) {
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   return (
     <PaperSheet
       title={CONFIRM_TITLE}

@@ -19,13 +19,14 @@ import { burnEffect } from "./burn.native.tsx";
 import type { SpotlightLayerProps } from "./handoff.ts";
 import { useSpriteTexture } from "./particles.native.tsx";
 import { EDGE_FOG } from "./fog.ts";
+import { usesEmbers } from "./bed.ts";
 import { useSharedImage } from "../canvas/table-assets.native.ts";
 import { useSpotFonts, useTableFonts } from "../canvas/table-fonts.native.ts";
 import { usePlainTitles } from "../../ui/display-prefs.ts";
 import { warmFog } from "../../ui/fog/fog.native.tsx";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { useTheme } from "../../ui/theme.ts";
-import { tableTokensByTheme } from "../../ui/tokens.ts";
+import { stageTokensFor } from "../../ui/tokens.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { useSpotlightImages } from "./use-spotlight-images.native.ts";
 import { useSpotlightScale } from "./use-spotlight.ts";
@@ -54,12 +55,12 @@ export const SpotlightLayer = memo(function SpotlightLayer({ handoff, picture, p
   const drift = useStore(tableSettings, (state) => state.settings.fogDrift);
   const canPlay = useSpotlightScale() > 0;
   useEffect(() => {
-    if (canPlay) warmFog(EDGE_FOG);
-  }, [canPlay]);
+    if (canPlay && !usesEmbers(theme)) warmFog(EDGE_FOG);
+  }, [canPlay, theme]);
   if (!playing || !plan || !progress) return null;
   return (
     <Canvas style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Spotlight plan={plan} progress={progress} images={images} damage={damage} backs={backs} fonts={fonts} spotFonts={spotFonts} texture={texture} burn={burn} t={tableTokensByTheme.dark} theme={theme} drift={drift} s={s} nameOf={nameOf} sphereOf={iconOf} k={k} />
+      <Spotlight plan={plan} progress={progress} images={images} damage={damage} backs={backs} fonts={fonts} spotFonts={spotFonts} texture={texture} burn={burn} t={stageTokensFor(theme)} theme={theme} drift={drift} s={s} nameOf={nameOf} sphereOf={iconOf} k={k} />
     </Canvas>
   );
 });

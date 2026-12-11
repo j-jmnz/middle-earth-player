@@ -16,7 +16,7 @@ import { runScript, type Log } from "../log.ts";
 
 // No rule is disabled: every rule axe runs applies to react-native-web's output, which is plain HTML.
 //
-// Findings still open, as the most elements one screen may show (the larger of its light and dark counts). A count above it fails the run, and so
+// Findings still open, as the most elements one screen may show (the largest of its light, dark and Mordor counts). A count above it fails the run, and so
 // does a count below it, so the number is lowered as a screen is fixed. Label in Name (WCAG 2.5.3): each remaining element's accessible name holds
 // its visible words in order ("Scenario 1, A Shadow of the Past, 3 quest stages", "New playthrough of Mirkwood Paths, 5 scenarios", "Threat 20, P1,
 // acting"), but axe joins the visible text of sibling blocks with no space on react-native-web ("1A Shadow of the Past3 quest stages", "Mirkwood
@@ -104,14 +104,27 @@ function verdict(findings: readonly Finding[]): string[] {
   return problems;
 }
 
+// The browser knows light and dark only: Mordor is a dark scheme with the app's Theme setting on Mordor, chosen on its own screen as a player does.
+async function chooseMordor(context: BrowserContext, base: string): Promise<void> {
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}/settings`);
+    await page.locator('[data-testid="app-settings-open-look"]').click({ timeout: 30_000 });
+    await page.locator('[data-testid="app-settings-theme-mordor"]').click({ timeout: 30_000 });
+    await page.waitForTimeout(300);
+  } finally {
+    await page.close();
+  }
+}
+
 async function main(log: Log): Promise<void> {
   const { server, base } = await serveExport(ensureExport(log, { reuse: process.argv.includes("--skip-export") }));
   let browser: Browser | undefined;
   try {
     browser = await launchChromium();
     const findings: Finding[] = [];
-    for (const scheme of ["light", "dark"] as const) {
-      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, reducedMotion: "reduce" });
+    for (const scheme of ["light", "dark", "mordor"] as const) {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme === "light" ? "light" : "dark", reducedMotion: "reduce" });
       // Card pictures come from the network in the web build; the check stays on localhost.
       await context.route((url) => url.hostname !== "127.0.0.1", (route) => route.abort());
       // The table opens on a save the fixture route writes.
@@ -119,6 +132,7 @@ async function main(log: Log): Promise<void> {
       await seed.goto(`${base}/e2e/${FIXTURE}`);
       await seed.waitForSelector('[data-testid="campaign-path"]', { timeout: 30_000 });
       await seed.close();
+      if (scheme === "mordor") await chooseMordor(context, base);
       for (const screen of SCREENS) {
         const found = await audit(context, base, screen, scheme, log);
         log.debug(`${screen.name} (${scheme}): ${found.length === 0 ? "no violations" : found.map((item) => `${item.rule} x${item.count}`).join(", ")}`);

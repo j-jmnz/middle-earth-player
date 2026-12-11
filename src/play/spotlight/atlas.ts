@@ -2,6 +2,7 @@
 // one buffer of sprites (spotlight/particles.ts, PARTICLE_DRAW): the glow (the charge's converging embers, then the sparks of the
 // gauge's lit hearts), the streaks (sparks, or the silver deflection of a block) and the ash. `spriteAt` works one slot's transform and color out from a time alone, so the
 // UI thread fills the buffers (useRSXformBuffer, useColorBuffer) from the frame; a slot with nothing alive has alpha 0. Pure and worklet-safe.
+import { hexBytes } from "../../ui/tokens.ts";
 import { PARTICLE_COUNT, particleAt, particleEnd, type Anchor, type ParticleKind } from "./particles.ts";
 
 /** The sprite texture: a soft dot on the left, a streak (bright head at the right) on the right, each a `CELL` square. */
@@ -29,8 +30,8 @@ type Rgb = readonly [number, number, number];
 
 /** A "#RRGGBB" color as a 0..1 triple. */
 export function rgbOf(hex: string): [number, number, number] {
-  const value = Number.parseInt(hex.slice(1), 16);
-  return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+  const [r, g, b] = hexBytes(hex);
+  return [r / 255, g / 255, b / 255];
 }
 
 /**

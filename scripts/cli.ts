@@ -107,7 +107,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     smoke: { steps: [{ script: "checks/webapp-smoke.ts", node: WEBAPP_NODE }], about: "checks a built export in Chromium and WebKit, served as Cloudflare serves it: isolation, the service worker, offline play, Restore, one page at a time, an update (--browser chromium|webkit|all, --dir <folder>, --url <deployed origin>)" },
   },
   browser: {
-    shot: { steps: [catalog, canvaskit, { script: "browser/shot.ts" }], about: "opens routes of the web build in Chromium, writes PNGs to .agent/shots and prints each page's errors ([route...] --fixture <name> | --scene <id> '<layout>' | --moment <id>[/<name>] --tap <testID> --dark --landscape --ids --text --base <url>)" },
+    shot: { steps: [catalog, canvaskit, { script: "browser/shot.ts" }], about: "opens routes of the web build in Chromium, writes PNGs to .agent/shots and prints each page's errors ([route...] --fixture <name> | --scene <id> '<layout>' | --moment <id>[/<name>] --tap <testID> --dark|--light|--mordor|--both|--all --landscape --ids --text --base <url>)" },
     run: { steps: [catalog, canvaskit, { script: "browser/run.ts" }], about: "runs a scratch Playwright script against the web build (<script.ts>, default export (app) => …; scripts/browser/app.ts)" },
     serve: { steps: [catalog, canvaskit, { script: "browser/serve.ts" }], about: "serves the web export on 127.0.0.1 until stopped (--port, --fresh, --reuse)" },
   },

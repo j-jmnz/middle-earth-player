@@ -1,11 +1,15 @@
 import { useSyncExternalStore } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 
+import { assetUri } from "../../ui/skia/asset-uri";
 import { useTheme } from "../../ui/theme";
+import { useUiScale } from "../../ui/ui-scale";
 import { useDriftRunning } from "./backdrop-drift";
 import { driftLoop, fogGroups, fogMatrix, gritTexture, maskStops, rgbOf, type FogGroup, type FogLayer, type FogTexture } from "../../ui/fog/fog";
-import { scenesByTheme, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
+import { PICTURES, pinnedAsset } from "./backdrop-pictures";
+import { pictureShape, scenesByTheme, type PinnedPicture, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
 import { browserBake, tileStore } from "./web/baked-tiles";
+import { EmberField } from "./web/embers";
 
 // The web and the desktop draw the scene with CSS, not Skia: each fog texture is an SVG feTurbulence tile (stitched, so it repeats without a
 // seam), baked once into a picture (web/baked-tiles.ts) and drawn as a repeating background, faded out by a CSS mask; the morning light is
@@ -14,7 +18,8 @@ import { browserBake, tileStore } from "./web/baked-tiles";
 // box (a mover), which moves inside a box that holds the mask and blend still. A bank's three layers share one such box (fogGroups),
 // and the textures that drift together one mover. A transform runs on the compositor, so the drift repaints nothing, and it moves in steps
 // (DRIFT_HZ), so the compositor draws the page that many times a second; animating the tiles' background-position instead repainted every
-// masked, blended fog layer on the main thread in every frame, under the table too.
+// masked, blended fog layer on the main thread in every frame, under the table too. Mordor's scenes have no fog: a bundled picture covers the ground as a
+// background (the render nearer the window's shape) and the embers (web/embers.tsx) rise over it, on the same gate.
 type WebStyle = Record<string, string | number>;
 
 const svgs = new Map<FogTexture, string>();
@@ -181,11 +186,30 @@ function washStyle(wash: Wash): WebStyle {
   };
 }
 
+/** A scene's picture, covering the window: the portrait or the landscape render, whichever is nearer its shape. */
+function Picture({ name, width, height }: { name: keyof typeof PICTURES; width: number; height: number }) {
+  const uri = assetUri(PICTURES[name][pictureShape(width, height)]);
+  if (!uri) return null;
+  const style: WebStyle = { backgroundImage: `url("${uri}")`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat" };
+  return <View style={[StyleSheet.absoluteFill, style as object]} />;
+}
+
+/** A picture laid at its own size (in points at Medium, times the table's UI scale) from the top edge, centred on the window; the ground shows beside and under it. */
+function PinnedLayer({ picture, scale, width }: { picture: PinnedPicture; scale: number; width: number }) {
+  const asset = pinnedAsset(picture);
+  const uri = asset === null ? null : assetUri(asset);
+  if (!uri) return null;
+  const w = picture.width * scale;
+  const style: WebStyle = { left: (width - w) / 2, top: 0, width: w, height: picture.height * scale, backgroundImage: `url("${uri}")`, backgroundSize: "100% 100%", backgroundRepeat: "no-repeat" };
+  return <View style={[{ position: "absolute" }, style as object]} />;
+}
+
 export function Backdrop({ scene }: { scene: SceneName }) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const s = scenesByTheme[useTheme()][scene];
   const { ground, vignette, grit } = s;
   const running = useDriftRunning();
+  const scale = useUiScale();
   const gritTile = useTile(gritTexture);
   const groundStyle: WebStyle =
     ground.kind === "solid"
@@ -194,11 +218,14 @@ export function Backdrop({ scene }: { scene: SceneName }) {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
       <View style={[StyleSheet.absoluteFill, groundStyle as object]} />
+      {s.picture ? <Picture name={s.picture} width={width} height={height} /> : null}
+      {s.pinned ? <PinnedLayer picture={s.pinned} scale={scale} width={width} /> : null}
       {s.wash ? <View style={[StyleSheet.absoluteFill, washStyle(s.wash) as object]} /> : null}
       {fogGroups(s.fog).map((group, index) => (
         <Fog key={index} group={group} rate={s.drift ?? 1} running={running} />
       ))}
       {s.light ? <Light light={s.light} width={width} /> : null}
+      {s.embers ? <EmberField embers={s.embers} height={height} running={running} /> : null}
       <View style={[StyleSheet.absoluteFill, { backgroundImage: `radial-gradient(120% 100% at 50% 45%, rgba(${vignette.rgb},0) ${pct(vignette.from)}, rgba(${vignette.rgb},${vignette.alpha}) 100%)` } as object]} />
       <View
         style={[

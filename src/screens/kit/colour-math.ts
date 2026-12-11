@@ -1,22 +1,31 @@
 // Colour maths for the palette tests: WCAG luminance (contrast.test.ts) and colour-vision simulation with CIEDE2000 (colour-vision.test.ts).
 // Pure functions of a "#RRGGBB" string; nothing here is drawn.
+import { hexBytes } from "../../ui/tokens.ts";
+
 type Rgb = readonly [r: number, g: number, b: number];
 type Lab = readonly [l: number, a: number, b: number];
 
-/** The sRGB channels of "#RRGGBB" as linear light, 0 to 1. */
-function linearRgb(hex: string): Rgb {
-  const value = Number.parseInt(hex.slice(1), 16);
-  const channel = (shift: number) => {
-    const c = ((value >> shift) & 255) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return [channel(16), channel(8), channel(0)];
+/** One sRGB channel byte (0..255) as linear light, 0 to 1. */
+export function linearChannel(byte: number): number {
+  const c = byte / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 
-/** WCAG 2.x relative luminance. */
+/** The sRGB channels of "#RRGGBB" as linear light, 0 to 1. */
+function linearRgb(hex: string): Rgb {
+  const [r, g, b] = hexBytes(hex);
+  return [linearChannel(r), linearChannel(g), linearChannel(b)];
+}
+
+/** WCAG 2.x relative luminance of linear-light channels. */
+export function luminanceOf(r: number, g: number, b: number): number {
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG 2.x relative luminance of "#RRGGBB". */
 export function luminance(hex: string): number {
   const [r, g, b] = linearRgb(hex);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminanceOf(r, g, b);
 }
 
 export type Deficiency = "protanopia" | "deuteranopia" | "tritanopia";

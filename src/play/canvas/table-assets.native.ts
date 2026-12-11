@@ -58,7 +58,12 @@ function useLoaded<T>(cache: Map<DataSourceParam, Slot<T>>, source: DataSourcePa
   return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 
-const imageOf = (data: SkData) => Skia.Image.MakeImageFromEncoded(data);
+// The image holds its own reference to the encoded bytes, so the wrapper that read them is released at once.
+function imageOf(data: SkData): SkImage | null {
+  const image = Skia.Image.MakeImageFromEncoded(data);
+  data.dispose();
+  return image;
+}
 const typefaceOf = (data: SkData) => Skia.Typeface.MakeFreeTypeFaceFromData(data);
 
 /** The image of an asset, shared by every reader; null while its file loads. */

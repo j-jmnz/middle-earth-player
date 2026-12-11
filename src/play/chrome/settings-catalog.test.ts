@@ -73,7 +73,7 @@ describe("the categories", () => {
     expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Replays on · Vibration on");
     expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Replays on");
     expect(categorySummary("motion", { ...DEFAULT_SETTINGS, animationSpeed: "quick", revealSpeed: "slow", revealWait: "tap" }, COMPUTER)).toBe("Quick speed · Slow reveals · Reveals wait · Replays on");
-    expect(categorySummary("performance", { ...DEFAULT_SETTINGS, fogDrift: false }, PHONE)).toBe("High quality · Fog off");
+    expect(categorySummary("performance", { ...DEFAULT_SETTINGS, fogDrift: false }, PHONE)).toBe("High quality · Background off");
     expect(categorySummary("playing", DEFAULT_SETTINGS, PHONE)).toBe("Hints on · Pauses off · Keyword help off");
   });
 });

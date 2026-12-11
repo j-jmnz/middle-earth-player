@@ -46,10 +46,15 @@ void SplashScreen.preventAutoHideAsync();
 // the stored choice is read; the layout sets it again whenever the choice changes. On the web it sets the page's root font size.
 rem.set(REM_BASE * uiFactor("medium"));
 
-// Dark, Light or System (user request, 2026-10-28). NativeWind hears the choice; System hands the scheme back to the phone, so
+// NativeWind and the page know only light and dark: Mordor is a dark theme to them.
+function schemeOf(theme: ThemeName): "dark" | "light" {
+  return theme === "light" ? "light" : "dark";
+}
+
+// Dark, Light, Mordor or System (user request, 2026-10-28). NativeWind hears the choice; System hands the scheme back to the phone, so
 // useColorScheme (and the theme with it) keeps following the phone, where forcing the resolved name would pin it.
 function applyColorScheme(setting: ThemeOption, resolved: ThemeName) {
-  colorScheme.set(setting === "system" ? "system" : resolved);
+  colorScheme.set(setting === "system" ? "system" : schemeOf(resolved));
 }
 
 function reportSplashHideFailure(error: unknown): void {
@@ -131,7 +136,7 @@ export default function RootLayout() {
     if (Platform.OS !== "web" || typeof document === "undefined") return;
     const root = document.documentElement;
     for (const [name, value] of Object.entries(themeVars(resolved))) root.style.setProperty(name, value);
-    root.style.colorScheme = resolved;
+    root.style.colorScheme = schemeOf(resolved);
   }, [resolved]);
 
   useEffect(() => {

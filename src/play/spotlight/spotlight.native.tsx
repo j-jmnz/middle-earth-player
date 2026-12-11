@@ -18,7 +18,9 @@ import { MOTION } from "../../ui/motion-tokens.ts";
 import { rgbOf, type Emitters } from "./atlas.ts";
 import { burstGap, darkAt, frameAt, landTimes, punchAt, spotlightRun, windowOf, type Frame } from "./beats.ts";
 import { BurnLayer } from "./burn.native.tsx";
-import { FeetFog, FogDark } from "./fog.native.tsx";
+import { FeetFog } from "./fog.native.tsx";
+import { EmberBed, StageDark } from "./bed.native.tsx";
+import { usesEmbers } from "./bed.ts";
 import { Flash, Glint, Pool, RimGlow, Ring } from "./fx.native.tsx";
 import { GaugeView } from "./gauge.native.tsx";
 import { AttackValue, Chip, FocusVeil, Matchup, Note, Result } from "./hud.native.tsx";
@@ -129,7 +131,7 @@ function ClashView({ plan, index, total, now, dark, punch, ...common }: Common &
             <Group opacity={flipBack}>{card(plan.shadow, stage.shadow, true)}</Group>
             <Group opacity={flipFace}>
               {card(plan.shadow, stage.shadow)}
-              <Glint rect={stage.shadow} frame={frame} />
+              <Glint rect={stage.shadow} frame={frame} t={t} />
             </Group>
           </FlyingCard>
         ) : null}
@@ -154,13 +156,17 @@ function ClashView({ plan, index, total, now, dark, punch, ...common }: Common &
             </FlyingCard>
           );
         })}
-        <FeetFog at={feet} width={area.width} height={area.height} frame={frame} dark={dark} drift={common.drift} start={run.start} k={k} />
+        {usesEmbers(common.theme) ? (
+          <EmberBed at={feet} width={area.width} height={area.height} frame={frame} dark={dark} drift={common.drift} start={run.start} k={k} t={t} />
+        ) : (
+          <FeetFog at={feet} width={area.width} height={area.height} frame={frame} dark={dark} drift={common.drift} start={run.start} k={k} />
+        )}
         <Particles texture={texture} frame={frame} dark={dark} emitters={emitters} />
         {Array.from({ length: shape.damage }, (_, n) => (
           <BurstToken key={n} stage={stage} index={n} count={shape.damage} now={local} k={k} place={shape} image={damage} t={t} s={s} />
         ))}
-        <Ring x={stage.contact.x} y={stage.contact.y} cardH={stage.cardH} frame={frame} s={s} />
-        <Flash cx={hit.cx} cy={hit.cy} cardH={stage.cardH} frame={frame} />
+        <Ring x={stage.contact.x} y={stage.contact.y} cardH={stage.cardH} frame={frame} s={s} t={t} />
+        <Flash cx={hit.cx} cy={hit.cy} cardH={stage.cardH} frame={frame} t={t} />
       </Group>
       <FocusVeil width={area.width} height={area.height} frame={frame} t={t} />
       <Group transform={camera} origin={pivot}>
@@ -203,7 +209,7 @@ export function Spotlight({ plan, progress, ...common }: Common & { plan: Spotli
   const first = clashes[0]?.stage;
   return (
     <Group>
-      <FogDark width={width} height={height} dark={dark} now={now} drift={common.drift} theme={common.theme} t={t} />
+      <StageDark width={width} height={height} dark={dark} now={now} drift={common.drift} theme={common.theme} t={t} />
       {first ? <Pool cx={width / 2} cy={first.target.y + first.target.h / 2} cardH={first.cardH} dark={dark} t={t} /> : null}
       {clashes.map((clash, index) => (
         <ClashView key={`${plan.seq}:${index}`} plan={clash} index={index} total={clashes.length} now={now} dark={dark} punch={punch} area={plan.area} {...common} />

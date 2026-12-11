@@ -45,7 +45,7 @@ export const EDGE_CANVAS = 512 / 384;
 export function FeatPicture({ id, tier, size, locked = false, seated = false, bare = false, radius, testID }: { id: string; tier: Tier; size: number; locked?: boolean; seated?: boolean; bare?: boolean; radius?: number; testID?: string }) {
   const s = useUiScale();
   const t = useTableTokens();
-  const edged = useTheme() === "dark" && !seated;
+  const edged = useTheme() !== "light" && !seated;
   const box = Math.round(size * s);
   const inner = Math.round(box * PICTURE_SHARE);
   const drawn = edged ? Math.round(inner * EDGE_CANVAS) : inner;

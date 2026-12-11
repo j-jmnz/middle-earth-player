@@ -3,7 +3,7 @@
 // portrait (user decision, 2026-11-11). capture.ts runs the flows, build.ts turns what they write into the images, and the README links them.
 
 export type Device = "iphone" | "ipad";
-export type Theme = "dark" | "light";
+export type Theme = "dark" | "light" | "mordor";
 
 export type Shot = {
   /** The flow's name (.maestro/showcase/<id>.yaml), and the files' last part (<device>-<theme>-<id>). */
@@ -13,8 +13,8 @@ export type Shot = {
   alt: string;
 };
 
-/** Ringwraiths is the Dark theme, Rivendell the Light (docs/design-system.md, Color). */
-export const THEMES: Readonly<Record<Theme, string>> = { dark: "Ringwraiths", light: "Rivendell" };
+/** Ringwraiths is the Dark theme, Rivendell the Light and Mordor the third (docs/design-system.md, Color). */
+export const THEMES: Readonly<Record<Theme, string>> = { dark: "Ringwraiths", light: "Rivendell", mordor: "Mordor" };
 
 const BOTH: readonly Device[] = ["iphone", "ipad"];
 const TABLE = BOTH;

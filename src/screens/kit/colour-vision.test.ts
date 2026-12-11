@@ -42,14 +42,14 @@ const EXEMPT: Readonly<Record<string, string>> = {
     "The glow is never the only mark: a card's halo comes with a solid 2.5 pt edge and a picked card with a check ring; the dock's active bar sits under its label (docs/design-system-table.md, Marks of the open moment).",
 };
 
-function worst(theme: "dark" | "light", a: Token, b: Token): number {
+function worst(theme: keyof typeof palettes, a: Token, b: Token): number {
   const palette = palettes[theme];
   return Math.min(...DEFICIENCIES.map((d) => deltaE2000(toLab(simulate(palette[a], d)), toLab(simulate(palette[b], d)))));
 }
 
 const failing = (): Map<string, string[]> => {
   const out = new Map<string, string[]>();
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark", "light", "mordor"] as const) {
     for (const [a, b] of PAIRS) {
       const delta = worst(theme, a, b);
       if (delta < THRESHOLD) out.set(key(a, b), [...(out.get(key(a, b)) ?? []), `${theme} ${delta.toFixed(1)}`]);

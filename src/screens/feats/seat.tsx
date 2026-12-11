@@ -23,8 +23,8 @@ const GLOW = 18;
 /** The share of the seat an earned picture fills, and a grey one. */
 const EARNED_SHARE = 0.78;
 const GREY_SHARE = 0.7;
-/** How strong a grey picture is drawn: on Light it reads at 35%; on Dark's near-black ground it needs more to show at all. */
-export const GREY_OPACITY = { light: 0.35, dark: 0.58 } as const;
+/** How strong a grey picture is drawn: on Light it reads at 35%; on the dark themes' near-black grounds (Dark, Mordor) it needs more to show at all. */
+export const GREY_OPACITY = { light: 0.35, dark: 0.58, mordor: 0.58 } as const;
 /** The check badge at a 92 pt seat, never under 20, and the ring of ground round it. */
 const CHECK_AT_92 = 24;
 const CHECK_RING = 3;

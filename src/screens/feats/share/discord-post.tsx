@@ -39,7 +39,7 @@ export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, 
   button: ReactNode;
   extras: ReactNode;
 } {
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   const router = useRouter();
   // A game card and a family card have no post: the server takes a feat or an achievement only, so nothing is read for them.
   const posting = usePosting(fields?.post.id ?? "", true, fields !== null);

@@ -56,7 +56,7 @@ export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
   contrast: "Strong outlines",
   titleFace: "Title font",
   quality: "Card picture quality",
-  fog: "Moving fog",
+  fog: "Moving background",
   speed: "Animation speed",
   revealSpeed: "Encounter reveal speed",
   revealWait: "After each reveal",
@@ -117,12 +117,12 @@ const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
 };
 
 export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
-  theme: "dark light night mode colour color appearance",
+  theme: "dark light mordor red fire night mode colour color appearance",
   scale: "ui scale interface text size font big bigger larger small zoom",
   contrast: "contrast outline border see visibility",
   titleFace: "title face title style font typeface letters readable dyslexia",
   quality: "card pictures graphics resolution memory sharp blurry lag slow stutter",
-  fog: "background animation mist lag stutter",
+  fog: "background animation fog mist embers moving lag stutter",
   speed: "animation fast faster quick slow slower",
   revealSpeed: "encounter deck reveal revealed staging card animation fast faster quick slow slower read",
   revealWait: "encounter deck reveal revealed staging card tap confirm continue wait pause read own pace",
@@ -187,7 +187,7 @@ export const PANEL_GROUPS: readonly PanelGroup[] = [
 
 /**
  * The panel's rows whose name says what they do: there they draw no line under the name, which keeps the panel short on a phone held sideways. The Settings pages still say every line.
- * After each reveal, Confirming choices, Keyword help, Moving fog and Automatic Responses keep theirs: the name alone does not say what changes.
+ * After each reveal, Confirming choices, Keyword help, Moving background and Automatic Responses keep theirs: the name alone does not say what changes.
  */
 export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality"];
 
@@ -273,7 +273,7 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
       return parts.join(" · ");
     }
     case "performance":
-      return `${QUALITY_WORDS[settings.cardQuality]} quality · Fog ${onOff(settings.fogDrift)}`;
+      return `${QUALITY_WORDS[settings.cardQuality]} quality · Background ${onOff(settings.fogDrift)}`;
     case "saves":
       return "Back up and restore";
     case "storage":
@@ -326,8 +326,8 @@ export type QuickSetup = { id: "read" | "calm" | "light"; title: string; line: s
  */
 export function quickSetups(platform: SettingsPlatform): readonly QuickSetup[] {
   const light: QuickSetup = platform.computer
-    ? { id: "light", title: "Run smoother", line: "Lower picture quality and no moving fog, for a slow computer.", change: { cardQuality: "low", fogDrift: false } }
-    : { id: "light", title: "Save battery", line: "Lower picture quality, no moving fog, and the screen can turn off.", change: { cardQuality: "low", fogDrift: false, keepAwake: false } };
+    ? { id: "light", title: "Run smoother", line: "Lower picture quality and no moving background, for a slow computer.", change: { cardQuality: "low", fogDrift: false } }
+    : { id: "light", title: "Save battery", line: "Lower picture quality, no moving background, and the screen can turn off.", change: { cardQuality: "low", fogDrift: false, keepAwake: false } };
   return [
     { id: "read", title: "Easier to read", line: "Large text, plain titles and stronger outlines.", change: { uiScale: "large", titleFace: "plain", highContrast: "always" } },
     { id: "calm", title: "Calm table", line: "Less animation, no attack replays and more time to confirm.", change: { reduceMotion: "always", spotlight: false, confirmTime: "long" } },

@@ -5,10 +5,11 @@ import { Platform } from "react-native";
 import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
 import type { CardQualityOption, FeatsOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
+import type { ThemeName } from "../../ui/theme.ts";
 
-// The themes go by Middle-earth names: Ringwraith is the dark theme, Rivendell the light. A screen reader hears which is which (THEME_LABELS).
-export const THEME_WORDS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith", light: "Rivendell", system: "Auto" };
-export const THEME_LABELS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith, dark", light: "Rivendell, light", system: "Auto, matches your device" };
+// The themes go by Middle-earth names: Ringwraith is the dark theme, Rivendell the light, Mordor the dark one in red. A screen reader hears which is which (THEME_LABELS).
+export const THEME_WORDS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith", light: "Rivendell", mordor: "Mordor", system: "Auto" };
+export const THEME_LABELS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith, dark", light: "Rivendell, light", mordor: "Mordor, dark and red", system: "Auto, matches your device" };
 export const REDUCE_MOTION_WORDS: Readonly<Record<ReduceMotionOption, string>> = { system: "Auto", always: "On" };
 export const SPEED_WORDS: Readonly<Record<Speed, string>> = { normal: "Normal", quick: "Quick", slow: "Slow" };
 export const REVEAL_WAIT_WORDS: Readonly<Record<RevealWaitOption, string>> = { auto: "Move on", tap: "Wait for a tap" };
@@ -22,7 +23,7 @@ export const QUALITY_WORDS: Readonly<Record<CardQualityOption, string>> = { high
 
 // Each row's detail states what the setting changes, in the player's words. The settings that make the game run smoother sit in the
 // Performance category (settings-catalog.ts). The two volume rows have no detail: the name and the slider say it.
-export const THEME_LINE = "Ringwraith is dark, Rivendell is light. Auto follows your device.";
+export const THEME_LINE = "Ringwraith is dark, Rivendell is light, Mordor is dark and red. Auto follows your device.";
 export const SCALE_LINE = "The size of text, buttons and cards everywhere in the app.";
 // What the phone calls the setting Auto reads: iOS Increase Contrast, Android High contrast text.
 export const CONTRAST_LINE = Platform.select({
@@ -32,16 +33,17 @@ export const CONTRAST_LINE = Platform.select({
 export const TITLE_FACE_LINE = "Carved is decorative. Plain is easier to read.";
 export const PERFORMANCE_LINE = "Turn these down if the game stutters or your device runs hot.";
 export const QUALITY_LINE = "Low runs smoother on older devices. Enlarged cards stay sharp.";
+// What the Moving background row says in each theme: fog on Ringwraith, the table's mist on Rivendell, embers on Mordor; and when Reduce motion already
+// holds it still (the switch still saves its value). The setting's key stays `fogDrift`, so no save changes.
 export const FOG_LINE = "Drifting fog in the background. Turn it off to save battery.";
-// What the Moving fog row says on Rivendell, whose fog is the table's only, and when Reduce motion already holds it still (the switch still
-// saves its value).
-export const FOG_LIGHT_LINE = "Drifting fog behind the table. Turn it off to save battery.";
-export const FOG_REDUCED_LINE = "Reduce motion already stops the fog.";
+export const FOG_LIGHT_LINE = "Drifting mist behind the table. Turn it off to save battery.";
+export const FOG_MORDOR_LINE = "Embers rising in the background. Turn it off to save battery.";
+export const FOG_REDUCED_LINE = "Reduce motion already stops the moving background.";
 export const SPEED_LINE = "How fast cards, attacks and effects move. Quick also skips the phase titles.";
 export const REVEAL_SPEED_LINE = "How fast a revealed encounter card moves to the centre, and how long it stays.";
 export const REVEAL_WAIT_LINE = "Move on shows the next card by itself. Wait for a tap holds each card until you tap Continue.";
 export const REVEAL_REDUCED_LINE = "Not used while Reduce motion is on.";
-export const REDUCE_MOTION_LINE = "Cuts most animation, the moving fog and attack replays. Auto follows your device.";
+export const REDUCE_MOTION_LINE = "Cuts most animation, the moving background and attack replays. Auto follows your device.";
 export const SPOTLIGHT_LINE = "A short replay of each attack that deals or blocks damage. Tap to skip it.";
 export const HAPTICS_LINE = "A short buzz when something important happens.";
 export const SOUNDS_LINE = "Short sounds when something important happens.";
@@ -89,10 +91,11 @@ export const FAN_MADE_SITE_LABEL = `${ALEP.shortName} website`;
 export const FAN_MADE_SITE_HINT = `Opens the ${ALEP.shortName} website in your browser`;
 export const FAN_MADE_SUPPORT_HINT = `Opens the ${ALEP.shortName} support page in your browser`;
 
-/** The Moving fog row's detail: why the fog is already off (Reduce motion holds it), else what the switch does, on Rivendell for the table's fog alone. */
-export function fogLine(light: boolean, reduced: boolean): string {
+/** The Moving background row's detail: why it is already off (Reduce motion holds it), else what the switch moves in the theme: the fog, the table's mist on Rivendell, the embers on Mordor. */
+export function fogLine(theme: ThemeName, reduced: boolean): string {
   if (reduced) return FOG_REDUCED_LINE;
-  return light ? FOG_LIGHT_LINE : FOG_LINE;
+  if (theme === "mordor") return FOG_MORDOR_LINE;
+  return theme === "light" ? FOG_LIGHT_LINE : FOG_LINE;
 }
 
 export type AlwaysRow = { effectId: string; label: string };

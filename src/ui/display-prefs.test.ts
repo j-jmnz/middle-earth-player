@@ -48,7 +48,7 @@ const alphas = (css: string | undefined) => [...(css ?? "").matchAll(/rgba\([^)]
 
 describe("Reduce Transparency", () => {
   it("keeps the clear tokens' alphas and makes the solid ones' fills opaque", () => {
-    for (const theme of ["dark", "light"] as const) {
+    for (const theme of ["dark", "light", "mordor"] as const) {
       const clear = tokensFor(theme, false);
       const solid = tokensFor(theme, true);
       expect(fillAlpha(clear, 0.9)).toBe(0.9);

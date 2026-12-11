@@ -9,4 +9,4 @@ Change `docs/design-system.md` or, for the table, `docs/design-system-table.md` 
 
 Look at the card images, scenario scans and booklet PDFs before you choose a color or a type scale (`pnpm data sync scans` and `rules` fetch them into `.cache/`). The system has to fit those materials and stay smooth on a phone. The performance rules in `docs/design-system.md` are exit conditions.
 
-Look at each changed screen with `pnpm browser shot` (`docs/development.md`, Checking a screen in a browser), in both themes, before you report.
+Look at each changed screen with `pnpm browser shot` (`docs/development.md`, Checking a screen in a browser), in every theme (Ringwraith, Rivendell and Mordor), before you report.

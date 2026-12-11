@@ -20,7 +20,7 @@ import { GAME_SHARE_LABEL } from "./share-words";
 export function GameShare({ runId, pending }: { runId: string | null; pending: () => PendingRun | null }) {
   const { catalog, user } = useDatabases();
   const setting = useStore(tableSettings, (state) => state.settings.feats);
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   const fresh = useNewFeats(runId);
   const [card, setCard] = useState<GameFields | null>(null);
   if (setting !== "on" || runId == null) return null;

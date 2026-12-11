@@ -64,7 +64,7 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
   const floating = size !== "compact";
   const { feat } = model;
   const stacked = fontScale >= 1.5 || s >= 1.3;
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   // The badge shown large: where the badge stood (null while it is not), and the large badge's own close, which Back and the escape gesture call first.
   const [place, setPlace] = useState<Place | null>(null);
   const closeLarge = useRef<(() => void) | null>(null);

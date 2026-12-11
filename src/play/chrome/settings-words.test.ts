@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { alwaysCodes, alwaysRows, FOG_LIGHT_LINE, FOG_LINE, CONFIRM_TIME_WORDS, FOG_REDUCED_LINE, fogLine, TABLE_LIST_WORDS, NONE_YET, QUALITY_WORDS, REDUCE_MOTION_WORDS, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, STRONG_OUTLINES_WORDS, CONTRAST_LINE, TABLE_LIST_LINE, TITLE_FACE_LINE, THEME_LABELS, THEME_WORDS, TIMING_TIPS_LINE } from "./settings-words.ts";
+import { alwaysCodes, alwaysRows, FOG_LIGHT_LINE, FOG_LINE, FOG_MORDOR_LINE, CONFIRM_TIME_WORDS, FOG_REDUCED_LINE, fogLine, TABLE_LIST_WORDS, NONE_YET, QUALITY_WORDS, REDUCE_MOTION_WORDS, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, STRONG_OUTLINES_WORDS, CONTRAST_LINE, TABLE_LIST_LINE, TITLE_FACE_LINE, THEME_LABELS, THEME_WORDS, TIMING_TIPS_LINE } from "./settings-words.ts";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { CARD_QUALITY_OPTIONS, CONFIRM_TIME_OPTIONS, DEFAULT_SETTINGS, TABLE_LIST_OPTIONS, REDUCE_MOTION_OPTIONS, restoreDefaults, tableSettings, THEME_OPTIONS, UI_SCALE_OPTIONS } from "../../ui/table-settings.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
@@ -63,12 +63,19 @@ describe("the hints and Reset all settings", () => {
   });
 });
 
-describe("the Moving fog row's detail", () => {
-  it("says why the fog is already off, else what the switch does, on Rivendell for the table alone", () => {
-    expect(fogLine(false, false)).toBe(FOG_LINE);
-    expect(fogLine(true, false)).toBe(FOG_LIGHT_LINE);
-    expect(fogLine(false, true)).toBe(FOG_REDUCED_LINE);
-    expect(fogLine(true, true)).toBe(FOG_REDUCED_LINE);
+describe("the Moving background row's detail", () => {
+  it("says why the background is already still, else what the switch moves: fog, the table's mist on Rivendell, embers on Mordor", () => {
+    expect(fogLine("dark", false)).toBe(FOG_LINE);
+    expect(fogLine("light", false)).toBe(FOG_LIGHT_LINE);
+    expect(fogLine("mordor", false)).toBe(FOG_MORDOR_LINE);
+    for (const theme of ["dark", "light", "mordor"] as const) expect(fogLine(theme, true)).toBe(FOG_REDUCED_LINE);
+  });
+
+  it("names what moves in each theme and keeps the battery clause the web drops", () => {
+    expect(FOG_LINE).toContain("fog");
+    expect(FOG_LIGHT_LINE).toContain("mist");
+    expect(FOG_MORDOR_LINE).toContain("Embers");
+    expect(FOG_REDUCED_LINE).toBe("Reduce motion already stops the moving background.");
   });
 });
 

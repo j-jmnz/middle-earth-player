@@ -89,7 +89,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
   // A bare row draws its name and its control alone; a switch is still heard with its line (`hint`).
   const line = (text: string): string | undefined => (bare ? undefined : text);
   // The fog is already off under reduced motion: the row says so, dimmed, and still saves. On Rivendell it moves only the table's fog, and says so.
-  const light = useTheme() === "light";
+  const theme = useTheme();
   const reduced = useReduceMotion();
   const title = SETTING_TITLES[id];
   switch (id) {
@@ -104,7 +104,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "quality":
       return <ChoiceRow title={title} detail={line(QUALITY_LINE)} id={tid("quality")} options={CARD_QUALITY_OPTIONS} words={QUALITY_WORDS} value={settings.cardQuality} onChange={(cardQuality) => onChange({ cardQuality })} />;
     case "fog":
-      return <SettingSwitch roomy label={title} detail={line(platformLine(fogLine(light, reduced)))} hint={platformLine(fogLine(light, reduced))} dim={reduced} value={settings.fogDrift} onChange={(fogDrift) => onChange({ fogDrift })} testID={tid("fog")} />;
+      return <SettingSwitch roomy label={title} detail={line(platformLine(fogLine(theme, reduced)))} hint={platformLine(fogLine(theme, reduced))} dim={reduced} value={settings.fogDrift} onChange={(fogDrift) => onChange({ fogDrift })} testID={tid("fog")} />;
     case "speed":
       return <ChoiceRow title={title} detail={line(SPEED_LINE)} id={tid("speed")} options={SPEEDS} words={SPEED_WORDS} value={settings.animationSpeed} onChange={(animationSpeed) => onChange({ animationSpeed })} />;
     case "revealSpeed":

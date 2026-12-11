@@ -1,4 +1,4 @@
-export type ThemeName = "dark" | "light";
+export type ThemeName = "dark" | "light" | "mordor";
 
 export const palette: {
   readonly night: "#030405";
@@ -44,7 +44,7 @@ export const palette: {
 
 /** Every token as a plain string, so the Daylight palette and the Dark one share one type. */
 export type Palette = { readonly [Token in keyof typeof palette]: string };
-export const palettes: { readonly dark: Palette; readonly light: Palette };
+export const palettes: { readonly dark: Palette; readonly light: Palette; readonly mordor: Palette };
 /** One theme's CSS variables, { "--night": "11 10 8", ... }. */
 export function themeVars(name: ThemeName): Record<string, string>;
 /** Tailwind colors for every token: `rgb(var(--token) / <alpha-value>)`. */

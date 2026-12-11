@@ -224,16 +224,18 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
       <GestureDetector gesture={gesture}>
         <Canvas style={{ width: drawnWidth, height }}>
           {/* No felt and no zone boxes: the screen's fog (ember over the encounter, moonlight over the fellowship) shows through, and
-              the engagement area is told apart by a red haze toward its left, where the enemies stand. */}
-          <SkRect x={layout.zones.engaged.x - 12 * s} y={layout.zones.engaged.y - 10 * s} width={layout.zones.engaged.w + 24 * s} height={layout.zones.engaged.h + 20 * s}>
-            <RadialGradient
-              c={vec(layout.zones.engaged.x + layout.zones.engaged.w * 0.18, layout.zones.engaged.y + layout.zones.engaged.h / 2)}
-              r={Math.max(layout.zones.engaged.w * 0.5, 1)}
-              origin={vec(layout.zones.engaged.x + layout.zones.engaged.w * 0.18, layout.zones.engaged.y + layout.zones.engaged.h / 2)}
-              transform={[{ scaleY: Math.min(1, (layout.zones.engaged.h * 0.6) / Math.max(layout.zones.engaged.w * 0.5, 1)) }]}
-              colors={[withAlphaHex(t.threat, t.depth === "light" ? 0.18 : 0.3), withAlphaHex(t.threat, 0)]}
-            />
-          </SkRect>
+              the engagement area is told apart by a red haze toward its left, where the enemies stand (`t.haze`: Mordor's picture carries the light, so it has none). */}
+          {t.haze === "red" ? (
+            <SkRect x={layout.zones.engaged.x - 12 * s} y={layout.zones.engaged.y - 10 * s} width={layout.zones.engaged.w + 24 * s} height={layout.zones.engaged.h + 20 * s}>
+              <RadialGradient
+                c={vec(layout.zones.engaged.x + layout.zones.engaged.w * 0.18, layout.zones.engaged.y + layout.zones.engaged.h / 2)}
+                r={Math.max(layout.zones.engaged.w * 0.5, 1)}
+                origin={vec(layout.zones.engaged.x + layout.zones.engaged.w * 0.18, layout.zones.engaged.y + layout.zones.engaged.h / 2)}
+                transform={[{ scaleY: Math.min(1, (layout.zones.engaged.h * 0.6) / Math.max(layout.zones.engaged.w * 0.5, 1)) }]}
+                colors={[withAlphaHex(t.threat, t.depth === "light" ? 0.18 : 0.3), withAlphaHex(t.threat, 0)]}
+              />
+            </SkRect>
+          ) : null}
           {owner && views.staging.entries.length > 0 ? <StagingTag rect={layout.zones.staging} text={stagingWord(game, seat)} font={fonts.small} t={t} s={s} /> : null}
           {emptyWords.map(([rect, text, foot]) => (
             <ZoneWord key={text} rect={rect} text={text} font={fonts.small} t={t} s={s} {...(foot != null ? { foot } : {})} />

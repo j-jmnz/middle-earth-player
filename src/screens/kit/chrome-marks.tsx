@@ -101,13 +101,13 @@ const chipTonesOf = (palette: Palette) => ({
   faint: { fill: withAlphaHex(palette.bone, 0.03), text: palette.faint },
 });
 // Built once per theme, not per Chip.
-const chipTones = { dark: chipTonesOf(palettes.dark), light: chipTonesOf(palettes.light) };
-const chipTonesFor = (palette: Palette) => (palette === palettes.light ? chipTones.light : chipTones.dark);
+const chipTones = { dark: chipTonesOf(palettes.dark), light: chipTonesOf(palettes.light), mordor: chipTonesOf(palettes.mordor) };
 
 /** A small tag: a status, a reward, a rule, a stage. A tinted wash with no edge, words always; colour is never the only signal. */
 export function Chip({ label, tone = "neutral", leading, testID, onArt = false }: { label: string; tone?: keyof typeof chipTones.dark; leading?: ReactNode; testID?: string; onArt?: boolean }) {
   const palette = usePalette();
-  const look = chipTonesFor(palette)[tone];
+  const theme = useTheme();
+  const look = chipTones[theme][tone];
   // Over a picture the tag sits on the ground first, so its words read over a bright sky.
   return (
     <View className="h-6 flex-row items-center gap-1.5 rounded-control px-2" style={{ backgroundColor: onArt ? withAlphaHex(palette.night, 0.72) : look.fill }}>
