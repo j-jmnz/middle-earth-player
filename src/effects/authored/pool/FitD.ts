@@ -12,6 +12,9 @@ const OATHBREAKER_ALLY = (from: "hand" | "deck"): PickSpec => ({ type: "ally", c
 const oathbreakerSearch = (from: "hand" | "deck") => ({ id: from, requires: { kind: "canPick" as const, pick: OATHBREAKER_ALLY(from) }, instructions: [{ verb: "Pick" as const, pick: OATHBREAKER_ALLY(from) }, { verb: "PutIntoPlay" as const, card: "picked" as const }] });
 const FEAR_ATTACHMENT: PickSpec = { type: "attachment", control: "you", trait: "Fear", hostedBy: "enemy" };
 const ANY_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true };
+const ARTIFACT_ON_SOURCE: PickSpec = { type: "attachment", control: "you", trait: "Artifact", attachedTo: "source" };
+const ARTIFACT_IN_HAND: PickSpec = { type: "attachment", control: "you", trait: "Artifact", from: "hand" };
+const icon = (stat: "leadershipIcon" | "loreIcon" | "spiritIcon" | "tacticsIcon") => ({ verb: "ModifyStat", stat, amount: 1, until: "whileSourceInPlay", target: "self" }) as const;
 const DOOM = { verb: "Doomed", amount: 1 } as const;
 const STAFF_ON_HOST: PickSpec = { type: "attachment", control: "you", trait: "Staff", attachedTo: "host", state: "ready" };
 const CONDITION_ATTACHMENT: PickSpec = { type: "attachment", control: "any", trait: "Condition" };
@@ -27,6 +30,9 @@ const searchOption = (id: string, pick: PickSpec, requires?: Effect["condition"]
 
 export const RECORDS: readonly Effect[] = [
   // 309037 Castellan Wilhelm. "Increase your threat elimination level by 2 for each ally you control with the word doomed in their text box": a flag the seat holds (eliminationRaise) while he is in play, the count read when the constants are rebuilt (alep.faq-309037).
+  { id: "309038:constant:1", cardCode: "309038", lines: ["309038:A:1"], timing: "constant", condition: { kind: "count", pick: ARTIFACT_ON_SOURCE, min: 1 }, instructions: [icon("leadershipIcon"), icon("loreIcon"), icon("spiritIcon"), icon("tacticsIcon")] },
+  { id: "309038:constant:2", cardCode: "309038", lines: ["309038:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "artifactsBound", amount: 1, until: "whileSourceInPlay", target: "self" }, { verb: "ModifyStat", stat: "cannotBeDiscardedByEncounter", amount: 1, until: "whileSourceInPlay", holders: ARTIFACT_ON_SOURCE }] },
+  { id: "309038:action:1", cardCode: "309038", lines: ["309038:A:2"], timing: "action", condition: { kind: "canPick", pick: ARTIFACT_IN_HAND }, instructions: [{ verb: "Pick", pick: ARTIFACT_IN_HAND }, { verb: "AttachPickedToSource" }, { verb: "Delay", until: "endOfRound", subject: "picked", instructions: [{ verb: "Discard", target: { kind: "picked" } }] }] },
   { id: "309037:constant:1", cardCode: "309037", lines: ["309037:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "eliminationRaise", amount: { count: { type: "ally", control: "you", doomedWord: true }, times: 2 }, until: "whileSourceInPlay", target: "actorSeat" }] },
   // The Setup: both Walls come from the collection and go into the play area as attachments to it (alep.faq-309037); they stay in play if Wilhelm leaves.
   { id: "309037:setup:1", cardCode: "309037", lines: ["309037:A:2"], timing: "setup", instructions: [{ verb: "TakeCardFromCollection", code: "309046" }, { verb: "PutIntoPlay", card: "picked" }, { verb: "TakeCardFromCollection", code: "309047" }, { verb: "PutIntoPlay", card: "picked" }] },

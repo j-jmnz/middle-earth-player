@@ -230,6 +230,8 @@ export function readyNamedCard(state: ScenarioState, ctx: ReduceContext, target:
 export function attachBlocked(state: ScenarioState, ctx: ReduceContext, hostId: string, attachmentCode: string): boolean {
   const traits = printedOf(ctx.cards, attachmentCode).traits;
   if (flagged(state, hostId, "cannotHaveAttachments")) return true;
+  // Saruman: Artifact cards cannot be attached to him except by his own Action (309038:A:1).
+  if (flagged(state, hostId, "artifactsBound") && traits.includes("Artifact")) return true;
   if (flagged(state, hostId, "noPlayerAttachments") && isPlayerType(printedOf(ctx.cards, attachmentCode))) return true;
   if (flagged(state, hostId, "cannotHaveTreachery") && printedOf(ctx.cards, attachmentCode).type === "treachery") return true;
   // "Cannot have restricted attachments" bars Raiment of War too (12034:A:1), and Wild Stallion on an ally (19033:A:2).

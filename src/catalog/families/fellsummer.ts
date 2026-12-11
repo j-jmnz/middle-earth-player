@@ -32,10 +32,12 @@ const VERBS = [
   // A constant on a card in the victory display ("any player can play Oathbreaker allies in their discard pile as if they were in their hand by also raising their own threat by 1 as an additional cost. (Limit 3 times per round for each player.)", 309049:B:2):
   // each player may play the allies that match `pick` from their discard pile, the seat's threat rising by `threat` as an additional cost, `perRound` times a round (families/fellsummer/discard.ts).
   z.strictObject({ verb: z.literal("DiscardPlayGrant"), pick: pickSchema, threat: z.number().int().positive(), perRound: z.number().int().positive(), ...when }),
+  // The last picked attachment, from its owner's hand, goes onto the source card in play, whatever its host rules and its Guarded (X) keyword say ("Attach an Artifact card from your hand to Saruman. Ignore eligibility and the guarded (X) keyword", 309038:A:2).
+  z.strictObject({ verb: z.literal("AttachPickedToSource"), ...when }),
   z.strictObject({ verb: z.literal("ReturnFearAttachment"), damage: z.number().int().positive(), ...when }),
 ] as const;
 
 // `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it. `betweenWalls`: held by an ally an arrangement of Ring Wall A put between the Walls (ClearWallRow ends the arrangement). `fearAttached`: held by an enemy an Oathbreaker ally is attached to as a Fear attachment (the pick filter fearAttached). `discardGrantPlays`: held by a seat until the end of the round, the plays of a DiscardPlayGrant it has made.
-const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls", "fearAttached", "discardGrantPlays"] as const;
+const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls", "fearAttached", "discardGrantPlays", "artifactsBound"] as const;
 
 export const manifest = { name: "fellsummer", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;

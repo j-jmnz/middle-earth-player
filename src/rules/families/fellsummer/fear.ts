@@ -4,6 +4,7 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
+import { attachTo, moveCard } from "../../core/zones.ts";
 import { lastPicked, placePlayerDamage } from "../../interpret/player-verbs.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { Focus } from "../index.ts";
@@ -18,4 +19,14 @@ export function returnFearAttachment(state: ScenarioState, instruction: Extract<
   const current = damaged.cards[host.id];
   if (!current) return damaged;
   return updateCard(updateCard(damaged, host.id, { attachments: current.attachments.filter((other) => other !== id) }), id, { host: null });
+}
+
+/** AttachPickedToSource: the last picked card, in a hand, goes into its player's play area attached to the source; no eligibility, Guarded (X) or limit is read (309038:A:2). */
+export function attachPickedToSource(state: ScenarioState, focus: Focus): ScenarioState {
+  const id = lastPicked(state);
+  const card = state.cards[id];
+  const host = focus.sourceId ? state.cards[focus.sourceId] : undefined;
+  if (!card || !host || card.zone !== "hand") return state;
+  const seat = card.owner ?? focus.seat;
+  return attachTo(moveCard(state, id, { zone: "play", seat }), id, host.id);
 }
