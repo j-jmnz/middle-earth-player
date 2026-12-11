@@ -1,7 +1,7 @@
 // The feats' baked pictures and the map of their files (docs/design-system-feats.md, The picture and its seat). On the Dark theme a picture has no seat but a bone edge (a thin pale line on its own outline, a faint
 // pale halo, a soft dark shadow), baked because a Feats row lives in a FlashList, where nothing is filtered (docs/design-system.md, Performance), on a canvas padded so the halo and shadow are not cut:
-// `assets/images/feats/edge/<id>.png` from `assets/images/feats/<id>.png`. A feat not earned is drawn from its grey file, `assets/images/feats/grey/<id>.png`: the picture in greys, darkened and smaller, baked for the
-// same reason (no `filter` in a FlashList row). The map `src/screens/feats/files.generated.ts` names every file for the
+// `assets/images/feats/edge/<id>.png` from `assets/images/feats/<id>.png`. A feat not earned is drawn in a cell from its grey file, `assets/images/feats/grey/<id>.png`: the picture in greys, darkened and smaller,
+// baked for the same reason (no `filter` in a FlashList row); a seal is never drawn grey, so it has none. The map `src/screens/feats/files.generated.ts` names every file for the
 // screens' static `require`s (Metro needs literal paths). All are committed; `pnpm assets feats-baked` writes them again, and a test (pack-feats.test.ts) fails when one is missing or stale.
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -63,10 +63,13 @@ export async function edgePicture(input: string | Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
-/** The width of a grey file: the empty seat draws its picture at most 84 pt, and at 35% strength a 3x screen shows no softness at this size. */
+/** The width of a grey file. An empty seat draws its picture at 70% of the seat: 64 pt on a phone (192 px on a 3x screen) and up to 84 pt in an expanded window, where a 2x screen needs 168 px. */
 export const GREY_WIDTH = 192;
-/** How dark a grey file is against the picture's own luminance (the canvas's `grayscale(1) brightness(.6)`). */
+/** The factor on a grey file's luminance: below 1, so a grey picture is darker than the picture's own greys. */
 export const GREY_BRIGHTNESS = 0.6;
+
+/** The ids that have a grey file: every feat, not the seals. */
+export const greyIds = (ids: readonly string[]): string[] => ids.filter((id) => !id.startsWith("seal-"));
 
 /** The grey picture of a feat not earned (docs/design-system-feats.md, Earned and not earned): its luminance at `GREY_BRIGHTNESS`, its alpha kept, `GREY_WIDTH` wide, an 8-bit palette. */
 export async function greyPicture(input: string | Buffer): Promise<Buffer> {
@@ -83,9 +86,9 @@ export async function greyPicture(input: string | Buffer): Promise<Buffer> {
   return sharp(out, { raw: { width: info.width, height: info.height, channels: 4 } }).png({ palette: true, colours: 64, effort: 10, dither: 0.5 }).toBuffer();
 }
 
-/** The text of the map module for these ids, one require for each plain, bone-edged and grey file. */
+/** The text of the map module for these ids, one require for each plain and bone-edged file and for each feat's grey file. */
 export function filesModule(ids: readonly string[]): string {
-  const rows = (folder: string) => ids.map((id) => `  "${id}": require("../../../assets/images/feats/${folder}${id}.png") as number,`).join("\n");
+  const rows = (folder: string, of: readonly string[] = ids) => of.map((id) => `  "${id}": require("../../../assets/images/feats/${folder}${id}.png") as number,`).join("\n");
   return `// Written by pnpm assets feats-baked (scripts/build/pack-feats.ts). Do not edit.
 // The asset of each feat's picture, plain, with a bone edge and in greys, for expo-image. Imported by components only: Node tests read the folder.
 export const FEAT_FILES: Readonly<Record<string, number>> = {
@@ -99,7 +102,7 @@ ${rows("edge/")}
 
 // The grey pictures of a feat not earned, in its empty seat.
 export const FEAT_GREY_FILES: Readonly<Record<string, number>> = {
-${rows("grey/")}
+${rows("grey/", greyIds(ids))}
 };
 `;
 }
@@ -115,12 +118,14 @@ export async function packFeats(log: Log, dir: string = FEATS_DIR, module: strin
     const data = await edgePicture(path.join(dir, `${id}.png`));
     writeFileSync(path.join(edge, `${id}.png`), data);
     total += data.length;
+  }
+  for (const id of greyIds(ids)) {
     const flat = await greyPicture(path.join(dir, `${id}.png`));
     writeFileSync(path.join(grey, `${id}.png`), flat);
     greys += flat.length;
   }
   writeFileSync(module, filesModule(ids));
-  log.info(`${ids.length} pictures baked with a bone edge, ${bytes(total)}, and in greys, ${bytes(greys)}`);
+  log.info(`${ids.length} pictures baked with a bone edge, ${bytes(total)}, and ${greyIds(ids).length} in greys, ${bytes(greys)}`);
   return ids.length;
 }
 
