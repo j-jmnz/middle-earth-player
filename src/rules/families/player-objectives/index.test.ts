@@ -2,7 +2,6 @@
 // Player objectives: set aside by the deal, put into play at the end of Setup, opted in to by each player in turn, and used on side B only by the players that opted in.
 import { describe, expect, it } from "vitest";
 
-import type { Effect } from "../../../catalog/boundary.ts";
 import { RECORDS } from "../../../effects/authored/families/player-objectives.ts";
 import { codes, fixtureDefinition } from "../../core/test-fixture.ts";
 import { definePrinted } from "../../core/printed.ts";
@@ -10,6 +9,8 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { PlayerIntent } from "../../core/intents.ts";
 import { legalIntents, reduce, startScenario } from "../../engine/reduce.ts";
 import { optedInSeats } from "./opt-in.ts";
+import { eachInSecrecyHolds, secrecyLevel } from "./secrecy.ts";
+import { withThreat } from "../../core/state.ts";
 
 const filler = codes("f", 20);
 const hero = (code: string, traits: string[], threat = 10) => definePrinted({ code, name: code, type: "hero", sphere: "neutral", threat, willpower: 1, attack: 1, defense: 1, health: 4, traits });
@@ -23,9 +24,9 @@ const cards = new Map([
   ["h-dwarf", hero("h-dwarf", ["Dwarf"], 10)],
   ["h-isengard", hero("h-isengard", ["Isengard"], 10)],
 ]);
-// A side B Action every opted-in player may use: what a later pack writes for the card (the shape the family bars by opt-in).
-const SIDE_B: Effect = { id: "307021:action:1", cardCode: "307021", lines: ["307021:B:1"], timing: "action", anyPlayer: true, instructions: [{ verb: "DrawForOptedIn" }] };
-const ctx = { effects: [...RECORDS, SIDE_B], cards };
+// The side B Action of Keep It Secret every opted-in player may use (the family bars the others by opt-in).
+const SIDE_B = { id: "307021:action:1" };
+const ctx = { effects: RECORDS, cards };
 
 function start(decks: readonly (readonly string[])[], heroes: readonly (readonly string[])[], seed = 5): ScenarioState {
   return startScenario(
@@ -163,5 +164,21 @@ describe("alep.faq-player-objectives: who triggers a side B ability", () => {
     for (let guard = 0; guard < 6 && state.window?.kind !== "pass"; guard += 1) state = send(state, { type: "Pass" });
     expect(triggers(state, 0)).toHaveLength(0);
     expect(triggers(state, 1)).toHaveLength(1);
+  });
+});
+
+describe("the secrecy level (307021:B:1, B:2)", () => {
+  // "Raise your secrecy level by 1": the level is 20 with no raise; the flag the seat holds raises it. "at least 3 players ... each player is in secrecy": with a minimum of 2 here, both seats must be within their own level.
+  it("307021:B:2 each living player must be in secrecy at its own level, and enough players must be in the game", () => {
+    const state = played(start([["307021", ...filler], filler], [["h-dwarf"], ["h-dwarf"]]));
+    expect(secrecyLevel(state, 0)).toBe(20);
+    const both = withThreat(withThreat(state, 0, 20), 1, 19);
+    expect(eachInSecrecyHolds(both, { kind: "eachInSecrecy", min: 2 })).toBe(true);
+    expect(eachInSecrecyHolds(both, { kind: "eachInSecrecy", min: 3 })).toBe(false);
+    const high = withThreat(both, 1, 21);
+    expect(eachInSecrecyHolds(high, { kind: "eachInSecrecy", min: 2 })).toBe(false);
+    const raised = { ...high, modifiers: [...high.modifiers, { instanceId: "seat:1", sourceId: "seat:1", stat: "secrecyRaise" as const, amount: 1, until: "endOfGame" as const }] };
+    expect(secrecyLevel(raised, 1)).toBe(21);
+    expect(eachInSecrecyHolds(raised, { kind: "eachInSecrecy", min: 2 })).toBe(true);
   });
 });

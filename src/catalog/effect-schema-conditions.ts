@@ -397,6 +397,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("riddle"), is: z.enum(["complete", "offered", "shadow", "answering"]) }),
   // The acting player opted in to the source player objective (alep.faq-player-objectives). Read by the player-objectives family (families/player-objectives/opt-in.ts).
   z.strictObject({ kind: z.literal("optedIn") }),
+  // There are at least `min` living players and each is in secrecy: its threat is at most its secrecy level, 20 raised by what the player holds (`secrecyRaise`): "if there are at least 3 players in the game and each player is in secrecy" (307021:B:2). Read by the player-objectives family (families/player-objectives/secrecy.ts).
+  z.strictObject({ kind: z.literal("eachInSecrecy"), min: z.number().int().positive() }),
   // The encounter deck holds no card ("if there are no cards left in the encounter deck", 131024:B:1). Read by the sack family (src/rules/families/sack/).
   z.strictObject({ kind: z.literal("encounterDeckEmpty") }),
   // Bilbo Baggins has the card with code `key` attached and his pool holds the Baggins resources the travel costs: `amount`, or `reduced` while the card with code `purse` is attached too ("Players cannot travel to Troll Cave unless Bilbo Baggins has the Troll Key attached and the first player spends 5 Baggins resources", 131037:A:2). Read by the sack family.

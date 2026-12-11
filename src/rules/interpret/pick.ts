@@ -11,8 +11,7 @@ import { canAttack, characters, legalAttackEnemies } from "../combat/combat.ts";
 import { hostOf } from "./amounts.ts";
 import { countsAsAttachment, hasTrait } from "./conditions.ts";
 import { hungOnEncounter } from "../families/objectives/pick.ts";
-import { attachmentsPickMatches } from "../families/attachments/pick.ts";
-import { isGuarded } from "../families/attachments/hold.ts";
+import { attachmentsPickMatches, isGuarded } from "../families/attachments/pick.ts";
 import { costsPickMatches, highestCost, higherThreatCostThanHost } from "../families/costs/pick.ts";
 import { shownSphere, spheresOf } from "../families/costs/pay.ts";
 import { attackPickMatches } from "../families/attack/pick.ts";
@@ -244,8 +243,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   }
   if (spec.affectable && immuneToSource(state, id, at.sourceId, ctx)) return false;
   if (spec.trait && !hasTrait(state, id, spec.trait, ctx)) return false;
-  if (spec.traits && !spec.traits.some((trait) => hasTrait(state, id, trait, ctx))) return false;
-  if (spec.printedTrait && !printed.traits.includes(spec.printedTrait)) return false;
+  if ((spec.traits && !spec.traits.some((trait) => hasTrait(state, id, trait, ctx))) || (spec.printedTrait && !printed.traits.includes(spec.printedTrait))) return false;
   if (spec.notTraits && spec.notTraits.some((trait) => hasTrait(state, id, trait, ctx))) return false;
   if (spec.names && !spec.names.includes(printed.name)) return false;
   const spheres = spec.sphere || spec.spheres || spec.nonNeutral || spec.exceptSphere ? spheresOf(state, id, printed.sphere, ctx) : [];
@@ -319,9 +317,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
     const found = attachmentsOn(state, id).some((attachmentId) => {
       const attachment = state.cards[attachmentId];
       if (!attachment) return false;
-      // A Guarded attachment waits set aside on the card that guards it (families/attachments/hold.ts): "a card with a guarded attachment" (307019:A:2).
-      if (want.guarded && !isGuarded(state, attachmentId)) return false;
-      if (want.trait && !hasTrait(state, attachmentId, want.trait, ctx)) return false;
+      if ((want.guarded && !isGuarded(state, attachmentId)) || (want.trait && !hasTrait(state, attachmentId, want.trait, ctx))) return false;
       if (want.names && !want.names.includes(printedOf(ctx.cards, attachment.code).name)) return false;
       if (want.playerCard && !isPlayerType(printedOf(ctx.cards, attachment.code))) return false;
       if (want.treasure && printedOf(ctx.cards, attachment.code).type !== "treasure") return false;

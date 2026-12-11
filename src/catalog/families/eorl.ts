@@ -47,7 +47,7 @@ const VERBS = [
   // of which they do not already hold the deck limit in their deck, hand, discard pile and play area, and it is added to their hand. With `reduceCost` that card, and no other, costs that much less (not below 0) until the end of the round.
   verbFlags(z.strictObject({ verb: z.literal("TakeAllyFromCollection"), trait: z.string().min(1), reduceCost: z.number().int().positive().optional(), ...when }), { collection: "ally" }),
   // "The next card you play this phase gains Secrecy 1" (301004:A:2): the next card the actor plays costs `amount` less, as Secrecy does (only while the actor's threat is 20 or less), until the end of the phase; the card spends it as it is played.
-  z.strictObject({ verb: z.literal("GrantNextSecrecy"), amount: z.number().int().positive(), ...when }),
+  z.strictObject({ verb: z.literal("GrantNextSecrecy"), amount: z.number().int().positive(), until: z.literal("endOfRound").optional(), ...when }),
   // "Travel to another location, resolving its Travel effect" while 1 location is active (301002:A:2): the location the effect picked travels as a second active location. Its Travel cost and Travel effect resolve first, in the frame a Travel intent makes,
   // and the location then becomes active beside the one already there. Nothing happens with 2 locations active, or when the players cannot travel to the location.
   z.strictObject({ verb: z.literal("TravelAsSecond"), ...when }),

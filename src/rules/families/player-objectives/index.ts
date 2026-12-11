@@ -7,6 +7,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { drawForOptedIn, optedInHolds, optIn, triggerBar } from "./opt-in.ts";
 import { putObjectivesInPlay } from "./place.ts";
+import { eachInSecrecyHolds } from "./secrecy.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -24,6 +25,6 @@ export const manifest: RulesFamily = {
   verbs: ["OptIn", "DrawForOptedIn"],
   run,
   settle: { sweep: (state, ctx, steps) => putObjectivesInPlay(state, ctx, steps) },
-  condition: (state, condition, scope) => optedInHolds(state, condition, scope),
+  condition: (state, condition, scope) => optedInHolds(state, condition, scope) ?? eachInSecrecyHolds(state, condition),
   triggerBar,
 };

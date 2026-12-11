@@ -10,6 +10,8 @@ import { inPlay } from "../../core/state.ts";
 import { attachBlocked } from "../../interpret/restrictions.ts";
 import { guardedRule } from "./play.ts";
 
+export { isGuarded } from "./hold.ts";
+
 export function attachmentsPickMatches(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext, sourceId: string | null): boolean {
   const instance = state.cards[id];
   if (!instance) return false;

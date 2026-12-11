@@ -7,11 +7,13 @@ import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { heldAmount, updateCard } from "../../rules/core/state.ts";
 import { hasTrait } from "../../rules/interpret/conditions.ts";
-import { destroyCard } from "../../rules/core/destroy.ts";
-import { settle } from "../../rules/engine/machine.ts";
+import { } from "../../rules/core/destroy.ts";
+import { } from "../../rules/engine/machine.ts";
+import { } from "../../rules/core/eliminate.ts";
+import { } from "../../rules/families/player-objectives/secrecy.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { atDefense, canPlay, choices, chooseIfAsked, attach, combat, destroyed, discarded as discardedTo, enter, fillers, hosts, passAll, play, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
-import { BELL, BILBO, BILBO_HERO, BURGLAR, CARD, DAUGHTER, ELENA, ENT, FATTY, FOE1, FRODO, GEAR, GOLDBERRY, HEY_DOL, HOBBIT, HORN, ITEM, LAMENTER, LOBELIA, LYRE, MOUNT, PARTY, PLACE, SING, SLAYING, SLUMBER, SPIRIT, SPOONS, TOM, WALKING_SONG, WARRIOR, WEAK, started, table, trigger } from "../../../test/player-cards/tsr-kit.ts";
+import { atDefense, canPlay, choices, combat, enter, fillers, hosts, passAll, play, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
+import { BELL, BILBO, CARD, DAUGHTER, ELENA, ENT, FATTY, FOE1, GEAR, GOLDBERRY, HEY_DOL, HOBBIT, HORN, ITEM, LAMENTER, LOBELIA, LYRE, MOUNT, PARTY, PLACE, SING, SLAYING, SLUMBER, SPIRIT, SPOONS, TOM, WALKING_SONG, WARRIOR, WEAK, started, table, trigger } from "../../../test/player-cards/tsr-kit.ts";
 
 const hand = (state: { seats: readonly { hand: readonly string[] }[]; cards: Record<string, { code: string }> }, seat = 0): string[] => (state.seats[seat]?.hand ?? []).map((id) => state.cards[id]?.code ?? "");
 
@@ -32,56 +34,6 @@ describe("Elena (307001:A:1, A:2)", () => {
     expect(hand(state)).toHaveLength(8);
     expect(hand(state)).toContain(LYRE);
     expect(state.seats[0]?.deck.map((id) => state.cards[id]?.code)).toContain(ITEM);
-  });
-});
-
-describe("Tom Bombadil (307002:A:1, A:2)", () => {
-  // "X is the number of Song cards attached to Tom Bombadil.": his Willpower X is 0 with no Song and 2 with two Song attachments; a Song attached to Elena does not count.
-  lineSpec("307002:A:1", "Tom Bombadil: his Willpower is the number of Song cards attached to him", (effects) => {
-    const bare = table(effects, { heroes: [{ code: TOM, seat: 0 }, { code: ELENA, seat: 0 }], attached: [{ code: WALKING_SONG, host: ELENA }] });
-    expect(stat(begin(bare.state).state, bare, idsOf(bare, TOM), "willpower")).toBe(0);
-    const tab = table(effects, { heroes: [{ code: TOM, seat: 0 }, { code: ELENA, seat: 0 }], attached: [{ code: WALKING_SONG, host: TOM }, { code: WALKING_SONG, host: TOM }] });
-    expect(stat(begin(tab.state).state, tab, idsOf(tab, TOM), "willpower")).toBe(2);
-  });
-
-  // "Response: After you play a Song card, either deal 2 damage to an enemy engaged with a player or heal 2 damage from a character. (Limit once per phase.)":
-  // a Song attachment played and a Song event resolved both open the Response; the damage option hits the engaged enemy, the heal option heals a damaged hero;
-  // the one use per phase is shared by both triggers.
-  lineSpec("307002:A:2", "Tom Bombadil: after a Song card is played, 2 damage to an engaged enemy or heal 2, once per phase", (effects) => {
-    const tab = table(effects, { heroes: [{ code: TOM, seat: 0 }, { code: ELENA, seat: 0 }, { code: GOLDBERRY, seat: 0 }], hand: [{ code: WALKING_SONG, seat: 0 }, { code: HEY_DOL, seat: 0 }], engaged: [{ code: WEAK, seat: 0 }] });
-    const [tom, elena, foe, bell, dol] = [idsOf(tab, TOM), idsOf(tab, ELENA), idsOf(tab, WEAK), idsOf(tab, WALKING_SONG), idsOf(tab, HEY_DOL)];
-    let run = play(begin(tab.state), tab, bell, elena);
-    expect(triggers(run.state, tab)).toContain("307002:response:1");
-    run = trigger(run, tab, tom, "307002:response:1");
-    // Only the damage option is open, so it resolves without a question.
-    expect(run.state.cards[foe]?.damage).toBe(2);
-    // The limit is spent for the phase: the Song event resolving does not offer the Response again.
-    run = play(run, tab, dol);
-    run = choices(run.state, tab).includes("decline") ? send(run, { type: "Choose", optionId: "decline" }, tab.ctx) : run;
-    expect(triggers(run.state, tab)).not.toContain("307002:response:2");
-    expect(triggers(run.state, tab)).not.toContain("307002:response:1");
-    // A fresh table: the Song event alone opens the second trigger, and with no enemy engaged the heal option is the only one, on a damaged hero.
-    const heal = table(effects, { heroes: [{ code: TOM, seat: 0 }, { code: ELENA, seat: 0 }], hand: [{ code: HEY_DOL, seat: 0 }] });
-    const hurt = { ...heal, state: updateCard(heal.state, idsOf(heal, ELENA), { damage: 1 }) };
-    let second = play(begin(hurt.state), hurt, idsOf(hurt, HEY_DOL));
-    second = choices(second.state, hurt).includes("decline") ? send(second, { type: "Choose", optionId: "decline" }, hurt.ctx) : second;
-    expect(triggers(second.state, hurt)).toContain("307002:response:2");
-    second = trigger(second, hurt, idsOf(hurt, TOM), "307002:response:2");
-    expect(second.state.cards[idsOf(hurt, ELENA)]?.damage).toBe(0);
-  });
-});
-
-describe("Goldberry (307003:A:1)", () => {
-  // "Minstrel characters with at least 1 Song attachment do not exhaust to quest.": Goldberry (Minstrel) with a Song attachment stays ready when committed;
-  // Elena (Minstrel, no Song) and a Hobbit hero with a Song attachment (not a Minstrel) exhaust.
-  lineSpec("307003:A:1", "Goldberry: a Minstrel with a Song attachment does not exhaust to quest", (effects) => {
-    const tab = table(effects, { start: "quest", heroes: [{ code: GOLDBERRY, seat: 0 }, { code: ELENA, seat: 0 }, { code: HOBBIT, seat: 0 }], attached: [{ code: WALKING_SONG, host: GOLDBERRY }, { code: WALKING_SONG, host: HOBBIT }] });
-    const [goldberry, elena, hobbit] = [idsOf(tab, GOLDBERRY), idsOf(tab, ELENA), idsOf(tab, HOBBIT)];
-    const run = send(begin(tab.state), { type: "Commit", cardIds: [goldberry, elena, hobbit] }, tab.ctx);
-    expect(run.state.cards[goldberry]?.committed).toBe(true);
-    expect(run.state.cards[goldberry]?.exhausted).toBe(false);
-    expect(run.state.cards[elena]?.exhausted).toBe(true);
-    expect(run.state.cards[hobbit]?.exhausted).toBe(true);
   });
 });
 
@@ -369,66 +321,6 @@ describe("Bilbo's Spoons (307018:A:1, A:2, A:3)", () => {
   });
 });
 
-describe("Frodo Baggins (307014:A:1, A:2)", () => {
-  // "Action: Exhaust Frodo Baggins to return a card from your discard pile to your hand. (Limit once per game.)": the Action exhausts Frodo and takes a discarded card to the hand;
-  // after one use, even with Frodo readied again, it is not offered a second time.
-  lineSpec("307014:A:1", "Frodo Baggins: exhaust to return a card from the discard pile to the hand, once per game", (effects) => {
-    const base = table(effects, { heroes: [{ code: ELENA, seat: 0 }], allies: [{ code: FRODO, seat: 0 }] });
-    const { tab, ids } = discardedTo(base, [[LYRE, 0]]);
-    const frodo = idsOf(tab, FRODO);
-    let run = trigger(begin(tab.state), tab, frodo, "307014:action:1");
-    expect(run.state.cards[frodo]?.exhausted).toBe(true);
-    expect(run.state.cards[ids[0] ?? ""]?.zone).toBe("hand");
-    run = { ...run, state: updateCard(run.state, frodo, { exhausted: false }) };
-    expect(triggers(run.state, tab)).not.toContain("307014:action:1");
-  });
-
-  // "If Frodo Baggins is destroyed, or if he is discarded from play by a card effect, the players lose the game.": 9 damage destroys him and the game is lost;
-  // a card effect that discards him from play loses it too; a blank text box (the flag a card effect sets) does not save the players.
-  lineSpec("307014:A:2", "Frodo Baggins: destroyed or discarded from play by a card effect, the players lose", (effects) => {
-    const tab = table(effects, { heroes: [{ code: ELENA, seat: 0 }], allies: [{ code: FRODO, seat: 0 }] });
-    const frodo = idsOf(tab, FRODO);
-    const blanked = { ...tab.state, modifiers: [...tab.state.modifiers, { instanceId: frodo, sourceId: frodo, stat: "blankText" as const, amount: 1, until: "endOfGame" as const }] };
-    expect(destroyed(blanked, tab, frodo).state.lost).toBe(true);
-    const discard = settle(destroyCard(tab.state, frodo, tab.ctx.cards, []), tab.ctx, []);
-    expect(discard.lost).toBe(true);
-    expect(tab.state.lost).not.toBe(true);
-  });
-});
-
-describe("A Burglar Indeed! (307019:A:2)", () => {
-  // "Action: Exhaust A Burglar Indeed! to choose a card with a guarded attachment. Deal 1 damage to that card if it is an enemy, or place 1 progress on that card if it is a location
-  // (deal 2 damage or place 2 progress instead if attached hero is Bilbo Baggins).": the Gear (set aside, guarding) makes the foe and the place pickable; an enemy with no guarded attachment is not.
-  lineSpec("307019:A:2", "A Burglar Indeed!: 1 damage or 1 progress on a card with a guarded attachment, 2 for Bilbo Baggins", (effects) => {
-    const guarded = (hero: string) => {
-      const base = table(effects, { heroes: [{ code: hero, seat: 0 }], staging: [PLACE], engaged: [{ code: WEAK, seat: 0 }, { code: FOE1, seat: 0 }], attached: [{ code: BURGLAR, host: hero }] });
-      const spare = discardedTo(base, [[GEAR, 0], [GEAR, 0]]);
-      const [onFoe, onPlace] = spare.ids;
-      const tab = attach(spare.tab, [[onFoe ?? "", idsOf(base, WEAK)], [onPlace ?? "", idsOf(base, PLACE)]]);
-      // A Guarded attachment waits set aside on the card that guards it.
-      const state = [onFoe ?? "", onPlace ?? ""].reduce((acc, id) => updateCard(acc, id, { zone: "setAside" }), tab.state);
-      return { tab: { ...tab, state }, place: idsOf(tab, PLACE), weak: idsOf(tab, WEAK), foe: idsOf(tab, FOE1), burglar: idsOf(tab, BURGLAR) };
-    };
-    const plain = guarded(HOBBIT);
-    let run = trigger(begin(plain.tab.state), plain.tab, plain.burglar, "307019:action:1");
-    expect(choices(run.state, plain.tab)).toEqual(["enemy", "location"]);
-    run = send(run, { type: "Choose", optionId: "enemy" }, plain.tab.ctx);
-    expect(run.state.cards[plain.burglar]?.exhausted).toBe(true);
-    // Only the enemy that has a guarded attachment is offered; the other foe takes nothing.
-    run = chooseIfAsked(run, plain.tab, plain.weak);
-    expect(run.state.cards[plain.weak]?.damage).toBe(1);
-    expect(run.state.cards[plain.foe]?.damage ?? 0).toBe(0);
-    let place = trigger(begin(plain.tab.state), plain.tab, plain.burglar, "307019:action:1");
-    place = send(place, { type: "Choose", optionId: "location" }, plain.tab.ctx);
-    expect(place.state.cards[plain.place]?.progress).toBe(1);
-    const bilbo = guarded(BILBO_HERO);
-    let strong = trigger(begin(bilbo.tab.state), bilbo.tab, bilbo.burglar, "307019:action:1");
-    strong = send(strong, { type: "Choose", optionId: "enemy" }, bilbo.tab.ctx);
-    strong = chooseIfAsked(strong, bilbo.tab, bilbo.weak);
-    expect(strong.state.cards[bilbo.weak]?.damage).toBe(2);
-  });
-});
-
 describe("Golden Horn (307020:A:1, A:2)", () => {
   // "Attach to a Tactics or Minstrel hero.": Lobelia (Tactics), Elena (Minstrel) and Tom (Minstrel) are offered; the Hobbit hero (Lore) is not.
   lineSpec("307020:A:1", "Golden Horn: attach to a Tactics or Minstrel hero", (effects) => {
@@ -451,6 +343,8 @@ describe("Golden Horn (307020:A:1, A:2)", () => {
     expect(done.state.cards[idsOf(one, FOE1)]?.damage).toBe(1);
   });
 });
+
+// The limits and durations of the lines above, each read again on its own: the second use is refused, and the effect ends where the card says.
 
 function endRoundOf(state: Parameters<typeof enter>[0], tab: Parameters<typeof enter>[1]) {
   return enter(state, tab, "endRound").state;

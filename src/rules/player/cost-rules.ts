@@ -14,6 +14,7 @@ import { effectsOf } from "../windows/listen.ts";
 import { devotedNeedsNoMatch } from "../families/eorl/devoted.ts";
 import { allyOneHero } from "../families/eorl/single-pool.ts";
 import { seatThreat } from "../families/play/hooks.ts";
+import { secrecyLevel } from "../families/player-objectives/secrecy.ts";
 import { spendsAsSphere } from "../families/misc/cost.ts";
 import { hostDiscount } from "../families/sidequests/contract.ts";
 import { firstOnOtherDiscount } from "../families/eorl/bree/discount.ts";
@@ -76,7 +77,7 @@ export function costReduction(state: ScenarioState, cardId: string, seat: number
   let amount = 0;
   let min = 0;
   for (const discount of discountsFor(state, cardId, seat, ctx)) {
-    if (discount.secrecy !== true || seatThreat(state, seat) <= 20) amount += discount.amount;
+    if (discount.secrecy !== true || seatThreat(state, seat) <= secrecyLevel(state, seat)) amount += discount.amount;
     min = Math.max(min, discount.min ?? 0);
   }
   for (const { sourceId, rule } of rules(state, "ReduceCostOf", cardId, seat, ctx)) {

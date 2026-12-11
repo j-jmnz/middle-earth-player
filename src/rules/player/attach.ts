@@ -12,6 +12,7 @@ import { playIntoRule } from "../families/attachments/play.ts";
 import { activeOf } from "../families/breaking/areas.ts";
 import { questHosts } from "../families/attachments/quest.ts";
 import { seatThreat } from "../families/play/hooks.ts";
+import { secrecyLevel } from "../families/player-objectives/secrecy.ts";
 import { fixedX, grantedSecrecy } from "../families/misc/cost.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
@@ -108,7 +109,7 @@ export function playCost(state: ScenarioState, cardId: string, seat: number, ctx
   let cost = base;
   const scope = { actor: seat, sourceId: cardId, returned: 0 };
   // Secrecy X: X less while the player's threat is 20 or less, and the Secrecy a card in play grants this card.
-  if (printed.keywords.secrecy != null && state.seats[seat] && seatThreat(state, seat) <= 20) cost -= printed.keywords.secrecy;
+  if (printed.keywords.secrecy != null && state.seats[seat] && seatThreat(state, seat) <= secrecyLevel(state, seat)) cost -= printed.keywords.secrecy;
   cost -= grantedSecrecy(state, cardId, seat, ctx);
   for (const effect of effectsOf(ctx, instance.code)) {
     if (effect.timing !== "constant") continue;

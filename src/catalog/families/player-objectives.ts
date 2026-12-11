@@ -12,7 +12,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("DrawForOptedIn"), ...when }),
 ] as const;
 
+// `secrecyRaise` (on "seat:N", until the end of the game): the seat's secrecy level is 20 plus the amount ("Raise your secrecy level by 1 for the remainder of the game", 307021:B:1); read by `secrecyLevel` (families/player-objectives/secrecy.ts), the one place Secrecy asks whether a threat is low enough.
 // `optedIn`: held on a player objective by each player that opted in (one modifier per seat, its amount the seat number plus 1, until the end of the game). `objectivesPlaced`: held by the table once the objectives were put into play at the end of Setup.
-const FLAGS = ["optedIn", "objectivesPlaced"] as const;
+const FLAGS = ["optedIn", "objectivesPlaced", "secrecyRaise"] as const;
 
 export const manifest = { name: "player-objectives", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;

@@ -20,6 +20,11 @@ const WOODLAND = ["Woodman", "Ranger", "Wose"];
 export const RECORDS: readonly Effect[] = [
   // Keep It Secret. Side A: "Setup: Each player may place 1 threat token on Keep It Secret to opt in. Flip this card over." The threat token is the opt-in mark the card holds for the player (the modifier `optedIn`).
   { id: "307021:setup:1", cardCode: "307021", lines: ["307021:A:1"], timing: "setup", instructions: [optInEach([]), { verb: "FlipCard" }] },
+  // Keep It Secret. Side B Action: "Raise your secrecy level by 1 for the remainder of the game and reduce your threat elimination level by 2 for the remainder of the game." Any player that opted in may use it (the family bars the others), as often as they like:
+  // the card prints no limit. Both numbers belong to the acting player's seat.
+  { id: "307021:action:1", cardCode: "307021", lines: ["307021:B:1"], timing: "action", anyPlayer: true, instructions: [{ verb: "ModifyStat", stat: "secrecyRaise", amount: 1, until: "endOfGame", target: "actorSeat" }, { verb: "ModifyStat", stat: "eliminationReduction", amount: 2, until: "endOfGame", target: "actorSeat" }] },
+  // Side B Response: "At the beginning of the planning phase, if there are at least 3 players in the game and each player is in secrecy, the next card you play this round gains secrecy 1." With fewer than 3 players it is never offered.
+  { id: "307021:response:1", cardCode: "307021", lines: ["307021:B:2"], timing: "response", trigger: "beginningOfPhase", anyPlayer: true, condition: { kind: "all", conditions: [{ kind: "phase", is: "Planning" }, { kind: "eachInSecrecy", min: 3 }] }, instructions: [{ verb: "GrantNextSecrecy", amount: 1, until: "endOfRound" }] },
   // Rods of the Five. Side A: "Each player may raise their threat by X to opt in. X is 5 minus the number of Istari heroes the players control."
   { id: "308011:setup:1", cardCode: "308011", lines: ["308011:A:1"], timing: "setup", instructions: [optInEach([raiseBy("Istari", 5)]), { verb: "FlipCard" }] },
   // Tower of Orthanc. Side A: "X is 3 minus the number of Isengard heroes the players control."
