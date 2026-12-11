@@ -3,7 +3,7 @@
 // Every answer is read through answers.ts and facts.ts.
 import type { PostOutcome, PostRequest } from "../../campaign/feats/share/post.ts";
 import { parseFileHeaders, parseGrant, parseJoined, parseLink, parsePostAnswer, parsePosts, parseWho, type Grant } from "./answers";
-import type { FeatRow } from "../data/feat-merge";
+import type { FeatRow, PrintedTick } from "../data/feat-merge";
 import { asRecord, parseFeatRows, parseSaveField, type SaveFacts } from "./facts";
 import { ACCOUNT_HOST } from "./host";
 import type { AccountIo, AccountResponse } from "./io";
@@ -199,8 +199,12 @@ export const readOnline = (io: AccountIo) => run(io, { method: "GET", route: "/s
   return save === undefined ? null : { save };
 });
 
-/** `POST /feats`: sends the device's feats and answers the account's, the union with the earlier date of each (accounts/routes-feats.ts). */
-export const syncFeatRows = (io: AccountIo, rows: readonly FeatRow[]): Promise<ApiResult<FeatRow[]>> => run(io, { method: "POST", route: "/feats", signedIn: true, json: { feats: rows } }, readJson(parseFeatRows));
+/**
+ * `POST /feats`: sends the device's feats and answers the account's, the union with the earlier date of each (accounts/routes-feats.ts). With `printed` the request also replaces the account's printed
+ * achievements with that set; the answer's own `printed` is not read, since the device never takes the account's set.
+ */
+export const syncFeatRows = (io: AccountIo, rows: readonly FeatRow[], printed?: readonly PrintedTick[]): Promise<ApiResult<FeatRow[]>> =>
+  run(io, { method: "POST", route: "/feats", signedIn: true, json: printed ? { feats: rows, printed } : { feats: rows } }, readJson(parseFeatRows));
 
 // The answers of the post routes: a refusal is a 400, 403, 429 or 503 with `{ result: "refused", reason }` (accounts/routes-post.ts), which `parsePostAnswer` reads in place of the generic refusal. A 401 still ends the session (above).
 const POST_STATUSES: readonly number[] = [200, 400, 403, 429, 503];

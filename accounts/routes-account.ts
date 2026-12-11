@@ -3,7 +3,7 @@ import { limited, signedIn } from "./auth.ts";
 import type { Env } from "./env.ts";
 import { fail, json, readObject } from "./http.ts";
 import { accountRows, providersOf } from "./store-accounts.ts";
-import { foldFeats } from "./store-feats.ts";
+import { foldFeats, foldPrinted } from "./store-feats.ts";
 import { allMessages, foldPosts, shadowedPosts } from "./store-posts.ts";
 import { peekJoin, takeJoin } from "./store-pending.ts";
 import { deleteFiles, putSave, readFacts, readFile } from "./store-saves.ts";
@@ -13,7 +13,7 @@ const NO_CONTENT = (): Response => new Response(null, { status: 204, headers: { 
 /**
  * Joins the account named by a ticket (`POST /session`'s `conflict` answer) into the signed-in account. `keep` says whose online save stays: `mine` (the signed-in account's) or `theirs`
  * (the other account's file replaces it, and the file it replaced is the safety copy). The identity moves; so does any other identity of the other account whose provider the signed-in
- * account lacks. Its feats are folded into this account's (the earlier date of each), and its Discord posts too, except the ones of an item this account posted as well: those messages are deleted. The other account's sessions, other rows and files are deleted, so a device signed in to it is signed out.
+ * account lacks. Its feats are folded into this account's (the earlier date of each) and its printed achievements replace this account's when `keep` is `theirs` (the chosen save's set stays), and its Discord posts too, except the ones of an item this account posted as well: those messages are deleted. The other account's sessions, other rows and files are deleted, so a device signed in to it is signed out.
  * The chosen save is made safe before anything of the other account goes, and the ticket is spent only after that: when an upload from another device of this account moves the online
  * save at that moment, the copy is tried again, and if it still cannot be made the answer is a 409 and nothing is deleted or spent, so the player can answer again.
  */
@@ -36,7 +36,7 @@ export const join = signedIn(async (call) => {
   // The posts of the other account that this account's post of the same item shadows lose their row below, so their messages are deleted (best effort: the bot may be down).
   const shadowed = await shadowedPosts(env.DB, from, session.accountId);
   // The identities left on the other account (a provider this account has) are deleted with it.
-  await env.DB.batch([foldFeats(env.DB, from, session.accountId), foldPosts(env.DB, from, session.accountId), ...moves, ...accountRows(env.DB, from)]);
+  await env.DB.batch([foldFeats(env.DB, from, session.accountId), ...foldPrinted(env.DB, from, session.accountId, keep), foldPosts(env.DB, from, session.accountId), ...moves, ...accountRows(env.DB, from)]);
   await removeMessages(env, shadowed);
   await deleteFiles(env, from);
   return json({ providers: await providersOf(env.DB, session.accountId), save: await readFacts(env.DB, session.accountId, now) });

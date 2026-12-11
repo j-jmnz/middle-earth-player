@@ -41,6 +41,8 @@ export type RateKind = keyof typeof RATES;
 /** The most feat rows one request holds. The ids are the known feats (feat-ids.ts), so a request over this is not from the app. */
 export const MAX_FEAT_ROWS = 500;
 /** The largest body of `POST /feats`, in bytes. */
-export const MAX_FEATS_BODY = 64 * 1024;
+export const MAX_FEATS_BODY = 128 * 1024;
+/** The most printed-achievement rows one request holds (more than the booklets print). */
+export const MAX_PRINTED_ROWS = 500;
 /** The earliest date a feat row may carry (1 January 2020): an earlier one is moved to it. A later one than the server's clock is moved back to the clock, as the save's time of change is. */
 export const FEAT_EPOCH = Date.UTC(2020, 0, 1);

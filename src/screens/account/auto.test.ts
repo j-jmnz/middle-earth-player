@@ -90,7 +90,7 @@ describe("when it does nothing", () => {
     expect(calls).toEqual([]);
     io.clock.at += 2000;
     expect(await autoUpload(a.db, io)).toBe("uploaded");
-    expect(calls).toEqual(["GET /save", "POST /feats", "PUT /save"]);
+    expect(calls).toEqual(["GET /save", "POST /feats", "PUT /save", "POST /feats"]);
   });
 
   it("uploads only in the state where the device changed and the online save did not", async () => {
@@ -136,7 +136,7 @@ describe("when it uploads", () => {
     const { a, io, calls } = await changed();
     await io.tokens.merge({ auto: true, uploadedAt: 0 });
     expect(await autoUpload(a.db, io)).toBe("uploaded");
-    expect(calls).toEqual(["GET /save", "POST /feats", "PUT /save"]);
+    expect(calls).toEqual(["GET /save", "POST /feats", "PUT /save", "POST /feats"]);
     expect((await io.tokens.read()).uploadedAt).toBe(io.now());
     io.clock.at += AUTO_INTERVAL_MS + 1;
     calls.length = 0;

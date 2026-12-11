@@ -7,16 +7,27 @@ export interface FeatRow {
   earnedAt: number;
 }
 
+/** A printed achievement the player completed and the time the device wrote it. */
+export interface PrintedRow {
+  id: string;
+  tickedAt: number;
+}
+
 /**
- * Adds the rows to the account (the earlier date wins, an existing row is never replaced by a later one) and records the time of the request. The insert selects from `accounts`, so an
- * account deleted meanwhile takes no row. Returns false when the account is gone.
+ * Adds the rows to the account (the earlier date wins, an existing row is never replaced by a later one) and records the time of the request. When `printed` is given, the account's printed
+ * achievements become exactly that set in the same transaction (an untick leaves); without it they stay. The inserts select from `accounts`, so an account deleted meanwhile takes no row.
+ * Returns false when the account is gone.
  */
-export async function mergeFeats(db: D1Db, accountId: string, rows: readonly FeatRow[], now: number): Promise<boolean> {
+export async function mergeFeats(db: D1Db, accountId: string, rows: readonly FeatRow[], now: number, printed?: readonly PrintedRow[]): Promise<boolean> {
   const statements: D1Statement[] = rows.map((row) =>
     db
       .prepare("INSERT INTO feats (account_id, feat_id, earned_at) SELECT id, ?, ? FROM accounts WHERE id = ? ON CONFLICT (account_id, feat_id) DO UPDATE SET earned_at = MIN(earned_at, excluded.earned_at)")
       .bind(row.id, row.earnedAt, accountId),
   );
+  if (printed) {
+    statements.push(db.prepare("DELETE FROM printed_ticks WHERE account_id = ?").bind(accountId));
+    for (const row of printed) statements.push(db.prepare("INSERT INTO printed_ticks (account_id, printed_id, ticked_at) SELECT id, ?, ? FROM accounts WHERE id = ?").bind(row.id, row.tickedAt, accountId));
+  }
   statements.push(db.prepare("INSERT INTO feat_syncs (account_id, synced_at) SELECT id, ? FROM accounts WHERE id = ? ON CONFLICT (account_id) DO UPDATE SET synced_at = excluded.synced_at").bind(now, accountId));
   const results = (await db.batch(statements)) as { meta: { changes: number } }[];
   return (results.at(-1)?.meta.changes ?? 0) > 0;
@@ -26,6 +37,12 @@ export async function mergeFeats(db: D1Db, accountId: string, rows: readonly Fea
 export async function listFeats(db: D1Db, accountId: string): Promise<FeatRow[]> {
   const rows = await db.prepare("SELECT feat_id, earned_at FROM feats WHERE account_id = ? ORDER BY earned_at, feat_id").bind(accountId).all<{ feat_id: string; earned_at: number }>();
   return rows.results.map((row) => ({ id: row.feat_id, earnedAt: row.earned_at }));
+}
+
+/** The printed achievements the account holds with their dates, oldest first. */
+export async function listPrinted(db: D1Db, accountId: string): Promise<PrintedRow[]> {
+  const rows = await db.prepare("SELECT printed_id, ticked_at FROM printed_ticks WHERE account_id = ? ORDER BY ticked_at, printed_id").bind(accountId).all<{ printed_id: string; ticked_at: number }>();
+  return rows.results.map((row) => ({ id: row.printed_id, tickedAt: row.ticked_at }));
 }
 
 /** When a device last sent this account something (a save or feat rows), in the server's clock, or null when none ever did. */
@@ -42,4 +59,16 @@ export function foldFeats(db: D1Db, from: string, into: string): D1Statement {
   return db
     .prepare("INSERT INTO feats (account_id, feat_id, earned_at) SELECT ?, feat_id, earned_at FROM feats WHERE account_id = ? ON CONFLICT (account_id, feat_id) DO UPDATE SET earned_at = MIN(feats.earned_at, excluded.earned_at)")
     .bind(into, from);
+}
+
+/**
+ * The statements of a join for the printed achievements: the chosen save's set stays. `keep: "theirs"` (the other account's online save replaces this account's) puts the other account's set in place of this
+ * account's; `"mine"` leaves this account's. The other account's rows go with it (`accountRows`).
+ */
+export function foldPrinted(db: D1Db, from: string, into: string, keep: "mine" | "theirs"): D1Statement[] {
+  if (keep === "mine") return [];
+  return [
+    db.prepare("DELETE FROM printed_ticks WHERE account_id = ?").bind(into),
+    db.prepare("INSERT INTO printed_ticks (account_id, printed_id, ticked_at) SELECT ?, printed_id, ticked_at FROM printed_ticks WHERE account_id = ?").bind(into, from),
+  ];
 }

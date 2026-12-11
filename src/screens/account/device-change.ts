@@ -6,13 +6,16 @@
 //   standalone_games       created_at only: an open game's progress shows as the byte length of its stored intents and result, and archiving as archived_at;
 //   decks.updated_at       a saved deck (a reorder or a star writes position and favourite, which the signature sums);
 //   runs                   a run is written once, so its count and latest end time;
+//   ticked printed lines   a `feats` row `printed:<id>` with no run is the player's own tick: its count and latest time, in the marker only when there is one, so a device with no tick has the marker it had
+//                          before this was read (an untick back to none still differs from the marker that held it);
 //   settings               no time at all: the signature counts the rows and sums the bytes of their values, without the rows the app keeps about this computer (SKIPPED_SETTINGS).
 // So a setting changed alone moves the marker and leaves the time where it was, and two edits that cancel in a sum are missed; both are rare and err toward the app asking, never toward
 // replacing. Only aggregates are selected: no save, intent or deck is parsed (.claude/rules/code-standards.md, Saving).
-import { notInArray, sql } from "drizzle-orm";
+import { and, isNull, like, notInArray, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import { decks, runs, saves, settings, standaloneGames } from "../data/user-schema";
+import { PRINTED_PREFIX } from "../../campaign/achievements/judge";
+import { decks, feats, runs, saves, settings, standaloneGames } from "../data/user-schema";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
@@ -52,19 +55,25 @@ export function readDeviceChange<TRun>(user: Db<TRun>): DeviceChange {
     .from(decks)
     .get();
   const run = user.select({ rows: sql<number>`count(*)`, at: sql<number | null>`max(coalesce(${runs.endedAt}, ${runs.startedAt}))` }).from(runs).get();
+  const tick = user
+    .select({ rows: sql<number>`count(*)`, at: sql<number | null>`max(${feats.earnedAt})` })
+    .from(feats)
+    .where(and(like(feats.id, `${PRINTED_PREFIX}%`), isNull(feats.runId)))
+    .get();
   const setting = user
     .select({ rows: sql<number>`count(*)`, bytes: sql<number | null>`sum(length(cast(${settings.value} as blob)))` })
     .from(settings)
     .where(notInArray(settings.key, [...SKIPPED_SETTINGS]))
     .get();
 
-  const times = [save?.at, save?.archived, standalone?.at, standalone?.archived, deck?.at, run?.at].map(n).filter((time) => time > 0);
+  const times = [save?.at, save?.archived, standalone?.at, standalone?.archived, deck?.at, run?.at, tick?.at].map(n).filter((time) => time > 0);
   const marker = [
     ["saves", save?.rows, save?.at, save?.archived, save?.archivedRows],
     ["standalone", standalone?.rows, standalone?.at, standalone?.archived, standalone?.archivedRows, standalone?.open, standalone?.ended],
     ["decks", deck?.rows, deck?.at, deck?.starred, deck?.placed],
     ["runs", run?.rows, run?.at],
     ["settings", setting?.rows, setting?.bytes],
+    ...(n(tick?.rows) > 0 ? [["ticks", tick?.rows, tick?.at]] : []),
   ]
     .map(([name, ...values]) => `${String(name)}=${values.map((value) => n(value)).join(",")}`)
     .join(";");
