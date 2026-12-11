@@ -147,7 +147,7 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     phone: "src/play/spotlight/layer.native.tsx",
     web: "src/play/spotlight/held-layer.tsx",
     from: "  const s = useUiScale();\n",
-    to: "  }, [canPlay]);\n",
+    to: "  }, [canPlay, theme]);\n",
     edits: [],
   },
   {
