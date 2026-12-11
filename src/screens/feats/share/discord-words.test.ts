@@ -1,7 +1,9 @@
 // The words of the Discord control (discord-words.ts): each outcome's line, the first-post question's words, and the wait of a rate limit.
 import { describe, expect, it } from "vitest";
 
+import { FEAT } from "../../../campaign/feats/share/samples.ts";
 import { CONFIRM_LINE, CONFIRM_POST, CONFIRM_TITLE, nameWords, postedSaid, previewWords, removeSaid, waitWords } from "./discord-words";
+import { cardWords } from "./share-words";
 
 describe("the first post's question", () => {
   it("asks about the channel, and names who sees the post", () => {
@@ -15,8 +17,11 @@ describe("the first post's question", () => {
     expect(nameWords(null)).toBe("Your server nickname");
   });
 
-  it("reads the preview as one sentence: the name, the channel and the card", () => {
-    expect(previewWords("Frodo", "the light post card of The Three Hunters")).toBe("Preview: Frodo in #feats, the light post card of The Three Hunters");
+  it("reads the preview as one sentence: the name, the channel and the card, or what the box says while it draws or after it failed", () => {
+    const card = cardWords(FEAT, "light", "post");
+    expect(previewWords("Frodo", card, "ready")).toBe("Preview: Frodo in #feats, the light post card of The Three Hunters");
+    expect(previewWords("Frodo", card, "drawing")).toBe("Preview: Frodo in #feats. Drawing the card.");
+    expect(previewWords("Frodo", card, "error")).toBe("Preview: Frodo in #feats. The card could not be drawn here. The post still goes.");
   });
 });
 

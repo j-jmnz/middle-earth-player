@@ -1,5 +1,6 @@
 // The words of the share sheet's Discord control, its first-post question and Remove post (docs/design-system-feats.md, The share sheet). Pure, so a test reads each one. The reasons are the app's (campaign/feats/share/post.ts, `PostWhy`).
 import type { PostOutcome, PostWhy } from "../../../campaign/feats/share/post.ts";
+import { DRAWING } from "./share-words";
 
 export const CHANNEL = "#feats";
 export const SERVER_NAME = "Middle-Earth Player";
@@ -32,8 +33,16 @@ export const WITHOUT_GAME = "Without the game";
 /** The name the post shows: the linked Discord name when the session is Discord's, else the member's own name on the server. The bot reads the nickname the player set in the server first. */
 export const nameWords = (name: string | null): string => name ?? "Your server nickname";
 
-/** What a screen reader hears for the preview: the name, the channel and the card, or the card's place while it draws or when it could not be drawn. */
-export const previewWords = (name: string, card: string): string => `Preview: ${name} ${IN_CHANNEL}, ${card}`;
+/** The preview's empty box when the card could not be drawn: the post is drawn by the bot, so it goes all the same. */
+export const PREVIEW_FAILED = "The card could not be drawn here. The post still goes.";
+
+/** What a screen reader hears for the preview: the name and the channel, then the card ("the light post card of …"), or the box's words while it draws or when it could not be drawn. */
+export function previewWords(name: string, card: string, status: "drawing" | "ready" | "error"): string {
+  const head = `Preview: ${name} ${IN_CHANNEL}`;
+  if (status === "drawing") return `${head}. ${DRAWING}.`;
+  if (status === "error") return `${head}. ${PREVIEW_FAILED}`;
+  return `${head}, the ${card}`;
+}
 
 /** "Try again in 12 minutes." from the seconds a rate limit asks for. */
 export function waitWords(seconds: number | undefined): string {
