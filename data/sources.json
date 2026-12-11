@@ -5,9 +5,9 @@
       "site": "https://alongextendedparty.com/printing-guides-and-downloads/",
       "pin": {
         "kind": "sha256",
-        "value": "8653b10ee2a732f9feba9442f063d0989ad451b91204c29153a6e274d3141c52"
+        "value": "1dde107b8cfa05ee90a6eed6f2bf17a83043d460cf6a32281225e78d28400236"
       },
-      "fetchedAt": "2026-12-06T00:42:32.094Z",
+      "fetchedAt": "2026-12-11T20:14:16.233Z",
       "files": [
         {
           "path": "pdf/alep-blood-in-the-isen.pdf",
@@ -7956,19 +7956,19 @@
         {
           "path": "raw/alep/errata-faq.html",
           "url": "https://alongextendedparty.com/alep-errata-faq/",
-          "sha256": "dd0b780ab3c621fda1d577e06db0656d74bf62725d84bdf0d96335f9bdca6aa9",
-          "bytes": 208323
+          "sha256": "ae4c35cf1913bf359894ed1d235f80a8aefb8813272095dcbab81b3e62ddabd4",
+          "bytes": 210910
         },
         {
           "path": "raw/alep/pictures.json",
           "url": "https://alongextendedparty.com/printing-guides-and-downloads/",
-          "sha256": "bd0847bef3bc20e64bd520b039c531935143d248df50827e6c1e7b2ba5d85680",
+          "sha256": "fde3279709b1840431c01ee45e43ad13c01bc2c355f5e13599f494b483db6376",
           "bytes": 221126
         },
         {
           "path": "raw/alep/rules.json",
           "url": "https://alongextendedparty.com/printing-guides-and-downloads/",
-          "sha256": "c181d11865771b16aa1ab30a9439bf1c714bd7a2cadd833cf533405d74bfe70d",
+          "sha256": "b650c5c44b78f0d88eb5b056c2be2a65dce4b5a9921ebf2eef06f02a88497d79",
           "bytes": 2666
         }
       ],
