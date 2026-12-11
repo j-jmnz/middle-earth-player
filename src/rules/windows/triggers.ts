@@ -5,7 +5,7 @@ import { mireAtRefreshEnd } from "../families/mire/index.ts";
 import { timeAtRefreshEnd } from "../families/angmar/time.ts";
 
 import { holds } from "../interpret/conditions.ts";
-import { aboutCard, effectById, hears, hearsFromAnywhere, leftAsCharacter } from "./listen.ts";
+import { aboutCard, effectById, hears, hearsFromAnywhere, subjectLeftPlayOf } from "./listen.ts";
 import { effectsOfCard, mayHaveTiming, timingCodes } from "../families/misc/text.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
 import { syncConstants } from "../interpret/constants.ts";
@@ -54,7 +54,7 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, tim
       // A Forced effect an encounter card gains in a player's hand works from there (`fromHand`, 18026:A:1).
       if (!inPlay(instance.zone) && !leftItself && !hearsFromAnywhere(effect, instance, event) && !hearsFromSetAside(instance, event) && !(effect.fromHand === true && instance.zone === "hand") && !(effect.fromVictory === true && instance.zone === "victory")) continue;
       const owner = forcedActor(state, instance, event, ctx);
-      const scope = { actor: owner, sourceId: instance.id, returned: 0, phase: event.phase, eventSeat: event.seat, ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...(leftAsCharacter(event) ? { subjectLeftPlay: true } : {}), ...(event.other ? { other: event.other } : {}), ...(event.trigger === "damaged" && event.amount != null ? { dealt: event.amount } : {}), ...(event.explored ? { explored: true } : {}), ...(event.byPlayerCard ? { byPlayerCard: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.asActive ? { asActive: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.notTop ? { notTop: true } : {}), ...(event.shadowBlank ? { shadowBlank: true } : {}), ...(event.attackDestroyed ? { attackDestroyed: true } : {}) };
+      const scope = { actor: owner, sourceId: instance.id, returned: 0, phase: event.phase, eventSeat: event.seat, ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...subjectLeftPlayOf(state, event, ctx), ...(event.other ? { other: event.other } : {}), ...(event.trigger === "damaged" && event.amount != null ? { dealt: event.amount } : {}), ...(event.explored ? { explored: true } : {}), ...(event.byPlayerCard ? { byPlayerCard: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.asActive ? { asActive: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.notTop ? { notTop: true } : {}), ...(event.shadowBlank ? { shadowBlank: true } : {}), ...(event.attackDestroyed ? { attackDestroyed: true } : {}) };
       if (effect.condition && !holds(state, effect.condition, scope, ctx)) continue;
       // A Forced effect with a limit ("Limit once per game", 01130:A:4) does not fire once its uses are spent.
       if (effect.limit && limitSpent(state, effect, instance.id, owner)) continue;
@@ -183,7 +183,7 @@ function pushFrames(state: ScenarioState, found: readonly Found[], event: GameEv
         // Any other event's amount is the effect's X (the attachments an explored location had).
         ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
         ...(event.subjectThreat != null ? { subjectThreat: event.subjectThreat } : {}),
-        ...(leftAsCharacter(event) ? { subjectLeftPlay: true as const } : {}),
+        ...subjectLeftPlayOf(state, event, ctx),
         ...((event.trigger === "damaged" || event.trigger === "damagedByAttack") && event.amount != null ? { dealt: event.amount } : {}),
         peril: state.perilSeat != null,
         effectId: effect.id,

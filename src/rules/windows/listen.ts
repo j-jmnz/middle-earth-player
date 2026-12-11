@@ -73,6 +73,13 @@ export function leftAsCharacter(event: GameEvent): boolean {
   return event.trigger === "characterDestroyed" || (event.trigger === "leftPlay" && (event.seat != null || event.asCharacter === true));
 }
 
+/** The scope and frame mark of an event about an objective that left play as a character (`subjectLeftPlay`): a `matches` condition on the subject reads it as the ally it was. A hero or an ally reads its printed type anyway, so its frames carry no mark. */
+export function subjectLeftPlayOf(state: ScenarioState, event: GameEvent, ctx: ReduceContext): { subjectLeftPlay?: true } {
+  const about = aboutCard(event);
+  const card = about == null ? undefined : state.cards[about];
+  return card != null && leftAsCharacter(event) && printedOf(ctx.cards, card.code).type === "objective" ? { subjectLeftPlay: true } : {};
+}
+
 // Whether an effect on this card hears the event. Without a subject an event about one card is heard by that card only
 // (an event about no card, by every card). `eventSeat` asks that it happened to the card's controller, or to another player.
 export function hears(state: ScenarioState, effect: Effect, listener: CardInstance, event: GameEvent, ctx: ReduceContext): boolean {
