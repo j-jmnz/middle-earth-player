@@ -31,7 +31,7 @@ const sendsToSettings = (why: PostWhy): boolean => why === "not-signed-in" || wh
  * for a live post, the invite for a refused member). `say` writes the panel's status line and announces it; `onLeave` closes the sheet before Settings opens.
  */
 export function useDiscordPost({ fields, rows, look, say, onLeave, maxHeight }: { fields: Sharing | null; rows: boolean; look: Look; say: (words: string) => void; onLeave: () => void; maxHeight: number }): { confirm: ReactNode; button: ReactNode; extras: ReactNode } {
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   const router = useRouter();
   // A game card and a family card have no post: the server takes a feat or an achievement only, so nothing is read for them.
   const posting = usePosting(fields?.post.id ?? "", true, fields !== null);

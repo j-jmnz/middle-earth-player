@@ -11,8 +11,6 @@ import type { Frame } from "./beats.ts";
 import { FX } from "./fx.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 
-// The warm white of the flash and the ring.
-const FLASH = "#FFF1D6";
 // The pool of light's peak opacity, and its radius in card heights.
 const POOL = 0.2;
 const POOL_REACH = 1.6;
@@ -49,25 +47,25 @@ export function RimGlow({ rect, color, frame, s }: { rect: Rect; color: string; 
 }
 
 /** The localized flash: warm white over the target only, a radius of `FX.flashRadius` card heights, at most `FX.flashPeak` opaque. */
-export function Flash({ cx, cy, cardH, frame }: { cx: number; cy: number; cardH: number; frame: SharedValue<Frame> }) {
+export function Flash({ cx, cy, cardH, frame, t }: { cx: number; cy: number; cardH: number; frame: SharedValue<Frame>; t: TableTokens }) {
   const opacity = useDerivedValue(() => frame.get().flash);
   const r = FX.flashRadius * cardH;
   return (
     <Circle cx={cx} cy={cy} r={r} blendMode="screen" opacity={opacity}>
-      <RadialGradient c={vec(cx, cy)} r={r} colors={[withAlphaHex(FLASH, 1), withAlphaHex(FLASH, 0)]} />
+      <RadialGradient c={vec(cx, cy)} r={r} colors={[withAlphaHex(t.flash, 1), withAlphaHex(t.flash, 0)]} />
     </Circle>
   );
 }
 
 /** The shockwave: a stroked circle from the point of contact, growing and fading. */
-export function Ring({ x, y, cardH, frame, s }: { x: number; y: number; cardH: number; frame: SharedValue<Frame>; s: number }) {
+export function Ring({ x, y, cardH, frame, s, t }: { x: number; y: number; cardH: number; frame: SharedValue<Frame>; s: number; t: TableTokens }) {
   const r = useDerivedValue(() => frame.get().ring.r * cardH);
   const opacity = useDerivedValue(() => frame.get().ring.alpha);
-  return <Circle cx={x} cy={y} r={r} style="stroke" strokeWidth={3 * s} color={FLASH} opacity={opacity} />;
+  return <Circle cx={x} cy={y} r={r} style="stroke" strokeWidth={3 * s} color={t.flash} opacity={opacity} />;
 }
 
 /** The glint across a card turning over: a slanted band of light sweeping from left to right, clipped to the card. */
-export function Glint({ rect, frame }: { rect: Rect; frame: SharedValue<Frame> }) {
+export function Glint({ rect, frame, t }: { rect: Rect; frame: SharedValue<Frame>; t: TableTokens }) {
   const opacity = useDerivedValue(() => Math.sin(Math.PI * frame.get().glint) * 0.6);
   const transform = useDerivedValue(() => [{ translateX: (frame.get().glint * 1.7 - 0.35) * rect.w }, { skewX: -0.35 }]);
   const band = rect.w * 0.3;
@@ -75,7 +73,7 @@ export function Glint({ rect, frame }: { rect: Rect; frame: SharedValue<Frame> }
     <Group clip={{ rect: { x: rect.x, y: rect.y, width: rect.w, height: rect.h }, rx: cardCorner(rect.w, rect.h), ry: cardCorner(rect.w, rect.h) }} opacity={opacity}>
       <Group transform={transform} origin={vec(rect.x, rect.y + rect.h / 2)}>
         <SkRect x={rect.x} y={rect.y} width={band} height={rect.h} blendMode="screen">
-          <LinearGradient start={vec(rect.x, 0)} end={vec(rect.x + band, 0)} colors={[withAlphaHex(FLASH, 0), withAlphaHex(FLASH, 0.9), withAlphaHex(FLASH, 0)]} />
+          <LinearGradient start={vec(rect.x, 0)} end={vec(rect.x + band, 0)} colors={[withAlphaHex(t.flash, 0), withAlphaHex(t.flash, 0.9), withAlphaHex(t.flash, 0)]} />
         </SkRect>
       </Group>
     </Group>

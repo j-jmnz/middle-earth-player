@@ -8,7 +8,8 @@ import type { Browser, BrowserContext, Page } from "playwright";
 
 import { launchChromium } from "./chromium.ts";
 
-export type Scheme = "light" | "dark";
+// A theme the app draws in (Settings, Appearance). The browser itself knows only light and dark: Mordor is a dark scheme to it.
+export type Scheme = "light" | "dark" | "mordor";
 export type Size = { width: number; height: number };
 
 export const PORTRAIT: Size = { width: 390, height: 844 };
@@ -90,7 +91,7 @@ export function slugOf(route: string): string {
 
 export async function openApp(options: AppOptions): Promise<App> {
   const browser = await launchChromium();
-  const context = await browser.newContext({ viewport: options.size ?? PORTRAIT, colorScheme: options.scheme ?? "light", reducedMotion: "reduce" });
+  const context = await browser.newContext({ viewport: options.size ?? PORTRAIT, colorScheme: options.scheme === "light" || options.scheme == null ? "light" : "dark", reducedMotion: "reduce" });
   const host = new URL(options.base).hostname;
   if (!options.network) await context.route((url) => url.hostname !== host, (route) => route.abort());
   const seen = new WeakMap<Page, Problems>();

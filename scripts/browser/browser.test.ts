@@ -62,6 +62,12 @@ describe("parseShotArgs", () => {
   it("reads --light and --dark as one theme each", () => {
     expect(parseShotArgs(["--light"], "/repo").schemes).toEqual(["light"]);
     expect(parseShotArgs(["--dark"], "/repo").schemes).toEqual(["dark"]);
+    expect(parseShotArgs(["--mordor"], "/repo").schemes).toEqual(["mordor"]);
+  });
+
+  it("reads --both as the two themes Auto follows and --all as all three", () => {
+    expect(parseShotArgs(["--both"], "/repo").schemes).toEqual(["light", "dark"]);
+    expect(parseShotArgs(["--all"], "/repo").schemes).toEqual(["light", "dark", "mordor"]);
   });
 
   it("refuses an unknown flag, a flag with no value and a bad size", () => {

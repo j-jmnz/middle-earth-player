@@ -8,7 +8,7 @@ import { PaperSheet, PrimaryButton, TextButton } from "../../kit/chrome";
 import { CONFIRM_CANCEL, CONFIRM_NOTE, CONFIRM_POST, CONFIRM_TITLE, HOLDS_HEAD, NAME_HEAD, WHERE_HEAD } from "./discord-words";
 
 function Fact({ head, words, testID }: { head: string; words: string; testID: string }) {
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   return (
     <View className="mt-3" testID={testID} accessible accessibilityLabel={`${head}. ${words}`}>
       <Text className={`text-label ${night ? "text-muted" : "text-inkMuted"}`}>{head}</Text>
@@ -18,7 +18,7 @@ function Fact({ head, words, testID }: { head: string; words: string; testID: st
 }
 
 export function PostConfirm({ where, name, holds, onPost, onCancel, maxHeight }: { where: string; name: string; holds: string; onPost: () => void; onCancel: () => void; maxHeight: number }) {
-  const night = useTheme() === "dark";
+  const night = useTheme() !== "light";
   return (
     <PaperSheet
       title={CONFIRM_TITLE}

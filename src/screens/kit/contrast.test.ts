@@ -43,7 +43,7 @@ function over(fill: string, alpha: number, ground: string): string {
 const DARK_EXCEPTIONS: Readonly<Record<string, number>> = { "faint on pressed": 4.3, "onThreat on threat": 3.1 };
 
 describe("palette contrast", () => {
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark", "light", "mordor"] as const) {
     describe(theme, () => {
       for (const [text, ground] of PAIRS) {
         const floor = (theme === "dark" ? DARK_EXCEPTIONS[`${text} on ${ground}`] : undefined) ?? 4.5;
@@ -55,7 +55,7 @@ describe("palette contrast", () => {
     });
   }
 
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark", "light", "mordor"] as const) {
     describe(`${theme} graphics`, () => {
       for (const [mark, ground] of GRAPHIC_PAIRS) {
         it(`${mark} on ${ground} is at least 3:1`, () => {
@@ -69,7 +69,7 @@ describe("palette contrast", () => {
 // The words of a button on the fills that are not palette tokens: the tonal fill (bone at TONAL_ALPHA) of the secondary button, a chip
 // and a field, and the chip that is on (the glow on Dark, the accent on Light, at TINT_ALPHA), each over the ground and a raised plate.
 describe("button fills", () => {
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark", "light", "mordor"] as const) {
     const palette = palettes[theme];
     for (const ground of ["night", "raised"] as const) {
       const tonal = over(palette.bone, TONAL_ALPHA, palette[ground]);
@@ -78,7 +78,7 @@ describe("button fills", () => {
           expect(contrast(palette[word], tonal)).toBeGreaterThanOrEqual(4.5);
         });
       }
-      const on = over(theme === "dark" ? palette.glow : palette.accent, TINT_ALPHA, palette[ground]);
+      const on = over(theme === "light" ? palette.accent : palette.glow, TINT_ALPHA, palette[ground]);
       for (const word of ["accentHigh", "bone"] as const) {
         it(`${theme}: ${word} on a chip that is on over ${ground} is at least 4.5:1`, () => {
           expect(contrast(palette[word], on)).toBeGreaterThanOrEqual(4.5);

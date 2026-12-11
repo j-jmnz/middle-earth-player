@@ -16,7 +16,7 @@ export const BLACK_FOG: FogSet = { haze: blackHaze, bank: blackBank, crest: blac
 export const SPOT_FOG = {
   // The flat dark under the fog at full dark, by the screen's theme: the Light theme's parchment needs more of it to read as the same
   // dark stage (the layer draws with the Dark tokens on either theme).
-  flat: { dark: 0.4, light: 0.7 },
+  flat: { dark: 0.4, light: 0.7, mordor: 0.4 },
   // The rim: the night from `rimFrom` of the ellipse's radii (`rimWidth` of the width and `rimHeight` of the height, about the stage's
   // middle) to `rim` at its edge and beyond, so it reaches the screen's edges (about 52% at the middle of the sides, 38% at the top
   // and the foot, 75% in the corners) and the top bar and the dock recede.

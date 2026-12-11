@@ -1,9 +1,9 @@
 /**
- * Chrome colors for Carved Stone (docs/design-system.md): Ringwraiths, the Dark default, and its Light twin Rivendell (user request,
- * 2026-10-29, the Carved Stone handoff). app.json splash and adaptive-icon backgrounds must match `paper`.
+ * Chrome colors for Carved Stone (docs/design-system.md): Ringwraiths, the Dark default, its Light twin Rivendell (user request,
+ * 2026-10-29, the Carved Stone handoff) and Mordor (user request, 2026-12-11). app.json splash and adaptive-icon backgrounds must match `paper`.
  * Backdrop fog and grit are scene art and live only in backdrop-scenes.ts; the gradients of a surface or a button are built from these
  * tokens in surfaces.ts.
- * Both palettes have the same keys, and a key is a role, not a hue: `night` is the page and `bone` is the main text in either one.
+ * The palettes have the same keys, and a key is a role, not a hue: `night` is the page and `bone` is the main text in either one.
  * `palette` is Dark, for the code that runs at build time; the screens read the active one through usePalette (palette-hook.ts).
  */
 const dark = {
@@ -101,7 +101,52 @@ const light = {
   fellowship: "#8F7434",
 };
 
-const palettes = { dark, light };
+// Mordor: black stone with red in every tone. The Eye's fire is the accent (pale and bright), the enemy's blood is deep red, and the
+// parchment is burnt. Its depth is Dark, so every surface draws its Dark side with these tokens. The spheres, the card-type fills and
+// the objective gold are Ringwraith's.
+const mordor = {
+  night: "#050202",
+  dusk: "#0E0606",
+  raised: "#170A09",
+  raisedTop: "#26100D",
+  pressed: "#36150F",
+  hairline: "#3A1712",
+  bone: "#F4E9E1",
+  muted: "#BFA79D",
+  faint: "#A08A80",
+  danger: "#FF9A80",
+  accent: "#F2A03A",
+  accentHigh: "#FFC56B",
+  accentDeep: "#B8501C",
+  accentLine: "#A5522A",
+  onAccent: "#1C0A04",
+  moon: "#B98474",
+  ok: "#A9BF86",
+  paper: "#DCCBAA",
+  paperPressed: "#C6B08A",
+  paperEdge: "#8A5A3A",
+  ink: "#1F140F",
+  inkMuted: "#57402F",
+  inkLabel: "#7A2E12",
+  inkLine: "#4A2A1A",
+  felt: "#050202",
+  feltLight: "#140807",
+  threat: "#C42A20",
+  onThreat: "#FFE1DA",
+  threatEdge: "#6E0A0A",
+  glow: "#FFB36B",
+  treachery: dark.treachery,
+  quest: dark.quest,
+  location: dark.location,
+  objective: dark.objective,
+  leadership: dark.leadership,
+  tactics: dark.tactics,
+  lore: dark.lore,
+  spirit: dark.spirit,
+  fellowship: dark.fellowship,
+};
+
+const palettes = { dark, light, mordor };
 const palette = dark;
 
 /** "#RRGGBB" as the "r g b" channels a CSS variable holds, so `rgb(var(--night) / <alpha-value>)` takes an opacity. */

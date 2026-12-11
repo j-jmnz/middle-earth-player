@@ -17,7 +17,7 @@ const DARK_GROUNDS: readonly (keyof TableTokens)[] = ["night", "raised", "raised
 const PAPER_GROUNDS: readonly (keyof TableTokens)[] = ["paper", "paperPressed"];
 
 describe("the focus ring's contrast", () => {
-  for (const theme of ["dark", "light"] as const) {
+  for (const theme of ["dark", "light", "mordor"] as const) {
     const t = tableTokensByTheme[theme];
     it(`is at least 3:1 on the night, raised and dock grounds in ${theme}`, () => {
       for (const ground of DARK_GROUNDS) expect(contrast(ringColorOf(t, false), t[ground]), `${theme} ${ground}`).toBeGreaterThanOrEqual(3);

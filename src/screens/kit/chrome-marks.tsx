@@ -101,8 +101,8 @@ const chipTonesOf = (palette: Palette) => ({
   faint: { fill: withAlphaHex(palette.bone, 0.03), text: palette.faint },
 });
 // Built once per theme, not per Chip.
-const chipTones = { dark: chipTonesOf(palettes.dark), light: chipTonesOf(palettes.light) };
-const chipTonesFor = (palette: Palette) => (palette === palettes.light ? chipTones.light : chipTones.dark);
+const chipTones = { dark: chipTonesOf(palettes.dark), light: chipTonesOf(palettes.light), mordor: chipTonesOf(palettes.mordor) };
+const chipTonesFor = (palette: Palette) => (palette === palettes.light ? chipTones.light : palette === palettes.mordor ? chipTones.mordor : chipTones.dark);
 
 /** A small tag: a status, a reward, a rule, a stage. A tinted wash with no edge, words always; colour is never the only signal. */
 export function Chip({ label, tone = "neutral", leading, testID, onArt = false }: { label: string; tone?: keyof typeof chipTones.dark; leading?: ReactNode; testID?: string; onArt?: boolean }) {

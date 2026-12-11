@@ -129,7 +129,7 @@ function ClashView({ plan, index, total, now, dark, punch, ...common }: Common &
             <Group opacity={flipBack}>{card(plan.shadow, stage.shadow, true)}</Group>
             <Group opacity={flipFace}>
               {card(plan.shadow, stage.shadow)}
-              <Glint rect={stage.shadow} frame={frame} />
+              <Glint rect={stage.shadow} frame={frame} t={t} />
             </Group>
           </FlyingCard>
         ) : null}
@@ -159,8 +159,8 @@ function ClashView({ plan, index, total, now, dark, punch, ...common }: Common &
         {Array.from({ length: shape.damage }, (_, n) => (
           <BurstToken key={n} stage={stage} index={n} count={shape.damage} now={local} k={k} place={shape} image={damage} t={t} s={s} />
         ))}
-        <Ring x={stage.contact.x} y={stage.contact.y} cardH={stage.cardH} frame={frame} s={s} />
-        <Flash cx={hit.cx} cy={hit.cy} cardH={stage.cardH} frame={frame} />
+        <Ring x={stage.contact.x} y={stage.contact.y} cardH={stage.cardH} frame={frame} s={s} t={t} />
+        <Flash cx={hit.cx} cy={hit.cy} cardH={stage.cardH} frame={frame} t={t} />
       </Group>
       <FocusVeil width={area.width} height={area.height} frame={frame} t={t} />
       <Group transform={camera} origin={pivot}>

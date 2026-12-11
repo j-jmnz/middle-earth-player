@@ -105,6 +105,11 @@ describe("parseSettings", () => {
   it("keeps a valid value for each new key", () => {
     expect(parseSettings({ uiScale: "small", haptics: false, reduceMotion: "always", keepAwake: false, theme: "light" })).toMatchObject({ uiScale: "small", haptics: false, reduceMotion: "always", keepAwake: false, theme: "light" });
   });
+
+  it("keeps Mordor and still drops an unknown theme to the default", () => {
+    expect(parseSettings({ theme: "mordor" }).theme).toBe("mordor");
+    expect(parseSettings({ theme: "gondor" }).theme).toBe(DEFAULT_SETTINGS.theme);
+  });
 });
 
 describe("parseSettings card pictures and moving fog", () => {

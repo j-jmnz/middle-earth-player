@@ -176,7 +176,8 @@ export const lightScenes: Record<SceneName, Scene> = {
   }),
 };
 
-export const scenesByTheme = { dark: scenes, light: lightScenes } as const;
+// Mordor draws Ringwraith's fog scenes until it has scenes of its own.
+export const scenesByTheme = { dark: scenes, light: lightScenes, mordor: scenes } as const;
 
 /**
  * What the Campaigns art draws over its own picture (HeroArt), in fractions of the art's box. Dark: a bank of fog under the title,

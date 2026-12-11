@@ -22,7 +22,7 @@ import { usePlainTitles } from "../../ui/display-prefs.ts";
 import { warmFog } from "../../ui/fog/fog.native.tsx";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { useTheme } from "../../ui/theme.ts";
-import { tableTokensByTheme } from "../../ui/tokens.ts";
+import { stageTokensFor } from "../../ui/tokens.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { useSpotlightImages } from "./use-spotlight-images.native.ts";
 import { useSpotlightScale } from "./use-spotlight.ts";
@@ -61,7 +61,7 @@ export const HeldSpotlightLayer = memo(function HeldSpotlightLayer({ handoff, pi
   }, [canPlay]);
   const live = playing && plan != null && progress != null;
   if (!live && !canPlay) return null;
-  const t = tableTokensByTheme.dark;
+  const t = stageTokensFor(theme);
   return (
     <Canvas style={live ? LIVE : HIDDEN} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {live ? <Spotlight plan={plan} progress={progress} images={images} damage={damage} backs={backs} fonts={fonts} spotFonts={spotFonts} texture={texture} burn={burn} t={t} theme={theme} drift={drift} s={s} nameOf={nameOf} sphereOf={iconOf} k={k} /> : null}

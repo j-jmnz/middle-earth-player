@@ -6,9 +6,9 @@ import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
 import type { CardQualityOption, FeatsOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 
-// The themes go by Middle-earth names: Ringwraith is the dark theme, Rivendell the light. A screen reader hears which is which (THEME_LABELS).
-export const THEME_WORDS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith", light: "Rivendell", system: "Auto" };
-export const THEME_LABELS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith, dark", light: "Rivendell, light", system: "Auto, matches your device" };
+// The themes go by Middle-earth names: Ringwraith is the dark theme, Rivendell the light, Mordor the dark one in red. A screen reader hears which is which (THEME_LABELS).
+export const THEME_WORDS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith", light: "Rivendell", mordor: "Mordor", system: "Auto" };
+export const THEME_LABELS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith, dark", light: "Rivendell, light", mordor: "Mordor, dark and red", system: "Auto, matches your device" };
 export const REDUCE_MOTION_WORDS: Readonly<Record<ReduceMotionOption, string>> = { system: "Auto", always: "On" };
 export const SPEED_WORDS: Readonly<Record<Speed, string>> = { normal: "Normal", quick: "Quick", slow: "Slow" };
 export const REVEAL_WAIT_WORDS: Readonly<Record<RevealWaitOption, string>> = { auto: "Move on", tap: "Wait for a tap" };
@@ -22,7 +22,7 @@ export const QUALITY_WORDS: Readonly<Record<CardQualityOption, string>> = { high
 
 // Each row's detail states what the setting changes, in the player's words. The settings that make the game run smoother sit in the
 // Performance category (settings-catalog.ts). The two volume rows have no detail: the name and the slider say it.
-export const THEME_LINE = "Ringwraith is dark, Rivendell is light. Auto follows your device.";
+export const THEME_LINE = "Ringwraith is dark, Rivendell is light, Mordor is dark and red. Auto follows your device.";
 export const SCALE_LINE = "The size of text, buttons and cards everywhere in the app.";
 // What the phone calls the setting Auto reads: iOS Increase Contrast, Android High contrast text.
 export const CONTRAST_LINE = Platform.select({

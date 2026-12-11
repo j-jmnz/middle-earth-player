@@ -333,9 +333,9 @@ export function HeroArt({ scenarioId, width, height }: { scenarioId: string | nu
       {/* The theme's air over the picture, a layer of its own so Light's multiply stays on the picture and its light can brighten. */}
       {/* Both screen their veil onto the page, so the fog and the light brighten on a phone's canvas as on the web, and black hides them. */}
       <View pointerEvents="none" importantForAccessibility="no-hide-descendants" style={{ ...box, mixBlendMode: "screen" }}>
-        {theme === "dark" ? (
+        {theme !== "light" ? (
           <>
-            {/* Dark: a bank of fog under the title, falling to black at the foot so it ends in the page's own fog. */}
+            {/* Dark and Mordor: a bank of fog under the title, falling to black at the foot so it ends in the page's own fog. */}
             <FogVeil layers={heroVeil.dark} width={width} height={height} />
             <View style={{ position: "absolute", left: 0, top: 0, width, height, backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 84%, #000000 100%)` }} />
           </>

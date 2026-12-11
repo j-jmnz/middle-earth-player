@@ -1,12 +1,12 @@
 // The theme the app draws in (docs/design-system.md, Settings; user request, 2026-10-28). The setting is Dark,
-// Light or System; System follows the phone's own scheme. Dark is the default, so nothing changes for a player who never opens Settings.
+// Light, Mordor or System; System follows the phone's own scheme (Dark or Light, never Mordor). Dark is the default, so nothing changes for a player who never opens Settings.
 import { createContext, useContext } from "react";
 import { useColorScheme } from "react-native";
 import { useStore } from "zustand";
 
 import { tableSettings, type ThemeOption } from "./table-settings.ts";
 
-export type ThemeName = "dark" | "light";
+export type ThemeName = "dark" | "light" | "mordor";
 
 /** The theme to draw: the chosen one, or for System the phone's scheme (Dark when the phone reports none). */
 export function resolveTheme(setting: ThemeOption, osScheme: "light" | "dark" | "unspecified" | null | undefined): ThemeName {

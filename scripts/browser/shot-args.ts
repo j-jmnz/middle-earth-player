@@ -32,7 +32,7 @@ export type ShotArgs = {
 };
 
 const VALUED = new Set(["--fixture", "--scene", "--scene-file", "--moment", "--at", "--wait", "--tap", "--size", "--settle", "--base", "--out"]);
-const BARE = new Set(["--dark", "--light", "--both", "--landscape", "--full-page", "--ids", "--text", "--net", "--fresh", "--reuse", "--verbose", "--quiet"]);
+const BARE = new Set(["--dark", "--light", "--mordor", "--both", "--all", "--landscape", "--full-page", "--ids", "--text", "--net", "--fresh", "--reuse", "--verbose", "--quiet"]);
 
 function sizeOf(value: string): Size {
   const match = /^(\d+)x(\d+)$/.exec(value);
@@ -59,7 +59,8 @@ export function parseShotArgs(args: readonly string[], root: string): ShotArgs {
   }
   const size = flagValue(args, "--size");
   const settle = flagValue(args, "--settle");
-  const schemes: Scheme[] = args.includes("--both") ? ["light", "dark"] : args.includes("--dark") ? ["dark"] : ["light"];
+  // --both is the two themes Auto follows (Rivendell, Ringwraith); --all adds Mordor. Without a flag: Rivendell.
+  const schemes: Scheme[] = args.includes("--all") ? ["light", "dark", "mordor"] : args.includes("--both") ? ["light", "dark"] : args.includes("--mordor") ? ["mordor"] : args.includes("--dark") ? ["dark"] : ["light"];
   const sceneId = flagValue(args, "--scene");
   const layoutAt = args.indexOf("--scene") + 2;
   const sceneFile = flagValue(args, "--scene-file") ?? null;

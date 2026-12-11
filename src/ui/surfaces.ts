@@ -179,21 +179,18 @@ export function selectedWash(t: TableTokens = dark): Surface {
   return { backgroundColor: withAlphaHex(tint, 0.1), backgroundImage: linear(`${withAlphaHex(tint, 0.16)} 0%, ${withAlphaHex(tint, 0.05)} 100%`, 90) };
 }
 
-/** Weathered parchment (the campaign log, the table's paper sheets): the same on both themes, lit in the middle and dark at the rim. */
+/** Weathered parchment (the campaign log, the table's paper sheets): lit in the middle and dark at the rim; each theme burns its own parchment (palette `paper` keys, `parchmentRim`). */
 export function parchmentSurface(t: TableTokens = dark): Lifted {
   return {
     backgroundColor: t.paper,
     backgroundImage: `radial-gradient(120% 90% at 50% 40%, ${t.paper} 0%, ${t.paperPressed} 70%, ${t.paperEdge} 100%)`,
-    boxShadow: isLight(t) ? `inset 0 0 44px rgba(80,55,25,0.38), 0 2px 0 ${shade(t, 0.3)}, 0 30px 60px ${shade(t, 0.45)}` : `inset 0 0 44px rgba(80,55,25,0.45), 0 2px 0 ${t.shade}, 0 32px 64px ${t.shade}`,
+    boxShadow: isLight(t) ? `inset 0 0 44px ${withAlphaHex(t.parchmentRim, 0.38)}, 0 2px 0 ${shade(t, 0.3)}, 0 30px 60px ${shade(t, 0.45)}` : `inset 0 0 44px ${withAlphaHex(t.parchmentRim, 0.45)}, 0 2px 0 ${t.shade}, 0 32px 64px ${t.shade}`,
   };
 }
 
-/** The dark seat under a feat's picture (a palest-tone picture: Kindred, Mithril, the printed lists' seals): the Dark theme's dusk, used on Light and under a seal on parchment; on Dark a picture has a baked bone edge and no seat (docs/design-system-feats.md, The picture and its seat). */
-export const FEAT_SEAT_DARK = "#0C0E11";
-
-/** The flat seat a feat's picture sits on: the pale parchment tone under the dark tiers' pictures (`pale`: stone, silver, gold, Nightmare, Slayer), the dark seat under the pale ones. Light only, and under a seal on parchment (the Dark theme draws no seat). */
+/** The flat seat a feat's picture sits on: the pale parchment tone under the dark tiers' pictures (`pale`: stone, silver, gold, Nightmare, Slayer), a dark theme's dusk under the pale ones (Light uses Ringwraith's) (a palest-tone picture: Kindred, Mithril, the printed lists' seals). Light only, and under a seal on parchment (a dark theme draws no seat; docs/design-system-feats.md, The picture and its seat). */
 export function featSeatSurface(pale: boolean, t: TableTokens = dark): Surface {
-  return { backgroundColor: pale ? t.paperPressed : FEAT_SEAT_DARK };
+  return { backgroundColor: pale ? t.paperPressed : (isLight(t) ? dark.dusk : t.dusk) };
 }
 
 /** Night rising over a picture from `from` (a fraction of the height) to solid at `to`, so words can sit on it. */

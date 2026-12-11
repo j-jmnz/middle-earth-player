@@ -117,7 +117,7 @@ const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
 };
 
 export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
-  theme: "dark light night mode colour color appearance",
+  theme: "dark light mordor red fire night mode colour color appearance",
   scale: "ui scale interface text size font big bigger larger small zoom",
   contrast: "contrast outline border see visibility",
   titleFace: "title face title style font typeface letters readable dyslexia",

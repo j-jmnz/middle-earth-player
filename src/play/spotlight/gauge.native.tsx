@@ -15,9 +15,6 @@ import { Glyph, Halo, Smoke } from "./hud.native.tsx";
 import { SPOT } from "./shape.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 
-// The colours the gauge adds to the tokens: a broken shield's ash and a heart lost before the attack (a dark ember).
-const ASH = "#3A3634";
-const EMBER = "#5A1E14";
 // How long the ring of a breaking mark spreads and fades, ms at Normal (the motion scale passes through `k`).
 const RING_MS = 260;
 
@@ -53,7 +50,7 @@ function Shield({ shield, cy, size, at, held, ringMs, now, frame, t, s }: { shie
         <Glyph name="defense" cx={x} cy={cy} size={size} color={t.accent} />
       </Group>
       <Group opacity={broken}>
-        <Glyph name="defense" cx={x} cy={cy} size={size} color={ASH} />
+        <Glyph name="defense" cx={x} cy={cy} size={size} color={t.ash} />
         <Path path={crack} color={t.threat} style="stroke" strokeWidth={1.4 * s} strokeCap="round" />
       </Group>
       {breaks ? <BreakRing x={x} cy={cy} size={size} at={at} ringMs={ringMs} now={now} color={t.threat} s={s} /> : null}
@@ -83,7 +80,7 @@ function Heart({ heart, cy, size, land, now, k, t }: { heart: GaugeHeart; cy: nu
   const lit = useDerivedValue(() => (was === "fresh" && now.get() >= land ? 1 : 0));
   const unlit = useDerivedValue(() => 1 - lit.get());
   const pop = useDerivedValue(() => [{ scale: lit.get() > 0 ? tokenPopScale(now.get() - land, k) : 1 }]);
-  if (was === "lost") return <Glyph name="hitPoints" cx={x} cy={cy} size={size} color={EMBER} />;
+  if (was === "lost") return <Glyph name="hitPoints" cx={x} cy={cy} size={size} color={t.ember} />;
   if (was === "whole") return <Glyph name="hitPoints" cx={x} cy={cy} size={size} color={withAlphaHex(t.bone, 0.82)} />;
   return (
     <Group>
@@ -112,7 +109,7 @@ function Counted({ count, kind, cy, size, at, held, fonts, now, frame, t, s }: {
   const glow = useDerivedValue(() => (holds && now.get() >= held ? 1 : 0));
   const name: IconName = heart ? "hitPoints" : "defense";
   const calm = heart ? withAlphaHex(t.bone, 0.82) : t.accent;
-  const hit = heart ? t.threat : ASH;
+  const hit = heart ? t.threat : t.ash;
   const baseline = cy + fonts.number.getSize() * 0.36;
   const tail = heart ? `of ${max}` : "";
   return (

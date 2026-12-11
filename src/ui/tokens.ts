@@ -1,7 +1,9 @@
 // The tokens the table canvas draws with, copied from src/screens/kit/palette.js (docs/design-system.md: src/play cannot import
-// src/screens): Ringwraiths (Dark) and Rivendell (Light; the Carved Stone handoff, 2026-10-29). src/screens/kit/play-tokens.test.ts fails when a value
+// src/screens): Ringwraiths (Dark), Rivendell (Light; the Carved Stone handoff, 2026-10-29) and Mordor (2026-12-11). src/screens/kit/play-tokens.test.ts fails when a value
 // here drifts from its palette. `tableTokens` is Dark, for the code that is not theme-aware yet; useTableTokens picks the theme's.
 // Shared with onThreatPill below, so a change to night (Dark) or onThreat (Light) moves the text on a red pill with it.
+import type { ThemeName } from "./theme.ts";
+
 const DARK_NIGHT = "#030405";
 const LIGHT_ON_THREAT = "#FFF4EC";
 
@@ -61,6 +63,13 @@ export const tableTokens = {
   coin: "#C9A961",
   // Not a palette key: the text on a red pill (the engagement cost, the Lose at 0 pill, an attack number, a danger stage pill): bone on the red fill is 3.6:1 on Dark, so Dark reads night on it (5.0:1) and Light the pale onThreat (5.0:1).
   onThreatPill: DARK_NIGHT,
+  // Not palette keys: the spotlight's own colours (src/play/spotlight): a broken shield's ash, a heart lost before the attack (a dark
+  // ember), and the warm white of the flash, the ring and the glint.
+  ash: "#3A3634",
+  ember: "#5A1E14",
+  flash: "#FFF1D6",
+  // Not a palette key: the burnt brown that darkens a parchment sheet's rim (surfaces.ts, parchmentSurface).
+  parchmentRim: "#503719",
   // Not a palette key: "solid" while the phone's Reduce Transparency is on, so surfaces.ts draws every translucent fill opaque (solidTokens).
   veil: "clear",
 } as const;
@@ -116,17 +125,76 @@ const lightTableTokens: TableTokens = {
   onPhase: "#FBF5E6",
   coin: "#B8964E",
   onThreatPill: LIGHT_ON_THREAT,
+  ash: "#3A3634",
+  ember: "#5A1E14",
+  flash: "#FFF1D6",
+  parchmentRim: "#503719",
   veil: "clear",
 };
 
-export const tableTokensByTheme: { readonly dark: TableTokens; readonly light: TableTokens } = { dark: tableTokens, light: lightTableTokens };
+// Mordor: black stone and red (docs/design-system.md, Color). Its depth is Dark: panels lift with black shadow, and the haze and the lit
+// edge take the Eye's fire (accentDeep, accentHigh). The spheres and the card-type fills are Ringwraith's.
+const mordorTableTokens: TableTokens = {
+  ...tableTokens,
+  night: "#050202",
+  dusk: "#0E0606",
+  raised: "#170A09",
+  hairline: "#3A1712",
+  bone: "#F4E9E1",
+  muted: "#BFA79D",
+  faint: "#A08A80",
+  accent: "#F2A03A",
+  accentHigh: "#FFC56B",
+  accentLine: "#A5522A",
+  onAccent: "#1C0A04",
+  pressed: "#36150F",
+  paper: "#DCCBAA",
+  paperPressed: "#C6B08A",
+  paperEdge: "#8A5A3A",
+  ink: "#1F140F",
+  inkMuted: "#57402F",
+  inkLabel: "#7A2E12",
+  inkLine: "#4A2A1A",
+  accentDeep: "#B8501C",
+  felt: "#050202",
+  feltLight: "#140807",
+  threat: "#C42A20",
+  danger: "#FF9A80",
+  onThreat: "#FFE1DA",
+  threatEdge: "#6E0A0A",
+  glow: "#FFB36B",
+  raisedTop: "#26100D",
+  moon: "#B98474",
+  ok: "#A9BF86",
+  lit: "#F4E9E1",
+  primaryTop: "#FFE0AE",
+  primaryMid: "#F2A03A",
+  phase: "#EBD3A6",
+  phaseTop: "#FFF3DA",
+  phaseMid: "#EBD3A6",
+  phaseDeep: "#A88B5C",
+  onPhase: "#1A120A",
+  coin: "#EBD3A6",
+  onThreatPill: "#FFE1DA",
+  ash: "#42302B",
+  ember: "#6E1E10",
+  flash: "#FFF1D6",
+  parchmentRim: "#5A2A14",
+};
+
+export const tableTokensByTheme: { readonly dark: TableTokens; readonly light: TableTokens; readonly mordor: TableTokens } = { dark: tableTokens, light: lightTableTokens, mordor: mordorTableTokens };
 
 /** The tokens with Reduce Transparency applied: the same colors, `veil` solid. The two are made once, so a reader's identity check holds. */
-const solidTokens: { readonly dark: TableTokens; readonly light: TableTokens } = { dark: { ...tableTokens, veil: "solid" }, light: { ...lightTableTokens, veil: "solid" } };
+const solidTokens: { readonly dark: TableTokens; readonly light: TableTokens; readonly mordor: TableTokens } = { dark: { ...tableTokens, veil: "solid" }, light: { ...lightTableTokens, veil: "solid" }, mordor: { ...mordorTableTokens, veil: "solid" } };
 
 /** The theme's tokens, solid when the phone's Reduce Transparency is on. */
-export function tokensFor(theme: "dark" | "light", reduceTransparency: boolean): TableTokens {
+export function tokensFor(theme: ThemeName, reduceTransparency: boolean): TableTokens {
   return reduceTransparency ? solidTokens[theme] : tableTokensByTheme[theme];
+}
+
+/** The tokens the combat spotlight's stage draws with: it is always dark, so Light draws Ringwraith's and Mordor its own. */
+export function stageTokensFor(theme: ThemeName): TableTokens {
+  return theme === "mordor" ? mordorTableTokens : tableTokens;
 }
 
 /** A fill's opacity: `alpha`, or 1 under Reduce Transparency (the tokens' `veil`). */
