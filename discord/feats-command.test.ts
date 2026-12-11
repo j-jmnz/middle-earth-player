@@ -1,15 +1,17 @@
 // `/feats` end to end (feats-command.ts through worker.ts): Discord's signature made by a test key, the account server and Discord's REST answered by stubs, the card's drawing stubbed.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { ShareFields } from "../src/campaign/feats/share/fields.ts";
 import commands from "./commands.json";
 import type { Env } from "./env.ts";
 import { NOT_LINKED } from "./feats-command.ts";
 import { CUSTOM, type AccountFeats } from "./feats-view.ts";
 import { FEAT_NAMES, PRINTED_NAMES } from "./share-names.generated.ts";
-import worker from "./worker.ts";
+import { makeWorker } from "./worker.ts";
 
-vi.mock("./card-render.ts", () => ({ renderCard: vi.fn(async () => new Uint8Array([137, 80, 78, 71])) }));
-vi.mock("./assets-lazy.ts", () => ({ loadAssets: async () => ({}) }));
+// The drawing is a stub handed to the Worker: no renderer, no `.wasm` file and no mock of a module another test file may have loaded.
+const draw = vi.fn(async (_fields: ShareFields): Promise<Uint8Array> => new Uint8Array([137, 80, 78, 71]));
+const worker = makeWorker(draw);
 
 let keys: CryptoKeyPair;
 let env: Env;
@@ -175,7 +177,6 @@ describe("the buttons", () => {
   });
 
   it("One feat shows menus of the earned feats, newest first, and a pick draws that feat's card", async () => {
-    const { renderCard } = await import("./card-render.ts");
     accounts["55"] = frodoHas;
     await run(click(CUSTOM.one));
     const rows = lastEdit().components as { components: { options: { value: string; label: string }[] }[] }[];
@@ -184,8 +185,8 @@ describe("the buttons", () => {
     const picked = frodoHas.feats[1]?.id ?? "";
     calls.length = 0;
     await run(click(`${CUSTOM.pick}0`, { component_type: 3, values: [picked] }));
-    expect(vi.mocked(renderCard)).toHaveBeenCalled();
-    const fields = vi.mocked(renderCard).mock.calls.at(-1)?.[0];
+    expect(draw).toHaveBeenCalled();
+    const fields = draw.mock.calls.at(-1)?.[0];
     expect([fields?.name, fields?.game, fields?.earnedOn]).toEqual([FEAT_NAMES[picked]?.[0], null, { year: 2026, month: 12, day: 1 }]);
     const form = edits().at(-1)?.body as FormData;
     const payload = JSON.parse(String(form.get("payload_json"))) as { embeds: { image: { url: string }; title: string }[]; allowed_mentions: unknown };
@@ -196,14 +197,13 @@ describe("the buttons", () => {
   });
 
   it("draws no card for a feat the member has not earned, one the lists do not know, or one picked with no value", async () => {
-    const { renderCard } = await import("./card-render.ts");
-    vi.mocked(renderCard).mockClear();
+    draw.mockClear();
     accounts["55"] = frodoHas;
     for (const values of [[stone[5] ?? ""], ["no-such-feat"], []]) {
       await run(click(`${CUSTOM.pick}0`, { component_type: 3, values }));
       expect(lastEdit().content).toBe("That feat is not one you have earned.");
     }
-    expect(vi.mocked(renderCard)).not.toHaveBeenCalled();
+    expect(draw).not.toHaveBeenCalled();
   });
 
   it("Show in #feats posts the summary to the feats channel from any channel, names the member as text, pings no one, and tells the member", async () => {

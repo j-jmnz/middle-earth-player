@@ -4,8 +4,9 @@
 // and on submit it creates the issue in GITHUB_REPO and links it in the channel. GitHub's webhook calls /github, and the
 // bot posts each issue update beside the report (docs/discord-issues.md). The commands are answered in one server only
 // (GUILD_ID) and for a member who may manage messages there, whatever the server's command settings say.
-import { discord, DiscordError, editReply, type Context, type Env } from "./env.ts";
-import { answerFeats, isFeatsComponent } from "./feats-command.ts";
+import { drawDark } from "./assets-lazy.ts";
+import { discord, DiscordError, editOriginal, type Context, type Env } from "./env.ts";
+import { answerFeats, isFeatsComponent, type Draw } from "./feats-command.ts";
 import { handleGitHub } from "./github.ts";
 import { createIssue, failureReason, IDEA, issueBody, issueForm, readForm } from "./issue.ts";
 import { loadReport, nameOf, postAt, sourceFromId, sourceToId, type SourceRef } from "./source.ts";
@@ -109,7 +110,7 @@ async function openForm(env: Env, interaction: Interaction): Promise<Response> {
 async function fileIssue(env: Env, interaction: Interaction, source: SourceRef, values: NonNullable<ReturnType<typeof readForm>>): Promise<void> {
   try {
     if (!(await inGuild(env, source, interaction.guild_id!))) {
-      await editReply(env, interaction.token, "Sorry, I couldn't create the issue: that report isn't in a channel of this server that I can see.");
+      await editOriginal(env, interaction.token, { content: "Sorry, I couldn't create the issue: that report isn't in a channel of this server that I can see." });
       return;
     }
     const report = await loadReport(env, interaction.guild_id!, source);
@@ -119,10 +120,10 @@ async function fileIssue(env: Env, interaction: Interaction, source: SourceRef, 
     const what = values.kind === IDEA ? "idea" : "report";
     const thanks = report ? `Thanks for the ${what}, **${report.author}**!` : `Thanks for the ${what}!`;
     const posted = await postLink(env, source, `${thanks} It's now tracked as ${number} on GitHub. I'll post updates here.`, `#${issue.number} ${values.title}`);
-    await editReply(env, interaction.token, doneMessage(number, posted));
+    await editOriginal(env, interaction.token, { content: doneMessage(number, posted) });
   } catch (error) {
     console.error("Creating the issue failed", error);
-    await editReply(env, interaction.token, `Sorry, I couldn't create the issue: ${failureReason(error)}`);
+    await editOriginal(env, interaction.token, { content: `Sorry, I couldn't create the issue: ${failureReason(error)}` });
   }
 }
 
@@ -154,14 +155,15 @@ const isFeatsRequest = (interaction: Interaction): boolean =>
   (interaction.type === APPLICATION_COMMAND && interaction.data?.type === CHAT_INPUT && interaction.data.name === "feats") || (interaction.type === MESSAGE_COMPONENT && isFeatsComponent(interaction.data?.custom_id));
 
 // Answers at once with a private "thinking" reply and does the work after it (feats-command.ts): the three seconds Discord allows hold no matter how long the account server takes.
-function feats(env: Env, interaction: Interaction, context: Context): Response {
+function feats(env: Env, interaction: Interaction, context: Context, draw: Draw): Response {
   const refused = refusal(env, interaction, false);
   if (refused) return note(refused);
-  context.waitUntil(answerFeats(env, interaction));
+  context.waitUntil(answerFeats(env, interaction, draw));
   return json({ type: DEFERRED_CHANNEL_MESSAGE, data: { flags: EPHEMERAL } });
 }
 
-export default {
+/** The Worker with the function that draws a card: the real one below, a stub in a test that must not load the renderer. */
+export const makeWorker = (draw: Draw) => ({
   async fetch(request: Request, env: Env, context: Context): Promise<Response> {
     if (request.method !== "POST") return new Response("The Discord issue bot answers Discord interactions only.", { status: 405 });
     if (new URL(request.url).pathname === "/github") return handleGitHub(request, env);
@@ -171,11 +173,13 @@ export default {
     const interaction = JSON.parse(body) as Interaction;
     if (interaction.type === PING) return json({ type: PONG });
     // `/feats` and its buttons are for every member of the server: the guild check stays, the Manage Messages check does not.
-    if (isFeatsRequest(interaction)) return feats(env, interaction, context);
+    if (isFeatsRequest(interaction)) return feats(env, interaction, context, draw);
     const refused = interaction.type === APPLICATION_COMMAND || interaction.type === MODAL_SUBMIT ? refusal(env, interaction) : null;
     if (refused) return note(refused);
     if (interaction.type === APPLICATION_COMMAND) return openForm(env, interaction);
     if (interaction.type === MODAL_SUBMIT) return submitForm(env, interaction, context);
     return new Response("Unknown interaction type.", { status: 400 });
   },
-};
+});
+
+export default makeWorker(drawDark);

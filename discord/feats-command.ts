@@ -2,13 +2,11 @@
 // and the date of the last upload, with three buttons: Achievements (the ticked printed achievements by list), One feat (a menu, then that feat's card) and Show in #feats (a public copy in the feats channel).
 // The member is always the one Discord names in the interaction (`member.user.id`), read again on every click: the buttons' custom ids hold no id, there is no member option, so no member reads another's feats.
 // Every interaction is answered at once with a deferred, private reply and the work follows in `waitUntil`, because Discord wants an answer in three seconds.
-import { renderCard } from "./card-render.ts";
-import { loadAssets } from "./assets-lazy.ts";
-import { discord, DiscordError, type Env } from "./env.ts";
+import { discord, DiscordError, editOriginal, memberName, type Env } from "./env.ts";
+import type { ShareFields } from "../src/campaign/feats/share/fields.ts";
 import { CARD_FILE, embedOf, fieldsOf, plainName } from "./feat-card.ts";
 import { readAccount, type ReadOutcome } from "./feats-read.ts";
 import { achievementsEmbed, CUSTOM, dayOf, earnedAtOf, pickerRows, summaryButtons, summaryEmbed, type AccountFeats } from "./feats-view.ts";
-import { editOriginal } from "./reply.ts";
 import { FEAT_NAMES } from "./share-names.generated.ts";
 
 /** The part of an interaction `/feats` reads. */
@@ -26,8 +24,6 @@ const NO_FEATS = "You have no feats on your account yet. Earn one in the app, th
 
 /** Whether a custom id is one of the buttons or menus of `/feats`. */
 export const isFeatsComponent = (customId: string | undefined): boolean => customId === CUSTOM.achievements || customId === CUSTOM.one || customId === CUSTOM.show || (customId?.startsWith(CUSTOM.pick) ?? false);
-
-const nameOf = (member: NonNullable<FeatsInteraction["member"]>): string => member.nick ?? member.user.global_name ?? member.user.username;
 
 const minutes = (seconds: number): string => `${Math.max(1, Math.ceil(seconds / 60))} minute${Math.ceil(seconds / 60) === 1 ? "" : "s"}`;
 
@@ -50,11 +46,14 @@ function stepOf(interaction: FeatsInteraction): Step {
   return "summary";
 }
 
-async function card(env: Env, account: AccountFeats, featId: string, token: string): Promise<void> {
+/** Draws a card as PNG bytes. The Worker passes its renderer, so this file and its tests load no drawing code. */
+export type Draw = (fields: ShareFields) => Promise<Uint8Array>;
+
+async function card(env: Env, account: AccountFeats, featId: string, token: string, draw: Draw): Promise<void> {
   const earnedAt = FEAT_NAMES[featId] ? earnedAtOf(account, featId) : null;
   const fields = earnedAt === null ? null : fieldsOf({ kind: "feat", id: featId, earnedOn: dayOf(earnedAt), game: null });
   if (!fields) return editOriginal(env, token, { content: "That feat is not one you have earned." });
-  const png = await renderCard(fields, "dark", "post", await loadAssets());
+  const png = await draw(fields);
   await editOriginal(env, token, { embeds: [embedOf(fields)], attachments: [{ id: 0, filename: CARD_FILE }] }, { name: CARD_FILE, bytes: png });
 }
 
@@ -64,7 +63,7 @@ async function show(env: Env, interaction: FeatsInteraction, account: AccountFea
   if (!channel) return editOriginal(env, interaction.token, { content: "The bot has no #feats channel set." });
   if (account.feats.length === 0) return editOriginal(env, interaction.token, { content: NO_FEATS });
   const posted = await discord<{ id: string }>(env, "POST", `/channels/${channel}/messages`, {
-    content: `**${plainName(nameOf(member)) || "A player"}** shows their feats`,
+    content: `**${plainName(memberName(member)) || "A player"}** shows their feats`,
     embeds: [summaryEmbed(account, "Feats")],
     allowed_mentions: { parse: [] },
   });
@@ -72,7 +71,7 @@ async function show(env: Env, interaction: FeatsInteraction, account: AccountFea
   await editOriginal(env, interaction.token, { content: `Shown in <#${channel}>.${link}` });
 }
 
-async function work(env: Env, interaction: FeatsInteraction, step: Step): Promise<void> {
+async function work(env: Env, interaction: FeatsInteraction, step: Step, draw: Draw): Promise<void> {
   const member = interaction.member;
   if (!member) return editOriginal(env, interaction.token, { content: UNAVAILABLE });
   try {
@@ -85,7 +84,7 @@ async function work(env: Env, interaction: FeatsInteraction, step: Step): Promis
     if (step === "summary") await editOriginal(env, interaction.token, { embeds: [summaryEmbed(account, "Your feats")], components: summaryButtons(account) });
     else if (step === "achievements") await editOriginal(env, interaction.token, { embeds: [achievementsEmbed(account, "Your achievements")] });
     else if (step === "picker") await editOriginal(env, interaction.token, pickerRows(account).length > 0 ? { content: "Choose a feat to see its card.", components: pickerRows(account) } : { content: NO_FEATS });
-    else if (step === "pick") await card(env, account, interaction.data?.values?.[0] ?? "", interaction.token);
+    else if (step === "pick") await card(env, account, interaction.data?.values?.[0] ?? "", interaction.token, draw);
     else await show(env, interaction, account, member);
   } catch (error) {
     console.error("The /feats reply failed", error);
@@ -95,4 +94,4 @@ async function work(env: Env, interaction: FeatsInteraction, step: Step): Promis
 }
 
 /** The work of one `/feats` interaction, for `waitUntil`. The caller has already answered Discord with a deferred, private reply. */
-export const answerFeats = (env: Env, interaction: FeatsInteraction): Promise<void> => work(env, interaction, stepOf(interaction));
+export const answerFeats = (env: Env, interaction: FeatsInteraction, draw: Draw): Promise<void> => work(env, interaction, stepOf(interaction), draw);

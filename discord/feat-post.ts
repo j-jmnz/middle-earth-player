@@ -1,14 +1,8 @@
 // Posts a player's feat to `#feats` and takes it back (docs/discord-issues.md, Feats). The account server asks through the Worker's RPC entrypoint (rpc.ts) with ids only: this file checks that the player
 // is a member of the server, makes the card from its own lists and assets, and posts it as the bot with every mention turned off. The bot token never leaves this Worker.
-import { DiscordError, type Env } from "./env.ts";
+import { checkDiscord, discordFetch, memberName, type Env } from "./env.ts";
 import { renderCard, type CardAssets } from "./card-render.ts";
 import { CARD_FILE, contentOf, embedOf, fieldsOf, type PostRequest } from "./feat-card.ts";
-
-const DISCORD_API = "https://discord.com/api/v10";
-// Discord asks every bot for a User-Agent that names it (https://docs.discord.com/developers/reference).
-const USER_AGENT = "DiscordBot (https://ringsplayer.app, 1.0)";
-// The longest the bot waits on a rate limit that answered 429 before it gives up with the refusal.
-const MAX_WAIT_MS = 5000;
 
 /** Where a live post is: the account server keeps it for the replace and the remove. */
 export type Existing = { channelId: string; messageId: string };
@@ -18,23 +12,10 @@ export type Refusal = "not-member" | "channel-unset" | "unknown-id" | "unavailab
 export type PostOutcome = { ok: true; replaced: boolean; channelId: string; messageId: string } | { ok: false; reason: Refusal; message: string };
 export type RemoveOutcome = { ok: true } | { ok: false; message: string };
 
-type Member = { nick?: string | null; user?: { username?: string; global_name?: string | null } };
+type Member = Parameters<typeof memberName>[0];
 
-async function send(env: Env, method: string, route: string, body?: BodyInit, headers: Record<string, string> = {}): Promise<Response> {
-  for (let attempt = 0; ; attempt += 1) {
-    const response = await fetch(`${DISCORD_API}${route}`, { method, headers: { authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "user-agent": USER_AGENT, ...headers }, body });
-    if (response.status !== 429 || attempt > 0) return response;
-    // One retry, after the wait Discord names, when that wait is short.
-    const wait = Number(response.headers.get("retry-after") ?? "") * 1000;
-    if (!Number.isFinite(wait) || wait > MAX_WAIT_MS) return response;
-    await new Promise((resolve) => setTimeout(resolve, wait));
-  }
-}
-
-async function check(response: Response, what: string): Promise<Response> {
-  if (!response.ok) throw new DiscordError(response.status, `Discord ${what} answered ${response.status}: ${await response.text()}`);
-  return response;
-}
+const send = (env: Env, method: string, route: string, body?: BodyInit): Promise<Response> => discordFetch(env, method, route, { body });
+const check = checkDiscord;
 
 /** The member of the server, or null when the player is not one (404, Unknown Member). It needs no privileged intent. */
 async function memberOf(env: Env, discordId: string): Promise<Member | null> {
@@ -42,8 +23,6 @@ async function memberOf(env: Env, discordId: string): Promise<Member | null> {
   if (response.status === 404) return null;
   return (await (await check(response, "the member lookup")).json()) as Member;
 }
-
-const nameOf = (member: Member): string => member.nick ?? member.user?.global_name ?? member.user?.username ?? "";
 
 // The message: its text, one embed and the card as the one file. Every mention type is turned off, so the player's name pings no one.
 function form(content: string, embed: unknown, png: Uint8Array): FormData {
@@ -66,7 +45,7 @@ export async function postFeat(env: Env, input: PostInput, assets: () => Promise
     const member = await memberOf(env, input.discordId);
     if (!member) return { ok: false, reason: "not-member", message: "The Discord account is not a member of the server" };
     const png = await renderCard(fields, "dark", "post", await assets());
-    const body = () => form(contentOf(fields, nameOf(member)), embedOf(fields), png);
+    const body = () => form(contentOf(fields, memberName(member)), embedOf(fields), png);
     const old = input.existing;
     if (old && old.channelId === channel) {
       const edited = await send(env, "PATCH", `/channels/${old.channelId}/messages/${old.messageId}`, body());
