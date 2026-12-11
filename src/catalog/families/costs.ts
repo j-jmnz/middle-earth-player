@@ -37,8 +37,8 @@ const VERBS = [
   // lowering the cost by 1. The payment says how many: the cost not paid in resources is paid by exhausting them.
   z.strictObject({ verb: z.literal("ExhaustToReduce"), pick: pickSchema, ...when }),
   // The source attachment moves to another card it may be attached to (not its current host), chosen by the actor. `card: picked`: the last picked attachment moves instead ("Ready an attachment. You may move it to
-  // an eligible character.", 11204:A:5).
-  z.strictObject({ verb: z.literal("Reattach"), card: z.literal("picked").optional(), ...when }),
+  // an eligible character.", 11204:A:5). `to: encounterCard`: the new host is an enemy, a location or an objective ("to another eligible encounter card", 310078:A:1).
+  z.strictObject({ verb: z.literal("Reattach"), card: z.literal("picked").optional(), to: z.literal("encounterCard").optional(), ...when }),
   // The actor chooses a number X from `min` (1 by default) up to the smallest of `max`, and the effect's X is that number.
   // Nothing happens, and the effect's X stays, when no number can be chosen.
   z.strictObject({ verb: z.literal("ChooseX"), max: z.array(amountSchema).min(1), min: z.number().int().min(0).optional(), ...when }),

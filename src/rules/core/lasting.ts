@@ -81,6 +81,8 @@ export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierSt
   "tokenAttack",
   "tokenDefense",
   "questThreatCut",
+  // The plays a seat has made of a DiscardPlayGrant this round (families/fellsummer/discard.ts): held by the seat, it lapses with the round.
+  "discardGrantPlays",
   // A seat opted in to a player objective (families/player-objectives/opt-in.ts): held on the objective, it ends with the card.
   "optedIn",
   // Mustering of the Rohirrim (families/eorl/massing/half-allies.ts): the note of how many allies are still to choose, held by the acting seat (`seat:N`, source "table"), so no card's leaving play meets it; it lapses when the effect is done.

@@ -168,13 +168,15 @@ export function heroesGain(state: ScenarioState, instruction: Extract<Instructio
   return next;
 }
 
+const isEncounterCardType = (type: string): boolean => type === "enemy" || type === "location" || type === "objective";
+
 // Reattach: the source attachment (the last picked one with `card: picked`) leaves its host for another card it may be attached to, which the actor chooses.
 export function reattach(state: ScenarioState, instruction: Extract<Instruction, { verb: "Reattach" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const movedId = instruction.card === "picked" ? lastPicked(state) : focus.sourceId;
   const source = movedId ? state.cards[movedId] : undefined;
   if (!source?.host) return state;
   // "Attach to another hero" / "move it to an eligible character" name no player, so a character of any seat may take it.
-  const options = attachmentHostIds(state, focus.seat, source.code, ctx, { byEffect: true, anySeat: true }).filter((id) => id !== source.host);
+  const options = attachmentHostIds(state, focus.seat, source.code, ctx, { byEffect: true, anySeat: true }).filter((id) => id !== source.host && (instruction.to !== "encounterCard" || isEncounterCardType(printedOf(ctx.cards, state.cards[id]?.code ?? "").type)));
   const target = focus.chosen && options.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
   if (!target) return options.length > 1 ? askTarget(state, { instruction, seat: focus.seat, chosen: null }, options) : state;
   const old = state.cards[source.host];
