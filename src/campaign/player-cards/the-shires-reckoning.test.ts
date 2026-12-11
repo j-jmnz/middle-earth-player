@@ -33,6 +33,42 @@ describe("Elena (307001:A:1, A:2)", () => {
   });
 });
 
+describe("Tom Bombadil (307002:A:1, A:2)", () => {
+  // "X is the number of Song cards attached to Tom Bombadil.": his Willpower X is 0 with no Song and 2 with two Song attachments; a Song attached to Elena does not count.
+  lineSpec("307002:A:1", "Tom Bombadil: his Willpower is the number of Song cards attached to him", (effects) => {
+    const bare = table(effects, { heroes: [{ code: TOM, seat: 0 }, { code: ELENA, seat: 0 }], attached: [{ code: WALKING_SONG, host: ELENA }] });
+    expect(stat(begin(bare.state).state, bare, idsOf(bare, TOM), "willpower")).toBe(0);
+    const tab = table(effects, { heroes: [{ code: TOM, seat: 0 }, { code: ELENA, seat: 0 }], attached: [{ code: WALKING_SONG, host: TOM }, { code: WALKING_SONG, host: TOM }] });
+    expect(stat(begin(tab.state).state, tab, idsOf(tab, TOM), "willpower")).toBe(2);
+  });
+
+  // "Response: After you play a Song card, either deal 2 damage to an enemy engaged with a player or heal 2 damage from a character. (Limit once per phase.)":
+  // a Song attachment played and a Song event resolved both open the Response; the damage option hits the engaged enemy, the heal option heals a damaged hero;
+  // the one use per phase is shared by both triggers.
+  lineSpec("307002:A:2", "Tom Bombadil: after a Song card is played, 2 damage to an engaged enemy or heal 2, once per phase", (effects) => {
+    const tab = table(effects, { heroes: [{ code: TOM, seat: 0 }, { code: ELENA, seat: 0 }, { code: GOLDBERRY, seat: 0 }], hand: [{ code: WALKING_SONG, seat: 0 }, { code: HEY_DOL, seat: 0 }], engaged: [{ code: WEAK, seat: 0 }] });
+    const [tom, elena, foe, bell, dol] = [idsOf(tab, TOM), idsOf(tab, ELENA), idsOf(tab, WEAK), idsOf(tab, WALKING_SONG), idsOf(tab, HEY_DOL)];
+    let run = play(begin(tab.state), tab, bell, elena);
+    expect(triggers(run.state, tab)).toContain("307002:response:1");
+    run = trigger(run, tab, tom, "307002:response:1");
+    // Only the damage option is open, so it resolves without a question.
+    expect(run.state.cards[foe]?.damage).toBe(2);
+    // The limit is spent for the phase: the Song event resolving does not offer the Response again.
+    run = play(run, tab, dol);
+    run = choices(run.state, tab).includes("decline") ? send(run, { type: "Choose", optionId: "decline" }, tab.ctx) : run;
+    expect(triggers(run.state, tab)).not.toContain("307002:response:2");
+    expect(triggers(run.state, tab)).not.toContain("307002:response:1");
+    // A fresh table: the Song event alone opens the second trigger, and with no enemy engaged the heal option is the only one, on a damaged hero.
+    const heal = table(effects, { heroes: [{ code: TOM, seat: 0 }, { code: ELENA, seat: 0 }], hand: [{ code: HEY_DOL, seat: 0 }] });
+    const hurt = { ...heal, state: updateCard(heal.state, idsOf(heal, ELENA), { damage: 1 }) };
+    let second = play(begin(hurt.state), hurt, idsOf(hurt, HEY_DOL));
+    second = choices(second.state, hurt).includes("decline") ? send(second, { type: "Choose", optionId: "decline" }, hurt.ctx) : second;
+    expect(triggers(second.state, hurt)).toContain("307002:response:2");
+    second = trigger(second, hurt, idsOf(hurt, TOM), "307002:response:2");
+    expect(second.state.cards[idsOf(hurt, ELENA)]?.damage).toBe(0);
+  });
+});
+
 describe("Goldberry (307003:A:1)", () => {
   // "Minstrel characters with at least 1 Song attachment do not exhaust to quest.": Goldberry (Minstrel) with a Song attachment stays ready when committed;
   // Elena (Minstrel, no Song) and a Hobbit hero with a Song attachment (not a Minstrel) exhaust.

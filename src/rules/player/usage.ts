@@ -56,6 +56,9 @@ function attackKey(state: ScenarioState): string | undefined {
   return enemy ? `${state.round}:${state.phase}:${enemy}` : undefined;
 }
 
+// The id a limit's uses are recorded under: the record's own, or the group's string when records of one card print one limit between them (`limitGroup`).
+const limitKey = (effect: Effect): string => effect.limitGroup ?? effect.id;
+
 // A limit counts the uses of this record on this card (on any card, for a group limit) in this round, in this phase for a
 // phase limit, in this attack, or in the whole game, by this player for a per-player limit (rr.limits). A per-game limit is
 // the player's, whichever copy of the card they used it on (rr.limits: "regardless of which card is used").
@@ -66,7 +69,7 @@ export function limitSpent(state: ScenarioState, effect: Effect, sourceId: strin
   const attack = attackKey(state);
   const used = state.uses.filter(
     (use) =>
-      use.effectId === effect.id &&
+      use.effectId === limitKey(effect) &&
       (rule.group || use.sourceId === sourceId || (rule.per === "game" && use.seat === seat)) &&
       (rule.per === "game" || use.round === state.round) &&
       (rule.per !== "phase" || use.phase === state.phase) &&
@@ -288,7 +291,7 @@ export function payUsage(
   const rule = LIMITS[effect.limit];
   const attack = attackKey(state);
   const use = {
-    effectId: effect.id,
+    effectId: limitKey(effect),
     sourceId,
     round: next.round,
     phase: next.phase,
@@ -312,7 +315,7 @@ export function noteForcedUse(state: ScenarioState, effect: Effect, sourceId: st
   const rule = LIMITS[effect.limit];
   const attack = attackKey(state);
   const use = {
-    effectId: effect.id,
+    effectId: limitKey(effect),
     sourceId,
     round: state.round,
     phase: state.phase,
