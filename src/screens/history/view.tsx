@@ -36,6 +36,11 @@ import { showToast } from "../kit/toast";
 import { ToastView } from "../kit/toast-view";
 import { useBottomInset } from "../nav/use-bottom-inset";
 import { announce } from "../../ui/announce";
+import { tableSettings } from "../../ui/table-settings";
+import { useStore } from "zustand";
+import type { GameFields } from "../../campaign/feats/share/card-fields";
+import { runGameCard } from "../feats/share/share-cards";
+import { ShareSheet } from "../feats/share/share-sheet";
 import { fanMadeShown } from "../data/fan-made";
 
 const KINDS = ["Campaign", "Standalone"] as const;
@@ -75,6 +80,9 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
   // Manage puts the actions under each card; `asking` is the one whose Delete waits on its second tap. Both end when History loses focus.
   const [managing, setManaging] = useState(false);
   const [asking, setAsking] = useState<string | null>(null);
+  // The card of the game a Share button opened (feats/share/share-cards.ts); it ends when History loses focus.
+  const [shared, setShared] = useState<GameFields | null>(null);
+  const featsOff = useStore(tableSettings, (state) => state.settings.feats === "off");
   const listRef = useRef<FlashListRef<Item>>(null);
 
   const refresh = useCallback(() => {
@@ -87,6 +95,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
       return () => {
         setManaging(false);
         setAsking(null);
+        setShared(null);
       };
     }, [refresh]),
   );
@@ -204,9 +213,12 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
     return { pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: game.scenarioId, from: game.id } };
   };
 
+  // The Share button of a run: the card of that game with the feats it earned, built when the button is pressed. With Feats Off there is none.
+  const share = featsOff ? null : (run: RunRecord) => setShared(runGameCard(catalog, user, run, [], Date.now()));
+
   // A live or archived card starts Manage on a long press, as a deck does; while managing it shows its head alone, so the list scans.
   // `party`: a game's heroes by seat, shown as tiles under its lines (a playthrough's show under each of its runs).
-  const card = (testID: string, state: CardState, words: CardWords, listed: readonly RunRecord[], open: { onPress: () => void; verb: string; hint: string } | null, footer: ReactNode, party?: readonly (readonly string[])[] | null) => (
+  const card = (testID: string, state: CardState, words: CardWords, listed: readonly RunRecord[], open: { onPress: () => void; verb: string; hint: string } | null, footer: ReactNode, party?: readonly (readonly string[])[] | null, gameRun: RunRecord | null = null) => (
     <HistoryCard
       testID={testID}
       state={state}
@@ -219,6 +231,8 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
       nameOf={nameOf}
       faces={faces}
       party={managing ? null : (party ?? null)}
+      gameRun={managing ? null : gameRun}
+      onShare={managing ? null : share}
       accessibilityLabel={open?.verb ? `${open.verb} ${words.spoken}` : words.spoken}
       accessibilityHint={open?.hint}
       onPress={open?.onPress ?? null}
@@ -292,6 +306,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
               open ? { onPress: go(gameHref(item.game, open.to)), verb: open.verb, hint: "Opens the game" } : null,
               actions(entry, item.archived),
               item.run?.heroes ?? item.game.loadout?.seats.map((seat) => seat.heroes) ?? null,
+              item.run,
             )}
             </Marked>
           </View>
@@ -340,6 +355,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
       <View style={{ paddingBottom: bottom, paddingHorizontal: list.inset }}>
         <ToastView />
       </View>
+      {shared ? <ShareSheet fields={shared} onClose={() => setShared(null)} /> : null}
     </Screen>
   );
 }

@@ -6,20 +6,25 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { View } from "react-native";
 
+import type { PrintedList } from "../../campaign/achievements/catalogue";
 import { FEAT_BY_ID, FEATS, type Feat, type Tier } from "../../campaign/feats/catalogue";
+import type { Sharing } from "./share/share-fields";
 import { announce } from "../../ui/announce";
 import { Segmented } from "../../ui/segmented";
 import { useUiScale } from "../../ui/ui-scale";
-import { heroOfCatalog, setPrintedTick } from "../data/feat-store";
+import { campaignOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
+import { heroOfCatalog, setPrintedTick } from "../data/feat-store";
 import { BodyText, NavBar, Screen, SearchField } from "../kit/chrome";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
 import { familyTiles, latestIds, resultCount, resultGroups, resultItems, type GridItem } from "./cabinet";
 import { CellLine, FamilyHead } from "./cells";
 import { PrintedLists } from "./printed-lists";
-import { printedSheets } from "./printed-words";
+import { printedSheets, type PrintedRow } from "./printed-words";
 import { isSearching, lineCount, noFeatMatch, resultAnnouncement, searchSheets } from "./search";
+import { printedFields } from "./share/share-fields";
+import { ShareSheet } from "./share/share-sheet";
 import { FeatSheetHost } from "./sheet-host";
 import { LatestStrip, TileGrid } from "./tiles";
 import { useFeats } from "./use-feats";
@@ -40,10 +45,13 @@ export function FeatsView() {
   const [part, setPart] = useState<PartWord>("Feats");
   // What the player typed; it ends when the screen is left.
   const [query, setQuery] = useState("");
+  // The card a done line shares; it ends when the screen is left.
+  const [shared, setShared] = useState<Sharing | null>(null);
   useFocusEffect(
     useCallback(
       () => () => {
         setQuery("");
+        setShared(null);
       },
       [],
     ),
@@ -63,6 +71,14 @@ export function FeatsView() {
   const tiles = familyTiles(FEATS, data.order);
   const openFamily = (tier: Tier) => router.push({ pathname: "/feats/[tier]", params: { tier } });
 
+  // Share on a done line: the card of the printed achievement, with its list and campaign.
+  // A line with no date is left out of the Share buttons (canShare), so the card never prints a made-up day.
+  const canShare = (id: string) => data.printedAt.has(id);
+  const share = (row: PrintedRow, list: PrintedList) => {
+    const at = data.printedAt.get(row.id);
+    if (at !== undefined) setShared(printedFields(row, list, campaignOf(list.campaignId)?.name ?? null, at));
+  };
+
   // A tick of a line the app cannot decide: written, the feats judged again (Keeper of the Lists reads it), and the screen read again.
   const tick = (id: string, on: boolean) => {
     setPrintedTick(user, heroOfCatalog(catalog, [...data.runs.values()].flatMap((run) => run.heroes.flat())), id, on);
@@ -79,7 +95,7 @@ export function FeatsView() {
 
   const renderItem = ({ item }: { item: GridItem }) => (item.type === "head" ? <FamilyHead tier={item.tier} /> : <CellLine cells={item.cells} onOpen={(cell) => feats.open(cell.feat)} />);
   const empty = lists ? (
-    <PrintedLists sheets={sheets} query={query} onTick={tick} />
+    <PrintedLists sheets={sheets} query={query} onTick={tick} onShare={share} canShare={canShare} />
   ) : searching ? (
     <BodyText tone="muted" className="pt-2 text-center" testID="feats-empty">
       {noFeatMatch(query)}
@@ -126,6 +142,7 @@ export function FeatsView() {
         />
       </View>
       {feats.sheet ? <FeatSheetHost model={feats.sheet} onClose={feats.closeSheet} /> : null}
+      {shared ? <ShareSheet fields={shared} onClose={() => setShared(null)} /> : null}
     </Screen>
   );
 }

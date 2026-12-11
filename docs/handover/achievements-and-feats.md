@@ -1,6 +1,6 @@
 # Handover: achievements and feats
 
-The rules are in `docs/brief.md` (Feats). The ids, conditions and numbers are `src/campaign/feats/catalogue.ts`. The open work is `docs/plans/achievements-and-feats.md` (the account's copy, and a list for each campaign and cycle). This file is deleted with that plan.
+The rules are in `docs/brief.md` (Feats). The ids, conditions and numbers are `src/campaign/feats/catalogue.ts`. The open work is `docs/plans/achievements-and-feats.md` (a list for each campaign and cycle). This file is deleted with that plan.
 
 ## Pictures and artifacts
 
@@ -31,4 +31,3 @@ Materials: Stone is weathered dark slate with a pale inlay; Silver a tarnished h
 
 - **Canvas edits.** Two canvas versions were not the first agent's (about 11:13 and 12:50 on 2026-12-09), and a publish went over each. The user has not said whether an edit of theirs was lost.
 - **The pictures are machine-made.** Say if a person should redraw them, or if any emblem should change.
-- **When the account's copy is built**: `docs/phases/STATUS.md` (Standing decisions) says an account is for the online save only, and section 7 changes it.

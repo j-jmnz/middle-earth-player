@@ -49,6 +49,22 @@ export function startCanvasKitOnFrame(): () => void {
   };
 }
 
+/** Starts the load and resolves once CanvasKit is ready; rejects when the load failed. Resolves at once on the phone. For a caller that is not a component (`useCanvasKit` is the hook). */
+export function canvasKitReady(): Promise<void> {
+  if (Platform.OS !== "web") return Promise.resolve();
+  startCanvasKit();
+  return new Promise((resolve, reject) => {
+    const check = () => {
+      if (status === "ready") resolve();
+      else if (status === "failed") reject(new Error("CanvasKit did not load, so the card cannot be drawn."));
+      else return;
+      unsubscribe();
+    };
+    const unsubscribe = subscribe(check);
+    check();
+  });
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

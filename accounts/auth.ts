@@ -5,12 +5,14 @@ import { RATES, type RateKind } from "./limits.ts";
 import { countRequest } from "./rates.ts";
 import { sessionOf, type SessionRow } from "./store-accounts.ts";
 
-/** What a route gets: the Worker's bindings, the request, its URL and the time the request began (read once, so a request has one clock). */
+/** What a route gets: the Worker's bindings, the request, its URL, the time the request began (read once, so a request has one clock) and `after`, which runs work once the response is sent. */
 export interface Call {
   env: Env;
   request: Request;
   url: URL;
   now: number;
+  /** Runs work that must not make the player wait (the Worker's `waitUntil`). The work catches its own failures. */
+  after(work: Promise<unknown>): void;
 }
 
 export type SignedIn = Call & { session: SessionRow };

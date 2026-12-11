@@ -4,7 +4,9 @@
 // and on submit it creates the issue in GITHUB_REPO and links it in the channel. GitHub's webhook calls /github, and the
 // bot posts each issue update beside the report (docs/discord-issues.md). The commands are answered in one server only
 // (GUILD_ID) and for a member who may manage messages there, whatever the server's command settings say.
-import { discord, DiscordError, editReply, type Context, type Env } from "./env.ts";
+import { drawDark } from "./assets-lazy.ts";
+import { discord, DiscordError, editOriginal, type Context, type Env } from "./env.ts";
+import { answerFeats, isFeatsComponent, type Draw } from "./feats-command.ts";
 import { handleGitHub } from "./github.ts";
 import { createIssue, failureReason, IDEA, issueBody, issueForm, readForm } from "./issue.ts";
 import { loadReport, nameOf, postAt, sourceFromId, sourceToId, type SourceRef } from "./source.ts";
@@ -13,6 +15,7 @@ import { verifyDiscordRequest } from "./verify.ts";
 // Interaction and response types (https://discord.com/developers/docs/interactions/receiving-and-responding).
 const PING = 1;
 const APPLICATION_COMMAND = 2;
+const MESSAGE_COMPONENT = 3;
 const MODAL_SUBMIT = 5;
 const PONG = 1;
 const CHANNEL_MESSAGE = 4;
@@ -35,12 +38,14 @@ interface Interaction {
   guild_id?: string;
   channel?: { id: string; type: number };
   /** `permissions` is the member's permission bits in the interaction's channel, as a decimal string. */
-  member?: { user: { id: string; username: string; global_name?: string | null }; permissions?: string };
+  member?: { nick?: string | null; user: { id: string; username: string; global_name?: string | null }; permissions?: string };
   data?: {
     type?: number;
     name?: string;
     target_id?: string;
     custom_id?: string;
+    /** The chosen options of a select menu. */
+    values?: string[];
     options?: { name: string; value: unknown }[];
     components?: Parameters<typeof readForm>[0];
   };
@@ -57,9 +62,14 @@ function note(content: string): Response {
 
 // Why the bot refuses the interaction, or null. Discord's own command permissions are a server setting an admin can
 // widen, and a bot added to a second server would answer there too, so the Worker checks both itself. With GUILD_ID
-// unset it refuses every command.
-function refusal(env: Env, interaction: Interaction): string | null {
-  if (!env.GUILD_ID || interaction.guild_id !== env.GUILD_ID) return "I only work on the Middle-Earth Player server.";
+// unset it refuses every command. `serverRefusal` is the check every member's command needs; `moderatorRefusal` adds the permission an issue needs.
+function serverRefusal(env: Env, interaction: Interaction): string | null {
+  return !env.GUILD_ID || interaction.guild_id !== env.GUILD_ID ? "I only work on the Middle-Earth Player server." : null;
+}
+
+function moderatorRefusal(env: Env, interaction: Interaction): string | null {
+  const refused = serverRefusal(env, interaction);
+  if (refused) return refused;
   const permissions = interaction.member?.permissions;
   const bits = permissions && /^\d+$/.test(permissions) ? BigInt(permissions) : 0n;
   if ((bits & (ADMINISTRATOR | MANAGE_MESSAGES)) === 0n) return "Only members with the Manage Messages permission can create an issue.";
@@ -104,7 +114,7 @@ async function openForm(env: Env, interaction: Interaction): Promise<Response> {
 async function fileIssue(env: Env, interaction: Interaction, source: SourceRef, values: NonNullable<ReturnType<typeof readForm>>): Promise<void> {
   try {
     if (!(await inGuild(env, source, interaction.guild_id!))) {
-      await editReply(env, interaction.token, "Sorry, I couldn't create the issue: that report isn't in a channel of this server that I can see.");
+      await editOriginal(env, interaction.token, { content: "Sorry, I couldn't create the issue: that report isn't in a channel of this server that I can see." });
       return;
     }
     const report = await loadReport(env, interaction.guild_id!, source);
@@ -114,10 +124,10 @@ async function fileIssue(env: Env, interaction: Interaction, source: SourceRef, 
     const what = values.kind === IDEA ? "idea" : "report";
     const thanks = report ? `Thanks for the ${what}, **${report.author}**!` : `Thanks for the ${what}!`;
     const posted = await postLink(env, source, `${thanks} It's now tracked as ${number} on GitHub. I'll post updates here.`, `#${issue.number} ${values.title}`);
-    await editReply(env, interaction.token, doneMessage(number, posted));
+    await editOriginal(env, interaction.token, { content: doneMessage(number, posted) });
   } catch (error) {
     console.error("Creating the issue failed", error);
-    await editReply(env, interaction.token, `Sorry, I couldn't create the issue: ${failureReason(error)}`);
+    await editOriginal(env, interaction.token, { content: `Sorry, I couldn't create the issue: ${failureReason(error)}` });
   }
 }
 
@@ -145,7 +155,19 @@ function submitForm(env: Env, interaction: Interaction, context: Context): Respo
   return json({ type: DEFERRED_CHANNEL_MESSAGE, data: { flags: EPHEMERAL } });
 }
 
-export default {
+const isFeatsRequest = (interaction: Interaction): boolean =>
+  (interaction.type === APPLICATION_COMMAND && interaction.data?.type === CHAT_INPUT && interaction.data.name === "feats") || (interaction.type === MESSAGE_COMPONENT && isFeatsComponent(interaction.data?.custom_id));
+
+// Answers at once with a private "thinking" reply and does the work after it (feats-command.ts): the three seconds Discord allows hold no matter how long the account server takes.
+function feats(env: Env, interaction: Interaction, context: Context, draw: Draw): Response {
+  const refused = serverRefusal(env, interaction);
+  if (refused) return note(refused);
+  context.waitUntil(answerFeats(env, interaction, draw));
+  return json({ type: DEFERRED_CHANNEL_MESSAGE, data: { flags: EPHEMERAL } });
+}
+
+/** The Worker with the function that draws a card: the real one below, a stub in a test that must not load the renderer. */
+export const makeWorker = (draw: Draw) => ({
   async fetch(request: Request, env: Env, context: Context): Promise<Response> {
     if (request.method !== "POST") return new Response("The Discord issue bot answers Discord interactions only.", { status: 405 });
     if (new URL(request.url).pathname === "/github") return handleGitHub(request, env);
@@ -154,10 +176,14 @@ export default {
     if (!signed) return new Response("Bad request signature.", { status: 401 });
     const interaction = JSON.parse(body) as Interaction;
     if (interaction.type === PING) return json({ type: PONG });
-    const refused = interaction.type === APPLICATION_COMMAND || interaction.type === MODAL_SUBMIT ? refusal(env, interaction) : null;
+    // `/feats` and its buttons are for every member of the server: the guild check stays, the Manage Messages check does not.
+    if (isFeatsRequest(interaction)) return feats(env, interaction, context, draw);
+    const refused = interaction.type === APPLICATION_COMMAND || interaction.type === MODAL_SUBMIT ? moderatorRefusal(env, interaction) : null;
     if (refused) return note(refused);
     if (interaction.type === APPLICATION_COMMAND) return openForm(env, interaction);
     if (interaction.type === MODAL_SUBMIT) return submitForm(env, interaction, context);
     return new Response("Unknown interaction type.", { status: 400 });
   },
-};
+});
+
+export default makeWorker(drawDark);

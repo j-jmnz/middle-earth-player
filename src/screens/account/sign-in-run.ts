@@ -4,6 +4,7 @@
 import { collectGrant, endOnServer, joinAccounts, makeLink, NO_SESSION, removeAccount, whoAmI, type ApiResult } from "./api";
 import type { Grant } from "./answers";
 import { ACCOUNT_HOST } from "./host";
+import { forgetLivePosts } from "./live-posts";
 import type { AccountIo } from "./io";
 import type { Provider } from "./facts";
 import type { SessionState } from "./session";
@@ -45,6 +46,7 @@ async function settle(io: AccountIo): Promise<void> {
 export async function loadSession(io: AccountIo): Promise<void> {
   const stored = await io.tokens.read();
   if (stored.token && stored.expiresAt !== null && stored.expiresAt <= io.now()) {
+    forgetLivePosts();
     await io.tokens.merge(NO_SESSION);
     setState(io, { kind: "ended" });
     return;
@@ -106,6 +108,7 @@ async function keep(io: AccountIo, grant: Grant): Promise<Say | null> {
   }
   try {
     // A new session starts from no sync state: the revision and the marker of an earlier account's online save would read as this account's.
+    if (grant.kind === "session") forgetLivePosts();
     if (grant.kind === "session") await io.tokens.merge({ ...NO_SESSION, token: grant.token, expiresAt: grant.expiresAt, label: grant.label, provider: grant.provider, providers: grant.providers });
     else await io.tokens.merge({ providers: grant.providers });
   } catch {
@@ -164,6 +167,7 @@ export async function join(io: AccountIo, ticket: string, keepSave: "mine" | "th
 /** Signs out: the server forgets the session if it can be reached, and the device forgets everything either way. The saves on the device and the online save stay. */
 export async function signOut(io: AccountIo): Promise<Say> {
   await endOnServer(io);
+  forgetLivePosts();
   await io.tokens.clear();
   setState(io, { kind: "signed-out" });
   return said(SIGNED_OUT);
@@ -173,6 +177,7 @@ export async function signOut(io: AccountIo): Promise<Say> {
 export async function deleteAccount(io: AccountIo): Promise<Say> {
   const result = await removeAccount(io);
   if (!result.ok) return failed(refusalText(result.refusal.reason, result.refusal.retryAfter));
+  forgetLivePosts();
   await io.tokens.clear();
   setState(io, { kind: "signed-out" });
   return said(DELETED);

@@ -23,9 +23,9 @@ export type Outcome = { say: Say | null; view: OnlineView };
 
 /** What the group reads: nothing while signed out; signed in, the online save once and the comparison with the device. A refused session reads as nothing (the session store says it ended). */
 export async function viewOf(user: Db, io: AccountIo): Promise<OnlineView> {
-  const { auto, uploadedAt } = await io.tokens.read();
+  const { auto, uploadedAt, marker } = await io.tokens.read();
   if (!isSignedIn(io.session.getState().state)) return { ...EMPTY_VIEW, auto, now: io.now() };
-  const change = readDeviceChange(user);
+  const change = readDeviceChange(user, marker);
   const result = await readOnline(io);
   const now = io.now();
   if (!result.ok) {

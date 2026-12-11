@@ -17,6 +17,7 @@ import { ActionBar, BodyText, Label, NavBar, OutcomeTitle, PrimaryButton, Screen
 import { useSizeClass } from "../../../../ui/use-size-class";
 import { GameReportView } from "../../../campaign/game-report";
 import { FeatsEarned } from "../../../feats/earned-group";
+import { GameShare } from "../../../feats/share/game-share";
 import { scenarioName } from "../../../data/campaign-data";
 import { useDatabases } from "../../../data/databases";
 import { heroOfWorld } from "../../../data/feat-store";
@@ -152,7 +153,12 @@ export default function StandaloneOutcome() {
     </>
   );
   const twoPane = size === "expanded" && report != null;
-  const feats = ended ? <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} /> : null;
+  const feats = ended ? (
+    <>
+      <GameShare runId={runId} pending={pendingRun} />
+      <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />
+    </>
+  ) : null;
 
   return (
     <Screen testID="standalone-outcome" scene={won ? "victory" : "ember"}>

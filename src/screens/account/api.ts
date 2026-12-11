@@ -1,10 +1,13 @@
 // The calls to the account server (docs/architecture.md, Accounts; accounts/ is the other half), each with a time limit that covers the answer's body as well as its start, and a size limit on
 // that body, each returning a value or a refusal that words.ts turns into a sentence. A call that needs the session sends the token as `Authorization: Bearer`; a 401 to one ends the session here (the token is cleared and the page says so), so no caller forgets to.
 // Every answer is read through answers.ts and facts.ts.
-import { parseFileHeaders, parseGrant, parseJoined, parseLink, parseWho, type Grant } from "./answers";
-import { asRecord, parseSaveField, type SaveFacts } from "./facts";
+import type { PostOutcome, PostRequest } from "../../campaign/feats/share/post.ts";
+import { parseFileHeaders, parseGrant, parseJoined, parseLink, parsePostAnswer, parsePosts, parseWho, type Grant } from "./answers";
+import type { FeatRow, PrintedTick } from "../data/feat-merge";
+import { asRecord, parseFeatRows, parseSaveField, type SaveFacts } from "./facts";
 import { ACCOUNT_HOST } from "./host";
 import type { AccountIo, AccountResponse } from "./io";
+import { forgetLivePosts } from "./live-posts";
 import type { Stored } from "./stored";
 
 /** Why a call did not give its value. */
@@ -126,10 +129,11 @@ async function refusalOf(response: AccountResponse): Promise<Refusal> {
 }
 
 /** What a record forgets when a session ends or a new one starts: the token, the label and the sync state (the revision, the change marker and the time of the last upload belong to one account's online save, so another account never reads them). The Upload automatically switch is the device's and stays. */
-export const NO_SESSION: Partial<Stored> = { token: null, expiresAt: null, label: null, provider: null, providers: [], revision: null, marker: null, uploadedAt: null };
+export const NO_SESSION: Partial<Stored> = { token: null, expiresAt: null, label: null, provider: null, providers: [], revision: null, marker: null, uploadedAt: null, featsAt: null, postsConfirmed: false };
 
 /** The end of a session the server refused: the token, the label and the sync state go, and the page says it ended. */
 export async function endSession(io: AccountIo): Promise<void> {
+  forgetLivePosts();
   await io.tokens.merge(NO_SESSION);
   io.session.getState().set({ kind: "ended" });
 }
@@ -196,6 +200,30 @@ export const readOnline = (io: AccountIo) => run(io, { method: "GET", route: "/s
   const save = parseSaveField(await response.json());
   return save === undefined ? null : { save };
 });
+
+/**
+ * `POST /feats`: sends the device's feats and answers the account's, the union with the earlier date of each (accounts/routes-feats.ts). With `printed` the request also replaces the account's printed
+ * achievements with that set; the answer's own `printed` is not read, since the device never takes the account's set.
+ */
+export const syncFeatRows = (io: AccountIo, rows: readonly FeatRow[], printed?: readonly PrintedTick[]): Promise<ApiResult<FeatRow[]>> =>
+  run(io, { method: "POST", route: "/feats", signedIn: true, json: printed ? { feats: rows, printed } : { feats: rows } }, readJson(parseFeatRows));
+
+// The answers of the post routes: a refusal is a 400, 403, 429 or 503 with `{ result: "refused", reason }` (accounts/routes-post.ts), which `parsePostAnswer` reads in place of the generic refusal. A 401 still ends the session (above).
+const POST_STATUSES: readonly number[] = [200, 400, 403, 429, 503];
+const retryAfterOf = (response: AccountResponse): number | null => {
+  const seconds = Number(response.headers.get("retry-after"));
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+};
+const readPostAnswer = async (response: AccountResponse): Promise<PostOutcome | null> => parsePostAnswer(await response.json(), retryAfterOf(response));
+
+/** `POST /feats/post`: the post of a feat or an achievement, by ids (campaign/feats/share/post.ts). */
+export const postFeat = (io: AccountIo, request: PostRequest): Promise<ApiResult<PostOutcome>> => run(io, { method: "POST", route: "/feats/post", signedIn: true, json: request, ok: POST_STATUSES }, readPostAnswer);
+
+/** `DELETE /feats/post?id=`: removes the post of an id (also answers `removed` when there is none). */
+export const unpostFeat = (io: AccountIo, id: string): Promise<ApiResult<PostOutcome>> => run(io, { method: "DELETE", route: `/feats/post?id=${encodeURIComponent(id)}`, signedIn: true, ok: POST_STATUSES }, readPostAnswer);
+
+/** `GET /feats/posts`: the ids of the account's live posts. */
+export const livePostIds = (io: AccountIo): Promise<ApiResult<string[]>> => run(io, { method: "GET", route: "/feats/posts", signedIn: true }, readJson(parsePosts));
 
 export type UploadQuery = { base: string | null; changedAt: number };
 

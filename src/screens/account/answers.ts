@@ -1,5 +1,6 @@
 // The account server's answers read into types (accounts/routes-session.ts, routes-account.ts). Every answer is checked here and nowhere else: one that is not what the server
 // documents is `null`, and the caller turns it into a refusal.
+import type { PostOutcome, PostWhy } from "../../campaign/feats/share/post.ts";
 import { asRecord, isProvider, parseProviders, parseSaveField, type Provider, type SaveFacts } from "./facts";
 
 export type Grant =
@@ -62,4 +63,41 @@ export function parseFileHeaders(headers: { get(name: string): string | null }):
   const revision = headers.get("x-revision");
   const changedAt = Number(headers.get("x-changed-at"));
   return revision && revision.length <= 100 && Number.isInteger(changedAt) && changedAt >= 0 ? { revision, changedAt } : null;
+}
+
+/** A server reason of `POST` or `DELETE /feats/post` (accounts/routes-post.ts, `Reason`) as the app's own: the ones the app words alone, and `outdated` for an id the server does not know. */
+const POST_WHY: Readonly<Record<string, PostWhy>> = {
+  "not-signed-in": "not-signed-in",
+  "no-discord": "no-discord",
+  "not-member": "not-member",
+  "rate-limited": "rate-limited",
+  "channel-unset": "channel-unset",
+  "unknown-id": "outdated",
+  "bad-request": "outdated",
+  unavailable: "unavailable",
+};
+
+/** The answer of `POST` or `DELETE /feats/post`: `posted`, `replaced`, `removed` or `refused` with its reason. A refusal's reason that is not one the app knows reads as `unavailable`, so the player is told to try again. */
+export function parsePostAnswer(body: unknown, retryAfter: number | null): PostOutcome | null {
+  const row = asRecord(body);
+  const result = row?.["result"];
+  if (result === "posted" || result === "replaced") return asRecord(row?.["post"]) ? { kind: "posted", replaced: result === "replaced" } : null;
+  if (result === "removed") return { kind: "removed" };
+  if (result !== "refused") return null;
+  const reason = row?.["reason"];
+  const why = (typeof reason === "string" ? POST_WHY[reason] : undefined) ?? "unavailable";
+  return retryAfter !== null && retryAfter > 0 && why === "rate-limited" ? { kind: "refused", why, retryAfter } : { kind: "refused", why };
+}
+
+/** The ids of `GET /feats/posts`, or null for an answer that is not `{ posts: [{ id, postedAt }] }`. */
+export function parsePosts(body: unknown): string[] | null {
+  const list = asRecord(body)?.["posts"];
+  if (!Array.isArray(list) || list.length > 2000) return null;
+  const ids: string[] = [];
+  for (const item of list as unknown[]) {
+    const id = asRecord(item)?.["id"];
+    if (typeof id !== "string" || id.length === 0 || id.length > 200) return null;
+    ids.push(id);
+  }
+  return ids;
 }

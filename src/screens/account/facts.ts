@@ -62,3 +62,16 @@ export function parseProviders(value: unknown): Provider[] | null {
   }
   return list;
 }
+
+/** The rows of `POST /feats`' answer: `{ feats: [{ id, earnedAt }] }`, or null when any row is not one (so a broken answer changes nothing). */
+export function parseFeatRows(body: unknown): { id: string; earnedAt: number }[] | null {
+  const list = asRecord(body)?.["feats"];
+  if (!Array.isArray(list) || list.length > 1000) return null;
+  const rows: { id: string; earnedAt: number }[] = [];
+  for (const item of list as unknown[]) {
+    const row = asRecord(item);
+    if (!row || !text(row["id"]) || !count(row["earnedAt"])) return null;
+    rows.push({ id: row["id"], earnedAt: row["earnedAt"] });
+  }
+  return rows;
+}

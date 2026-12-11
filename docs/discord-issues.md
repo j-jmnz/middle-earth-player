@@ -1,6 +1,6 @@
 # Discord issue bot
 
-The Discord issue bot makes a GitHub issue in this repository from a bug report or an improvement idea on the project's Discord server. It is not part of the app: it is a Cloudflare Worker in `discord/`, and `.oxlintrc.json` forbids it any import from `src/`.
+The Discord issue bot makes a GitHub issue in this repository from a bug report or an improvement idea on the project's Discord server. It also posts the feats that players share (Feat posts). It is not part of the app: it is a Cloudflare Worker in `discord/`, and `.oxlintrc.json` forbids it any import from `src/` but `src/campaign/feats/share`, the leaf folder that holds the share card's layout.
 
 ## What it does
 
@@ -13,6 +13,8 @@ Both commands open the same form: a title, the type and the report text. The typ
 2. Adds the report's attachments as links, the reporter's Discord name ("Reported by", or "Suggested by" for an idea), a link to the Discord message or thread, and your name.
 3. Starts a thread on the report message, named for the issue (`#42 Gandalf costs 5`), and thanks the reporter there (for the report, or for the idea) with the issue link. For `/issue`, it posts in the thread that you ran it in.
 4. Tells you, in a message only you see, that it created the issue or why it could not.
+
+- **For every member: `/feats`.** Type `/feats` in any channel of the server. The bot answers with a reply only you see (the latest feat, your earned feats by family, the date of the last upload, three buttons). It is described in The /feats command.
 
 ## Issue updates
 
@@ -44,9 +46,29 @@ When the release workflow publishes a release, the bot posts an announcement to 
 
 A prerelease is not announced. If you set a role, the announcement mentions it, so players who want a ping can take that role. `discord/release.ts` builds the announcement, and `discord/release.test.ts` tests it against notes that `scripts/release/notes.ts` writes.
 
+## Feat posts
+
+A player with a linked Discord sign-in taps Post to the Discord server on a feat's share sheet. The account server (`docs/architecture.md`, Accounts) checks the request and calls this Worker through its `BOT` service binding, which runs `FeatPoster` (`discord/rpc.ts`, exported by `discord/entry.ts`, the Worker's main). The Worker's HTTP routes stay for Discord and GitHub; nothing else reaches the RPC.
+
+- **`post`** checks that the player is a member of the server (`GET /guilds/{GUILD_ID}/members/{id}` as the bot, which needs no privileged intent; a 404 is "not a member"), builds the card's fields from the ids (`discord/feat-card.ts`, with the names in `discord/share-names.generated.ts` that the data build writes), draws the Dark post and posts it in `FEATS_CHANNEL_ID` as a multipart message: the card as `card.png`, one embed with the name as its title and the kind, the condition, the scenario, the game and the heroes as fields, the player's server nickname (or display name) in the line above as plain text, and `allowed_mentions: { parse: [] }`, so no one is pinged. A printed achievement is called an achievement, never a feat, and a feat that many games earned has no game fields. A second post of the same feat edits the first message in place with the new card; when that message was deleted, or the channel changed, the bot posts a new one (and deletes the old one in a changed channel). A 429 with a wait of at most five seconds is retried once.
+- **`remove` and `removeMany`** delete messages. A message that is already gone counts as removed.
+- **The card** is the layout in `src/campaign/feats/share`, the one the app draws with Skia, measured by the table of glyph advances in `advances.generated.ts` (`pnpm assets share-assets` writes it from the four typefaces) and turned into an SVG (`discord/card-svg.ts`) that resvg's WebAssembly build rasterises (`discord/card-render.ts`). The ground, the badge pictures and the typefaces are bundled with the Worker as bytes (the `rules` of `discord/wrangler.toml`, `discord/card-assets.ts`, `discord/card-badges.generated.ts`), so the Worker fetches nothing; only the Dark post's ground is in it. A draw takes a few hundred milliseconds of CPU, which the Free plan's 10 ms does not hold, so the Worker runs on **Workers Paid** with `[limits] cpu_ms = 30000`. The PNG is about 2.4 MB, far under Discord's file limit.
+- **Nothing from the player is in the card.** The Worker reads only ids; a name, a condition or a hero it does not know makes it refuse (`unknown-id`).
+
+## The /feats command
+
+`/feats` is for every member of the server, with no Manage Messages check (the guild check stays: `GUILD_ID`). It has no option, so no member can ask for another member's feats. It reads the member's account at the account server and shows what the account holds, which the app uploaded (Settings, Saves, Online save): the earned feats and the printed achievements the player's save holds as completed. Nothing in it is read from the game.
+
+- **The read.** The bot calls `POST /bot/feats` on the account server (`ACCOUNTS_URL`, `accounts/routes-bot.ts`) with `Authorization: Bearer <ACCOUNTS_READ_KEY>` and `{ discordId }`, where the id is `member.user.id` of the interaction, read again on every click. A button's `custom_id` holds no id and no feat (`feats:achievements`, `feats:one`, `feats:show`, `feats:pick:<n>`), and any other `custom_id` is refused, so a member cannot act for another id. The server answers `{ linked: false }`, or `{ linked: true, feats, printed, lastUpload }`. It is a shared-secret HTTPS call and not a service binding, because Cloudflare's documentation does not say that two Workers may bind each other, the target of a binding must exist when the binder deploys (the production account server binds this bot), and this bot is one deployment while the account server has a test and a production target.
+- **The reply.** The bot answers within three seconds with a deferred reply that only the member sees (`flags: 64`) and edits it when the read is done (`discord/feats-command.ts`, `waitUntil`; the interaction token lasts 15 minutes). An embed shows the latest feat with its family and date, then a field for each family that holds an earned feat, in the Feats screen's order, named with its count ("Slayer · 5 of 11": the feats earned in that family of the family's feats) and listing the names, then the date of the last upload (Discord shows each date in the reader's own time). The lists are cut to keep the embed under Discord's 6000 characters (`discord/feats-view.ts`). There is no total across feats, no percentage and no rank. A member with no linked account is told to open Settings, then Saves, and sign in with Discord in the app.
+- **Achievements** answers with a second private reply: each printed list as "<List> · 3 of 30" with the names of the ticked lines.
+- **One feat** answers with menus of the earned feats (25 to a menu, newest first, at most five menus). Choosing one draws that feat's Dark card (the same drawing as a post) and shows it with the feat's fields in a private reply. The account holds no game facts, so the card has no scenario, heroes or game, even for a feat that one game earned.
+- **Show in #feats** posts a public copy of the summary to the `FEATS_CHANNEL_ID` channel, whichever channel the member is in, as the bot: the member's server nickname or display name in plain text with every mention off, and the same embed under the title "Feats" with no buttons. It is not the current channel. The bot reads the account again for it and the account server counts the read: at most `RATES.share` public copies an hour for an account (`accounts/limits.ts`; the bot keeps no state). Every copy is a new message. The member then gets a private line with a link to it.
+- **Failures** are said to the member in plain words: the server is not set up (`ACCOUNTS_URL` or `ACCOUNTS_READ_KEY` is unset), the account server did not answer, the bot may not post in the channel, or a feat that the account does not hold.
+
 ## How it works
 
-Discord sends each command to the Worker's URL (the Interactions Endpoint URL). The Worker checks Discord's Ed25519 signature and refuses a request whose signed time is more than five minutes from its clock (`discord/verify.ts`). It answers a command only from the server in `GUILD_ID` and only for a member who has Manage Messages or Administrator, and on submit it asks Discord whether the report's channel is in that server. Then it reads the report through the Discord API as the bot (`discord/source.ts`), answers with the form, and on submit creates the issue through the GitHub API (`discord/issue.ts`). `discord/worker.ts` routes the interactions. GitHub's webhook calls the Worker at `/github`; `discord/github.ts` checks GitHub's signature and posts the issue updates. The Worker needs no server that runs all the time and no database. `discord/commands.json` holds the two command definitions that you register with Discord. `discord/worker.test.ts` and `discord/github.test.ts` test the bot with `pnpm vitest run discord`.
+Discord sends each command to the Worker's URL (the Interactions Endpoint URL). The Worker checks Discord's Ed25519 signature and refuses a request whose signed time is more than five minutes from its clock (`discord/verify.ts`). It answers a command only from the server in `GUILD_ID` and only for a member who has Manage Messages or Administrator, and on submit it asks Discord whether the report's channel is in that server. Then it reads the report through the Discord API as the bot (`discord/source.ts`), answers with the form, and on submit creates the issue through the GitHub API (`discord/issue.ts`). `discord/worker.ts` routes the interactions. GitHub's webhook calls the Worker at `/github`; `discord/github.ts` checks GitHub's signature and posts the issue updates. The Worker needs no server that runs all the time and no database. `discord/commands.json` holds the command definitions that you register with Discord. `discord/worker.test.ts`, `discord/github.test.ts` and `discord/feats-command.test.ts` test the bot with `pnpm vitest run discord`.
 
 ## Set it up
 
@@ -91,6 +113,8 @@ Run these commands on your computer, in a clone of this repository.
    npx wrangler deploy
    ```
 
+   The Worker bundles the card's pictures and fonts, so it needs Workers Paid (Feat posts). Deploy this Worker before the account server: the account server's `BOT` binding names it, and a deploy with a binding to a Worker that does not exist fails.
+
    Wrangler prints the Worker's URL, for example `https://middle-earth-issues.<your-subdomain>.workers.dev`. Copy it. If your Cloudflare login has more than one account, Wrangler asks which one to use.
 
 4. Add the secrets. Each command asks for the value; paste it and push Enter:
@@ -105,7 +129,7 @@ Run these commands on your computer, in a clone of this repository.
 
    `GUILD_ID` is the Discord server's ID: turn on **Developer Mode** (**User Settings → Advanced**), right-click the server's icon and select **Copy Server ID**. The bot answers commands from that server only. Until `GUILD_ID` is set, it refuses every command.
 
-   One more secret, `GITHUB_WEBHOOK_SECRET`, is in Connect GitHub to the Worker.
+   One more secret, `GITHUB_WEBHOOK_SECRET`, is in Connect GitHub to the Worker. `FEATS_CHANNEL_ID` is in Set the feats channel.
 
    The secrets stay in Cloudflare. Do not write them in `wrangler.toml` or commit them.
 
@@ -143,6 +167,24 @@ This step turns on Release announcements.
 5. Give the bot **View Channel**, **Send Messages** and **Embed Links** in the releases channel. If the channel is an announcement channel that only some roles can post in, add the bot to those roles or give it the permissions in the channel's settings.
 6. If a GitHub webhook already posts releases to that channel, remove it (**Server Settings → Integrations → Webhooks**), or the channel gets two posts for each release.
 
+### Set the feats channel
+
+This step turns on Feat posts.
+
+1. Make a text channel for the posts, for example `#feats`. In **Edit Channel → Permissions** give the bot's role **View Channel**, **Send Messages**, **Embed Links** and **Attach Files** there, and no one else **Send Messages** if only the bot should post.
+2. Right-click the channel and select **Copy Channel ID** (Developer Mode is on), then in the `discord` folder run `npx wrangler secret put FEATS_CHANNEL_ID` and paste the ID. Until it is set, the bot refuses every post and the app says the channel is not set up.
+3. `GUILD_ID` must be set as well (Deploy the Worker): the membership check reads that server.
+
+### Connect `/feats` to the account server
+
+This step turns on The /feats command. The account server (`docs/development.md`, The account server on Cloudflare) must be deployed with its own `FEATS_READ_KEY` secret set to the same value.
+
+1. Make a long random key, for example `openssl rand -base64 48`.
+2. In the `discord` folder run `npx wrangler secret put ACCOUNTS_READ_KEY` and paste the key. In the `accounts` folder run `npx wrangler secret put FEATS_READ_KEY --env production` and paste the same key (without `--env production` for the test server).
+3. `ACCOUNTS_URL` is a variable in `discord/wrangler.toml`: the production server. To try the test server, change it to the test Worker's address for that deploy.
+
+Until both keys are set and equal, `/feats` answers that it could not read the feats. The bot calls the account server over HTTPS, so that call needs no deploy order. The production account server binds this bot (`BOT`), so deploy this Worker first. The account server's test target has no `BOT` binding: a post there answers that posting is unavailable. It has its own `FEATS_READ_KEY`, which the bot never uses.
+
 ### Register the commands
 
 Run this in the `discord` folder. `read -s` keeps the token out of your shell history. This is the bash form; in zsh (the macOS default) the first line is `read -s "BOT_TOKEN?Bot token: "; echo`:
@@ -156,21 +198,21 @@ curl -X PUT "https://discord.com/api/v10/applications/$APP_ID/commands" \
   --data @commands.json
 ```
 
-Discord answers with the two commands as JSON. Run the same command again after you change `commands.json`. Global commands can take some minutes to show in the Discord app; restart the app if they do not show.
+Discord answers with the three commands as JSON. Run the same command again after you change `commands.json`. Global commands can take some minutes to show in the Discord app; restart the app if they do not show.
 
 ### Add the bot to the server
 
 Open this link with your application ID in it, select the server and select **Authorize**:
 
 ```
-https://discord.com/oauth2/authorize?client_id=<your application id>&scope=bot+applications.commands&permissions=309237730304
+https://discord.com/oauth2/authorize?client_id=<your application id>&scope=bot+applications.commands&permissions=309237763072
 ```
 
-The permissions number gives the bot View Channels, Send Messages, Send Messages in Threads, Create Public Threads, Embed Links and Read Message History, and nothing more. If you added the bot with an earlier link that did not have Create Public Threads, open the new link again and select **Authorize**, or give the bot's role that permission in **Server Settings → Roles**. If a bug channel limits who can see it, give the bot's role access to that channel too.
+The permissions number gives the bot View Channels, Send Messages, Send Messages in Threads, Create Public Threads, Embed Links, Attach Files and Read Message History, and nothing more. The bot added with an earlier link lacks Attach Files, which Feat posts need: open the new link again, or give the bot's role the permission. If you added the bot with an earlier link that did not have Create Public Threads, open the new link again and select **Authorize**, or give the bot's role that permission in **Server Settings → Roles**. If a bug channel limits who can see it, give the bot's role access to that channel too.
 
 ### Choose who can use it
 
-The commands are for members with the **Manage Messages** permission (`default_member_permissions` in `commands.json`). To give them to a role instead, open **Server Settings → Integrations**, select the bot, and set the two commands to that role. Do not give them to everyone: each use makes a public issue. The Worker also checks the member itself: it refuses a member who has neither **Manage Messages** nor **Administrator** in the channel, so a role that gets the commands needs Manage Messages there.
+The issue commands are for members with the **Manage Messages** permission (`default_member_permissions` in `commands.json`); `/feats` has no such setting and is for every member. To give them to a role instead, open **Server Settings → Integrations**, select the bot, and set the two issue commands to that role. Do not give them to everyone: each use makes a public issue. The Worker also checks the member itself for the issue commands: it refuses a member who has neither **Manage Messages** nor **Administrator** in the channel, so a role that gets the commands needs Manage Messages there.
 
 ## Use it
 
@@ -194,6 +236,7 @@ The commands are for members with the **Manage Messages** permission (`default_m
 - **No issue update in Discord.** On GitHub, open **Settings → Webhooks**, select the webhook and read **Recent Deliveries**. `401` means that `GITHUB_WEBHOOK_SECRET` and the webhook's secret are different. `500` shows the error: for example, the bot cannot post in that channel. `Nothing to post.` means that the bot did not make that issue (its author is not the `GITHUB_ISSUE_AUTHOR` account), the marker line was deleted, or the event is not one in Issue updates. You can send a failed delivery again with **Redeliver**.
 - **No release announcement.** The `RELEASES_CHANNEL_ID` secret is not set or names another channel, the bot cannot post or embed links in that channel, or the release is a prerelease. The release delivery in **Recent Deliveries** says "Announced the release…" when the bot posted it, and shows the error when it failed.
 - **No release post on a report.** The bot posts the release to each report by itself, so one report that fails does not stop the others. The release delivery in **Recent Deliveries** shows `500` and one line for each failure: `announcement: …` or `#<issue>: …`. A `#<issue>: GitHub answered 403` or `401` line means that the GitHub token cannot edit issues, so the bot cannot stop following them: give the token Issues **Read and write** again. If you send a failed release delivery again, the announcement and each report that did not stop being followed get their post a second time.
+- **A feat post fails.** Run `npx wrangler tail` in the `discord` folder and post again: the log has Discord's answer. The app says "not a member" when the player's linked Discord account is not in the server, and "the channel is not set up" while `FEATS_CHANNEL_ID` or `GUILD_ID` is unset. A 403 from Discord on the post means the bot lacks View Channel, Send Messages, Embed Links or Attach Files in the feats channel; a 403 on the member lookup means the bot is not in the server. An "exceeded CPU" error means the Worker is not on Workers Paid or `cpu_ms` was not deployed.
 - **"I couldn't post in that channel".** The bot has no Send Messages permission (or Send Messages in Threads) in that channel. The issue was still created.
 - **The bot replies to the message instead of starting a thread.** The bot has no Create Public Threads permission in that channel, or the message is already in a thread.
 

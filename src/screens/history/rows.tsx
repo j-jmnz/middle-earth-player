@@ -16,9 +16,11 @@ import { Chevron, Chip, FanMadeMark, Label, TextButton } from "../kit/chrome";
 import { HeroTile, heroFace, PARTY_TILE_HEIGHT, type HeroFace } from "../art/hero-tile";
 import type { CardChip, CardLine, CardState } from "./entries";
 import { HeroTrio } from "../art/hero-trio";
+import { SHARE_LABEL } from "../feats/share/share-words";
 import { runDate, runDetail } from "./words";
 import { usePalette } from "../kit/palette-hook";
 import { useUiScale } from "../../ui/ui-scale";
+import { useTheme } from "../../ui/theme";
 
 const LINE_CLASS: Record<CardLine["tone"], string> = { muted: "text-muted", accent: "text-accentHigh", danger: "text-danger" };
 
@@ -40,6 +42,8 @@ export function HistoryCard({
   nameOf,
   faces,
   party,
+  gameRun,
+  onShare,
   accessibilityLabel,
   accessibilityHint,
   onPress,
@@ -60,6 +64,10 @@ export function HistoryCard({
   faces: ReadonlyMap<string, HeroFace>;
   // A game's party, each seat's heroes, shown as tiles under its lines (its one run is worded in the lines, not listed).
   party?: readonly (readonly string[])[] | null;
+  // A game's one run, which its Share button shares (a playthrough's runs each carry their own).
+  gameRun?: RunRecord | null;
+  // The Share button of a run: the card of that game. Null while History manages, so a card's controls are only the managing ones.
+  onShare?: ((run: RunRecord) => void) | null;
   accessibilityLabel: string;
   accessibilityHint?: string;
   onPress: (() => void) | null;
@@ -68,6 +76,8 @@ export function HistoryCard({
 }) {
   const palette = usePalette();
   const t = useTableTokens();
+  // The runs a Share button is for: a game's one run, or each run of a playthrough.
+  const shares = gameRun ? [gameRun] : runs;
   return (
     <View className="overflow-hidden rounded-item">
       <Pressable
@@ -115,6 +125,16 @@ export function HistoryCard({
           </View>
         )}
       </Pressable>
+      {/* The Share buttons are outside the card's press, as the managing band is: a screen reader reaches each one on its own, and a press on one never opens the card. */}
+      {shares.length > 0 && onShare ? (
+        <View style={rowSurface(false, t)}>
+          <View className="flex-row flex-wrap px-1 pb-1" testID={`${testID}-shares`}>
+            {shares.map((run) => (
+              <RunShare key={run.id} run={run} named={shares.length > 1} onShare={onShare} />
+            ))}
+          </View>
+        </View>
+      ) : null}
       {/* The band darkens the card's fill, as a deck cover's managing row does. */}
       {footer ? (
         <View style={rowSurface(false, t)}>
@@ -155,6 +175,24 @@ function RunLine({ run, nameOf, faces }: { run: RunRecord; nameOf: (code: string
       {detail ? <Text className="mt-0.5 text-label text-muted">{detail}</Text> : null}
       <RunParty heroes={run.heroes} faces={faces} nameOf={nameOf} testID={`run-${run.id}-party`} />
     </View>
+  );
+}
+
+/**
+ * The Share button of a run, in the band under the card: it shares that game's card (docs/design-system-feats.md, The share sheet). A playthrough lists several, so each one names its scenario in its words; a
+ * game's one button is plain Share.
+ */
+function RunShare({ run, named, onShare }: { run: RunRecord; named: boolean; onShare: (run: RunRecord) => void }) {
+  const night = useTheme() === "dark";
+  const scenario = scenarioName(run.scenarioId);
+  return (
+    <TextButton
+      testID={`run-share-${run.id}`}
+      label={named ? `Share ${scenario}` : SHARE_LABEL}
+      accessibilityLabel={`Share ${scenario}, ${run.result === "won" ? "won" : "lost"}`}
+      tone={night ? "accent" : "ink"}
+      onPress={() => onShare(run)}
+    />
   );
 }
 

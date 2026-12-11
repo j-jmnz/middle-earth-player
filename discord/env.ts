@@ -20,6 +20,12 @@ export interface Env {
   GITHUB_ISSUE_AUTHOR?: string;
   /** The one Discord server the bot answers commands from; unset, it answers none. */
   GUILD_ID?: string;
+  /** The channel (`#feats`) the bot posts the players' feat cards in; unset, it refuses a post (docs/discord-issues.md, Feats). */
+  FEATS_CHANNEL_ID?: string;
+  /** The account server's address (a variable in wrangler.toml), where `/feats` reads a member's feats; unset, `/feats` says it is not set up. */
+  ACCOUNTS_URL?: string;
+  /** The key of that read, the same value as the account server's `FEATS_READ_KEY` (a secret). */
+  ACCOUNTS_READ_KEY?: string;
 }
 
 /** The part of the Worker's execution context the bot uses: work that goes on after the response is sent. */
@@ -27,7 +33,11 @@ export interface Context {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-const DISCORD_API = "https://discord.com/api/v10";
+export const DISCORD_API = "https://discord.com/api/v10";
+// Discord asks every bot for a User-Agent that names it (https://docs.discord.com/developers/reference).
+const USER_AGENT = "DiscordBot (https://ringsplayer.app, 1.0)";
+// The longest the bot waits on a rate limit that answered 429 before it gives up with the refusal.
+const MAX_WAIT_MS = 5000;
 
 /** A refusal from the Discord API, with its status. */
 export class DiscordError extends Error {
@@ -39,26 +49,61 @@ export class DiscordError extends Error {
   }
 }
 
-/** A Discord REST call as the bot. Returns the parsed JSON, or null on a 404. */
+/** What a Discord call sends besides its method and route. `bot: false` leaves the bot's token off a call an interaction's own token authorises. */
+export type DiscordInit = { body?: BodyInit; headers?: Record<string, string>; bot?: boolean };
+
+/** The one door to the Discord REST API: the User-Agent Discord asks for, and one retry of a 429 after the wait Discord names, when that wait is short. Returns the response whatever its status. */
+export async function discordFetch(env: Env, method: string, route: string, init: DiscordInit = {}): Promise<Response> {
+  const headers: Record<string, string> = { "user-agent": USER_AGENT, ...init.headers };
+  if (init.bot !== false) headers["authorization"] = `Bot ${env.DISCORD_BOT_TOKEN}`;
+  for (let attempt = 0; ; attempt += 1) {
+    const response = await fetch(`${DISCORD_API}${route}`, { method, headers, body: init.body });
+    if (response.status !== 429 || attempt > 0) return response;
+    const wait = Number(response.headers.get("retry-after") ?? "") * 1000;
+    if (!Number.isFinite(wait) || wait > MAX_WAIT_MS) return response;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+}
+
+/** Throws a DiscordError for a response that is not a success; `what` names the call in the message. */
+export async function checkDiscord(response: Response, what: string): Promise<Response> {
+  if (!response.ok) throw new DiscordError(response.status, `Discord ${what} answered ${response.status}: ${await response.text()}`);
+  return response;
+}
+
+/** A Discord REST call as the bot, with a JSON body. Returns the parsed JSON, or null on a 404. */
 export async function discord<T>(env: Env, method: string, route: string, body?: unknown): Promise<T | null> {
-  const response = await fetch(`${DISCORD_API}${route}`, {
-    method,
-    headers: { authorization: `Bot ${env.DISCORD_BOT_TOKEN}`, "content-type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const response = await discordFetch(env, method, route, { body: body === undefined ? undefined : JSON.stringify(body), headers: { "content-type": "application/json" } });
   if (response.status === 404) return null;
-  if (!response.ok) throw new DiscordError(response.status, `Discord ${method} ${route} answered ${response.status}: ${await response.text()}`);
+  await checkDiscord(response, `${method} ${route}`);
   return response.status === 204 ? null : ((await response.json()) as T);
 }
 
-/** Edits the reply the bot deferred for an interaction. Interaction webhooks take the interaction's token, not the bot's. */
-export async function editReply(env: Env, interactionToken: string, content: string): Promise<void> {
-  const response = await fetch(`${DISCORD_API}/webhooks/${env.DISCORD_APPLICATION_ID}/${interactionToken}/messages/@original`, {
-    method: "PATCH",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
-  });
-  if (!response.ok) throw new Error(`Discord edit of the reply answered ${response.status}: ${await response.text()}`);
+/** The name the server shows for a member: the nickname, else the display name, else the username. */
+export function memberName(member: { nick?: string | null; user?: { username?: string; global_name?: string | null } }): string {
+  return member.nick ?? member.user?.global_name ?? member.user?.username ?? "";
+}
+
+/** What a reply holds: text, embeds and components (an empty list takes the earlier ones away), and the file names of its attachments. */
+export type ReplyBody = { content?: string; embeds?: unknown[]; components?: unknown[]; attachments?: { id: number; filename: string }[] };
+
+/**
+ * Replaces the reply the bot deferred for an interaction (https://docs.discord.com/developers/interactions/receiving-and-responding). The interaction's token, not the bot's, authorises it, for 15 minutes.
+ * Every mention is off. With `file`, the body goes as `payload_json` beside the file, as a message with an attachment does.
+ */
+export async function editOriginal(env: Env, interactionToken: string, body: ReplyBody, file?: { name: string; bytes: Uint8Array }): Promise<void> {
+  const payload = { content: "", embeds: [], components: [], ...body, allowed_mentions: { parse: [] } };
+  const route = `/webhooks/${env.DISCORD_APPLICATION_ID}/${interactionToken}/messages/@original`;
+  let response: Response;
+  if (file) {
+    const form = new FormData();
+    form.set("payload_json", JSON.stringify(payload));
+    form.set("files[0]", new Blob([file.bytes as Uint8Array<ArrayBuffer>], { type: "image/png" }), file.name);
+    response = await discordFetch(env, "PATCH", route, { body: form, bot: false });
+  } else {
+    response = await discordFetch(env, "PATCH", route, { body: JSON.stringify(payload), headers: { "content-type": "application/json" }, bot: false });
+  }
+  await checkDiscord(response, "the edit of the reply");
 }
 
 /** A refusal from the GitHub API, with its status for the moderator's message. */

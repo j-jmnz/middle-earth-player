@@ -1,10 +1,12 @@
 // A family's page, the second level of the Feats screen (docs/design-system-feats.md, A family's page): a pushed route with Back, the family's name as the title, its subtitle with "7 of 18 earned" and the meter, the
 // Show choice (All, Earned, Not earned), the view switch (Grid, List) and the family's feats in a grid of three or a list of rows. A cell or a row opens the feat's sheet. Back returns to the first level, which is kept as it was.
 import { FlashList } from "@shopify/flash-list";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { View } from "react-native";
 
 import { FEATS, type Tier } from "../../campaign/feats/catalogue";
+import type { FamilyFields } from "../../campaign/feats/share/card-fields";
 import { Segmented } from "../../ui/segmented";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
@@ -15,6 +17,10 @@ import { familyPage, pageItems, pageRows, type GridItem, type RowItem } from "./
 import { CellLine } from "./cells";
 import { setShow, setView, useShow, useView } from "./filters";
 import { FeatRow } from "./list-rows";
+import { familyFields } from "./share/share-cards";
+import { ShareButton } from "./share/share-button";
+import { ShareSheet } from "./share/share-sheet";
+import { FAMILY_SHARE_LABEL } from "./share/share-words";
 import { FeatSheetHost } from "./sheet-host";
 import { FamilyMeter } from "./tiles";
 import { useFeats } from "./use-feats";
@@ -30,6 +36,9 @@ export function FamilyView({ tier }: { tier: Tier }) {
   const show = useShow();
   const view = useView();
   const feats = useFeats();
+  // The family card a Share button opened; it ends when the page is left, as the feat's sheet does.
+  const [shared, setShared] = useState<FamilyFields | null>(null);
+  useFocusEffect(useCallback(() => () => setShared(null), []));
   const page = familyPage(FEATS, tier, show, feats.earnedAt);
   const items: (GridItem | RowItem)[] = view === "list" ? pageRows(page.cells) : pageItems(page.cells);
   return (
@@ -51,6 +60,12 @@ export function FamilyView({ tier }: { tier: Tier }) {
                 {TIER_SECTIONS[tier]} · <Text className="text-moon">{meterText(page.earned, page.total)}</Text>
               </Text>
               <FamilyMeter earned={page.earned} total={page.total} testID="feats-family-meter" />
+              {/* A family with a feat earned can be shared; one with none has nothing of the player's to show. */}
+              {page.earned > 0 ? (
+                <View className="items-start">
+                  <ShareButton testID="feats-family-share" label={FAMILY_SHARE_LABEL(TIER_WORDS[tier])} night onPress={() => setShared(familyFields(tier, feats.earnedAt, Date.now()))} />
+                </View>
+              ) : null}
               <View className="flex-row items-center" style={{ gap: 14 * s }}>
                 <View className="min-w-0 flex-1">
                   <Segmented options={SHOW_OPTIONS} value={show} onChange={setShow} testIDPrefix="feats-show" accessibilityLabel="Show" words={SHOW_WORDS} stretch />
@@ -73,6 +88,7 @@ export function FamilyView({ tier }: { tier: Tier }) {
         />
       </View>
       {feats.sheet ? <FeatSheetHost model={feats.sheet} onClose={feats.closeSheet} /> : null}
+      {shared ? <ShareSheet fields={shared} onClose={() => setShared(null)} /> : null}
     </Screen>
   );
 }

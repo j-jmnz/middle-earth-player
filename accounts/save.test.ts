@@ -188,7 +188,7 @@ describe("PUT /save", () => {
     expect(over.status).toBe(429);
     expect(Number(over.headers.get("retry-after"))).toBeGreaterThan(0);
     const keys = kit.db.rows<{ key: string }>("SELECT key FROM rates").map((row) => row.key);
-    expect(keys.every((key) => /^[A-Za-z0-9_-]+:(upload|download|link|join)$/.test(key))).toBe(true);
+    expect(keys.every((key) => /^[A-Za-z0-9_-]+:(upload|download|feats|link|join)$/.test(key))).toBe(true);
   });
 });
 

@@ -9,6 +9,9 @@ import { errorPage, PAGE_LINES } from "./pages.ts";
 import { isProvider } from "./providers.ts";
 import { purgeRates } from "./rates.ts";
 import { deleteAccount, join } from "./routes-account.ts";
+import { readFeatsForBot } from "./routes-bot.ts";
+import { postFeats } from "./routes-feats.ts";
+import { livePosts, postToDiscord, removeFromDiscord } from "./routes-post.ts";
 import { getFacts, getFile, getPrevious, putFile } from "./routes-save.ts";
 import { createFromGrant, makeLink, signOut, whoAmI } from "./routes-session.ts";
 import { callback, proceed, signIn } from "./routes-signin.ts";
@@ -23,6 +26,10 @@ const API: Record<string, Partial<Record<string, Handler>>> = {
   "/session/link": { POST: makeLink },
   "/account/join": { POST: join },
   "/account": { DELETE: deleteAccount },
+  "/feats": { POST: postFeats },
+  "/bot/feats": { POST: readFeatsForBot },
+  "/feats/post": { POST: postToDiscord, DELETE: removeFromDiscord },
+  "/feats/posts": { GET: livePosts },
   "/save": { GET: getFacts, PUT: putFile },
   "/save/file": { GET: getFile },
   "/save/previous": { GET: getPrevious },
@@ -55,10 +62,10 @@ async function route(call: Call): Promise<Response> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, context?: Context): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return preflight(env, request);
-    const call: Call = { env, request, url, now: Date.now() };
+    const call: Call = { env, request, url, now: Date.now(), after: (work) => (context ? context.waitUntil(work) : void work.catch(() => undefined)) };
     if (!BROWSER.test(url.pathname) && !originAllowed(env, request)) return fail(403, "forbidden", "This origin may not use the account server");
     try {
       const response = await route(call);

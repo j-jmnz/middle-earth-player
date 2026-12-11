@@ -41,3 +41,29 @@ describe("startCanvasKitOnFrame", () => {
     await vi.waitFor(() => expect(loadCanvasKit).toHaveBeenCalledTimes(1));
   });
 });
+
+describe("canvasKitReady", () => {
+  it("resolves when the load finishes and rejects when it fails", async () => {
+    const ok = await setup();
+    await expect(ok.module.canvasKitReady()).resolves.toBeUndefined();
+    expect(ok.loadCanvasKit).toHaveBeenCalledTimes(1);
+
+    vi.resetModules();
+    vi.doMock("react-native", () => ({ Platform: { OS: "web" } }));
+    vi.doMock("./skia-web-load.ts", () => ({
+      loadCanvasKit: async () => {
+        throw new Error("no wasm");
+      },
+    }));
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const failing = await import("./skia-web.ts");
+    await expect(failing.canvasKitReady()).rejects.toThrow("CanvasKit did not load");
+  });
+
+  it("resolves at once off the web", async () => {
+    vi.resetModules();
+    vi.doMock("react-native", () => ({ Platform: { OS: "ios" } }));
+    const phone = await import("./skia-web.ts");
+    await expect(phone.canvasKitReady()).resolves.toBeUndefined();
+  });
+});

@@ -105,6 +105,8 @@ assets/scans/.packed.json
 !assets/icons/*.png
 !data/raw/icons/dragncards/cardbacks/*.jpg
 !assets/icons/*Back.jpg
+# the share card's two looks, each in a post and a story size
+!assets/images/share/*.jpg
 
 # agent drafts
 .agent/
