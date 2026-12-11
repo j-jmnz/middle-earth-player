@@ -4,15 +4,8 @@ import { readdirSync } from "node:fs";
 
 import index from "../../../data/campaigns/index.json";
 import entries from "../../../data/rules/entries.json";
-import { BOXES, bookletOf, bookletPageOf, bookletParams, boxOf, campaignIds, campaignOf, campaignOfScenario, hasFanMadeBox, hasFanMadeCampaign, boxNameOf, listedBoxes, listedCampaignIds, publisherOfCampaign, scenarioName, scenarioNames, scenarioOf } from "./campaign-data";
+import { BOXES, bookletOf, bookletPageOf, bookletParams, boxOf, campaignIds, campaignOf, campaignOfScenario, hasFanMadeBox, hasFanMadeCampaign, listedBoxes, listedCampaignIds, publisherOfCampaign, scenarioName, scenarioNames, scenarioOf } from "./campaign-data";
 import { dealSeed } from "../nav/e2e";
-
-describe("the box a publisher's sets are the player cards of", () => {
-  it("names the one box of a publisher that has one, and none for a publisher with no box", () => {
-    expect(boxNameOf("alep")).toBe("Oaths of the Rohirrim");
-    expect(boxNameOf("nobody")).toBeNull();
-  });
-});
 
 describe("campaign data on the phone", () => {
   it("lists the six scenarios of the Fellowship in book order, each readable", () => {

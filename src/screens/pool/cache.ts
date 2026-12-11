@@ -7,7 +7,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { deckPacks } from "../../catalog/collection";
 import { fanMadeShown } from "../data/fan-made";
-import { cards, packs } from "../../catalog/schema";
+import { campaigns, cards, packs } from "../../catalog/schema";
 import { notAppliedCodes } from "../../play/cards/not-applied";
 import { allyNote, MOTK_PACK, motkAllyCode } from "../groups/motk";
 
@@ -71,8 +71,8 @@ export type FanMadePool = {
   /** In name order (sortPool). */
   rows: readonly PoolEntry[];
   byCode: ReadonlyMap<string, PoolEntry>;
-  /** The packs that hold one of the rows, with their publisher's id, in cycle order. */
-  packs: readonly (PoolPackRow & { publisher: string })[];
+  /** The packs that hold one of the rows, with their publisher's id and the name of the box they belong to (null for a pack with no box), in cycle order. */
+  packs: readonly (PoolPackRow & { publisher: string; box: string | null })[];
 };
 
 export type PoolData = {
@@ -95,13 +95,23 @@ export type PoolData = {
 const pools = new WeakMap<object, PoolData>();
 
 function fanMadePacks<TRun>(catalog: Db<TRun>, held: ReadonlySet<string>): FanMadePool["packs"] {
+  // The box of a pack is the campaign its cards are tagged with (PACK_CAMPAIGN): none for a pack of player cards only.
+  const boxes = new Map(
+    catalog
+      .selectDistinct({ pack: cards.packCode, box: campaigns.name })
+      .from(cards)
+      .innerJoin(campaigns, eq(cards.campaignId, campaigns.id))
+      .where(isNotNull(cards.origin))
+      .all()
+      .map((row) => [row.pack, row.box] as const),
+  );
   return catalog
     .select({ ...packColumns, publisher: packs.origin })
     .from(packs)
     .where(isNotNull(packs.origin))
     .orderBy(packs.cyclePosition, packs.position)
     .all()
-    .flatMap((pack) => (held.has(pack.code) && pack.publisher !== null ? [{ ...pack, publisher: pack.publisher }] : []));
+    .flatMap((pack) => (held.has(pack.code) && pack.publisher !== null ? [{ ...pack, publisher: pack.publisher, box: boxes.get(pack.code) ?? null }] : []));
 }
 
 export function readPool<TRun>(catalog: Db<TRun>): PoolData {
