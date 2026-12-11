@@ -31,6 +31,20 @@ export const PICTURE_FILES: Readonly<Record<PictureName, { portrait: string; lan
   victory: { portrait: "assets/images/mordor/victory-portrait.webp", landscape: "assets/images/mordor/victory-landscape.webp" },
 };
 
+/**
+ * The table's picture (docs/design-system-table.md, Canvas): black rock with the Eye half out of the frame at the top. It is one render, laid at its own size
+ * from the table's top edge and centred, in points at Medium (the table's UI scale multiplies them, so the Eye keeps its size beside the phase rail's words at every
+ * Text size and window fit). `eye` is the Eye's centre and width as fractions of the picture's width, from the file. The picture's sides and foot are faded into the
+ * ground's night in the file, so wherever the window is wider or taller than the picture the felt shows with no seam.
+ */
+export const TABLE_PICTURE = {
+  file: "assets/images/mordor/table.webp",
+  width: 610,
+  height: Math.round((610 * 1433) / 1920),
+  eye: { x: 0.499, width: 0.0976 },
+} as const;
+export type PinnedPicture = typeof TABLE_PICTURE;
+
 // The shapes of the two renders (width over height), from the files.
 const PORTRAIT_SHAPE = 1080 / 1910;
 const LANDSCAPE_SHAPE = 1920 / 1433;
@@ -67,6 +81,8 @@ export type Scene = {
   drift?: number;
   // A bundled picture that covers the screen over the ground, under everything else (Mordor).
   picture?: PictureName;
+  // A picture laid at its own size from the top edge, centred, the rest falling to the ground (Mordor's table).
+  pinned?: PinnedPicture;
   // Embers the app draws and moves over the picture (Mordor); they run on the fog's clock and under its gate.
   embers?: Embers;
 };
@@ -206,8 +222,8 @@ export const lightScenes: Record<SceneName, Scene> = {
 };
 
 // Mordor: black rock under the Eye's red glow, with no fog. Each menu scene is a picture and a few embers rising from the lower half; the ember
-// scene is the angry glow high on the left with more of them, the victory the fire dying under a pale light, with few. The table keeps a plain
-// ground until its own picture (docs/design-system-table.md). The ground is the theme's night (palette.js), the rim falls to it.
+// scene is the angry glow high on the left with more of them, the victory the fire dying under a pale light, with few. The table lays its own picture
+// from the top edge, with no embers (docs/design-system-table.md, Canvas). The ground is the theme's night (palette.js), the rim falls to it.
 const MORDOR_NIGHT = "#050202";
 const mordorVignette = { rgb: "5,2,2", alpha: 0.6, from: 0.55 };
 const mordorGrit = { opacity: 0.12, blend: "overlay" } as const;
@@ -215,13 +231,14 @@ const mordorGrit = { opacity: 0.12, blend: "overlay" } as const;
 const FIRE = [[255, 197, 107], [242, 160, 58], [242, 160, 58], [184, 80, 28], [196, 42, 32]] as const;
 const PALE = [[255, 224, 174], [255, 197, 107], [242, 160, 58]] as const;
 
-const mordorScene = (picture: PictureName | undefined, embers?: Embers): Scene => ({
+const mordorScene = (picture: PictureName | undefined, embers?: Embers, pinned?: PinnedPicture): Scene => ({
   ground: { kind: "solid", color: MORDOR_NIGHT },
   fog: [],
   vignette: mordorVignette,
   grit: mordorGrit,
   ...(picture ? { picture } : {}),
   ...(embers ? { embers } : {}),
+  ...(pinned ? { pinned } : {}),
 });
 
 const PLAIN_EMBERS: Embers = { count: 14, from: { x: [0.04, 0.96], y: [0.55, 1] }, rise: 0.45, life: [11, 18], size: [0.8, 1.8], sway: 10, alpha: 0.85, rgb: FIRE };
@@ -233,7 +250,7 @@ export const mordorScenes: Record<SceneName, Scene> = {
   calm: mordorScene("plain", PLAIN_EMBERS),
   ember: mordorScene("ember", { count: 30, from: { x: [0, 0.8], y: [0.45, 1] }, rise: 0.55, life: [9, 15], size: [0.9, 2.2], sway: 12, alpha: 0.95, rgb: FIRE }),
   victory: mordorScene("victory", { count: 8, from: { x: [0.1, 0.9], y: [0.5, 1] }, rise: 0.4, life: [14, 20], size: [0.8, 1.6], sway: 8, alpha: 0.6, rgb: PALE }),
-  table: mordorScene(undefined),
+  table: mordorScene(undefined, undefined, TABLE_PICTURE),
 };
 
 export const scenesByTheme = { dark: scenes, light: lightScenes, mordor: mordorScenes } as const;

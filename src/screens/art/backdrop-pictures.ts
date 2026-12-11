@@ -17,3 +17,6 @@ export const PICTURES: Readonly<Record<PictureName, { portrait: number; landscap
     landscape: require("../../../assets/images/mordor/victory-landscape.webp") as number,
   },
 };
+
+/** The table's picture (TABLE_PICTURE in backdrop-scenes.ts). */
+export const TABLE_PICTURE_ASSET = require("../../../assets/images/mordor/table.webp") as number;

@@ -1,5 +1,5 @@
 // The decoded pictures of Mordor's backdrops on a phone (docs/design-system.md, Backdrops): each file is read and decoded once, on the first
-// screen that draws it, and kept for every screen after, so the screens React Activity holds do not each decode a copy. At most six files
+// screen that draws it, and kept for every screen after, so the screens React Activity holds do not each decode a copy. At most seven files
 // exist (backdrop-pictures.ts), so the cache is bounded by them; a screen reads null until its picture is ready and draws the ground alone.
 import { Skia, type SkImage } from "@shopify/react-native-skia";
 import { Image } from "react-native";

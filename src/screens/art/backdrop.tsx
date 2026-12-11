@@ -2,10 +2,11 @@ import { useSyncExternalStore } from "react";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { useTheme } from "../../ui/theme";
+import { useUiScale } from "../../ui/ui-scale";
 import { useDriftRunning } from "./backdrop-drift";
 import { driftLoop, fogGroups, fogMatrix, gritTexture, maskStops, rgbOf, type FogGroup, type FogLayer, type FogTexture } from "../../ui/fog/fog";
-import { PICTURES } from "./backdrop-pictures";
-import { pictureShape, scenesByTheme, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
+import { PICTURES, TABLE_PICTURE_ASSET } from "./backdrop-pictures";
+import { pictureShape, scenesByTheme, type PinnedPicture, type SceneLight, type SceneName, type Wash } from "./backdrop-scenes";
 import { browserBake, tileStore } from "./web/baked-tiles";
 import { EmberField } from "./web/embers";
 
@@ -192,11 +193,21 @@ function Picture({ name, width, height }: { name: keyof typeof PICTURES; width: 
   return <View style={[StyleSheet.absoluteFill, style as object]} />;
 }
 
+/** A picture laid at its own size (in points at Medium, times the table's UI scale) from the top edge, centred on the window; the ground shows beside and under it. */
+function PinnedLayer({ picture, scale, width }: { picture: PinnedPicture; scale: number; width: number }) {
+  const uri = Image.resolveAssetSource(TABLE_PICTURE_ASSET)?.uri;
+  if (!uri) return null;
+  const w = picture.width * scale;
+  const style: WebStyle = { left: (width - w) / 2, top: 0, width: w, height: picture.height * scale, backgroundImage: `url("${uri}")`, backgroundSize: "100% 100%", backgroundRepeat: "no-repeat" };
+  return <View style={[{ position: "absolute" }, style as object]} />;
+}
+
 export function Backdrop({ scene }: { scene: SceneName }) {
   const { width, height } = useWindowDimensions();
   const s = scenesByTheme[useTheme()][scene];
   const { ground, vignette, grit } = s;
   const running = useDriftRunning();
+  const scale = useUiScale();
   const gritTile = useTile(gritTexture);
   const groundStyle: WebStyle =
     ground.kind === "solid"
@@ -206,6 +217,7 @@ export function Backdrop({ scene }: { scene: SceneName }) {
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
       <View style={[StyleSheet.absoluteFill, groundStyle as object]} />
       {s.picture ? <Picture name={s.picture} width={width} height={height} /> : null}
+      {s.pinned ? <PinnedLayer picture={s.pinned} scale={scale} width={width} /> : null}
       {s.wash ? <View style={[StyleSheet.absoluteFill, washStyle(s.wash) as object]} /> : null}
       {fogGroups(s.fog).map((group, index) => (
         <Fog key={index} group={group} rate={s.drift ?? 1} running={running} />

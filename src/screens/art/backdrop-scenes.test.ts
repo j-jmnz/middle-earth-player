@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { mordorScenes, PICTURE_FILES, pictureShape, scenes, scenesByTheme, type SceneName } from "./backdrop-scenes.ts";
+import { mordorScenes, PICTURE_FILES, pictureShape, scenes, scenesByTheme, TABLE_PICTURE, type SceneName } from "./backdrop-scenes.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 const NAMES = ["moon", "hero", "path", "ember", "calm", "victory", "table"] as const satisfies readonly SceneName[];
@@ -14,11 +14,12 @@ describe("Mordor's scenes", () => {
     for (const name of NAMES) expect(mordorScenes[name].fog, name).toEqual([]);
   });
 
-  it("lay the plain under the menus, the ember under the log and a lost game, the victory under a win, and a plain ground under the table", () => {
+  it("lay the plain under the menus, the ember under the log and a lost game, the victory under a win, and its own picture, laid from the top edge, under the table", () => {
     expect(["moon", "hero", "path", "calm"].map((name) => mordorScenes[name as SceneName].picture)).toEqual(["plain", "plain", "plain", "plain"]);
     expect(mordorScenes.ember.picture).toBe("ember");
     expect(mordorScenes.victory.picture).toBe("victory");
     expect(mordorScenes.table.picture).toBeUndefined();
+    expect(mordorScenes.table.pinned).toBeDefined();
     expect(mordorScenes.table.embers).toBeUndefined();
   });
 
@@ -50,5 +51,6 @@ describe("the bundled pictures", () => {
   it("are each required by backdrop-pictures.ts, which Node cannot load", () => {
     const source = readFileSync(path.join(ROOT, "src/screens/art/backdrop-pictures.ts"), "utf8");
     for (const shapes of Object.values(PICTURE_FILES)) for (const file of Object.values(shapes)) expect(source).toContain(`"../../../${file}"`);
+    expect(source).toContain(`"../../../${TABLE_PICTURE.file}"`);
   });
 });
