@@ -1,7 +1,7 @@
 # alep-errata
 
 sha256: dd0b780ab3c621fda1d577e06db0656d74bf62725d84bdf0d96335f9bdca6aa9
-readBy: transcribed by eye from the snapshot of A Long-extended Party's errata page (data/raw/alep/errata-faq.html, https://alongextendedparty.com/alep-errata-faq/): the Children of Eorl Expansion [CoE] and the Oaths of the Rohirrim Expansion [OotR] errata (the six Adventure Packs), one paragraph a line. The page marks old text in red strikethrough and new text in green: each erratum here gives the new wording only; the old wording (Devoted: "an ally" and "that ally"; the four locations: "if the active location is not vast"; the struck words of the Oaths of the Rohirrim cards) is not transcribed. Column 2 holds the Children of Eorl Expansion [CoE] and Oaths of the Rohirrim Expansion [OotR] parts of the page's Rules Clarifications and FAQ, one paragraph a line (it has no struck text). The page's other sets are not transcribed; an answer of another set that names an Oaths of the Rohirrim card is not copied here.
+readBy: transcribed by eye from the snapshot of A Long-extended Party's errata page (data/raw/alep/errata-faq.html, https://alongextendedparty.com/alep-errata-faq/): the Children of Eorl Expansion [CoE] and the Oaths of the Rohirrim Expansion [OotR] errata (the six Adventure Packs), one paragraph a line. The page marks old text in red strikethrough and new text in green: each erratum here gives the new wording only; the old wording (Devoted: "an ally" and "that ally"; the four locations: "if the active location is not vast"; the struck words of the Oaths of the Rohirrim cards) is not transcribed. Column 2 holds the Children of Eorl Expansion [CoE] and Oaths of the Rohirrim Expansion [OotR] parts of the page's Rules Clarifications and FAQ, one paragraph a line (it has no struck text). Also transcribed in column 2: the page's answers on the player cards of A Long-extended Party's later packs (The Shire's Reckoning, The Fell Summer cycle, The Hobbit, The Mirror of Galadriel) and the Player Objectives answer, copied from the snapshot text. The page's other answers (encounter cards, scenario rules, Turncoat Rules) are not transcribed; an answer of another set that names an Oaths of the Rohirrim card is not copied here.
 
 ## p1
 
@@ -123,3 +123,139 @@ A: No, when you try to attach to Neutral Aragorn the Title attachment he fetched
 Grimrede [OotR 194] [added 16 November 2023]
 Q: In multiplayer, if Grimrede gets Rohan Renegade [OotS 196] as a shadow card during Stage 2B of Blood in the Isen, who will he attack during the immediate attack?
 A: When the shadow effect of Rohan Renegade moves Grimrede to the next player, the constant ability of The Battle is Joined [OotR 208] will move Grimrede back to the first player before the immediate attack begins. For similar situations when a constant ability interrupts a card effect mid-sentence, you can see items #3.208 and #3.322 of our Semi-official Errata and FAQ 1.10 page. So in the above situation, Grimrede will resolve the immediate attack due to Rohan Renegade’s shadow effect against the first player.
+Player Objectives [added 01 March 2024]
+Q: How and by whom can the Actions and Responses on player objectives be triggered?
+A: Here is an example that might shed some light on how player objectives work. Three players (let’s call them A, B, and C) have their respective starting threats set at 22, 20, and 20 and they put Keep it Secret [TSR 21] into play at the end of Setup. Player A and Player B decide to opt in to the player objective (each adding 1 [threat] token to Keep It Secret), then they flip it over. During the first resource phase, Player A decides to trigger the Action of Keep It Secret twice, which brings the secrecy level of Player A up to 22 (and its threat elimination level down to 46). At the beginning of the first planning phase, since there are at least 3 players in the game and they are all in secrecy, Player A and Player B can both separately decide to trigger the Response of Keep It Secret. However, Player C cannot trigger it, since they did not opt in to it.
+Q: When exactly is “the end of Setup”?
+A: The correct timing for putting into play player objectives comes in the very last part of Setup, but before the beginning of the first round: If you are using the rules presented in the Core Set (Revised or old), this happens after Step 7 of Setup, that is to say after resolving all Setup effects of player, encounter, quest, campaign and nightmare cards. If you are using one of the two versions of the Reworked Setup (see our Community Errata and Free to Choose List page), this happens in Step 5 of Setup.
+Lobelia [TSR 4] [added 01 March 2024]
+Q: So what exactly can Lobelia “burgle”? How does her ability work with the restricted keyword, with “play only if” attachments, and with “limit 1 per character” attachments? What about Item objectives?
+A: With her Action, Lobelia can attach to herself Item attachments from all spheres as well as Item attachments that can be attached only to characters with a certain trait, sphere, or title. So she could for example wield both Gandalf’s Staff [TRD 8/TFotR 22] and Herugrim [TToS 10/TTTo 16], but she is still subject to the general limitation that makes it so a character can only have 2 restricted attachments; so if she tries to attach A Burning Brand [SoM 33] she will need to discard one of those 3 restricted attachments. The “limit 1 per character” restriction also applies to her, so if she tries to attach a second copy of Gondorian Shield [AtS 5/DoG 16] to herself the first one will be discarded. She can attach to herself cards like Ent Draught [TToS 9/TTTo 22] even if you don’t control an Ent since she is not actually playing the attachments so any “play only if” restrictions do not apply (see item #3.200 of our Semi-official Errata and FAQ 1.10 page for a similar situation). If an Item attachment has a null cost or no cost (like some encounter objectives), it can’t be a target of Lobelia’s ability.
+Q: How does Lobelia’s Action interact with Guarded (X) cards? And more in general with guarded attachments?
+A: If she targets a Guarded (X) card in a player’s hand, the Guarded (X) keyword will still trigger when the attachment enters play, so the Item will attach to Lobelia for a “hot second” (see item #3.283 of our Semi-official Errata and FAQ 1.10 page for a similar situation) before the Guarded (X) keyword triggers and the attachment is moved to the enemy/location just added to the staging area to fulfill the keyword.
+If she targets an encounter guarded attachment or a Guarded (X) player card that is already attached to an enemy/location in play, she will get to move that Item attachment from the encounter card to herself.
+Q: Which resources can I spend on Lobelia’s ability? Only her own? Do I have to have a resource match with the Item attachment?
+A: When paying for Lobelia’s ability you can spend her resources, but also those of other heroes you control, as well as those in the resource pool of a player card that collects resources (like the ally version of Radagast [SoM 59] and Treebeard [TRM 146]). You can’t spend resources from a player card that does not have a resource pool (like Keeping Count [D 5]). You do not need to have a resource match with the Item attachment.
+Frodo Baggins [TSR 14] [added 26 May 2024]
+Q: Can the “players lose the game” text on ally Frodo [TSR 14] be blanked by card effects like Lord of the Dead [TSoE 5] or Cold from Angmar [TLR 54/AACE 14]?
+A: This kind of text cannot be modified by player card effects or encounter card effects, no matter what. This clarification is already present in the LOTR Saga rule booklets, we are simply extending it to all possible situations, since now that text also appears on player cards that can be used in every scenario (and are not immune to encounter card effects like The One Ring [ASitE 1]).
+The Riddle-game [TSR 22] [added 01 March 2024]
+Q: What happens if a shadow card dealt to Hungry Creature [TSR 23] is a treachery or has X threat?
+A: If the shadow card dealt to Hungry Creature does not have a printed numerical value for threat (be it because it’s a treachery, an objective, or has a value of X), then it’s considered to have 0 threat for the purposes of resolving Hungry Creature’s Forced effect. So it might be a good idea to consider adding a decent amount of 0-cost player cards in decks that will use this contract. Note that something similar is true for cards in a player’s hand: a player card with a printed cost of X will be considered to have a cost of 0 when resolving Hungry Creature’s Forced effect and the same is true for an encounter card that somehow ended in a player’s hand and can be discarded (like The Searching Eye [LoS 15/TTTo 105]).
+Q: Is the progress token I place on Side A of The Riddle-game due to the Thief being a Hobbit kept when I flip it to Side B?
+A: Yes. Generally speaking, when a card is flipped without leaving play and has the same title on both sides, it will also keep any tokens or attachments on it, unless something explicitly says otherwise (like it happens for progress tokens on Uncharted locations) or the new side cannot have certain kinds of tokens or attachments (for example the [tactics] side of Osbera [OotR 145] with her “cannot have restricted attachments” text).
+Q: What does a unique contract imply? How do we decide which player can put in play its copy of The Riddle-game if more than one person wants to play with it?
+A: During the preparation of the player decks when setting up a game, each player can decide if they want to bring a contract into the game. If you are using one of the two versions of the Reworked Setup (see our Community Errata and Free to Choose List page), this happens in Step 2-1. At that moment, if more than one player wants to play with a unique contract, the players will discuss as a group and decide who will be able to do so since only one copy of a unique card can be in play at any moment. If the players are unable to reach an agreement, the first player will decide which player can play with their copy of the unique contract.
+Emissary of the East [TFS 8] [added 31 January 2025]
+Q: For the purposes of Emissary of the East’s [TFS 8] Response, what constitutes “exhausts as part of a player card effect”? If I exhaust Jubayr [TH 6] to defend an enemy and then trigger Jubayr’s Response, will this trigger Emissary of the East too?
+A: Exhausting a character for one of the game framework “actions” like questing, defending, and attacking does not count as exhausting that character “as part of a player card effect”, even if a Response will trigger off it. Speaking of Emissary of the East, some examples of things that will trigger its Response are Southron Refugee [TH 90], Spare Hood and Cloak [OHaUH 12] (if it was originally attached to an Easterling or Harad character), or A Very Good Tale [OHaUH 14/DoD 20] (if I exhaust one or two Easterling or Harad characters to play it).
+Word of Persuasion [TFS 10] [added 31 January 2025]
+Q: Is a copy of Word of Persuasion attached to an enemy considered to be an attachment? Or is it still an event since there is no “counts as an attachment” text?
+A: The general rule (as clarified in item 1.23 of the official FAQ) for these situations is that:
+“Any non-objective card that attaches to another card loses its original card type and gains the attachment card type.”
+So even without the reminder text of “counts as an attachment”, Word of Persuasion does indeed count as an attachment (and is not an event) while attached to a printed enemy.
+Q: If Word of Persuasion is attached to an enemy, can I still trigger the Planning Action on it to attach it to another enemy? Do I have to pay its cost again based on the new enemy?
+A: No, once Word of Persuasion is attached to an enemy, its Planning Action can no longer be triggered, the only text active is “Attached card gains turncoat. Limit 1 copy in play per Istari character in play.”
+Q: What happens if I use a temporary Istari character (like Gandalf [CORE 73]) to play Word of Persuasion and then that Istari leaves play?
+A: If at any moment the number of Istari characters in play is lower than the number of copies of Word of Persuasion in play, the players must place in the discard pile enough copies of Word of Persuasion to go back to the limit. In case there are different players controlling copies of Word of Persuasion above the limit, the first player will decide which copies to place in the discard pile.
+Castellan Wilhelm [TFS 37] [updated 18 December 2025]
+Q: What happens if, while I am at 49 threat and a standard threat elimination level of 50, I play a Soldier of Isengard [TVoM 57] while controlling Castellan Wilhelm? Does the Doomed 2 from the Soldier of Isengard make me threat out by reaching 51 threat before Wilhelm raises my threat elimination level to 52?
+A: The Doomed X keyword on an ally triggers when that ally enters play, so with the same timing as the constant ability of Wilhelm, which would raise your threat elimination level. Since those two effects share the same timing and type, you can choose the order in which you resolve them, so you can avoid threating out in the example you mentioned (but you will still be at 51 threat with a threat elimination of 52, so beware).
+Q: If Castellan Wilhelm leaves play, do Ring Wall A and B [TFS 46/47] remain in play under my control?
+A: Yes, once the Ring Walls are in play they are not tied to Castellan Wilhelm remaining in play too. Note also that they are unaffected by non-Wall effects, so they cannot be discarded by encounter card effects that require you to discard an attachment you control.
+Q: If I am 1 below my threat elimination level and I play Soldier of Isengard [TVoM 57] while controlling Castellan Wilhelm, do I lose by going above my threat elimination level?
+A: No, the threat elimination level increase due to the constant ability of Castellan Wilhelm will be taken into account before the Doomed keyword from the Soldier of Isengard can bring you over your threat elimination level, even if you consider Doomed to work at constant ability speed, since in that case you can simply have Castellan Wilhelm recalculate your threat elimination level first.
+Q: If a Soldier of Isengard or a Herald of Anórien [TRM 57] gets its text box blanked by an effect such as Cold from Angmar [TLR 54/AACE 14] or The Nine are Abroad [TBR 67/TFotR 80], is it no longer counted for Castellan Wilhelm?
+A: It depends: for the Herald of Anórien, all the current forms of text blanking effects will make it so that he will not be counted for Castellan Wilhelm, since its Doomed keyword is only temporarily gained; for the Soldier of Isengard, where the Doomed keyword is actually printed on the card, the answer can vary depending on the blanking effect wording. For example, Cold from Angmar explicitly leaves out keywords from the blanking effect, while The Nine are Abroad makes no such provision. That said, any time due to text box blanking, an ally has neither the Doomed keyword nor the “doomed” word in its ability text, that ally is no longer counted for the purposes of Castellan Wilhelm’s threat elimination level increase. So your Isengard deck ironically better watch out for the Devilry of Saruman [TToS 43/TTTo 63].
+Saruman [TFS 38] [added 29 July 2025]
+Q: How does Saruman’s Action work exactly?
+A: You can use Saruman’s Action to attach to him cards like The Red Arrow [TH 58/RoR 18], Gandalf’s Staff [TRD 8/TFotR 22], or Andúril [OotR 191], ignoring requirements of Traits or named characters. You can even attach to him Vilya [D 137/EoL 30], but note that you will still need to exhaust some version of Elrond to use Vilya’s Action. You can use Saruman’s Action to attach to him Guarded (X) player cards like Ring of Thrór [EM 93/EMHE 73] without having to deal with an enemy or location. You can also use Saruman’s Action to attach to him more than two restricted Artifact attachments, since placing an attachment in the discard pile due to the restricted keyword counts as “unattaching” it from Saruman, which is prevented by his passive ability. Saruman’s Action does not however allow you to attach to him more than one copy of a “limit 1 per hero/character” Artifact attachment.
+There is no limit to the number of times you can trigger Saruman’s Action in a single round (besides the number of Artifact attachments in your hand), though one might prefer to spread out attaching artifacts to him over multiple rounds to always have him gain access to all spheres.
+The “Artifact cards cannot be attached or unattached from him except by the effect below” text means that Artifact cards on Saruman are not eligible to be discarded by encounter card effects, but it also means they cannot be moved on to other characters or taken back to your hand while Saruman is in play, with card effects like Long Lake Trader [TWoR 6/EMHE 56], Bartering [TWoR 15/EMHE 64] or Bard son of Brand [TWoR 2/EMHE 5].
+Q: How does Saruman interact with The One Ring [ASitE 1] player card?
+A: Saruman is not eligible to have The One Ring attached to him through The One Ring Setup text (in a similar vein to Beorn [OHaUH 5] or Sméagol [ASitE 72]).
+Fear attachments [TFS 39 and 40] [added 18 December 2025]
+Q: When an Oathbreaker ally that was attached to an enemy as a Fear attachment (such as Man of the Mountain [TFS 40]) is placed in its owner’s discard pile when the attached enemy leaves play, does that count as a character leaving play?
+A: If the effect checking for a character leaving play uses the word “after”, for example, Prince Imrahil [SoM 50] or Light-footed Steed [CoE 16], it will indeed trigger in that instance, since in that moment the Oathbreaker ally is once again a character. If that effect uses the word “when”, for example, Horn of the Mark [TVoM 35/RoR 17], it would not trigger since at that moment the Oathbreaker ally is still an attachment (see item 3.310 of the Semi-official FAQ for a relevant ruling).
+Ring Wall A and Ring Wall B [TFS 46 and 47] [updated 18 December 2025]
+Q: What is the purpose of arranging the allies between my Walls in a row?
+A: It’s meant to be an easy and quick way for you to visualize which of your allies can be affected by the Walls abilities.
+Q: Ring Wall B [TFS 47] allows us to declare multiple allies together as defenders. How does it work when multiple characters are defending together? Is their [defense] added together? Are they all considered the defending character? What happens to the damage from the attack, is dealt to a single character or spread out?
+A: Their [defense] is indeed pooled together, and they are all defending characters. In case an effect requires a single defending character, since there are multiple valid targets, the first player will choose which ally will be affected. The damage resulting from the attack is all dealt to a single character (see item 1.04 of the official FFG FAQ).
+Q: What happens if, thanks to the sentinel keyword, I declare an ally that is between my Walls as a defender for an attack made against another player? Can I use Ring Wall B’s [TFS 47] Response to declare other non-sentinel allies between my Walls as defenders?
+A: No, the other allies declared as defenders must be eligible to do so, which includes having the sentinel keyword if they are to be declared as defenders for an attack which is targeting another player.
+Q: Is the number of allies I can have arranged between my Ring Walls constantly recalculated while my threat increases and decreases?
+A: The number of allies you can have arranged between your Ring Walls is calculated when you trigger the Planning Action on Ring Wall A and is not constantly recalculated afterwards, unless you trigger the Planning Action again. So if I am at 60 threat (thanks to Castellan Wilhelm) and I trigger the Planning Action of Ring Wall A to arrange 6 allies between my Walls, it does not matter if later during that round (or during a following one) I trigger Aragorn’s [D 53] Refresh Action to go back to my starting threat of 35, I will still keep 6 allies arranged between my Ring Walls.
+The White [TFS 48] [added 29 July 2025]
+Q: Can I play The White on Gandalf [OHaUH 10] to avoid discarding him even without having to raise my threat?
+A: Yes, due to how Over Hill and Under Hill Gandalf’s Forced effect is written, you can keep him in play with The White without having to raise your threat by 2 each round.
+Tower of Orthanc [TFS 50] [added 29 July 2025]
+Q: For how long does the immunity granted by Tower of Orthanc’s Response work? More specifically, in the case of an ally who triggered the Doomed keyword while being played.
+A: The immunity granted by Tower of Orthanc will affect other players only while you are playing (or putting into play) that card. So, for example, you can make it so only you draw cards and increase your threat by 2 with Deep Knowledge [TVoI 12]. If you use Gríma’s [TVoI 2] Action to discount Faramir [CORE 14], you can use Tower of Orthanc’s Response to avoid having other players increase their threat by 1 when you play Faramir, but if you later on trigger Faramir’s Action, characters controlled by another player can still have their [willpower] boosted.
+Q: And how about situations when you trigger Doomed directly with a card effect, for example, with Ring Wall Sentry [TFS 42]?
+A: Tower of Orthanc is meant to cover those cases, too, and the immunity for other players will last only until the ability is fully resolved. In the Ring Wall Sentry example, that means until each Ring Wall Sentry has gained sentinel, not until the end of the phase, and you can use the now-sentinel Ring Wall Sentries to defend attacks that target other players.
+Q: What happens if I use Gríma’s [TVoI 2] Action to discount an attachment while Tower of Orthanc is in play?
+A: In the first case, if you trigger Tower of Orthanc’s Response, you will still play the attachment at a discount, but no other player will have to increase their threat due to the Doomed 1 gained through Gríma. Note, though, that at the same time, you will not be able to play that attachment onto another player’s character, as attaching it to another character is part of the process of playing it, and in that moment,t other players and their characters are immune to that card. If you do not trigger Tower of Orthanc’s Response, you will be able to play that attachment on another player’s character, but each player will raise their threat by 1 due to the Doomed keyword.
+Q: What if I use Steward of Orthanc [TH 37] on a Campfire Tales [SoM 3] while Tower of Orthanc is in play?
+A: If you trigger Tower of Orthanc’s Response in that situation, no other player will draw a card (while you will draw 2 cards), nor will they raise their threat.
+Beyond the Original Bargain [THo 69] [added 07 November 2024]
+Q: How does this contract work exactly? Which contracts can we combine together?
+A: You can use this contract to combine different contracts as long as you don’t have contrasting deckbuilding restrictions. For example, Bond of Friendship [TVoM 147] and A Perilous Voyage [THftD 47] cannot be combined with Beyond the Original Bargain since they have contrasting deckbuilding restrictions.
+There are also combinations that while not directly prohibited, might make your game quite hard, for example, something like Fellowship [ASitE 74] and Forth, the Three Hunters! [TVoM 49].
+Note that since Messenger of the King [TVoM 134] would be really easy to abuse with other contracts that restrict your number of heroes, like Grey Wanderer [TVoM 74] or At The End of All Things [TNaA 53], we introduced a new possible wording for it in our Community Errata and Free to Choose List page
+With our Free to Choose List wording, you can combine Grey Wanderer and Messenger of the King, with the Messenger of the King hero acting as your single starting hero or you can have a Messenger of the King hero as one of the four starting heroes of your Bond of Friendship.
+The Gifts of Galadriel [TMoG 62] [added 18 December 2025]
+Q: How does The Gifts of Galadriel work regarding ignoring eligibility?
+A: This contract’s Response will allow you to ignore eligibility based on Traits or resource icons, so you can attach Herugrim [TToS 10/TTTo 16] to a Gondor hero or A Burning Brand [SoM 33] to a non-[Lore] character. On the other hand, you would not be able to attach hero-specific attachments like Gondorian Shield [AtS 5/DoG 16] to an ally nor to attach a character-specific attachment to a card with another title, so you could not attach Vilya [D 137/EoL 30] to Boromir [SoM 95]. If you attach a third restricted attachment to a character while triggering this contract’s Response, you will still immediately have to discard one of those three restricted attachments, according to the general rules of the game.
+A short and easy way to look at this could be asking yourself:“Is there a different set of Traits and/or resource icons I could give this character that would turn them from being ineligible for the attachment to being eligible for it?”If the answer is yes, then The Gifts of Galadriel can be triggered.
+Q: Can I use The Gifts of Galadriel to attach Sword-thain [AA 149/AAHE 72] to a unique neutral ally, such as Treebeard [TRM 146]?
+A: This is an interesting question.
+As we explained in the FAQ above, one way to look at The Gifts of Galadriel is to ask yourself: “Is there a different set of Traits and/or resource icons I could give this character that would turn them from being ineligible for the attachment to being eligible for it?”
+If you gave a resource icon to a unique neutral ally (for example, if you attach Narya [TGH 15/TDCHE 71] to Gandalf [OHaUH 10]), you could indeed attach Sword-thain to that ally, so this means you can indeed use The Gifts of Galadriel to attach Sword-thain to Treebeard.
+However, it is important to note that Treebeard already possesses some abilities granted by the hero card type. For example, his ability that says: “…collects 1 resource each resource phase” is something heroes already do. So by giving Treebeard the hero card type, this part of his ability becomes redundant and does not give Treebeard any additional resources during the resource phase beyond what his hero card type now grants him. Treebeard will have a single resource pool and would be able to use his resources to pay for any neutral card since he is a hero (or potentially another sphere if he gets some resource icons from something else), as well as for Ent cards of any sphere (due to his own ability text).
+We think it is likely that FFG prevented Sword-thain and Messenger of the King from being attached to neutral allies in large part to avoid this complex interaction, with players wondering whether Treebeard would collect multiple resources and have multiple resource pools. We could have gone in that direction with this ruling, but we believe our ruling above provides the simplest resolution.
+Q: Can I combine The Gifts of Galadriel with the Setup ability of neutral Aragorn [OotR 183] to attach something like The Elvenking [EM 57/EMHE 19] to him?
+A: Usually, yes, you can do so, though it can depend on which version of the Setup timing you follow. For example, the ALeP Reworked Setup – Streamlined version allows you to trigger any player card Setup abilities in the order of your choice, so you can flip The Gifts of Galadriel with its Setup ability before triggering Aragorn’s Setup ability, so that the Response on Side B of the contract is ready to be triggered.
+Q: What happens if a character is already eligible for an attachment by virtue of satisfying one of its eligibility requirements, but with this contract, I allow it to ignore the rest of the eligibility requirements? For example, Tactics Beregond [HoN 1/DoG 27] is eligible for Armored Destrier [TDC 59/TDCHE 14] due to his sentinel keyword, but is ineligible due to his sphere icons. Can I use The Gifts of Galadriel’s Response to ignore the [leadership] sphere icon requirement and so draw a card or gain a resource?
+A: No, the “would be ineligible” wording on The Gifts of Galadriel means that the character must not be eligible at all when playing or putting the attachment into play for you to be able to trigger the contract’s Response at all.
+Our Mission
+Meet the Team
+Contact Us
+Support Us
+Resources
+Available Content
+Printing Guides and Downloads
+MakePlayingCards Direct Links
+Using Clear Sleeves
+Rules
+Semi-official Errata & FAQ 1.10
+Community Errata & Free to Choose List
+ALeP Errata & FAQ
+Reworked Setup – Streamlined Version
+Reworked Setup – In-Depth Version
+Categories
+Announcement
+Release Article
+Designer Diary
+Lore
+Subscribe to ALeP Updates
+Enter your email address to subscribe to this blog and receive notifications of new posts by email.
+Email Address:
+Subscribe
+© 2026 A Long-extended Party
+Blog at WordPress.com.
+Subscribe
+Subscribed
+A Long-extended Party
+Join 424 other subscribers
+Sign me up
+Have a WordPress.com account? Log in now.
+A Long-extended Party
+Copy shortlinkView post in Reader
+Manage subscriptionsSign upLog in
+Report this content
+Collapse this bar
+Loading Comments...
+Write a Comment...
+Email (Required)
+Name (Required)

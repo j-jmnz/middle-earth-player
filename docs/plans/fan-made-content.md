@@ -69,7 +69,7 @@ Each is added where the first set that prints it is built, by the recipe the rac
 
 - Built (Children of Eorl): Devoted, Looter X and Vast (`src/rules/families/eorl/`; `docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary). The Archery X, Guarded and Time 3 forms are official tokens the records value.
 - Built (the Adventure Packs): the keywords Steeds (Fire on the Eastemnet) and Frostbite (The Gap of Rohan) and the card type Cave (The Glittering Caves), each in the engine half of its scenario (`docs/scenarios/oaths-of-the-rohirrim.md`, Vocabulary).
-- Card types the engine does not know: Region (The Nine are Abroad), Player Objective (The Shire's Reckoning).
+- Card types the engine does not know: Region (The Nine are Abroad). Player Objective is read as data (`player-objective`; `docs/scenarios/alep-player-cards.md`, Card types); its engine half comes with The Shire's Reckoning.
 
 A keyword or type that only a fan-made set prints never changes how an official card plays (`docs/brief.md`, Fan-made content).
 
@@ -122,7 +122,7 @@ Built (`docs/architecture.md`, Fan-made pictures on the phone and the desktop; `
 
 Each is one run of `docs/agents/cycle-procedure.md`, scenario by scenario through `docs/agents/agent-brief.md` (Scenario procedure), in the roadmap's order: the standalone scenarios, then Fell Summer as ALeP releases it. Oaths of the Rohirrim (Children of Eorl, then its six Adventure Packs) is the first run and is done. A set's player cards are automated with the set, since every deck-legal card has effect records.
 
-Built: Oaths of the Rohirrim, all nine scenarios and the player cards of the box and of each Adventure Pack (`src/campaign/playable.ts`; readings in `docs/scenarios/oaths-of-the-rohirrim/`), with the cycle's close (soak, coverage checks, audit sample). Not built: the standalone scenarios and Fell Summer.
+Built: Oaths of the Rohirrim, all nine scenarios and the player cards of the box and of each Adventure Pack (`src/campaign/playable.ts`; readings in `docs/scenarios/oaths-of-the-rohirrim/`), with the cycle's close (soak, coverage checks, audit sample). The data and printed-text ledger of the player cards of the later packs (The Nine are Abroad, The Siege of Erebor, The Shire's Reckoning, The Hobbit, Strange News in Bree, Fangs in the Dark, The Mirror of Galadriel, The Brandywine Pursuit) are built with no effect records and no scenario (`docs/scenarios/alep-player-cards.md`). Not built: the standalone scenarios, those packs' scenarios and their cards' effects.
 
 ## Open for the user
 
