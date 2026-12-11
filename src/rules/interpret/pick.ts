@@ -30,7 +30,7 @@ import { attachmentsOn, lootUnder } from "../core/attached.ts";
 import { lookedPool } from "../families/deck/pick.ts";
 import type { ReduceContext } from "./interpret.ts";
 import { topmostMatching } from "./topmost.ts";
-import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, sourcePrinted, uniqueBlocked } from "../core/keywords.ts";
+import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, shieldedSeat, sourcePrinted, uniqueBlocked } from "../core/keywords.ts";
 import { flaggedByClass } from "../core/holder-classes.ts";
 import { cardTypeOf, isAllyLike, isCharacterType, isQuestCardType, isSideQuestType, isPlayerType, printedOf } from "../core/printed.ts";
 import { activeFor, firstPlayerFor, headOf, sharedStaging, sharing } from "../families/breaking/areas.ts";
@@ -420,7 +420,7 @@ function candidatesOf(
   event?: { subject?: string | null; other?: string | null; discards?: boolean; spends?: boolean; places?: boolean; leaves?: boolean; swaps?: boolean },
 ): string[] {
   const asking = spec.who === "firstPlayer" ? firstPlayerFor(state, seat) : seat;
-  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && seatPickMatches(state, index, spec, ctx, picked) && (spec.atCave !== true || atCavePick(state, `seat:${index}`, sourceId))).map((index) => `seat:${index}`);
+  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && !shieldedSeat(state, index, sourceId) && seatPickMatches(state, index, spec, ctx, picked) && (spec.atCave !== true || atCavePick(state, `seat:${index}`, sourceId))).map((index) => `seat:${index}`);
   if (spec.hostForPicked) {
     const card = state.cards[picked.at(-1) ?? ""];
     // An attachment already on a card moves to another one ("attach Dúnedain Warning to another hero", 02026:A:3). The pick's own `control` says whose characters may take it (`you`, `other`, `any`), within the hosts the card's record allows (a card with none: the characters of every seat unless the pick says `you`).
@@ -440,7 +440,7 @@ function candidatesOf(
     if (spec.attachedTo && spec.controlled && instance.controller == null) return false;
     // Only an attachment a player may discard is offered for one (141071:A:2): a Permanent card on a hero is not.
     if (spec.type === "attachment" && !counting && printedOf(ctx.cards, instance.code).keywords.permanent && (state.cards[instance.host ?? ""]?.zone === "heroes" || state.cards[instance.host ?? ""]?.captive === true)) return false;
-    if ((playerEffect && spec.shadowReach !== true && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
+    if ((playerEffect && spec.shadowReach !== true && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId), sourceId)) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
     // "Immune to non-Master card effects": a card without that Trait cannot choose or affect it (families/misc/guards.ts).
     if (!counting && immuneToSource(state, id, sourceId, ctx)) return false;
     return matchesPick(state, id, spec, at, ctx);

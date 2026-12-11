@@ -89,8 +89,8 @@ function hostsPassing(state: ScenarioState, seat: number, code: string, ctx: Red
   return candidates.filter((id) => {
     const host = state.cards[id];
     if (barredPlay && flagged(state, id, "noAttachmentPlays")) return false;
-    if (!host || !playerCardEffectCanChoose(printedOf(ctx.cards, host.code), state, id, printedOf(ctx.cards, code))) return false;
-    if (attachBlocked(state, ctx, id, code)) return false;
+    if (!host || !playerCardEffectCanChoose(printedOf(ctx.cards, host.code), state, id, printedOf(ctx.cards, code), options.cardId ?? seat)) return false;
+    if (attachBlocked(state, ctx, id, code, seat)) return false;
     if (!rule) return true;
     if (rule.limitPerHost && host.attachments.some((other) => state.cards[other]?.code === code)) return false;
     if (rule.hosts) return true;

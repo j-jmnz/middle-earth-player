@@ -312,7 +312,7 @@ function damageTargets(
     if (!instance) continue;
     const printed = printedOf(ctx.cards, instance.code);
     if (printed.type !== "enemy") continue;
-    if (playerEffect && !playerCardEffectCanChoose(printed, state, id, sourcePrinted(state, ctx.cards, sourceId))) continue;
+    if (playerEffect && !playerCardEffectCanChoose(printed, state, id, sourcePrinted(state, ctx.cards, sourceId), sourceId)) continue;
     ids.push(id);
   }
   return ids;

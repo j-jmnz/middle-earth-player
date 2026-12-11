@@ -47,6 +47,11 @@ export const RECORDS: readonly Effect[] = [
       { verb: "FlipCard" },
     ],
   },
+  // Masters of the Forest. Side B: a marker the engine reads. A seat that opted in, and the cards it controls, ignore "immune to player card effects", "cannot have attachments", "cannot have player card attachments" and "cannot have non-X attachments" (X a Trait or a card type) on non-unique enemies and locations:
+  // playerCardEffectCanChoose and attachBlocked ask families/player-objectives/immunity.ts for each effect and each attachment.
+  { id: "310084:constant:1", cardCode: "310084", lines: ["310084:B:1", "310084:B:2", "310084:B:3", "310084:B:4", "310084:B:5"], timing: "constant", instructions: [{ verb: "IgnoreTextOfOthers" }] },
+  // Tower of Orthanc. Side B Response: heard by the family when a player card's Doomed X is raised (families/player-objectives/shield.ts), as an optional question before the raise; the player that opted in may choose to shield every other player and the cards they control from that card until its ability has resolved.
+  { id: "309050:response:1", cardCode: "309050", lines: ["309050:B:1"], timing: "response", trigger: "doomedTriggered", anyPlayer: true, instructions: [{ verb: "ShieldOthers" }] },
 ];
 
 export const REPLACES: readonly string[] = [];

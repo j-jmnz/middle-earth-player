@@ -259,6 +259,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 88, scenarios: "all", note: "A card that adds itself to the victory display as a cost can do so from the discard pile, and damage that an enemy would take can be increased before Toughness reduces it." },
   { version: 88, scenarios: "all", note: "With The Gifts of Galadriel, a player may exhaust Galadriel or the contract to attach an attachment to a character that is ineligible only by Traits or resource icons, then draw a card or add a resource." },
   { version: 88, scenarios: "all", note: "With The Last Alliance, the first ally of the second trait each round costs 1 less while more characters have the first trait, and its Action marks a card so that its printed trait words also read as the other trait." },
+  { version: 88, scenarios: "all", note: "With Masters of the Forest, the players that opted in ignore \"immune to player card effects\" and the attachment bars on non-unique enemies and locations; with Tower of Orthanc, a player that opted in can make the other players and their cards immune to a card whose Doomed it triggers." },
 ];
 
 export const ENGINE_VERSION = 88;

@@ -23,6 +23,7 @@ import { exhaustSlack, extraCostReason } from "../families/costs/play.ts";
 import { alternativeActions, eventLimitReason, noteEventLimits, payingSlack } from "../families/deck/play.ts";
 import { gainedDoomed } from "../families/deck/gains-doomed.ts";
 import { doomedRaise } from "../families/deck/rules.ts";
+import { deferDoomed } from "../families/player-objectives/shield.ts";
 import { chosenX, maxX } from "../families/misc/cost.ts";
 import { playBlocked } from "../families/sidequests/contract.ts";
 import { enterStaging, inPlayLimitReason } from "../families/sidequests/play.ts";
@@ -82,7 +83,10 @@ export function playCard(
   // its next Doomed event (families/deck/rules.ts).
   const doomed = doomedRaise(next, seat, printed, gainedDoomed(next, intent.cardId, seat, ctx));
   next = doomed.state;
-  if (doomed.amount > 0) {
+  // Tower of Orthanc asks before the raise: the raise then waits for the settle sweep (families/player-objectives/shield.ts).
+  const deferred = deferDoomed(next, seat, intent.cardId, intent.hostId, doomed.amount, ctx);
+  if (deferred) next = deferred;
+  else if (doomed.amount > 0) {
     for (const index of livingSeats(next)) next = raiseThreat(next, index, doomed.amount, steps, ruleCause("rr.doomed-x"));
   }
   if (printed.type === "event") {
@@ -274,10 +278,10 @@ export function playReason(
     if (!intent.hostId) return "Choose a host";
     const host = state.cards[intent.hostId];
     if (!playHosts(state, instance, ctx).includes(intent.hostId)) {
-      if (host && !playerCardEffectCanChoose(printedOf(ctx.cards, host.code), state, host.id, printed)) {
+      if (host && !playerCardEffectCanChoose(printedOf(ctx.cards, host.code), state, host.id, printed, intent.cardId)) {
         return "Immune to player card effects";
       }
-      if (host && attachBlocked(state, ctx, host.id, instance.code)) return "That card cannot have that attachment";
+      if (host && attachBlocked(state, ctx, host.id, instance.code, state.activeSeat)) return "That card cannot have that attachment";
       return "That host is illegal";
     }
   }

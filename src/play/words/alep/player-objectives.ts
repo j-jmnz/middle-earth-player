@@ -19,3 +19,11 @@ export function objectiveBranchWords(choose: ChooseInstruction, optionId: string
   const by = typeof raise.amount === "number" ? raise.amount : raise.amount == null ? 1 : ctx ? resolveAmount(game, raise.amount, frameScope(game, seat, null), ctx) : null;
   return `Raise your threat${by == null ? "" : ` by ${by}`} to opt in to ${name}`;
 }
+
+/** "Make all other players immune to Doomed 2 of Faramir (Tower of Orthanc)" and "Do not use Tower of Orthanc": the two branches of the question put before a player card's Doomed (families/player-objectives/shield.ts). Null for any other Choose. */
+export function towerBranchWords(choose: ChooseInstruction, optionId: string, card: string | null): string | null {
+  const shield = choose.options.find((option) => option.id === "shield");
+  if (!shield || !shield.instructions.some((instruction) => instruction.verb === "ShieldOthers") || !choose.options.some((option) => option.id === "pass")) return null;
+  const name = card ?? "this card";
+  return optionId === "pass" ? "Do not use Tower of Orthanc" : `Use Tower of Orthanc: all other players and the cards they control are immune to ${name}`;
+}

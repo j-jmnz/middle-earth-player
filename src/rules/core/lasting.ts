@@ -13,6 +13,9 @@ import type { ScenarioState } from "./state.ts";
 export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
   // The player objectives are in play (families/player-objectives/place.ts): held by the table, so no card leaving play meets it.
   "objectivesPlaced",
+  // Tower of Orthanc (families/player-objectives/shield.ts): the shield on the card whose Doomed was triggered, and the Doomed X waiting for the question. The family sweep removes each once the card's ability has resolved.
+  "towerShield",
+  "doomedPending",
   // The text of a card The Last Alliance widened (families/alliance/): kept as the card moves between the zones its player sees, until the end of the round or a shuffle into a deck.
   "allianceWiden",
   // A hero gained resources from a player card this round (`resourceGained`, eorl/havens/gains.ts): Salvaged Supplies reads it at the end of the refresh phase, also for a hero that has since left play.

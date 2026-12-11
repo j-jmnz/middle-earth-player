@@ -211,8 +211,8 @@ export function attachSourceTo(state: ScenarioState, instruction: Extract<Instru
   if (!source || !target || target.id === source.id || target.id === source.host || !inPlay(source.zone) || !inPlay(target.zone)) return state;
   // A Trap waiting in a staging area takes only an enemy that enters that area once stages are separate (mec109.multiple-staging-areas).
   if (source.zone === "staging" && areaHeadOf(state, source.id) !== areaHeadOf(state, target.id)) return state;
-  if (!playerCardEffectCanChoose(printedOf(ctx.cards, target.code), state, target.id) || attachBlocked(state, ctx, target.id, source.code)) return state;
   const seat = source.controller ?? focus.seat;
+  if (!playerCardEffectCanChoose(printedOf(ctx.cards, target.code), state, target.id, null, source.id) || attachBlocked(state, ctx, target.id, source.code, seat)) return state;
   const old = source.host ? state.cards[source.host] : undefined;
   let moved = old ? updateCard(state, old.id, { attachments: old.attachments.filter((other) => other !== source.id) }) : state;
   moved = updateCard(moved, source.id, { host: null });

@@ -76,7 +76,7 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
     case "AttachSelf": {
       const code = sourceId ? state.cards[sourceId]?.code : undefined;
       const unlimited = (instruction.to.kind === "character" || instruction.to.kind === "hero") && instruction.to.unlimited === true;
-      const free = (id: string): boolean => (unlimited || !(state.cards[id]?.attachments ?? []).some((other) => state.cards[other]?.code === code)) && (code == null || !attachBlocked(state, ctx, id, code));
+      const free = (id: string): boolean => (unlimited || !(state.cards[id]?.attachments ?? []).some((other) => state.cards[other]?.code === code)) && (code == null || !attachBlocked(state, ctx, id, code, sourceId));
       // The character the event is about, or the defender: one host, nobody asked (families/wilderland/attach-event.ts).
       if (instruction.to.kind === "subject" || instruction.to.kind === "defender") return [eventCharacterHost(state, instruction.to.kind, sourceId ?? null, ctx)].filter((id): id is string => id != null);
       if (instruction.to.kind === "character") {

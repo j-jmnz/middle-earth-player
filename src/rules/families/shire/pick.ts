@@ -19,5 +19,5 @@ export function shirePickMatches(state: ScenarioState, id: string, spec: PickSpe
   const printed = printedOf(ctx.cards, card.code);
   if (spendablePools(state, at.seat, {}, ctx).total < (printed.cost ?? 0)) return false;
   if (attachRule(ctx, card.code)?.limitPerHost && host.attachments.some((other) => state.cards[other]?.code === card.code)) return false;
-  return !attachBlocked(state, ctx, host.id, card.code);
+  return !attachBlocked(state, ctx, host.id, card.code, at.seat);
 }

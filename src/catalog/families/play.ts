@@ -79,8 +79,8 @@ const VERBS = [
   // The actor takes the first player token: they are the first player from now on (rr.first-player).
   z.strictObject({ verb: z.literal("TakeFirstPlayer"), ...when }),
   // Each player raises their threat by `amount` from the doomed keyword the source gains (rr.doomed-x): "You may give ~
-  // doomed 2". `doomedRaised` is announced for each.
-  z.strictObject({ verb: z.literal("Doomed"), amount: z.number().int().positive(), ...when }),
+  // doomed 2". `doomedRaised` is announced for each. `asked`: the seats that may answer the trigger (Tower of Orthanc, 309050:B:1) were asked already.
+  z.strictObject({ verb: z.literal("Doomed"), amount: z.number().int().positive(), asked: z.literal(true).optional(), ...when }),
   // The card (the answered event's by default), now in a discard pile, goes to its owner's hand ("return that ally to your
   // hand").
   z.strictObject({ verb: z.literal("TakeIntoHand"), card: card.optional(), ...when }),

@@ -8,6 +8,7 @@ import { definePrinted } from "../../../rules/core/printed.ts";
 import { reduce, startScenario } from "../../../rules/engine/reduce.ts";
 import type { Instruction } from "../../../catalog/boundary.ts";
 import { branchWords, type ChoiceNames } from "../choice.ts";
+import { towerBranchWords } from "./player-objectives.ts";
 
 const filler = codes("f", 20);
 const hero = (code: string, traits: string[]) => definePrinted({ code, name: code, type: "hero", sphere: "neutral", threat: 10, willpower: 1, attack: 1, defense: 1, health: 4, traits });
@@ -62,5 +63,15 @@ describe("the words of the opt-in question", () => {
 
   it("309050:A:1 names its own card", () => {
     expect(asked("309050", [["dwarf"]]).words("optIn")).toBe("Raise your threat by 3 to opt in to Tower of Orthanc");
+  });
+});
+
+describe("309050:B:1 the question put before a player card's Doomed", () => {
+  const choose = RECORDS.find((record) => record.id === "309050:response:1");
+  const asking = { verb: "Choose" as const, who: "actor" as const, options: [{ id: "shield", instructions: choose?.instructions ?? [] }, { id: "pass", instructions: [] }] };
+  it("names each branch, and leaves any other Choose alone", () => {
+    expect(towerBranchWords(asking as never, "shield", "Faramir")).toBe("Use Tower of Orthanc: all other players and the cards they control are immune to Faramir");
+    expect(towerBranchWords(asking as never, "pass", "Faramir")).toBe("Do not use Tower of Orthanc");
+    expect(towerBranchWords({ ...asking, options: [{ id: "shield", instructions: [] }, { id: "pass", instructions: [] }] } as never, "shield", null)).toBeNull();
   });
 });
