@@ -23,6 +23,7 @@ export const STAFF = "310083";
 export const FOE = "foe";
 export const TOUGH = "tough";
 export const LOC3 = "loc3";
+export const OBJECTIVE = "objectivecard";
 export const LOC4 = "loc4";
 export const LOC1 = "loc1";
 export const LORE_ATT = "loreatt";
@@ -41,6 +42,7 @@ beforeAll(async () => {
   cards.set(FOE, definePrinted({ code: FOE, name: "Foe", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 2, health: 9, traits: ["Orc"] }));
   cards.set(TOUGH, definePrinted({ code: TOUGH, name: "Tough", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 2, health: 9, keywords: { toughness: 1 } }));
   cards.set(LOC1, definePrinted({ code: LOC1, name: "Loc One", type: "location", threat: 1, questPoints: 3 }));
+  cards.set(OBJECTIVE, definePrinted({ code: OBJECTIVE, name: "Objective", type: "objective" }));
   cards.set(LOC3, definePrinted({ code: LOC3, name: "Loc Three", type: "location", threat: 3, questPoints: 3 }));
   cards.set(LOC4, definePrinted({ code: LOC4, name: "Loc Four", type: "location", threat: 4, questPoints: 3 }));
   cards.set(LORE_ATT, definePrinted({ code: LORE_ATT, name: "Lore Attachment", type: "attachment", sphere: "lore", cost: 1 }));

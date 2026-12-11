@@ -8,8 +8,8 @@ import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { atDefense, choices, passAll, combat, enter, hosts as hostsFor, stat, triggers } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
 import { eliminationLevel } from "../../rules/core/eliminate.ts";
-import { heldAmount } from "../../rules/core/state.ts";
-import { FOE, ISENGARD_ALLY, ISTARI_HERO, LORD, SENTRY, EDRIK, STAFF_ATTACHMENT, CONDITION, THE_WHITE, WARRIOR, WILHELM, SARUMAN, ARTIFACT, PALANTIR, CARD, table, trigger } from "../../../test/player-cards/fitd-kit.ts";
+import { heldAmount, updateCard } from "../../rules/core/state.ts";
+import { FOE, ISENGARD_ALLY, ISTARI_HERO, LORD, SENTRY, EDRIK, STAFF_ATTACHMENT, CONDITION, THE_WHITE, WARRIOR, WILHELM, SARUMAN, ARTIFACT, PALANTIR, PALANTIR_ORTHANC, CARD, table, trigger } from "../../../test/player-cards/fitd-kit.ts";
 
 describe("Castellan Wilhelm (309037:A:1)", () => {
   // "Increase your threat elimination level by 2 for each ally you control with the word doomed in their text box.": the Sentry and Edrik print it, an ally that does not print it adds nothing.
@@ -83,6 +83,8 @@ describe("Edrik Ravenhelm (309043:A:1)", () => {
     let run = trigger(begin(tab.state), tab, ids[0]!, "309043:action:1");
     expect(run.state.seats[0]?.threat).toBe((tab.state.seats[0]?.threat ?? 0) + 1);
     const tens = Math.floor((run.state.seats[0]?.threat ?? 0) / 10);
+    // "X Isengard characters" is exact: the player cannot stop before X are chosen.
+    expect(choices(run.state, tab)).not.toContain("done");
     for (let guard = 0; guard < 6 && run.state.window?.kind === "choose"; guard += 1) run = send(run, { type: "Choose", optionId: choices(run.state, tab)[0] ?? "" }, tab.ctx);
     const raised = ids.filter((id, index) => stat(run.state, tab, id, "attack") === before[index]! + 1);
     expect(raised.length).toBe(Math.min(tens, 3));
@@ -109,6 +111,14 @@ describe("Lord of Isengard (309045:A:1, A:2)", () => {
     const exhaustedPalantir = { ...withPalantir, state: { ...withPalantir.state, cards: { ...withPalantir.state.cards, [idsOf(withPalantir, PALANTIR)]: { ...withPalantir.state.cards[idsOf(withPalantir, PALANTIR)]!, exhausted: true } } } };
     const full = trigger(begin(exhaustedPalantir.state), exhaustedPalantir, idsOf(exhaustedPalantir, LORD), "309045:action:1");
     expect(choices(full.state, exhaustedPalantir)).toContain("deck");
+  });
+
+  // "an exhausted Palantir": the title of card 06090. Palantír of Orthanc (143020) is another card with another title, so an exhausted one on Saruman leaves the search at the top 5 (docs/scenarios/alep-player-cards.md, Lord of Isengard).
+  it("309045:A:2 Lord of Isengard: an exhausted Palantír of Orthanc does not open the whole deck", () => {
+    const deck = [{ code: CARD, seat: 0 }, { code: CARD, seat: 0 }, { code: CARD, seat: 0 }, { code: CARD, seat: 0 }, { code: CARD, seat: 0 }, { code: ARTIFACT, seat: 0 }];
+    const tab = table(EFFECTS, { heroes: [{ code: SARUMAN, seat: 0 }], attached: [{ code: LORD, host: SARUMAN }, { code: PALANTIR_ORTHANC, host: SARUMAN }], playerDeck: deck });
+    const tired = { ...tab, state: updateCard(tab.state, idsOf(tab, PALANTIR_ORTHANC), { exhausted: true }) };
+    expect(choices(trigger(begin(tired.state), tired, idsOf(tired, LORD), "309045:action:1").state, tired)).not.toContain("deck");
   });
 });
 

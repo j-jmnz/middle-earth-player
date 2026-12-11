@@ -1,4 +1,5 @@
 // Rules: rr.exhausted, rr.in-play-and-out-of-play, rr.ownership-and-control, rr.damage, rr.explored, rr.cancel, rr.shadow-effects, rr.restricted, rr.initiating-abilities-playing-cards (data/rules/entries.json).
+import { artifactBound } from "../families/fellsummer/bound.ts";
 import { firstPlayerFor } from "../families/breaking/areas.ts";
 import { counterCancel } from "../families/pelennor/combat.ts";
 import { bonesCancel } from "../families/wizards-quest/khazad.ts";
@@ -270,7 +271,7 @@ export function runPlayerVerb(
       const card = state.cards[id];
       if (!card) return state;
       // A card out of a deck or a discard pile goes to its own player's hand.
-      if (instruction.to === "hand") return moveCard(state, id, { zone: "hand", seat: card.controller ?? focus.seat });
+      if (instruction.to === "hand") return artifactBound(state, id, ctx) ? state :  moveCard(state, id, { zone: "hand", seat: card.controller ?? focus.seat });
       const seat = instruction.who === "firstPlayer" ? firstPlayerFor(state, focus.seat) : focus.seat;
       // An ally taken from another player's discard pile is put into play under the new controller and stays its owner's card.
       const owner = card.controller != null && card.controller !== seat && card.owner == null ? { owner: card.controller } : {};
@@ -282,7 +283,7 @@ export function runPlayerVerb(
     case "ReturnToHand": {
       const id = refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId)) ?? "";
       const card = state.cards[id];
-      if (!card || !inPlay(card.zone) || card.controller == null) return state;
+      if (!card || !inPlay(card.zone) || card.controller == null || artifactBound(state, id, ctx)) return state;
       // The scenario owns an encounter card (an objective-ally: Wilyador, Iârion), so it has no hand to return to: it leaves play into the encounter discard pile, the area the scenario owns (rr.ownership-and-control).
       const returned = scenarioOwned(printedOf(ctx.cards, card.code)) ? toEncounterDiscard(state, card) : moveCard(state, id, { zone: "hand", seat: card.owner ?? card.controller });
       return announceAllyLeft(returned, card, ctx.cards);
@@ -305,7 +306,7 @@ export function runPlayerVerb(
       const list = pickedList(state);
       const attachment = list.at(-2) ?? "";
       const host = list.at(-1) ?? "";
-      if (!state.cards[attachment] || !state.cards[host]) return state;
+      if (!state.cards[attachment] || !state.cards[host] || artifactBound(state, attachment, ctx)) return state;
       const placed = updateCard(moveCard(state, attachment, { zone: "play", seat: focus.seat }), attachment, { exhausted: false });
       const attached = queueEvent(hostTakesControl(attachTo(placed, attachment, host), attachment, ctx), { trigger: "enteredPlay", seat: focus.seat, cardId: attachment });
       return enforceRestricted(attached, host, ctx, steps);

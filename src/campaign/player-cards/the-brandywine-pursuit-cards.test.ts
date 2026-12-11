@@ -1,6 +1,8 @@
 // Rules: rr.action, rr.response, rr.attachment-cards, rr.staging-area, rr.damage (data/rules/entries.json).
 // The Drúedain allies and attachments of The Brandywine Pursuit (310078 to 310083; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card (data/printed/player-cards.json). The table kit is test/player-cards/tbp-kit.ts.
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+
+import { EFFECTS } from "../../effects/index.ts";
 
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { ruleCause } from "../../rules/core/cause.ts";
@@ -9,7 +11,7 @@ import { updateCard } from "../../rules/core/state.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
 import { attach, enter, hosts, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { DARTS, DRU_BURI, FOE, LOC3, PUKEL, SEER, TOUGH, WOSE, table } from "../../../test/player-cards/tbp-kit.ts";
+import { DARTS, DRU_BURI, FOE, LOC3, OBJECTIVE, PUKEL, SEER, TOUGH, WOSE, table } from "../../../test/player-cards/tbp-kit.ts";
 
 describe("Drû-buri-Drû (310078:A:1)", () => {
   // "Response: At the end of any phase, exhaust Drû-buri-Drû to move a lore card attached to an encounter card to another eligible encounter card.":
@@ -45,6 +47,19 @@ describe("Drû-buri-Drû (310078:A:1)", () => {
   });
 });
 
+describe("Drû-buri-Drû (310078:A:1), objectives", () => {
+  // "a lore card attached to an encounter card": an objective is an encounter card, so a Púkel-man on it moves to an enemy.
+  lineSpec("310078:A:1", "Drû-buri-Drû: moves a lore attachment from an objective to another encounter card", (effects) => {
+    const tab0 = table(effects, { heroes: [{ code: WOSE, seat: 0 }], allies: [{ code: DRU_BURI, seat: 0 }, { code: PUKEL, seat: 0 }], staging: [FOE, OBJECTIVE] });
+    const tab = attach(tab0, [[idsOf(tab0, PUKEL), idsOf(tab0, OBJECTIVE)]]);
+    const pending = sendUnledgered(begin(tab.state), { type: "Pass" }, tab.ctx);
+    expect(triggers(pending.state, tab)).toContain("310078:response:1");
+    const used = send(pending, { type: "Trigger", cardId: idsOf(tab, DRU_BURI), effectId: "310078:response:1" }, tab.ctx);
+    // The Foe is the only other card it may go to, so nobody is asked.
+    expect(used.state.cards[idsOf(tab, PUKEL)]?.host).toBe(idsOf(tab, FOE));
+  });
+});
+
 // Answers the questions the running effect asks: the option `prefer` when offered, else the first.
 function answer(run: Run, tab: Table, prefer: string): Run {
   let next = run;
@@ -54,6 +69,17 @@ function answer(run: Run, tab: Table, prefer: string): Run {
   }
   return next;
 }
+
+describe("Drúedain Seer (310079:A:2), the active location", () => {
+  // "any 1 location in the staging area": the active location is not in the staging area, so a game whose only location is the active one offers no Response.
+  it("310079:A:2 Drúedain Seer: the active location is no target", () => {
+    const effects = EFFECTS;
+    const tab = table(effects, { start: "quest", heroes: [{ code: WOSE, seat: 0 }], allies: [{ code: SEER, seat: 0 }], active: LOC3 });
+    const spent = { ...tab, state: updateCard(tab.state, idsOf(tab, WOSE), { exhausted: true }) };
+    const run = send(enter(spent.state, spent, "questCommit"), { type: "Commit", cardIds: [idsOf(spent, SEER)] }, spent.ctx);
+    expect(triggers(run.state, spent)).not.toContain("310079:response:1");
+  });
+});
 
 describe("Drúedain Seer (310079:A:2)", () => {
   // "Response: After Drúedain Seer commits to the quest, place 1 threat token on any 1 location in the staging area to ready any 1 Wose or Scout character.":

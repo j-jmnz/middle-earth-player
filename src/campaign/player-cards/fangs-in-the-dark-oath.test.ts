@@ -59,6 +59,12 @@ describe("Fulfil Your Oath (309049:A:2)", () => {
     const aragorn = started(effects, [{ heroes: ["01001", WARRIOR], deck }]);
     expect(Object.values(aragorn.state.cards).find((card) => card.code === OATH)?.progress).toBe(3);
   });
+
+  // "If Aragorn is in play": a condition, not a count, so two Aragorn in play (two players' heroes) still give 3 progress once.
+  it("309049:A:2 Fulfil Your Oath: two Aragorn in play still place 3 progress", () => {
+    const two = started(EFFECTS, [{ heroes: ["01001", WARRIOR], deck }, { heroes: ["01001", LEADER], deck: fillers(CARD, 30).map((entry) => entry.code) }]);
+    expect(Object.values(two.state.cards).find((card) => card.code === OATH)?.progress).toBe(3);
+  });
 });
 
 // The quest is in the victory display and its defeat is announced: the Forced flips it, then the flip is heard.
@@ -157,6 +163,17 @@ describe("King of the Dead (309041:A:2)", () => {
     const strike = (enemy: string) => passAll(send(begin(attacking(fearful)), { type: "DeclareAttackers", enemyId: enemy, attackerIds: [oath] }, tab.ctx), tab.ctx, { responses: true });
     expect(strikeAttack(strike(idsOf(tab, FOE)))).toEqual([1 + 2]);
     expect(strikeAttack(strike(idsOf(tab, BRUTE)))).toEqual([1]);
+  });
+
+  // "Oathbreaker characters get +2": each Oathbreaker that attacks the Fear enemy gets it, King of the Dead among them.
+  it("309041:A:2 King of the Dead: every attacking Oathbreaker character gets +2 Attack", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: WARRIOR, seat: 0 }], allies: [{ code: KING, seat: 0 }, { code: OATHBREAKER, seat: 0 }], engaged: [{ code: FOE, seat: 0 }, { code: BRUTE, seat: 0 }] });
+    const dweller = spawn(tab.state, DWELLER, { zone: "play", seat: 0 });
+    const fearful = syncConstants(attachTo(dweller.state, dweller.id, idsOf(tab, FOE)), tab.ctx);
+    const strike = (enemy: string) => strikeAttack(passAll(send(begin(attacking(fearful)), { type: "DeclareAttackers", enemyId: enemy, attackerIds: [idsOf(tab, OATHBREAKER), idsOf(tab, KING)] }, tab.ctx), tab.ctx, { responses: true })).sort();
+    const plain = strike(idsOf(tab, BRUTE));
+    // The attackers strike together: the total Attack is the sum of both, +2 for each.
+    expect(strike(idsOf(tab, FOE))).toEqual(plain.map((attack) => attack + 4));
   });
 });
 

@@ -156,6 +156,8 @@ describe("At the End of All Things, side B (501053:B:1, B:2)", () => {
     expect(flip.state.cards[contract]?.face).toBe("B");
     expect([flip.state.cards[aragorn]?.resources, flip.state.cards[legolas]?.resources]).toEqual([(dealt.cards[aragorn]?.resources ?? 0) + 3, (dealt.cards[legolas]?.resources ?? 0) + 3]);
     let run = flip;
+    // "Search your deck for 2 cards" is exact: the player cannot stop before the second.
+    expect(choices(run.state, ctx)).not.toContain("done");
     for (let guard = 0; guard < 4 && run.state.window?.kind === "choose"; guard += 1) run = send(run, { type: "Choose", optionId: choices(run.state, ctx)[0] ?? "" }, ctx);
     expect(run.state.seats[0]?.hand.length).toBe(dealt.seats[0]!.hand.length + 2);
     expect(run.state.seats[0]?.deck.length).toBe(dealt.seats[0]!.deck.length - 2);

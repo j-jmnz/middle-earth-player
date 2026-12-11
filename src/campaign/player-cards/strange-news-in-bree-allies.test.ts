@@ -3,6 +3,7 @@
 // The table kit is test/player-cards/snib-kit.ts.
 import { describe, expect, it } from "vitest";
 
+import type { Effect } from "../../catalog/boundary.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { choices, discarded, fillers, play, stat, triggers } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
@@ -39,7 +40,7 @@ describe("Luin Cultist (308003:A:1, A:2)", () => {
 describe("Luin Cultist's discount (308003:A:1, played from your hand)", () => {
   // "the next Spell card played from your hand": a Spell played from the discard pile does not take the discount and does not spend it; the Spell then played from the hand does.
   it("308003:A:1 Luin Cultist: a Spell played from the discard pile keeps its cost", () => {
-    const fromDiscard = { id: "test:discard", cardCode: EAST_HELPER, lines: ["test:A:1"], timing: "constant", instructions: [{ verb: "PlayFromDiscard" }] } as const;
+    const fromDiscard: Effect = { id: "test:discard", cardCode: EAST_HELPER, lines: ["test:A:1"], timing: "constant", instructions: [{ verb: "PlayFromDiscard" }] };
     const base = table([...EFFECTS, fromDiscard], { heroes: [{ code: ALATAR, seat: 0 }], allies: [{ code: LUIN, seat: 0 }], hand: [{ code: EAST_HELPER, seat: 0 }] });
     const { tab, ids } = discarded(base, [[EAST_HELPER, 0]]);
     const [luin, alatar] = [idsOf(tab, LUIN), idsOf(tab, ALATAR)];

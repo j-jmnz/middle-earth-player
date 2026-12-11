@@ -1,4 +1,5 @@
 // Rules: rr.constant-ability, rr.step-6-4-1, rr.travel, rr.first-player (data/rules/entries.json).
+import { artifactBound } from "../families/fellsummer/bound.ts";
 import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
 
 import { holds } from "./conditions.ts";
@@ -277,7 +278,8 @@ export function heroLimitExempt(state: ScenarioState, ctx: ReduceContext, heroId
 
 // Attachments of the card that are restricted attachments (families/misc/restricted.ts).
 export function restrictedAttachments(state: ScenarioState, hostId: string, ctx: ReduceContext): string[] {
-  return state.cards[hostId]?.attachments.filter((id) => isRestricted(state, id, ctx)) ?? [];
+  // An Artifact on Saruman is never unattached, so the Restricted keyword neither counts nor discards it (309038:A:1, alep.faq-309038).
+  return state.cards[hostId]?.attachments.filter((id) => isRestricted(state, id, ctx) && !artifactBound(state, id, ctx)) ?? [];
 }
 
 // How many restricted attachments the card counts as having: one each, two for a card that "counts as 2 Restricted attachments".

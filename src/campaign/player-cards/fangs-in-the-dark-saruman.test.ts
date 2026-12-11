@@ -3,9 +3,10 @@
 import { describe, expect, it } from "vitest";
 
 import { lineSpec } from "../../../test/harness/line-spec.ts";
-import { endRound, hosts as hostsFor, stat } from "../../../test/harness/player-table.ts";
-import { begin, idsOf } from "../../../test/harness/scene.ts";
-import { ARTIFACT, SARUMAN, table, trigger, WARRIOR } from "../../../test/player-cards/fitd-kit.ts";
+import { choices, endRound, hosts as hostsFor, play, stat } from "../../../test/harness/player-table.ts";
+import { begin, idsOf, send } from "../../../test/harness/scene.ts";
+import { ARTIFACT, RESTRICTED_ARTIFACT, RESTRICTED_GEAR, SARUMAN, table, trigger, WARRIOR } from "../../../test/player-cards/fitd-kit.ts";
+import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { spheresOf } from "../../rules/families/costs/pay.ts";
 import { heldAmount } from "../../rules/core/state.ts";
@@ -56,5 +57,48 @@ describe("Saruman (309038:A:2)", () => {
     expect(() => trigger(run, tab, saruman, "309038:action:1")).toThrow();
     expect(printedOf(tab.ctx.cards, ARTIFACT).traits).toContain("Artifact");
     expect(stat(run.state, tab, saruman, "attack")).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("Saruman's bound Artifacts (309038:A:1, alep.faq-309038)", () => {
+  // Test-only Actions on the Warrior: a card effect that returns the Artifact to the hand, one that discards it, one that moves it to another hero, and a Response-free way to attach more restricted Artifacts.
+  const PICK = { type: "attachment", control: "any", trait: "Artifact", discarded: true } as const;
+  const PROBES: readonly Effect[] = [
+    { id: "probe:return", cardCode: WARRIOR, lines: ["probe:A:1"], timing: "action", instructions: [{ verb: "Pick", pick: { ...PICK, discarded: undefined } }, { verb: "ReturnToHand" }] },
+    { id: "probe:discard", cardCode: WARRIOR, lines: ["probe:A:2"], timing: "action", instructions: [{ verb: "Pick", pick: PICK }, { verb: "DiscardPicked" }] },
+    { id: "probe:move", cardCode: WARRIOR, lines: ["probe:A:3"], timing: "action", instructions: [{ verb: "Pick", pick: { ...PICK, discarded: undefined } }, { verb: "Reattach", card: "picked" }] },
+  ];
+  const armed = (code = ARTIFACT) => table([...EFFECTS, ...PROBES], { heroes: [{ code: SARUMAN, seat: 0 }, { code: WARRIOR, seat: 0 }], attached: [{ code, host: SARUMAN }] });
+  const used = (tab: ReturnType<typeof armed>, effect: string) => send(begin(tab.state), { type: "Trigger", cardId: idsOf(tab, WARRIOR), effectId: effect }, tab.ctx);
+
+  // "cannot be ... unattached from him": a card effect that returns it to the hand, discards it or moves it to another hero leaves it on Saruman.
+  it("309038:A:1 Saruman: a card effect cannot return, discard or move the Artifact attached to him", () => {
+    for (const effect of ["probe:return", "probe:discard", "probe:move"]) {
+      const tab = armed();
+      let run;
+      try {
+        run = used(tab, effect);
+      } catch {
+        // No target is offered, so the Action cannot be used: the card stays.
+        expect(tab.state.cards[idsOf(tab, ARTIFACT)]?.host).toBe(idsOf(tab, SARUMAN));
+        continue;
+      }
+      expect(run.state.cards[idsOf(tab, ARTIFACT)]).toMatchObject({ host: idsOf(tab, SARUMAN), zone: "play" });
+    }
+  });
+
+  // alep.faq-309038: "placing an attachment in the discard pile due to the restricted keyword counts as unattaching it": 3 restricted Artifacts stay on Saruman.
+  it("309038:A:1 Saruman: more than two restricted Artifacts stay attached", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: SARUMAN, seat: 0 }], hand: [RESTRICTED_ARTIFACT, RESTRICTED_ARTIFACT, RESTRICTED_ARTIFACT, RESTRICTED_GEAR].map((code) => ({ code, seat: 0 })) });
+    let run = begin(tab.state);
+    for (let at = 0; at < 3; at += 1) {
+      run = trigger(run, tab, idsOf(tab, SARUMAN), "309038:action:1");
+      while (run.state.window?.kind === "choose") run = send(run, { type: "Choose", optionId: choices(run.state, tab)[0] ?? "" }, tab.ctx);
+    }
+    // A restricted Item played onto him asks for no discard: the Restricted keyword counts and discards no Artifact on him.
+    run = play(run, tab, idsOf(tab, RESTRICTED_GEAR), idsOf(tab, SARUMAN));
+    expect(run.state.window?.kind).not.toBe("choose");
+    expect((tab.ids[RESTRICTED_ARTIFACT] ?? []).map((id) => run.state.cards[id]?.host)).toEqual([idsOf(tab, SARUMAN), idsOf(tab, SARUMAN), idsOf(tab, SARUMAN)]);
+    expect(run.state.cards[idsOf(tab, RESTRICTED_GEAR)]?.host).toBe(idsOf(tab, SARUMAN));
   });
 });

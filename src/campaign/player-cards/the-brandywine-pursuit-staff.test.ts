@@ -1,6 +1,8 @@
 // Rules: rr.action, rr.response, rr.attachment-cards, rr.staging-area, rr.damage, rr.cost (data/rules/entries.json).
 // Púkel-man, Chieftain's Staff and Ghân-buri-Ghân of The Brandywine Pursuit (310074, 310082, 310083; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card (data/printed/player-cards.json). The table kit is test/player-cards/tbp-kit.ts.
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+
+import { EFFECTS } from "../../effects/index.ts";
 
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { attach, enter, hosts, play, stat, triggers } from "../../../test/harness/player-table.ts";
@@ -53,6 +55,15 @@ describe("Chieftain's Staff (310083:A:2)", () => {
   });
 });
 
+describe("Chieftain's Staff (310083:A:3), the active location", () => {
+  // "any 1 location in the staging area": the active location is not one, so with it alone the Action is not offered.
+  it("310083:A:3 Chieftain's Staff: the active location is no target", () => {
+    const effects = EFFECTS;
+    const tab = table(effects, { heroes: [{ code: WOSE, seat: 0 }], attached: [{ code: STAFF, host: WOSE }], active: LOC3 });
+    expect(triggers(begin(tab.state).state, tab)).not.toContain("310083:action:1");
+  });
+});
+
 describe("Chieftain's Staff (310083:A:3)", () => {
   // "Planning Action: Exhaust Chieftain's Staff and place 1 threat token on any 1 location in the staging area to reduce the cost of the next lore card you play this phase by 1.":
   // the Staff exhausts, the staged location has +1 Threat, and the next lore card (cost 2) is paid for with 1 resource.
@@ -94,13 +105,18 @@ describe("Ghân-buri-Ghân (310074:A:1): a second use in the round is not offere
     expect(triggers(enter(tab.state, tab, "questCommit").state, tab)).not.toContain("310074:action:1");
   });
 
-  // "Then": the player's deck is searched even when the encounter deck holds no location, and a lore attachment 11th in the deck is out of the top 10.
-  lineSpec("310074:A:1", "Ghân-buri-Ghân: the second search runs with no location in the encounter deck, and reaches only the top 10 cards", (effects) => {
+  // "Then" (rr.then): the search of the encounter deck found no location, so it did not resolve in full and the search of the player's deck is not attempted: the lore attachment stays in the deck.
+  lineSpec("310074:A:1", "Ghân-buri-Ghân: the second search does not run when the first finds no location", (effects) => {
     const near = table(effects, { heroes: [{ code: GHAN, seat: 0 }], deck: [FOE], playerDeck: [{ code: LORE_ATT, seat: 0 }] });
     const run = send(begin(near.state), { type: "Trigger", cardId: idsOf(near, GHAN), effectId: "310074:action:1" }, near.ctx);
-    expect(run.state.cards[idsOf(near, LORE_ATT)]?.host).toBe(idsOf(near, GHAN));
-    const far = table(effects, { heroes: [{ code: GHAN, seat: 0 }], deck: [FOE], playerDeck: [...Array.from({ length: 10 }, () => ({ code: LORE_CARD, seat: 0 })), { code: LORE_ATT, seat: 0 }] });
+    expect(run.state.cards[idsOf(near, LORE_ATT)]?.zone).toBe("deck");
+  });
+
+  // "the top 10 cards of your deck": with a location found, a lore attachment 11th in the deck is out of reach.
+  lineSpec("310074:A:1", "Ghân-buri-Ghân: the second search reaches only the top 10 cards", (effects) => {
+    const far = table(effects, { heroes: [{ code: GHAN, seat: 0 }], deck: [LOC3], playerDeck: [...Array.from({ length: 10 }, () => ({ code: LORE_CARD, seat: 0 })), { code: LORE_ATT, seat: 0 }] });
     const none = send(begin(far.state), { type: "Trigger", cardId: idsOf(far, GHAN), effectId: "310074:action:1" }, far.ctx);
+    expect(none.state.cards[idsOf(far, LOC3)]?.zone).toBe("staging");
     expect(none.state.cards[idsOf(far, LORE_ATT)]?.zone).toBe("deck");
   });
 });

@@ -4,6 +4,7 @@
 // Silvan ally you play this phase by 1"), ChooseX ("discard X cards from your hand"), DiscardResources, SpendResources ("the
 // players as a group may spend 2 Leadership resources"), HeroesGainResources ("each hero that player controls that did not
 // spend any resources this round gains 1 resource") and Reattach ("attach Dúnedain Mark to another hero").
+import { artifactBound } from "../fellsummer/bound.ts";
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
@@ -178,7 +179,7 @@ const isEncounterCardType = (type: string): boolean => type === "enemy" || type 
 export function reattach(state: ScenarioState, instruction: Extract<Instruction, { verb: "Reattach" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const movedId = instruction.card === "picked" ? lastPicked(state) : focus.sourceId;
   const source = movedId ? state.cards[movedId] : undefined;
-  if (!source?.host) return state;
+  if (!source?.host || artifactBound(state, source.id, ctx)) return state;
   // "Attach to another hero" / "move it to an eligible character" name no player, so a character of any seat may take it.
   const options = attachmentHostIds(state, focus.seat, source.code, ctx, { byEffect: true, anySeat: true }).filter((id) => id !== source.host && (instruction.to !== "encounterCard" || isEncounterCardType(printedOf(ctx.cards, state.cards[id]?.code ?? "").type)));
   const target = focus.chosen && options.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;

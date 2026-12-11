@@ -1,4 +1,5 @@
 // Rules: rr.in-play-and-out-of-play, rr.attachment-cards, rr.active-location, rr.quest-advancement, rr.effects (data/rules/entries.json).
+import { artifactBound } from "../families/fellsummer/bound.ts";
 import { firstPlayerFor } from "../families/breaking/areas.ts";
 import { isStatCondition, type Instruction } from "../../catalog/boundary.ts";
 
@@ -450,6 +451,8 @@ function discardTarget(
   if (flagged(state, id, "cannotBeDiscardedByEncounter") && isEncounterCardEffect(state, ctx.cards, focus.sourceId)) return state;
   // "Locations with time counters on them cannot be discarded from play by player card effect" (903601:A:2, 905407:A:1): the card holds the flag (a location only while it has a counter).
   if (flagged(state, id, "cannotBeDiscardedByPlayer") && focus.sourceId != null && isPlayerCardEffect(state, ctx.cards, focus.sourceId)) return state;
+  // An Artifact on Saruman is unattached only by his own effect (309038:A:1, alep.faq-309038).
+  if (artifactBound(state, id, ctx) && focus.sourceId !== state.cards[id]?.host) return state;
   if (how.destroy === true) {
     const instance = state.cards[id];
     return instance && inPlay(instance.zone) ? destroyAndAnnounce(state, instance, printedOf(ctx.cards, instance.code), ctx.cards, steps) : state;

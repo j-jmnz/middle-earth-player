@@ -162,7 +162,7 @@ export const pickSchema = z.strictObject({
     committed: z.boolean().optional(),
   }).optional(),
   // An attachment attached to an enemy (`enemy`) or to a location (`location`), whoever controls the attachment ("1 enemy attachment", "1 location attachment", 306203:A:1). Read by the eorl family (eorl/isen/pick.ts).
-  hostedBy: z.enum(["enemy", "location"]).optional(),
+  hostedBy: z.enum(["enemy", "location", "encounter"]).optional(),
   // Not the card the source is attached to ("each other questing character" on an attachment).
   notHost: z.boolean().optional(),
   // An enemy that engaged a player this round (a Shadow card: "if it was engaged this round", 142026:A:3).

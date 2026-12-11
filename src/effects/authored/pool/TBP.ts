@@ -4,11 +4,11 @@ import { stagingTrap } from "../families/attachments.ts";
 
 // Records for the TBP (The Brandywine Pursuit, ALeP) player cards (data/cards/TBP.json, 310074 to 310084): the Drúedain heroes, allies and attachments. The mechanics only the ALeP packs print are in src/catalog/families/fellsummer.ts;
 // side B of Masters of the Forest (310084) is in families/player-objectives.ts. docs/scenarios/alep-player-cards.md, The Brandywine Pursuit, holds the readings.
-const STAGING_LOCATION: PickSpec = { type: "location", control: "any", staging: true };
+const STAGING_LOCATION: PickSpec = { type: "location", control: "any", staging: true, stagingOnly: true };
 const THREAT_20: Condition = { kind: "threat", max: 20 };
 const ACTIVE_THREAT_4: Condition = { kind: "fellSummer", where: "activeThreat", min: 4 };
 const BOTH: Condition = { kind: "all", conditions: [THREAT_20, ACTIVE_THREAT_4] };
-const LORE_ENCOUNTER_ATTACHMENT = (host: "enemy" | "location"): PickSpec => ({ type: "attachment", control: "any", sphere: "lore", hostedBy: host });
+const LORE_ENCOUNTER_ATTACHMENT: PickSpec = { type: "attachment", control: "any", sphere: "lore", hostedBy: "encounter" };
 const WOSE_OR_SCOUT: PickSpec = { type: "character", control: "any", traits: ["Wose", "Scout"], state: "exhausted" };
 // "Gets +1 X while your threat is 20 or less, and +1 X while the active location has at least 4 Threat. If both are true, ... also gains Y": three constants on one line.
 const twoBonuses = (code: string, stat: "defense" | "attack", gain: "sentinel" | "ranged"): Effect[] => [
@@ -20,10 +20,10 @@ const twoBonuses = (code: string, stat: "defense" | "attack", gain: "sentinel" |
 export const RECORDS: readonly Effect[] = [
   // 310074 Ghân-buri-Ghân: the top 10 of the encounter deck are searched for a location, which is revealed; the encounter deck is shuffled; then the top 10 of the player's deck are searched for a Lore attachment, which is played for no cost (a Trap goes into the staging area, `placed`).
   { id: "310074:action:1", cardCode: "310074", lines: ["310074:A:1"], timing: "action", limit: "oncePerRound", condition: { kind: "phase", is: "Planning" }, instructions: [
-    { verb: "SearchReveal", type: "location", top: 10, who: "actor" },
+    { verb: "SearchReveal", type: "location", top: 10, who: "actor", full: true },
     { verb: "ShuffleEncounterDeck" },
-    { verb: "PlayFrom", pick: { type: "card", control: "you", from: "deck", top: 10, cardType: "attachment", sphere: "lore" }, free: true, placed: true },
-    { verb: "ShuffleDeck" },
+    { verb: "PlayFrom", pick: { type: "card", control: "you", from: "deck", top: 10, cardType: "attachment", sphere: "lore" }, free: true, placed: true, when: { kind: "thenResolves" } },
+    { verb: "ShuffleDeck", when: { kind: "thenResolves" } },
   ] },
   // 310075 Ose-bori-Ose: the played Lore attachment is on no character (unattached, or on an enemy, a location, a quest).
   { id: "310075:response:1", cardCode: "310075", lines: ["310075:A:1"], timing: "response", trigger: "played", eventSeat: "you", subject: { type: "card", control: "you", cardType: "attachment", sphere: "lore" }, condition: { kind: "matches", card: "subject", pick: { type: "attachment", control: "any", notOnCharacter: true } }, instructions: [{ verb: "ModifyStat", stat: "threatConsidered", amount: 20, until: "endOfRound", target: "actorSeat" }] },
@@ -34,7 +34,7 @@ export const RECORDS: readonly Effect[] = [
     { id: "heal", requires: { kind: "canPick", pick: { type: "character", control: "any", damaged: true } }, instructions: [{ verb: "Pick", pick: { type: "character", control: "any", damaged: true } }, { verb: "Heal", amount: 1, target: "picked" }] },
   ] }] },
   // 310078 Drû-buri-Drû: a Lore attachment on an enemy or a location goes to another card it may be attached to (Reattach).
-  { id: "310078:response:1", cardCode: "310078", lines: ["310078:A:1"], timing: "response", trigger: "endOfPhase", cost: { kind: "exhaustSelf" }, condition: { kind: "any", conditions: [{ kind: "canPick", pick: LORE_ENCOUNTER_ATTACHMENT("enemy") }, { kind: "canPick", pick: LORE_ENCOUNTER_ATTACHMENT("location") }] }, instructions: [{ verb: "Choose", who: "actor", options: (["enemy", "location"] as const).map((host) => ({ id: host, requires: { kind: "canPick" as const, pick: LORE_ENCOUNTER_ATTACHMENT(host) }, instructions: [{ verb: "Pick" as const, pick: LORE_ENCOUNTER_ATTACHMENT(host) }, { verb: "Reattach" as const, card: "picked" as const, to: "encounterCard" as const }] })) }] },
+  { id: "310078:response:1", cardCode: "310078", lines: ["310078:A:1"], timing: "response", trigger: "endOfPhase", cost: { kind: "exhaustSelf" }, condition: { kind: "canPick", pick: LORE_ENCOUNTER_ATTACHMENT }, instructions: [{ verb: "Pick", pick: LORE_ENCOUNTER_ATTACHMENT }, { verb: "Reattach", card: "picked", to: "encounterCard" }] },
   // 310079 Drúedain Seer (Secrecy 1 is a keyword).
   { id: "310079:response:1", cardCode: "310079", lines: ["310079:A:2"], timing: "response", trigger: "committed", subject: "self", condition: { kind: "all", conditions: [{ kind: "canPick", pick: STAGING_LOCATION }, { kind: "canPick", pick: WOSE_OR_SCOUT }] }, instructions: [{ verb: "Pick", pick: STAGING_LOCATION }, { verb: "PlaceAttributeToken", stat: "threat", target: "picked" }, { verb: "Pick", pick: WOSE_OR_SCOUT }, { verb: "Ready", target: "picked" }] },
   ...twoBonuses("310080", "attack", "ranged"),

@@ -58,7 +58,7 @@ export function isenAmountText(expr: Obj): string | null {
 
 /** The words for the pick key `hostedBy`, or null without it. */
 export function isenPickNote(pick: Obj): string | null {
-  return typeof pick.hostedBy === "string" ? `that is attached to ${pick.hostedBy === "enemy" ? "an enemy" : "a location"}, whoever controls it` : null;
+  return typeof pick.hostedBy === "string" ? `that is attached to ${pick.hostedBy === "enemy" ? "an enemy" : pick.hostedBy === "location" ? "a location" : "an encounter card (an enemy, a location or an objective)"}, whoever controls it` : null;
 }
 
 export const ISEN_STAT_NOTES: Readonly<Record<string, string>> = {
