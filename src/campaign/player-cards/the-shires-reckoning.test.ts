@@ -184,6 +184,25 @@ describe("Hey Dol! Merry Dol! (307010:A:1)", () => {
   });
 });
 
+describe("Hey Dol! Merry Dol! (307010:A:1, then and you)", () => {
+  // rr.then: with threat 0 the reduction does not resolve in full, so the return after "Then" is not attempted: no question, the event goes to the discard pile.
+  it("307010:A:1 Hey Dol! Merry Dol!: a threat that cannot be reduced offers no return", () => {
+    const tab = threatened(table(EFFECTS, { heroes: [{ code: TOM, seat: 0 }], hand: [{ code: HEY_DOL, seat: 0 }] }), 0);
+    const run = play(begin(tab.state), tab, idsOf(tab, HEY_DOL));
+    expect(run.state.window?.kind).not.toBe("choose");
+    expect(run.state.cards[idsOf(tab, HEY_DOL)]?.zone).toBe("discard");
+  });
+
+  // "If this is the first time you played a copy": a copy another player played this round does not count.
+  it("307010:A:1 Hey Dol! Merry Dol!: a copy another player played this round does not stop the return", () => {
+    const tab = threatened(table(EFFECTS, { heroes: [{ code: TOM, seat: 0 }], hand: [{ code: HEY_DOL, seat: 0 }] }), 30);
+    const card = idsOf(tab, HEY_DOL);
+    const seen = { ...tab.state, played: [{ id: "other-copy", code: HEY_DOL, seat: 1, round: tab.state.round }] };
+    const run = play(begin(seen), tab, card);
+    expect(choices(run.state, tab)).toEqual(["return", "decline"]);
+  });
+});
+
 describe("Fatty Lumpkin (307011:A:1, A:2)", () => {
   // "Attach to Tom Bombadil or a Hobbit character.": Tom and the Hobbit hero are offered; Elena is not.
   lineSpec("307011:A:1", "Fatty Lumpkin: attach to Tom Bombadil or a Hobbit character", (effects) => {

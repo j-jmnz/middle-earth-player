@@ -25,7 +25,8 @@ export function fellSummerPickMatches(state: ScenarioState, id: string, spec: Pi
     if (spec.hostWith.trait && !hasTrait(state, host.id, spec.hostWith.trait, ctx)) return false;
     if (spec.hostWith.state && host.exhausted !== (spec.hostWith.state === "exhausted")) return false;
   }
-  if (spec.highestPrintedX && at.x != null && highestPrinted(state, id, ctx) !== at.x) return false;
+  // "A printed enemy": a card that prints the enemy type, not a hero or an ally that gained it (a Fallen hero `~enemy`, a Reanimated Dead `~dead`, a turncoat card; alep.faq-308010).
+  if (spec.highestPrintedX && (state.cards[id]?.code.includes("~") || (at.x != null && highestPrinted(state, id, ctx) !== at.x))) return false;
   if (spec.doomedWord && (!printedOf(ctx.cards, state.cards[id]?.code ?? "").doomedWord || textBlank(state, id, ctx.cards))) return false;
   if (spec.notOnCharacter) {
     const host = state.cards[state.cards[id]?.host ?? ""];

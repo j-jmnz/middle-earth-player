@@ -38,8 +38,9 @@ function playedMatching(state: ScenarioState, seat: number, pick: PickSpec, card
 }
 
 // The discounts of the seat the card would spend that fit it now.
-function fittingDiscounts(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): Discount[] {
-  return (state.discounts ?? []).filter((discount) => (discount.seat === seat || discount.anySeat) && (discount.cardId == null || discount.cardId === cardId) && (discount.round == null || discount.round === state.round) && fits(state, cardId, discount.pick, seat, ctx));
+// `from`: the zone the card is played from, when it has moved already (a `fromHand` discount reads it).
+function fittingDiscounts(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext, from?: string): Discount[] {
+  return (state.discounts ?? []).filter((discount) => (discount.seat === seat || discount.anySeat) && (discount.cardId == null || discount.cardId === cardId) && (discount.round == null || discount.round === state.round) && (!discount.fromHand || (from ?? state.cards[cardId]?.zone) === "hand") && fits(state, cardId, discount.pick, seat, ctx));
 }
 
 // The first discount of the seat the card would spend, among those that do not stack.
@@ -48,8 +49,8 @@ export function discountFor(state: ScenarioState, cardId: string, seat: number, 
 }
 
 // Every discount the card spends: the first that does not stack, and each one that does (a Secrecy gain and a search's cost cut both reduce the next card, 301004:A:2, 301002:A:1).
-function discountsFor(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): Discount[] {
-  const fitting = fittingDiscounts(state, cardId, seat, ctx);
+function discountsFor(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext, from?: string): Discount[] {
+  const fitting = fittingDiscounts(state, cardId, seat, ctx, from);
   const first = fitting.find((discount) => discount.stacks !== true);
   return first ? [first, ...fitting.filter((discount) => discount.stacks === true)] : fitting;
 }
@@ -101,8 +102,8 @@ export function costIncrease(state: ScenarioState, cardId: string, seat: number,
 }
 
 // The card a seat just played spends the discount it used.
-export function spendDiscount(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): ScenarioState {
-  const spent = discountsFor(state, cardId, seat, ctx);
+export function spendDiscount(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext, from?: string): ScenarioState {
+  const spent = discountsFor(state, cardId, seat, ctx, from);
   if (spent.length === 0) return state;
   return { ...state, discounts: (state.discounts ?? []).filter((entry) => !spent.includes(entry)) };
 }

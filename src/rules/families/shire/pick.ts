@@ -17,7 +17,7 @@ export function shirePickMatches(state: ScenarioState, id: string, spec: PickSpe
   const host = at.sourceId ? state.cards[at.sourceId] : undefined;
   if (!card || !host || card.host === host.id) return false;
   const printed = printedOf(ctx.cards, card.code);
-  if (spendablePools(state, at.seat, {}, ctx).total < (printed.cost ?? 0)) return false;
+  if (spendablePools(state, at.seat, { anyPool: true }, ctx).total < (printed.cost ?? 0)) return false;
   if (attachRule(ctx, card.code)?.limitPerHost && host.attachments.some((other) => state.cards[other]?.code === card.code)) return false;
   return !attachBlocked(state, ctx, host.id, card.code, at.seat);
 }

@@ -55,6 +55,7 @@ export function reduceNextCost(state: ScenarioState, instruction: Extract<Instru
     ...(instruction.doomed != null ? { doomed: instruction.doomed } : {}),
     ...(instruction.noMatch ? { noMatch: true as const } : {}),
     ...(instruction.cannotQuest ? { cannotQuest: true as const } : {}),
+    ...(instruction.fromHand ? { fromHand: true as const } : {}),
   };
   return addDiscount(state, discount);
 }
@@ -100,10 +101,13 @@ export function discardResources(state: ScenarioState, instruction: Extract<Inst
 }
 
 // The heroes whose resources can pay `sphere` for the actor, or for any player with `group`, and what they hold in all.
-export function spendablePools(state: ScenarioState, actor: number, spec: { sphere?: Sphere | undefined; group?: boolean | undefined }, ctx: ReduceContext): { pools: string[]; total: number } {
+export function spendablePools(state: ScenarioState, actor: number, spec: { sphere?: Sphere | undefined; group?: boolean | undefined; anyPool?: boolean | undefined }, ctx: ReduceContext): { pools: string[]; total: number } {
   // `group`: the players who share the actor's staging area, all of them while the area is shared (mec108.create-staging-area, hob.staging-area-creating: only players that share a staging area can interact).
   const seats = spec.group ? sharing(state, actor) : [actor];
   const pools = seats.flatMap((seat) => state.seats[seat]?.heroes ?? []).filter((id) => (state.cards[id]?.resources ?? 0) > 0 && heroPays(state, id, spec.sphere ?? null, ctx) && !resourcesLocked(state, id));
+  // `anyPool`: the pool of a player card in play that collects resources (the ally Radagast, Treebeard) pays too, with no sphere match (alep.faq-307004).
+  const collectors = spec.anyPool ? seats.flatMap((seat) => state.seats[seat]?.play ?? []).filter((id) => (state.cards[id]?.resources ?? 0) > 0 && !resourcesLocked(state, id)) : [];
+  if (collectors.length > 0) return { pools: [...pools, ...collectors], total: [...pools, ...collectors].reduce((sum, id) => sum + (state.cards[id]?.resources ?? 0), 0) };
   return { pools, total: pools.reduce((sum, id) => sum + (state.cards[id]?.resources ?? 0), 0) };
 }
 

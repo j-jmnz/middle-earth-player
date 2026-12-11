@@ -6,8 +6,8 @@ const MINSTREL: PickSpec = { type: "character", control: "any", trait: "Minstrel
 const LOBELIA: PickSpec = { type: "hero", control: "you", names: ["Lobelia Sackville-Baggins"] };
 const ITEM_IN_PLAY: PickSpec = { type: "attachment", control: "any", trait: "Item", payableAttach: true };
 const ITEM_IN_HAND: PickSpec = { type: "attachment", control: "any", from: "hand", trait: "Item", payableAttach: true };
-// Each option: pick the Item, pay its printed cost X from any of the player's heroes (no sphere match, alep.faq-307004), pick Lobelia, attach it to her.
-const SPEND = [{ verb: "SpendResources", amount: { stat: "cost", of: "picked" } }] as const;
+// Each option: pick the Item, pay its printed cost X from any of the player's heroes or a card of theirs in play that collects resources (no sphere match, alep.faq-307004), pick Lobelia, attach it to her.
+const SPEND = [{ verb: "SpendResources", amount: { stat: "cost", of: "picked" }, anyPool: true }] as const;
 
 // The Riddle-game and Hungry Creature (307022, 307023; alep.faq-307022). The contract names its cards by the flags its Setup puts on them (`riddleRole`); the Creature places tokens on the contract it finds by title.
 const RIDDLE_GAME: PickSpec = { type: "card", control: "you", names: ["The Riddle-game"] };

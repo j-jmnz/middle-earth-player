@@ -9,6 +9,7 @@ import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { choices, fillers, hosts, play, questUntil, triggers } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send, type Run, type Table } from "../../../test/harness/scene.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
+import { payFor } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { ALATAR, CARD, EAST_HELPER, EASTERLING, EMISSARY, FOE, PALLANDO, SIDE, STAFF, WARRIOR, table, trigger } from "../../../test/player-cards/snib-kit.ts";
 
 const threatOf = (state: ScenarioState): number => state.seats[0]?.threat ?? 0;
@@ -58,6 +59,17 @@ describe("Blue Staff (308007:A:1, A:2)", () => {
     const before = tab.state.cards[alatar]?.resources ?? 0;
     const run = send(trigger(begin(tab.state), tab, staff, "308007:action:1"), { type: "Choose", optionId: "resource" }, tab.ctx);
     expect(run.state.cards[alatar]?.resources).toBe(before + 1);
+  });
+});
+
+describe("Emissary of the East's response (308008:A:2, any player's character)", () => {
+  // "After an Easterling or Harad character exhausts as part of a player card effect": Alatar of the other player exhausts for East-helper, and the Emissary of the first player answers.
+  it("308008:A:2 Emissary of the East: an Easterling character another player controls exhausting for a player card effect is answered", () => {
+    const tab = table(EFFECTS, { seats: 2, start: "planning", heroes: [{ code: WARRIOR, seat: 0 }, { code: ALATAR, seat: 1 }], hand: [{ code: EAST_HELPER, seat: 1 }], attached: [{ code: EMISSARY, host: WARRIOR }] });
+    const seen = { ...tab, state: { ...tab.state, activeSeat: 1 } };
+    const card = idsOf(seen, EAST_HELPER);
+    const run = send(begin(seen.state), { type: "PlayCard", cardId: card, payments: payFor(seen.state, seen.ctx, card, 1) }, seen.ctx);
+    expect(triggers(run.state, seen)).toContain("308008:response:1");
   });
 });
 

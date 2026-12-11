@@ -125,6 +125,19 @@ describe("Lobelia Sackville-Baggins (307004:A:2)", () => {
   });
 });
 
+describe("Lobelia's payment (307004:A:2, alep.faq-307004)", () => {
+  // "You can spend her resources, but also those in the resource pool of a player card that collects resources": with no resource on any hero, the 2 on an ally in play pay the Item's cost.
+  it("307004:A:2 Lobelia: the pool of a player card that collects resources pays the cost", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: LOBELIA, seat: 0 }], allies: [{ code: FRODO, seat: 0 }], hand: [{ code: ITEM, seat: 0 }] }, 0);
+    const [lobelia, frodo, item] = [idsOf(tab, LOBELIA), idsOf(tab, FRODO), idsOf(tab, ITEM)];
+    expect(triggers(begin(tab.state).state, tab)).not.toContain("307004:action:1");
+    const stocked = { ...tab, state: updateCard(tab.state, frodo, { resources: 2 }) };
+    const run = answerFirst(trigger(begin(stocked.state), stocked, lobelia, "307004:action:1"), stocked);
+    expect(run.state.cards[item]).toMatchObject({ host: lobelia });
+    expect(run.state.cards[frodo]?.resources).toBe(0);
+  });
+});
+
 describe("Frodo Baggins (307014:A:1, A:2)", () => {
   // "Action: Exhaust Frodo Baggins to return a card from your discard pile to your hand. (Limit once per game.)": the Action exhausts Frodo and takes a discarded card to the hand;
   // after one use, even with Frodo readied again, it is not offered a second time.

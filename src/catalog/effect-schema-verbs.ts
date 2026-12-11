@@ -74,7 +74,7 @@ export const simpleVerbs = [
   verbFlags(z.strictObject({ verb: z.literal("Pick"), pick: pickSchema, ...when }), { runsInFrame: true }),
   // Lowers a threat dial. It stops at 0.
   // `eventSeat` is the player the answered event happened to.
-  z.strictObject({ verb: z.literal("LowerThreat"), amount: positiveAmountSchema, who: z.enum(["actor", "picked", "eachSeat", "eventSeat"]), ...when }),
+  z.strictObject({ verb: z.literal("LowerThreat"), amount: positiveAmountSchema, who: z.enum(["actor", "picked", "eachSeat", "eventSeat"]), full: z.literal(true).optional(), ...when }),
   // Places damage on the picked card (or `target`) as a player card effect (toughness and immunity apply).
   // `uncancelable`: the damage cannot be canceled by an ability that cancels damage, though one that moves it to another card still can ("This effect cannot be canceled", 03028:A:1; docs/scenarios/dwarrowdelf/flight-from-moria.md, Flight from Moria).
   z.strictObject({ verb: z.literal("DamageCard"), amount: positiveAmountSchema, target: cardRefSchema.optional(), uncancelable: z.literal(true).optional(), ...when }),
@@ -384,6 +384,8 @@ export const simpleVerbs = [
     doomed: z.number().int().positive().optional(),
     noMatch: z.boolean().optional(),
     cannotQuest: z.boolean().optional(),
+    // `fromHand`: only a card played from the hand spends it, not one played from the discard pile ("the next Spell card played from your hand").
+    fromHand: z.literal(true).optional(),
     ...when,
   }),
   // Constants on a card in play, read when its controller plays a card that matches. ReduceCostOf: it costs less (`firstEachRound`:

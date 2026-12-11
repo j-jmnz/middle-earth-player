@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { EFFECTS } from "../../effects/index.ts";
-import { choices, endRound, enter, fillers, play, stat, triggers } from "../../../test/harness/player-table.ts";
+import { choices, endRound, enter, fillers, play, playableCards, stat, triggers } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send, type Table } from "../../../test/harness/scene.ts";
 import { printedOf } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
@@ -84,6 +84,14 @@ describe("Word of Persuasion (308010:A:1, A:2)", () => {
     const run = persuade(tab, 2);
     expect(run.state.cards[idsOf(tab, PERSUASION)]?.host).toBeNull();
     expect(persuade(tab, 3).state.cards[idsOf(tab, PERSUASION)]?.host).toBe(idsOf(tab, BRUTE));
+  });
+
+  // "a printed enemy": a hero that Fallen Into Evil made an enemy (code `~enemy`) prints no enemy type, so the Planning Action has no target and the card cannot be played.
+  it("308010:A:2 Word of Persuasion: a hero that became an enemy is no printed enemy", () => {
+    const tab = planning(EFFECTS);
+    const fallen = { ...tab, state: updateCard(tab.state, idsOf(tab, BRUTE), { code: `${WARRIOR}~enemy` }) };
+    expect(playableCards(fallen.state, fallen)).not.toContain(idsOf(fallen, PERSUASION));
+    expect(playableCards(planning(EFFECTS).state, planning(EFFECTS))).toContain(idsOf(planning(EFFECTS), PERSUASION));
   });
 
   // "Attached card gains turncoat.": the Brute is an ally of the player (Willpower 2, its Threat), under the player's control and out of the engaged enemies; its attached card is the player's.

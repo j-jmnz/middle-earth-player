@@ -170,8 +170,14 @@ export function runPlayerVerb(
       const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
       let next = state;
       // A player card's reduction is capped by Saruman (22054:A:1) and heard by Hobbit Pipe (141015:A:2).
-      for (const seat of seatsFor(state, instruction.who, focus.seat)) next = lowerThreatByEffect(next, seat, amount, focus.sourceId, ctx, steps, currentCause(steps, UNATTRIBUTED));
-      return next;
+      let short = false;
+      for (const seat of seatsFor(state, instruction.who, focus.seat)) {
+        const before = next.seats[seat]?.threat ?? 0;
+        next = lowerThreatByEffect(next, seat, amount, focus.sourceId, ctx, steps, currentCause(steps, UNATTRIBUTED));
+        short = short || before - (next.seats[seat]?.threat ?? 0) < amount;
+      }
+      // `full`: a reduction that took less than it names is not resolved in full, so the text after "then" is not attempted (rr.then, 307010:A:1).
+      return instruction.full && short ? markShort(next, ctx) : next;
     }
     case "DamageCard": {
       const scope = frameScope(state, focus.seat, focus.sourceId);

@@ -54,6 +54,7 @@ export function playCard(
   }
   let instance = next.cards[intent.cardId];
   if (!instance) return next;
+  const playedFrom = instance.zone;
   const printed = printedOf(ctx.cards, instance.code);
   const seat = state.activeSeat;
   // The top card of the deck, played as if it were in the hand: the permission is used up, and the card leaves the deck.
@@ -76,7 +77,7 @@ export function playCard(
     instance = next.cards[intent.cardId] ?? instance;
   }
   // The discount it used is spent, and the card joins this round's plays.
-  next = spendDiscount(next, intent.cardId, seat, ctx);
+  next = spendDiscount(next, intent.cardId, seat, ctx, playedFrom);
   next = withPlayed(next, intent.cardId, instance.code, seat);
   if (ownPermission && gameReads(next, ctx, '"PlayFromDiscard","oncePerRound":true')) next = markFromDiscard(next, intent.cardId);
   // Doomed X: each player raises their threat by X when the card is played (rr.doomed-x), less a reduction the seat holds for

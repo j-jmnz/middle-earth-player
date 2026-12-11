@@ -1,12 +1,13 @@
 // Rules: rr.action, rr.limits, rr.exhausted, rr.cost, rr.active-location, alep.attribute-tokens (data/rules/entries.json).
 // The allies and the event East-helper of Strange News in Bree (308003 to 308006; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card (data/printed/player-cards.json).
 // The table kit is test/player-cards/snib-kit.ts.
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { choices, discarded, fillers, play, stat, triggers } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
-import type { ScenarioState } from "../../rules/core/state.ts";
+import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
+import { EFFECTS } from "../../effects/index.ts";
 import { ALATAR, CANNOT_PASS, CARD, EAST_HELPER, EASTERLING, EASTER_HERO, LUIN, PLACE, RACER, VARIAG, WARRIOR, table, trigger } from "../../../test/player-cards/snib-kit.ts";
 
 const exhaust = (state: ScenarioState, id: string, is = true): ScenarioState => ({ ...state, cards: { ...state.cards, [id]: { ...state.cards[id]!, exhausted: is } } });
@@ -32,6 +33,22 @@ describe("Luin Cultist (308003:A:1, A:2)", () => {
     expect(run.state.seats[0]?.discard).not.toContain(spell);
     expect(run.state.seats[0]?.deck).toContain(spell);
     expect(run.state.seats[0]?.discard).toContain(plain);
+  });
+});
+
+describe("Luin Cultist's discount (308003:A:1, played from your hand)", () => {
+  // "the next Spell card played from your hand": a Spell played from the discard pile does not take the discount and does not spend it; the Spell then played from the hand does.
+  it("308003:A:1 Luin Cultist: a Spell played from the discard pile keeps its cost", () => {
+    const fromDiscard = { id: "test:discard", cardCode: EAST_HELPER, lines: ["test:A:1"], timing: "constant", instructions: [{ verb: "PlayFromDiscard" }] } as const;
+    const base = table([...EFFECTS, fromDiscard], { heroes: [{ code: ALATAR, seat: 0 }], allies: [{ code: LUIN, seat: 0 }], hand: [{ code: EAST_HELPER, seat: 0 }] });
+    const { tab, ids } = discarded(base, [[EAST_HELPER, 0]]);
+    const [luin, alatar] = [idsOf(tab, LUIN), idsOf(tab, ALATAR)];
+    const armed = trigger(begin(tab.state), tab, luin, "308003:action:1");
+    const before = armed.state.cards[alatar]?.resources ?? 0;
+    const replayed = play(armed, tab, ids[0] ?? "");
+    expect(replayed.state.cards[alatar]?.resources).toBe(before - 1);
+    // The discount is still waiting for a Spell played from the hand.
+    expect(replayed.state.discounts).toHaveLength(1);
   });
 });
 
@@ -84,6 +101,32 @@ describe("Chariot Racer (308005:A:1, A:2)", () => {
     }
     run = { ...run, state: exhaust(run.state, racer, false) };
     expect(triggers(run.state, tab)).not.toContain("308005:action:1");
+  });
+});
+
+describe("East-helper's reach (308006:A:1, any player's characters)", () => {
+  const scene = { seats: 2, heroes: [{ code: ALATAR, seat: 0 }, { code: EASTER_HERO, seat: 1 }], allies: [{ code: EASTERLING, seat: 0 }, { code: EASTERLING, seat: 1 }], hand: [{ code: EAST_HELPER, seat: 0 }] } as const;
+  const exhaustedAll = (tab: ReturnType<typeof table>) => ({ ...tab, state: (tab.ids[EASTERLING] ?? []).reduce((state, id) => exhaust(state, id), tab.state) });
+
+  // "ready up to 3 Easterling allies": the ally another player controls is readied too.
+  it("308006:A:1 East-helper: readies an Easterling ally another player controls", () => {
+    const tab = exhaustedAll(table(EFFECTS, scene));
+    const [mine, theirs] = tab.ids[EASTERLING] ?? [];
+    let run = send(play(begin(tab.state), tab, idsOf(tab, EAST_HELPER)), { type: "Choose", optionId: "ready" }, tab.ctx);
+    for (const id of [mine ?? "", theirs ?? ""]) if (choices(run.state, tab).includes(id)) run = send(run, { type: "Choose", optionId: id }, tab.ctx);
+    expect([mine, theirs].map((id) => run.state.cards[id ?? ""]?.exhausted)).toEqual([false, false]);
+  });
+
+  // "heal 5 damage": the player cannot stop while a character can still be healed, so a card with 1 damage and another with 2 are both healed.
+  it("308006:A:1 East-helper: the heal does not stop early while a damaged Easterling character is left", () => {
+    const tab = table(EFFECTS, scene);
+    const [mine, theirs] = tab.ids[EASTERLING] ?? [];
+    const hurt = { ...tab, state: updateCard(updateCard(tab.state, mine ?? "", { damage: 1 }), theirs ?? "", { damage: 2 }) };
+    let run = send(play(begin(hurt.state), hurt, idsOf(hurt, EAST_HELPER)), { type: "Choose", optionId: "heal" }, hurt.ctx);
+    run = send(run, { type: "Choose", optionId: mine ?? "" }, hurt.ctx);
+    expect(choices(run.state, hurt)).not.toContain("done");
+    for (let guard = 0; guard < 4 && choices(run.state, hurt).length > 0; guard += 1) run = send(run, { type: "Choose", optionId: choices(run.state, hurt)[0] ?? "" }, hurt.ctx);
+    expect([mine, theirs].map((id) => run.state.cards[id ?? ""]?.damage)).toEqual([0, 0]);
   });
 });
 
