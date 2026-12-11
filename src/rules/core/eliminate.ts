@@ -2,6 +2,7 @@
 import { runAtEnd } from "../combat/attack-end.ts";
 import { threatSaved } from "../families/quest/threat.ts";
 import { GOLLUM, SMEAGOL, isGollum } from "../families/gollum/index.ts";
+import { heroAsEnemy } from "../families/gollum/hero.ts";
 import { DIRE_ELIMINATION_LEVEL } from "../families/black-gate/dire.ts";
 import { heroWaiting } from "../families/deck/hero.ts";
 import { seatThreat } from "../families/play/hooks.ts";
@@ -169,6 +170,8 @@ export function eliminateEmpties(state: ScenarioState, steps: EngineStep[], fina
     if (captured) continue;
     // A hero shuffled into the deck (Lost and Alone) is not killed: its seat stays while it waits to be drawn (families/deck/hero.ts).
     if (seat.threat < level && seat.heroes.length === 0 && heroWaiting(next, index)) continue;
+    // A hero that shows its enemy side is not killed: Sméagol flipped to Gollum keeps his player in the game (ALeP 3.333; families/gollum/hero.ts).
+    if (seat.threat < level && seat.heroes.length === 0 && Object.values(next.cards).some((card) => heroAsEnemy(card) && card.owner === index)) continue;
     if (seat.threat >= level || seat.heroes.length === 0) {
       // A card that keeps the seat in the game at its threat elimination level is asked instead (10124:A:2).
       const saved = seat.heroes.length > 0 ? threatSaved(next, index) : null;

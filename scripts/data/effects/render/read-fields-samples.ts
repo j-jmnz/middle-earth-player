@@ -333,6 +333,8 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   DiscardRandomVictoryLocation: [{ verb: "DiscardRandomVictoryLocation", trait: "Emyn Muil" }, { verb: "DiscardRandomVictoryLocation" }],
   ShuffleVictoryIntoEncounterDeck: [{ verb: "ShuffleVictoryIntoEncounterDeck" }],
   FlipGollum: [{ verb: "FlipGollum", to: "smeagol" }, { verb: "FlipGollum", to: "gollum" }],
+  FlipHeroToEnemy: [{ verb: "FlipHeroToEnemy", hero: "21072", code: "21073" }],
+  FlipEnemyToHero: [{ verb: "FlipEnemyToHero", code: "21072" }],
   FollowFirstPlayer: [{ verb: "FollowFirstPlayer" }],
   GollumAttacks: [{ verb: "GollumAttacks" }],
   DiscardPicked: [{ verb: "DiscardPicked" }],

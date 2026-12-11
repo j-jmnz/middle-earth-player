@@ -144,6 +144,10 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       return instruction.to === "smeagol" ? "flip Gollum to Sméagol" : "flip Sméagol to Gollum";
     case "GollumAttacks":
       return "Gollum makes an immediate attack against the player he is engaged with";
+    case "FlipHeroToEnemy":
+      return "discard all tokens from Sméagol and flip him to Gollum";
+    case "FlipEnemyToHero":
+      return "flip Gollum to Sméagol, exhausted, under his owner's control";
     case "RaiseThreat": {
       if (instruction.perCommitted) {
         const except = instruction.perCommitted.exceptSphere ? ` other than ${capital(instruction.perCommitted.exceptSphere)}` : "";

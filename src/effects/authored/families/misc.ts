@@ -154,8 +154,19 @@ export const RECORDS: readonly Effect[] = [
     {"verb":"Exhaust","target":{"kind":"byCode","code":"21001"}},{"verb":"RaiseThreat","amount":1,"who":"actor"},
     {"verb":"Pick","pick":{"type":"hero","control":"any","hasAttachment":{"names":["The One Ring"]}}},{"verb":"Ready","target":"picked"},
     {"verb":"ModifyStat","stat":"willpower","amount":1,"until":"endOfPhase","target":"picked"},{"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfPhase","target":"picked"},{"verb":"ModifyStat","stat":"defense","amount":1,"until":"endOfPhase","target":"picked"}]},
-  // 21072 Sméagol, side A: 2 copies of Stinker join the encounter deck (side B, the Gollum enemy, has no data: see the handover).
+  // 21072 Sméagol, the hero side: 2 copies of Stinker join the encounter deck. Gollum (21073) is his enemy side (vom.smeagol-gollum, families/gollum/hero.ts).
   {"id":"21072:setup:1","cardCode":"21072","lines":["21072:A:2"],"timing":"setup","instructions":[{"verb":"ShuffleIntoEncounterDeck","code":"21071"},{"verb":"ShuffleIntoEncounterDeck","code":"21071"}]},
+  // 21071 Stinker. When Revealed: Gollum in play attacks; with no Gollum to attack, Sméagol flips to Gollum. Shadow: the defending player raises their threat by 2, or 4 with Gollum engaged with them, and Stinker goes back into the encounter deck.
+  {"id":"21071:whenRevealed:1","cardCode":"21071","lines":["21071:A:2"],"timing":"whenRevealed","instructions":[{"verb":"GollumAttacks"},{"verb":"FlipHeroToEnemy","hero":"21072","code":"21073","when":{"kind":"inPlay","code":"21073","is":false}}]},
+  {"id":"21071:shadow:1","cardCode":"21071","lines":["21071:A:3"],"timing":"shadow","instructions":[
+    {"verb":"RaiseThreat","amount":2,"who":"actor","when":{"kind":"not","condition":{"kind":"canPick","pick":{"type":"enemy","control":"any","engaged":"you","names":["Gollum"]}}}},
+    {"verb":"RaiseThreat","amount":4,"who":"actor","when":{"kind":"canPick","pick":{"type":"enemy","control":"any","engaged":"you","names":["Gollum"]}}},
+    {"verb":"ShuffleSelfIntoEncounterDeck"}]},
+  // 21073 Gollum, the enemy side of Sméagol. He is immune to non-Gollum card effects and always engages the first player: when he engages another player, and when the token passes, he moves to the first player. Forced: defeated, he flips back to Sméagol.
+  {"id":"21073:constant:1","cardCode":"21073","lines":["21073:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"immuneToNonGollum","amount":1,"until":"whileSourceInPlay","target":"self"}]},
+  {"id":"21073:triggered:1","cardCode":"21073","lines":["21073:A:2"],"timing":"triggered","trigger":"engaged","subject":"self","instructions":[{"verb":"FollowFirstPlayer"}]},
+  {"id":"21073:triggered:2","cardCode":"21073","lines":["21073:A:2"],"timing":"triggered","trigger":"firstPlayerTokenPassed","instructions":[{"verb":"FollowFirstPlayer"}]},
+  {"id":"21073:forced:1","cardCode":"21073","lines":["21073:A:3"],"timing":"forced","trigger":"enemyDestroyed","subject":"self","instructions":[{"verb":"FlipEnemyToHero","code":"21072"}]},
 
   // The saga heroes. "The first player gains control": ControlledBy; "the players lose the game": LoseGame when the hero leaves play.
   // 131001 Bilbo Baggins (Over Hill and Under Hill).

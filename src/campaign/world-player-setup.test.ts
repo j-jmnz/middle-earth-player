@@ -13,7 +13,7 @@ import { buildStart } from "./start.ts";
 import { dealtCodes, loadWorld } from "./world.ts";
 
 // A player card's Setup can put a card no scenario deals into the encounter deck: Sméagol shuffles 2 copies of Stinker into it
-// (21072:A:2). The world loads that card with the deck, so the staging step can reveal it (issue #505: "Missing printed card 21071").
+// (21072:A:2), and Stinker names Gollum (21071:A:2). The world loads those cards with the deck, so the staging step can reveal it (issue #505: "Missing printed card 21071").
 const SMEAGOL = "21072";
 const STINKER = "21071";
 const campaign = loadCampaign("mirkwood-paths");
@@ -32,5 +32,7 @@ describe("a player card's Setup", () => {
     const stinkers = state.encounterDeck.filter((id) => state.cards[id]?.code === STINKER);
     expect(stinkers).toHaveLength(2);
     for (const id of stinkers) expect(printedOf(world.cards, state.cards[id]!.code).name).toBe("Stinker");
+    // Stinker flips Sméagol to his enemy side, which the world loads too (21071:A:2).
+    expect(world.cards.get("21073")).toMatchObject({ name: "Gollum", type: "enemy" });
   });
 });
