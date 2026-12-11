@@ -7,13 +7,15 @@ import { runOf } from "../../../test/harness/feats/runs";
 import {
   badgeLabel,
   badgeLine,
+  cellLine,
+  cellSpoken,
+  foundWords,
   countWords,
   emptyPageLine,
   meterText,
   shortDay,
   tileLabel,
   NOT_EARNED,
-  lineTone,
   nameTone,
   rowLabel,
   VIEW_OPTIONS,
@@ -159,8 +161,28 @@ describe("the list view", () => {
     expect(rowLabel(counted, null, { have: 0, need: 1 })).toBe(`${badgeLabel(counted, null)}. ${counted.description}`);
   });
 
-  it("tones the name and the line of a feat the same on a cell and a row", () => {
+  it("tones the name of a feat the same on a cell and a row", () => {
     expect([nameTone(true), nameTone(false)]).toEqual(["text-bone", "text-muted"]);
-    expect([lineTone(true), lineTone(false)]).toEqual(["text-muted", "text-faint"]);
+  });
+
+  it("puts the date in the accent under an earned cell, and the progress or Not earned, muted, under one not earned", () => {
+    const at = Date.UTC(2026, 11, 2, 12);
+    expect(cellLine(at, { have: 3, need: 5 })).toEqual({ text: "2 Dec 2026", tone: "text-accent" });
+    expect(cellLine(null, { have: 12, need: 25 })).toEqual({ text: "12 / 25", tone: "text-muted" });
+    expect(cellLine(null, { have: 0, need: 100 })).toEqual({ text: "0 / 100", tone: "text-muted" });
+    expect(cellLine(null, { have: 0, need: 1 })).toEqual({ text: NOT_EARNED, tone: "text-muted" });
+    expect(cellLine(null, undefined)).toEqual({ text: NOT_EARNED, tone: "text-muted" });
+  });
+
+  it("says a cell's progress to a screen reader as the cell shows it, and only for a counted feat not earned", () => {
+    const counted = feat("a-hundred-victories");
+    expect(cellSpoken(counted, null, { have: 14, need: 100 })).toBe(`${badgeLabel(counted, null)}. 14 of 100 wins`);
+    expect(cellSpoken(counted, 1_000, { have: 100, need: 100 })).toBe(badgeLabel(counted, 1_000));
+    expect(cellSpoken(counted, null, { have: 0, need: 1 })).toBe(badgeLabel(counted, null));
+    expect(cellSpoken(counted, null, undefined)).toBe(badgeLabel(counted, null));
+  });
+
+  it("heads the search results with the number found", () => {
+    expect([foundWords(12), foundWords(1)]).toEqual(["12 feats found", "1 feat found"]);
   });
 });

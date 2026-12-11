@@ -11,7 +11,7 @@ import { ProgressBar } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
 import type { FamilyCell } from "./cabinet";
 import { FeatPicture } from "./picture";
-import { badgeLine, isCounted, lineTone, nameTone, progressWords, rowLabel } from "./words";
+import { badgeLine, isCounted, nameTone, progressWords, rowLabel } from "./words";
 
 /** One feat as a row: the badge (box 52, dimmed when not earned), then the name with the date centred on its line, the condition in full and the progress. A hairline closes the row; a press fills it with the rows' pressed fill. */
 export function FeatRow({ cell, progress, onPress }: { cell: FamilyCell; progress: Progress | undefined; onPress: () => void }) {
@@ -37,7 +37,7 @@ export function FeatRow({ cell, progress, onPress }: { cell: FamilyCell; progres
           <View className="min-w-0 flex-1" style={{ gap: 4 * s }}>
             <View className="flex-row flex-wrap items-center justify-between" style={{ columnGap: 8 * s }}>
               <Text className={`min-w-0 shrink font-display text-heading ${nameTone(earned)}`}>{feat.name}</Text>
-              <Text testID={`feat-row-line-${feat.id}`} className={`text-label ${lineTone(earned)}`}>
+              <Text testID={`feat-row-line-${feat.id}`} className="text-label text-muted">
                 {badgeLine(earnedAt)}
               </Text>
             </View>

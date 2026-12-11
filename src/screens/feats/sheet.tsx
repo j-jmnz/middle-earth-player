@@ -59,7 +59,9 @@ function Row({ label, value, stacked, first, night }: { label: string; value: st
 export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; onClose: () => void; onHistory: (history: NonNullable<SheetModel["history"]>) => void }) {
   const { height } = useWindowDimensions();
   const { fontScale } = useWindowDimensions();
-  const { s } = useSizeClass();
+  const { s, size } = useSizeClass();
+  // A sheet floats in the middle of a medium or expanded window, so its picture keeps 24 pt off the sheet's top edge.
+  const floating = size !== "compact";
   const { feat } = model;
   const stacked = fontScale >= 1.5 || s >= 1.3;
   const night = useTheme() === "dark";
@@ -109,7 +111,7 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
             titleHidden={enlarged}
             maxHeight={height * SHEET_SHARE}
             lead={
-              <Pressable ref={badge} testID="feat-sheet-enlarge" collapsable={false} accessibilityRole="button" accessibilityLabel={ENLARGE_LABEL} accessibilityHint={ENLARGE_HINT} onPress={enlarge} style={{ opacity: enlarged ? 0 : 1 }}>
+              <Pressable ref={badge} testID="feat-sheet-enlarge" collapsable={false} accessibilityRole="button" accessibilityLabel={ENLARGE_LABEL} accessibilityHint={ENLARGE_HINT} onPress={enlarge} style={{ opacity: enlarged ? 0 : 1, marginTop: floating ? 24 * s : 0 }}>
                 <FeatPicture id={feat.id} tier={feat.tier} size={144} locked={!model.earned} testID="feat-sheet-picture" />
               </Pressable>
             }

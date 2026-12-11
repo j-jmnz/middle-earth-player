@@ -22,16 +22,17 @@ const TRACK_ALPHA = 0.2;
 
 /**
  * A family's completion meter: a thin track and a fill of the share earned, the same colour for every family. It is a progress bar to a screen reader; `accessible` false hides it where the words beside it say the
- * same (a tile).
+ * same (a tile, a family row). `height` is 6 pt unless given (a family row's is 4); `tone` is moon unless given (a family row's is the accent).
  */
-export function FamilyMeter({ earned, total, testID, accessible = true }: { earned: number; total: number; testID: string; accessible?: boolean }) {
+export function FamilyMeter({ earned, total, testID, accessible = true, height, tone }: { earned: number; total: number; testID: string; accessible?: boolean; height?: number; tone?: "moon" | "accent" }) {
   const palette = usePalette();
   const s = useUiScale();
   const share = total <= 0 ? 0 : Math.max(0, Math.min(1, earned / total));
+  const tall = (height ?? 6) * s;
   const reading = accessible ? { accessible: true as const, ...meterAccess(earned, total) } : { accessible: false as const, importantForAccessibility: "no-hide-descendants" as const, accessibilityElementsHidden: true, "aria-hidden": true };
   return (
-    <View testID={testID} {...reading} className="overflow-hidden rounded-control" style={{ height: 6 * s, backgroundColor: withAlphaHex(palette.bone, TRACK_ALPHA) }}>
-      <View className="rounded-control" style={{ height: 6 * s, width: `${Math.round(share * 100)}%`, backgroundColor: palette.moon }} />
+    <View testID={testID} {...reading} className="overflow-hidden rounded-control" style={{ height: tall, backgroundColor: withAlphaHex(palette.bone, TRACK_ALPHA) }}>
+      <View className="rounded-control" style={{ height: tall, width: `${Math.round(share * 100)}%`, backgroundColor: tone === "accent" ? palette.accent : palette.moon }} />
     </View>
   );
 }
