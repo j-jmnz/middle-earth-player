@@ -10,13 +10,24 @@ import { pickSchema } from "../effect-schema-pick.ts";
 // A deckbuilding rule a contract prints on its side A (src/catalog/deck-rules.ts reads them): `noCards`, "Your deck cannot include
 // ally cards"; `copies`, no more than this many copies of a title; `heroes`, how many starting heroes (and, with `differentSpheres`,
 // each of a different sphere); `size`, the deck holds at least `min` or exactly `exactly` cards; `perSphere`, exactly this many
-// cards of each of the Leadership, Lore, Spirit and Tactics spheres.
+// cards of each of the Leadership, Lore, Spirit and Tactics spheres; `contracts`, the deck may hold up to `max` different contracts ("you can choose 2
+// additional contracts for this game", 503069:A:1; the rules of every contract in the deck apply, and rules that contrast refuse the deck).
 export const deckRuleSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("noCards"), type: z.enum(["ally", "attachment"]) }),
   z.strictObject({ kind: z.literal("copies"), max: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("heroes"), max: z.number().int().positive(), differentSpheres: z.boolean().optional() }),
   z.strictObject({ kind: z.literal("size"), min: z.number().int().positive().optional(), exactly: z.number().int().positive().optional() }),
   z.strictObject({ kind: z.literal("perSphere"), count: z.number().int().positive() }),
+  z.strictObject({ kind: z.literal("contracts"), max: z.number().int().positive() }),
+  // A player card that prints its own deckbuilding rule (Fangs in the Dark): `notInDeck`, "Cannot be included in a deck" (the Ring Walls); `traitCards`, the deck holds at least `min` other cards with the trait ("unless you also include at least 3 Oathbreaker cards",
+  // 309049:A:1); `onePlayer`, no other player's deck holds a copy ("if another player has included this card in their deck", read where the seats' decks are known: campaign/briefing.ts).
+  z.strictObject({ kind: z.literal("notInDeck") }),
+  z.strictObject({ kind: z.literal("traitCards"), trait: z.string().min(1), min: z.number().int().positive() }),
+  z.strictObject({ kind: z.literal("onePlayer") }),
+  // `halves`: the deck cards (no hero, contract or player objective) are exactly half of the first type and half of the second ("Your deck must be exactly half allies and half attachments", 505062:A:1): no other card, and as many of one as of the other.
+  // `twoTraits`: "Choose two traits, A and B. Each of your starting heroes and each ally in your deck must have either the printed A or B trait, but cannot have both. You must have at least 1 starting hero and 10 allies in your deck with each trait" (300085:A:1): the deck has a pair of traits that meets it (src/catalog/deck-rules.ts).
+  z.strictObject({ kind: z.literal("twoTraits"), heroes: z.number().int().positive(), allies: z.number().int().positive() }),
+  z.strictObject({ kind: z.literal("halves"), types: z.tuple([z.enum(["ally", "attachment", "event"]), z.enum(["ally", "attachment", "event"])]) }),
 ]);
 export type DeckRule = z.infer<typeof deckRuleSchema>;
 

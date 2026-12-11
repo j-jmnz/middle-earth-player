@@ -1,4 +1,4 @@
-import { traitTokens } from "../../catalog/deck-save";
+import { sideRefusedType, traitTokens } from "../../catalog/deck-save";
 import { matchCard, searchIndexOf, searchTerms, type SearchRow } from "./card-search";
 import { untagged } from "../groups/motk";
 import { sphereWord } from "../kit/sphere-mark";
@@ -160,10 +160,12 @@ export function sortPool<T extends { code: string; name: string }>(cards: readon
   return keyed.map((entry) => entry.card);
 }
 
+const NO_COST = "—";
+
 /** The number printed in the row: cost, or threat when the card has no cost. */
 export function shownCost(card: { cost: string | null; threat: number | null }): string {
   if (card.cost && card.cost.length > 0) return card.cost;
-  if (card.threat == null) return "—";
+  if (card.threat == null) return NO_COST;
   return String(card.threat);
 }
 
@@ -174,7 +176,8 @@ export function poolDetail(card: {
   threat: number | null;
 }): string {
   const sphere = sphereWord(card.sphereName);
-  return `${card.typeName} · ${sphere} · ${shownCost(card)}`;
+  const cost = shownCost(card);
+  return cost === NO_COST ? `${card.typeName} · ${sphere}` : `${card.typeName} · ${sphere} · ${cost}`;
 }
 
 export type PackChooserRow = {
@@ -284,4 +287,28 @@ export function activeFilterCount(filter: PoolFilter, start: PoolSource = "Offic
   if (filter.unique) count += 1;
   if (filter.activeText) count += 1;
   return count;
+}
+
+// "Player Objective" as "Player objective": the chips read as sentences.
+function sentenceCase(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+}
+
+/** The pool's card types in the game's order: the type chips over the list (the sheet leaves the type to them). */
+export function typeChoices(rows: readonly { typeCode: string; typeName: string }[]): { code: string; name: string }[] {
+  const order = ["hero", "ally", "attachment", "event", "contract", "player-objective", "player-side-quest"];
+  const byCode = new Map<string, string>();
+  for (const row of rows) {
+    if (!byCode.has(row.typeCode)) byCode.set(row.typeCode, sentenceCase(row.typeName));
+  }
+  const known = order.filter((code) => byCode.has(code)).map((code) => ({ code, name: byCode.get(code) ?? code }));
+  const rest = [...byCode.entries()]
+    .filter(([code]) => !order.includes(code))
+    .map(([code, name]) => ({ code, name }));
+  return [...known, ...rest];
+}
+
+/** The words on a pool row while cards go to the side deck: a hero, contract or player objective never goes there. Null otherwise. */
+export function sideRefusedNote(side: boolean, typeCode: string): string | null {
+  return side && sideRefusedType(typeCode) ? "Not a side deck card" : null;
 }

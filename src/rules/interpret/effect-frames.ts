@@ -39,6 +39,8 @@ import { DONE } from "../families/deck/choose.ts";
 import { dealAttackShadow } from "../families/defense/listen.ts";
 import { discardShadowOf } from "../combat/shadow.ts";
 import { stageFrameOfBothSides, startsSideB } from "../families/quest/order.ts";
+import { shieldedSeat } from "../families/player-objectives/immunity.ts";
+import { towerAsk } from "../families/player-objectives/shield.ts";
 
 export type EffectSpec = {
   frame: FrameName;
@@ -260,6 +262,9 @@ function runItemNow(
   // The encounter family's verbs that ask a player to choose get the queue item, so the choice comes back to them.
   const encounter = runEncounterItem(state, item, frame, ctx, steps);
   if (encounter) return encounter;
+  // The Doomed of a player card is first put to the seat that may answer Tower of Orthanc (families/player-objectives/shield.ts).
+  const asked = towerAsk(state, item, frame.cardId, ctx);
+  if (asked) return asked;
   switch (instruction.verb) {
     case "Choose":
       return openBranch(state, item, returned, ctx);
@@ -320,7 +325,7 @@ function expandPlayers(
   const seats = instruction.seats === "guardian" ? guardianSeats(state, ctx, topFrame(state)?.cardId ?? null) : instruction.seats === "otherThanGuardian" ? otherThanGuardian(state) : instruction.seats === "engaged" ? engagedSeats(state, topFrame(state)?.cardId ?? null) : instruction.seats === "atStage" ? seatsAtStage(state, topFrame(state)?.cardId ?? null, item.seat) : instruction.seats === "rescuers" ? (state.rescuedOwners ?? []).filter((seat) => state.seats[seat] != null && state.seats[seat]?.eliminated !== true) : isolatedAreas(state) ? sharing(state, item.seat) : livingSeats(state);
   const turned = instruction.order === "lastFirst" ? [...seats].reverse() : seats;
   const ordered = instruction.limit == null ? turned : turned.slice(0, instruction.limit);
-  const expanded = ordered.flatMap((seat) =>
+  const expanded = ordered.filter((one) => !shieldedSeat(state, one, topFrame(state)?.cardId)).flatMap((seat) =>
     instruction.instructions.map((entry): QueueItem => ({ instruction: entry, seat, chosen: null, ...(cause ? { cause } : {}) })),
   );
   return patchTop(state, { data: { ...data, queue: [...expanded, ...data.queue] } });

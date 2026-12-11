@@ -22,7 +22,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "TakeFirstPlayer":
       return takeFirstPlayer(state, focus.seat);
     case "Doomed":
-      return doomed(state, instruction.amount, steps);
+      return doomed(state, instruction.amount, steps, focus.sourceId);
     case "TakeIntoHand":
       return takeIntoHand(state, instruction, focus);
     case "ReturnAttachments":

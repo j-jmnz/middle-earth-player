@@ -8,10 +8,13 @@ import { ruleCause } from "../core/cause.ts";
 import { characters } from "../combat/combat.ts";
 import { hasTrait, holds } from "../interpret/conditions.ts";
 import { pushEffectFrame } from "../interpret/effect-frames.ts";
+import { widenedPair, widenTrait, widenSpec } from "../families/alliance/widen.ts";
+import { giftedHosts, withoutTraitsAndIcons } from "../families/fellsummer/gifts.ts";
 import { playIntoRule } from "../families/attachments/play.ts";
 import { activeOf } from "../families/breaking/areas.ts";
 import { questHosts } from "../families/attachments/quest.ts";
 import { seatThreat } from "../families/play/hooks.ts";
+import { secrecyLevel } from "../families/player-objectives/secrecy.ts";
 import { fixedX, grantedSecrecy } from "../families/misc/cost.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
@@ -25,6 +28,8 @@ import { matchesPick, pickCandidates } from "../interpret/pick.ts";
 import { spheresOf } from "../families/costs/pay.ts";
 
 type AttachRule = Extract<Instruction, { verb: "AttachesTo" }>;
+// `cardId`: the card in hand being played, so a Trait word of its "Attach to" line that The Last Alliance widened is read widened (families/alliance/widen.ts).
+type HostOptions = { byEffect?: boolean; anySeat?: boolean; cardId?: string };
 
 // The "Attach to ..." line of an attachment, as its constant record. A card with no record may go on any character.
 export function attachRule(ctx: ReduceContext, code: string): AttachRule | undefined {
@@ -38,7 +43,24 @@ export function attachRule(ctx: ReduceContext, code: string): AttachRule | undef
 // The cards an attachment with this code may be attached to. A card with an "Attach to" record may go on a card of any
 // seat; one without goes on a character of any seat, or only of the playing seat when `options.anySeat` is false (the asking effect says `control: "you"`). `options.byEffect`: an effect attaches a card already in play or set aside
 // (Reattach, an "attach to" pick), which a bar on playing attachment cards does not reach.
-export function attachmentHostIds(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: { byEffect?: boolean; anySeat?: boolean } = {}): string[] {
+export function attachmentHostIds(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: HostOptions = {}): string[] {
+  const strict = hostsPassing(state, seat, code, ctx, options, false);
+  // A card played or put into play may also go where a contract lets its player ignore Traits and resource icons (families/fellsummer/gifts.ts); an effect that attaches one does not.
+  return options.byEffect === true ? strict : giftedHosts(state, seat, ctx, strict, () => hostsPassing(state, seat, code, ctx, options, true));
+}
+
+/** The hosts of an attachment card that fail at most on Traits and printed resource icons (families/fellsummer/gifts.ts): `attachmentHostIds` with those two asks left out. */
+export function relaxedHostIds(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: HostOptions = {}): string[] {
+  return hostsPassing(state, seat, code, ctx, options, true);
+}
+
+// A Trait word of an "Attach to" line, read as the card in hand's mark says (The Last Alliance).
+function widenedWord(state: ScenarioState, trait: string, cardId: string | undefined): string {
+  const pair = widenedPair(state, cardId);
+  return pair ? widenTrait(trait, pair) : trait;
+}
+
+function hostsPassing(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: HostOptions, relax: boolean): string[] {
   // A card played unattached or onto a threat dial goes on no card (families/attachments/play.ts).
   if (playIntoRule(ctx, code)) return [];
   const rule = attachRule(ctx, code);
@@ -46,7 +68,7 @@ export function attachmentHostIds(state: ScenarioState, seat: number, code: stri
   const candidates: string[] = [];
   if (rule?.hosts) {
     // Any of the filters, from the playing seat's side; a filter that says `control: "you"` keeps the seat's own cards.
-    for (const filter of rule.hosts) candidates.push(...pickCandidates(state, filter, seat, [], null, ctx).filter((id) => !candidates.includes(id)));
+    for (const filter of rule.hosts) candidates.push(...pickCandidates(state, widenSpec(state, relax ? withoutTraitsAndIcons(filter) : filter, options.cardId), seat, [], null, ctx).filter((id) => !candidates.includes(id)));
   } else if (!rule) {
     // A character of any seat may take the card: "A player has the option to play attachments by attaching them to another player's character" (rr.attachment-cards). `options.anySeat` false is an effect whose own filter keeps the host with the actor (`control: "you"`).
     for (const index of options.anySeat === false ? [seat] : livingSeats(state)) candidates.push(...characters(state, index, ctx.cards));
@@ -67,15 +89,15 @@ export function attachmentHostIds(state: ScenarioState, seat: number, code: stri
   return candidates.filter((id) => {
     const host = state.cards[id];
     if (barredPlay && flagged(state, id, "noAttachmentPlays")) return false;
-    if (!host || !playerCardEffectCanChoose(printedOf(ctx.cards, host.code), state, id, printedOf(ctx.cards, code))) return false;
-    if (attachBlocked(state, ctx, id, code)) return false;
+    if (!host || !playerCardEffectCanChoose(printedOf(ctx.cards, host.code), state, id, printedOf(ctx.cards, code), options.cardId ?? seat)) return false;
+    if (attachBlocked(state, ctx, id, code, seat)) return false;
     if (!rule) return true;
     if (rule.limitPerHost && host.attachments.some((other) => state.cards[other]?.code === code)) return false;
     if (rule.hosts) return true;
-    if (named.kind === "ringBearer" && !hasTrait(state, id, "Ring-bearer", ctx)) return false;
-    if (named.trait && !hasTrait(state, id, named.trait, ctx)) return false;
+    if (!relax && named.kind === "ringBearer" && !hasTrait(state, id, "Ring-bearer", ctx)) return false;
+    if (!relax && named.trait && !hasTrait(state, id, widenedWord(state, named.trait, options.cardId), ctx)) return false;
     if (named.name && printedOf(ctx.cards, host.code).name !== named.name) return false;
-    if (named.sphere && !spheresOf(state, id, printedOf(ctx.cards, host.code).sphere, ctx).includes(named.sphere)) return false;
+    if (!relax && named.sphere && !spheresOf(state, id, printedOf(ctx.cards, host.code).sphere, ctx).includes(named.sphere)) return false;
     return true;
   });
 }
@@ -108,7 +130,7 @@ export function playCost(state: ScenarioState, cardId: string, seat: number, ctx
   let cost = base;
   const scope = { actor: seat, sourceId: cardId, returned: 0 };
   // Secrecy X: X less while the player's threat is 20 or less, and the Secrecy a card in play grants this card.
-  if (printed.keywords.secrecy != null && state.seats[seat] && seatThreat(state, seat) <= 20) cost -= printed.keywords.secrecy;
+  if (printed.keywords.secrecy != null && state.seats[seat] && seatThreat(state, seat) <= secrecyLevel(state, seat)) cost -= printed.keywords.secrecy;
   cost -= grantedSecrecy(state, cardId, seat, ctx);
   for (const effect of effectsOf(ctx, instance.code)) {
     if (effect.timing !== "constant") continue;

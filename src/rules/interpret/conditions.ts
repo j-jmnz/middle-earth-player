@@ -75,6 +75,8 @@ export function holds(state: ScenarioState, named: Condition, scope: Scope, ctx:
 }
 
 export function hasTrait(state: ScenarioState, id: string, trait: string, ctx: ReduceContext): boolean {
+  // "A or B": a Trait word The Last Alliance widened (families/alliance/widen.ts) holds for a card with either.
+  if (trait.includes(" or ")) return trait.split(" or ").some((word) => hasTrait(state, id, word, ctx));
   const instance = state.cards[id];
   if (instance != null && lostTrait(state, id, trait)) return false;
   return (
@@ -87,7 +89,9 @@ export function hasTrait(state: ScenarioState, id: string, trait: string, ctx: R
 // Condition attachment", 141043:A:2, 141055:A:2; "Counts as an attachment", 50208:A:2; rr.attachment-cards): its CountsAs records.
 function countsAsRecords(state: ScenarioState, id: string, ctx: ReduceContext): { trait?: string }[] {
   const instance = state.cards[id];
-  if (!instance || instance.zone !== "attached" || instance.host == null) return [];
+  // A player ally an Action attached to an enemy (the Oathbreakers of Fangs in the Dark, 309039:A:2) lies in the play area with a host: it counts as an attachment as well.
+  if (!instance || instance.host == null || (instance.zone !== "attached" && !(instance.zone === "play" && printedOf(ctx.cards, instance.code).type === "ally"))) return [];
+  if (flagged(state, id, "countsAsSong")) return [{ trait: "Song" }];
   return ctx.effects.flatMap((effect) =>
     effect.cardCode === instance.code && effect.timing === "constant" ? effect.instructions.flatMap((instruction) => (instruction.verb === "CountsAs" ? [instruction] : [])) : [],
   );

@@ -1,4 +1,5 @@
 // Rules: rr.constant-ability, rr.step-6-4-1, rr.travel, rr.first-player (data/rules/entries.json).
+import { artifactBound } from "../families/fellsummer/bound.ts";
 import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
 
 import { holds } from "./conditions.ts";
@@ -19,6 +20,7 @@ import { flightDefenseBarred } from "../families/attack/flight.ts";
 import { isRestricted, restrictedByText, restrictedWeight } from "../families/misc/restricted.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
 import { flagged, inPlay, livingSeats, type CardInstance, type ScenarioState } from "../core/state.ts";
+import { effectSeat, mastersIgnores, type By } from "../families/player-objectives/immunity.ts";
 import { areaHeadOf, headOf, isolatedAreas, sideOf } from "../families/breaking/areas.ts";
 import { frameScope, resolveAmount } from "./amounts.ts";
 
@@ -227,10 +229,14 @@ export function readyNamedCard(state: ScenarioState, ctx: ReduceContext, target:
   );
 }
 
-export function attachBlocked(state: ScenarioState, ctx: ReduceContext, hostId: string, attachmentCode: string): boolean {
+// `by`: the card or seat attaching, so Masters of the Forest can lift the three printed bars on a non-unique enemy or location for its players (310084:B:3 to B:5; families/player-objectives/immunity.ts).
+export function attachBlocked(state: ScenarioState, ctx: ReduceContext, hostId: string, attachmentCode: string, by?: By): boolean {
   const traits = printedOf(ctx.cards, attachmentCode).traits;
-  if (flagged(state, hostId, "cannotHaveAttachments")) return true;
-  if (flagged(state, hostId, "noPlayerAttachments") && isPlayerType(printedOf(ctx.cards, attachmentCode))) return true;
+  const lifted = mastersIgnores(state, printedOf(ctx.cards, state.cards[hostId]?.code ?? ""), effectSeat(state, by));
+  if (!lifted && flagged(state, hostId, "cannotHaveAttachments")) return true;
+  // Saruman: Artifact cards cannot be attached to him except by his own Action (309038:A:1).
+  if (flagged(state, hostId, "artifactsBound") && traits.includes("Artifact")) return true;
+  if (!lifted && flagged(state, hostId, "noPlayerAttachments") && isPlayerType(printedOf(ctx.cards, attachmentCode))) return true;
   if (flagged(state, hostId, "cannotHaveTreachery") && printedOf(ctx.cards, attachmentCode).type === "treachery") return true;
   // "Cannot have restricted attachments" bars Raiment of War too (12034:A:1), and Wild Stallion on an ally (19033:A:2).
   if (flagged(state, hostId, "cannotHaveRestricted") && restrictedByText(ctx, attachmentCode, (pick) => matchesPick(state, hostId, pick, { seat: state.cards[hostId]?.controller ?? state.firstPlayer, sourceId: null }, ctx))) return true;
@@ -238,7 +244,7 @@ export function attachBlocked(state: ScenarioState, ctx: ReduceContext, hostId: 
   // "Cannot have non-objective player card attachments" (51012:A:1): only a player card that is not an objective is barred; an encounter card, an objective and a Condition an encounter card makes may attach.
   const playerCard = isPlayerType(printed) && printed.type !== "objective";
   return restricted(state, ctx, "attach").some(
-    (rule) => rule.sourceId === hostId && (rule.exceptTrait === OBJECTIVE_PLAYER_CARD ? playerCard : rule.exceptTrait === OBJECTIVE ? printed.type !== "objective" : !(rule.exceptTrait != null && traits.includes(rule.exceptTrait))) && !(rule.exceptBoon === true && printed.campaignKind === "boon"),
+    (rule) => rule.sourceId === hostId && !(lifted && rule.exceptTrait !== OBJECTIVE_PLAYER_CARD) && (rule.exceptTrait === OBJECTIVE_PLAYER_CARD ? playerCard : rule.exceptTrait === OBJECTIVE ? printed.type !== "objective" : !(rule.exceptTrait != null && traits.includes(rule.exceptTrait))) && !(rule.exceptBoon === true && printed.campaignKind === "boon"),
   );
 }
 
@@ -272,7 +278,8 @@ export function heroLimitExempt(state: ScenarioState, ctx: ReduceContext, heroId
 
 // Attachments of the card that are restricted attachments (families/misc/restricted.ts).
 export function restrictedAttachments(state: ScenarioState, hostId: string, ctx: ReduceContext): string[] {
-  return state.cards[hostId]?.attachments.filter((id) => isRestricted(state, id, ctx)) ?? [];
+  // An Artifact on Saruman is never unattached, so the Restricted keyword neither counts nor discards it (309038:A:1, alep.faq-309038).
+  return state.cards[hostId]?.attachments.filter((id) => isRestricted(state, id, ctx) && !artifactBound(state, id, ctx)) ?? [];
 }
 
 // How many restricted attachments the card counts as having: one each, two for a card that "counts as 2 Restricted attachments".

@@ -50,6 +50,8 @@ const TYPE_BY_HOB: Readonly<Record<string, { type: string; typeName: string }>> 
   Ship_Objective: { type: "ship-objective", typeName: "Ship-objective" },
   // A Long-extended Party's The Glittering Caves (the rules sheet's "The Cave Card Type"): a card of the Exploring the Caves set, an encounter card of its own type.
   Cave: { type: "cave", typeName: "Cave" },
+  // A Long-extended Party's Player Objective (The Shire's Reckoning on): a card of the player's deck, whose Setup lets the player opt in.
+  Player_Objective: { type: "player-objective", typeName: "Player Objective" },
 };
 
 export { parseOverrides, type Overrides } from "./overrides.ts";
@@ -235,6 +237,7 @@ function ringsDbCardFacts(card: RingsDbCard): Omit<Card, "printings" | "campaign
     quantity: card.quantity,
     text: card.text ?? null,
     hasErrata: card.has_errata,
+    hasFlavor: (card.flavor ?? "").trim() !== "",
     errata: card.has_errata ? (card.text ?? null) : null,
     imagesrc: card.imagesrc ?? null,
     deckLegal: deckLegal(card.type_code, card.type_name),
@@ -388,6 +391,7 @@ export function buildCards(raw: RawData, overrides: Overrides): { cards: Card[];
           ...facts,
           backType: null,
           errata: null,
+          hasFlavor: false,
           imagesrc: null,
           deckLegal: realType(source) ? false : deckLegal(type?.type ?? "", type?.typeName ?? "", facts.campaignKind),
           printings: [...printings, ...known],

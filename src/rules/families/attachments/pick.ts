@@ -10,6 +10,8 @@ import { inPlay } from "../../core/state.ts";
 import { attachBlocked } from "../../interpret/restrictions.ts";
 import { guardedRule } from "./play.ts";
 
+export { isGuarded } from "./hold.ts";
+
 export function attachmentsPickMatches(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext, sourceId: string | null): boolean {
   const instance = state.cards[id];
   if (!instance) return false;
@@ -17,6 +19,6 @@ export function attachmentsPickMatches(state: ScenarioState, id: string, spec: P
   if (spec.guarded != null && (guardedRule(ctx, instance.code) != null) !== spec.guarded) return false;
   if (spec.progress != null && instance.progress > 0 !== spec.progress) return false;
   // A card the source may attach to: one that cannot have attachments is not offered (Hired Muscle on a Suspect, 50726:A:2).
-  if (spec.takesSource === true && sourceId != null && attachBlocked(state, ctx, id, state.cards[sourceId]?.code ?? "")) return false;
+  if (spec.takesSource === true && sourceId != null && attachBlocked(state, ctx, id, state.cards[sourceId]?.code ?? "", sourceId)) return false;
   return true;
 }

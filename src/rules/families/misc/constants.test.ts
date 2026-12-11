@@ -235,6 +235,11 @@ describe("play restrictions and costs", () => {
     // A threat above 20 gives none.
     const high = withThreat(state, 0, 30);
     expect(playCost(high, first.id, 0, ctx)).toBe(2);
+    // Keep It Secret's raised secrecy level (307021:B:1) keeps the Secrecy at threat 21.
+    const raised = withThreat(state, 0, 21);
+    const kept = { ...raised, modifiers: [...raised.modifiers, { instanceId: "seat:0", sourceId: "seat:0", stat: "secrecyRaise" as const, amount: 1, until: "endOfGame" as const }] };
+    expect(playCost(raised, first.id, 0, ctx)).toBe(2);
+    expect(playCost(kept, first.id, 0, ctx)).toBe(1);
   });
 
   it("A Good Harvest lets any resource pay for cards of the named sphere until the end of the phase (06010:A:1)", () => {

@@ -180,6 +180,7 @@ function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: R
     upgraded: upgradedOf(card),
     text: card.text,
     has_errata: bit(card.hasErrata),
+    has_flavor: bit(card.hasFlavor),
     errata: card.errata,
     imagesrc: pictureOf(card, scans.fronts),
     back_imagesrc: backPictureOf(card, scans.backs),

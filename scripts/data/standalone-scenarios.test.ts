@@ -110,7 +110,7 @@ describe("The Battle of Lake-town", () => {
 
   it("has every printed side in the ledger, its lines the scan's wording", () => {
     const ledger = loadLedger();
-    const sides = [...byCode.values()].filter((card) => card.code.startsWith("502")).flatMap((card) => (card.type === "quest" ? ["A", "B"] : ["A"]).map((side) => keyOf(card.code, side as "A" | "B")));
+    const sides = [...byCode.values()].filter((card) => card.code.length === 5 && card.code.startsWith("502")).flatMap((card) => (card.type === "quest" ? ["A", "B"] : ["A"]).map((side) => keyOf(card.code, side as "A" | "B")));
     expect(sides).toHaveLength(27);
     for (const key of sides) expect(ledger.byKey.has(key), key).toBe(true);
     expect(ledger.byKey.get(keyOf("50201", "A"))?.lines[0]).toMatch(/^Setup: Shuffle all copies of Smaug into a separate Smaug deck\./);
@@ -143,7 +143,7 @@ describe("The Stone of Erech", () => {
 
   it("has every printed side read from its scan, Tarlang's Neck as printed (Hall of Beorn has \"Next\")", () => {
     const ledger = loadLedger();
-    const sides = [...byCode.values()].filter((card) => card.code.startsWith("503")).flatMap((card) => (card.type === "quest" ? ["A", "B"] : ["A"]).map((side) => keyOf(card.code, side as "A" | "B")));
+    const sides = [...byCode.values()].filter((card) => card.code.length === 5 && card.code.startsWith("503")).flatMap((card) => (card.type === "quest" ? ["A", "B"] : ["A"]).map((side) => keyOf(card.code, side as "A" | "B")));
     expect(sides).toHaveLength(30);
     for (const key of sides) expect(ledger.byKey.get(key)?.readBy, key).toBe("Claude Code, read from the scan image");
     expect(ledger.byKey.get(keyOf("50301", "A"))?.lines[0]).toMatch(/^Setup: Make Tarlang's Neck the active location\./);

@@ -78,15 +78,15 @@ describe("Collection words", () => {
 
 describe("The fan-made side", () => {
   const packs = [
-    { code: "CoE", name: "ALeP - Children of Eorl", publisher: "alep" },
-    { code: "Empty", name: "ALeP - Empty", publisher: "alep" },
+    { code: "CoE", name: "ALeP - Children of Eorl", publisher: "alep", box: "Oaths of the Rohirrim" },
+    { code: "Empty", name: "ALeP - Empty", publisher: "alep", box: null },
   ];
   const cards = [
     { packCode: "CoE", packCodes: ["CoE"], originVersion: "2026-12-06" },
     { packCode: "CoE", packCodes: [], originVersion: "2026-12-06" },
   ];
 
-  const words = { publisherName: () => "A Long-extended Party", setName: (name: string) => name.replace("ALeP - ", ""), boxOf: () => "Oaths of the Rohirrim" as string | null, notOfficial: "Made by fans." };
+  const words = { publisherName: () => "A Long-extended Party", setName: (name: string) => name.replace("ALeP - ", ""), notOfficial: "Made by fans." };
 
   it("lists a publisher's name and its not-official line, then each of its sets that holds a card, with its box and the release version", () => {
     const rows = fanMadeRows(packs, cards, words);
@@ -96,9 +96,9 @@ describe("The fan-made side", () => {
     expect(rows[2]).toMatchObject({ entry: { id: "fan-made-CoE", label: "Children of Eorl", detail: "Player cards of Oaths of the Rohirrim · Version 2026-12-06", cards: 2 } });
   });
 
-  it("names no box for a publisher with none or several", () => {
-    const rows = fanMadeRows(packs, cards, { ...words, boxOf: () => null });
-    expect(rows[2]).toMatchObject({ entry: { detail: "Version 2026-12-06" } });
+  it("says only that a set holds player cards when it belongs to no box", () => {
+    const rows = fanMadeRows(packs.map((pack) => ({ ...pack, box: null })), cards, words);
+    expect(rows[2]).toMatchObject({ entry: { detail: "Player cards · Version 2026-12-06" } });
   });
 
   it("lists nothing when no set holds a card", () => {

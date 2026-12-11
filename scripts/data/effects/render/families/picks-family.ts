@@ -30,14 +30,17 @@ function costBound(value: unknown): string | null {
 // The words of a `hasAttachment` object the older chain does not word: any mix of trait, player card, treasure, names and none.
 export function attachmentWords(value: unknown): string | null {
   if (!isObj(value)) return null;
-  const what = `${typeof value.trait === "string" ? `${value.trait} ` : ""}${value.playerCard === true ? "player-card " : ""}${value.treasure === true ? "treasure " : ""}attachment${Array.isArray(value.names) ? ` named ${value.names.map((one) => `"${str(one)}"`).join(" or ")}` : ""}`;
-  return `${value.none === true ? "with no" : "with an"} ${what}`;
+  const what = `${value.guarded === true ? "guarded " : ""}${typeof value.trait === "string" ? `${value.trait} ` : ""}${value.playerCard === true ? "player-card " : ""}${value.treasure === true ? "treasure " : ""}attachment${Array.isArray(value.names) ? ` named ${value.names.map((one) => `"${str(one)}"`).join(" or ")}` : ""}`;
+  return `${value.none === true ? "with no" : /^[aeiou]/i.test(what) ? "with an" : "with a"} ${what}`;
 }
 
 /** What a printed-cost extreme is compared among: the attachments on the same card for an attachment pick (an X cost counts 0, a tie is the chooser's), the allies its controller controls otherwise. */
 const COST_PEERS = (pick: Obj): string => (pick.type === "attachment" ? "the attachments on the same card (a cost of X counts 0, and a tie is the chooser's choice)" : "the allies its controller controls");
 
 export function familyPickNotes(pick: Obj, note: Note): void {
+  note(["fearAttached"], pick.fearAttached === true ? "that has a Fear attachment (an Oathbreaker ally attached to it as one)" : null);
+  note(["riddleRole"], pick.riddleRole === "thief" ? "that The Riddle-game chose as the Thief" : pick.riddleRole === "present" ? "that The Riddle-game attached as the Birthday-present" : null);
+  note(["costOfOther"], pick.costOfOther === true ? "whose printed cost (none counts 0) is the Threat (none counts 0) of the card the answered event dealt" : null);
   note(["lootPile"], typeof pick.lootPile === "string" ? lootPileText(pick.lootPile) : null);
   const steeds = steedsPickNotes(pick);
   note(["hasSteeds"], steeds.hasSteeds);

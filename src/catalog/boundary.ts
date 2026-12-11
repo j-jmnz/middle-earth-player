@@ -152,6 +152,8 @@ export const ringsDbCardSchema = z
     quest: optionalInt,
     victory: optionalInt,
     has_errata: z.boolean(),
+    // The flavor text RingsDB prints under the card text; only whether it is there is kept (`hasFlavor`).
+    flavor: optionalString,
     imagesrc: optionalString,
     // A reprint is listed under its first pack; `packs` holds each product's position (its collector number), quantity
     // and OCTGN id. DragnCards' databaseId is that OCTGN id.

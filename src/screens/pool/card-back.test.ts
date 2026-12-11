@@ -1,7 +1,7 @@
 // A card's side B off the table (card-back.ts; issue #414).
 import { describe, expect, it } from "vitest";
 
-import { hasSideB, sideBRow, sideBText } from "./card-back";
+import { hasSideB, sideARow, sideBRow, sideBText } from "./card-back";
 
 const row = (code: string, over: Partial<{ typeCode: string; text: string | null; backImagesrc: string | null }> = {}) => ({ code, typeCode: "quest", text: null, backImagesrc: null, ...over });
 
@@ -22,6 +22,16 @@ describe("sideBText", () => {
     expect(sideBText(row("01129", { typeCode: "campaign" }))).toMatch(/^Resolution: Each player earns 1 copy of the Mendor's Support boon card/);
     expect(sideBText(row("01119", { text: "Setup: Search the encounter deck for 1 copy of the Forest Spider" }))).toBeNull();
     expect(sideBText(row("x", { typeCode: "contract", text: "<b>Side A</b>\r\nFront.\r\n<b>Side B</b>\r\nBack." }))).toBe("Back.");
+  });
+});
+
+describe("sideARow", () => {
+  it("keeps side A's lines only for a two-sided contract or objective, and leaves any other row as it is (307021)", () => {
+    const text = "<b>Side A</b>\r\nFront.\r\n<b>Side B</b>\r\nBack.";
+    expect(sideARow(row("x", { typeCode: "player-objective", text })).text).toBe("Front.");
+    expect(sideARow(row("x", { typeCode: "contract", text })).text).toBe("Front.");
+    const hero = row("01001", { typeCode: "hero", text });
+    expect(sideARow(hero)).toBe(hero);
   });
 });
 

@@ -7,6 +7,7 @@ import { gameReads } from "../core/game-reads.ts";
 
 import { characters } from "../combat/combat.ts";
 import { hasTrait } from "./conditions.ts";
+import { widenCondition, widenedTrait } from "../families/alliance/widen.ts";
 import { areaHeadOf, firstOfArea, sideOf } from "../families/breaking/areas.ts";
 import { constantInstructions } from "./constant-records.ts";
 import { attachedCount } from "../families/sidequests/contract.ts";
@@ -125,7 +126,7 @@ function wanted(state: ScenarioState, ctx: ReduceContext): Modifier[] {
     const read = instruction.per === "hobbitHero" ? base * hobbitHeroes(state, source, ctx) : base;
     const amount = instruction.subtract ? -read : read;
     if (amount === 0) continue;
-    const named = instruction.holders ? matching(state, source, instruction.holders, ctx) : holders(state, source, instruction.target, ctx, instruction.trait);
+    const named = instruction.holders ? matching(state, source, instruction.holders, ctx) : holders(state, source, instruction.target, ctx, widenedTrait(state, source.id, instruction.trait));
     for (const holder of named) {
       // "+1 Willpower for each restricted attachment on it": the amount times the matching cards attached to the holder.
       const factor = instruction.eachAttached ? attachedCount(state, holder, instruction.eachAttached, source.id, ctx) : instruction.eachResource ? (state.cards[holder]?.resources ?? 0) : 1;
@@ -138,7 +139,7 @@ function wanted(state: ScenarioState, ctx: ReduceContext): Modifier[] {
         until: source.zone === "victory" ? "whileSourceInVictory" : keywordWhileActive(instruction) ? "whileSourceActive" : "whileSourceInPlay",
         origin: effect.id,
         ...(instruction.per === "committed" || instruction.per === "ally" ? { per: instruction.per } : {}),
-        ...(isStatCondition(instruction.when) ? { when: instruction.when } : {}),
+        ...(isStatCondition(instruction.when) ? { when: widenCondition(state, instruction.when, source.id) } : {}),
       });
     }
   }

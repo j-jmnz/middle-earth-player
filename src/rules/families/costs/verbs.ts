@@ -4,6 +4,7 @@
 // Silvan ally you play this phase by 1"), ChooseX ("discard X cards from your hand"), DiscardResources, SpendResources ("the
 // players as a group may spend 2 Leadership resources"), HeroesGainResources ("each hero that player controls that did not
 // spend any resources this round gains 1 resource") and Reattach ("attach Dúnedain Mark to another hero").
+import { artifactBound } from "../fellsummer/bound.ts";
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
@@ -55,6 +56,7 @@ export function reduceNextCost(state: ScenarioState, instruction: Extract<Instru
     ...(instruction.doomed != null ? { doomed: instruction.doomed } : {}),
     ...(instruction.noMatch ? { noMatch: true as const } : {}),
     ...(instruction.cannotQuest ? { cannotQuest: true as const } : {}),
+    ...(instruction.fromHand ? { fromHand: true as const } : {}),
   };
   return addDiscount(state, discount);
 }
@@ -100,10 +102,13 @@ export function discardResources(state: ScenarioState, instruction: Extract<Inst
 }
 
 // The heroes whose resources can pay `sphere` for the actor, or for any player with `group`, and what they hold in all.
-export function spendablePools(state: ScenarioState, actor: number, spec: { sphere?: Sphere | undefined; group?: boolean | undefined }, ctx: ReduceContext): { pools: string[]; total: number } {
+export function spendablePools(state: ScenarioState, actor: number, spec: { sphere?: Sphere | undefined; group?: boolean | undefined; anyPool?: boolean | undefined }, ctx: ReduceContext): { pools: string[]; total: number } {
   // `group`: the players who share the actor's staging area, all of them while the area is shared (mec108.create-staging-area, hob.staging-area-creating: only players that share a staging area can interact).
   const seats = spec.group ? sharing(state, actor) : [actor];
   const pools = seats.flatMap((seat) => state.seats[seat]?.heroes ?? []).filter((id) => (state.cards[id]?.resources ?? 0) > 0 && heroPays(state, id, spec.sphere ?? null, ctx) && !resourcesLocked(state, id));
+  // `anyPool`: the pool of a player card in play that collects resources (the ally Radagast, Treebeard) pays too, with no sphere match (alep.faq-307004).
+  const collectors = spec.anyPool ? seats.flatMap((seat) => state.seats[seat]?.play ?? []).filter((id) => (state.cards[id]?.resources ?? 0) > 0 && !resourcesLocked(state, id)) : [];
+  if (collectors.length > 0) return { pools: [...pools, ...collectors], total: [...pools, ...collectors].reduce((sum, id) => sum + (state.cards[id]?.resources ?? 0), 0) };
   return { pools, total: pools.reduce((sum, id) => sum + (state.cards[id]?.resources ?? 0), 0) };
 }
 
@@ -168,13 +173,15 @@ export function heroesGain(state: ScenarioState, instruction: Extract<Instructio
   return next;
 }
 
+const isEncounterCardType = (type: string): boolean => type === "enemy" || type === "location" || type === "objective";
+
 // Reattach: the source attachment (the last picked one with `card: picked`) leaves its host for another card it may be attached to, which the actor chooses.
 export function reattach(state: ScenarioState, instruction: Extract<Instruction, { verb: "Reattach" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const movedId = instruction.card === "picked" ? lastPicked(state) : focus.sourceId;
   const source = movedId ? state.cards[movedId] : undefined;
-  if (!source?.host) return state;
+  if (!source?.host || artifactBound(state, source.id, ctx)) return state;
   // "Attach to another hero" / "move it to an eligible character" name no player, so a character of any seat may take it.
-  const options = attachmentHostIds(state, focus.seat, source.code, ctx, { byEffect: true, anySeat: true }).filter((id) => id !== source.host);
+  const options = attachmentHostIds(state, focus.seat, source.code, ctx, { byEffect: true, anySeat: true }).filter((id) => id !== source.host && (instruction.to !== "encounterCard" || isEncounterCardType(printedOf(ctx.cards, state.cards[id]?.code ?? "").type)));
   const target = focus.chosen && options.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
   if (!target) return options.length > 1 ? askTarget(state, { instruction, seat: focus.seat, chosen: null }, options) : state;
   const old = state.cards[source.host];

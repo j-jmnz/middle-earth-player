@@ -142,4 +142,8 @@ export const POOL_GENERATED_EFFECTS: readonly Effect[] = [
   {"id":"305149:constant:1","cardCode":"305149","lines":["305149:A:1"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"cannotHaveAttachments","amount":1,"until":"whileSourceInPlay"}]},
   {"id":"306187:constant:1","cardCode":"306187","lines":["306187:A:2"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"}}]},
   {"id":"306191:action:1","cardCode":"306191","lines":["306191:A:4"],"timing":"action","cost":{"kind":"exhaustSelf"},"instructions":[{"verb":"Ready","target":"host"}]},
+  {"id":"307019:constant:1","cardCode":"307019","lines":["307019:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"},"limitPerHost":true}]},
+  {"id":"310083:constant:1","cardCode":"310083","lines":["310083:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero","trait":"Wose"}}]},
+  {"id":"505002:constant:1","cardCode":"505002","lines":["505002:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero","trait":"Hobbit"}}]},
+  {"id":"505004:constant:1","cardCode":"505004","lines":["505004:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero","sphere":"tactics"},"limitPerHost":true}]},
 ];

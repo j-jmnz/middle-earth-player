@@ -9,6 +9,7 @@ import { queueEvent } from "../../windows/queue.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { inPlay } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
+import { playBlocked } from "./contract.ts";
 
 // Why a card with an `InPlayLimit` cannot be played: that many copies of its title are in play already ("Limit 2 copies of ~ in
 // play"), or null.
@@ -34,4 +35,12 @@ export function placeSideQuest(state: ScenarioState, cardId: string, seat: numbe
 // A side quest played from the hand is announced as played and entered, like any card played from the hand.
 export function enterStaging(state: ScenarioState, cardId: string, seat: number, _steps: EngineStep[]): ScenarioState {
   return queueEvent(queueEvent(placeSideQuest(state, cardId, seat), { trigger: "played", seat, cardId }), { trigger: "enteredPlay", seat, cardId });
+}
+
+// A player side quest put into play by an effect (Fulfil Your Oath's Setup): it enters play in the staging area as a played one does, and is not announced as played (rr.play-and-put-into-play).
+// Nothing happens to a card that is in play already or that a play bar stops (its own restriction, a Limit of copies).
+export function putSideQuestIntoPlay(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): ScenarioState {
+  const card = state.cards[cardId];
+  if (!card || inPlay(card.zone) || printedOf(ctx.cards, card.code).type !== "player-side-quest" || playBlocked(state, cardId, seat, ctx, true) || inPlayLimitReason(state, cardId, ctx) != null) return state;
+  return queueEvent(placeSideQuest(state, cardId, seat), { trigger: "enteredPlay", seat, cardId });
 }

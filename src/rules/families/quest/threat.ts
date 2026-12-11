@@ -4,6 +4,7 @@
 // a failed quest raises (waived by Doom Hangs Still and Ever Onward, and held back while a Response to the failed quest could
 // still waive it), threat raised by encounter and quest cards (Elfhelm), the starting threat level (Aragorn) and a card that
 // keeps its player in the game at the threat elimination level (Favor of the Valar).
+import { questThreatCut } from "../fellsummer/quest-threat.ts";
 import type { Cause } from "../../core/cause.ts";
 import { currentCause, ruleCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { holds } from "../../interpret/conditions.ts";
@@ -83,7 +84,9 @@ export function questFailureRaise(ctx: ReduceContext, steps: EngineStep[]): (sta
 // The quest failure raise itself. The seat hears that its threat was raised by questing unsuccessfully (02100:A:1).
 export function raiseQuestThreat(state: ScenarioState, seat: number, amount: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (questThreatWaived(state, seat)) return state;
-  const raised = raiseThreat(state, seat, amount, steps, QUEST_FAILURE);
+  const cut = questThreatCut(state, seat, ctx);
+  if (cut > 0 && amount <= cut) return state;
+  const raised = raiseThreat(state, seat, amount - cut, steps, QUEST_FAILURE);
   return queueHeard(raised, ctx, { trigger: "threatRaisedByEncounter", seat });
 }
 

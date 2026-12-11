@@ -6,7 +6,7 @@ import { keyOf, type Ledger, type LedgerEntry } from "./ledger.ts";
 // outside the box have no scan-read ledger entry: their lines are their source text (RingsDB, Hall of Beorn), written to
 // the ledger's conventions (one ability per line, icons as words, no markup). A card the box ledger holds keeps its entry.
 
-export const PLAYER_TYPES: ReadonlySet<string> = new Set(["hero", "ally", "attachment", "event", "player-side-quest", "contract"]);
+export const PLAYER_TYPES: ReadonlySet<string> = new Set(["hero", "ally", "attachment", "event", "player-side-quest", "contract", "player-objective"]);
 
 // The treasure cards of The Hobbit saga boxes are added to a deck at the start of a scenario (hob.treasure-ohauh, hob.treasure-otd): player cards no deck list holds, so
 // `deckLegal` is false for them. Stinker (Sméagol's treasure, 21071) is an encounter card and not one of them.

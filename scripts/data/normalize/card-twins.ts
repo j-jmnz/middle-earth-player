@@ -14,6 +14,7 @@ const PLAYER_TYPE_BY_HOB: Readonly<Record<string, string>> = {
   Event: "event",
   Contract: "contract",
   Player_Side_Quest: "player-side-quest",
+  Player_Objective: "player-objective",
 };
 
 // Hall of Beorn's RingsDbCardId is not unique: the Nightmare decks, The Dark of Mirkwood and the hero and campaign

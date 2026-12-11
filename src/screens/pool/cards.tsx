@@ -17,7 +17,7 @@ import { withAlphaHex } from "../../ui/tokens";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { usePalette } from "../kit/palette-hook";
 import { useUiScale } from "../../ui/ui-scale";
-import { poolDetail, type PoolCard } from "./filter";
+import { poolDetail, sideRefusedNote, type PoolCard } from "./filter";
 import { NOT_OWNED } from "../collection/view";
 import { CARD_RATIO } from "./grid";
 import { sortLabel, type PoolSortKey } from "./stats";
@@ -41,9 +41,9 @@ const UNOWNED_OPACITY = 0.5;
 
 // A row's line: "Ally · Spirit · 2", the sorted stat ("Attack 3") unless it is the cost or threat the line already ends in, then what
 // the app does not apply and "Not owned" when they hold.
-function rowDetail(detail: string, loss: string | null, unowned: boolean, stat: string | null, statKey: PoolSortKey, fanMade: boolean): string {
+function rowDetail(detail: string, refused: string | null, loss: string | null, unowned: boolean, stat: string | null, statKey: PoolSortKey, fanMade: boolean): string {
   const sorted = stat != null && statKey !== "cost" && statKey !== "threat" ? `${sortLabel(statKey)} ${stat}` : null;
-  return [detail, sorted, loss, fanMade ? FAN_MADE : null, unowned ? unownedWord(fanMade) : null].filter((part) => part != null).join(" · ");
+  return [detail, sorted, refused, loss, fanMade ? FAN_MADE : null, unowned ? unownedWord(fanMade) : null].filter((part) => part != null).join(" · ");
 }
 
 // What a card outside the collection says: "Set off" for a card of a fan-made set that is off, "Not owned" for an official card the player did not switch on.
@@ -108,7 +108,7 @@ export const PoolCardRow = memo(function PoolCardRow({
     <ListRow
       testID={`card-${item.code}`}
       label={item.name}
-      detail={rowDetail(poolDetail(item), loss, unowned, stat, statKey, item.origin != null)}
+      detail={rowDetail(poolDetail(item), sideRefusedNote(side, item.typeCode), loss, unowned, stat, statKey, item.origin != null)}
       detailIcons={<RowIcons sphere={item.sphereCode} />}
       leading={
         <View style={unowned ? { opacity: UNOWNED_OPACITY } : undefined}>

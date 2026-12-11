@@ -19,6 +19,12 @@ export function sideBText(card: CardSidesRow): string | null {
   return contractSides(card.typeCode, card.text)?.B ?? sideText(card.code, "B");
 }
 
+/** A card row as its side A: a contract or player objective printed with both sides in one text keeps side A's lines only (contractSides); any other row is its own side A. */
+export function sideARow<R extends CardSidesRow>(row: R): R {
+  const sides = contractSides(row.typeCode, row.text);
+  return sides ? { ...row, text: sides.A } : row;
+}
+
 /** The stats a card row carries: side A's, except a quest stage's quest points, which only its side B prints. */
 type StatsRow = {
   typeCode: string;

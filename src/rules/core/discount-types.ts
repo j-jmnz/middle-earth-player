@@ -22,4 +22,6 @@ export type Discount = {
   round?: number;
   // A discount a card effect adds on top of the others (a Secrecy gain, a search's cost cut): every one that fits the card applies and is spent with it, where the others apply the first one only.
   stacks?: true;
+  // Only a card played from the hand spends it ("the next Spell card played from your hand", 308003:A:1).
+  fromHand?: true;
 };

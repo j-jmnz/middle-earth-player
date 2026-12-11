@@ -20,10 +20,13 @@ export function triggerHears(trigger: Trigger | undefined, heard: Trigger): bool
   return trigger === heard || (trigger === "enteredOrLeftPlay" && (heard === "enteredPlay" || heard === "leftPlay")) || (trigger === "enteredPlayArea" && (heard === "enteredPlay" || heard === "changedControl")) || (trigger === "locationExplored" && heard === "activeExplored") || (trigger === "exploredInStaging" && heard === "locationExplored") || (trigger === "wizardry" && heard === "leftPlay") || (trigger === "resourcesGained" && (heard === "resourcesAdded" || heard === "resourcesMoved"));
 }
 
-// The threat a seat is treated as having: its dial, or less while a `threatCeiling` it holds is lower ("Until the end of the
-// phase, if your threat is higher than 20, treat your threat as if it is 20", 12011:A:2). The dial itself does not move.
+// The threat a seat is treated as having: its dial, or the number a `threatConsidered` it holds names ("your threat is considered to be 20 until the end of the round", 310075:A:1; the latest one wins),
+// or less while a `threatCeiling` it holds is lower ("Until the end of the phase, if your threat is higher than 20, treat your threat as if it is 20", 12011:A:2). The dial itself does not move.
 export function seatThreat(state: ScenarioState, seat: number): number {
-  const threat = state.seats[seat]?.threat ?? 0;
+  let threat = state.seats[seat]?.threat ?? 0;
+  for (const modifier of state.modifiers) {
+    if (modifier.stat === "threatConsidered" && modifier.instanceId === `seat:${seat}` && modifierActive(state, modifier)) threat = modifier.amount;
+  }
   let ceiling = threat;
   for (const modifier of state.modifiers) {
     if (modifier.stat === "threatCeiling" && modifier.instanceId === `seat:${seat}` && modifierActive(state, modifier)) ceiling = Math.min(ceiling, modifier.amount);

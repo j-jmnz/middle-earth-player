@@ -11,6 +11,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import { isElite } from "../sea/routes.ts";
+import { traitWords } from "../alliance/widen.ts";
 
 const CHANGE_OF_PLANS = "12040";
 
@@ -79,7 +80,7 @@ export function locationThreatHolds(state: ScenarioState, condition: Extract<Con
   return Object.values(state.cards).some((card) => {
     if (card.zone !== "staging" && card.zone !== "activeLocation" && card.zone !== "secondActiveLocation") return false;
     const printed = printedOf(ctx.cards, card.code);
-    return printed.type === "location" && printed.traits.includes(condition.trait) && modifiedStat(state, card, "threat", ctx.cards) >= condition.min;
+    return printed.type === "location" && traitWords(condition.trait).some((word) => printed.traits.includes(word)) && modifiedStat(state, card, "threat", ctx.cards) >= condition.min;
   });
 }
 

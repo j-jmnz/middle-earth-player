@@ -46,6 +46,7 @@ export function readsTable(condition: Condition): boolean {
     case "threat":
     case "phase":
     case "round":
+    case "roundAtLeast":
     case "resources":
     // Reads only the living seats and the actor.
     case "otherPlayer":

@@ -6,8 +6,10 @@ import { combinedPin, fetchText, writeRaw, type SourceFile, type SourceRecord } 
 const PACKS_URL = "https://ringsdb.com/api/public/packs/";
 // RingsDB lists A Long-extended Party's packs as "ALeP - <Set>", fan-made and not official printings. Only the packs named here are synced (each as its set is
 // built, docs/brief.md, Fan-made content); the rest stay out, as do ALePMotKA's Messenger of the King stand-ins. Codes, not names: a pack's name can change.
+// The second run holds the player cards of the packs whose scenarios are not built (TNaA, TSoEr, TSR, THo, SNiB, FitD, TMoG, TBP); a pack whose cards are all treasures or
+// belong to a scenario not built yet (TSotS, TMoG2) stays out until that scenario is built (docs/scenarios/alep-player-cards.md).
 const ALEP_PREFIX = "ALeP -";
-export const ALEP_PACKS: readonly string[] = ["CoE", "TAP", "FotE", "TGoR", "TGC", "MotR", "BitI"];
+export const ALEP_PACKS: readonly string[] = ["CoE", "TAP", "FotE", "TGoR", "TGC", "MotR", "BitI", "TNaA", "TSoEr", "TSR", "THo", "SNiB", "FitD", "TMoG", "TBP"];
 
 /** The packs to snapshot: every official pack, and the ALeP packs `wanted` names (none of the others). */
 export function syncedPacks<Pack extends { code: string; name: string }>(all: readonly Pack[], wanted: readonly string[] = ALEP_PACKS): Pack[] {

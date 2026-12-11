@@ -8,6 +8,7 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 import { currentCause, ruleCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { raiseThreat } from "../../core/keywords.ts";
+import { shieldedSeat } from "../player-objectives/immunity.ts";
 import { printedOf, scenarioOwned, type PrintedCard } from "../../core/printed.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { queueEvent } from "../../windows/queue.ts";
@@ -82,10 +83,11 @@ export function takeFirstPlayer(state: ScenarioState, seat: number): ScenarioSta
 }
 
 // Doomed: each player raises their threat from the doomed keyword (rr.doomed-x).
-export function doomed(state: ScenarioState, amount: number, steps: EngineStep[]): ScenarioState {
+// A seat that Tower of Orthanc shielded from the source card's Doomed raises nothing (309050:B:1).
+export function doomed(state: ScenarioState, amount: number, steps: EngineStep[], sourceId?: string | null): ScenarioState {
   let next = state;
   // The players sharing the acting seat's staging area while the areas are isolated (a player card's Doomed; an encounter card's still hits every player, frames.ts).
   const seats = isolatedAreas(state) && state.viewSeat != null ? sharing(state, state.viewSeat) : livingSeats(state);
-  for (const seat of seats) next = raiseThreat(next, seat, amount, steps, ruleCause("rr.doomed-x"));
+  for (const seat of seats.filter((one) => !shieldedSeat(state, one, sourceId))) next = raiseThreat(next, seat, amount, steps, ruleCause("rr.doomed-x"));
   return next;
 }

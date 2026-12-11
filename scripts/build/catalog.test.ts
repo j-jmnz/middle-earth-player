@@ -82,6 +82,7 @@ function card(overrides: Partial<Card> = {}): Card {
     text: null,
     shadowText: null,
     hasErrata: false,
+    hasFlavor: false,
     errata: null,
     imagesrc: "/primary.png",
     deckLegal: true,

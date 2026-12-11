@@ -10,7 +10,7 @@ import { ROOT, tracked } from "./tracked.ts";
 const MOST_LINES = 500;
 
 // Generated files are exempt: pnpm data build and pnpm effects open write them.
-const GENERATED = ["src/effects/generated/", "src/effects/open-lines.ts", "src/ui/icons/", "src/catalog/version.ts"];
+const GENERATED = ["src/effects/generated/", "src/effects/open-lines.ts", "src/ui/icons/", "src/catalog/version.ts", "accounts/share-ids.generated.ts", "discord/share-names.generated.ts"];
 
 const OVER_LIMIT: Readonly<Record<string, number>> = {
   "src/effects/authored/families/sidequests.ts": 849,

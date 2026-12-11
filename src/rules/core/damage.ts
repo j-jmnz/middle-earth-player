@@ -12,7 +12,7 @@ import { cancelAllDamage, damageShield } from "../families/wilderland/shield.ts"
 import { reduceLife, takesLifeInstead } from "../families/burden/life.ts";
 import { placedLimit } from "../families/uncharted/limit.ts";
 import { wallRoom } from "../families/pelennor/wall.ts";
-import { indestructible, placedAmount, playerCardEffectCanChoose, sourcePrinted } from "./keyword-flags.ts";
+import { indestructible, placedAmount, playerCardEffectCanChoose, sourcePrinted, toughnessOf } from "./keyword-flags.ts";
 import { destroyAndAnnounce } from "./destroy.ts";
 import { modifiedStat } from "./modified-stat.ts";
 import { snowbankDamage } from "../families/eorl/gap/snowbank.ts";
@@ -37,7 +37,7 @@ function placeDamageHere(state: ScenarioState, assigned: string, amount: number,
   // Damage goes only on a card in play (rr.in-play-and-out-of-play): a defender that already left play takes none.
   if (!instance || !inPlay(instance.zone)) return state;
   const printed = printedOf(cards, instance.code);
-  if (source === "player" && !playerCardEffectCanChoose(printed, state, id, sourcePrinted(state, cards, sourceId))) return state;
+  if (source === "player" && !playerCardEffectCanChoose(printed, state, id, sourcePrinted(state, cards, sourceId), sourceId)) return state;
   // "While The Watcher is in the staging area, it cannot be damaged by player card effects" (901502:A:1): the damage of a player card's effect is not placed; an attack's combat damage and an encounter card's are.
   if (source === "player" && flagged(state, id, "noPlayerEffectDamage")) return state;
   // "When attached hero would take any amount of damage, reduce the Ring-bearer's life by an equal amount instead" (141057:A:2).
@@ -74,20 +74,23 @@ function placeDamageHere(state: ScenarioState, assigned: string, amount: number,
   const damage = instance.damage + dealt;
   steps.push({ kind: "damage", targetId: id, amount: dealt, cause });
   let next = updateCard(cap > 0 ? { ...shield.state, roundDamage: { ...state.roundDamage, [id]: taken + dealt } } : shield.state, id, { damage });
+  // An enemy that carries a Response which increases the damage it takes (Poisoned Darts, 310081:A:3) is offered it even when Toughness took the damage down to nothing: the increase comes first (`damageIncreaseOffer`).
+  const offersIncrease = printed.type === "enemy" && flagged(state, id, "damageIncreaseOffer");
   const hurt = dealt > 0 && inPlay(instance.zone);
+  const toughnessTookAll = offersIncrease && dealt === 0 && amount > 0 && amount === toughnessOf(state, id, printed) && inPlay(instance.zone);
   // An indestructible enemy keeps its damage but is never destroyed; it hears that it took damage (the Watcher in the Water, 142024:A:3).
   // A record that hears damage dealt to enemies in general (Narrow Pass, 22070:A:1) offers it before the enemy keeps it (`enemyDamageHeard`).
   if (indestructible(state, id, printed)) {
     if (!hurt) return next;
-    const heard = state.enemyDamageHeard?.includes(instance.code) === true;
-    const offered = heard ? queueEvent(next, { trigger: "damageDealt", seat: instance.controller, cardId: id, subject: id, amount: dealt }) : next;
-    return queueEvent(offered, { trigger: "damaged", seat: instance.controller, cardId: id, subject: id, amount: dealt });
+    const heard = state.enemyDamageHeard?.includes(instance.code) === true || offersIncrease;
+    const asked = heard ? queueEvent(next, { trigger: "damageDealt", seat: instance.controller, cardId: id, subject: id, amount: dealt }) : next;
+    return queueEvent(asked, { trigger: "damaged", seat: instance.controller, cardId: id, subject: id, amount: dealt });
   }
   const lethal = printed.health != null && damage >= modifiedStat(next, instance, "hitPoints", cards);
   // Damage dealt to a character is first offered to the Responses that cancel it ("cancel X damage just dealt", rr.cancel).
   // A character it would destroy is destroyed by the sweep once they have had their chance (destroyOverwhelmed, damageHeld).
   // An enemy whose own Forced effect answers the damage dealt to it (Patrol Leader, 03014:A:1) is offered it the same way (families/encounter/patrol.ts markEnemyDamage).
-  if (hurt && (isCharacterType(printed) || (printed.type === "enemy" && state.enemyDamageHeard?.includes(instance.code) === true))) {
+  if ((hurt || toughnessTookAll) && (isCharacterType(printed) || (printed.type === "enemy" && (state.enemyDamageHeard?.includes(instance.code) === true || offersIncrease)))) {
     // The enemy whose attack dealt combat damage is the event's other card: "combat damage just dealt" (Harry Goatleaf, 303073:A:1) and "damage from an undefended attack" (Bree Pony, 303075:A:3) read it.
     next = queueEvent(next, { trigger: "damageDealt", seat: instance.controller, cardId: id, subject: id, amount: dealt, ...(source === "combat" && state.pendingAttack && state.damageOtherRead ? { other: state.pendingAttack.enemyId } : {}) });
     if (lethal && state.holdLethal) return next;

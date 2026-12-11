@@ -1,4 +1,5 @@
 // Rules: rr.exhausted, rr.in-play-and-out-of-play, rr.ownership-and-control, rr.damage, rr.explored, rr.cancel, rr.shadow-effects, rr.restricted, rr.initiating-abilities-playing-cards (data/rules/entries.json).
+import { artifactBound } from "../families/fellsummer/bound.ts";
 import { firstPlayerFor } from "../families/breaking/areas.ts";
 import { counterCancel } from "../families/pelennor/combat.ts";
 import { bonesCancel } from "../families/wizards-quest/khazad.ts";
@@ -118,7 +119,7 @@ export function runPlayerVerb(
       if (instruction.target?.kind !== "picked" && instruction.target?.kind !== "ref") return null;
       const ref = instruction.target.kind === "ref" ? instruction.target.ref : "picked";
       const id = refCard(state, ref, frameScope(state, focus.seat, focus.sourceId)) ?? "";
-      return state.cards[id] ? exhaustCard(state, id) : state;
+      return state.cards[id] ? exhaustCard(state, id, playerSource(state, focus.sourceId, ctx)) : state;
     }
     case "Heal": {
       const scope = frameScope(state, focus.seat, focus.sourceId);
@@ -170,8 +171,14 @@ export function runPlayerVerb(
       const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
       let next = state;
       // A player card's reduction is capped by Saruman (22054:A:1) and heard by Hobbit Pipe (141015:A:2).
-      for (const seat of seatsFor(state, instruction.who, focus.seat)) next = lowerThreatByEffect(next, seat, amount, focus.sourceId, ctx, steps, currentCause(steps, UNATTRIBUTED));
-      return next;
+      let short = false;
+      for (const seat of seatsFor(state, instruction.who, focus.seat)) {
+        const before = next.seats[seat]?.threat ?? 0;
+        next = lowerThreatByEffect(next, seat, amount, focus.sourceId, ctx, steps, currentCause(steps, UNATTRIBUTED));
+        short = short || before - (next.seats[seat]?.threat ?? 0) < amount;
+      }
+      // `full`: a reduction that took less than it names is not resolved in full, so the text after "then" is not attempted (rr.then, 307010:A:1).
+      return instruction.full && short ? markShort(next, ctx) : next;
     }
     case "DamageCard": {
       const scope = frameScope(state, focus.seat, focus.sourceId);
@@ -264,7 +271,7 @@ export function runPlayerVerb(
       const card = state.cards[id];
       if (!card) return state;
       // A card out of a deck or a discard pile goes to its own player's hand.
-      if (instruction.to === "hand") return moveCard(state, id, { zone: "hand", seat: card.controller ?? focus.seat });
+      if (instruction.to === "hand") return artifactBound(state, id, ctx) ? state :  moveCard(state, id, { zone: "hand", seat: card.controller ?? focus.seat });
       const seat = instruction.who === "firstPlayer" ? firstPlayerFor(state, focus.seat) : focus.seat;
       // An ally taken from another player's discard pile is put into play under the new controller and stays its owner's card.
       const owner = card.controller != null && card.controller !== seat && card.owner == null ? { owner: card.controller } : {};
@@ -276,7 +283,7 @@ export function runPlayerVerb(
     case "ReturnToHand": {
       const id = refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId)) ?? "";
       const card = state.cards[id];
-      if (!card || !inPlay(card.zone) || card.controller == null) return state;
+      if (!card || !inPlay(card.zone) || card.controller == null || artifactBound(state, id, ctx)) return state;
       // The scenario owns an encounter card (an objective-ally: Wilyador, Iârion), so it has no hand to return to: it leaves play into the encounter discard pile, the area the scenario owns (rr.ownership-and-control).
       const returned = scenarioOwned(printedOf(ctx.cards, card.code)) ? toEncounterDiscard(state, card) : moveCard(state, id, { zone: "hand", seat: card.owner ?? card.controller });
       return announceAllyLeft(returned, card, ctx.cards);
@@ -299,7 +306,7 @@ export function runPlayerVerb(
       const list = pickedList(state);
       const attachment = list.at(-2) ?? "";
       const host = list.at(-1) ?? "";
-      if (!state.cards[attachment] || !state.cards[host]) return state;
+      if (!state.cards[attachment] || !state.cards[host] || artifactBound(state, attachment, ctx)) return state;
       const placed = updateCard(moveCard(state, attachment, { zone: "play", seat: focus.seat }), attachment, { exhausted: false });
       const attached = queueEvent(hostTakesControl(attachTo(placed, attachment, host), attachment, ctx), { trigger: "enteredPlay", seat: focus.seat, cardId: attachment });
       return enforceRestricted(attached, host, ctx, steps);
@@ -370,11 +377,11 @@ export function readyCard(state: ScenarioState, id: string, byPlayerCard = false
   return queueEvent(updateCard(paid, id, readyPatch(paid, id)), { trigger: "readied", seat: card.controller, cardId: id, ...(byPlayerCard ? { byPlayerCard: true } : {}) });
 }
 
-export function exhaustCard(state: ScenarioState, id: string): ScenarioState {
+export function exhaustCard(state: ScenarioState, id: string, byPlayerCard = false): ScenarioState {
   const card = state.cards[id];
   // A character that cannot exhaust (Shadow of Fear, 03027:A:1) stays as it is.
   if (!card || card.exhausted || flagged(state, id, "cannotExhaust")) return state;
-  return queueEvent(updateCard(state, id, { exhausted: true }), { trigger: "exhausted", seat: card.controller, cardId: id });
+  return queueEvent(updateCard(state, id, { exhausted: true }), { trigger: "exhausted", seat: card.controller, cardId: id, ...(byPlayerCard ? { byPlayerCard: true as const } : {}) });
 }
 
 // A card of the scenario that a player effect takes out of play by "return" goes to the encounter discard pile, whoever controls it.

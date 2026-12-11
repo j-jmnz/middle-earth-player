@@ -39235,9 +39235,9 @@
       "site": "https://ringsdb.com",
       "pin": {
         "kind": "sha256",
-        "value": "ce1a2e48e4879b7c9f7c5a8be5241985d9ba567ee9f89ddecc5190e74ee2130d"
+        "value": "af78d9dad43864753ad11a8281ce76cbf775a4eff7531c871fac41588a7b3849"
       },
-      "fetchedAt": "2026-12-08T13:06:42.556Z",
+      "fetchedAt": "2026-12-11T00:47:18.380Z",
       "files": [
         {
           "path": "raw/ringsdb/packs.json",
@@ -39822,6 +39822,12 @@
           "bytes": 11650
         },
         {
+          "path": "raw/ringsdb/cards/TNaA.json",
+          "url": "https://ringsdb.com/api/public/cards/TNaA.json",
+          "sha256": "654a5452bc465abd482b1e89f990ef2897317615ab5e456e05dc22a5a4caa9d9",
+          "bytes": 3170
+        },
+        {
           "path": "raw/ringsdb/cards/RevCore.json",
           "url": "https://ringsdb.com/api/public/cards/RevCore.json",
           "sha256": "d8d5a7b292348737a79610375c9e734210c63e931060ccef92213a2a42d00230",
@@ -39852,6 +39858,18 @@
           "bytes": 44249
         },
         {
+          "path": "raw/ringsdb/cards/TSoEr.json",
+          "url": "https://ringsdb.com/api/public/cards/TSoEr.json",
+          "sha256": "ce62e180347d4ff942875b88d4dc3815d0c1817df8d982ce3d66e8b93fffc71f",
+          "bytes": 3600
+        },
+        {
+          "path": "raw/ringsdb/cards/TSR.json",
+          "url": "https://ringsdb.com/api/public/cards/TSR.json",
+          "sha256": "486f9467a622a3501d40593fe72551465a5b64336adbd65428d3d3f351edca84",
+          "bytes": 26213
+        },
+        {
           "path": "raw/ringsdb/cards/DCCE.json",
           "url": "https://ringsdb.com/api/public/cards/DCCE.json",
           "sha256": "ba88f085b7357c27de4af20651f7634febe599828d8e001202773172d8e05764",
@@ -39862,6 +39880,36 @@
           "url": "https://ringsdb.com/api/public/cards/EMCE.json",
           "sha256": "837973802b3f858421f3269830f88f7ddb538fe1dd14356698472f4fd37ba7bf",
           "bytes": 27267
+        },
+        {
+          "path": "raw/ringsdb/cards/THo.json",
+          "url": "https://ringsdb.com/api/public/cards/THo.json",
+          "sha256": "b81dc2bb5def0cecb7efaf59f9b36c3fe3f80e4980eb2e064d78238aa8208f42",
+          "bytes": 22452
+        },
+        {
+          "path": "raw/ringsdb/cards/SNiB.json",
+          "url": "https://ringsdb.com/api/public/cards/SNiB.json",
+          "sha256": "2d5bc6ed91eff5d4c5b1b712d727c4f5339789ed0bfdffe4982559df569d43ff",
+          "bytes": 12895
+        },
+        {
+          "path": "raw/ringsdb/cards/FitD.json",
+          "url": "https://ringsdb.com/api/public/cards/FitD.json",
+          "sha256": "ad95ec8bf973e88306f5cd2d22da40fbe87997ab398a959968c9dcb45490ae92",
+          "bytes": 16344
+        },
+        {
+          "path": "raw/ringsdb/cards/TMoG.json",
+          "url": "https://ringsdb.com/api/public/cards/TMoG.json",
+          "sha256": "00d513f21e8e63217c11482e3f59a486d1c4750c8b3c744e253a1028eb780f79",
+          "bytes": 20426
+        },
+        {
+          "path": "raw/ringsdb/cards/TBP.json",
+          "url": "https://ringsdb.com/api/public/cards/TBP.json",
+          "sha256": "5b137655f24b59173eaf66dd260a20bdb077aaf47c3918b9b9efddb71974df0c",
+          "bytes": 12554
         },
         {
           "path": "raw/ringsdb/decklists/41298.json",

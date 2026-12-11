@@ -5,6 +5,7 @@ import { costsOf } from "../../catalog/costs.ts";
 import { playCost } from "./attach.ts";
 import type { EngineStep, Payment } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
+import { familyTriggerBar } from "../interpret/family-hooks.ts";
 import { readyNamedCard } from "../interpret/restrictions.ts";
 import { destroyCard, placeDamage, raiseThreat } from "../core/keywords.ts";
 import { deckPlayHero, markDeckPlay } from "./deck-play.ts";
@@ -14,7 +15,7 @@ import { allyPools, noteSpent, noteSpentToPlay } from "../families/costs/pay.ts"
 import { noChangeReason } from "./potential.ts";
 import { addToVictory, victoryFull } from "../families/sidequests/victory.ts";
 import { eventPlayReason } from "../families/costs/play.ts";
-import { printedOf, type Sphere } from "../core/printed.ts";
+import { isPlayerCard, printedOf, type Sphere } from "../core/printed.ts";
 import type { CardInstance, GameEvent, ScenarioState } from "../core/state.ts";
 import { flagged, inPlay, livingSeats, updateCard } from "../core/state.ts";
 import { moveCard } from "../core/zones.ts";
@@ -55,6 +56,9 @@ function attackKey(state: ScenarioState): string | undefined {
   return enemy ? `${state.round}:${state.phase}:${enemy}` : undefined;
 }
 
+// The id a limit's uses are recorded under: the record's own, or the group's string when records of one card print one limit between them (`limitGroup`).
+const limitKey = (effect: Effect): string => effect.limitGroup ?? effect.id;
+
 // A limit counts the uses of this record on this card (on any card, for a group limit) in this round, in this phase for a
 // phase limit, in this attack, or in the whole game, by this player for a per-player limit (rr.limits). A per-game limit is
 // the player's, whichever copy of the card they used it on (rr.limits: "regardless of which card is used").
@@ -65,7 +69,7 @@ export function limitSpent(state: ScenarioState, effect: Effect, sourceId: strin
   const attack = attackKey(state);
   const used = state.uses.filter(
     (use) =>
-      use.effectId === effect.id &&
+      use.effectId === limitKey(effect) &&
       (rule.group || use.sourceId === sourceId || (rule.per === "game" && use.seat === seat)) &&
       (rule.per === "game" || use.round === state.round) &&
       (rule.per !== "phase" || use.phase === state.phase) &&
@@ -119,7 +123,8 @@ function payable(state: ScenarioState, cost: Cost, source: CardInstance, seat: n
     // An attachment whose host just left play answers from its owner's discard pile (families/attachments/hold.ts hostDefeated).
     case "addSelfToVictory":
       if (cost.fromHand === true) return source.zone === "hand" && !victoryFull(state, source.id, ctx);
-      return inPlay(source.zone) || source.zone === "discard";
+      // A card in play adds itself only while the display holds fewer copies than its limit allows ("Limit 3 copies of Golden Hair in the victory display", 505003:A:1).
+      return (inPlay(source.zone) || source.zone === "discard") && !victoryFull(state, source.id, ctx);
     case "discardSelf":
     case "damageSelf":
     case "returnSelfToHand":
@@ -159,7 +164,7 @@ export function offerable(state: ScenarioState, effect: Effect, sourceId: string
 export function usable(state: ScenarioState, effect: Effect, sourceId: string, seat: number, ctx: ReduceContext, event?: GameEvent): boolean {
   const source = state.cards[sourceId];
   if (!source || limitSpent(state, effect, sourceId, seat)) return false;
-  return costsOf(effect).every((cost) => payable(state, cost, source, seat, ctx)) && noChangeReason(state, effect, sourceId, seat, ctx, event) == null;
+  return familyTriggerBar(state, effect, sourceId, seat, ctx) == null && costsOf(effect).every((cost) => payable(state, cost, source, seat, ctx)) && noChangeReason(state, effect, sourceId, seat, ctx, event) == null;
 }
 
 // Why this use is refused, or null. `payments` is what the player offers toward a resource cost.
@@ -175,6 +180,8 @@ export function usageReason(
   const source = state.cards[sourceId];
   if (!source) return "That effect cannot be triggered";
   if (limitSpent(state, effect, sourceId, seat)) return "That effect has already been used";
+  const barred = familyTriggerBar(state, effect, sourceId, seat, ctx);
+  if (barred != null) return barred;
   const costs = costsOf(effect);
   const event = costs.find((cost) => cost.kind === "playEvent");
   if (event) {
@@ -215,24 +222,26 @@ export function payUsage(
 ): ScenarioState {
   let next = state;
   const source = next.cards[sourceId];
+  // An exhaust cost of a player card is "part of a player card effect" (308008:A:2).
+  const byCard = source != null && isPlayerCard(printedOf(ctx.cards, source.code)) ? { byPlayerCard: true as const } : {};
   for (const cost of costsOf(effect)) {
     switch (cost.kind) {
       case "exhaustSelf":
-        next = exhaustAnnounced(next, sourceId, ctx);
+        next = exhaustAnnounced(next, sourceId, ctx, {}, byCard);
         break;
       case "exhaustHost": {
         const host = next.cards[sourceId]?.host;
-        if (host) next = exhaustAnnounced(next, host, ctx);
+        if (host) next = exhaustAnnounced(next, host, ctx, {}, byCard);
         break;
       }
       case "exhaustCode": {
         const ring = Object.values(next.cards).find((card) => card.code === cost.code && inPlay(card.zone) && !card.exhausted && (card.controller ?? seat) === seat);
-        if (ring) next = exhaustAnnounced(next, ring.id, ctx);
+        if (ring) next = exhaustAnnounced(next, ring.id, ctx, {}, byCard);
         break;
       }
       case "exhaustNamed": {
         const named = readyNamedCard(next, ctx, { kind: "byName", name: cost.name }, seat);
-        if (named) next = exhaustAnnounced(next, named.id, ctx);
+        if (named) next = exhaustAnnounced(next, named.id, ctx, {}, byCard);
         break;
       }
       case "addSelfToVictory":
@@ -285,7 +294,7 @@ export function payUsage(
   const rule = LIMITS[effect.limit];
   const attack = attackKey(state);
   const use = {
-    effectId: effect.id,
+    effectId: limitKey(effect),
     sourceId,
     round: next.round,
     phase: next.phase,
@@ -309,7 +318,7 @@ export function noteForcedUse(state: ScenarioState, effect: Effect, sourceId: st
   const rule = LIMITS[effect.limit];
   const attack = attackKey(state);
   const use = {
-    effectId: effect.id,
+    effectId: limitKey(effect),
     sourceId,
     round: state.round,
     phase: state.phase,

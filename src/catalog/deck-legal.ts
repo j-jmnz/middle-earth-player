@@ -5,6 +5,8 @@ const PLAYER_TYPE_CODES = new Set([
   "event",
   "contract",
   "player-side-quest",
+  // A player objective (ALeP's The Shire's Reckoning, Strange News in Bree, Fangs in the Dark, The Brandywine Pursuit): a card of the player's deck that the Setup lets the player opt in to.
+  "player-objective",
 ]);
 
 const NON_PLAYER_TYPE_CODES = new Set([

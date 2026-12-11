@@ -15,7 +15,7 @@ import { engagementCostOf } from "../../quest/quest.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { modifierActive } from "../../core/state.ts";
 
-// A hero's threat cost: its printed threat less each ThreatCost that applies to it, not below 0 (rr.modifiers).
+// A hero's threat cost: its printed threat less each ThreatCost that applies to it (plus each one marked `raise`, "+4 threat cost", 501053:A:1), not below 0 (rr.modifiers).
 export function threatCostOf(state: ScenarioState, heroId: string, ctx: ReduceContext): number {
   const hero = state.cards[heroId];
   if (!hero) return 0;
@@ -26,7 +26,9 @@ export function threatCostOf(state: ScenarioState, heroId: string, ctx: ReduceCo
     if (instruction.verb !== "ThreatCost") continue;
     const seat = source.controller ?? state.firstPlayer;
     const applies = instruction.holders ? pickCandidates(state, instruction.holders, seat, [], source.id, ctx, undefined, undefined, true).includes(heroId) : source.id === heroId;
-    if (applies) cost -= resolveAmount(state, instruction.less, { actor: seat, sourceId: source.id }, ctx);
+    if (!applies) continue;
+    const amount = resolveAmount(state, instruction.less, { actor: seat, sourceId: source.id }, ctx);
+    cost += instruction.raise ? amount : -amount;
   }
   return Math.max(0, cost);
 }
