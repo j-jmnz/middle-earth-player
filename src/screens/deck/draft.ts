@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { heroLimitOfCodes } from "../../catalog/deck-rules";
-import { copyCapRule, formatDeckRefusal } from "../../catalog/deck-save";
+import { copyCapRule, formatDeckRefusal, sideRefusedType } from "../../catalog/deck-save";
 import { EFFECTS } from "../../effects";
 import { showToast } from "../kit/toast";
 
@@ -194,12 +194,10 @@ export function heroWithTitle(current: Pick<DraftPicks, "heroes">, card: { code:
   return current.heroes.find((code) => code === card.code || lookup?.(code)?.name === card.name) ?? null;
 }
 
-// A side deck holds no hero and no contract: those have their own places in the deck.
+// A side deck holds no hero, contract or player objective: those have their own places in the deck.
+const SIDE_NAME: Readonly<Record<string, string>> = { hero: "A hero", contract: "A contract", "player-objective": "A player objective" };
 function sideRefusal(typeCode: string): string | null {
-  if (typeCode === "hero") return "A hero is not a side deck card.";
-  if (typeCode === "contract") return "A contract is not a side deck card.";
-  if (typeCode === "player-objective") return "A player objective is not a side deck card.";
-  return null;
+  return sideRefusedType(typeCode) ? `${SIDE_NAME[typeCode]} is not a side deck card.` : null;
 }
 
 /** How many heroes the deck may hold: three, or what its contract says (Bond of Friendship: four; rr.deckbuilding, src/catalog/deck-rules.ts). */

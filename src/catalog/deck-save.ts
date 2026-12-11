@@ -80,6 +80,16 @@ function combinedCounts(cards: readonly DeckSaveEntry[]): DeckSaveEntry[] {
   return combined;
 }
 
+/** A contract and a player objective are put into play from outside the deck (alep.faq-player-objectives): no deck card, no count toward the minimum. */
+export function outsideDeckType(typeCode: string | null | undefined): boolean {
+  return typeCode === "contract" || typeCode === "player-objective";
+}
+
+/** A card type the side deck never holds: a hero has its own place, and so has what is put into play from outside the deck. */
+export function sideRefusedType(typeCode: string | null | undefined): boolean {
+  return typeCode === "hero" || outsideDeckType(typeCode);
+}
+
 // The Rules Reference's deckbuilding rules (rr.deckbuilding): 1 to 3 heroes, at least 50 player cards, and at most 3
 // copies of a title, whichever printings they are. A card's sphere does not have to match a hero to be in a deck: it
 // needs a matching hero to be played (rr.resource-match), which the table checks.
@@ -99,11 +109,16 @@ export function deckSaveRefusal(
   const isContract = (code: string) => facts.get(code)?.typeCode === "contract";
   const contracts = cardEntries.filter((card) => isContract(card.code));
   // A player objective is put into play from outside the deck as a contract is (alep.faq-player-objectives), so it counts toward no minimum either.
-  const cards = cardEntries.filter((card) => !isContract(card.code) && facts.get(card.code)?.typeCode !== "player-objective");
+  const cards = cardEntries.filter((card) => !outsideDeckType(facts.get(card.code)?.typeCode));
   const contractCount = contracts.reduce((sum, card) => sum + card.count, 0);
   // One contract, or up to the most a contract in the deck allows (Beyond the Original Bargain: 3), each a different card (503069:A:1).
   const contractMax = contractLimit(rules);
-  if (contractCount > contractMax) return { cardCode: contracts[contractMax]?.code ?? contracts[1]?.code ?? null, cardName: facts.get(contracts[contractMax]?.code ?? contracts[1]?.code ?? "")?.name ?? null, rule: contractMax === 1 ? "At most one contract." : `At most ${contractMax} contracts.` };
+  if (contractCount > contractMax) {
+    // The contract that goes over the limit: the one whose copies reach past it (a 2-copy entry names itself).
+    let running = 0;
+    const over = contracts.find((card) => (running += card.count) > contractMax);
+    return { cardCode: over?.code ?? null, cardName: facts.get(over?.code ?? "")?.name ?? null, rule: contractMax === 1 ? "At most one contract." : `At most ${contractMax} contracts.` };
+  }
   const contractTitles = new Set<string>();
   for (const card of contracts) {
     const name = facts.get(card.code)?.name ?? card.code;

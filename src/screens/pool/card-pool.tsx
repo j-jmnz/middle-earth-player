@@ -7,6 +7,7 @@ import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, S
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
 import { deckMinimum, useCasualDecks } from "../deck/minimum";
 import { cardCopies, deckCardCount, deckCountLine, deckLootRule } from "../deck/status";
+import { sideRefusedType } from "../../catalog/deck-save";
 import { lootCodes } from "../../catalog/loot";
 import { useDatabases } from "../data/databases";
 import { enqueueImageDownloads } from "../images/queue";
@@ -206,8 +207,8 @@ export function CardPoolBody({
       const count = draftCopyCount(draft, item.code, item.typeCode);
       const full = draftAddRefused(draft, item, lookup, target);
       const side = target === "side";
-      // A hero or a contract has no stepper while adding to the side deck: it never goes there.
-      const offSide = side && (item.typeCode === "hero" || item.typeCode === "contract" || item.typeCode === "player-objective");
+      // A hero, a contract or a player objective has no stepper while adding to the side deck: it never goes there.
+      const offSide = side && sideRefusedType(item.typeCode);
       const stepper = adding && !offSide;
       // While sorted by a stat, each card shows its number for it.
       const stat = sortedStat(item, sort);

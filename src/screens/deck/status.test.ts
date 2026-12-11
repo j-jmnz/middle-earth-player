@@ -159,6 +159,15 @@ describe("deckSections", () => {
     ]);
   });
 
+  it("heads a player objective as Player objectives after the contracts, not under Other cards", () => {
+    const rows = deckSections([
+      { code: "o1", count: 1, name: "Keep It Secret", typeCode: "player-objective" },
+      { code: "c1", count: 1, name: "Bond of Friendship", typeCode: "contract" },
+      { code: "s1", count: 1, name: "Quest", typeCode: "player-side-quest" },
+    ]);
+    expect(rows.filter((row) => row.kind === "type").map((row) => row.title)).toEqual(["Allies", "Attachments", "Events", "Contracts", "Player objectives", "Side quests"]);
+  });
+
   it("always heads allies, attachments and events, with an empty row for a type the deck lacks", () => {
     const rows = deckSections([{ code: "e1", count: 2, name: "Test of Will", typeCode: "event" }]);
     expect(rows.map((row) => (row.kind === "card" ? row.card.name : `${row.kind} ${row.title}`))).toEqual([
@@ -223,6 +232,16 @@ describe("deck curve and spheres", () => {
       ["lore", 4],
       ["tactics", 2],
     ]);
+  });
+
+  it("leaves a contract and a player objective out of the sphere split", () => {
+    const withTypes = new Map<string, { sphereCode: string | null; sphereName: string | null; typeCode: string }>([
+      ["e", { sphereCode: "neutral", sphereName: "Neutral", typeCode: "event" }],
+      ["o", { sphereCode: "neutral", sphereName: "Neutral", typeCode: "player-objective" }],
+      ["c", { sphereCode: "neutral", sphereName: "Neutral", typeCode: "contract" }],
+    ]);
+    const split = sphereSplit([{ code: "e", count: 2 }, { code: "o", count: 1 }, { code: "c", count: 1 }], withTypes);
+    expect(split.map((entry) => [entry.code, entry.count])).toEqual([["neutral", 2]]);
   });
 });
 

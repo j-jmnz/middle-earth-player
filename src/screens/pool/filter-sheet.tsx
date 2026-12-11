@@ -324,7 +324,7 @@ function sphereChoices(rows: readonly FilterRow[]): { code: string; name: string
 
 /** The pool's card types in the game's order: the type chips over the list (the sheet leaves the type to them). */
 export function typeChoices(rows: readonly { typeCode: string; typeName: string }[]): { code: string; name: string }[] {
-  const order = ["hero", "ally", "attachment", "event", "contract", "player-side-quest"];
+  const order = ["hero", "ally", "attachment", "event", "contract", "player-objective", "player-side-quest"];
   const byCode = new Map<string, string>();
   for (const row of rows) {
     if (!byCode.has(row.typeCode)) byCode.set(row.typeCode, row.typeName);

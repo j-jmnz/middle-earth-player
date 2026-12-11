@@ -146,7 +146,7 @@ export function fanMadeRows(
       if (pack.publisher !== publisher || cards === 0) return [];
       const version = rows.find((row) => printedIn(row).includes(pack.code))?.originVersion ?? null;
       const detail = [pack.box ? `Player cards of ${pack.box}` : "Player cards", version ? `Version ${version}` : null].filter((part) => part != null).join(" · ");
-      return [{ id: `fan-made-${pack.code}`, label: setName(pack.name), detail: detail === "" ? null : detail, packs: [{ code: pack.code, name: setName(pack.name), cards }], codes: [pack.code], cards }];
+      return [{ id: `fan-made-${pack.code}`, label: setName(pack.name), detail, packs: [{ code: pack.code, name: setName(pack.name), cards }], codes: [pack.code], cards }];
     });
     if (entries.length === 0) continue;
     out.push({ kind: "heading", title: publisherName(publisher) }, { kind: "note", text: notOfficial });

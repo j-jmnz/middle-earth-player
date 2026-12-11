@@ -63,6 +63,8 @@ describe("Beyond the Original Bargain (503069:A:1)", () => {
     expect(saved([BARGAIN, HUNTERS, BURGLAR])).toBeNull();
     expect(saved([BARGAIN, HUNTERS, BURGLAR, WANDERER])).toMatchObject({ rule: "At most 3 contracts." });
     expect(saved([HUNTERS, BURGLAR])).toMatchObject({ rule: "At most one contract." });
+    // One contract entry of two copies is the contract over the limit: the refusal names it.
+    expect(deckSaveRefusal(["h1"], [...events(50), { code: HUNTERS, count: 2 }], facts, [], rules(HUNTERS))).toMatchObject({ cardCode: HUNTERS, rule: "At most one contract." });
     expect(deckSaveRefusal(["h1"], [...events(50), { code: BARGAIN, count: 1 }, { code: HUNTERS, count: 2 }], facts, [], rules(BARGAIN, HUNTERS))).toMatchObject({ rule: "Each contract must be different." });
   });
 

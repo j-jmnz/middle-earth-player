@@ -1,4 +1,5 @@
 import prebuiltJson from "../../../data/decks/prebuilt.json";
+import { sideRefusedType } from "../../catalog/deck-save";
 import { prebuiltDecksSchema, type PrebuiltDeck } from "../../catalog/prebuilt-deck";
 
 import { motkAllyCode } from "../groups/motk";
@@ -218,7 +219,7 @@ export function buildDecklist(
     if (count < 1) continue;
     if (!fact || !fact.deckLegal) {
       if (!droppedCodes.includes(code)) droppedCodes.push(code);
-    } else if (fact.typeCode !== "hero" && fact.typeCode !== "contract" && fact.typeCode !== "player-objective") side.push({ code, count });
+    } else if (!sideRefusedType(fact.typeCode)) side.push({ code, count });
   }
 
   return { name: body.name, heroes, cards, side, droppedCodes, heroLimit };
