@@ -145,7 +145,7 @@ Scenario piles that place cards with no record (quest: 04063 To the West-door; q
 04072:A:2 (front): While there is another Tentacle enemy in play, The Watcher cannot be optionally engaged.
   04072:constant:1: Constant
     only if there is Tentacle enemy in play (in the staging area or engaged, other than this card)
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 04072:A:3 (front): If The Watcher is in the staging area at the end of the combat phase, each player must deal 3 damage to 1 character he controls.
   04072:forced:1: Forced at the end of the phase
@@ -264,7 +264,7 @@ Scenario piles that place cards with no record (quest: 04063 To the West-door; q
 ## 901503 Writing Tentacle
 
 901503:A:1 (front): Forced: When Writhing Tentacle engages a player, discard the top card of the encounter deck. If that card has a shadow effect or is a Tentacle enemy, Writhing Tentacle makes an immediate attack, then attaches to the defending character as a Tentacle attachment with the text: "Attached character cannot commit to the quest."
-  901503:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  901503:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the top card of the encounter deck goes to the encounter discard pile

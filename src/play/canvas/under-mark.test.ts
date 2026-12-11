@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { TOKEN } from "./token-spots.ts";
 import { BADGE_TOP, NAME_LINE } from "./badge-room.ts";
-import { FOOT_ROW, NAME_BOTTOM, STRIP, underMarkBox, underMarkText, underMarkTop, underRect } from "./under-mark.ts";
+import { FOOT_ROW, NAME_BOTTOM, STRIP, countInStrip, stripCountBox, underMarkBox, underMarkText, underMarkTop, underRect } from "./under-mark.ts";
 
 const card = (w: number) => ({ x: 100, y: 50, w, h: w * 1.4 });
 // The badge font's width: about 5.5 pt a character at Medium.
@@ -148,6 +148,51 @@ describe("the counted pill and a name of three lines", () => {
     expect(underMarkTop(height, 1, true, false, true, 2)).toBe(underMarkTop(height, 1, true, false, true));
     // The box reads the same count.
     expect(underMarkBox({ x: 0, y: 0, w: 60, h: height }, 40, 6, 1, { counted: true, belowName: true, nameRows: 3 }).y).toBe(foot);
+  });
+});
+
+describe("the count of a card with the progress strip and a name the lifted pill would cover", () => {
+  // The lifted row of a card h tall starts at h - 42: it clears the two-line name (31) from 73 pt up.
+  it("stands in the strip's row on a short card, and keeps the lifted pill on a tall one", () => {
+    expect(countInStrip(66, 1, true, true)).toBe(true);
+    expect(countInStrip(72, 1, true, true)).toBe(true);
+    expect(countInStrip(73, 1, true, true)).toBe(false);
+    expect(countInStrip(120, 1, true, true)).toBe(false);
+    // A pill that counts nothing, a card with no strip and a belowName card keep their places.
+    expect(countInStrip(66, 1, false, true)).toBe(false);
+    expect(countInStrip(66, 1, true, false)).toBe(false);
+    expect(countInStrip(66, 1, true, true, true)).toBe(false);
+    // The limit scales with the UI scale and a name of three lines.
+    expect(countInStrip(73 * 1.25, 1.25, true, true)).toBe(false);
+    expect(countInStrip(73 * 1.25 - 1, 1.25, true, true)).toBe(true);
+    expect(countInStrip(80, 1, true, true, false, 3)).toBe(true);
+  });
+
+  it("underMarkBox returns the strip's box: inside the strip and the card at the right end, never over the name, at every scale", () => {
+    for (const s of [0.85, 1, 1.25, 1.5]) {
+      for (const w of [44, 56, 70]) {
+        const rect = { x: 100, y: 50, w: w * s, h: 66 * s };
+        const box = underMarkBox(rect, width("10 steeds", s), width("10", s), s, { counted: true, strip: true, stripRow: true });
+        expect(box.y, `w ${w} s ${s}`).toBeGreaterThanOrEqual(strip(rect, s).top);
+        expect(box.y + box.height, `w ${w} s ${s}`).toBeLessThanOrEqual(strip(rect, s).bottom);
+        expect(box.y, `w ${w} s ${s}`).toBeGreaterThanOrEqual(rect.y + NAME_BOTTOM * s);
+        expect(box.x, `w ${w} s ${s}`).toBeGreaterThanOrEqual(rect.x);
+        expect(box.x + box.width, `w ${w} s ${s}`).toBeLessThanOrEqual(rect.x + rect.w - 2 * s + 0.001);
+        expect(box.kind, `w ${w} s ${s}`).not.toBe("words");
+      }
+    }
+  });
+
+  it("stands left of the progress token at the strip's right end, and says the bare number on a card too narrow for the glyph", () => {
+    const rect = card(60);
+    const plain = stripCountBox(rect, width("3"), 1);
+    const beside = stripCountBox(rect, width("3"), 1, rect.x + rect.w - TOKEN);
+    expect(beside.x + beside.width).toBeLessThanOrEqual(rect.x + rect.w - TOKEN - 2);
+    expect(beside.x).toBeLessThan(plain.x);
+    expect(plain.kind).toBe("count");
+    expect(stripCountBox(card(24), width("3"), 1).kind).toBe("number");
+    // The box says it is in the strip's row: no reader works it out from the box's height.
+    expect([plain.inStrip, beside.inStrip, underMarkBox(rect, width("3 captured"), width("3"), 1, { counted: true }).inStrip, underMarkBox(rect, width("2/5"), width("3"), 1).inStrip]).toEqual([true, true, false, false]);
   });
 });
 

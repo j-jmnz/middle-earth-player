@@ -26,6 +26,7 @@ import { effectData, moveEncounter } from "../encounter/moves.ts";
 import { queueFront } from "../play/refs.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import type { Focus } from "../index.ts";
+import { clueType } from "../eorl/clues.ts";
 import { controlSweep } from "./control.ts";
 import { freeOfEncounters } from "./free.ts";
 import { claimUnattached, revealDetached } from "./stage-claim.ts";
@@ -70,7 +71,7 @@ function guardObjective(state: ScenarioState, instruction: Extract<Instruction, 
   // The second Guarded card is the first card of the deck behind the guard: the next reveal of this effect is its own.
   const second = at > 0 ? ready.encounterDeck[0] : undefined;
   const queued = second && isGuardedObjective(ready, second, ctx) && effectData(ready) ? queueFront(ready, [{ instruction: { verb: "RevealEncounter" }, seat: focus.seat, chosen: null }]) : ready;
-  return startReveal({ ...queued, encounterDeck: deck }, focus.seat, ctx, steps, undefined, id);
+  return startReveal({ ...queued, encounterDeck: deck }, focus.seat, ctx, steps, undefined, { guards: id });
 }
 
 // Whether the card is an objective whose When Revealed record guards it (the Guarded keyword).
@@ -97,7 +98,7 @@ function claimObjective(state: ScenarioState, instruction: Extract<Instruction, 
   const claimable = objective?.zone === "staging" || (objective?.zone === "attached" && (objective.claimed === true || instruction.fromHost === true)) || (instruction.fromHost === true && objective?.zone === "encounterDiscard");
   if (!id || !objective || !claimable || !freeOfEncounters(state, id) || !hero || (hero.zone !== "heroes" && hero.zone !== "play") || hero.controller == null) return state;
   const attached = attachTo(moveCard(state, id, { zone: "attached" }), id, heroId);
-  const claimed = updateCard(attached, id, { face: "up", controller: hero.controller, claimed: true });
+  const claimed = updateCard(attached, id, { face: clueType(objective) ? "B" : "up", controller: hero.controller, claimed: true });
   if (flagged(state, id, "announcesClaim")) steps.push({ kind: "claim", cardId: id, heroId, seat: hero.controller });
   return queueEvent(enforceRestricted(claimed, heroId, ctx, steps), { trigger: "claimed", seat: hero.controller, cardId: id });
 }

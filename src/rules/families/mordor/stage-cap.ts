@@ -2,7 +2,7 @@
 // "Until the end of the round, no more than X progress can be placed on this stage": the cap is held by the stage card itself (`stageProgressCap`), so a side quest chosen as the current quest takes progress freely; the progress the stage took this round is
 // a `stageProgressPlaced` count on the stage. A cap of 0 holds the stage shut, which is why the cap is read from the modifiers and not as a flag (a flag needs an amount above 0). The tightest cap held applies.
 import type { ScenarioState } from "../../core/state.ts";
-import { modifierActive } from "../../core/state.ts";
+import { heldLeast, modifierActive } from "../../core/state.ts";
 import type { Cause } from "../../core/cause.ts";
 import type { PrintedCard } from "../../core/printed.ts";
 import { playerCardBarred } from "./circuit.ts";
@@ -19,7 +19,17 @@ export function stageCapOf(state: ScenarioState, stageId: string): { cap: number
 export function stageCapRoom(state: ScenarioState, stageId: string, cause: Cause, cards: ReadonlyMap<string, PrintedCard>): number {
   if (playerCardBarred(state, stageId, cause, cards)) return 0;
   const held = stageCapOf(state, stageId);
-  return held == null ? Number.MAX_SAFE_INTEGER : Math.max(0, held.cap - held.placed);
+  const room = held == null ? Number.MAX_SAFE_INTEGER : Math.max(0, held.cap - held.placed);
+  return Math.min(room, questingCapRoom(state, cause));
+}
+
+/**
+ * "No more than 3 progress can be placed on a quest card as a result of questing successfully" (301030:A:1): the cap binds the quest resolution's placement only, not progress a card effect places, and it binds the main quest stage and the current side quest alike
+ * ("each quest card takes at most 3", docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md). Number.MAX_SAFE_INTEGER with no cap or for another cause.
+ */
+export function questingCapRoom(state: ScenarioState, cause: Cause): number {
+  const questing = "rule" in cause && cause.rule === "rr.step-3-4" ? heldLeast(state, "table", "questingProgressCap") : 0;
+  return questing > 0 ? questing : Number.MAX_SAFE_INTEGER;
 }
 
 /** Notes the progress the stage took, for its cap this round. */

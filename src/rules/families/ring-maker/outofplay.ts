@@ -1,7 +1,7 @@
 // Rules: rm.out-of-play-deck, rm.mugash-player-card-backs, rm.searches-x, rr.in-play-and-out-of-play, rr.ownership-and-control (data/rules/entries.json); ledger lines 07062:A:1, 07029:A:1, 07027:A:2, 07028:A:1, 07026:A:1.
 // To Catch an Orc's out-of-play decks: each seat's own facedown stack of 20 cards, the zone `outOfPlay0` or `outOfPlay1` (core/piles.ts, list top first). A card there is out of play, owned by its player (an enemy shuffled in has no owner), and counts for nothing that names
 // the player's deck. The four verbs build it, shuffle Mugash and his Guards into it, reveal from it and put a hand card into it. Pure.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { gameReads } from "../../core/game-reads.ts";
@@ -21,7 +21,7 @@ import { effectData, moveEncounter } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 import { heldInHand } from "./hand.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The zone of a seat's out-of-play deck: a game has one or two seats. */
 export function outOfPlayZone(seat: number): PileZone {

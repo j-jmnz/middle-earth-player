@@ -1,12 +1,8 @@
 // The words of the encounter family's verbs (src/catalog/families/encounter.ts) inside a choice: what a branch of a Choose does
 // ("Discard the next encounter card revealed if it is an enemy", "Pay 1 Lore resource, then return this card to your hand").
-import type { Instruction } from "../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
-type EncounterVerb = Extract<
-  Instruction,
-  {
-    verb:
-      | "LookAtTop"
+type EncounterVerb = InstructionOf<| "LookAtTop"
       | "PickEncounter"
       | "ArrangeEncounter"
       | "MoveEncounterCard"
@@ -24,9 +20,7 @@ type EncounterVerb = Extract<
       | "LowerThreatByRaise"
       | "PayResources"
       | "ReturnEventToHand"
-      | "PlayRevealedFree";
-  }
->;
+      | "PlayRevealedFree">;
 
 function article(noun: string): string {
   return /^[aeiou]/.test(noun) ? `an ${noun}` : `a ${noun}`;
@@ -123,7 +117,7 @@ export function encounterWords(instruction: Instruction): string | null {
       const during = verb.until === "endOfPhase" ? "this phase" : "this round";
       switch (verb.effect) {
         case "discard":
-          return `discard the next encounter card revealed if it is ${article(type)}`;
+          return `discard the next encounter card revealed if it is ${verb.not === true ? `not ${article(type)}` : article(type)}`;
         case "readyHost":
           return `when ${article(type)} is revealed ${during}, exhaust this card to ready the attached hero`;
         case "damage":

@@ -1,6 +1,6 @@
 // Rules: ats.hidden-cards, ats.hidden-cards-turn-faceup, faq.blood-of-gondor-hidden-cards, rr.replacement-effects, rr.damage (data/rules/entries.json); ledger lines 902603:A:1, 902603:A:2, 902604:A:2, 902606:A:1, 902608:A:1.
 // The Blood of Gondor Nightmare's hidden-card pieces: the announcements of a hidden turn, a card taken as a hidden card from play and the turn-all-then-retake of Sudden Onslaught.
-import type { Instruction } from "../../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../../core/intents.ts";
 import { gameReads } from "../../../core/game-reads.ts";
@@ -18,7 +18,7 @@ import type { Focus } from "../../index.ts";
 import { hiddenIds, takeHidden } from "../hidden.ts";
 import { turnHiddenCards } from "../hidden-turn.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** An enemy turned faceup as a hidden card has engaged `seat`: the enemy hears `hiddenTurned`. Inert unless the game has a record that hears it. */
 export function announceTurnedEnemy(state: ScenarioState, ctx: ReduceContext, seat: number, id: string): ScenarioState {

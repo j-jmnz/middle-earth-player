@@ -3,7 +3,7 @@
 //
 // The deck family's verbs that move player cards between a deck, a hand, a discard pile and play: MoveCard, PutIntoPlay,
 // GivePicked, SwapPicked, ShuffleDiscardIntoDeck, ShuffleHandIntoDeck, DiscardFromDeck, AddToX and ActAs.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -27,7 +27,7 @@ import { patchTop, topFrame } from "../../windows/windows.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 export function effectData(state: ScenarioState): EffectData | null {
   const data = topFrame(state)?.data;

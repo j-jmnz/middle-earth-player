@@ -154,7 +154,7 @@ Scenario piles that place cards with no record (quest: 51201 To the West-door; q
 
 51210:A:2 (front): Cannot be optionally engaged.
   51210:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 51210:A:3 (front): The Watcher gets +2 Threat and +4 hit points per player.
   51210:constant:2: Constant
@@ -222,7 +222,7 @@ Scenario piles that place cards with no record (quest: 51201 To the West-door; q
   51214:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card counts as a Condition attachment while it is attached
-    - its host: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - its host: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 ## 51215 Deep-dweller
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -269,7 +269,7 @@ Scenario piles that place cards with no record (quest: 51201 To the West-door; q
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 51218:A:1 (front): Forced: After Spider Broodling engages you, remove 2 progress from the main quest.
-  51218:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  51218:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - remove 2 progress from the main quest (all of it when it holds less)
 
@@ -583,10 +583,10 @@ Scenario piles that place cards with no record (quest: 51201 To the West-door; q
 
 51239:A:1 (front): Goblin Follower cannot be optionally engaged.
   51239:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 51239:A:2 (front): While Goblin Follower is in the staging area, it gains: 'Forced: After an enemy engages a player, Goblin Follower engages that player.'
-  51239:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls) other than this card)
+  51239:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about enemy (any player controls) other than this card)
     only if this card is in the staging area
     who acts: the acting player is the player the enemy engaged
     - engage this card

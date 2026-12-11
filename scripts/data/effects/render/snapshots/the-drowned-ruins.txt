@@ -83,8 +83,8 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
   12092:constant:1: Constant
     only if the active location is a Underwater location (any player controls)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - no player can play, or put into play, a card (you control) of card type ally
-    - no player can play, or put into play, a card (you control) of card type attachment
+    - no player can play a card (you control) of card type ally from their hand (a card put into play is not played, rr.play-and-put-into-play)
+    - no player can play a card (you control) of card type attachment from their hand (a card put into play is not played, rr.play-and-put-into-play)
 
 12092:B:2 (back): Forced: After a double-sided location is explored, add the top location from the Grotto deck to the staging area, Grotto side faceup.
   12092:forced:2: Forced on the event locationExplored (heard about location (any player controls) that is a double-sided location, whichever side it shows)
@@ -114,8 +114,8 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
   12093:constant:1: Constant
     only if the active location is a Underwater location (any player controls)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - no player can play, or put into play, a card (you control) of card type ally
-    - no player can play, or put into play, a card (you control) of card type attachment
+    - no player can play a card (you control) of card type ally from their hand (a card put into play is not played, rr.play-and-put-into-play)
+    - no player can play a card (you control) of card type attachment from their hand (a card put into play is not played, rr.play-and-put-into-play)
 
 ## 12094 Shrine to Morgoth
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -270,7 +270,7 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
 12103:A:1 (front): While Sunken Temple is the active location, treat each attachment as if its printed text box is blank (except for Traits).
   12103:constant:1: Constant
     only if this card is the active location
-    - each attachment (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - each attachment (any player controls): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 12103:A:2 (front): Forced: If Sunken Temple is the active location at the end of the quest phase, discard 1 resource from each objective-ally and each hero's resource pool. Then, you may flip Sunken Temple to its Grotto side.
   12103:forced:1: Forced at the end of the phase
@@ -578,7 +578,7 @@ Scenario piles that place cards with no record (quest: 12092 The Grotto; quest: 
     - if the active location is a Underwater location (any player controls): the rest of the effect is carried out by the first player
     - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player chooses X, from 0 to 10
     - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): raise threat by X (each player)
-    - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the table: stat underwaterProgressLimit X x 2 + 1, until the end of the phase
+    - then, if the active location is a Underwater location (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the table: stat underwaterProgressLimit X x 2 + 1 (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
     - then, if not (the active location is a Underwater location (any player controls)) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
 (rendered pieces: 411 by template, 0 as JSON)

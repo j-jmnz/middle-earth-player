@@ -1,6 +1,6 @@
 // Rules: ltp.campaign-cards, rr.campaign-cards (Resolution on the back of the campaign card), ltp.campaign-pool,
 // rr.fellowship-of-heroes, emce.treasure, emce.boon-allies, emce.campaign-pool-encounter (data/rules/entries.json).
-import type { Instruction } from "../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
 import { holds } from "../interpret/conditions.ts";
 import type { LegalIntent, PlayerIntent } from "../core/intents.ts";
@@ -29,7 +29,7 @@ export const SKIP = "skip";
 
 // The instructions that open a window for the players: a card to take, a captive to name, a boon ally or its log line (BoonAllyOrLogLine), a card of the pool to remove (RemoveFromPool with a choice),
 // a treasure, hazard or staged location for the pool, and The Two Towers' own choices (ChooseOption, ReviveFallenHero, TrimHeroes).
-export type Choosing = Extract<Instruction, { verb: "ChooseCards" | "NameCaptives" | "BoonAllyOrLogLine" | "RemoveFromPool" | "ChooseRandomTreasure" | "ChooseStagedLocationForPool" | "ChooseHazardForPool" | "ChooseOption" | "ReviveFallenHero" | "TrimHeroes" }>;
+export type Choosing = InstructionOf<"ChooseCards" | "NameCaptives" | "BoonAllyOrLogLine" | "RemoveFromPool" | "ChooseRandomTreasure" | "ChooseStagedLocationForPool" | "ChooseHazardForPool" | "ChooseOption" | "ReviveFallenHero" | "TrimHeroes">;
 
 const ASKING: ReadonlySet<Instruction["verb"]> = new Set<Instruction["verb"]>(["ChooseCards", "NameCaptives", "BoonAllyOrLogLine", "ChooseRandomTreasure", "ChooseHazardForPool", "ChooseStagedLocationForPool", "ChooseOption", "ReviveFallenHero", "TrimHeroes"]);
 
@@ -50,7 +50,7 @@ function seatsFor(state: ScenarioState, instruction: Choosing): number[] {
   // The group answers a boon ally's offer through its first player; a removal from the pool is each player's, first player first.
   if (instruction.verb === "NameCaptives" || instruction.verb === "RemoveFromPool" || instruction.verb === "ChooseStagedLocationForPool" || instruction.verb === "TrimHeroes") return order;
   if (instruction.verb === "BoonAllyOrLogLine" || instruction.verb === "ChooseRandomTreasure" || instruction.verb === "ChooseHazardForPool" || instruction.verb === "ReviveFallenHero") return order.slice(0, 1);
-  return instruction.who === "firstPlayer" ? order.slice(0, 1) : order;
+  return "who" in instruction && instruction.who === "firstPlayer" ? order.slice(0, 1) : order;
 }
 
 function heroesOf(state: ScenarioState, seat: number, anyHero?: boolean): string[] {
@@ -331,6 +331,7 @@ function resolutionOptions(state: ScenarioState, instruction: Choosing, seat: nu
     const removable = removalOptions(state, ctx);
     return removable.length === 0 ? [] : [...removable, SKIP];
   }
+  if (instruction.verb !== "ChooseCards") return [];
   const step = state.window?.kind === "resolution" ? state.window.step : state.resolutionAt;
   const codes = remainingCodes(state, instruction, step);
   if (codes.length === 0 || (instruction.ifControls != null && !controlsObjective(state, seat, instruction.ifControls))) return [];
@@ -402,7 +403,7 @@ export function applyResolution(state: ScenarioState, optionId: string, ctx: Red
   } else if (instruction.verb === "ChooseRandomTreasure") {
     // The treasure is attached to a character and the players control it: the next line discovers it (the scenario is over, so which character is not asked).
     log = { ...log, treasures: [...new Set([...(log.treasures ?? []), optionId])] };
-  } else if (optionId !== SKIP) {
+  } else if (optionId !== SKIP && instruction.verb === "ChooseCards") {
     const [code = "", heroId] = optionId.split(">");
     const hero = heroId ? state.cards[heroId] : undefined;
     // A hero chosen from the whole table is earned for the seat that controls it.

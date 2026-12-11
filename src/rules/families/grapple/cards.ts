@@ -1,7 +1,7 @@
 // Rules: dcce.stormcaller-and-the-thing, dcce.stormcaller-elite, dcce.campaign-mode, dcce.campaign-setup-the-thing-in-the-depths, rr.search (data/rules/entries.json); ledger lines 12040:B:1, 12039:B:2,
 // 12041:A:1, 12055:A:1, 11194:A:3. The verbs of the grapple family that move cards: the encounter cards a Grapple effect discards, the encounter set that is removed and the one that is shuffled in at stage 2,
 // the Stormcaller Elite turning to its objective ally sides, the Campaign Mode only side, and the cards the campaign card gives.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { askTarget } from "../../windows/choices.ts";
@@ -30,7 +30,7 @@ import { lastPlayer } from "../sea/players.ts";
 import { turnOrder } from "../smaug/cards.ts";
 import { inSet } from "../nightmare/hobbit.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The zones an encounter card of the set can be in: the decks, the play areas (the staging area, the engagement areas, the active location, the cards grappled), and the shadow cards dealt to enemies.
 const SET_ZONES: ReadonlySet<ZoneName> = new Set(["encounterDeck", "encounterDiscard", "staging", "engaged", "activeLocation", "secondActiveLocation", "grappled", "seatStaging", "stormcallerArea", "shadow"]);

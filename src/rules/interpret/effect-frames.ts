@@ -68,6 +68,10 @@ export type EffectSpec = {
   activeAtStart?: string;
   // The Threat the explored location had in play (GameEvent.subjectThreat).
   subjectThreat?: number;
+  // The subject left play as a character with the answered event (EffectData.subjectLeftPlay).
+  subjectLeftPlay?: true;
+  // The damage `other` held before the attack that left this effect (`dealtOf` reads the damage the attack dealt from it when the effect asks).
+  damageBase?: number;
   // The damage the answered event dealt, and the card whose destruction waits while the effect resolves.
   dealt?: number;
   // The damage an attack sent on past its defender (excessToShip).
@@ -77,8 +81,10 @@ export type EffectSpec = {
   // The ally that attack destroyed, for the copies search of 10137:A:2.
   destroyedAlly?: string;
   destroyedCharacter?: string;
+  // The cards the `different` searches of this effect have found: their titles stay taken after AnnounceAddedToStaging takes a card out of `picked`.
+  found?: readonly string[];
   hold?: string;
-  holdsEvents?: true;
+  holdsEvents?: true | "followUps";
   orderEvent?: GameEvent;
   // Why the instructions run: the effect record and its printed line. `causes` names one per instruction when several
   // records share a frame.
@@ -116,13 +122,15 @@ export function pushEffectFrame(state: ScenarioState, spec: EffectSpec, steps: E
     ...(spec.host ? { host: spec.host } : {}),
     ...(spec.activeAtStart ? { activeAtStart: spec.activeAtStart } : {}),
     ...(spec.subjectThreat != null ? { subjectThreat: spec.subjectThreat } : {}),
+    ...(spec.subjectLeftPlay ? { subjectLeftPlay: true as const } : {}),
     ...(spec.dealt != null ? { dealt: spec.dealt } : {}),
+    ...(spec.damageBase != null ? { damageBase: spec.damageBase } : {}),
     ...(spec.excess != null ? { excess: spec.excess } : {}),
     ...(spec.struck != null ? { struck: spec.struck } : {}),
     ...(spec.destroyedAlly ? { destroyedAlly: spec.destroyedAlly } : {}),
     ...(spec.destroyedCharacter ? { destroyedCharacter: spec.destroyedCharacter } : {}),
     ...(spec.hold ? { hold: spec.hold } : {}),
-    ...(spec.holdsEvents ? { holdsEvents: true as const } : {}),
+    ...(spec.holdsEvents ? { holdsEvents: spec.holdsEvents } : {}),
     ...(spec.orderEvent ? { orderEvent: spec.orderEvent } : {}),
     ...(bothSides ? { sideA: true } : {}),
   };

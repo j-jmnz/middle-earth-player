@@ -1,12 +1,8 @@
 // The words of the play family's verbs (src/catalog/families/play.ts) inside a choice: what a branch of a Choose does ("Give
 // control of this card to that player") and what a choice asks for (the ally to put into play, the player who controls it).
-import type { Instruction } from "../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
-type PlayVerb = Extract<
-  Instruction,
-  {
-    verb:
-      | "PutIntoPlay"
+type PlayVerb = InstructionOf<| "PutIntoPlay"
       | "PutIntoPlayFromHand"
       | "ChangeControl"
       | "ControlledBy"
@@ -19,9 +15,7 @@ type PlayVerb = Extract<
       | "DiscardWhen"
       | "PlaceDamage"
       | "SpendFrom"
-      | "DiscardSameTitle";
-  }
->;
+      | "DiscardSameTitle">;
 
 const NAMES: Readonly<Record<string, string>> = { self: "this card", picked: "it", subject: "that card", host: "the attached card" };
 

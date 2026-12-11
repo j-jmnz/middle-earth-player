@@ -1,7 +1,7 @@
 // Rules: rr.engaged, rr.then (data/rules/entries.json); ledger lines 901903:A:1, 901904:A:1, 902006:A:2.
 //
 // The verbs of the Heirs of Númenor Nightmare decks that change the state: the progress that moves to the source, the enemy that returns engaged with the acting player, the excess damage that goes to a Ranger objective. The reads are in nightmare/heirs.ts.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { hasTrait } from "../../interpret/conditions.ts";
 import { lastPicked } from "../../interpret/player-verbs.ts";
@@ -15,7 +15,7 @@ import { moveEncounter, typeOf } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 import { excessCardMatches, RANGER_TAG } from "./heirs.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The enemies in play, in the staging area or engaged: the candidates of PickHighestDefense. */
 export function enemiesInPlay(state: ScenarioState, ctx: ReduceContext): string[] {

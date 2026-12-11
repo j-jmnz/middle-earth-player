@@ -1,0 +1,428 @@
+{
+  "Title": "The Glittering Caves",
+  "Slug": "The-Glittering-Caves",
+  "Product": "The Glittering Caves",
+  "Number": 4,
+  "QuestCards": [
+    {
+      "Title": "Search the Caves",
+      "Slug": "Search-the-Caves-TGC",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Glittering-Caves/Search-the-Caves-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Set Helm\u0060s Horn aside, out of play. Add Helm Hammerhand to the staging area, Stalking side faceup. Set up the Caves Map and Clues (see insert).\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Fleeing the violent blizzard, you are pursued by the wraith of Helm Hammerhand. He follows inexorably, seeking to claim the bones of your Dunlending captives. You must navigate the caverns below Helm\u0060s Deep to find Helm\u0060s great warhorn. Sounding it may be your only hope of restoring the wraith\u0060s mind."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Glittering-Caves/Search-the-Caves-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Progress that would be placed here is instead distributed among caves that contain player tokens.\nTravel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.\nWhen there is exactly 1 undamaged cave remaining, immediately advance to stage 2.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Glittering Caves",
+      "EncounterInfo": {
+        "EncounterSet": "The Glittering Caves",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Dunlending Warriors",
+          "Search for the Horn"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 142,
+      "Quantity": 1,
+      "Artist": "Jon Hodgson",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Horn\u0027s Discovery",
+      "Slug": "The-Horn\u0027s-Discovery-TGC",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Glittering-Caves/The-Horn\u0027s-Discovery-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Attach Helm\u0060s Horn facedown as a clue to the remaining undamaged cave.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Yet men said that the horn was still heard at times in the Deep and the wraith of Helm would walk among the foes of Rohan and kill men with fear.\n\u2014The Return of the King"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/The-Glittering-Caves/The-Horn\u0027s-Discovery-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "All players must be at the undamaged cave before a player can search that cave. Progress that would be placed here is instead distributed among any caves in play (even those without player tokens).\nTravel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.\nWhen Helm Hammerhand is defeated, the players win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "The Glittering Caves",
+      "EncounterInfo": {
+        "EncounterSet": "The Glittering Caves",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Dunlending Warriors",
+          "Search for the Horn"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 143,
+      "Quantity": 1,
+      "Artist": "R Adrian Z",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "A History of Strife",
+      "Slug": "A-History-of-Strife-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Dunland Chieftain",
+      "Slug": "Dunland-Chieftain-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Dunlending Berserker",
+      "Slug": "Dunlending-Berserker-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Hillman Scout",
+      "Slug": "Hillman-Scout-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Surprise Attack",
+      "Slug": "Surprise-Attack-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Wild Ravager",
+      "Slug": "Wild-Ravager-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Cave Opening",
+      "Slug": "Cave-Opening-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Crossroads",
+      "Slug": "Crossroads-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Dark Pit",
+      "Slug": "Dark-Pit-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Dead End",
+      "Slug": "Dead-End-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Fork",
+      "Slug": "Fork-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Guarded Hall",
+      "Slug": "Guarded-Hall-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Jewelled Cavern",
+      "Slug": "Jewelled-Cavern-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Locked Door",
+      "Slug": "Locked-Door-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Secret Passage",
+      "Slug": "Secret-Passage-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Stairwell",
+      "Slug": "Stairwell-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Tunnel",
+      "Slug": "Tunnel-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Exploring the Caves",
+      "Title": "Vast Cave",
+      "Slug": "Vast-Cave-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Echoes in the Deep (Dark-Pit)",
+      "Slug": "Echoes-in-the-Deep-Dark-Pit-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Echoes in the Deep (Secret-Passage)",
+      "Slug": "Echoes-in-the-Deep-Secret-Passage-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Forgotten Shade (Dead-End)",
+      "Slug": "Forgotten-Shade-Dead-End-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Forgotten Shade (Fork)",
+      "Slug": "Forgotten-Shade-Fork-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Forgotten Shade (Tunnel)",
+      "Slug": "Forgotten-Shade-Tunnel-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Killing With Fear (Cave-Opening)",
+      "Slug": "Killing-With-Fear-Cave-Opening-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Killing With Fear (Guarded-Hall)",
+      "Slug": "Killing-With-Fear-Guarded-Hall-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Killing With Fear (Stairwell)",
+      "Slug": "Killing-With-Fear-Stairwell-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Radiant Caverns (Crossroads)",
+      "Slug": "Radiant-Caverns-Crossroads-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Radiant Caverns (Jewelled-Cavern)",
+      "Slug": "Radiant-Caverns-Jewelled-Cavern-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Radiant Caverns (Vast-Cave)",
+      "Slug": "Radiant-Caverns-Vast-Cave-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Search for the Horn",
+      "Title": "Twisting Paths",
+      "Slug": "Twisting-Paths-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Glittering Caves",
+      "Title": "Alluring Paths",
+      "Slug": "Alluring-Paths-TGC",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Glittering Caves",
+      "Title": "Guard the Entrance!",
+      "Slug": "Guard-the-Entrance-TGC",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Glittering Caves",
+      "Title": "Helm Hammerhand (A)",
+      "Slug": "Helm-Hammerhand-A-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Glittering Caves",
+      "Title": "Helm Hammerhand (B)",
+      "Slug": "Helm-Hammerhand-B-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Glittering Caves",
+      "Title": "Helm\u0027s Horn",
+      "Slug": "Helm\u0027s-Horn-TGC",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "The Glittering Caves",
+      "Title": "Lurking Gh\u00FBl",
+      "Slug": "Lurking-Ghul-TGC",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "The Glittering Caves",
+      "Title": "Small Stream",
+      "Slug": "Small-Stream-TGC",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "The Glittering Caves",
+      "Title": "Wonders of Aglarond",
+      "Slug": "Wonders-of-Aglarond-TGC",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    }
+  ]
+}

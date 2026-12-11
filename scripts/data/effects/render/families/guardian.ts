@@ -23,6 +23,7 @@ export function guardianRestrict(i: Obj): Made | null {
 export const GUARDIAN_CONDITIONS: Readonly<Record<string, (c: Obj, ctx: Ctx) => Made>> = {
   guardianCanChange: () => ({ text: "the player guarding Gollum may choose a new player: no card says he cannot change and another player is still in the game", read: [] }),
   encounterHas: (c) => ({ text: `the encounter discard pile${c.piles === "deckAndDiscard" ? " or deck" : ""} ${c.none === true ? "holds no" : "holds a"} ${typeof c.trait === "string" ? `${c.trait} ` : ""}${typeof c.cardType === "string" ? c.cardType : "card"}${c.aflame === true ? " with the Aflame keyword" : ""}${typeof c.code === "string" ? ` with code ${c.code}` : ""}`, read: ["piles", "cardType", "aflame", "trait", "code", "none"] }),
+  encounterDeckHas: (c) => ({ text: `the encounter deck holds at least ${str(c.min)} card${c.min === 1 ? "" : "s"}`, read: ["min"] }),
   noneDiscarded: (c) => ({ text: c.fromPlay === true ? "the running effect has discarded no card from play (with DiscardEach; cards taken from a deck do not count)" : "the running effect has discarded no card (with DiscardEach)", read: ["fromPlay"] }),
 };
 
@@ -37,6 +38,7 @@ export const GUARDIAN_SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
 export const GUARDIAN_CONDITION_SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   guardianCanChange: [{ kind: "guardianCanChange" }],
   encounterHas: [{ kind: "encounterHas", piles: "deckAndDiscard", cardType: "treachery", aflame: true, trait: "Tantrum", code: "51031" }, { kind: "encounterHas", piles: "deckAndDiscard", cardType: "enemy", none: true }],
+  encounterDeckHas: [{ kind: "encounterDeckHas", min: 5 }],
   noneDiscarded: [{ kind: "noneDiscarded" }, { kind: "noneDiscarded", fromPlay: true }],
 };
 

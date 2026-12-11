@@ -10,8 +10,35 @@ import { targetSchema } from "./effect-schema-targets.ts";
 import { pickSchema, sphereSchema, whoSchema } from "./effect-schema-pick.ts";
 import { modifierStatSchema, modifierUntilSchema } from "./effect-schema-stats.ts";
 import { verbFlags } from "./verb-flags.ts";
-import { simpleInstructionSchema, simpleVerbs } from "./effect-schema-verbs.ts";
+import { simpleVerbs } from "./effect-schema-verbs.ts";
 import { FAMILY_TRIGGERS } from "./families/index.ts";
+
+// The type of the verb list the instruction unions are built from (MergedVerbs, the list of effect-schema-verbs.ts as the unions see it). The type checker removes subtypes from a union that a ternary, an array literal or a narrowing joins with another type, and
+// it refuses a union of about a thousand members (TS2590). The verbs that hold no field but `when`, and those that hold a `code` and `when`, each read as one member whose `verb` is the union of
+// their names, so the Instruction union has far fewer members. Only the type changes: the list at run time is the one of effect-schema-verbs.ts, and `verb === "Name"` narrows to the same shape.
+type WhenShape = typeof when;
+type CodeShape = { readonly code: z.ZodString } & WhenShape;
+// A schema whose shape is `verb` and the fields of `Extra` only: its verb name, else never.
+type NameIfShape<Schema, Extra> = Schema extends z.ZodObject<infer Shape, z.core.$strict>
+  ? [Shape] extends [{ readonly verb: z.ZodLiteral<infer Name extends string> } & Extra]
+    ? [Exclude<keyof Shape, "verb" | keyof Extra>] extends [never]
+      ? [keyof Extra] extends [keyof Shape]
+        ? Name
+        : never
+      : never
+    : never
+  : never;
+
+type Merged<Names extends string, Extra extends z.core.$ZodShape> = z.ZodObject<{ readonly verb: z.ZodEnum<{ [Name in Names]: Name }> } & Extra, z.core.$strict>;
+
+type Rest<List extends readonly unknown[]> = { [Index in keyof List]: [NameIfShape<List[Index], WhenShape>] extends [never] ? ([NameIfShape<List[Index], CodeShape>] extends [never] ? List[Index] : never) : never };
+
+/** The verb list as the unions see it: the plain and the code verbs merged, the others as they are. */
+type MergedVerbs<List extends readonly unknown[]> = readonly [...Rest<List>, Merged<NameIfShape<List[number], WhenShape>, WhenShape>, Merged<NameIfShape<List[number], CodeShape>, CodeShape>];
+
+/** The verb list typed for the unions (MergedVerbs); the same array at run time. */
+const unionVerbs = simpleVerbs as unknown as MergedVerbs<typeof simpleVerbs>;
+const simpleInstructionSchema = z.discriminatedUnion("verb", unionVerbs);
 
 export { isStatCondition, phaseNameSchema, type Condition } from "./effect-schema-conditions.ts";
 export { amountExprSchema, amountSchema, cardRefSchema, conditionSchema, modifierStatSchema, modifierUntilSchema, pickSchema, sphereSchema, targetSchema };
@@ -89,7 +116,8 @@ export const triggerSchema = z.enum([
 // effect, with a condition that the choice can be made.
 export const costSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("exhaustSelf") }),
-  z.strictObject({ kind: z.literal("addSelfToVictory") }),
+  // `fromHand`: an event played from the hand adds itself to the victory display as a cost ("add ~ to the victory display to ...", 301007:A:2). It cannot be paid when the display already holds as many copies as its limit allows (rr.cost, hrd.limit-one-in-victory-display).
+  z.strictObject({ kind: z.literal("addSelfToVictory"), fromHand: z.literal(true).optional() }),
   z.strictObject({ kind: z.literal("discardSelf") }),
   // The card the source is attached to exhausts too ("Exhaust ~ and attached hero").
   z.strictObject({ kind: z.literal("exhaustHost") }),
@@ -139,7 +167,7 @@ const simpleChoiceSchema = z.strictObject({
 const optionEachSchema = z.strictObject({
   verb: z.literal("Each"),
   pick: pickSchema,
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, simpleChoiceSchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, simpleChoiceSchema])),
   upTo: z.union([z.number().int().positive(), z.literal("any"), amountExprSchema]).optional(),
   taken: z.array(z.string()).optional(),
   ...when,
@@ -163,7 +191,7 @@ const choiceSchema = verbFlags(z.strictObject({
       z.strictObject({
         id: z.string().min(1),
         requires: conditionSchema.optional(),
-        instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, simpleChoiceSchema, optionEachSchema, optionAfterAttackSchema])),
+        instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, simpleChoiceSchema, optionEachSchema, optionAfterAttackSchema])),
       }),
     )
     .min(1),
@@ -196,7 +224,7 @@ const eachSchema = verbFlags(z.strictObject({
   verb: z.literal("Each"),
   pick: pickSchema,
   // A Delay here is made once for each card ("If any of those allies are still in play at the end of the round, discard them").
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, choiceSchema, delaySchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, choiceSchema, delaySchema])),
   // The actor chooses up to this many (`any`: any number, an amount: the number it reads, "Choose up to X characters", 11195:A:1) of the matching cards, one at a time, and may stop ("search the top
   // 10 cards for up to 4 Rohan allies"); the instructions then run for each chosen card, and the effect's X becomes how many
   // were chosen. `totalCost`: the chosen cards' printed costs add up to at most this. `taken` is engine use: the cards chosen
@@ -205,7 +233,7 @@ const eachSchema = verbFlags(z.strictObject({
   totalCost: amountSchema.optional(),
   taken: z.array(z.string()).optional(),
   // With `upTo`: the actor must choose that many (or all of them when fewer match: nothing is asked then), and `rest` runs for each matching card he did not choose, as the picked card ("Discard all but X allies you control", 148004:A:1). The chosen cards get `instructions`.
-  rest: z.array(z.discriminatedUnion("verb", simpleVerbs)).optional(),
+  rest: z.array(z.discriminatedUnion("verb", unionVerbs)).optional(),
   ...when,
 }), { runsInFrame: true });
 
@@ -223,14 +251,16 @@ const forEachPlayerSchema = verbFlags(z.strictObject({
   // At most this many players, in the order the effect runs ("one different 0 cost location per player (limit 2)", 51048:A:1).
   limit: z.number().int().positive().optional(),
   // An Each runs for the player acting: "deal 1 damage to each character controlled by the player guarding Gollum" is an Each of the characters he controls (02138:A:2).
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, choiceSchema, eachSchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, choiceSchema, eachSchema])),
 }), { runsInFrame: true });
 
 // Instructions that run, with the attacking enemy as the source, once the attack in progress ends (a ForEachPlayer among them: "Captain Sahír makes an attack ... Each player searches ...", 12093:A:1). `when` is read as the shadow effect
 // resolves, while the attack is still in progress ("If undefended, move the damage to the hero damaged by this attack", 900209:A:2).
+// `onDamage`: the instructions run right after the attack's combat damage is placed, before the Responses to that damage (rr.delayed-effects; "After this attack damages a single hero", 303081:A:1; eorl/bree/after-damage.ts).
 const afterAttackSchema = z.strictObject({
   verb: z.literal("AfterAttack"),
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, forEachPlayerSchema, choiceSchema])),
+  onDamage: z.literal(true).optional(),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, forEachPlayerSchema, choiceSchema])),
   ...when,
 });
 
@@ -238,10 +268,13 @@ const afterAttackSchema = z.strictObject({
 const repeatSchema = verbFlags(z.strictObject({
   verb: z.literal("Repeat"),
   times: amountSchema,
-  instructions: z.array(z.discriminatedUnion("verb", [...simpleVerbs, choiceSchema])),
+  instructions: z.array(z.discriminatedUnion("verb", [...unionVerbs, choiceSchema])),
 }), { runsInFrame: true });
 
-export const instructionSchema = z.discriminatedUnion("verb", [...simpleVerbs, choiceSchema, delaySchema, afterAttackSchema, forEachPlayerSchema, eachSchema, repeatSchema]);
+const structuralVerbs = [choiceSchema, delaySchema, afterAttackSchema, forEachPlayerSchema, eachSchema, repeatSchema] as const;
+export const instructionSchema = z.discriminatedUnion("verb", [...unionVerbs, ...structuralVerbs]);
+/** Every top-level instruction schema as it is at run time, one for each verb (`instructionSchema` is typed with the merged verbs, family-manifest.ts, MergedVerbs). */
+export const instructionVerbSchemas = [...simpleVerbs, ...structuralVerbs] as const;
 
 export const timingSchema = z.enum([
   "setup",
@@ -285,6 +318,7 @@ export const limitSchema = z.enum([
   "thricePerPhase",
   "fivePerPhase",
   "oncePerAttack",
+  "twicePerAttack",
   "oncePerGame",
   // Once per campaign: the use is recorded in the Campaign Log's `usedOnce` facts, by the card's code, so a later scenario's copy
   // of the card cannot use it again ("Limit once per campaign. Record in Campaign Log when used.", 41044:A:3; rules/player/usage.ts).
@@ -335,17 +369,25 @@ export const effectSchema = z.strictObject({
   // This Action, Response or Forced effect of a card that is not an event is used from its owner's hand, and only there ("put ~ into play
   // from your hand", rr.in-play-and-out-of-play: an ability that refers to being used from an out-of-play area; Lost in the Wild's Forced effect, 18026:A:1).
   fromHand: z.literal(true).optional(),
-  // This Forced effect of a card works from the victory display and only there ("While Louis is in the victory display, each Troll enemy gains: Forced: ...", 900504:A:2; rr.in-play-and-out-of-play: an ability that refers to the out-of-play area it works from).
+  // This Action of a card is used from its owner's discard pile and only there ("Action: ... return ~ from your discard pile", 304105:A:2): the card is not played, so an event's Action with this field is no part of its play from the hand.
+  fromDiscard: z.literal(true).optional(),
+  // This Forced effect, or Response (windows/responses.ts; Shores of Anduin, 302055:A:2), of a card works from the victory display and only there ("While Louis is in the victory display, each Troll enemy gains: Forced: ...", 900504:A:2; rr.in-play-and-out-of-play: an ability that refers to the out-of-play area it works from).
   fromVictory: z.literal(true).optional(),
+  // This Action of a Guarded attachment is used while the attachment waits, out of play, on the encounter card that guards it ("Action: Exhaust Aragorn to discard the location guarding Elendilmir", 306187:A:4; wor.guarded-x): any player may use it, and only from there.
+  fromGuard: z.literal(true).optional(),
   // A "revealed" event is heard only when the encounter deck itself revealed the card (staging, a surge, the top card;
   // rr.staging), not when a player searched for it and revealed it ("as it is revealed by the encounter deck", 01006:A:1).
   byEncounterDeck: z.literal(true).optional(),
   // A "revealed" event is not heard when the card was found in the encounter discard pile by a search ("revealed from the encounter deck" counts a search of the deck, 09016:A:3).
   notFromDiscard: z.literal(true).optional(),
+  // A "revealed" event is not heard when a Response canceled the card's When Revealed effects: "after a 'when revealed' effect resolves" (rr.cancel, 301007:A:2).
+  notCanceled: z.literal(true).optional(),
   // An "attached" event is heard only when a player played the attachment onto its host, from a hand or from another zone by an effect that says play (rr.play-and-put-into-play), not when an effect moved it, put it into play or a Setup attached it ("After you play an attachment on a Dale character", 18001:A:2).
   byPlay: z.literal(true).optional(),
   // This Forced effect initiates only after the Forced effects on the card with this code (or on a card with any of these codes), in the same moment, have resolved: "After resolving the Forced effect on Dol Guldur" (50907:A:1 after each stage 3, 50931:B:2, docs/scenarios/standalone-scenarios/attack-on-dol-guldur.md, Attack on Dol Guldur, reading 5). The first player's choice of order (OrderForced, families/encounter/forced-order.ts) does not offer it before them.
   afterForcedOn: z.union([z.string(), z.array(z.string())]).optional(),
+  // This Forced effect is a keyword's (Frostbite X, alep.frostbite, 303097:B:1): it resolves before the other Forced effects of the same moment, with no choice of order, as the keyword's constant ability does.
+  forcedFirst: z.literal(true).optional(),
   // The Forced effects that hear what this effect does (a draw, the last time counter taken off the stage) resolve after the whole effect, not between its steps (families/ring-maker/events.ts, The Fords of Isen).
   holdsEvents: z.literal(true).optional(),
   cancel: cancelSchema.optional(),
@@ -377,6 +419,12 @@ export const effectSchema = z.strictObject({
 
 export type Instruction = z.infer<typeof instructionSchema>;
 export type SimpleInstruction = z.infer<typeof simpleInstructionSchema>;
+/**
+ * The instruction of the verbs `Name` names, as `Extract<Instruction, { verb: Name }>` reads for a verb with fields of its own. A verb that holds only `when` (or `code` and `when`) is one member
+ * with the others of its kind (MergedVerbs), so `Extract` finds nothing for it; this gives that member, whose `verb` is the names of all of them. `From` is `SimpleInstruction` for the verbs of a Choose.
+ */
+type InstructionByVerb<From extends { readonly verb: string }> = { [Member in From as Member["verb"]]: Member };
+export type InstructionOf<Name extends From["verb"], From extends { readonly verb: string } = Instruction> = InstructionByVerb<From>[Name];
 export type PickSpec = z.infer<typeof pickSchema>;
 export type Target = z.infer<typeof targetSchema>;
 export type Trigger = z.infer<typeof triggerSchema>;

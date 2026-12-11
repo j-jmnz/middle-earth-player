@@ -475,7 +475,7 @@ Scenario piles that place cards with no record (quest: 40004 Searching the High 
     - each character (you control): stat cannotAttackDreadnaught 1, while this card is in play
 
 40016:A:3 (front): Forced: After Descendant of Castamir engages you, put the top 2 cards of the Corsair deck into play engaged with you and deal each of them 1 shadow card.
-  40016:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
+  40016:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
     who acts: the acting player is the player the enemy engaged
     - the acting player reveals the top 2 cards of the Corsair deck and puts each into play engaged with them (the deck refills from its discard pile when it runs out); each card put into play is dealt 1 shadow card(s) at once
 
@@ -635,7 +635,7 @@ Scenario piles that place cards with no record (quest: 40004 Searching the High 
     - this card: stat cannotHaveAttachments 1, while this card is in play
 
 40027:A:2 (front): Forced: When Corsair Skiff engages you from the staging area, either raise your threat by 3 or it gains Boarding 1.
-  40027:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
+  40027:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
     only if the enemy of the answered event came from the staging area: an engagement from there (known only in a game with ships), or an enemy destroyed while it lay there
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
@@ -680,7 +680,7 @@ Scenario piles that place cards with no record (quest: 40004 Searching the High 
     - this card: stat cannotHaveAttachments 1, while this card is in play
 
 40030:A:2 (front): Forced: After Ramming Ship engages you, it gets +4 Attack until the end of the round.
-  40030:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
+  40030:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
     who acts: the acting player is the player the enemy engaged
     - this card: stat attack 4, until the end of the round
 
@@ -712,7 +712,7 @@ Scenario piles that place cards with no record (quest: 40004 Searching the High 
     - this card: stat cannotHaveAttachments 1, while this card is in play
 
 40032:A:2 (front): Forced: When War Galley engages you from the staging area, either raise your threat by 4 or it gains Boarding 1.
-  40032:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
+  40032:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card; event happened to the controller)
     only if the enemy of the answered event came from the staging area: an engagement from there (known only in a game with ships), or an enemy destroyed while it lay there
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
@@ -909,7 +909,7 @@ Scenario piles that place cards with no record (quest: 40004 Searching the High 
 40044:A:1 (front): When Revealed: Until the end of the round, treat the text box of each non-Ship ally as blank, except for Traits. If a player controls 7 or more allies, Overworked gains surge.
   40044:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each ally (any player controls) without Ship (only the cards that match now: one that arrives later does not get it): stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, until the end of the round
+    - each ally (any player controls) without Ship (only the cards that match now: one that arrives later does not get it): stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, until the end of the round
     - for each player, first player first:
       - if the number of ally (you control) is at least 7: this card gains surge (one more encounter card is revealed when it has been resolved)
 

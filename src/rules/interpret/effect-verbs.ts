@@ -1,4 +1,4 @@
-import type { Effect, Instruction } from "../../catalog/boundary.ts";
+import type { Effect, Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
 import { redirectProgress } from "../families/quest/blizzard.ts";
 import { progressToQuest, sendsProgressToQuest } from "../families/quest/doors.ts";
@@ -25,7 +25,7 @@ import { exploring } from "../families/island/map.ts";
 import { gameReadsOnTrigger } from "../core/game-reads.ts";
 import { playerSource } from "../families/quest/threat.ts";
 
-export type TargetVerb = Extract<Instruction, { verb: "ReadyHero" | "BarAttack" | "PlaceProgressOnLocation" }>;
+export type TargetVerb = InstructionOf<"ReadyHero" | "BarAttack" | "PlaceProgressOnLocation">;
 
 export function isTargetVerb(instruction: Instruction): instruction is TargetVerb {
   return instruction.verb === "ReadyHero" || instruction.verb === "BarAttack" || instruction.verb === "PlaceProgressOnLocation";
@@ -105,6 +105,8 @@ export function targetCandidates(state: ScenarioState, instruction: TargetVerb, 
         return printed.type === "location" && !printed.isUnique;
       });
     }
+    default:
+      return [];
   }
 }
 
@@ -133,6 +135,8 @@ export function applyTargetVerb(
     }
     case "PlaceProgressOnLocation":
       return placeProgress(state, id, instruction.perPlayer * livingSeats(state).length, ctx, steps, undefined, false, playerSource(state, sourceId, ctx));
+    default:
+      return state;
   }
 }
 

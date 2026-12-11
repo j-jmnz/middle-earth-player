@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import type { Instruction } from "../../src/catalog/boundary.ts";
-import { instructionSchema } from "../../src/catalog/effect-schema.ts";
+import { instructionVerbSchemas } from "../../src/catalog/effect-schema.ts";
 import { setupRoleVerbs } from "../../src/catalog/verb-sets.ts";
 import { EFFECTS } from "../../src/effects/index.ts";
 import { runsInFrame } from "../../src/rules/combat/shadow.ts";
@@ -57,7 +57,7 @@ const source = (file: string) => readFileSync(path.join(ROOT, file), "utf8");
 function frameOnlyVerbs(): Set<string> {
   const state = blankScenario({ seatCount: 1, seed: 4, definition: fixtureDefinition(["stage"]) });
   const ctx = { effects: [], cards: new Map() };
-  const verbs = instructionSchema.options.map((schema) => schema.shape.verb.value);
+  const verbs = instructionVerbSchemas.map((schema) => schema.shape.verb.value);
   return new Set(
     verbs.filter((verb) => {
       try {

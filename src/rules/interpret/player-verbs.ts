@@ -12,7 +12,7 @@ import { characters } from "../combat/combat.ts";
 import { declareAttack } from "../families/attack/index.ts";
 import { enforceRestricted, hostTakesControl } from "../player/attach.ts";
 import { markShort, placeProgress, progressPlacer } from "./effect-verbs.ts";
-import { queueEvent } from "../windows/queue.ts";
+import { deckDiscardEvent, queueEvent } from "../windows/queue.ts";
 import { announceAllyLeft } from "../core/ally-left.ts";
 import { announceTopDiscard } from "../families/deck/pressure.ts";
 import { shuffleIds } from "../core/seed.ts";
@@ -38,6 +38,7 @@ import { addToVictory } from "../families/sidequests/victory.ts";
 import { placeSideQuest } from "../families/sidequests/play.ts";
 import { isQuestSource } from "../families/wilderland/night-quest.ts";
 import { announceCanceled } from "../families/nightmare/index.ts";
+import { noteRevealCanceled } from "../families/encounter/cancel.ts";
 import { touchableStagingLocations } from "./immune-targets.ts";
 
 // Verbs of the player cards. A Pick (effect-frames.ts) chooses a card or a player and the verbs after it act on the choice.
@@ -147,7 +148,7 @@ export function runPlayerVerb(
       const amount = instruction.all ? from.resources : Math.min(from.resources, resolveAmount(state, instruction.amount ?? 1, frameScope(state, focus.seat, focus.sourceId), ctx));
       if (amount <= 0) return state;
       const moved = updateCard(updateCard(state, from.id, { resources: from.resources - amount }), to.id, { resources: to.resources + amount });
-      return to.zone === "heroes" ? queueEvent(moved, { trigger: "resourcesMoved", seat: to.controller, cardId: to.id }) : moved;
+      return to.zone === "heroes" ? queueEvent(moved, { trigger: "resourcesMoved", seat: to.controller, cardId: to.id, ...(focus.sourceId ? { other: focus.sourceId } : {}) }) : moved;
     }
     case "AddToVictory": {
       const id = refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId)) ?? "";
@@ -211,7 +212,8 @@ export function runPlayerVerb(
       // "After 1 or more cards are discarded from your hand", "After ~ is discarded from your deck".
       if (card.zone === "hand") return discardFromHand(state, id, seat);
       const moved = moveCard(state, id, { zone: "discard", seat });
-      if (card.zone === "deck") return queueEvent(moved, { trigger: "discardedFromDeck", seat, cardId: id });
+      // A card that was not the top card of the deck when it was discarded is a card taken from below it (`discardedFromTop` is false then, Balin 304104).
+      if (card.zone === "deck") return queueEvent(moved, deckDiscardEvent(state, seat, id));
       return moved;
     }
     case "DiscardTopOfDeck": {
@@ -331,7 +333,7 @@ function cancelAnswered(state: ScenarioState, shadowAction: boolean): ScenarioSt
     const target = state.stack[index - 1];
     if (target?.data.kind !== "effect") return state;
     const stack = state.stack.map((entry, at) => (at === index - 1 && entry.data.kind === "effect" ? { ...entry, data: { ...entry.data, canceled: true } } : entry));
-    return { ...state, stack };
+    return noteRevealCanceled({ ...state, stack }, index - 1);
   }
   // No Response is open: a When Revealed effect that cancels itself ("spend 1 Fellowship resource and exhaust The One Ring to cancel this effect", 144055:A:2) is the one running on top (rr.cancel).
   const running = state.stack.at(-1);
@@ -343,7 +345,7 @@ function cancelAnswered(state: ScenarioState, shadowAction: boolean): ScenarioSt
     return shadowId ? updateCard(canceled, shadowId, { face: "up" }) : canceled;
   }
   // A Shadow effect that any player may cancel by discarding a hero (50209:A:2, 50210:A:2) is the one running on top too.
-  if ((running?.frame === "whenRevealed" || running?.frame === "shadow") && running.data.kind === "effect") return patchTop(state, { data: { ...running.data, canceled: true } });
+  if ((running?.frame === "whenRevealed" || running?.frame === "shadow") && running.data.kind === "effect") return noteRevealCanceled(patchTop(state, { data: { ...running.data, canceled: true } }), state.stack.length - 1);
   return state;
 }
 
@@ -355,7 +357,7 @@ function uncancelableDamage(state: ScenarioState, from: number): ScenarioState {
 
 /** Whether a ready of the card leaves it as it is: it is ready already, or a rule bars it ("Your cards cannot ready for the remainder of the round", cannotReady, 900103:A:1). */
 export function readyChangesNothing(state: ScenarioState, id: string, byPlayerCard = false, cards?: ReadonlyMap<string, PrintedCard>): boolean {
-  return state.cards[id]?.exhausted !== true || readyBarred(state, id, byPlayerCard ? cards : undefined, cards ? (trait) => hasTrait(state, id, trait, { effects: [], cards }) : undefined);
+  return state.cards[id]?.exhausted !== true || readyBarred(state, id, byPlayerCard ? cards : undefined, cards ? (trait) => hasTrait(state, id, trait, { effects: [], cards }) : undefined, cards);
 }
 
 // A card readies or exhausts, and the Responses that hear it are told ("After ~ readies", "After ~ exhausts").

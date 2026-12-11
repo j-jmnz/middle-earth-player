@@ -170,7 +170,7 @@
     "origin": {
       "publisher": "alep"
     },
-    "scenarioCount": 3,
+    "scenarioCount": 9,
     "playable": true,
     "kind": "cycle",
     "box": null,

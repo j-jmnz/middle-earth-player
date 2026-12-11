@@ -1,6 +1,6 @@
 // Rules: emce.treasure, emce.boon-allies, emce.campaign-pool-encounter (data/rules/entries.json); ledger lines 120165:B:1 to 120165:B:3, 12187:B:1, 12187:B:4, 12193:B:4. What the Ered Mithrin Resolution writes for the
 // Campaign Log: the treasures discovered, the log line a boon ally was traded for, and the encounter cards the Campaign Pool tallies. Pure functions of the state; src/rules/setup/resolution.ts runs them.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { isLocationCard, printedOf } from "../../core/printed.ts";
@@ -8,7 +8,7 @@ import type { ResolutionLog } from "../../core/campaign-state.ts";
 import { inPlay, livingSeats, type ScenarioState } from "../../core/state.ts";
 import { controlledTreasures } from "./treasure.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The option of BoonAllyOrLogLine that records the log line; the other options are the ally for a player, `<ally>><hero>`. */
 export const LOG_LINE = "line";

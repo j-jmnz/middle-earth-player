@@ -17,10 +17,12 @@ import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { withAlphaHex } from "../../ui/tokens.ts";
 
 import { logLineSpeech, type LogLine } from "../store/log.ts";
-import { CloseButton } from "../../ui/buttons.tsx";
+import { CloseButton, TextButton } from "../../ui/buttons.tsx";
 import { LineMark } from "./table-chrome.tsx";
 import { ELIMINATION_THREAT } from "../readouts/threat-level.ts";
-import type { DialList } from "../readouts/dials.ts";
+import type { DialGrid, DialList } from "../readouts/dials.ts";
+import { DialGridView, type GridPick } from "./dial-grid.tsx";
+import { isSentences } from "./dial-lines.ts";
 import { capLines, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
@@ -249,7 +251,7 @@ export function ThreatSourceList({ title, total, cards, adjust, onRead, onClose 
 
 /** This round's engine steps and their causes, on paper. Text only: it is how a player checks a number against its source. */
 /** The panel a scenario dial opens: its headed lists of names (the Investigation List's checked off and not checked off), on paper, with the dial's note at the foot. Text only. */
-export function DialPanel({ title, lists, said, note, onClose }: { title: string; lists: readonly DialList[]; said: string; note: string | null; onClose: () => void }) {
+export function DialPanel({ title, lists, grid, pick, said, note, onRead, onCard, onClose }: { title: string; lists: readonly DialList[]; grid?: DialGrid; pick?: GridPick | null; said: string; note: string | null; onRead?: (cardId: string) => void; onCard?: (() => void) | null; onClose: () => void }) {
   const t = useTableTokens();
   const s = useUiScale();
   const focus = usePanelFocus();
@@ -260,13 +262,40 @@ export function DialPanel({ title, lists, said, note, onClose }: { title: string
       </View>
       <PanelClose testID="dial-panel-close" onPress={onClose} />
       <ScrollView className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
+        {grid && onRead ? (
+          <View className="pb-2">
+            <DialGridView grid={grid} onRead={onRead} pick={pick} legend={false} />
+          </View>
+        ) : null}
         {lists.map((list) => (
           <View key={list.heading} testID={`dial-list-${list.heading}`} className="border-b py-2" style={{ borderColor: t.inkLine }}>
             <Text className="font-display text-eyebrow uppercase text-inkLabel">{list.heading}</Text>
-            <Text className="mt-0.5 text-body text-ink">{list.lines.length > 0 ? list.lines.join(", ") : "None"}</Text>
+            {/* Names run on, joined by commas; a list whose lines are all sentences is one row for each, never "…in all., He has…". */}
+            {isSentences(list.lines) ? (
+              list.lines.map((line) => (
+                <Text key={line} className="mt-0.5 text-body text-ink">
+                  {line}
+                </Text>
+              ))
+            ) : (
+              <Text className="mt-0.5 text-body text-ink">{list.lines.length > 0 ? list.lines.join(", ") : "None"}</Text>
+            )}
           </View>
         ))}
+        {/* The key stands after the lists, so a long legend never pushes where the players are below the fold (docs/design-system-table.md, The Glittering Caves' table pieces). */}
+        {grid && grid.legend.length > 0 ? (
+          <View testID="dial-grid-legend" className="py-2">
+            <Text className="font-display text-eyebrow uppercase text-inkLabel">Key</Text>
+            {grid.legend.map((line) => (
+              <Text key={line} className="mt-0.5 text-label text-inkMuted">
+                {line}
+              </Text>
+            ))}
+          </View>
+        ) : null}
         {note ? <Text className="mt-2 text-label text-inkMuted">{note}</Text> : null}
+        {/* A dial that names a card as well as lists opens its panel; the card is one tap away (docs/design-system-table.md, Top bar, Dials that share a panel). */}
+        {onCard ? <TextButton testID="dial-panel-card" label="Show the card" tone="ink" accessibilityHint="Shows the dial's card large" onPress={onCard} /> : null}
       </ScrollView>
     </View>
   );
@@ -315,6 +344,7 @@ export function ThreatPanel({
   limit,
   rows,
   held,
+  marks,
   onClose,
 }: {
   // "Player 2" in two-handed play, else null.
@@ -325,6 +355,8 @@ export function ThreatPanel({
   rows: readonly { id: string; name: string; cost: number; verdict: { word: string; engages: boolean } }[];
   // What the seat's dial says of a hero it has lost to the staging area or an Orc ("Legolas is in the staging area"), in the same words: the dial's glyph is too small to read.
   held?: readonly string[];
+  // A scenario's sentence about a mark on the seat's dial (Grimrede's limit on lowering threat), whole, under the rule: the slot for words the panel's own rule does not hold.
+  marks?: readonly string[];
   onClose: () => void;
 }) {
   const s = useUiScale();
@@ -342,6 +374,11 @@ export function ThreatPanel({
         <Text className="text-body text-inkMuted">{`At the engagement checks, each enemy in staging whose engagement cost is at or below your threat engages you. At ${of} you are eliminated.`}</Text>
         {(held ?? []).map((words) => (
           <Text key={words} testID="threat-held" className="mt-2 text-body text-ink">{`${words}.`}</Text>
+        ))}
+        {(marks ?? []).map((words) => (
+          <Text key={words} testID="threat-mark" className="mt-2 text-body text-ink">
+            {words}
+          </Text>
         ))}
         {rows.length === 0 ? <Text className="mt-2 text-body text-inkMuted">No enemy is in staging.</Text> : null}
         {rows.map((row) => (

@@ -1,7 +1,7 @@
 // Rules: rr.refresh-phase, rr.the-word-choose, rr.cannot (data/rules/entries.json); ledger line 07036:A:1.
 // Heart of Fangorn: "each player cannot refresh more than 5 characters during the refresh phase". Its Forced effect at the beginning of the refresh phase runs this verb for each player: the exhausted characters the player controls beyond the cap are chosen by that player and stay exhausted
 // (`doesNotReady` until the end of the phase, which the refresh step already reads), so the engine's refresh step needs no change.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -14,7 +14,7 @@ import { effectData } from "../encounter/moves.ts";
 import { queueFront } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The exhausted characters the seat controls that the refresh step would ready: not held down by an effect already. */
 function readying(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {

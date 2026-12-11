@@ -2,6 +2,7 @@
 // branches of a Choose instruction ("either remove X progress or shuffle 1 out-of-play Ringwraith", 141026:B:2) and what a
 // Pick is for (the heroes Unwanted Attention removes from the quest, 141054:A:2). The words describe the effect record's
 // instructions; the reducer still decides what each one does.
+import type { RowStat } from "./asks.ts";
 import type { Instruction } from "../../catalog/boundary.ts";
 import { lastPicked } from "../../rules/interpret/player-verbs.ts";
 import type { ScenarioState } from "../../rules/engine/reduce.ts";
@@ -16,7 +17,7 @@ import { burdenBranchWords, burdenPickWords } from "./scenarios/burden.ts";
 import { amountWords, article, instructionWords, PICK_NOUNS } from "./instruction.ts";
 import { capital } from "./list.ts";
 import { miscPickWords } from "./misc.ts";
-import { eorlBranchWords, eorlPickWords } from "./eorl.ts";
+import { eorlBranchWords, eorlPickSentence, eorlPickWords, eorlStayWords } from "./eorl.ts";
 import { playPickWords } from "./play.ts";
 import { oathPickWords } from "./scenarios/oath.ts";
 import { stageNumber } from "../../rules/families/caves/progress.ts";
@@ -37,6 +38,7 @@ import { claimedEffectWords } from "./objective.ts";
 import { objectiveTokensWords } from "./scenarios/assault.ts";
 import { seatChoiceRow } from "./scenarios/against-the-shadow/blood-choice.ts";
 import { keepBranchWords } from "./keep-or-discard.ts";
+import { isenBranchWords } from "./scenarios/blood-in-the-isen/choose.ts";
 
 export type ChoiceNames = {
   // A card instance by id.
@@ -76,7 +78,7 @@ function readyPaymentWords(choose: ChooseInstruction, option: ChooseInstruction[
 
 /** A branch of a Choose instruction in words: "Remove 2 progress from the quest", "Remove 2 heroes you control from the quest". */
 export function branchWords(choose: ChooseInstruction, optionId: string, game: ScenarioState, names: ChoiceNames, sourceId: string | null, now?: BranchNow, ctx?: ReduceContext): string {
-  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId, game, names.card);
+  const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId, game, names.card, names.code) ?? isenBranchWords(choose, optionId, game);
   if (command) return command;
   const option = choose.options.find((entry) => entry.id === optionId);
   if (!option) return capital(optionId);
@@ -87,6 +89,8 @@ export function branchWords(choose: ChooseInstruction, optionId: string, game: S
   if (keep) return keep;
   const family = unchartedBranchWords(choose, optionId, now) ?? aflameBranchWords(choose, optionId, names, sourceId, now) ?? stormcallerBranchWords(choose, optionId, game, names, sourceId) ?? (ctx ? smaugBranchWords(choose, optionId, game, ctx, names, sourceId) : null) ?? wilderlandBranchWords(choose, optionId, names, now, sourceId ? names.card(sourceId) : null, game, ctx) ?? burgleBranchWords(choose, optionId, game, names, ctx);
   if (family) return family;
+  const stay = eorlStayWords(choose, optionId, game, names.card, sourceId);
+  if (stay) return stay;
   if (option.instructions.length === 0) return "Do nothing";
   const whole = deckBranchWords(option.instructions) ?? burdenBranchWords(option.instructions) ?? moriaBranchWords(option.instructions) ?? breakingBranchWords(option.instructions, names, sourceId, game);
   if (whole) return whole;
@@ -105,7 +109,8 @@ export function branchWords(choose: ChooseInstruction, optionId: string, game: S
   );
   const leaves = cavesLeavesWords(option.instructions, (instruction) => instructionWords(instruction, game, names, sourceId));
   if (leaves) return leaves;
-  const words = resolved.map((instruction) => instructionWords(instruction, game, names, sourceId)).filter((text): text is string => text != null);
+  // An "Exhaust picked" after the option's own Pick exhausts that pick, which the table does not hold yet: the sentence says "the chosen card", not the card an earlier answer of another player picked.
+  const words = resolved.map((instruction, index) => (instruction.verb === "Exhaust" && instruction.target?.kind === "picked" && resolved.slice(0, index).some((earlier) => earlier.verb === "Pick") ? "exhaust the chosen card" : instructionWords(instruction, game, names, sourceId))).filter((text): text is string => text != null);
   return words.length > 0 ? capital(words.join(", then ")) : capital(optionId);
 }
 
@@ -121,7 +126,10 @@ export function branchThreat(choose: ChooseInstruction, optionId: string): numbe
 }
 
 // `title`: the sheet's title when it is not the card that opened the window (the Ring's question, which a riddle card opened).
-export type PickWords = { verb: string; prompt: string; owned?: true; title?: string };
+export type PickWords = { verb: string; prompt: string; owned?: true; title?: string; bare?: true; rowStats?: readonly RowStat[] };
+
+// An exhausted character of the player's own with no other filter (Harlond Lookout, 304103:A:2): the sentence says both words the card prints.
+const exhaustedOwn = (pick: Extract<Instruction, { verb: "Pick" }>["pick"]): boolean => pick.type === "character" && pick.control === "you" && pick.state === "exhausted" && pick.trait == null && pick.traits == null && pick.who == null && pick.other !== true && pick.participating !== true;
 
 /** What a Pick asks for, from the instruction that uses the picked card: the verb for the button and a prompt sentence. */
 export function pickWords(pick: Instruction, next: Instruction | undefined, names: ChoiceNames, sourceId: string | null, restricted = 2, game?: ScenarioState, amountNow?: number, after?: readonly Instruction[]): PickWords {
@@ -136,7 +144,8 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
     return { verb: "Shuffle in", prompt: `Choose which out-of-play ${name} is shuffled into the encounter deck. Any other copy stays where it is.` };
   }
   // The costs family's verbs that ask for a card: which card to play, which pool pays the next resource, the new host.
-  if (pick.verb === "PlayFromHand") return { verb: "Play", prompt: "Choose a card to play from your hand." };
+  // A card kind and a trait the card names are said ("an Eagle ally"); a filter that holds neither keeps the plain words.
+  if (pick.verb === "PlayFromHand") return { verb: "Play", prompt: pick.pick.cardType && pick.pick.trait ? `Choose ${article(`${pick.pick.trait} ${pick.pick.cardType}`)} to play${pick.onSelf === true && sourceId ? ` on ${names.card(sourceId)}` : ""} from your hand${pick.free === true ? ", for no cost" : ""}.` : "Choose a card to play from your hand." };
   if (pick.verb === "PayToPlay" || pick.verb === "SpendResources") return { verb: "Pay", prompt: "Choose whose pool pays 1 resource." };
   if (pick.verb === "Reattach") return reattachWords(pick, pick.card === "picked" ? (game && game.cards[lastPicked(game)] ? names.card(lastPicked(game)) : null) : sourceId ? names.card(sourceId) : null);
   if (pick.verb === "ChooseAmount") return { verb: "Choose", prompt: "Choose X." };
@@ -152,16 +161,21 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
   const burden = burdenPickWords(pick, next) ?? moriaPickWords(next, names) ?? breakingPickWords(pick, next, game, after) ?? attackPickWords(pick, next);
   if (burden) return burden;
   if (pick.verb !== "Pick") return unchartedPickWords(pick, next, names, sourceId) ?? islandPickWords(pick, next, names, sourceId, game) ?? angmarPickWords(pick) ?? aflamePickWords(pick, next, names, sourceId, undefined, game) ?? cavesAttachWords(pick, sourceId ? names.card(sourceId) : null) ?? attachEnemyWords(pick, sourceId ? names.card(sourceId) : null) ?? oathPickWords(pick, names.code, sourceId ? names.card(sourceId) : null, game) ?? cavesPickWords(pick, next) ?? encounterPickWords(pick, next) ?? attachmentPickWords(pick) ?? deckPickWords(pick, names.card) ?? miscPickWords(pick) ?? eorlPickWords(pick) ?? { verb: "Choose", prompt: "Choose one." };
-  const family = aflamePickWords(pick, next, names, sourceId, amountNow, game) ?? islandPickWords(pick, next, names, sourceId, game) ?? activePickWords(pick, next);
+  const family = aflamePickWords(pick, next, names, sourceId, amountNow, game) ?? islandPickWords(pick, next, names, sourceId, game) ?? activePickWords(pick, next) ?? eorlPickSentence(pick, next, after);
   if (family) return family;
   const noun = `${pick.pick.committed === true ? "questing " : ""}${PICK_NOUNS[pick.pick.type] ?? "card"}`;
   const one = article(noun);
+  // A card kind and the traits the filter names ("a Mount or Pony card", "an Item attachment"), and the pile a filter takes the card from (deck, discard pile).
+  const described = [pick.pick.committed === true ? "questing" : "", pick.pick.defending === true ? "defending" : "", (pick.pick.traits ?? (pick.pick.trait ? [pick.pick.trait] : [])).join(" or "), pick.pick.cardType ?? (PICK_NOUNS[pick.pick.type] ?? "card")].filter((part) => part !== "").join(" ");
+  const pile = pick.pick.from === "deck" ? " from your deck" : pick.pick.from === "discard" ? " from your discard pile" : "";
+  if (next?.verb === "PutOnDeck" && next.position === "top") return { verb: "Put", prompt: `Choose ${article(described)}${pile} to put on top of your deck.` };
   switch (next?.verb) {
     case "RemoveFromQuest":
       return { verb: "Remove", prompt: `Choose ${one} to remove from the quest.` };
     case "DiscardPicked":
       return { verb: "Discard", prompt: `Choose ${one} to discard.` };
     case "MovePicked":
+      if (next.to === "hand" && pick.pick.from === "deck" && (pick.pick.traits != null || pick.pick.trait != null)) return { verb: "Take", prompt: `Choose ${article(described)}${pile} to add to your hand.` };
       return next.to === "play" ? { verb: "Put into play", prompt: `Choose ${one} to put into play from your hand.` } : { verb: "Take", prompt: `Choose ${one} to put into your hand.` };
     case "PlaceUnderSelf":
       return { verb: "Place", prompt: `Choose ${one} to place facedown under ${sourceId ? names.card(sourceId) : "the location"}.` };
@@ -177,7 +191,8 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
     case "Exhaust":
       return { verb: "Exhaust", prompt: `Choose ${pick.pick.trait === "Ship" ? "a Ship objective" : one} to exhaust.` };
     case "Ready":
-      return { verb: "Ready", prompt: `Choose ${one} to ready.` };
+      // An exhausted ally its controller has (Chieftain of the Skies, 302042:A:3): the filter's own words.
+      return { verb: "Ready", prompt: `Choose ${pick.pick.type === "ally" && pick.pick.control === "you" && pick.pick.state === "exhausted" ? "an ally you control" : exhaustedOwn(pick.pick) ? "an exhausted character you control" : pick.pick.type === "character" && pick.pick.trait ? `${article(described)}${pick.pick.control === "you" ? " you control" : ""}` : one} to ready.` };
     case "DiscardResources": {
       // The number is the one the table holds now (Command's X), and a non-unique filter is said.
       const count = amountNow ?? next.amount;
@@ -214,8 +229,11 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
       return { verb: down ? "Weaken" : "Boost", prompt: `Choose ${one} to ${down ? "weaken" : "boost"}${until}.` };
     }
     case "DamageCard":
-    case "DamageCardThenSetX":
-      return { verb: "Assign", prompt: `Choose ${one} to take ${amountNow != null ? amountNow : amountWords(next.amount)} damage.` };
+    case "DamageCardThenSetX": {
+      // An enemy only the staging area holds (Faunith's ally, 302039:A:2) is said with where it is.
+      const staged = pick.pick.type === "enemy" && pick.pick.stagingOnly === true && typeof next.amount === "number";
+      return { verb: "Assign", prompt: `Choose ${staged ? `${pick.pick.nonUnique === true ? "a non-unique" : "an"} enemy in the staging area` : one} to take ${amountNow != null ? amountNow : amountWords(next.amount)} damage.` };
+    }
     // The Oath's Adaptations (41044:A:3, 41046:A:3) and Abandoned Camp (41015:A:1): the hero healed, the location that takes progress, the ally put into play.
     case "Heal":
       return { verb: "Heal", prompt: `Choose ${one} to heal${next.all ? " all damage from" : ""}.` };

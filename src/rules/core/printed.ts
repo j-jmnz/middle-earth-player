@@ -1,5 +1,6 @@
 import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
+import { clueType } from "../families/eorl/clues.ts";
 
 // The part of a data/cards record the engine reads. A catalog row maps onto it (src/campaign/cards.ts).
 export type PrintedSource = Pick<
@@ -36,7 +37,7 @@ export type CardType =
   | "player-side-quest"
   | "contract"
   // An encounter side quest (Fire in the Night, emce.side-quests): a quest card with an encounter card back. It is revealed into the staging area and may be the current quest, as a player side quest in play may (families/sidequests/play.ts) (families/wilderland/night-quest.ts).
-  | "encounter-side-quest";
+  | "encounter-side-quest" | "cave";
 
 export type Keywords = {
   surge: boolean;
@@ -72,7 +73,7 @@ export type Keywords = {
   siegeValue: number | null;
   pillage: number | null;
   // Devoted (alep.devoted), Vast (alep.vast) and Looter X (alep.looter-x; 0 is a keyword, so null means none): the keywords of A Long-extended Party's Oaths of the Rohirrim (families/eorl/).
-  devoted: boolean; vast: boolean; looter: number | null;
+  devoted: boolean; vast: boolean; looter: number | null; steeds: number | null; steedsPerPlayer: boolean; frostbite: number | null; caveEdges: readonly ("N" | "E" | "S" | "W")[]; clueCave: string | null;
   // Burn X (The Battle of Lake-town): the burn damage a location adds to the pool "resolve all burn damage" deals, null when the card prints none.
   burn: number | null;
   // Grapple (dcce.grapple): the location in the staging area the enemy attaches to, facedown, when it is revealed; null when the card prints none.
@@ -136,7 +137,7 @@ export type PrintedCard = {
   // The stats a card dealt on its Upgraded side, side B, has in place of the printed ones (dcce.scalable-upgradable). Null for a card without.
   upgraded: UpgradedStats | null;
   // The side B of a double-sided card, where it prints a title of its own (the four Storm the Castle stages, 22161 to 22164); absent otherwise. The table names a flipped card by it (shown-name.ts).
-  back?: { name: string | null };
+  back?: { name: string | null; typeName?: string; traits?: readonly string[]; isUnique?: boolean };
 };
 
 const EMPTY_KEYWORDS: Keywords = {
@@ -166,7 +167,7 @@ const EMPTY_KEYWORDS: Keywords = {
   burn: null,
   siegeValue: null,
   pillage: null,
-  devoted: false, vast: false, looter: null,
+  devoted: false, vast: false, looter: null, steeds: null, steedsPerPlayer: false, frostbite: null, caveEdges: [], clueCave: null,
   grapple: null,
   phantom: false,
   spectral: false,
@@ -203,8 +204,8 @@ export function isLocationId(state: { cards: Readonly<Record<string, { code: str
 
 // The card type a card in play has: an ally among its controller's heroes (the zone heroType puts it in, families/play/sweep.ts) lost
 // the ally type and gained the hero type (rr.card-types: Sword-thain, Prince Imrahil). Everything else has its printed type.
-export function cardTypeOf(instance: { zone: string }, printed: PrintedCard): CardType {
-  return instance.zone === "heroes" ? "hero" : printed.type;
+export function cardTypeOf(instance: { zone: string; code?: string; face?: string }, printed: PrintedCard): CardType {
+  return instance.zone === "heroes" ? "hero" : (clueType(instance) ?? printed.type);
 }
 
 export function definePrinted(
@@ -359,7 +360,7 @@ export function spherePays(pool: Sphere | null, cost: Sphere | null): boolean {
 
 // An objective ally with printed combat stats (Gildor Inglorion) acts as an ally once a player controls it.
 export function isAllyLike(printed: PrintedCard): boolean {
-  return printed.type === "ally" || ((printed.type === "objective" || printed.type === "treasure") && printed.health != null);
+  return printed.type === "ally" || ((printed.type === "objective" || printed.type === "treasure") && printed.health != null) || printed.back?.typeName === "Objective Ally";
 }
 
 export function isCharacterType(printed: PrintedCard): boolean {
@@ -409,7 +410,7 @@ export function isPlayerCard(printed: PrintedCard): boolean {
   return isPlayerType(printed) && printed.backType !== "encounter";
 }
 
-const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest"];
+const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest", "cave"];
 const SPHERES: readonly Sphere[] = ["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"];
 
 // The engine-facing subset of a data/cards record. A type or sphere the engine does not know fails loudly.
@@ -454,7 +455,7 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
     typeName: card.typeName ?? "",
     encounterSet: card.encounterSet,
     upgraded: card.upgraded ?? upgradedOfBack(card.back),
-    ...(card.back?.name != null ? { back: { name: card.back.name } } : {}),
+    ...(card.back?.name != null ? { back: { name: card.back.name, ...(card.back.typeName != null ? { typeName: card.back.typeName } : {}), ...(card.back.traits != null ? { traits: card.back.traits } : {}), ...(card.back.isUnique != null ? { isUnique: card.back.isUnique } : {}) } } : {}),
     keywords: {
       surge: keywords.surge === true,
       hide: keywords.hide ?? null,
@@ -483,7 +484,7 @@ export function printedFromCard(card: PrintedSource): PrintedCard {
       pillage: keywords.pillage ?? null,
       devoted: keywords.devoted === true,
       vast: keywords.vast === true,
-      looter: keywords.looter ?? null,
+      looter: keywords.looter ?? null, steeds: keywords.steeds ?? null, steedsPerPlayer: keywords.steedsPerPlayer === true, frostbite: keywords.frostbite ?? null, caveEdges: keywords.caveEdges ?? [], clueCave: keywords.clueCave ?? null,
       grapple: keywords.grapple ?? null,
       phantom: keywords.phantom === true,
       spectral: keywords.spectral === true,

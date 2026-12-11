@@ -137,7 +137,8 @@ export function angmarDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
   // each dial is its card's (id and test id) and says where its copy lies.
   for (const card of Object.values(game.cards)) {
     const total = inPlay(card.zone) ? timeOf(ctx, card.code) : null;
-    if (total == null) continue;
+    // Gálmód's own dial is The Gap of Rohan's (readouts/eorl/gap.ts).
+    if (total == null || card.code === GALMOD) continue;
     const held = captiveUnder(game, card.id);
     const heldName = held ? nameOf(game.cards[held]?.code ?? "") : null;
     // Find Shelter's last counter costs damage and returns 4 counters (09032:A:2), not the game: its dial warns near and never critical.
@@ -185,6 +186,7 @@ export function angmarDials(game: ScenarioState, ctx: ReduceContext, nameOf: (co
 
 const WILDERNESS = "09051";
 const IARION = "09016";
+const GALMOD = "303084";
 
 /**
  * The marks of the seats that hold something of the Angmar scenarios': each seat with cards of its hand under Lost in the Wilderness ("hand under"), the seat that controls Iârion while he is in play and controlled (the first player) and, while a stage eliminates a player with no cards in his deck (Deadmen's Dike), each seat's deck count. Empty in any other game and when

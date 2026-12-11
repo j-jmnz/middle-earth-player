@@ -43,6 +43,9 @@ export const NUMBERED: Readonly<Record<string, keyof PrintedKeywords>> = {
   burn: "burn",
   // Looter X on an enemy (alep.looter-x); Looter 0 is a keyword, so the numbered reading keeps a 0.
   looter: "looter",
+  // Steeds X on a location or a quest stage of Fire on the Eastemnet and Frostbite X on a card of The Gap of Rohan (docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary): tokens the build reads; the cycle's family builds their engine.
+  steeds: "steeds",
+  frostbite: "frostbite",
 };
 
 // Hall of Beorn lists one keyword per entry, with the trailing period: "Hide 2.", "Surge.".
@@ -70,10 +73,12 @@ export function parseKeywordTokens(tokens: readonly string[]): KeywordResult {
       keywords.grapple = crowd[1] === "most" ? "mostGrappled" : "fewestGrappled";
       continue;
     }
-    const numbered = /^([a-z]+) (\d+)$/.exec(lower);
+    // Steeds X may print the per-player icon after X ("Steeds 3[pp]", "Steeds 3 Per Player"): X steeds for each player.
+    const numbered = /^([a-z]+) (\d+)(\[pp\]| per player)?$/.exec(lower);
     const key = numbered?.[1] ? NUMBERED[numbered[1]] : undefined;
-    if (key && numbered?.[2]) {
+    if (key && numbered?.[2] && (numbered[3] === undefined || key === "steeds")) {
       keywords[key] = Number(numbered[2]);
+      if (numbered[3] !== undefined) keywords.steedsPerPlayer = true;
       continue;
     }
     if (token !== "") unknown.push(token);

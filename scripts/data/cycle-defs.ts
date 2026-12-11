@@ -186,7 +186,7 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     saga: false,
     ledger: "vengeance-of-mordor",
   },
-  // A Long-extended Party's fan-made cycle (docs/brief.md, Fan-made content): the Children of Eorl box and, as they are built, its six Adventure Packs. No source names the cycle; RingsDB lists the packs as
+  // A Long-extended Party's fan-made cycle (docs/brief.md, Fan-made content): the Children of Eorl box and its six Adventure Packs. No source names the cycle; RingsDB lists the packs as
   // cycle 30 and 31. The Children of Eorl rules sheet prints no Campaign Mode and no Easy Mode, so the cycle is played as scenarios. DragnCards' `alep` branch numbers the decks QA1.n / EA1.n. released is
   // RingsDB's date for the ALeP - Children of Eorl pack.
   {
@@ -196,15 +196,20 @@ export const CYCLE_DEFS: readonly CampaignDef[] = [
     kind: "cycle",
     released: "2021-03-22",
     group: "cycle",
-    products: ["Children of Eorl"],
+    products: ["Children of Eorl", "The Aldburg Plot", "Fire on the Eastemnet", "The Gap of Rohan", "The Glittering Caves", "Mustering of the Rohirrim", "Blood in the Isen"],
     scenarios: [
       // The load lists are labelled "ALeP <title>" and the rules sheet's Setup paragraphs are its encounter sets (alep.setup-<id>, read by hand: the sheet is a picture).
       alep(1, "ambush-at-erelas", "Children of Eorl", "Ambush at Erelas", { setupSpan: "alep.setup-ambush-at-erelas" }),
       alep(2, "the-battle-for-the-beacon", "Children of Eorl", "The Battle for the Beacon", { setupSpan: "alep.setup-the-battle-for-the-beacon" }),
       alep(3, "the-horse-lords-ire", "Children of Eorl", "The Horse Lord’s Ire", { setupSpan: "alep.setup-the-horse-lords-ire", groups: { sharedEncounterDeck2: "encounterDeck2" } }),
+      alep(4, "the-aldburg-plot", "The Aldburg Plot", "The Aldburg Plot", { setupSpan: "alep.setup-the-aldburg-plot" }),
+      alep(5, "fire-on-the-eastemnet", "Fire on the Eastemnet", "Fire on the Eastemnet", { setupSpan: "alep.setup-fire-on-the-eastemnet" }),
+      alep(6, "the-gap-of-rohan", "The Gap of Rohan", "The Gap of Rohan", { setupSpan: "alep.setup-the-gap-of-rohan" }),
+      alep(7, "the-glittering-caves", "The Glittering Caves", "The Glittering Caves", { setupSpan: "alep.setup-the-glittering-caves", groups: { sharedEncounterDeck2: "encounterDeck2", sharedEncounterDeck3: "setAside" } }),
+      alep(8, "mustering-of-the-rohirrim", "Mustering of the Rohirrim", "Mustering of the Rohirrim", { setupSpan: "alep.setup-mustering-of-the-rohirrim", groups: { sharedEncounterDeck2: "setAside" } }),
+      alep(9, "blood-in-the-isen", "Blood in the Isen", "Blood in the Isen", { setupSpan: "alep.setup-blood-in-the-isen" }),
     ],
-    // The cycle's Adventure Packs, in release order (Hall of Beorn's products of the same names).
-    later: ["The Aldburg Plot", "Fire on the Eastemnet", "The Gap of Rohan", "The Glittering Caves", "Mustering of the Rohirrim", "Blood in the Isen"],
+    later: [],
     saga: false,
     ledger: "oaths-of-the-rohirrim",
   },

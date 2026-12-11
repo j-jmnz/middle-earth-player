@@ -9,14 +9,15 @@ import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
 import { attachmentHostIds } from "../player/attach.ts";
 import { canAttack, characters, legalAttackEnemies } from "../combat/combat.ts";
 import { hostOf } from "./amounts.ts";
-import { countsAsAttachment, hasTrait } from "./conditions.ts";
+import { hasTrait } from "./conditions.ts";
 import { hungOnEncounter } from "../families/objectives/pick.ts";
 import { attachmentsPickMatches } from "../families/attachments/pick.ts";
 import { costsPickMatches, highestCost } from "../families/costs/pick.ts";
-import { spheresOf } from "../families/costs/pay.ts";
+import { shownSphere, spheresOf } from "../families/costs/pay.ts";
 import { attackPickMatches } from "../families/attack/pick.ts";
 import { miscPickMatches } from "../families/misc/pick.ts";
 import { questCardPool } from "../families/quest/quest-card.ts";
+import { atCavePick } from "../families/eorl/caves/pick.ts";
 import { familyPickMatches, familyPool } from "./family-hooks.ts";
 import { immuneToSource } from "../families/misc/guards.ts";
 import { countsExtra } from "../families/misc/traits.ts";
@@ -31,7 +32,7 @@ import type { ReduceContext } from "./interpret.ts";
 import { topmostMatching } from "./topmost.ts";
 import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, sourcePrinted, uniqueBlocked } from "../core/keywords.ts";
 import { flaggedByClass } from "../core/holder-classes.ts";
-import { cardTypeOf, isAllyLike, isCharacterType, isQuestCardType, isSideQuestType, isPlayerType, printedOf } from "../core/printed.ts";
+import { cardTypeOf, isCharacterType, isQuestCardType, isSideQuestType, isPlayerType, printedOf } from "../core/printed.ts";
 import { activeFor, firstPlayerFor, headOf, sharedStaging, sharing } from "../families/breaking/areas.ts";
 import { breakingPickMatches } from "../families/breaking/attack.ts";
 import type { ScenarioState } from "../core/state.ts";
@@ -52,6 +53,7 @@ import { fortitudePool } from "../families/mount-doom/pick.ts";
 import { seatPickMatches } from "../families/wilderland/seat-pick.ts";
 import { mostResources } from "../families/burgle/pick.ts";
 import { committedInStaging } from "../families/pelargir/committed.ts";
+import { typeMatches } from "./pick-type.ts";
 import { swappable } from "../families/misc/collection.ts";
 import { pickBarred } from "../families/pelargir/progress-bar.ts";
 import { pickKeepsInPlay } from "../families/pelargir/vale/cannot-leave.ts";
@@ -80,6 +82,8 @@ export type PickContext = {
   leaves?: boolean;
   // The card chosen is the hero SwapHero changes (Helm of Secrecy): a hero with no tokens to discard and no hero of the collection to swap in is not offered (families/misc/collection.ts).
   swaps?: boolean;
+  // The card left play as a character with the answered event ("After a character leaves play", 02050:A:1): it is read as it was in play, so an objective ally (Mendor, 01135) is still an ally.
+  leftPlay?: boolean;
 };
 
 export function seatsOf(state: ScenarioState, spec: PickSpec, asking: number): number[] {
@@ -229,17 +233,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   if ((id === at.sourceId && (from !== "play" || spec.other)) || (spec.different && picked.includes(id))) return false;
   // A different enemy of the Raven deck is a different title, as a different search is (rm.raven-deck).
   if (spec.different && from === "ravenDeck" && picked.some((other) => state.cards[other]?.code === instance.code)) return false;
-  if (spec.type !== "card" && spec.type !== "player") {
-    // A card among a player's heroes is a hero: an ally that gained the hero card type sits there (heroType, families/play/sweep.ts).
-    // An ally attached to another card (Wild Stallion) is an attachment while it is.
-    const base = printed.type === "ally" && instance.host != null && instance.zone !== "heroes" ? "attachment" : cardTypeOf(instance, printed);
-    // An objective ally with printed combat stats (Mendor, 01135) a player controls is an ally in play (isAllyLike), and still an objective card; so is one committed from the staging area (Celador, families/pelargir/committed.ts).
-    const objectiveAlly = base === "objective" && isAllyLike(printed);
-    const type = objectiveAlly && ((instance.zone === "play" && instance.host == null) || committedInStaging(state, id)) ? "ally" : base;
-    // An Objective-Location counts as a location as the active location, travelled to, explored or in the victory display, and stays an objective in the staging area (docs/scenarios/ered-mithrin/lost-in-mirkwood.md, Lost in Mirkwood): revealing one is no "revealed location".
-    const typed = spec.type === "character" ? type === "hero" || type === "ally" : type === spec.type || (spec.type === "location" && printed.objectiveLocation && type === "objective" && instance.zone !== "staging") || (spec.type === "objective" && printed.type === "objective") || (spec.type === "attachment" && countsAsAttachment(state, id, ctx));
-    if (!typed) return false;
-  }
+  if (spec.type !== "card" && spec.type !== "player" && !typeMatches(state, id, instance, printed, spec, at.leftPlay === true, ctx)) return false;
   if (spec.affectable && immuneToSource(state, id, at.sourceId, ctx)) return false;
   if (spec.trait && !hasTrait(state, id, spec.trait, ctx)) return false;
   if (spec.traits && !spec.traits.some((trait) => hasTrait(state, id, trait, ctx))) return false;
@@ -248,7 +242,7 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   const spheres = spec.sphere || spec.spheres || spec.nonNeutral || spec.exceptSphere ? spheresOf(state, id, printed.sphere, ctx) : [];
   if (spec.sphere && !spheres.includes(spec.sphere)) return false;
   if (spec.spheres && !spheres.some((sphere) => spec.spheres?.includes(sphere))) return false;
-  if (spec.printedIcon && !(printed.type === "hero" && printed.sphere === spec.printedIcon)) return false;
+  if (spec.printedIcon && !(printed.type === "hero" && printed.sphere != null && shownSphere(state, id, printed.sphere, ctx) === spec.printedIcon)) return false;
   if (spec.nonNeutral && !spheres.some((sphere) => sphere !== "neutral")) return false;
   if (spec.exceptSphere && spheres.some((sphere) => [spec.exceptSphere].flat().includes(sphere))) return false;
   if (spec.cardType && printed.type !== spec.cardType) return false;
@@ -418,7 +412,7 @@ function candidatesOf(
   event?: { subject?: string | null; other?: string | null; discards?: boolean; spends?: boolean; places?: boolean; leaves?: boolean; swaps?: boolean },
 ): string[] {
   const asking = spec.who === "firstPlayer" ? firstPlayerFor(state, seat) : seat;
-  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && seatPickMatches(state, index, spec, ctx)).map((index) => `seat:${index}`);
+  if (spec.type === "player") return seatsOf(state, spec, asking).filter((index) => !state.seats[index]?.eliminated && seatPickMatches(state, index, spec, ctx, picked) && (spec.atCave !== true || atCavePick(state, `seat:${index}`, sourceId))).map((index) => `seat:${index}`);
   if (spec.hostForPicked) {
     const card = state.cards[picked.at(-1) ?? ""];
     // An attachment already on a card moves to another one ("attach Dúnedain Warning to another hero", 02026:A:3). The pick's own `control` says whose characters may take it (`you`, `other`, `any`), within the hosts the card's record allows (a card with none: the characters of every seat unless the pick says `you`).
@@ -438,7 +432,7 @@ function candidatesOf(
     if (spec.attachedTo && spec.controlled && instance.controller == null) return false;
     // Only an attachment a player may discard is offered for one (141071:A:2): a Permanent card on a hero is not.
     if (spec.type === "attachment" && !counting && printedOf(ctx.cards, instance.code).keywords.permanent && (state.cards[instance.host ?? ""]?.zone === "heroes" || state.cards[instance.host ?? ""]?.captive === true)) return false;
-    if ((playerEffect && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
+    if ((playerEffect && spec.shadowReach !== true && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId))) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
     // "Immune to non-Master card effects": a card without that Trait cannot choose or affect it (families/misc/guards.ts).
     if (!counting && immuneToSource(state, id, sourceId, ctx)) return false;
     return matchesPick(state, id, spec, at, ctx);

@@ -32,8 +32,8 @@ export type OptionMark = { icon: IconName; value: number; danger: boolean };
 export type SheetOption = { id: string; label: string; code: string | null; detail?: string; stats?: readonly SheetStat[]; mark?: OptionMark; place?: PlaceMark };
 
 // `caution`: what confirming this option costs that the player may not expect (a hero destroyed and the game lost). The
-// confirm then arms on its first tap and the line above it says this (docs/design-system-table.md, Two taps).
-export type PickOption = SheetOption & ({ intent: PlayerIntent } | { next: Sheet }) & { caution?: string };
+// confirm then arms on its first tap and the line above it says this (docs/design-system-table.md, Two taps). `confirm`: the primary's word while this option is the one picked ("Pass" over "Swap").
+export type PickOption = SheetOption & ({ intent: PlayerIntent } | { next: Sheet }) & { caution?: string; confirm?: string };
 
 // An option the rules do not allow now, shown with the reducer's reason so the player sees why it is missing.
 export type Unavailable = { id: string; label: string; code: string | null; reason: string };
@@ -102,6 +102,10 @@ export type MultiSheet = {
   fortitude?: CommitCheck;
   // A Hide X test (X above 0) or an Escape test: the confirm of no one committed arms, naming the failure that makes certain (table-choice.ts).
   emptyCaution?: string;
+  // The armed line of an attack that can lose the game (Morgahk destroyed with Wild Steeds not ahead): the confirm arms on a first tap with a character picked.
+  caution?: string;
+  // The caution arms only while the characters picked deal damage: their attack strengths against the enemy's Defense, which counts 0 when the enemy does not count it (`defense` is then 0) or when the one character picked is in `uncounted` (an attacker that ignores it while attacking alone, `countsDefense`) (the Escort of The Gap of Rohan, whose warning is about the damage).
+  cautionOver?: { defense: number; strengths: Readonly<Record<string, number>>; uncounted: readonly string[] };
 };
 
 export type DistributePurpose =
@@ -119,6 +123,8 @@ export type DistributeSheet = {
   readerNote?: string;
   total: number;
   exact: boolean;
+  // The most an X cost may take in all (MaxX): the rows stop adding once the shares reach it.
+  cap?: number;
   options: readonly (SheetOption & { max: number })[];
   purpose: DistributePurpose;
   // How many different heroes' pools pay (PayDistinctHeroes): at least `min` (01036:A:1), at most `max`.

@@ -1,7 +1,7 @@
 // Rules: hob.riddles, hob.riddles-steps-2-and-3 (data/rules/entries.json); ledger lines 131079:A:2, 131075:A:2, 131076:A:2, 131077:A:2, 131080:A:2, 131081:A:1, 131081:A:2, 131082:A:2, 131083:A:1, 131083:A:2, 131084:A:1. Answering a riddle: the first player names the items the riddle asks for, his deck is shuffled
 // and the top cards are discarded, Bilbo's Magic Ring may discard more, and each discarded card that matches every named item is 1 progress on stage 2. The steps queue behind AnswerRiddle as RiddleStep verbs, so the player's choices come back to them; what the first player named and the
 // discarded cards are kept on the running effect (`named`: "riddle:open", "riddle:<item>:<name>", "riddle:card:<id>"). Bilbo's Magic Ring is asked after the top cards come off (its Action is used while answering).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -21,7 +21,7 @@ import type { Focus } from "../index.ts";
 import { areaStage, ringReady } from "./area.ts";
 import { riddleOf, riddlesIgnored } from "./conditions.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** What the first player may name, by item (hob.riddles-steps-2-and-3): card types, spheres, and the printed costs of the player cards (0 to 6). */
 export const NAMES = {

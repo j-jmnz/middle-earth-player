@@ -117,6 +117,10 @@ describe("an asks entry", () => {
     const rows: AsksTable = { [askKey(RECORD, "0", "exhaust")]: { label: [{ when: never, text: "Row A" }, { text: "Row B" }], caution: { when: players, text: [{ when: never, text: "Tap again: one" }, { text: "Tap again: two" }] } } };
     expect(asksOption(facts(choose), "exhaust", rows)).toEqual({ label: "Row B", caution: "Tap again: two" });
     expect(textsOf(rows[askKey(RECORD, "0", "exhaust")]!.label)).toEqual(["Row A", "Row B"]);
+    // A row's detail is the full sentence under its short label.
+    const detailed: AsksTable = { [askKey(RECORD, "0", "exhaust")]: { label: "Row A", detail: "Row A, in full for {card}" } };
+    expect(asksOption(facts(choose), "exhaust", detailed)).toEqual({ label: "Row A", detail: "Row A, in full for Urdug's Elite" });
+    expect(templatesOf(detailed[askKey(RECORD, "0", "exhaust")]!)).toEqual(["Row A", "Row A, in full for {card}"]);
     expect(templatesOf(rows[askKey(RECORD, "0", "exhaust")]!)).toEqual(["Row A", "Row B", "Tap again: one", "Tap again: two"]);
   });
 

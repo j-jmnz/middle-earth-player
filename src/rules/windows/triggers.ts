@@ -5,7 +5,7 @@ import { mireAtRefreshEnd } from "../families/mire/index.ts";
 import { timeAtRefreshEnd } from "../families/angmar/time.ts";
 
 import { holds } from "../interpret/conditions.ts";
-import { aboutCard, effectById, hears, hearsFromAnywhere } from "./listen.ts";
+import { aboutCard, effectById, hears, hearsFromAnywhere, subjectLeftPlayOf } from "./listen.ts";
 import { effectsOfCard, mayHaveTiming, timingCodes } from "../families/misc/text.ts";
 import { isPlayerType, printedOf } from "../core/printed.ts";
 import { syncConstants } from "../interpret/constants.ts";
@@ -18,9 +18,11 @@ import { offerResponses } from "./responses.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import type { CardInstance, Frame, GameEvent, ScenarioState } from "../core/state.ts";
+import { gameReads } from "../core/game-reads.ts";
 import { inPlay } from "../core/state.ts";
 import { patchTop, popFrame, pushFrame } from "./windows.ts";
 import { sideOf } from "../families/breaking/areas.ts";
+import { repeatEngagedForced } from "../families/eorl/isen/chaos.ts";
 
 export type Found = { effect: Effect; instance: CardInstance };
 
@@ -52,7 +54,7 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, tim
       // A Forced effect an encounter card gains in a player's hand works from there (`fromHand`, 18026:A:1).
       if (!inPlay(instance.zone) && !leftItself && !hearsFromAnywhere(effect, instance, event) && !hearsFromSetAside(instance, event) && !(effect.fromHand === true && instance.zone === "hand") && !(effect.fromVictory === true && instance.zone === "victory")) continue;
       const owner = forcedActor(state, instance, event, ctx);
-      const scope = { actor: owner, sourceId: instance.id, returned: 0, phase: event.phase, eventSeat: event.seat, ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...(event.other ? { other: event.other } : {}), ...(event.trigger === "damaged" && event.amount != null ? { dealt: event.amount } : {}), ...(event.explored ? { explored: true } : {}), ...(event.byPlayerCard ? { byPlayerCard: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.asActive ? { asActive: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.shadowBlank ? { shadowBlank: true } : {}), ...(event.attackDestroyed ? { attackDestroyed: true } : {}) };
+      const scope = { actor: owner, sourceId: instance.id, returned: 0, phase: event.phase, eventSeat: event.seat, ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...subjectLeftPlayOf(state, event, effect, ctx), ...(event.other ? { other: event.other } : {}), ...(event.trigger === "damaged" && event.amount != null ? { dealt: event.amount } : {}), ...(event.explored ? { explored: true } : {}), ...(event.byPlayerCard ? { byPlayerCard: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.asActive ? { asActive: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.notTop ? { notTop: true } : {}), ...(event.shadowBlank ? { shadowBlank: true } : {}), ...(event.attackDestroyed ? { attackDestroyed: true } : {}) };
       if (effect.condition && !holds(state, effect.condition, scope, ctx)) continue;
       // A Forced effect with a limit ("Limit once per game", 01130:A:4) does not fire once its uses are spent.
       if (effect.limit && limitSpent(state, effect, instance.id, owner)) continue;
@@ -66,8 +68,10 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, tim
 // The Forced effects of one event are initiated in the order the first player chooses (rr.forced: "the first player determines the order in which the abilities initiate, regardless of who controls the cards bearing those
 // abilities"; "each forced ability must resolve as completely as possible before the next ... may initiate"). With effects that differ on two or more cards a frame asks the first player (OrderForced); otherwise the
 // default order stands: the oldest card first.
-function pushForced(state: ScenarioState, found: readonly Found[], event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  if (found.length === 0 || !forcedOrderDiffers(found)) return pushFound(state, found, event, ctx, steps);
+function pushForced(from: ScenarioState, collected: readonly Found[], event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // Chaos and Confusion: one of a Dunland enemy's engagement Forced effects resolves a second time (families/eorl/isen/chaos.ts).
+  const { state, found, repeat } = repeatEngagedForced(from, collected, event, ctx);
+  if (found.length === 0 || !forcedOrderDiffers(found)) return pushFound(state, repeatFirst(found, entriesOf(repeat)), event, ctx, steps);
   // The frame is named for the effect that may initiate first (what the cards print holds the others back).
   const first = found.find((one) => one.instance.id === orderOptions(found)[0]) ?? found[0];
   if (!first) return state;
@@ -83,7 +87,7 @@ function pushForced(state: ScenarioState, found: readonly Found[], event: GameEv
       peril: state.perilSeat != null,
       effectId: first.effect.id,
       orderEvent: event,
-      instructions: [{ verb: "OrderForced", entries: found.map((one) => ({ effectId: one.effect.id, sourceId: one.instance.id })), total: found.length }],
+      instructions: [{ verb: "OrderForced", entries: found.map((one) => ({ effectId: one.effect.id, sourceId: one.instance.id })), total: found.length, ...(repeat.length > 0 ? { repeat: entriesOf(repeat) } : {}) }],
       cancel: null,
       blockCancel: null,
     },
@@ -104,6 +108,12 @@ function forcedOrderDiffers(found: readonly Found[]): boolean {
   return new Set(found.map((one) => bornEffects(entries, one.instance.id))).size >= 2;
 }
 
+/** `found` with the first effect that is also among `repeat` found twice in a row: the one repeat a limit allows (a card that makes a Forced effect resolve again). */
+export function repeatFirst(found: readonly Found[], repeat: readonly { readonly effectId: string; readonly sourceId: string }[]): readonly Found[] {
+  const at = found.findIndex((one) => repeat.some((entry) => entry.effectId === one.effect.id && entry.sourceId === one.instance.id));
+  return at < 0 ? found : [...found.slice(0, at + 1), found[at] as Found, ...found.slice(at + 1)];
+}
+
 /** How many cards among the `entries` print the same card as `sourceId` and bear the same effects: the copies a row of the order window stands for. */
 export function copiesInOrder(entries: readonly { effectId: string; sourceId: string }[], codeOf: (sourceId: string) => string | undefined, sourceId: string): number {
   const sign = bornEffects(entries, sourceId);
@@ -120,7 +130,9 @@ export function orderOptions(found: readonly Found[]): string[] {
     return found.some((other) => other.instance.id !== one.instance.id && codes.includes(other.instance.code));
   };
   const free = found.filter((one) => !waiting(one));
-  const ready = free.length > 0 ? free : found;
+  // A keyword's Forced effect (forcedFirst) initiates before the others of its moment.
+  const keywords = found.filter((one) => one.effect.forcedFirst === true);
+  const ready = keywords.length > 0 ? keywords : free.length > 0 ? free : found;
   const entries = entriesOf(found);
   const seen = new Set<string>();
   const options: string[] = [];
@@ -171,6 +183,7 @@ function pushFrames(state: ScenarioState, found: readonly Found[], event: GameEv
         // Any other event's amount is the effect's X (the attachments an explored location had).
         ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
         ...(event.subjectThreat != null ? { subjectThreat: event.subjectThreat } : {}),
+        ...subjectLeftPlayOf(state, event, effect, ctx),
         ...((event.trigger === "damaged" || event.trigger === "damagedByAttack") && event.amount != null ? { dealt: event.amount } : {}),
         peril: state.perilSeat != null,
         effectId: effect.id,
@@ -251,7 +264,11 @@ export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: E
     const event = { trigger: "endOfRound", seat: null, phase: ended } as const;
     next = forcedAtEnd(holdingLapsed(next, (held) => offerResponses(held, event, ctx, steps)), event);
   }
-  const fired = forcedAtEnd(next, { trigger: "endOfPhase", seat: null, phase: ended });
+  // The Responses to the end of a phase ("Response: At the end of the refresh phase", 304105:A:1) wait under its Forced effects, as the round's do.
+  const endEvent = { trigger: "endOfPhase", seat: null, phase: ended } as const;
+  // Only a game with a card that hears the end of a phase looks for Responses at every phase end.
+  const answered = gameReads(next, ctx, '"trigger":"endOfPhase"') ? holdingLapsed(next, (held) => offerResponses(held, endEvent, ctx, steps)) : next;
+  const fired = forcedAtEnd(answered, endEvent);
   // The effects of the end of the round resolve while the table is still in the End of round phase; the beginning of the round shows again once they are done (machine.ts, beginRound).
   return ended === "End of round" && fired.stack.length > state.stack.length && state.mode === "beginRound" ? { ...fired, phase: "End of round", boundaryPhase: "End of round" } : fired;
 }

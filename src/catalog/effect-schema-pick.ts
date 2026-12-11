@@ -99,6 +99,8 @@ export const pickSchema = z.strictObject({
   hostForPicked: z.boolean().optional(),
   // The card is going to be put into play: a unique card already in play cannot be chosen.
   intoPlay: z.boolean().optional(),
+  // The card lies in a discard pile right above or right below the source card ("if it is next to a Noldor ally", 304107:A:2; eorl/havens/discard.ts).
+  nextToSource: z.literal(true).optional(),
   // The printed cost must be the X the event was played for (Stand and Fight).
   costIsX: z.boolean().optional(),
   // Only the topmost card of each discard pile that matches (Erebor Hammersmith); of the encounter discard pile, the topmost card of the pick's type (the words of 17079:A:1).
@@ -153,6 +155,8 @@ export const pickSchema = z.strictObject({
     // The host is committed to the quest ("an attachment from a questing character", 03054:A:1).
     committed: z.boolean().optional(),
   }).optional(),
+  // An attachment attached to an enemy (`enemy`) or to a location (`location`), whoever controls the attachment ("1 enemy attachment", "1 location attachment", 306203:A:1). Read by the eorl family (eorl/isen/pick.ts).
+  hostedBy: z.enum(["enemy", "location"]).optional(),
   // Not the card the source is attached to ("each other questing character" on an attachment).
   notHost: z.boolean().optional(),
   // An enemy that engaged a player this round (a Shadow card: "if it was engaged this round", 142026:A:3).
@@ -196,6 +200,8 @@ export const pickSchema = z.strictObject({
   canExhaust: z.literal(true).optional(),
   // An enemy with a facedown shadow card dealt to it.
   facedownShadow: z.boolean().optional(),
+  // The pick works on the enemy's shadow cards, which are separate from the enemy: an enemy immune to player card effects is offered too (Gilraen, 306182:A:2; shadow cards are separate cards, mec109.immune-to-player-card-effects).
+  shadowReach: z.literal(true).optional(),
   // The enemy making the attack in progress (`false`: any other enemy, "another enemy engaged with you").
   attackingEnemy: z.boolean().optional(),
   // The attachments family's filters (src/rules/families/attachments/pick.ts): a card attached to another card (`false`: one attached
@@ -247,7 +253,14 @@ export const pickSchema = z.strictObject({
   // 142087:A:2). `nonObjective`: not a card whose printed type is objective ("a non-objective attachment", 142052:A:2: the burden objectives that
   // count as attachments are left out).
   // `actor`: controlled by the seat the effect picks for. `source`: controlled by the player the source (an enemy engaged with him) is controlled by, whoever picks ("a character the defending player controls", 901504:A:1, with `who: firstPlayer` choosing). `attackers`: controlled by a player whose character took part in the player attack the effect answers ("1 character an attacking player controls", 04074:A:1). `firstPlayer`: controlled by the first player, whoever the effect runs for ("each character controlled by the first player", 50627:A:2).
-  controlledBy: z.enum(["picked", "host", "actor", "attackers", "source", "firstPlayer"]).optional(),
+  controlledBy: z.enum(["picked", "host", "actor", "attackers", "source", "firstPlayer", "eventSeat"]).optional(),
+  // The eorl family's filters (Fire on the Eastemnet; src/rules/families/eorl/pick.ts, seat-pick.ts). `controlledBy: eventSeat`: a card controlled by the player the answered event happened to ("a hero that player controls", 302038:A:2). `owned`: a card the chooser owns, whoever controls it now (owner, else controller; "an Eagle ally you own under any player's control", 302049:A:1). On a player pick, `notControllerOfPicked`: not the player who controls the card picked last ("give control of that ally to a different player", 302050:A:2).
+  owned: z.literal(true).optional(),
+  // The Glittering Caves (eorl/caves/pick.ts): a card whose controller's token is on the cave the source stands on or is attached to ("characters at this cave", 304131:A:1 to 304139:A:1).
+  atCave: z.literal(true).optional(),
+  // From a hand: a card the chooser could play now (its cost paid, its resource match met, its play restrictions kept), as a PlayFromHand with the same pick would offer it ("Play an Eagle ally from your hand", 302039:A:2: the Action is not offered while none can be played).
+  playable: z.literal(true).optional(),
+  notControllerOfPicked: z.literal(true).optional(),
   nonObjective: z.literal(true).optional(),
   // A card whose printed type is objective ("each hero and objective ally", 12081:A:2: Captain Sahír and Na'asiyah on their objective ally sides).
   objective: z.literal(true).optional(),
@@ -368,7 +381,14 @@ export const pickSchema = z.strictObject({
   // The sidequests family's filters (src/rules/families/sidequests/pick.ts).
   // A card with the same title as the active location ("each location in the staging area with the same title as the active location").
   // `picked`: a card with the same title as the last card the running effect picked, never that card itself ("if there is a copy of that enemy in the staging area", 146019:A:1; Pick, canPick and matches read it).
-  sameTitleAs: z.enum(["activeLocation", "picked"]).optional(),
+  // `subject`: a card with the title of the card the answered event is about, that card itself too ("search your hand and discard pile for a copy of that ally", 301005:A:2).
+  sameTitleAs: z.enum(["activeLocation", "picked", "subject"]).optional(),
+  // An enemy that shares at least one Trait with an enemy in the victory display, itself not in it ("an enemy that shares a Trait with an enemy in the victory display", 301006:A:2). Read by the eorl family (src/rules/families/eorl/pick.ts).
+  sharesTraitWithVictory: z.literal(true).optional(),
+  // A location the players may travel to now: nothing bars the travel and its Travel cost can be paid ("to travel to another location", 301002:A:2). Read by the eorl family (src/rules/families/eorl/pick.ts).
+  travelable: z.literal(true).optional(),
+  // A card controlled by the player the source enemy is attacking in the attack in progress, and no card while that enemy is not attacking ("for each exhausted hero the defending player controls", 305173:A:1). Read by the eorl family (src/rules/families/eorl/pick.ts).
+  defendedBySource: z.literal(true).optional(),
   // A character committed to a side quest (`sideQuest`), or to the current quest (`mainQuest`).
   committedTo: z.enum(["sideQuest", "mainQuest"]).optional(),
   // With `from: loot`, only the loot guarding the card the answered event is about.
@@ -424,6 +444,35 @@ export const pickSchema = z.strictObject({
   vast: z.boolean().optional(),
   // A hero that can hold one more Restricted attachment: it holds fewer than its limit ("a hero with at most 1 other Restricted attachment", the claim of a Mount objective, 300071:A:1). Read by the eorl family (src/rules/families/eorl/pick.ts).
   restrictedRoom: z.literal(true).optional(),
+  // The Clue objectives of The Aldburg Plot (docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md): `clue` a card of the eight double-sided cards that shows its Clue side (`false`: any other card, so "a non-Clue attachment"); `hasClue` a hero with a Clue attached (`false`: with none);
+  // `fewestClues` the heroes of any player with the fewest Clues attached. Read by the eorl family (src/rules/families/eorl/pick.ts).
+  clue: z.boolean().optional(),
+  hasClue: z.boolean().optional(),
+  fewestClues: z.literal(true).optional(),
+  // The steeds of Fire on the Eastemnet (alep.steeds): `hasSteeds` a card holding at least one steed (`false`: none). `awaitsSteed` an enemy that has not taken its entering steed (302052:A:1; eorl/steeds-reads.ts).
+  hasSteeds: z.boolean().optional(),
+  awaitsSteed: z.literal(true).optional(),
+  // The player cards of The Gap of Rohan (eorl/bree/pick.ts). `lacksFlag`: a card that holds no lasting effect of this stat on it ("Limit once per round per hero": the hero the cancel was used for holds `goatleafCover` until the end of the round, 303073:A:1).
+  // `printedWillpower`: a character whose printed Willpower is at least this, whatever modifies it now ("a hero with at least 2 printed Willpower", 303082:A:1).
+  lacksFlag: z.enum(["goatleafCover"]).optional(),
+  printedWillpower: z.number().int().min(0).optional(),
+  // Among the allies the card's controller controls (the card itself counting), the one with the `lowest` or `highest` printed cost (an X cost or none counts 0); cards that tie all match, and the player who picks chooses among them (301018:A:2, 301029:A:1).
+  printedCost: z.enum(["lowest", "highest"]).optional(),
+  // Among the ready characters the card's controller controls, the one with the highest current `defense` or `willpower`; cards that tie all match (301024:A:2, 301032:A:1, 301034:A:1).
+  mostStat: z.enum(["defense", "willpower"]).optional(),
+  // With `type: player`: a player who can take the first player token from Rowan (305144:A:3): not the one who holds it, and not one a Rowan chose before (the seat flag `tokenChosen`). Read by src/rules/families/wilderland/seat-pick.ts.
+  tokenTarget: z.literal(true).optional(),
+  // The player cards of Blood in the Isen (docs/brief.md, Blood in the Isen player card readings; eorl/chieftain/pick.ts). `minTraits`: a card with at least this many different Traits, the ones it gains counting ("a hero with 4 or more Traits", 306191:A:1).
+  // `topTraits`: a card of a deck within the first X cards from the top, X the number of Traits the source's host has ("search the top X cards", 306188:A:2). `sharesTitleInPlay`: a card whose printed title a card in play has too ("shares a title with a card in play", 306184:A:1).
+  // `differentTitle`: a card whose printed title differs from the last card picked ("a different unique card", 306184:A:1).
+  minTraits: z.number().int().positive().optional(),
+  topTraits: z.literal(true).optional(),
+  sharesTitleInPlay: z.literal(true).optional(),
+  differentTitle: z.literal(true).optional(),
+  // `exchangePair`: the card has a partner for the exchange of 306184:A:1 (rr.triggered-ability: no play without a potential to change the game). `hand`: a unique card of the hand with a unique card of another title in the deck (the deck card then follows from it).
+  exchangePair: z.literal("hand").optional(),
+  // `guardsSource`: a card that holds the source as its guard (an attachment waiting on it, "the location guarding Elendilmir", 306187:A:4): the source's own guard, not the guard of another copy.
+  guardsSource: z.literal(true).optional(),
 });
 
 export type PickSpec = z.infer<typeof pickSchema>;

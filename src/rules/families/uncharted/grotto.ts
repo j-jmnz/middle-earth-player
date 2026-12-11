@@ -1,7 +1,7 @@
 // Rules: dcce.grotto-deck, rr.active-location, rr.explored (data/rules/entries.json); ledger lines 12092:A:1, 12092:B:2, 12094:A:2, 12098:A:2, 12099:A:1, 12100:A:2, 12105:A:1, 12108:A:1. The Grotto deck
 // and the double-sided locations whose two sides are two catalog cards: the instance's `code` is the side it shows and `other` the side it does not, so a flip swaps them and every read of the
 // card (Traits, Threat, quest points, records) sees the side faceup. The deck is the Uncharted deck's zone (uncharted/zone.ts): a Grotto location that would be discarded is shuffled back into it.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -16,7 +16,7 @@ import { moveCard } from "../../core/zones.ts";
 import { stage } from "./deck.ts";
 import { shuffleUnchartedDeck } from "./zone.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The code of the side a double-sided card does not show: its own pairing, or the pairing of a card dealt apart from the deck (the set-aside Shrine to Morgoth). */
 export function otherSideOf(state: ScenarioState, card: Pick<CardInstance, "code" | "other">): string | undefined {

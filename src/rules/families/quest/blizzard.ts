@@ -1,4 +1,6 @@
-// Rules: rr.step-3-4, rr.active-location, faq.progress-without-advancing (data/rules/entries.json); ledger line 901307:A:2.
+// Rules: rr.step-3-4, rr.active-location, faq.progress-without-advancing (data/rules/entries.json); ledger lines 901307:A:2, 303088:A:1.
+//
+// The progress that would be placed on the current quest or on an active location goes elsewhere before it is placed: on a Snowbank (`snowbankRedirect`, The Gap of Rohan) first, then on a Blinding Blizzard (The Redhorn Gate).
 //
 // "Progress that would be placed on the current quest or on Snow locations are instead placed on Blinding Blizzard. When the 5th progress is placed on Blinding Blizzard, discard it": a card in the staging area holding
 // progressRedirect (its constant) takes the progress that would go on the current quest stage or on a location with the Snow trait, in play or in the staging area, from questing and from a card effect alike. A Blizzard
@@ -10,13 +12,21 @@ import type { EngineStep } from "../../core/intents.ts";
 import { destroyCard } from "../../core/keywords.ts";
 import { isLocationCard, printedOf, type PrintedCard } from "../../core/printed.ts";
 import { flagged, updateCard, type ScenarioState } from "../../core/state.ts";
+import { snowbankRedirect } from "../eorl/gap/snowbank.ts";
+import { cavesRedirect } from "../eorl/caves/progress.ts";
 
 /** The progress tokens that discard a Blinding Blizzard. */
 export const BLIZZARD_LIMIT = 5;
 
-/** `amount` progress is about to be placed on `targetId`: the Blinding Blizzards in the staging area take what they can when it is the current quest stage or a Snow location, and `remaining` is what goes on. The state is returned as it was when none is in play. */
+/** `amount` progress is about to be placed on `targetId`: a Snowbank takes it first (`snowbankRedirect`); otherwise the Blinding Blizzards in the staging area take what they can when it is the current quest stage or a Snow location, and `remaining` is what goes on. The state is returned as it was when none is in play. */
 export function redirectProgress(state: ScenarioState, targetId: string, amount: number, cards: ReadonlyMap<string, PrintedCard>, steps: EngineStep[]): { state: ScenarioState; remaining: number } {
   if (amount <= 0 || state.modifiers.length === 0) return { state, remaining: amount };
+  // A copy of Snowbank in the staging area takes what would go on a quest card or the active location (303088:A:1).
+  const snow = snowbankRedirect(state, targetId, amount, cards, steps);
+  if (snow.remaining !== amount) return snow;
+  // The stage of The Glittering Caves places it on caves instead (304142:B:1, 304143:B:1).
+  const caves = cavesRedirect(state, targetId, amount, cards, steps);
+  if (caves.remaining !== amount) return caves;
   const target = state.cards[targetId];
   if (!target) return { state, remaining: amount };
   const printed = printedOf(cards, target.code);

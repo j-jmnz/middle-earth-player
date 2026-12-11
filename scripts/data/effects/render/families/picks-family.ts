@@ -1,6 +1,7 @@
 // The pick keys only one family or box reads, each worded from where the engine reads it (src/rules/interpret/pick.ts and src/rules/families/*/pick.ts; the key's comment in src/catalog/effect-schema-pick.ts). picks.ts calls this with its `note`.
 import { isObj, str, type Obj } from "../kit.ts";
-import { lootPileText } from "../eorl.ts";
+import { lootPileText, steedsPickNotes } from "../eorl.ts";
+import { isenPickNote } from "../isen.ts";
 
 type Note = (keys: readonly string[], text: string | null) => void;
 
@@ -33,11 +34,26 @@ export function attachmentWords(value: unknown): string | null {
   return `${value.none === true ? "with no" : "with an"} ${what}`;
 }
 
+/** What a printed-cost extreme is compared among: the attachments on the same card for an attachment pick (an X cost counts 0, a tie is the chooser's), the allies its controller controls otherwise. */
+const COST_PEERS = (pick: Obj): string => (pick.type === "attachment" ? "the attachments on the same card (a cost of X counts 0, and a tie is the chooser's choice)" : "the allies its controller controls");
+
 export function familyPickNotes(pick: Obj, note: Note): void {
   note(["lootPile"], typeof pick.lootPile === "string" ? lootPileText(pick.lootPile) : null);
+  const steeds = steedsPickNotes(pick);
+  note(["hasSteeds"], steeds.hasSteeds);
+  note(["awaitsSteed"], steeds.awaitsSteed);
+  note(["tokenTarget"], pick.tokenTarget === true ? "who is not the first player and was not chosen before by this player's effect this game (the list is kept for the whole game)" : null);
+  note(["hostedBy"], isenPickNote(pick));
   note(["vast"], pick.vast === true ? "that has the Vast keyword" : pick.vast === false ? "that does not have the Vast keyword" : null);
   note(["restrictedRoom"], pick.restrictedRoom === true ? "that holds fewer Restricted attachments than it may (a Mount can be attached to it without discarding another)" : null);
+  note(["clue"], pick.clue === true ? "that is a Clue objective" : pick.clue === false ? "that is not a Clue objective" : null);
+  note(["hasClue"], pick.hasClue === true ? "with a Clue objective attached" : pick.hasClue === false ? "with no Clue objective attached" : null);
+  note(["fewestClues"], pick.fewestClues === true ? "among the heroes of any player with the fewest Clue objectives attached" : null);
+  note(["printedCost"], pick.printedCost === "lowest" ? `with the lowest printed cost among ${COST_PEERS(pick)}` : pick.printedCost === "highest" ? `with the highest printed cost among ${COST_PEERS(pick)}` : null);
+  note(["mostStat"], typeof pick.mostStat === "string" ? `with the highest ${pick.mostStat === "defense" ? "Defense" : "Willpower"} among the ready characters its controller controls` : null);
   note(["unique"], pick.unique === false ? "(unique: false filters nothing: the engine reads only unique: true)" : null);
+  note(["lacksFlag"], typeof pick.lacksFlag === "string" ? `that holds no lasting ${pick.lacksFlag} stat (Harry Goatleaf cancels once a round for each hero: the hero he covered holds it until the end of the round)` : null);
+  note(["printedWillpower"], typeof pick.printedWillpower === "number" ? `with a printed Willpower of at least ${pick.printedWillpower} (whatever modifies it)` : null);
   note(["lootKeyword"], pick.lootKeyword === true ? "that prints the Loot keyword" : null);
   note(["minProgress"], typeof pick.minProgress === "number" ? `with at least ${pick.minProgress} progress on it` : null);
   note(["island"], typeof pick.island === "string" ? (ISLAND[pick.island] ?? pick.island) : null);
@@ -47,7 +63,9 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   note(["uncharted"], pick.uncharted === true ? "that is a double-sided location lying on its Lost Island side (Uncharted)" : pick.uncharted === false ? "that is not an Uncharted location" : null);
   note(["doubleSided"], pick.doubleSided === true ? "that is a double-sided location, whichever side it shows" : pick.doubleSided === false ? "that is not a double-sided location" : null);
   note(["nemesis"], pick.nemesis === true ? "that is the nemesis (the enemy the stage named, until it leaves play)" : null);
-  note(["sameTitleAs"], pick.sameTitleAs === "activeLocation" ? "with the same title as the active location" : pick.sameTitleAs === "picked" ? "with the same title as the last card picked, never that card itself" : null);
+  note(["sameTitleAs"], pick.sameTitleAs === "activeLocation" ? "with the same title as the active location" : pick.sameTitleAs === "picked" ? "with the same title as the last card picked, never that card itself" : pick.sameTitleAs === "subject" ? "with the same title as the card the event is about (that card itself counts, for a card that left play and lies in a hand or a discard pile)" : null);
+  note(["sharesTraitWithVictory"], pick.sharesTraitWithVictory === true ? "that shares a Trait with an enemy in the victory display (an enemy there never counts)" : null);
+  note(["travelable"], pick.travelable === true ? "that the players can travel to now: its Travel cost can be paid and nothing bars the travel" : null);
   note(["stacked"], pick.stacked === true ? "with a facedown card underneath it (an Underworld stack card or a card placed there)" : null);
   note(["assassinated"], pick.assassinated === true ? "that is the hero Assassination is attached to, whoever controls it (a hero of the first player when none carries it)" : null);
   note(["earlierCopy"], pick.earlierCopy === true ? "that is another copy of this card's code coming before this copy in card order" : null);

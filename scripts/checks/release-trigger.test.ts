@@ -278,24 +278,32 @@ describe("release.yml web app jobs", () => {
     expect(readFileSync(path.join(ROOT, ".github", "scripts", "prune-caches.sh"), "utf8")).toContain(" webkit-libraries-\n");
   });
 
-  it("loads each deployed site in both browsers at once: the test site on a dry run and the public site after the deploy", () => {
+  it("loads each deployed site in both browsers at once: the test site on a dry run and the public site after its deploy", () => {
     expect(webapp).toContain('pnpm webapp smoke --url "$SITE" --browser all');
     expect(deploy).toContain("pnpm webapp smoke --url https://ringsplayer.app --browser all");
     for (const body of [webapp, deploy]) expect(body).not.toMatch(/webapp smoke[^\n]*--browser (chromium|webkit)/);
   });
 
-  it("holds the release for the web app's build and smoke only, never for its deploy, and no other build waits for it", () => {
+  it("holds the release for the web app's build, smoke and deploy, and no other build waits for it (user instruction, 2026-12-10)", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";
     expect(cond).toContain("needs.webapp.result == 'success'");
-    expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).not.toMatch(/webapp-(deploy|notes)/);
+    expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).toMatch(/\bwebapp-deploy\b/);
+    expect(/^\s*needs: (.*)$/m.exec(publish)?.[1]).not.toMatch(/webapp-notes/);
+    // A failed or cancelled deploy holds the release; a skipped one (no Cloudflare secrets) does not.
+    expect(cond).toContain("needs.webapp-deploy.result != 'failure'");
+    expect(cond).toContain("needs.webapp-deploy.result != 'cancelled'");
+    expect(cond).not.toContain("needs.webapp-deploy.result == 'success'");
     for (const job of ["android", "ios", "desktop"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*webapp/);
   });
 
-  it("deploys the public site only after a real release was made, and only the build that was checked", () => {
-    expect(deploy).toMatch(/needs: \[plan, webapp, publish\]/);
+  it("deploys the public site before the release, after the builds publish needs and the checked web app, and only the build that was checked", () => {
+    expect(deploy).toMatch(/needs: \[plan, checks, assets, android, ios, web, desktop, webapp\]/);
+    expect(deploy).not.toMatch(/needs:[^\n]*\bpublish\b/);
     const cond = /^\s*if: (.*)$/m.exec(deploy)?.[1] ?? "";
-    for (const part of ["!cancelled()", "!inputs.dry_run", "needs.plan.outputs.webapp_cloudflare == 'true'", "needs.webapp.result == 'success'", "needs.publish.result == 'success'"]) expect(cond, part).toContain(part);
+    for (const part of ["!cancelled()", "!inputs.dry_run", "needs.plan.outputs.webapp_cloudflare == 'true'", "needs.webapp.result == 'success'"]) expect(cond, part).toContain(part);
+    for (const job of ["plan", "checks", "assets", "android", "ios", "web", "desktop", "webapp"]) expect(cond, job).toContain(`needs.${job}.result == 'success'`);
+    expect(deploy).not.toContain("needs.publish");
     expect(deploy).toContain("name: webapp-dist");
     expect(webapp).toContain("name: webapp-dist");
     expect(deploy).toContain("pnpm webapp deploy --target production");
@@ -317,29 +325,28 @@ describe("release.yml web app jobs", () => {
     expect(webapp).toMatch(/name: Deploy to the test site\n\s+if: \$\{\{ inputs\.dry_run && needs\.plan\.outputs\.webapp_cloudflare == 'true' \}\}/);
   });
 
-  it("deploys only the highest released version, and says so in the notes when it does not", () => {
+  it("deploys only the highest released version, and publish says so in the notes when it does not", () => {
     expect(deploy).toMatch(/git fetch --tags/);
     expect(deploy).toMatch(/id: gate[\s\S]*pnpm --silent webapp gate --tag "\$TAG"/);
-    // Every step after the gate waits for its answer; the skipped branch writes the line instead.
+    // Every step after the gate waits for its answer; the job's output carries it to publish.
     const steps = deploy.slice(deploy.indexOf("id: gate")).split("\n      - ").slice(1);
     for (const part of ["Install the browsers", "actions/download-artifact", "Deploy to the public site", "Check the public site in Chromium and WebKit"]) {
       const step = steps.find((text) => text.includes(part)) ?? "";
       expect(step, part).toContain("steps.gate.outputs.deploy == 'true'");
     }
-    expect(deploy).toMatch(/steps\.gate\.outputs\.deploy != 'true'[\s\S]*mark-webapp\.sh skipped/);
-    expect(deploy).toMatch(/success\(\) && steps\.gate\.outputs\.deploy == 'true'[\s\S]*mark-webapp\.sh ok/);
-    expect(deploy).toContain("contents: write");
-    expect(all.get("publish")).toContain('webapp=(--webapp)');
+    expect(deploy).toMatch(/outputs:\n\s+deployed: \$\{\{ steps\.gate\.outputs\.deploy \}\}/);
+    expect(deploy).not.toContain("mark-webapp");
+    expect(deploy).not.toContain("contents: write");
+    const publish = all.get("publish") ?? "";
+    expect(publish).toContain('webapp=(--webapp)');
+    expect(publish).toMatch(/if: \$\{\{ needs\.webapp-deploy\.outputs\.deployed == 'false' \}\}[\s\S]*mark-webapp\.sh skipped/);
+    // The line goes on after the release exists.
+    expect(publish.indexOf("gh release create")).toBeLessThan(publish.indexOf("mark-webapp.sh skipped"));
   });
 
-  it("says in the release when the web app was not updated, whichever web app job failed or was cancelled", () => {
-    const notes = all.get("webapp-notes") ?? "";
-    const cond = /^\s*if: (.*)$/m.exec(notes)?.[1] ?? "";
-    expect(notes).toMatch(/needs: \[plan, webapp, publish, webapp-deploy\]/);
-    for (const part of ["always()", "!inputs.dry_run", "needs.plan.outputs.webapp_cloudflare == 'true'", "needs.publish.result == 'success'", "needs.webapp.result != 'success'", "needs.webapp-deploy.result != 'success'"]) expect(cond, part).toContain(part);
-    expect(notes).toContain("mark-webapp.sh failed");
-    expect(notes).toContain("contents: write");
-    expect(notes).not.toMatch(/CLOUDFLARE_/);
+  it("has no job that marks a failed web app deploy, since a failed deploy holds the release", () => {
+    expect(all.has("webapp-notes")).toBe(false);
+    expect(readFileSync(path.join(ROOT, ".github", "scripts", "mark-webapp.sh"), "utf8")).not.toMatch(/failed\)|ok\)/);
   });
 
   // The installers carry no version in their names (docs/agents/release-standards.md, Tags and releases), so a pattern with the tag finds none of them.
@@ -357,7 +364,7 @@ describe("release.yml web app jobs", () => {
     const add = readFileSync(path.join(ROOT, ".github", "scripts", "add-desktop.sh"), "utf8");
     expect(add).toMatch(/mark-webapp\.sh keep "\$RUNNER_TEMP\/notes\.md"\n.*gh release edit "\$TAG" --notes-file "\$RUNNER_TEMP\/notes\.md"/);
     const mark = readFileSync(path.join(ROOT, ".github", "scripts", "mark-webapp.sh"), "utf8");
-    expect(mark).toContain('"$1" = keep');
+    expect(mark).toMatch(/^  keep\)/m);
   });
 
   // The assets job reads them to list the fan-made pictures the production bucket holds (scripts/webapp/fan-made-data.ts, releaseStore).

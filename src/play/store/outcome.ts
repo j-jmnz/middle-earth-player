@@ -53,7 +53,7 @@ export const MOST = 5;
 // `revealed` gives the printed When Revealed lines of a card (the Stormcaller's stage the C side of which was just revealed), or null.
 const SIDE_QUEST_TITLE = "End of the planning phase";
 
-type Names = { spotlit?: (targetId: string) => boolean; seat?: number; card: (cardId: string) => string; typeOf?: (cardId: string) => string | null; questStat?: (before: ScenarioState) => "willpower" | "attack" | "defense"; passes?: (cardId: string) => boolean; shadow?: (cardId: string) => string | null; stage?: (cardId: string) => string | null; revealed?: (cardId: string) => string | null; stageName?: (cardId: string) => string | null; mustBypass?: (cardId: string) => string | null; atStaging?: (cardId: string) => boolean; fate?: FateNames; forestAdvance?: (before: ScenarioState, after: ScenarioState, stageId: string) => string | null; immuneProgress?: (before: ScenarioState, step: Extract<EngineStep, { kind: "progress" }>) => string | null };
+type Names = { spotlit?: (targetId: string) => boolean; seat?: number; card: (cardId: string) => string; typeOf?: (cardId: string) => string | null; back?: (cardId: string) => { name: string | null; typeName?: string; traits?: readonly string[] } | undefined; questStat?: (before: ScenarioState) => "willpower" | "attack" | "defense"; passes?: (cardId: string) => boolean; shadow?: (cardId: string) => string | null; stage?: (cardId: string) => string | null; revealed?: (cardId: string) => string | null; stageName?: (cardId: string) => string | null; mustBypass?: (cardId: string) => string | null; atStaging?: (cardId: string) => boolean; fate?: FateNames; forestAdvance?: (before: ScenarioState, after: ScenarioState, stageId: string) => string | null; immuneProgress?: (before: ScenarioState, step: Extract<EngineStep, { kind: "progress" }>) => string | null };
 
 // "stage 3 of 4" for the Stormcaller's stage `cardId` (the area's current stage once it has advanced), or "its next stage" for a state that moved on.
 function stormcallerStageWords(state: ScenarioState, cardId: string): string {
@@ -381,6 +381,7 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
       case "discardedRandom": return void line(discardedRandomWords(names.card(step.cardId), after.seatCount > 1 ? `Player ${step.seat + 1}` : null), null, [step.cardId]);
       case "deckDiscard": return void line(deckDiscardWords(step.count, after.seatCount > 1 ? `Player ${step.seat + 1}` : null), null, []);
       case "flipsOver": return void line(`${names.card(step.cardId)} flips over`, null, [step.cardId]);
+      case "exhaust": return; // one banner group in readouts/eorl/gap.ts gapBeats, not a line each
       case "unconscious": return void line(unconsciousLine(names.card(step.targetId), step.ready === true), null, [step.targetId]);
       case "resetEncounterDeck":
         line("The encounter discard pile is shuffled into the encounter deck", null, [], true);
@@ -432,7 +433,7 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
   }
 
   // The beats no step tells (the Underworld's takes, the Orcs' advance, a return to stage 3B) read the two states (store/state-beats.ts).
-  groups.push(...stateBeats(before, after, names.card));
+  groups.push(...stateBeats(before, after, names.card, steps, names.back));
 
   // The lean telling drops what the table shows, and with it a group that has nothing else to say (its title too: "Staging", "… engages").
   const untold = groups.filter((group) => !group.seen).map((group) => ({ ...group, lines: group.lines.filter((told) => !told.seen), bare: group.lines.length === 0 }));

@@ -3,7 +3,7 @@
 // What the resolution screen shows for The Two Towers' own choices (src/catalog/families/campaign.ts): the options of a ChooseOption in words, the fallen hero a boon brings back (one tile for each
 // player and hero), the hero a player removes from the Campaign Log, and the notes of the settled view (the threat penalty each player took, the hero who returned, the heroes removed and the enemies
 // under The Black Gate, with The Return of the King's notes beside them: return-of-the-king-words.ts). The options are the ChooseResolution intents the reducer lists; this module only gives them words.
-import type { Instruction } from "../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../catalog/boundary.ts";
 import type { ResolutionLog } from "../rules/core/campaign-state.ts";
 import type { ScenarioState } from "../rules/engine/reduce.ts";
 import { andList } from "./carry-words.ts";
@@ -12,7 +12,7 @@ import { SEARCHING_EYE } from "./two-towers-view.ts";
 
 const YOU = "You";
 
-type TwoTowersChoice = Extract<Instruction, { verb: "ChooseOption" | "ReviveFallenHero" | "TrimHeroes" }>;
+type TwoTowersChoice = InstructionOf<"ChooseOption" | "ReviveFallenHero" | "TrimHeroes">;
 
 /** Whether the Resolution instruction is one of The Two Towers' own choices. */
 export function isTwoTowersChoice(instruction: Instruction | undefined): instruction is TwoTowersChoice {
@@ -74,6 +74,7 @@ export function twoTowersChoosing(state: ScenarioState, instruction: TwoTowersCh
       eachSeat: false,
     };
   }
+  if (instruction.verb !== "TrimHeroes") throw new Error(`Not a Two Towers choice: ${instruction.verb}`);
   const who = seatWords(state, seat);
   return {
     eyebrow: "Remove a hero from the campaign log",

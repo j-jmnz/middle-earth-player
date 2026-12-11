@@ -112,6 +112,8 @@ export const amountExprSchema = z.strictObject({
   excessOf: z.literal("subject").optional(),
   // The archery total of the cards in play, the source card's own Archery left out ("X is the current archery total", 22127:A:2: the Easterling Guard is not in play while its When Revealed resolves, rr.staging). Read by the mordor family.
   archeryTotal: z.literal("exceptSource").optional(),
+  // The damage tokens on the card the reference names, at most its printed hit points ("for each damage token that was on that ally (up to that ally's printed hit points)", 305151:A:1). Read by the eorl family (src/rules/families/eorl/muster/amount.ts).
+  damageUpToPrinted: cardRefSchema.optional(),
   // The total Threat of the enemies in the staging area, no location or other card: "where X is the total Threat of each enemy in the staging area" (22064:A:2). An enemy that adds no Threat to the staging area is left out. Read by the mordor family.
   stagingEnemyThreat: z.literal(true).optional(),
   // The resource tokens on the cards that match, added up ("+1 quest point for each resource token on a Raider enemy in play", 12042:A:2).
@@ -184,6 +186,15 @@ export const amountExprSchema = z.strictObject({
   poisonInPlay: z.literal(true).optional(),
   // The cards in a loot pile (alep.loot-piles) of the card `of` names, as `measure` says: their number (`type`: only the allies or only the attachments), the highest printed cost (an X cost counts 0), the number of different printed costs, spheres (Neutral is one) or card
   // types. 0 for an empty pile; with `staging`, 0 unless the card is in the staging area. Read by the eorl family (src/rules/families/eorl/loot-amount.ts).
+  // The steeds on the card (alep.steeds): the source, the last picked card, the event's subject, the attacking enemy, the active location, Wild Steeds or Captured Steeds. Read by the eorl family (eorl/steeds-reads.ts).
+  // The Frostbite value printed on the main quest stage in play, 0 with none ("X is the Frostbite value on the main quest", 303086:A:3, 303094:A:1; alep.frostbite). Read by the eorl family (eorl/gap/frostbite.ts).
+  frostbite: z.literal(true).optional(),
+  // The Glittering Caves (eorl/caves/amount.ts): the caves connected to the acting player's cave ("X is the number of caves connected to their cave", 304117:A:1) and the clue cards attached to caves, Helm's Horn included ("for each clue in play", 304141:A:2).
+  connectedCaves: z.literal(true).optional(),
+  cluesInPlay: z.literal(true).optional(),
+  steeds: z.enum(["self", "picked", "subject", "attacker", "activeLocation", "wild", "captured"]).optional(),
+  // Blood in the Isen (eorl/isen/amount.ts): the printed cost of the cards in play the actor controls, a hero or an X cost counting 0, less the resource tokens on the Fords objective, 0 when it is not more ("raise your threat by the difference", 306193:A:2).
+  fordsShortfall: z.literal(true).optional(),
   loot: z.strictObject({ of: cardRefSchema, measure: z.enum(["count", "highestCost", "distinctCosts", "distinctSpheres", "distinctTypes"]), type: z.enum(["ally", "attachment"]).optional(), staging: z.literal(true).optional() }).optional(),
 });
 

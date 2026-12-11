@@ -6,6 +6,7 @@ import { ESCAPE_STAT_NOTES } from "./families/escape.ts";
 import { BURGLE_STAT_NOTES } from "./families/burgle.ts";
 import { FOG_STAT_NOTES } from "./families/fog.ts";
 import { POISON_STAT_NOTES } from "./families/poison.ts";
+import { ISEN_STAT_NOTES } from "./isen.ts";
 import { FLAG_NOTES } from "./stat-notes.ts";
 import { RUINS_STAT_NOTES } from "./families/ruins.ts";
 import { INVESTIGATION_STAT_NOTES } from "./families/investigation.ts";
@@ -40,6 +41,7 @@ const TARGET_STAT: Readonly<Record<string, string>> = {
   stagingCards: "every enemy and location in the staging area, now and arriving there later while the effect lasts",
   stagingLocations: "every location in the staging area, now and arriving there later while the effect lasts",
   damagedStagingLocations: "every damaged location in the staging area, now and when damaged later while the effect lasts (a healed one, or one that leaves the staging area, loses it)",
+  playerAttachments: "every attachment a player controls (an encounter attachment is not held), wherever it is attached, now and entering play later while the effect lasts",
   locationsInPlay: "every location in play (staging area or active) with the trait, now and arriving later while the effect lasts",
   heroes: "every hero in play",
   enemies: "every enemy in play, staged or engaged, now and entering later while the effect lasts",
@@ -62,6 +64,7 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   ...RIDDLES_STAT_NOTES,
   ...FOG_STAT_NOTES,
   ...POISON_STAT_NOTES,
+  ...ISEN_STAT_NOTES,
   ...RUINS_STAT_NOTES,
   ...INVESTIGATION_STAT_NOTES,
   ...PELARGIR_STAT_NOTES,
@@ -71,8 +74,11 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   cannotBeDiscardedByPlayer: " (a player card effect cannot discard it from play; an encounter card effect and a rule still can)",
   cannotLeaveStaging: " (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect)",
   cannotBeEngaged: " (no player engages it: not optionally, not by an engagement check, not by an effect)",
-  blankText: " (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay)",
+  blankText: " (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay)",
   engagedThreatSeat: " (each enemy engaged with that player adds its Threat to the staging area's total, counted live: an enemy that engages later counts too)",
+  shufflesIntoTop: " (when its controller shuffles a set-aside card with the encounter keyword into the encounter deck, they may choose to shuffle it into the top cards instead, as many as the amount; the card shuffled in is one of the cards shuffled)",
+  progressToSnowbank: " (progress that would be placed on a quest card or the active location goes on a copy of Snowbank instead (a staged copy, or the active one): the first player chooses the copy at the quest, one placement goes whole on one copy, and what exceeds its quest points is lost)",
+  damageToSnowbank: " (damage that would be dealt to it is dealt as progress to a copy of Snowbank in the staging area first: the player who deals it chooses the copy, one point at a time, and what exceeds its quest points is lost)",
   cannotHaveTreachery: " (no treachery card can be attached to it)",
   skipDraw: " (no player draws in the draw cards step of the resource phase, extra draws included; a card effect that draws still works)",
   alliesCannotAttack: " (allies cannot be declared as attackers against it)",
@@ -116,14 +122,16 @@ export const STAT_TEMPLATES: Readonly<Record<string, Template>> = {
     const stacking = i.doesNotStack === true ? " (does not stack: only the oldest copy of this card in play whose condition holds gives it)" : "";
     // The Long Arm of Mordor's stage rule, said as the card prints it: the table flag's gloss alone reads as a stat.
     if (i.stat === "undefendedToStaged") return { text: `the damage of undefended attacks must be dealt to a hero in the staging area if able: the attacked player names which hero takes it, and with none able it goes to the player's own heroes, ${untilWords(i.until)}`, read: ["stat", "amount", "until", "target"] };
-    return { text: `${holders}${trait}: stat ${str(i.stat)}${STAT_NOTE[str(i.stat)] ?? ""} ${sign}${amount(i.amount, ctx)}${per}${resources}, ${untilWords(i.until)}${stacking}`, read: ["stat", "amount", "until", "holders", "target", "per", "trait", "subtract", "eachResource", "doesNotStack", "eachAttached"] };
+    // A step's amount that reads a stat or a count is read once, when the step resolves (modifyStat, attack-verbs.ts); a constant is read again each time the stat is read. The quest points of a circuit stage are read again (mordor/circuit.ts racePoints), so they carry no such sentence.
+    const once = isObj(i.amount) && ctx.timing !== "constant" && i.stat !== "questPoints" ? " (read once, when this step resolves: it does not follow the stat afterwards)" : "";
+    return { text: `${holders}${trait}: stat ${str(i.stat)}${STAT_NOTE[str(i.stat)] ?? ""} ${sign}${amount(i.amount, ctx)}${once}${per}${resources}, ${untilWords(i.until)}${stacking}`, read: ["stat", "amount", "until", "holders", "target", "per", "trait", "subtract", "eachResource", "doesNotStack", "eachAttached"] };
   },
   // A restriction read from the record's own fields; one the template does not word (attach, heroLimit, travelOnly) prints as JSON.
   Restrict: (i, ctx) => {
-    // The restriction binds the main quest stage: "this stage" only on a quest card, the stage itself; an encounter side quest is a stage that is defeated too, and the bar holds the main quest stage as well.
-    const barred = ctx.cardType === "quest" ? "this stage" : ctx.cardType === "encounter-side-quest" ? "this stage and the main quest stage" : "the main quest stage";
+    // The restriction binds the main quest stage: "this stage" only on a quest card, the stage itself; an encounter side quest is a stage that is defeated too, and its bar holds that side quest only.
+    const barred = ctx.cardType === "quest" ? "this stage" : ctx.cardType === "encounter-side-quest" ? (i.thisStage === true ? "this side quest stage (the main quest stage is not held back)" : "this side quest stage and the main quest stage") : "the main quest stage";
     // faq.progress-without-advancing says the progress stays on the stage; that it is defeated at once when the bar ends is the quest-advancement rule (rr.quest-advancement).
-    if (i.what === "advance") return { text: `the players cannot defeat ${barred} while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)`, read: ["what"] };
+    if (i.what === "advance") return { text: `the players cannot defeat ${barred} while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)`, read: ["what", "thisStage"] };
     if (i.what === "defend") {
       if (i.anyDefender === true) return { text: "no character can be declared as a defender against this card's attacks (only this card's, not another enemy's)", read: ["what", "anyDefender"] };
       const who = i.allies === true ? "allies" : i.belowSourceHitPoints === true ? "allies with fewer printed hit points than this card" : typeof i.maxWillpower === "number" ? `characters with Willpower ${i.maxWillpower} or less` : "characters";
@@ -138,6 +146,8 @@ export const STAT_TEMPLATES: Readonly<Record<string, Template>> = {
     const engaged = longDarkRestrict(i);
     if (engaged) return engaged;
     if (i.what === "draw") return { text: `a player who does not control a ${pick(i.unlessControls, ctx)} cannot draw cards through card effects (the framework's draws are not card effects)`, read: ["what", "unlessControls"] };
+    if (i.what === "travel" && i.anyLocation === true) return { text: "the players cannot travel to any location while this holds (the active location already in play stays)", read: ["what", "anyLocation"] };
+    if (i.what === "makeActive") return { text: "player card effects cannot make a location the active location while this holds (an encounter card effect still can)", read: ["what"] };
     if (i.what === "travel" && i.withResources === true) return { text: "the players cannot travel to a location that holds resource tokens while this holds", read: ["what", "withResources"] };
     if (i.what === "travel" && i.safeOnly === true) return { text: "the players cannot travel to a location with the Safe keyword while this holds", read: ["what", "safeOnly"] };
     if (i.what === "travel" && typeof i.exceptTitle === "string") return { text: `the players cannot travel to a location whose title is not ${i.exceptTitle} while this holds (the Trait is no title; another copy of the title may be traveled to)`, read: ["what", "exceptTitle"] };

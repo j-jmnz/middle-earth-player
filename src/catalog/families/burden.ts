@@ -48,13 +48,15 @@ const VERBS = [
   // `of: stage` is the main quest card whatever the current quest is ("discard all progress from this stage", 10015:B:2).
   z.strictObject({ verb: z.literal("RemoveAllQuestProgress"), of: z.literal("stage").optional(), ...when }),
   // A lasting set: the stat of each card that matches `holders` now is set to `value` until `until`, whatever else modifies it
-  // (rr.modifiers: "reduce ... to 0"). `holders` is read from the actor's side.
+  // (rr.modifiers: "reduce ... to 0"). `holders` is read from the actor's side; `target: picked` sets the stat of the card last picked instead ("reduce the chosen attribute of that enemy to 0", 301008:A:2).
+  // `threat` is the Threat of an enemy or a location.
   z.strictObject({
     verb: z.literal("SetStatUntil"),
-    stat: z.enum(["willpower", "attack", "defense"]),
+    stat: z.enum(["willpower", "attack", "defense", "threat"]),
     value: z.number().int().min(0),
     until: z.enum(["endOfPhase", "endOfRound"]),
-    holders: pickSchema,
+    holders: pickSchema.optional(),
+    target: z.literal("picked").optional(),
     ...when,
   }),
 ] as const;

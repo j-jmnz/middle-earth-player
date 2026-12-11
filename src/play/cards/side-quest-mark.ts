@@ -2,7 +2,7 @@
 // What a side quest in the staging area wears on the table: the current-quest mark (the quest that takes the progress after the active location, chosen at the beginning of the quest phase or by Pressing Needs) and, for a side quest that
 // loses the game at a number of damage (Protect the Innocent), its damage against that number. The engine decided both (`flagged`, `heldAmount`); nothing here changes one. Pure, so a test reads it.
 import { flagged, heldAmount, type ScenarioState } from "../../rules/core/state.ts";
-import { isSideQuestType, printedOf } from "../../rules/core/printed.ts";
+import { cardTypeOf, isSideQuestType, printedOf } from "../../rules/core/printed.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
 
 /** `current`: the card is the current quest. `loses`: the pill at its foot, "3/10" with the damage art, threat red when one more damage loses the game. */
@@ -11,7 +11,8 @@ export type SideQuestMark = { current: boolean; loses: { text: string; danger: b
 /** Whether the card is a side quest in the staging area, encounter or player (The Lost Realm rules). */
 export function stagedSideQuest(game: ScenarioState, ctx: ReduceContext, cardId: string): boolean {
   const card = game.cards[cardId];
-  const type = card != null ? printedOf(ctx.cards, card.code).type : null;
+  // The type of the side it shows: a Mustering side quest flipped to an objective is no quest and wears no progress strip (305165:B:1, 305166:B:1, 305167:B:1).
+  const type = card != null ? cardTypeOf(card, printedOf(ctx.cards, card.code)) : null;
   return card != null && card.zone === "staging" && card.face !== "down" && type != null && isSideQuestType(type);
 }
 

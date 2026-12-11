@@ -15,18 +15,18 @@ const ASKING = new Set<string>([...ASKING_VERBS, "PickEncounter", "ChooseX", "Re
 // the verb's handler under src/rules. A verb the engine asks about is a pick the sheet words, so each needs an asks entry or words of its own (words-judge.ts), though no Pick or Choose of the record names it.
 // scripts/checks/engine-asks.test.ts fails on a family verb whose handler reaches a window and is not here; the type keeps a name that is no verb out.
 const ENGINE_ASKING = [
-  "ActivateFromCaves", "AddEventsToHand", "AddSourceToHandOfMost", "ArrangeCaves", "ArrangeEncounter", "ArrangeLookedDeck", "ArrangeTop", "AssignFaceup",
+  "ActivateFromCaves", "AddEventsToHand", "ExhaustCharacters", "AddSourceToHandOfMost", "ArrangeCaves", "ArrangeEncounter", "ArrangeLookedDeck", "ArrangeTop", "AssignFaceup",
   "AttachCollectionHero", "AttachLootFromDiscard", "CaptureLowestThreatHero", "AttachRandomTreasure", "AttachSacked", "AttachSearched", "AttachToActiveLocation", "AttachToHighestThreatCost",
   "AttackHighestWillpower", "AttackSeatWithMost", "ChooseAttackers", "ChooseBoon", "ChooseBoonToHand", "ChooseCurrentQuest", "ChooseQuestStage", "ChooseStageToFlip", "ClaimRandomTreasure",
   "DestroyHighestCostAlly", "DiscardAlliesToCost", "DiscardFromAnyDeck", "Discover", "EachExhaustsOne", "EngageFromVictory", "EngageLowestThreat", "EngageOrGrapple",
   "EngageSeatWith", "EngageSeatOfKeyOrGuardian", "EngageSeatWithMost", "FitShips", "GainChosenTrait", "GuardStagedHeroes", "HealAmong", "HealLakeTownByProgress", "HealLocations", "KeepOneCopy", "LimitAttackersToPickedCost", "LocateTest",
   "LookAtStages", "MakeEngagementChecks", "MayDiscardShadow", "MoveProgress", "MoveToHero", "NameCard", "NameEncounterType", "NameInvestigation", "OrderForced", "PayResources",
   "PickFewestHitPoints", "PickFewestHitPointsLeft", "PickHighestEngagement", "PickHighestThreat", "PickLowestDefense", "PickLowestEngagement", "PickHighestDefense", "PickMostHitPoints", "DamageExhaustedDiscardAttachment", "PlaceHandUnderLocation",
-  "PickSideQuestInEncounter", "PlaceProgressInStaging", "PlayFrom", "PlayRevealedFree", "PrepareFleet", "PutCapturedIntoPlay", "PutIntoPlay", "PutIntoPlayFromHand", "PutSetAsideInPlay",
+  "PickSideQuestInEncounter", "PlaceProgressInStaging", "PlaceSnowbankProgress", "PlayFrom", "PlayRevealedFree", "PrepareFleet", "PutCapturedIntoPlay", "PutIntoPlay", "PutIntoPlayFromHand", "PutSetAsideInPlay",
   "RacingTest",
   "RaiseThreatToAttach", "ReleaseStagedHero", "RemoveCommittedToDiscardedCost", "RemoveProgressAmong", "RemoveWillpowerFromQuest", "ResolveBurn", "ResolveDiscover", "ResolveGrapple",
   "RevealChosenFromDiscard", "RiddleStep", "SearchAflame", "SearchNemesis", "SearchQuestDeck", "SearchShips", "ShuffleHighestCostIntoDeck", "ShuffleIntoPlayerDeck",
-  "ShuffleOutOfPlayIntoEncounterDeck", "SpreadHeroResources", "SplitProgress", "StageLooked", "SwapHero", "TakeCardFromCollection", "TakeFromUnderPicked", "TakeObjectiveAlly", "TakeObjectiveHero", "TradeDamageForResources",
+  "ShuffleOutOfPlayIntoEncounterDeck", "SpreadHeroResources", "SplitProgress", "StageLooked", "SwapHero", "TakeAttachmentFromCollection", "TakeCardFromCollection", "TakeFromUnderPicked", "TakeObjectiveAlly", "TakeObjectiveHero", "TradeDamageForResources",
   "TradeDamageForThreat", "TradeShipDamage", "TriggerLost",
   "PickOutOfPlayEnemy", "ResolveGrappleEach", "SwitchActiveLocation", "ExhaustMountOrHero", "PlaceVastProgress"
 ] as const satisfies readonly Instruction["verb"][];
@@ -46,6 +46,11 @@ function asksWithOption(instruction: Instruction): boolean {
       return instruction.chooseForHand === true;
     case "Each":
       return instruction.upTo != null;
+    // The first player orders the enemies that owe a steed move or a capture (Fire on the Eastemnet, eorl/steeds-verbs.ts).
+    case "MoveSteeds":
+      return instruction.to === "eachEnemy";
+    case "CaptureSteeds":
+      return instruction.each != null;
     // The first player orders the Scour effects in play; the topmost card of the discard pile is one card.
     case "TriggerScour":
       return instruction.scope === "inPlay";
@@ -58,7 +63,7 @@ function asksWithOption(instruction: Instruction): boolean {
 }
 
 /** Every verb the words check counts as asking, with or without an option (scripts/checks/engine-asks.test.ts reads it). */
-export const ASKING_VERB_NAMES: ReadonlySet<string> = new Set([...ASKING, "RevealCorsair", "RemoveTimeCounters", "RevealOutOfPlay", "Each", "TriggerScour", "RandomSetAside"]);
+export const ASKING_VERB_NAMES: ReadonlySet<string> = new Set([...ASKING, "RevealCorsair", "RemoveTimeCounters", "RevealOutOfPlay", "Each", "TriggerScour", "RandomSetAside", "MoveSteeds", "CaptureSteeds"]);
 
 /**
  * Does the instruction ask a player something the sheet has to word: a verb of ASKING, or RevealCorsair when the first player names who reveals it (12154:A:1; its other readings name nobody). The one predicate the words

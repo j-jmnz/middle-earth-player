@@ -2,6 +2,8 @@
 //
 // "A quest card in play": the quest cards a player can name when a card places progress on one. The current quest stage of the player's area, the side quests in the staging area, encounter and player.
 import { effectProgressBarredOn } from "./effect-progress.ts";
+import { stageDropsPlayerProgress } from "../eorl/caves/progress.ts";
+import { playerSource } from "./threat.ts";
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import { ruleCause } from "../../core/cause.ts";
@@ -38,7 +40,7 @@ export function placeProgressOnQuestCard(state: ScenarioState, instruction: Extr
   const type = printedOf(ctx.cards, quest.code).type;
   if (type === "quest") {
     if (id !== stageOf(state, focus.seat) || state.stageCleared) return state;
-    if (effectProgressBarredOn(state, id)) return state;
+    if (effectProgressBarredOn(state, id) || (stageDropsPlayerProgress(state) && playerSource(state, focus.sourceId, ctx))) return state;
     if (flagged(state, id, "progressRescues")) return rescueRandom(state, id, amount);
     const before = steps.length;
     const placed = putOnStage(state, id, amount, questPointsOf(state, quest, ctx.cards), ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length, ruleCause("rr.step-3-4"), { counted: false, reduced: currentSideQuest(state) == null });

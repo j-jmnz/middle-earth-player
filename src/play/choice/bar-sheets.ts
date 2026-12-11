@@ -14,6 +14,7 @@ import { checkFor, playCaution } from "../cards/not-applied.ts";
 import { hostName, playWords } from "../cards/host-words.ts";
 import { playIntoRule } from "../../rules/families/attachments/play.ts";
 import { lonePreselect, playRequest, type PayRequest, type Share } from "./pay.ts";
+import { travelActionsNote } from "../words/scenarios/glittering-caves/arrival.ts";
 import { fatePassCaution } from "../words/scenarios/fate.ts";
 import { gundabadPassCaution } from "../words/scenarios/gundabad.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
@@ -140,8 +141,8 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   return {
     ...base,
     title: point?.title ?? "Action window",
-    note: [point?.note, noFight, usable ? "Tap a glowing card to use it." : null, pileNote].filter((part) => part != null).join(" ") || null,
-    readerNote: [point?.note, noFight, [readerPlays, readerUses].filter((part) => part != null).join(" ") || null, pileNote].filter((part) => part != null).join(" ") || null,
+    note: [travelActionsNote(game, triggers), point?.note, noFight, usable ? "Tap a glowing card to use it." : null, pileNote].filter((part) => part != null).join(" ") || null,
+    readerNote: [travelActionsNote(game, triggers), point?.note, noFight, [readerPlays, readerUses].filter((part) => part != null).join(" ") || null, pileNote].filter((part) => part != null).join(" ") || null,
     pass: "Pass",
     passNote: game.seatCount > 1 ? "The game moves on once both players pass." : "Pass moves the game on.",
     armed: "Tap again to pass",
@@ -273,6 +274,7 @@ export function paySheet(game: ScenarioState, names: SheetNames, request: PayReq
     options: request.pools.map((pool) => ({ ...option(game, names, pool.heroId), max: pool.max })),
     purpose,
     ...(request.distinct ? { distinct: request.distinct } : {}),
+    ...(request.cap != null ? { cap: request.cap } : {}),
   };
 }
 

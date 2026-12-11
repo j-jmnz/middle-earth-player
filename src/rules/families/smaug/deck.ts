@@ -38,7 +38,7 @@ export function revealSmaug(state: ScenarioState, instruction: Extract<Instructi
   const filled = refillDeck(state, DECKS.smaug, steps);
   const top = topOf(filled, DECKS.smaug.deck);
   if (top == null) return filled;
-  return startReveal(filled, filled.firstPlayer, ctx, steps, top, undefined, instruction.to === "play");
+  return startReveal(filled, filled.firstPlayer, ctx, steps, top, { engage: instruction.to === "play" });
 }
 
 /**

@@ -4,7 +4,7 @@
 // Each other copy is removed from the game." Each seat's copy has its own Setup frame; the verb leads each of them. With one copy set aside it does nothing. With
 // two or more it asks the first player once, then removes every copy but the chosen one and ends the Setup frame of each copy removed, so the chosen
 // player's Setup is the one that runs.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { InstructionOf } from "../../../catalog/boundary.ts";
 
 import { askTarget } from "../../windows/choices.ts";
 import { updateCard, type ScenarioState } from "../../core/state.ts";
@@ -12,7 +12,7 @@ import { moveCard } from "../../core/zones.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import type { Focus } from "../index.ts";
 
-type Verb = Extract<Instruction, { verb: "KeepOneCopy" }>;
+type Verb = InstructionOf<"KeepOneCopy">;
 
 // The copies of the source's card that lie set aside, in card order.
 function copiesOf(state: ScenarioState, code: string): string[] {

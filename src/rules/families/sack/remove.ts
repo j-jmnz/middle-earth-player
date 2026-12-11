@@ -5,10 +5,11 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
+import { isClue } from "../eorl/clues.ts";
 
 export function removeTraitFromGame(state: ScenarioState, instruction: Extract<Instruction, { verb: "RemoveTraitFromGame" }>, ctx: ReduceContext): ScenarioState {
   const ids = Object.values(state.cards)
-    .filter((card) => card.zone !== "removed" && printedOf(ctx.cards, card.code).traits.some((trait) => instruction.traits.includes(trait)))
+    .filter((card) => card.zone !== "removed" && !isClue(state, card.id) && printedOf(ctx.cards, card.code).traits.some((trait) => instruction.traits.includes(trait)))
     .map((card) => card.id);
   return ids.reduce((next, id) => (next.cards[id] && next.cards[id].zone !== "removed" ? moveCard(next, id, { zone: "removed" }) : next), state);
 }

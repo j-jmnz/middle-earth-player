@@ -112,7 +112,7 @@ Scenario piles that place cards with no record (quest: 146066 Pass the Two Watch
 146020:A:3 (front): Forced: After progress is placed on the quest, Shagrat gets -X engagement cost until the end of the round. X is the amount of progress just placed.
   146020:forced:1: Forced after progress is placed on a card in play (X is the amount placed by that one placement) (heard about card (any player controls) or in the staging area or the active location, named "Pass the Two Watchers" or "Fighting in the Tower" or "Escape from Cirith Ungol")
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - this card: stat engagementCost minus X, until the end of the round
+    - this card: stat engagementCost minus X (read once, when this step resolves: it does not follow the stat afterwards), until the end of the round
 
 ## 146021 Gorbag
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -122,7 +122,7 @@ Scenario piles that place cards with no record (quest: 146066 Pass the Two Watch
     - this card: stat cannotHaveAttachments 1, while this card is in play
 
 146021:A:2 (front): Forced: After Gorbag engages you, it makes an immediate attack.
-  146021:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  146021:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - this enemy attacks the player it is engaged with now (the acting player when it attacks from the staging area), dealt a new shadow card after its old ones are discarded
 
@@ -140,7 +140,7 @@ Scenario piles that place cards with no record (quest: 146066 Pass the Two Watch
     - place 2 damage token(s) on this card (placed, not dealt: nothing cancels or reduces them)
 
 146022:A:2 (front): Forced: After Wounded Uruk engages you, it gets +2 Attack until the end of the round.
-  146022:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  146022:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - this card: stat attack 2, until the end of the round
 
@@ -174,7 +174,7 @@ Scenario piles that place cards with no record (quest: 146066 Pass the Two Watch
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 146058:A:2 (front): Forced: After Orc of Mordor engages you, exhaust a character you control.
-  146058:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  146058:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose ready character (you control)
@@ -194,7 +194,7 @@ Scenario piles that place cards with no record (quest: 146066 Pass the Two Watch
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 146059:A:2 (front): Forced: After Snaga Archer engages you, deal 2 damage to a character you control.
-  146059:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  146059:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose character (you control)
@@ -211,7 +211,7 @@ Scenario piles that place cards with no record (quest: 146066 Pass the Two Watch
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 146060:A:1 (front): Forced: After Uruk Soldier engages you, raise your threat by 2.
-  146060:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  146060:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - raise threat by 2 (the player the event is about)
 
@@ -400,7 +400,7 @@ Scenario piles that place cards with no record (quest: 146066 Pass the Two Watch
 146071:A:1 (front): Immune to player card effects. Cannot be optionally engaged.
   (the keyword part is owned by the card's keywords; the records cover: Cannot be optionally engaged.)
   146071:constant:1: Constant
-    - this card: stat cannotBeOptionallyEngaged 1, while this card is in play
+    - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
 
 146071:A:2 (front): Forced: When The Two Watchers deals any amount of damage, cancel that damage and raise the defending player's threat by X instead. X is the amount of damage just canceled.
   146071:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)

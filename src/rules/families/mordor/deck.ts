@@ -1,6 +1,6 @@
 // Rules: rr.running-out-of-cards, rr.player-elimination, rr.setup, rr.first-player, rr.discard-pile-and-victory-display (data/rules/entries.json); ledger lines 22106:A:1, 22106:B:2, 22107:A:1, 22101:A:2 (docs/scenarios/vengeance-of-mordor/under-the-ash-mountains.md, Readings).
 // The deck is the clock of Under the Ash Mountains: the Setup trims each deck to 40 cards, the end of the round discards from it and a player with no card left is eliminated; Hideous Deeps holds cards of the decks under it until it is explored, and an An Evil Place search takes an encounter side quest.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { eliminateSeat } from "../../core/eliminate.ts";
@@ -19,7 +19,7 @@ import type { Focus } from "../index.ts";
 const HIDEOUS_DEEPS = "22101";
 const DEEPS_FORCED = "22101:forced:1";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** TrimDeck: the actor discards from the top of his deck until `count` cards are left; a deck of `count` or fewer is left as it is. */
 export function trimDeck(state: ScenarioState, instruction: Verb<"TrimDeck">, focus: Focus): ScenarioState {

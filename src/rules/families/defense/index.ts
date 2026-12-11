@@ -20,6 +20,7 @@ import { redirectDamage } from "./damage.ts";
 import { addDefender, addEndReady, assignAttackDamage, cancelAttack, readyUnharmed } from "./defenders.ts";
 import { dealShadowTo, discardShadowOf, lookAtShadow, redirectAttack } from "./shadow.ts";
 import { shadowAttacks, startShadowAttack } from "./shadow-attack.ts";
+import { notePoolSpent } from "../costs/pay.ts";
 import { anyLocked, resourcesLocked, stopLockedSpend } from "../pelargir/spending.ts";
 import type { Focus } from "../index.ts";
 
@@ -80,7 +81,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       const card = state.cards[id];
       if (card ? resourcesLocked(state, id) : anyLocked(state)) return stopLockedSpend(state);
       const amount = Math.min(card?.resources ?? 0, resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx));
-      return card && amount > 0 ? updateCard(state, id, { resources: card.resources - amount }) : state;
+      return card && amount > 0 ? notePoolSpent(updateCard(state, id, { resources: card.resources - amount }), id, amount, ctx) : state;
     }
     case "RedirectDamage":
       return redirectDamage(state, instruction, focus.seat, focus.sourceId, ctx, steps);

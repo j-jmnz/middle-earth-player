@@ -1,6 +1,6 @@
 // Rules: rr.reveal, rr.staging (data/rules/entries.json); ledger lines 132053:A:4, 132077:B:3.
 // The first Goblin revealed each round gains surge (Bolg), and the topmost enemy of the encounter discard pile added to the staging area (stage 3).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { gameReads } from "../../core/game-reads.ts";
@@ -13,7 +13,7 @@ import { markSurge } from "../../interpret/verbs.ts";
 import { moveEncounter } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** A card was revealed: while a card with FirstRevealedSurges is in play, the first card of its trait and type revealed in a round (the Setup's reveals count for round 1) is marked as such until the round ends, and gains Surge as it is revealed. */
 export function noteFirstRevealed(state: ScenarioState, cardId: string, ctx: ReduceContext): ScenarioState {

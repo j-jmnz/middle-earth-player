@@ -6,7 +6,7 @@
 // 141044:B:1 does), or, once every choice is answered, what confirming will write. The options are the ChooseResolution
 // intents the reducer lists; the screen sends the one the player picks and nothing else. A choice the card lets a seat pass
 // ("each player may choose") lists the reducer's `skip` as `decline`, a visible "No boon", not as one more tile.
-import type { Instruction } from "../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../catalog/boundary.ts";
 import type { CampaignEnd } from "../catalog/campaign-record.ts";
 import { andList, carryVerb, carryWords } from "./carry-words.ts";
 import { endedInDefeat } from "../rules/core/eliminate.ts";
@@ -142,6 +142,15 @@ function removalTile(world: World, optionId: string, tally: Readonly<Record<stri
   }
   const seat = removalSeat(optionId);
   return { optionId, code, name, hero: null, label: shared && seat != null ? `${name} (Player ${seat + 1})` : name };
+}
+
+/** What the tiles of a choosing instruction pick: the `to` of the view. */
+const TARGET: Readonly<Record<string, "captive" | "ally" | "removal" | "location" | "treasure" | "hazard">> = { NameCaptives: "captive", BoonAllyOrLogLine: "ally", RemoveFromPool: "removal", ChooseStagedLocationForPool: "location", ChooseRandomTreasure: "treasure", ChooseHazardForPool: "hazard" };
+function tileTarget(instruction: Instruction): "captive" | "ally" | "removal" | "location" | "treasure" | "hazard" | "pool" | "hand" | "hero" | "player" {
+  const target = TARGET[instruction.verb];
+  if (target) return target;
+  if (instruction.verb !== "ChooseCards") throw new Error(`Not a Resolution choice: ${instruction.verb}`);
+  return instruction.to;
 }
 
 // `logged`: the boxes beside Beldis the campaign log holds before this game (the save's log), so the view names only the marks this game adds.
@@ -294,7 +303,7 @@ export function resolutionView(state: ScenarioState, world: World, logged: reado
     ...(thenDeclined.length > 0 ? { thenDeclined } : {}),
     tiles,
     decline,
-    to: instruction.verb === "NameCaptives" ? "captive" : instruction.verb === "BoonAllyOrLogLine" ? "ally" : instruction.verb === "RemoveFromPool" ? "removal" : instruction.verb === "ChooseStagedLocationForPool" ? "location" : instruction.verb === "ChooseRandomTreasure" ? "treasure" : instruction.verb === "ChooseHazardForPool" ? "hazard" : instruction.to,
+    to: tileTarget(instruction),
   };
 }
 
@@ -307,7 +316,7 @@ export function gameIsOn(state: ScenarioState, world: World, logged: readonly nu
 }
 
 // The choosing view of one of The Two Towers' own choices (resolution-two-towers.ts words them).
-function twoTowersView(state: ScenarioState, world: World, instruction: Extract<Instruction, { verb: "ChooseOption" | "ReviveFallenHero" | "TrimHeroes" }>, window: { step: number; seat: number }): ResolutionView {
+function twoTowersView(state: ScenarioState, world: World, instruction: InstructionOf<"ChooseOption" | "ReviveFallenHero" | "TrimHeroes">, window: { step: number; seat: number }): ResolutionView {
   const optionIds = legalIntents(state, contextOf(world)).flatMap((intent) => (intent.type === "ChooseResolution" ? [intent.optionId] : []));
   const trimTo = instruction.verb === "TrimHeroes" ? trimLimit(state, window.seat, instruction.limit, contextOf(world)) : 0;
   const words = twoTowersChoosing(state, instruction, window.seat, optionIds, (code) => nameOf(world, code), trimTo);

@@ -1,6 +1,6 @@
 // Rules: rr.attachment-cards, rr.first-player, rr.treachery-cards, rr.ownership-and-control (data/rules/entries.json); ledger line 05041:A:1.
 // Local Trouble: "Attach this card to the hero with the highest threat cost without a copy of Local Trouble attached."
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { InstructionOf } from "../../../catalog/boundary.ts";
 
 import { askTarget } from "../../windows/choices.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -27,7 +27,7 @@ export function highestThreatHosts(state: ScenarioState, sourceId: string, ctx: 
 /**
  * AttachToHighestThreatCost: the source goes onto the hero with the highest printed threat cost among those without a copy of it; the first player chooses among those tied. With no such hero the source is not attached.
  */
-export function attachToHighestThreatCost(state: ScenarioState, instruction: Extract<Instruction, { verb: "AttachToHighestThreatCost" }>, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+export function attachToHighestThreatCost(state: ScenarioState, instruction: InstructionOf<"AttachToHighestThreatCost">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (!focus.sourceId) return state;
   const hosts = highestThreatHosts(state, focus.sourceId, ctx);
   if (hosts.length === 0) return state;

@@ -50,6 +50,12 @@ export type App = {
    * point in CSS pixels (a card on the table's canvas). A target that is not there fails after 5 s, naming the testIDs that are.
    */
   tap: (page: Page, target: string, settle?: number) => Promise<void>;
+  /**
+   * Sets the app's theme setting (Settings, Look) to `scheme` through its own screen, in this context's storage. The setting's default is Dark and the
+   * app reads the browser's colour scheme only when the setting is "system", so the context's `scheme` alone never gives a Daylight picture. Call it
+   * once, before the first route or fixture.
+   */
+  theme: (scheme: Scheme) => Promise<void>;
   /** A PNG of the page in `out`, named `<name>.png`; returns its path. */
   shot: (page: Page, name: string, fullPage?: boolean) => Promise<string>;
   /** The testIDs on the page, sorted, once each. */
@@ -151,6 +157,16 @@ export async function openApp(options: AppOptions): Promise<App> {
     }
   };
 
+  const theme = async (scheme: Scheme): Promise<void> => {
+    const page = await open("/settings", { wait: "app-settings-open-look", settle: 300 });
+    try {
+      await tap(page, "app-settings-open-look", 300);
+      await tap(page, `app-settings-theme-${scheme}`, 300);
+    } finally {
+      await page.close();
+    }
+  };
+
   const testIds = async (page: Page): Promise<string[]> => {
     const ids = await page.$$eval("[data-testid]", (nodes) => nodes.map((node) => node.getAttribute("data-testid") ?? ""));
     return [...new Set(ids.filter(Boolean))].sort();
@@ -183,5 +199,5 @@ export async function openApp(options: AppOptions): Promise<App> {
     await browser.close();
   };
 
-  return { base: options.base, browser, context, open, seed, tap, shot, testIds, problems, close };
+  return { base: options.base, browser, context, open, seed, tap, theme, shot, testIds, problems, close };
 }

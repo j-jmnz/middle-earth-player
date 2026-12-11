@@ -11,5 +11,5 @@ if [ -n "$missing" ]; then
   pnpm exec playwright install-deps chromium
 fi
 if ! command -v xvfb-run > /dev/null; then
-  sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends xvfb
+  "$(dirname "$0")/apt-install.sh" --no-install-recommends xvfb
 fi

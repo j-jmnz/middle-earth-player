@@ -132,7 +132,7 @@ Scenario piles that place cards with no record (quest: 02011 The Hunt Begins; qu
 02019:A:2 (shadow): Shadow: If you do not control at least 1 hero with a Clue card attached, double this enemy's base Attack for this attack.
   02019:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - if not (there is a hero (you control) with a Clue card attached to choose): the attacking enemy: stat attack printed attack of the attacking enemy, until the end of the attack
+    - if not (there is a hero (you control) with a Clue card attached to choose): the attacking enemy: stat attack printed attack of the attacking enemy (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 ## 02020 Goblintown Scavengers
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -142,7 +142,7 @@ Scenario piles that place cards with no record (quest: 02011 The Hunt Begins; qu
     - for each player, first player first:
       - the effect's X is set to 0
       - the acting player discards the top card of their deck; its printed cost (0 with none or an X cost) is added to the effect's X
-      - this card: stat threat X, until the end of the phase
+      - this card: stat threat X (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
 
 ## 02021 Hunters from Mordor
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -295,7 +295,7 @@ Scenario piles that place cards with no record (quest: 02011 The Hunt Begins; qu
 900405:A:2 (shadow): Shadow: Attacking enemy gets +1 Defense for each Clue card in play until the end of the round.
   900405:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the attacking enemy: stat defense the number of Clue objective (any player controls), until the end of the round
+    - the attacking enemy: stat defense the number of Clue objective (any player controls) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the round
 
 ## 900406 Dark Pools
 

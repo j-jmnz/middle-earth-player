@@ -2,7 +2,7 @@
 // (data/rules/entries.json); ledger lines 906102:A:3, 906107:A:2, 906203:A:1, 906208:A:1, 906304:A:1, 900107:A:3, 900207:A:1, 900208:A:2,
 // 900209:A:1, 900209:A:2.
 import type { RulesFamily } from "../../interpret/family-manifest.ts";
-import type { CardRef, Effect, Instruction } from "../../../catalog/boundary.ts";
+import type { CardRef, Effect, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, hostOf, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import { markShort } from "../../interpret/effect-verbs.ts";
@@ -359,7 +359,7 @@ function moveDamageTo(state: ScenarioState, from: CardRef, to: CardRef, amount: 
 // by their printed hit points, 900207:A:1; PickHighestThreat the players still in the game, as `seat:N`, by their threat, 900106:A:1). With no candidate, nothing is (an empty pick).
 function pickMost(
   state: ScenarioState,
-  instruction: Extract<Instruction, { verb: "PickLowestEngagement" | "PickMostHitPoints" | "PickHighestThreat" | "PickHighestDefense" }>,
+  instruction: InstructionOf<"PickLowestEngagement" | "PickMostHitPoints" | "PickHighestThreat" | "PickHighestDefense">,
   candidates: readonly string[],
   measure: (id: string) => number,
   focus: Focus,

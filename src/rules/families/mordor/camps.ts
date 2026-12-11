@@ -1,7 +1,7 @@
 // Rules: rr.guarded, rr.objective-cards, rr.in-play-and-out-of-play, rr.active-location, rr.engaged (data/rules/entries.json); ledger lines 22135:A:1, 22121:A:1, 22121:A:2, 22122:A:1, 22122:A:2, 22123:A:1, 22123:A:2 (docs/scenarios/vengeance-of-mordor/the-land-of-sorrow.md, Readings).
 // The Camps of The Land of Sorrow: the Setup attaches a random Captive objective-ally to each Camp as a guarded objective and lays a random Warden enemy faceup under it, out of play; the Camp's Forced effects bring the Warden into play when it becomes the active
 // location and give the first player the Captive when it is explored.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { drawRandomSetAside } from "../../core/set-aside-draw.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -14,7 +14,7 @@ import { moveEncounter, pushPicked } from "../encounter/moves.ts";
 import { guardWith } from "../objectives/guard.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The Camp locations in the staging area, in code order: the order the Setup deals its random cards in. */
 function campsInOrder(state: ScenarioState, ctx: ReduceContext): string[] {

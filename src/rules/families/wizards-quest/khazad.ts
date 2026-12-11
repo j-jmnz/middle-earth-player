@@ -1,6 +1,6 @@
 // Rules: rr.step-6-2, rr.step-6-4-2, rr.shadow-effects, rr.cancel, rr.search, faq.additional-attacks (data/rules/entries.json); ledger lines 51335:A:2, 51342:A:2, 51320:A:2 (docs/scenarios/standalone-scenarios/escape-from-khazad-dum.md, Escape from Khazad-dûm, readings 20, 21 and 27).
 // The verbs of Escape from Khazad-dûm that read or change the enemy attack in progress and the cancel of a When Revealed effect: RemoveDefender, SearchTopShadow and Undisturbed Bones' replacement of a cancel.
-import type { Condition, Instruction, ModifierStat } from "../../../catalog/boundary.ts";
+import type { Condition, Instruction, ModifierStat, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { destroyCard } from "../../core/keywords.ts";
 import { heldAmountByClass } from "../../core/holder-classes.ts";
@@ -14,7 +14,7 @@ import { effectsOf } from "../../windows/listen.ts";
 import { shadowFace } from "../defense/shadow.ts";
 import { queueHeard } from "../defense/listen.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** RemoveDefender: the defending character leaves the attack in progress and cannot be declared as its defender again. The attack is not undefended: the defending player names another defender, or none, once the shadow effect is over. A shadow effect that already made the attack undefended, or an attack with no defender, changes nothing. */
 export function removeDefender(state: ScenarioState): ScenarioState {

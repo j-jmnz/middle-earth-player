@@ -16,6 +16,7 @@ import { optionalEnemies, stagingLocations } from "../quest/quest.ts";
 import { defenseBlocked, forcedTravel, travelBlocked, travelCostUnpayable, travelProgressReason, seatBarred } from "../interpret/restrictions.ts";
 import { flagged, modifierActive, perilLock, type ScenarioState } from "../core/state.ts";
 import { attackRuleReason } from "../families/attack/targets.ts";
+import { mustDeclareReason } from "../families/armies/defender.ts";
 import { familyAttackReason, familyDefenseReason, familyMayTravel, familyTravelReach, familyTravelSecond } from "../interpret/family-hooks.ts";
 import { travelsOverActive } from "../families/grapple/travel.ts";
 import { exploring } from "../families/island/map.ts";
@@ -349,12 +350,12 @@ function declarableDefenders(state: ScenarioState, ctx: ReduceContext): string[]
 // The attack must be defended while a character can defend it (Ravenous Warg, 132059:A:1). An attack already considered undefended (its defender left play, rr.step-6-4-3) has no defender to force. The offer and the refusal both read this.
 function mustDefend(state: ScenarioState, ctx: ReduceContext): boolean {
   const attack = state.pendingAttack;
-  return attack?.mustDefend === true && attack.undefended !== true && declarableDefenders(state, ctx).length > 0;
+  return attack?.mustDefend != null && attack.undefended !== true && declarableDefenders(state, ctx).length > 0;
 }
 
 function undefendedReason(state: ScenarioState, intent: Extract<PlayerIntent, { type: "Undefended" }>, ctx: ReduceContext): string | null {
   if (state.window?.kind !== "defense" || !state.pendingAttack) return "That intent is not legal in this window";
-  if (mustDefend(state, ctx)) return "The defending player must declare the character with the most damage";
+  if (mustDefend(state, ctx)) return mustDeclareReason(state.pendingAttack.mustDefend ?? true);
   const heroes = undefendedTargets(state, state.pendingAttack.seat, ctx.cards);
   // A seat whose only heroes are held by an enemy (Carried Away, 18074) has no hero to take the attack: it is undefended and deals no damage (shadow.ts, resolveAttack).
   if (heroes.length === 0) return null;

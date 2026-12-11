@@ -2,7 +2,7 @@
 // Fire in the Night (Ered Mithrin part 6): the encounter side quests. A side quest is both a quest card and an encounter card: it is revealed from the side quest deck into the staging area (its When Revealed effects cannot be canceled), the first player may
 // make one the current quest at the beginning of the quest phase, progress goes on it once the active location is full (beyond its quest points it is discarded), and a defeated one is added to the victory display with no advance of the quest deck. The attack
 // against Hrogar's Hill (the main quest card takes the damage of an undefended attack, and the excess damage past a defender) and the boxes marked beside Beldis in the campaign log are here too. A game that dealt no side quest deck reads none of it.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 import { isAllyLike } from "../../core/printed.ts";
 import type { CombatHooks } from "../../interpret/family-manifest.ts";
 
@@ -22,7 +22,7 @@ import { mordorMainChoosable } from "../mordor/castle.ts";
 import { attackNowFromStaging } from "../south/watcher.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /**
  * RevealSideQuest: the top card of the side quest deck is revealed by the actor (a reveal frame of its own: it is added to the staging area and its When Revealed effects resolve; nothing can cancel them). Nothing happens with the deck empty. A reveal

@@ -16,7 +16,7 @@ import type { PlayerIntent, ReduceContext, ScenarioState } from "../../rules/eng
 
 import { cardTriggerSheet, distributeIntent, multiIntent, paySheet, playSheet, sheetSendsPass } from "./bar-sheets.ts";
 import type { CombatMark } from "../layout/layout.ts";
-import { firstShares, shareOf, sharesReady, tapShare, type Share } from "./pay.ts";
+import { firstShares, shareLimit, shareOf, sharesReady, tapShare, type Share } from "./pay.ts";
 import type { LegalIntent } from "../store/store.ts";
 import type { Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 import { fortitudeCommitCaution } from "../readouts/fortitude.ts";
@@ -150,7 +150,7 @@ export function tap(sheet: Sheet, held: Choice | null, id: string, table: TapCon
     case "distribute": {
       const item = sheet.options.find((candidate) => candidate.id === id);
       if (!item) return { kind: "none" };
-      return { kind: "choice", choice: { ...choice, shares: tapShare(choice.shares, id, item.max, sheet.exact ? sheet.total : null) } };
+      return { kind: "choice", choice: { ...choice, shares: tapShare(choice.shares, id, item.max, shareLimit(sheet)) } };
     }
     case "trigger": {
       if (sheet.options.some((item) => item.id === id)) return { kind: "choice", choice: { ...choice, ids: [id] } };
@@ -256,6 +256,14 @@ export type Dock = {
   reason?: DockReason | null;
 };
 
+// Whether the caution of a multi sheet applies to the characters picked: always, unless the sheet ties it to the damage the attackers deal (`cautionOver`).
+function dealsDamage(sheet: Extract<Sheet, { kind: "multi" }>, ids: readonly string[]): boolean {
+  const over = sheet.cautionOver;
+  // An attacker that ignores Defense only while it attacks alone (Mirkwood Runner) counts for one picked; the enemy's own uncounted Defense is in every row.
+  const defense = ids.length === 1 && over?.uncounted.includes(ids[0] ?? "") ? 0 : (over?.defense ?? 0);
+  return over == null || ids.reduce((sum, id) => sum + (over.strengths[id] ?? 0), 0) > defense;
+}
+
 // The name in a tile's label, without the numbers a tile adds.
 function short(label: string): string {
   return label.split(" · ")[0] ?? label;
@@ -311,7 +319,7 @@ export function dockFor(
         primary = { label: sheet.primary.label, action: { kind: "intent", intent: sheet.primary.intent }, arm: !sheet.selectionMade || sheet.caution != null, armed, testID: "sheet-primary", ...(sheet.caution == null ? { plain: true as const } : {}) };
       } else if (sheet.options.length > 0) {
         const item = sheet.options.find((option) => option.id === choice.ids[0]) ?? null;
-        const label = sheet.confirm ?? verbOf(sheet.verb);
+        const label = item?.confirm ?? sheet.confirm ?? verbOf(sheet.verb);
         const action: DockAction = !item ? { kind: "clear" } : "intent" in item ? { kind: "intent", intent: item.intent } : { kind: "open", sheet: item.next };
         // A pick whose result the player may not expect (the game lost, resources spent for nothing) asks twice.
         const caution = action.kind === "intent" ? (item?.caution ?? sheet.caution) : undefined;
@@ -330,7 +338,7 @@ export function dockFor(
       const label = count === 0 && sheet.allowEmpty ? `${sheet.verb} no one` : `${sheet.verb} ${count}`;
       // A Fortitude commit that cannot pass names the failure it makes certain; no one committed is armed either way. No one committed to a Hide X
       // or an Escape test fails it for certain too: its armed line names that, and One tap does not send it (dock/one-press.ts).
-      const failing = (sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null) ?? (count === 0 ? (sheet.emptyCaution ?? null) : null);
+      const failing = (sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null) ?? (count === 0 ? (sheet.emptyCaution ?? null) : (dealsDamage(sheet, choice.ids) ? (sheet.caution ?? null) : null));
       primary = { label, action: { kind: "intent", intent: multiIntent(sheet, choice.ids) }, arm: count === 0 || failing != null, armed: failing ?? "Tap again: nobody is committed", testID: "sheet-primary", ...(failing == null ? { plain: true as const } : {}) };
       if (!sheet.allowEmpty && count === 0) why = sheet.options.length === 0 ? "No character can be chosen." : options.surface === "panel" ? "Choose at least one above." : "Tap at least one glowing card.";
       if (sheet.alternative) secondary.push(alternativeButton(sheet.alternative));

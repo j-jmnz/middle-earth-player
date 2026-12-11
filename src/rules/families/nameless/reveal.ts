@@ -1,7 +1,7 @@
 // Rules: rr.reveal, rr.travel, rr.encounter-deck (data/rules/entries.json); ledger line 901706:A:2.
 //
 // Nest of Horrors' Travel: each player at the stage discards the top card of the encounter deck, then each Nameless enemy discarded that way is revealed.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -17,7 +17,7 @@ import { sharing } from "../breaking/areas.ts";
 import { queueFront } from "../play/refs.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** DiscardEncounterPerPlayer: one card from the top of the encounter deck for each player at the source's stage goes to the encounter discard pile; they are the cards the effect looked at. */
 export function discardEncounterPerPlayer(state: ScenarioState, focus: Focus): ScenarioState {
@@ -39,5 +39,5 @@ export function revealDiscarded(state: ScenarioState, instruction: Verb<"RevealD
   const first = options[0];
   if (first === undefined || state.seats[focus.seat]?.eliminated) return state;
   const more = options.length > 1 ? queueFront(state, [{ instruction, seat: focus.seat, chosen: null }]) : state;
-  return startReveal(more, focus.seat, ctx, steps, first, undefined, undefined, true);
+  return startReveal(more, focus.seat, ctx, steps, first, { fromDiscard: true });
 }

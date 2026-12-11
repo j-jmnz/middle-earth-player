@@ -1,6 +1,6 @@
 // Rules: rm.the-orcs-search (data/rules/entries.json); ledger lines 08124:A:1, 08125:A:1, 08134:A:1, 08134:A:2. The cards facedown underneath The Orcs' Search: the locations whose damage has reached their printed quest points, a card from each hand and a character a Shadow effect
 // destroyed. They are out of play, and only a card that names them reads them (the amount `facedownUnder`).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -46,7 +46,7 @@ export function buryDamaged(state: ScenarioState, ctx: ReduceContext, steps: Eng
 }
 
 /** PlaceRandomHandUnder: each living player in turn, the first player first, puts one card of his hand, chosen by the game's seed, facedown underneath the card in play with the code, out of play and still his own. */
-export function placeRandomHandUnder(state: ScenarioState, instruction: Extract<Instruction, { verb: "PlaceRandomHandUnder" }>, steps: EngineStep[]): ScenarioState {
+export function placeRandomHandUnder(state: ScenarioState, instruction: InstructionOf<"PlaceRandomHandUnder">, steps: EngineStep[]): ScenarioState {
   const host = hostOf(state, instruction.code);
   if (!host) return state;
   let next = state;

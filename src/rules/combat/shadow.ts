@@ -1,5 +1,6 @@
 // Rules: rr.step-6-2, rr.step-6-4-2, rr.step-6-4-3, rr.shadow-effects, rr.cancel, rr.attacks-outside-the-combat-phase,
 // faq.enemy-attacks-outside-combat, faq.additional-attacks, ltp.shadow-discard (data/rules/entries.json).
+import { blankShadowHeld } from "../families/eorl/blank-shadow.ts";
 import { undefendedToCity } from "../families/pelennor/combat.ts";
 import { verbsRunningInFrame, type Effect, type Instruction } from "../../catalog/boundary.ts";
 
@@ -61,6 +62,8 @@ function resolveShadowCard(state: ScenarioState, shadowId: string, seat: number,
   const shadow = state.cards[shadowId];
   if (!shadow) return state;
   const turned = updateCard(state, shadowId, { face: "up" });
+  // A shadow effect that was canceled when the card was dealt does not resolve (304112:B:2).
+  if (flagged(state, shadowId, "shadowCanceled")) return turned;
   const effects = ctx.effects.filter((effect) => effect.cardCode === shadow.code && effect.timing === "shadow");
   // An effect that waits for a player runs in a frame settle advances; the attack goes on when it pops (afterShadowFrame).
   // A Shadow effect the first player may cancel by paying (`cancel`, "The first player may spend 1 Baggins resource to cancel this effect", 131051:A:2) runs in a frame too: the frame offers the cancel as it begins (rr.cancel).
@@ -104,11 +107,14 @@ function resolveShadowCard(state: ScenarioState, shadowId: string, seat: number,
   return resolved;
 }
 
+// A shadow card goes to the encounter discard pile; the cancel of its shadow effect (`shadowCanceled`, Helm Hammerhand 304112:B:2) lapses as it leaves the shadow zone (moveCard), so a later deal of the same card resolves it.
+const discardShadowCard = (state: ScenarioState, id: string): ScenarioState => moveCard(state, id, { zone: "encounterDiscard" });
+
 // The shadow cards an enemy was dealt for an earlier attack, discarded before it makes another (faq.additional-attacks).
 export function discardShadowOf(state: ScenarioState, enemyId: string): ScenarioState {
   let next = state;
   for (const id of shadowCards(state.cards[enemyId])) {
-    if (next.cards[id]) next = moveCard(next, id, { zone: "encounterDiscard" });
+    if (next.cards[id]) next = discardShadowCard(next, id);
   }
   return next;
 }
@@ -117,7 +123,7 @@ export function discardShadowOf(state: ScenarioState, enemyId: string): Scenario
 export function discardResolvedShadowOf(state: ScenarioState, enemyId: string): ScenarioState {
   let next = state;
   for (const id of shadowCards(state.cards[enemyId])) {
-    if (next.cards[id]?.face === "up") next = moveCard(next, id, { zone: "encounterDiscard" });
+    if (next.cards[id]?.face === "up") next = discardShadowCard(next, id);
   }
   return next;
 }
@@ -136,7 +142,7 @@ export function discardShadows(state: ScenarioState): ScenarioState {
   let next = state;
   for (const instance of Object.values(state.cards)) {
     // Cards a table or an enemy keeps past the combat phase: unresolved shadow cards on stage 1B of The Battle of Carn Dûm (10125:B:2), shadow cards with a shadow effect on Black Númenórean (21032:A:2); `discardableShadow` says which.
-    if (instance.zone === "shadow" && discardableShadow(state, instance.id)) next = moveCard(next, instance.id, { zone: "encounterDiscard" });
+    if (instance.zone === "shadow" && discardableShadow(state, instance.id)) next = discardShadowCard(next, instance.id);
   }
   return next;
 }
@@ -147,7 +153,7 @@ function hasShadowEffect(state: ScenarioState, enemyId: string, ctx: ReduceConte
 
 export function cardHasShadowEffect(state: ScenarioState, shadowId: string, ctx: ReduceContext): boolean {
   const shadow = state.cards[shadowId];
-  return shadow != null && ctx.effects.some((effect) => effect.cardCode === shadow.code && effect.timing === "shadow");
+  return shadow != null && !flagged(state, shadowId, "shadowCanceled") && ctx.effects.some((effect) => effect.cardCode === shadow.code && effect.timing === "shadow");
 }
 
 // The attack waits for settle: a shadow frame, or the cancel Responses offered for a shadow card, are still open.
@@ -183,6 +189,8 @@ function resolveExtraShadows(state: ScenarioState, ctx: ReduceContext, steps: En
     const settled: ScenarioState = { ...next, pendingAttack: rest };
     next = canceled ? updateCard(settled, shadowId, { face: "up" }) : resolveShadowCard(settled, shadowId, attack.seat, ctx, steps);
     if (next.lost || next.failure || next.pendingAttack?.shadowFrame != null) return { state: next, waits: true };
+    const blank = canceled ? null : blankShadowHeld(next, shadowId, ctx);
+    if (blank) return { state: blank, waits: true };
   }
   return { state: next, waits: false };
 }
@@ -211,6 +219,8 @@ export function resolveAttack(state: ScenarioState, ctx: ReduceContext, steps: E
     next = { ...next, pendingAttack: { ...current, shadowResolved: true } };
     if (!current.shadowCanceled) next = resolveShadow(next, begun.enemyId, begun.seat, ctx, steps);
     if (next.lost || next.failure || next.pendingAttack?.shadowFrame != null) return next;
+    const blank = current.shadowCanceled ? null : blankShadowHeld(next, next.cards[begun.enemyId]?.shadowId, ctx);
+    if (blank) return blank;
   }
   // A shadow frame that asked a player has popped: the attack goes on, and the card stays with the enemy.
   if (next.pendingAttack?.shadowFrame != null) {
@@ -281,6 +291,8 @@ function noteStruck(state: ScenarioState, strength: number, ctx: ReduceContext):
 function afterDamage(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const attack = state.pendingAttack;
   if (!attack) return state;
+  // An effect the damage started (eorl/bree/after-damage.ts) is resolving: the attack goes on once it is done.
+  if (attack.awaiting === "settled" && state.stack.length > (attack.awaitDepth ?? 0)) return state;
   const marked: ScenarioState = { ...state, pendingAttack: { ...attack, damaged: true } };
   return enemyAttackWindow(marked, ctx, "end") ?? finishAttack(marked, ctx, steps);
 }
@@ -304,6 +316,8 @@ export function resumeAttack(state: ScenarioState, ctx: ReduceContext, steps: En
     case "shadow":
     case "damage":
       return resolveAttack(cleared, ctx, steps);
+    case "settled":
+      return afterDamage(cleared, ctx, steps);
     case "end":
       return finishAttack(cleared, ctx, steps);
   }

@@ -1,7 +1,7 @@
 // Rules: dcce.uncharted, dcce.uncharted-deck, rr.explored (data/rules/entries.json); ledger lines 11025:A:1, 11025:B:2, 11026:A:1, 11027:B:3, 11027:B:4, 11035:A:2. The Uncharted deck and
 // its double-sided locations: preparing the deck, adding Lost Islands to the staging area, scrambling the ones there, flipping one over, looking at its facedown side, and the
 // progress the quest card's own effect adds.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard, resolveAmount } from "../../interpret/amounts.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -23,7 +23,7 @@ import type { Focus } from "../index.ts";
 import { isLostIsland } from "./pick.ts";
 import { shuffleUnchartedDeck } from "./zone.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** PrepareUnchartedDeck: the deck is shuffled (dcce.uncharted-deck); every card in it is already Lost Island side up. */
 export function prepareDeck(state: ScenarioState): ScenarioState {

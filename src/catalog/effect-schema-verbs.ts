@@ -287,7 +287,9 @@ export const simpleVerbs = [
   // active location the players must travel to it and nowhere else, if able (01088:A:1).
   z.strictObject({
     verb: z.literal("Restrict"),
-    what: z.enum(["advance", "travel", "attach", "heroLimit", "defend", "travelOnly", "commit", "draw", "playFromHand"]),
+    what: z.enum(["advance", "travel", "attach", "heroLimit", "defend", "travelOnly", "commit", "draw", "playFromHand", "makeActive"]),
+    // With "travel": the players cannot travel to any location ("The players cannot travel to locations", 301013:A:1). With "makeActive": player card effects cannot make a location active (the same line); an encounter card effect still can.
+    anyLocation: z.literal(true).optional(),
     // With "travel" on a card that is not the location: the players cannot travel to the location with this code ("The players cannot travel to The Old Ford unless there is at least 5 progress here", 18068:B:1).
     location: z.string().min(1).optional(),
     // With "travel" and `location`: only the location with that code that guards the objective with this title ("the Grey Moorland guarding Tiny", 19048:B:3).
@@ -314,10 +316,10 @@ export const simpleVerbs = [
     unlessControls: pickSchema.optional(),
     // With "commit" and "playFromHand": the rule binds the player guarding Gollum only ("The player guarding Gollum cannot commit characters to this quest", 02127:B:1; "cannot play cards from his hand", 02128:B:1). "playFromHand" bars playing a card from the hand, not putting one into play
     // (rr.play-and-put-into-play). `exceptAlone`: unless he is the only player remaining in the game. Read by src/rules/interpret/restrictions.ts (seatBarred) and src/rules/families/guardian/.
-    guardian: z.literal(true).optional(),
-    exceptAlone: z.literal(true).optional(),
+    guardian: z.literal(true).optional(), exceptAlone: z.literal(true).optional(),
     // With "draw" on an enemy: binds the player the source is engaged with, and only while it is ("While Sentinel of the Deep is engaged with a player, that player cannot draw cards from card effects", 901604:A:1).
     engagedPlayer: z.literal(true).optional(),
+    thisStage: z.literal(true).optional(), // With "advance" on an encounter side quest: its "This stage cannot be defeated" binds the side quest alone, not the main quest stage (305165:A:3); without it the main stage is held too (16040:A:2).
     ...when,
   }),
   // Constant: the holder's stat is set to `value`, overriding every other modifier (rr.modifiers; "Reduce attached hero's
@@ -361,9 +363,9 @@ export const simpleVerbs = [
   // `host`: only while it is played onto a host that matches ("Reduce the cost to play Herugrim on Théoden by 1").
   z.strictObject({ verb: z.literal("ReduceCost"), amount: positiveAmountSchema, host: pickSchema.optional(), ...when }),
   // Constants on a card in hand, read when it would be played: it can only be played while the condition holds; it can be
-  // played from its owner's discard pile (`only`: and from nowhere else); an ally or attachment enters play exhausted.
+  // played from its owner's discard pile (`only`: and from nowhere else); an ally or attachment enters play exhausted; `oncePerRound`: each copy once a round (304108:A:1).
   z.strictObject({ verb: z.literal("PlayOnlyIf"), condition: conditionSchema, ...when }),
-  z.strictObject({ verb: z.literal("PlayFromDiscard"), only: z.boolean().optional(), ...when }),
+  z.strictObject({ verb: z.literal("PlayFromDiscard"), only: z.boolean().optional(), oncePerRound: z.literal(true).optional(), ...when }),
   verb("EntersPlayExhausted"),
   // The next card the actor (or the picked player) plays that matches costs less, once, until the phase or round ends ("Reduce
   // the cost of the next Silvan ally you play this phase by 1"). `min`: not below this ("to a minimum of 1").
@@ -451,8 +453,8 @@ export const simpleVerbs = [
   // The source card (a shadow card) is shuffled into the encounter deck instead of being discarded (141069:A:3).
   verb("ShuffleSelfIntoEncounterDeck"),
   // The actor (or, with `who`, the first player) discards cards at random from their hand, `amount` (1 by default; read, so X works). The seed
-  // picks them (141047:A:2, 141084:A:2). `raiseByCost`: the discarding player's threat is raised by the discarded card's printed cost, 0 for a card with no printed cost or an X cost ("Discard a random card from your hand and raise your threat by its printed cost", 10052:A:2). `raiseStagingByCost` (with `who: eachSeat`): "Until the end of the phase, add X Threat to the staging area, where X is the total cost of the discarded cards" (51238:A:1): the table's total Threat in the staging area is raised until the end of the phase by the printed costs of the cards every player discarded, 0 for a card with no printed cost.
-  z.strictObject({ verb: z.literal("DiscardRandomFromHand"), amount: positiveAmountSchema.optional(), who: z.enum(["firstPlayer", "eachSeat"]).optional(), remember: z.literal(true).optional(), announce: z.literal(true).optional(), raiseByCost: z.literal(true).optional(), raiseStagingByCost: z.literal(true).optional(), ...when }),
+  // picks them (141047:A:2, 141084:A:2). `raiseByCost`: the discarding player's threat is raised by the discarded card's printed cost, 0 for a card with no printed cost or an X cost ("Discard a random card from your hand and raise your threat by its printed cost", 10052:A:2). `raiseStagingByCost` (with `who: eachSeat`): "Until the end of the phase, add X Threat to the staging area, where X is the total cost of the discarded cards" (51238:A:1): the table's total Threat in the staging area is raised until the end of the phase by the printed costs of the cards every player discarded, 0 for a card with no printed cost. `travelCost` (with `who: eachSeat`): the discard is a cost of the Travel line it belongs to, and the players cannot travel while one of them has no card to discard (Small Stream, 304114:A:1).
+  z.strictObject({ verb: z.literal("DiscardRandomFromHand"), amount: positiveAmountSchema.optional(), who: z.enum(["firstPlayer", "eachSeat"]).optional(), remember: z.literal(true).optional(), announce: z.literal(true).optional(), raiseByCost: z.literal(true).optional(), raiseStagingByCost: z.literal(true).optional(), travelCost: z.literal(true).optional(), ...when }),
   // Setup: a card from the box joins the encounter deck. The deck is shuffled by the Setup step that says so.
   codeVerb("ShuffleIntoEncounterDeck"),
   // Campaign setup: the voluntary hero change costs no threat penalty on this scenario's card.
@@ -496,5 +498,3 @@ export const simpleVerbs = [
   // The verbs each mechanic family adds (src/catalog/families).
   ...FAMILY_VERBS,
 ] as const;
-
-export const simpleInstructionSchema = z.discriminatedUnion("verb", simpleVerbs);

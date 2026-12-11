@@ -19,6 +19,8 @@ import { addModifier, modifiedStat } from "./modified-stat.ts";
 import { healingSource } from "../families/mordor/fury.ts";
 import { resourcesRead } from "../families/grapple/values.ts";
 import { shuffleBackInstead, shufflesInsteadOfDestroyed } from "../families/nightmare/shuffle-back.ts";
+import { clueFlip } from "../families/eorl/clue-flip.ts";
+import { steedsToWild } from "../families/eorl/steeds.ts";
 
 // A hero, ally or enemy whose damage reached its hit points: the cards attached to it hear it ("When attached enemy is destroyed", families/attachments/hold.ts), it is
 // destroyed, and Responses and Forced effects hear that a hero or ally (rr.destroy) or an enemy was destroyed. Damage and the sweep below both end this way.
@@ -50,7 +52,8 @@ export function destroyOverwhelmed(state: ScenarioState, cards: ReadonlyMap<stri
   for (const instance of Object.values(state.cards)) {
     if (instance.damage <= 0 || !inPlay(instance.zone)) continue;
     const printed = printedOf(cards, instance.code);
-    if (printed.health == null || indestructible(state, instance.id, printed)) continue;
+    // A card turned to a side that prints hit points of its own (Host of Rohan, the flipped Assassin at Edoras) has them too (printedStat reads the side).
+    if ((printed.health == null && !(instance.face === "B" && (printed.upgraded?.health ?? 0) > 0)) || indestructible(state, instance.id, printed)) continue;
     const current = next.cards[instance.id];
     if (!current || !inPlay(current.zone) || current.damage < modifiedStat(next, current, "hitPoints", cards)) continue;
     if (held(next, instance.id)) continue;
@@ -70,12 +73,14 @@ export function defeatedDestination(
   instance: CardInstance,
   printed: PrintedCard,
   state: ScenarioState,
+  // The card is an attachment released because its host left play (a Clue goes back to the staging area then and to the encounter discard pile otherwise, families/objectives/claimed.ts).
+  hostGone = false,
 ): Destination {
   if ((printed.type === "enemy" || isLocationCard(printed)) && victoryOf(instance, printed) != null) {
     return { zone: "victory" };
   }
   // A card put into play for a time leaves the game when it leaves play (PutIntoPlay `then: removeFromGame`, 11212:A:2).
-  if (instance.temporary) return { zone: "removed" };
+  if (instance.temporary || (state.modifiers.length > 0 && flagged(state, instance.id, "removedWhenLeavesPlay"))) return { zone: "removed" };
   // A claimed objective whose text returns it (01108:A:2, 12071:A:1) goes back to the staging area when discarded or detached (families/objectives/claimed.ts).
   // A Captive destroyed under To Isengard! or an enemy goes to its owner's discard pile (families/captives).
   const usual: Destination =
@@ -85,7 +90,7 @@ export function defeatedDestination(
       : printed.type === "quest"
         ? { zone: "setAside" }
         : { zone: "encounterDiscard" };
-  return claimedDestination(state, instance, usual);
+  return claimedDestination(state, instance, usual, hostGone);
 }
 
 // Each card attached to a card that leaves play is discarded at the same time (rr.attachment-cards), to the discard pile of
@@ -133,7 +138,7 @@ export function releaseAttachments(
     const dest: Destination =
       (cardTypeOf(host, hostPrinted) === "hero" && printed.keywords.permanent) || flagged(next, attachmentId, "removedWithHost")
         ? { zone: "removed" }
-        : defeatedDestination(attachment, printed, next);
+        : defeatedDestination(attachment, printed, next, true);
     next = moveCard(next, attachmentId, dest);
     steps.push({ kind: "destroy", targetId: attachmentId });
     if (printed.leavesPlayLoses) next = markLoss(next, `${printed.name} left play`);
@@ -162,6 +167,8 @@ export function destroyCard(
   const stays = held;
   // "X is its Threat" of a Forced effect that hears the exploring reads the Threat as it stood in play (City Forum: +1 for each resource), gone once the card left play; noted only in a game with a card that reads it (`notesExploredThreat`, Bribes 21033:A:2).
   const threatInPlay = explored && isLocationCard(printed) && flagged(state, "table", "notesExploredThreat") ? { subjectThreat: modifiedStat(state, instance, "threat", cards) } : {};
+  const flipped = clueFlip(state, id, explored, cards, steps);
+  if (flipped) return flipped;
   let next = announceHostLeaving(state, id, cards, explored);
   // The active location explored: every card hears it, with the number of attachments it had (10006:A:1, 19026:A:2).
   if (explored && isLocationCard(printed) && (state.activeLocation === id || state.secondActiveLocation === id)) next = queueEvent(next, { trigger: "activeExplored", seat: null, subject: id, amount: attachmentsOn(state, id).length, ...threatInPlay });
@@ -171,6 +178,7 @@ export function destroyCard(
   if (explored && isLocationCard(printed) && instance.zone === "staging") next = releaseGrappled(next, id);
   next = noteExplored(next, id, explored, cards);
   if (stays) return addModifier(next, id, id, "exploredHeld", 1, "whileSourceInPlay");
+  next = steedsToWild(next, id, explored, byDamage);
   next = releaseAttachments(next, id, cards, steps);
   const latest = next.cards[id] ?? instance;
   // "Add each ally that leaves play to its owner's hand instead of placing it in the discard pile" (families/deck/rules.ts).

@@ -25,8 +25,9 @@ import { setAsideFromKey, setAsideKey } from "../store/set-aside.ts";
 import { adjustWords, threatSourcesOf } from "../readouts/threat-sources.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { seatDialLimit } from "../readouts/threat-level.ts";
-import { scenarioDials } from "../readouts/scenario-dials.ts";
+import { gridDialIds, scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
+import { useGridPick } from "./grid-pick.ts";
 import { DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
 import { PAUSES_COLUMN_MIN, PAUSES_COLUMN_WIDTH, PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
 import { SettingsPanel } from "./settings-panel.tsx";
@@ -59,6 +60,8 @@ import { Text } from "../../ui/text.tsx";
 // The menu button's zone at the top bar's right (at the UI scale, `menuZone`). A tap there is the menu's, never the tray's.
 const READING_MIN = 300;
 const EDGE = 8;
+// The width of a dial panel that draws a grid (the Caves Map), in points: 4 tiles of about 100 each.
+const GRID_WIDE = 470;
 
 type Pictures = (key: string) => PictureSource | null;
 
@@ -161,10 +164,13 @@ function IslandReading({ store, ctx, width, maxHeight, onRead, onClose }: { stor
 }
 
 // A scenario dial's lists (the Investigation List's names), read from the dial as the game stands now; nothing renders once the dial is gone.
-function DialReading({ store, ctx, nameOf, id, onClose }: { store: TableStore; ctx: ReduceContext; nameOf: (code: string) => string; id: string; onClose: () => void }) {
+// While a question offers caves, a tap on an outlined tile of the grid picks one through the tray's `onTile` and closes the panel, so the row picked and the dock's button stand clear (dial-grid.tsx, GridPick).
+function DialReading({ store, ctx, nameOf, id, choice, onRead, onClose }: { store: TableStore; ctx: ReduceContext; nameOf: (code: string) => string; id: string; choice: TableChoice; onRead: (cardId: string) => void; onClose: () => void }) {
   const game = useStore(store, (state) => state.game);
   const dial = useMemo(() => scenarioDials(game, ctx, nameOf).find((one) => one.id === id), [game, ctx, nameOf, id]);
-  return dial?.lists ? <DialPanel title={dial.name} lists={dial.lists} said={dial.said ?? dial.name} note={dial.foot ?? null} onClose={onClose} /> : null;
+  const sheet = choice.sheet;
+  const pick = useGridPick(dial?.grid, sheet.kind === "pick" ? sheet.options.map((option) => option.id) : [], choice.choice.ids, choice.onTile, onClose);
+  return dial?.lists ? <DialPanel title={dial.title ?? dial.name.replace(/:$/, "")} lists={dial.lists} grid={dial.grid} pick={pick} said={dial.said ?? dial.name} note={dial.foot ?? null} onRead={onRead} onCard={dial.cardId ? () => onRead(dial.cardId ?? "") : null} onClose={onClose} /> : null;
 }
 
 function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; seat: number; onClose: () => void }) {
@@ -176,6 +182,7 @@ function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore
       limit={seatDialLimit(game, seat)}
       rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat) }))}
       held={heldDials(game, (code) => ctx.cards.get(code)?.name ?? code, (code) => ctx.cards.get(code)?.type === "enemy").filter((dial) => dial.seat === seat).map((dial) => dial.words)}
+      marks={seatMarks(game, ctx).filter((mark) => mark.seat === seat && mark.panel != null).map((mark) => mark.panel ?? "")}
       onClose={onClose}
     />
   );
@@ -249,6 +256,9 @@ export function TableLayers({
   const box = trayBox({ commandWidth, insetRight: insets.right, screenHeight: screen.height, barBottom, anchorTop: anchor }, s);
   const trayShown = choice.panelOpen;
   const held = useHeld(reading);
+  // A dial panel that draws a grid (the Caves Map) is wider than the reading frame, so its tiles hold a cave's name on a line or two (dial-grid.tsx).
+  const heldDial = held?.kind === "dial" ? held.id : null;
+  const gridDial = useStore(store, (state) => heldDial != null && gridDialIds(state.game, ctx, nameOf).has(heldDial));
   const settingsOpen = held?.kind === "settings";
   const pausesOpen = held?.kind === "pauses";
 
@@ -265,7 +275,7 @@ export function TableLayers({
   const width = settingsOpen || pausesOpen ? wideWidth : Math.max(READING_MIN * s, box.width);
   const foot = Math.max(insets.bottom, EDGE * s);
   // The Island Map's panel is wider than the reading frame, so its words stand beside the grid (island-table.ts); the "Choice waiting" line under it takes its room from the height.
-  const shown = held?.kind === "island" ? islandPanelWidth(width, screen.width - insets.left - insets.right - 2 * EDGE * s, s) : width;
+  const shown = held?.kind === "island" ? islandPanelWidth(width, widest, s) : gridDial ? Math.max(width, Math.min(widest, GRID_WIDE * s)) : width;
   const room = screen.height - barBottom - foot - EDGE * s;
   return (
     <>
@@ -305,7 +315,7 @@ export function TableLayers({
         {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "log" ? <LogReading store={store} logNames={logNames} latest={held.latest === true} onClose={close} /> : null}
         {held?.kind === "threat" ? <ThreatReading store={store} ctx={ctx} names={names} seat={held.seat} onClose={close} /> : null}
-        {held?.kind === "dial" ? <DialReading store={store} ctx={ctx} nameOf={nameOf} id={held.id} onClose={close} /> : null}
+        {held?.kind === "dial" ? <DialReading store={store} ctx={ctx} nameOf={nameOf} id={held.id} choice={choice} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "island" ? <IslandReading store={store} ctx={ctx} width={shown} maxHeight={room - (trayShown ? WAITING * s : 0)} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "settings" ? (
           <SettingsPanel

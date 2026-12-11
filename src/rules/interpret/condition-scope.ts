@@ -15,6 +15,8 @@ export type Scope = {
   holderId?: string;
   against?: string;
   subject?: string;
+  // The subject left play as a character with the answered event (EffectData.subjectLeftPlay): `matches` reads it as it was in play.
+  subjectLeftPlay?: true;
   explored?: boolean;
   // The event a Forced effect answers was made by a player card's effect (a heal or a ready).
   byPlayerCard?: boolean;
@@ -23,6 +25,8 @@ export type Scope = {
   // The event is a location flipped over "as if it were active" (FlipUnchartedAsActive): its Forced effects read the active-location condition as met.
   asActive?: boolean;
   exhaustedToDefend?: boolean;
+  // The deck discard a Response answers took a card that was not the top of the deck.
+  notTop?: boolean;
   // The seat the event a Response answers happened to.
   eventSeat?: number | null;
   // What the running effect has picked, and the other card the answered event names.

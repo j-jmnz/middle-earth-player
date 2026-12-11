@@ -2,6 +2,7 @@ import type { Effect } from "../../../catalog/boundary.ts";
 
 import * as packASitE from "./ASitE.ts";
 import * as packAoO from "./AoO.ts";
+import * as packBitI from "./BitI.ts";
 import * as packAtE from "./AtE.ts";
 import * as packBoCD from "./BoCD.ts";
 import * as packBoG from "./BoG.ts";
@@ -23,6 +24,7 @@ import * as packEMCE from "./EMCE.ts";
 import * as packEfMG from "./EfMG.ts";
 import * as packFitN from "./FitN.ts";
 import * as packFoS from "./FoS.ts";
+import * as packFotE from "./FotE.ts";
 import * as packFotS from "./FotS.ts";
 import * as packFotW from "./FotW.ts";
 import * as packHfG from "./HfG.ts";
@@ -35,6 +37,7 @@ import * as packM from "./M.ts";
 import * as packMG from "./MG.ts";
 import * as packMoF from "./MoF.ts";
 import * as packMotKA from "./MotKA.ts";
+import * as packMotR from "./MotR.ts";
 import * as packNiE from "./NiE.ts";
 import * as packOHaUH from "./OHaUH.ts";
 import * as packOtD from "./OtD.ts";
@@ -46,6 +49,7 @@ import * as packRtR from "./RtR.ts";
 import * as packSaF from "./SaF.ts";
 import * as packSoCH from "./SoCH.ts";
 import * as packTAC from "./TAC.ts";
+import * as packTAP from "./TAP.ts";
 import * as packTBR from "./TBR.ts";
 import * as packTBS from "./TBS.ts";
 import * as packTCoU from "./TCoU.ts";
@@ -56,8 +60,10 @@ import * as packTDR from "./TDR.ts";
 import * as packTDT from "./TDT.ts";
 import * as packTFoN from "./TFoN.ts";
 import * as packTFoW from "./TFoW.ts";
+import * as packTGC from "./TGC.ts";
 import * as packTGH from "./TGH.ts";
 import * as packTGoF from "./TGoF.ts";
+import * as packTGoR from "./TGoR.ts";
 import * as packTHftD from "./THftD.ts";
 import * as packTLD from "./TLD.ts";
 import * as packTLR from "./TLR.ts";
@@ -106,6 +112,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packEfMG,
   packFitN,
   packFoS,
+  packFotE,
   packFotS,
   packFotW,
   packHfG,
@@ -118,6 +125,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packMG,
   packMoF,
   packMotKA,
+  packMotR,
   packNiE,
   packOHaUH,
   packOtD,
@@ -129,6 +137,7 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packSaF,
   packSoCH,
   packTAC,
+  packTAP,
   packTBR,
   packTBS,
   packTCoU,
@@ -139,8 +148,11 @@ const PACKS: readonly { RECORDS: readonly Effect[]; REPLACES: readonly string[] 
   packTDT,
   packTFoN,
   packTFoW,
+  packTGC,
+  packBitI,
   packTGH,
   packTGoF,
+  packTGoR,
   packTHftD,
   packTLD,
   packTLR,

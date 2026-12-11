@@ -229,10 +229,10 @@ Scenario piles that place cards with no record (quest: 50901 Assault on the Gold
 (the scenario deals it into the staging pile; the piles place it, no record does)
 
 50908:A:1 (front): While you control Power of Lórien, it gains: 'Response: Add Power of Lórien to the victory display to cancel and discard an encounter card just revealed from the encounter deck.'
-  50908:response:1: Response on the event encounterRevealed (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
+  50908:response:1: Response after an encounter card is revealed from the encounter deck, before any of its effects (its keywords included) resolve; a Response here can cancel all of them (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
     only if not (this card is in the staging area)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the effect being resolved is canceled: nothing after this resolves
+    - the revealed card's effects (its keywords and its When Revealed) are canceled: nothing after this resolves
     - the card the event is about goes to the encounter discard pile
 
 ## 50909 Host of Lórien
@@ -264,7 +264,7 @@ Scenario piles that place cards with no record (quest: 50901 Assault on the Gold
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the acting player discards 1 random card(s) from hand (the last card discarded becomes the picked card)
-    - this card: stat attack printed cost of the picked card, until the end of the attack
+    - this card: stat attack printed cost of the picked card (read once, when this step resolves: it does not follow the stat afterwards), until the end of the attack
 
 ## 50911 Sorcerer of Dol Guldur
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -372,7 +372,7 @@ Scenario piles that place cards with no record (quest: 50901 Assault on the Gold
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 50917:A:2 (front): Forced: After Amon Lanc Archer engages you, either remove 2 progress from the main quest, or deal 2 damage to an ally you control.
-  50917:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  50917:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
       * option "progress" (only if the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 1 progress):
@@ -413,7 +413,7 @@ Scenario piles that place cards with no record (quest: 50901 Assault on the Gold
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 50919:A:2 (front): Forced: After Battle Warg engages you, either remove 1 progress from the main quest or discard an attachment you control.
-  50919:forced:1: Forced after an enemy engages a player (by an engagement check, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+  50919:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
     who acts: the acting player is the player the enemy engaged
     - the acting player chooses one of:
       * option "progress" (only if the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 1 progress):
@@ -569,7 +569,7 @@ Scenario piles that place cards with no record (quest: 50901 Assault on the Gold
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - deal 1 damage to the defender
-    - the defender: stat defense minus (damage of the defender), until the end of the phase
+    - the defender: stat defense minus (damage of the defender) (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
 
 ## 50929 Fear and Despair
 (the scenario deals it into the encounter pile; the piles place it, no record does)

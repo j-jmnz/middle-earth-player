@@ -2,7 +2,7 @@
 //
 // Joining. A player whose own stage has nothing captured underneath it joins another player at the beginning of the travel phase: its staging cards move to that player's area (enemies engaged with it stay engaged), its active location is discarded, its stage leaves play (set aside),
 // and the player shares the joined player's staging area and stage from then on (`Seat.joined`; families/breaking/areas.ts resolves the seat to the area's head). When no other area exists every player advances together to the next stage and the one shared staging area is back.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { releaseAttachments } from "../../core/keywords.ts";
@@ -17,7 +17,7 @@ import { noteHostDefeated } from "../attachments/hold.ts";
 import { areaSeats, stageSeat } from "../breaking/areas.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The area the seat joins: the next player clockwise who has an area of their own; null when there is none.
 function joinTarget(state: ScenarioState, seat: number): number | null {

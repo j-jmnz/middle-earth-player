@@ -1,0 +1,341 @@
+Scenario piles that place cards with no record (staging: 306196 Rohan Renegade; staging: 306197 Dunland Axe-hand; staging: 306198 Fleet-footed Dunlending; staging: 306199 Spurned Hillman; staging: 300034 Wild Ravager; staging: 300035 Dunlending Berserker; staging: 300036 Hillman Scout; quest: 306207 Crossing the Fords; quest: 306208 The Battle is Joined; quest: 306209 The Flight of Ealdwulf; staging: 306193 Narrow Crossing; staging: 306194 Grimrede; staging: 306195 West Bank; staging: 300033 Dunland Chieftain; setAside: 306192 Ealdwulf)
+
+## 306192 Ealdwulf
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+306192:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+306192:A:2 (front): Ealdwulf gets +2 hit points for each resource token on him.
+  306192:constant:1: Constant
+    - this card: stat hitPoints resources of this card x 2, while this card is in play
+
+306192:A:3 (front): Forced: When a resource token would be removed from Hasty Pursuit, move it to Ealdwulf instead.
+  306192:constant:2: Constant
+    - this card: stat removalToSelf (while the card is in play, a resource token removed from the Fords objective's side B moves to this card instead of leaving the objective) 1, while this card is in play
+
+## 306193 Narrow Crossing
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+306193:A:1 (front): Forced: At the end of the planning phase, the first player places 3 resource tokens on Narrow Crossing.
+  306193:forced:1: Forced at the end of the phase (record also names 306193:A:2)
+    only if all of: (it is the Planning phase) and (this card shows side A)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 3 resource token(s) are placed on the Fords objective, on whichever side is up: first, while a card holds placementTax (Grimrede), the first player decides for the group whether each player deals 1 damage to an undamaged character they control (all or none, open only when every player has one) or the number is 1 less, not asked when the cap would leave the same tokens either way; then, with side A up, the tokens that would take it above the least cap the table holds (Narrow Crossing: 10 with West Bank, 15 in stage 2B) are not placed
+    - for each player, first player first:
+      - raise threat by the printed cost of the cards in play the acting player controls (a hero or a printed X cost counts 0; a card in a hand, deck or discard pile does not count), less the resource tokens on the Fords objective, or 0 when that is not more (the acting player)
+
+306193:A:2 (front): Forced: After resolving the above Forced effect, if the total printed cost of all cards you control is greater than the number of resource tokens here, raise your threat by the difference. (Each player must resolve this effect.)
+  306193:forced:1: Forced at the end of the phase (record also names 306193:A:1)
+    only if all of: (it is the Planning phase) and (this card shows side A)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - 3 resource token(s) are placed on the Fords objective, on whichever side is up: first, while a card holds placementTax (Grimrede), the first player decides for the group whether each player deals 1 damage to an undamaged character they control (all or none, open only when every player has one) or the number is 1 less, not asked when the cap would leave the same tokens either way; then, with side A up, the tokens that would take it above the least cap the table holds (Narrow Crossing: 10 with West Bank, 15 in stage 2B) are not placed
+    - for each player, first player first:
+      - raise threat by the printed cost of the cards in play the acting player controls (a hero or a printed X cost counts 0; a card in a hand, deck or discard pile does not count), less the resource tokens on the Fords objective, or 0 when that is not more (the acting player)
+
+306193:B:1 (back): Forced: At the end of the planning phase, the first player removes 1 resource token from Hasty Pursuit.
+  306193:forced:2: Forced at the end of the phase (record also names 306193:B:2)
+    only if all of: (it is the Planning phase) and (this card shows side B)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - up to 1 resource token(s) are removed from the Fords objective; with side B up and a card in play that holds removalToSelf (Ealdwulf), each token moves to that card instead
+    - for each player, first player first:
+      - raise threat by the printed cost of the cards in play the acting player controls (a hero or a printed X cost counts 0; a card in a hand, deck or discard pile does not count), less the resource tokens on the Fords objective, or 0 when that is not more (the acting player)
+
+306193:B:2 (back): Forced: After resolving the above Forced effect, if the total printed cost of all cards you control is greater than the number of resource tokens here, raise your threat by the difference. (Each player must resolve this effect.)
+  306193:forced:2: Forced at the end of the phase (record also names 306193:B:1)
+    only if all of: (it is the Planning phase) and (this card shows side B)
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - up to 1 resource token(s) are removed from the Fords objective; with side B up and a card in play that holds removalToSelf (Ealdwulf), each token moves to that card instead
+    - for each player, first player first:
+      - raise threat by the printed cost of the cards in play the acting player controls (a hero or a printed X cost counts 0; a card in a hand, deck or discard pile does not count), less the resource tokens on the Fords objective, or 0 when that is not more (the acting player)
+
+## 306194 Grimrede
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+306194:A:1 (front): X is 1 Per Player. Immune to player card effects. Each player's threat cannot be reduced by more than 1 each round.
+  306194:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat the number of players, while this card is in play
+    - each player: stat threatReductionCap (the player's threat is lowered by card effects by at most this much each round) 1, while this card is in play
+
+306194:A:2 (front): Forced: When any number of resource tokens would be placed on the Fords objective, reduce that number by 1 unless each player deals 1 damage to an undamaged character they control.
+  306194:constant:2: Constant
+    - the table: stat placementTax (each placement of resource tokens on the Fords objective is reduced by 1 unless each player deals 1 damage to an undamaged character they control; the first player decides for the group, once for each placement) 1, while this card is in play
+
+## 306195 West Bank
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+306195:A:1: Immune to player card effects.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+306195:A:2 (front): Narrow Crossing cannot have more than 10 resource tokens on it.
+  306195:constant:1: Constant
+    - the table: stat fordsCap (the Fords objective cannot hold more resource tokens than this while side A is up: the tokens that would pass it are not placed; the least of the caps held applies) 10, while this card is in play
+
+306195:A:3 (front): Forced: At the end of the round, raise each player's threat by 1.
+  306195:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - raise threat by 1 (each player)
+
+## 306196 Rohan Renegade
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+306196:A:1 (front): While a hero is defending against Rohan Renegade, that hero does not count its Defense.
+  306196:constant:1: Constant
+    - this card: stat heroDefenseIgnored (a hero defending against the enemy does not count its Defense: printed and bonus; an ally does) 1, while this card is in play
+
+306196:A:2 (shadow): Shadow: After this attack, attacking enemy engages the next player, then makes an immediate attack.
+  306196:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - if another player is still in the game: the attacking enemy engages the next player (a new engagement: the Forced effects that hear an engagement hear it)
+      - then, if another player is still in the game (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy makes an immediate attack against the player it just engaged, dealt a new shadow card after its old ones are discarded
+
+## 306197 Dunland Axe-hand
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+306197:A:1 (front): Forced: After Dunland Axe-hand engages you, either remove 1 resource token from the Fords objective, or deal 2 damage among characters you control.
+  306197:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "remove" (only if the Fords objective holds at least 1 resource token):
+        - up to 1 resource token(s) are removed from the Fords objective; with side B up and a card in play that holds removalToSelf (Ealdwulf), each token moves to that card instead
+      * option "damage" (only if there is a character (you control) to choose):
+        - the acting player assigns 2 damage among the character (you control), one at a time
+
+306197:A:2 (shadow): Shadow: Attacking enemy gets +3 Attack. You may discard X cards from your hand to reduce this amount by X.
+  306197:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the attacking enemy: stat attack 3, until the end of the attack
+    - the acting player chooses one of:
+      * option "keep":
+      * option "discard 1" (only if not (the acting player (the defending player, in a Shadow effect) holds at most 0 cards in hand)):
+        - discard 1 cards from hand
+        - the attacking enemy: stat attack -1, until the end of the attack
+      * option "discard 2" (only if not (the acting player (the defending player, in a Shadow effect) holds at most 1 cards in hand)):
+        - discard 2 cards from hand
+        - the attacking enemy: stat attack -2, until the end of the attack
+      * option "discard 3" (only if not (the acting player (the defending player, in a Shadow effect) holds at most 2 cards in hand)):
+        - discard 3 cards from hand
+        - the attacking enemy: stat attack -3, until the end of the attack
+
+## 306198 Fleet-footed Dunlending
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+306198:A:1 (front): Forced: After Fleet-footed Dunlending engages you, discard an attachment you control.
+  306198:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (you control)
+    - discard the picked card
+
+306198:A:2 (shadow): Shadow: Discard the highest cost attachment attached to the defending character.
+  306198:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose attachment (any player controls) attached to the defending character, with the highest printed cost among the attachments on the same card (a cost of X counts 0, and a tie is the chooser's choice)
+    - discard the picked card
+
+## 306199 Spurned Hillman
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+306199:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+306199:A:2 (front): Forced: After Spurned Hillman engages you, raise your threat by 1.
+  306199:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - raise threat by 1 (the player the event is about)
+
+## 306200 Contested Battleground
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+306200:A:1: Doomed 1.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+306200:A:2 (front): Forced: After Contested Battleground becomes the active location, either remove 1 resource token from the Fords objective, or the current quest gains battle until Contested Battleground leaves play.
+  306200:forced:1: Forced after this location becomes the active location (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the first player chooses one of:
+      * option "remove" (only if the Fords objective holds at least 1 resource token):
+        - up to 1 resource token(s) are removed from the Fords objective; with side B up and a card in play that holds removalToSelf (Ealdwulf), each token moves to that card instead
+      * option "battle":
+        - the table: stat currentQuestBattle (the table: the quest card that is the current quest, the main quest card or a side quest, has the Battle keyword) 1, while this card is in play
+
+306200:A:3 (shadow): Shadow: After this attack, raise your threat by X, where X is the amount of damage dealt by this attack.
+  306200:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - when the attack in progress ends:
+      - raise threat by the damage just dealt (the acting player)
+
+## 306201 Defensive Outcrop
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+306201:A:1 (front): Dunland enemies get +1 Defense. This ability does not stack with other copies of Defensive Outcrop.
+  306201:constant:1: Constant
+    - each Dunland enemy (any player controls) or in the staging area: stat defense 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
+
+306201:A:2 (front): While Defensive Outcrop is the active location, Dunland enemies get +1 Attack.
+  306201:constant:2: Constant
+    only if this card is the active location
+    - each Dunland enemy (any player controls) or in the staging area: stat attack 1, while this card is in play
+
+306201:A:3 (shadow): Shadow: Until the end of the phase, when a character is declared as an attacker against this enemy, deal 1 damage to that character.
+  306201:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the attacking enemy: stat damagesAttackers (until the end of the phase, each character declared as an attacker against the enemy takes 1 damage) 1, until the end of the phase
+
+## 306202 North-South Road
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+306202:A:1 (front): Travel: Each player deals 1 damage to a character they control.
+  306202:travel:1: Travel
+    - for each player, first player first:
+      - choose character (you control)
+      - deal 1 damage to the picked card
+
+306202:A:2 (front): Response: After North-South Road leaves play as an explored location, place 1 resource token on the Fords objective.
+  306202:response:1: Response on the event locationExplored (heard about this card)
+    only if the Fords objective is in play and could hold one more resource token (side B has no cap; side A holds fewer than the least cap in play, when one is)
+    - 1 resource token(s) are placed on the Fords objective, on whichever side is up: first, while a card holds placementTax (Grimrede), the first player decides for the group whether each player deals 1 damage to an undamaged character they control (all or none, open only when every player has one) or the number is 1 less, not asked when the cap would leave the same tokens either way; then, with side A up, the tokens that would take it above the least cap the table holds (Narrow Crossing: 10 with West Bank, 15 in stage 2B) are not placed
+
+## 306203 Coordinated Assault
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+306203:A:1 (front): When Revealed: The first player must choose 3 different things they control to discard: 1 resource, 1 ally, 1 character attachment, 1 enemy attachment, 1 location attachment, 1 player side quest in the staging area, or 1 random card from their hand.
+  306203:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the first player must choose 3 different things they control to discard, among: 1 resource (from a hero's pool), 1 ally, 1 character attachment, 1 enemy attachment, 1 location attachment, 1 player side quest in the staging area, and 1 random card from their hand (only a thing they can discard may be chosen; with fewer available they discard what they can); the things are chosen first and then discarded together
+
+## 306204 Heavy Losses
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+306204:A:1 (front): When Revealed: Each player may discard any number of characters they control. Then, each player raises their threat by 1 for each damaged character they control. Each player that did not raise their threat this way must deal 1 damage to 3 different characters they control.
+  306204:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - the acting player may discard characters they control, choosing one at a time and stopping when they like
+    - for each player, first player first:
+      - raise threat by the number of damaged character (you control) (the acting player)
+      - the acting player chooses one of:
+        * option "damage" (only if not (there is a damaged character (you control) to choose)):
+          - choose character (you control) other than the cards this effect already picked
+          - deal 1 damage to the picked card
+          - choose character (you control) other than the cards this effect already picked
+          - deal 1 damage to the picked card
+          - choose character (you control) other than the cards this effect already picked
+          - deal 1 damage to the picked card
+
+## 306205 Open Rebellion
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+306205:A:1 (front): When Revealed: The first player deals 1 damage to each hero they control with at least 1 resource in its pool, then raises their threat by 1 for each Noble hero damaged this way.
+  306205:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the acting player deals 1 damage to each hero (you control) with resources on it, then raises their threat by 1 for each of them with the trait Noble that took the damage (a card the damage destroyed counts; one whose damage was prevented does not)
+
+306205:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character is Noble).
+  306205:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if not (the defender is a Noble character (any player controls)): the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the defender is a Noble character (any player controls) (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 2, until the end of the attack
+
+## 306206 Chaos and Confusion
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+306206:A:1 (front): Forced: After engaging a Dunland enemy causes its Forced effect to trigger, resolve that Forced effect a second time. (Limit once per enemy per phase.)
+  306206:constant:1: Constant
+    only if this card is in the staging area
+    - the table: stat repeatsEngagedForced (the table: each Dunland enemy's Forced effect that an engagement triggers resolves a second time, at once, once for each enemy in each phase, even when the first did nothing) 1, while this card is in play
+
+## 306207 Crossing the Fords
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+306207:A:1 (front): Setup: Set Ealdwulf aside, out of play. Add the Fords objective to the staging area, Narrow Crossing side faceup. The first player adds Grimrede and West Bank to the staging area. Each other player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck.
+  306207:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - if not (the actor holds the first player token): the acting player finds one enemy in the encounter deck and adds it to the staging area (it is not revealed); its title must differ from every card an earlier search of this effect found
+    - shuffle the encounter deck
+
+306207:B:1 (back): Grimrede cannot be optionally engaged or take damage.
+  306207:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "Grimrede": stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Grimrede": stat cannotTakeDamage 1, while this card is in play
+
+306207:B:2 (back): This stage cannot be defeated while West Bank is in play.
+  306207:constant:2: Constant
+    only if the card with code 306195 is in play
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+## 306208 The Battle is Joined
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+306208:A:1 (front): When Revealed: Shuffle the encounter discard pile into the encounter deck and discard cards until X enemies are discarded. X is 1 less than the number of players. Add each enemy discarded this way to the staging area.
+  306208:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - shuffle the encounter discard pile into the encounter deck
+    - discard from the top of the encounter deck until 1 enemy for each player less 1 is discarded; add those enemies to the staging area
+
+306208:B:1 (back): Grimrede engages the first player. Enemies get -10 engagement cost and cannot be optionally engaged.
+  306208:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) or in the staging area, named "Grimrede": stat engagesFirst (the enemy is engaged with the first player at all times: the table engages it again whenever it is not, each time an engagement that Forced effects hear; an effect that moves it to the next player is moved back at once) 1, while this card is in play
+    - each enemy (any player controls) or in the staging area: stat engagementCost -10, while this card is in play
+    - the table: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
+
+306208:B:2 (back): Narrow Crossing cannot have more than 15 resource tokens on it.
+  306208:constant:2: Constant
+    - the table: stat fordsCap (the Fords objective cannot hold more resource tokens than this while side A is up: the tokens that would pass it are not placed; the least of the caps held applies) 15, while this card is in play
+
+306208:B:3 (back): Grimrede cannot be defeated while this stage has any quest points remaining. This stage cannot be defeated unless Grimrede is in the victory display.
+  306208:constant:3: Constant
+    only if the quest stage in play holds fewer progress tokens than its quest points
+    - each enemy (any player controls) or in the staging area, named "Grimrede": stat indestructible 1, while this card is in play
+  306208:constant:4: Constant
+    only if the card with code 306194 is not in the victory display
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+
+## 306209 The Flight of Ealdwulf
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+306209:A:1 (front): When Revealed: End the current phase. The first player adds Ealdwulf to the staging area. Each other player searches the encounter deck and discard pile for a copy of Rohan Renegade and engages it, if able. Shuffle the encounter deck. Flip Narrow Crossing over, keeping any resource tokens on it.
+  306209:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the phase in progress ends once this effect has finished (what is left of it is skipped: in the quest phase the characters stay exhausted and uncommitted and the quest is not resolved; in the combat phase no attack is made); its end-of-phase Forced effects resolve as it ends
+    - one set-aside card with code 306192 joins the staging area (it is not revealed)
+    - for each player, first player first:
+      - if not (the actor holds the first player token): the acting player finds one enemy titled "Rohan Renegade" in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+    - shuffle the encounter deck
+    - the Fords objective is turned over to its other side, keeping its resource tokens
+
+306209:B:1 (back): Ealdwulf cannot be optionally engaged while this stage has any quest points remaining.
+  306209:constant:1: Constant
+    only if the quest stage in play holds fewer progress tokens than its quest points
+    - each enemy (any player controls) or in the staging area, named "Ealdwulf": stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
+
+306209:B:2 (back): Forced: After a player reduces their threat by any amount, that player must distribute an equal amount of damage among characters they control.
+  306209:forced:1: Forced after a player's threat goes down by 1 or more by a card effect (a reduction that moves the dial by nothing, or that no card causes, is not heard; the event names that player and the card whose effect did it; X is the amount the threat went down)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player assigns X damage among the character (you control), one at a time
+
+306209:B:3 (back): This stage cannot be defeated while Ealdwulf is in play. When Ealdwulf is defeated, the players have thwarted the traitor's plot and win the game.
+  306209:constant:2: Constant
+    only if the card with code 306192 is in play
+    - the players cannot defeat this stage while this holds (progress that meets or passes its quest points stays on it, faq.progress-without-advancing, and it is defeated at once when this stops holding, rr.quest-advancement)
+  306209:triggered:1: Triggered (mandatory, not printed as Forced) after an enemy is destroyed (heard about enemy (any player controls) named "Ealdwulf")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players win the game
+
+(rendered pieces: 216 by template, 0 as JSON)

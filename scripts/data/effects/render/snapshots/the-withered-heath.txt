@@ -181,8 +181,8 @@ Scenario piles that place cards with no record (quest: 19022 Searching for Drago
   19014:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - the attacking enemy: stat attack the number of card (any player controls) in the victory display, named "Dragon Sign", until the end of the phase
-    - the attacking enemy: stat defense the number of card (any player controls) in the victory display, named "Dragon Sign", until the end of the phase
+    - the attacking enemy: stat attack the number of card (any player controls) in the victory display, named "Dragon Sign" (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
+    - the attacking enemy: stat defense the number of card (any player controls) in the victory display, named "Dragon Sign" (read once, when this step resolves: it does not follow the stat afterwards), until the end of the phase
 
 ## 19015 Mountain Pass
 (the scenario deals it into the encounter pile; the piles place it, no record does)

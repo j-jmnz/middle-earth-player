@@ -14,7 +14,7 @@ import { lowerThreatByEffect } from "../quest/threat.ts";
 import { printedOf, isPlayerCard } from "../../core/printed.ts";
 import { placeEffectProgress } from "../quest/effect-progress.ts";
 import { immuneBuffer } from "../../interpret/immune-targets.ts";
-import { restricted } from "../../interpret/restrictions.ts";
+import { playerMakeActiveBarred, restricted } from "../../interpret/restrictions.ts";
 import { afterProgress } from "../../quest/stage-reveal.ts";
 import type { Modifier, ScenarioState } from "../../core/state.ts";
 import { inPlay, livingSeats } from "../../core/state.ts";
@@ -119,20 +119,21 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "RevealMore":
       return addTableModifier(state, { stat: "revealMore", amount: instruction.perPlayer ? instruction.amount * livingSeats(state).length : instruction.amount, until: "endOfPhase" }, focus);
     case "WatchReveals": {
-      const when = instruction.type ? { when: { kind: "matches" as const, card: "subject" as const, pick: { type: instruction.type, control: "any" as const } } } : {};
+      const matches = instruction.type ? { kind: "matches" as const, card: "subject" as const, pick: { type: instruction.type, control: "any" as const } } : null;
+      const when = matches ? { when: instruction.not === true ? { kind: "not" as const, condition: matches } : matches } : {};
       return addTableModifier(state, { stat: WATCH_STATS[instruction.effect], amount: instruction.amount ?? 1, until: instruction.until, seat: focus.seat, ...when }, focus);
     }
     case "TravelTo": {
       if (instruction.unlessActive === true && freeSlot(state) == null) return state;
       const id = refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId));
-      return id ? travelThere(state, id, ctx, steps) : state;
+      return id && !playerMakeActiveBarred(state, ctx, focus.sourceId) ? travelThere(state, id, ctx, steps) : state;
     }
     case "ProgressQuest": {
       const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
       // An active location immune to the effect ignores it, and the quest takes none (faq.legolas-immune-location; Longbeard Elder, Ravens of the Mountain).
       if (amount <= 0 || immuneBuffer(state, focus.sourceId, ctx)) return state;
       const before = steps.length;
-      const placed = placeEffectProgress(state, amount, ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length);
+      const placed = placeEffectProgress(state, amount, ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length, focus.sourceId);
       return afterProgress(placed, before, ctx, steps);
     }
     case "RaiseThreatTo": {

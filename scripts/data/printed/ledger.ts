@@ -44,6 +44,11 @@ export const ledgerEntrySchema = z.strictObject({
   // Challenge of the Wainriders' encounter cards: the racing result printed in the lower right-hand corner of the card (vom.racing-x-tests): STRAIGHT, TURN or WILD (counts as both), or "none" when the corner prints no result.
   // No source carries it, so the reader records it, "none" included, for every card of the scenario's encounter sets.
   racingMark: z.enum(["straight", "turn", "wild", "none"]).optional(),
+  // The Glittering Caves' twelve cave cards (alep.caves-adjacent-connected): the borders of the card face (N top, E right, S bottom, W left) on which the artwork shows a continuous path, read from the picture.
+  // Two adjacent caves are connected when both faces show a path on the shared border. No source carries it, so the reader records it for every cave card (a cave with no path would be []).
+  caveEdges: z.array(z.enum(["N", "E", "S", "W"])).optional(),
+  // The Glittering Caves' twelve Search for the Horn cards (alep.clues): the cave named in the bottom right corner of the card, as printed (the name of a cave card of the same pack). The clue cards stand for the caves one to one.
+  clueCave: z.string().min(1).optional(),
 });
 export type LedgerEntry = z.infer<typeof ledgerEntrySchema>;
 

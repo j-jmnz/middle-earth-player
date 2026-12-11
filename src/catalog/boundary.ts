@@ -28,6 +28,7 @@ export type {
   Cost,
   Effect,
   Instruction,
+  InstructionOf,
   ModifierStat,
   PickSpec,
   ModifierUntil,
@@ -71,6 +72,10 @@ export const printedKeywordsSchema = z.strictObject({
   devoted: z.boolean().optional(),
   vast: z.boolean().optional(),
   looter: z.number().int().min(0).optional(),
+  // Steeds X (Fire on the Eastemnet) and Frostbite X (The Gap of Rohan): the numbers the cards print; `steedsPerPlayer` is the per-player icon after a Steeds X ("Steeds 3[pp]"). Read as data only until the cycle's family runs them.
+  steeds: z.number().int().positive().optional(),
+  steedsPerPlayer: z.boolean().optional(),
+  frostbite: z.number().int().positive().optional(),
   // Secrecy X: the card costs X less to play while its player's threat is 20 or less.
   secrecy: z.number().int().positive().optional(),
   // Leaving play ends the game (flag).
@@ -108,6 +113,9 @@ export const printedKeywordsSchema = z.strictObject({
   questPointsX: z.boolean().optional(),
   // Also a printed mark: the enemy prints X for its Attack and its hit points (the Nameless things): their numbers stay null, a record sets them, and the engine reads the hit points as 0 until it does.
   statsX: z.boolean().optional(),
+  // A Long-extended Party's The Glittering Caves (docs/scenarios/oaths-of-the-rohirrim/the-glittering-caves.md, Data from the pictures): the borders of a cave card whose artwork shows a path (alep.caves-adjacent-connected), and the code of the cave a Search for the Horn card names in its bottom right corner (alep.clues). Printed marks read from the pictures into the ledger.
+  caveEdges: z.array(z.enum(["N", "E", "S", "W"])).optional(),
+  clueCave: z.string().min(1).optional(),
 });
 
 export const ringsDbPackSchema = z

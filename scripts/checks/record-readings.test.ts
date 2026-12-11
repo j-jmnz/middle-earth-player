@@ -19,6 +19,7 @@ import { ROOT, tracked } from "./tracked.ts";
 
 // (a) A line about enemies "in play" (or naming an enemy and no zone) whose record reads only the engaged enemies.
 const ENEMY_ZONE: Readonly<Record<string, string>> = {
+  "302070:forced:1": "The line says \"return each engaged enemy to the staging area\": only an engaged enemy returns (docs/scenarios/oaths-of-the-rohirrim/fire-on-the-eastemnet.md, Setup and the quest cards).",
   "300056:whenRevealed:1": "The line says \"the engaged enemy with the highest engagement cost\": only an engaged enemy returns to the staging area (docs/scenarios/oaths-of-the-rohirrim/ambush-at-erelas.md, Locations and treacheries).",
   "141059:response:1": "The line says \"all engaged enemies\": the discard reads the engaged ones only.",
   "110139:action:1": "The line says \"an engaged non-unique enemy\": only an engaged enemy is a target.",
@@ -37,6 +38,7 @@ const ENEMY_ZONE: Readonly<Record<string, string>> = {
 
 // (b) A "Then" after a part that can come up short, with a last instruction that holds no condition on it.
 const THEN_SHORT: Readonly<Record<string, string>> = {
+  "303076:action:1": "\"Heal up to 2\" resolves in full with any amount, even none, so the part before \"Then\" cannot come up short; discarding Half-pint is the cost and the Item attachment put on the deck may be Half-pint itself (docs/brief.md, The Gap of Rohan player card readings, Half-pint, recommended).",
   "300091:setup:1": "The \"Then\" only orders two sentences of the Setup: Flinthoof and Brightmane are in the staging area at the Setup, so the reveal before it cannot come up short, and each other player's discard needs nothing from it (docs/scenarios/oaths-of-the-rohirrim/the-horse-lords-ire.md, Readings, 300091:A:1).",
   "19101:forced:1": "The Loot step is one verb that does nothing with no Undead enemy found or no Loot objective in the discard pile (the step's own words).",
   "146028:forced:1": "The put into play is inside the ForEachPlayer step, which holds the condition that the picked card is an enemy.",

@@ -1,0 +1,354 @@
+{
+  "Title": "Blood in the Isen",
+  "Slug": "Blood-in-the-Isen",
+  "Product": "Blood in the Isen",
+  "Number": 6,
+  "QuestCards": [
+    {
+      "Title": "Crossing the Fords",
+      "Slug": "Crossing-the-Fords-BitI",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Blood-in-the-Isen/Crossing-the-Fords-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Set Ealdwulf aside, out of play. Add the Fords objective to the staging area, Narrow Crossing side faceup. The first player adds Grimrede and West Bank to the staging area. Each other player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The traitor Ealdwulf has manipulated a host of Dunlendings and traitorous Rohirrim in a bid for the throne of Rohan. His armies have massed on the banks of the Isen where the Dunlendings prepare to ford."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Blood-in-the-Isen/Crossing-the-Fords-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "0"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Grimrede cannot be optionally engaged or take damage.\nThis stage cannot be defeated while West Bank is in play.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Ealdwulf must be stopped. Now is the time to cross the river and put an end to this foolhardy campaign, lest Rohan be drowned in blood."
+      },
+      "CardSet": "Blood in the Isen",
+      "EncounterInfo": {
+        "EncounterSet": "Blood in the Isen",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Dunlending Warriors"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 207,
+      "Quantity": 1,
+      "Artist": "Wouter Florusse",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Battle is Joined",
+      "Slug": "The-Battle-is-Joined-BitI",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Blood-in-the-Isen/The-Battle-is-Joined-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Shuffle the encounter discard pile into the encounter deck and discard cards until X enemies are discarded. X is 1 less than the number of players. Add each enemy discarded this way to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "As you wade into the river, your foes attempt to repel you with sling and spear. The Dunlending chieftain Grimrede shoulders his axe and steps before you, growling. \u201CThe land of green hills shall be ours again. It was taken from us by iron and flame. So will we reclaim it.\u201D"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Blood-in-the-Isen/The-Battle-is-Joined-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "10"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Grimrede engages the first player. Enemies get \u201310 engagement cost and cannot be optionally engaged.\nNarrow Crossing cannot have more than 15 resource tokens on it.\nGrimrede cannot be defeated while this stage has any quest points remaining. This stage cannot be defeated unless Grimrede is in the victory display.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": null
+      },
+      "CardSet": "Blood in the Isen",
+      "EncounterInfo": {
+        "EncounterSet": "Blood in the Isen",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Dunlending Warriors"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 208,
+      "Quantity": 1,
+      "Artist": "James Rinere",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "The Flight of Ealdwulf",
+      "Slug": "The-Flight-of-Ealdwulf-BitI",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Blood-in-the-Isen/The-Flight-of-Ealdwulf-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: End the current phase. The first player adds Ealdwulf to the staging area. Each other player searches the encounter deck and discard pile for a copy of Rohan Renegade and engages it, if able. Shuffle the encounter deck. Flip Narrow Crossing over, keeping any resource tokens on it.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "As the tide of battle turns, the traitor Ealdwulf wheels in retreat. The warlord rushes toward the wilderness, leaving his men to fight and die for their master\u2019s hopeless crusade."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Blood-in-the-Isen/The-Flight-of-Ealdwulf-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "12"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Ealdwulf cannot be optionally engaged while this stage has any quest points remaining.\nForced: After a player reduces their threat by any amount, that player must distribute an equal amount of damage among characters they control.\nThis stage cannot be defeated while Ealdwulf is in play. When Ealdwulf is defeated, the players have thwarted the traitor\u2019s plot and win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "The traitor\u2019s horse is fleet of foot, and battle spills across both banks of the river. Ealdwulf must be captured and brought before King Thengel to face justice."
+      },
+      "CardSet": "Blood in the Isen",
+      "EncounterInfo": {
+        "EncounterSet": "Blood in the Isen",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Dunlending Warriors"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 209,
+      "Quantity": 1,
+      "Artist": "Marta Nael",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Chaos and Confusion",
+      "Slug": "Chaos-and-Confusion-BitI",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Contested Battleground",
+      "Slug": "Contested-Battleground-BitI",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Coordinated Assault",
+      "Slug": "Coordinated-Assault-BitI",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Defensive Outcrop",
+      "Slug": "Defensive-Outcrop-BitI",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Dunland Axe-hand",
+      "Slug": "Dunland-Axe-hand-BitI",
+      "NormalQuantity": 3,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Ealdwulf",
+      "Slug": "Ealdwulf-BitI",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Fleet-footed Dunlending",
+      "Slug": "Fleet-footed-Dunlending-BitI",
+      "NormalQuantity": 4,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 4
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Grimrede",
+      "Slug": "Grimrede-BitI",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Hasty Pursuit",
+      "Slug": "Hasty-Pursuit-BitI",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Heavy Losses",
+      "Slug": "Heavy-Losses-BitI",
+      "NormalQuantity": 3,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Narrow Crossing",
+      "Slug": "Narrow-Crossing-BitI",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "North-South Road",
+      "Slug": "North-South-Road-BitI",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Open Rebellion",
+      "Slug": "Open-Rebellion-BitI",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Rohan Renegade",
+      "Slug": "Rohan-Renegade-BitI",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "Spurned Hillman",
+      "Slug": "Spurned-Hillman-BitI",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Blood in the Isen",
+      "Title": "West Bank",
+      "Slug": "West-Bank-BitI",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "A History of Strife",
+      "Slug": "A-History-of-Strife-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Dunland Chieftain",
+      "Slug": "Dunland-Chieftain-CoE",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Dunlending Berserker",
+      "Slug": "Dunlending-Berserker-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Hillman Scout",
+      "Slug": "Hillman-Scout-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Surprise Attack",
+      "Slug": "Surprise-Attack-CoE",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Dunlending Warriors",
+      "Title": "Wild Ravager",
+      "Slug": "Wild-Ravager-CoE",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    }
+  ]
+}

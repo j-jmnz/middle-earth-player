@@ -69,6 +69,15 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "ambush-at-erelas": { calm: "rohan", combat: "uruk" },
   "the-battle-for-the-beacon": { calm: "rohan", combat: "helmsdeep" },
   "the-horse-lords-ire": { calm: "rohan", combat: "chase" },
+  "the-aldburg-plot": { calm: "shadow", combat: "uruk" },
+  // An Orc host raiding the Eastemnet plains for the horses of Rohan: the plains theme, and the Uruk-hai theme for its attacks.
+  "fire-on-the-eastemnet": { calm: "rohan", combat: "uruk" },
+  "the-gap-of-rohan": { calm: "rohan", combat: "uruk" },
+  // Caves under the White Mountains with Helm Hammerhand's ghost: the underground loops.
+  "the-glittering-caves": UNDERGROUND,
+  // Dunlendings and Saruman's Orcs at the Fords of the Isen: the plains theme, and the Uruk-hai theme for their attacks.
+  "blood-in-the-isen": { calm: "rohan", combat: "uruk" },
+  "mustering-of-the-rohirrim": { calm: "rohan", combat: "uruk" },
   "helms-deep": { calm: "rohan", combat: "helmsdeep" },
   "the-road-to-isengard": { calm: "fangorn", combat: "ents" },
   "the-passage-of-the-marshes": { calm: "marshes", combat: "blackgate" },

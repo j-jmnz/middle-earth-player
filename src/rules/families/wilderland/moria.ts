@@ -2,7 +2,7 @@
 //
 // Flight from Moria's quest deck beside Mount Gundabad's (gundabad.ts): the stage 2s arrive side A and are flipped at the beginning of the staging step, which resolves the side B's When Revealed (FlipCurrentQuest `resolve`); a stage can be revealed anew by New Devilry
 // and Blocked by Shadow (RevealNewStage), Hasty Council flips the stage it chooses at once (ChooseStageToFlip), and Heading Up and Heading Down return each other from the victory display (ShuffleStageFromVictory).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -22,7 +22,7 @@ import { keepStage, lookedStages } from "../quest/order.ts";
 import type { Focus } from "../index.ts";
 import { replaceCurrent, shuffleDeck } from "./gundabad.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** FlipCurrentQuest `resolve`: the current stage shows side B and its side B's When Revealed effects resolve now, for the first player (dwd.creating-the-quest-deck: "the current quest card is revealed only at the beginning of the staging step"). A stage that shows side B changes nothing. */
 export function flipAndReveal(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

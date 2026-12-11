@@ -1,6 +1,6 @@
 // Rules: rr.threat-threat-dial, rr.attachment-cards, rr.in-play-and-out-of-play (data/rules/entries.json); ledger lines 21065:A:1, 21065:A:2 (docs/scenarios/vengeance-of-mordor/the-temple-of-doom.md, Readings).
 // The cards a player has facedown under his threat dial (Lost in the Dark): they lie facedown in the zone `under` of the side quest that put them there, still the player's cards (`owner`), in the order of the deck they came from (`stackedAt`, 0 on top).
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { cardsUnder, moveCard, stackedUnder } from "../../core/zones.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -10,7 +10,7 @@ import type { Focus } from "../index.ts";
 
 const LOST_IN_THE_DARK = "21065";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The cards under the dial of the seat that the source holds, the top one first. */
 function underDial(state: ScenarioState, source: string | null, seat: number): string[] {

@@ -3,11 +3,11 @@ import { costOfKind } from "../../catalog/costs.ts";
 
 import { holds } from "../interpret/conditions.ts";
 import { triggerHears } from "../families/play/hooks.ts";
-import { cancelBarred } from "../families/encounter/cancel.ts";
+import { alreadyCanceled, cancelBarred } from "../families/encounter/cancel.ts";
 import { traitUncancelable } from "../families/nightmare/uncancelable.ts";
 import { whenRevealedUncancelable } from "../families/wilderland/heath.ts";
 import { cancelNotAllowed } from "../families/nightmare/index.ts";
-import { aboutCard, answeringController, answeringSeat, effectById, hears, hearsFromAnywhere } from "./listen.ts";
+import { aboutCard, answeringController, answeringSeat, effectById, hears, hearsFromAnywhere, subjectLeftPlayOf } from "./listen.ts";
 import { effectsOfCard, mayHaveTiming, timingCodes } from "../families/misc/text.ts";
 import { playableFromDeck } from "../player/deck-play.ts";
 import { effectCause } from "../core/cause.ts";
@@ -96,14 +96,14 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, onl
       // Only an event used from the hand has a Response there; any other listens in play, or from wherever its card went
       // for an event about itself ("After ~ leaves play").
       const fromHand = costOfKind(effect, "playEvent") != null || effect.fromHand === true;
-      if (fromHand ? !inHand : !(inPlay(instance.zone) || hearsFromAnywhere(effect, instance, event))) continue;
+      if (fromHand ? !inHand : !(inPlay(instance.zone) || hearsFromAnywhere(effect, instance, event) || (effect.fromVictory === true && instance.zone === "victory"))) continue;
       // A card whose own effect is resolving (an event just played) cannot answer its own play from the hand.
       if (fromHand && resolving(state, instance.id)) continue;
       // "The engaged player may ...": the seat the event happened to answers it, whoever controls the card (12125:A:3).
       const answering = answeredSeat(state, effect, event, instance.id, seat);
       if (answering == null || !order.includes(answering) || (locked != null && answering !== locked)) continue;
       // `other`: the second card the event names ("After a Trap card you control is attached to an enemy": the new host).
-      const scope = { actor: answering, sourceId: instance.id, returned: 0, eventSeat: event.seat, ...(event.phase ? { phase: event.phase } : {}), ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...(event.explored ? { explored: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.other ? { other: event.other } : {}) };
+      const scope = { actor: answering, sourceId: instance.id, returned: 0, eventSeat: event.seat, ...(event.phase ? { phase: event.phase } : {}), ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...subjectLeftPlayOf(state, event, effect, ctx), ...(event.explored ? { explored: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.notTop ? { notTop: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.other ? { other: event.other } : {}), ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}), ...(event.trigger === "damageDealt" || event.trigger === "damaged" || event.trigger === "damagedByAttack" ? { dealt: event.amount ?? 0 } : {}) };
       if (effect.condition && !holds(state, effect.condition, scope, ctx)) continue;
       // "Any player may trigger this response": each seat is offered it, the controller first.
       // While a Peril card's staging resolves the other players cannot trigger Responses, whoever "any player may" names (mec109.peril).
@@ -154,7 +154,7 @@ function barred(state: ScenarioState, offer: ResponseOffer, ctx: ReduceContext):
 function liveOffers(state: ScenarioState, offers: readonly ResponseOffer[], ctx: ReduceContext): ResponseOffer[] {
   return offers.filter((offer) => {
     const effect = effectById(ctx, offer.effectId);
-    return effect != null && usable(state, effect, offer.cardId, offer.seat, ctx, offer.event);
+    return effect != null && !alreadyCanceled(state, offer.event, effect) && usable(state, effect, offer.cardId, offer.seat, ctx, offer.event);
   });
 }
 
@@ -187,7 +187,7 @@ export function responseReason(state: ScenarioState, intent: TriggerIntent, ctx:
   const seat = state.window.seat;
   const offer = offersOf(state).find((entry) => entry.cardId === intent.cardId && entry.effectId === intent.effectId && entry.seat === seat);
   const effect = offer ? effectById(ctx, offer.effectId) : undefined;
-  if (!offer || !effect) return "That effect cannot be triggered";
+  if (!offer || !effect || alreadyCanceled(state, offer.event, effect)) return "That effect cannot be triggered";
   return usageReason(state, effect, offer.cardId, seat, intent.payments ?? [], ctx, offer.event);
 }
 
@@ -231,6 +231,7 @@ export function applyResponse(state: ScenarioState, intent: TriggerIntent, ctx: 
       // Any other event's amount is the effect's X (the attachments an explored location had, 19026:A:2).
       ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
       ...(event.subjectThreat != null ? { subjectThreat: event.subjectThreat } : {}),
+      ...subjectLeftPlayOf(state, event, effect, ctx),
       // "For each point of damage he just suffered": the damage a damaged event reports.
       ...((event.trigger === "damaged" || event.trigger === "damagedByAttack") && event.amount != null ? { dealt: event.amount } : {}),
       ...(costOfKind(effect, "playEvent") ? { finish: "discardSource" as const, announceResolved: true as const } : {}),

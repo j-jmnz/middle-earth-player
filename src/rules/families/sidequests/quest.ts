@@ -6,14 +6,14 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { modifiedStat, releaseAttachments } from "../../core/keywords.ts";
 import { queueEvent } from "../../windows/queue.ts";
-import { restricted } from "../../interpret/restrictions.ts";
+import { sideQuestHeld } from "../../interpret/restrictions.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { updateCard } from "../../core/state.ts";
 import { noteHostDefeated } from "../attachments/hold.ts";
 import { questCardDefeatedHeard } from "../quest/branch.ts";
 import { releaseHeldOnDefeat } from "../angmar/hold.ts";
-import { absorbProgress } from "../angmar/sponge.ts";
+import { absorbFirst } from "../quest/blizzard.ts";
 import { flipDefeated, flipsInto } from "../angmar/stage.ts";
 import { noteProgressPlaced } from "../angmar/progress.ts";
 import { resolveDefeating } from "./defeating.ts";
@@ -23,8 +23,8 @@ import { moveCard } from "../../core/zones.ts";
 
 // Progress on a side quest: it takes what it needs to be full and no more; a full one is swept up by the settle sweep (families/wilderland/night.ts).
 export function placeOnSideQuest(from: ScenarioState, questId: string, wanted: number, cause: Cause, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  // Progress that would be placed on a quest card first fills the sponges in the staging area (Forbidden Descent, 10101:A:1).
-  const { state, remaining: amount } = absorbProgress(from, wanted, ctx.cards, steps);
+  // Progress that would be placed on a quest card first fills the sponges in the staging area (Forbidden Descent, 10101:A:1), then a replacement takes it (Snowbank, 303088:A:1).
+  const { state, remaining: amount } = absorbFirst(from, questId, wanted, ctx.cards, steps);
   const quest = state.cards[questId];
   if (!quest || amount <= 0) return state;
   const points = printedOf(ctx.cards, quest.code).questPoints == null ? null : modifiedStat(state, quest, "questPoints", ctx.cards);
@@ -43,8 +43,8 @@ export function placeOnSideQuest(from: ScenarioState, questId: string, wanted: n
 export function defeatSideQuest(state: ScenarioState, questId: string, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const quest = state.cards[questId];
   if (!quest) return state;
-  // "This stage cannot be defeated while the Champion is in play" (16040:A:2): a side quest whose own record bars advancing stays where it is, full, until the bar lifts (rr.cannot). The check reads any Restrict on advancing whose source is the side quest itself; a side quest whose own Restrict on advancing names only the main quest would hold itself here too.
-  if (restricted(state, ctx, "advance").some((rule) => rule.sourceId === questId)) return state;
+  // "This stage cannot be defeated while the Champion is in play" (16040:A:2): a side quest whose own record bars advancing stays where it is, full, until the bar lifts (rr.cannot). The check reads any Restrict on advancing whose source is the side quest itself; such a record binds the side quest alone, the main quest stage is not held back by it.
+  if (sideQuestHeld(state, ctx, questId)) return state;
   // A card the side quest holds under it in play comes back to its players (Rescue Iârion, families/angmar/hold.ts).
   const into = flipsInto(ctx, quest.code);
   // An encounter side quest is no player's card: the seat that revealed it does not control it as it leaves play, so the player cards facedown under it stay there for its own effect (09051:A:2) instead of going to a discard pile. A player side quest stays its player's.

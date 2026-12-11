@@ -1,6 +1,6 @@
 // Rules: hob.multiple-stages-in-play, hob.current-quest-stage, rr.quest-advancement, faq.progress-without-advancing (data/rules/entries.json); ledger lines 132075:B:1, 132076:B:1, 132077:B:1, 132078:B:1.
 // The Battle of Five Armies' quest stages 2, 3 and 4 in play together. `state.questStage` is the current quest stage, so everything that reads the current quest (progress, Battle and Siege, the active location first) reads it; `state.armies.stages` lists the three.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { ruleCause } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
@@ -14,7 +14,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { questPointsOf } from "../../quest/quest.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The effect id of the first player's choice of the current stage at the start of a round (the table words its sheet by it). */
 export const ARMIES_STAGE_FRAME = "armies:current";

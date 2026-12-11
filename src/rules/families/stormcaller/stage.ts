@@ -1,7 +1,7 @@
 // Rules: dcce.stormcallers-area, dcce.stormcallers-area-stages (data/rules/entries.json); ledger lines 12016:B:3, 12017:A:1, 12017:B:3, 12018:B:1, 12018:B:2, 12012:B:2, 12026:A:1. The Stormcaller's quest stage:
 // the progress the Stormcaller places on it at the end of each round and the progress the players move onto it, and the stage advance: first to the C side of the next stage, whose When Revealed
 // resolves, then to its D side.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, resolveAmount } from "../../interpret/amounts.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
@@ -19,7 +19,7 @@ import { removeQuestProgress } from "../caves/progress.ts";
 import type { Focus } from "../index.ts";
 import { areaOf } from "./zone.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 // The progress on the Stormcaller's stage, no more than it needs; a full stage advances.
 function placeOnStage(state: ScenarioState, amount: number, ctx: ReduceContext, steps: EngineStep[], cause: Cause): ScenarioState {

@@ -119,6 +119,12 @@ import { nurnFixtures } from "./vengeance-of-mordor/the-fortress-of-nurn.ts";
 import { erelasFixtures } from "./oaths-of-the-rohirrim/ambush-at-erelas.ts";
 import { beaconFixtures } from "./oaths-of-the-rohirrim/the-battle-for-the-beacon.ts";
 import { ireFixtures } from "./oaths-of-the-rohirrim/the-horse-lords-ire.ts";
+import { plotFixtures } from "./oaths-of-the-rohirrim/the-aldburg-plot.ts";
+import { eastemnetFixtures } from "./oaths-of-the-rohirrim/fire-on-the-eastemnet.ts";
+import { rohanFixtures } from "./oaths-of-the-rohirrim/the-gap-of-rohan.ts";
+import { glitteringFixtures } from "./oaths-of-the-rohirrim/the-glittering-caves.ts";
+import { rohirrimFixtures } from "./oaths-of-the-rohirrim/mustering-of-the-rohirrim.ts";
+import { bloodisenFixtures } from "./oaths-of-the-rohirrim/blood-in-the-isen.ts";
 
 // The scenarios scenario 1's block writes by hand (`won` is the one fixture not committed that the registry names, `knife-lost` starts from its log).
 export const SCENARIO_ONE = ["a-shadow-of-the-past", "a-knife-in-the-dark"] as const;
@@ -249,4 +255,10 @@ export const WRITERS: Record<Chained, (written: Written) => Promise<object> | ob
   "ambush-at-erelas": () => erelasFixtures(),
   "the-battle-for-the-beacon": () => beaconFixtures(),
   "the-horse-lords-ire": () => ireFixtures(),
+  "the-aldburg-plot": () => plotFixtures(),
+  "fire-on-the-eastemnet": () => eastemnetFixtures(),
+  "the-gap-of-rohan": () => rohanFixtures(),
+  "the-glittering-caves": () => glitteringFixtures(),
+  "mustering-of-the-rohirrim": () => rohirrimFixtures(),
+  "blood-in-the-isen": () => bloodisenFixtures(),
 };

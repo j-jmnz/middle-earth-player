@@ -1,9 +1,9 @@
 // Rules: docs/design-system-table.md (Tokens and effects). The count of effect pills hidden behind the "N more" pill, which badgeReach keeps a word pill clear of.
 import { describe, expect, it } from "vitest";
 
-import { BADGE_TOP, BADGE_TOP_SHORT, NAME_LINE, badgeLayout, badgeRoom, badgeShown, coveredBand, footStop, hiddenBadges, footPillSpan, loneRow, pillFits, type FootMarks } from "./badge-room.ts";
+import { BADGE_TOP, BADGE_TOP_SHORT, NAME_LINE, badgeLayout, badgeRoom, badgeShown, coveredBand, footChipPlan, footStop, hiddenBadges, footPillSpan, loneRow, pillFits, type FootBox, type FootMarks } from "./badge-room.ts";
 import { TOKEN } from "./token-spots.ts";
-import { underMarkBox } from "./under-mark.ts";
+import { FOOT_ROW, underMarkBox } from "./under-mark.ts";
 
 const PILL = 15;
 
@@ -211,6 +211,47 @@ describe("footPillSpan", () => {
     expect(footPillSpan(46, 32, 0, 1)).toEqual({ left: 7, width: 32 });
     // A 46 pt card with a token: the pill starts at the token's edge and keeps inside the card.
     expect(footPillSpan(46, 32, 1, 1)).toEqual({ left: TOKEN + 1, width: 46 - 1 - (TOKEN + 1) });
+  });
+});
+
+describe("the chip a card keeps when its name and its foot pill leave no row", () => {
+  // A 66 pt card with a name of two lines and a pill at its foot (Hidden Orc Camp at 667 wide): the rows under the name would be 0.
+  const stop = 66 - TOKEN - FOOT_ROW;
+  it("keeps one chip in the title band instead of none, with the others counted by the \"more\" pill", () => {
+    expect(badgeLayout(66, 1, PILL, { stop, titleRows: 2, pills: 1 })).toEqual({ top: BADGE_TOP_SHORT, rows: 1 });
+    expect(badgeLayout(66, 1, PILL, { stop, titleRows: 2, pills: 3 })).toEqual({ top: BADGE_TOP_SHORT, rows: 1 });
+    expect(hiddenBadges(3, 66, 1, PILL, stop, null, 2)).toBe(badgeShown(3, 1).hidden);
+  });
+
+  it("keeps the chip out of the title band when a held or counted pill stands at the foot: the layout has no row, and the plan stands the chip beside that pill", () => {
+    const foot: FootBox = { left: 4, width: 48, top: 66 - 2 * TOKEN - FOOT_ROW - 2, height: TOKEN };
+    expect(badgeLayout(66, 1, PILL, { stop, titleRows: 2, pills: 1, foot })).toEqual({ top: BADGE_TOP + NAME_LINE, rows: 0, footed: true });
+    expect(badgeLayout(66, 1, PILL, { stop, titleRows: 2, pills: 3, foot }).rows).toBe(0);
+    // Without room beside the pill on a 56 pt card the count of the effects stands over the pill's upper right corner, never at the card's top edge.
+    const plan = footChipPlan(foot, 56, 1, 30, 14, PILL, 1);
+    expect(plan).toEqual({ mode: "count", left: 56 - 14 - 1, top: foot.top - 9 });
+  });
+
+  it("stands a single effect's chip beside the foot pill, on the side it leaves free, in the pill's row", () => {
+    const narrow: FootBox = { left: 6, width: 40, top: 40, height: TOKEN };
+    // A 100 pt card: 54 pt free right of the pill, 2 pt clear of it; a 30 pt chip fits, centred on the pill's row.
+    expect(footChipPlan(narrow, 100, 1, 30, 14, PILL, 1)).toEqual({ mode: "chip", left: 6 + 40 + 2, top: 40 + (TOKEN - PILL) / 2 });
+    // The pill pushed right leaves the room on its left.
+    expect(footChipPlan({ left: 60, width: 36, top: 40, height: TOKEN }, 100, 1, 30, 14, PILL, 1)).toMatchObject({ mode: "chip", left: 60 - 2 - 30 });
+    // Several effects stand as their count, whatever the room.
+    expect(footChipPlan(narrow, 100, 1, 30, 14, PILL, 3).mode).toBe("count");
+  });
+
+  it("leaves a card that keeps a row under its name, and a card with no effect pill or with no room at all, as it was", () => {
+    expect(badgeLayout(80, 1, PILL, { stop: 80 - TOKEN - FOOT_ROW, titleRows: 2, pills: 1 }).top).toBe((BADGE_TOP + NAME_LINE) * 1);
+    expect(badgeLayout(66, 1, PILL, { stop, titleRows: 2, pills: 0 }).rows).toBe(0);
+    expect(badgeLayout(34, 1, PILL, { titleRows: 2, pills: 1 }).rows).toBe(0);
+  });
+
+  it("the foot stop a count in the strip's row leaves is none: it stands below every effect pill", () => {
+    const under = { height: 62, counted: true, strip: true, stripRow: true };
+    expect(footStop(62, 1, { under, lifted: false, plain: false, committed: false, combat: false })).toBeNull();
+    expect(footStop(62, 1, { under: { ...under, stripRow: false }, lifted: false, plain: false, committed: false, combat: false })).toBe(62 - 2 * TOKEN - 2 - FOOT_ROW);
   });
 });
 

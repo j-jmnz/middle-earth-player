@@ -22,6 +22,9 @@ Acquire::http::Timeout "20";
 Acquire::https::Timeout "20";
 CONF
 
+# Playwright installs through apt, which needs the Ubuntu archive in the sources.
+"$(dirname "$0")/apt-install.sh"
+
 node=$(command -v node)
 installed=false
 for attempt in $(seq "$attempts"); do

@@ -1,7 +1,7 @@
 // Rules: mec108.side-quests, mec108.side-quests-in-play, rr.the-word-choose, rr.first-player, faq.side-quest-current-quest-text (data/rules/entries.json); ledger lines 09016:A:1, 09047:A:1, 09047:A:2, 09048:A:1, 09048:A:2, 09049:A:2, 09050:A:1, 09050:A:2, 09023:A:2, 09019:A:2.
 // The quest cards in play, and the current quest chosen among them. The main quest card is a quest card in play, and so is each side quest in the staging area, encounter or player; the text on each is active (faq.side-quest-current-quest-text).
 // A quest card in the victory display or a discard pile is not in play.
-import type { Amount, Condition, Instruction } from "../../../catalog/boundary.ts";
+import type { Amount, Condition, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -18,7 +18,7 @@ import { makeCurrentQuest } from "../wilderland/night.ts";
 import { currentQuestId, currentSideQuest, mainQuestBarred, stagedSideQuests } from "../wilderland/night-quest.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The quest cards in play for the seat now (the pool of `questCardPool`: the stage of its area, the side quests in its staging area, encounter and player). Never fewer than 1 (a game whose quest deck is done has still its last stage in play). */
 export function questCardsInPlay(state: ScenarioState, seat: number, ctx: ReduceContext): number {

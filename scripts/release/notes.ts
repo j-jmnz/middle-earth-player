@@ -25,7 +25,7 @@ export type NotesInput = {
   desktop?: readonly { name: string; sha256: string }[];
   /** The Windows installer was signed with the project's certificate (the plan job's desktop_signed output), so SmartScreen does not warn first. */
   windowsSigned?: boolean;
-  /** The web app's address, given only while the web app is part of the pipeline (the plan job's webapp output: the Cloudflare secrets are set). The release workflow deploys it after the release is made. */
+  /** The web app's address, given only while the web app is part of the pipeline (the plan job's webapp output: the Cloudflare secrets are set). The release workflow deploys it before the release is made. */
   webappUrl?: string;
 };
 

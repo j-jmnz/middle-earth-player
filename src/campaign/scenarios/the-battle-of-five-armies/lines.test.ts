@@ -282,7 +282,7 @@ describe("Misty Mountain Eagle's Shadow (132052:A:2)", () => {
 describe("Bilbo Baggins (132001:A:1)", () => {
   it("132001:A:1 Bilbo collects 1 Baggins resource in the resource phase", () => {
     const made = withBilbo(table({ play: ["132001"] }), 0);
-    const after = gainSeatResources(made.state, 0, [], { kind: "rule", rule: "rr.step-1-2" } as never);
+    const after = gainSeatResources(made.state, 0, [], { kind: "rule", rule: "rr.step-1-2" } as never, made.ctx);
     expect(after.cards[made.bilbo]?.resources).toBe(1);
   });
 });

@@ -1,5 +1,5 @@
 // Rules: rr.first-player (data/rules/entries.json); ledger lines 18026:A:1 (Lost in the Wild). A card that is revealed and goes to a player's hand: the player chosen by the cards they hold.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -11,7 +11,7 @@ import { askTarget } from "../../windows/choices.ts";
 import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
 
-type AddSource = Extract<Instruction, { verb: "AddSourceToHandOfMost" }>;
+type AddSource = InstructionOf<"AddSourceToHandOfMost">;
 
 /** The players with no card of the source's title in hand, of whom the ones holding the most cards (`seat:N`). */
 function holders(state: ScenarioState, sourceId: string, ctx: ReduceContext): string[] {

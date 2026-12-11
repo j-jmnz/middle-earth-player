@@ -23,7 +23,7 @@ import { BUMP_REQUESTS, branchProblem, nextVersion, parseCommit, parseTag, tagOf
 //   --apk <file>           adds the APK's name and SHA-256 to the notes; --cert-sha256 <hex> adds its signing certificate
 //   --ipa <file>           adds the IPA's name and SHA-256
 //   --desktop <file>       adds a desktop installer's name and SHA-256; repeat it for each of the three OSes' files
-//   --webapp               adds the web app's address (webapp/identity.ts) to the notes: the publish job passes it when the Cloudflare secrets are set, since the web app deploys after the release
+//   --webapp               adds the web app's address (webapp/identity.ts) to the notes: the publish job passes it when the Cloudflare secrets are set, since the web app deploys before the release
 //   --windows-signed       says the Windows installer is signed (the plan job's desktop_signed), so the notes do not warn of SmartScreen
 //   --dry-run              a branch other than main or release/vX.Y only warns, so the pipeline can be tried from any branch
 //   --github-output        writes tag, version and previous_tag to $GITHUB_OUTPUT and the notes to $GITHUB_STEP_SUMMARY

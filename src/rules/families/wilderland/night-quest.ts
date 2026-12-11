@@ -1,17 +1,18 @@
 // Rules: emce.side-quests, emce.side-quests-in-play (data/rules/entries.json). The reads of the encounter side quests that the quest code shares: whether the game has a side quest deck, the side quests in the staging area, the current quest and the progress placed on it.
 // Pure helpers over the state, with no import of the combat or the frames, so the quest code (rules/quest/quest.ts) can read them.
-import { ruleCause } from "../../core/cause.ts";
+import { currentCause, ruleCause, type Cause } from "../../core/cause.ts";
+import { questingCapRoom } from "../mordor/stage-cap.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { capMainOnly, noteQuestPlaced, sideQuestRoom } from "../caves/progress.ts";
 import { ceilingRoom } from "../eorl/ceiling.ts";
 import { NAMED_PILES, pileDealt } from "../../core/piles.ts";
-import { isQuestCardType, isSideQuestType, printedOf } from "../../core/printed.ts";
+import { cardTypeOf, isQuestCardType, isSideQuestType, printedOf } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { flagged, updateCard } from "../../core/state.ts";
 import { noteProgressPlaced, reduceQuestProgress } from "../angmar/progress.ts";
-import { absorbProgress } from "../angmar/sponge.ts";
+import { absorbFirst } from "../quest/blizzard.ts";
 import { cancelQuestProgress } from "../sea/bridge.ts";
 
 /** The game deals encounter side quests, in a side quest deck of its own (emce.side-quests) or in its encounter deck (mec108.side-quests, `sideQuests`): the other games never read any of this. */
@@ -27,7 +28,8 @@ export function markSideQuests(state: ScenarioState, cards: ReduceContext["cards
 
 /** A side quest card, encounter or player: a player side quest in play lies in the staging area like an encounter one (The Lost Realm rules, mec108.side-quests-in-play). */
 export const isSideQuest = (state: ScenarioState, id: string, ctx: Pick<ReduceContext, "cards">): boolean => {
-  return isSideQuestType(printedOf(ctx.cards, state.cards[id]?.code ?? "").type);
+  const card = state.cards[id];
+  return card != null && isSideQuestType(cardTypeOf(card, printedOf(ctx.cards, card.code)));
 };
 
 /** The side quests in the staging area, in the order they were added. */
@@ -67,10 +69,10 @@ export function currentSideQuest(state: ScenarioState): string | null {
  * round" (09023:A:1) bounds what a side quest takes as it does the main quest (`sideQuestRoom`, families/caves/progress.ts), and what it takes (not the room left) counts toward the round's tally. A side quest that holds `progressRemovesDamage` (Protect the Innocent, 10158:A:2) takes the progress as
  * damage removed from it instead: no more than it holds, the rest is lost, and only the damage removed counts toward the tally.
  */
-export function placeOnCurrentSideQuest(from: ScenarioState, wanted: number, cards: ReduceContext["cards"], steps: EngineStep[]): { state: ScenarioState; remaining: number } {
+export function placeOnCurrentSideQuest(from: ScenarioState, wanted: number, cards: ReduceContext["cards"], steps: EngineStep[], progressCause?: Cause): { state: ScenarioState; remaining: number } {
   const id = currentSideQuest(from);
   // Progress that would be placed on a quest card first fills the sponges in the staging area (Forbidden Descent, 10101:A:1); with no side quest current it goes on to the main quest card.
-  const absorbed = id ? absorbProgress(from, wanted, cards, steps) : { state: from, remaining: wanted };
+  const absorbed = id ? absorbFirst(from, id, wanted, cards, steps) : { state: from, remaining: wanted };
   const absorbedState = absorbed.state;
   // Each Orc Grunts in play reduces the progress placed on the current side quest by 1 (10130:A:2); with none current the main quest card reduces it (quest.ts putOnStage).
   const reduced = id ? reduceQuestProgress(absorbedState, absorbed.remaining) : absorbed.remaining;
@@ -84,7 +86,9 @@ export function placeOnCurrentSideQuest(from: ScenarioState, wanted: number, car
   // "Progress cannot be placed on this quest" (22092:A:3): progress a side quest cannot take is lost, not queued.
   if (flagged(state, id, "noProgressPlaced")) return { state, remaining: 0 };
   // A side quest that cannot hold more than X progress (Defend the Beacon, 300070:B:2) takes what its ceiling leaves.
-  const room = Math.min(amount, sideQuestRoom(state), ceilingRoom(state, id));
+  // Whether the progress is "a result of questing successfully" is the cause placeQuestProgress decided, as for the main quest; a caller with none reads the active cause (Well-lit Hall, 301014).
+  const cause = progressCause ?? currentCause(steps, ruleCause("emce.side-quests-in-play"));
+  const room = Math.min(amount, sideQuestRoom(state), ceilingRoom(state, id), questingCapRoom(state, cause));
   // A cap held for the main quest alone (Torech Gorgor Patrol) counts none of the progress a side quest takes.
   const note = (next: ScenarioState, placed: number): ScenarioState => (capMainOnly(next) ? next : noteQuestPlaced(next, placed));
   if (room <= 0) return { state, remaining: 0 };

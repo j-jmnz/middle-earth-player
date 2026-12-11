@@ -1,6 +1,6 @@
 // Rules: rr.in-play-and-out-of-play, rr.shadow-effects, rr.engaged, rr.attachment-cards (data/rules/entries.json); ledger lines 145076:A:1, 145053:A:2, 145055:A:3, 145058:A:2.
 // The moves of the box's cards that no other family makes: the topmost Orc of the discard pile put into play engaged, a shadow card that engages, a shadow card that attaches.
-import type { Instruction } from "../../../catalog/boundary.ts";
+import type { Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -13,7 +13,7 @@ import { effectData, moveEncounter } from "../encounter/moves.ts";
 import { announceEntered } from "../encounter/reveal.ts";
 import type { Focus } from "../index.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** PutTopmostFromEncounterDiscard: the last card put on the encounter discard pile that is of the type and has the trait enters play engaged with the actor. */
 export function putTopmostFromEncounterDiscard(state: ScenarioState, instruction: Verb<"PutTopmostFromEncounterDiscard">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

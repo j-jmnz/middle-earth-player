@@ -219,6 +219,114 @@
     },
     {
       "match": {
+        "code": "306193"
+      },
+      "set": {
+        "back": {
+          "name": "Hasty Pursuit"
+        }
+      },
+      "reason": "Hall of Beorn gives the back of the double-sided Fords objective no name. The scan prints Hasty Pursuit on side B (card 193b), and two lines name it: the card's own side B (306193:B:1, 'removes 1 resource token from Hasty Pursuit') and Ealdwulf (306192:A:3, 'a resource token would be removed from Hasty Pursuit').",
+      "source": "scan ef14b59c-2f0c-4dc3-91ef-c58f8145cef0.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301018"
+      },
+      "set": {
+        "back": {
+          "name": "Ruby Cloak-pin"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Ruby Cloak-pin on side B (card 18b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan 22fffee3-e5d9-4159-82d6-c946d875b6e7.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301019"
+      },
+      "set": {
+        "back": {
+          "name": "Silver Dagger"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Silver Dagger on side B (card 19b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan eb65adff-1355-4525-bdc9-2ae6e96bbb36.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301020"
+      },
+      "set": {
+        "back": {
+          "name": "Prison Key"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Prison Key on side B (card 20b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan 17fe0f1e-fcca-401f-88b7-6edae12be418.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301021"
+      },
+      "set": {
+        "back": {
+          "name": "Traitor’s Confession"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Traitor’s Confession on side B (card 21b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan b7a162d6-96af-4188-95b9-c018ae9b0365.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301022"
+      },
+      "set": {
+        "back": {
+          "name": "Raven Signet Ring"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Raven Signet Ring on side B (card 22b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan 22cf4d32-7934-45e4-9f0a-1846d4714d07.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301023"
+      },
+      "set": {
+        "back": {
+          "name": "Rohirric Coins"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Rohirric Coins on side B (card 23b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan a2278bfd-906a-46a0-bdd2-21b70a376e9e.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301024"
+      },
+      "set": {
+        "back": {
+          "name": "Red Fletched Arrow"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Red Fletched Arrow on side B (card 24b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan 06c1fa99-16b4-4eff-8eed-2d3aee161ca9.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
+        "code": "301025"
+      },
+      "set": {
+        "back": {
+          "name": "Letter from Dunland"
+        }
+      },
+      "reason": "Hall of Beorn gives the Clue side of the double-sided card no name. The scan prints Letter from Dunland on side B (card 25b, the Clue objective), which the table needs to name the Clue.",
+      "source": "scan fe25197e-cd1a-4088-998b-5b371cd70f94.B.png, data/printed/oaths-of-the-rohirrim.json"
+    },
+    {
+      "match": {
         "code": "901807"
       },
       "set": {
@@ -1440,6 +1548,18 @@
       },
       "reason": "The Stone of Erech prints \"Immune to player card effects.\" as its first line; Hall of Beorn lists no keyword for it, so the engine would read no immunity.",
       "source": "scan 145017.A (data/printed/the-return-of-the-king.json)"
+    },
+    {
+      "match": {
+        "code": "306194"
+      },
+      "set": {
+        "keywords": {
+          "immune": true
+        }
+      },
+      "reason": "Grimrede prints \"Immune to player card effects.\" as the second sentence of its first line (after \"X is 1 Per Player.\"); Hall of Beorn lists no keyword for it, so the engine would read no immunity.",
+      "source": "scan 306194.A (data/printed/oaths-of-the-rohirrim.json)"
     },
     {
       "match": {
@@ -4445,6 +4565,61 @@
       },
       "reason": "DragnCards and Hall of Beorn write 'Drive them Away'. The picture prints the title as 'Drive Them Away' on both sides. The picture prints 0 in the quest points box of side B (Hall of Beorn and DragnCards give it none); stage 2B (300087) prints a dash and stays without. With 0 the stage advances as soon as its restriction lifts (rr.quest-advancement; 300086:B:3).",
       "source": "scan 300086.A and 300086.B (data/printed/oaths-of-the-rohirrim.json; .cache/pictures/5bf68a8a-53ee-492c-9a74-654391a9088a.B.png)"
+    },
+    {
+      "match": {
+        "code": "305165"
+      },
+      "set": {
+        "back": {
+          "name": "Host of Rohan",
+          "typeName": "Objective Ally",
+          "traits": [
+            "Rohan"
+          ],
+          "isUnique": false,
+          "willpower": 3,
+          "attack": 4,
+          "defense": 3,
+          "health": 5
+        }
+      },
+      "reason": "The build keeps the text of the flipped side of a side quest and no title, type, trait or stat of it. The picture prints Host of Rohan, Objective-Ally, trait Rohan, Willpower 3, Attack 4, Defense 3 and 5 hit points on side B, and no unique mark (the DragnCards side B row says the same, with Sentinel as a keyword, which the card text of side B also prints). The engine plays side B as an ally once the stage is flipped.",
+      "source": "scan 35d644ca-5d7a-4cdd-bc7b-293062ceef80.B.png, data/printed/oaths-of-the-rohirrim.json (305165.B)"
+    },
+    {
+      "match": {
+        "code": "305166"
+      },
+      "set": {
+        "back": {
+          "name": "Folcwine",
+          "typeName": "Objective",
+          "traits": [
+            "Mount"
+          ],
+          "isUnique": true
+        }
+      },
+      "reason": "The build keeps the text of the flipped side of a side quest and no title, type or trait of it. The picture prints Folcwine, Objective, trait Mount and the unique mark on side B, and no stat. Vast reads the trait (alep.vast: a Mount attachment).",
+      "source": "scan 7a9dfe30-2c66-4378-b424-0d3214fb25df.B.png, data/printed/oaths-of-the-rohirrim.json (305166.B); alep.vast"
+    },
+    {
+      "match": {
+        "code": "305167"
+      },
+      "set": {
+        "back": {
+          "name": "Devoted Determination",
+          "typeName": "Objective",
+          "traits": [
+            "Condition"
+          ],
+          "isUnique": false
+        }
+      },
+      "reason": "The build keeps the text of the flipped side of a side quest and no title, type or trait of it. The picture prints Devoted Determination, Objective, trait Condition and no unique mark on side B.",
+      "source": "scan bc7ae9a6-c484-4b42-83dd-9b361494aa18.B.png, data/printed/oaths-of-the-rohirrim.json (305167.B)"
     }
   ],
   "scenarioPiles": [
@@ -5798,6 +5973,151 @@
       "easy": 2,
       "reason": "Hall of Beorn and DragnCards (EA1.3) disagree on the Easy count of Bridle-biter; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
       "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "the-aldburg-plot",
+      "code": "300040",
+      "pile": "encounter",
+      "easy": 0,
+      "reason": "Hall of Beorn and DragnCards (EA1.4) disagree on the Easy count of Deadly Defector; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "the-aldburg-plot",
+      "code": "300039",
+      "pile": "encounter",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.4) disagree on the Easy count of Recreant Rider; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 1 of Hall of Beorn's total of 2. Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "the-aldburg-plot",
+      "code": "300031",
+      "pile": "encounter",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.4) disagree on the Easy count of Old Farmhouse; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "fire-on-the-eastemnet",
+      "code": "302058",
+      "pile": "encounter",
+      "easy": 2,
+      "reason": "Hall of Beorn and DragnCards (EA1.5) disagree on the Easy count of Orcish Wrangler; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "the-gap-of-rohan",
+      "code": "300040",
+      "pile": "encounter",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.6) disagree on the Easy count of Deadly Defector; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "the-gap-of-rohan",
+      "code": "300039",
+      "pile": "encounter",
+      "easy": 2,
+      "reason": "Hall of Beorn and DragnCards (EA1.6) disagree on the Easy count of Recreant Rider; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "the-gap-of-rohan",
+      "code": "303088",
+      "pile": "encounter",
+      "easy": 1,
+      "easyNotTotal": true,
+      "reason": "Hall of Beorn lists 1 Snowbank at Easy and 6 at Normal, but the Setup stages 1 Per Player (4 in the load list) at either difficulty, so a total of 1 cannot be dealt. Hall of Beorn's 1 is read as the copies that stay in the encounter deck, which is what DragnCards' EA1.6 holds (1 in the encounter deck and 4 staged). The staged copies are kept (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "the-glittering-caves",
+      "code": "300034",
+      "pile": "encounter",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.7) disagree on the Easy count of Wild Ravager; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "mustering-of-the-rohirrim",
+      "code": "305170",
+      "pile": "encounter",
+      "easy": 0,
+      "reason": "Hall of Beorn and DragnCards (EA1.8) disagree on the Easy count of Aldburg Provocateur; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "mustering-of-the-rohirrim",
+      "code": "305171",
+      "pile": "encounter",
+      "easy": 0,
+      "reason": "Hall of Beorn and DragnCards (EA1.8) disagree on the Easy count of Pernicious Plotter; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "mustering-of-the-rohirrim",
+      "code": "305174",
+      "pile": "encounter",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.8) disagree on the Easy count of Raven Clan Sharpshooter; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "blood-in-the-isen",
+      "code": "306203",
+      "pile": "encounter",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Coordinated Assault; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "blood-in-the-isen",
+      "code": "306201",
+      "pile": "encounter",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Defensive Outcrop; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "blood-in-the-isen",
+      "code": "306197",
+      "pile": "encounter",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Dunland Axe-hand; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 1 of Hall of Beorn's total of 2. Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "blood-in-the-isen",
+      "code": "306204",
+      "pile": "encounter",
+      "easy": 2,
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Heavy Losses; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "blood-in-the-isen",
+      "code": "306202",
+      "pile": "encounter",
+      "easy": 1,
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of North-South Road; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "blood-in-the-isen",
+      "code": "306199",
+      "pile": "encounter",
+      "easy": 0,
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Spurned Hillman; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
+    },
+    {
+      "scenario": "blood-in-the-isen",
+      "code": "300034",
+      "pile": "encounter",
+      "easy": 0,
+      "reason": "Hall of Beorn and DragnCards (EA1.9) disagree on the Easy count of Wild Ravager; Hall of Beorn's is taken (docs/scenarios/oaths-of-the-rohirrim.md, Readings, Easy counts: recommended). The load list stages 1 copy, but the Setup finds it by a search of the encounter deck (the copy is marked searched and dealt in the deck), so the encounter pile holds 0 of Hall of Beorn's total of 1. Normal mode is unaffected.",
+      "source": "data/raw/hallofbeorn/Scenarios (EasyQuantity); data/raw/dragncards/alep (EA); agent recommendation"
     }
   ],
   "campaigns": [],
@@ -5945,6 +6265,48 @@
       "width": 3,
       "reason": "A Long-extended Party's Children of Eorl is a fan-made box that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB numbers the box's player cards 300001 to 300020 and the contract 300085: 300 for the pack (cycle 30, position 1) and the three-digit collector number, which DragnCards' numberInPack and the file names of the publisher's pictures share (21 to 84 the encounter cards, 86 to 93 the quest cards). The code is that prefix and the collector number, the code RingsDB gives the same cards.",
       "source": "ringsdb.com packs (CoE, cycle 30, position 1) and cards (300001 to 300020, 300085); DragnCards alep table 8a3273ca-1ccd-4e07-913b-766fcc49fe6f (numberInPack); the Drive file names 'ALeP - Children of Eorl.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Aldburg Plot",
+      "prefix": "301",
+      "width": 3,
+      "reason": "A Long-extended Party's The Aldburg Plot is a fan-made Adventure Pack that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB numbers the pack's player cards 301001 and up: 30 and the pack's position (1) in RingsDB's cycle 31, with the three-digit collector number, which DragnCards' numberInPack and the file names of the publisher's pictures share. The code is that prefix and the collector number, the code RingsDB gives the same cards.",
+      "source": "ringsdb.com packs (TAP, cycle 31, position 1) and cards; DragnCards alep tables (numberInPack); the Drive file names 'ALeP - The Aldburg Plot.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "Fire on the Eastemnet",
+      "prefix": "302",
+      "width": 3,
+      "reason": "A Long-extended Party's Fire on the Eastemnet is a fan-made Adventure Pack that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB numbers the pack's player cards 302001 and up: 30 and the pack's position (2) in RingsDB's cycle 31, with the three-digit collector number, which DragnCards' numberInPack and the file names of the publisher's pictures share. The code is that prefix and the collector number, the code RingsDB gives the same cards.",
+      "source": "ringsdb.com packs (FotE, cycle 31, position 2) and cards; DragnCards alep tables (numberInPack); the Drive file names 'ALeP - Fire on the Eastemnet.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Gap of Rohan",
+      "prefix": "303",
+      "width": 3,
+      "reason": "A Long-extended Party's The Gap of Rohan is a fan-made Adventure Pack that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB numbers the pack's player cards 303001 and up: 30 and the pack's position (3) in RingsDB's cycle 31, with the three-digit collector number, which DragnCards' numberInPack and the file names of the publisher's pictures share. The code is that prefix and the collector number, the code RingsDB gives the same cards.",
+      "source": "ringsdb.com packs (TGoR, cycle 31, position 3) and cards; DragnCards alep tables (numberInPack); the Drive file names 'ALeP - The Gap of Rohan.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Glittering Caves",
+      "prefix": "304",
+      "width": 3,
+      "reason": "A Long-extended Party's The Glittering Caves is a fan-made Adventure Pack that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB numbers the pack's player cards 304001 and up: 30 and the pack's position (4) in RingsDB's cycle 31, with the three-digit collector number, which DragnCards' numberInPack and the file names of the publisher's pictures share. The code is that prefix and the collector number, the code RingsDB gives the same cards.",
+      "source": "ringsdb.com packs (TGC, cycle 31, position 4) and cards; DragnCards alep tables (numberInPack); the Drive file names 'ALeP - The Glittering Caves.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "Mustering of the Rohirrim",
+      "prefix": "305",
+      "width": 3,
+      "reason": "A Long-extended Party's Mustering of the Rohirrim is a fan-made Adventure Pack that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB numbers the pack's player cards 305001 and up: 30 and the pack's position (5) in RingsDB's cycle 31, with the three-digit collector number, which DragnCards' numberInPack and the file names of the publisher's pictures share. The code is that prefix and the collector number, the code RingsDB gives the same cards.",
+      "source": "ringsdb.com packs (MotR, cycle 31, position 5) and cards; DragnCards alep tables (numberInPack); the Drive file names 'ALeP - Mustering of the Rohirrim.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "Blood in the Isen",
+      "prefix": "306",
+      "width": 3,
+      "reason": "A Long-extended Party's Blood in the Isen is a fan-made Adventure Pack that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB numbers the pack's player cards 306001 and up: 30 and the pack's position (6) in RingsDB's cycle 31, with the three-digit collector number, which DragnCards' numberInPack and the file names of the publisher's pictures share. The code is that prefix and the collector number, the code RingsDB gives the same cards.",
+      "source": "ringsdb.com packs (BitI, cycle 31, position 6) and cards; DragnCards alep tables (numberInPack); the Drive file names 'ALeP - Blood in the Isen.English/<number>-<name>----<uuid>.png'"
     }
   ],
   "dragnPackAliases": [

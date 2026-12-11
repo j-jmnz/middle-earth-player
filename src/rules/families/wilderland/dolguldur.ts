@@ -2,7 +2,7 @@
 //
 // The Siege value an Attack on Dol Guldur card prints is added to a tally for the round when an enemy is destroyed or a location explored (TallySiege); Dol Guldur's Forced effect reads it at the end of the round (the amount `siegeTally`). The tally belongs to
 // one round: it is read as 0 in any other. SelectRandomStage notes one of the other stage 3s as an option taken by the running effect, so the penalty records that follow it (`optionTaken`) apply it.
-import type { Amount, Instruction, ModifierStat } from "../../../catalog/boundary.ts";
+import type { Amount, Instruction, ModifierStat, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -16,7 +16,7 @@ import { inPlay, updateCard } from "../../core/state.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 
-type Verb<Name extends Instruction["verb"]> = Extract<Instruction, { verb: Name }>;
+type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
 /** The Siege value the tally has taken in this round. */
 export function siegeTallyOf(state: ScenarioState): number {

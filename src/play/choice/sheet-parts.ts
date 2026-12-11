@@ -197,3 +197,8 @@ export function option(game: ScenarioState, names: SheetNames, id: string): Shee
 export function has(legal: readonly LegalIntent[], type: LegalIntent["type"]): boolean {
   return legal.some((intent) => intent.type === type);
 }
+
+/** The options with the one named `first` at the head of the list (the Setup's Pass, which the engine lists last); the list as it is when none is named or it is not among them. */
+export function firstOf(options: readonly string[], first: string | undefined): readonly string[] {
+  return first != null && options.includes(first) ? [first, ...options.filter((id) => id !== first)] : options;
+}

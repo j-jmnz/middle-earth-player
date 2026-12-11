@@ -75,6 +75,10 @@ export const cardSchema = z.strictObject({
       engagementCost: z.number().int().optional(),
       // The Victory the Campaign Mode only side of the Stormcaller prints (15; side A prints 10): the score counts the side the card was on (dcce.campaign-mode).
       victory: z.number().int().optional(),
+      // What side B prints about the card it is, when Hall of Beorn gives it no title, type or trait (an objective that a flipped side quest turns into: Host of Rohan, Folcwine). `traits` are in print order.
+      typeName: z.string().optional(),
+      traits: z.array(z.string().min(1)).optional(),
+      isUnique: z.boolean().optional(),
     })
     .nullable(),
   printings: z.array(printingSchema).min(1),

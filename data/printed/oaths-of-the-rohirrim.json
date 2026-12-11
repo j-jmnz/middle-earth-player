@@ -1561,6 +1561,3342 @@
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
+    },
+    {
+      "code": "301012",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1xmNNoEUh7AdlMNaLKw5hz48XSEYryeWo&export=download&confirm=t",
+        "sha256": "72c8b67eb248a3ea7f014a7f2c57c119faec33b94718e57175ef190121793144"
+      },
+      "lines": [
+        "Forced: After an enemy engages a player, that player deals 2 damage to a character they control.",
+        "Forced: After this stage is defeated, shuffle the encounter discard pile into the encounter deck. Each player discards cards from the encounter deck until an enemy is discarded and adds that enemy to the staging area. Add The Armoury to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301013",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1dPtIAnnrG0uwZr8J3yosMFEDkMCRhtlP&export=download&confirm=t",
+        "sha256": "a9cb4bdf81d03afc6a9e6c9a7777ce2c85f7243f8ac785abca495137c373f092"
+      },
+      "lines": [
+        "The players cannot travel to locations or make locations active with player card effects.",
+        "Forced: After this stage is defeated, add Ossian to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301014",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-ckPxp63o6-smitPs1iws7MvjY1u3-Y9&export=download&confirm=t",
+        "sha256": "b7995824170731f359f3d24dd4d845590b60dc735663fd1e0ed7f0022a491aa6"
+      },
+      "lines": [
+        "Forced: At the end of the round, raise each player's threat by 1.",
+        "Forced: After this stage is defeated, add The Spy Master to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301015",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1dc6V4OiWSGEqTvgrYlGnuGGTCA6C5eIG&export=download&confirm=t",
+        "sha256": "b0a5b5d5fd59353fffb711edec474ea4f4b3066fffa0a2154ba2ae75655040eb"
+      },
+      "lines": [
+        "Increase the cost to play each event by 1.",
+        "Forced: After this stage is defeated, reveal Spreading Inferno."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301016",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1J1KHiw6qT5w9JVluXG65__RCJG82DwtR&export=download&confirm=t",
+        "sha256": "7ebc3457e571488441b3d40a01670a76ffa64b7354fc948fe2d9d881a755ba66"
+      },
+      "lines": [
+        "Forced: At the end of the staging step, discard cards from the top of the encounter deck until an enemy is discarded. Reveal that enemy.",
+        "Forced: After this stage is defeated, add Great Mead Hall to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301017",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1SXfgyApp4lx1D8bz1t8jhxHqOgHncVSz&export=download&confirm=t",
+        "sha256": "2a60f63a37fb872c03691c4d8efabef7436778273288ba6f8998e62689e5df61"
+      },
+      "lines": [
+        "Forced: After a location is explored, raise each player's threat by 1.",
+        "Forced: After this stage is defeated, add The Whisperer to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301018",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1rjdvqrnBhsNOY2wn61En-aBrWO6uVkLL&export=download&confirm=t",
+        "sha256": "1a325f679081a685b82dfde342c974e5843c80326d38bfed6f3ac384bf2210d4"
+      },
+      "lines": [
+        "Guarded (location).",
+        "Forced: At the beginning of the travel phase, discard the attached location, raise each player's threat by 1, and discard the lowest printed cost ally controlled by each player. Trigger the Guarded (location) keyword of Spreading Inferno.",
+        "Forced: When the attached location is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301018",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Z3KrjaGD1usAJoioJjp0jU_fqJ_781JD&export=download&confirm=t",
+        "sha256": "ebed56554cde3120d85fa60ef41e4db150c54805275f713f3a531e11b0a3c1d4"
+      },
+      "lines": [
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard the top 4 cards of your deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301019",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1yJBc8APfAYToYd-Z6sOZejvd5UWBxo07&export=download&confirm=t",
+        "sha256": "d9e5544ddfbd4fe7e2301d10f13ff3be7c4251bc03476856b5b398732f49a8ff"
+      },
+      "lines": [
+        "Forced: At the end of the round, return The Whisperer to the staging area, if able. The Whisperer makes an immediate attack against the first player. Damage that would be dealt by this attack is instead assigned as an increase to the first player's threat.",
+        "Forced: When The Whisperer is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301019",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ud50aZlpMDKpKkcmWSHijssQLV85eSjB&export=download&confirm=t",
+        "sha256": "ce2d16ce89222589d2ac0a1502707536b070ee11c1e3ac30d812eefd0cf133ae"
+      },
+      "lines": [
+        "When Revealed: Add A Case of Identity and Red Harvest to the staging area.",
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, deal 1 damage to it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301020",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZDBX1XF7luzAgEKvjtkUTwug1gwMLt0B&export=download&confirm=t",
+        "sha256": "ed413151e72e240e124a6db45abb6e03083498e1627331579864774471f726fd"
+      },
+      "lines": [
+        "Forced: When The Spy Master is dealt a shadow card with no shadow effect, deal 1 damage to the defending character and deal The Spy Master another shadow card. (Limit twice per attack.)",
+        "Forced: When The Spy Master is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301020",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ajP7Rv5M8hdW4EeX2GWGH0MRcWkAN73T&export=download&confirm=t",
+        "sha256": "0bec988f4e54b27c46d338c3302ee77d561c600f449ac76b7925488d32efc436"
+      },
+      "lines": [
+        "When Revealed: Add A Fire Rises and The Prisoner in White to the staging area.",
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard a non-Clue attachment from it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301021",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13_xUOkLnccE0CV5VjV2ymjG7fKxUpz33&export=download&confirm=t",
+        "sha256": "302f2814794b505d33eaaf110cec4d690946b45d9b6ce506806518b55de06225"
+      },
+      "lines": [
+        "Immune to player card effects. Ossian cannot take more than X damage each round, where X is the number of Clue objectives controlled by the players.",
+        "Forced: When Ossian is defeated, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301021",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1DhOom8j_NPDjimjYIj0PQQGAPg0a4XA7&export=download&confirm=t",
+        "sha256": "b939fa9fd058953ea301e0bff1894902858f12364d19152b41006af04b37843f"
+      },
+      "lines": [
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard a card at random from your hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301022",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1qH8PgLmAT7svw41QEujGJyxNYGsuvMah&export=download&confirm=t",
+        "sha256": "23e6a0f5fece6d113c4bea8815bb7ef1adc5beaf1bf43253f9300b1422b598a1"
+      },
+      "lines": [
+        "Immune to player card effects. X is twice the number of Clue objectives controlled by the players.",
+        "Travel: Shuffle all set-aside Dunland enemies into the encounter deck.",
+        "Forced: When Garrison Barracks is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301022",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ebxeXpTDjkARMm3NYGRZFKw3ZB4cafL2&export=download&confirm=t",
+        "sha256": "f09a39b4afeb0e42e9144185d9366bd12b40e40785fe9339e8916b909249cdba"
+      },
+      "lines": [
+        "When Revealed: Add The Man with the Twisted Lip to the staging area.",
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard all resources in its resource pool."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301023",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1MR-NlGYgvmmacStZY2aSNTqiO92CKm0C&export=download&confirm=t",
+        "sha256": "07df0503ef3dc8c0c4bf58c006eefcc33fa3b148f5651312fbc3fc094f1447e1"
+      },
+      "lines": [
+        "Immune to player card effects. X is twice the number of Clue objectives controlled by the players.",
+        "Travel: Shuffle all set-aside Garrison enemies into the encounter deck.",
+        "Forced: When The Horse's Tail is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301023",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1z9rA-Nv_PoFTZRFHaPd-_jbd1XigtpmW&export=download&confirm=t",
+        "sha256": "e354306e456e4b79817acff7451a22120db7c694ea1a0f2099a00729b96c3a67"
+      },
+      "lines": [
+        "When Revealed: Add Whisperer in the Darkness to the staging area.",
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, exhaust another character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301024",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mHNJu3a14TLE7BbNECwyREg-p6x8O8Mr&export=download&confirm=t",
+        "sha256": "1e271094a0ab4db5486f970902ff40c0f1eafed47e2771e318ab2536de2230b9"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Travel: Each player must exhaust the ready character they control with the highest Defense.",
+        "Forced: When The Armoury is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301024",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ea0fe9MJc_zXM_PL3uX3ZpP9B6sBGCDK&export=download&confirm=t",
+        "sha256": "d3801cb85b52c0e43cbf381bc63058a52587bdd370bc12e18fd397fad703090b"
+      },
+      "lines": [
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, raise your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301025",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1JQWU_H2zbcfk38_PKo7DCYGikoqcmEY0&export=download&confirm=t",
+        "sha256": "72654ee61260e35106da7859e39d3df90c12976d4b380f0b11b03f8da1b27340"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Travel: The players must raise their threat by X where X is the number of enemies in the staging area.",
+        "Forced: When Great Mead Hall is explored, flip this card over and reveal it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301025",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1eiSbK_igiVkZ5UkPYr-8DY7ynjlnBDbu&export=download&confirm=t",
+        "sha256": "b2e647f424e3105a9dec6b339be80ff12472e5efe0e173a21ad03f1239360257"
+      },
+      "lines": [
+        "If unattached, attach to the hero with the fewest Clue objectives attached.",
+        "Forced: After attached hero readies, discard 2 progress from each location and quest card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301026",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1vf1qR9iIsD71AQZCL6In5-MN4VWDy24Q&export=download&confirm=t",
+        "sha256": "c565de62104d4800a078f7e8c0291b39aec17508a743b4d71a2927eb663caacc"
+      },
+      "lines": [
+        "If the players control 2 or more Clue objectives, Town Guard gets +2 Threat.",
+        "Forced: After Town Guard attacks and destroys a character you control, discard 1 resource from each hero you control with a Clue objective."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301027",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17ZO1J05WagVi97tOjqIzrklf3DodN_On&export=download&confirm=t",
+        "sha256": "c2e6243cfb076a9e5268a4d5002211a47f1f868a9ad40d33467dab8a0015e293"
+      },
+      "lines": [
+        "If the players control 2 or more Clue objectives, Dunlending Agents gets +2 Attack.",
+        "Forced: After Dunlending Agents attacks and destroys a character you control, deal 1 damage to each hero you control with a Clue objective."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301028",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17IOzcPyZtGOC26KlBEan9NPd4EBUXRS2&export=download&confirm=t",
+        "sha256": "15c003a29bbe9b7cde378d50d26f33d55e99731540e5853f888a5e807c1e832f"
+      },
+      "lines": [
+        "When Revealed: If the players control 3 or more Clue objectives, Aldburg Malcontent gains surge.",
+        "Shadow: If the players control 2 or more Clue objectives, return attacking enemy to the staging area after this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301029",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PIFVYbcvdSHJCFIDJUjutRa8dVmdD1XU&export=download&confirm=t",
+        "sha256": "33f3a6516d02efe244b84e3adb88aac545e6891b184691dbef645e8173326935"
+      },
+      "lines": [
+        "When Revealed: Discard all attachments and tokens from the highest cost ally the first player controls and attach that ally facedown under Misty Street.",
+        "Forced: After Misty Street leaves play, return the attached ally to its owner's control, faceup and ready.",
+        "Shadow: Discard a non-Clue attachment you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301030",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uYoyUvVthPwXo_1LkVBM-m3Aim8m10Oe&export=download&confirm=t",
+        "sha256": "6098cdfa4a98b58e5fc4d4d18624e2a3ca996aeccd94a4dccd5e35df3ff82bdd"
+      },
+      "lines": [
+        "While Well-lit Hall is in the staging area, no more than 3 progress can be placed on a quest card as a result of questing successfully.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character has a Clue attachment)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301031",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1JzjRF2G5H6mbOeT1kN24EtEpKL_hvvwz&export=download&confirm=t",
+        "sha256": "c91602ec6894b310f067701303ca977c2aa36d8175f01704bdfe946f65eaa10f"
+      },
+      "lines": [
+        "Ally resource costs must be paid from a single hero's resource pool.",
+        "Shadow: Discard 1 resource from a hero you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301032",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1aU-gwQFu_oUxmucaBbiFJRiGAbwS5Vqh&export=download&confirm=t",
+        "sha256": "7f69353aa21da6e85e7b8952e1ee9131c2ae2878332c93c9329d9f7e7d11fdfb"
+      },
+      "lines": [
+        "When Revealed: Each player must discard the lowest printed cost ally they control. If no allies with a printed cost of 2 or higher were discarded this way, Taken by the Night gains surge.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if this enemy is attacking from the staging area)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301033",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1TA8-jNM455AOf2UbBzchVJ6e8B_skEZp&export=download&confirm=t",
+        "sha256": "59d46d2baf32a518f5e498106d4b54b903bfcd10e1ac9c57932f9636ac0314bb"
+      },
+      "lines": [
+        "Doomed 1.",
+        "When Revealed: Each player removes a hero they control with an attached Clue objective from the quest, if able. Then, each player exhausts a hero they control that is not committed to the quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301034",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XApVHj-lgfy9zRnW4pp-jDsESvhPvxmD&export=download&confirm=t",
+        "sha256": "8f4660172b046780fb4c05f120dd700215f277fa991b9e6e6c10c9dad51b4d72"
+      },
+      "lines": [
+        "When Revealed: The first player must choose: either raise your threat by 4, or the topmost enemy in the encounter discard pile engages you and makes an immediate attack. You must declare the ready character you control with the highest Willpower as the defender for this attack, if able.",
+        "Shadow: Resolve this card's \"when revealed\" effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301035",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RoBgfZsWhsDEOIOMxqANUsZEp6suxpLi&export=download&confirm=t",
+        "sha256": "bb15d73a88f8d98f81e08b09abb928523533611a0c30e32e3667f54785bf509b"
+      },
+      "lines": [
+        "Setup: Set each encounter side quest, each copy of Town Guard, and each copy of Dunlending Agents aside, out of play. Set each double-sided encounter card aside, out of play, Clue side facedown. Add Garrison Barracks and The Horse's Tail to the staging area. Search the encounter deck for an enemy and add it to the staging area (2 different enemies instead if there are 3 or more players). Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301035",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ghsmyI_9qe8CtrP_mdqdGph006x0P2IU&export=download&confirm=t",
+        "sha256": "fff2912ea6e21400acc4ec5aeaeb8086722394447b2f8d5fc567ec771914f7d7"
+      },
+      "lines": [
+        "Enemies cannot be optionally engaged.",
+        "Forced: At the end of the round, raise each player's threat by 1.",
+        "If the players control 1 or more Clue objectives, advance to the next stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301036",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1IbvDzKQNyt5X0OMM7_8_iEcUYq3ckb1l&export=download&confirm=t",
+        "sha256": "e0e1a940a89317a0be1e9b4756b4910af4ecf7b015736fb9c24877045d0b0b61"
+      },
+      "lines": [],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301036",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1E8XAijxCivuuLdSL81yFDfmsIoh-nKcL&export=download&confirm=t",
+        "sha256": "a88b9202dff45a3fa5a3778bf807ddd174538a76dafa4454338a74641e6e8fde"
+      },
+      "lines": [
+        "Response: At the end of the round, if the players control at least 4 Clue objectives, they may advance to stage 3A."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301037",
+      "side": "A",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1h1J6gcMGNcFYGEjG4eqNwjn-1hPquxnJ&export=download&confirm=t",
+        "sha256": "8dbfc46bff91d4782bc81d4b5623e7f47cbe04ed743e7817bf46ec7a204404fd"
+      },
+      "lines": [
+        "When Revealed: Remove all Suspicious cards and encounter side quests from the game. Add any set aside Dunland or Garrison enemies to the staging area, if able."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "301037",
+      "side": "B",
+      "printing": "The Aldburg Plot",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1pEKKKMe99SnPSTB6c8qg2TnSWOSRL9Ly&export=download&confirm=t",
+        "sha256": "15d6f5d30d187e79f8c8e2ac7ed419ea62b454f7b9743d0b3aa219ee2eb4750e"
+      },
+      "lines": [
+        "The Uncertain Dawn gets -5 quest points for each Clue objective the players control.",
+        "Forced: At the beginning of the quest phase, discard cards from the top of the encounter deck until an enemy is discarded. Reveal that enemy and add it to the staging area.",
+        "This stage cannot be defeated except at the end of the round. If the players defeat this stage, they win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302052",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17z63OYK6Yes0ncF7pUmyZplygD4XNNmg&export=download&confirm=t",
+        "sha256": "e39fd7cb82497b0ab6c6c8b2aa17b079ad9283b066b1da53767ca35403e4a3b0"
+      },
+      "lines": [
+        "Forced: After an enemy enters play, move a steed from Wild Steeds to that enemy.",
+        "At the end of the round, if there are no steeds on Wild Steeds, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302053",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1CSrZU9N1AvI3rhIqsxkyN_kKDCIG55oF&export=download&confirm=t",
+        "sha256": "7561688e702572134351759e5589f9db346544540c8bd63be527418757d645fa"
+      },
+      "lines": [
+        "Forced: When an enemy leaves play by any means other than being defeated, move all steeds from that enemy onto Captured Steeds.",
+        "Forced: When a location leaves play by any means other than being explored, move all steeds from that location onto Captured Steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302054",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1NDP_kqJj32J5P9-6mNppHxBkzi_IHsga&export=download&confirm=t",
+        "sha256": "a059f00076c9a08e2760b3634a5f994e5d59110f85f9f75ac38e8ade43556b90"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: At the beginning of the quest phase, Morgahk makes an immediate attack against the first player.",
+        "Forced: After Morgahk attacks and destroys a character, each enemy in the staging area captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302055",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=11BSoz6T7CqsBWACR15gucxbjgVWA3AmO&export=download&confirm=t",
+        "sha256": "47f9abdee3baf76fa4ce2b4611d1656518689deb9528546e30f736ddef6b3276"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "While Shores of Anduin is in the victory display, the current quest gains: \"Response: When an enemy is destroyed, move X steeds from Captured Steeds to Wild Steeds. X is the destroyed enemy's printed Threat.\"",
+        "Travel: Each enemy in the staging area captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302056",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PbFj9tKQZqudQlKdT2v7ug1v0wn3aSno&export=download&confirm=t",
+        "sha256": "4edd401109dbf12d91f2bc21e08ce6dd4baee7747b470e79489fff69fe12f439"
+      },
+      "lines": [
+        "Forced: After White Mountain Beastmaster engages you, either it makes an immediate attack, or it captures its steeds.",
+        "Shadow: Either the attacking enemy makes an additional attack after this one, or it captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302057",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1dMiims5PbV6BiBmO4JNJ2gXBoO5jEnmg&export=download&confirm=t",
+        "sha256": "7e2c2a0a3858f79fa41187aaacaee41efa85e6949392a16ac4bf1898d823c9a1"
+      },
+      "lines": [
+        "Forced: At the end of the combat phase, Orc Lookout captures its steeds.",
+        "Shadow: Either the attacking enemy cannot take damage this round, or it captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302058",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1DlmSewJUPNk0cfXJDqBjGKwKYpmZVfDV&export=download&confirm=t",
+        "sha256": "485d2fcd65ff1a765c01cbb60b0485768e6fcb7cb935aeddd00b77f5a2c01cf4"
+      },
+      "lines": [
+        "Surge.",
+        "Forced: When Orcish Wrangler attacks, move a steed from the active location to Orcish Wrangler.",
+        "Shadow: If there are more steeds on Wild Steeds than on Captured Steeds, attacking enemy captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302059",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1mUP1MeRbkeI9o7zIIhTA4i6zCwSQi4b6&export=download&confirm=t",
+        "sha256": "66944184620084db6043a1cceea072780b04ff7a377467176eae3ff72262aec6"
+      },
+      "lines": [
+        "Steeds 2.",
+        "While Open Meadows is in the staging area, it gains: \"Forced: At the end of the combat phase, add the topmost enemy in the encounter discard pile to the staging area.\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302060",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=17NBVGqSXQDT00sSCo0dtca-G2oTRCZQh&export=download&confirm=t",
+        "sha256": "37e1959cd9402bf0d462d15fbccc3c1235d9b669d13e7c597d682ef2a0b23659"
+      },
+      "lines": [
+        "Steeds 3.",
+        "Travel: Search the encounter discard pile for an enemy and put it into play engaged with the first player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302061",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=13krwCkG4RUNlyti7sHalwMspPpBMtSjB&export=download&confirm=t",
+        "sha256": "557118bd3b17c0e82d9afd305c2edd18d09df65f5507f0eb8d3c4019c412a6d6"
+      },
+      "lines": [
+        "Steeds 1 Per Player.",
+        "Progress cannot be placed on locations in the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302062",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1k0dkR_LhtoFtZi5jDoC5UvYcJMgFoYDY&export=download&confirm=t",
+        "sha256": "64d2d49fe9156065cac43b066c880dab34f237b33d9ee7a81ccd167a7af1f401"
+      },
+      "lines": [
+        "Steeds 4.",
+        "Forced: At the end of the round, if there are any steeds remaining on Pillaged Stables, move 1 steed from Pillaged Stables to Captured Steeds. The first player may raise their threat by 2 to cancel this effect.",
+        "Shadow: If this attack destroys a character, the attacking enemy captures its steeds."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302063",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1pzcF8tlf4q7Zioz7S7Jevh48TR2nQoc_&export=download&confirm=t",
+        "sha256": "ed87a01608712498ee3181290a87a05f1419ffb1a56c513d8bd5636cef18f761"
+      },
+      "lines": [
+        "Steeds 1.",
+        "Hidden Orc Camp gets +1 Threat for each steed on it.",
+        "Forced: At the end of the combat phase, move a steed from a non-Camp location to Hidden Orc Camp.",
+        "Travel: Each player exhausts a character they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302064",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1-h9ONRsxh9iJGMC4J-UN8WPDl5jDOrP4&export=download&confirm=t",
+        "sha256": "2f967e03df687341e52f71fb6c30550ea7535f408bd3f837fa1128de6e9194b5"
+      },
+      "lines": [
+        "When Revealed: Move a steed from Wild Steeds to each enemy in play. If there are fewer than 1 Per Player enemies in play, search the encounter deck and discard pile for an enemy and add it to the staging area. Shuffle the encounter deck if searched.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if there are more steeds on Wild Steeds than on Captured Steeds)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302065",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1ZYKGn3464lMt4UYDMmj1T-AjsyYND9BZ&export=download&confirm=t",
+        "sha256": "5f0358f33b806c9c9bb2bcd0049d589b8feb8fbd799a25c2a2449fceefde6c1f"
+      },
+      "lines": [
+        "When Revealed: For each ready character a player controls, they must choose: either exhaust that character, or deal 1 damage to it. If there are more steeds on Wild Steeds than on Captured Steeds, Cracking Horse Whip gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302066",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1f5NRoN0AgNXJXN2tdXlDiu_q8TB_tFyt&export=download&confirm=t",
+        "sha256": "4bb15df56410a1d5761628a72bd9f1c20db1e7e9921020c37fd9ce0a7d2865ae"
+      },
+      "lines": [
+        "When Revealed: Either each enemy in play captures its steeds, or exhaust each ready damaged character.",
+        "Shadow: Exhaust a damaged character you control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302067",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1PT8tJogwbRVjH84hqcOkhU5b3rlQj5Zc&export=download&confirm=t",
+        "sha256": "86a722d2090fa50d5d44b6d1e72f4658d40e392cf26f2af98a4fdaf30d285e25"
+      },
+      "lines": [
+        "Forced: After an enemy is engaged, either move a steed from Wild Steeds to Captured Steeds or that enemy gets +3 Attack until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302068",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1kflbCXcl5X1tPuZ9INkxtOIyBtI9XjBG&export=download&confirm=t",
+        "sha256": "31c5490fca7b3239c1a753c32111f6f9efb428536bb04b7a27db9f101cab8eb0"
+      },
+      "lines": [
+        "Setup: Set Shores of Anduin, Orc Battalion, and Morgahk aside, out of play. Make a copy of Pillaged Stables the active location. Add Wild Steeds, Captured Steeds, and 1 copy of Eastemnet Pasture to the staging area. Place 1 plus 3 Per Player steeds on Wild Steeds. Each player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302068",
+      "side": "B",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sT8b3BSnux_g-Ti-YsMuH2kBXW2599e0&export=download&confirm=t",
+        "sha256": "b49c300e568311c6d5ac5af61d3c571d44b23d472ef403efb7d8e41cfa918547"
+      },
+      "lines": [
+        "Steeds 3 Per Player.",
+        "Forced: At the end of the round, move 1 Per Player steeds from this stage to Captured Steeds. If there are no steeds remaining here, advance to the next stage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302069",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=10Z2PtkEiYHvZq3VR4wlZ5pkOc2LEij8u&export=download&confirm=t",
+        "sha256": "28daa01eb994d32c5b10e838bc087230477c3e600ca81fc1ce81d10621fd34d1"
+      },
+      "lines": [
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. The first player adds Orc Battalion to the staging area. Each other player discards cards from the top of the encounter deck until an enemy is discarded and adds that enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302069",
+      "side": "B",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1oFdBOSbwa97h_EkPe0KVikApShuHLemj&export=download&confirm=t",
+        "sha256": "fdeb67ffdf5d7a9ee614c7208202a2cbdfbdb1f9bc33b433ae6e86ba4b626bab"
+      },
+      "lines": [
+        "Steeds 3 Per Player.",
+        "Forced: At the end of the round, if there are any enemies in play, move 1 Per Player steeds from this stage to Captured Steeds.",
+        "This stage cannot be defeated while Orc Battalion is in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302070",
+      "side": "A",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Ff88BlOXw8ONpDFdeCBVsQDPpOubu4l8&export=download&confirm=t",
+        "sha256": "c99aca4af353bc39ea205ccf97d975ac4f32d87da7dac241b524124bd777e8b3"
+      },
+      "lines": [
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. The first player adds Shores of Anduin and Morgahk to the staging area. Each other player discards cards from the top of the encounter deck until an enemy is discarded and adds that enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "302070",
+      "side": "B",
+      "printing": "Fire on the Eastemnet",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XRJBHsxVRoomTc3J52ipXRX5Fcbrz3Xx&export=download&confirm=t",
+        "sha256": "99217960af3e00e1102eebb1a0a68a9668bc1d9e051f6c88e14aad9c8e6891aa"
+      },
+      "lines": [
+        "Morgahk cannot leave the staging area unless there are at least 15 progress tokens here.",
+        "Forced: At the end of the round, return each engaged enemy to the staging area. If there are more steeds on Wild Steeds than on Captured Steeds, each enemy in the staging area captures its steeds.",
+        "The players cannot defeat this stage while Morgahk is in play. After Morgahk is destroyed, if there are more steeds on Wild Steeds than on Captured Steeds, the players win the game. Otherwise, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303084",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XfdsbIY--Mo5BOQvcAHWRUrE2-3T3YJJ&export=download&confirm=t",
+        "sha256": "6e2ac52cd55e4f33f73e0bd777ff02c66c83da2f74dda51f4383fa31b6e2239a"
+      },
+      "lines": [
+        "Time 7.",
+        "When the last time counter is removed from Gálmód, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303085",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y4vkYV4QHoC8F7D2t0TA4g_MFN3claaa&export=download&confirm=t",
+        "sha256": "ea65767edbd83e660b10a6a09f86373f143c4c48441b2e3f0bb3251c014008fa"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot leave the staging area (except by being destroyed), but is considered to be engaged with each player.",
+        "Damage that would be dealt to Gálmód's Escort must first be dealt as progress to copies of Snowbank in the staging area, if able."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303086",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YEmS_LF_L85q081BBjEusRfpbkyyUoQH&export=download&confirm=t",
+        "sha256": "91190f04924c8e71d0886aef0f34f2555ad76375931d9b614b657eddd2cc8606"
+      },
+      "lines": [
+        "Surge.",
+        "Forced: At the end of the round, return Frantic Dunlending to the staging area.",
+        "Shadow: Attacking enemy gets +X Attack for this attack. X is the Frostbite value on the main quest."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303087",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XhB83-wPMKz2NQ1aSBct2aQ0tcP9YK-3&export=download&confirm=t",
+        "sha256": "5947c56002557ce17afb378d8b654e4cff566a9a8af27ecdf4ac88ce01ff23eb"
+      },
+      "lines": [
+        "Forced: At the end of the encounter phase, if Dunlending Rearguard is in the staging area, remove 1 time counter from Gálmód."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303088",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XfsiLkLxv-6cJy54kPkj_lq1HHbZ760i&export=download&confirm=t",
+        "sha256": "211d741379f8c3974bc15f8cbfb6608a9c54703746e6ffe433d3128848756714"
+      },
+      "lines": [
+        "Forced: When progress would be placed on a quest card or on the active location, place it on a copy of Snowbank instead.",
+        "Quest Action: Exhaust a hero you control to place X progress on this location, where X is the exhausted hero's printed Attack.",
+        "Shadow: Add Snowbank to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303089",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YCDfC_OTuhwdrpy7j-6sabeclzT-amaf&export=download&confirm=t",
+        "sha256": "60a27a23a2cee2b080bd7ab24f4ea4a3ccc98601c78c4bb0ee2d0ffe9921469d"
+      },
+      "lines": [
+        "While Exposed Ridge is in the staging area, progress cannot be placed here.",
+        "Travel: Deal 1 damage to each exhausted character controlled by the first player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303090",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Xw_BlGacFwYF9ToAYm7BabLZTI7FFwWx&export=download&confirm=t",
+        "sha256": "e18f646be15b1c97a2d2ba2c9aaa6cbdd1c2ce66af45f6859cc356142561449d"
+      },
+      "lines": [
+        "While Frozen Lake is the active location, treat the text box of each copy of Snowbank in the staging area as if it were blank.",
+        "Forced: After Frozen Lake leaves play as an explored location, discard the top card of the encounter deck. If that card is a treachery, each player discards an ally they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303091",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XcqQieWdL0VrGNKr90XOM9mfynpV5nSW&export=download&confirm=t",
+        "sha256": "db7ef074cecfed75007a6484f0b48d44478722656911b1b3b60d7ce2322dc008"
+      },
+      "lines": [
+        "X is 1 more than the number of allies controlled by the player with the most allies."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303092",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XcfGPutefiQSKonQJBKRzljjNoGojXYW&export=download&confirm=t",
+        "sha256": "421173bc1c0675552790a12b7b7dd345c3c97466e420f2193295f10908cfdfa0"
+      },
+      "lines": [
+        "When Revealed: Add 2 copies of Snowbank from the encounter discard pile to the staging area. If fewer than 2 copies of Snowbank were added to the staging area as a result of this effect, Snow Squall gains surge.",
+        "Shadow: Search the encounter discard pile for 1 copy of Snowbank and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303093",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1X_L9AhK1uMYcPdFf5oYRYl1Zj3IDEl1e&export=download&confirm=t",
+        "sha256": "5ee541c68b3ea755aa77cefaf741d3ff91ead6b8331454f3e6d82f50c06f443f"
+      },
+      "lines": [
+        "When Revealed: Exhaust all attachments the players control. Attachments cannot ready until the end of the round. If no attachments were exhausted this way, Frozen Solid gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303094",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XmlS6_BqG0WFND8JQen2qve6DJN7KdC2&export=download&confirm=t",
+        "sha256": "4c61dc6d1aca45f7038a3ed7c249d6cc8186b249f7d6fa188793b28a40f1aa7a"
+      },
+      "lines": [
+        "When Revealed: Each player exhausts a character they control and deals X damage to it, where X is the Frostbite value on the main quest.",
+        "Shadow: Defending character cannot ready until the end of the round."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303095",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YFsmLfyCOCZlN8Bt4ejPtnQU1SsTaoVs&export=download&confirm=t",
+        "sha256": "0d84c55387ea52d5b035ecfb3997dfbaff4b0a7e6adfe326587d07f719c8bd6f"
+      },
+      "lines": [
+        "While attached to a quest, counts as a Condition attachment with the text: \"Forced: After an ally or enemy enters play, deal 1 damage to it. If it is an ally, its controller may exhaust it to cancel this effect.\"",
+        "When Revealed: Attach to the main quest if it does not have a copy of Unnatural Cold attached."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303096",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YCW55vtJbnolsPx3iqkvj_pcA3sLc0OK&export=download&confirm=t",
+        "sha256": "1806674734eff5f3b4321018b39663513a55de6864409d37e247b6107cfab731"
+      },
+      "lines": [
+        "Surge.",
+        "White Wall gets +4 Per Player quest points.",
+        "Forced: At the beginning of the quest phase, search the encounter discard pile for 1 copy of Snowbank and add it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303097",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Xiiazt9svXprASe9B2ZuPfWsVjrSEFj-&export=download&confirm=t",
+        "sha256": "6e3fe52c04c899f6bd4f444ecfb429c1b2a121e36cf024da86ed979d0c17310b"
+      },
+      "lines": [
+        "Setup: Set Gálmód's Escort aside, out of play. Add Gálmód and 1 Per Player copies of Snowbank to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303097",
+      "side": "B",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XgEyp7a3eywl7gqPDlmzUfgQ5Fu3TVId&export=download&confirm=t",
+        "sha256": "ee236839831e382b60d63bf5d15b49fb02100a856b386dd202a0bad872b76efb"
+      },
+      "lines": [
+        "Frostbite 1.",
+        "Characters cannot be readied by player card effects."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303098",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XwHd4CmZjSRdZiyy4FoTa_V67HLf9udu&export=download&confirm=t",
+        "sha256": "d54aaa9d8578f98ba9cdb92d319a8b508cd105e92a86d152027468b6f1b9866c"
+      },
+      "lines": [
+        "When Revealed: Add 1 time counter to Gálmód. Shuffle the encounter discard pile into the encounter deck. Discard cards from the top of the encounter deck until 1 Per Player enemies are discarded. Add each discarded enemy to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303098",
+      "side": "B",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XbKtrnjKg0lR7BLzWnItpPQAELNPCHko&export=download&confirm=t",
+        "sha256": "d940780775d147b6919213b9a9983839982364c56eda194abc8919d87f348513"
+      },
+      "lines": [
+        "Frostbite 2.",
+        "Forced: At the beginning of the quest phase, deal 1 damage to each exhausted character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303099",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y-QLRwBQgNczSF0f-wSZPg23-4tYys1-&export=download&confirm=t",
+        "sha256": "bec75c7b9aeefa4b43b5d48a88439fe7f15f7d2b213bea4d858cecc42e887797"
+      },
+      "lines": [
+        "When Revealed: Add 1 time counter to Gálmód. The first player searches the encounter deck, encounter discard pile, and victory display for a copy of Unnatural Cold and attaches it to the main quest. Shuffle the encounter deck. Each other player reveals an encounter card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303099",
+      "side": "B",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1YEWvzf_5rwPUwc3T1UGTdQcmXm_WV6FT&export=download&confirm=t",
+        "sha256": "97477c943da44012242faa2418e095e1bde6999bf8a886a788b71fdd58e43d4d"
+      },
+      "lines": [
+        "Frostbite 2.",
+        "Treat the text box of each damaged character as if it were blank (except for Traits).",
+        "Unnatural Cold is immune to player card effects and gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303100",
+      "side": "A",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Y43k_WrP9H1l6naiHAXqoxY4NXt0-dGa&export=download&confirm=t",
+        "sha256": "52441d79756e0df7a8d54d130c0fb75d355fdff468cc3433b07adf3e4dc82003"
+      },
+      "lines": [
+        "When Revealed: Add 1 time counter to Gálmód. The first player adds Gálmód's Escort to the staging area and attaches Gálmód to it as a guarded objective. Each other player searches the encounter deck, encounter discard pile, and victory display for a copy of Snowbank and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "303100",
+      "side": "B",
+      "printing": "The Gap of Rohan",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1XbbJOf-vWsNxFhmPryYe41L7bepFjJEl&export=download&confirm=t",
+        "sha256": "b405f5307e270ccd85f51dee6f376f627b588c6d831ea8ba7d88435e95ddea1f"
+      },
+      "lines": [
+        "Frostbite 3.",
+        "Gálmód's Escort cannot take damage until Recapture the Traitor has at least 6 progress on it.",
+        "The players cannot defeat this stage while Gálmód is guarded by an enemy. When Gálmód is free of encounters, he is captured and the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304111",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wr9VHdgvqUB73dTRRzQH7sCm5ezAWfQl&export=download&confirm=t",
+        "sha256": "b61f7a62325a259ef18b340fe3e0b659d39362d561ee32b692679362730380b0"
+      },
+      "lines": [
+        "Player tokens cannot move.",
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck. If Helm Hammerhand is not at the undamaged cave, move him there. Then, flip Helm Hammerhand over."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304112",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wQmlFBfwcdTiZyMc5brzPxb6gYXlek1K&export=download&confirm=t",
+        "sha256": "8c414d58382ad31db3be248c4256ed1f86275340cafe8688ddbfcb9aa40bc871"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot be engaged.",
+        "Forced: At the end of the combat phase, move Helm Hammerhand 1 adjacent cave toward the nearest player, if able. Then, he makes an immediate attack against each player at his cave. Players at other caves cannot use sentinel characters to defend these attacks."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304112",
+      "side": "B",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wSSmpCRFBD-u24cGupKhAI5-Tr1zHZQI&export=download&confirm=t",
+        "sha256": "76b877fb66d164d400a0f9f61605bf058ea0b851773bf3d6de0d014f6731f07a"
+      },
+      "lines": [
+        "Immune to player card effects. Cannot leave the staging area (except by being destroyed) but is considered to be engaged with each player. Deal Helm Hammerhand an additional shadow card when he attacks.",
+        "Forced: When Helm Hammerhand is dealt a Dunland enemy as a shadow card, cancel its shadow effect (if any) and deal Helm Hammerhand another shadow card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304113",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wu0dbth69DP8w6zERnWZOLiPbmZna-MD&export=download&confirm=t",
+        "sha256": "512736a330fb183217f86a33704c3ba91f2720ab115c29fc5f584c0f36a5a8a8"
+      },
+      "lines": [
+        "While in the staging area, Lurking Ghûl gains: \"Forced: After a player moves, Lurking Ghûl makes an immediate attack from the staging area against that player. (Limit once per round.)\""
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304114",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wLSvioNqutJUhXncaSKh6IDwFVv9h2p4&export=download&confirm=t",
+        "sha256": "edc1017c86b4313110f50897872389bd378d45d6fbfc5aa6d521f8b1178fe611"
+      },
+      "lines": [
+        "Travel: Each player must discard a card at random from their hand to travel here.",
+        "Travel Action: If this card is in the victory display, a player at a Stream cave may remove this card from the game to move to an adjacent cave.",
+        "Shadow: Attacking enemy gets +1 Attack. If you did not move this round, deal it another shadow card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304115",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wQw3UsgKoxxqSjHrQqPF1zwVnC8ldjej&export=download&confirm=t",
+        "sha256": "7f1bdf669f90d8188f8533cbee2ca46627ed4b474eea08cead5517ba102a760b"
+      },
+      "lines": [
+        "Forced: After Wonders of Aglarond leaves play, place 4 progress on any 1 cave without a player token and reveal an encounter card.",
+        "Shadow: Either move Helm Hammerhand 1 adjacent cave toward the nearest player, or raise the defending player's threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304116",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wnatCCu4WQPzBBS3eck7Mlev6aO3KADN&export=download&confirm=t",
+        "sha256": "0a2043ab7bd8299fa5be5e4f1dcefac306ef8f3f243417db2e944db5349af7a8"
+      },
+      "lines": [
+        "When faced with the option to travel, the players must travel to Alluring Paths if there is no active location.",
+        "Forced: After Alluring Paths leaves play, if Helm Hammerhand is at a player's cave, move him to the next player's cave.",
+        "Shadow: If you did not move this round, attacking enemy makes an additional attack against you after this one."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304117",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wysrIPmCOMKcfdZl_EtawcLZ8Ef5S8l8&export=download&confirm=t",
+        "sha256": "9aaf54c187101bdcc9d77b05e7a729b2716a6db274c14cf6cfbf9843915e0c0b"
+      },
+      "lines": [
+        "When Revealed: Each player raises their threat by X, where X is the number of caves connected to their cave.",
+        "Shadow: Discard a resource from each of your heroes' pools."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304118",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wp1RyY9zjNPv-xEIH2Wt8EWb-3pb8aK8&export=download&confirm=t",
+        "sha256": "64e763f82971b051d91d49da724f576060c9da7b3a341cefb56595d8e8586b56"
+      },
+      "lines": [
+        "While making engagement checks against a player that has not moved this round, Forgotten Shade gets -30 engagement cost.",
+        "While engaged with a player that has not moved this round, Forgotten Shade cannot take damage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Fork"
+    },
+    {
+      "code": "304119",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1woSvwzr2E1gGzr2zP1nSh6JZeu48ZJnx&export=download&confirm=t",
+        "sha256": "397dd34a22725212bda6c2b179d3208672aa76b313dd26a0ac95f5ba9269ed78"
+      },
+      "lines": [
+        "While making engagement checks against a player that has not moved this round, Forgotten Shade gets -30 engagement cost.",
+        "While engaged with a player that has not moved this round, Forgotten Shade cannot take damage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Dead End"
+    },
+    {
+      "code": "304120",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wKj31zJHFdEOxxtYCm4N9EUKXZCSysDI&export=download&confirm=t",
+        "sha256": "a9a358fcd7642a350ee6a6ffaad28d0e4087a113db6e27a1488099ffd0286f1f"
+      },
+      "lines": [
+        "While making engagement checks against a player that has not moved this round, Forgotten Shade gets -30 engagement cost.",
+        "While engaged with a player that has not moved this round, Forgotten Shade cannot take damage."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Tunnel"
+    },
+    {
+      "code": "304121",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wGcuLevTb9miIoyKrIBtVdHs09NFrNer&export=download&confirm=t",
+        "sha256": "539d79587b39b44eab011126a05b1799dacb53f85907e84d6799c9f49ccc8428"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: After Radiant Caverns is explored, deal it facedown as a shadow card to Helm Hammerhand.",
+        "Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it. If this attack destroys a character, raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Jewelled Cavern"
+    },
+    {
+      "code": "304122",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wfA5FjvalOg0GVTSID5uCJy_bfTsWXLI&export=download&confirm=t",
+        "sha256": "39ce67cc87f73a360061754abc569ece90490412622b02c818434392d52b7e57"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: After Radiant Caverns is explored, deal it facedown as a shadow card to Helm Hammerhand.",
+        "Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it. If this attack destroys a character, raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Vast Cave"
+    },
+    {
+      "code": "304123",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wPQzMEwPchivchg8ngxu8da8tJNAP-YG&export=download&confirm=t",
+        "sha256": "23c32bd988148b5085a23911fdb7d3d6ac5f1271cca58130c77866a47bc724a1"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Forced: After Radiant Caverns is explored, deal it facedown as a shadow card to Helm Hammerhand.",
+        "Shadow: Attacking enemy gets +1 Attack for each shadow card dealt to it. If this attack destroys a character, raise your threat by 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Crossroads"
+    },
+    {
+      "code": "304124",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wQ-Bs8HmWft0IIuo01UgPgLlVtjVVv-Z&export=download&confirm=t",
+        "sha256": "1fab298e6a8c943889244bcd0dc7017b991da5bee6bdc6dce8c9e42cdfe83b19"
+      },
+      "lines": [
+        "When Revealed: Each player that is 1 or fewer adjacent caves away from Helm Hammerhand deals 1 damage to each exhausted character they control and each Dunland enemy engaged with them. Move Helm Hammerhand 1 adjacent cave toward the nearest player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Guarded Hall"
+    },
+    {
+      "code": "304125",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wHhstU0JbrnmuRiqsVwtvcEq9_F5N19W&export=download&confirm=t",
+        "sha256": "9b140a549a741726b8beb3f02f0b8d74fba34be4866e87ad85a556c70d578e9f"
+      },
+      "lines": [
+        "When Revealed: Each player that is 1 or fewer adjacent caves away from Helm Hammerhand deals 1 damage to each exhausted character they control and each Dunland enemy engaged with them. Move Helm Hammerhand 1 adjacent cave toward the nearest player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Stairwell"
+    },
+    {
+      "code": "304126",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1weQufe43v9daUEwNR0CDw0xDEmRpzR6S&export=download&confirm=t",
+        "sha256": "f66203ed74b7df714c4980ce4a3964500b31500daad9dbc4176e01ad4595b93b"
+      },
+      "lines": [
+        "When Revealed: Each player that is 1 or fewer adjacent caves away from Helm Hammerhand deals 1 damage to each exhausted character they control and each Dunland enemy engaged with them. Move Helm Hammerhand 1 adjacent cave toward the nearest player."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Cave Opening"
+    },
+    {
+      "code": "304127",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wjZpp4iYC7tQpP7YpG8JYL0f9uq4Qexl&export=download&confirm=t",
+        "sha256": "e8e4d55b0518bb55c92616f199b9d0d38441857a77d9208a9bd4337b10a9a911"
+      },
+      "lines": [
+        "When Revealed: Move Helm Hammerhand 1 adjacent cave toward the nearest player, if able. Then, Helm Hammerhand makes an immediate attack against the player at his cave with the highest threat. If no attack is made this way, Echoes in the Deep gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Dark Pit"
+    },
+    {
+      "code": "304128",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wUPYigGyqaOcAd24D103sXEgYNV3SsFG&export=download&confirm=t",
+        "sha256": "bf86d1296033027d57d7d02364a91896a79edf53ba540b57204cb491586ca2eb"
+      },
+      "lines": [
+        "When Revealed: Move Helm Hammerhand 1 adjacent cave toward the nearest player, if able. Then, Helm Hammerhand makes an immediate attack against the player at his cave with the highest threat. If no attack is made this way, Echoes in the Deep gains surge."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Secret Passage"
+    },
+    {
+      "code": "304129",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1w9lMA1c0ARzlWhFtIcHqUAHN0JXTbrhx&export=download&confirm=t",
+        "sha256": "256be5cd6da2a53ebce21a6348dbd5cdd220bb29104afc242dc1f19b396878ba"
+      },
+      "lines": [
+        "Surge.",
+        "When Revealed: Attach faceup to a cave in play. Counts as an attachment with the text: \"Travel Action: A player at the attached cave may discard Twisting Paths to swap the attached cave (along with its tokens and attachments) with an adjacent cave.\"",
+        "Shadow: Resolve this card's \"when revealed\" effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "clueCave": "Locked Door"
+    },
+    {
+      "code": "304130",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wuoybL4WKXocjC4Sjmni8iFpnuMnsigg&export=download&confirm=t",
+        "sha256": "19adc8502bde15b146959b7351b63781eab30a17cf23e4981778b0f46925bb22"
+      },
+      "lines": [
+        "Forced: After you move to this cave, discard cards from the top of the encounter deck until an enemy is discarded. Engage that enemy.",
+        "Travel Action: Discard the ally or attachment you control with the highest printed cost to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
+    },
+    {
+      "code": "304131",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wkGL9iNgumoxdohvSLJniyU9xgDekYSk&export=download&confirm=t",
+        "sha256": "0da38dc0609d65c212ed8b13950357eb7855fde50ac8c7507ddd10112bb72994"
+      },
+      "lines": [
+        "While you are at this cave, you cannot draw cards and your heroes cannot gain resources.",
+        "Travel Action: Remove all events in your hand and discard pile from the game to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "W"
+      ]
+    },
+    {
+      "code": "304132",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wjP-uuTyAWKdtzwVvH3kJhUK0KqOaX6G&export=download&confirm=t",
+        "sha256": "2ab114132487f093c9ff94e8e1fed39d58889463990db67ff392b1e9c1886a00"
+      },
+      "lines": [
+        "Forced: After you move to this cave, discard characters you control until you control 6 or fewer characters.",
+        "Travel Action: Exhaust each ready character you control to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "E",
+        "W"
+      ]
+    },
+    {
+      "code": "304133",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wNKpmYLYNkw5LSa5wzBSD0dt6DlyFbXX&export=download&confirm=t",
+        "sha256": "27e3c5840f92dccbabe1e76c52e7425dc73df09c70643da9718847157181a145"
+      },
+      "lines": [
+        "While you are at this cave, cards you play cost 1 additional matching resource.",
+        "Travel Action: Discard all resources from each of your heroes' pools to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
+    },
+    {
+      "code": "304134",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wpFuvqh5Xj9fMj2qCbcA64-o4sMyueQg&export=download&confirm=t",
+        "sha256": "a3c68a96ea1e4c58a869637f48343a1658681a775e3cd43391557cbf4f4a02f1"
+      },
+      "lines": [
+        "Characters at this cave cannot be readied by player card effects.",
+        "Travel Action: Remove 8 progress tokens from this cave to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
+    },
+    {
+      "code": "304135",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wPFNpMGq6Uc2aBanJ_69yvZV9Z5Ki6s5&export=download&confirm=t",
+        "sha256": "a92f171f76ffd965f621e1808b778440bf4b8e84702294335b223368caa6057f"
+      },
+      "lines": [
+        "Forced: After you move to this cave, raise your threat by 3.",
+        "Travel Action: Raise your threat by 3 to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
+    },
+    {
+      "code": "304136",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wvdLS6Lz9IOsuM-CCJ-_1-6Jde9wuQkG&export=download&confirm=t",
+        "sha256": "42f15916f4984c37fb68f2202002825ee55d30eeb826b61a0f551867eedaf103"
+      },
+      "lines": [
+        "Characters at this cave get -1 Attack and -1 Defense and are removed from the game when they leave play.",
+        "Travel Action: Reveal an encounter card to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S"
+      ]
+    },
+    {
+      "code": "304137",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wCbSRyDsKyx0t1-Ul9ShDQ-c6shvzr6t&export=download&confirm=t",
+        "sha256": "4a1b92831ccddcf8c547458962165d4fc27f40598c1687bb93e041efa2d92673"
+      },
+      "lines": [
+        "Forced: After you move to this cave, exhaust 2 characters you control.",
+        "Travel Action: Name a card type and sphere and discard a card at random from your hand. If the discarded card has the named type and sphere, search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "S"
+      ]
+    },
+    {
+      "code": "304138",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wjh7BnUZIHduCUQ3V2calb4oZMkvDnIe&export=download&confirm=t",
+        "sha256": "ef44519c37f521d4a83efcd6927609ea08d09b484473cef84c8e7dbd7452d8cd"
+      },
+      "lines": [
+        "Forced: After you move to this cave, choose a treachery in the discard pile and reveal it.",
+        "Travel Action: Remove 6 progress tokens from this cave to either search this cave or move directly to a cave up to 2 adjacent caves away."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ]
+    },
+    {
+      "code": "304139",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wZhBSvX8-dCIjWe3R8MYORsmQ-GDoJG5&export=download&confirm=t",
+        "sha256": "b8b8b10800c082a5a3e3bd43b07d766793c59428432401d78fdb23f9fe0fb2f1"
+      },
+      "lines": [
+        "While you are at this cave, enemies engaged with you are dealt an additional shadow card when they attack.",
+        "Travel Action: Engage the topmost enemy in the encounter discard pile to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "S",
+        "W"
+      ]
+    },
+    {
+      "code": "304140",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wT_nbEhRqHgJj0W7S74-KWl972eTw3Kb&export=download&confirm=t",
+        "sha256": "e722f7425fe50f5e34e2973d1e4b6639f41d52912224d1ce4069bb3088f88b45"
+      },
+      "lines": [
+        "Forced: After you move to this cave, discard attachments you control until no character you control has more than 2 attachments.",
+        "Travel Action: Discard 1 attachment from each character you control with an attachment, if able. Then, search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "N",
+        "E",
+        "W"
+      ]
+    },
+    {
+      "code": "304141",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wGownqvMqZIWsHNu5Fojmm-4yn74c0vk&export=download&confirm=t",
+        "sha256": "0ec8547d3ce5f43e06dd6ed1d3aa1c49c54f6826c5f7dd9a0619c2dfc9e13c1c"
+      },
+      "lines": [
+        "Forced: After you move to this cave, discard an ally or attachment you control with a printed cost of 2 or more.",
+        "Travel Action: Raise your threat by 1 for each clue in play to search this cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null,
+      "caveEdges": [
+        "E",
+        "S",
+        "W"
+      ]
+    },
+    {
+      "code": "304142",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wJNzW1_d5IPlxNAeQcHdUuAlldTUw_Oi&export=download&confirm=t",
+        "sha256": "040c4650160940ce0698c3ff229af72813518af2f7dfa5991cd6d24c86bba22c"
+      },
+      "lines": [
+        "Setup: Set Helm's Horn aside, out of play. Add Helm Hammerhand to the staging area, Stalking side faceup. Set up the Caves Map and Clues (see insert)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304142",
+      "side": "B",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wZYD3OhL2SZ1Kw6_lmS4Oc-ijrcIJvTk&export=download&confirm=t",
+        "sha256": "590ae37d9fbaf7469aec062173078aa1eb1ec3a3c6b1db20b54ce18ac482c395"
+      },
+      "lines": [
+        "Progress that would be placed here is instead distributed among caves that contain player tokens.",
+        "Travel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.",
+        "When there is exactly 1 undamaged cave remaining, immediately advance to stage 2."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304143",
+      "side": "A",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wde7PAJY0edXf-BTDEQtYXHg0FHVLccY&export=download&confirm=t",
+        "sha256": "5d1fba9c49852011952933ba82ed3a1f072f23c8bfc0c7a1e60fd765e8ae26ae"
+      },
+      "lines": [
+        "When Revealed: Attach Helm's Horn facedown as a clue to the remaining undamaged cave."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "304143",
+      "side": "B",
+      "printing": "The Glittering Caves",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1wNGfpT2cOV-cPQB8oeChz2lvZ0uIhnJt&export=download&confirm=t",
+        "sha256": "b2796feac11943d2765d9d04f54b232947ebf02c0ef5a7776c22b88cd696bfda"
+      },
+      "lines": [
+        "All players must be at the undamaged cave before a player can search that cave. Progress that would be placed here is instead distributed among any caves in play (even those without player tokens).",
+        "Travel Action: Any player may remove 4 progress tokens from their current cave to move to a connected cave. There is no limit to the number of times a player may trigger this effect.",
+        "When Helm Hammerhand is defeated, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305155",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sPZtNI4UKv_uqutU9eAe4HeFeFWLA6tB&export=download&confirm=t",
+        "sha256": "2ec2b3bd5325792cd31364c6ba6f6222338d224dbad1afb77a94d3b5da7a4429"
+      },
+      "lines": [
+        "Cannot have attachments.",
+        "Forced: When Raven Clan Warchief attacks, place 1 damage token on Massing at the Isen.",
+        "Forced: When Raven Clan Warchief is defeated, shuffle him and the encounter discard pile into the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305156",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sL5jN-lVn6d65KAl5udJ-BX59gYSWiG_&export=download&confirm=t",
+        "sha256": "1051ed2f284c543f1528e5a98463db408c221b26dbe6a24db703926f95e466a0"
+      },
+      "lines": [
+        "Immune to player card effects. The players cannot travel to The Far Bank.",
+        "Enemies in play get +5 engagement cost.",
+        "Forced: After a player optionally engages an enemy, that enemy makes an immediate attack against them."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305157",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sDvefuuShsHbE5Cpwr5JwAAiN59zarku&export=download&confirm=t",
+        "sha256": "e4ed873c8bf907005f48b7e02b4b59d06786980a38db98b088184a0022b58169"
+      },
+      "lines": [
+        "When Revealed: The highest cost ally each player controls makes an immediate attack against the player that controls it. Until the end of these attacks, each of these cards loses the ally card type and gains the enemy card type. Then, remove those allies from the game. Add Bitter Betrayal to the victory display. This effect cannot be canceled."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305158",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s9_TAYVClsA6TN9VxLLl4IQ8_jpIyTlX&export=download&confirm=t",
+        "sha256": "b2c75f28f2b05284970b277bfbbf6b2211c367b297dfbe5ab92b41f7ffa6b2c8"
+      },
+      "lines": [
+        "When Revealed: Each player must choose: either raise your threat by 6, or discard a hero you control from play. Add Coup to the victory display. This effect cannot be canceled."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305159",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s6iZCf5VypeFPlzeI8zq6HXsyldAZq7l&export=download&confirm=t",
+        "sha256": "f36842bffee65b595195f7cda909d85bb9588bf5bb292ddfb1adbc981d04ddd7"
+      },
+      "lines": [
+        "When Revealed: Each player chooses half the non-objective allies they control (rounded up) and shuffles them into their owner's deck. Add Scattered to the Winds to the victory display. This effect cannot be canceled."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305160",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1s66AtadC7DhGAtAuUwaFRk939jwbMiRs&export=download&confirm=t",
+        "sha256": "6db55fc7e60474c382502d3d2b19048e1abbf3763f95b895b004b47f8276343c"
+      },
+      "lines": [
+        "X is the number of damage tokens on Orc-host Remnant. Cannot have attachments. Only the engaged player may declare attackers or defenders against Orc-host Remnant.",
+        "Forced: After Orc-host Remnant takes any amount of damage, return it to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305161",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t5RcEAW8NBU4l1yhPArb35pjl-_Hs7MF&export=download&confirm=t",
+        "sha256": "66b86cb68b27efec38983cc208958b4ffc90f3e1c06367a1417aa5225350414e"
+      },
+      "lines": [
+        "Forced: At the beginning of the encounter phase, Curuwyn the Whisperer engages the player with the highest threat.",
+        "Forced: After Curuwyn the Whisperer attacks, the defending player must either place 1 damage token on Massing at the Isen, or raise their threat by 4."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305162",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t47TyF6WpGcDR0bhMLrlBV2U6_6fcZWq&export=download&confirm=t",
+        "sha256": "ce1f8a629b471bb81ba7f166fc3b9ddde1552896c031fd8389d1e96df9a782ee"
+      },
+      "lines": [
+        "Forced: At the beginning of the encounter phase, Felberen Scion of Freca engages the player with the most cards in hand.",
+        "Forced: After Felberen Scion of Freca attacks, the defending player must either place 1 damage token on Massing at the Isen, or discard their hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305163",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t42Vx0jl7Ev1G_fS6TfaQcM-AvbVxDe8&export=download&confirm=t",
+        "sha256": "e35016a0fe230b7246e847853984dde0595d9da2b42a34d328185f7f9506c3d6"
+      },
+      "lines": [
+        "Forced: At the beginning of the encounter phase, Smeóhbrand Rogue of Orthanc engages the player who controls the fewest characters.",
+        "Forced: After Smeóhbrand Rogue of Orthanc attacks for the first time each round, he makes an additional attack. The engaged player may place 1 damage token on Massing at the Isen to cancel this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305164",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t05r_e5qG-1AIYnAmyFE1dpM6rpN_A_B&export=download&confirm=t",
+        "sha256": "4c04097785c478b4bae1c54928c70c90187128fbbf64b04957681d55f702b1d0"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Írensaga gets +2 Per Player quest points. While Írensaga is the active location, players cannot play allies.",
+        "Forced: At the end of the round, if Írensaga is in the staging area, place 1 damage token on Massing at the Isen."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305165",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sulxNDeG4Kfg4Ibw5ROyJ6YZoy7G24Lp&export=download&confirm=t",
+        "sha256": "4e4229a2f00618a45f5087cfa62cdeb1184ba0020e3a11a5bef7d8ce8a2bda65"
+      },
+      "lines": [
+        "When Revealed: The first player randomly selects a set-aside Assassin enemy and adds it to the staging area. Each other player reveals an encounter card.",
+        "Assassin enemies are immune to player card effects. While Assassin at Edoras has any remaining quest points, Assassin enemies cannot take damage.",
+        "This stage cannot be defeated while an Assassin enemy is in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305165",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sqFRHn2D3Ew1l-CFRwVrStHUVk_xFpg8&export=download&confirm=t",
+        "sha256": "d070e2da9685c73feb9fefd2173bcc41866b497c1fb7367fc79c0289e949506a"
+      },
+      "lines": [
+        "Sentinel.",
+        "Immune to player card effects.",
+        "The first player gains control of Host of Rohan.",
+        "Action: The players as a group may spend 2 resources to ready Host of Rohan. (Limit once per phase.)",
+        "If Host of Rohan leaves play, remove it from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305166",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1spZA7JZa7HsBHc-aOYvdkNbQx0DiFPaU&export=download&confirm=t",
+        "sha256": "505cc2a17a7223d65b7cc48f272136bd94a5365bf7d46f2ded8c075823e2835e"
+      },
+      "lines": [
+        "When Revealed: The first player adds Orc-host Remnant to the staging area and deals 4 damage to it. Each other player reveals an encounter card.",
+        "Forced: At the end of the round, deal 1 damage to Orc-host Remnant.",
+        "This stage cannot be defeated unless Orc-host Remnant is in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305166",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1smXKRJ4a994_Mt2YmlfromKz8MbUr5Q3&export=download&confirm=t",
+        "sha256": "1aac9a4aed9003bfebe8d07310d9357080dab1af92967066c368a09b73ad8345"
+      },
+      "lines": [
+        "When Revealed: The first player chooses a player to take control of Folcwine. That player attaches Folcwine to a hero they control.",
+        "Action: Exhaust Folcwine to either ready attached hero, or give attached hero +1 Willpower, +1 Attack, and +1 Defense until the end of the phase.",
+        "If Folcwine leaves play, remove it from the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305167",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1sfI70kK_-qt1L6I41AT-ydq2KBmnuQEj&export=download&confirm=t",
+        "sha256": "32563f49576b85af06a175f02d5ae48c9ef9f8865db4354641d2f4016e48d753"
+      },
+      "lines": [
+        "When Revealed: The first player adds Írensaga to the staging area. Each other player reveals an encounter card.",
+        "Enemies get +1 Threat and do not make engagement checks.",
+        "This stage cannot be defeated unless Írensaga is in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305167",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1scBYUCISA9YqSqFH9XvV8JwijOLKmh9G&export=download&confirm=t",
+        "sha256": "3297cb23e00c82d35cf90c1848da2538c0414e500d965912afb934f22d30f493"
+      },
+      "lines": [
+        "The first ally played by each player each round does not require a resource match."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305168",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tbDKhYnN9dvhMDSX_uK1bgrWS0aZZX9v&export=download&confirm=t",
+        "sha256": "03aa13f779067bf2e142028cf164a922c4a7294123499521fb71ae2de6899777"
+      },
+      "lines": [
+        "Forced: At the end of the round, place 1 damage token here.",
+        "If there are 5 or more damage tokens here, remove 5 of them and reveal the top card of the Massing deck. If you cannot, the players lose the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305169",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tZuRbLkmH-gldYF70GtNpnxOmxj0OXt8&export=download&confirm=t",
+        "sha256": "8c77d50170dd22e0979bf7ef23419d4a3f743766fa72becb7e19e5ea7979cad0"
+      },
+      "lines": [
+        "Deeping-stream gets +3 Per Player quest points.",
+        "Forced: At the end of the round, place 1 damage token on Massing at the Isen."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305170",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tPenMvCGA77fuJmTBu7ypOMyKqx68oIh&export=download&confirm=t",
+        "sha256": "5bd2aa945f576d15323f85348c4afadd3571158eb7052fccfd6bf706d916953c"
+      },
+      "lines": [
+        "Each card played by the engaged player gains doomed 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305171",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tP9-5JN_CdW2JuTVkyMEKdh_Czy3nO7T&export=download&confirm=t",
+        "sha256": "2c17f77b503430f9a7bd77813fb7e066f0cc65c16d59b7efdb009b1cf0cf6328"
+      },
+      "lines": [
+        "Forced: At the end of the round, place 1 damage token on Massing at the Isen.",
+        "Shadow: Either place 1 damage token on Massing at the Isen, or return attacking enemy to the staging area after this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305172",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tLumj5JU1he6OJ4al7sNym6yYROMLzTc&export=download&confirm=t",
+        "sha256": "9f7f4c7b4bfbc64e8ceff04aaacbc051824f7f19748146308cded2297709c725"
+      },
+      "lines": [
+        "Indestructible.",
+        "Forced: After Sniveling Courtier makes an undefended attack against you, either place 1 damage token on Massing at the Isen, or raise your threat by 3.",
+        "Refresh Action: The engaged player may spend 2 resources to discard Sniveling Courtier."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305173",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t9xxguLdlz6wv917WojWukasR6Vh5i7Y&export=download&confirm=t",
+        "sha256": "47aa0c4c910f78a4ef879fb5f12783dc9776d1309855ea0eb288328ae7621b08"
+      },
+      "lines": [
+        "Spiteful Hunter gets +1 Attack for each exhausted hero controlled by the defending player.",
+        "Shadow: Either place 1 damage token on Massing at the Isen, or attacking enemy gets +3 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305174",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t7YTdD1JbdHpBW37kpqJdyos4WJAiPWq&export=download&confirm=t",
+        "sha256": "51012ae4a1b7eda66c164c43867121149f010efae3531879ba11ac41403d24ef"
+      },
+      "lines": [
+        "While any player has 3 or more cards in hand, Raven Clan Sharpshooter gains archery 3.",
+        "While any player has 5 or more cards in hand, Raven Clan Sharpshooter cannot be optionally engaged.",
+        "Shadow: Attacking enemy gets +2 Attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305175",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t6kPDSBs3z_FQK3WEROeVg6SdJNEoyEN&export=download&confirm=t",
+        "sha256": "ee67d29a52ef0e04b1c29fdb2f1f4085f20826ad4fcce90d06cd07db7d05829a"
+      },
+      "lines": [
+        "The players cannot travel to Orator's Hall. Progress cannot be placed here by player card effects.",
+        "Planning Action: Exhaust a hero you control to place progress on Orator's Hall equal to that hero's printed Willpower. If Orator's Hall is explored by this effect, remove 1 damage token from Massing at the Isen. Any player may trigger this effect."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305176",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t6Wp6spHmVjV6R1KOl7MtG0iQ4ISRVLz&export=download&confirm=t",
+        "sha256": "c3b9c478d31dc098fc639807a30a434160910f08777d69e61d604fb082abce0e"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Travel: Each player searches the encounter deck and discard pile for a Traitor enemy and puts it into play engaged with them.",
+        "Response: When Traitor's Redoubt leaves play as an explored location, remove 1 damage token from Massing at the Isen."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305177",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1t5g169bnmM8FQsBDlAQvOHRt1Cgo_d5X&export=download&confirm=t",
+        "sha256": "6b6e4e25b604541dac7c79fa1c5af3f948b9d43a99212b84d2d3c188d5e31265"
+      },
+      "lines": [
+        "Vast.",
+        "While Plains of Strife is in the staging area, Rohan enemies get +1 Threat.",
+        "While Plains of Strife is the active location, Rohan enemies get +1 Attack.",
+        "Shadow: If attacking enemy has the Rohan trait, it makes an additional attack against you after this one."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305178",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1uIt3BnQ7RuD9sXGOFb_WwX44fgixJzAL&export=download&confirm=t",
+        "sha256": "77b86cc2b0e028859a0bf6047bd7e769f0c9511d5bec24ad8ac5cddff0ceb7c6"
+      },
+      "lines": [
+        "Surge.",
+        "While attached to an enemy, counts as a Condition attachment with the text: \"Forced: When attached enemy attacks, it gets +5 Attack for that attack. Then, discard Cutthroat's Strike.\"",
+        "When Revealed: Attach to the enemy in play with the lowest engagement cost without a copy of Cutthroat's Strike attached."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305179",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1u9k-IyHBi5RyuGMQgioCEHZL1hMqRYgk&export=download&confirm=t",
+        "sha256": "063fbfd7a25998ccae0ace978881aeede87710a75d412bd89ca4f9fbecfd1884"
+      },
+      "lines": [
+        "Setup: Shuffle the 5 cards with the Massing trait together into a Massing deck. Search the encounter deck for Írensaga, Orc-host Remnant, each Assassin enemy, and each Mustering side quest and set them aside, out of play. The first player adds Massing at the Isen to the staging area and makes Deeping-stream the active location. Each player searches the encounter deck for a different Traitor enemy and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305179",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tvajbo8nz0l23v9smc4smQnly8WjUgeI&export=download&confirm=t",
+        "sha256": "c119af85043b07bee843ee3f34e1d8060fa8229f951bbd7a687ddd9592513963"
+      },
+      "lines": [
+        "When Revealed: Each player must choose: either place 1 damage token on Massing at the Isen, or reveal an encounter card."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305180",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tv2Q04bb5NxxWlSjiom0InxdK0naD-sA&export=download&confirm=t",
+        "sha256": "cfca7dd5b575a4cbe210445e372f1f123a9ddae1c9534f2c2e86b159de42f874"
+      },
+      "lines": [
+        "When Revealed: The first player chooses a set-aside Mustering side quest and reveals it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305180",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tr926Ch38VH1GMCfssaOvBTReh7Ynp_p&export=download&confirm=t",
+        "sha256": "319ad3f09429c3576af2b33c39bd225a13baf35fbe90e90a97c6c7d4e4684665"
+      },
+      "lines": [
+        "Seeking Support cannot be chosen as the current quest during the quest phase.",
+        "Forced: When a Mustering side quest is defeated, flip it over and reveal it. Then, the first player chooses another set-aside Mustering side quest and reveals it. If the first player is unable to do so, advance to stage 3A."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305181",
+      "side": "A",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tkrgZ5n1JzGE_oLY1nVxwdLQqMHUKjAw&export=download&confirm=t",
+        "sha256": "0f1540594d63baa560b2f7acdd214e27d850b198a06f92314d8c1450f66ae8f2"
+      },
+      "lines": [
+        "When Revealed: Place 1 Per Player damage tokens on Massing at the Isen. Add the remaining set-aside Assassin enemies to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "305181",
+      "side": "B",
+      "printing": "Mustering of the Rohirrim",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1tkeFuixaE8YAUWTg9bfJH-K0PSOm7pIy&export=download&confirm=t",
+        "sha256": "be2b87b4047f360c89a88a333ad63b451264b781bf61b24d2767b7788f5e770f"
+      },
+      "lines": [
+        "Assassin enemies are immune to player card effects.",
+        "This stage cannot be defeated while an Assassin enemy is in play. When this stage is defeated, the players win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306192",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Q6fTD4G7rtLW0rXls3S-_jQJaa8snkNo&export=download&confirm=t",
+        "sha256": "180fd47897cd658ef1f8aa00d072a40a8e74116b59ea46b0a5c0dab61f1c6e2b"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Ealdwulf gets +2 hit points for each resource token on him.",
+        "Forced: When a resource token would be removed from Hasty Pursuit, move it to Ealdwulf instead."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306193",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Q6CfKNIeQPJk2uYaRWE-h5K_V4Gf_k0I&export=download&confirm=t",
+        "sha256": "9944760209e6e3570a612b218374b1da13e4fbf52e69493502978f7419f889a1"
+      },
+      "lines": [
+        "Forced: At the end of the planning phase, the first player places 3 resource tokens on Narrow Crossing.",
+        "Forced: After resolving the above Forced effect, if the total printed cost of all cards you control is greater than the number of resource tokens here, raise your threat by the difference. (Each player must resolve this effect.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306193",
+      "side": "B",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1Qj30Q67OX9s5Qw6bT8JsFpgV6TEXOw90&export=download&confirm=t",
+        "sha256": "636577eb65feea1206c6628095cb68605562d4c8699d067cbba9120023aa507e"
+      },
+      "lines": [
+        "Forced: At the end of the planning phase, the first player removes 1 resource token from Hasty Pursuit.",
+        "Forced: After resolving the above Forced effect, if the total printed cost of all cards you control is greater than the number of resource tokens here, raise your threat by the difference. (Each player must resolve this effect.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306194",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QdazeJI1jeX-dT7fHHWLVo6FPdoTZcm0&export=download&confirm=t",
+        "sha256": "a138f27eac21549b438895858f3fa1d1718dba2a69254d2ae953651d893a3afb"
+      },
+      "lines": [
+        "X is 1 Per Player. Immune to player card effects. Each player's threat cannot be reduced by more than 1 each round.",
+        "Forced: When any number of resource tokens would be placed on the Fords objective, reduce that number by 1 unless each player deals 1 damage to an undamaged character they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306195",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QctOAv9UcOT3mWE9hNqjbqZnQzBjGBZB&export=download&confirm=t",
+        "sha256": "2fcd2fb830751177291fc8162fe6249bc9e33c03c74ff0ba09385ff4915ba62a"
+      },
+      "lines": [
+        "Immune to player card effects.",
+        "Narrow Crossing cannot have more than 10 resource tokens on it.",
+        "Forced: At the end of the round, raise each player's threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306196",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QcMTeCJH20Qxd5kRLAe5SaYMEQSIJO0q&export=download&confirm=t",
+        "sha256": "615c5ce1d3e363ba0bcf769fb05185d92a74bf21fb51acd7d67c5df2bb07efad"
+      },
+      "lines": [
+        "While a hero is defending against Rohan Renegade, that hero does not count its Defense.",
+        "Shadow: After this attack, attacking enemy engages the next player, then makes an immediate attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306197",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QbzVAQmELTOmrra1OmEkTXcVL15s0ONa&export=download&confirm=t",
+        "sha256": "d2ac342b8c0258db0492a79e2b4dc99b6bce6fbcf88fe7564f3168d969e3d1df"
+      },
+      "lines": [
+        "Forced: After Dunland Axe-hand engages you, either remove 1 resource token from the Fords objective, or deal 2 damage among characters you control.",
+        "Shadow: Attacking enemy gets +3 Attack. You may discard X cards from your hand to reduce this amount by X."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306198",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QXD2ncdBCkgRZ3fVyzJR0mjeEShy8iLW&export=download&confirm=t",
+        "sha256": "bedf69c959c9e183fade4797932892fe91069730281a9e9c182aa95d38ecdcb3"
+      },
+      "lines": [
+        "Forced: After Fleet-footed Dunlending engages you, discard an attachment you control.",
+        "Shadow: Discard the highest cost attachment attached to the defending character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306199",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QWiSyVQWZpViPa2KSbamAbk9DMlyiebu&export=download&confirm=t",
+        "sha256": "02d1a9bd87af0f7bd52ca9d05182d8c57386ea95cc0ab7e8b69fa6552cd733b5"
+      },
+      "lines": [
+        "Doomed 1.",
+        "Forced: After Spurned Hillman engages you, raise your threat by 1."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306200",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QVO4Cie0WFoBtQ41tLA0ixOexTUD1fio&export=download&confirm=t",
+        "sha256": "95cc2d72b017ca75c11d2f7450eb8fa6b897c7d075717381c635560efdf9997d"
+      },
+      "lines": [
+        "Doomed 1.",
+        "Forced: After Contested Battleground becomes the active location, either remove 1 resource token from the Fords objective, or the current quest gains battle until Contested Battleground leaves play.",
+        "Shadow: After this attack, raise your threat by X, where X is the amount of damage dealt by this attack."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306201",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QVHHbvwz6sLNaa8BlitAp_nIrfjqHo6O&export=download&confirm=t",
+        "sha256": "d1951bcd6218efa8c39ad188c46ef0985c19b60f72cd1f677c800849ee5d0ef4"
+      },
+      "lines": [
+        "Dunland enemies get +1 Defense. This ability does not stack with other copies of Defensive Outcrop.",
+        "While Defensive Outcrop is the active location, Dunland enemies get +1 Attack.",
+        "Shadow: Until the end of the phase, when a character is declared as an attacker against this enemy, deal 1 damage to that character."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306202",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QV-oo7qf4reDpL1_Kh4pOFUEIegc_FJs&export=download&confirm=t",
+        "sha256": "413202e56a52bfa29767523c31ccf8f5814319dc91d08ae4a25d352a3ec5ab91"
+      },
+      "lines": [
+        "Travel: Each player deals 1 damage to a character they control.",
+        "Response: After North-South Road leaves play as an explored location, place 1 resource token on the Fords objective."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306203",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RTmWjYFLTumo2_H5HJJmtVdlCHP5PSvW&export=download&confirm=t",
+        "sha256": "9c9e2d0a079147ef7a0828a142fc43c2621d998054fbec13aa50631a29329042"
+      },
+      "lines": [
+        "When Revealed: The first player must choose 3 different things they control to discard: 1 resource, 1 ally, 1 character attachment, 1 enemy attachment, 1 location attachment, 1 player side quest in the staging area, or 1 random card from their hand."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306204",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RTUDaod6lGn0zyRwWxZn_rSJysNNxFCb&export=download&confirm=t",
+        "sha256": "be93f5135c8b45a9acf869da35816427db3a7aeaad5fb575f2d4d60e15a7a8a0"
+      },
+      "lines": [
+        "When Revealed: Each player may discard any number of characters they control. Then, each player raises their threat by 1 for each damaged character they control. Each player that did not raise their threat this way must deal 1 damage to 3 different characters they control."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306205",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RSyH9Dlt1KQxILZTvtSvkGDOTcnnzlj1&export=download&confirm=t",
+        "sha256": "b03f897db0b2864c8f508b724c9409774c1f7d5d94d1d93d46872a1c726bd591"
+      },
+      "lines": [
+        "When Revealed: The first player deals 1 damage to each hero they control with at least 1 resource in its pool, then raises their threat by 1 for each Noble hero damaged this way.",
+        "Shadow: Attacking enemy gets +1 Attack (+2 Attack instead if the defending character is Noble)."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306206",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1RAtFAc9Peo_-IFZgoHF1MndzZRTWOTeV&export=download&confirm=t",
+        "sha256": "7ffdeaa8b89317c31beb979f18fc27a2b79e714607cc8a34fd3e12d7325ec507"
+      },
+      "lines": [
+        "Forced: After engaging a Dunland enemy causes its Forced effect to trigger, resolve that Forced effect a second time. (Limit once per enemy per phase.)"
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306207",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1R2zAnzl2rJSnHYT6OLbhdueW4vbOAfId&export=download&confirm=t",
+        "sha256": "911786002e0502c54ad0aeebab84f80f0d9e234448946aeafd355c6704f146f6"
+      },
+      "lines": [
+        "Setup: Set Ealdwulf aside, out of play. Add the Fords objective to the staging area, Narrow Crossing side faceup. The first player adds Grimrede and West Bank to the staging area. Each other player searches the encounter deck for a different enemy and adds it to the staging area. Shuffle the encounter deck."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306207",
+      "side": "B",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1R2o4sAbs8zfZAoSDHI7Hcvwilogve6j_&export=download&confirm=t",
+        "sha256": "cea35dffc9713ec76bfb9caeb83ea2fc0e126ff8e396c89dc91233ee48e1b8df"
+      },
+      "lines": [
+        "Grimrede cannot be optionally engaged or take damage.",
+        "This stage cannot be defeated while West Bank is in play."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306208",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QzbXSPwh4AfD8VGFxtXYIXdJyhAQggKU&export=download&confirm=t",
+        "sha256": "a8690ef311da0bf2a6fbc54ae4f51f4d8f277cfa4f66c731c7768beb25829672"
+      },
+      "lines": [
+        "When Revealed: Shuffle the encounter discard pile into the encounter deck and discard cards until X enemies are discarded. X is 1 less than the number of players. Add each enemy discarded this way to the staging area."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306208",
+      "side": "B",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QyobrKat-cIrxpVrPwD6jaD4kwfdZvaO&export=download&confirm=t",
+        "sha256": "a3401aa0f3aca423cc53c28a76579898061128c7f24e8f9bcedce41826c63ea5"
+      },
+      "lines": [
+        "Grimrede engages the first player. Enemies get -10 engagement cost and cannot be optionally engaged.",
+        "Narrow Crossing cannot have more than 15 resource tokens on it.",
+        "Grimrede cannot be defeated while this stage has any quest points remaining. This stage cannot be defeated unless Grimrede is in the victory display."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306209",
+      "side": "A",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QwIs9fZgjF30CUCTA2mFhf0aVhjyH2Em&export=download&confirm=t",
+        "sha256": "c27000f0c83daf4f9908b6a584eb2b6e96e10fb60d713a2a69c209871b2466b2"
+      },
+      "lines": [
+        "When Revealed: End the current phase. The first player adds Ealdwulf to the staging area. Each other player searches the encounter deck and discard pile for a copy of Rohan Renegade and engages it, if able. Shuffle the encounter deck. Flip Narrow Crossing over, keeping any resource tokens on it."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
+    },
+    {
+      "code": "306209",
+      "side": "B",
+      "printing": "Blood in the Isen",
+      "publisher": "alep",
+      "version": "2026-12-06",
+      "scan": {
+        "url": "https://drive.usercontent.google.com/download?id=1QvyjYTlPckpFxmA79lNpQEOk5BHptlDf&export=download&confirm=t",
+        "sha256": "074c2c884133dde70d65456d343dc6e8593b3174dd291025c9673641a193a057"
+      },
+      "lines": [
+        "Ealdwulf cannot be optionally engaged while this stage has any quest points remaining.",
+        "Forced: After a player reduces their threat by any amount, that player must distribute an equal amount of damage among characters they control.",
+        "This stage cannot be defeated while Ealdwulf is in play. When Ealdwulf is defeated, the players have thwarted the traitor's plot and win the game."
+      ],
+      "inert": [],
+      "misprints": [],
+      "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
+      "confirmedBy": null
     }
   ]
 }

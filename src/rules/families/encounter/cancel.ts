@@ -36,9 +36,22 @@ export function cancelBarred(state: ScenarioState, event: GameEvent, effect: Eff
   return (event.trigger === "whenRevealedPending" || event.trigger === "shadowPending" || event.trigger === "encounterRevealed") && encounterUncancelable(state) && cancels;
 }
 
+// rr.cancel: once a Response has canceled the shadow effect, no ability can be initiated in reference to it, so a second cancel that was offered with the first (Balin, Bree-land Protector, A Stout Heart) is no longer usable.
+export function alreadyCanceled(state: ScenarioState, event: GameEvent | undefined, effect: Effect): boolean {
+  return event?.trigger === "shadowPending" && state.pendingAttack?.shadowCanceled === true && effect.instructions.some((instruction) => instruction.verb === "CancelEffect");
+}
+
 // "Treachery card effects cannot be canceled" (903409:B:3): while the table holds `treacheryUncancelable`, no Response cancels the When Revealed or the Shadow effect of a treachery card; the whole card's reveal can still be canceled (faq.cancel-encounter-card).
 function treacheryBarred(state: ScenarioState, event: GameEvent, ctx: ReduceContext): boolean {
   if (!flagged(state, "table", "treacheryUncancelable")) return false;
   const id = event.trigger === "whenRevealedPending" ? (event.subject ?? event.cardId) : event.trigger === "shadowPending" ? state.cards[state.pendingAttack?.enemyId ?? ""]?.shadowId : null;
   return id != null && printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "treachery";
+}
+
+// A Response or the effect itself canceled the When Revealed effects of the card the reveal frame under it is staging: the reveal remembers it, so "after a 'when revealed' effect resolves" is not heard for the card (`notCanceled`, 301007:A:2).
+export function noteRevealCanceled(state: ScenarioState, effectFrameIndex: number): ScenarioState {
+  const effect = state.stack[effectFrameIndex];
+  const below = state.stack[effectFrameIndex - 1];
+  if (effect?.frame !== "whenRevealed" || below?.data.kind !== "reveal" || below.cardId !== effect.cardId) return state;
+  return { ...state, stack: state.stack.map((entry, at) => (at === effectFrameIndex - 1 && entry.data.kind === "reveal" ? { ...entry, data: { ...entry.data, effectCanceled: true as const } } : entry)) };
 }

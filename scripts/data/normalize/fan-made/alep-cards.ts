@@ -29,6 +29,10 @@ const HOB_TYPE: Readonly<Record<string, string>> = {
   "Side Quest": "Encounter_Side_Quest",
 };
 
+// The twelve cards of The Glittering Caves' encounter set Exploring the Caves are caves, a card type of their own (docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary): the rules sheet's "The Cave Card Type". DragnCards has no such
+// type and files them as encounter side quests, so the set names the type.
+const CAVE_SET = "Exploring the Caves";
+
 // The numeric cell of a row ("" and "-" are no value).
 const cell = (row: DragnRow, key: string): string | null => (/^\d+$/.test(row[key] ?? "") ? (row[key] as string) : null);
 
@@ -75,7 +79,7 @@ export function alepCards(raw: Raw): HobCard[] {
     for (const [id, sides] of raw.dragnSides) {
       const front = sides.a;
       if (!front || front.packName !== `ALeP - ${product.name}` || front.type === "Rules") continue;
-      const type = HOB_TYPE[front.type ?? ""];
+      const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : HOB_TYPE[front.type ?? ""];
       if (!type) throw new Error(`${product.name} ${front.name}: the DragnCards type ${front.type} has no Hall of Beorn type (scripts/data/normalize/fan-made/alep-cards.ts)`);
       const number = Number(front.numberInPack);
       if (!Number.isInteger(number) || number < 1) throw new Error(`${product.name} ${front.name}: no collector number (${front.numberInPack})`);

@@ -9,6 +9,7 @@ import { isLocationCard, printedOf, type PrintedCard } from "../../core/printed.
 import type { ScenarioState } from "../../core/state.ts";
 import { inPlay, modifierActive, updateCard } from "../../core/state.ts";
 import { orcsStagingRaise } from "../haradrim/orcs-values.ts";
+import { announceGuardLeaving } from "../eorl/clue-flip.ts";
 
 // The cards attached to a host that an enemy's destruction or a quest card's defeat is announced to: the player cards in play
 // (a Guarded attachment it guarded hears `unguarded` instead; an encounter card attached to it has no such ability).
@@ -132,7 +133,8 @@ export function announceHostLeaving(state: ScenarioState, hostId: string, cards:
   const isLocation = isLocationCard(printed);
   if (!isLocation && printed.type !== "enemy") return state;
   const trigger = isLocation ? "hostLeftPlay" : "hostDestroyed";
-  let next = state;
+  // The objective this card guards hears that its guard leaves play (families/eorl/clue-flip.ts).
+  let next = announceGuardLeaving(state, hostId, explored);
   for (const attachmentId of host.attachments) {
     const attached = state.cards[attachmentId];
     if (!isLocation && printedOf(cards, attached?.code ?? "").type !== "objective") continue;

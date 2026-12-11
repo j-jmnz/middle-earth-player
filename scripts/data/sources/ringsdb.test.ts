@@ -5,13 +5,14 @@ import { ALEP_PACKS, syncedPacks } from "./ringsdb.ts";
 const packs = [
   { code: "Core", name: "Core Set" },
   { code: "CoE", name: "ALeP - Children of Eorl" },
+  ...["TAP", "FotE", "TGoR", "TGC", "MotR", "BitI"].map((code) => ({ code, name: `ALeP - ${code}` })),
   { code: "ALePMotKA", name: "ALeP - Messenger of the King Stand-ins" },
 ];
 
 describe("the RingsDB packs a sync keeps", () => {
   it("keeps the ALeP packs ALEP_PACKS names and the official packs, and skips the others", () => {
-    expect(ALEP_PACKS).toEqual(["CoE"]);
-    expect(syncedPacks(packs).map((pack) => pack.code)).toEqual(["Core", "CoE"]);
+    expect(ALEP_PACKS).toEqual(["CoE", "TAP", "FotE", "TGoR", "TGC", "MotR", "BitI"]);
+    expect(syncedPacks(packs).map((pack) => pack.code)).toEqual(["Core", ...ALEP_PACKS]);
     expect(syncedPacks(packs, []).map((pack) => pack.code)).toEqual(["Core"]);
   });
 

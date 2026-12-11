@@ -19,6 +19,7 @@ import { topFrame } from "../../rules/windows/windows.ts";
 
 import { amonDinWin } from "./against-the-shadow/amon-din.ts";
 import { valeWin } from "./against-the-shadow/vale.ts";
+import { cavesGrid } from "./eorl/caves.ts";
 import { stageDetail } from "./fortress.ts";
 import { advanceHold, questObjective, stagePoints } from "./objective.ts";
 import { isTrapStage, trapAdvance } from "./standalone-scenarios/barrow-downs.ts";
@@ -165,6 +166,9 @@ export function advanceWords(
   const told = back ? [backDetail(game, ctx, back.from, line), detail].filter((text) => text != null).join(". ") : detail;
   return { eyebrow, title: name, detail: trap ? [trap.detail, told].filter((text) => text != null).join(" ") : told, also: others };
 }
+
+/** The Caves Map, which the quest advance screen draws in the stage card's place while the stage's question offers caves (The Glittering Caves' Setup swap); null in any other game. */
+export const advanceGrid = (game: ScenarioState, ctx: ReduceContext, nameOf: (code: string) => string) => cavesGrid(game, ctx, nameOf);
 
 /**
  * The button that goes back to the table, by what the screen shows (user request, 2026-10-29: not Progress where nothing can

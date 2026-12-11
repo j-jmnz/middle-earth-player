@@ -123,6 +123,12 @@ import * as sorrow from "../scenarios/the-land-of-sorrow/game.ts";
 import * as erelas from "../scenarios/ambush-at-erelas/game.ts";
 import * as beacon from "../scenarios/the-battle-for-the-beacon/game.ts";
 import * as ire from "../scenarios/the-horse-lords-ire/game.ts";
+import * as plot from "../scenarios/the-aldburg-plot/game.ts";
+import * as eastemnet from "../scenarios/fire-on-the-eastemnet/game.ts";
+import * as rohan from "../scenarios/the-gap-of-rohan/game.ts";
+import * as glittering from "../scenarios/the-glittering-caves/game.ts";
+import * as rohirrim from "../scenarios/mustering-of-the-rohirrim/game.ts";
+import * as bloodisen from "../scenarios/blood-in-the-isen/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
 
@@ -258,6 +264,12 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("ambush-at-erelas", "Ambush at Erelas", erelas.ERELAS_GOLDENS, erelas.erelasWorld, erelas.playGolden),
   entry("the-battle-for-the-beacon", "The Battle for the Beacon", beacon.BEACON_GOLDENS, beacon.beaconWorld, beacon.playGolden),
   entry("the-horse-lords-ire", "The Horse Lord's Ire", ire.IRE_GOLDENS, ire.ireWorld, ire.playGolden),
+  entry("the-aldburg-plot", "The Aldburg Plot", plot.PLOT_GOLDENS, plot.plotWorld, plot.playGolden),
+  entry("fire-on-the-eastemnet", "Fire on the Eastemnet", eastemnet.EASTEMNET_GOLDENS, eastemnet.eastemnetWorld, eastemnet.playGolden),
+  entry("the-gap-of-rohan", "The Gap of Rohan", rohan.ROHAN_GOLDENS, rohan.rohanWorld, rohan.playGolden),
+  entry("the-glittering-caves", "The Glittering Caves", glittering.GLITTERING_GOLDENS, glittering.glitteringWorld, glittering.playGolden),
+  entry("mustering-of-the-rohirrim", "Mustering of the Rohirrim", rohirrim.ROHIRRIM_GOLDENS, rohirrim.rohirrimWorld, rohirrim.playGolden),
+  entry("blood-in-the-isen", "Blood in the Isen", bloodisen.BLOODISEN_GOLDENS, bloodisen.bloodisenWorld, bloodisen.playGolden),
   entry("the-massing-at-osgiliath", "The Massing at Osgiliath", osgiliath.OSGILIATH_GOLDENS, osgiliath.osgiliathWorld, osgiliath.playGolden),
   entry("the-battle-of-lake-town", "The Battle of Lake-town", town.TOWN_GOLDENS, town.townWorld, town.playGolden),
   entry("the-stone-of-erech", "The Stone of Erech", erech.ERECH_GOLDENS, erech.erechWorld, erech.playGolden),

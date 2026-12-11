@@ -142,7 +142,7 @@ export function runExtraVerb(
       // An active location immune to the effect ignores it, and the quest takes none (faq.legolas-immune-location).
       if (immuneBuffer(state, focus.sourceId, ctx)) return state;
       const before = steps.length;
-      const placed = placeEffectProgress(state, questProgressMoved(state, instruction), ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length);
+      const placed = placeEffectProgress(state, questProgressMoved(state, instruction), ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length, focus.sourceId);
       return afterProgress(placed, before, ctx, steps);
     }
     case "DiscardUntilEnemies":
@@ -256,7 +256,7 @@ export function runExtraVerb(
         steps.push({ kind: "gainResource", seat: hero.controller, heroId: hero.id, cause: currentCause(steps, UNATTRIBUTED) });
       }
       // "After a card effect adds resources to a hero's pool" (rr.resources).
-      return queueEvent(updateCard(state, hero.id, { resources: hero.resources + amount }), { trigger: "resourcesAdded", seat: hero.controller, cardId: hero.id });
+      return queueEvent(updateCard(state, hero.id, { resources: hero.resources + amount }), { trigger: "resourcesAdded", seat: hero.controller, cardId: hero.id, ...(focus.sourceId ? { other: focus.sourceId } : {}) });
     }
     case "Delay":
       return scheduleDelayed(state, instruction, focus, ctx, currentCause(steps, UNATTRIBUTED));
@@ -486,5 +486,5 @@ export function holdsNow(
   // A stat condition is not a gate: the modifier carries it and it is read with the stat (attack-verbs.ts).
   if (instruction.verb === "ModifyStat" && isStatCondition(instruction.when)) return true;
   const frame = frameScope(state, scope.actor, scope.sourceId);
-  return holds(state, instruction.when, { ...scope, ...(frame.picked ? { picked: frame.picked } : {}), ...(frame.subject ? { subject: frame.subject } : {}), ...(frame.other ? { other: frame.other } : {}), ...(frame.x != null ? { x: frame.x } : {}), ...(frame.dealt != null ? { dealt: frame.dealt } : {}), ...(frame.excess != null ? { excess: frame.excess } : {}) }, ctx);
+  return holds(state, instruction.when, { ...scope, ...(frame.picked ? { picked: frame.picked } : {}), ...(frame.subject ? { subject: frame.subject } : {}), ...(frame.subjectLeftPlay ? { subjectLeftPlay: true as const } : {}), ...(frame.other ? { other: frame.other } : {}), ...(frame.x != null ? { x: frame.x } : {}), ...(frame.dealt != null ? { dealt: frame.dealt } : {}), ...(frame.excess != null ? { excess: frame.excess } : {}) }, ctx);
 }

@@ -107,7 +107,7 @@ Scenario piles that place cards with no record (quest: 50301 The Disappearance; 
 50305:A:2 (front): While you are engaged with The Lord of the Dead, treat all printed text boxes on characters you control as if they were blank (except for Traits.)
   50305:constant:2: Constant
     only if this card is engaged with a player (that player is who "you" means in this record)
-    - engagedSeatCharacters: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - engagedSeatCharacters: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 ## 50306 The Stone of Erech
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -413,7 +413,7 @@ Scenario piles that place cards with no record (quest: 50301 The Disappearance; 
     only if its host is a hero (any player controls)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the card this one is attached to: stat willpower is set to 0, overriding every other modifier of it
-    - its host: stat blankText (its text box is blank: its own effects do not apply, and its keywords do not unless keepsKeywords is also held; its Traits stay) 1, while this card is in play
+    - its host: stat blankText (its text box is blank: its own effects do not apply, and its printed keywords do not unless keepsKeywords is also held, keywords it gains from another source, an attachment included, stay; its Traits stay) 1, while this card is in play
 
 ## 50326 The Dead Ride Behind
 (the scenario deals it into the encounter pile; the piles place it, no record does)

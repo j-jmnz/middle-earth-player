@@ -177,6 +177,11 @@ export type SetupStep =
   | "shuffleRavenDeck" // The Antlered Crown, "Shuffle the encounter deck and Raven deck"
   // Oaths of the Rohirrim (scripts/data/normalize/setup-oaths-of-the-rohirrim.ts).
   | "eachPlayerAddsEnemy" // Ambush at Erelas, "Each player searches the encounter deck for a different enemy and adds it to the staging area"
+  | "searchEnemyToStaging" // The Aldburg Plot, "Search the encounter deck for an enemy and add it to the staging area (2 different enemies instead if there are 3 or more players)": `many` the enemies from that many players
+  | "placeSteeds" // Fire on the Eastemnet, "Place 1 plus 3 Per Player steeds on Wild Steeds": `count` the steeds, `copies` the steeds for each player, `codes` the objective
+  | "setUpCavesMap" // The Glittering Caves, "Set up the Caves Map and Clues (see insert)": `codes` the cave cards (the Caves Map), `asideSets` the set that forms the Clue deck
+  | "buildMassingDeck" // Mustering of the Rohirrim, "Shuffle the 5 cards with the Massing trait together into a Massing deck": `codes` the five cards, `trait` Massing
+  | "eachOtherPlayerAddsEnemy" // Blood in the Isen, "Each other player searches the encounter deck for a different enemy and adds it to the staging area"
   // The Haradrim cycle (scripts/data/normalize/setup-haradrim.ts).
   | "putCopyEngagedEachPlayer" // Escape from Umbar, "Each player adds 1 different location ... and puts 1 copy of Umbar Sentry into play engaged with him": `codes` the enemy, `count` the copies
   | "setTemperature" // Desert Crossing, "Place the heat tracker next to the quest deck and set the temperature to 10": `count` the temperature (hrd.heat-tracker)
