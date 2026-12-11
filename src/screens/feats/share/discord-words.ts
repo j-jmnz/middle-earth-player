@@ -16,6 +16,9 @@ export const LINK_LABEL = "Link Discord to post";
 export const REMOVE_LABEL = "Remove post";
 export const REMOVING_LABEL = "Removing";
 export const INVITE_LABEL = "Get the invite";
+/** The link under a post that went: it opens the post in the feats channel, in Discord or the browser. */
+export const OPEN_POST_LABEL = "See the post";
+export const OPEN_POST_SPOKEN = `See the post in ${CHANNEL} on Discord`;
 
 /** What a screen reader hears when it lands on a control that sends the player to Settings. */
 export const SETTINGS_HINT = "Opens Settings, Saves";

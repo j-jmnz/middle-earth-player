@@ -1,6 +1,6 @@
 // The account server's answers read into types (accounts/routes-session.ts, routes-account.ts). Every answer is checked here and nowhere else: one that is not what the server
 // documents is `null`, and the caller turns it into a refusal.
-import type { PostOutcome, PostWhy } from "../../campaign/feats/share/post.ts";
+import { postLink, type PostOutcome, type PostWhy } from "../../campaign/feats/share/post.ts";
 import { asRecord, isProvider, parseProviders, parseSaveField, type Provider, type SaveFacts } from "./facts";
 
 export type Grant =
@@ -81,7 +81,8 @@ const POST_WHY: Readonly<Record<string, PostWhy>> = {
 export function parsePostAnswer(body: unknown, retryAfter: number | null): PostOutcome | null {
   const row = asRecord(body);
   const result = row?.["result"];
-  if (result === "posted" || result === "replaced") return asRecord(row?.["post"]) ? { kind: "posted", replaced: result === "replaced" } : null;
+  const post = asRecord(row?.["post"]);
+  if (result === "posted" || result === "replaced") return post ? { kind: "posted", replaced: result === "replaced", url: postLink(post["url"]) } : null;
   if (result === "removed") return { kind: "removed" };
   if (result !== "refused") return null;
   const reason = row?.["reason"];

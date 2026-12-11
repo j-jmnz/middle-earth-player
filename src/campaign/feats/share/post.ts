@@ -31,5 +31,11 @@ export function postRequest(post: SharePost, withGame: boolean, look: Look): Pos
 /** Why a post or a remove did not go, as the share sheet words it (src/screens/feats/share/discord-words.ts). The server's reasons are accounts/routes-post.ts, `Reason`; `offline` and `outdated` are the app's own. */
 export type PostWhy = "not-signed-in" | "no-discord" | "not-member" | "rate-limited" | "unavailable" | "offline" | "channel-unset" | "outdated";
 
-/** What a post or a remove did: it went (`replaced` when it took the place of an earlier post), or why not (`retryAfter` is the seconds a rate limit asks the player to wait). */
-export type PostOutcome = { kind: "posted"; replaced: boolean } | { kind: "removed" } | { kind: "refused"; why: PostWhy; retryAfter?: number };
+// The one shape of address the app opens for a post: a message of a channel of a server on discord.com, by ids (desktop/policy.ts, `isDiscordPost`, allows the same shape).
+const POST_URL = /^https:\/\/discord\.com\/channels\/\d{5,25}\/\d{5,25}\/\d{5,25}$/;
+
+/** The address of a post as the server gave it, or null when it gave none or one that is not a post on Discord. */
+export const postLink = (value: unknown): string | null => (typeof value === "string" && POST_URL.test(value) ? value : null);
+
+/** What a post or a remove did: it went (`replaced` when it took the place of an earlier post; `url` is the post's address on Discord, null from a server that gives none), or why not (`retryAfter` is the seconds a rate limit asks the player to wait). */
+export type PostOutcome = { kind: "posted"; replaced: boolean; url: string | null } | { kind: "removed" } | { kind: "refused"; why: PostWhy; retryAfter?: number };

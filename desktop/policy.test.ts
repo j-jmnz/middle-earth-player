@@ -9,6 +9,7 @@ import { FAN_MADE_PUBLISHERS } from "../src/catalog/publishers.ts";
 import { FAN_MADE_PATH as APP_FAN_MADE_PATH, FAN_MADE_SITE as APP_FAN_MADE_SITE } from "../src/screens/images/fan-made/files.ts";
 import { PICTURES_PATH as APP_PICTURES_PATH } from "../src/screens/images/official/backend.canvaskit.ts";
 import { isPictureName as appIsPictureName, OFFICIAL_PATH as APP_OFFICIAL_PATH, OFFICIAL_SITE as APP_OFFICIAL_SITE, officialUrl as appOfficialUrl } from "../src/screens/images/official/files.ts";
+import { postLink } from "../src/campaign/feats/share/post.ts";
 import { INVITE_URL } from "../src/screens/feats/share/discord-words.ts";
 import { ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, DISCORD_INVITE, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isPictureName, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
 
@@ -161,6 +162,14 @@ describe("allowExternal", () => {
   it("opens the project's Discord invite in the browser, and no other invite", () => {
     expect(DISCORD_INVITE).toBe(INVITE_URL);
     expect(allowExternal(DISCORD_INVITE)).toBe(true);
+    // A post in the server, as the app's own check takes it (postLink), and nothing else on discord.com.
+    const posted = "https://discord.com/channels/1234567890123/2234567890123/3234567890123";
+    expect(postLink(posted)).toBe(posted);
+    expect(allowExternal(posted)).toBe(true);
+    for (const url of ["https://discord.com/", "https://discord.com/channels/@me", `${posted}/x`, `${posted}?a=1`, "https://discord.com/api/v10/channels/1234567890123/2234567890123/3234567890123", "https://discord.com.evil.test/channels/1234567890123/2234567890123/3234567890123"]) {
+      expect(allowExternal(url), url).toBe(false);
+      expect(postLink(url), url).toBeNull();
+    }
     for (const url of ["https://discord.gg/other", "http://discord.gg/9tY2jVy32", "https://discord.gg/9tY2jVy32/x", "https://discord.com/invite/9tY2jVy32", "https://discord.gg.evil.test/9tY2jVy32"]) expect(allowExternal(url), url).toBe(false);
   });
 

@@ -9,7 +9,8 @@ export type Existing = { channelId: string; messageId: string };
 export type PostInput = { discordId: string; request: PostRequest; existing: Existing | null };
 
 export type Refusal = "not-member" | "channel-unset" | "unknown-id" | "unavailable";
-export type PostOutcome = { ok: true; replaced: boolean; channelId: string; messageId: string } | { ok: false; reason: Refusal; message: string };
+/** `guildId` is the server of the post, so the account server can hand the app the post's address (accounts/routes-post.ts, `postUrl`). */
+export type PostOutcome = { ok: true; replaced: boolean; guildId: string; channelId: string; messageId: string } | { ok: false; reason: Refusal; message: string };
 export type RemoveOutcome = { ok: true } | { ok: false; message: string };
 
 type Member = Parameters<typeof memberName>[0];
@@ -49,13 +50,13 @@ export async function postFeat(env: Env, input: PostInput, assets: () => Promise
     const old = input.existing;
     if (old && old.channelId === channel) {
       const edited = await send(env, "PATCH", `/channels/${old.channelId}/messages/${old.messageId}`, body());
-      if (edited.ok) return { ok: true, replaced: true, channelId: old.channelId, messageId: old.messageId };
+      if (edited.ok) return { ok: true, replaced: true, guildId: env.GUILD_ID, channelId: old.channelId, messageId: old.messageId };
       if (edited.status !== 404) await check(edited, "the edit of the post");
     } else if (old) {
       await deleteMessage(env, old).catch(() => undefined);
     }
     const created = (await (await check(await send(env, "POST", `/channels/${channel}/messages`, body()), "the post")).json()) as { id: string };
-    return { ok: true, replaced: false, channelId: channel, messageId: created.id };
+    return { ok: true, replaced: false, guildId: env.GUILD_ID, channelId: channel, messageId: created.id };
   } catch (error) {
     console.error("Posting the feat failed", error);
     return { ok: false, reason: "unavailable", message: error instanceof Error ? error.message : "The post failed" };

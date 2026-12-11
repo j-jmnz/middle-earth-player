@@ -20,6 +20,14 @@ export const COPY_TEXT = "Copy text";
 export const DONE = "Done";
 export const DRAWING = "Drawing the card";
 export const DRAW_FAILED = "The card could not be drawn. Copy text still works. Close this and try again.";
+// The longest reason the preview's box shows.
+const REASON_MAX = 160;
+/** A failed draw's own message, cut to a line or two, for the small line under DRAW_FAILED. */
+export function failureWords(error: unknown): string {
+  const words = error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  const line = words.replace(/\s+/g, " ").trim();
+  return line.length > REASON_MAX ? `${line.slice(0, REASON_MAX - 1)}…` : line;
+}
 
 /** What one tap of a hand-off did: the system share sheet took the picture, it went to the clipboard, a download started, the text was copied, or nothing worked (for the picture, or for the text). */
 export type Outcome = "shared" | "copied" | "saved" | "text" | "failed" | "textFailed";

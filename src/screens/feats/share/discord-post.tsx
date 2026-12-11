@@ -13,7 +13,7 @@ import { Text } from "../../../ui/text";
 import { useTheme } from "../../../ui/theme";
 import { usePosting } from "../../account/feat-post-use";
 import { SecondaryButton, TextButton } from "../../kit/chrome";
-import { INVITE_LABEL, INVITE_URL, LINK_LABEL, POST_LABEL, POSTING_LABEL, REMOVE_LABEL, REMOVING_LABEL, REPLACE_LABEL, SETTINGS_HINT, SIGN_IN_LABEL, nameWords, postedSaid, removeSaid } from "./discord-words";
+import { INVITE_LABEL, INVITE_URL, LINK_LABEL, OPEN_POST_LABEL, OPEN_POST_SPOKEN, POST_LABEL, POSTING_LABEL, REMOVE_LABEL, REMOVING_LABEL, REPLACE_LABEL, SETTINGS_HINT, SIGN_IN_LABEL, nameWords, postedSaid, removeSaid } from "./discord-words";
 import { PostConfirm } from "./post-confirm";
 import { postPreview } from "./post-preview";
 import type { Sharing } from "./share-fields";
@@ -21,16 +21,17 @@ import type { Drawn } from "./use-drawn-card";
 
 type Busy = "posting" | "removing" | null;
 
-const openInvite = (): void => {
-  Linking.openURL(INVITE_URL).catch(() => undefined);
+const openLink = (url: string): void => {
+  Linking.openURL(url).catch(() => undefined);
 };
+const openInvite = (): void => openLink(INVITE_URL);
 
 /** Whether a refusal says the account cannot post at all until the player changes it in Settings. */
 const sendsToSettings = (why: PostWhy): boolean => why === "not-signed-in" || why === "no-discord";
 
 /**
  * The control's pieces for a share panel: the question before the first post (`confirm`, shown in the panel's place while it is not null), the capsule (`button`) and the text buttons beside Copy text (`extras`: Remove post
- * for a live post, the invite for a refused member). `say` writes the panel's status line and announces it; `onLeave` closes the sheet before Settings opens. `size` and `drawn` are the panel's size and
+ * for a live post, See the post for a post this sheet just made, the invite for a refused member). `say` writes the panel's status line and announces it; `onLeave` closes the sheet before Settings opens. `size` and `drawn` are the panel's size and
  * its drawing, which the question's preview reuses when it is the card the post sends (post-preview.ts).
  */
 export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, maxHeight }: { fields: Sharing | null; rows: boolean; look: Look; size: SizeName; drawn: Drawn; say: (words: string) => void; onLeave: () => void; maxHeight: number }): {
@@ -46,11 +47,14 @@ export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, 
   const [asking, setAsking] = useState(false);
   // What the server said last: a refusal that changes the control until the next post.
   const [refused, setRefused] = useState<PostWhy | null>(null);
+  // The address of the post this sheet just made, for See the post; gone with a remove or the next post.
+  const [link, setLink] = useState<string | null>(null);
   const { standing } = posting;
   if (standing === null || fields === null) return { confirm: null, button: null, extras: null };
   const settle = (outcome: PostOutcome) => {
     say(postedSaid(outcome));
     if (outcome.kind === "posted") tickSent();
+    setLink(outcome.kind === "posted" ? outcome.url : null);
     setRefused(outcome.kind === "refused" ? outcome.why : null);
     // A refusal for the session may mean it ended: the record says which.
     if (outcome.kind === "refused") void posting.reread();
@@ -58,6 +62,7 @@ export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, 
   const send = () => {
     setBusy("posting");
     setRefused(null);
+    setLink(null);
     posting.post(postRequest(fields.post, rows, look)).then((outcome) => {
       setBusy(null);
       settle(outcome);
@@ -77,6 +82,7 @@ export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, 
     posting.remove(fields.post.id).then((outcome) => {
       setBusy(null);
       say(removeSaid(outcome));
+      if (outcome.kind === "removed") setLink(null);
       if (outcome.kind === "refused") void posting.reread();
     });
   };
@@ -96,6 +102,7 @@ export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, 
   );
   const extras = (
     <>
+      {link !== null && posting.live ? <TextButton testID="share-discord-open" label={OPEN_POST_LABEL} accessibilityLabel={OPEN_POST_SPOKEN} tone={night ? "accent" : "ink"} onPress={() => openLink(link)} /> : null}
       {posting.live ? <TextButton testID="share-remove-post" label={busy === "removing" ? REMOVING_LABEL : REMOVE_LABEL} tone={night ? "accent" : "ink"} disabled={busy !== null} onPress={remove} /> : null}
       {refused === "not-member" ? <TextButton testID="share-discord-invite" label={INVITE_LABEL} tone={night ? "accent" : "ink"} onPress={openInvite} /> : null}
     </>
