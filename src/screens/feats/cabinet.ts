@@ -87,6 +87,11 @@ export const isTier = (value: string | null): value is Tier => value != null && 
 /** Cells in a line of the grid on a phone, on a family's page and in the search results; a wider column holds more (`gridFit`, grid-fit.ts). */
 export const COLUMNS = 3;
 
+/** What the right pane of an expanded window holds: the printed lists on the Achievements part, the results while a query is in the field, else the selected family. */
+export type RightPane = "lists" | "results" | "family";
+
+export const rightPane = (lists: boolean, searching: boolean): RightPane => (lists ? "lists" : searching ? "results" : "family");
+
 export type RowItem = { type: "row"; id: string; cell: FamilyCell };
 
 export type GridItem =

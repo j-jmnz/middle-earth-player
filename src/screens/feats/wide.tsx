@@ -10,18 +10,18 @@ import { TwoPane } from "../kit/chrome";
 import type { FamilyTile } from "./cabinet";
 import { FamilyRows } from "./family-rows";
 
-/** The left pane's fixed width. */
-const SIDE = 380;
+/** The left pane's fixed width, as a `paneWidths` range. */
+export const PANE_RANGE = { min: 380, max: 380 };
 /** The widest the right pane's grid gets. */
 export const PANE_CAP = 860;
 
-/** `nav` and `controls` over the family rows (none while `rows` is false), beside `right`. */
-export function FeatsPanes({ nav, controls, rows, tiles, selected, onSelect, right }: { nav: ReactNode; controls: ReactNode; rows: boolean; tiles: readonly FamilyTile[]; selected: Tier; onSelect: (tier: Tier) => void; right: ReactNode }) {
+/** `nav` and `controls` over the family rows (none while `rows` is false), beside `right`. `selected` is the family the right pane shows, null while it shows something else. */
+export function FeatsPanes({ nav, controls, rows, tiles, selected, onSelect, right }: { nav: ReactNode; controls: ReactNode; rows: boolean; tiles: readonly FamilyTile[]; selected: Tier | null; onSelect: (tier: Tier) => void; right: ReactNode }) {
   const s = useUiScale();
   return (
     <TwoPane
       kind="list-detail"
-      range={{ min: SIDE, max: SIDE }}
+      range={PANE_RANGE}
       testID="feats-panes"
       start={
         <View className="min-h-0 flex-1">

@@ -5,15 +5,20 @@ import { FlashList } from "@shopify/flash-list";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
-import { READABLE } from "../../ui/size-class";
+import type { ColumnCap } from "../../ui/size-class";
+import { useUiScale } from "../../ui/ui-scale";
 import { resultItems, type ResultGroup, type GridItem } from "./cabinet";
-import { CellLine, FamilyHead } from "./cells";
+import { CellLine, FamilyHead, PaneTitle } from "./cells";
 import type { FeatsRead } from "./use-feats";
 import { useFeatGrid } from "./use-feat-grid";
 
-/** The results of `groups` (none while no query holds the field), under `header`, with `empty` when there are none. `extra` is what else the list's rows or slots read, so they draw again when it changes. */
-export function FeatsList({ groups, feats, header, empty, extra, cap = READABLE }: { groups: readonly ResultGroup[]; feats: FeatsRead; header?: ReactNode; empty: ReactNode; extra: unknown; cap?: number }) {
-  const grid = useFeatGrid(cap);
+/**
+ * The results of `groups` (none while no query holds the field), under `header` or the pane's `heading` ("12 feats found"), with `empty` when there are none. `extra` is what else the list's rows or slots
+ * read, so they draw again when it changes. `cap` and `seed` are as a family's body takes them (family-body.tsx).
+ */
+export function FeatsList({ groups, feats, header, heading, empty, extra, cap, seed }: { groups: readonly ResultGroup[]; feats: FeatsRead; header?: ReactNode; heading?: string; empty: ReactNode; extra: unknown; cap?: ColumnCap; seed?: number }) {
+  const s = useUiScale();
+  const grid = useFeatGrid(cap, seed);
   const items = resultItems(groups, grid.fit.columns);
   const renderItem = ({ item }: { item: GridItem }) =>
     item.type === "head" ? <FamilyHead tier={item.tier} /> : <CellLine cells={item.cells} progress={feats.data.progress} fit={grid.fit} onOpen={(cell) => feats.open(cell.feat)} />;
@@ -28,7 +33,12 @@ export function FeatsList({ groups, feats, header, empty, extra, cap = READABLE 
         style={{ flex: 1 }}
         contentContainerStyle={grid.contentContainerStyle}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={header == null ? undefined : <View>{header}</View>}
+        ListHeaderComponent={
+          <View style={heading != null ? { paddingBottom: 10 * s } : undefined}>
+            {header}
+            {heading != null ? <PaneTitle testID="feats-results-title">{heading}</PaneTitle> : null}
+          </View>
+        }
         ListFooterComponent={<View className="pb-safe" />}
         ListEmptyComponent={items.length === 0 ? <View>{empty}</View> : null}
         renderItem={renderItem}

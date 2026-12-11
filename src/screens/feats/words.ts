@@ -97,6 +97,12 @@ export const cellLabel = (feat: Feat): string => `${feat.name}, ${tierPhrase(fea
 /** A badge cell of a family's page, of Latest or of a search result: "The Three Hunters, silver feat, earned 2 December 2026", or "..., not earned". */
 export const badgeLabel = (feat: Feat, at: number | null): string => `${feat.name}, ${tierPhrase(feat)}, ${at == null ? stateWord(false) : `${stateWord(true)} ${dayWords(at)}`}`;
 
+/** A cell of a family's page or a search result to a screen reader: the badge's sentence and, for a counted feat not earned, its progress, as the cell shows it: "Troll Slayer, slayer feat, not earned. 12 of 25 Troll enemies destroyed". */
+export const cellSpoken = (feat: Feat, at: number | null, progress: Progress | undefined): string => `${badgeLabel(feat, at)}${at == null && isCounted(progress) ? `. ${progressWords(feat, progress)}` : ""}`;
+
+/** The heading of the search results in the right pane of an expanded window: "12 feats found", "1 feat found". */
+export const foundWords = (count: number): string => `${count} feat${count === 1 ? "" : "s"} found`;
+
 /** A row of the list view to a screen reader: the badge's sentence, then the whole condition and, for a counted feat not earned, its progress: "A Hundred Victories, gold feat, not earned. Win ... . 14 of 100 wins". */
 export const rowLabel = (feat: Feat, at: number | null, progress: Progress | undefined): string =>
   `${badgeLabel(feat, at)}. ${feat.description}${at == null && isCounted(progress) ? `. ${progressWords(feat, progress)}` : ""}`;

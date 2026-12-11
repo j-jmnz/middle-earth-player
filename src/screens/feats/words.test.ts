@@ -8,6 +8,8 @@ import {
   badgeLabel,
   badgeLine,
   cellLine,
+  cellSpoken,
+  foundWords,
   countWords,
   emptyPageLine,
   meterText,
@@ -170,5 +172,17 @@ describe("the list view", () => {
     expect(cellLine(null, { have: 0, need: 100 })).toEqual({ text: "0 / 100", tone: "text-muted" });
     expect(cellLine(null, { have: 0, need: 1 })).toEqual({ text: NOT_EARNED, tone: "text-muted" });
     expect(cellLine(null, undefined)).toEqual({ text: NOT_EARNED, tone: "text-muted" });
+  });
+
+  it("says a cell's progress to a screen reader as the cell shows it, and only for a counted feat not earned", () => {
+    const counted = feat("a-hundred-victories");
+    expect(cellSpoken(counted, null, { have: 14, need: 100 })).toBe(`${badgeLabel(counted, null)}. 14 of 100 wins`);
+    expect(cellSpoken(counted, 1_000, { have: 100, need: 100 })).toBe(badgeLabel(counted, 1_000));
+    expect(cellSpoken(counted, null, { have: 0, need: 1 })).toBe(badgeLabel(counted, null));
+    expect(cellSpoken(counted, null, undefined)).toBe(badgeLabel(counted, null));
+  });
+
+  it("heads the search results with the number found", () => {
+    expect([foundWords(12), foundWords(1)]).toEqual(["12 feats found", "1 feat found"]);
   });
 });

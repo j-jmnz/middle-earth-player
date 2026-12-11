@@ -7,12 +7,12 @@ import { View } from "react-native";
 import { FEATS, type Tier } from "../../campaign/feats/catalogue";
 import type { FamilyFields } from "../../campaign/feats/share/card-fields";
 import { Segmented } from "../../ui/segmented";
-import { READABLE } from "../../ui/size-class";
+import type { ColumnCap } from "../../ui/size-class";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
 import { BodyText } from "../kit/chrome";
 import { familyPage, pageItems, pageRows, type GridItem, type RowItem } from "./cabinet";
-import { CellLine } from "./cells";
+import { CellLine, PaneTitle } from "./cells";
 import { setShow, setView, useShow, useView } from "./filters";
 import { FeatRow } from "./list-rows";
 import { familyFields } from "./share/share-cards";
@@ -27,14 +27,14 @@ import { emptyPageLine, meterText, SHOW_OPTIONS, SHOW_WORDS, TIER_SECTIONS, TIER
 const VIEW_GLYPHS = { grid: (color: string) => <GridGlyph color={color} />, list: (color: string) => <ListGlyph color={color} /> };
 
 /**
- * The family `tier` of what `feats` read. `heading` puts the family's name over it (the right pane, which has no NavBar); `cap` is the widest its column gets outside compact; `pageInset` is the inset of the
- * room it is drawn in, for the first frame's guess at its width.
+ * The family `tier` of what `feats` read. `heading` puts the family's name over it (the right pane, which has no NavBar); `cap` is the widest its column gets outside compact (a reading column when not
+ * given); `seed` is the width of the room it is drawn in, when that is not the screen's (a pane), for the first frame.
  */
-export function FamilyBody({ tier, feats, onShare, heading = false, cap = READABLE, pageInset = 24 }: { tier: Tier; feats: FeatsRead; onShare: (fields: FamilyFields) => void; heading?: boolean; cap?: number; pageInset?: number }) {
+export function FamilyBody({ tier, feats, onShare, heading = false, cap, seed }: { tier: Tier; feats: FeatsRead; onShare: (fields: FamilyFields) => void; heading?: boolean; cap?: ColumnCap; seed?: number }) {
   const s = useUiScale();
   const show = useShow();
   const view = useView();
-  const grid = useFeatGrid(cap, pageInset);
+  const grid = useFeatGrid(cap, seed);
   const page = familyPage(FEATS, tier, show, feats.earnedAt);
   const items: (GridItem | RowItem)[] = view === "list" ? pageRows(page.cells) : pageItems(page.cells, grid.fit.columns);
   return (
@@ -50,9 +50,7 @@ export function FamilyBody({ tier, feats, onShare, heading = false, cap = READAB
         ListHeaderComponent={
           <View style={{ gap: 10 * s, paddingBottom: 14 * s }}>
             {heading ? (
-              <Text testID="feats-family-title" accessibilityRole="header" className="font-display text-bone" style={{ fontSize: 28 * s, lineHeight: 34 * s, paddingTop: 8 * s }}>
-                {TIER_WORDS[tier]}
-              </Text>
+              <PaneTitle testID="feats-family-title">{TIER_WORDS[tier]}</PaneTitle>
             ) : null}
             {/* The meter under it says the count to a reader, so the line's spoken text is the subtitle alone. */}
             <Text testID="feats-family-line" accessible accessibilityLabel={TIER_SECTIONS[tier]} className="text-body text-muted">

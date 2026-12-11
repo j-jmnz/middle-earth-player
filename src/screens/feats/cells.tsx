@@ -11,7 +11,10 @@ import type { Progress } from "../../campaign/feats/judge";
 import { fillersOf, type FamilyCell } from "./cabinet";
 import { CELL_GAP, type GridFit } from "./grid-fit";
 import { FeatSeat } from "./seat";
-import { badgeLabel, cellLine, nameTone, TIER_SECTIONS, TIER_WORDS } from "./words";
+import { cellLine, cellSpoken, nameTone, TIER_SECTIONS, TIER_WORDS } from "./words";
+
+/** The gap between the name box and the line under it. */
+const LINE_GAP = 6;
 
 /**
  * One feat: its seat (`fit.seat`, lit when earned, empty when not), its name in Marcellus SC (12 / 16 on a phone, larger in a wider grid) centred, up to two lines at the phone's default text size and the whole
@@ -25,12 +28,13 @@ function BadgeCell({ cell, progress, fit, onPress }: { cell: FamilyCell; progres
   const line = cellLine(earnedAt, progress);
   const lineHeight = fit.name + 4;
   return (
-    <Pressable testID={`feat-cell-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={badgeLabel(feat, earnedAt)} accessibilityHint="Opens the feat" onPress={onPress} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 4 * s }}>
+    <Pressable testID={`feat-cell-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={cellSpoken(feat, earnedAt, progress)} accessibilityHint="Opens the feat" onPress={onPress} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 4 * s }}>
       <FeatSeat id={feat.id} tier={feat.tier} seat={fit.seat} earned={earned} />
       <Text numberOfLines={capLines(2, fontScale)} className={`text-center font-display ${nameTone(earned)}`} style={{ marginTop: 8 * s, fontSize: fit.name * s, lineHeight: lineHeight * s, minHeight: 2 * lineHeight * s }}>
         {feat.name}
       </Text>
-      <Text testID={`feat-cell-line-${feat.id}`} className={`text-center text-label ${line.tone}`}>
+      {/* The name box holds two lines in every cell, so the lines under the names of a row align, and a gap under it keeps a two-line name off its line. */}
+      <Text testID={`feat-cell-line-${feat.id}`} className={`text-center text-label ${line.tone}`} style={{ marginTop: LINE_GAP * s }}>
         {line.text}
       </Text>
     </Pressable>
@@ -52,6 +56,16 @@ export function CellLine({ cells, progress, fit, onOpen }: { cells: readonly Fam
       ))}
       <Fillers line={cells} size={fit.columns} />
     </View>
+  );
+}
+
+/** The heading of the right pane of an expanded window: the family's name, or the number of feats a search found. Marcellus SC 28 in bone, a header to a screen reader. */
+export function PaneTitle({ testID, children }: { testID: string; children: ReactNode }) {
+  const s = useUiScale();
+  return (
+    <Text testID={testID} accessibilityRole="header" className="font-display text-bone" style={{ fontSize: 28 * s, lineHeight: 34 * s, paddingTop: 8 * s }}>
+      {children}
+    </Text>
   );
 }
 

@@ -12,13 +12,15 @@ import type { ShareInput } from "./share/share-fields";
 import { announce } from "../../ui/announce";
 import { Segmented } from "../../ui/segmented";
 import { useUiScale } from "../../ui/ui-scale";
+import { paneWidths } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 import { campaignOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { heroOfCatalog, setPrintedTick } from "../data/feat-store";
 import { BodyText, NavBar, Screen, SearchField } from "../kit/chrome";
 import { goBack } from "../nav/go-back";
-import { familyTiles, latestIds, resultCount, resultGroups } from "./cabinet";
+import { seedWidth } from "../nav/split-columns";
+import { familyTiles, latestIds, resultCount, resultGroups, rightPane } from "./cabinet";
 import { FamilyBody } from "./family-body";
 import { FeatsList } from "./feats-list";
 import { PrintedLists } from "./printed-lists";
@@ -29,18 +31,22 @@ import { ShareSheet } from "./share/share-sheet";
 import { FeatSheetHost } from "./sheet-host";
 import { LatestStrip, TileGrid } from "./tiles";
 import { useFeats } from "./use-feats";
-import { FeatsPanes, PANE_CAP } from "./wide";
+import { FeatsPanes, PANE_CAP, PANE_RANGE } from "./wide";
+import { foundWords } from "./words";
 
 const PARTS = ["Feats", "Achievements"] as const;
 // How long the field rests before the number of matches is announced.
 const ANNOUNCE_AFTER_MS = 700;
+// Room over the achievements in the right pane, so the first sheet's shadow fades out before the list's top edge cuts it.
+const LISTS_TOP = 16;
 type PartWord = (typeof PARTS)[number];
 
 /** The Feats route, first level. */
 export function FeatsView() {
   const router = useRouter();
   const s = useUiScale();
-  const wide = useSizeClass().size === "expanded";
+  const { size, width: windowWidth } = useSizeClass();
+  const wide = size === "expanded";
   const { catalog, user } = useDatabases();
   const feats = useFeats();
   const { data, earnedAt } = feats;
@@ -126,13 +132,18 @@ export function FeatsView() {
     </View>
   );
   const extra = { query, part };
-  const right = lists ? (
-    <FeatsList groups={[]} feats={feats} empty={printed} extra={extra} cap={PANE_CAP} />
-  ) : searching ? (
-    <FeatsList groups={shown} feats={feats} empty={noMatch} extra={extra} cap={PANE_CAP} />
-  ) : (
-    <FamilyBody tier={family} feats={feats} onShare={setShared} heading cap={PANE_CAP} />
-  );
+  // The right pane's width before it is measured: the screen less its inset, less the left pane and the gap.
+  const seed = paneWidths("list-detail", seedWidth(size, windowWidth, s, 24), s, PANE_RANGE).main;
+  const pane = rightPane(lists, searching);
+  // The achievements are reading text, so their column is a reading one; the grids take the pane's wider cap.
+  const right =
+    pane === "lists" ? (
+      <FeatsList groups={[]} feats={feats} header={<View style={{ height: LISTS_TOP * s }} />} empty={printed} extra={extra} cap="readable" seed={seed} />
+    ) : pane === "results" ? (
+      <FeatsList groups={shown} feats={feats} heading={found > 0 ? foundWords(found) : undefined} empty={noMatch} extra={extra} cap={PANE_CAP} seed={seed} />
+    ) : (
+      <FamilyBody key={family} tier={family} feats={feats} onShare={setShared} heading cap={PANE_CAP} seed={seed} />
+    );
   const cabinet = (
     <View testID="feats-cabinet" style={{ gap: 4 * s }}>
       <LatestStrip feats={latest} onOpen={feats.open} />
@@ -142,7 +153,7 @@ export function FeatsView() {
   return (
     <Screen testID="feats" scene="calm" scrim>
       {wide ? (
-        <FeatsPanes nav={nav} controls={controls} rows={!lists} tiles={tiles} selected={family} onSelect={pickFamily} right={right} />
+        <FeatsPanes nav={nav} controls={controls} rows={!lists} tiles={tiles} selected={pane === "family" ? family : null} onSelect={pickFamily} right={right} />
       ) : (
         <>
           {nav}
