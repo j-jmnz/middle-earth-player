@@ -2,8 +2,7 @@
 // the player goes back to is not drawn twice (draw-cache.ts), and released when the sheet is hidden or closed. The sheet stays usable while a draw runs.
 import { useEffect, useEffectEvent, useState } from "react";
 
-import type { ShareFields } from "../../../campaign/feats/share/fields.ts";
-import type { Look, SizeName } from "../../../campaign/feats/share/layout.ts";
+import type { Look, ShareCard, SizeName } from "../../../campaign/feats/share/layout.ts";
 import { drawToFile } from "./card-file";
 import { createDrawCache } from "./draw-cache";
 import type { PictureFile } from "./picture-file";
@@ -14,7 +13,7 @@ export type Drawn = { status: "drawing" } | { status: "ready"; file: PictureFile
 const DRAWING: Drawn = { status: "drawing" };
 const NOTHING = { key: "", drawn: DRAWING };
 
-export function useDrawnCard(fields: ShareFields, look: Look, size: SizeName): Drawn {
+export function useDrawnCard(fields: ShareCard, look: Look, size: SizeName): Drawn {
   const key = drawKey(fields, look, size);
   const [result, setResult] = useState<{ key: string; drawn: Drawn }>(NOTHING);
   // At most four sizes and looks, each with or without the game's rows.

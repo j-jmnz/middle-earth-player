@@ -2,13 +2,13 @@
 // (sheet.tsx), since two modals never stand one over the other on the phone.
 import { useWindowDimensions } from "react-native";
 
-import type { Sharing } from "./share-fields";
+import type { ShareInput } from "./share-fields";
 import { SheetModal } from "../../kit/sheet-modal";
 import { SharePanel } from "./share-panel";
 
 const SHEET_SHARE = 0.9;
 
-export function ShareSheet({ fields, onClose }: { fields: Sharing; onClose: () => void }) {
+export function ShareSheet({ fields, onClose }: { fields: ShareInput; onClose: () => void }) {
   const { height } = useWindowDimensions();
   return (
     <SheetModal visible onRequestClose={onClose} scrimLabel="Close the share sheet">

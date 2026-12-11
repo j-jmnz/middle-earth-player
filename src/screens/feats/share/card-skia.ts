@@ -3,8 +3,7 @@
 // draw-share-card.canvaskit.ts waits for CanvasKit on the web before it imports this file.
 import { ImageFormat, loadData, Skia, type SkFont, type SkImage, type SkSurface, type SkTypeface } from "@shopify/react-native-skia";
 
-import type { ShareFields } from "../../../campaign/feats/share/fields.ts";
-import { CARD_SIZES, layoutCard, type FontRole, type Look, type Measure, type SizeName } from "../../../campaign/feats/share/layout.ts";
+import { CARD_SIZES, layoutCard, type FontRole, type Look, type Measure, type Op, type ShareCard, type SizeName } from "../../../campaign/feats/share/layout.ts";
 import { FEAT_FILES } from "../files.generated.ts";
 import { badgeFileKey, groundKey } from "./badge-key.ts";
 import { FONT_FILES, GROUND_FILES } from "./card-assets.ts";
@@ -64,25 +63,25 @@ export function fontsOf(faces: Record<FontRole, SkTypeface>): { font: PaintKit["
   return { font, measure: (text, role, size, spacing) => glyphRun(font(role, size), text, spacing).width, dispose };
 }
 
-/** Draws `fields` as the card of a look and size. Rejects when a font or the surface cannot be made. */
-export async function drawCard(fields: ShareFields, look: Look, size: SizeName): Promise<SharePicture> {
+/** Draws `card` as the card of a look and size. Rejects when a font or the surface cannot be made. */
+export async function drawCard(card: ShareCard, look: Look, size: SizeName): Promise<SharePicture> {
   const faces = await typefacesOnce();
   const { font, measure, dispose: disposeFonts } = fontsOf(faces);
   let surface: SkSurface | null = null;
   let ground: SkImage | null = null;
-  let badge: SkImage | null = null;
+  let badges = new Map<string, SkImage>();
   try {
-    const ops = layoutCard(fields, look, size, measure);
+    const ops = layoutCard(card, look, size, measure);
     const { width, height } = CARD_SIZES[size];
-    // A picture that loaded is released even when the other one did not.
-    const loaded = await Promise.allSettled([loadImage(GROUND_FILES[groundKey(look, size)]), loadBadge(fields)]);
-    ground = loaded[0].status === "fulfilled" ? loaded[0].value : null;
-    badge = loaded[1].status === "fulfilled" ? loaded[1].value : null;
-    const failed = loaded.find((one) => one.status === "rejected");
+    // A picture that loaded is released even when another one did not.
+    const [groundLoad, badgeLoad] = await Promise.allSettled([loadImage(GROUND_FILES[groundKey(look, size)]), loadBadges(ops)]);
+    ground = groundLoad.status === "fulfilled" ? groundLoad.value : null;
+    badges = badgeLoad.status === "fulfilled" ? badgeLoad.value : badges;
+    const failed = [groundLoad, badgeLoad].find((one) => one.status === "rejected");
     if (failed) throw failed.reason;
     surface = Skia.Surface.Make(width, height);
     if (!surface) throw new Error("The share card's surface could not be made.");
-    paintOps(surface.getCanvas(), ops, { font, ground: () => ground, badge: () => badge });
+    paintOps(surface.getCanvas(), ops, { font, ground: () => ground, badge: (source, key) => badges.get(badgeId(source, key)) ?? null });
     const image = surface.makeImageSnapshot();
     try {
       return { bytes: image.encodeToBytes(ImageFormat.PNG), width, height, look, size };
@@ -92,13 +91,29 @@ export async function drawCard(fields: ShareFields, look: Look, size: SizeName):
   } finally {
     surface?.dispose();
     ground?.dispose();
-    badge?.dispose();
+    for (const picture of badges.values()) picture.dispose();
     disposeFonts();
   }
 }
 
-async function loadBadge(fields: ShareFields): Promise<SkImage | null> {
-  const key = badgeFileKey(fields.kind, fields.badge, FEAT_FILES);
-  const file = key === null ? undefined : FEAT_FILES[key];
-  return file === undefined ? null : loadImage(file);
+const badgeId = (source: string, key: string): string => `${source}|${key}`;
+
+/** The pictures of the badges a draw list names, each loaded once; a badge with no file is left out, and the card leaves its place empty. A picture that loaded is released when another fails. */
+async function loadBadges(ops: readonly Op[]): Promise<Map<string, SkImage>> {
+  const wanted = new Map<string, number>();
+  for (const op of ops) {
+    if (op.op !== "badge") continue;
+    const key = badgeFileKey(op.source, op.badge, FEAT_FILES);
+    const file = key === null ? undefined : FEAT_FILES[key];
+    if (file !== undefined) wanted.set(badgeId(op.source, op.badge), file);
+  }
+  const loaded = await Promise.allSettled([...wanted].map(async ([id, file]) => [id, await loadImage(file)] as const));
+  const held = new Map<string, SkImage>();
+  for (const one of loaded) if (one.status === "fulfilled" && one.value[1]) held.set(one.value[0], one.value[1]);
+  const failed = loaded.find((one) => one.status === "rejected");
+  if (failed) {
+    for (const picture of held.values()) picture.dispose();
+    throw failed.reason;
+  }
+  return held;
 }

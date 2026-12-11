@@ -31,9 +31,9 @@ async function readRecord(): Promise<Read> {
   return { ...standingOf(stored, io.now()), confirmed: stored.postsConfirmed };
 }
 
-/** The posting state of the item `id`. `refresh` asks the server for the live posts when the sheet opens (a feat's sheet); a share sheet that follows it reads what the feat's sheet held. */
-export function usePosting(id: string, refresh: boolean): Posting {
-  const live = accountLive();
+/** The posting state of the item `id`. `refresh` asks the server for the live posts when the sheet opens (a feat's sheet); a share sheet that follows it reads what the feat's sheet held. `enabled` false reads nothing and sends nothing (a card the server does not take). */
+export function usePosting(id: string, refresh: boolean, enabled: boolean = true): Posting {
+  const live = accountLive() && enabled;
   const [read, setRead] = useState<Read | null>(null);
   const ids = useStore(livePosts, (state) => state.ids);
   useEffect(() => {

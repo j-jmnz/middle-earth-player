@@ -29,16 +29,17 @@ const sendsToSettings = (why: PostWhy): boolean => why === "not-signed-in" || wh
  * The control's pieces for a share panel: the question before the first post (`confirm`, shown in the panel's place while it is not null), the capsule (`button`) and the text buttons beside Copy text (`extras`: Remove post
  * for a live post, the invite for a refused member). `say` writes the panel's status line and announces it; `onLeave` closes the sheet before Settings opens.
  */
-export function useDiscordPost({ fields, rows, say, onLeave, maxHeight }: { fields: Sharing; rows: boolean; say: (words: string) => void; onLeave: () => void; maxHeight: number }): { confirm: ReactNode; button: ReactNode; extras: ReactNode } {
+export function useDiscordPost({ fields, rows, say, onLeave, maxHeight }: { fields: Sharing | null; rows: boolean; say: (words: string) => void; onLeave: () => void; maxHeight: number }): { confirm: ReactNode; button: ReactNode; extras: ReactNode } {
   const night = useTheme() === "dark";
   const router = useRouter();
-  const posting = usePosting(fields.post.id, fields.kind === "printed");
+  // A game card and a family card have no post: the server takes a feat or an achievement only, so nothing is read for them.
+  const posting = usePosting(fields?.post.id ?? "", fields?.kind === "printed", fields !== null);
   const [busy, setBusy] = useState<Busy>(null);
   const [asking, setAsking] = useState(false);
   // What the server said last: a refusal that changes the control until the next post.
   const [refused, setRefused] = useState<PostWhy | null>(null);
   const { standing } = posting;
-  if (standing === null) return { confirm: null, button: null, extras: null };
+  if (standing === null || fields === null) return { confirm: null, button: null, extras: null };
   const settle = (outcome: PostOutcome) => {
     say(postedSaid(outcome));
     if (outcome.kind === "posted") tickSent();

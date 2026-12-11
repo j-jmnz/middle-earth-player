@@ -3,6 +3,7 @@
 // shows that game (docs/brief.md, Feats). A printed achievement is never called a feat.
 import type { PrintedList } from "../../../campaign/achievements/catalogue.ts";
 import type { Feat } from "../../../campaign/feats/catalogue.ts";
+import type { FamilyFields, GameFields } from "../../../campaign/feats/share/card-fields.ts";
 import type { ShareDay, ShareFields, ShareGame, ShareName } from "../../../campaign/feats/share/fields.ts";
 import type { PostGame, SharePost } from "../../../campaign/feats/share/post.ts";
 import type { RunRecord } from "../../../campaign/runs.ts";
@@ -58,6 +59,12 @@ export function printedFields(row: PrintedRow, list: PrintedList, campaign: stri
   const earnedOn = dayOf(earnedAt);
   return { kind: "printed", label: list.name, campaign: same ? null : campaign, badge: list.seal, name: row.name, condition: spokenText(row.text), earnedOn, game: null, post: { kind: "printed", id: row.id, earnedOn, game: null } };
 }
+
+/** What the share panel takes: a feat's or an achievement's fields (with the post's ids), a game card's or a family card's. */
+export type ShareInput = Sharing | GameFields | FamilyFields;
+
+/** Whether the input is a feat's or an achievement's card: the one kind with a game's rows to leave out and a post to the Discord server. */
+export const isFeatCard = (input: ShareInput): input is Sharing => input.kind === "feat" || input.kind === "printed";
 
 /** The same fields with the game's rows left out. */
 export const withoutGame = <T extends ShareFields>(fields: T): T => (fields.game ? { ...fields, game: null } : fields);

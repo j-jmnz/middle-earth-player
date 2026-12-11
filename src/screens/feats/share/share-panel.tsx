@@ -6,9 +6,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
 
 import { CARD_SIZES } from "../../../campaign/feats/share/layout.ts";
-import type { Look, SizeName } from "../../../campaign/feats/share/layout.ts";
-import { shareText } from "../../../campaign/feats/share/text.ts";
-import type { ShareFields } from "../../../campaign/feats/share/fields.ts";
+import type { Look, ShareCard, SizeName } from "../../../campaign/feats/share/layout.ts";
+import { cardText } from "../../../campaign/feats/share/text.ts";
 import { announce } from "../../../ui/announce";
 import { DECORATIVE_ALT } from "../../../ui/decorative";
 import { tickSent } from "../../../ui/haptics";
@@ -22,7 +21,7 @@ import { usePalette } from "../../kit/palette-hook";
 import { copyText } from "../../table/clipboard";
 import { sendPicture } from "./send-picture";
 import { useDiscordPost } from "./discord-post";
-import { withoutGame, type Sharing } from "./share-fields";
+import { isFeatCard, withoutGame, type ShareInput } from "./share-fields";
 import {
   COPY_TEXT,
   DONE,
@@ -39,6 +38,7 @@ import {
   SIZE_HEAD,
   SIZE_OPTIONS,
   SIZE_WORDS,
+  cardSubject,
   lookOf,
   shareTitle,
   sizeOf,
@@ -54,14 +54,14 @@ async function copyShareText(text: string): Promise<Outcome> {
 }
 
 /** What a screen reader hears for the card: that it is drawing, that it failed, or what the finished card is. */
-function previewLabel(fields: ShareFields, look: Look, size: SizeName, drawn: Drawn): string {
+function previewLabel(fields: ShareCard, look: Look, size: SizeName, drawn: Drawn): string {
   if (drawn.status === "drawing") return DRAWING;
   if (drawn.status === "error") return DRAW_FAILED;
-  return `The ${LOOK_WORDS[look].toLowerCase()} ${SIZE_WORDS[size].toLowerCase()} card of ${fields.name}`;
+  return `The ${LOOK_WORDS[look].toLowerCase()} ${SIZE_WORDS[size].toLowerCase()} card of ${cardSubject(fields)}`;
 }
 
 /** The card drawn small, in its own proportions; a quiet box of the same shape stands in while it draws, and says so when it could not. */
-function Preview({ fields, look, size, drawn, share }: { fields: ShareFields; look: Look; size: SizeName; drawn: Drawn; share: number }) {
+function Preview({ fields, look, size, drawn, share }: { fields: ShareCard; look: Look; size: SizeName; drawn: Drawn; share: number }) {
   const { height } = useWindowDimensions();
   const s = useUiScale();
   const night = useTheme() === "dark";
@@ -100,15 +100,16 @@ function Choice({ head, children }: { head: string; children: ReactNode }) {
 }
 
 /** `onLeave` closes the whole sheet before Settings opens (a feat's sheet closes with it); it is `onDone` when the panel stands alone. */
-export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sharing; onDone: () => void; onLeave?: () => void; maxHeight: number }) {
+export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: ShareInput; onDone: () => void; onLeave?: () => void; maxHeight: number }) {
   const night = useTheme() === "dark";
   const { short, s } = useSizeClass();
   const [size, setSize] = useState<SizeName>("post");
   const [look, setLook] = useState<Look>("light");
   const [rows, setRows] = useState(true);
   const [said, setSaid] = useState("");
-  // The switch is for a card that has game rows; the card without them is the same card.
-  const shown = rows ? fields : withoutGame(fields);
+  // The switch is for a feat's card that has game rows; the card without them is the same card. A game card and a family card are one card each, and the Discord server takes neither.
+  const feat = isFeatCard(fields) ? fields : null;
+  const shown = rows || feat === null ? fields : withoutGame(feat);
   const drawn = useDrawnCard(shown, look, size);
   const failed = drawn.status === "error";
   // The failure is spoken once, when it happens; the preview's label keeps it for a reader who comes to the card later.
@@ -120,7 +121,7 @@ export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sha
     if (words) announce(words);
   };
   const say = (outcome: Outcome) => sayWords(OUTCOME_WORDS[outcome]);
-  const discord = useDiscordPost({ fields, rows, say: sayWords, onLeave: onLeave ?? onDone, maxHeight });
+  const discord = useDiscordPost({ fields: feat, rows, say: sayWords, onLeave: onLeave ?? onDone, maxHeight });
   // A new choice is a new card: what the last tap said is about the one before.
   const choose = (change: () => void) => {
     change();
@@ -131,7 +132,7 @@ export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sha
     sendPicture(drawn.file, tickSent).then(say);
   };
   const copy = () => {
-    copyShareText(shareText(shown)).then((outcome) => {
+    copyShareText(cardText(shown)).then((outcome) => {
       if (outcome === "text") tickSent();
       say(outcome);
     });
@@ -171,7 +172,7 @@ export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sha
           {lookChoice}
         </>
       )}
-      {fields.game ? (
+      {feat?.game ? (
         <View className="mt-2">
           <SettingSwitch testID="share-rows" surface={surface} label={ROWS_LABEL} detail={ROWS_DETAIL} value={rows} onChange={(on) => choose(() => setRows(on))} />
         </View>

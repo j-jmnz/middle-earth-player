@@ -23,6 +23,7 @@ import { heroOfWorld } from "../../data/feat-store";
 import { goBack } from "../../nav/go-back";
 import { GameReportView } from "../../campaign/game-report";
 import { FeatsEarned } from "../../feats/earned-group";
+import { GameShare } from "../../feats/share/game-share";
 import { CardLines } from "../../campaign/card-lines";
 import { linkedSentence, tileSides } from "../../campaign/resolution-cards";
 import { ResolutionChoiceTile } from "../../campaign/resolution-tile";
@@ -69,7 +70,12 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
     // A win is written when the player confirms: the feats it earns are told from the run this screen will write (feat-store.ts, previewFeats).
     return id != null && active ? { runId: id, job: () => factsJobOf(active, startOfSave(save, session.world), contextOf(session.world)), hero: heroOfWorld(session.world), preview: () => pendingRun() } : null;
   });
-  const feats = <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />;
+  const feats = (
+    <>
+      <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />
+      <GameShare runId={runId} pending={pendingRun} />
+    </>
+  );
   // The path the game was opened from is usually below the outcome: pop back to it. A replace would stack a second path on it, and
   // Back from there would open the same path again. With no path below (a cold start, Continue from the campaign list), it replaces.
   const toPath = () => router.dismissTo({ pathname: "/path/[saveId]", params: { saveId } });
