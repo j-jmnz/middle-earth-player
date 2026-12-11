@@ -10,8 +10,8 @@ import { hasTrait } from "../../rules/interpret/conditions.ts";
 import { destroyCard } from "../../rules/core/destroy.ts";
 import { settle } from "../../rules/engine/machine.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { atDefense, canPlay, choices, combat, destroyed, discarded as discardedTo, enter, fillers, hosts, passAll, play, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
-import { BELL, BILBO, CARD, DAUGHTER, ELENA, ENT, FATTY, FOE1, FRODO, GEAR, GOLDBERRY, HEY_DOL, HOBBIT, HORN, ITEM, LAMENTER, LOBELIA, LYRE, MOUNT, PARTY, PLACE, SING, SLAYING, SLUMBER, SPIRIT, SPOONS, TOM, WALKING_SONG, WARRIOR, WEAK, started, table, trigger } from "../../../test/player-cards/tsr-kit.ts";
+import { atDefense, canPlay, choices, chooseIfAsked, attach, combat, destroyed, discarded as discardedTo, enter, fillers, hosts, passAll, play, stat, threatened, triggers } from "../../../test/harness/player-table.ts";
+import { BELL, BILBO, BILBO_HERO, BURGLAR, CARD, DAUGHTER, ELENA, ENT, FATTY, FOE1, FRODO, GEAR, GOLDBERRY, HEY_DOL, HOBBIT, HORN, ITEM, LAMENTER, LOBELIA, LYRE, MOUNT, PARTY, PLACE, SING, SLAYING, SLUMBER, SPIRIT, SPOONS, TOM, WALKING_SONG, WARRIOR, WEAK, started, table, trigger } from "../../../test/player-cards/tsr-kit.ts";
 
 const hand = (state: { seats: readonly { hand: readonly string[] }[]; cards: Record<string, { code: string }> }, seat = 0): string[] => (state.seats[seat]?.hand ?? []).map((id) => state.cards[id]?.code ?? "");
 
@@ -393,6 +393,39 @@ describe("Frodo Baggins (307014:A:1, A:2)", () => {
     const discard = settle(destroyCard(tab.state, frodo, tab.ctx.cards, []), tab.ctx, []);
     expect(discard.lost).toBe(true);
     expect(tab.state.lost).not.toBe(true);
+  });
+});
+
+describe("A Burglar Indeed! (307019:A:2)", () => {
+  // "Action: Exhaust A Burglar Indeed! to choose a card with a guarded attachment. Deal 1 damage to that card if it is an enemy, or place 1 progress on that card if it is a location
+  // (deal 2 damage or place 2 progress instead if attached hero is Bilbo Baggins).": the Gear (set aside, guarding) makes the foe and the place pickable; an enemy with no guarded attachment is not.
+  lineSpec("307019:A:2", "A Burglar Indeed!: 1 damage or 1 progress on a card with a guarded attachment, 2 for Bilbo Baggins", (effects) => {
+    const guarded = (hero: string) => {
+      const base = table(effects, { heroes: [{ code: hero, seat: 0 }], staging: [PLACE], engaged: [{ code: WEAK, seat: 0 }, { code: FOE1, seat: 0 }], attached: [{ code: BURGLAR, host: hero }] });
+      const spare = discardedTo(base, [[GEAR, 0], [GEAR, 0]]);
+      const [onFoe, onPlace] = spare.ids;
+      const tab = attach(spare.tab, [[onFoe ?? "", idsOf(base, WEAK)], [onPlace ?? "", idsOf(base, PLACE)]]);
+      // A Guarded attachment waits set aside on the card that guards it.
+      const state = [onFoe ?? "", onPlace ?? ""].reduce((acc, id) => updateCard(acc, id, { zone: "setAside" }), tab.state);
+      return { tab: { ...tab, state }, place: idsOf(tab, PLACE), weak: idsOf(tab, WEAK), foe: idsOf(tab, FOE1), burglar: idsOf(tab, BURGLAR) };
+    };
+    const plain = guarded(HOBBIT);
+    let run = trigger(begin(plain.tab.state), plain.tab, plain.burglar, "307019:action:1");
+    expect(choices(run.state, plain.tab)).toEqual(["enemy", "location"]);
+    run = send(run, { type: "Choose", optionId: "enemy" }, plain.tab.ctx);
+    expect(run.state.cards[plain.burglar]?.exhausted).toBe(true);
+    // Only the enemy that has a guarded attachment is offered; the other foe takes nothing.
+    run = chooseIfAsked(run, plain.tab, plain.weak);
+    expect(run.state.cards[plain.weak]?.damage).toBe(1);
+    expect(run.state.cards[plain.foe]?.damage ?? 0).toBe(0);
+    let place = trigger(begin(plain.tab.state), plain.tab, plain.burglar, "307019:action:1");
+    place = send(place, { type: "Choose", optionId: "location" }, plain.tab.ctx);
+    expect(place.state.cards[plain.place]?.progress).toBe(1);
+    const bilbo = guarded(BILBO_HERO);
+    let strong = trigger(begin(bilbo.tab.state), bilbo.tab, bilbo.burglar, "307019:action:1");
+    strong = send(strong, { type: "Choose", optionId: "enemy" }, bilbo.tab.ctx);
+    strong = chooseIfAsked(strong, bilbo.tab, bilbo.weak);
+    expect(strong.state.cards[bilbo.weak]?.damage).toBe(2);
   });
 });
 

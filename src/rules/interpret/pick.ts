@@ -12,6 +12,7 @@ import { hostOf } from "./amounts.ts";
 import { countsAsAttachment, hasTrait } from "./conditions.ts";
 import { hungOnEncounter } from "../families/objectives/pick.ts";
 import { attachmentsPickMatches } from "../families/attachments/pick.ts";
+import { isGuarded } from "../families/attachments/hold.ts";
 import { costsPickMatches, highestCost, higherThreatCostThanHost } from "../families/costs/pick.ts";
 import { shownSphere, spheresOf } from "../families/costs/pay.ts";
 import { attackPickMatches } from "../families/attack/pick.ts";
@@ -318,6 +319,8 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
     const found = attachmentsOn(state, id).some((attachmentId) => {
       const attachment = state.cards[attachmentId];
       if (!attachment) return false;
+      // A Guarded attachment waits set aside on the card that guards it (families/attachments/hold.ts): "a card with a guarded attachment" (307019:A:2).
+      if (want.guarded && !isGuarded(state, attachmentId)) return false;
       if (want.trait && !hasTrait(state, attachmentId, want.trait, ctx)) return false;
       if (want.names && !want.names.includes(printedOf(ctx.cards, attachment.code).name)) return false;
       if (want.playerCard && !isPlayerType(printedOf(ctx.cards, attachment.code))) return false;

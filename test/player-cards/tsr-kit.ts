@@ -49,6 +49,7 @@ export const WARRIOR = "warrior";
 export const SPIRIT = "spirit";
 export const GEAR = "gear";
 export const FOE1 = "foe1";
+export const BILBO_HERO = "02001";
 
 export let base: Awaited<ReturnType<typeof starterBase>>;
 
@@ -56,7 +57,7 @@ export const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([ELENA, TOM, GOLDBERRY, LOBELIA, PARTY, SLUMBER, SLAYING, LYRE, BILBO, HEY_DOL, FATTY, BELL, DAUGHTER, FRODO, WALKING_SONG, SING, LAMENTER, SPOONS, BURGLAR, HORN, SECRET, RIDDLE, CREATURE]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([BILBO_HERO, ELENA, TOM, GOLDBERRY, LOBELIA, PARTY, SLUMBER, SLAYING, LYRE, BILBO, HEY_DOL, FATTY, BELL, DAUGHTER, FRODO, WALKING_SONG, SING, LAMENTER, SPOONS, BURGLAR, HORN, SECRET, RIDDLE, CREATURE]))]);
   cards.set("stage", definePrinted({ code: "stage", name: "Stage", type: "quest", questPoints: 5 }));
   cards.set(WEAK, definePrinted({ code: WEAK, name: "Weak", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 2, health: 9 }));
   cards.set(ENT, definePrinted({ code: ENT, name: "Ent", type: "ally", sphere: "spirit", cost: 1, willpower: 1, attack: 1, defense: 1, health: 3, traits: ["Ent"] }));
