@@ -7,6 +7,7 @@ import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { ruleCause } from "../../rules/core/cause.ts";
 import { placeDamage } from "../../rules/core/keywords.ts";
+import { settle } from "../../rules/engine/machine.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
 import { attach, enter, hosts, play, sendUnledgered, stat, triggers } from "../../../test/harness/player-table.ts";
@@ -126,14 +127,25 @@ describe("Poisoned Darts (310081:A:1 to A:3)", () => {
     expect(run.state.cards[idsOf(tab, FOE)]?.attachments ?? []).toEqual([]);
   });
 
-  // "Response: When the attached enemy would take any amount of damage, increase that amount by 1.": 2 damage on the Tough enemy (Toughness 1) with the Darts is 2 (2 + 1 - 1), and 1 without them; 0 damage stays 0.
-  lineSpec("310081:A:3", "Poisoned Darts: damage the attached enemy would take is increased by 1 (before Toughness)", (effects) => {
+  // "Response: When the attached enemy would take any amount of damage, increase that amount by 1.": an optional Response, offered once the damage is placed. 2 damage on the Tough enemy (Toughness 1) is 1; the player who uses the Response makes it 2
+  // (2 + 1 - 1), the player who passes leaves it at 1. The enemy with no Darts is never offered it.
+  lineSpec("310081:A:3", "Poisoned Darts: an optional Response that increases the damage the attached enemy would take by 1 (before Toughness)", (effects) => {
     const tab0 = table(effects, { heroes: [{ code: WOSE, seat: 0 }], staging: [TOUGH, TOUGH], allies: [{ code: DARTS, seat: 0 }] });
     const [spiked, plain] = tab0.ids[TOUGH] ?? [];
     const tab = attach(tab0, [[idsOf(tab0, DARTS), spiked ?? ""]]);
-    const hit = (id: string, amount: number) => placeDamage(tab.state, id, amount, tab.ctx.cards, [], "player", ruleCause("rr.damage")).cards[id]?.damage ?? 0;
-    expect(hit(spiked ?? "", 2)).toBe(2);
-    expect(hit(plain ?? "", 2)).toBe(1);
-    expect(hit(spiked ?? "", 0)).toBe(0);
+    const darts = idsOf(tab, DARTS);
+    const hit = (id: string, amount: number) => begin(settle(placeDamage(tab.state, id, amount, tab.ctx.cards, [], "player", ruleCause("rr.damage")), tab.ctx, []));
+    const offered = hit(spiked ?? "", 2);
+    expect(offered.state.cards[spiked ?? ""]?.damage).toBe(1);
+    expect(triggers(offered.state, tab)).toContain("310081:response:1");
+    expect(send(offered, { type: "Trigger", cardId: darts, effectId: "310081:response:1" }, tab.ctx).state.cards[spiked ?? ""]?.damage).toBe(2);
+    expect(sendUnledgered(offered, { type: "Pass" }, tab.ctx).state.cards[spiked ?? ""]?.damage).toBe(1);
+    // Toughness takes the whole damage (1 against Toughness 1): the increase is still offered, and makes it 1.
+    const none = hit(spiked ?? "", 1);
+    expect(none.state.cards[spiked ?? ""]?.damage).toBe(0);
+    expect(send(none, { type: "Trigger", cardId: darts, effectId: "310081:response:1" }, tab.ctx).state.cards[spiked ?? ""]?.damage).toBe(1);
+    // No Darts, no offer; no damage, no offer.
+    expect(triggers(hit(plain ?? "", 2).state, tab)).not.toContain("310081:response:1");
+    expect(triggers(hit(spiked ?? "", 0).state, tab)).not.toContain("310081:response:1");
   });
 });

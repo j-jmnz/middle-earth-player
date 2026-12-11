@@ -7,6 +7,7 @@ import type { Focus, RulesFamily } from "../../interpret/family-manifest.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { clearWallRow, enterReason } from "./bars.ts";
 import { attachPickedToSource, returnFearAttachment } from "./fear.ts";
+import { increaseDamageDealt } from "./damage.ts";
 import { fellSummerHolds } from "./conditions.ts";
 import { fellSummerPickMatches } from "./pick.ts";
 import { reduceQuestThreat } from "./quest-threat.ts";
@@ -28,6 +29,8 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return attachPickedToSource(state, focus);
     case "ReturnFearAttachment":
       return returnFearAttachment(state, instruction, focus, ctx, steps);
+    case "IncreaseDamageDealt":
+      return increaseDamageDealt(state, instruction, focus, ctx, steps);
     case "ClearWallRow":
       return clearWallRow(state, focus);
     case "PlaceAttributeToken":
@@ -45,7 +48,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "fellsummer",
-  verbs: ["GrantTurncoat", "LimitPerTrait", "PlaceAttributeToken", "AttributeTokenCap", "ReduceQuestThreat", "ResolveStaffOptions", "HostOfPicked", "CannotEnterUnless", "ControlLimit", "ClearWallRow", "ReturnFearAttachment", "AttachPickedToSource", "DiscardPlayGrant", "AttachBeyondTraits"],
+  verbs: ["GrantTurncoat", "LimitPerTrait", "PlaceAttributeToken", "AttributeTokenCap", "ReduceQuestThreat", "ResolveStaffOptions", "HostOfPicked", "CannotEnterUnless", "ControlLimit", "ClearWallRow", "ReturnFearAttachment", "IncreaseDamageDealt", "AttachPickedToSource", "DiscardPlayGrant", "AttachBeyondTraits"],
   run,
   settle: { sweep: turncoatSweep },
   condition: (state, condition, scope, ctx) => fellSummerHolds(state, condition, scope, ctx),

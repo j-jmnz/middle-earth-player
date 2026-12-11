@@ -1,5 +1,5 @@
 // The family files this renderer reads, gathered: one table of verb templates and their samples, and one of condition templates and theirs.
-import { ALEP_CONDITIONS, ALEP_CONDITION_SAMPLES, ALEP_SAMPLES, ALEP_TEMPLATES } from "./families/alep.ts";
+import { ALEP_CONDITIONS, ALEP_CONDITION_SAMPLES, ALEP_SAMPLES, ALEP_TEMPLATES } from "./alep.ts";
 import { ARMIES_CONDITIONS, ARMIES_CONDITION_SAMPLES, ARMIES_SAMPLES, ARMIES_TEMPLATES } from "./families/armies.ts";
 import { POISON_CONDITIONS, POISON_CONDITION_SAMPLES } from "./families/poison.ts";
 import { HARADRIM_CONDITIONS, HARADRIM_CONDITION_SAMPLES, HARADRIM_SAMPLES, HARADRIM_TEMPLATES } from "./families/haradrim.ts";

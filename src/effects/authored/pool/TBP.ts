@@ -40,7 +40,9 @@ export const RECORDS: readonly Effect[] = [
   ...twoBonuses("310080", "attack", "ranged"),
   // 310081 Poisoned Darts: a staging Trap, as Ranger Spikes (05017); the damage the host would take is greater by 1.
   ...stagingTrap("310081", "310081:A:1", "310081:A:2"),
-  { id: "310081:constant:2", cardCode: "310081", lines: ["310081:A:3"], timing: "constant", condition: { kind: "matches", card: "host", pick: { type: "enemy", control: "any" } }, instructions: [{ verb: "ModifyStat", stat: "damageIncrease", amount: 1, until: "whileSourceInPlay", target: "host" }] },
+  { id: "310081:constant:2", cardCode: "310081", lines: ["310081:A:3"], timing: "constant", condition: { kind: "matches", card: "host", pick: { type: "enemy", control: "any" } }, instructions: [{ verb: "ModifyStat", stat: "damageIncreaseOffer", amount: 1, until: "whileSourceInPlay", target: "host" }] },
+  // "Response: When the attached enemy would take any amount of damage, increase that amount by 1.": optional, offered once the damage is placed and before the enemy is destroyed by it.
+  { id: "310081:response:1", cardCode: "310081", lines: ["310081:A:3"], timing: "response", trigger: "damageDealt", subject: "host", instructions: [{ verb: "IncreaseDamageDealt", amount: 1 }] },
   // 310082 Púkel-man: the attached location or enemy has +1 Threat, and at the end of the round the location takes 1 progress or the enemy 1 damage.
   { id: "310082:constant:1", cardCode: "310082", lines: ["310082:A:1"], timing: "constant", instructions: [{ verb: "AttachesTo", hosts: [{ type: "location", control: "any" }, { type: "enemy", control: "any", staging: true }] }, { verb: "ModifyStat", stat: "threat", amount: 1, until: "whileSourceInPlay", target: "host" }] },
   { id: "310082:response:1", cardCode: "310082", lines: ["310082:A:2"], timing: "response", trigger: "endOfRound", instructions: [{ verb: "PlaceProgressOn", amount: 1, target: "host", when: { kind: "matches", card: "host", pick: { type: "location", control: "any" } } }, { verb: "DamageCard", amount: 1, target: "host", when: { kind: "matches", card: "host", pick: { type: "enemy", control: "any", staging: true } } }] },

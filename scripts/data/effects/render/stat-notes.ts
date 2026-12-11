@@ -13,6 +13,7 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   excessDiscards: " (each point of its combat damage beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends)",
   // Quest, locations and progress.
   progressRemovalToSelf: " (each instruction that removes progress from a quest stage places 1 progress on this card instead, whatever the amount)",
+  damageIncreaseOffer: " (held by an enemy with a Response that increases its damage: the damage placed on it is offered to that Response, even when Toughness left none)",
   artifactsBound: " (no Artifact attachment can be attached to this card or unattached from it, by moving it, returning it to a hand or discarding it, except by this card's own effect; Restricted does not count or discard it)",
   leadershipIcon: " (the card counts as having the printed Leadership icon)",
   loreIcon: " (the card counts as having the printed Lore icon)",
