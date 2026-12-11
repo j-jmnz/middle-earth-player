@@ -1,4 +1,4 @@
-// Rules: rr.action, rr.limits, rr.exhausted, rr.cost, rr.bypassing, alep.attribute-tokens (data/rules/entries.json).
+// Rules: rr.action, rr.limits, rr.exhausted, rr.cost, rr.active-location, alep.attribute-tokens (data/rules/entries.json).
 // The allies and the event East-helper of Strange News in Bree (308003 to 308006; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card (data/printed/player-cards.json).
 // The table kit is test/player-cards/snib-kit.ts.
 import { describe, expect } from "vitest";

@@ -1,4 +1,4 @@
-// Rules: rr.exhaust, rr.the-word-choose (data/rules/entries.json); ledger lines 308010:A:2, 308011:B:1, 308011:B:2.
+// Rules: rr.exhausted, rr.the-word-choose (data/rules/entries.json); ledger lines 308010:A:2, 308011:B:1, 308011:B:2.
 // The pick filters of the Fell Summer cards: `hostWith`, an attachment whose host has a trait and is ready or exhausted (the Staff on an Istari character, 308011:B:1); `highestPrintedX`, an enemy whose highest printed attribute (Threat, Attack,
 // Defense or hit points) is the X the player chose to pay, once X is known (Word of Persuasion, 308010:A:2).
 import type { PickSpec } from "../../../catalog/boundary.ts";
