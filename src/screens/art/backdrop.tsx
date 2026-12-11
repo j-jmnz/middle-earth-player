@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 
-import { assetUri } from "../../ui/asset-uri";
+import { assetUri } from "../../ui/skia/asset-uri";
 import { useTheme } from "../../ui/theme";
 import { useUiScale } from "../../ui/ui-scale";
 import { useDriftRunning } from "./backdrop-drift";

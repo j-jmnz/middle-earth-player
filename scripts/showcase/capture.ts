@@ -15,7 +15,7 @@
 // list, the simulator, the flow and the showcase subflows, and the fixture file it opens), is kept and not taken again (user request,
 // 2026-11-11); --force takes every capture again.
 //
-// Flags: --build or --app <App.app>, --out <dir>, --only <shot,shot>, --device <iphone|ipad>, --theme <dark|light>, --ios <version>, --force,
+// Flags: --build or --app <App.app>, --out <dir>, --only <shot,shot>, --device <iphone|ipad>, --theme <dark|light|mordor>, --ios <version>, --force,
 // --verbose. After a failed flow, the ids and words on screen are logged (Maestro's hierarchy), and the hierarchy kept with its debug output.
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -34,7 +34,7 @@ const FLOWS = path.join(ROOT, ".maestro", "showcase");
 // The simulator each device is captured on: the newest one of its kind that Xcode offers (the names move with each Xcode).
 const KINDS: Readonly<Record<Device, RegExp>> = { iphone: /^iPhone \d+ Pro$/, ipad: /^iPad Pro 13-inch/ };
 const PREFERRED: Readonly<Partial<Record<Device, RegExp>>> = { ipad: /\(M4\)/ };
-const THEMES: readonly Theme[] = ["dark", "light"];
+const THEMES: readonly Theme[] = ["dark", "light", "mordor"];
 const captures = (count: number) => `${count} capture${count === 1 ? "" : "s"}`;
 // How often a long step says it is still running (s), and how many of its last output lines a failure prints.
 const HEARTBEAT = 30;
@@ -295,7 +295,7 @@ void runScript("showcase-capture", async (log) => {
   const building = process.argv.includes("--build");
   const app = building ? await buildApp(log) : given;
   if (!building && app) checkBuilt(log);
-  if (!app || !existsSync(app)) throw new Error("Usage: pnpm assets capture --build | --app <App.app> [--out <dir>] [--only <shot,shot>] [--device <iphone|ipad>] [--theme <dark|light>] [--ios <version>] [--force] [--verbose]");
+  if (!app || !existsSync(app)) throw new Error("Usage: pnpm assets capture --build | --app <App.app> [--out <dir>] [--only <shot,shot>] [--device <iphone|ipad>] [--theme <dark|light|mordor>] [--ios <version>] [--force] [--verbose]");
   const out = path.resolve(flag("out") ?? path.join(ROOT, ".cache", "showcase", "raw"));
   mkdirSync(out, { recursive: true });
   // The debug output of an earlier run's failures would read as this run's.
