@@ -69,6 +69,7 @@ export function subjectMatches(state: ScenarioState, id: string, spec: PickSpec,
 }
 
 /** Whether the event announces that a character left play (its destruction, or its leaving from a player's control or as a character nobody controls, `asCharacter`): the card is read as it was in play, so an objective ally is still an ally (PickContext.leftPlay; rm.grima-objective-ally). */
+// A player's attachment that leaves play has a seat too: the mark reads only the objective-ally type (pick-type.ts), and no objective ally attaches to a card a player controls.
 export function leftAsCharacter(event: GameEvent): boolean {
   return event.trigger === "characterDestroyed" || (event.trigger === "leftPlay" && (event.seat != null || event.asCharacter === true));
 }
