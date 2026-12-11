@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Linking, View } from "react-native";
 
-import type { Look } from "../../../campaign/feats/share/layout.ts";
+import type { Look, SizeName } from "../../../campaign/feats/share/layout.ts";
 import { postRequest, type PostOutcome, type PostWhy } from "../../../campaign/feats/share/post.ts";
 import { announce } from "../../../ui/announce";
 import { tickSent } from "../../../ui/haptics";
@@ -13,9 +13,11 @@ import { Text } from "../../../ui/text";
 import { useTheme } from "../../../ui/theme";
 import { usePosting } from "../../account/feat-post-use";
 import { SecondaryButton, TextButton } from "../../kit/chrome";
-import { INVITE_LABEL, INVITE_URL, LINK_LABEL, POST_LABEL, POSTING_LABEL, REMOVE_LABEL, REMOVING_LABEL, REPLACE_LABEL, SETTINGS_HINT, SIGN_IN_LABEL, holdsWords, nameWords, postedSaid, removeSaid, whereWords } from "./discord-words";
+import { INVITE_LABEL, INVITE_URL, LINK_LABEL, POST_LABEL, POSTING_LABEL, REMOVE_LABEL, REMOVING_LABEL, REPLACE_LABEL, SETTINGS_HINT, SIGN_IN_LABEL, nameWords, postedSaid, removeSaid } from "./discord-words";
 import { PostConfirm } from "./post-confirm";
+import { postPreview } from "./post-preview";
 import type { Sharing } from "./share-fields";
+import type { Drawn } from "./use-drawn-card";
 
 type Busy = "posting" | "removing" | null;
 
@@ -28,9 +30,14 @@ const sendsToSettings = (why: PostWhy): boolean => why === "not-signed-in" || wh
 
 /**
  * The control's pieces for a share panel: the question before the first post (`confirm`, shown in the panel's place while it is not null), the capsule (`button`) and the text buttons beside Copy text (`extras`: Remove post
- * for a live post, the invite for a refused member). `say` writes the panel's status line and announces it; `onLeave` closes the sheet before Settings opens.
+ * for a live post, the invite for a refused member). `say` writes the panel's status line and announces it; `onLeave` closes the sheet before Settings opens. `size` and `drawn` are the panel's size and
+ * its drawing, which the question's preview reuses when it is the card the post sends (post-preview.ts).
  */
-export function useDiscordPost({ fields, rows, look, say, onLeave, maxHeight }: { fields: Sharing | null; rows: boolean; look: Look; say: (words: string) => void; onLeave: () => void; maxHeight: number }): { confirm: ReactNode; button: ReactNode; extras: ReactNode } {
+export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, maxHeight }: { fields: Sharing | null; rows: boolean; look: Look; size: SizeName; drawn: Drawn; say: (words: string) => void; onLeave: () => void; maxHeight: number }): {
+  confirm: ReactNode;
+  button: ReactNode;
+  extras: ReactNode;
+} {
   const night = useTheme() === "dark";
   const router = useRouter();
   // A game card and a family card have no post: the server takes a feat or an achievement only, so nothing is read for them.
@@ -93,7 +100,8 @@ export function useDiscordPost({ fields, rows, look, say, onLeave, maxHeight }: 
       {refused === "not-member" ? <TextButton testID="share-discord-invite" label={INVITE_LABEL} tone={night ? "accent" : "ink"} onPress={openInvite} /> : null}
     </>
   );
-  const confirm = asking ? <PostConfirm where={whereWords()} name={nameWords(posting.name)} holds={holdsWords(fields, rows)} onPost={confirmed} onCancel={() => setAsking(false)} maxHeight={maxHeight} /> : null;
+  // The preview shows the card the post sends: the Post size, in the look and with the game the post sends.
+  const confirm = asking ? <PostConfirm name={nameWords(posting.name)} preview={postPreview(fields, rows, look, size, drawn)} onPost={confirmed} onCancel={() => setAsking(false)} maxHeight={maxHeight} /> : null;
   return { confirm, button, extras };
 }
 

@@ -16,11 +16,16 @@ export type PostRequest = { kind: "feat" | "printed"; id: string; earnedOn: Shar
 const MAX_SEATS = 2;
 const MAX_HEROES = 4;
 
-/** The request of a share in a `look`. `withGame` is the share sheet's Show the game switch: off sends no game. A game the server would refuse for its shape is left out, so the post still goes, with no game rows. */
+/** Whether a post sends its game. `withGame` is the share sheet's Show the game switch: off sends no game. A game the server would refuse for its shape is left out, so the post still goes, with no game rows. */
+export function sendsGame(post: SharePost, withGame: boolean): boolean {
+  const { game } = post;
+  return withGame && game !== null && game.seats.length >= 1 && game.seats.length <= MAX_SEATS && game.seats.every((seat) => seat.length >= 1 && seat.length <= MAX_HEROES);
+}
+
+/** The request of a share in a `look`, with its game when `sendsGame` says so. */
 export function postRequest(post: SharePost, withGame: boolean, look: Look): PostRequest {
   const { kind, id, earnedOn, game } = post;
-  const fits = game !== null && game.seats.length >= 1 && game.seats.length <= MAX_SEATS && game.seats.every((seat) => seat.length >= 1 && seat.length <= MAX_HEROES);
-  return withGame && game && fits ? { kind, id, earnedOn, look, game } : { kind, id, earnedOn, look };
+  return sendsGame(post, withGame) && game ? { kind, id, earnedOn, look, game } : { kind, id, earnedOn, look };
 }
 
 /** Why a post or a remove did not go, as the share sheet words it (src/screens/feats/share/discord-words.ts). The server's reasons are accounts/routes-post.ts, `Reason`; `offline` and `outdated` are the app's own. */

@@ -47,6 +47,9 @@ export function cardSubject(card: ShareCard): string {
   return card.name;
 }
 
+/** The card in spoken words, after "the": "light post card of The Three Hunters". */
+export const cardWords = (card: ShareCard, look: Look, size: SizeName): string => `${LOOK_WORDS[look].toLowerCase()} ${SIZE_WORDS[size].toLowerCase()} card of ${cardSubject(card)}`;
+
 /** The words a picture's file name is made from: the subject, and for a game its result. */
 const pictureWords = (card: ShareCard): string => (card.kind === "game" ? `${cardSubject(card)} ${card.outcome}` : cardSubject(card));
 

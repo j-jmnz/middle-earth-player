@@ -39,7 +39,7 @@ import {
   SIZE_HEAD,
   SIZE_OPTIONS,
   SIZE_WORDS,
-  cardSubject,
+  cardWords,
   lookOf,
   shareTitle,
   sizeOf,
@@ -58,7 +58,7 @@ async function copyShareText(text: string): Promise<Outcome> {
 function previewLabel(fields: ShareCard, look: Look, size: SizeName, drawn: Drawn): string {
   if (drawn.status === "drawing") return DRAWING;
   if (drawn.status === "error") return DRAW_FAILED;
-  return `The ${LOOK_WORDS[look].toLowerCase()} ${SIZE_WORDS[size].toLowerCase()} card of ${cardSubject(fields)}`;
+  return `The ${cardWords(fields, look, size)}`;
 }
 
 /** The card drawn small, in its own proportions; a quiet box of the same shape stands in while it draws, and says so when it could not. */
@@ -122,7 +122,7 @@ export function SharePanel({ fields, onDone, onLeave, maxHeight }: { fields: Sha
     if (words) announce(words);
   };
   const say = (outcome: Outcome) => sayWords(OUTCOME_WORDS[outcome]);
-  const discord = useDiscordPost({ fields: feat, rows, look, say: sayWords, onLeave: onLeave ?? onDone, maxHeight });
+  const discord = useDiscordPost({ fields: feat, rows, look, size, drawn, say: sayWords, onLeave: onLeave ?? onDone, maxHeight });
   // A new choice is a new card: what the last tap said is about the one before.
   const choose = (change: () => void) => {
     change();
