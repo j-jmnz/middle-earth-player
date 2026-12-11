@@ -2,7 +2,7 @@
 import { block } from "./fit.ts";
 import { CARD_WORDS, moreWords, type CardFeat, type FamilyFeat } from "./card-fields.ts";
 import type { LookSpec } from "./looks.ts";
-import type { Measure, Op } from "./ops.ts";
+import type { Measure, Op, SizeName } from "./ops.ts";
 import { textPiece, widthOf, type Piece } from "./pieces.ts";
 
 type Place = "left" | "centre";
@@ -16,11 +16,12 @@ const NOTHING: Piece = { height: 0, ops: [] };
  * The feats a game earned as small badges with their names under them, in rows of the look's columns. It takes the rows that fit `maxHeight`; what does not fit is told in one line, "and 3 more".
  * Nothing at all when not one row fits or the game earned none.
  */
-export function featStrip(feats: readonly CardFeat[], spec: LookSpec, x: number, width: number, maxHeight: number, place: Place, measure: Measure): Piece {
+export function featStrip(feats: readonly CardFeat[], spec: LookSpec, size: SizeName, x: number, width: number, maxHeight: number, place: Place, measure: Measure): Piece {
   const s = spec.strip;
   if (feats.length === 0) return NOTHING;
   const cell = (width - (s.columns - 1) * s.gap) / s.columns;
-  const rowHeight = s.badge + s.nameGap + s.nameLines * s.name.lineHeight;
+  const badge = s.badge[size];
+  const rowHeight = badge + s.nameGap + s.nameLines * s.name.lineHeight;
   const tall = (rows: number) => rows * rowHeight + (rows - 1) * s.rowGap;
   const rowsFor = (room: number) => Math.floor((room + s.rowGap) / (rowHeight + s.rowGap));
   const need = Math.ceil(feats.length / s.columns);
@@ -36,9 +37,9 @@ export function featStrip(feats: readonly CardFeat[], spec: LookSpec, x: number,
     const left = startOf(x, width, inRow * cell + (inRow - 1) * s.gap, place);
     const cx = left + (i % s.columns) * (cell + s.gap) + cell / 2;
     const top = row * (rowHeight + s.rowGap);
-    ops.push({ op: "badge", source: "feat", badge: feat.badge, x: cx - s.badge / 2, y: top, size: s.badge });
+    ops.push({ op: "badge", source: "feat", badge: feat.badge, x: cx - badge / 2, y: top, size: badge });
     const name = textPiece(block(feat.name, cell, s.nameLines, w), s.name, spec.colors.value, cx, cell, "centre");
-    ops.push(...name.ops.map((o) => (o.op === "text" ? { ...o, y: o.y + top + s.badge + s.nameGap } : o)));
+    ops.push(...name.ops.map((o) => (o.op === "text" ? { ...o, y: o.y + top + badge + s.nameGap } : o)));
   });
   let height = tall(rows);
   if (!all) {

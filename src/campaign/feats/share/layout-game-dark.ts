@@ -8,13 +8,13 @@ import { footerPiece, place, plainBlocks, stack, textHeader, textPiece, type Pie
 import { featStrip } from "./pieces-cards.ts";
 
 /** The numeral and its caption, or nothing when the card has neither a score nor rounds. */
-function numeralPiece(f: GameFields, x: number, width: number): Piece {
+function numeralPiece(f: GameFields, x: number, width: number, compact: boolean): Piece {
   const n = DARK.strip.numeral;
   if (!n) return { height: 0, ops: [] };
   const value = f.score ?? f.game.rounds;
   if (value === null) return { height: 0, ops: [] };
   const label = textPiece([f.score !== null ? CARD_WORDS.scoreLabel : CARD_WORDS.roundsLabel], n.label, DARK.colors.eyebrow, x, width, "left");
-  const number = textPiece([String(value)], n.number, DARK.colors.name, x, width, "left");
+  const number = textPiece([String(value)], compact ? n.compact : n.number, DARK.colors.name, x, width, "left");
   return stack([label, number], n.gap);
 }
 
@@ -30,11 +30,14 @@ export function layoutGameDark(f: GameFields, size: SizeName, measure: Measure):
   const top = spec.inset[size].top;
   const footTop = H - spec.inset[size].bottom - foot.height;
   const textTop = footTop - spec.footer.gap - text.height;
-  const numeral = numeralPiece(f, spec.margin, inner);
   const gap = spec.gaps.badgeToText;
-  const room = textTop - gap - top - numeral.height - (numeral.height > 0 ? gap : 0);
-  const strip = featStrip(f.feats, spec, spec.margin, inner, room, "left", measure);
-  const upper = stack([numeral, strip], gap);
+  // The numeral at its full size; when the feats would then have no room, a smaller one, and when they still have none, no numeral: the feats the game earned are on the card before the number is.
+  const upperOf = (numeralSize: "full" | "compact" | "none") => {
+    const numeral = numeralSize === "none" ? { height: 0, ops: [] } : numeralPiece(f, spec.margin, inner, numeralSize === "compact");
+    const room = textTop - gap - top - numeral.height - (numeral.height > 0 ? gap : 0);
+    return stack([numeral, featStrip(f.feats, spec, size, spec.margin, inner, room, "left", measure)], gap);
+  };
+  const upper = f.feats.length === 0 ? upperOf("full") : (["full", "compact", "none"] as const).map(upperOf).find((piece) => piece.ops.some((o) => o.op === "badge")) ?? upperOf("none");
   const ops: Op[] = [{ op: "ground", look: "dark", size, x: 0, y: 0, width: W, height: H }];
   ops.push(...place(upper, top));
   ops.push(...place(text, textTop));

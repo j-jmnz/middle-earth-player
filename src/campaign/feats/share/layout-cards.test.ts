@@ -85,8 +85,9 @@ describe("the game card and the family card", () => {
     expect(shown).toBeGreaterThan(0);
     expect(shown).toBeLessThan(GAME_MANY.feats.length);
     expect(words(GAME_MANY, "light")).toContain(`and ${GAME_MANY.feats.length - shown} more`);
-    // A story has more room, so it shows more.
-    expect(badges(GAME_MANY, "light", "story").length).toBeGreaterThan(shown);
+    // A story has more room, so it shows more (with one seat of three heroes, as a game with fewer lines of heroes does).
+    const lighter = { ...GAME_MANY, game: GAME_WON.game };
+    expect(badges(lighter, "light", "story").length).toBeGreaterThan(badges(lighter, "light", "post").length);
     expect(words(GAME_WON, "light").some((t) => t.startsWith("and "))).toBe(false);
   });
 

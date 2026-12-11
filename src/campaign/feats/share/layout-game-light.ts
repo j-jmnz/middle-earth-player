@@ -42,7 +42,7 @@ export function layoutGameLight(f: GameFields, size: SizeName, measure: Measure)
   const s = spec.strip;
   const heading = textPiece([CARD_WORDS.featsLabel], s.heading, spec.colors.label, spec.margin, inner, "left");
   const room = regionBottom - top - above.height - gap - rule(spec, W).height - gap - heading.height - s.headingGap;
-  const strip = featStrip(f.feats, spec, spec.margin, inner, room, "centre", measure);
+  const strip = featStrip(f.feats, spec, size, spec.margin, inner, room, "centre", measure);
   const below = strip.height > 0 ? stack([rule(spec, W), stack([heading, strip], s.headingGap)], gap) : { height: 0, ops: [] };
   const text = stack([above, below], gap);
   const free = Math.max(0, regionBottom - top - text.height);

@@ -70,7 +70,8 @@ export type LookSpec = {
   /** The game card's feats earned (a grid of small badges with their names, cut to the room there is, then "and N more") and Dark's large numeral over it. */
   strip: {
     columns: number;
-    badge: number;
+    /** The badge's square, per size. */
+    badge: Record<SizeName, number>;
     gap: number;
     rowGap: number;
     nameGap: number;
@@ -79,8 +80,8 @@ export type LookSpec = {
     more: TextStyle;
     heading: TextStyle;
     headingGap: number;
-    /** Dark only (null on Light, which sets the score in a labelled row): the numeral, its caption and the space under it. */
-    numeral: { number: TextStyle; label: TextStyle; gap: number } | null;
+    /** Dark only (null on Light, which sets the score in a labelled row): the numeral, its caption and the space under it; `compact` is the numeral when the feats would otherwise have no room. */
+    numeral: { number: TextStyle; label: TextStyle; gap: number; compact: TextStyle } | null;
   };
   /** The family card: the largest badge in its grid, the grid's gaps, the count with its meter and the legend of Earned and Not earned. */
   family: { badgeMax: number; badgeMin: number; gap: number; count: TextStyle; countGap: number; meter: { height: number; gap: number }; legend: { badge: number; gap: number; itemGap: number; text: TextStyle }; gridGap: number };
@@ -120,11 +121,11 @@ export const LIGHT: LookSpec = {
   freeAbove: { game: 0.35, noGame: 0.5 },
   strip: {
     columns: 4,
-    badge: 132,
+    badge: { post: 168, story: 200 },
     gap: 24,
     rowGap: 30,
     nameGap: 12,
-    name: { role: "bodySemi", size: 26, spacing: 0, lineHeight: 32 },
+    name: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 34 },
     nameLines: 2,
     more: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 36 },
     heading: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 46 },
@@ -169,16 +170,16 @@ export const DARK: LookSpec = {
   freeAbove: { game: 0.4, noGame: 0.4 },
   strip: {
     columns: 4,
-    badge: 150,
+    badge: { post: 184, story: 200 },
     gap: 24,
     rowGap: 30,
     nameGap: 12,
-    name: { role: "bodySemi", size: 26, spacing: 0, lineHeight: 32 },
+    name: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 34 },
     nameLines: 2,
     more: { role: "bodySemi", size: 28, spacing: 0, lineHeight: 36 },
     heading: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 46 },
     headingGap: 14,
-    numeral: { number: { role: "display", size: 240, spacing: 0, lineHeight: 250 }, label: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 40 }, gap: 8 },
+    numeral: { number: { role: "display", size: 240, spacing: 0, lineHeight: 250 }, label: { role: "bodySemi", size: 28, spacing: 4, lineHeight: 40 }, gap: 8, compact: { role: "display", size: 120, spacing: 0, lineHeight: 130 } },
   },
   family: {
     badgeMax: 300,
