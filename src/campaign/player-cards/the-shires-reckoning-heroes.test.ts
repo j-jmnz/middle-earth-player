@@ -13,7 +13,7 @@ import { settle } from "../../rules/engine/machine.ts";
 import { eliminationLevel } from "../../rules/core/eliminate.ts";
 import { secrecyLevel } from "../../rules/families/player-objectives/secrecy.ts";
 import { begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { choices, chooseIfAsked, attach, destroyed, discarded as discardedTo, enter, hosts, play, stat, triggers } from "../../../test/harness/player-table.ts";
+import { answerFirst, choices, chooseIfAsked, attach, destroyed, discarded as discardedTo, enter, hosts, play, stat, triggers } from "../../../test/harness/player-table.ts";
 import { BILBO_HERO, BURGLAR, DAUGHTER, ELENA, FOE1, FRODO, GEAR, GOLDBERRY, HEY_DOL, HOBBIT, HORN, SECRET, ITEM, LOBELIA, LYRE, PLACE, SING, SPIRIT, TOM, WALKING_SONG, WEAK, table, trigger } from "../../../test/player-cards/tsr-kit.ts";
 
 
@@ -95,6 +95,33 @@ describe("Goldberry's limit", () => {
     run = chooseIfAsked(trigger(run, tab, idsOf(tab, GOLDBERRY), "307003:response:1"), tab, idsOf(tab, TOM));
     run = chooseIfAsked(play(run, tab, second ?? ""), tab, "decline");
     expect(triggers(run.state, tab)).not.toContain("307003:response:1");
+  });
+});
+
+describe("Lobelia Sackville-Baggins (307004:A:2)", () => {
+  const pool = (state: Parameters<typeof heldAmount>[0], ...ids: string[]) => ids.reduce((sum, id) => sum + (state.cards[id]?.resources ?? 0), 0);
+  // "Action: Choose an Item attachment in play or in a player's hand. Pay X resources to attach it to Lobelia Sackville-Baggins, even if she is ineligible for it. X is its printed cost. (Limit once per round.)":
+  // the Item (cost 2) in the hand is attached to Lobelia and paid with the pools of both heroes whatever their sphere; the Item on Elena moves to Lobelia the same way; a second use in the round is refused;
+  // with 1 resource left in all, the cost of 2 cannot be paid and the Action is not offered.
+  lineSpec("307004:A:2", "Lobelia: pay an Item's printed cost from any hero to attach it to her, once per round", (effects) => {
+    const hand = table(effects, { heroes: [{ code: LOBELIA, seat: 0 }, { code: ELENA, seat: 0 }], hand: [{ code: ITEM, seat: 0 }] }, 1);
+    const [lobelia, elena, item] = [idsOf(hand, LOBELIA), idsOf(hand, ELENA), idsOf(hand, ITEM)];
+    const before = pool(hand.state, lobelia, elena);
+    const run = answerFirst(trigger(begin(hand.state), hand, lobelia, "307004:action:1"), hand);
+    expect(run.state.cards[item]).toMatchObject({ host: lobelia });
+    expect(pool(run.state, lobelia, elena)).toBe(before - 2);
+    const play = table(effects, { heroes: [{ code: LOBELIA, seat: 0 }, { code: ELENA, seat: 0 }], attached: [{ code: ITEM, host: ELENA }] }, 2);
+    const moved = answerFirst(trigger(begin(play.state), play, idsOf(play, LOBELIA), "307004:action:1"), play);
+    expect(moved.state.cards[idsOf(play, ITEM)]?.host).toBe(idsOf(play, LOBELIA));
+    const poor = table(effects, { heroes: [{ code: LOBELIA, seat: 0 }], hand: [{ code: ITEM, seat: 0 }] }, 1);
+    expect(triggers(begin(poor.state).state, poor)).not.toContain("307004:action:1");
+  });
+
+  it("307004:A:2 Lobelia: a second use in the same round is refused", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: LOBELIA, seat: 0 }, { code: ELENA, seat: 0 }], hand: [{ code: ITEM, seat: 0 }, { code: ITEM, seat: 0 }] }, 4);
+    const run = answerFirst(trigger(begin(tab.state), tab, idsOf(tab, LOBELIA), "307004:action:1"), tab);
+    expect(tab.ids[ITEM]?.map((id) => run.state.cards[id]?.host)).toContain(idsOf(tab, LOBELIA));
+    expect(triggers(run.state, tab)).not.toContain("307004:action:1");
   });
 });
 

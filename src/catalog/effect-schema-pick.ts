@@ -28,6 +28,9 @@ export const pickSchema = z.strictObject({
   inStormcallerArea: z.literal(true).optional(),
   // With `type: card`: only the cards of the riddle area (Dungeons Deep and Caverns Dim, hob.riddle-area): stage 2, Gollum, Bilbo Baggins and the Ring attached to him while they are in it. Read by src/rules/interpret/pick.ts through the riddles family's pool.
   riddleArea: z.literal(true).optional(),
+  // An attachment the source hero may take by paying its printed cost from the resource pools of its player's heroes, whatever their sphere (307004:A:2): the heroes hold enough, the card may stay on the source hero (Limit 1 per hero, a bar on its attachments)
+  // though it is "ineligible". Read by the shire family (families/shire/pick.ts).
+  payableAttach: z.literal(true).optional(),
   // Which staging area the staging cards of the filter are in once stages are separate (Breaking of the Fellowship, mec109.multiple-staging-areas):
   // the chooser's own (`own`, the default: "the staging area", "this stage"), the shared area stage 2B deals out (`shared`), or any seat's (`any`:
   // "in any staging area"). Read by src/rules/interpret/pick.ts; a game with one staging area ignores it.

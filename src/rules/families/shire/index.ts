@@ -6,6 +6,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { Focus, RulesFamily } from "../../interpret/family-manifest.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { attachSubjectEvent } from "./event.ts";
+import { shirePickMatches } from "./pick.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, _steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -16,4 +17,4 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
   }
 }
 
-export const manifest: RulesFamily = { name: "shire", verbs: ["AttachSubjectEvent"], run };
+export const manifest: RulesFamily = { name: "shire", verbs: ["AttachSubjectEvent"], run, pick: (state, id, spec, at, ctx) => shirePickMatches(state, id, spec, at, ctx) };
