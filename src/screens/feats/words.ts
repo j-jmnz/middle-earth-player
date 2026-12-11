@@ -104,14 +104,16 @@ export const rowLabel = (feat: Feat, at: number | null, progress: Progress | und
 /** The line under a badge: the date earned, or "Not earned". */
 export const badgeLine = (at: number | null): string => (at == null ? NOT_EARNED : shortDay(at));
 
-/** The tone classes of a feat's name and of its line (the date or "Not earned"), on a cell and on a row: bone and muted when earned, muted and faint when not. */
+/** The tone class of a feat's name, on a cell and on a row: bone when earned, muted when not. */
 export const nameTone = (earned: boolean): string => (earned ? "text-bone" : "text-muted");
-export const lineTone = (earned: boolean): string => (earned ? "text-muted" : "text-faint");
 
-/** The line under a cell's name: the date earned, in the accent; for a counted feat not earned its progress, "12 / 25"; else "Not earned". Both of those in faint. */
+/**
+ * The line under a cell's name: the date earned, in the accent; for a counted feat not earned its progress, "12 / 25"; else "Not earned". Those two are muted, not faint: the Feats pages are under the
+ * reading scrim, where faint text is not set (docs/design-system.md, Backdrops).
+ */
 export function cellLine(at: number | null, progress: Progress | undefined): { text: string; tone: string } {
   if (at != null) return { text: shortDay(at), tone: "text-accent" };
-  return { text: isCounted(progress) ? `${progress.have} / ${progress.need}` : NOT_EARNED, tone: "text-faint" };
+  return { text: isCounted(progress) ? `${progress.have} / ${progress.need}` : NOT_EARNED, tone: "text-muted" };
 }
 
 /** The label of the badge on a feat's sheet, and the hint that says what a press does. */

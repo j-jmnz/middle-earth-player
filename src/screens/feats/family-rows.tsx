@@ -14,6 +14,8 @@ import { countWords, tileLabel, TIER_WORDS } from "./words";
 
 // The bar's track, bone at 20% as the meter's.
 const TRACK_ALPHA = 0.2;
+// The count's width ("10 of 18" at Medium), so the bars of every row end together.
+const COUNT_WIDTH = 44;
 
 function FamilyRow({ tile, selected, onPress }: { tile: FamilyTile; selected: boolean; onPress: () => void }) {
   const s = useUiScale();
@@ -32,23 +34,25 @@ function FamilyRow({ tile, selected, onPress }: { tile: FamilyTile; selected: bo
       accessibilityLabel={tileLabel(tile.tier, tile.earned, tile.total)}
       accessibilityHint="Shows the family"
       onPress={onPress}
-      className="flex-row items-center rounded-container"
-      style={({ pressed }) => ({ minHeight: 44 * s, gap: 14 * s, paddingHorizontal: 14 * s, paddingVertical: 10 * s, borderWidth: 1, ...raised, ...(pressed && !selected ? { backgroundColor: palette.pressed } : null) })}
     >
-      {badge != null ? <FeatPicture id={badge} tier={tile.tier} size={48} bare={light && readsBare(tile.tier, "ground")} /> : null}
-      <View className="min-w-0 flex-1" style={{ gap: 6 * s }}>
-        <Text numberOfLines={capLines(1, fontScale)} className="font-display text-bone" style={{ fontSize: 16 * s, lineHeight: 21 * s }}>
-          {TIER_WORDS[tile.tier]}
-        </Text>
-        <View className="flex-row items-center" style={{ gap: 10 * s }}>
-          <View className="flex-1 overflow-hidden rounded-control" style={{ height: 4 * s, backgroundColor: withAlphaHex(palette.bone, TRACK_ALPHA) }}>
-            <View className="rounded-control" style={{ height: 4 * s, width: `${Math.round(share * 100)}%`, backgroundColor: palette.accent }} />
+      {({ pressed }) => (
+        <View className="flex-row items-center rounded-container" style={{ minHeight: 44 * s, gap: 14 * s, paddingHorizontal: 14 * s, paddingVertical: 10 * s, borderWidth: 1, ...raised, ...(pressed && !selected ? { backgroundColor: palette.pressed } : null) }}>
+          {badge != null ? <FeatPicture id={badge} tier={tile.tier} size={48} bare={light && readsBare(tile.tier, "ground")} /> : null}
+          <View className="min-w-0 flex-1" style={{ gap: 6 * s }}>
+            <Text numberOfLines={capLines(1, fontScale)} className="font-display text-bone" style={{ fontSize: 16 * s, lineHeight: 21 * s }}>
+              {TIER_WORDS[tile.tier]}
+            </Text>
+            <View className="flex-row items-center" style={{ gap: 10 * s }}>
+              <View className="flex-1 overflow-hidden rounded-control" style={{ height: 4 * s, backgroundColor: withAlphaHex(palette.bone, TRACK_ALPHA) }}>
+                <View className="rounded-control" style={{ height: 4 * s, width: `${Math.round(share * 100)}%`, backgroundColor: palette.accent }} />
+              </View>
+              <Text testID={`feats-family-row-count-${tile.tier}`} className="text-right text-label text-muted" style={{ minWidth: COUNT_WIDTH * s }}>
+                {countWords(tile.earned, tile.total)}
+              </Text>
+            </View>
           </View>
-          <Text testID={`feats-family-row-count-${tile.tier}`} className="text-label text-muted">
-            {countWords(tile.earned, tile.total)}
-          </Text>
         </View>
-      </View>
+      )}
     </Pressable>
   );
 }

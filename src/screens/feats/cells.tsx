@@ -15,7 +15,7 @@ import { badgeLabel, cellLine, nameTone, TIER_SECTIONS, TIER_WORDS } from "./wor
 
 /**
  * One feat: its seat (`fit.seat`, lit when earned, empty when not), its name in Marcellus SC (12 / 16 on a phone, larger in a wider grid) centred, up to two lines at the phone's default text size and the whole
- * name above it, and the date in the accent, or the progress or Not earned in faint.
+ * name above it, and the date in the accent, or the progress or Not earned, muted.
  */
 function BadgeCell({ cell, progress, fit, onPress }: { cell: FamilyCell; progress: Progress | undefined; fit: GridFit; onPress: () => void }) {
   const s = useUiScale();
