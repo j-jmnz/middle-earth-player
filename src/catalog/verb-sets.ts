@@ -25,7 +25,7 @@ export function setupRunVerbs(runs: SetupRuns): ReadonlySet<string> {
   return memoized(`setup:${runs}`, () => verbsWhere((flags) => flags.setupRuns === runs));
 }
 
-/** The verbs a record uses to reach into the player's collection. */
+/** The verbs whose records need cards the scenario may not deal: from the player's collection, or from the box (verb-flags.ts, CollectionUse). */
 export function collectionVerbs(use: CollectionUse): ReadonlySet<string> {
   return memoized(`collection:${use}`, () => verbsWhere((flags) => flags.collection === use));
 }
