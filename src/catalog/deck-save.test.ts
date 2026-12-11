@@ -112,6 +112,16 @@ describe("deckSaveRefusal", () => {
     });
   });
 
+  // A player objective is put into play from outside the deck (alep.faq-player-objectives), as a contract is: 49 cards and Keep It Secret are 49 of 50.
+  it("does not count a player objective toward the minimum", () => {
+    const { codes, facts } = heroes(["leadership", "tactics", "spirit"]);
+    const cards = fill(facts, 49);
+    facts.set("307021", card({ name: "Keep It Secret", typeCode: "player-objective", sphereCode: "neutral", deckLimit: 1 }));
+    expect(deckSaveRefusal(codes, [...cards, { code: "307021", count: 1 }], facts)?.rule).toBe("At least 50 cards.");
+    const full = fill(facts, 50);
+    expect(deckSaveRefusal(codes, [...full, { code: "307021", count: 1 }], facts)).toBeNull();
+  });
+
   it("refuses two copies when deck_limit is 1", () => {
     const { codes, facts } = heroes(["leadership", "tactics", "spirit"]);
     const cards = fill(facts, 48);

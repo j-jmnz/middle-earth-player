@@ -84,7 +84,7 @@ function combinedCounts(cards: readonly DeckSaveEntry[]): DeckSaveEntry[] {
 // copies of a title, whichever printings they are. A card's sphere does not have to match a hero to be in a deck: it
 // needs a matching hero to be played (rr.resource-match), which the table checks.
 //
-// A contract in the deck is no deck card: it does not count toward the minimum, and the deckbuilding rules on its side A (`rules`,
+// A contract or a player objective in the deck is no deck card: it does not count toward the minimum, and the deckbuilding rules on its side A (`rules`,
 // deck-rules.ts) change the deck: no allies, one copy by title, one starting hero, exactly 50 cards with 10 of each sphere, at least
 // 100 cards. `minimum` is the least number of cards where no contract sets a size: 50, less for a casual deck or a printed list
 // (docs/brief.md, Deckbuilding).
@@ -98,7 +98,8 @@ export function deckSaveRefusal(
 ): DeckSaveRefusal | null {
   const isContract = (code: string) => facts.get(code)?.typeCode === "contract";
   const contracts = cardEntries.filter((card) => isContract(card.code));
-  const cards = cardEntries.filter((card) => !isContract(card.code));
+  // A player objective is put into play from outside the deck as a contract is (alep.faq-player-objectives), so it counts toward no minimum either.
+  const cards = cardEntries.filter((card) => !isContract(card.code) && facts.get(card.code)?.typeCode !== "player-objective");
   const contractCount = contracts.reduce((sum, card) => sum + card.count, 0);
   if (contractCount > 1) return { cardCode: contracts[1]?.code ?? null, cardName: facts.get(contracts[1]?.code ?? "")?.name ?? null, rule: "At most one contract." };
   const codes = [...heroCodes, ...cardEntries.map((card) => card.code)];

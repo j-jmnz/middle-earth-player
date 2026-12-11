@@ -126,7 +126,7 @@ export function moveRefusedCodes(picks: DraftPicks, deckCards: readonly EditorCa
 
 /** Whether a card has a move mark: a side deck holds no hero and no contract, so those in the deck have none. */
 export function hasMoveMark(card: Pick<EditorCard, "pile" | "typeCode">): boolean {
-  return card.pile === "side" || (card.typeCode !== "hero" && card.typeCode !== "contract");
+  return card.pile === "side" || (card.typeCode !== "hero" && card.typeCode !== "contract" && card.typeCode !== "player-objective");
 }
 
 type DeckCardCellProps = {

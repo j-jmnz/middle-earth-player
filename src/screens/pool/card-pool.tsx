@@ -207,7 +207,7 @@ export function CardPoolBody({
       const full = draftAddRefused(draft, item, lookup, target);
       const side = target === "side";
       // A hero or a contract has no stepper while adding to the side deck: it never goes there.
-      const offSide = side && (item.typeCode === "hero" || item.typeCode === "contract");
+      const offSide = side && (item.typeCode === "hero" || item.typeCode === "contract" || item.typeCode === "player-objective");
       const stepper = adding && !offSide;
       // While sorted by a stat, each card shows its number for it.
       const stat = sortedStat(item, sort);

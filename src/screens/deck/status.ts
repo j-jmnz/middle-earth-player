@@ -40,13 +40,16 @@ export function cardCopies(cards: DeckContent["cards"]): number {
   return cards.reduce((sum, card) => sum + card.count, 0);
 }
 
+// A contract and a player objective are put into play from outside the deck (deck-save.ts), so neither counts toward its size.
+const outsideDeck = (typeCode: string | undefined): boolean => typeCode === "contract" || typeCode === "player-objective";
+
 /**
- * The deck's cards against its minimum (rr.deckbuilding), as the ready check counts them: a contract is no deck card (deck-save.ts),
+ * The deck's cards against its minimum (rr.deckbuilding), as the ready check counts them: a contract and a player objective are no deck cards (deck-save.ts),
  * and a card with the Encounter keyword does not count toward the minimum (hrd.encounter-keyword, deck-ready.ts).
  */
 export function deckCardCount(cards: DeckContent["cards"], faces: CountFaces): number {
   const encounter = encounterKeywordCodes(EFFECTS);
-  return cards.reduce((sum, card) => sum + (faces.get(card.code)?.typeCode === "contract" || encounter.has(card.code) ? 0 : card.count), 0);
+  return cards.reduce((sum, card) => sum + (outsideDeck(faces.get(card.code)?.typeCode) || encounter.has(card.code) ? 0 : card.count), 0);
 }
 
 /**

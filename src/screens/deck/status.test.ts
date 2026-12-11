@@ -111,6 +111,16 @@ describe("deck lines", () => {
     expect(deckCountLine({ heroes: ["h1"], cards }, faces)).toBe("1 hero · 49 of 50 cards");
   });
 
+  // Keep It Secret (307021) is a player objective: it is put into play from outside the deck (alep.faq-player-objectives), so it is no deck card either.
+  it("does not count a player objective toward the deck's fifty", () => {
+    const faces = new Map(facts);
+    faces.set("307021", { ...fact("Keep It Secret", "player-objective", 1), sphereCode: "neutral" });
+    const cards = [...allies.slice(0, 16), { code: "a16", count: 1 }, { code: "307021", count: 1 }];
+    expect(deckCardCount(cards, faces)).toBe(49);
+    expect(deckShortLine({ cards }, faces)).toBe("49 of 50 cards");
+    expect(deckReadiness({ name: "x", heroes: ["h1"], cards }, faces).ready).toBe(false);
+  });
+
   it("shows the count on a cover or row unless the words already say how many cards the deck needs", () => {
     expect(shortToShow("48 of 50 cards", { ready: false, text: "Needs 2 more cards" })).toBeNull();
     expect(shortToShow("49 of 50 cards", { ready: false, text: "Needs 1 more card" })).toBeNull();

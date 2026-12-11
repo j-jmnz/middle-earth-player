@@ -198,6 +198,7 @@ export function heroWithTitle(current: Pick<DraftPicks, "heroes">, card: { code:
 function sideRefusal(typeCode: string): string | null {
   if (typeCode === "hero") return "A hero is not a side deck card.";
   if (typeCode === "contract") return "A contract is not a side deck card.";
+  if (typeCode === "player-objective") return "A player objective is not a side deck card.";
   return null;
 }
 
