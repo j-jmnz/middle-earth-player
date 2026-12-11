@@ -1,4 +1,4 @@
-import { BlurMask, Canvas, Group, Image, LinearGradient, Paint, Path, RadialGradient, Rect, vec } from "@shopify/react-native-skia";
+import { BlurMask, Canvas, FilterMode, Group, Image, LinearGradient, MipmapMode, Paint, Path, RadialGradient, Rect, vec } from "@shopify/react-native-skia";
 import { PixelRatio, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
 
@@ -52,6 +52,9 @@ function WashLayer({ wash, width, height }: { wash: Wash; width: number; height:
     </Group>
   );
 }
+
+// The pictures are larger than most screens, so they are drawn shrunk: trilinear sampling (mipmaps) keeps the shrink from aliasing.
+const PICTURE_SAMPLING = { filter: FilterMode.Linear, mipmap: MipmapMode.Linear } as const;
 
 const HIDDEN = { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" } as const;
 
@@ -112,8 +115,8 @@ export function Backdrop({ scene }: { scene: SceneName }) {
             />
           </Rect>
         )}
-        {picture ? <Image image={picture} x={0} y={0} width={width} height={height} fit="cover" /> : null}
-        {pinned && s.pinned ? <Image image={pinned} x={(width - s.pinned.width * scale) / 2} y={0} width={s.pinned.width * scale} height={s.pinned.height * scale} fit="fill" /> : null}
+        {picture ? <Image image={picture} x={0} y={0} width={width} height={height} fit="cover" sampling={PICTURE_SAMPLING} /> : null}
+        {pinned && s.pinned ? <Image image={pinned} x={(width - s.pinned.width * scale) / 2} y={0} width={s.pinned.width * scale} height={s.pinned.height * scale} fit="fill" sampling={PICTURE_SAMPLING} /> : null}
         {s.wash ? <WashLayer wash={s.wash} width={width} height={height} /> : null}
         {s.fog.map((layer, index) => (
           <Fog key={index} layer={layer} width={width} height={height} seconds={seconds} />

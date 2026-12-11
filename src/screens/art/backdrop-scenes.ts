@@ -46,8 +46,8 @@ export const TABLE_PICTURE = {
 export type PinnedPicture = typeof TABLE_PICTURE;
 
 // The shapes of the two renders (width over height), from the files.
-const PORTRAIT_SHAPE = 1080 / 1910;
-const LANDSCAPE_SHAPE = 1920 / 1433;
+const PORTRAIT_SHAPE = 1809 / 3200;
+const LANDSCAPE_SHAPE = 2800 / 2090;
 
 /** The render a screen takes: the one nearer its own shape (by the ratio of the shapes), which then covers the screen. */
 export function pictureShape(width: number, height: number): "portrait" | "landscape" {
