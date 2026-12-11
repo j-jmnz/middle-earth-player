@@ -5,6 +5,7 @@
 // bot posts each issue update beside the report (docs/discord-issues.md). The commands are answered in one server only
 // (GUILD_ID) and for a member who may manage messages there, whatever the server's command settings say.
 import { discord, DiscordError, editReply, type Context, type Env } from "./env.ts";
+import { answerFeats, isFeatsComponent } from "./feats-command.ts";
 import { handleGitHub } from "./github.ts";
 import { createIssue, failureReason, IDEA, issueBody, issueForm, readForm } from "./issue.ts";
 import { loadReport, nameOf, postAt, sourceFromId, sourceToId, type SourceRef } from "./source.ts";
@@ -13,6 +14,7 @@ import { verifyDiscordRequest } from "./verify.ts";
 // Interaction and response types (https://discord.com/developers/docs/interactions/receiving-and-responding).
 const PING = 1;
 const APPLICATION_COMMAND = 2;
+const MESSAGE_COMPONENT = 3;
 const MODAL_SUBMIT = 5;
 const PONG = 1;
 const CHANNEL_MESSAGE = 4;
@@ -35,12 +37,14 @@ interface Interaction {
   guild_id?: string;
   channel?: { id: string; type: number };
   /** `permissions` is the member's permission bits in the interaction's channel, as a decimal string. */
-  member?: { user: { id: string; username: string; global_name?: string | null }; permissions?: string };
+  member?: { nick?: string | null; user: { id: string; username: string; global_name?: string | null }; permissions?: string };
   data?: {
     type?: number;
     name?: string;
     target_id?: string;
     custom_id?: string;
+    /** The chosen options of a select menu. */
+    values?: string[];
     options?: { name: string; value: unknown }[];
     components?: Parameters<typeof readForm>[0];
   };
@@ -58,8 +62,9 @@ function note(content: string): Response {
 // Why the bot refuses the interaction, or null. Discord's own command permissions are a server setting an admin can
 // widen, and a bot added to a second server would answer there too, so the Worker checks both itself. With GUILD_ID
 // unset it refuses every command.
-function refusal(env: Env, interaction: Interaction): string | null {
+function refusal(env: Env, interaction: Interaction, moderatorOnly = true): string | null {
   if (!env.GUILD_ID || interaction.guild_id !== env.GUILD_ID) return "I only work on the Middle-Earth Player server.";
+  if (!moderatorOnly) return null;
   const permissions = interaction.member?.permissions;
   const bits = permissions && /^\d+$/.test(permissions) ? BigInt(permissions) : 0n;
   if ((bits & (ADMINISTRATOR | MANAGE_MESSAGES)) === 0n) return "Only members with the Manage Messages permission can create an issue.";
@@ -145,6 +150,17 @@ function submitForm(env: Env, interaction: Interaction, context: Context): Respo
   return json({ type: DEFERRED_CHANNEL_MESSAGE, data: { flags: EPHEMERAL } });
 }
 
+const isFeatsRequest = (interaction: Interaction): boolean =>
+  (interaction.type === APPLICATION_COMMAND && interaction.data?.type === CHAT_INPUT && interaction.data.name === "feats") || (interaction.type === MESSAGE_COMPONENT && isFeatsComponent(interaction.data?.custom_id));
+
+// Answers at once with a private "thinking" reply and does the work after it (feats-command.ts): the three seconds Discord allows hold no matter how long the account server takes.
+function feats(env: Env, interaction: Interaction, context: Context): Response {
+  const refused = refusal(env, interaction, false);
+  if (refused) return note(refused);
+  context.waitUntil(answerFeats(env, interaction));
+  return json({ type: DEFERRED_CHANNEL_MESSAGE, data: { flags: EPHEMERAL } });
+}
+
 export default {
   async fetch(request: Request, env: Env, context: Context): Promise<Response> {
     if (request.method !== "POST") return new Response("The Discord issue bot answers Discord interactions only.", { status: 405 });
@@ -154,6 +170,8 @@ export default {
     if (!signed) return new Response("Bad request signature.", { status: 401 });
     const interaction = JSON.parse(body) as Interaction;
     if (interaction.type === PING) return json({ type: PONG });
+    // `/feats` and its buttons are for every member of the server: the guild check stays, the Manage Messages check does not.
+    if (isFeatsRequest(interaction)) return feats(env, interaction, context);
     const refused = interaction.type === APPLICATION_COMMAND || interaction.type === MODAL_SUBMIT ? refusal(env, interaction) : null;
     if (refused) return note(refused);
     if (interaction.type === APPLICATION_COMMAND) return openForm(env, interaction);

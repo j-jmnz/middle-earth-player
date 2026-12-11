@@ -16,6 +16,13 @@
     "integration_types": [0]
   },
   {
+    "name": "feats",
+    "type": 1,
+    "description": "See your earned feats and achievements, and show them in #feats",
+    "contexts": [0],
+    "integration_types": [0]
+  },
+  {
     "name": "Create GitHub issue",
     "type": 3,
     "default_member_permissions": "8192",

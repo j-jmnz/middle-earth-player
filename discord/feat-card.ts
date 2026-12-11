@@ -55,7 +55,7 @@ export type Embed = { title: string; color: number; image: { url: string }; fiel
 /** The file name of the card in the message; the embed's image points at it. */
 export const CARD_FILE = "card.png";
 /** The embed's side colour: the Dark card's eyebrow green. */
-const EMBED_COLOR = 0x8fa894;
+export const EMBED_COLOR = 0x8fa894;
 
 /** The embed's fields: the name as its title and, as fields, what it is, the condition, then the scenario, the heroes and the game of a feat of one game. A printed achievement is never called a feat. */
 export function embedOf(f: ShareFields): Embed {

@@ -5,9 +5,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { FEAT_FORMS, HERO_CODES, PRINTED_IDS, SCENARIO_IDS } from "../../accounts/share-ids.generated.ts";
-import { FEAT_NAMES, HERO_NAMES, PRINTED_NAMES, SCENARIO_NAMES } from "../../discord/share-names.generated.ts";
+import { FEAT_FAMILIES, FEAT_NAMES, PRINTED_LIST_NAMES, HERO_NAMES, PRINTED_NAMES, SCENARIO_NAMES } from "../../discord/share-names.generated.ts";
 import { ACHIEVEMENTS, PRINTED_LISTS } from "../../src/campaign/achievements/catalogue.ts";
-import { FEATS } from "../../src/campaign/feats/catalogue.ts";
+import { FEATS, TIERS } from "../../src/campaign/feats/catalogue.ts";
 import { isOneGame } from "../../src/screens/feats/share/share-fields.ts";
 import { spokenText } from "../../src/screens/feats/printed-words.ts";
 import { TIER_WORDS } from "../../src/screens/feats/words.ts";
@@ -32,6 +32,13 @@ describe("the share lists", () => {
       const name = PRINTED_NAMES[one.id];
       expect([name?.[0], name?.[1], name?.[2], name?.[4]], one.id).toEqual([one.name, spokenText(one.text), list?.name, list?.seal]);
     }
+  });
+
+  it("hold the families in the Feats screen's order and the printed lists in the Achievements part's", () => {
+    expect(FEAT_FAMILIES).toEqual(TIERS.map((tier) => TIER_WORDS[tier]));
+    for (const feat of FEATS) expect(FEAT_FAMILIES, feat.id).toContain(FEAT_NAMES[feat.id]?.[2]);
+    expect(PRINTED_LIST_NAMES).toEqual(PRINTED_LISTS.map((list) => list.name));
+    for (const one of Object.values(PRINTED_NAMES)) expect(PRINTED_LIST_NAMES).toContain(one[2]);
   });
 
   it("spell the icon glyphs as the app's words", () => {

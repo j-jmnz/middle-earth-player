@@ -3,7 +3,7 @@
 // Heroes are every hero card of the catalogue, fan-made ones included; a scenario or a hero is fan-made when its file carries an origin (docs/design-system.md, Fan-made content).
 import type { Card } from "../../src/catalog/card-facts.ts";
 import { PRINTED_LISTS } from "../../src/campaign/achievements/lists.ts";
-import { FEATS } from "../../src/campaign/feats/catalogue.ts";
+import { FEATS, TIERS } from "../../src/campaign/feats/catalogue.ts";
 import { printedScenarioName } from "../../src/campaign/printed-name.ts";
 import type { AchievementEntry } from "./rules/achievements.ts";
 
@@ -21,6 +21,9 @@ const capital = (word: string): string => word.charAt(0).toUpperCase() + word.sl
 const formOf = (form: string): FeatForm => (form === "run" || form === "earlier" ? "game" : "many");
 
 export type ShareLists = {
+  /** The families' words in the order the Feats screen lists them (the tiers), and the printed lists' names in the order the Achievements part lists them: what `/feats` groups by. */
+  families: string[];
+  printedLists: string[];
   feats: { id: string; name: string; condition: string; label: string; form: FeatForm }[];
   printed: { id: string; name: string; text: string; list: string; campaign: string | null; seal: string }[];
   scenarios: { id: string; name: string; fanMade: boolean }[];
@@ -30,6 +33,8 @@ export type ShareLists = {
 export function shareLists(cards: readonly Card[], scenarios: readonly ShareScenario[], campaigns: readonly ShareCampaign[], achievements: readonly AchievementEntry[]): ShareLists {
   const listOf = new Map(PRINTED_LISTS.map((list) => [list.id, list]));
   return {
+    families: TIERS.map(capital),
+    printedLists: PRINTED_LISTS.map((list) => list.name),
     feats: FEATS.map((feat) => ({ id: feat.id, name: feat.name, condition: feat.description, label: capital(feat.tier), form: formOf(feat.condition.form) })),
     printed: achievements.map((one) => {
       const list = listOf.get(one.list);
@@ -74,6 +79,11 @@ export function renderNames(lists: ShareLists): string {
     "/** [printed name, printed line, list name, campaign name or null, seal key]. */",
     "export type PrintedName = readonly [name: string, text: string, list: string, campaign: string | null, seal: string];",
     "export type PlainName = readonly [name: string, fanMade: boolean];",
+    "",
+    "/** The families' words in the Feats screen's order; a feat's tier word is one of them. */",
+    `export const FEAT_FAMILIES: readonly string[] = ${q(lists.families)};`,
+    "/** The printed lists' names in the Achievements part's order; a printed achievement's list name is one of them. */",
+    `export const PRINTED_LIST_NAMES: readonly string[] = ${q(lists.printedLists)};`,
     "",
     "export const FEAT_NAMES: Readonly<Record<string, FeatName>> = {",
     ...lists.feats.map((feat) => row(feat.id, [feat.name, feat.condition, feat.label, feat.form])),

@@ -2,13 +2,9 @@
 // method takes ids and returns a plain outcome. The bot token and the Discord REST calls stay in this Worker.
 import { WorkerEntrypoint } from "cloudflare:workers";
 
+import { loadAssets } from "./assets-lazy.ts";
 import type { Env } from "./env.ts";
 import { postFeat, removePost, removePosts, type Existing, type PostInput, type PostOutcome, type RemoveOutcome } from "./feat-post.ts";
-
-// The card's assets load on the first post: a dynamic import, which the bundler keeps in the one file but runs when first called.
-async function loadAssets() {
-  return (await import("./card-assets.ts")).assets;
-}
 
 export class FeatPoster extends WorkerEntrypoint<Env> {
   /** Checks the player is a member of the server, draws the card and posts it, or replaces the player's earlier post of the same feat. */

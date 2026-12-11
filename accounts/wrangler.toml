@@ -1,8 +1,8 @@
 # The account server's Worker (docs/architecture.md, Accounts; docs/development.md, The account server on Cloudflare). Deploy with pnpm accounts deploy --target test|production,
 # which applies the migrations and runs wrangler deploy from this folder. Only the release workflow deploys the public server (docs/releasing.md, Web app).
 #
-# Bindings besides D1 and R2: BOT, the service binding to the bot's Worker (below). Secrets (wrangler secret put <NAME> [--env production]; the values are never in this file): GOOGLE_CLIENT_SECRET, DISCORD_CLIENT_SECRET, and GRANT_KEY (a long random string that seals
-# the sign-in's label while the app collects it).
+# Bindings besides D1 and R2: BOT, the service binding to the bot's Worker (below). Secrets (wrangler secret put <NAME> [--env production]; the values are never in this file): GOOGLE_CLIENT_SECRET, DISCORD_CLIENT_SECRET, GRANT_KEY (a long random string that seals
+# the sign-in's label while the app collects it) and FEATS_READ_KEY (a long random string, the same value as the bot's ACCOUNTS_READ_KEY: the bot's /feats command reads an account's feats with it).
 # The user creates the databases and buckets named below before the first deploy and puts each database id here (docs/development.md, The account server on Cloudflare).
 name = "middle-earth-accounts"
 main = "worker.ts"

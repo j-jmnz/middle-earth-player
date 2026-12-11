@@ -63,6 +63,8 @@ export interface Env {
   DISCORD_CLIENT_SECRET?: string;
   /** A long random string. The key that seals the label (email or Discord name) in a grant for the few minutes before the app collects it. */
   GRANT_KEY?: string;
+  /** A long random string, the same as the bot's `ACCOUNTS_READ_KEY`: the bearer token of `POST /bot/feats` (routes-bot.ts). Unset, that route answers 503. */
+  FEATS_READ_KEY?: string;
 }
 
 /** The part of the Worker's execution context the Worker uses. */

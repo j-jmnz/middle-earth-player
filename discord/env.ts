@@ -22,6 +22,10 @@ export interface Env {
   GUILD_ID?: string;
   /** The channel (`#feats`) the bot posts the players' feat cards in; unset, it refuses a post (docs/discord-issues.md, Feats). */
   FEATS_CHANNEL_ID?: string;
+  /** The account server's address (a variable in wrangler.toml), where `/feats` reads a member's feats; unset, `/feats` says it is not set up. */
+  ACCOUNTS_URL?: string;
+  /** The key of that read, the same value as the account server's `FEATS_READ_KEY` (a secret). */
+  ACCOUNTS_READ_KEY?: string;
 }
 
 /** The part of the Worker's execution context the bot uses: work that goes on after the response is sent. */
@@ -29,7 +33,7 @@ export interface Context {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-const DISCORD_API = "https://discord.com/api/v10";
+export const DISCORD_API = "https://discord.com/api/v10";
 
 /** A refusal from the Discord API, with its status. */
 export class DiscordError extends Error {

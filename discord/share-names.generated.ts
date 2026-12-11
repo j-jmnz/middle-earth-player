@@ -7,6 +7,11 @@ export type FeatName = readonly [name: string, condition: string, label: string,
 export type PrintedName = readonly [name: string, text: string, list: string, campaign: string | null, seal: string];
 export type PlainName = readonly [name: string, fanMade: boolean];
 
+/** The families' words in the Feats screen's order; a feat's tier word is one of them. */
+export const FEAT_FAMILIES: readonly string[] = ["Stone","Silver","Gold","Nightmare","Slayer","Kindred","Mithril"];
+/** The printed lists' names in the Achievements part's order; a printed achievement's list name is one of them. */
+export const PRINTED_LIST_NAMES: readonly string[] = ["Ered Mithrin","Dream-chaser"];
+
 export const FEAT_NAMES: Readonly<Record<string, FeatName>> = {
   "the-road-goes-ever-on": ["The Road Goes Ever On","Finish a game, won or lost.","Stone","game"],
   "a-light-in-dark-places": ["A Light in Dark Places","Win a scenario.","Stone","game"],

@@ -9,6 +9,7 @@ import { errorPage, PAGE_LINES } from "./pages.ts";
 import { isProvider } from "./providers.ts";
 import { purgeRates } from "./rates.ts";
 import { deleteAccount, join } from "./routes-account.ts";
+import { readFeatsForBot } from "./routes-bot.ts";
 import { postFeats } from "./routes-feats.ts";
 import { livePosts, postToDiscord, removeFromDiscord } from "./routes-post.ts";
 import { getFacts, getFile, getPrevious, putFile } from "./routes-save.ts";
@@ -26,6 +27,7 @@ const API: Record<string, Partial<Record<string, Handler>>> = {
   "/account/join": { POST: join },
   "/account": { DELETE: deleteAccount },
   "/feats": { POST: postFeats },
+  "/bot/feats": { POST: readFeatsForBot },
   "/feats/post": { POST: postToDiscord, DELETE: removeFromDiscord },
   "/feats/posts": { GET: livePosts },
   "/save": { GET: getFacts, PUT: putFile },

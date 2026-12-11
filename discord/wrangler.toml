@@ -1,7 +1,7 @@
 # The Discord issue bot's Worker (docs/discord-issues.md). Deploy from this folder: npx wrangler deploy.
 # Secrets (wrangler secret put): DISCORD_PUBLIC_KEY, DISCORD_APPLICATION_ID, DISCORD_BOT_TOKEN, GITHUB_TOKEN,
 # GITHUB_WEBHOOK_SECRET, GUILD_ID (the one server the bot answers; unset, it answers no command); optional:
-# RELEASES_CHANNEL_ID, RELEASES_ROLE_ID, FEATS_CHANNEL_ID (the channel the players' feat cards go to; unset, the bot refuses a post).
+# RELEASES_CHANNEL_ID, RELEASES_ROLE_ID, FEATS_CHANNEL_ID (the channel the players' feat cards go to; unset, the bot refuses a post), ACCOUNTS_READ_KEY (the key of /feats' read of the account server; unset, /feats says it is not set up).
 # GITHUB_ISSUE_AUTHOR is the login of the account that owns GITHUB_TOKEN: the bot follows only the issues that account
 # wrote. Unset, it posts no issue update.
 name = "middle-earth-issues"
@@ -12,6 +12,8 @@ workers_dev = true
 [vars]
 GITHUB_REPO = "j-jmnz/middle-earth-player"
 GITHUB_ISSUE_AUTHOR = "j-jmnz"
+# Where /feats reads a member's feats (docs/discord-issues.md, The /feats command). The key is the secret ACCOUNTS_READ_KEY, the same value as the account server's FEATS_READ_KEY.
+ACCOUNTS_URL = "https://account.ringsplayer.app"
 
 # The card's pictures and fonts are bundled as bytes (discord/card-assets.ts), not fetched.
 [[rules]]

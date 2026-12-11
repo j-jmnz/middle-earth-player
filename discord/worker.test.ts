@@ -237,9 +237,10 @@ describe("Discord issue bot", () => {
     expect(posts).toEqual(["/api/v10/channels/200/messages"]);
   });
 
-  it("registers the two commands the worker answers", () => {
+  it("registers the three commands the worker answers", () => {
     expect(commands.map((command) => [command.name, command.type])).toEqual([
       ["issue", 1],
+      ["feats", 1],
       ["Create GitHub issue", 3],
     ]);
   });
