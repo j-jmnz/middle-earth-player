@@ -116,7 +116,14 @@ export function deckSaveRefusal(
   if (contractCount > contractMax) {
     // The contract that goes over the limit: the one whose copies reach past it (a 2-copy entry names itself).
     let running = 0;
-    const over = contracts.find((card) => (running += card.count) > contractMax);
+    let over: (typeof contracts)[number] | undefined;
+    for (const card of contracts) {
+      running += card.count;
+      if (running > contractMax) {
+        over = card;
+        break;
+      }
+    }
     return { cardCode: over?.code ?? null, cardName: facts.get(over?.code ?? "")?.name ?? null, rule: contractMax === 1 ? "At most one contract." : `At most ${contractMax} contracts.` };
   }
   const contractTitles = new Set<string>();

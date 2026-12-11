@@ -6,9 +6,10 @@ import { printedOf } from "../../core/printed.ts";
 import { flagged, type ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 
-/** Whether the card is an Artifact attached to a host that bars it from being unattached (Saruman, 309038:A:1). */
-export function artifactBound(state: ScenarioState, id: string, ctx: ReduceContext): boolean {
+/** Whether the card is an Artifact attached to a host that bars it from being unattached (Saruman, 309038:A:1). `sourceId`, when given, is the card whose effect asks: the host's own effect is the exception. */
+export function artifactBound(state: ScenarioState, id: string, ctx: ReduceContext, sourceId?: string | null): boolean {
   const card = state.cards[id];
   if (!card?.host || state.modifiers.length === 0) return false;
+  if (sourceId !== undefined && sourceId === card.host) return false;
   return flagged(state, card.host, "artifactsBound") && printedOf(ctx.cards, card.code).traits.includes("Artifact");
 }

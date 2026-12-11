@@ -180,10 +180,10 @@ export function targeted(state: ScenarioState, item: QueueItem, frame: Frame, ct
     ids = found.slice(0, 1);
   }
   const applied = applyTargeted(seeded, item, ids, frame.cardId, ctx, steps);
-  if (item.instruction.verb === "SearchReveal" && item.instruction.full === true && ids.length === 0) return markShort(applied, ctx);
-  // A search of the encounter deck looks at its cards (901506:A:1, families/encounter/looked.ts).
+  // A search of the encounter deck looks at its cards (901506:A:1, families/encounter/looked.ts), also a full search that finds none.
   const searched = (item.instruction.verb === "SearchMove" || item.instruction.verb === "SearchReveal") && state.encounterDeck.length > 0;
-  return searched ? announceLooked(applied, ctx, item.seat) : applied;
+  const looked = searched ? announceLooked(applied, ctx, item.seat) : applied;
+  return item.instruction.verb === "SearchReveal" && item.instruction.full === true && ids.length === 0 ? markShort(looked, ctx) : looked;
 }
 
 function applyTargeted(

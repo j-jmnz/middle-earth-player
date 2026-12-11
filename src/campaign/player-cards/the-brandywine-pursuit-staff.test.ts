@@ -7,8 +7,9 @@ import { EFFECTS } from "../../effects/index.ts";
 import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { attach, enter, hosts, play, stat, triggers } from "../../../test/harness/player-table.ts";
 import { type Run, type Table, begin, idsOf, send } from "../../../test/harness/scene.ts";
-import { FOE, GHAN, LEADER, LOC3, LOC4, LORE_ATT, LORE_CARD, PUKEL, STAFF, WOSE, table } from "../../../test/player-cards/tbp-kit.ts";
+import { FOE, TOUGH, GHAN, LEADER, LOC3, LOC4, LORE_ATT, LORE_CARD, PUKEL, STAFF, WOSE, table } from "../../../test/player-cards/tbp-kit.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
+import type { Effect } from "../../catalog/boundary.ts";
 
 describe("Púkel-man (310082:A:1)", () => {
   // "Attach to a location or enemy. Attached card gets +1 Threat.": the hosts are the staged location and enemy, not a hero; the attached card has 1 more Threat.
@@ -118,5 +119,15 @@ describe("Ghân-buri-Ghân (310074:A:1): a second use in the round is not offere
     const none = send(begin(far.state), { type: "Trigger", cardId: idsOf(far, GHAN), effectId: "310074:action:1" }, far.ctx);
     expect(none.state.cards[idsOf(far, LOC3)]?.zone).toBe("staging");
     expect(none.state.cards[idsOf(far, LORE_ATT)]?.zone).toBe("deck");
+  });
+  // A search that finds no card still looks at the encounter deck (901506:A:1, families/encounter/looked.ts): a card that hears `lookedAtEncounterDeck` is queued, as it is when the search finds one.
+  lineSpec("310074:A:1", "Ghân-buri-Ghân: a search that finds no location is heard by a card that answers a look at the encounter deck", (effects) => {
+    const listener: Effect = { id: "foe:forced:1", cardCode: FOE, lines: ["foe:A:1"], timing: "forced", trigger: "lookedAtEncounterDeck", instructions: [{ verb: "ModifyStat", stat: "threat", amount: 3, until: "endOfRound", target: "self" }] };
+    const near = table([...effects, listener], { heroes: [{ code: GHAN, seat: 0 }], staging: [FOE], deck: [TOUGH], playerDeck: [{ code: LORE_ATT, seat: 0 }] });
+    const foe = idsOf(near, FOE);
+    const before = stat(syncConstants(near.state, near.ctx), near, foe, "threat");
+    const run = send(begin(near.state), { type: "Trigger", cardId: idsOf(near, GHAN), effectId: "310074:action:1" }, near.ctx);
+    expect(run.state.cards[idsOf(near, LORE_ATT)]?.zone).toBe("deck");
+    expect(stat(syncConstants(run.state, near.ctx), near, foe, "threat")).toBe(before + 3);
   });
 });

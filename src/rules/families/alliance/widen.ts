@@ -46,11 +46,11 @@ export function widenedTrait(state: ScenarioState, sourceId: string | null | und
 }
 
 /** The words a Trait filter names: "A or B" is two. A reader of printed Traits tests each. */
-export function traitWords(trait: string): string[] {
-  return trait.split(" or ");
+export function traitWords(trait: string): readonly string[] {
+  return trait.includes(" or ") ? trait.split(" or ") : [trait];
 }
 
-// The condition kinds whose `trait` the card with the mark reads widened.
+// The condition kinds whose `trait` the card with the mark reads widened. A new condition kind with a `trait` joins this list (src/catalog/effect-schema-conditions.ts).
 const TRAIT_CONDITIONS: ReadonlySet<string> = new Set(["hasEngaged", "enemyInPlay", "heroesAll", "defendingAgainst", "locationThreat", "searchable"]);
 
 /** The condition with its Trait word widened for the card with the mark: the same object when nothing changes (the caller then reads it as it is). */

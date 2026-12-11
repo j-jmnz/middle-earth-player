@@ -51,6 +51,6 @@ export function wilderlandPickMatches(state: ScenarioState, id: string, spec: Pi
   // The same for a card in play that holds `cannotBeDiscardedByPlayer` (The Cursed Sword, 905407:A:1).
   if ((at.discards || spec.discarded) && !at.counting && flagged(state, id, "cannotBeDiscardedByPlayer") && isPlayerCardEffect(state, ctx.cards, at.sourceId)) return false;
   // An Artifact bound to Saruman is no discard target for any card but his own effect (309038:A:1).
-  if ((at.discards || spec.discarded) && !at.counting && artifactBound(state, id, ctx) && at.sourceId !== card.host) return false;
+  if ((at.discards || spec.discarded) && !at.counting && artifactBound(state, id, ctx, at.sourceId)) return false;
   return true;
 }
