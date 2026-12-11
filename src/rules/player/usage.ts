@@ -236,12 +236,12 @@ export function payUsage(
       }
       case "exhaustCode": {
         const ring = Object.values(next.cards).find((card) => card.code === cost.code && inPlay(card.zone) && !card.exhausted && (card.controller ?? seat) === seat);
-        if (ring) next = exhaustAnnounced(next, ring.id, ctx);
+        if (ring) next = exhaustAnnounced(next, ring.id, ctx, {}, byCard);
         break;
       }
       case "exhaustNamed": {
         const named = readyNamedCard(next, ctx, { kind: "byName", name: cost.name }, seat);
-        if (named) next = exhaustAnnounced(next, named.id, ctx);
+        if (named) next = exhaustAnnounced(next, named.id, ctx, {}, byCard);
         break;
       }
       case "addSelfToVictory":

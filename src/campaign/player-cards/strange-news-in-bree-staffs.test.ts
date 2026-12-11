@@ -3,6 +3,7 @@
 // The table kit is test/player-cards/snib-kit.ts.
 import { describe, expect, it } from "vitest";
 
+import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 
 import { lineSpec } from "../../../test/harness/line-spec.ts";
@@ -70,6 +71,17 @@ describe("Emissary of the East's response (308008:A:2, any player's character)",
     const card = idsOf(seen, EAST_HELPER);
     const run = send(begin(seen.state), { type: "PlayCard", cardId: card, payments: payFor(seen.state, seen.ctx, card, 1) }, seen.ctx);
     expect(triggers(run.state, seen)).toContain("308008:response:1");
+  });
+});
+
+describe("Emissary of the East's response to a named exhaust cost", () => {
+  // "As part of a player card effect": a player card whose cost exhausts a named character is a player card effect as an exhaust of itself is (usage.ts payUsage).
+  it("308008:A:2 Emissary of the East: a player card's cost that exhausts a named Easterling character is answered", () => {
+    const probe: Effect = { id: `${EASTERLING}:action:1`, cardCode: EASTERLING, lines: [], timing: "action", cost: { kind: "exhaustNamed", name: "Alatar" }, instructions: [{ verb: "RaiseThreat", amount: 1 }] };
+    const tab = table([...EFFECTS, probe], { start: "planning", heroes: [{ code: ALATAR, seat: 0 }, { code: WARRIOR, seat: 0 }], allies: [{ code: EASTERLING, seat: 0 }], attached: [{ code: EMISSARY, host: WARRIOR }] });
+    const run = trigger(begin(tab.state), tab, idsOf(tab, EASTERLING), probe.id);
+    expect(run.state.cards[idsOf(tab, ALATAR)]?.exhausted).toBe(true);
+    expect(triggers(run.state, tab)).toContain("308008:response:1");
   });
 });
 

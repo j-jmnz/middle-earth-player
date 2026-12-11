@@ -27,6 +27,9 @@ export const G_ALLY = "g-ally";
 export const G_ALLY_2 = "g-ally-2";
 export const R_ALLY = "r-ally";
 export const R_ALLY_2 = "r-ally-2";
+export const G_FOE = "g-foe";
+export const R_FOE = "r-foe";
+export const R_PLACE = "r-place";
 export const PAIR = ["Gondor", "Ranger"] as const;
 
 export let base: Awaited<ReturnType<typeof starterBase>>;
@@ -48,6 +51,10 @@ beforeAll(async () => {
   cards.set(G_ALLY_2, ally(G_ALLY_2, "Gondor Ally Two", ["Gondor"], 2));
   cards.set(R_ALLY, ally(R_ALLY, "Ranger Ally", ["Ranger"], 2));
   cards.set(R_ALLY_2, ally(R_ALLY_2, "Ranger Ally Two", ["Ranger"], 2));
+  // Stand-ins for the conditions that read a Trait word: an enemy and a location with one of the two traits.
+  cards.set(G_FOE, definePrinted({ code: G_FOE, name: "Gondor Foe", type: "enemy", threat: 1, engagementCost: 50, attack: 1, defense: 1, health: 3, traits: ["Gondor"] }));
+  cards.set(R_FOE, definePrinted({ code: R_FOE, name: "Ranger Foe", type: "enemy", threat: 1, engagementCost: 50, attack: 1, defense: 1, health: 3, traits: ["Ranger"] }));
+  cards.set(R_PLACE, definePrinted({ code: R_PLACE, name: "Ranger Place", type: "location", threat: 3, questPoints: 2, traits: ["Ranger"] }));
   base = { ...starter, cards };
 });
 

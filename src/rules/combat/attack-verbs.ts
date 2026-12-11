@@ -20,6 +20,7 @@ import { declaredDefenders } from "../families/defense/defenders.ts";
 import { queueEvent } from "../windows/queue.ts";
 import { currentCause, UNATTRIBUTED } from "../core/cause.ts";
 import { eorlEngagedSilently } from "../families/eorl/events.ts";
+import { widenCondition, widenedTrait } from "../families/alliance/widen.ts";
 
 // Verbs that read or change the enemy attack in progress.
 export function runAttackVerb(state: ScenarioState, instruction: Instruction, focus: VerbFocus, steps: EngineStep[], ctx?: ReduceContext): ScenarioState {
@@ -130,11 +131,11 @@ export function modifyStat(
       break;
     // Every enemy in play, staged or engaged, now and entering later (143041:A:2): the holder is the class, read by heldBy.
     case "enemies":
-      targets = [instruction.trait != null ? traitedEnemies(instruction.trait) : ENEMIES_CLASS];
+      targets = [instruction.trait != null ? traitedEnemies(widenedTrait(state, sourceId, instruction.trait)) : ENEMIES_CLASS];
       break;
     // Every enemy and location in the staging area, now and arriving later (19167:A:1): the holder is the class, read by heldBy.
     case "stagingCards":
-      targets = [instruction.trait != null ? traitedStaging(instruction.trait) : STAGING_CLASS];
+      targets = [instruction.trait != null ? traitedStaging(widenedTrait(state, sourceId, instruction.trait)) : STAGING_CLASS];
       break;
     // Every location in the staging area, now and arriving later (906807:A:1): the holder is the class, read by heldBy.
     case "stagingLocations":
@@ -146,7 +147,7 @@ export function modifyStat(
       break;
     // Every location in play with the Trait, in the staging area or active, now and arriving later (900707:A:2): the holder is the class, read by heldBy.
     case "locationsInPlay":
-      targets = instruction.trait != null ? [traitedLocations(instruction.trait)] : [];
+      targets = instruction.trait != null ? [traitedLocations(widenedTrait(state, sourceId, instruction.trait))] : [];
       break;
     // The card the answered event was about ("that ally gets +2 Attack"), the source's host.
     case "subject":
@@ -188,7 +189,7 @@ export function modifyStat(
   const read = instruction.per === "x" ? base * (data?.kind === "effect" ? (data.x ?? 0) : 0) : base;
   const amount = instruction.subtract ? -read : read;
   let next = state;
-  const trait = instruction.trait;
+  const trait = widenedTrait(state, sourceId, instruction.trait);
   for (const id of targets) {
     if (trait != null && !id.startsWith("seat:") && !isTraitedEnemies(id) && !isTraitedStaging(id) && !isTraitedLocations(id) && !hasTrait(next, id, trait, ctx)) continue;
     if (id === "table") next = { ...next, modifiers: [...next.modifiers, { instanceId: "table", sourceId, stat: instruction.stat, amount, until: instruction.until }] };
@@ -200,7 +201,7 @@ export function modifyStat(
   // A condition read each time the stat is read stays on the modifiers it made ("+3 Attack while attacking an enemy with a
   // higher engagement cost than your threat", 04004:A:1).
   // `holderEngaged` names the acting player's seat once the effect resolves.
-  const kept = instruction.when?.kind === "holderEngaged" && instruction.when.seat == null ? { ...instruction.when, seat: focus.seat } : instruction.when;
+  const kept = instruction.when?.kind === "holderEngaged" && instruction.when.seat == null ? { ...instruction.when, seat: focus.seat } : instruction.when && widenCondition(state, instruction.when, sourceId);
   // Isolated areas: an encounter card's lasting effect on each enemy reaches the enemies of its own staging area only (mec108.create-staging-area).
   if (isolatedAreas(state) && instruction.target === "enemies" && !kept && next.modifiers.length > state.modifiers.length) {
     const area = { kind: "inArea" as const, seat: headOf(state, focus.seat) };

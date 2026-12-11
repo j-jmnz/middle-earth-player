@@ -212,13 +212,18 @@ function ownDiscardPermission(state: ScenarioState, cardId: string, ctx: ReduceC
   return card != null && discardPlay(ctx, card.code).allowed && !discardSpent(state, cardId, ctx);
 }
 
+// The cards of the seat's discard pile that a card in play lets it play from there (Stalwart, the fellsummer grants), each once.
+function discardGrants(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
+  return [...new Set([...discardGranted(state, seat, ctx), ...grantedFromDiscard(state, seat, ctx)])];
+}
+
 // The cards of the seat's discard pile its text lets it play from there.
 export function discardPlayable(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
   // The Power of Angmar: a card's own text cannot take it out of the discard pile (families/angmar/lock.ts).
   if (discardsLocked(state)) return [];
   const own = (state.seats[seat]?.discard ?? []).filter((id) => ownDiscardPermission(state, id, ctx));
   // An attachment Stalwart lets its hero's controller play from the discard pile (families/angmar/discard-play.ts).
-  const granted = [...discardGranted(state, seat, ctx), ...grantedFromDiscard(state, seat, ctx)].filter((id) => !own.includes(id));
+  const granted = discardGrants(state, seat, ctx).filter((id) => !own.includes(id));
   return granted.length > 0 ? [...own, ...granted] : own;
 }
 
@@ -227,7 +232,7 @@ export function playWindowReason(state: ScenarioState, cardId: string, ctx: Redu
   if (state.window?.kind !== "pass" && state.window?.kind !== "frameAction") return "That intent is not legal in this window";
   const instance = state.cards[cardId];
   const fromDeck = instance?.zone === "deck" && playableFromDeck(state, cardId, state.activeSeat, ctx);
-  const fromDiscard = instance?.zone === "discard" && !discardsLocked(state) && (ownDiscardPermission(state, instance.id, ctx) || discardGranted(state, state.activeSeat, ctx).includes(instance.id) || grantedFromDiscard(state, state.activeSeat, ctx).includes(instance.id));
+  const fromDiscard = instance?.zone === "discard" && !discardsLocked(state) && (ownDiscardPermission(state, instance.id, ctx) || discardGrants(state, state.activeSeat, ctx).includes(instance.id));
   // The faceup top card of the deck whose once-per-phase play is spent (142002:A:1) says so, not that it is out of the hand.
   const spentTop = instance?.zone === "deck" && !fromDeck && state.seats[state.activeSeat]?.deck[0] === cardId && deckTopFaceUp(state, state.activeSeat, ctx);
   if (spentTop && instance.controller === state.activeSeat) return "The top card of the deck was already played from this phase";

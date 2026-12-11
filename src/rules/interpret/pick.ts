@@ -20,7 +20,7 @@ import { atCavePick } from "../families/eorl/caves/pick.ts";
 import { familyPickMatches, familyPool } from "./family-hooks.ts";
 import { immuneToSource } from "../families/misc/guards.ts";
 import { countsExtra } from "../families/misc/traits.ts";
-import { widenSpec } from "../families/alliance/widen.ts";
+import { traitWords, widenSpec } from "../families/alliance/widen.ts";
 import { isRestricted, restrictedExtra } from "../families/misc/restricted.ts";
 import { seatThreat } from "../families/play/hooks.ts";
 import { playPickMatches } from "../families/play/pick.ts";
@@ -243,7 +243,7 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   }
   if (spec.affectable && immuneToSource(state, id, at.sourceId, ctx)) return false;
   if (spec.trait && !hasTrait(state, id, spec.trait, ctx)) return false;
-  if ((spec.traits && !spec.traits.some((trait) => hasTrait(state, id, trait, ctx))) || (spec.printedTrait && !printed.traits.includes(spec.printedTrait)) || (spec.hasFlavor && !printed.hasFlavor)) return false;
+  if ((spec.traits && !spec.traits.some((trait) => hasTrait(state, id, trait, ctx))) || (spec.printedTrait && !traitWords(spec.printedTrait).some((word) => printed.traits.includes(word))) || (spec.hasFlavor && !printed.hasFlavor)) return false;
   if (spec.notTraits && spec.notTraits.some((trait) => hasTrait(state, id, trait, ctx))) return false;
   if (spec.names && !spec.names.includes(printed.name)) return false;
   const spheres = spec.sphere || spec.spheres || spec.nonNeutral || spec.exceptSphere ? spheresOf(state, id, printed.sphere, ctx) : [];

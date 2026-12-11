@@ -2,7 +2,7 @@
 // The verbs, the pick filter and the condition src/catalog/families/alliance.ts adds: the two traits The Last Alliance names (StartSeat.traits, `traitPairs`), the characters of each, and the mark that widens a card's Trait words for the round (widen.ts).
 import type { Condition, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 import { characters } from "../../combat/combat.ts";
-import { hasTrait } from "../../interpret/conditions.ts";
+import { hasTrait, holds } from "../../interpret/conditions.ts";
 import type { Scope } from "../../interpret/conditions.ts";
 import type { Focus, RulesFamily } from "../../interpret/family-manifest.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
@@ -10,6 +10,7 @@ import type { PickContext } from "../../interpret/pick.ts";
 import { lastPicked } from "../../interpret/player-verbs.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { markState } from "./mark.ts";
+import { widenCondition } from "./widen.ts";
 
 type More = Extract<Condition, { kind: "allianceMore" }>;
 
@@ -43,5 +44,10 @@ export const manifest: RulesFamily = {
   verbs: ["MarkAllianceText"],
   run: (state: ScenarioState, instruction: Instruction, focus: Focus) => (instruction.verb === "MarkAllianceText" ? mark(state, focus) : null),
   pick,
-  condition: (state, condition_, scope, ctx) => (condition_.kind === "allianceMore" ? condition(state, condition_, scope, ctx) : null),
+  condition: (state, condition_, scope, ctx) => {
+    if (condition_.kind === "allianceMore") return condition(state, condition_, scope, ctx);
+    // A card with the mark reads the Trait word of its condition widened; a condition with nothing to widen is the table's.
+    const widened = widenCondition(state, condition_, scope.sourceId);
+    return widened === condition_ ? null : holds(state, widened, scope, ctx);
+  },
 };
