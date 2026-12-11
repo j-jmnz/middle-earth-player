@@ -114,7 +114,7 @@ export const PLAYER_CODES: readonly string[] = [
   ...["04085", "04109", "04129", "04132", "06036", "06037", "06107", "08006", "08092", "12060"],
   ...["12066", "12116", "132011", "132017", "17007", "17135", "19145", "19153", "22090"],
 ];
-const PLAYER_CARD_TYPES: ReadonlySet<string> = new Set(["hero", "ally", "attachment", "event", "player-side-quest", "contract"]);
+const PLAYER_CARD_TYPES: ReadonlySet<string> = new Set(["hero", "ally", "attachment", "event", "player-side-quest", "contract", "player-objective"]);
 
 /** The deck-legal player cards (hero, ally, attachment, event, player side quest, contract) a pack prints, by code. */
 export function playerPackCodes(packs: readonly string[], cards: readonly Card[] = loadCards()): string[] {
@@ -122,9 +122,12 @@ export function playerPackCodes(packs: readonly string[], cards: readonly Card[]
   return cards.filter((card) => card.deckLegal && PLAYER_CARD_TYPES.has(card.type) && card.printings.some((printing) => wanted.has(printing.pack))).map((card) => card.code).sort();
 }
 
-/** The deck-legal player cards of `packs` and the single `codes`, sorted and unique. A code that is no deck-legal player card is an error. */
+/**
+ * The deck-legal player cards of `packs` and the single `codes`, sorted and unique. A code that is no deck-legal player card is an error, except a card of a fan-made set that its
+ * pack lists without making it deck-legal (the treasure a contract of the set uses, Hungry Creature 307023): its picture is read like the rest of the set's player cards.
+ */
 export function playerScopeCodes(packs: readonly string[], codes: readonly string[], cards: readonly Card[] = loadCards()): string[] {
-  const legal = new Set(playerPackCodes([...new Set(cards.flatMap((card) => card.printings.map((printing) => printing.pack)))], cards));
+  const legal = new Set([...playerPackCodes([...new Set(cards.flatMap((card) => card.printings.map((printing) => printing.pack)))], cards), ...cards.filter((card) => card.origin !== undefined).map((card) => card.code)]);
   const bad = codes.filter((code) => !legal.has(code));
   if (bad.length > 0) throw new Error(`Not a deck-legal player card in data/cards: ${bad.join(", ")}`);
   return [...new Set([...playerPackCodes(packs, cards), ...codes])].sort();

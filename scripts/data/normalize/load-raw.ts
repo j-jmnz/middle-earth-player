@@ -61,6 +61,21 @@ function readJson(...parts: string[]): unknown {
   return JSON.parse(readFileSync(path.join(RAW_DIR, ...parts), "utf8")) as unknown;
 }
 
+/**
+ * RingsDB lists some official cards inside an ALeP pack (Glorfindel 04101 in The Nine are Abroad, Brand son of Bain 02072 in The Siege of Erebor): a stand-in the
+ * fan-made set prints beside its own cards. The card keeps its official record and gets no ALeP printing, since a card printed in packs of two origins is a build
+ * failure (normalize/origin.ts, stampCardOrigins). A card of an ALeP pack that an official pack lists too is dropped from the ALeP pack's list.
+ */
+export function withoutOfficialReprints(ringsdb: Map<string, RingsDbCard[]>, packs: readonly { code: string; name: string }[]): void {
+  const alep = new Set(packs.filter((pack) => pack.name.startsWith("ALeP -")).map((pack) => pack.code));
+  const official = new Set([...ringsdb].filter(([code]) => !alep.has(code)).flatMap(([, cards]) => cards.map((card) => card.code)));
+  for (const code of alep) {
+    const kept = (ringsdb.get(code) ?? []).filter((card) => !official.has(card.code));
+    if (kept.length > 0) ringsdb.set(code, kept);
+    else ringsdb.delete(code);
+  }
+}
+
 // Reads data/raw only. No network.
 export function loadRaw(): RawData {
   const packs = parseRingsDbPacks(readJson("ringsdb", "packs.json"));
@@ -70,6 +85,7 @@ export function loadRaw(): RawData {
     const cards = parseRingsDbCards(readJson("ringsdb", "cards", file), pack);
     if (cards.length > 0) ringsdb.set(pack, cards);
   }
+  withoutOfficialReprints(ringsdb, packs);
   const hob = ["EncounterCards", "QuestCards", "PlayerCards"].flatMap((kind) => z.array(hobCardSchema).parse(readJson("hallofbeorn", `${kind}.json`)));
   const scenarios = readdirSync(path.join(RAW_DIR, "hallofbeorn", "Scenarios"))
     .sort()

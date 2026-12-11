@@ -2,6 +2,16 @@
   "cards": [
     {
       "match": {
+        "code": "307023"
+      },
+      "set": {
+        "type": "enemy"
+      },
+      "reason": "RingsDB files Hungry Creature as a treasure (type name Campaign). The picture prints ENEMY on a red encounter card with an encounter set icon, 1/1 copies, and no Threat, Engagement cost, Attack, Defense or hit points. The Riddle-game puts it into play engaged with its player, so it is an enemy that no deck holds; it is not deck-legal.",
+      "source": "scan 307023.A (data/printed/player-cards.json); DragnCards alep table (type Enemy, packName ALeP - The Shire's Reckoning)"
+    },
+    {
+      "match": {
         "name": "Stricken Dumb",
         "set": "The Fellowship of the Ring",
         "number": 77
@@ -6126,6 +6136,151 @@
       "pack": "MotKA",
       "reason": "RingsDB's (MotK) hero versions of unique allies are a deckbuilding stand-in, not printed cards: the Messenger of the King contract (22134) turns the ally itself into a hero in play, so they are browse only: the Cards tab lists them, no deck or picker does, and an import reads each as its ally.",
       "source": "user decision, 2026-11-16, browse only 2026-11-18"
+    },
+    {
+      "code": "503007",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503008",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503009",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503010",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503011",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503012",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503013",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503014",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503015",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503016",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503017",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503018",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503019",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503020",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503021",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503022",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503023",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503070",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "503071",
+      "reason": "Belongs to the ALeP scenario The Hobbit (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505009",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505010",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505011",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505012",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505013",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505014",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505015",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505016",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505017",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
+    },
+    {
+      "code": "505018",
+      "reason": "Belongs to the ALeP scenario The Mirror of Galadriel (a hero, treasure, contract or attachment only that scenario deals or names); built with it. The pack's other player cards are built now.",
+      "source": "user request 2026-12-11: the rest of the ALeP player cards only; the scenarios are built later"
     }
   ],
   "productCodes": [
@@ -6307,6 +6462,62 @@
       "width": 3,
       "reason": "A Long-extended Party's Blood in the Isen is a fan-made Adventure Pack that Hall of Beorn's card exports do not list, so its encounter and quest cards have no source code. RingsDB numbers the pack's player cards 306001 and up: 30 and the pack's position (6) in RingsDB's cycle 31, with the three-digit collector number, which DragnCards' numberInPack and the file names of the publisher's pictures share. The code is that prefix and the collector number, the code RingsDB gives the same cards.",
       "source": "ringsdb.com packs (BitI, cycle 31, position 6) and cards; DragnCards alep tables (numberInPack); the Drive file names 'ALeP - Blood in the Isen.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Nine are Abroad",
+      "prefix": "501",
+      "width": 3,
+      "reason": "A Long-extended Party's The Nine are Abroad is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 501 and the collector number with three digits, the number RingsDB lists the card at (At the End of All Things (501053)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "source": "ringsdb.com packs (TNaA) and cards; DragnCards alep tables (packName ALeP - The Nine are Abroad); the Drive file names 'ALeP - The Nine are Abroad.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Siege of Erebor",
+      "prefix": "502",
+      "width": 3,
+      "reason": "A Long-extended Party's The Siege of Erebor is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 502 and the collector number with three digits, the number RingsDB lists the card at (Brand son of Bain (502993), whose DragnCards number is 0.A), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "source": "ringsdb.com packs (TSoEr) and cards; DragnCards alep tables (packName ALeP - The Siege of Erebor); the Drive file names 'ALeP - The Siege of Erebor.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Shire's Reckoning",
+      "prefix": "307",
+      "width": 3,
+      "reason": "A Long-extended Party's The Shire's Reckoning is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 307 and the collector number with three digits, the number RingsDB lists the card at (Elena (307001) and the pack's player objective, contract and treasure (307021 to 307023)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "source": "ringsdb.com packs (TSR) and cards; DragnCards alep tables (packName ALeP - The Shire's Reckoning); the Drive file names 'ALeP - The Shire's Reckoning.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Hobbit",
+      "prefix": "503",
+      "width": 3,
+      "reason": "A Long-extended Party's The Hobbit is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 503 and the collector number with three digits, the number RingsDB lists the card at (Beyond the Original Bargain (503069)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "source": "ringsdb.com packs (THo) and cards; DragnCards alep tables (packName ALeP - The Hobbit); the Drive file names 'ALeP - The Hobbit.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "Strange News in Bree",
+      "prefix": "308",
+      "width": 3,
+      "reason": "A Long-extended Party's Strange News in Bree is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 308 and the collector number with three digits, the number RingsDB lists the card at (Alatar (308001) and Rods of the Five (308011)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "source": "ringsdb.com packs (SNiB) and cards; DragnCards alep tables (packName ALeP - Strange News in Bree); the Drive file names 'ALeP - Strange News in Bree.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "Fangs in the Dark",
+      "prefix": "309",
+      "width": 3,
+      "reason": "A Long-extended Party's Fangs in the Dark is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 309 and the collector number with three digits, the number RingsDB lists the card at (Castellan Wilhelm (309037) and Tower of Orthanc (309050)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "source": "ringsdb.com packs (FitD) and cards; DragnCards alep tables (packName ALeP - Fangs in the Dark); the Drive file names 'ALeP - Fangs in the Dark.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Mirror of Galadriel",
+      "prefix": "505",
+      "width": 3,
+      "reason": "A Long-extended Party's The Mirror of Galadriel is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 505 and the collector number with three digits, the number RingsDB lists the card at (Silver Belt (505001) and The Gifts of Galadriel (505062)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "source": "ringsdb.com packs (TMoG) and cards; DragnCards alep tables (packName ALeP - The Mirror of Galadriel); the Drive file names 'ALeP - The Mirror of Galadriel.English/<number>-<name>----<uuid>.png'"
+    },
+    {
+      "set": "The Brandywine Pursuit",
+      "prefix": "310",
+      "width": 3,
+      "reason": "A Long-extended Party's The Brandywine Pursuit is a fan-made pack whose scenario is not built, so only its player cards are (ProductDef.playerCardsOnly); Hall of Beorn's card exports do not list it. RingsDB gives its player cards the code 310 and the collector number with three digits, the number RingsDB lists the card at (Ghân-buri-Ghân (310074) and Masters of the Forest (310084)), and the publisher's picture file names and DragnCards carry the same number. The code is that prefix and the number.",
+      "source": "ringsdb.com packs (TBP) and cards; DragnCards alep tables (packName ALeP - The Brandywine Pursuit); the Drive file names 'ALeP - The Brandywine Pursuit.English/<number>-<name>----<uuid>.png'"
     }
   ],
   "dragnPackAliases": [
