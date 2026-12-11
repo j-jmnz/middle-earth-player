@@ -118,6 +118,8 @@ export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierSt
   "blankText",
   "losesKeywords",
   "traitGained",
+  // The Shire's Reckoning (families/shire/event.ts): an attached Song event counts as a Song attachment while it stays attached.
+  "countsAsSong",
   "immuneToPlayerCards",
   // A bar on engagement checks or on engaging one seat (families/quest/index.ts).
   "noChecksAgainst",

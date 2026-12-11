@@ -31,3 +31,18 @@ A card only its scenario deals or names is in `outOfScope` in `data/overrides.js
 ## Errata and FAQ
 
 The publisher's errata page prints no erratum of a card in these packs that a deck can hold. Its FAQ answers on them are spans of `data/rules/alep-errata.md` (column 2): `alep.faq-player-objectives`, `alep.faq-307004` (Lobelia), `307014` (Frodo Baggins), `307022` (The Riddle-game, with Hungry Creature), `308008` (Emissary of the East), `308010` (Word of Persuasion), `309037` (Castellan Wilhelm), `309038` (Saruman), `309039` (the Fear attachments, Man of the Mountain), `309046` (Ring Wall A and B), `309048` (The White), `309050` (Tower of Orthanc), `503069` (Beyond the Original Bargain) and `505062` (The Gifts of Galadriel). The answers on Master Burglar, Word of Healing, the Bree-landers and the Turncoat Rules are not transcribed: they belong to a scenario or to cards that are out of scope. The page marks the set of `TFS` cards by the cycle's numbering; the codes here are the pack's (`308008` is `TFS 8`, `309037` is `TFS 37`).
+
+### The Shire's Reckoning
+
+Each reading below is `recommended`: the ALeP FAQ spans in `data/rules/entries.json` (`alep.faq-307004`, `alep.faq-307014`, `alep.faq-307022`, `alep.faq-player-objectives`) and a web search (https://www.fantasyflightgames.com/media/ffg_content/lotr-lcg/support/LotR-FAQ.pdf, https://wiki.lotrtcgpc.net/wiki/Rules_and_Rulings) found no ruling for these fan-made cards. The recommendation settles the point.
+
+- **Tom Bombadil Response (`307002:A:2`).** "After you play a Song card" is two records that share one once-per-phase limit (`limitGroup`): one for a Song attachment played, one for a Song event resolved (heard after the event is in the discard pile). The damage goes to an enemy in an engagement area; the heal goes to any damaged character. Agent recommendation.
+- **Tom Bombadil X (`307002:A:1`).** X is his Willpower (his printed Willpower is X; Attack and Defense print 0). A Song event attached by Goldberry counts. Agent recommendation.
+- **Goldberry Response (`307003:A:2`).** The event is attached after it resolved, so its effects are done. It holds a blank text box and counts as a Song attachment while attached; it stays an event in every other way. Agent recommendation.
+- **Lobelia (`307004:A:1`).** The app lets a player peek at the other seat's hand (docs/brief.md, two-handed play), so the line needs no rule and no record. It stays open until the ledger marks it inert (a `data/` change).
+- **Bilbo Baggins (`307009:A:1`).** Flavor text is not in `data/cards`; the line stays open until the data carries it.
+- **Frodo Baggins (`307014:A:2`).** The record is `unblankable` (alep.faq-307014). A card that discards him from play and his destruction by damage both lose the game.
+- **A Burglar Indeed! (`307019:A:2`).** "A card with a guarded attachment" is an enemy in play or a location with a set-aside Guarded attachment on it.
+- **Keep It Secret side B (`307021:B:1`, `B:2`).** The Action has no limit, so a player may repeat it. The secrecy level is 20 plus the raises the seat holds. The Response needs at least 3 living players, so it is never offered in the app.
+- **The Riddle-game (`307022`).** "The Birthday-present" is any attachment with a Guarded record; the Thief is chosen by the player when several heroes exist. Removal of the Thief under three damage tokens may leave the player with no hero, which eliminates them.
+- **Hungry Creature (`307023:A:2`).** Threat and printed cost count as 0 when they are X or absent (alep.faq-307022). The engaged player answers; declining places the damage token.

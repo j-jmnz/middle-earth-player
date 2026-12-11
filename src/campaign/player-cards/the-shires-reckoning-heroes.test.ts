@@ -1,4 +1,4 @@
-// Rules: rr.response, rr.action, rr.limits, rr.search, rr.attachment-cards, rr.restricted, rr.cost, rr.exhaust, rr.lasting-effects (data/rules/entries.json).
+// Rules: rr.response, rr.action, rr.limits, rr.search, rr.attachment-cards, rr.restricted, rr.cost, rr.exhausted, rr.lasting-effects (data/rules/entries.json).
 // The heroes, the Frodo ally, A Burglar Indeed!, the contract objective Keep It Secret and the limits of The Shire's Reckoning (307001 to 307023; A Long-extended Party, fan-made: docs/brief.md, Fan-made content), each printed line tested from the words on the card
 // (data/printed/player-cards.json, read against the publisher's pictures). The table kit is test/player-cards/tsr-kit.ts.
 import { describe, expect, it } from "vitest";
