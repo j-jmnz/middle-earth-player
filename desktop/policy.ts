@@ -82,6 +82,10 @@ export const DEV_ORIGIN = "http://localhost:8081";
 export const PUBLISHER_PAGES: readonly string[] = ["https://alongextendedparty.com/", "https://alongextendedparty.com/support-us/"];
 /** The project's Discord invite (README, Get involved), which a feat's share sheet opens for a player who is not in the server (src/screens/feats/share/discord-words.ts, `INVITE_URL`, which policy.test.ts holds equal). */
 export const DISCORD_INVITE = "https://discord.gg/9tY2jVy32";
+// A post in the project's server, which the share sheet's See the post opens after a post (src/campaign/feats/share/post.ts, `postLink`): a message of a channel of a server on discord.com, by ids, and nothing else there.
+const DISCORD_POST = /^https:\/\/discord\.com\/channels\/\d{5,25}\/\d{5,25}\/\d{5,25}$/;
+/** Whether an address is a post on Discord. */
+export const isDiscordPost = (url: string): boolean => DISCORD_POST.test(url);
 const GITHUB_HOST = "github.com";
 const GITHUB_PROJECT = "/j-jmnz/middle-earth-player";
 
@@ -121,7 +125,7 @@ export function allowExternal(url: string): boolean {
   // Plain https with no port and no credentials, for the publisher's pages and for GitHub alike.
   if (parsed === null || parsed.protocol !== "https:" || parsed.port !== "" || parsed.username !== "" || parsed.password !== "") return false;
   if (isAccountSignInUrl(parsed)) return true;
-  if (PUBLISHER_PAGES.includes(parsed.href) || parsed.href === DISCORD_INVITE) return true;
+  if (PUBLISHER_PAGES.includes(parsed.href) || parsed.href === DISCORD_INVITE || isDiscordPost(parsed.href)) return true;
   if (parsed.hostname !== GITHUB_HOST) return false;
   return parsed.pathname === GITHUB_PROJECT || parsed.pathname.startsWith(`${GITHUB_PROJECT}/`);
 }

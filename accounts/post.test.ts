@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RATES } from "./limits.ts";
+import { postUrl } from "./routes-post.ts";
 import worker from "./worker.ts";
 import { backup, browse, collect, makeKit, send, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
 
@@ -369,5 +370,16 @@ describe("deleting an account", () => {
     ];
     await kit.db.batch(old.map((sql) => kit.db.prepare(sql).bind(accountId)));
     for (const table of ["accounts", "feats", "feat_syncs", "printed_ticks", "feat_posts"]) expect(count(table), table).toBe(0);
+  });
+});
+
+describe("the address of a post", () => {
+  it("is the message of the channel of the server, by ids, and is left out when an id is not one or the bot named no server", async () => {
+    expect(postUrl("1234567890123", "2234567890123", "3234567890123")).toBe("https://discord.com/channels/1234567890123/2234567890123/3234567890123");
+    expect(postUrl(undefined, "2234567890123", "3234567890123")).toBeUndefined();
+    expect(postUrl("12345/../x", "2234567890123", "3234567890123")).toBeUndefined();
+    expect(postUrl("1234567890123", "feats", "3234567890123")).toBeUndefined();
+    // The test bot's ids are words, so its answer holds no address.
+    expect((await post(hunters)).at("post.url")).toBeUndefined();
   });
 });

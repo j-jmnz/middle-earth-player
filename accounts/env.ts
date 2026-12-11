@@ -37,7 +37,7 @@ export interface BotShare {
 }
 
 export type BotPostOutcome =
-  | { ok: true; replaced: boolean; channelId: string; messageId: string }
+  | { ok: true; replaced: boolean; guildId: string; channelId: string; messageId: string }
   | { ok: false; reason: "not-member" | "channel-unset" | "unknown-id" | "unavailable"; message: string };
 export type BotRemoveOutcome = { ok: true } | { ok: false; message: string };
 
