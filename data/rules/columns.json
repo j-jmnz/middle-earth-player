@@ -78,5 +78,7 @@
   "alep-the-gap-of-rohan": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Gap of Rohan rules sheet: the PDF is a picture with no text layer"},
   "alep-the-glittering-caves": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Glittering Caves rules sheet: the PDF is a picture with no text layer"},
   "alep-mustering-of-the-rohirrim": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's Mustering of the Rohirrim rules sheet: the PDF is a picture with no text layer"},
-  "alep-blood-in-the-isen": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's Blood in the Isen rules sheet: the PDF is a picture with no text layer"}
+  "alep-blood-in-the-isen": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's Blood in the Isen rules sheet: the PDF is a picture with no text layer"},
+  "alep-strange-news-in-bree": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's Strange News in Bree rules sheet: the PDF is a picture with no text layer"},
+  "alep-the-shire-s-reckoning": {"default": [], "handRead": "by eye from the rendered pages of A Long-extended Party's The Shire's Reckoning rules sheet: the PDF is a picture with no text layer"}
 }
