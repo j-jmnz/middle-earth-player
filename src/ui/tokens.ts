@@ -72,6 +72,8 @@ export const tableTokens = {
   parchmentRim: "#503719",
   // Not a palette key: "solid" while the phone's Reduce Transparency is on, so surfaces.ts draws every translucent fill opaque (solidTokens).
   veil: "clear",
+  // Not a palette key: "red" where a red haze lies under the engagement area's enemies, "none" where the theme's picture already carries the light (Mordor).
+  haze: "red",
 } as const;
 
 export type TableToken = keyof typeof tableTokens;
@@ -130,6 +132,7 @@ const lightTableTokens: TableTokens = {
   flash: "#FFF1D6",
   parchmentRim: "#503719",
   veil: "clear",
+  haze: "red",
 };
 
 // Mordor: black stone and red (docs/design-system.md, Color). Its depth is Dark: panels lift with black shadow, and the haze and the lit
@@ -180,6 +183,7 @@ const mordorTableTokens: TableTokens = {
   ember: "#6E1E10",
   flash: "#FFF1D6",
   parchmentRim: "#5A2A14",
+  haze: "none",
 };
 
 export const tableTokensByTheme: { readonly dark: TableTokens; readonly light: TableTokens; readonly mordor: TableTokens } = { dark: tableTokens, light: lightTableTokens, mordor: mordorTableTokens };
