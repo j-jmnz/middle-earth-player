@@ -68,9 +68,9 @@ export function subjectMatches(state: ScenarioState, id: string, spec: PickSpec,
   return matchesPick(state, id, spec, { seat, sourceId: listener.id, counting: true, ...(left ? { leftPlay: true } : {}) }, ctx);
 }
 
-/** Whether the event announces that a character left play (its leaving as one, or its destruction): the card is read as it was in play, so an objective ally is still an ally (PickContext.leftPlay; rm.grima-objective-ally). */
+/** Whether the event announces that a character left play (its destruction, or its leaving from a player's control or as a character nobody controls, `asCharacter`): the card is read as it was in play, so an objective ally is still an ally (PickContext.leftPlay; rm.grima-objective-ally). */
 export function leftAsCharacter(event: GameEvent): boolean {
-  return event.trigger === "characterDestroyed" || (event.trigger === "leftPlay" && event.asCharacter === true);
+  return event.trigger === "characterDestroyed" || (event.trigger === "leftPlay" && (event.seat != null || event.asCharacter === true));
 }
 
 // Whether an effect on this card hears the event. Without a subject an event about one card is heard by that card only
