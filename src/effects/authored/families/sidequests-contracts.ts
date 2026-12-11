@@ -84,7 +84,7 @@ export const CONTRACT_RECORDS: readonly Effect[] = [
   { id: "22134:constant:4", cardCode: "22134", lines: ["22134:B:3"], timing: "constant", condition: SIDE_B, instructions: [{ verb: "ModifyStat", stat: "immuneToCardEffects", amount: 1, until: "whileSourceInPlay" }] },
   // It goes out of the game in place of the discard pile an attachment goes to with its host (rr.attachment-cards).
   { id: "22134:constant:5", cardCode: "22134", lines: ["22134:B:4"], timing: "constant", condition: SIDE_B, instructions: [{ verb: "ModifyStat", stat: "removedWithHost", amount: 1, until: "whileSourceInPlay" }] },
-  // The Last Alliance (A Long-extended Party, fan-made). A:1 names two Traits, A and B, "at deckbuilding": the app keeps no choice there, so the pair is read from the deck (src/catalog/trait-pair.ts, docs/scenarios/oaths-of-the-rohirrim.md, The Last Alliance) and reaches the game as StartSeat.traits.
+  // The Last Alliance (A Long-extended Party, fan-made). A:1 names two Traits, A and B, "at deckbuilding": the app keeps no choice there, so the pair is read from the deck (src/catalog/deck-rules.ts, docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary readings) and reaches the game as StartSeat.traits.
   // B:1 holds for whichever of the two sides has more characters, B:2 marks a card whose own Trait words read "A or B" for the round (families/alliance/).
   { id: "300085:constant:1", cardCode: "300085", lines: ["300085:A:1"], timing: "constant", instructions: [{ verb: "DeckRule", rule: { kind: "twoTraits", heroes: 1, allies: 10 } }] },
   ...(["first", "second"] as const).map((over): Effect => ({

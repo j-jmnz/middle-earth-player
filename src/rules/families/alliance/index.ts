@@ -1,4 +1,4 @@
-// Rules: rr.traits, rr.control, rr.in-play-and-out-of-play (data/rules/entries.json), alep.faq-300085; ledger lines 300085:B:1, 300085:B:2.
+// Rules: rr.traits, rr.ownership-and-control, rr.in-play-and-out-of-play (data/rules/entries.json), alep.faq-300085; ledger lines 300085:B:1, 300085:B:2.
 // The verbs, the pick filter and the condition src/catalog/families/alliance.ts adds: the two traits The Last Alliance names (StartSeat.traits, `traitPairs`), the characters of each, and the mark that widens a card's Trait words for the round (widen.ts).
 import type { Condition, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 import { characters } from "../../combat/combat.ts";

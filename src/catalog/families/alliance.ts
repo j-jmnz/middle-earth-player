@@ -1,4 +1,4 @@
-// The vocabulary The Last Alliance (A Long-extended Party, Children of Eorl 300085; docs/scenarios/oaths-of-the-rohirrim.md, The Last Alliance) adds to effect records: the Action that changes a card's text. The two traits the contract names are read by the pick filter `allianceTrait` and the
+// The vocabulary The Last Alliance (A Long-extended Party, Children of Eorl 300085; docs/scenarios/oaths-of-the-rohirrim.md, Vocabulary readings) adds to effect records: the Action that changes a card's text. The two traits the contract names are read by the pick filter `allianceTrait` and the
 // condition `allianceMore` (effect-schema-pick.ts, effect-schema-conditions.ts). Simple verbs and stat flags; effect-schema-verbs.ts, effect-schema.ts and effect-schema-stats.ts compose them. src/rules/families/alliance/ runs them. The rules are the publisher's span alep.faq-300085.
 import { z } from "zod";
 
