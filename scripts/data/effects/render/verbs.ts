@@ -96,11 +96,6 @@ function eachText(i: Obj, ctx: Ctx): string {
   return `for each ${pick(i.pick, ctx)}${eachLimits(i, ctx)}:`;
 }
 
-const FLIP_GOLLUM = {
-  smeagol: "flip Gollum to Sméagol: discard his damage; he enters play exhausted, controlled by the first player (not the discard pile or the victory display)",
-  gollum: "flip Sméagol to Gollum: discard his damage; he enters play ready, engaged with the first player (nothing if Sméagol is not in play)",
-} as const;
-
 export const TEMPLATES: Readonly<Record<string, Template>> = {
   ...FAMILY_TEMPLATES, ...ESCAPE_TEMPLATES, ...BURGLE_TEMPLATES, ...AMBUSH_TEMPLATES, ...ANGMAR_TEMPLATES, ...LONG_DARK_TEMPLATES, ...STONE_TEMPLATES,
   ...GUARDIAN_TEMPLATES, ...ATTACH_TEMPLATES, ...STAT_TEMPLATES,
@@ -359,9 +354,6 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
   DiscardRandomVictoryLocation: (i) => ({ text: `discard a random ${i.trait === undefined ? "" : `${str(i.trait)} `}location from the victory display to the encounter discard pile (chosen with the game's seed${i.trait === undefined ? "; X becomes its Victory points" : ""})`, read: ["trait"] }),
   ReturnRandomVictoryLocation: () => ({ text: "return a random location from the victory display to the staging area (chosen with the game's seed)", read: [] }),
   ShuffleVictoryIntoEncounterDeck: () => ({ text: "shuffle every location in the victory display into the encounter deck", read: [] }),
-  FlipGollum: (i) => ({ text: i.to === "smeagol" ? FLIP_GOLLUM.smeagol : FLIP_GOLLUM.gollum, read: ["to"] }),
-  FollowFirstPlayer: () => ({ text: "this enemy moves to the first player's play area and engages them (nothing if it is not engaged, or already engaged with them)", read: [] }),
-  GollumAttacks: () => ({ text: "Gollum, if he is in play, makes an immediate attack against the player he is engaged with", read: [] }),
   FlipTimeObjective: (i) => ({ text: `the Time objective is flipped ${i.to === "other" ? "to its other side" : i.to === "day" ? "to Daybreak (Day)" : "to Nightfall (Night)"}; a flip to the side already up changes nothing, and any other flip is heard as "it becomes ${i.to === "day" ? "Day" : i.to === "night" ? "Night" : "Day or Night"}"`, read: ["to"] }),
   RecordStartingThreat: (i) => ({ text: `mark in the Campaign Log that each player's starting threat is ${Number(i.amount) < 0 ? "reduced" : "raised"} by ${Math.abs(Number(i.amount))} (cumulative; written when the scenario is won)`, read: ["amount"] }),
   RecordDetermined: (i) => ({ text: `mark in the Campaign Log, as "determined", each character in play that a copy of the card with code ${str(i.code)} is attached to`, read: ["code"] }),

@@ -256,9 +256,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 86, scenarios: "all", note: "Once a Response has canceled a shadow effect, a second cancel of it is no longer offered, and a card that cannot ready, like an attachment under Frozen Solid, is not readied by a card effect of any source." },
   { version: 87, scenarios: ["blood-in-the-isen"], note: "Open Rebellion damages only the first player's heroes that hold a resource, not the heroes of the other players." },
   { version: 88, scenarios: "all", note: "An objective ally that leaves play as a character, like Mendor, is still a character of the player who controlled it: Prince Imrahil, Éomer, Light-footed Steed and the other cards that answer a character leaving play hear it." },
+  { version: 89, scenarios: "all", note: "Stinker, which the hero Sméagol shuffles into the encounter deck, now works as printed: revealed, it makes Gollum attack or flips Sméagol to Gollum; as a shadow card it raises your threat. A defeated Gollum flips back to Sméagol, exhausted." },
 ];
 
-export const ENGINE_VERSION = 88;
+export const ENGINE_VERSION = 89;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
