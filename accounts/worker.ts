@@ -4,6 +4,7 @@
 import type { Call } from "./auth.ts";
 import { originAllowed, preflight, withCors } from "./cors.ts";
 import type { Context, Env } from "./env.ts";
+import { fontFile, isFontName } from "./fonts.ts";
 import { fail } from "./http.ts";
 import { errorPage, PAGE_LINES } from "./pages.ts";
 import { isProvider } from "./providers.ts";
@@ -37,6 +38,8 @@ const API: Record<string, Partial<Record<string, Handler>>> = {
 
 // The routes a browser is sent to, not called from a page: a top-level navigation has no CORS origin to check. `/continue` is the confirm page's own form, which posts from this origin.
 const BROWSER = /^\/(sign-in|callback)\/([a-z]+)$|^\/continue$/;
+// The fonts the pages load from this server (fonts.ts). Public files, so they read no origin and carry no CORS headers.
+const FONT = /^\/fonts\/([a-z0-9-]+\.ttf)$/;
 
 function notAllowed(methods: string[]): Response {
   const response = fail(405, "method_not_allowed", `Use ${methods.join(", ")}`);
@@ -65,6 +68,12 @@ export default {
   async fetch(request: Request, env: Env, context?: Context): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return preflight(env, request);
+    const font = FONT.exec(url.pathname);
+    if (font) {
+      const name = font[1] ?? "";
+      if (!isFontName(name)) return fail(404, "not_found", "No such font");
+      return request.method === "GET" || request.method === "HEAD" ? fontFile(name) : notAllowed(["GET", "HEAD"]);
+    }
     const call: Call = { env, request, url, now: Date.now(), after: (work) => (context ? context.waitUntil(work) : void work.catch(() => undefined)) };
     if (!BROWSER.test(url.pathname) && !originAllowed(env, request)) return fail(403, "forbidden", "This origin may not use the account server");
     try {

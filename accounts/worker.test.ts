@@ -1,4 +1,4 @@
-// The Worker's edges: CORS, unknown routes and methods, and what no table may hold.
+// The Worker's edges: CORS, unknown routes and methods, the pages' fonts, and what no table may hold.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { backup, makeKit, send, signIn, stubProviders, upload, WEB_ORIGIN, type Kit } from "./test-kit.ts";
@@ -11,6 +11,36 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.unstubAllGlobals());
+
+// Node cannot import a `.ttf` as bytes the way the Worker's bundler does (wrangler.toml, `rules`), so the files are stand-ins.
+vi.mock("./font-files.ts", () => ({ FONT_FILES: { "marcellus-sc.ttf": new Uint8Array([1]).buffer, "barlow-400.ttf": new Uint8Array([2]).buffer, "barlow-700.ttf": new Uint8Array([3]).buffer } }));
+
+describe("the pages' fonts", () => {
+  it("serves each font the pages name, cacheable and from any origin's page or none", async () => {
+    for (const [name, byte] of [["marcellus-sc.ttf", 1], ["barlow-400.ttf", 2], ["barlow-700.ttf", 3]] as const) {
+      const reply = await send(kit.env, "GET", `/fonts/${name}`, { headers: { origin: "https://evil.example" } });
+      expect(reply.status, name).toBe(200);
+      expect(reply.headers.get("content-type")).toBe("font/ttf");
+      expect(reply.headers.get("cache-control")).toContain("max-age");
+      expect(reply.headers.get("access-control-allow-origin")).toBeNull();
+      expect([...reply.bytes]).toEqual([byte]);
+    }
+  });
+
+  it("refuses a name it does not serve and a method other than a read", async () => {
+    expect((await send(kit.env, "GET", "/fonts/other.ttf")).status).toBe(404);
+    expect((await send(kit.env, "GET", "/fonts/../worker.ts")).status).toBe(404);
+    expect((await send(kit.env, "POST", "/fonts/barlow-400.ttf")).status).toBe(405);
+  });
+
+  it("is the only other origin a page may load from: its own", async () => {
+    const page = await send(kit.env, "GET", "/sign-in/google?challenge=x");
+    const policy = page.headers.get("content-security-policy") ?? "";
+    expect(policy).toContain("default-src 'none'");
+    expect(policy).toContain("font-src 'self'");
+    expect(page.text).toContain("url(/fonts/marcellus-sc.ttf)");
+  });
+});
 
 describe("CORS", () => {
   it("answers a preflight for the web app and the desktop app, with the methods and the headers the client needs", async () => {

@@ -13,6 +13,12 @@ preview_urls = false
 
 # The test target is the default environment: a workers.dev name, its own database and bucket, apart from the permanent server's. A binding or variable is not inherited by an
 # environment, so each target names its own.
+# The fonts the browser pages wear are bundled as bytes (accounts/fonts.ts), not fetched. Both targets inherit the rule.
+[[rules]]
+type = "Data"
+globs = ["**/*.ttf"]
+fallthrough = true
+
 [vars]
 # The origin of the web app the test target sends a browser back to, and the one browser origin CORS allows (besides the desktop app's). Set it to the test web app's workers.dev origin.
 WEB_ORIGIN = "https://middle-earth-player.middle-earth-issues.workers.dev"
