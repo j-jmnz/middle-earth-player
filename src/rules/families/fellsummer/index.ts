@@ -6,6 +6,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { Focus, RulesFamily } from "../../interpret/family-manifest.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { clearWallRow, enterReason } from "./bars.ts";
+import { returnFearAttachment } from "./fear.ts";
 import { fellSummerHolds } from "./conditions.ts";
 import { fellSummerPickMatches } from "./pick.ts";
 import { reduceQuestThreat } from "./quest-threat.ts";
@@ -21,6 +22,8 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "CannotEnterUnless":
     case "ControlLimit":
       return state;
+    case "ReturnFearAttachment":
+      return returnFearAttachment(state, instruction, focus, ctx, steps);
     case "ClearWallRow":
       return clearWallRow(state, focus);
     case "PlaceAttributeToken":
@@ -38,7 +41,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "fellsummer",
-  verbs: ["GrantTurncoat", "LimitPerTrait", "PlaceAttributeToken", "AttributeTokenCap", "ReduceQuestThreat", "ResolveStaffOptions", "HostOfPicked", "CannotEnterUnless", "ControlLimit", "ClearWallRow"],
+  verbs: ["GrantTurncoat", "LimitPerTrait", "PlaceAttributeToken", "AttributeTokenCap", "ReduceQuestThreat", "ResolveStaffOptions", "HostOfPicked", "CannotEnterUnless", "ControlLimit", "ClearWallRow", "ReturnFearAttachment"],
   run,
   settle: { sweep: turncoatSweep },
   condition: (state, condition, scope, ctx) => (condition.kind === "fellSummer" ? fellSummerHolds(state, condition, scope, ctx) : null),

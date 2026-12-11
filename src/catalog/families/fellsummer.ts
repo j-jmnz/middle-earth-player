@@ -27,9 +27,11 @@ const VERBS = [
   z.strictObject({ verb: z.literal("ControlLimit"), trait: z.string().min(1), max: z.number().int().positive(), ...when }),
   // Removes the allies the source Ring Wall put between the Walls before a new arrangement ("Arrange up to X allies you control into a row between your Wall attachments", 309046:A:2; alep.faq-309046): the flag `betweenWalls` it gave ends.
   z.strictObject({ verb: z.literal("ClearWallRow"), ...when }),
+  // The last picked Fear attachment (an Oathbreaker ally attached to an enemy): the enemy it is attached to takes `damage`, and the attachment returns to its controller's play area as an ally ("Deal 2 damage to the enemy and return that attachment to your play area as an ally", 309044:A:2).
+  z.strictObject({ verb: z.literal("ReturnFearAttachment"), damage: z.number().int().positive(), ...when }),
 ] as const;
 
-// `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it. `betweenWalls`: held by an ally an arrangement of Ring Wall A put between the Walls (ClearWallRow ends the arrangement).
-const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls"] as const;
+// `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it. `betweenWalls`: held by an ally an arrangement of Ring Wall A put between the Walls (ClearWallRow ends the arrangement). `fearAttached`: held by an enemy an Oathbreaker ally is attached to as a Fear attachment (the pick filter fearAttached).
+const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls", "fearAttached"] as const;
 
 export const manifest = { name: "fellsummer", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;

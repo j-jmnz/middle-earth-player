@@ -40,6 +40,7 @@ export const CONDITION = "conditionattachment";
 export const ISTARI_HERO = "istarihero";
 export const WARRIOR = "warrior";
 export const HEALER = "healer";
+export const LEADER = "leader";
 
 export let base: Awaited<ReturnType<typeof starterBase>>;
 
@@ -47,7 +48,7 @@ export const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([WILHELM, SARUMAN, DWELLER, MAN_OF_MOUNTAIN, KING, SENTRY, EDRIK, ARMY, LORD, WALL_A, WALL_B, THE_WHITE, OATH, TOWER, PALANTIR]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([WILHELM, SARUMAN, DWELLER, MAN_OF_MOUNTAIN, KING, SENTRY, EDRIK, ARMY, LORD, WALL_A, WALL_B, THE_WHITE, OATH, TOWER, PALANTIR, "01001"]))]);
   cards.set("stage", definePrinted({ code: "stage", name: "Stage", type: "quest", questPoints: 5 }));
   cards.set(FOE, definePrinted({ code: FOE, name: "Foe", type: "enemy", threat: 2, engagementCost: 50, attack: 1, defense: 2, health: 9 }));
   cards.set(BRUTE, definePrinted({ code: BRUTE, name: "Brute", type: "enemy", threat: 2, engagementCost: 50, attack: 3, defense: 1, health: 5, traits: ["Orc"] }));
@@ -59,6 +60,7 @@ beforeAll(async () => {
   cards.set(CONDITION, definePrinted({ code: CONDITION, name: "Condition Attachment", type: "attachment", sphere: "neutral", cost: 0, traits: ["Condition"] }));
   cards.set(ISTARI_HERO, definePrinted({ code: ISTARI_HERO, name: "Istari Hero", type: "hero", sphere: "lore", threat: 9, willpower: 2, attack: 1, defense: 1, health: 3, traits: ["Istari"], isUnique: true }));
   cards.set(WARRIOR, definePrinted({ code: WARRIOR, name: "Warrior", type: "hero", sphere: "tactics", threat: 7, willpower: 1, attack: 2, defense: 1, health: 3, traits: ["Warrior"] }));
+  cards.set(LEADER, definePrinted({ code: LEADER, name: "Leader", type: "hero", sphere: "leadership", threat: 7, willpower: 1, attack: 1, defense: 1, health: 3 }));
   cards.set(HEALER, definePrinted({ code: HEALER, name: "Healer", type: "hero", sphere: "spirit", threat: 6, willpower: 1, attack: 1, defense: 1, health: 3, traits: ["Isengard"] }));
   const stage = starter.definition.stages[0]?.code;
   const printed = stage ? cards.get(stage) : undefined;

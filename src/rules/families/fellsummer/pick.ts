@@ -27,6 +27,7 @@ export function fellSummerPickMatches(state: ScenarioState, id: string, spec: Pi
   }
   if (spec.highestPrintedX && at.x != null && highestPrinted(state, id, ctx) !== at.x) return false;
   if (spec.doomedWord && (!printedOf(ctx.cards, state.cards[id]?.code ?? "").doomedWord || textBlank(state, id, ctx.cards))) return false;
+  if (spec.fearAttached && !flagged(state, id, "fearAttached")) return false;
   if (spec.betweenWalls && !flagged(state, id, "betweenWalls")) return false;
   return true;
 }
