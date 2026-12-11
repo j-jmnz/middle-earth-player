@@ -5,7 +5,8 @@ import type { CardAssets } from "./card-render.ts";
 import type { Env } from "./env.ts";
 import { postFeat, removePost, removePosts, type PostInput } from "./feat-post.ts";
 
-const drawn: string[] = [];
+// Hoisted with the mock below, so the factory never reads it before it exists.
+const { drawn } = vi.hoisted(() => ({ drawn: [] as string[] }));
 vi.mock("./card-render.ts", () => ({
   renderCard: async (_fields: unknown, look: string) => {
     drawn.push(look);
@@ -101,6 +102,15 @@ describe("postFeat", () => {
     expect(outcome).toEqual({ ok: true, replaced: true, channelId: "feats", messageId: "777" });
     expect(sent(calls.at(-1)).payload["attachments"]).toEqual([{ id: 0, filename: "card.png" }]);
     expect(calls.some((call) => call.method === "POST")).toBe(false);
+  });
+
+  it("replaces a Light post with a Dark one when the player shares again in the other look", async () => {
+    answers = { "GET /guilds/guild/members/42": [member, member], "POST /channels/feats/messages": [created("777")], "PATCH /channels/feats/messages/777": [created("777")] };
+    drawn.length = 0;
+    expect(await postFeat(env, { ...input, request: { ...input.request, look: "light" } }, assets)).toMatchObject({ ok: true, replaced: false, messageId: "777" });
+    const outcome = await postFeat(env, { ...input, request: { ...input.request, look: "dark" }, existing: { channelId: "feats", messageId: "777" } }, assets);
+    expect(outcome).toEqual({ ok: true, replaced: true, channelId: "feats", messageId: "777" });
+    expect(drawn).toEqual(["light", "dark"]);
   });
 
   it("posts a new message when the earlier one is gone", async () => {
