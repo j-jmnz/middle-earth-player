@@ -23,7 +23,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("HostOfPicked"), act: z.enum(["ready", "exhaust"]), ...when }),
 ] as const;
 
-// `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat).
-const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut"] as const;
+// `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it.
+const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise"] as const;
 
 export const manifest = { name: "fellsummer", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;

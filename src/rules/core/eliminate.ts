@@ -145,7 +145,7 @@ export function eliminateSeat(state: ScenarioState, index: number, steps: Engine
 
 /** The threat at which a seat is eliminated: 99 while the main quest is Dire (mec113.dire), lowered by a card the seat holds (The One Ring, families/misc.ts). */
 export function eliminationLevel(state: ScenarioState, seat: number): number {
-  return (state.dire ? DIRE_ELIMINATION_LEVEL : ELIMINATION_LEVEL) - Math.max(0, heldAmount(state, `seat:${seat}`, "eliminationReduction"));
+  return (state.dire ? DIRE_ELIMINATION_LEVEL : ELIMINATION_LEVEL) - Math.max(0, heldAmount(state, `seat:${seat}`, "eliminationReduction")) + heldAmount(state, `seat:${seat}`, "eliminationRaise");
 }
 
 /** Whether a living seat would reach its elimination level if its threat rose by `raise`: the one read the words of a raise and the condition `raiseEliminates` share. */
