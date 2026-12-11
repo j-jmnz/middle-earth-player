@@ -64,6 +64,8 @@ export type StartSeat = {
   setAside?: readonly string[];
   // The 14 Item or Artifact attachments a Burglar's Turn player chose from their collection: their loot deck (families/sidequests/loot.ts).
   loot?: readonly string[];
+  // The two traits a Last Alliance player named (families/alliance/): the pair the deck holds (src/catalog/deck-rules.ts).
+  traits?: readonly [string, string];
 };
 
 // The zones a scenario deals: every pile but the Evil Creatures discard pile, which starts empty.
@@ -195,6 +197,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
     state = shuffleZone(state, index);
   }
   if (input.seats.some((seat) => (seat.loot?.length ?? 0) > 0)) state = { ...state, lootPlan: input.seats.slice(0, input.seatCount).map((seat) => seat.loot ?? []) };
+  if (input.seats.some((seat) => seat.traits != null)) state = { ...state, traitPairs: input.seats.slice(0, input.seatCount).map((seat) => seat.traits ?? null) };
   // The sea family's routes for the cards that do not go to the encounter discard pile (families/sea/routes.ts): only in a game with ships.
   state = stampRoutes(state, ctx.cards, corsairTrait(ctx.effects, input.definition.modeCard?.code));
   // The starting threat level, for a card that reduces threat back to it (04053:A:2).

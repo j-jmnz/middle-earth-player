@@ -23,4 +23,6 @@ export const familyOnlyHandlers = {
   optedIn: no, eachInSecrecy: no,
   // The fellsummer family's hook answers fellSummer (families/fellsummer/conditions.ts).
   fellSummer: no,
+  // The alliance family's hook answers allianceMore (families/alliance/index.ts).
+  allianceMore: no,
 } satisfies Partial<ConditionHandlers>;

@@ -4,7 +4,6 @@ import { z } from "zod";
 
 // "guardian": the player guarding Gollum (Return to Mirkwood, sotm.guarding-gollum; src/rules/families/guardian/). Resolved by `seatFor` (src/rules/interpret/verbs.ts) and by a Choose (src/rules/windows/choices.ts).
 export const whoSchema = z.enum(["actor", "firstPlayer", "guardian"]);
-
 export const sphereSchema = z.enum(["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"]);
 
 // The cards or players a Pick offers. `control` is whose cards: yours, or any player's (`other`: another player's). `from` is
@@ -68,6 +67,7 @@ export const pickSchema = z.strictObject({
   spheres: z.array(sphereSchema).min(1).optional(),
   // A hero with this printed resource icon ("each hero you control with a printed Spirit resource icon").
   printedIcon: sphereSchema.optional(),
+  allianceTrait: z.enum(["first", "second"]).optional(), // the first or second trait of the asking seat's The Last Alliance pair (300085:B:1; families/alliance/)
   // `loot`: the loot cards of the chooser's that guard a location, under it (The Burglar's Turn, 22024).
   // `encounterDiscard`: the encounter discard pile, the card discarded last first ("the opposing team chooses a card in the encounter discard pile", 51116:A:1, docs/scenarios/standalone-scenarios/the-woodland-realm.md, The Woodland Realm, reading 3).
   // `ravenDeck`: the cards of The Antlered Crown's Raven deck, top first ("each player chooses 1 different enemy from the Raven deck", 08147:A:1; rm.raven-deck); with `different`, a title an earlier pick of the effect took is not offered again.

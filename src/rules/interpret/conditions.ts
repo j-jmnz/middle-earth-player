@@ -75,6 +75,8 @@ export function holds(state: ScenarioState, named: Condition, scope: Scope, ctx:
 }
 
 export function hasTrait(state: ScenarioState, id: string, trait: string, ctx: ReduceContext): boolean {
+  // "A or B": a Trait word The Last Alliance widened (families/alliance/widen.ts) holds for a card with either.
+  if (trait.includes(" or ")) return trait.split(" or ").some((word) => hasTrait(state, id, word, ctx));
   const instance = state.cards[id];
   if (instance != null && lostTrait(state, id, trait)) return false;
   return (

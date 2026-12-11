@@ -405,6 +405,8 @@ const atomSchema = z.discriminatedUnion("kind", [
   // `underLimit`: fewer copies of the source's title are in play than characters with the trait of its `LimitPerTrait` are in play (308010:A:1).
   // `activeThreat`: an active location is in play and its Threat is at least `min` ("while the active location has at least 4 Threat", 310076:A:1).
   // `giftedAttach`: the answered "attached" event's attachment went on a host that is ineligible only by Traits or resource icons (505062:B:2; the source's `AttachBeyondTraits`). `otherControlsSubject`: the answered event's card is controlled by another player than the source's controller ("if another player now controls that attachment").
+  // The actor controls more characters with the first (or the second) of the two traits their The Last Alliance names than characters with the other ("While you control more A characters than B characters", 300085:B:1; families/alliance/).
+  z.strictObject({ kind: z.literal("allianceMore"), over: z.enum(["first", "second"]) }),
   z.strictObject({ kind: z.literal("fellSummer"), where: z.enum(["attributeRoom", "mainQuestLeft", "underLimit", "activeThreat", "giftedAttach", "otherControlsSubject"]), stat: z.enum(["willpower", "attack", "defense"]).optional(), min: z.number().int().positive().optional() }),
   // The encounter deck holds no card ("if there are no cards left in the encounter deck", 131024:B:1). Read by the sack family (src/rules/families/sack/).
   z.strictObject({ kind: z.literal("encounterDeckEmpty") }),

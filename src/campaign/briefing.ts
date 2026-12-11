@@ -2,7 +2,7 @@
 // mec109.setup (data/rules/entries.json). The briefing turns a loadout (one saved deck per seat and the Ring-bearer slot)
 // into either the opening start the checklist produces or the sentences that refuse it. Pure: the screen shows what
 // this returns and deals only when `dealable` is true.
-import { deckRulesOf, heroLimit, onePlayerCodes } from "../catalog/deck-rules.ts";
+import { deckRulesOf, heroLimit, onePlayerCodes, traitPairOfDeck } from "../catalog/deck-rules.ts";
 import { deckReadyRefusal } from "../catalog/deck-ready.ts";
 import { formatDeckRefusal } from "../catalog/deck-save.ts";
 import { lootCodes, lootRuleOf } from "../catalog/loot.ts";
@@ -101,7 +101,8 @@ export function loadoutOf(input: LoadoutInput): LoadoutSeat[] {
     // The deck's own hero limit (a contract's): the saga rules count the heroes besides the saga hero against it.
     const limit = heroLimit(deckRulesOf(input.world.effects, seat.deck));
     const deck = [...seat.deck, ...encounterAside(input.world, seat)];
-    return { heroes: [...slot, ...seat.heroes], deck, ...(loot.length > 0 ? { loot } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}) };
+    const pair = traitPairOfDeck(deckRulesOf(input.world.effects, seat.deck), seat.heroes, deckCounts(seat.deck), input.world.deckFacts);
+    return { heroes: [...slot, ...seat.heroes], deck, ...(loot.length > 0 ? { loot } : {}), ...(pair ? { traits: pair } : {}), ...(limit !== 3 ? { heroLimit: limit } : {}) };
   });
 }
 

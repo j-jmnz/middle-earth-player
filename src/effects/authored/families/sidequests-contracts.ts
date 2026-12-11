@@ -84,7 +84,34 @@ export const CONTRACT_RECORDS: readonly Effect[] = [
   { id: "22134:constant:4", cardCode: "22134", lines: ["22134:B:3"], timing: "constant", condition: SIDE_B, instructions: [{ verb: "ModifyStat", stat: "immuneToCardEffects", amount: 1, until: "whileSourceInPlay" }] },
   // It goes out of the game in place of the discard pile an attachment goes to with its host (rr.attachment-cards).
   { id: "22134:constant:5", cardCode: "22134", lines: ["22134:B:4"], timing: "constant", condition: SIDE_B, instructions: [{ verb: "ModifyStat", stat: "removedWithHost", amount: 1, until: "whileSourceInPlay" }] },
-  // The Last Alliance (A Long-extended Party, fan-made). Side A: "Setup: Flip this card over." Its deckbuilding line (300085:A:1) and side B
-  // (300085:B:1, B:2) name two Traits, A and B, the player chooses at deckbuilding: no deck or record holds that choice, so they stay open.
+  // The Last Alliance (A Long-extended Party, fan-made). A:1 names two Traits, A and B, "at deckbuilding": the app keeps no choice there, so the pair is read from the deck (src/catalog/trait-pair.ts, docs/scenarios/oaths-of-the-rohirrim.md, The Last Alliance) and reaches the game as StartSeat.traits.
+  // B:1 holds for whichever of the two sides has more characters, B:2 marks a card whose own Trait words read "A or B" for the round (families/alliance/).
+  { id: "300085:constant:1", cardCode: "300085", lines: ["300085:A:1"], timing: "constant", instructions: [{ verb: "DeckRule", rule: { kind: "twoTraits", heroes: 1, allies: 10 } }] },
+  ...(["first", "second"] as const).map((over): Effect => ({
+    id: `300085:constant:${over === "first" ? 2 : 3}`,
+    cardCode: "300085",
+    lines: ["300085:B:1"],
+    timing: "constant",
+    condition: { kind: "all", conditions: [SIDE_B, { kind: "allianceMore", over }] },
+    instructions: [{ verb: "ReduceCostOf", pick: { type: "card", cardType: "ally", control: "you", allianceTrait: over === "first" ? "second" : "first" }, amount: 1, firstEachRound: true }],
+  })),
+  {
+    id: "300085:action:1",
+    cardCode: "300085",
+    lines: ["300085:B:2"],
+    timing: "action",
+    condition: SIDE_B,
+    cost: { kind: "exhaustSelf" },
+    instructions: [
+      {
+        verb: "Choose",
+        who: "actor",
+        options: [
+          { id: "hand", requires: { kind: "canPick", pick: { type: "card", control: "you", from: "hand" } }, instructions: [{ verb: "Pick", pick: { type: "card", control: "you", from: "hand" } }, { verb: "MarkAllianceText" }] },
+          { id: "play", requires: { kind: "canPick", pick: { type: "card", control: "you" } }, instructions: [{ verb: "Pick", pick: { type: "card", control: "you" } }, { verb: "MarkAllianceText" }] },
+        ],
+      },
+    ],
+  },
   { id: "300085:setup:1", cardCode: "300085", lines: ["300085:A:2"], timing: "setup", instructions: [{ verb: "FlipCard" }] },
 ];

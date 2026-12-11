@@ -25,6 +25,8 @@ export const deckRuleSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("traitCards"), trait: z.string().min(1), min: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("onePlayer") }),
   // `halves`: the deck cards (no hero, contract or player objective) are exactly half of the first type and half of the second ("Your deck must be exactly half allies and half attachments", 505062:A:1): no other card, and as many of one as of the other.
+  // `twoTraits`: "Choose two traits, A and B. Each of your starting heroes and each ally in your deck must have either the printed A or B trait, but cannot have both. You must have at least 1 starting hero and 10 allies in your deck with each trait" (300085:A:1): the deck has a pair of traits that meets it (src/catalog/deck-rules.ts).
+  z.strictObject({ kind: z.literal("twoTraits"), heroes: z.number().int().positive(), allies: z.number().int().positive() }),
   z.strictObject({ kind: z.literal("halves"), types: z.tuple([z.enum(["ally", "attachment", "event"]), z.enum(["ally", "attachment", "event"])]) }),
 ]);
 export type DeckRule = z.infer<typeof deckRuleSchema>;

@@ -289,8 +289,8 @@ export function playReason(
 
 // The hosts the engine accepts for this attachment card: the staging area or a seat's play area for a card that goes there (families/attachments/play.ts),
 // else the cards it may attach to. One played from the discard pile by Stalwart goes onto that hero only (the permission is the hero's).
-function playHosts(state: ScenarioState, instance: { code: string; zone: string }, ctx: ReduceContext): readonly string[] {
-  const targets = playPlaces(state, state.activeSeat, instance.code, ctx);
+function playHosts(state: ScenarioState, instance: { id: string; code: string; zone: string }, ctx: ReduceContext): readonly string[] {
+  const targets = playPlaces(state, state.activeSeat, instance.code, ctx, { cardId: instance.id });
   const grantOnly = instance.zone === "discard" && !discardPlay(ctx, instance.code).allowed;
   if (!grantOnly) return targets;
   const granted = discardGrantHosts(state, state.activeSeat);

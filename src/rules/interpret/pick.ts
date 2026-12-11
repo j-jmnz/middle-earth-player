@@ -5,7 +5,6 @@ import { discardLockedFor } from "../families/angmar/lock.ts";
 import { heroLockedInDiscard, highestToughness, shadowCardsLocked } from "../families/nightmare/pick.ts";
 import { captiveIds } from "../families/captives/values.ts";
 import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
-
 import { attachmentHostIds } from "../player/attach.ts";
 import { canAttack, characters, legalAttackEnemies } from "../combat/combat.ts";
 import { hostOf } from "./amounts.ts";
@@ -21,6 +20,7 @@ import { atCavePick } from "../families/eorl/caves/pick.ts";
 import { familyPickMatches, familyPool } from "./family-hooks.ts";
 import { immuneToSource } from "../families/misc/guards.ts";
 import { countsExtra } from "../families/misc/traits.ts";
+import { widenSpec } from "../families/alliance/widen.ts";
 import { isRestricted, restrictedExtra } from "../families/misc/restricted.ts";
 import { seatThreat } from "../families/play/hooks.ts";
 import { playPickMatches } from "../families/play/pick.ts";
@@ -57,7 +57,6 @@ import { swappable } from "../families/misc/collection.ts";
 import { pickBarred } from "../families/pelargir/progress-bar.ts";
 import { pickKeepsInPlay } from "../families/pelargir/vale/cannot-leave.ts";
 import { resourcesLocked } from "../families/pelargir/spending.ts";
-
 // What a filter is read against: who is choosing or counting, the effect's source, what it has picked, its X, and the
 // characters of the attack a Response answers. `counting` reads every card that matches, immune ones too: a count or a
 // condition is not a player card effect choosing a card.
@@ -220,9 +219,10 @@ function maxCostOf(state: ScenarioState, max: NonNullable<PickSpec["maxCost"]>, 
 }
 
 // Whether one card matches a filter's predicates (not its zone): what the filter reads of the card itself.
-export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at: PickContext, ctx: ReduceContext): boolean {
+export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, at: PickContext, ctx: ReduceContext): boolean {
   const instance = state.cards[id];
   if (!instance) return false;
+  const spec = widenSpec(state, plain, at.sourceId); // a card The Last Alliance marked reads its Trait words as "A or B"
   const printed = printedOf(ctx.cards, instance.code);
   const asking = spec.who === "firstPlayer" ? firstPlayerFor(state, at.seat) : at.seat;
   const picked = at.picked ?? [];

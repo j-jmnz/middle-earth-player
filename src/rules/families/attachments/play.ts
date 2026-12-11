@@ -76,9 +76,9 @@ export function playTargets(state: ScenarioState, seat: number, code: string, ct
  * the staging area of a Guarded card, else the cards it may be attached to for the seat (`attachmentHostIds`, with its options).
  * `guarded: false` leaves the Guarded card's staging area out (a card put into play is guarded first, putAttachmentIntoPlay).
  */
-export function playPlaces(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: { byEffect?: boolean; anySeat?: boolean; guarded?: false } = {}): string[] {
+export function playPlaces(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: { byEffect?: boolean; anySeat?: boolean; guarded?: false; cardId?: string } = {}): string[] {
   const pseudo = options.guarded === false && !playIntoRule(ctx, code) ? null : playTargets(state, seat, code, ctx);
-  return pseudo ?? attachmentHostIds(state, seat, code, ctx, { ...(options.byEffect != null ? { byEffect: options.byEffect } : {}), ...(options.anySeat != null ? { anySeat: options.anySeat } : {}) });
+  return pseudo ?? attachmentHostIds(state, seat, code, ctx, { ...(options.byEffect != null ? { byEffect: options.byEffect } : {}), ...(options.anySeat != null ? { anySeat: options.anySeat } : {}), ...(options.cardId != null ? { cardId: options.cardId } : {}) });
 }
 
 // Moves an attachment where a pseudo host puts it: the staging area, unattached, or a seat's play area (that seat controls it).

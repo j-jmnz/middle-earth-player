@@ -1,7 +1,6 @@
 // The shape of a game: the scenario state the reducer returns, its seats, cards, windows and undo log. The helpers that read
 // and build it are in state.ts, which re-exports every type here.
 import type { Instruction, ScenarioDefinition } from "../../catalog/boundary.ts";
-
 import type { DelayedEffect, Frame, GameEvent, HideFailure, Modifier, PendingAttack, PendingStrike, UsedEffect } from "../windows/frame-types.ts";
 import type { EngineStep, PlayerIntent } from "./intents.ts";
 import type { CampaignFacts, ResolutionLog } from "./campaign-state.ts";
@@ -421,6 +420,7 @@ export type ScenarioState = {
   // loot deck each seat has built, top card first (families/sidequests/loot.ts).
   lootPlan?: readonly (readonly string[])[];
   lootDecks?: readonly (readonly string[])[];
+  traitPairs?: readonly (readonly [string, string] | null)[]; // each seat's The Last Alliance pair, null for none (StartSeat.traits; families/alliance/)
   // The cards a player removed from the campaign pool during the game ("remove it from the campaign pool"), with the seat that
   // held the copy; the campaign log drops that entry when the scenario is won (campaign/log.ts).
   removedFromPool?: readonly { code: string; seat: number | null }[];

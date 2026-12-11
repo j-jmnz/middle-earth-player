@@ -1,5 +1,6 @@
 // Rules: rr.in-play-and-out-of-play, rr.discard-pile-and-victory-display (data/rules/entries.json).
 import { queueEvent } from "../windows/queue.ts";
+import { dropMark } from "../families/alliance/mark.ts";
 import { leaveWith } from "../families/play/zones.ts";
 import { announceLeaving } from "../families/encounter/leaving.ts";
 import { keptInPlay } from "../families/pelargir/vale/cannot-leave.ts";
@@ -20,7 +21,6 @@ import { deckRoute, isDeckZone, joinPile, leavePile, shufflePile, type PileZone 
 import { isReanimatedCode, ORC_GUARD_CODE, reanimatedBase } from "./printed.ts";
 import { flagged, inPlay, updateCard, updateCards, withSeat, type CardFace, type CardInstance, type ScenarioState, type ZoneName } from "./state.ts";
 import { cannotLeaveStaging } from "./staging-bar.ts";
-
 export type Destination =
   | { zone: "deck" | "hand" | "discard" | "heroes" | "play" | "engaged" | "seatStaging"; seat: number }
   // `area`: with `staging`, once stages are separate, the seat whose staging area the card goes into (families/breaking/areas.ts); the card is in
@@ -382,7 +382,7 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   const leavingPlay = current.zone === "play" || current.zone === "heroes" || current.zone === "attached";
   let next = detach(state, id);
   if ((leavingPlay || guardLeaves(current, dest)) && current.host) next = unhost(next, id);
-  let moved = stampEntry(attach(next, id, dest), id, current.zone);
+  let moved = dropMark(stampEntry(attach(next, id, dest), id, current.zone), id, dest.zone); // The Last Alliance's mark ends in a deck
   // A Captive that leaves the captive zone is a Captive no more, and no seat holds it (families/captives): the discard pile it went to was read above.
   if (current.captive === true && dest.zone !== "captive") moved = updateCard(moved, id, { captive: undefined, owner: undefined, heroSlot: undefined });
   // A captured card that leaves the zone is no one's but its owner's again (mec108.captured-cards); a card that enters play from out of play with Capture X captures (families/captured/entry.ts).

@@ -1,5 +1,5 @@
 import type { DeckRule } from "./deck-rules.ts";
-import { contractLimit, contrastingRules, heroLimit } from "./deck-rules.ts";
+import { contractLimit, contrastingRules, heroLimit, traitPairOf } from "./deck-rules.ts";
 
 export type DeckSaveCard = {
   name: string;
@@ -188,6 +188,9 @@ export function deckSaveRefusal(
       let held = 0;
       for (const card of combined) if (traitTokens(facts.get(card.code)?.traits ?? null).includes(rule.trait)) held += card.count;
       if (held < rule.min) return { cardCode: null, cardName: null, rule: `A card in the deck needs at least ${rule.min} ${rule.trait} cards in the deck (it has ${held}).` };
+    }
+    if (rule.kind === "twoTraits" && !traitPairOf(rule, heroCodes, combined, facts)) {
+      return { cardCode: null, cardName: null, rule: `Two traits must split the starting heroes and the allies: each has exactly one, with at least ${rule.heroes} hero and ${rule.allies} allies of each.` };
     }
     if (rule.kind === "halves") {
       const counts = rule.types.map((type) => combined.reduce((sum, card) => sum + (facts.get(card.code)?.typeCode === type ? card.count : 0), 0));

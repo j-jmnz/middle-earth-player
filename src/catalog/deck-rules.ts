@@ -2,6 +2,7 @@
 // them as `DeckRule` instructions (src/catalog/families/sidequests.ts) and deckSaveRefusal (deck-save.ts) applies them.
 import type { Effect } from "./boundary.ts";
 import type { DeckRule } from "./families/sidequests.ts";
+import { traitTokens, type DeckSaveCard } from "./deck-save.ts";
 
 export type { DeckRule };
 
@@ -110,4 +111,41 @@ export function onePlayerCodes(effects: readonly Effect[]): ReadonlySet<string> 
     for (const instruction of effect.instructions) if (instruction.verb === "DeckRule" && instruction.rule.kind === "onePlayer") found.add(effect.cardCode);
   }
   return found;
+}
+
+// The two traits of The Last Alliance (alep.faq-300085, 300085:A:1). The app keeps no place for a deckbuilding choice, so the pair is read from the deck: the first pair, in alphabetical order, it meets the rule with.
+type TwoTraits = Extract<DeckRule, { kind: "twoTraits" }>;
+type Entry = { code: string; count: number };
+type Facts = ReadonlyMap<string, Pick<DeckSaveCard, "typeCode" | "traits">>;
+
+/** The first pair of traits (A before B in the alphabet) with which the heroes and the deck's allies meet the rule, or null when no pair does. `deck` holds the deck's cards with their copies, heroes and the contract left out of it. */
+export function traitPairOf(rule: TwoTraits, heroes: readonly string[], deck: readonly Entry[], facts: Facts): readonly [string, string] | null {
+  const characters: { traits: string[]; count: number; hero: boolean }[] = heroes.map((code) => ({ traits: traitTokens(facts.get(code)?.traits ?? null), count: 1, hero: true }));
+  for (const { code, count } of deck) if (facts.get(code)?.typeCode === "ally") characters.push({ traits: traitTokens(facts.get(code)?.traits ?? null), count, hero: false });
+  if (characters.length === 0) return null;
+  const universe = [...new Set(characters.flatMap((card) => card.traits))].sort();
+  for (const a of universe) {
+    for (const b of universe) {
+      if (a >= b) continue;
+      let ok = true;
+      const held = { a: { hero: 0, ally: 0 }, b: { hero: 0, ally: 0 } };
+      for (const card of characters) {
+        const hasA = card.traits.includes(a);
+        const hasB = card.traits.includes(b);
+        if (hasA === hasB) {
+          ok = false;
+          break;
+        }
+        held[hasA ? "a" : "b"][card.hero ? "hero" : "ally"] += card.count;
+      }
+      if (ok && held.a.hero >= rule.heroes && held.b.hero >= rule.heroes && held.a.ally >= rule.allies && held.b.ally >= rule.allies) return [a, b];
+    }
+  }
+  return null;
+}
+
+/** The pair a deck's contract needs, from the deck's own rules: null when no rule asks for one, the deck has no pair, or the facts are missing. */
+export function traitPairOfDeck(rules: readonly DeckRule[], heroes: readonly string[], deck: readonly Entry[], facts: Facts | undefined): readonly [string, string] | null {
+  const rule = rules.find((one): one is TwoTraits => one.kind === "twoTraits");
+  return rule && facts ? traitPairOf(rule, heroes, deck, facts) : null;
 }
