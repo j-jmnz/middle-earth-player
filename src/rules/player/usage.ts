@@ -15,7 +15,7 @@ import { allyPools, noteSpent, noteSpentToPlay } from "../families/costs/pay.ts"
 import { noChangeReason } from "./potential.ts";
 import { addToVictory, victoryFull } from "../families/sidequests/victory.ts";
 import { eventPlayReason } from "../families/costs/play.ts";
-import { printedOf, type Sphere } from "../core/printed.ts";
+import { isPlayerCard, printedOf, type Sphere } from "../core/printed.ts";
 import type { CardInstance, GameEvent, ScenarioState } from "../core/state.ts";
 import { flagged, inPlay, livingSeats, updateCard } from "../core/state.ts";
 import { moveCard } from "../core/zones.ts";
@@ -221,14 +221,16 @@ export function payUsage(
 ): ScenarioState {
   let next = state;
   const source = next.cards[sourceId];
+  // An exhaust cost of a player card is "part of a player card effect" (308008:A:2).
+  const byCard = source != null && isPlayerCard(printedOf(ctx.cards, source.code)) ? { byPlayerCard: true as const } : {};
   for (const cost of costsOf(effect)) {
     switch (cost.kind) {
       case "exhaustSelf":
-        next = exhaustAnnounced(next, sourceId, ctx);
+        next = exhaustAnnounced(next, sourceId, ctx, {}, byCard);
         break;
       case "exhaustHost": {
         const host = next.cards[sourceId]?.host;
-        if (host) next = exhaustAnnounced(next, host, ctx);
+        if (host) next = exhaustAnnounced(next, host, ctx, {}, byCard);
         break;
       }
       case "exhaustCode": {

@@ -1,0 +1,29 @@
+// The vocabulary the player cards of Strange News in Bree (A Long-extended Party, 308001 to 308011; docs/scenarios/alep-player-cards.md, Strange News in Bree) add to effect records: Turncoat, attribute tokens, the Staff attachments' options and the threat
+// a failed quest raises. Simple verbs and stat flags; effect-schema-verbs.ts and effect-schema-stats.ts compose them. src/rules/families/fellsummer/ runs them. The rules are the publisher's spans alep.turncoat*, alep.attribute-tokens and alep.faq-308008, alep.faq-308010.
+import { z } from "zod";
+
+import type { CatalogFamily } from "../family-manifest.ts";
+import { amountSchema, positiveAmountSchema } from "../effect-schema-amount.ts";
+import { when } from "../effect-schema-conditions.ts";
+
+const VERBS = [
+  // A constant marker on an attachment ("Attached card gains turncoat", 308010:A:1): while the source is attached to a printed enemy, the enemy holds turncoat (alep.turncoat-enemies): it is an ally under the control of the source's controller. The settle sweep of the family turns the enemy and turns it back
+  // (families/fellsummer/turncoat.ts). A card cannot have two instances of turncoat (alep.turncoat-faq-2): a second attachment that grants it changes nothing.
+  z.strictObject({ verb: z.literal("GrantTurncoat"), ...when }),
+  // A constant marker on a card ("Limit 1 copy in play per Istari character in play", 308010:A:1): no more copies of the source's title are in play than characters with `trait` are in play; the family discards the excess, the first player choosing which (alep.faq-308010). Read by the condition `fellSummer` `underLimit`.
+  z.strictObject({ verb: z.literal("LimitPerTrait"), trait: z.string().min(1), ...when }),
+  // Places 1 attribute token of `stat` on the source (alep.attribute-tokens): the card has +1 of that attribute for each token (the stat modifier lasts while the card is in play, which is when the tokens are removed too). A constant marker `AttributeTokenCap` holds the most of one kind a card may have.
+  z.strictObject({ verb: z.literal("PlaceAttributeToken"), stat: z.enum(["willpower", "attack", "defense"]), ...when }),
+  z.strictObject({ verb: z.literal("AttributeTokenCap"), max: z.number().int().positive(), ...when }),
+  // "Reduce each player's threat increase for questing unsuccessfully by N" (308007:A:2 until the end of the round; 308008:A:1 as a constant, N read from the controller's table): the threat a failed quest raises is N less, to 0 at least (rr.step-3-4).
+  z.strictObject({ verb: z.literal("ReduceQuestThreat"), amount: amountSchema, until: z.literal("endOfRound").optional(), ...when }),
+  // The last picked Staff attachment's action, without its cost: the actor chooses `count` different options of its first Choose and resolves them in order (308011:B:2). Nothing with no picked Staff or a Staff with no Choose in its action.
+  z.strictObject({ verb: z.literal("ResolveStaffOptions"), count: positiveAmountSchema, ...when }),
+  // Readies (`ready`) or exhausts (`exhaust`) the card the last picked attachment is attached to (308011:B:1, B:2).
+  z.strictObject({ verb: z.literal("HostOfPicked"), act: z.enum(["ready", "exhaust"]), ...when }),
+] as const;
+
+// `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat).
+const FLAGS = ["tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut"] as const;
+
+export const manifest = { name: "fellsummer", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;

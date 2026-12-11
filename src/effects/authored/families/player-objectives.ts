@@ -17,6 +17,9 @@ const optInEach = (cost: readonly Raise[], requires?: Effect["condition"]): Each
 const raiseBy = (trait: string, from: number): Raise => ({ verb: "RaiseThreat", amount: { count: { type: "hero", control: "any", trait }, times: -1, plus: from } });
 const WOODLAND = ["Woodman", "Ranger", "Wose"];
 
+const STAFF_READY = { type: "attachment", control: "you", trait: "Staff", state: "ready", hostWith: { trait: "Istari" } } as const;
+const STAFF_ON_READY_ISTARI = { type: "attachment", control: "you", trait: "Staff", state: "ready", hostWith: { trait: "Istari", state: "ready" } } as const;
+
 export const RECORDS: readonly Effect[] = [
   // Keep It Secret. Side A: "Setup: Each player may place 1 threat token on Keep It Secret to opt in. Flip this card over." The threat token is the opt-in mark the card holds for the player (the modifier `optedIn`).
   { id: "307021:setup:1", cardCode: "307021", lines: ["307021:A:1"], timing: "setup", instructions: [optInEach([]), { verb: "FlipCard" }] },
@@ -27,6 +30,9 @@ export const RECORDS: readonly Effect[] = [
   { id: "307021:response:1", cardCode: "307021", lines: ["307021:B:2"], timing: "response", trigger: "beginningOfPhase", anyPlayer: true, condition: { kind: "all", conditions: [{ kind: "phase", is: "Planning" }, { kind: "eachInSecrecy", min: 3 }] }, instructions: [{ verb: "GrantNextSecrecy", amount: 1, until: "endOfRound" }] },
   // Rods of the Five. Side A: "Each player may raise their threat by X to opt in. X is 5 minus the number of Istari heroes the players control."
   { id: "308011:setup:1", cardCode: "308011", lines: ["308011:A:1"], timing: "setup", instructions: [optInEach([raiseBy("Istari", 5)]), { verb: "FlipCard" }] },
+  // Rods of the Five. Side B Actions: the Staff attachment on an Istari character is exhausted to ready that character; or the Istari character and its Staff attachment are exhausted to resolve 2 different options of the Staff's Action (fellsummer family).
+  { id: "308011:action:1", cardCode: "308011", lines: ["308011:B:1"], timing: "action", anyPlayer: true, condition: { kind: "canPick", pick: STAFF_READY }, instructions: [{ verb: "Pick", pick: STAFF_READY }, { verb: "Exhaust", target: { kind: "picked" } }, { verb: "HostOfPicked", act: "ready" }] },
+  { id: "308011:action:2", cardCode: "308011", lines: ["308011:B:2"], timing: "action", anyPlayer: true, condition: { kind: "canPick", pick: STAFF_ON_READY_ISTARI }, instructions: [{ verb: "Pick", pick: STAFF_ON_READY_ISTARI }, { verb: "Exhaust", target: { kind: "picked" } }, { verb: "HostOfPicked", act: "exhaust" }, { verb: "ResolveStaffOptions", count: 2 }] },
   // Tower of Orthanc. Side A: "X is 3 minus the number of Isengard heroes the players control."
   { id: "309050:setup:1", cardCode: "309050", lines: ["309050:A:1"], timing: "setup", instructions: [optInEach([raiseBy("Isengard", 3)]), { verb: "FlipCard" }] },
   // Masters of the Forest. Side A: a player with at least 1 hero with the Woodman, Ranger or Wose trait may opt in by raising their threat by 2 plus 2 for each hero they control without one of those traits; each player that opted in draws 1 card for each other player that opted in.

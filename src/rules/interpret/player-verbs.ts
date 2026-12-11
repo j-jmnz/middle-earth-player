@@ -118,7 +118,7 @@ export function runPlayerVerb(
       if (instruction.target?.kind !== "picked" && instruction.target?.kind !== "ref") return null;
       const ref = instruction.target.kind === "ref" ? instruction.target.ref : "picked";
       const id = refCard(state, ref, frameScope(state, focus.seat, focus.sourceId)) ?? "";
-      return state.cards[id] ? exhaustCard(state, id) : state;
+      return state.cards[id] ? exhaustCard(state, id, playerSource(state, focus.sourceId, ctx)) : state;
     }
     case "Heal": {
       const scope = frameScope(state, focus.seat, focus.sourceId);
@@ -370,11 +370,11 @@ export function readyCard(state: ScenarioState, id: string, byPlayerCard = false
   return queueEvent(updateCard(paid, id, readyPatch(paid, id)), { trigger: "readied", seat: card.controller, cardId: id, ...(byPlayerCard ? { byPlayerCard: true } : {}) });
 }
 
-export function exhaustCard(state: ScenarioState, id: string): ScenarioState {
+export function exhaustCard(state: ScenarioState, id: string, byPlayerCard = false): ScenarioState {
   const card = state.cards[id];
   // A character that cannot exhaust (Shadow of Fear, 03027:A:1) stays as it is.
   if (!card || card.exhausted || flagged(state, id, "cannotExhaust")) return state;
-  return queueEvent(updateCard(state, id, { exhausted: true }), { trigger: "exhausted", seat: card.controller, cardId: id });
+  return queueEvent(updateCard(state, id, { exhausted: true }), { trigger: "exhausted", seat: card.controller, cardId: id, ...(byPlayerCard ? { byPlayerCard: true as const } : {}) });
 }
 
 // A card of the scenario that a player effect takes out of play by "return" goes to the encounter discard pile, whoever controls it.

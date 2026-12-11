@@ -401,6 +401,9 @@ const atomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("optedIn") }),
   // There are at least `min` living players and each is in secrecy: its threat is at most its secrecy level, 20 raised by what the player holds (`secrecyRaise`): "if there are at least 3 players in the game and each player is in secrecy" (307021:B:2). Read by the player-objectives family (families/player-objectives/secrecy.ts).
   z.strictObject({ kind: z.literal("eachInSecrecy"), min: z.number().int().positive() }),
+  // The Fell Summer cards (308001 to 308011; families/fellsummer/). `attributeRoom`: the source holds fewer attribute tokens of `stat` than its cap ("cannot have more than 2 of the same attribute token", 308005:A:1). `mainQuestLeft`: the main quest card has at least `min` quest points left ("cannot trigger if the main quest has only 1 quest point remaining", 308004:A:1).
+  // `underLimit`: fewer copies of the source's title are in play than characters with the trait of its `LimitPerTrait` are in play (308010:A:1).
+  z.strictObject({ kind: z.literal("fellSummer"), where: z.enum(["attributeRoom", "mainQuestLeft", "underLimit"]), stat: z.enum(["willpower", "attack", "defense"]).optional(), min: z.number().int().positive().optional() }),
   // The encounter deck holds no card ("if there are no cards left in the encounter deck", 131024:B:1). Read by the sack family (src/rules/families/sack/).
   z.strictObject({ kind: z.literal("encounterDeckEmpty") }),
   // Bilbo Baggins has the card with code `key` attached and his pool holds the Baggins resources the travel costs: `amount`, or `reduced` while the card with code `purse` is attached too ("Players cannot travel to Troll Cave unless Bilbo Baggins has the Troll Key attached and the first player spends 5 Baggins resources", 131037:A:2). Read by the sack family.

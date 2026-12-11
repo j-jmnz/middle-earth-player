@@ -1,6 +1,7 @@
 import type { Card } from "../../catalog/card-facts.ts";
 import type { UpgradedStats } from "../../catalog/schema.ts";
 import { clueType } from "../families/eorl/clues.ts";
+import { isTurncoatCode, turncoatOf } from "./turncoat-card.ts";
 
 // The part of a data/cards record the engine reads. A catalog row maps onto it (src/campaign/cards.ts).
 export type PrintedSource = Pick<
@@ -254,7 +255,6 @@ const BUILT_IN: ReadonlyMap<string, PrintedCard> = new Map([
 // card type with Threat equal to its Willpower and engagement cost equal to its threat cost". The printed card is made from the hero's; its game text is blank.
 export const FALLEN_SUFFIX = "~enemy";
 const FALLEN = new WeakMap<PrintedCard, PrintedCard>();
-
 // A Ship enemy that a player took control of as a Ship-objective (Corsair Skirmisher, 12125:A:3) keeps its card with the code `<code>~ship`: "It loses the Ship-Enemy card type and gains the Ship-Objective
 // card type ... with Willpower equal to its Threat". The printed card is made from the enemy's: its Attack, Defense, hit points, Traits and keywords stay, its Threat and engagement cost go, and its game
 // text is blank (the Response was for the enemy). The sea family turns the card back into the enemy when it leaves play (families/sea/skirmisher.ts).
@@ -293,10 +293,9 @@ export function isShipObjectiveCode(code: string): boolean {
   return code.endsWith(SHIP_SUFFIX);
 }
 
-// The card's own code for the code of a derived card (a fallen hero or a Ship enemy taken as a Ship-objective), or the code itself.
+// The card's own code for the code of a derived card (a fallen hero, a Ship enemy taken as a Ship-objective or an enemy that holds turncoat), or the code itself.
 export function fallenBase(code: string): string {
-  if (code.endsWith(SHIP_SUFFIX)) return code.slice(0, -SHIP_SUFFIX.length);
-  return code.endsWith(FALLEN_SUFFIX) ? code.slice(0, -FALLEN_SUFFIX.length) : code;
+  return code.replace(/~(ship|enemy|turncoat)$/, "");
 }
 
 function shipObjectiveOf(enemy: PrintedCard): PrintedCard {
@@ -349,6 +348,7 @@ export function printedOf(cards: ReadonlyMap<string, PrintedCard>, code: string)
   if (dead) return reanimatedOf(dead);
   const enemy = code.endsWith(SHIP_SUFFIX) ? cards.get(fallenBase(code)) : undefined;
   if (enemy) return shipObjectiveOf(enemy);
+  if (isTurncoatCode(code)) return turncoatOf(cards, code);
   const hero = code.endsWith(FALLEN_SUFFIX) ? cards.get(fallenBase(code)) : undefined;
   if (!hero) throw new Error(`Missing printed card ${code}`);
   return fallenOf(hero);

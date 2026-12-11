@@ -76,6 +76,11 @@ export const ENGINE_MARKS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
 // Effects of an ability that engine code makes under a name of its own. Each ends when its holder leaves play; one held by the table or a seat is no
 // card's, so this step never meets it.
 export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierStat>([
+  // Strange News in Bree (families/fellsummer/): the attribute tokens a card holds (tokens.ts, beside the +1 modifier each gives) end with the card, and the seat's cut of the threat a failed quest raises (quest-threat.ts) lapses with the round.
+  "tokenWillpower",
+  "tokenAttack",
+  "tokenDefense",
+  "questThreatCut",
   // A seat opted in to a player objective (families/player-objectives/opt-in.ts): held on the objective, it ends with the card.
   "optedIn",
   // Mustering of the Rohirrim (families/eorl/massing/half-allies.ts): the note of how many allies are still to choose, held by the acting seat (`seat:N`, source "table"), so no card's leaving play meets it; it lapses when the effect is done.

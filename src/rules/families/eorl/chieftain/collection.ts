@@ -20,8 +20,9 @@ function fitting(state: ScenarioState, seat: number, heroId: string, instruction
     .filter(
       (printed) =>
         printed.type === "attachment" &&
-        printed.cost === instruction.cost &&
-        printed.traits.includes(instruction.trait) &&
+        (instruction.cost === undefined || printed.cost === instruction.cost) &&
+        (instruction.trait === undefined || printed.traits.includes(instruction.trait)) &&
+        (instruction.name === undefined || printed.name === instruction.name) &&
         printed.sphere != null &&
         !uniqueBlocked(state, printed, ctx.cards) &&
         attachmentHostIds(state, seat, printed.code, ctx, { byEffect: true, anySeat: true }).includes(heroId),

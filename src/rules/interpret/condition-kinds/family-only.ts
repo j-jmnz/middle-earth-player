@@ -21,4 +21,6 @@ export const familyOnlyHandlers = {
   cave: no, discardShift: no, playerCardGains: no, isen: no,
   // The player-objectives family's hook answers optedIn.
   optedIn: no, eachInSecrecy: no,
+  // The fellsummer family's hook answers fellSummer (families/fellsummer/conditions.ts).
+  fellSummer: no,
 } satisfies Partial<ConditionHandlers>;
