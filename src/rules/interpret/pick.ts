@@ -81,7 +81,7 @@ export type PickContext = {
   leaves?: boolean;
   // The card chosen is the hero SwapHero changes (Helm of Secrecy): a hero with no tokens to discard and no hero of the collection to swap in is not offered (families/misc/collection.ts).
   swaps?: boolean;
-  // The card left play under a player's control with the answered event ("After a character leaves play", 02050:A:1): it is read as it was in play, so an objective ally (Mendor, 01135) is still an ally.
+  // The card left play as a character with the answered event ("After a character leaves play", 02050:A:1): it is read as it was in play, so an objective ally (Mendor, 01135) is still an ally.
   leftPlay?: boolean;
 };
 
@@ -233,11 +233,9 @@ export function matchesPick(state: ScenarioState, id: string, spec: PickSpec, at
   // A different enemy of the Raven deck is a different title, as a different search is (rm.raven-deck).
   if (spec.different && from === "ravenDeck" && picked.some((other) => state.cards[other]?.code === instance.code)) return false;
   if (spec.type !== "card" && spec.type !== "player") {
-    // A card among a player's heroes is a hero: an ally that gained the hero card type sits there (heroType, families/play/sweep.ts).
-    // An ally attached to another card (Wild Stallion) is an attachment while it is.
+    // A card among a player's heroes is a hero: an ally that gained the hero card type sits there (heroType, families/play/sweep.ts). An ally attached to another card (Wild Stallion) is an attachment while it is.
     const base = printed.type === "ally" && instance.host != null && instance.zone !== "heroes" ? "attachment" : cardTypeOf(instance, printed);
-    // An objective ally with printed combat stats (Mendor, 01135) a player controls is an ally in play (isAllyLike), and still an objective card (rm.grima-objective-ally); so is one committed from the staging area (Celador, families/pelargir/committed.ts),
-    // and one that just left a player's control, read for the event of its leaving (`leftPlay`).
+    // An objective ally with printed combat stats (Mendor, 01135) a player controls is an ally in play (isAllyLike), and still an objective card (rm.grima-objective-ally); so is one committed from the staging area (Celador, families/pelargir/committed.ts), and one that just left play as a character, read for the event of its leaving (`leftPlay`).
     const objectiveAlly = base === "objective" && isAllyLike(printed);
     const type = objectiveAlly && ((instance.zone === "play" && instance.host == null) || at.leftPlay === true || committedInStaging(state, id)) ? "ally" : base;
     // An Objective-Location counts as a location as the active location, travelled to, explored or in the victory display, and stays an objective in the staging area (docs/scenarios/ered-mithrin/lost-in-mirkwood.md, Lost in Mirkwood): revealing one is no "revealed location".

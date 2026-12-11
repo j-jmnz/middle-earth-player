@@ -65,7 +65,9 @@ export const cardHandlers = {
     if (condition.pick?.type === "enemy" && condition.pick.engaged && !engagedAs(state, id, condition.pick.engaged, scope.actor)) return false;
     // `isSource` (the fortress family's pick hook, 143036:A:2) and `isHost` ("the enemy this Chariot is attached to", 22073:A:2) read the scope's source; every other filter reads none.
     const sourceId = condition.pick?.isSource || condition.pick?.isHost ? scope.sourceId : null;
-    return condition.pick == null || matchesPick(state, id, condition.pick, { seat: scope.actor, sourceId, counting: true }, ctx);
+    // The card that left play as a character with the answered event is read as it was in play (an objective ally is still an ally, PickContext.leftPlay).
+    const left = scope.subjectLeftPlay === true && id === scope.subject ? { leftPlay: true } : {};
+    return condition.pick == null || matchesPick(state, id, condition.pick, { seat: scope.actor, sourceId, counting: true, ...left }, ctx);
   },
   attachedToHero: (state, condition, _scope, ctx) =>
     Object.values(state.cards).some((card) => {

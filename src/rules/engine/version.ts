@@ -255,7 +255,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 85, scenarios: ["the-aldburg-plot"], note: "Spreading Inferno flips over when the location it guards is a Suspicious location that flips over as it is explored." },
   { version: 86, scenarios: "all", note: "Once a Response has canceled a shadow effect, a second cancel of it is no longer offered, and a card that cannot ready, like an attachment under Frozen Solid, is not readied by a card effect of any source." },
   { version: 87, scenarios: ["blood-in-the-isen"], note: "Open Rebellion damages only the first player's heroes that hold a resource, not the heroes of the other players." },
-  { version: 88, scenarios: "all", note: "An objective ally you control, like Mendor, is a character when it leaves play: Prince Imrahil, Éomer and the other cards that answer a character leaving play hear it." },
+  { version: 88, scenarios: "all", note: "An objective ally that leaves play as a character, like Mendor, is still a character of the player who controlled it: Prince Imrahil, Éomer, Light-footed Steed and the other cards that answer a character leaving play hear it." },
 ];
 
 export const ENGINE_VERSION = 88;

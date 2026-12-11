@@ -68,6 +68,8 @@ export type EffectSpec = {
   activeAtStart?: string;
   // The Threat the explored location had in play (GameEvent.subjectThreat).
   subjectThreat?: number;
+  // The subject left play as a character with the answered event (EffectData.subjectLeftPlay).
+  subjectLeftPlay?: true;
   // The damage `other` held before the attack that left this effect (`dealtOf` reads the damage the attack dealt from it when the effect asks).
   damageBase?: number;
   // The damage the answered event dealt, and the card whose destruction waits while the effect resolves.
@@ -120,6 +122,7 @@ export function pushEffectFrame(state: ScenarioState, spec: EffectSpec, steps: E
     ...(spec.host ? { host: spec.host } : {}),
     ...(spec.activeAtStart ? { activeAtStart: spec.activeAtStart } : {}),
     ...(spec.subjectThreat != null ? { subjectThreat: spec.subjectThreat } : {}),
+    ...(spec.subjectLeftPlay ? { subjectLeftPlay: true as const } : {}),
     ...(spec.dealt != null ? { dealt: spec.dealt } : {}),
     ...(spec.damageBase != null ? { damageBase: spec.damageBase } : {}),
     ...(spec.excess != null ? { excess: spec.excess } : {}),

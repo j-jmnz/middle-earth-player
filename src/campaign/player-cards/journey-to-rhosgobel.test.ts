@@ -9,6 +9,7 @@ import type { Effect } from "../../catalog/boundary.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
+import { attachTo } from "../../rules/core/zones.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
 import { refusal, starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
@@ -43,6 +44,8 @@ const EOMER = "07001";
 // Green Hill Country: a location of 3 quest points in scenario 1's encounter deck.
 const GREEN_HILL = "141036";
 const WEAK = "weak";
+// An objective ally with no text.
+const GUARDED = "guarded";
 const ALLY = "ally";
 const PAL = "pal";
 const CARD = "card";
@@ -55,6 +58,7 @@ beforeAll(async () => {
   const starter = await starterBase();
   const codes = [IMRAHIL, QUEST, GIFTS, LANDROVAL, EYRIE, ESCORT, MATHOM, RADAGAST, GUARDIAN, HELM, THEODRED, GIMLI, LEGOLAS, EOWYN, DENETHOR, SPEARMAN, MENDOR, EOMER, GREEN_HILL];
   const cards = new Map([...starter.cards, ...(await loadPrinted(codes))]);
+  cards.set(GUARDED, definePrinted({ code: GUARDED, name: "Guarded", type: "objective", willpower: 1, attack: 1, defense: 1, health: 2 }));
   cards.set(WEAK, definePrinted({ code: WEAK, name: "Weak", type: "enemy", threat: 1, engagementCost: 30, attack: 1, defense: 0, health: 3 }));
   base = { ...starter, cards };
 });
@@ -96,6 +100,18 @@ describe("Prince Imrahil (02050:A:1)", () => {
     expect(triggers(run.state, tab)).toEqual(expect.arrayContaining(["02050:response:1", "07001:response:1"]));
     run = sendUnledgered(run, { type: "Trigger", cardId: imrahil, effectId: "02050:response:1" }, tab.ctx);
     expect(run.state.cards[imrahil]?.exhausted).toBe(false);
+  });
+
+  // An objective ally attached to an encounter card (Gríma on The Islet, rm.grima-objective-ally) is no character in play: it leaves play with
+  // the enemy it is attached to, and Imrahil is offered the Response for nothing but the enemy, which is not a character either.
+  it("02050:A:1 Prince Imrahil: no Response when an attached objective ally leaves play", () => {
+    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: IMRAHIL, seat: 0 }, { code: PAL, seat: 1 }], allies: [{ code: GUARDED, seat: 0 }], engaged: [{ code: WEAK, seat: 0 }] });
+    const guarded = idsOf(tab, GUARDED);
+    const weak = idsOf(tab, WEAK);
+    const state = attachTo(updateCard(updateCard(tab.state, idsOf(tab, IMRAHIL), { exhausted: true }), guarded, { controller: null }), guarded, weak);
+    const run = destroyed(state, tab, weak);
+    expect(run.state.cards[guarded]?.zone).not.toBe("play");
+    expect(triggers(run.state, tab)).not.toContain("02050:response:1");
   });
 
   // An enemy is not a character: its destruction offers nothing.

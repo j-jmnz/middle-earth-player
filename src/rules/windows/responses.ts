@@ -7,7 +7,7 @@ import { alreadyCanceled, cancelBarred } from "../families/encounter/cancel.ts";
 import { traitUncancelable } from "../families/nightmare/uncancelable.ts";
 import { whenRevealedUncancelable } from "../families/wilderland/heath.ts";
 import { cancelNotAllowed } from "../families/nightmare/index.ts";
-import { aboutCard, answeringController, answeringSeat, effectById, hears, hearsFromAnywhere } from "./listen.ts";
+import { aboutCard, answeringController, answeringSeat, effectById, hears, hearsFromAnywhere, leftAsCharacter } from "./listen.ts";
 import { effectsOfCard, mayHaveTiming, timingCodes } from "../families/misc/text.ts";
 import { playableFromDeck } from "../player/deck-play.ts";
 import { effectCause } from "../core/cause.ts";
@@ -103,7 +103,7 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, onl
       const answering = answeredSeat(state, effect, event, instance.id, seat);
       if (answering == null || !order.includes(answering) || (locked != null && answering !== locked)) continue;
       // `other`: the second card the event names ("After a Trap card you control is attached to an enemy": the new host).
-      const scope = { actor: answering, sourceId: instance.id, returned: 0, eventSeat: event.seat, ...(event.phase ? { phase: event.phase } : {}), ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...(event.explored ? { explored: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.notTop ? { notTop: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.other ? { other: event.other } : {}), ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}), ...(event.trigger === "damageDealt" || event.trigger === "damaged" || event.trigger === "damagedByAttack" ? { dealt: event.amount ?? 0 } : {}) };
+      const scope = { actor: answering, sourceId: instance.id, returned: 0, eventSeat: event.seat, ...(event.phase ? { phase: event.phase } : {}), ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...(leftAsCharacter(event) ? { subjectLeftPlay: true } : {}), ...(event.explored ? { explored: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.notTop ? { notTop: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.other ? { other: event.other } : {}), ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}), ...(event.trigger === "damageDealt" || event.trigger === "damaged" || event.trigger === "damagedByAttack" ? { dealt: event.amount ?? 0 } : {}) };
       if (effect.condition && !holds(state, effect.condition, scope, ctx)) continue;
       // "Any player may trigger this response": each seat is offered it, the controller first.
       // While a Peril card's staging resolves the other players cannot trigger Responses, whoever "any player may" names (mec109.peril).
@@ -231,6 +231,7 @@ export function applyResponse(state: ScenarioState, intent: TriggerIntent, ctx: 
       // Any other event's amount is the effect's X (the attachments an explored location had, 19026:A:2).
       ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
       ...(event.subjectThreat != null ? { subjectThreat: event.subjectThreat } : {}),
+      ...(leftAsCharacter(event) ? { subjectLeftPlay: true as const } : {}),
       // "For each point of damage he just suffered": the damage a damaged event reports.
       ...((event.trigger === "damaged" || event.trigger === "damagedByAttack") && event.amount != null ? { dealt: event.amount } : {}),
       ...(costOfKind(effect, "playEvent") ? { finish: "discardSource" as const, announceResolved: true as const } : {}),

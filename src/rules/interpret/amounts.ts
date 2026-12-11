@@ -39,6 +39,8 @@ export type AmountScope = {
   excess?: number;
   // The Threat an explored location had in play, read by "its Threat" once the card has left play.
   subjectThreat?: number;
+  // The subject left play as a character with the answered event: a `matches` filter reads it as it was in play (EffectData.subjectLeftPlay).
+  subjectLeftPlay?: boolean;
   // The characters that took part in the player attack the effect answers (enemyAttacked): "X attackers".
   participants?: readonly string[];
 };
@@ -64,6 +66,7 @@ export function frameScope(state: ScenarioState, actor: number, sourceId: string
     ...(dealtOf(state, data) != null ? { dealt: dealtOf(state, data) } : {}),
     ...(data.excess != null ? { excess: data.excess } : {}),
     ...(data.subjectThreat != null ? { subjectThreat: data.subjectThreat } : {}),
+    ...(data.subjectLeftPlay ? { subjectLeftPlay: true } : {}),
     ...(data.participants ? { participants: data.participants } : {}),
   };
 }
