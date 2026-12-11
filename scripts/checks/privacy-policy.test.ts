@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { GRANT_MS, SAFETY_COPY_MS, SESSION_MS } from "../../accounts/limits.ts";
+import { GRANT_MS, RATES, SAFETY_COPY_MS, SESSION_MS } from "../../accounts/limits.ts";
 import { ROOT } from "./tracked.ts";
 
 const read = (file: string): string => readFileSync(path.join(ROOT, file), "utf8");
@@ -38,6 +38,12 @@ function autoInterval(): number {
 }
 
 describe("the privacy policy and the account server's code", () => {
+  it("states the post and public-copy rates `RATES` holds", () => {
+    expect(privacy).toContain(`At most ${RATES.post.max} posts an hour`);
+    expect(security).toContain(`At most ${RATES.post.max} posts an hour`);
+    expect(security).toContain(`(${RATES.share.max} an hour)`);
+  });
+
   it("names the account server's host, as the client's one constant has it", () => {
     const host = /ACCOUNT_HOST = "([^"]+)"/.exec(read("src/screens/account/host.ts"))?.[1];
     expect(host).toMatch(/^https:\/\/[a-z.]+$/);
