@@ -11,7 +11,7 @@ const VERBS = [
   // A constant marker on an attachment ("Attached card gains turncoat", 308010:A:1): while the source is attached to a printed enemy, the enemy holds turncoat (alep.turncoat-enemies): it is an ally under the control of the source's controller. The settle sweep of the family turns the enemy and turns it back
   // (families/fellsummer/turncoat.ts). A card cannot have two instances of turncoat (alep.turncoat-faq-2): a second attachment that grants it changes nothing.
   z.strictObject({ verb: z.literal("GrantTurncoat"), ...when }),
-  // A constant marker on a card ("Limit 1 copy in play per Istari character in play", 308010:A:1): no more copies of the source's title are in play than characters with `trait` are in play; the family discards the excess, the first player choosing which (alep.faq-308010). Read by the condition `fellSummer` `underLimit`.
+  // A constant marker on a card ("Limit 1 copy in play per Istari character in play", 308010:A:1): no more copies of the source's title are in play than characters with `trait` are in play; the family discards the excess, the first player choosing which (alep.faq-308010). Read by the condition `fellUnderLimit`.
   z.strictObject({ verb: z.literal("LimitPerTrait"), trait: z.string().min(1), ...when }),
   // Places 1 attribute token of `stat` on the source (alep.attribute-tokens), or on the last picked card with `target: picked` ("place 1 Threat token on any 1 location in the staging area", 310079:A:2): the card has +1 of that attribute for each token (the stat modifier lasts while the card is in play, which is when the tokens are removed too).
   // A constant marker `AttributeTokenCap` holds the most of one kind a card may have.

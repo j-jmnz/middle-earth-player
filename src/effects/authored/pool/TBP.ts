@@ -6,7 +6,7 @@ import { stagingTrap } from "../families/attachments.ts";
 // side B of Masters of the Forest (310084) is in families/player-objectives.ts. docs/scenarios/alep-player-cards.md, The Brandywine Pursuit, holds the readings.
 const STAGING_LOCATION: PickSpec = { type: "location", control: "any", staging: true, stagingOnly: true };
 const THREAT_20: Condition = { kind: "threat", max: 20 };
-const ACTIVE_THREAT_4: Condition = { kind: "fellSummer", where: "activeThreat", min: 4 };
+const ACTIVE_THREAT_4: Condition = { kind: "fellActiveThreat", min: 4 };
 const BOTH: Condition = { kind: "all", conditions: [THREAT_20, ACTIVE_THREAT_4] };
 const LORE_ENCOUNTER_ATTACHMENT: PickSpec = { type: "attachment", control: "any", sphere: "lore", hostedBy: "encounter" };
 const WOSE_OR_SCOUT: PickSpec = { type: "character", control: "any", traits: ["Wose", "Scout"], state: "exhausted" };

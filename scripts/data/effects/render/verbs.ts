@@ -465,7 +465,9 @@ export function renderInstruction(value: unknown, ctx: Ctx, depth = 0, later = f
   if (!made) return [`${pad}- ${jsonOf(ctx, value.verb, value)}`];
   // A ModifyStat that keeps a stat condition does not gate the step: the modifier carries it and the stat reads it each time (modified-stat.ts).
   const kept = value.verb === "ModifyStat" && isObj(value.when) && value.when.kind === "holderEngaged";
-  const when = kept ? `while ${renderCondition(value.when, ctx)} (a lasting effect: it follows the game as it changes, faq.lasting-effects): ` : isObj(value.when) ? `${later ? "then, " : ""}if ${renderCondition(value.when, ctx)}${later ? " (checked when this step runs, after the steps above; not tied to whether they did anything)" : ""}: ` : "";
+  // A stat that goes to holders while "this card is attacking" is read for each holder: the one that attacks gets it.
+  const perHolder = value.verb === "ModifyStat" && isObj(value.holders) && isObj(value.when) && value.when.kind === "attacking" && value.when.card === undefined;
+  const when = perHolder ? `while ${renderCondition(value.when, ctx).replace("this card is attacking", "the holder is attacking")}: ` : kept ? `while ${renderCondition(value.when, ctx)} (a lasting effect: it follows the game as it changes, faq.lasting-effects): ` : isObj(value.when) ? `${later ? "then, " : ""}if ${renderCondition(value.when, ctx)}${later ? " (checked when this step runs, after the steps above; not tied to whether they did anything)" : ""}: ` : "";
   const text = done(ctx, `${when}${made.text}`, value, ["verb", "when", ...made.read]);
   const lines = [`${pad}- ${text}`];
   if (value.verb === "Choose") {

@@ -158,6 +158,7 @@ describe("effects render read fields, picks", () => {
     { type: "hero", control: "you", hasClue: false },
     { type: "hero", control: "you", riddleRole: "thief", costOfOther: true },
     { type: "attachment", control: "any", riddleRole: "present" },
+    { type: "enemy", control: "any", fearAttached: true },
     { type: "location", control: "any", hasSteeds: true },
     { type: "location", control: "any", hasSteeds: false },
     { type: "enemy", control: "any", staging: true, awaitsSteed: true },

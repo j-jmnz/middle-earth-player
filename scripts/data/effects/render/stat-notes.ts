@@ -13,6 +13,11 @@ export const FLAG_NOTES: Readonly<Record<string, string>> = {
   excessDiscards: " (each point of its combat damage beyond the remaining hit points of the character it damages makes the defending player discard 1 card from the top of his deck once the attack ends)",
   // Quest, locations and progress.
   progressRemovalToSelf: " (each instruction that removes progress from a quest stage places 1 progress on this card instead, whatever the amount)",
+  artifactsBound: " (no Artifact attachment can be attached to this card or unattached from it, by moving it, returning it to a hand or discarding it, except by this card's own effect; Restricted does not count or discard it)",
+  leadershipIcon: " (the card counts as having the printed Leadership icon)",
+  loreIcon: " (the card counts as having the printed Lore icon)",
+  spiritIcon: " (the card counts as having the printed Spirit icon)",
+  tacticsIcon: " (the card counts as having the printed Tactics icon)",
   activeThreat: " (while the location is the active location its Threat counts in the staging area's total)",
   progressCap: " (no more than this much progress can be placed on this location each round)",
   progressCapShared: " (all the locations holding it share one limit: no more than this much progress in all can be placed on them each round)",

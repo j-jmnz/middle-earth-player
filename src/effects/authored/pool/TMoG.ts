@@ -6,7 +6,7 @@ const HOST_HERO = { kind: "matches", card: "host", pick: { type: "hero", control
 const WEAPON_ON_HOST: PickSpec = { type: "attachment", control: "you", trait: "Weapon", attachedTo: "host", state: "ready" };
 // The cards that pay the Response of The Gifts of Galadriel: a ready Galadriel or the ready contract.
 const GIFT_PAYERS: PickSpec = { type: "card", control: "you", names: ["Galadriel", "The Gifts of Galadriel"], state: "ready" };
-const OTHER_CONTROLS: Condition = { kind: "fellSummer", where: "otherControlsSubject" };
+const OTHER_CONTROLS: Condition = { kind: "fellOtherControlsSubject" };
 
 export const RECORDS: readonly Effect[] = [
   // 505001 Silver Belt: "Attach to a Silvan or Hobbit hero. Limit 1 per hero." Either Trait is enough; the Response is the one of Light-footed Steed (300016) without the ready.
@@ -36,7 +36,7 @@ export const RECORDS: readonly Effect[] = [
     subject: { type: "attachment", control: "any" },
     eventSeat: "you",
     limit: "twicePerRound",
-    condition: { kind: "all", conditions: [{ kind: "faceUp", side: "B" }, { kind: "fellSummer", where: "giftedAttach" }] },
+    condition: { kind: "all", conditions: [{ kind: "faceUp", side: "B" }, { kind: "fellGiftedAttach" }] },
     instructions: [
       { verb: "Pick", pick: GIFT_PAYERS },
       { verb: "Exhaust", target: { kind: "picked" } },

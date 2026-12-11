@@ -1,5 +1,5 @@
 // Rules: alep.attribute-tokens, alep.faq-308010, alep.faq-505062 (data/rules/entries.json); ledger lines 308004:A:1, 308005:A:2, 308010:A:1, 505062:B:2.
-// The condition `fellSummer`: room for another attribute token, quest points left on the main quest card, fewer copies in play than characters with the limiting trait.
+// The conditions `fellAttributeRoom`, `fellMainQuestLeft`, `fellUnderLimit`, `fellActiveThreat`, `fellGiftedAttach` and `fellOtherControlsSubject`: room for another attribute token, quest points left on the main quest card, fewer copies in play than characters with the limiting trait.
 import type { Condition } from "../../../catalog/boundary.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -13,27 +13,26 @@ import { constantInstructions } from "../../interpret/constant-records.ts";
 import { giftedAttach, otherControls } from "./gifts.ts";
 import { tokenRoom } from "./tokens.ts";
 
-type FellSummer = Extract<Condition, { kind: "fellSummer" }>;
-
-export function fellSummerHolds(state: ScenarioState, condition: FellSummer, scope: Scope, ctx: ReduceContext): boolean {
+/** The Fell Summer conditions (`fell*` kinds); null for any other condition. */
+export function fellSummerHolds(state: ScenarioState, condition: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
   const source = scope.sourceId ? state.cards[scope.sourceId] : undefined;
-  switch (condition.where) {
-    case "attributeRoom":
-      return source != null && condition.stat != null && tokenRoom(state, source.id, condition.stat, ctx);
-    case "mainQuestLeft": {
+  switch (condition.kind) {
+    case "fellAttributeRoom":
+      return source != null && tokenRoom(state, source.id, condition.stat, ctx);
+    case "fellMainQuestLeft": {
       const stage = state.questStage ? state.cards[state.questStage] : undefined;
       const points = stage ? questPointsOf(state, stage, ctx.cards) : null;
-      return stage != null && points != null && points - stage.progress >= (condition.min ?? 1);
+      return stage != null && points != null && points - stage.progress >= condition.min;
     }
-    case "activeThreat": {
+    case "fellActiveThreat": {
       const active = state.activeLocation ? state.cards[state.activeLocation] : undefined;
-      return active != null && inPlay(active.zone) && modifiedStat(state, active, "threat", ctx.cards) >= (condition.min ?? 1);
+      return active != null && inPlay(active.zone) && modifiedStat(state, active, "threat", ctx.cards) >= condition.min;
     }
-    case "giftedAttach":
+    case "fellGiftedAttach":
       return giftedAttach(state, scope.subject, scope.other, scope.eventSeat, ctx);
-    case "otherControlsSubject":
+    case "fellOtherControlsSubject":
       return otherControls(state, scope.subject, scope.sourceId);
-    case "underLimit": {
+    case "fellUnderLimit": {
       if (!source) return false;
       const name = printedOf(ctx.cards, source.code).name;
       const limit = constantInstructions(state, ctx).find((item) => item.source.code === source.code && item.instruction.verb === "LimitPerTrait")?.instruction;
@@ -43,5 +42,7 @@ export function fellSummerHolds(state: ScenarioState, condition: FellSummer, sco
       const room = Object.values(state.cards).filter((card) => inPlay(card.zone) && card.zone !== "attached" && printedOf(ctx.cards, card.code).type !== "enemy" && hasTrait(state, card.id, trait, ctx)).length;
       return copies < room;
     }
+    default:
+      return null;
   }
 }

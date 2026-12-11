@@ -46,6 +46,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   flipped: "after a card is flipped over (the FlipCard verb)",
   questSucceeded: "after the players quest successfully",
   enemyDestroyed: "after an enemy is destroyed",
+  attackDestroyedEngaged: "after the character that attacked destroys an enemy that was engaged with a player (the answered event happened to that player)",
   progressReplaced: "after progress that would be placed on the current quest is replaced by the stage's flag (X is that progress: the amount that would have gone on the quest)",
   progressPlaced: "after progress is placed on a card in play (X is the amount placed by that one placement)",
   attacks: "when this enemy attacks, before the defender is declared",

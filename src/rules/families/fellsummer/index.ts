@@ -48,7 +48,7 @@ export const manifest: RulesFamily = {
   verbs: ["GrantTurncoat", "LimitPerTrait", "PlaceAttributeToken", "AttributeTokenCap", "ReduceQuestThreat", "ResolveStaffOptions", "HostOfPicked", "CannotEnterUnless", "ControlLimit", "ClearWallRow", "ReturnFearAttachment", "AttachPickedToSource", "DiscardPlayGrant", "AttachBeyondTraits"],
   run,
   settle: { sweep: turncoatSweep },
-  condition: (state, condition, scope, ctx) => (condition.kind === "fellSummer" ? fellSummerHolds(state, condition, scope, ctx) : null),
+  condition: (state, condition, scope, ctx) => fellSummerHolds(state, condition, scope, ctx),
   pick: fellSummerPickMatches,
   play: (state, cardId, ctx, how) => enterReason(state, cardId, ctx, how) != null,
   playReason: (state, cardId, ctx) => enterReason(state, cardId, ctx),
