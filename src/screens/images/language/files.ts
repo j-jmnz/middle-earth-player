@@ -24,6 +24,9 @@ export function isLanguagePath(path: string): boolean {
 /** The address of a picture on the bucket, or null for a path of any other form: nothing else is ever asked. desktop/policy.ts permits exactly this form, and policy.test.ts holds the two equal. */
 export const languageUrl = (path: string): string | null => (isLanguagePath(path) ? `${ITALIAN_BUCKET}/${path}` : null);
 
+/** Whether a string is a SHA-256 in lower-case hex: the name a kept Italian picture has on the device. */
+export const isHash = (value: string): boolean => /^[0-9a-f]{64}$/.test(value);
+
 /** Where the desktop page reads a kept Italian picture, on its own origin (desktop/policy.ts, `LANGUAGE_PICTURES_PATH`, which policy.test.ts holds equal). */
 export const LANGUAGE_PICTURES_PATH = "/pictures-it/";
 

@@ -2,6 +2,7 @@
 // are deleted from the large-file cache, and nothing else is written: no save and no deck is touched. A Remove against work in flight settles in the runner (`discard`): a file whose fetch
 // was on the way is not kept and is not counted as landed, so a removed file does not come back. A Remove under Download everything leaves that mode first (fetching.ts, leaveEverything), as its
 // question says.
+import { italianHeldBytes, removeItalian } from "./italian";
 import { leaveEverything } from "./fetching";
 import { heldKeys, isHeld, markDropped } from "./here";
 import { bytesOf, removableKeys, groupKind, groupName } from "../storage/plan";
@@ -54,7 +55,7 @@ export function freedBy(ids: readonly string[]): number {
 
 /** The bytes Remove all frees: every file the page kept. */
 export function freedByAll(): number {
-  return bytesOf([...heldKeys()], session.files.sizeOf);
+  return bytesOf([...heldKeys()], session.files.sizeOf) + italianHeldBytes();
 }
 
 /** Remove: the groups' files no other kept group uses are deleted, the groups go, and no save and no deck is touched (the settings row is the only data written). The decks' row removes every deck's group at once. */
@@ -78,12 +79,14 @@ export async function removeFanMade(ids: readonly string[]): Promise<void> {
   await deleteStaleFanMade();
 }
 
-/** Remove all: every file the page kept, pictures, booklets and music. The saves, the decks and the settings stay. */
+/** Remove all: every file the page kept, pictures (the Italian ones too), booklets and music. The saves, the decks and the settings stay. */
 export async function removeEverything(): Promise<void> {
   if (!session.started) return;
   state().update({ entries: [], mode: state().prefs.mode === "everything" ? "play" : state().prefs.mode });
   await session.runner?.discard(new Set(everythingKeys()));
   await deleteKeys([...heldKeys()]);
   await deleteStaleFanMade();
+  // The Italian pictures are a group of the page's too (images/language/session.ts): Remove all takes them, and the cards show their English pictures again.
+  await removeItalian();
   tell();
 }

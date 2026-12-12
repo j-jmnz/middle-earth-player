@@ -3,7 +3,7 @@
 // is not a GET and a path the build does not know pass to the network untouched: `respondTo` returns null for them.
 import { answer, type Body, stored } from "./answer.ts";
 import type { SwConfig } from "./config.ts";
-import { isFanMadeKey, keyOf, kindOf } from "./kinds.ts";
+import { isFanMadeKey, isLanguageKey, keyOf, kindOf } from "./kinds.ts";
 import { keepShellFile, shellComplete } from "./lifecycle.ts";
 import { dropOlderShells, fromOlder } from "./older.ts";
 import { NOT_FOUND_KEY, pageFor } from "./pages.ts";
@@ -161,11 +161,25 @@ async function fromFiles(key: string, request: Request, config: SwConfig, deps: 
   return network;
 }
 
+/**
+ * An Italian picture, by its path alone: the page puts it in the cache (images/language/web-backend.ts) after checking its hash, and only the cache answers. A picture that is not there is a 404 of the worker's own, with no
+ * request to the network (the site has no such path), so a picture removed from the device is gone from every screen and an offline page never waits for one.
+ */
+async function fromKeptOnly(key: string, request: Request, config: SwConfig, deps: WorkerDeps): Promise<Response> {
+  const cache: CacheLike = await deps.caches.open(config.filesCache);
+  const { response } = await readKept(cache, key, request, config, deps, "blob");
+  if (response) return response;
+  const headers = new Headers(config.headers);
+  headers.set("cache-control", "no-store");
+  return new Response(null, { status: 404, headers });
+}
+
 /** How this build's rules answer `request`: the key it reads, the status, and the answer (started only when called); null when the worker leaves it to the network. */
 function ownAnswer(request: Request, url: URL, key: string, config: SwConfig, deps: WorkerDeps, waitUntil: (work: Promise<unknown>) => void): { key: string; status: number; run: () => Promise<Response> } | null {
   const index = indexOf(config);
   if (index.shell.has(key)) return { key, status: 200, run: () => fromShell(key, request, config, deps) };
   // A fan-made picture is in no list of the build (the publisher's bucket changes without a release): its path, a SHA-256, is its whole name, and a large file like the rest.
+  if (isLanguageKey(key)) return { key, status: 200, run: () => fromKeptOnly(key, request, config, deps) };
   if (index.files.has(key) || isFanMadeKey(key)) return { key, status: 200, run: () => fromFiles(key, request, config, deps, waitUntil) };
   if (kindOf(key) === "files") return null;
   if (HASHED.some((folder) => key.startsWith(folder))) return { key, status: 200, run: () => deps.fetch(request) };

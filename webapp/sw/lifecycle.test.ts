@@ -181,6 +181,14 @@ describe("activate", () => {
     expect([...files.entries.keys()]).toEqual([`${ORIGIN}/${kept}`]);
   });
 
+  it("keeps an Italian picture, which no build's list names, and drops a path under its folder that is no hash", async () => {
+    const files = await caches.open("mep-files");
+    const kept = `pictures-it/${"b".repeat(64)}`;
+    for (const key of [kept, "pictures-it/not-a-hash"]) await files.put(`${ORIGIN}/${key}`, stored(new Blob(["x"]), "x"));
+    await dropStaleFiles(config(), deps());
+    expect([...files.entries.keys()]).toEqual([`${ORIGIN}/${kept}`]);
+  });
+
   it("names what is stale", () => {
     expect(staleShellCaches(["mep-shell-a", "mep-shell-b", "mep-files", "x"], "mep-shell-", "mep-shell-b")).toEqual(["mep-shell-a"]);
     expect(staleFiles([`${ORIGIN}/a`, `${ORIGIN}/b`, "https://other/c"], new Set(["a"]), ORIGIN)).toEqual([`${ORIGIN}/b`]);

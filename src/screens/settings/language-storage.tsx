@@ -53,7 +53,7 @@ export function LanguageStorage({ queue }: { queue: FanMade }) {
           onAsk={() => setAsking({ bytes: count.heldBytes, held: count.held > 0 })}
           onConfirm={() => {
             setAsking(null);
-            removeItalian();
+            void removeItalian();
           }}
           onKeep={() => setAsking(null)}
         />

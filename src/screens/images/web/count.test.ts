@@ -8,6 +8,7 @@ import { counted, heldBytes, storageLine } from "./count";
 import { buildFiles, fileKey } from "./files";
 import { flush, markDropped, markHeld, resetHere } from "./here";
 import { decodeCounted } from "../storage/rows";
+import { bindItalian } from "./italian";
 import { session } from "./session";
 import type { Entry } from "./state";
 
@@ -66,6 +67,15 @@ afterEach(() => {
 });
 
 describe("what the Storage page counts", () => {
+  it("counts the Italian pictures with the card pictures, in the shares and in the first page's line", () => {
+    markHeld(["a"]);
+    bindItalian({ bytes: () => 5000, subscribe: () => () => undefined, remove: () => Promise.resolve() });
+    expect(read([]).shares).toEqual({ pictures: 5100, music: 0, booklets: 0 });
+    expect(heldBytes()).toBe(5100);
+    bindItalian(null);
+    expect(read([]).shares.pictures).toBe(100);
+  });
+
   it("counts every campaign whole, kept or not, with the bytes that are here", () => {
     markHeld(["a", "c"]);
     expect(read([]).rows.slice(0, 2)).toEqual([

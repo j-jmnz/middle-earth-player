@@ -205,6 +205,39 @@ describe("the large files", () => {
     expect(ask(`/fan-made/${"c".repeat(63)}`)).toBeNull();
   });
 
+  it("answers an Italian picture from the cache only, with the site's headers and a range, and offline", async () => {
+    const path = `pictures-it/${"d".repeat(64)}`;
+    await (await caches.open(FILES)).put(`${ORIGIN}/${path}`, stored(new Blob(["ITALIAN-BYTES"]), "image/jpeg"));
+    const kept = await ask(`/${path}`);
+    expect(await kept?.text()).toBe("ITALIAN-BYTES");
+    expect(kept?.headers.get("content-type")).toBe("image/jpeg");
+    expect(kept?.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(kept?.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    const part = await ask(`/${path}`, { headers: { range: "bytes=0-6" } });
+    expect(part?.status).toBe(206);
+    expect(await part?.text()).toBe("ITALIAN");
+    net.offline = true;
+    expect(await (await ask(`/${path}`))?.text()).toBe("ITALIAN-BYTES");
+    expect(net.requests).toEqual([]);
+  });
+
+  it("answers an Italian picture that is not kept with a 404 of its own and never asks the network, and keeps nothing", async () => {
+    const path = `pictures-it/${"e".repeat(64)}`;
+    net.files.set(`/${path}`, "SERVER-HAS-IT");
+    const response = await ask(`/${path}`);
+    expect(response?.status).toBe(404);
+    expect(response?.headers.get("cache-control")).toBe("no-store");
+    expect(response?.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    await settled();
+    expect(net.requests).toEqual([]);
+    expect((await (await caches.open(FILES)).keys()).length).toBe(0);
+  });
+
+  it("leaves a path under the Italian folder that is no SHA-256 to the network", () => {
+    expect(ask("/pictures-it/not-a-hash")).toBeNull();
+    expect(ask(`/pictures-it/${"e".repeat(63)}`)).toBeNull();
+  });
+
   it("keeps nothing for a file the network does not have", async () => {
     net.files.delete(`/${PICTURE}`);
     expect((await ask(`/${PICTURE}`))?.status).toBe(404);

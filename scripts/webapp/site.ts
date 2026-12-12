@@ -2,15 +2,16 @@
 // pages the Worker reads (webapp/worker.ts) and the `.assetsignore` of what is not uploaded. Pure, so site.test.ts runs it.
 import { contentSecurityPolicy } from "../../desktop/serve.ts";
 import { ACCOUNT_SITE } from "../../desktop/policy.ts";
+import { ITALIAN_BUCKET } from "../../src/screens/images/language/files.ts";
 import { palette } from "../../src/screens/kit/palette.js";
 import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import { PAGE_CACHE } from "../../webapp/routes.ts";
 
 /**
- * The web app's CSP: the desktop's directives (one definition, desktop/serve.ts) with the web app's `connect-src`, which names the app's own origin and the RingsDB deck
- * import and the account server (the Saves page's online save), and no release address (the update check does not run here: src/ui/update/offer.ts, releaseChecksOffered), and `manifest-src` for the manifest.
+ * The web app's CSP: the desktop's directives (one definition, desktop/serve.ts) with the web app's `connect-src`, which names the app's own origin, the RingsDB deck
+ * import, the account server (the Saves page's online save) and the Italian pictures' bucket (the page fetches one there in CORS mode when the player taps Download, src/screens/images/language/web-backend.ts), and no release address (the update check does not run here: src/ui/update/offer.ts, releaseChecksOffered), and `manifest-src` for the manifest.
  */
-export const WEBAPP_CSP = contentSecurityPolicy({ connectSrc: `'self' https://ringsdb.com ${ACCOUNT_SITE}`, extra: ["manifest-src 'self'"] });
+export const WEBAPP_CSP = contentSecurityPolicy({ connectSrc: `'self' https://ringsdb.com ${ACCOUNT_SITE} ${ITALIAN_BUCKET}`, extra: ["manifest-src 'self'"] });
 
 /** Cloudflare's limit for one static asset. A larger file is not uploaded; the plan serves it from R2. */
 export const ASSET_FILE_LIMIT = 25 * 1024 * 1024;
