@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Effect, Instruction } from "../../catalog/boundary.ts";
 import { AUTHORED_EFFECTS as OATH_EFFECTS } from "../../effects/authored/the-oath.ts";
 import { RECORDS as TDOM_RECORDS } from "../../effects/authored/pool/TDoM.ts";
+import { EFFECTS } from "../../effects/index.ts";
 import { AUTHORED_EFFECTS as DOL_GULDUR_EFFECTS } from "../../effects/authored/escape-from-dol-guldur.ts";
 import { AUTHORED_EFFECTS as ANDUIN_EFFECTS } from "../../effects/authored/journey-along-the-anduin.ts";
 import { AUTHORED_EFFECTS } from "../../effects/authored/passage-through-mirkwood.ts";
@@ -91,6 +92,32 @@ describe("the words of the Passage Through Mirkwood choices", () => {
     if (only?.verb !== "Choose") throw new Error("no Choose in 01137:whenRevealed:1");
     expect(branchWords(only, "exhaust", made.state, names, "01137")).toBe("Exhaust each damaged character you control");
     expect(picks).toEqual(["Choose a hero to take 2 damage."]);
+  });
+});
+
+// Two branches that pick from different cards read apart: the sheet shows both rows, and identical rows hide which card each one picks (issue #554).
+describe("the branches of a choice that pick from different cards", () => {
+  const branchesOf = (id: string): string[] => {
+    const effect = EFFECTS.find((entry) => entry.id === id);
+    const made = mirkwoodTable(world);
+    const words: string[] = [];
+    walk(effect?.instructions ?? [], (instruction) => {
+      if (instruction.verb === "Choose") for (const option of instruction.options) words.push(branchWords(instruction, option.id, made.state, names, null));
+    });
+    return words;
+  };
+
+  it("Arwen Undómiel's Noldor and Aragorn branches (10140:A:1)", () => {
+    expect(branchesOf("10140:action:1")).toEqual(["Choose a Noldor hero, then add 1 resource to its pool", "Choose Aragorn, then add 1 resource to its pool"]);
+  });
+
+  it("the enemy in the staging area and the enemy engaged with another player (07006:A:1)", () => {
+    expect(branchesOf("07006:action:1")).toEqual(["Choose an enemy in the staging area, then engage that enemy", "Choose an enemy engaged with another player, then engage that enemy"]);
+  });
+
+  it("Elrond's Counsel's four characters (04059:A:1) and Fulfil Your Oath's Oathbreakers from the hand or the deck (309049:A:1)", () => {
+    expect(new Set(branchesOf("04059:action:1")).size).toBe(4);
+    expect(branchesOf("309049:response:1").slice(0, 2)).toEqual(["Choose an Oathbreaker ally from your hand, then put it into play", "Choose an Oathbreaker ally from your deck, then put it into play"]);
   });
 });
 

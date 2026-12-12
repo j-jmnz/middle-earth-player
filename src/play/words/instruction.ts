@@ -53,6 +53,30 @@ export function article(noun: string): string {
   return /^[aeiou]/i.test(noun) ? `an ${noun}` : `a ${noun}`;
 }
 
+type PickFilter = Extract<Instruction, { verb: "Pick" }>["pick"];
+
+/** A pick's filter as a noun phrase, so two branches that pick from different cards read apart (10140:A:1, 04059:A:1, 07006:A:1): "a Noldor hero",
+ * "Aragorn", "a non-unique Noldor character", "an Oathbreaker ally from your deck", "an enemy in the staging area". */
+export function pickFilterWords(pick: PickFilter, kind: string): string {
+  const where = [
+    pick.from === "hand" ? "from your hand" : pick.from === "deck" ? "from your deck" : pick.from === "discard" ? "from your discard pile" : "",
+    pick.stagingOnly === true ? "in the staging area" : "",
+    pick.engaged === "other" ? "engaged with another player" : pick.engaged === "you" ? "engaged with you" : "",
+    pick.control === "other" ? "another player controls" : "",
+  ].filter((part) => part !== "");
+  const suffix = where.length > 0 ? ` ${where.join(" ")}` : "";
+  if (pick.names) return `${pick.names.join(" or ")}${suffix}`;
+  const traits = pick.traits ?? (pick.trait ? [pick.trait] : []);
+  const words = [
+    pick.committed === true ? "questing" : "",
+    pick.unique === true ? "unique" : pick.nonUnique === true ? "non-unique" : "",
+    ...(pick.notTraits ?? []).map((trait) => `non-${trait}`),
+    traits.join(" or "),
+    kind,
+  ].filter((part) => part !== "");
+  return `${article(words.join(" "))}${suffix}`;
+}
+
 // A record's amount in words: its number, or X when the engine reads it.
 export function amountWords(amount: Amount | undefined, fallback = 1): string {
   if (amount == null) return String(fallback);
@@ -254,7 +278,7 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
     case "HeroesGainResources":
       return `each hero ${instruction.who === "picked" ? "that player controls" : "you control"} gains ${amountWords(instruction.amount)} resource${amountWords(instruction.amount) === "1" ? "" : "s"}`;
     case "PlayFromHand":
-      return instruction.picked ? "play each of those cards from your hand" : "play a card from your hand";
+      return instruction.picked ? "play each of those cards from your hand" : `play ${article(instruction.pick?.cardType ?? "card")} from your hand`;
     case "Reattach":
       return "attach this card to another hero";
     case "LookAtEncounterTop":
@@ -299,9 +323,8 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
     case "Pick": {
       // A card out of play is named by its printed type when the pick asks for one ("choose an ally" from the deck).
       const kind = instruction.pick.type === "card" && instruction.pick.cardType && instruction.pick.cardType !== "player-side-quest" ? instruction.pick.cardType : (PICK_NOUNS[instruction.pick.type] ?? "card");
-      // "A questing character" (41025:A:2): the pick is of the characters committed to the quest.
-      const noun = instruction.pick.committed === true ? `questing ${kind}` : kind;
-      return instruction.pick.mostDamaged ? `choose the ${noun} with the most damage on it` : `choose ${article(noun)}`;
+      if (instruction.pick.mostDamaged) return `choose the ${instruction.pick.committed === true ? `questing ${kind}` : kind} with the most damage on it`;
+      return `choose ${pickFilterWords(instruction.pick, kind)}`;
     }
     case "RemoveFromQuest":
       return "remove it from the quest";
