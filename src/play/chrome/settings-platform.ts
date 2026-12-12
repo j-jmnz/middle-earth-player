@@ -8,8 +8,7 @@ import { TABLE_LIST_LINE } from "./settings-words.ts";
 import { MUSIC_BUNDLED } from "../../ui/sound/music.ts";
 import { SOUNDS_BUNDLED } from "../../ui/sound/sound.ts";
 
-// Waits for the Italian card pictures, which are opt-in only: the phone shows Storage once a language's pictures can be downloaded there.
-// const STORAGE = true;
+// Off here: src/play may not import the picture lists, so the Settings screens add Storage in the phone and the desktop app once a download is offered, the Italian card pictures included (src/screens/settings/platform.ts, SCREEN_PLATFORM).
 const STORAGE = false;
 
 export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: true, tableList: Platform.OS !== "web", saves: true, storage: STORAGE, computer: false, sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED };

@@ -5,8 +5,8 @@ import path from "node:path";
 import { app, BrowserWindow, ipcMain, net, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent } from "electron";
 
 import { registerAppScheme, serveApp } from "./app-protocol.ts";
-import { createFanMadeStore, officialAddress, type FetchLike } from "./fan-made.ts";
-import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
+import { createFanMadeStore, languageAddress, LANGUAGE_ABSENT, officialAddress, type FetchLike } from "./fan-made.ts";
+import { APP_NAME, APP_URL, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
 import { installMenu } from "./menu.ts";
 import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, isSha256 } from "./policy.ts";
 import { loadWindowState, saveWindowState } from "./window-state.ts";
@@ -30,6 +30,8 @@ let window: BrowserWindow | null = null;
 const fanMade = createFanMadeStore(path.join(app.getPath("userData"), "fan-made"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>);
 // The official pictures of a build that downloads them: the same store over a folder of its own, asked at a picture's file name on the site (fan-made.ts, `officialAddress`).
 const official = createFanMadeStore(path.join(app.getPath("userData"), "pictures"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>, undefined, officialAddress);
+// The Italian pictures: the same store over a folder of its own, asked at a path on the owner's bucket (fan-made.ts, `languageAddress`). The bucket answers 403 for a picture it lacks.
+const language = createFanMadeStore(path.join(app.getPath("userData"), "pictures-it"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>, undefined, languageAddress, LANGUAGE_ABSENT);
 
 function createWindow(): BrowserWindow {
   const userData = app.getPath("userData");
@@ -141,6 +143,16 @@ function wireOfficial(): void {
   ipcMain.handle(CHANNEL_PICTURES_FREE, (event) => (fromAppPage(event) ? official.free() : null));
 }
 
+// The Italian pictures: the same four calls. A download takes the hash and the picture's path on the bucket, which the store checks before it asks (fan-made.ts, `languageAddress`).
+function wireLanguage(): void {
+  ipcMain.handle(CHANNEL_LANGUAGE_HELD, (event) => (fromAppPage(event) ? language.held() : {}));
+  ipcMain.handle(CHANNEL_LANGUAGE_FETCH, (event, sha256: unknown, path: unknown) => (fromAppPage(event) && typeof sha256 === "string" && isSha256(sha256) ? language.fetch(sha256, path) : "failed"));
+  ipcMain.handle(CHANNEL_LANGUAGE_REMOVE, async (event, sha256: unknown) => {
+    if (fromAppPage(event) && typeof sha256 === "string") await language.remove(sha256);
+  });
+  ipcMain.handle(CHANNEL_LANGUAGE_FREE, (event) => (fromAppPage(event) ? language.free() : null));
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
@@ -151,12 +163,13 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on("window-all-closed", () => app.quit());
   void app.whenReady().then(() => {
-    if (!dev) serveApp(webRoot, fanMade, official);
+    if (!dev) serveApp(webRoot, fanMade, official, language);
     applySessionPolicy();
     wireAccessibility();
     wireFullScreen();
     wireFanMade();
     wireOfficial();
+    wireLanguage();
     installMenu(process.platform, app.getVersion(), () => window);
     window = createWindow();
   });

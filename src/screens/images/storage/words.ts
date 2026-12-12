@@ -15,7 +15,7 @@ export const GROUP_REMOVE = { official: "Remove official", "fan-made": "Remove f
 export const groupSizeLine = (bytes: number): string => (bytes === 0 ? "None downloaded" : `${sizeWords(bytes)} on this device`);
 
 /** What a Remove takes away, as its question and its buttons name it. */
-export type Removed = { kind: "campaign"; name: string } | { kind: "group"; name: "official" | "fan-made" } | { kind: "decks" | "music" | "booklets" | "all" };
+export type Removed = { kind: "campaign"; name: string } | { kind: "group"; name: "official" | "fan-made" | "Italian" } | { kind: "decks" | "music" | "booklets" | "all" };
 
 // The thing removed, and the noun the last sentence downloads again.
 function removedWords(what: Removed): [thing: string, again: string] {

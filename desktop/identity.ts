@@ -34,3 +34,7 @@ export const CHANNEL_PICTURES_HELD = "desktop:pictures-held";
 export const CHANNEL_PICTURES_FETCH = "desktop:pictures-fetch";
 export const CHANNEL_PICTURES_REMOVE = "desktop:pictures-remove";
 export const CHANNEL_PICTURES_FREE = "desktop:pictures-free";
+export const CHANNEL_LANGUAGE_HELD = "desktop:language-pictures-held";
+export const CHANNEL_LANGUAGE_FETCH = "desktop:language-pictures-fetch";
+export const CHANNEL_LANGUAGE_REMOVE = "desktop:language-pictures-remove";
+export const CHANNEL_LANGUAGE_FREE = "desktop:language-pictures-free";

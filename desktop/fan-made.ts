@@ -3,12 +3,14 @@
 // `/fan-made/<sha256>` (app-protocol.ts). A part file a closed app left is deleted when the folder is read. This is the twin of src/screens/images/fan-made/keep.ts (desktop/ imports nothing from src/).
 // The official pictures of a build that downloads them are kept by the same store in a folder of their own (`pictures`), asked at their own address (`officialAddress`) and served at `/pictures/<sha256>`
 // (docs/architecture.md, Official pictures on the phone and the desktop).
+// The Italian pictures are kept by the same store in a folder of their own (`pictures-it`), asked at a path on the owner's bucket (`languageAddress`) and served at `/pictures-it/<sha256>`; the main process
+// applies no CORS, so the bucket's answer for the page's origin is not needed (docs/architecture.md, Language pictures on the phone and the desktop).
 // Node-only over an injected `fetch`, so fan-made.test.ts runs it in a temporary folder.
 import { createHash } from "node:crypto";
 import { mkdir, open, readdir, rename, rm, stat, statfs, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { fanMadeUrl, FAN_MADE_PATH, isFanMadeUrl, isOfficialUrl, isPictureName, isSha256, officialUrl, PICTURES_PATH } from "./policy.ts";
+import { fanMadeUrl, FAN_MADE_PATH, isFanMadeUrl, isLanguageUrl, isOfficialUrl, isPictureName, isSha256, languageUrl, LANGUAGE_PICTURES_PATH, officialUrl, PICTURES_PATH } from "./policy.ts";
 
 /** Why a picture was not kept; the page words each (src/screens/images/fan-made/words.ts). */
 export const FAILURES = ["offline", "missing", "damaged", "no-room", "failed"] as const;
@@ -60,6 +62,19 @@ export const officialAddress: Address = (_sha256, name) => {
   return isOfficialUrl(new URL(url)) ? url : null;
 };
 
+/** The hash an Italian picture's request path names (`/pictures-it/<sha256>`), or null for any other path. */
+export const languageHash = (pathname: string): string | null => hashAt(pathname, LANGUAGE_PICTURES_PATH);
+
+/** An Italian picture's address is its path on the owner's bucket, which the page gives: only a path of the permitted form is asked, and the kept file is still checked against the hash. */
+export const languageAddress: Address = (_sha256, path) => {
+  if (typeof path !== "string") return null;
+  const url = languageUrl(path);
+  return url !== null && isLanguageUrl(new URL(url)) ? url : null;
+};
+
+/** The statuses that mean the server does not have the picture: the Italian bucket answers 403 for an object it lacks. */
+export const LANGUAGE_ABSENT: readonly number[] = [403, 404, 410];
+
 /** The failure a write error means: a full disk or a quota is no room, anything else is a failure. */
 export function failureOf(error: unknown): Failure {
   const code = (error as { code?: unknown } | null)?.code;
@@ -103,7 +118,7 @@ async function readCapped(body: ReadableStream<Uint8Array> | null): Promise<Uint
   return whole;
 }
 
-export function createFanMadeStore(dir: string, doFetch: FetchLike, timeoutMs: number = TIMEOUT_MS, address: Address = fanMadeAddress): FanMadeStore {
+export function createFanMadeStore(dir: string, doFetch: FetchLike, timeoutMs: number = TIMEOUT_MS, address: Address = fanMadeAddress, absent: readonly number[] = [404, 410]): FanMadeStore {
   const at = (name: string): string => path.join(dir, name);
   const ready = (): Promise<unknown> => mkdir(dir, { recursive: true });
   // The part files a download has open now: reading the folder never deletes one of them.
@@ -115,7 +130,7 @@ export function createFanMadeStore(dir: string, doFetch: FetchLike, timeoutMs: n
     let body: Uint8Array | null;
     try {
       const response = await doFetch(url, { method: "GET", redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
-      if (response.status === 404 || response.status === 410) return "missing";
+      if (absent.includes(response.status)) return "missing";
       if (response.status !== 200) return "failed";
       body = await readCapped(response.body);
     } catch {

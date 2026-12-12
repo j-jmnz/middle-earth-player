@@ -4,7 +4,7 @@ import { Readable } from "node:stream";
 
 import { protocol } from "electron";
 
-import { fanMadeHash, officialHash, pictureAnswer, type FanMadeStore } from "./fan-made.ts";
+import { fanMadeHash, languageHash, officialHash, pictureAnswer, type FanMadeStore } from "./fan-made.ts";
 import { APP_HOST, APP_SCHEME } from "./identity.ts";
 import { answerFor, parseRange, responseHeaders } from "./serve.ts";
 
@@ -20,7 +20,7 @@ function plain(status: number, text: string): Response {
   return new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 }
 
-// A kept fan-made picture, at `/fan-made/<sha256>`, or a kept official one, at `/pictures/<sha256>` (fan-made.ts): the same origin as the page, with the page's headers and the type read from the file's own bytes.
+// A kept fan-made picture, at `/fan-made/<sha256>`, a kept official one, at `/pictures/<sha256>`, or a kept Italian one, at `/pictures-it/<sha256>` (fan-made.ts): the same origin as the page, with the page's headers and the type read from the file's own bytes.
 async function keptPicture(request: Request, store: FanMadeStore, sha256: string): Promise<Response> {
   const picture = await pictureAnswer(store, sha256);
   if (!picture) return plain(404, "Not found");
@@ -29,7 +29,7 @@ async function keptPicture(request: Request, store: FanMadeStore, sha256: string
 }
 
 /** Answers every app:// request from the export in `root`, and a fan-made or a downloaded official picture from its folder in the profile; any other host of the scheme is refused. */
-export function serveApp(root: string, fanMade: FanMadeStore, official: FanMadeStore): void {
+export function serveApp(root: string, fanMade: FanMadeStore, official: FanMadeStore, language: FanMadeStore): void {
   protocol.handle(APP_SCHEME, async (request) => {
     const url = new URL(request.url);
     if (url.hostname !== APP_HOST) return plain(404, "Not found");
@@ -43,6 +43,8 @@ export function serveApp(root: string, fanMade: FanMadeStore, official: FanMadeS
     if (picture !== null) return keptPicture(request, fanMade, picture);
     const own = officialHash(pathname);
     if (own !== null) return keptPicture(request, official, own);
+    const italian = languageHash(pathname);
+    if (italian !== null) return keptPicture(request, language, italian);
     const { file, status } = answerFor(root, pathname);
     const size = statSync(file).size;
     const range = parseRange(request.headers.get("range"), size);

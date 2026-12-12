@@ -1,5 +1,5 @@
 // The Storage page of the phone and the desktop app (docs/design-system.md, Pictures on this device): the official pictures in a build that downloads them (official-storage.tsx; in any other build every official
-// picture is in the app and the note says so), then the fan-made pictures. A Fan-made group with each publisher's
+// picture is in the app and the note says so), then the fan-made pictures, then the Card pictures by language section (language-storage.tsx: English included, the Italiano row). A Fan-made group with each publisher's
 // row (the sets it covers, its size, Download, Pause, Resume, Remove) and the line a stopped download leaves. Nothing downloads until the player taps Download; no set needs to be on in the Collection. The row's
 // Remove deletes its files, and the group's Remove fan-made, shown when several publishers have a row, deletes them all (images/fan-made/run.ts). No count shows until the launch scan has read the folder. The web
 // app's page is web/storage-page.tsx.
@@ -15,11 +15,13 @@ import { heldBytesOf, publishersOf } from "../images/fan-made/plan";
 import type { FanMade } from "../images/fan-made/run";
 import { fanMadeQueue } from "../images/fan-made/session";
 import { OFFICIAL_NOTE, READING_LINE } from "../images/fan-made/words";
+import { languageQueue } from "../images/language/session";
 import { officialQueue } from "../images/official/session";
 import { DOWNLOADS_NOTE } from "../images/official/words";
 import { GROUP_NAME, type Freed } from "../images/storage/words";
 import { Label } from "../kit/chrome";
 import { poolOf } from "../pool/cache";
+import { LanguageStorage } from "./language-storage";
 import { StorageGroup } from "./storage-group";
 import { FanMadePublisherRow } from "./fan-made-publisher-row";
 import { OfficialStorage } from "./official-storage";
@@ -29,12 +31,13 @@ const GROUP = "fan-made";
 
 export function FanMadeStoragePage() {
   const s = useUiScale();
-  if (!fanMadeQueue && !officialQueue) return null;
+  if (!fanMadeQueue && !officialQueue && !languageQueue) return null;
   return (
     <View testID="app-settings-storage" style={{ gap: 4 * s }}>
-      <Label testID="fan-made-storage-note">{officialQueue ? DOWNLOADS_NOTE : OFFICIAL_NOTE}</Label>
+      {officialQueue || fanMadeQueue ? <Label testID="fan-made-storage-note">{officialQueue ? DOWNLOADS_NOTE : OFFICIAL_NOTE}</Label> : null}
       {officialQueue ? <OfficialStorage queue={officialQueue} /> : null}
       {fanMadeQueue ? <FanMadeGroup queue={fanMadeQueue} /> : null}
+      {languageQueue ? <LanguageStorage queue={languageQueue} /> : null}
     </View>
   );
 }

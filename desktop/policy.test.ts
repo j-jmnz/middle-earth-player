@@ -11,7 +11,8 @@ import { PICTURES_PATH as APP_PICTURES_PATH } from "../src/screens/images/offici
 import { isPictureName as appIsPictureName, OFFICIAL_PATH as APP_OFFICIAL_PATH, OFFICIAL_SITE as APP_OFFICIAL_SITE, officialUrl as appOfficialUrl } from "../src/screens/images/official/files.ts";
 import { postLink } from "../src/campaign/feats/share/post.ts";
 import { INVITE_URL } from "../src/screens/feats/share/discord-words.ts";
-import { ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, DISCORD_INVITE, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isPictureName, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
+import { ITALIAN_BUCKET as APP_BUCKET, languageUrl as appLanguageUrl, LANGUAGE_PICTURES_PATH as APP_LANGUAGE_PICTURES_PATH } from "../src/screens/images/language/files.ts";
+import { ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, DISCORD_INVITE, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isLanguagePath, isPictureName, LANGUAGE_BUCKET, LANGUAGE_PICTURES_PATH, languageUrl, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = "app://middle-earth-player";
@@ -122,6 +123,37 @@ describe("allowExternal", () => {
     const links = [...readFileSync(path.join(ROOT, "src/screens/settings/links.ts"), "utf8").matchAll(/= "(https:\/\/[^"]+)"/g)].map((match) => match[1] ?? "");
     expect(links.length).toBe(2);
     for (const link of links) expect(allowExternal(link), link).toBe(true);
+  });
+
+  // The Italian pictures' one address (docs/architecture.md, Language pictures on the phone and the desktop): the owner's bucket and one object path, equal to the one the phone asks.
+  it("lets one Italian picture's address through and nothing wider on the bucket", () => {
+    expect([LANGUAGE_BUCKET, LANGUAGE_PICTURES_PATH]).toEqual([APP_BUCKET, APP_LANGUAGE_PICTURES_PATH]);
+    for (const path of ["01/01001.jpg", "01/01119A.jpg", "01/01119B.jpg", "900/900101.jpg", "1000/1000001.jpg"]) {
+      expect(languageUrl(path), path).toBe(appLanguageUrl(path));
+      expect(languageUrl(path)).not.toBeNull();
+      expect(allowRequest(languageUrl(path) ?? "", false), path).toBe(true);
+    }
+    for (const path of ["", "01001.jpg", "/01/01001.jpg", "01/01001.png", "02/01001.jpg", "01/01001C.jpg", "01/01001.jpg/x", "01/../01001.jpg", "01/0100.jpg", "01/01001.JPG"]) {
+      expect(languageUrl(path), path).toBeNull();
+      expect(appLanguageUrl(path), path).toBeNull();
+      expect(isLanguagePath(path), path).toBe(false);
+    }
+    for (const url of [
+      `${LANGUAGE_BUCKET}/`,
+      `${LANGUAGE_BUCKET}/?list-type=2`,
+      `${LANGUAGE_BUCKET}/01/01001.jpg?x=1`,
+      `${LANGUAGE_BUCKET}/01/01001.jpg#x`,
+      `${LANGUAGE_BUCKET}/01/01001.png`,
+      `${LANGUAGE_BUCKET}/01/../01/01001.jpg/x`,
+      `${LANGUAGE_BUCKET}/02/01001.jpg`,
+      `${LANGUAGE_BUCKET.replace("https:", "http:")}/01/01001.jpg`,
+      `${LANGUAGE_BUCKET.replace("https://", "https://user:pw@")}/01/01001.jpg`,
+      `${LANGUAGE_BUCKET.replace("amazonaws.com", "amazonaws.com:8443")}/01/01001.jpg`,
+      "https://other-bucket.s3.eu-north-1.amazonaws.com/01/01001.jpg",
+      "https://s3.eu-north-1.amazonaws.com/il-signore-degli-anelli-lcg/01/01001.jpg",
+    ]) {
+      expect(allowRequest(url, false), url).toBe(false);
+    }
   });
 
   // The official pictures' one address (docs/architecture.md, Official pictures on the phone and the desktop): the site's origin, the folder of its packed pictures and one file name, equal to the one the phone asks.

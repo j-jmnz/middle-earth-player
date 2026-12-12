@@ -1,0 +1,133 @@
+// The Italian-picture session (session.ts): nothing is offered without rows or a backend; a launch reads the folder, publishes what is held under `it:<key>` and makes no request; Download fetches the whole list, passes
+// over a file the bucket lacks or whose bytes changed and says once how many; Remove withdraws only the Italian entries, never the English ones.
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { Failure } from "../fan-made/keep";
+import type { Backend } from "../fan-made/run";
+import type { ItalianFile } from "./files";
+
+const said = vi.hoisted(() => [] as string[]);
+vi.mock("../../../ui/announce", () => ({ announce: (line: string) => said.push(line) }));
+
+const row = (key: string, letter: string): ItalianFile => ({ key, path: `01/${key.replace(".B", "B")}.jpg`, sha256: letter.repeat(64), size: 1000, width: 546, height: 781 });
+const ROWS = [row("01001", "a"), row("01119.B", "b"), row("01003", "c")];
+
+afterEach(() => {
+  said.length = 0;
+  vi.resetModules();
+  for (const mocked of ["./it", "./backend"]) vi.doUnmock(mocked);
+  vi.unstubAllEnvs();
+});
+
+function backend(answers: Record<string, Failure | null> = {}, held: [string, number][] = []): Backend & { fetches: string[] } {
+  const disk = new Map<string, number>(held);
+  const fetches: string[] = [];
+  return {
+    fetches,
+    held: () => Promise.resolve(new Map(disk)),
+    fetch: (sha) => {
+      fetches.push(sha);
+      const failure = answers[sha] ?? null;
+      if (failure === null) disk.set(sha, 1000);
+      return Promise.resolve(failure);
+    },
+    remove: (sha) => (disk.delete(sha), Promise.resolve()),
+    uri: (sha) => `file:///pictures-it/${sha}`,
+    free: () => Promise.resolve(null),
+  };
+}
+
+async function load(options: { rows?: ItalianFile[]; backend: Backend | null; webApp?: boolean }) {
+  vi.resetModules();
+  vi.doMock("./it", () => ({ ITALIAN_FILES: options.rows ?? ROWS }));
+  vi.doMock("./backend", () => ({ languageBackend: options.backend }));
+  if (options.webApp) vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
+  const available = await import("./available");
+  const session = await import("./session");
+  const images = await import("../store");
+  return { ...available, ...session, ...images };
+}
+
+describe("the Italian session", () => {
+  it("is off with no rows, with no backend and in the web app", async () => {
+    const files = backend();
+    const empty = await load({ rows: [], backend: files });
+    expect(empty.languageDownloads()).toBe(false);
+    expect(empty.languageQueue).toBeNull();
+    empty.startLanguage();
+    expect((await load({ backend: null })).languageDownloads()).toBe(false);
+    expect((await load({ backend: backend(), webApp: true })).languageDownloads()).toBe(false);
+    expect(files.fetches).toEqual([]);
+  });
+
+  it("publishes a held picture under it:<key> at launch, makes no request and leaves the English key alone", async () => {
+    const files = backend({}, [["b".repeat(64), 1000]]);
+    const loaded = await load({ backend: files });
+    loaded.publishCachedImage("01119.B", { uri: "english", width: 1, height: 1 });
+    loaded.startLanguage();
+    loaded.startLanguage();
+    await vi.waitFor(() => expect(loaded.cachedImage("it:01119.B")).toEqual({ uri: `file:///pictures-it/${"b".repeat(64)}`, width: 546, height: 781 }));
+    expect(loaded.cachedImage("it:01001")).toBeNull();
+    expect(loaded.cachedImage("01119.B")?.uri).toBe("english");
+    expect(files.fetches).toEqual([]);
+  });
+
+  it("deletes a held file the list no longer names", async () => {
+    const files = backend({}, [["f".repeat(64), 1000]]);
+    const loaded = await load({ backend: files });
+    loaded.startLanguage();
+    await vi.waitFor(() => expect(loaded.languageQueue?.store.getState().scanned).toBe(true));
+    expect(loaded.languageQueue?.store.getState().held.size).toBe(0);
+  });
+
+  it("downloads only on Download, publishes each picture under it:<key> and says the run is done", async () => {
+    const files = backend();
+    const loaded = await load({ backend: files });
+    loaded.startLanguage();
+    await loaded.languageQueue?.scan();
+    expect(files.fetches).toEqual([]);
+    loaded.downloadItalian();
+    await vi.waitFor(() => expect(said).toHaveLength(1));
+    expect(files.fetches.sort()).toEqual(["a".repeat(64), "b".repeat(64), "c".repeat(64)]);
+    for (const key of ["01001", "01119.B", "01003"]) expect(loaded.cachedImage(`it:${key}`)?.uri).toContain("file:///pictures-it/");
+    expect(loaded.cachedImage("01001")).toBeNull();
+    expect(said[0]).toMatch(/downloaded and ready offline/);
+  });
+
+  it("passes over a file the bucket lacks and a file whose bytes changed, keeps the rest and says once how many", async () => {
+    const files = backend({ ["a".repeat(64)]: "missing", ["c".repeat(64)]: "damaged" });
+    const loaded = await load({ backend: files });
+    loaded.startLanguage();
+    await loaded.languageQueue?.scan();
+    loaded.downloadItalian();
+    await vi.waitFor(() => expect(said).toHaveLength(1));
+    expect(files.fetches.sort()).toEqual(["a".repeat(64), "b".repeat(64), "c".repeat(64)]);
+    expect(loaded.cachedImage("it:01119.B")).not.toBeNull();
+    expect(loaded.cachedImage("it:01001")).toBeNull();
+    expect(loaded.cachedImage("it:01003")).toBeNull();
+    expect(said[0]).toContain("2 pictures were not available");
+    expect(loaded.languageQueue?.store.getState().runs["language:it"]).toEqual({ running: false, paused: false, failure: "missing" });
+  });
+
+  it("stops the run on a failure that is not a missing or a changed file", async () => {
+    const loaded = await load({ backend: backend({ ["a".repeat(64)]: "offline", ["b".repeat(64)]: "offline", ["c".repeat(64)]: "offline" }) });
+    loaded.startLanguage();
+    await loaded.languageQueue?.scan();
+    loaded.downloadItalian();
+    await vi.waitFor(() => expect(said).toHaveLength(1));
+    expect(loaded.languageQueue?.store.getState().runs["language:it"]?.failure).toBe("offline");
+  });
+
+  it("Remove withdraws the Italian entries and keeps the English ones", async () => {
+    const loaded = await load({ backend: backend() });
+    loaded.publishCachedImage("01001", { uri: "english", width: 1, height: 1 });
+    loaded.startLanguage();
+    await loaded.languageQueue?.scan();
+    loaded.downloadItalian();
+    await vi.waitFor(() => expect(said).toHaveLength(1));
+    expect(loaded.cachedImage("it:01001")).not.toBeNull();
+    loaded.removeItalian();
+    await vi.waitFor(() => expect(loaded.cachedImage("it:01001")).toBeNull());
+    expect(loaded.cachedImage("01001")?.uri).toBe("english");
+  });
+});
