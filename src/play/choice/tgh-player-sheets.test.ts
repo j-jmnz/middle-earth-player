@@ -1,5 +1,6 @@
 // Rules: rr.the-word-choose (data/rules/entries.json). What the table asks when Narya (11015:A:3, "choose and ready up to 2 allies") is used: one
-// choice of up to 2 allies, where the second ally glows right after the first and Done stops after one. The sheets are the ones the table draws.
+// choice of up to 2 allies, where the second ally glows right after the first, beside Done. The sheets are the ones the table draws; what the
+// allies get is the-grey-havens-attachments.test.ts.
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
@@ -39,7 +40,5 @@ describe("Narya (11015:A:3)", () => {
     const picked = sendUnledgered(used, { type: "Choose", optionId: first }, start.ctx);
     const sheet = sheetOf(picked);
     expect(sheet?.kind === "pick" ? sheet.options.map((option) => option.id) : []).toEqual([second, third, "done"]);
-    const done = sendUnledgered(picked, { type: "Choose", optionId: second }, start.ctx);
-    expect([first, second, third].map((id) => done.state.cards[id]?.exhausted)).toEqual([false, false, true]);
   });
 });

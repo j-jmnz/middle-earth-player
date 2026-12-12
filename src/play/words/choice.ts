@@ -15,7 +15,7 @@ import { assignDamageWords } from "./scenarios/south.ts";
 import { moriaBranchWords, moriaPickWords } from "./scenarios/moria.ts";
 import { burdenBranchWords, burdenPickWords } from "./scenarios/burden.ts";
 import { amountWords, article, instructionWords, PICK_NOUNS } from "./instruction.ts";
-import { capital } from "./list.ts";
+import { capital, kindsOf } from "./list.ts";
 import { miscPickWords } from "./misc.ts";
 import { eorlBranchWords, eorlPickSentence, eorlPickWords, eorlStayWords } from "./eorl.ts";
 import { playPickWords } from "./play.ts";
@@ -60,8 +60,6 @@ const claimedEffect = (code: string | null): string => {
 };
 
 type ChooseInstruction = Extract<Instruction, { verb: "Choose" }>;
-
-const PLURALS: Readonly<Record<string, string>> = { hero: "heroes", ally: "allies", enemy: "enemies" };
 
 // Caught in a Web's refresh choice (01080:A:1, "unless you pay 2 resources from that hero's pool"): the card's own verb "pay", and what skipping
 // costs, with the host named. The pay option discards resources from the host and readies it; the other option is empty.
@@ -108,7 +106,7 @@ export function branchWords(choose: ChooseInstruction, optionId: string, game: S
   if (removals > 0 && removals === picks.length && removals * 2 === option.instructions.length) {
     const noun = PICK_NOUNS[picks[0]?.pick.type ?? "hero"] ?? "character";
     const control = picks[0]?.pick.control === "you" ? " you control" : "";
-    return `Remove ${removals === 1 ? article(noun) : `${removals} ${PLURALS[noun] ?? `${noun}s`}`}${control} from the quest`;
+    return `Remove ${removals === 1 ? article(noun) : `${removals} ${kindsOf(noun)}`}${control} from the quest`;
   }
   // "Remove X progress" where X is the stage number (41027:A:3): the sheet says the number the table holds now.
   const stage = stageNumber(game);
