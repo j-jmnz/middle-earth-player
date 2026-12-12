@@ -75,9 +75,11 @@ describe("several defenders against one attack", () => {
     const { ids, ctx } = built;
     const at = until(send(built.state, { type: "DeclineEngage" }, ctx), ctx, (_state, legal) => offered(legal, "12140:response:1"));
     let next = send(at, { type: "Trigger", cardId: ids["12140"]!, effectId: "12140:response:1", payments: [] }, ctx);
-    next = send(send(next, { type: "Choose", optionId: "another" }, ctx), { type: "Choose", optionId: ids.a! }, ctx);
-    // With one eligible character left, choosing "another" takes it without asking.
-    next = send(next, { type: "Choose", optionId: "another" }, ctx);
+    // One choice of up to 3: the eligible characters glow together, with Done to stop early.
+    expect(next.window).toEqual({ kind: "choose", seat: 0, options: [ids.a, ids.b, "done"] });
+    next = send(next, { type: "Choose", optionId: ids.a! }, ctx);
+    expect(next.window).toEqual({ kind: "choose", seat: 0, options: [ids.b, "done"] });
+    next = send(next, { type: "Choose", optionId: ids.b! }, ctx);
     expect(next.pendingAttack?.defense?.extra).toEqual([ids.b]);
     // 4 Attack against 3 + 2 Defense: no damage. The players pay 2 Tactics resources to ready both defenders.
     expect(next.window?.kind).toBe("choose");
@@ -91,6 +93,17 @@ describe("several defenders against one attack", () => {
     expect(paid.cards[ids.b!]?.exhausted).toBe(false);
     expect(paid.cards[ids.a!]?.resources).toBe(3);
     expect(paid.cards[ids.b!]?.resources).toBe(1);
+  });
+
+  // "up to 3": the player may stop after the first defender.
+  it("lets Hold the Line stop after one defender", () => {
+    const built = table(stopped({ cards: [hero("a", { sphere: "leadership", defense: 3 }), hero("b", { defense: 2 }), enemy("troll", { attack: 4 }), definePrinted({ code: "12140", name: "Hold the Line", type: "event", sphere: "leadership", cost: 0 }), shade], effects: recordsOf(RECORDS, "12140"), heroes: [{ code: "a" }, { code: "b" }], hand: [{ code: "12140" }], enemies: [{ code: "troll" }], encounter: ["shade"] }));
+    const { ids, ctx } = built;
+    const at = until(send(built.state, { type: "DeclineEngage" }, ctx), ctx, (_state, legal) => offered(legal, "12140:response:1"));
+    const next = send(send(send(at, { type: "Trigger", cardId: ids["12140"]!, effectId: "12140:response:1", payments: [] }, ctx), { type: "Choose", optionId: ids.a! }, ctx), { type: "Choose", optionId: "done" }, ctx);
+    // a alone defends: 4 Attack against 3 Defense deals it 1 damage; b stays ready and takes none.
+    expect(next.cards[ids.a!]).toMatchObject({ exhausted: true, damage: 1 });
+    expect(next.cards[ids.b!]).toMatchObject({ exhausted: false, damage: 0 });
   });
 });
 

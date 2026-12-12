@@ -132,7 +132,6 @@ export const LIMIT_TESTS_OPEN: readonly string[] = [
   "11002:action:1",
   "110139:action:1",
   "110139:action:2",
-  "11015:action:1",
   "11029:forced:1",
   "11190:action:1",
   "11193:action:1",

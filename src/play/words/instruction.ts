@@ -362,8 +362,6 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       return `${refWords(instruction.attacker)} attacks ${refWords(instruction.enemy)}`;
     case "AddDefender":
       return "declare it as a defender";
-    case "EndDeclaring":
-      return "declare no more defenders";
     case "CancelAttack":
       return "cancel the attack";
     case "AssignAttackDamage":
