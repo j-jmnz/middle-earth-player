@@ -117,9 +117,33 @@ export function resolveSection(headings: readonly Heading[], section: string): H
 // "docs/brief.md, Card images; ..." or "design-system.md (Tablets)": the doc and the first section name after it.
 const CITATION = /(?:docs\/)?((?:[a-z0-9-]+\/)*[a-z0-9-]+\.md)`?(?:, |,\n\s*(?:\/\/|\*)\s*| \()([A-Z§][^;:,()\n]*)/g;
 
+// The same citation, matched at one position (the sticky flag): the scan below starts it only where a ".md" path begins.
+const CITATION_AT = new RegExp(CITATION.source, "y");
+const PATH_CHAR = /[a-z0-9/-]/;
+
+// The match of CITATION at each ".md" path, in order. The same matches as `text.matchAll(CITATION)`, without trying a match at every
+// character of every code file: a scan of the whole tree took most of a second, and the index test builds the graph twice.
+function citationMatches(text: string): RegExpExecArray[] {
+  const found: RegExpExecArray[] = [];
+  let from = 0;
+  for (let at = text.indexOf(".md"); at !== -1; at = text.indexOf(".md", at + 3)) {
+    let start = at;
+    while (start > 0 && PATH_CHAR.test(text[start - 1]!)) start--;
+    while (text[start] === "/") start++;
+    if (start < from) continue;
+    CITATION_AT.lastIndex = start;
+    const match = CITATION_AT.exec(text);
+    if (match) {
+      found.push(match);
+      from = CITATION_AT.lastIndex;
+    }
+  }
+  return found;
+}
+
 export function citationsIn(file: string, text: string, docs: ReadonlyMap<string, string>): Citation[] {
   const found: Citation[] = [];
-  for (const match of text.matchAll(CITATION)) {
+  for (const match of citationMatches(text)) {
     const doc = docs.get(match[1]!) ?? docs.get(path.basename(match[1]!));
     const section = match[2]!.replace(/\*\*/g, "").trim();
     if (doc && !section.startsWith("§") && !/^(phase|user|line|part|step) /i.test(section)) found.push({ from: file, doc, section });
