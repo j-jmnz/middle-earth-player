@@ -42,6 +42,7 @@ import { diagnose } from "./webapp-smoke-diagnose.ts";
 import { clickFacts, waitForIdle } from "./webapp-smoke-click.ts";
 import { CHECK_LIMIT_MS, pageResponse, StuckCheck, stuckMessage, withDeadline } from "./webapp-smoke-deadline.ts";
 import { diagnosticWorker } from "../webapp/diagnostic-worker.ts";
+import { italian } from "./webapp-smoke-italian.ts";
 import { pictures, removePictures } from "./webapp-smoke-pictures.ts";
 import { androidNotice, backupTime, cannotRun, inAppBrowser, iosInstall } from "./webapp-smoke-browsers.ts";
 import { BACKUP_NAME, SAVE } from "../webapp/smoke-backup-name.ts";
@@ -459,6 +460,8 @@ async function main(log: Log): Promise<void> {
     await later("audio: music that is not on the device is silent offline and comes when the network is back", () => musicBack(run));
     await later("pictures: text offline, then the queue fills the cache with no reload", () => pictures(run, run.local?.dir ?? null));
     await later("pictures: Remove deletes pictures and no save", () => removePictures(run, run.local?.dir ?? null));
+    if (local) await check(results, log, "Italian pictures: Download over CORS, offline, Remove, and a refused file", () => italian(run, true));
+    else skip(results, log, "Italian pictures: Download over CORS, offline, Remove, and a refused file", "a deployed site does not read the stand-in's list of pictures");
     await check(results, log, "an in-app browser is sent out and saves nothing", () => inAppBrowser(shared(run)));
     if (local) await check(results, log, "a page without isolation shows the cannot-run screen", () => cannotRun(shared(run)));
     else skip(results, log, "a page without isolation shows the cannot-run screen", "a deployed site cannot be served without its headers from here");

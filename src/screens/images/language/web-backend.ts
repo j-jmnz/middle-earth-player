@@ -31,7 +31,7 @@ export function hashOf(url: string, origin: string): string | null {
 async function answerOf(deps: WebDeps, url: string): Promise<Response | Failure> {
   try {
     // No cookie, no referrer, no redirect: the one address of the list is asked, and what it answers is what is kept.
-    return await deps.fetch(url, { mode: "cors", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store" });
+    return await deps.fetch(url, { mode: "cors", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" });
   } catch {
     return "offline";
   }
