@@ -4,6 +4,7 @@ import { prebuiltDecksSchema, type PrebuiltDeck } from "../../catalog/prebuilt-d
 
 import { motkAllyCode } from "../groups/motk";
 import { notAppliedCards } from "./status";
+import { wordsNow, type Words } from "../../ui/words";
 
 export type DecklistCounts = Record<string, number>;
 
@@ -91,12 +92,12 @@ export type FetchFailure = { kind: "no-answer" } | { kind: "status"; status: num
  * status 200 (`deckRefusal`); a 401, 403 or 404 on a deck is read as a refusal too, so it names both fixes. Only a refusal
  * mentions sharing: a request that got no answer, or a server error, says so instead.
  */
-export function fetchFailureMessage(ref: RingsDbRef, failure: FetchFailure): string {
-  if (failure.kind === "no-answer") return "RingsDB didn't answer. Check your connection and try again.";
+export function fetchFailureMessage(ref: RingsDbRef, failure: FetchFailure, w: Words = wordsNow()): string {
+  if (failure.kind === "no-answer") return w.dlNoAnswer;
   const refused = failure.status === 401 || failure.status === 403 || failure.status === 404;
-  if (!refused) return `RingsDB couldn't send that ${ref.kind} (error ${failure.status}). Try again later.`;
-  if (ref.kind === "decklist") return "RingsDB has no published decklist with that number.";
-  return "RingsDB won't send that deck. Check the link goes to your own deck, and that Share my decks is on and saved in your RingsDB account settings.";
+  if (!refused) return w.dlCouldntSend(ref.kind, failure.status);
+  if (ref.kind === "decklist") return w.dlNoDecklist;
+  return w.dlWontSend;
 }
 
 // A card code is five to eight digits (01073, 141002, the MotK heroes' 9901014 and 99131006). A decklist's codes are RingsDB's answer, so
@@ -226,10 +227,10 @@ export function buildDecklist(
 }
 
 /** "Dropped A, B and 3 more cards.": the dropped cards by name, then how many more were dropped without one (`more`, none when absent). */
-export function droppedSentence(names: readonly string[], more: number = 0): string | null {
-  const rest = more > 0 ? `${more}${names.length > 0 ? " more" : ""} ${more === 1 ? "card" : "cards"}` : null;
-  if (names.length === 0) return rest ? `Dropped ${rest}.` : null;
-  return `Dropped ${names.join(", ")}${rest ? ` and ${rest}` : ""}.`;
+export function droppedSentence(names: readonly string[], more: number = 0, w: Words = wordsNow()): string | null {
+  if (names.length === 0) return more > 0 ? w.dlDroppedCount(more) : null;
+  const list = names.join(", ");
+  return more > 0 ? w.dlDroppedNamedMore(list, more) : w.dlDroppedNamed(list);
 }
 
 let decks: readonly PrebuiltDeck[] | null = null;
@@ -283,10 +284,10 @@ export function prebuiltRows(decks: readonly PrebuiltDeck[]): PrebuiltRow[] {
  * fully apply (notAppliedCards, as the deck screens count them), against the deck's total; null when it applies every card
  * (docs/brief.md, Three layers).
  */
-export function prebuiltNotApplied(deck: PrebuiltDeck, inactive: ReadonlySet<string>): string | null {
+export function prebuiltNotApplied(deck: PrebuiltDeck, inactive: ReadonlySet<string>, w: Words = wordsNow()): string | null {
   const total = deck.heroes.length + deck.cards.reduce((sum, card) => sum + card.count, 0);
   const off = notAppliedCards(deck, inactive).reduce((sum, card) => sum + card.copies, 0);
-  return off === 0 ? null : `${off} of ${total} cards with text not applied`;
+  return off === 0 ? null : w.dlNotAppliedOf(off, total);
 }
 
 /** A row's detail with the not-applied count after it. */

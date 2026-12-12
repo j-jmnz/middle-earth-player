@@ -7,6 +7,7 @@ import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { SecondaryButton, SphereMark, markedSphere } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
 import { poolStat, type PoolStat } from "./stats";
@@ -15,6 +16,7 @@ import { poolStat, type PoolStat } from "./stats";
 export function FilterButton({ count, onPress, testID }: { count: number; onPress: () => void; testID: string }) {
   const palette = usePalette();
   const s = useUiScale();
+  const w = useWords();
   const badge =
     count > 0 ? (
       <View className="items-center justify-center rounded-control" style={{ minWidth: 20 * s, height: 20 * s, paddingHorizontal: 5 * s, backgroundColor: palette.accent }}>
@@ -23,7 +25,7 @@ export function FilterButton({ count, onPress, testID }: { count: number; onPres
         </Text>
       </View>
     ) : null;
-  return <SecondaryButton testID={testID} label="Filter" accessibilityLabel={count > 0 ? `Filter, ${count} on` : "Filter"} trailing={badge} onPress={onPress} />;
+  return <SecondaryButton testID={testID} label={w.plFilter} accessibilityLabel={count > 0 ? `Filter, ${count} on` : w.plFilter} trailing={badge} onPress={onPress} />;
 }
 
 /** A chip on a paper sheet: ink when on, ink at 8% when off. A sphere chip has its pip; `stretch` shares a row's width. */

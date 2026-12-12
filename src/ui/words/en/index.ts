@@ -12,6 +12,11 @@ import { briefing } from "./briefing.ts";
 import { log } from "./log.ts";
 import { resolution } from "./resolution.ts";
 import { history } from "./history.ts";
+import { deck } from "./deck.ts";
+import { deckList } from "./deck-list.ts";
+import { collection } from "./collection.ts";
+import { cards } from "./cards.ts";
+import { rules } from "./rules.ts";
 
-export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account, home, campaign, briefing, log, resolution, history } as const;
-export const en = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account, ...home, ...campaign, ...briefing, ...log, ...resolution, ...history };
+export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account, home, campaign, briefing, log, resolution, history, deck, deckList, collection, cards, rules } as const;
+export const en = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account, ...home, ...campaign, ...briefing, ...log, ...resolution, ...history, ...deck, ...deckList, ...collection, ...cards, ...rules };

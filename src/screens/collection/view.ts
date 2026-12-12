@@ -1,8 +1,9 @@
 // What the Collection screen says (docs/design-system.md, Collection): the list under its headings, each row's line and the tally
 // over the list. Pure, so the words are tested without a screen.
+import { wordsNow, type Words } from "../../ui/words";
 import { collectionHeadings, printedIn, type CollectionSet, type PrintedRow, type SetOwnership } from "../../catalog/collection";
 
-/** The words on a card outside the collection: the pool's line and strip, the deck editor's strip. */
+/** The words on a card outside the collection, for the spoken labels (the strip says it through the table's coNotOwned). */
 export const NOT_OWNED = "Not owned";
 
 /** A pack of a Collection row: its name and how many deck-legal cards are printed in it. */
@@ -78,8 +79,8 @@ export function collectionRows(sets: readonly CollectionSet[], rows: readonly Pr
 }
 
 /** "75 cards". Every card the Collection counts is a deck-legal player card. */
-function cardWords(count: number): string {
-  return `${count.toLocaleString("en-US")} ${count === 1 ? "card" : "cards"}`;
+function cardWords(count: number, w: Words): string {
+  return w.coCards(count.toLocaleString(w.coLocale), count);
 }
 
 function lowerFirst(words: string): string {
@@ -90,36 +91,35 @@ function lowerFirst(words: string): string {
  * A row's line: what it holds, then its card count. "7 packs, or the Hero Expansion · 75 cards", "3 of 7 packs · 75 cards" while
  * only some are owned, "2020 · 73 cards" for a row of one pack.
  */
-export function entryLine(entry: CollectionEntry, ownership: SetOwnership, notOwned: ReadonlySet<string>): string {
+export function entryLine(entry: CollectionEntry, ownership: SetOwnership, notOwned: ReadonlySet<string>, w: Words = wordsNow()): string {
   const parts: string[] = [];
   if (ownership === "some") {
-    parts.push(`${entry.codes.filter((code) => !notOwned.has(code)).length} of ${entry.codes.length} packs`);
+    parts.push(w.coSomePacks(entry.codes.filter((code) => !notOwned.has(code)).length, entry.codes.length));
   } else if (entry.codes.length > 1) {
-    parts.push(entry.detail ? `${entry.codes.length} packs, ${lowerFirst(entry.detail)}` : `${entry.codes.length} packs`);
+    parts.push(entry.detail ? w.coPacksDetail(entry.codes.length, lowerFirst(entry.detail)) : w.coPacks(entry.codes.length));
   } else if (entry.detail) {
     parts.push(entry.detail);
   }
-  parts.push(cardWords(entry.cards));
+  parts.push(cardWords(entry.cards, w));
   return parts.join(" · ");
 }
 
 /** The line over the list: "653 of 853 cards", or "Everything owned · 853 cards". */
-export function collectionTally(ownedCards: number, cards: number): string {
-  if (ownedCards >= cards) return `Everything owned · ${cardWords(cards)}`;
-  return `${ownedCards.toLocaleString("en-US")} of ${cardWords(cards)}`;
+export function collectionTally(ownedCards: number, cards: number, w: Words = wordsNow()): string {
+  if (ownedCards >= cards) return w.coEverythingOwned(cardWords(cards, w));
+  return w.coOfCards(ownedCards.toLocaleString(w.coLocale), cardWords(cards, w));
 }
 
 /**
  * The deck editor's note on the cards outside the collection, by title, in deck order: "3 cards are not in your collection: Bow of the
  * Galadhrim, Elven Light and A Light in the Dark." Past five titles the rest are counted. Null when every card is owned.
  */
-export function notOwnedNote(names: readonly string[]): string | null {
+export function notOwnedNote(names: readonly string[], w: Words = wordsNow()): string | null {
   const titles = [...new Set(names)];
   if (titles.length === 0) return null;
-  const head = titles.length === 1 ? "1 card is not in your collection" : `${titles.length} cards are not in your collection`;
-  const shown = titles.length > 5 ? [...titles.slice(0, 5), `${titles.length - 5} more`] : titles;
-  const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
-  return `${head}: ${list}.`;
+  const shown = titles.length > 5 ? [...titles.slice(0, 5), w.coMoreTitles(titles.length - 5)] : titles;
+  const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} ${w.listAnd} ${shown.at(-1)}`;
+  return w.coNotOwnedNote(titles.length, list);
 }
 
 /** A fan-made pack with its publisher, and a deck-legal card printed in one (the rows the Collection counts a set's cards from). */
@@ -136,6 +136,7 @@ export function fanMadeRows(
   packs: readonly FanMadePackRow[],
   rows: readonly FanMadeCardRow[],
   words: { publisherName: (id: string) => string; setName: (packName: string) => string; notOfficial: string },
+  w: Words = wordsNow(),
 ): CollectionRow[] {
   const { publisherName, setName, notOfficial } = words;
   const perPack = packCardCounts(rows);
@@ -145,7 +146,7 @@ export function fanMadeRows(
       const cards = perPack.get(pack.code) ?? 0;
       if (pack.publisher !== publisher || cards === 0) return [];
       const version = rows.find((row) => printedIn(row).includes(pack.code))?.originVersion ?? null;
-      const detail = [pack.box ? `Player cards of ${pack.box}` : "Player cards", version ? `Version ${version}` : null].filter((part) => part != null).join(" · ");
+      const detail = [pack.box ? w.coPlayerCardsOf(pack.box) : w.coPlayerCards, version ? w.coVersion(version) : null].filter((part) => part != null).join(" · ");
       return [{ id: `fan-made-${pack.code}`, label: setName(pack.name), detail, packs: [{ code: pack.code, name: setName(pack.name), cards }], codes: [pack.code], cards }];
     });
     if (entries.length === 0) continue;
@@ -156,8 +157,8 @@ export function fanMadeRows(
 }
 
 /** The line over the fan-made list: "No fan-made set is on", "1 of 2 sets on", "Every fan-made set is on". */
-export function fanMadeTally(on: number, sets: number): string {
-  if (on === 0) return "No fan-made set is on";
-  if (on >= sets) return sets === 1 ? "The fan-made set is on" : "Every fan-made set is on";
-  return `${on} of ${sets} sets on`;
+export function fanMadeTally(on: number, sets: number, w: Words = wordsNow()): string {
+  if (on === 0) return w.coNoneOn;
+  if (on >= sets) return sets === 1 ? w.coTheSetOn : w.coEverySetOn;
+  return w.coSetsOn(on, sets);
 }

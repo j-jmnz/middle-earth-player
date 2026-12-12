@@ -18,11 +18,11 @@ export function stagesWords(count: number, w: Words = wordsNow()): string {
 }
 
 /** The campaign's scenarios from the one after `after` (0 for all), in book order; a scenario with no file is left out. */
-export function scenarioRows(scenarios: readonly string[], after = 0): ScenarioRow[] {
+export function scenarioRows(scenarios: readonly string[], after = 0, w: Words = wordsNow()): ScenarioRow[] {
   return scenarios.slice(after).flatMap((id, at): ScenarioRow[] => {
     const scenario = scenarioOf(id);
     if (!scenario) return [];
     const number = after + at + 1;
-    return [{ id, number, name: printedScenarioName(scenario.name), detail: `Scenario ${number} · ${encounterWords(scenario.encounterSets)}` }];
+    return [{ id, number, name: printedScenarioName(scenario.name), detail: `${w.scnNumber(number)} · ${encounterWords(scenario.encounterSets, w)}` }];
   });
 }

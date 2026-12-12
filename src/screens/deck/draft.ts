@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { heroLimitOfCodes } from "../../catalog/deck-rules";
 import { copyCapRule, formatDeckRefusal, sideRefusedType } from "../../catalog/deck-save";
 import { EFFECTS } from "../../effects";
+import { wordsNow, type Words } from "../../ui/words";
 import { showToast } from "../kit/toast";
 
 export type DraftCard = {
@@ -164,6 +165,13 @@ export function draftCopyCount(current: Pick<DraftPicks, "heroes" | "cards">, co
   return current.cards.reduce((sum, card) => sum + (card.code === code ? card.count : 0), 0);
 }
 
+// The copy-cap rules the catalog words (src/catalog/deck-save.ts), in the table's language; any other rule is said as the catalog gives it.
+function ruleWords(rule: string, w: Words): string {
+  if (rule === "At most three copies.") return w.dkRuleThreeCopies;
+  const limit = /^Deck limit is (\d+)\.$/.exec(rule);
+  return limit ? w.dkRuleDeckLimit(Number(limit[1])) : rule;
+}
+
 // "Gandalf: At most three copies."
 function refused(name: string, rule: string): DraftChange {
   return { ok: false, text: formatDeckRefusal({ cardName: name, rule }) };
@@ -195,9 +203,10 @@ export function heroWithTitle(current: Pick<DraftPicks, "heroes">, card: { code:
 }
 
 // A side deck holds no hero, contract or player objective: those have their own places in the deck.
-const SIDE_NAME: Readonly<Record<string, string>> = { hero: "A hero", contract: "A contract", "player-objective": "A player objective" };
 function sideRefusal(typeCode: string): string | null {
-  return sideRefusedType(typeCode) ? `${SIDE_NAME[typeCode]} is not a side deck card.` : null;
+  if (!sideRefusedType(typeCode)) return null;
+  const w = wordsNow();
+  return typeCode === "hero" ? w.dkSideNotHero : typeCode === "contract" ? w.dkSideNotContract : w.dkSideNotObjective;
 }
 
 /** How many heroes the deck may hold: three, or what its contract says (Bond of Friendship: four; rr.deckbuilding, src/catalog/deck-rules.ts). */
@@ -207,7 +216,7 @@ export function draftHeroLimit(cards: readonly DraftCard[]): number {
 
 // "At most three heroes.", in the words the deck's readiness check uses (src/catalog/deck-save.ts).
 function heroLimitRule(limit: number): string {
-  return `At most ${limit === 3 ? "three heroes" : limit === 1 ? "one hero" : `${limit} heroes`}.`;
+  return wordsNow().dkAtMostHeroes(limit);
 }
 
 /**
@@ -224,19 +233,19 @@ export function draftAddRefused(current: Pick<DraftPicks, "heroes" | "cards">, c
 // "2 of 3": the copies of the title now in the deck against the most the card allows.
 function copiesLine(count: number, deckLimit: number | null): string {
   const most = deckLimit != null && deckLimit < 3 ? deckLimit : 3;
-  return `${count} of ${most}`;
+  return wordsNow().dkOfLimit(count, most);
 }
 
 export function removeDraftHero(code: string, name: string = code): DraftChange {
-  if (!draft.heroes.includes(code)) return refused(name, "Not a hero in this deck.");
+  if (!draft.heroes.includes(code)) return refused(name, wordsNow().dkNotAHero);
   const before = picks(draft);
   update({ ...draft, heroes: draft.heroes.filter((hero) => hero !== code) });
-  return { ok: true, text: `Removed ${name}`, before };
+  return { ok: true, text: wordsNow().dkRemoved(name), before };
 }
 
 // "Not in the side deck." / "Not in this deck.": the card is not in the pile a change takes a copy from.
 function notInPile(pile: DraftPile): string {
-  return pile === "side" ? "Not in the side deck." : "Not in this deck.";
+  return pile === "side" ? wordsNow().dkNotInSide : wordsNow().dkNotInDeck;
 }
 
 // The cards of the pile `pile` of the draft.
@@ -263,19 +272,19 @@ export function changeDraftCount(code: string, name: string, deckLimit: number |
   const current = held.find((card) => card.code === code);
   const before = picks(draft);
   const title = titleCopies({ cards: held }, { code, name, deckLimit }, lookup);
-  const where = pile === "side" ? " in the side deck" : "";
+  const w = wordsNow();
   if (delta < 0) {
     if (!current) return refused(name, notInPile(pile));
     const next = withOneFewer(held, code);
     update(pile === "side" ? { ...draft, side: next } : { ...draft, cards: next });
     const left = title.count - 1;
-    return { ok: true, text: left === 0 ? `Removed ${name}${pile === "side" ? " from the side deck" : ""}` : `Removed a copy of ${name}${where} · ${copiesLine(left, title.deckLimit)}`, before };
+    return { ok: true, text: left === 0 ? (pile === "side" ? w.dkRemovedSide(name) : w.dkRemoved(name)) : (pile === "side" ? w.dkRemovedCopySide : w.dkRemovedCopy)(name, copiesLine(left, title.deckLimit)), before };
   }
   const rule = copyCapRule(title.count + 1, title.deckLimit);
-  if (rule) return refused(name, rule);
+  if (rule) return refused(name, ruleWords(rule, w));
   const next = withOneMore(held, code);
   update(pile === "side" ? { ...draft, side: next } : { ...draft, cards: next });
-  return { ok: true, text: `Added ${name}${pile === "side" ? " to the side deck" : ""} · ${copiesLine(title.count + 1, title.deckLimit)}`, before };
+  return { ok: true, text: (pile === "side" ? w.dkAddedSide : w.dkAdded)(name, copiesLine(title.count + 1, title.deckLimit)), before };
 }
 
 /**
@@ -288,12 +297,12 @@ export function addDraftCard(card: DraftAdd, lookup?: TitleLookup): DraftChange 
     return rule ? refused(card.name, rule) : changeDraftCount(card.code, card.name, card.deckLimit, 1, lookup, "side");
   }
   if (card.typeCode === "hero") {
-    if (heroWithTitle(draft, card, lookup)) return refused(card.name, "A hero appears once.");
+    if (heroWithTitle(draft, card, lookup)) return refused(card.name, wordsNow().dkHeroOnce);
     const limit = draftHeroLimit(draft.cards);
     if (draft.heroes.length >= limit) return refused(card.name, heroLimitRule(limit));
     const before = picks(draft);
     update({ ...draft, heroes: [...draft.heroes, card.code] });
-    return { ok: true, text: `Added ${card.name} · hero ${draft.heroes.length} of ${limit}`, before };
+    return { ok: true, text: wordsNow().dkAddedHero(card.name, draft.heroes.length, limit), before };
   }
   return changeDraftCount(card.code, card.name, card.deckLimit, 1, lookup);
 }
@@ -306,7 +315,8 @@ function moveRefusal(current: Pick<DraftPicks, "cards" | "side">, card: DraftAdd
   const title = titleCopies({ cards: from === "deck" ? current.side : current.cards }, card, lookup);
   const cap = copyCapRule(title.count + 1, title.deckLimit);
   // "At most three copies." names the pile that is full: "At most three copies in the deck."
-  return cap && `${cap.replace(/\.$/, "")} in ${from === "side" ? "the deck" : "the side deck"}.`;
+  const w = wordsNow();
+  return cap && w.dkRuleInPile(ruleWords(cap, w), from === "side");
 }
 
 /** Whether moving one copy of this card out of `from` would be refused (moveDraftCard says why). */
@@ -329,9 +339,7 @@ export function moveDraftCard(card: DraftAdd, from: DraftPile, lookup?: TitleLoo
   const nextTarget = withOneMore(target, card.code);
   update(from === "deck" ? { ...draft, cards: nextSource, side: nextTarget } : { ...draft, cards: nextTarget, side: nextSource });
   const left = titleCopies({ cards: source }, card, lookup).count - 1;
-  const where = from === "deck" ? "the deck" : "the side deck";
-  const to = from === "deck" ? "the side deck" : "the deck";
-  return { ok: true, text: `Moved ${card.name} to ${to} · ${left === 0 ? "none" : left} left in ${where}`, before };
+  return { ok: true, text: wordsNow().dkMoved(card.name, from === "deck", left), before };
 }
 
 /** Says what a tap did at the foot of the screen, with Undo for a change. A refusal is a danger sentence. */

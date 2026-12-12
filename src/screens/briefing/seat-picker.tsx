@@ -87,7 +87,7 @@ export function SeatPicker({
   const casual = useCasualDecks();
   const pickedMinimum = pickedDeck ? deckMinimum(pickedDeck, casual) : null;
   // The folded header says the short line only: a ready deck under 50 cards reads Ready there (seat-state.ts).
-  const short = pickedDeck && pickedMinimum != null ? deckShortLine(pickedDeck, faces, pickedMinimum) : null;
+  const short = pickedDeck && pickedMinimum != null ? deckShortLine(pickedDeck, faces, pickedMinimum, w) : null;
   // One word or a short "Seat 2": the folded header keeps the whole title and shrinks the deck name instead (FoldHeader's `lead`).
   const title = seatCount === 1 ? (saga ? w.seatTitleFellowship : w.seatTitleHeroes) : w.seatTitleSeat(index + 1);
   // The seat folds to its header line; the body is hidden, not unmounted, so the list's `changing` state and scroll stay. The fold is
@@ -100,7 +100,7 @@ export function SeatPicker({
     const played = heroesOf(deck);
     if (played.every((code, at) => code === deck.heroes[at])) return readiness.get(deck.id) ?? { ready: false, text: w.seatNotReadYet };
     // The minimum is the saved deck's: a hero swap does not make a printed list another deck.
-    return deckReadiness({ ...deck, heroes: [...played] }, faces, saga, deckMinimum(deck, casual));
+    return deckReadiness({ ...deck, heroes: [...played] }, faces, saga, deckMinimum(deck, casual), w);
   };
   const state = seatState({
     seeded,
@@ -175,10 +175,10 @@ export function SeatPicker({
                   testID: `deck-pick-${index}-${deck.id}`,
                   name: deck.name,
                   heroes: played.map(faceOf),
-                  detail: deckCountLine(deck, faces, minimum),
-                  short: deckSizeLine(deck, faces, minimum),
+                  detail: deckCountLine(deck, faces, minimum, w),
+                  short: deckSizeLine(deck, faces, minimum, w),
                   status: fell.length > 0 && ready.ready ? { ready: false, text: fallenWords(fell.map(nameOf), w) } : ready,
-                  note: deckNote(deck, faces, inactive),
+                  note: deckNote(deck, faces, inactive, w),
                   onPress: () => choose(deck.id),
                   selected: picked === deck.id,
                   disabled: !ready.ready,
@@ -230,7 +230,7 @@ export function SeatPicker({
             {/* The name gets the row's width less Change (a long one never breaks inside a word). The hero tiles show the heroes, so the count
                 shows only when the deck is short; a screen reader hears the full count with the name. */}
             <View className="flex-row items-center justify-between gap-3">
-              <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck, faces, pickedMinimum ?? undefined)}`} className="min-w-0 flex-1 font-display text-title text-bone">
+              <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck, faces, pickedMinimum ?? undefined, w)}`} className="min-w-0 flex-1 font-display text-title text-bone">
                 {pickedDeck.name}
               </Text>
               <TextButton label={w.briefingChange} testID={`deck-change-${index}`} tone="accent" accessibilityLabel={`Change the deck of ${title.toLowerCase()}, now ${pickedDeck.name}`} onPress={() => setChanging(true)} />

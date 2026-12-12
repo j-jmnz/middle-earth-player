@@ -15,6 +15,7 @@ import { useListPreview } from "../../pool/list-preview";
 import { ToastView } from "../../kit/toast-view";
 import { Text } from "../../../ui/text";
 import { useSizeClass } from "../../../ui/use-size-class";
+import { useWords } from "../../../ui/words";
 
 // The detail pane beside the pool on a tablet in landscape.
 const DETAIL = 360;
@@ -27,6 +28,7 @@ const DETAIL = 360;
 // in the pane beside the list on a tablet in landscape (docs/design-system.md, Card pool and Card groups).
 export default function Cards() {
   const router = useRouter();
+  const w = useWords();
   const { size, s } = useSizeClass();
   const [picked, setPicked] = useState<string | null>(null);
   // The group open in the pane (tablet).
@@ -42,11 +44,11 @@ export default function Cards() {
   };
   const header = (
     <>
-      <HubHeader title="Cards">
-        <PillButton label="Collection" testID="collection-open" accessibilityHint="Choose the cycles and packs you own" onPress={() => router.push("/collection")} />
+      <HubHeader title={w.tabCards}>
+        <PillButton label={w.coTitle} testID="collection-open" accessibilityHint="Choose the cycles and packs you own" onPress={() => router.push("/collection")} />
       </HubHeader>
       <View className="mb-1 mt-2">
-        <Segmented options={CARDS_VIEWS} value={view} onChange={choose} testIDPrefix="cards-view" testIDs={{ "Player cards": "cards-view-player", "Encounter cards": "cards-view-encounter" }} stretch accessibilityLabel="Cards" />
+        <Segmented options={CARDS_VIEWS} value={view} onChange={choose} testIDPrefix="cards-view" testIDs={{ "Player cards": "cards-view-player", "Encounter cards": "cards-view-encounter" }} stretch accessibilityLabel="Cards" words={{ "Player cards": w.plViewPlayer, "Encounter cards": w.plViewEncounter }} />
       </View>
     </>
   );
@@ -57,7 +59,7 @@ export default function Cards() {
     const list = (
       <View className="min-h-0 flex-1">
         <View className="mt-2">
-          <SearchField testID="cards-encounter-search" value={search} onChangeText={setSearch} placeholder="Search scenario, set or campaign" accessibilityLabel="Search encounter cards" accessibilityHint="Searches set, pack, product and campaign names" />
+          <SearchField testID="cards-encounter-search" value={search} onChangeText={setSearch} placeholder={w.plSearchEncounter} accessibilityLabel="Search encounter cards" accessibilityHint="Searches set, pack, product and campaign names" />
         </View>
         <EncounterList folds={folds} search={search} selected={expanded && open ? rowKey(open) : null} onOpen={onOpen} />
       </View>
@@ -75,14 +77,14 @@ export default function Cards() {
                 <>
                   {group ? (
                     <Text testID="cards-pane-title" numberOfLines={1} className="mt-2 font-display text-body text-bone">
-                      {`${group.title} · ${cardsWord(group.count)}`}
+                      {`${group.title} · ${cardsWord(group.count, w)}`}
                     </Text>
                   ) : null}
                   <CardGroupBody group={group} onDecline={() => setOpen(null)} onPreview={preview.open} />
                 </>
               ) : (
                 <BodyText tone="muted" className="mt-6 text-center">
-                  Pick a set or a campaign section to see its cards here.
+                  {w.plPickSet}
                 </BodyText>
               )}
             </View>
@@ -108,7 +110,7 @@ export default function Cards() {
               <CardDetailPane key={picked} code={picked} width={DETAIL * s} />
             ) : (
               <BodyText tone="muted" className="mt-6 text-center">
-                Tap a card to read it here.
+                {w.plTapCard}
               </BodyText>
             )}
           </ScrollView>

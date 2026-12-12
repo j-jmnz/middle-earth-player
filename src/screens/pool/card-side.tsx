@@ -5,12 +5,12 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Segmented } from "../kit/chrome";
+import { useWords } from "../../ui/words";
 import { hasSideB, sideARow, sideBRow } from "./card-back";
 import { useCardPicture, type CardRow } from "./card-detail";
 
 export const CARD_SIDES = ["A", "B"] as const;
 export type CardSide = (typeof CARD_SIDES)[number];
-const SIDE_WORDS = { A: "Side A", B: "Side B" } as const;
 
 /** The side shown, the row as that side (sideBRow on side B) and its picture. `first` is the side the card opens on. */
 export function useCardSide(row: CardRow | undefined, first: CardSide) {
@@ -24,9 +24,10 @@ export function useCardSide(row: CardRow | undefined, first: CardSide) {
 
 /** The Side A / Side B switch, centred. */
 export function CardSideSwitch({ side, onSide }: { side: CardSide; onSide: (next: CardSide) => void }) {
+  const w = useWords();
   return (
     <View className="mb-5 flex-row justify-center">
-      <Segmented options={CARD_SIDES} value={side} onChange={onSide} words={SIDE_WORDS} testIDPrefix="card-side" accessibilityLabel="Card side" />
+      <Segmented options={CARD_SIDES} value={side} onChange={onSide} words={{ A: w.plSideA, B: w.plSideB }} testIDPrefix="card-side" accessibilityLabel="Card side" />
     </View>
   );
 }

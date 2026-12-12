@@ -42,11 +42,6 @@ export function seatMinimum(deck: Listed | undefined, casual: boolean): { minimu
   return minimum < DECK_MINIMUM ? { minimum } : {};
 }
 
-/** What the editor and the briefing say where the setting would make a deck ready, over a button that opens Settings, Gameplay. */
-export const CASUAL_HINT = "Turn on Casual deck size in Settings to play a deck of 30 cards or more.";
-export const CASUAL_HINT_ACTION = "Open Gameplay settings";
-export const CASUAL_LINK = "Casual deck size";
-
 /**
  * Whether turning Casual deck size on would make the deck ready: the setting is off, and the one rule the deck breaks is the 50 card
  * minimum, with 30 cards or more. Not a deck that needs a hero, breaks another rule or is short of its contract's size: the setting

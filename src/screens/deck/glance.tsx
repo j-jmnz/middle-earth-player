@@ -20,6 +20,7 @@ import type { HeroFace } from "../art/hero-tile";
 import { usePalette } from "../kit/palette-hook";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { Text, TextInput } from "../../ui/text";
+import { useWords } from "../../ui/words";
 
 // How far the head's top runs before the deck's own words: Back's row over the fan. The editor watches the scroll past it.
 export const BANNER_HEIGHT = 196;
@@ -130,6 +131,7 @@ export function DeckAnalytics({
 }) {
   const palette = usePalette();
   const s = useUiScale();
+  const t = useWords();
   const cardCount = deckCardCount(cards, faces);
   const curve = costCurve(cards, faces);
   const curveTop = Math.max(1, ...curve.counts);
@@ -147,7 +149,7 @@ export function DeckAnalytics({
             </Text>
             {/* "cards" under the number; "of 50" instead while the deck is short of its minimum. */}
             <Text testID="deck-card-count-word" className="text-micro text-muted" style={{ lineHeight: 12 * s }}>
-              {cardCount < minimum ? `of ${minimum}` : "cards"}
+              {cardCount < minimum ? t.dkRingOf(minimum) : t.dkRingCards}
             </Text>
           </ArcRing>
         </View>
@@ -258,6 +260,7 @@ export function DeckGlance({
   const palette = usePalette();
   const s = useUiScale();
   const shadow = useTitleShadow();
+  const t = useWords();
   return (
     <View style={{ paddingTop: top + 56 * s }}>
       <View style={side}>
@@ -268,7 +271,7 @@ export function DeckGlance({
           testID="deck-name"
           value={name}
           onChangeText={(next) => onName(next.replace(/\s*[\r\n]+\s*/g, " "))}
-          placeholder="Name this deck"
+          placeholder={t.dkNamePlaceholder}
           placeholderTextColor={palette.faint}
           accessibilityLabel="Deck name"
           selectTextOnFocus
@@ -284,7 +287,7 @@ export function DeckGlance({
         />
         {threat == null ? null : (
           <Text className="mt-1 text-center text-label text-muted">
-            {`Threat ${threat}`}
+            {t.dkThreat(threat)}
           </Text>
         )}
         {/* The deck as RingsDB's text: shared through the system sheet, or copied, for RingsDB's Import or a post. A deck with no
@@ -292,11 +295,11 @@ export function DeckGlance({
         {heroes.length > 0 || cards.length > 0 ? (
           <>
             <View className="mt-3 flex-row flex-wrap justify-center gap-2">
-              <PillButton testID="deck-share-text" label="Share as text" accessibilityHint="Shares the deck in RingsDB's text layout" onPress={onShare} />
-              <PillButton testID="deck-copy-text" label="Copy text" accessibilityHint="Copies the deck in RingsDB's text layout" onPress={onCopy} />
+              <PillButton testID="deck-share-text" label={t.dkShareText} accessibilityHint="Shares the deck in RingsDB's text layout" onPress={onShare} />
+              <PillButton testID="deck-copy-text" label={t.dkCopyText} accessibilityHint="Copies the deck in RingsDB's text layout" onPress={onCopy} />
             </View>
             <Label tone="muted" className="mt-1 text-center">
-              {"RingsDB's text layout. Paste it into RingsDB's Import."}
+              {t.dkTextLayoutNote}
             </Label>
           </>
         ) : null}
@@ -306,7 +309,7 @@ export function DeckGlance({
         </View>
         {notApplied ? (
           <Label testID="deck-not-applied" tone="muted" className="mt-1">
-            {`${notApplied}. Each card says what the app leaves out.`}
+            {t.dkNotAppliedNote(notApplied)}
           </Label>
         ) : null}
         {droppedNote ? (
@@ -325,7 +328,7 @@ export function DeckGlance({
             <Label testID="deck-not-owned" tone="muted">
               {notOwnedNote}
             </Label>
-            <TextButton testID="deck-edit-collection" label="Edit collection" tone="accent" small onPress={onEditCollection} />
+            <TextButton testID="deck-edit-collection" label={t.dkEditCollection} tone="accent" small onPress={onEditCollection} />
           </View>
         ) : null}
         {casualHint ? <CasualHint testID="deck-casual-hint" /> : null}

@@ -13,6 +13,7 @@ import { CardSideSwitch, useCardSide } from "../../pool/card-side";
 import { useListPreview } from "../../pool/list-preview";
 import { pictureMaxWidth, type PicturePane } from "../../pool/card-picture";
 import { DECORATIVE_ALT } from "../../../ui/decorative";
+import { useWords } from "../../../ui/words";
 import { cachePolicyFor } from "../../../ui/image-cache";
 import { nightFade } from "../../../ui/surfaces";
 import { useTableTokens } from "../../../ui/use-table-tokens";
@@ -88,6 +89,7 @@ function Zoomable({ children, width, height, label, onTap }: { children: ReactNo
 
 export default function CardScreen() {
   const t = useTableTokens();
+  const w = useWords();
   const art = useArtGround();
   const s = useUiScale();
   const router = useRouter();
@@ -132,8 +134,8 @@ export default function CardScreen() {
     </>
   ) : (
     <View className="items-center">
-      <ScreenTitle>Card</ScreenTitle>
-      <BodyText className="mt-6 text-center">{`Card ${code} is not in the catalog.`}</BodyText>
+      <ScreenTitle>{w.plCard}</ScreenTitle>
+      <BodyText className="mt-6 text-center">{w.plNotInCatalog(code)}</BodyText>
     </View>
   );
 

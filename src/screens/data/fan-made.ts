@@ -20,20 +20,11 @@ export const SOURCES: readonly Source[] = ["Official", "Fan-made"];
 /** The mark on a fan-made card, box or scenario, and the name of the Source's second side. */
 export const FAN_MADE = "Fan-made";
 
-/** The one line under a publisher's name on the Collection tab (the Collection's words move to the table in its own area; `notOfficialLine` is the same line). */
-export const NOT_OFFICIAL_LINE = "Made by fans. Not an official product.";
-
 /** No publisher: the one empty set every reader of the publishers with a set on shares, so a subscriber sees no change from one empty set to another. */
 export const NO_PUBLISHERS: ReadonlySet<string> = new Set();
 
 /** What a card of a fan-made set that is off in the Collection says in place of "Not owned". */
 export const SET_OFF = "Set off";
-
-/** The deck builder's pool when every fan-made set is off and its Source is Fan-made. */
-export const NO_SET_ON_LINE = "No fan-made set is on in the Collection.";
-
-/** What a fan-made card says of its rulings. */
-export const RULINGS_LINE = "Rulings come from the publisher's own errata and FAQ.";
 
 /** A publisher's name, or its id for one this build does not declare. */
 export function publisherName(id: string): string {
@@ -56,13 +47,13 @@ export function setName(packName: string): string {
 }
 
 /** "Children of Eorl · version 2026-12-06": the set a fan-made card is printed in and the version of the publisher's release it was read from. */
-export function setLine(packName: string, version: string | null | undefined): string {
-  return version ? `${setName(packName)} · version ${version}` : setName(packName);
+export function setLine(packName: string, version: string | null | undefined, w: Words = wordsNow()): string {
+  return version ? `${setName(packName)} · ${w.plVersion(version)}` : setName(packName);
 }
 
 /** The publisher and the version, for a briefing: "A Long-extended Party · version 2026-12-06". */
-export function releaseLine(publisher: string, version: string | null | undefined): string {
-  return version ? `${publisherName(publisher)} · version ${version}` : publisherName(publisher);
+export function releaseLine(publisher: string, version: string | null | undefined, w: Words = wordsNow()): string {
+  return version ? `${publisherName(publisher)} · ${w.plVersion(version)}` : publisherName(publisher);
 }
 
 /** A list of names as a sentence reads it: "A", "A and B", "A, B and C". */

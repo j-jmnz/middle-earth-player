@@ -4,7 +4,9 @@ import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
 import { traitTokens } from "../../catalog/deck-save";
 import { useReduceMotion } from "../../ui/motion-run";
-import { PaperSheet, PrimaryButton, SettingSwitch, TextButton, sphereWord } from "../kit/chrome";
+import { PaperSheet, PrimaryButton, SettingSwitch, TextButton } from "../kit/chrome";
+import { sphereLabel } from "../kit/sphere-mark";
+import { useWords, type Words } from "../../ui/words";
 import { SheetModal } from "../kit/sheet-modal";
 import {
   filterSheetAnimation,
@@ -17,7 +19,7 @@ import {
   type PoolCard,
   type PoolFilter,
 } from "./filter";
-import { pickBound, POOL_STATS, poolStat, rangeWords, statOptions, type PoolStat } from "./stats";
+import { pickBound, POOL_STATS, rangeWords, statLabel, statOptions, type PoolStat } from "./stats";
 import { PaperChip, StatMark } from "./sheet-parts";
 import { withSound } from "../../ui/sound/sound";
 import { useSizeClass } from "../../ui/use-size-class";
@@ -65,7 +67,8 @@ export function PoolFilterSheet({
   const listHeight = size === "compact" ? height * 0.62 : Math.min(height * 0.62, height - 280 * s);
   const [chooser, setChooser] = useState<Chooser>(null);
   const reduceMotion = useReduceMotion();
-  const spheres = useMemo(() => sphereChoices(rows), [rows]);
+  const w = useWords();
+  const spheres = useMemo(() => sphereChoices(rows, w), [rows, w]);
   const traits = useMemo(() => traitChoices(rows), [rows]);
 
   function dismiss(): void {
@@ -79,11 +82,11 @@ export function PoolFilterSheet({
   }
 
   return (
-    <SheetModal visible={open} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={dismiss} scrimLabel="Close filter">
-      <PaperSheet title={chooserTitle(chooser)}>
+    <SheetModal visible={open} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={dismiss} scrimLabel={w.dlCloseFilter}>
+      <PaperSheet title={chooserTitle(chooser, w)}>
         {chooser === "pack" ? (
           <OptionList
-            rows={packChooserRows(groups, notOwned)}
+            rows={packChooserRows(groups, notOwned, w)}
             listHeight={listHeight}
             onBack={() => setChooser(null)}
             onPick={(row) => {
@@ -93,7 +96,7 @@ export function PoolFilterSheet({
           />
         ) : chooser === "trait" ? (
           <OptionList
-            rows={traitChooserRows(traits)}
+            rows={traitChooserRows(traits, w)}
             listHeight={listHeight}
             onBack={() => setChooser(null)}
             onPick={(row) => {
@@ -127,9 +130,9 @@ export function PoolFilterSheet({
         )}
         {chooser === null ? (
           <View className="mt-4">
-            <TextButton testID="pool-filter-close" label="Close" tone="ink" onPress={dismiss} />
+            <TextButton testID="pool-filter-close" label={w.plClose} tone="ink" onPress={dismiss} />
             <View className="mt-2">
-              <PrimaryButton testID="pool-apply" label="Apply" surface="paper" onPress={apply} />
+              <PrimaryButton testID="pool-apply" label={w.plApply} surface="paper" onPress={apply} />
             </View>
           </View>
         ) : null}
@@ -159,11 +162,11 @@ function OptionRow({ label, detail, onPress, stat, opens = false, testID }: { la
   );
 }
 
-function chooserTitle(chooser: Chooser): string {
-  if (chooser === "pack") return "Pack or cycle";
-  if (chooser === "trait") return "Trait";
-  if (chooser === null) return "Filter";
-  return poolStat(chooser).label;
+function chooserTitle(chooser: Chooser, w: Words): string {
+  if (chooser === "pack") return w.plPackOrCycle;
+  if (chooser === "trait") return w.plTrait;
+  if (chooser === null) return w.plFilter;
+  return statLabel(chooser, w);
 }
 
 function FilterBody({
@@ -185,22 +188,23 @@ function FilterBody({
   onChange: (next: PoolFilter) => void;
   onChoose: (chooser: Exclude<Chooser, null>) => void;
 }) {
+  const w = useWords();
   return (
     <View>
       {sources && !heroes ? (
         <>
           <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
-            Source
+            {w.sourceLabel}
           </Text>
           <View className="mb-3 flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="Source">
             {POOL_SOURCES.map((source) => (
-              <PaperChip key={source} testID={`pool-source-${source.toLowerCase()}`} label={source} selected={filter.source === source} onPress={() => onChange({ ...filter, source })} />
+              <PaperChip key={source} testID={`pool-source-${source.toLowerCase()}`} label={source === "Official" ? w.groupOfficial : source === "Fan-made" ? w.groupFanMade : w.plSourceBoth} selected={filter.source === source} onPress={() => onChange({ ...filter, source })} />
             ))}
           </View>
         </>
       ) : null}
       <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
-        Sphere
+        {w.plSphere}
       </Text>
       <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="Sphere">
         {spheres.map((sphere) => (
@@ -214,18 +218,18 @@ function FilterBody({
         ))}
       </View>
       <View className="mt-1" />
-      <OptionRow opens label="Pack or cycle" detail={packDetail(filter, groups)} onPress={() => onChoose("pack")} />
-      <OptionRow opens label="Trait" detail={filter.trait ?? "Any"} onPress={() => onChoose("trait")} />
+      <OptionRow opens label={w.plPackOrCycle} detail={packDetail(filter, groups, w)} onPress={() => onChoose("pack")} />
+      <OptionRow opens label={w.plTrait} detail={filter.trait ?? w.dlAny} onPress={() => onChoose("trait")} />
       {POOL_STATS.map((stat) => (
-        <OptionRow key={stat.key} testID={`pool-stat-${stat.key}`} opens label={stat.label} stat={stat.key} detail={rangeWords(filter.stats[stat.key])} onPress={() => onChoose(stat.key)} />
+        <OptionRow key={stat.key} testID={`pool-stat-${stat.key}`} opens label={statLabel(stat.key, w)} stat={stat.key} detail={rangeWords(filter.stats[stat.key], w)} onPress={() => onChoose(stat.key)} />
       ))}
-      <SettingSwitch surface="paper" roomy label="Unique" value={filter.unique} onChange={(unique) => onChange({ ...filter, unique })} testID="pool-unique" />
+      <SettingSwitch surface="paper" roomy label={w.plUnique} value={filter.unique} onChange={(unique) => onChange({ ...filter, unique })} testID="pool-unique" />
       {/* The Messenger of the King heroes are never played: what the app applies and what the player owns do not narrow them. */}
       {heroes ? null : (
-        <SettingSwitch surface="paper" roomy label="Applied only" detail="Only cards whose text the app applies" value={filter.activeText} onChange={(activeText) => onChange({ ...filter, activeText })} testID="pool-active-text" />
+        <SettingSwitch surface="paper" roomy label={w.dlAppliedOnly} detail={w.plAppliedOnlyDetail} value={filter.activeText} onChange={(activeText) => onChange({ ...filter, activeText })} testID="pool-active-text" />
       )}
       {collection && !heroes ? (
-        <SettingSwitch surface="paper" roomy label="My collection" detail="Only the cards you own" value={filter.owned} onChange={(owned) => onChange({ ...filter, owned })} testID="pool-my-collection" />
+        <SettingSwitch surface="paper" roomy label={w.plMyCollection} detail={w.plMyCollectionDetail} value={filter.owned} onChange={(owned) => onChange({ ...filter, owned })} testID="pool-my-collection" />
       ) : null}
     </View>
   );
@@ -242,9 +246,10 @@ function OptionList<T extends { key: string; label: string; detail: string }>({
   onPick: (row: T) => void;
   onBack: () => void;
 }) {
+  const w = useWords();
   return (
     <View style={{ height: listHeight }}>
-      <TextButton testID="pool-chooser-back" label="Back" tone="ink" onPress={onBack} />
+      <TextButton testID="pool-chooser-back" label={w.plBack} tone="ink" onPress={onBack} />
       <FlashList
         data={rows}
         keyExtractor={(item) => item.key}
@@ -256,11 +261,6 @@ function OptionList<T extends { key: string; label: string; detail: string }>({
     </View>
   );
 }
-
-const BOUNDS = [
-  { bound: "min", title: "At least" },
-  { bound: "max", title: "At most" },
-] as const;
 
 // One stat's range: an "At least" row and an "At most" row of chips, Any first, then each value the pool prints. Both picks stay
 // open together; Back returns to the sheet. A pick past the other bound moves that bound with it (pickBound).
@@ -279,11 +279,16 @@ function StatChooser({
 }) {
   const values = useMemo(() => statOptions(rows, stat), [rows, stat]);
   const range = filter.stats[stat];
-  const label = poolStat(stat).label;
+  const w = useWords();
+  const label = statLabel(stat, w);
+  const bounds = [
+    { bound: "min", title: w.plAtLeast },
+    { bound: "max", title: w.plAtMost },
+  ] as const;
   return (
     <View>
-      <TextButton testID="pool-chooser-back" label="Back" tone="ink" onPress={onBack} />
-      {BOUNDS.map(({ bound, title }) => {
+      <TextButton testID="pool-chooser-back" label={w.plBack} tone="ink" onPress={onBack} />
+      {bounds.map(({ bound, title }) => {
         const picked = range?.[bound] ?? null;
         return (
           <View key={bound} className="mt-3">
@@ -295,7 +300,7 @@ function StatChooser({
                 <PaperChip
                   key={value ?? "any"}
                   testID={`pool-${stat}-${bound}-${value ?? "any"}`}
-                  label={value == null ? "Any" : String(value)}
+                  label={value == null ? w.dlAny : String(value)}
                   selected={picked === value}
                   onPress={() => onChange(withStatRange(filter, stat, pickBound(range, bound, value)))}
                 />
@@ -308,12 +313,12 @@ function StatChooser({
   );
 }
 
-function sphereChoices(rows: readonly FilterRow[]): { code: string; name: string }[] {
+function sphereChoices(rows: readonly FilterRow[], w: Words): { code: string; name: string }[] {
   const order = ["leadership", "tactics", "spirit", "lore", "fellowship", "baggins", "neutral"];
   const byCode = new Map<string, string>();
   for (const row of rows) {
     if (!row.sphereCode || byCode.has(row.sphereCode)) continue;
-    byCode.set(row.sphereCode, sphereWord(row.sphereName));
+    byCode.set(row.sphereCode, sphereLabel(row.sphereName, w));
   }
   const known = order.filter((code) => byCode.has(code)).map((code) => ({ code, name: byCode.get(code) ?? code }));
   const rest = [...byCode.entries()]

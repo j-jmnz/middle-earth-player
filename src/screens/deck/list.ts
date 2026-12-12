@@ -4,6 +4,7 @@ import { sessionSetting } from "../data/session-setting.ts";
 import type { StatRange } from "../pool/stats";
 import { fanMadeShown } from "../data/fan-made";
 import { fanMadeCopies, startingThreat } from "./status";
+import { wordsNow, type Words } from "../../ui/words";
 
 // The deck list's filter and view. Filtering runs in memory on the decks the list already read. The chips hold Favourites, the status and the
 // sphere; the Filter sheet (deck/filter-sheet.tsx) holds what describes a deck as a whole: its starting threat, a trait its heroes
@@ -72,12 +73,12 @@ export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: D
  * The decks in list order with the group headings among them: while the list shows favourites and other decks, Favourites heads
  * the first and Other decks the second; with one group only there is no heading. `shown` holds the favourites first (listDecks).
  */
-export function deckListGroups<T extends { favourite?: boolean }>(shown: readonly T[]): ({ kind: "heading"; key: string; title: string } | { kind: "deck"; deck: T })[] {
+export function deckListGroups<T extends { favourite?: boolean }>(shown: readonly T[], w: Words = wordsNow()): ({ kind: "heading"; key: string; title: string } | { kind: "deck"; deck: T })[] {
   const headed = shown.some((deck) => deck.favourite) && shown.some((deck) => !deck.favourite);
   return shown.flatMap((deck, at) => {
     const item = { kind: "deck" as const, deck };
-    if (headed && at === 0) return [{ kind: "heading" as const, key: "heading-favourites", title: "Favourites" }, item];
-    if (headed && !deck.favourite && shown[at - 1]?.favourite) return [{ kind: "heading" as const, key: "heading-others", title: "Other decks" }, item];
+    if (headed && at === 0) return [{ kind: "heading" as const, key: "heading-favourites", title: w.dlFavourites }, item];
+    if (headed && !deck.favourite && shown[at - 1]?.favourite) return [{ kind: "heading" as const, key: "heading-others", title: w.dlOtherDecks }, item];
     return [item];
   });
 }

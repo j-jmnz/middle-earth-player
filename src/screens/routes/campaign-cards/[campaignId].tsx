@@ -7,6 +7,7 @@ import { CampaignSections } from "../../groups/campaign-sections";
 import { BodyText, ListRow, NavBar, Screen, ScreenScroll, Section } from "../../kit/chrome";
 import { goBack } from "../../nav/go-back";
 import { routeCode } from "../../nav/route-code";
+import { useWords } from "../../../ui/words";
 
 // A campaign's cards (docs/design-system.md, Campaign setup): its scenarios in book order, each a row that opens the scenario's cards on the
 // card-group route, then the campaign's own sections (campaign cards, Boons, Burdens, Treasures). The campaign setup opens it with `after`
@@ -14,11 +15,12 @@ import { routeCode } from "../../nav/route-code";
 // the one spoiler question; the list itself holds only names.
 export default function CampaignCardsScreen() {
   const router = useRouter();
+  const w = useWords();
   const params = useLocalSearchParams<{ campaignId: string; after?: string }>();
   const campaignId = routeCode(params.campaignId);
   const after = Number(routeCode(params.after) ?? 0) || 0;
   const data = campaignId ? campaignOf(campaignId) : null;
-  const scenarios = useMemo(() => scenarioRows(data?.scenarios ?? [], after), [data, after]);
+  const scenarios = useMemo(() => scenarioRows(data?.scenarios ?? [], after, w), [data, after, w]);
   const back = () => goBack(router, "/");
   const open = (id: string) => router.push({ pathname: "/card-group/[kind]/[id]", params: { kind: "scenario", id, from: "campaign" } });
   const last = data?.scenarios.length ?? 0;

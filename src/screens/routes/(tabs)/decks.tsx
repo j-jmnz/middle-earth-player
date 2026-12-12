@@ -31,6 +31,7 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { announce } from "../../../ui/announce";
 import { useReduceMotion } from "../../../ui/motion-run";
+import { useWords, type Words } from "../../../ui/words";
 
 type Row =
   | { kind: "deck"; key: string; deck: SavedDeck; starter: boolean }
@@ -52,12 +53,12 @@ function useSeedReason(): string | null {
 
 // One list in the player's order, the favourites first (listDecks), with a heading over each group (deckListGroups); the starters
 // are ordinary rows.
-function listRows(shown: readonly SavedDeck[], total: number, seed: StarterSeed): Row[] {
+function listRows(shown: readonly SavedDeck[], total: number, seed: StarterSeed, w: Words): Row[] {
   const rows: Row[] = [];
   if (seed === "missing") rows.push({ kind: "starter-missing", key: "starter-missing" });
   if (total === 0) rows.push({ kind: "empty", key: "empty" });
   else if (shown.length === 0) rows.push({ kind: "no-match", key: "no-match" });
-  for (const item of deckListGroups(shown)) rows.push(item.kind === "heading" ? item : { kind: "deck", key: item.deck.id, deck: item.deck, starter: isStarterDeck(item.deck.id) });
+  for (const item of deckListGroups(shown, w)) rows.push(item.kind === "heading" ? item : { kind: "deck", key: item.deck.id, deck: item.deck, starter: isStarterDeck(item.deck.id) });
   return rows;
 }
 
@@ -90,15 +91,16 @@ function DeckActions({
   onDelete: () => void;
   onReset: () => void;
 }) {
+  const w = useWords();
   if (asking?.id === deck.id) {
     const reset = asking.action === "reset";
     return (
       <AskInPlace
         testID={`deck-confirm-${deck.id}`}
         className="px-3 py-2"
-        sentence={reset ? `Reset ${deck.name} to the printed list? You'll lose your changes.` : `Delete ${deck.name} for good? Playthroughs that used it keep their cards.`}
+        sentence={reset ? w.dkAskReset(deck.name) : w.dkAskDelete(deck.name)}
         confirm={{
-          label: reset ? "Reset" : "Delete for good",
+          label: reset ? w.dkReset : w.dkDeleteForGood,
           testID: `deck-confirm-yes-${deck.id}`,
           accessibilityLabel: reset ? `Reset ${deck.name} to the printed list` : `Delete ${deck.name}, for good`,
           onPress: reset ? onReset : onDelete,
@@ -109,22 +111,23 @@ function DeckActions({
   }
   return (
     <View className="flex-row flex-wrap">
-      <TextButton label="Duplicate" testID={`deck-duplicate-${deck.id}`} tone="accent" accessibilityLabel={`Duplicate ${deck.name}`} onPress={onDuplicate} />
-      <TextButton label="Copy text" testID={`deck-copy-${deck.id}`} tone="accent" accessibilityLabel={`Copy ${deck.name} as text for RingsDB`} onPress={onCopy} />
+      <TextButton label={w.dkDuplicate} testID={`deck-duplicate-${deck.id}`} tone="accent" accessibilityLabel={`Duplicate ${deck.name}`} onPress={onDuplicate} />
+      <TextButton label={w.dkCopyText} testID={`deck-copy-${deck.id}`} tone="accent" accessibilityLabel={`Copy ${deck.name} as text for RingsDB`} onPress={onCopy} />
       {starter ? (
-        <TextButton label="Reset" testID={`deck-reset-${deck.id}`} accessibilityLabel={`Reset ${deck.name} to the printed list`} onPress={() => onAsk("reset")} />
+        <TextButton label={w.dkReset} testID={`deck-reset-${deck.id}`} accessibilityLabel={`Reset ${deck.name} to the printed list`} onPress={() => onAsk("reset")} />
       ) : (
-        <TextButton label="Delete" testID={`deck-delete-${deck.id}`} tone="danger" accessibilityLabel={`Delete ${deck.name}`} onPress={() => onAsk("delete")} />
+        <TextButton label={w.dkDelete} testID={`deck-delete-${deck.id}`} tone="danger" accessibilityLabel={`Delete ${deck.name}`} onPress={() => onAsk("delete")} />
       )}
       {/* Fixed slots: the first deck's Move up and the last deck's Move down are drawn disabled, so a repeat tap never lands on the other move. */}
-      {onMove && canMove ? <TextButton label="Move up" testID={`deck-move-up-${deck.id}`} accessibilityLabel={`Move ${deck.name} up`} disabled={!canMove.up} onPress={() => onMove("up")} /> : null}
-      {onMove && canMove ? <TextButton label="Move down" testID={`deck-move-down-${deck.id}`} accessibilityLabel={`Move ${deck.name} down`} disabled={!canMove.down} onPress={() => onMove("down")} /> : null}
+      {onMove && canMove ? <TextButton label={w.dkMoveUp} testID={`deck-move-up-${deck.id}`} accessibilityLabel={`Move ${deck.name} up`} disabled={!canMove.up} onPress={() => onMove("up")} /> : null}
+      {onMove && canMove ? <TextButton label={w.dkMoveDown} testID={`deck-move-down-${deck.id}`} accessibilityLabel={`Move ${deck.name} down`} disabled={!canMove.down} onPress={() => onMove("down")} /> : null}
     </View>
   );
 }
 
 export default function Decks() {
   const router = useRouter();
+  const w = useWords();
   const s = useUiScale();
   const { size } = useSizeClass();
   const seed = useSeedStatus();
@@ -161,7 +164,7 @@ export default function Decks() {
 
   const faces = useMemo(() => deckFaces(catalog, saved.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])), [catalog, saved]);
   const casual = useCasualDecks();
-  const readiness = useMemo(() => new Map(saved.map((deck) => [deck.id, deckReadiness(deck, faces, true, deckMinimum(deck, casual))])), [saved, faces, casual]);
+  const readiness = useMemo(() => new Map(saved.map((deck) => [deck.id, deckReadiness(deck, faces, true, deckMinimum(deck, casual), w)])), [saved, faces, casual, w]);
   // The cards whose text the app does not apply: each deck says how many it holds (docs/brief.md, Three layers).
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
   const spheres = useMemo(() => deckListSpheres(saved, faces), [saved, faces]);
@@ -169,7 +172,7 @@ export default function Decks() {
   const traits = useMemo(() => deckListTraits(saved, faces), [saved, faces]);
   const fanMade = useMemo(() => deckListHasFanMade(saved, faces), [saved, faces]);
   const shown = useMemo(() => filterDecks(saved, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [saved, filter, faces, readiness, inactive]);
-  const rows = useMemo(() => listRows(shown, saved.length, seed), [shown, saved.length, seed]);
+  const rows = useMemo(() => listRows(shown, saved.length, seed, w), [shown, saved.length, seed, w]);
   // The decks can be dragged into a new order while the whole list shows; a filtered list is only part of it. A deck moves among
   // the decks of its group: the favourites, or the others.
   const ids = useMemo(() => shown.map((deck) => deck.id), [shown]);
@@ -233,15 +236,15 @@ export default function Decks() {
   }
 
   function newDeck(): void {
-    startNewDeck({ name: newDeckName(saved.map((deck) => deck.name)) });
+    startNewDeck({ name: newDeckName(saved.map((deck) => deck.name), w) });
     router.push({ pathname: "/deck/[id]", params: { id: "new" } });
   }
 
   function duplicate(deck: SavedDeck): void {
-    const copy = duplicateDeck(user, deck.id, copyDeckName(deck.name, saved.map((item) => item.name)));
+    const copy = duplicateDeck(user, deck.id, copyDeckName(deck.name, saved.map((item) => item.name), w));
     refresh();
     if (!copy) return;
-    showToast(`Made ${copy.name}`, {
+    showToast(w.dkMade(copy.name), {
       undo: () => {
         deleteDeck(user, copy.id);
         refresh();
@@ -258,13 +261,13 @@ export default function Decks() {
   function remove(deck: SavedDeck): void {
     deleteDeck(user, deck.id);
     refresh();
-    showToast(`Deleted ${deck.name}`);
+    showToast(w.dkDeleted(deck.name));
   }
 
   function reset(deck: SavedDeck): void {
     resetStarterDeck(user, deck.id);
     refresh();
-    showToast(`${deck.name} is back to the printed list`);
+    showToast(w.dkBackToPrinted(deck.name));
   }
 
   function ask(id: string, action: "delete" | "reset"): void {
@@ -276,7 +279,7 @@ export default function Decks() {
     if (item.kind === "empty") {
       return (
         <BodyText testID="decks-empty" tone="muted" className="mt-4">
-          No decks yet. Tap + to build one, or Import one from RingsDB or a pre-built list.
+          {w.dkEmpty}
         </BodyText>
       );
     }
@@ -284,10 +287,10 @@ export default function Decks() {
       return (
         <View className="mt-4 items-start">
           <BodyText testID="decks-no-match" tone="muted">
-            {noFavourites ? "No favourite decks yet. Tap ☆ on a deck to add it." : "No decks match."}
+            {noFavourites ? w.dkNoFavourites : w.dkNoMatch}
           </BodyText>
           <View className="-mx-3">
-            <TextButton testID="decks-clear-filter" label="Clear filter" tone="accent" onPress={() => setFilter(emptyDeckListFilter)} />
+            <TextButton testID="decks-clear-filter" label={w.seatClearFilter} tone="accent" onPress={() => setFilter(emptyDeckListFilter)} />
           </View>
         </View>
       );
@@ -299,7 +302,7 @@ export default function Decks() {
       return (
         <View className="mb-3 gap-2">
           <BodyText tone="danger" testID="starter-missing">
-            The starter decks are missing.
+            {w.dkStarterMissing}
           </BodyText>
           {seedReason ? (
             <BodyText tone="danger" testID="starter-missing-reason">
@@ -316,10 +319,10 @@ export default function Decks() {
       testID: `deck-${deck.id}`,
       name: deck.name,
       heroes: facesFor(deck),
-      detail: deckCountLine(deck, faces, minimum),
-      short: deckSizeLine(deck, faces, minimum),
+      detail: deckCountLine(deck, faces, minimum, w),
+      short: deckSizeLine(deck, faces, minimum, w),
       status: readiness.get(deck.id) ?? { ready: false, text: "" },
-      note: deckNote(deck, faces, inactive),
+      note: deckNote(deck, faces, inactive, w),
       onPress: () => openDeck(deck),
       // A long press drags the deck while the list can be reordered, and starts Manage when it cannot.
       onLongPress: draggable
@@ -378,14 +381,14 @@ export default function Decks() {
   // The title with the list's own actions beside it: Import and Manage (glass capsules) and New deck (+, a round glass button), so the decks start high.
   const header = (
     <View>
-      <HubHeader title="Decks">
+      <HubHeader title={w.tabDecks}>
         {seed !== "pending" ? (
           <>
-            <PillButton testID="deck-import" label="Import" accessibilityLabel="Import a deck" onPress={() => router.push("/deck-import")} />
+            <PillButton testID="deck-import" label={w.dkImport} accessibilityLabel="Import a deck" onPress={() => router.push("/deck-import")} />
             {saved.length > 0 ? (
               <PillButton
                 testID="decks-manage"
-                label={managing ? "Done" : "Manage"}
+                label={managing ? w.doneButton : w.histManage}
                 accessibilityLabel={managing ? "Done managing decks" : "Manage decks"}
                 onPress={() => {
                   setManaging(!managing);
@@ -393,7 +396,7 @@ export default function Decks() {
                 }}
               />
             ) : null}
-            <IconButton testID="deck-new" label="New deck" glyph="+" onPress={newDeck} />
+            <IconButton testID="deck-new" label={w.dkNewDeck} glyph="+" onPress={newDeck} />
           </>
         ) : null}
       </HubHeader>
@@ -406,7 +409,7 @@ export default function Decks() {
       {header}
       {seed === "pending" ? (
         <BodyText tone="muted" className="mt-6">
-          Loading
+          {w.briefingLoading}
         </BodyText>
       ) : (
         <View

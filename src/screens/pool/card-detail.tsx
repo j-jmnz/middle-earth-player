@@ -27,9 +27,10 @@ import { dropShadowOf, rowSurface } from "../../ui/surfaces";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { Text } from "../../ui/text";
-import { MOTK_NOTE, motkAllyCode } from "../groups/motk";
-import { RULINGS_LINE, fanMadeShown, publisherName, setLine } from "../data/fan-made";
+import { motkAllyCode } from "../groups/motk";
+import { fanMadeShown, publisherName, setLine } from "../data/fan-made";
 
 export type CardRow = {
   code: string;
@@ -149,14 +150,14 @@ export function CardPicture({ row, preview, intrinsic, width, wrap }: {
   );
 }
 
-function costOrThreat(row: { typeCode: string; cost: string | null; threat: number | null }): { label: "Cost" | "Threat"; value: string } | null {
+function costOrThreat(row: { typeCode: string; cost: string | null; threat: number | null }): { stat: "cost" | "threat"; value: string } | null {
   if (row.typeCode === "hero") {
-    if (row.threat != null) return { label: "Threat", value: String(row.threat) };
-    if (row.cost) return { label: "Cost", value: row.cost };
+    if (row.threat != null) return { stat: "threat", value: String(row.threat) };
+    if (row.cost) return { stat: "cost", value: row.cost };
     return null;
   }
-  if (row.cost && row.cost.length > 0) return { label: "Cost", value: row.cost };
-  if (row.threat != null) return { label: "Threat", value: String(row.threat) };
+  if (row.cost && row.cost.length > 0) return { stat: "cost", value: row.cost };
+  if (row.threat != null) return { stat: "threat", value: String(row.threat) };
   return null;
 }
 
@@ -182,6 +183,7 @@ function Stat({ label, value, icon }: { label: string; value: string; icon: Icon
 /** The name in Marcellus SC with the unique mark before it, then type, sphere and traits on one line. */
 export function CardName({ row, size = 28 }: { row: CardRow; size?: number }) {
   const s = useUiScale();
+  const w = useWords();
   const shadow = useTitleShadow();
   const type = typeIcon(row.typeCode);
   const sphere = row.sphereName || type ? sphereWord(row.sphereName) : null;
@@ -215,7 +217,7 @@ export function CardName({ row, size = 28 }: { row: CardRow; size?: number }) {
       {row.fanMade ? <FanMadeLines fanMade={row.fanMade} /> : null}
       {motkAllyCode(row.code) ? (
         <Text testID="card-browse-only" className="mt-1.5 text-center text-label text-muted">
-          {MOTK_NOTE}
+          {w.plMotkNote}
         </Text>
       ) : null}
     </View>
@@ -224,14 +226,15 @@ export function CardName({ row, size = 28 }: { row: CardRow; size?: number }) {
 
 /** A fan-made card's mark, its publisher with the set and its version, and where its rulings come from (docs/plans/fan-made-content.md, 4. Screens). */
 function FanMadeLines({ fanMade }: { fanMade: NonNullable<CardRow["fanMade"]> }) {
+  const w = useWords();
   return (
     <View testID="card-fan-made" className="mt-3 items-center gap-1.5">
       <FanMadeMark />
       <Text testID="card-publisher" className="text-center text-label text-muted">
-        {`${publisherName(fanMade.publisher)} \u00b7 ${setLine(fanMade.set, fanMade.version)}`}
+        {`${publisherName(fanMade.publisher)} \u00b7 ${setLine(fanMade.set, fanMade.version, w)}`}
       </Text>
       <Text testID="card-rulings" className="text-center text-label text-faint">
-        {RULINGS_LINE}
+        {w.plRulings}
       </Text>
     </View>
   );
@@ -242,16 +245,17 @@ function FanMadeLines({ fanMade }: { fanMade: NonNullable<CardRow["fanMade"]> })
  * false leaves that note out: the card screen's side B, whose lines are not the ones the note reads.
  */
 export function CardFacts({ row, noteUnapplied = true }: { row: CardRow; noteUnapplied?: boolean }) {
+  const w = useWords();
   const unapplied: NotApplied | null = noteUnapplied ? notApplied(row.code, row.typeCode, row.errata ?? row.text) : null;
   const cost = costOrThreat(row);
   const stats: { label: string; value: string; icon: IconName }[] = [
-    ...(cost ? [{ label: cost.label, value: cost.value, icon: cost.label === "Cost" ? ("cost" as const) : ("threat" as const) }] : []),
-    ...(row.willpower != null ? [{ label: "Willpower", value: String(row.willpower), icon: "willpower" as const }] : []),
-    ...(row.attack != null ? [{ label: "Attack", value: String(row.attack), icon: "attack" as const }] : []),
-    ...(row.defense != null ? [{ label: "Defense", value: String(row.defense), icon: "defense" as const }] : []),
-    ...(row.health != null ? [{ label: "Hit points", value: String(row.health), icon: "hitPoints" as const }] : []),
-    ...(row.engagementCost != null ? [{ label: "Engagement", value: String(row.engagementCost), icon: "engagementCost" as const }] : []),
-    ...(row.questPoints != null ? [{ label: "Quest points", value: String(row.questPoints), icon: "questPoints" as const }] : []),
+    ...(cost ? [{ label: cost.stat === "cost" ? w.plStatCost : w.plStatThreat, value: cost.value, icon: cost.stat }] : []),
+    ...(row.willpower != null ? [{ label: w.plStatWillpower, value: String(row.willpower), icon: "willpower" as const }] : []),
+    ...(row.attack != null ? [{ label: w.plStatAttack, value: String(row.attack), icon: "attack" as const }] : []),
+    ...(row.defense != null ? [{ label: w.plStatDefense, value: String(row.defense), icon: "defense" as const }] : []),
+    ...(row.health != null ? [{ label: w.plStatHitPoints, value: String(row.health), icon: "hitPoints" as const }] : []),
+    ...(row.engagementCost != null ? [{ label: w.plStatEngagement, value: String(row.engagementCost), icon: "engagementCost" as const }] : []),
+    ...(row.questPoints != null ? [{ label: w.plStatQuestPoints, value: String(row.questPoints), icon: "questPoints" as const }] : []),
   ];
   return (
     <View>
@@ -274,7 +278,7 @@ export function CardFacts({ row, noteUnapplied = true }: { row: CardRow; noteUna
       ) : null}
       {row.errata ? (
         <View className="mt-5">
-          <Eyebrow tone="accent" header>Errata</Eyebrow>
+          <Eyebrow tone="accent" header>{w.plErrata}</Eyebrow>
           <View className="mt-2">
             <CardTextView text={row.errata} />
           </View>
@@ -288,6 +292,7 @@ export function CardFacts({ row, noteUnapplied = true }: { row: CardRow; noteUna
 export function DeckUse({ code }: { code: string }) {
   const { user } = useDatabases();
   const router = useRouter();
+  const w = useWords();
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
@@ -304,7 +309,7 @@ export function DeckUse({ code }: { code: string }) {
       {({ pressed }) => (
         <View className="mt-4 flex-row items-center gap-3 rounded-item px-3.5" style={{ minHeight: 48 * s, ...rowSurface(pressed, t) }}>
           <Text className="min-w-0 flex-1 text-label text-muted" numberOfLines={1}>
-            {`In ${names.length} ${names.length === 1 ? "deck" : "decks"} · ${names.join(", ")}`}
+            {w.plInDecks(names.length, names.join(", "))}
           </Text>
           <Chevron direction="right" color={palette.faint} size={8} />
         </View>

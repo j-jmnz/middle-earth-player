@@ -4,6 +4,7 @@ import type { ScenarioGroup } from "./cache";
 import type { CampaignTree } from "./campaign-tree";
 import type { TypeGroup } from "./group-types";
 import type { ScenarioTree } from "./scenario-tree";
+import { wordsNow, type Words } from "../../ui/words";
 
 export type GroupKind = "set" | "campaign" | "scenario";
 
@@ -28,16 +29,16 @@ export function isGroupKind(value: string | null | undefined): value is GroupKin
 }
 
 /** "14 cards", "1 card". */
-export function cardsWord(count: number): string {
-  return `${count} ${count === 1 ? "card" : "cards"}`;
+export function cardsWord(count: number, w: Words = wordsNow()): string {
+  return w.cardsCount(count);
 }
 
-export function cardGroupOf(source: GroupSource, kind: GroupKind, id: string): CardGroup | null {
+export function cardGroupOf(source: GroupSource, kind: GroupKind, id: string, w: Words = wordsNow()): CardGroup | null {
   if (kind === "set") {
     const found = source.scenario().byKey.get(id);
     if (!found) return null;
     const where = found.product.packs.length > 1 || found.pack.name !== found.product.title ? found.pack.name : found.product.title;
-    return { kind, id, title: found.set.name, count: found.set.count, subtitle: `${where} · ${cardsWord(found.set.count)}`, spoiler: true, groups: found.set.groups };
+    return { kind, id, title: found.set.name, count: found.set.count, subtitle: `${where} · ${cardsWord(found.set.count, w)}`, spoiler: true, groups: found.set.groups };
   }
   if (kind === "campaign") {
     const found = source.campaign().byKey.get(id);
@@ -45,12 +46,12 @@ export function cardGroupOf(source: GroupSource, kind: GroupKind, id: string): C
     const { campaign, section } = found;
     // A Treasures section keeps its plain title; the box it is printed in leads the line under it.
     const where = section.box ? `${section.box} · ${campaign.name}` : campaign.name;
-    return { kind, id, title: section.kind === "treasures" ? "Treasures" : section.title, count: section.count, subtitle: `${where} · ${cardsWord(section.count)}`, spoiler: true, groups: section.groups };
+    return { kind, id, title: section.kind === "treasures" ? w.plTreasures : section.title, count: section.count, subtitle: `${where} · ${cardsWord(section.count, w)}`, spoiler: true, groups: section.groups };
   }
   if (kind === "scenario") {
     const found = source.scenarioCards(id);
     if (!found) return null;
-    return { kind, id, title: found.name, count: found.cards.count, subtitle: cardsWord(found.cards.count), spoiler: true, groups: found.cards.groups };
+    return { kind, id, title: found.name, count: found.cards.count, subtitle: cardsWord(found.cards.count, w), spoiler: true, groups: found.cards.groups };
   }
   return null;
 }

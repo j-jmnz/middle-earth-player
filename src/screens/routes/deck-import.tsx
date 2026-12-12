@@ -16,6 +16,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
 import { showToast } from "../kit/toast";
+import { useWords } from "../../ui/words";
 
 // A failed request, read by fetchFailureMessage (deck/import.ts).
 class RingsDbFailure extends Error {
@@ -25,9 +26,6 @@ class RingsDbFailure extends Error {
     this.failure = failure;
   }
 }
-
-const PRIVATE_DECK = "That deck isn't shared. Its owner needs to turn on Share my decks in their RingsDB account settings.";
-const MISSING_DECK = "RingsDB has no deck with that number.";
 
 // One request, given up after REQUEST_TIMEOUT_MS: a server that never answers, or never ends its answer, counts as no answer.
 async function readJson(url: string): Promise<unknown> {
@@ -86,6 +84,7 @@ async function whileBusy(setBusy: (busy: boolean) => void, run: () => Promise<vo
 
 export default function DeckImportScreen() {
   const router = useRouter();
+  const w = useWords();
   const list = useListGutter("readable", 0);
   const scale = useUiScale();
   const pad = list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, 24 * scale) } : undefined;
@@ -112,24 +111,24 @@ export default function DeckImportScreen() {
     setMessage(null);
     const ref = parseDecklistRef(value);
     if (!ref) {
-      setMessage("That is not a RingsDB deck or decklist.");
+      setMessage(w.dlNotRingsDb);
       return;
     }
     await whileBusy(setBusy, async () => {
       const fetched = await fetchJson(ringsDbUrl(ref));
       if (fetched && "failure" in fetched) {
-        setMessage(fetchFailureMessage(ref, fetched.failure));
+        setMessage(fetchFailureMessage(ref, fetched.failure, w));
         return;
       }
       // A deck its owner does not share, or an unknown id, comes back as a refusal with status 200, not an error status.
       const refusal = fetched ? deckRefusal(fetched.payload) : null;
       if (refusal) {
-        setMessage(refusal === "private" ? PRIVATE_DECK : MISSING_DECK);
+        setMessage(refusal === "private" ? w.dlPrivateDeck : w.dlMissingDeck);
         return;
       }
       const body = fetched ? readDecklistBody(fetched.payload) : null;
       if (!body) {
-        setMessage("That decklist could not be read.");
+        setMessage(w.dlUnreadable);
         return;
       }
       const built = buildDecklist(body, pool);
@@ -152,7 +151,7 @@ export default function DeckImportScreen() {
       cards: built.cards,
       side: built.side,
       // The editor's note line also carries the deck's note: a printed condition, or why a core deck is short of 50.
-      droppedNote: [droppedSentence(built.droppedCodes), deck.note].filter((text) => text).join(" ") || null,
+      droppedNote: [droppedSentence(built.droppedCodes, 0, w), deck.note].filter((text) => text).join(" ") || null,
     });
     router.push({ pathname: "/deck/[id]", params: { id: "new" } });
   }
@@ -161,16 +160,16 @@ export default function DeckImportScreen() {
   // itself is wrong.
   function save(built: BuiltDecklist, names: readonly string[], unnamed: number): void {
     if (built.heroLimit) {
-      setMessage(formatDeckRefusal({ cardName: built.heroLimit.cardName, rule: "Deck limit is 1." }));
+      setMessage(formatDeckRefusal({ cardName: built.heroLimit.cardName, rule: w.dlDeckLimitOne }));
       return;
     }
-    const name = savedDeckName(built.name, listDecks(user).map((deck) => deck.name));
+    const name = savedDeckName(built.name, listDecks(user).map((deck) => deck.name), w);
     const id = writeDeck(user, { id: null, name, heroes: built.heroes, cards: built.cards, side: built.side });
     if (!readDeck(user, id)) return;
     opening.current = true;
     // Back on the deck list, which reads the new deck on focus; the toast names what was dropped.
-    const dropped = droppedSentence(names, unnamed);
-    showToast(dropped ? `Imported ${name}. ${dropped}` : `Imported ${name}`, { carry: true });
+    const dropped = droppedSentence(names, unnamed, w);
+    showToast(dropped ? w.dlImportedDropped(name, dropped) : w.dlImported(name), { carry: true });
     goBack(router, "/decks");
   }
 
@@ -183,11 +182,11 @@ export default function DeckImportScreen() {
   const form = (
     <View className="px-6 pb-2" style={pad}>
       <View className="pt-6">
-        <ScreenTitle>Import</ScreenTitle>
+        <ScreenTitle>{w.dkImport}</ScreenTitle>
       </View>
       <Section title="RingsDB" className="mt-4" />
       <View className="flex-row">
-        <SearchField testID="deck-import-input" value={value} onChangeText={setValue} placeholder="RingsDB URL or decklist ID" accessibilityLabel="RingsDB deck or decklist link, or decklist number" search={false} />
+        <SearchField testID="deck-import-input" value={value} onChangeText={setValue} placeholder={w.dlRingsDbField} accessibilityLabel="RingsDB deck or decklist link, or decklist number" search={false} />
       </View>
       {message ? (
         <BodyText tone="danger" className="mt-4">
@@ -195,11 +194,11 @@ export default function DeckImportScreen() {
         </BodyText>
       ) : null}
       <View className="mt-6">
-        <PrimaryButton testID="deck-import-submit" label="Import" disabled={busy} onPress={() => void onImport()} />
+        <PrimaryButton testID="deck-import-submit" label={w.dkImport} disabled={busy} onPress={() => void onImport()} />
       </View>
       {busy ? (
         <BodyText testID="deck-import-busy" tone="muted" className="mt-4">
-          Importing from RingsDB…
+          {w.dlImporting}
         </BodyText>
       ) : null}
     </View>
@@ -219,7 +218,7 @@ export default function DeckImportScreen() {
         <ListRow
           testID={`deck-prebuilt-${deck.id}`}
           label={deck.name}
-          detail={withNotApplied(prebuiltDetail(deck, (code) => pool.get(code)?.name ?? code), prebuiltNotApplied(deck, inactive))}
+          detail={withNotApplied(prebuiltDetail(deck, (code) => pool.get(code)?.name ?? code), prebuiltNotApplied(deck, inactive, w))}
           detailIcons={spheres(deck).map((sphere) => <SphereMark key={sphere} sphere={sphere} size={12} />)}
           onPress={() => onPrebuilt(deck)}
         />
@@ -230,7 +229,7 @@ export default function DeckImportScreen() {
   return (
     <Screen scene="calm" inset={false}>
       <View className="px-6">
-        <NavBar backLabel="Decks" backTestID="deck-import-back" onBack={() => goBack(router, "/decks")} />
+        <NavBar backLabel={w.tabDecks} backTestID="deck-import-back" onBack={() => goBack(router, "/decks")} />
       </View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
         <FlashList

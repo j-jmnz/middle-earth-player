@@ -84,6 +84,7 @@ export type BriefingDecks = {
  */
 // `extraHeroes`: heroes outside every saved deck whose faces the seats show (a campaign's hero swaps, src/campaign/heroes/hero-swaps.ts).
 export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[]): BriefingDecks {
+  const w = useWords();
   const { catalog, user } = useDatabases();
   // The starter decks are inserted just after launch; read the list again when that finishes.
   const seeded = useSyncExternalStore(subscribeStarterSeed, starterSeedStatus, () => "pending" as const);
@@ -120,7 +121,7 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[])
     [catalog, candidates, savedDecks, extraKey],
   );
   const casual = useCasualDecks();
-  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual))])), [savedDecks, faces, saga, casual]);
+  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual), w)])), [savedDecks, faces, saga, casual, w]);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
   const spheres = useMemo(() => deckListSpheres(savedDecks, faces), [savedDecks, faces]);
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);

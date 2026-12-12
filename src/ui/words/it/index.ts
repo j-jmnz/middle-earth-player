@@ -13,6 +13,7 @@
 // Stage (of a quest) = fase; Score (a tile's label) = Punti and Victory points = PV (a longer word is cut on a narrow phone); Victory / Defeat (the outcome title) = Vinto / Perso, The end = Fine, for the same reason;
 // Seat (a player's place) = giocatore; Deal (a scenario) = distribuisci; Path (the campaign path) = percorso; Table = tavolo; Standalone (a game outside a campaign) = indipendente; the traits Adaptation, Ring-bearer and the words boon / burden / Campaign Pool stay English.
 // True solo = Solitario; Two-handed = A due mani; fold / unfold (a section) = chiudi / apri; Source (Official / Fan-made) = Fonte (Ufficiali / Fan-made, as the Storage rows say it).
+// Side deck = mazzo di scorta (the mark on a card: Scorta); pool = pool; stats = Costo, Minaccia, Volontà, Attacco, Difesa, Punti ferita, Ingaggio, Punti missione; MotK heroes = Eroi MotK; loot = bottino; pack = pacchetto; cycle = ciclo.
 import type { en } from "../en/index.ts";
 import type { WordsOf } from "../types.ts";
 import { settings } from "./settings.ts";
@@ -28,6 +29,11 @@ import { briefing } from "./briefing.ts";
 import { log } from "./log.ts";
 import { resolution } from "./resolution.ts";
 import { history } from "./history.ts";
+import { deck } from "./deck.ts";
+import { deckList } from "./deck-list.ts";
+import { collection } from "./collection.ts";
+import { cards } from "./cards.ts";
+import { rules } from "./rules.ts";
 
-export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account, home, campaign, briefing, log, resolution, history } as const;
-export const it: WordsOf<typeof en> = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account, ...home, ...campaign, ...briefing, ...log, ...resolution, ...history };
+export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account, home, campaign, briefing, log, resolution, history, deck, deckList, collection, cards, rules } as const;
+export const it: WordsOf<typeof en> = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account, ...home, ...campaign, ...briefing, ...log, ...resolution, ...history, ...deck, ...deckList, ...collection, ...cards, ...rules };

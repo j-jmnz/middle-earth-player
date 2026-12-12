@@ -20,6 +20,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { announce } from "../../ui/announce";
+import { useWords } from "../../ui/words";
 
 // The books keep the testIDs they had on the campaign list; the others are `booklet-open-<id>`.
 const BOOK_TEST_IDS: Readonly<Record<string, string>> = { "fellowship-of-the-ring": "booklet-open", "learn-to-play": "booklet-open-learn-to-play" };
@@ -82,14 +83,15 @@ function BookCovers({ cover, books }: { cover: string; books: readonly Booklet[]
 
 // The official books, then, where the screens show fan-made content, the fan-made rules sheets under a heading of their own.
 function Books({ cover }: { cover: string }) {
+  const w = useWords();
   const fanMade = fanMadeShown() && FAN_MADE_BOOKLETS.length > 0;
   return (
     <>
-      <Section title="Books" />
+      <Section title={w.ruBooks} />
       <BookCovers cover={cover} books={OFFICIAL_BOOKLETS} />
       {fanMade ? (
         <View testID="rules-fan-made-books" className="mt-4">
-          <Section title="Fan-made rules sheets" />
+          <Section title={w.ruFanMadeSheets} />
           <BookCovers cover={cover} books={FAN_MADE_BOOKLETS} />
         </View>
       ) : null}
@@ -106,6 +108,7 @@ function Books({ cover }: { cover: string }) {
 export function RulesView({ header, books, testID }: { header: ReactNode; books: boolean; testID: string }) {
   const { size, s } = useSizeClass();
   const router = useRouter();
+  const w = useWords();
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
   // The field shows each keystroke at once; the results catch up when React has time, so typing never waits on the search.
@@ -130,7 +133,7 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
 
   const searchRow = (
     <View className="mt-1 flex-row">
-      <SearchField testID="rules-search" value={search} onChangeText={setSearch} placeholder="Search the rules" accessibilityLabel="Search the rules" />
+      <SearchField testID="rules-search" value={search} onChangeText={setSearch} placeholder={w.ruSearch} accessibilityLabel="Search the rules" />
     </View>
   );
   const list = (
@@ -145,19 +148,19 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
         keyboardDismissMode="on-drag"
         ListHeaderComponent={
           <View testID="rules-list-head">
-            {books && expanded ? <ListRow testID="rules-books-row" label="Books" detail="Rule books and campaign books" selected={picked === null} onPress={() => setPicked(null)} /> : null}
+            {books && expanded ? <ListRow testID="rules-books-row" label={w.ruBooks} detail={w.ruBooksDetail} selected={picked === null} onPress={() => setPicked(null)} /> : null}
             {books && !expanded && search.trim() === "" ? (
               <View className="mt-4">
                 <Books cover={cover} />
               </View>
             ) : null}
-            <Section title="Glossary" className="mt-4" />
+            <Section title={w.ruGlossary} className="mt-4" />
           </View>
         }
         ListFooterComponent={<View className="pb-safe" />}
         ListEmptyComponent={
           <BodyText testID="rules-empty" tone="muted" className="mt-6">
-            No rule matches.
+            {w.ruNoMatch}
           </BodyText>
         }
         renderItem={({ item }) => (
@@ -197,7 +200,7 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
                   </View>
                 ) : (
                   <BodyText testID="rules-pick" tone="muted">
-                    Choose a rule to read it here.
+                    {w.ruChoose}
                   </BodyText>
                 )}
               </View>
