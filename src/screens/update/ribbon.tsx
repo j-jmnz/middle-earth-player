@@ -16,8 +16,9 @@ import { OfficialAsk } from "../images/official/ask-sheet";
 import { floatingSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
-import { OFFER_LINK_HINT, offerDetail, offerLinkLabel, offerTitle, ribbonShows, updateStore } from "../../ui/update/offer";
+import { offerDetail, offerLinkHint, offerLinkLabel, offerTitle, ribbonShows, updateStore } from "../../ui/update/offer";
 import { useTableTokens } from "../../ui/use-table-tokens";
+import { useWords } from "../../ui/words";
 import { topInsetOf } from "../nav/top-inset";
 import { openReleasePage } from "../settings/links";
 import { dismissUpdate } from "./check";
@@ -37,6 +38,7 @@ function announceOnce(version: string): void {
 function UpdateRibbon({ version, top, left, right, onLayout }: { version: string; top: number; left: number; right: number; onLayout: (event: LayoutChangeEvent) => void }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   // A screen reader hears the offer when the ribbon first appears; the ribbon is then the first thing it reaches on every screen.
   useEffect(() => {
     announceOnce(version);
@@ -62,12 +64,12 @@ function UpdateRibbon({ version, top, left, right, onLayout }: { version: string
         <GameIcon name="oneRing" size={22 * s} tint="accent" />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text testID="update-ribbon-title" className="font-display text-body text-bone">
-            {offerTitle(version)}
+            {offerTitle(version, w)}
           </Text>
-          <Text className="text-label text-muted">{offerDetail(APP_VERSION)}</Text>
+          <Text className="text-label text-muted">{offerDetail(APP_VERSION, w)}</Text>
         </View>
-        <TextButton label="Download" tone="accent" testID="update-ribbon-get" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />
-        <GlassIconButton label="Close until the next version" testID="update-ribbon-close" mark={(color) => <CrossMark color={color} />} onPress={() => dismissUpdate(version)} />
+        <TextButton label={w.actionDownload} tone="accent" testID="update-ribbon-get" accessibilityLabel={offerLinkLabel(version, w)} accessibilityHint={offerLinkHint(w)} onPress={() => openReleasePage(version)} />
+        <GlassIconButton label={w.updateCloseNext} testID="update-ribbon-close" mark={(color) => <CrossMark color={color} />} onPress={() => dismissUpdate(version)} />
       </View>
     </View>
   );

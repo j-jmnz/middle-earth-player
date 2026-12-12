@@ -2,6 +2,10 @@
 import { settings } from "./settings.ts";
 import { settingsPages } from "./settings-pages.ts";
 import { settingsStorage } from "./settings-storage.ts";
+import { sheets } from "./sheets.ts";
+import { browser } from "./browser.ts";
+import { update } from "./update.ts";
+import { account } from "./account.ts";
 
-export const AREAS = { settings, settingsPages, settingsStorage } as const;
-export const en = { ...settings, ...settingsPages, ...settingsStorage };
+export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account } as const;
+export const en = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account };

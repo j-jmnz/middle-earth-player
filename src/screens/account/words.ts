@@ -1,5 +1,6 @@
 // Every sentence the Saves page's online group shows (docs/architecture.md, Accounts), and the times in it. Plain functions of their inputs, so a test reads each one. The page
 // draws them; it writes no sentence of its own. Refusals come from api.ts (`Reason`) and from the run files (sign-in-run.ts, sync-run.ts), which return a `Say`.
+import { wordsNow, type Words } from "../../ui/words";
 import { localTime } from "../browser/words";
 import type { Reason } from "./api";
 import type { Provider, SaveFacts } from "./facts";
@@ -10,44 +11,35 @@ export type Say = { text: string; failed: boolean };
 export const said = (text: string): Say => ({ text, failed: false });
 export const failed = (text: string): Say => ({ text, failed: true });
 
-/** The place the saves are, as the page says it: `this device` on the phone and `this computer` where Restore says so (settings/web/where.ts). Passed in by the io, so no sentence here knows the client. */
+/**
+ * The place the saves are, as the io names it: `this device` on the phone and `this computer` where Restore says so (settings/web/where.ts). Passed in by the io, so no sentence here knows the client;
+ * every sentence says it in the language of its table (`placeIn`).
+ */
 export type Place = string;
 const cap = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+/** The place in the words of `w`: the io's English name picks which of the two the table says; any other name stands as given. */
+export const placeIn = (place: Place, w: Words = wordsNow()): string => (place === "this computer" ? w.placeComputer : place === "this device" ? w.placeDevice : place);
 
 export const PROVIDER_NAME: Record<Provider, string> = { google: "Google", discord: "Discord" };
 export const otherProvider = (provider: Provider): Provider => (provider === "google" ? "discord" : "google");
 
 // --- The group's rows ---
-export const TITLE = "Online save";
-export const SIGNED_OUT_LINE = "Sign in to keep one copy of your saves online and move them to another device.";
-/** The muted line under the sign-in buttons: what the server keeps. */
-export const PRIVACY_LINE = "The server keeps that copy and the id that Google or Discord gives it. It keeps no email, no name and no picture.";
-export const ENDED_LINE = "Your session ended. Sign in again to use the online save.";
-export const signInLabel = (provider: Provider): string => `Sign in with ${PROVIDER_NAME[provider]}`;
-export const addLabel = (provider: Provider): string => `Add ${PROVIDER_NAME[provider]}`;
-export const SIGN_OUT = "Sign out";
+// The rows' own words are the table's (`w.acctTitle`, `w.acctSignedOutLine`, ...); the functions below are the sentences that hold a value.
+export const signInLabel = (provider: Provider, w: Words = wordsNow()): string => w.acctSignInWith(PROVIDER_NAME[provider]);
+export const addLabel = (provider: Provider, w: Words = wordsNow()): string => w.acctAddProvider(PROVIDER_NAME[provider]);
 /** What Sign out leaves, under its name in the Account panel. */
-export const signOutDetail = (place: Place): string => `Your saves stay on ${place}`;
-export const ACCOUNT_TITLE = "Account";
+export const signOutDetail = (place: Place, w: Words = wordsNow()): string => w.acctSignOutDetail(placeIn(place, w));
 /** The account's provider and label, at the right of the Account panel's title. */
 export const accountNote = (provider: Provider, label: string): string => `${PROVIDER_NAME[provider]} \u00B7 ${label}`;
-export const DELETE_ACCOUNT = "Delete account and online save";
-export const deleteAsk = (place: Place): string => `This deletes your account and the online save. The saves on ${place} stay. You cannot undo it.`;
-export const DELETE_CONFIRM = "Delete everything online";
-export const AUTO_LABEL = "Upload automatically";
+export const deleteAsk = (place: Place, w: Words = wordsNow()): string => w.acctDeleteAsk(placeIn(place, w));
 /** What Upload automatically does, in the words of the client: the phone and the desktop upload when the app is left, the web app (no reliable leave event) when the app or the page opens. */
-export const autoHelp = (place: Place, webApp: boolean): string =>
-  `When ${webApp ? "the app or this page opens" : "you leave the app"}. It never changes the saves on ${place}.`;
-export const CANCEL = "Cancel";
+export const autoHelp = (place: Place, webApp: boolean, w: Words = wordsNow()): string => (webApp ? w.acctAutoHelpWeb(placeIn(place, w)) : w.acctAutoHelpApp(placeIn(place, w)));
 
-export const signingInLine = (provider: Provider, adding: boolean): string => (adding ? `Adding ${PROVIDER_NAME[provider]}. Finish in the browser.` : `Signing in with ${PROVIDER_NAME[provider]}. Finish in the browser.`);
+export const signingInLine = (provider: Provider, adding: boolean, w: Words = wordsNow()): string => (adding ? w.acctAdding(PROVIDER_NAME[provider]) : w.acctSigningIn(PROVIDER_NAME[provider]));
 
 // --- The code the desktop app's player types ---
-export const CODE_LABEL = "Code from the page";
 /** The line of a desktop sign-in that waits: the browser's page shows the code. */
-export const codeWaitingLine = (provider: Provider, adding: boolean): string => `${adding ? "Add" : "Sign in with"} ${PROVIDER_NAME[provider]} in your browser, then type the code it shows.`;
-export const CODE_BUTTON = "Finish signing in";
-export const CODE_PLACEHOLDER = "Code";
+export const codeWaitingLine = (provider: Provider, adding: boolean, w: Words = wordsNow()): string => (adding ? w.acctCodeWaitingAdd(PROVIDER_NAME[provider]) : w.acctCodeWaitingSignIn(PROVIDER_NAME[provider]));
 
 // --- Times ---
 const sameDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -59,22 +51,20 @@ export function whenText(at: number, now: number): string {
   return sameDay(new Date(at), new Date(now)) ? clock(at) : localTime(at);
 }
 
-/** The name of the client that made a save, for the Online line. */
-export function clientName(client: string): string {
-  if (client === "phone") return "the phone app";
-  if (client === "web") return "the web app";
-  if (client === "desktop") return "the desktop app";
-  return "another device";
+/** What made a save, for the Online line: `from the web app`. */
+export function clientName(client: string, w: Words = wordsNow()): string {
+  if (client === "phone") return w.acctFromPhone;
+  if (client === "web") return w.acctFromWeb;
+  if (client === "desktop") return w.acctFromDesktop;
+  return w.acctFromOther;
 }
 
-export const NO_CHANGES_YET = "No changes yet";
-
 /** `This device: 14:05`. */
-export const deviceLine = (changedAt: number | null, now: number, place: Place): string => `${cap(place)}: ${changedAt === null ? NO_CHANGES_YET : whenText(changedAt, now)}`;
+export const deviceLine = (changedAt: number | null, now: number, place: Place, w: Words = wordsNow()): string => w.acctDeviceLine(cap(placeIn(place, w)), changedAt === null ? w.acctNoChanges : whenText(changedAt, now));
 /** `Online: 14:05, from the web app`, or `Online: nothing yet`. */
-export const onlineLine = (online: SaveFacts | null, now: number): string => (online ? `Online: ${whenText(online.changedAt, now)}, from ${clientName(online.client)}` : "Online: nothing yet");
+export const onlineLine = (online: SaveFacts | null, now: number, w: Words = wordsNow()): string => (online ? w.acctOnlineLine(whenText(online.changedAt, now), clientName(online.client, w)) : w.acctOnlineNothing);
 /** `Last upload from this device: 14:05`, the time of the last upload that worked. */
-export const uploadedLine = (uploadedAt: number, now: number, place: Place): string => `Last upload from ${place}: ${whenText(uploadedAt, now)}`;
+export const uploadedLine = (uploadedAt: number, now: number, place: Place, w: Words = wordsNow()): string => w.acctUploadedLine(placeIn(place, w), whenText(uploadedAt, now));
 /** What a side tile of the Saves page says: its name, its time in large type (the day too when it is not today) and a line under it (where the save came from); null for no line. */
 export type SideWords = { name: string; time: string; source: string | null };
 
@@ -87,26 +77,18 @@ const tileTime = (at: number, now: number): string => {
   return `${noBreak(new Intl.DateTimeFormat(undefined, options).format(new Date(at)))}, ${noBreak(clock(at))}`;
 };
 
-const ONLINE_NAME = "Online";
-const NOTHING_YET = "Nothing yet";
-
 /** The device's tile: `This computer`, `1:17 PM`, `Today`; on another day `Nov 9, 1:17 PM` and no line; before any change, `No changes yet` and no line. */
-export const deviceSide = (changedAt: number | null, now: number, place: Place): SideWords => ({
-  name: cap(place),
-  time: changedAt === null ? NO_CHANGES_YET : tileTime(changedAt, now),
-  source: changedAt !== null && sameDay(new Date(changedAt), new Date(now)) ? "Today" : null,
+export const deviceSide = (changedAt: number | null, now: number, place: Place, w: Words = wordsNow()): SideWords => ({
+  name: cap(placeIn(place, w)),
+  time: changedAt === null ? w.acctNoChanges : tileTime(changedAt, now),
+  source: changedAt !== null && sameDay(new Date(changedAt), new Date(now)) ? w.acctToday : null,
 });
 /** The online save's tile: `Online`, the time as the device's tile gives it, and `From the web app`; with nothing online, `Nothing yet` and no line. */
-export const onlineSide = (online: SaveFacts | null, now: number): SideWords =>
-  online ? { name: ONLINE_NAME, time: tileTime(online.changedAt, now), source: cap(`from ${clientName(online.client)}`) } : { name: ONLINE_NAME, time: NOTHING_YET, source: null };
+export const onlineSide = (online: SaveFacts | null, now: number, w: Words = wordsNow()): SideWords =>
+  online ? { name: w.acctOnlineName, time: tileTime(online.changedAt, now), source: cap(clientName(online.client, w)) } : { name: w.acctOnlineName, time: w.acctNothingYet, source: null };
 
-/** The word beside the later side. It is text, so the page never says it by colour alone. */
-export const LATEST = "Latest";
-/** A time line with the word Latest after it when it is the later side. */
-export const withLatest = (line: string, latest: boolean): string => (latest ? `${line}\u00a0·\u00a0${LATEST}` : line);
-export const CHECKING_LINE = "Checking the online save.";
-export const CHECK_AGAIN = "Check again";
-export const REPLACE = "Replace";
+/** A time line with the word Latest after it when it is the later side. The word is text, so the page never says it by colour alone. */
+export const withLatest = (line: string, latest: boolean, w: Words = wordsNow()): string => (latest ? `${line}\u00a0·\u00a0${w.acctLatest}` : line);
 
 // --- The five states ---
 export type StateWords = {
@@ -117,43 +99,40 @@ export type StateWords = {
   choices: { side: "device" | "online"; label: string; latest: boolean }[] | null;
 };
 
-/** The two actions, named the same in the one-button states and in the choices of the both-changed state. */
-const uploadLabel = (place: Place): string => `Upload ${place}'s saves`;
-const GET_LABEL = "Get the online save";
-
 /** The question before the online save replaces everything on the device. `deviceLater` says the device changed after the online save. */
-export const getAsk = (place: Place, deviceLater: boolean): string => `This replaces everything on ${place}, settings included, with the online save.${deviceLater ? ` ${cap(place)} changed later.` : ""}`;
+export const getAsk = (place: Place, deviceLater: boolean, w: Words = wordsNow()): string => (deviceLater ? w.acctGetAskLater(placeIn(place, w), cap(placeIn(place, w))) : w.acctGetAsk(placeIn(place, w)));
 /** The question before the device's saves replace the online save. `onlineLater` says the online save changed after the device. */
-export const uploadAsk = (place: Place, onlineLater: boolean): string => `This replaces the online save with the saves on ${place}.${onlineLater ? " The online save changed later." : ""}`;
+export const uploadAsk = (place: Place, onlineLater: boolean, w: Words = wordsNow()): string => (onlineLater ? w.acctUploadAskLater(placeIn(place, w)) : w.acctUploadAsk(placeIn(place, w)));
 
 // The line that helps a player who made two accounts find the first one: only while the account has one provider.
-const otherProviderExtra = (providers: readonly Provider[]): string | null => (providers.length === 1 && providers[0] ? otherProviderLine(otherProvider(providers[0])) : null);
+const otherProviderExtra = (providers: readonly Provider[], w: Words): string | null => (providers.length === 1 && providers[0] ? otherProviderLine(otherProvider(providers[0]), w) : null);
 
-export const noSavesToUpload = (place: Place): string => `There are no saves on ${place} to upload. Play a game first.`;
+export const noSavesToUpload = (place: Place, w: Words = wordsNow()): string => w.acctNoSavesToUpload(placeIn(place, w));
 
 /** The line and the button of a state; `providers` lets the nothing-online state name the other provider while the account has one. The line says why the state is the state; Online and the device's line carry the times. */
-export function stateWords(latest: Latest, providers: readonly Provider[], place: Place): StateWords & { extra: string | null } {
+export function stateWords(latest: Latest, providers: readonly Provider[], place: Place, w: Words = wordsNow()): StateWords & { extra: string | null } {
   const none = { choices: null, extra: null };
+  const where = placeIn(place, w);
   switch (latest.state) {
     case "same":
-      return { line: "Both are the same.", button: null, ...none };
+      return { line: w.acctStateSame, button: null, ...none };
     case "device":
-      return { line: `${cap(place)} changed since the last sync.`, button: { label: uploadLabel(place), ask: null }, ...none };
+      return { line: w.acctStateDevice(cap(where)), button: { label: w.acctUploadLabel(where), ask: null }, ...none };
     case "online":
-      return { line: latest.empty ? `There are no saves on ${place}. Get the online save to play it here.` : `The online save changed since ${place} last synced.`, button: { label: GET_LABEL, ask: getAsk(place, false) }, ...none };
+      return { line: latest.empty ? w.acctStateOnlineEmpty(where) : w.acctStateOnline(where), button: { label: w.acctGetLabel, ask: getAsk(place, false, w) }, ...none };
     case "none-online":
       return {
-        line: latest.hasSaves ? "Upload to put a copy of your saves online." : noSavesToUpload(place),
-        button: latest.hasSaves ? { label: uploadLabel(place), ask: null } : null,
+        line: latest.hasSaves ? w.acctStateNoneHasSaves : noSavesToUpload(place, w),
+        button: latest.hasSaves ? { label: w.acctUploadLabel(where), ask: null } : null,
         choices: null,
-        extra: otherProviderExtra(providers),
+        extra: otherProviderExtra(providers, w),
       };
     case "both": {
       const sides: ("device" | "online")[] = latest.later === "device" ? ["device", "online"] : ["online", "device"];
       return {
-        line: `Both changed since the last sync. ${latest.later === "device" ? `${cap(place)} changed later.` : "The online save changed later."}`,
+        line: latest.later === "device" ? w.acctStateBothDevice(cap(where)) : w.acctStateBothOnline,
         button: null,
-        choices: sides.map((side) => ({ side, label: side === "device" ? uploadLabel(place) : GET_LABEL, latest: side === latest.later })),
+        choices: sides.map((side) => ({ side, label: side === "device" ? w.acctUploadLabel(where) : w.acctGetLabel, latest: side === latest.later })),
         extra: null,
       };
     }
@@ -161,77 +140,60 @@ export function stateWords(latest: Latest, providers: readonly Provider[], place
 }
 
 /** The question under a choice of the both-changed state: which side is replaced, and that it changed later when it did. */
-export const choiceAsk = (side: "device" | "online", later: "device" | "online", place: Place): string => (side === "device" ? uploadAsk(place, later === "online") : getAsk(place, later === "device"));
+export const choiceAsk = (side: "device" | "online", later: "device" | "online", place: Place, w: Words = wordsNow()): string => (side === "device" ? uploadAsk(place, later === "online", w) : getAsk(place, later === "device", w));
 
 /** The line that helps a player who made two accounts find the first one. */
-export const otherProviderLine = (provider: Provider): string => `If you used ${PROVIDER_NAME[provider]} before, tap ${addLabel(provider)}. It joins the two accounts.`;
+export const otherProviderLine = (provider: Provider, w: Words = wordsNow()): string => w.acctOtherProvider(PROVIDER_NAME[provider], addLabel(provider, w));
 
 // --- Two accounts met ---
-export const JOIN_TITLE = "That sign-in already has an online save";
-export const joinLine = (provider: Provider): string => `This ${PROVIDER_NAME[provider]} sign-in already has its own account. Choose which online save to keep. The other one is deleted.`;
-const names = (providers: readonly Provider[]): string => providers.map((provider) => PROVIDER_NAME[provider]).join(" and ");
+export const joinLine = (provider: Provider, w: Words = wordsNow()): string => w.acctJoinLine(PROVIDER_NAME[provider]);
+const names = (providers: readonly Provider[], w: Words): string => providers.map((provider) => PROVIDER_NAME[provider]).join(` ${w.listAnd} `);
 /** One side of the join, named by its provider: `Your Google account: 14:05, from the web app`. */
-export const joinSide = (providers: readonly Provider[], facts: SaveFacts | null, now: number): string => `Your ${names(providers)} account: ${facts ? `${whenText(facts.changedAt, now)}, from ${clientName(facts.client)}` : "nothing online"}`;
+export const joinSide = (providers: readonly Provider[], facts: SaveFacts | null, now: number, w: Words = wordsNow()): string =>
+  w.acctJoinSide(names(providers, w), facts ? w.acctWhenFrom(whenText(facts.changedAt, now), clientName(facts.client, w)) : w.acctJoinNothing);
 /** One side of the join as a tile: `Your Google account`, the time and where the save came from, as the online tile says them. */
-export const joinTile = (providers: readonly Provider[], facts: SaveFacts | null, now: number): SideWords => ({ ...onlineSide(facts, now), name: `Your ${names(providers)} account` });
+export const joinTile = (providers: readonly Provider[], facts: SaveFacts | null, now: number, w: Words = wordsNow()): SideWords => ({ ...onlineSide(facts, now, w), name: w.acctJoinName(names(providers, w)) });
 /** The button under a side of the join, named by the account's provider so it is not taken for the other side's. */
-export const keepSave = (providers: readonly Provider[]): string => `Keep the ${names(providers)} save`;
+export const keepSave = (providers: readonly Provider[], w: Words = wordsNow()): string => w.acctKeepSave(names(providers, w));
 /** The question after a side is chosen: the other side's online save is deleted. */
-export const joinAsk = (deleted: readonly Provider[], facts: SaveFacts | null): string =>
-  facts ? `This deletes the online save of your ${names(deleted)} account. You cannot undo it.` : `This joins your ${names(deleted)} account into this one. It has no online save. You cannot undo it.`;
-export const JOIN_CONFIRM = "Delete it and join";
+export const joinAsk = (deleted: readonly Provider[], facts: SaveFacts | null, w: Words = wordsNow()): string => (facts ? w.acctJoinAskDeletes(names(deleted, w)) : w.acctJoinAskJoins(names(deleted, w)));
 
 // --- Sentences after a call ---
-export const SIGNED_IN = "You are signed in.";
-export const SIGNED_OUT = "You are signed out. Your saves and the online save are as they were.";
-export const DELETED = "The account and the online save are deleted.";
-export const providerAdded = (provider: Provider): string => `${PROVIDER_NAME[provider]} is added to your account.`;
-export const providerTaken = (provider: Provider): string => `Your account has a different ${PROVIDER_NAME[provider]} sign-in already. An account has one sign-in of each kind.`;
-export const JOINED = "The accounts are joined.";
-export const UPLOADED = "Your saves are online.";
-export const RESTORED = "Restored from the online save. The app is starting again.";
-export const NOTHING_ONLINE = "There is no online save to get.";
-export const NO_SIGN_IN_WAITING = "No sign-in is waiting. Start it again.";
-export const WRONG_CODE = "That code did not work. Check it and try again, or start the sign-in again.";
-export const SIGN_IN_CANCELLED = "The sign-in was cancelled.";
-export const CONFLICT = "The online save changed since the last sync. Choose which one to keep.";
+export const providerAdded = (provider: Provider, w: Words = wordsNow()): string => w.acctProviderAdded(PROVIDER_NAME[provider]);
+export const providerTaken = (provider: Provider, w: Words = wordsNow()): string => w.acctProviderTaken(PROVIDER_NAME[provider]);
 /** A read on opening the page that failed: what failed comes first, then the refusal's reason. */
-export const readFailed = (reason: string): string => `The app could not check the online save. ${reason}`;
-export const CHANGED_AGAIN = "The online save changed again while you were deciding. Nothing was changed. The page shows it now. Choose again.";
-/** Added to the sentence of a restore from a file, for a player who is signed in. */
-export const ASKS_NEXT = "The online save asks before the next sync.";
-export const NOT_ASKED = "The app did not ask you first, so nothing was changed.";
+export const readFailed = (reason: string, w: Words = wordsNow()): string => w.acctReadFailed(reason);
 
 /** What a refused call says. */
-export function refusalText(reason: Reason, retryAfter?: number): string {
+export function refusalText(reason: Reason, retryAfter?: number, w: Words = wordsNow()): string {
   switch (reason) {
     case "offline":
-      return "The account server cannot be reached. Check your connection and try again.";
+      return w.acctRefuseOffline;
     case "timeout":
-      return "The account server took too long to answer. Try again.";
+      return w.acctRefuseTimeout;
     case "unauthorized":
-      return ENDED_LINE;
+      return w.acctEndedLine;
     case "not_ready":
-      return WRONG_CODE;
+      return w.acctWrongCode;
     case "rate_limited":
-      return retryAfter ? `You did that too often. Try again in ${Math.ceil(retryAfter / 60)} min.` : "You did that too often. Try again later.";
+      return retryAfter ? w.acctRefuseRateLimitedMin(Math.ceil(retryAfter / 60)) : w.acctRefuseRateLimited;
     case "too_large":
-      return "Your saves are too large for the online save.";
+      return w.acctRefuseTooLarge;
     case "not_a_backup":
-      return "The server refused the file because it is not a backup.";
+      return w.acctRefuseNotABackup;
     case "conflict":
-      return CONFLICT;
+      return w.acctConflict;
     case "not_found":
-      return "The account server has no such thing. Sign in again.";
+      return w.acctRefuseNotFound;
     case "unavailable":
-      return "The account server cannot do that now. Try again later.";
+      return w.acctRefuseUnavailable;
     case "forbidden":
-      return "The account server does not allow this app to call it.";
+      return w.acctRefuseForbidden;
     case "bad_request":
-      return "The account server did not accept the request. Update the app and try again.";
+      return w.acctRefuseBadRequest;
     case "bad_answer":
-      return "The account server sent an answer the app cannot read. Try again later.";
+      return w.acctRefuseBadAnswer;
     case "failed":
-      return "The account server failed. Try again.";
+      return w.acctRefuseFailed;
   }
 }

@@ -7,11 +7,17 @@
 // Storage = Archiviazione; Collection = Collezione; Easy mode = Modalità facile; Nightmare = Incubo; fan-made = fan-made; booklet = libretto (pl. libretti; "Rules booklets" = libretti delle regole);
 // Back = Indietro; Cancel = Annulla; Done = Fatto; Undo = Annulla mossa; feats = imprese; Response, Shadow, Forced (keywords printed on a card) stay English; the hero's and card's names stay English.
 // A speed is veloce / normale / lenta; Auto stays Auto; on / off in a choice are Sì / No.
+// Online save = salvataggio online; sign in / sign out = accedi / esci; upload / get (the online save) = carica / scarica; sync = sincronizzazione; game (a played game) = partita; tab = scheda; Home Screen =
+// schermata Home; release = release; a device or a computer is questo dispositivo / questo computer; the in-app browser screens say Safari, Chrome and an app's name as they are.
 import type { en } from "../en/index.ts";
 import type { WordsOf } from "../types.ts";
 import { settings } from "./settings.ts";
 import { settingsPages } from "./settings-pages.ts";
 import { settingsStorage } from "./settings-storage.ts";
+import { sheets } from "./sheets.ts";
+import { browser } from "./browser.ts";
+import { update } from "./update.ts";
+import { account } from "./account.ts";
 
-export const AREAS = { settings, settingsPages, settingsStorage } as const;
-export const it: WordsOf<typeof en> = { ...settings, ...settingsPages, ...settingsStorage };
+export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account } as const;
+export const it: WordsOf<typeof en> = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account };

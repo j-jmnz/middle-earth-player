@@ -5,7 +5,8 @@ import type { Provider, SaveFacts } from "../../account/facts";
 import { compareLatest, laterSide, type Latest } from "../../account/latest";
 import type { SessionState } from "../../account/session";
 import type { Stored } from "../../account/stored";
-import { CHECKING_LINE, deviceLine, deviceSide, joinSide, joinTile, onlineLine, onlineSide, otherProvider, stateWords, uploadedLine, withLatest, type Place, type Say, type SideWords, type StateWords } from "../../account/words";
+import { wordsNow, type Words } from "../../../ui/words";
+import { deviceLine, deviceSide, joinSide, joinTile, onlineLine, onlineSide, otherProvider, stateWords, uploadedLine, withLatest, type Place, type Say, type SideWords, type StateWords } from "../../account/words";
 
 /** What the group read the last time it looked. `none` is before it read, or while signed out. */
 export type OnlineRead =
@@ -50,18 +51,18 @@ export type SignedInPlan = {
   later: "device" | "online" | null;
 };
 
-export function planOf({ read, now, uploadedAt }: Pick<OnlineView, "read" | "now"> & { uploadedAt?: number | null }, provider: Provider, providers: readonly Provider[], place: Place): SignedInPlan {
+export function planOf({ read, now, uploadedAt }: Pick<OnlineView, "read" | "now"> & { uploadedAt?: number | null }, provider: Provider, providers: readonly Provider[], place: Place, w: Words = wordsNow()): SignedInPlan {
   const add = providers.length < 2 ? otherProvider(provider) : null;
-  const uploaded = uploadedAt === undefined || uploadedAt === null ? null : uploadedLine(uploadedAt, now, place);
-  if (read.kind === "none") return { tiles: null, uploaded, line: { text: CHECKING_LINE, failed: false }, words: null, retry: false, add, later: null };
-  const device = deviceLine(read.change.changedAt, now, place);
-  const deviceWords = deviceSide(read.change.changedAt, now, place);
+  const uploaded = uploadedAt === undefined || uploadedAt === null ? null : uploadedLine(uploadedAt, now, place, w);
+  if (read.kind === "none") return { tiles: null, uploaded, line: { text: w.acctChecking, failed: false }, words: null, retry: false, add, later: null };
+  const device = deviceLine(read.change.changedAt, now, place, w);
+  const deviceWords = deviceSide(read.change.changedAt, now, place, w);
   if (read.kind === "failed") return { tiles: { device: { ...deviceWords, latest: false, said: device }, online: null }, uploaded, line: read.say, retry: true, words: null, add, later: null };
   const side = latestSide(read.latest);
-  const words = stateWords(read.latest, providers, place);
-  const deviceSaid = withLatest(device, side === "device");
-  const onlineSaid = withLatest(onlineLine(read.online, now), side === "online");
-  const tiles = { device: { ...deviceWords, latest: side === "device", said: deviceSaid }, online: { ...onlineSide(read.online, now), latest: side === "online", said: onlineSaid } };
+  const words = stateWords(read.latest, providers, place, w);
+  const deviceSaid = withLatest(device, side === "device", w);
+  const onlineSaid = withLatest(onlineLine(read.online, now, w), side === "online", w);
+  const tiles = { device: { ...deviceWords, latest: side === "device", said: deviceSaid }, online: { ...onlineSide(read.online, now, w), latest: side === "online", said: onlineSaid } };
   return { tiles, uploaded, line: { text: words.line, failed: false }, words, retry: false, add, later: read.latest.state === "both" ? read.latest.later : null };
 }
 
@@ -82,7 +83,7 @@ export type JoinPlan = {
 };
 
 /** The join's two online saves, each named by its account's provider, the later one first and marked Latest (a tie goes to the account that is signed in; with no save on either side nothing is marked). */
-export function joinPlan(state: JoinState, now: number): JoinPlan[] {
+export function joinPlan(state: JoinState, now: number, w: Words = wordsNow()): JoinPlan[] {
   const times = { mine: state.mine?.changedAt ?? null, theirs: state.other?.changedAt ?? null };
   const later: "mine" | "theirs" = times.mine !== null && (times.theirs === null || laterSide(times.mine, times.theirs) === "device") ? "mine" : "theirs";
   const hasLatest = times.mine !== null || times.theirs !== null;
@@ -95,6 +96,6 @@ export function joinPlan(state: JoinState, now: number): JoinPlan[] {
   const order: ("mine" | "theirs")[] = later === "mine" ? ["mine", "theirs"] : ["theirs", "mine"];
   return order.map((side) => {
     const gone = side === "mine" ? "theirs" : "mine";
-    return { side, text: withLatest(joinSide(providersOf[side], factsOf[side], now), hasLatest && side === later), tile: joinTile(providersOf[side], factsOf[side], now), kept: providersOf[side], latest: hasLatest && side === later, deleted: providersOf[gone], deletedFacts: factsOf[gone] };
+    return { side, text: withLatest(joinSide(providersOf[side], factsOf[side], now, w), hasLatest && side === later, w), tile: joinTile(providersOf[side], factsOf[side], now, w), kept: providersOf[side], latest: hasLatest && side === later, deleted: providersOf[gone], deletedFacts: factsOf[gone] };
   });
 }

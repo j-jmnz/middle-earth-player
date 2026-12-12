@@ -17,7 +17,8 @@ import { officialAskShows } from "./ask";
 import { OFFICIAL } from "./files";
 import { answerOfficial, officialPrefs } from "./prefs";
 import { OFFICIAL_QUEUE_FILES, downloadOfficial, officialQueue } from "./session";
-import { ASK_CLOSE, ASK_DOWNLOAD, ASK_LATER, ASK_LATER_NOTE, ASK_TITLE, RUN_CLOSE, RUN_CONTINUE, RUN_NOTE, RUN_RETRY, askSentence, failureLine, runLine } from "./words";
+import { useWords } from "../../../ui/words";
+import { askSentence, failureLine, runLine } from "./words";
 
 // The sheet's height as a share of the window's (table/stale-sheet.tsx): the body scrolls and the footer stays in view on a short screen.
 const SHEET_SHARE = 0.9;
@@ -29,6 +30,7 @@ export function OfficialAsk() {
 
 function Ask({ queue }: { queue: FanMade }) {
   const path = usePathname();
+  const w = useWords();
   const { height } = useWindowDimensions();
   const loaded = useStore(officialPrefs, (state) => state.loaded);
   const answered = useStore(officialPrefs, (state) => state.answer !== null);
@@ -50,29 +52,29 @@ function Ask({ queue }: { queue: FanMade }) {
     const retry = stopped && failure !== "missing";
     const footer = (
       <View className="mt-5">
-        <PrimaryButton testID="official-run-continue" label={retry ? RUN_RETRY : RUN_CONTINUE} surface="paper" onPress={retry ? downloadOfficial : close} />
+        <PrimaryButton testID="official-run-continue" label={retry ? w.officialRunRetry : w.officialRunContinue} surface="paper" onPress={retry ? downloadOfficial : close} />
         {retry ? (
           <View className="mt-3 items-center">
-            <TextButton testID="official-run-close" label={RUN_CLOSE} tone="ink" onPress={close} />
+            <TextButton testID="official-run-close" label={w.officialRunClose} tone="ink" onPress={close} />
           </View>
         ) : null}
       </View>
     );
     return (
-      <SheetModal visible onRequestClose={close} scrimLabel={RUN_CLOSE}>
-        <PaperSheet title={ASK_TITLE} maxHeight={height * SHEET_SHARE} footer={footer}>
+      <SheetModal visible onRequestClose={close} scrimLabel={w.officialRunClose}>
+        <PaperSheet title={w.officialAskTitle} maxHeight={height * SHEET_SHARE} footer={footer}>
           <View style={{ gap: 8 }}>
             <Text testID="official-run-line" className="text-body text-ink" accessibilityLiveRegion="polite">
-              {runLine(count.heldBytes, count.totalBytes, done, retry)}
+              {runLine(count.heldBytes, count.totalBytes, done, retry, w)}
             </Text>
             <ProgressBar value={count.heldBytes} max={count.totalBytes} tone={retry ? "danger" : "accent"} />
             {stopped ? (
               // In ink: the danger tone does not hold its contrast on paper, and the line above and the bar say it stopped.
               <Text testID="official-run-failure" className="text-body text-ink">
-                {failureLine(failure)}
+                {failureLine(failure, w)}
               </Text>
             ) : done ? null : (
-              <Text className="text-label text-inkMuted">{RUN_NOTE}</Text>
+              <Text className="text-label text-inkMuted">{w.officialRunNote}</Text>
             )}
           </View>
         </PaperSheet>
@@ -83,7 +85,7 @@ function Ask({ queue }: { queue: FanMade }) {
     <View className="mt-5">
       <PrimaryButton
         testID="official-ask-download"
-        label={ASK_DOWNLOAD}
+        label={w.officialAskDownload}
         surface="paper"
         onPress={() => {
           setStarted(true);
@@ -91,16 +93,16 @@ function Ask({ queue }: { queue: FanMade }) {
         }}
       />
       <View className="mt-3 items-center">
-        <TextButton testID="official-ask-later" label={ASK_LATER} tone="ink" accessibilityHint={ASK_LATER_NOTE} onPress={() => answerOfficial("later")} />
-        <Text className="text-center text-label text-inkMuted">{ASK_LATER_NOTE}</Text>
+        <TextButton testID="official-ask-later" label={w.officialAskLater} tone="ink" accessibilityHint={w.officialAskLaterNote} onPress={() => answerOfficial("later")} />
+        <Text className="text-center text-label text-inkMuted">{w.officialAskLaterNote}</Text>
       </View>
     </View>
   );
   return (
-    <SheetModal visible onRequestClose={close} scrimLabel={ASK_CLOSE}>
-      <PaperSheet title={ASK_TITLE} maxHeight={height * SHEET_SHARE} footer={footer}>
+    <SheetModal visible onRequestClose={close} scrimLabel={w.officialAskClose}>
+      <PaperSheet title={w.officialAskTitle} maxHeight={height * SHEET_SHARE} footer={footer}>
         <Text testID="official-ask-sentence" className="text-body text-ink">
-          {askSentence(count.totalBytes - count.heldBytes)}
+          {askSentence(count.totalBytes - count.heldBytes, w)}
         </Text>
       </PaperSheet>
     </SheetModal>

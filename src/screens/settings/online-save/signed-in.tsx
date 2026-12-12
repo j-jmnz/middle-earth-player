@@ -7,9 +7,10 @@ import { View } from "react-native";
 import type { Provider } from "../../account/facts";
 import type { SessionState } from "../../account/session";
 import type { Answered } from "../../account/sync-run";
-import { AUTO_LABEL, autoHelp, CHECK_AGAIN, LATEST, TITLE, type Place, type Say } from "../../account/words";
+import { autoHelp, type Place, type Say } from "../../account/words";
 import { BodyText, Label, SecondaryButton, SettingSwitch, SideTile, SideTiles, TitledSection } from "../../kit/chrome";
 import { useUiScale } from "../../../ui/ui-scale";
+import { useWords } from "../../../ui/words";
 import { AccountPanel } from "./account-panel";
 import { Offer, type Asking } from "./offer";
 import { planOf, type OnlineView } from "./plan";
@@ -46,9 +47,10 @@ const noting =
 
 export function SignedIn({ state, view, said, place, webApp, busy, onUpload, onGet, onAuto, onAdd, onSignOut, onDelete, onCheck, children }: Props) {
   const s = useUiScale();
+  const w = useWords();
   const [asking, setAsking] = useState<Asking>(null);
   const [where, setWhere] = useState<Where>("online");
-  const plan = planOf(view, state.provider, state.providers, place);
+  const plan = planOf(view, state.provider, state.providers, place, w);
   const shown = view.read.kind === "ready" ? (view.read.online?.revision ?? null) : null;
   const tiles = plan.tiles;
   // A control notes the section it ran in, so the sentence it leaves is drawn there.
@@ -62,11 +64,11 @@ export function SignedIn({ state, view, said, place, webApp, busy, onUpload, onG
     <>
       <View testID="app-settings-online">
         <View testID="app-settings-online-group">
-          <TitledSection title={TITLE} testID="app-settings-online-row">
+          <TitledSection title={w.acctTitle} testID="app-settings-online-row">
             {tiles ? (
               <SideTiles>
-                <SideTile {...tiles.device} mark={tiles.device.latest ? LATEST : null} testID="app-settings-online-device" />
-                {tiles.online ? <SideTile {...tiles.online} mark={tiles.online.latest ? LATEST : null} testID="app-settings-online-online" /> : null}
+                <SideTile {...tiles.device} mark={tiles.device.latest ? w.acctLatest : null} testID="app-settings-online-device" />
+                {tiles.online ? <SideTile {...tiles.online} mark={tiles.online.latest ? w.acctLatest : null} testID="app-settings-online-online" /> : null}
               </SideTiles>
             ) : null}
             {plan.line ? (
@@ -75,7 +77,7 @@ export function SignedIn({ state, view, said, place, webApp, busy, onUpload, onG
               </BodyText>
             ) : null}
             {plan.uploaded ? <Label testID="app-settings-online-uploaded">{plan.uploaded}</Label> : null}
-            {plan.retry ? <SecondaryButton label={CHECK_AGAIN} tone="bone" testID="app-settings-online-check" accessibilityHint="Asks the account server again" disabled={busy} onPress={noting(online, onCheck)} /> : null}
+            {plan.retry ? <SecondaryButton label={w.acctCheckAgain} tone="bone" testID="app-settings-online-check" accessibilityHint="Asks the account server again" disabled={busy} onPress={noting(online, onCheck)} /> : null}
             {/* The other provider's line stands above the upload: it is what a player with two accounts reads before they upload to the wrong one. */}
             {plan.words?.extra ? <Label testID="app-settings-online-extra">{plan.words.extra}</Label> : null}
             <Offer
@@ -91,7 +93,7 @@ export function SignedIn({ state, view, said, place, webApp, busy, onUpload, onG
               onGet={noting(online, onGet)}
             />
             <Said said={where === "online" ? said : null} />
-            <SettingSwitch roomy label={AUTO_LABEL} detail={autoHelp(place, webApp)} hint={autoHelp(place, webApp)} value={view.auto} onChange={noting(online, onAuto)} testID="app-settings-online-auto" />
+            <SettingSwitch roomy label={w.acctAutoLabel} detail={autoHelp(place, webApp, w)} hint={autoHelp(place, webApp, w)} value={view.auto} onChange={noting(online, onAuto)} testID="app-settings-online-auto" />
           </TitledSection>
         </View>
       </View>

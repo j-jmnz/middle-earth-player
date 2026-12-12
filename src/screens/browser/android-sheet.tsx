@@ -10,38 +10,40 @@ import { PrimaryButton, TextButton } from "../kit/chrome";
 import { downloadAndroidApp } from "./android-app";
 import { useAndroidChrome, useAndroidDownloaded, useAndroidOpen } from "./hooks";
 import { answerWith, WebSheet } from "./web-sheet";
-import { androidDownloading, ANDROID_CLOSE, ANDROID_FILE, ANDROID_GET, ANDROID_HINT, ANDROID_SENTENCE, ANDROID_STAY, ANDROID_TITLE, ANDROID_NO_GAMES, INSTALL_CONTINUE } from "./words";
+import { useWords } from "../../ui/words";
+import { androidDownloading } from "./words";
 
 const stay = answerWith({ androidNotNow: true });
 
 export function AndroidSheet() {
+  const w = useWords();
   const open = useAndroidOpen();
   const downloaded = useAndroidDownloaded();
   const chrome = useAndroidChrome();
-  const quiet = downloaded ? ANDROID_CLOSE : ANDROID_STAY;
+  const quiet = downloaded ? w.androidClose : w.androidStay;
   const footer = (
     <View className="mt-5">
-      <PrimaryButton testID="android-get" label={ANDROID_GET} surface="paper" accessibilityHint={ANDROID_HINT} onPress={downloadAndroidApp} />
+      <PrimaryButton testID="android-get" label={w.androidGet} surface="paper" accessibilityHint={w.androidHint} onPress={downloadAndroidApp} />
       <View className="mt-3 items-center">
         <TextButton testID="android-stay" label={quiet} tone="ink" onPress={stay} />
       </View>
     </View>
   );
   return (
-    <WebSheet open={open} onClose={stay} closeLabel={quiet} title={ANDROID_TITLE} footer={footer}>
+    <WebSheet open={open} onClose={stay} closeLabel={quiet} title={w.androidTitle} footer={footer}>
       <Text testID="android-sentence" className="text-body text-ink">
-        {ANDROID_SENTENCE}
+        {w.androidSentence}
       </Text>
       <Text testID="android-file" className="mt-4 text-label text-inkMuted">
-        {ANDROID_FILE}
+        {w.androidFile}
       </Text>
       <Text testID="android-warning" className="mt-1 text-label text-inkMuted">
-        {ANDROID_NO_GAMES}
+        {w.androidNoGames}
       </Text>
-      <Text className="mt-1 text-label text-inkMuted">{INSTALL_CONTINUE}</Text>
+      <Text className="mt-1 text-label text-inkMuted">{w.installContinue}</Text>
       {downloaded ? (
         <Text testID="android-downloading" className="mt-4 text-label text-inkMuted">
-          {androidDownloading(chrome)}
+          {androidDownloading(chrome, w)}
         </Text>
       ) : null}
     </WebSheet>

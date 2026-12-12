@@ -1,13 +1,15 @@
 import { Component, type ReactNode } from "react";
 import { View } from "react-native";
 
+import { useWords } from "../../ui/words";
 import { BodyText, Screen, ScreenTitle } from "../kit/chrome";
 
 export function DatabaseError({ message }: { message: string }) {
+  const w = useWords();
   return (
     <Screen>
       <View className="pt-6">
-        <ScreenTitle>Database</ScreenTitle>
+        <ScreenTitle>{w.databaseTitlePhone}</ScreenTitle>
       </View>
       <BodyText testID="database-error" className="mt-6">
         {message}

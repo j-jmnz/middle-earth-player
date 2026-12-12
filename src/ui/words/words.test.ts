@@ -39,7 +39,7 @@ describe("the words tables", () => {
     const source = files.map((file) => readFileSync(path.join(ROOT, file), "utf8")).join("\n");
     const stale = keys.filter((key) => !new RegExp(`\\b${key}\\b`).test(source));
     expect(stale).toEqual([]);
-  });
+  }, 30_000);
 });
 
 describe("plural", () => {

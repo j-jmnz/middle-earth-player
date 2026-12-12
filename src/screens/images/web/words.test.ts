@@ -6,9 +6,7 @@ import { TABLES } from "../../../ui/words";
 import { publisherNames } from "../storage/words";
 
 import {
-  ASK_QUESTION,
-  ASK_SENTENCE,
-  MODE_LABEL,
+  modeLabel,
   modeShort,
   modeNote,
   needsSetOn,
@@ -22,14 +20,14 @@ const MB = 1024 * 1024;
 
 describe("the picture words", () => {
   it("points the first-launch sheet at Settings, Storage", () => {
-    expect(ASK_SENTENCE).toBe("Card pictures are saved on this device so you can play offline. You can change this in Settings, Storage.");
-    expect(ASK_QUESTION).toBe("How should they come?");
+    expect(TABLES.en.askSentence).toBe("Card pictures are saved on this device so you can play offline. You can change this in Settings, Storage.");
+    expect(TABLES.en.askQuestion).toBe("How should they come?");
   });
 
   it("names the modes long on the sheet and short under What to download, which is the music's and the booklets' row too", () => {
     expect(TABLES.en.modeTitle).toBe("What to download");
     expect(TABLES.en.modeLine).toBe("Files are stored on this device, so you can play offline.");
-    expect(MODE_LABEL).toEqual({ play: "Download as I play", everything: "Download everything now", ask: "Only download when I ask" });
+    expect(modeLabel(TABLES.en)).toEqual({ play: "Download as I play", everything: "Download everything now", ask: "Only download when I ask" });
     expect(modeShort(TABLES.en)).toEqual({ play: "As I play", everything: "Everything now", ask: "Only when I ask" });
   });
 

@@ -7,7 +7,8 @@ import { View } from "react-native";
 import { BodyText, Label, Screen, ScreenTitle, TextButton } from "../kit/chrome";
 import type { Verdict } from "../../ui/web/browser-check";
 import { refusalOf } from "./refusal";
-import { cannotRunSentence, CANNOT_RUN_TITLE, COPIED, COPY_ADDRESS, COPY_FAILED, inAppSentence, inAppSteps, inAppTitle } from "./words";
+import { useWords } from "../../ui/words";
+import { cannotRunSentence, inAppSentence, inAppSteps, inAppTitle } from "./words";
 
 // The page's own address: what the player opens in the real browser.
 function address(): string {
@@ -30,6 +31,7 @@ function hasClipboard(): boolean {
 
 function Address() {
   // Not tried, copied, or tried and refused (an app's browser often refuses).
+  const w = useWords();
   const [copied, setCopied] = useState<boolean | null>(null);
   const here = address();
   return (
@@ -37,12 +39,12 @@ function Address() {
       <BodyText testID="browser-address">{here}</BodyText>
       {hasClipboard() ? (
         <View className="-mx-3 items-start">
-          <TextButton label={copied === true ? COPIED : COPY_ADDRESS} tone="accent" testID="browser-copy" onPress={() => void copyText(here).then(setCopied)} />
+          <TextButton label={copied === true ? w.copyDone : w.copyAddress} tone="accent" testID="browser-copy" onPress={() => void copyText(here).then(setCopied)} />
         </View>
       ) : null}
       {copied === false ? (
         <Label testID="browser-copy-failed" tone="muted" className="mt-1">
-          {COPY_FAILED}
+          {w.copyFailed}
         </Label>
       ) : null}
     </View>
@@ -50,14 +52,15 @@ function Address() {
 }
 
 function InAppBrowser({ app, system }: { app: string; system: "ios" | "android" | "other" }) {
+  const w = useWords();
   return (
     <Screen testID="browser-in-app">
       <View className="pt-6">
-        <ScreenTitle>{inAppTitle(system)}</ScreenTitle>
+        <ScreenTitle>{inAppTitle(system, w)}</ScreenTitle>
       </View>
-      <BodyText className="mt-6">{inAppSentence(app)}</BodyText>
+      <BodyText className="mt-6">{inAppSentence(app, w)}</BodyText>
       <View className="mt-4 gap-2">
-        {inAppSteps(system).map((step, index) => (
+        {inAppSteps(system, w).map((step, index) => (
           <BodyText key={step}>{`${index + 1}. ${step}`}</BodyText>
         ))}
       </View>
@@ -67,14 +70,15 @@ function InAppBrowser({ app, system }: { app: string; system: "ios" | "android" 
 }
 
 function CannotRun({ lacks, system }: { lacks: readonly string[]; system: "ios" | "android" | "other" }) {
+  const w = useWords();
   return (
     <Screen testID="browser-cannot-run">
       <View className="pt-6">
-        <ScreenTitle>{CANNOT_RUN_TITLE}</ScreenTitle>
+        <ScreenTitle>{w.cannotRunTitle}</ScreenTitle>
       </View>
-      <BodyText className="mt-6">{cannotRunSentence(lacks, system)}</BodyText>
+      <BodyText className="mt-6">{cannotRunSentence(lacks, system, w)}</BodyText>
       <Address />
-      <Label testID="browser-lacks" tone="muted" className="mt-6">{`Missing here: ${lacks.join(", ")}.`}</Label>
+      <Label testID="browser-lacks" tone="muted" className="mt-6">{w.cannotRunMissing(lacks.join(", "))}</Label>
     </Screen>
   );
 }

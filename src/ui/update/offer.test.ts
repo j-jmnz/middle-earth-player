@@ -1,6 +1,7 @@
 // The rules of the update offer (src/ui/update/offer.ts): which versions are later, what is read from GitHub's answer, when a check is
 // due, which builds check, and when the ribbon shows.
 import { describe, expect, it } from "vitest";
+import { TABLES } from "../words";
 
 import {
   CHECK_INTERVAL_MS,
@@ -101,6 +102,8 @@ describe("the offer and the ribbon", () => {
 
   it("says the release date in words", () => {
     expect(releasedLine("2026-11-15T23:30:00Z")).toBe("Released 15 November 2026");
+    expect(releasedLine("2026-11-15T23:30:00Z", TABLES.it)).toBe("Rilasciata il 15 novembre 2026");
+    expect(releasedLine("2026-11-08T10:00:00Z", TABLES.it)).toBe("Rilasciata l'8 novembre 2026");
     expect(releasedLine(null)).toBeNull();
     expect(releasedLine("not a date")).toBeNull();
   });

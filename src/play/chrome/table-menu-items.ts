@@ -3,7 +3,7 @@
 // and then the same id.
 import type { IconName } from "../../ui/icon-map.ts";
 import { setAsideLabel, setAsideSaid } from "../words/list.ts";
-import { OFFER_LINK_HINT, offerLinkLabel, offerTitle } from "../../ui/update/offer.ts";
+import { offerLinkHint, offerLinkLabel, offerTitle } from "../../ui/update/offer.ts";
 
 /** What the menu needs of the table's navigation: the word the table's back control names the screen it leads to. */
 export type MenuNav = { backLabel: string; backAccessibilityLabel: string };
@@ -38,7 +38,7 @@ export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?
           testID: "update-open",
           label: offerTitle(update),
           accessibilityLabel: offerLinkLabel(update),
-          accessibilityHint: `${OFFER_LINK_HINT}. The game is saved`,
+          accessibilityHint: `${offerLinkHint()}. The game is saved`,
           icon: "oneRing",
           tone: "accent",
         },

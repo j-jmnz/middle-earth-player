@@ -1,8 +1,22 @@
 // The words of the browser screens and the backup line (words.ts).
 import { describe, expect, it } from "vitest";
 
+import { AREAS } from "../../ui/words/en";
+import { TABLES } from "../../ui/words";
 import * as words from "./words";
-import { androidDownloading, ANDROID_FILE, ANDROID_ROW_DETAIL, ANDROID_SENTENCE, ANDROID_NO_GAMES, INSTALL_CONTINUE, INSTALL_ROW_TITLE, installRowTitle, backupLine, browserName, cannotRunSentence, CANNOT_RUN_SENTENCE, inAppSteps, inAppTitle, installRowSteps, INSTALL_STEPS, installWarning, PRIVATE_WINDOW_SENTENCE, UPDATE_IOS_SENTENCE } from "./words";
+import { androidDownloading, androidRowDetail, installRowTitle, backupLine, browserName, cannotRunSentence, inAppSteps, inAppTitle, installRowSteps, installSteps, installWarning } from "./words";
+
+const en = TABLES.en;
+const INSTALL_STEPS = installSteps(en);
+const ANDROID_SENTENCE = en.androidSentence;
+const ANDROID_FILE = en.androidFile;
+const ANDROID_NO_GAMES = en.androidNoGames;
+const INSTALL_CONTINUE = en.installContinue;
+const INSTALL_ROW_TITLE = en.installRowTitle;
+const ANDROID_ROW_DETAIL = androidRowDetail(en);
+const CANNOT_RUN_SENTENCE = en.cannotRunSentence;
+const PRIVATE_WINDOW_SENTENCE = en.cannotRunPrivate;
+const UPDATE_IOS_SENTENCE = en.cannotRunUpdateIos;
 
 describe("backupLine", () => {
   it("says no backup before the first, and the time after", () => {
@@ -91,11 +105,7 @@ describe("the Android notice", () => {
 
 describe("the words a player reads", () => {
   it("never say move for a game (user instruction, 2026-12-02)", () => {
-    const lines: string[] = [];
-    for (const value of Object.values(words)) {
-      if (typeof value === "string") lines.push(value);
-      else if (Array.isArray(value)) lines.push(...value.filter((item): item is string => typeof item === "string"));
-    }
+    const lines: string[] = [...Object.values(AREAS.sheets), ...Object.values(AREAS.browser)].filter((value): value is string => typeof value === "string");
     lines.push(words.installWarning(true), words.installWarning(false), words.installRowSteps(true), words.installRowSteps(false), words.androidDownloading(true), words.androidDownloading(false), words.installRowTitle(true), words.installRowTitle(false));
     for (const system of ["ios", "android", "other"] as const) lines.push(words.inAppTitle(system), ...words.inAppSteps(system));
     expect(lines.length).toBeGreaterThan(20);

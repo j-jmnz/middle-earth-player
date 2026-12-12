@@ -2,7 +2,7 @@
 // on the open connection, so a read of the whole file in the middle (the automatic upload, which runs when the app leaves the foreground) would send half a database. They run one at a time
 // through `exclusively`, as does every upload (the player's and the automatic one), and the automatic upload does nothing while any of them holds or waits (`busy`). A restore from a file also makes the next sync ask (`beforeFileRestore`).
 import type { AccountIo } from "./io";
-import { ASKS_NEXT } from "./words";
+import { wordsNow } from "../../ui/words";
 
 let tail: Promise<unknown> = Promise.resolve();
 let holders = 0;
@@ -27,5 +27,5 @@ export function exclusively<T>(work: () => Promise<T>): Promise<T> {
 export async function beforeFileRestore(io: AccountIo): Promise<string | null> {
   if (!(await io.tokens.read()).token) return null;
   await io.tokens.merge({ revision: null, marker: null });
-  return ASKS_NEXT;
+  return wordsNow().acctAsksNext;
 }

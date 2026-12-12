@@ -5,17 +5,8 @@ import { wordsNow, type Words } from "../../../ui/words";
 import type { Mode, Which } from "./state";
 import { groupOffered } from "./which";
 
-export const ASK_TITLE = "Pictures for offline play";
-export const ASK_SENTENCE = "Card pictures are saved on this device so you can play offline. You can change this in Settings, Storage.";
-/** The line just above Download as I play. */
-export const ASK_QUESTION = "How should they come?";
-
-/** The three answers as the first-launch sheet's buttons say them. */
-export const MODE_LABEL: Record<Mode, string> = {
-  play: "Download as I play",
-  everything: "Download everything now",
-  ask: "Only download when I ask",
-};
+/** The three answers as the first-launch sheet's buttons say them (`w.askTitle`, `w.askSentence` and `w.askQuestion` are the sheet's own lines). */
+export const modeLabel = (w: Words): Record<Mode, string> => ({ play: w.modeLabelPlay, everything: w.modeLabelEverything, ask: w.modeLabelAsk });
 
 /** The same three as Storage's What to download says them (`modeShort`): the row is the pictures', the music's and the booklets'. */
 export const modeShort = (w: Words): Record<Mode, string> => ({ play: w.modeShortPlay, everything: w.modeShortEverything, ask: w.modeShortAsk });

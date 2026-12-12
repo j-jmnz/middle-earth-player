@@ -16,13 +16,15 @@ import { setMode } from "./controller";
 import { AskWhich } from "./ask-which";
 import { useEverything, useFanMade } from "./hooks";
 import { picturesStore } from "./state";
-import { ASK_QUESTION, ASK_SENTENCE, ASK_TITLE, MODE_LABEL, modeNote } from "./words";
+import { modeLabel, modeNote } from "./words";
+import { useWords } from "../../../ui/words";
 
 // The sheet's height as a share of the window's (table/stale-sheet.tsx): the body scrolls and the footer stays in view on a short screen.
 const SHEET_SHARE = 0.9;
 
 export function PicturesAsk() {
   const path = usePathname();
+  const w = useWords();
   const loaded = useStore(picturesStore, (state) => state.loaded);
   const asked = useStore(picturesStore, (state) => state.prefs.asked);
   const { bytes, listed } = useEverything();
@@ -37,25 +39,25 @@ export function PicturesAsk() {
   const footer = (
     <View className="mt-5">
       <Text testID="pictures-ask-question" className="mb-2 text-center text-body text-ink">
-        {ASK_QUESTION}
+        {w.askQuestion}
       </Text>
-      <PrimaryButton testID="pictures-ask-play" label={MODE_LABEL.play} surface="paper" onPress={() => setMode("play")} />
-      <Text className="mt-1 text-center text-label text-inkMuted">{modeNote("play", null)}</Text>
+      <PrimaryButton testID="pictures-ask-play" label={modeLabel(w).play} surface="paper" onPress={() => setMode("play")} />
+      <Text className="mt-1 text-center text-label text-inkMuted">{modeNote("play", null, w)}</Text>
       <View className="mt-3 items-center">
-        <TextButton testID="pictures-ask-everything" label={MODE_LABEL.everything} tone="ink" onPress={() => setMode("everything")} />
-        <Text className="text-center text-label text-inkMuted">{modeNote("everything", listed ? bytes : null)}</Text>
+        <TextButton testID="pictures-ask-everything" label={modeLabel(w).everything} tone="ink" onPress={() => setMode("everything")} />
+        <Text className="text-center text-label text-inkMuted">{modeNote("everything", listed ? bytes : null, w)}</Text>
       </View>
       <View className="mt-3 items-center">
-        <TextButton testID="pictures-ask-ask" label={MODE_LABEL.ask} tone="ink" onPress={() => setMode("ask")} />
-        <Text className="text-center text-label text-inkMuted">{modeNote("ask", null)}</Text>
+        <TextButton testID="pictures-ask-ask" label={modeLabel(w).ask} tone="ink" onPress={() => setMode("ask")} />
+        <Text className="text-center text-label text-inkMuted">{modeNote("ask", null, w)}</Text>
       </View>
     </View>
   );
   return (
     <SheetModal visible onRequestClose={() => setMode("play")} scrimLabel="Choose Download as I play">
-      <PaperSheet title={ASK_TITLE} maxHeight={height * SHEET_SHARE} footer={footer}>
+      <PaperSheet title={w.askTitle} maxHeight={height * SHEET_SHARE} footer={footer}>
         <Text testID="pictures-ask-sentence" className="text-body text-ink">
-          {ASK_SENTENCE}
+          {w.askSentence}
         </Text>
         {fanMade.ids.length > 0 ? <AskWhich fanMade={fanMade} /> : null}
       </PaperSheet>

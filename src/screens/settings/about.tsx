@@ -14,7 +14,7 @@ import { deviceUiScale } from "./device-scale";
 import { restoreDefaults, tableSettings, type TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
-import { CHECK_NOW_HINT, CHECK_NOW_LABEL, checksFor, manualLine, offerLinkLabel, offerOf, OFFER_LINK_HINT, offerTitle, releasedLine, updateStore } from "../../ui/update/offer";
+import { checksFor, manualLine, offerLinkHint, offerLinkLabel, offerOf, offerTitle, releasedLine, updateStore } from "../../ui/update/offer";
 import { checkNow } from "../update/check";
 import { APP_VERSION, useUpdateOffer } from "../update/offer";
 import { openPrivacyPolicy, openPublisherSite, openPublisherSupport, openReleasePage, openSupport } from "./links";
@@ -40,8 +40,8 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
   }, [confirming, scrollRef]);
   const manual = useStore(updateStore, (state) => state.manual);
   const offer = useShownOffer();
-  const checkLine = manualLine(manual, offer, checksFor(APP_VERSION));
-  const released = useStore(updateStore, (state) => releasedLine(state.stored.latest?.publishedAt ?? null));
+  const checkLine = manualLine(manual, offer, checksFor(APP_VERSION), w);
+  const released = useStore(updateStore, (state) => releasedLine(state.stored.latest?.publishedAt ?? null, w));
   return (
     <View testID="app-settings-about" style={{ gap: 4 * s }}>
       <View style={{ paddingVertical: 6 * s }}>
@@ -50,17 +50,17 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
       </View>
       {offer ? (
         <View testID="app-settings-update" style={{ paddingVertical: 6 * s }}>
-          <BodyText>{offerTitle(offer)}</BodyText>
+          <BodyText>{offerTitle(offer, w)}</BodyText>
           <Label>{released ? `${released}. ${w.aboutInstallLine}` : w.aboutInstallLine}</Label>
           <View className="-mx-3 items-start">
-            <TextButton label={w.aboutDownload} tone="accent" testID="app-settings-update-get" accessibilityLabel={offerLinkLabel(offer)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(offer)} />
+            <TextButton label={w.aboutDownload} tone="accent" testID="app-settings-update-get" accessibilityLabel={offerLinkLabel(offer, w)} accessibilityHint={offerLinkHint(w)} onPress={() => openReleasePage(offer)} />
           </View>
         </View>
       ) : null}
       <SettingRow id="checkUpdates" settings={settings} onChange={onChange} always={[]} testPrefix="app-settings" />
       {checksFor(APP_VERSION) ? (
         <View className="-mx-3 items-start">
-          <TextButton label={CHECK_NOW_LABEL} tone="accent" testID="app-settings-check-now" accessibilityHint={CHECK_NOW_HINT} disabled={manual === "checking"} onPress={checkNow} />
+          <TextButton label={w.updateCheckNow} tone="accent" testID="app-settings-check-now" accessibilityHint={w.updateCheckNowHint} disabled={manual === "checking"} onPress={checkNow} />
         </View>
       ) : null}
       {checkLine ? (

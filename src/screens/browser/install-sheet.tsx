@@ -8,34 +8,36 @@ import { Text } from "../../ui/text";
 import { PrimaryButton } from "../kit/chrome";
 import { useStepsOpen, useStepsSafari } from "./hooks";
 import { answerWith, WebSheet } from "./web-sheet";
-import { INSTALL_CONTINUE, INSTALL_SENTENCE, INSTALL_STEPS, INSTALL_TITLE, installWarning, NOT_NOW } from "./words";
+import { useWords } from "../../ui/words";
+import { installSteps, installWarning } from "./words";
 
 const notNow = answerWith({ installNotNow: true });
 
 export function InstallSheet() {
+  const w = useWords();
   const open = useStepsOpen();
   const safari = useStepsSafari();
   const footer = (
     <View className="mt-5">
-      <PrimaryButton testID="install-not-now" label={NOT_NOW} surface="paper" onPress={notNow} />
+      <PrimaryButton testID="install-not-now" label={w.installNotNow} surface="paper" onPress={notNow} />
     </View>
   );
   return (
-    <WebSheet open={open} onClose={notNow} closeLabel={NOT_NOW} title={INSTALL_TITLE} footer={footer}>
+    <WebSheet open={open} onClose={notNow} closeLabel={w.installNotNow} title={w.installTitle} footer={footer}>
       <Text testID="install-sentence" className="text-body text-ink">
-        {INSTALL_SENTENCE}
+        {w.installSentence}
       </Text>
       <View testID="install-steps" className="mt-3 gap-2">
-        {INSTALL_STEPS.map((step, index) => (
+        {installSteps(w).map((step, index) => (
           <Text key={step} className="text-body text-ink">
             {`${index + 1}. ${step}`}
           </Text>
         ))}
       </View>
       <Text testID="install-warning" className="mt-4 text-label text-inkMuted">
-        {installWarning(safari)}
+        {installWarning(safari, w)}
       </Text>
-      <Text className="mt-1 text-label text-inkMuted">{INSTALL_CONTINUE}</Text>
+      <Text className="mt-1 text-label text-inkMuted">{w.installContinue}</Text>
     </WebSheet>
   );
 }
