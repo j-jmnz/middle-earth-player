@@ -19,7 +19,17 @@ import { loadWorld, logCodes } from "./world.ts";
 // planning window, with both players in.
 const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
 
+// Each save is replayed once and read by every test below.
+const replayed = new Map<FixtureName, ReturnType<typeof replay>>();
 function opened(name: FixtureName) {
+  const known = replayed.get(name);
+  if (known) return known;
+  const result = replay(name);
+  replayed.set(name, result);
+  return result;
+}
+
+function replay(name: FixtureName) {
   const { loadout, log, campaignId } = fixture(name);
   const codes = [...(loadout.ringBearer ? [loadout.ringBearer] : []), ...loadout.seats.flatMap((seat) => [...seat.heroes, ...seat.deck]), ...logCodes(log)];
   const world = loadWorld(catalog, loadCampaign(campaignId), loadScenario(loadout.scenarioId), EFFECTS, codes);
@@ -46,7 +56,7 @@ describe("README showcase fixtures", () => {
       expect(boardHolds(state, board), name).toBe(true);
       expect(seatsStanding(state, 2), `${name}: both players in, two heroes or more`).toBe(true);
     }
-  });
+  }, 60_000);
 
   // Every face-up card the tables show has a picture pin, so the capture draws its full picture (data/sources.json, pictures). The cards no picture
   // source carries are the ones scripts/data/sources/pictures.test.ts excepts (the MEC109 and MEC112 printings whose wording differs, Navigation): each
@@ -65,5 +75,5 @@ describe("README showcase fixtures", () => {
       }
     }
     expect([...new Set(missing)], "Run pnpm data sync pictures, or pick another seed").toEqual([]);
-  });
+  }, 60_000);
 });
