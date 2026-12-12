@@ -8,6 +8,7 @@ import { createStore } from "zustand/vanilla";
 
 import { SPEEDS, type Speed } from "./motion-tokens.ts";
 import { clampVolume } from "./sound/volume.ts";
+import { LANGUAGE_OPTIONS, type Language } from "./words/languages.ts";
 
 /** The step action windows the table can pass for the player, in round order (rail.ts names each). */
 export const STOP_POINTS = ["resourceActions", "3.3", "3.4", "4.2", "5.2", "5.3", "6.2", "defense", "shadow", "damage", "end", "strike", "7.4"] as const;
@@ -58,6 +59,8 @@ export type TableSettings = {
   reduceMotion: ReduceMotionOption;
   // Keep the screen from sleeping while a table is open.
   keepAwake: boolean;
+  // The language of the menus (src/ui/words): English or Italiano. Card names and the game's own sentences stay as printed.
+  language: Language;
   // The colors: Dark, Light, or whichever the phone is set to.
   theme: ThemeOption;
   // How sharp the table's and the hand's card pictures are kept: High at the phone's pixel ratio, Low at half of it (table-pictures.ts, pictureRatio).
@@ -116,7 +119,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", language: "en", cardQuality: "high", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
 
 /** Settings read back from storage: unknown keys dropped, missing ones defaulted, wrong types replaced. */
 export function parseSettings(raw: unknown): TableSettings {
@@ -151,6 +154,7 @@ export function parseSettings(raw: unknown): TableSettings {
     reduceMotion: REDUCE_MOTION_OPTIONS.find((option) => option === value.reduceMotion) ?? DEFAULT_SETTINGS.reduceMotion,
     keepAwake: flag(value.keepAwake, DEFAULT_SETTINGS.keepAwake),
     theme: THEME_OPTIONS.find((option) => option === value.theme) ?? DEFAULT_SETTINGS.theme,
+    language: LANGUAGE_OPTIONS.find((option) => option === value.language) ?? DEFAULT_SETTINGS.language,
     cardQuality: CARD_QUALITY_OPTIONS.find((option) => option === value.cardQuality) ?? DEFAULT_SETTINGS.cardQuality,
     fogDrift: flag(value.fogDrift, DEFAULT_SETTINGS.fogDrift),
     tableAsList: TABLE_LIST_OPTIONS.find((option) => option === value.tableAsList) ?? DEFAULT_SETTINGS.tableAsList,

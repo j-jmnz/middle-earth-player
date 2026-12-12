@@ -5,8 +5,10 @@ import { REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, STO
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { CHECK_LABEL, CHECK_LINE } from "../../ui/update/offer.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
+import { LANGUAGE_NAMES } from "../../ui/words/languages.ts";
 
 export type SettingId =
+  | "language"
   | "theme"
   | "scale"
   | "contrast"
@@ -51,6 +53,7 @@ const ACCOUNT_WORDS = "account sign in online cloud google discord sync";
 
 // The name of each setting and what the search reads besides its detail: the words a player may type for it.
 export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
+  language: "Language",
   theme: "Theme",
   scale: "Text and button size",
   contrast: "Strong outlines",
@@ -84,6 +87,7 @@ export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
 };
 
 const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
+  language: "The language of the menus. Card names and game text stay as printed.",
   theme: THEME_LINE,
   scale: SCALE_LINE,
   contrast: CONTRAST_LINE,
@@ -117,6 +121,7 @@ const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
 };
 
 export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
+  language: "language lingua italiano italian english inglese translate translation menu menus",
   theme: "dark light mordor red fire night mode colour color appearance",
   scale: "ui scale interface text size font big bigger larger small zoom",
   contrast: "contrast outline border see visibility",
@@ -163,7 +168,7 @@ export const ACCESSIBILITY_LINE = "Settings for seeing, tapping and motion. Some
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly Category[] = [
-  { id: "look", title: "Appearance", rows: ["theme", "scale", "titleFace", "contrast"], words: "look display" },
+  { id: "look", title: "Appearance", rows: ["language", "theme", "scale", "titleFace", "contrast"], words: "look display" },
   { id: "motion", title: "Animation and feedback", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"], words: "motion feel" },
   { id: "sound", title: "Sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "menuShuffle", "stopOtherAudio"], words: "audio volume" },
   { id: "playing", title: "Gameplay", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "casualDecks", "always", "feats", "featsProgress"], words: "playing game table play" },
@@ -249,7 +254,8 @@ const onOff = (value: boolean): string => (value ? "on" : "off");
 export function categorySummary(id: CategoryId, settings: TableSettings, platform: SettingsPlatform): string {
   switch (id) {
     case "look":
-      return `${THEME_WORDS[settings.theme]} · ${SCALE_WORDS[settings.uiScale]} text · ${TITLE_FACE_WORDS[settings.titleFace]} titles`;
+      // The language only when it is not English, the one every other line is written in.
+      return `${settings.language === "en" ? "" : `${LANGUAGE_NAMES[settings.language]} · `}${THEME_WORDS[settings.theme]} · ${SCALE_WORDS[settings.uiScale]} text · ${TITLE_FACE_WORDS[settings.titleFace]} titles`;
     case "motion": {
       // The reveals' own speed only when it is not the Animation speed, and whether they wait for a tap.
       const parts = [`${SPEED_WORDS[settings.animationSpeed]} speed`];

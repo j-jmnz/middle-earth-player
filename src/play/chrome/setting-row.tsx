@@ -16,6 +16,7 @@ import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { useReduceMotion } from "../../ui/motion-run.ts";
+import { LANGUAGE_NAMES, LANGUAGE_OPTIONS, useWords } from "../../ui/words/index.ts";
 import { CARD_QUALITY_OPTIONS, CONFIRM_TIME_OPTIONS, FEATS_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
 import { useTheme } from "../../ui/theme.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
@@ -91,8 +92,12 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
   // The fog is already off under reduced motion: the row says so, dimmed, and still saves. On Rivendell it moves only the table's fog, and says so.
   const theme = useTheme();
   const reduced = useReduceMotion();
+  const words = useWords();
   const title = SETTING_TITLES[id];
   switch (id) {
+    case "language":
+      // Named in the chosen language; each option is named in itself.
+      return <ChoiceRow title={words.languageTitle} detail={line(words.languageLine)} id={tid("language")} options={LANGUAGE_OPTIONS} words={LANGUAGE_NAMES} value={settings.language} onChange={(language) => onChange({ language })} />;
     case "theme":
       return <ChoiceRow title={title} detail={line(THEME_LINE)} id={tid("theme")} options={THEME_OPTIONS} words={THEME_WORDS} labels={THEME_LABELS} value={settings.theme} onChange={(theme) => onChange({ theme })} />;
     case "scale":

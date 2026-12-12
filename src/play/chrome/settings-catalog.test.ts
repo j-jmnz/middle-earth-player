@@ -9,6 +9,18 @@ const PHONE: SettingsPlatform = { haptics: true, tableList: true, saves: true, s
 const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, storage: false, computer: true, sounds: false, music: false };
 const ids = (query: string, platform = PHONE) => searchSettings(query, platform).map((hit) => `${hit.kind}:${hit.id}`);
 
+describe("the Language setting", () => {
+  it("is found by each word a player may type, and lives in Appearance", () => {
+    for (const query of ["language", "lingua", "italiano", "english"]) expect(ids(query), query).toContain("setting:language");
+    expect(homeOf("language")).toBe("look");
+  });
+
+  it("is named in the summary of Appearance only when it is not English", () => {
+    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).not.toContain("Italiano");
+    expect(categorySummary("look", { ...DEFAULT_SETTINGS, language: "it" }, PHONE)).toContain("Italiano");
+  });
+});
+
 describe("the categories", () => {
   it("hold every setting, each with one home outside Accessibility but Show the table as a list", () => {
     const all = Object.keys(SETTING_TITLES) as SettingId[];
