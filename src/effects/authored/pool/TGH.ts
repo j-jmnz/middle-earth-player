@@ -34,21 +34,14 @@ export const RECORDS: readonly Effect[] = [
       {"verb":"Pick","pick":{"type":"character","control":"any","committed":true}},
       {"verb":"Ready","target":"picked"},
       {"verb":"ModifyStat","stat":"willpower","amount":1,"until":"endOfPhase","target":"picked"}]}]},
-  // 11015 Narya. "Up to 2": the second ally is optional; a player who wants none does not use the Action.
+  // 11015 Narya. "choose and ready up to 2 allies": one choice of up to 2 allies, any player's (rr.the-word-choose); the player may stop after one.
   {"id":"11015:constant:1","cardCode":"11015","lines":["11015:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","hosts":[{"type":"character","control":"any","names":["Círdan the Shipwright","Gandalf"]}]}]},
   {"id":"11015:constant:2","cardCode":"11015","lines":["11015:A:2"],"timing":"constant","instructions":[{"verb":"GrantIcon","sphere":"leadership"}]},
   {"id":"11015:action:1","cardCode":"11015","lines":["11015:A:3"],"timing":"action","cost":[{"kind":"exhaustSelf"},{"kind":"exhaustHost"}],"instructions":[
-    {"verb":"Pick","pick":{"type":"ally","control":"any"}},
-    {"verb":"Ready","target":"picked"},
-    {"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfPhase","target":"picked"},
-    {"verb":"ModifyStat","stat":"defense","amount":1,"until":"endOfPhase","target":"picked"},
-    {"verb":"Choose","who":"actor","options":[
-      {"id":"second","requires":{"kind":"count","pick":{"type":"ally","control":"any"},"min":2},"instructions":[
-        {"verb":"Pick","pick":{"type":"ally","control":"any","different":true}},
-        {"verb":"Ready","target":"picked"},
-        {"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfPhase","target":"picked"},
-        {"verb":"ModifyStat","stat":"defense","amount":1,"until":"endOfPhase","target":"picked"}]},
-      {"id":"done","instructions":[]}]}]},
+    {"verb":"Each","pick":{"type":"ally","control":"any"},"upTo":2,"instructions":[
+      {"verb":"Ready","target":"picked"},
+      {"verb":"ModifyStat","stat":"attack","amount":1,"until":"endOfPhase","target":"picked"},
+      {"verb":"ModifyStat","stat":"defense","amount":1,"until":"endOfPhase","target":"picked"}]}]},
 ];
 
 export const REPLACES: readonly string[] = [];

@@ -103,6 +103,10 @@ function lookedEachWords(asked: Extract<Instruction, { verb: "Each" }>): { verb:
   return { verb: "Put into play", prompt: `Choose ${count} ${traits === "" ? "" : `${traits} `}${kind}${cost} discarded by this effect to put into play, one at a time. Done stops.` };
 }
 
+// The kind an Each chooses, in the plural ("Choose up to 2 allies", Narya 11015:A:3).
+const IRREGULAR: Readonly<Record<string, string>> = { hero: "heroes", ally: "allies", enemy: "enemies", treachery: "treacheries" };
+const kindsOf = (type: string): string => IRREGULAR[type] ?? `${type}s`;
+
 /** What one of the family's choosing verbs asks for (the verb for the button and a prompt), or null when it is not one. */
 export function deckPickWords(asked: Instruction, cardName?: (cardId: string) => string): { verb: string; prompt: string } | null {
   switch (asked.verb) {
@@ -110,7 +114,7 @@ export function deckPickWords(asked: Instruction, cardName?: (cardId: string) =>
       if (asked.upTo == null) return null;
       const looked = lookedEachWords(asked);
       if (looked) return looked;
-      return { verb: "Choose", prompt: asked.upTo === "any" ? "Choose any number of cards, one at a time. Done stops." : `Choose up to ${asked.upTo} card${asked.upTo === 1 ? "" : "s"}, one at a time. Done stops.` };
+      return { verb: "Choose", prompt: asked.upTo === "any" ? `Choose any number of ${kindsOf(asked.pick.type)}, one at a time. Done stops.` : `Choose up to ${asked.upTo} ${asked.upTo === 1 ? asked.pick.type : kindsOf(asked.pick.type)}, one at a time. Done stops.` };
     case "PlayFrom":
       if (asked.card) return { verb: "Attach", prompt: `Choose the card to attach ${cardName ? cardName(asked.card) : "it"} to.` };
       if (asked.pick.from === "deck") return { verb: "Play", prompt: `Choose a card from the top ${asked.pick.top ?? "few"} cards of your deck to play${asked.free ? " for no cost" : ""}.` };

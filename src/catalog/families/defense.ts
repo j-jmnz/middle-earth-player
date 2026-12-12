@@ -48,8 +48,6 @@ const VERBS = [
   // (rr.multiple-defenders). It exhausts unless it is exhausted already ("declare an exhausted character") or does not exhaust
   // to defend, and "is declared as a defender" is announced.
   z.strictObject({ verb: z.literal("AddDefender"), ...when }),
-  // The rest of the running effect is skipped: the player declares no more defenders.
-  z.strictObject({ verb: z.literal("EndDeclaring"), ...when }),
   // The attack in progress is canceled: no shadow effect or damage resolves after this, and the enemy's attack is used up.
   z.strictObject({ verb: z.literal("CancelAttack"), ...when }),
   // Engine use: the last picked defender takes all the damage of the attack in progress (rr.multiple-defenders).
