@@ -2,10 +2,10 @@
 // player decides on at the Campaign Setup Checklist: a boon with a player card back "may be added to a player's deck" (ltp.campaign-pool),
 // so each player may leave theirs out of this scenario; and a boon whose Setup attaches it to a hero ("Setup. Attach to a hero.", the
 // Adaptations of The Oath) goes on a hero its player chooses (step 6), not on one the deal picks. Pure.
-import type { Effect, Instruction } from "../catalog/boundary.ts";
-import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
+import type { Effect, Instruction } from "../../catalog/boundary.ts";
+import { printedOf, type PrintedCard } from "../../rules/core/printed.ts";
 
-import type { PoolCard } from "./log.ts";
+import type { PoolCard } from "../log.ts";
 
 /** A boon in the Campaign Pool that a seat may leave out of its deck this scenario. `key` is what the loadout's `leftOut` lists. */
 export type OptionalBoon = { seat: number; code: string; key: string };

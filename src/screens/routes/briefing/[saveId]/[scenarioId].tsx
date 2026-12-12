@@ -67,7 +67,7 @@ export default function Briefing() {
   // seat keeps, with Change). The checklist reads the options alone.
   const [made, setMade] = useState<readonly Made[]>([]);
   const choices = useMemo(() => made.map((answer) => answer.option), [made]);
-  // The pool's boons the players leave out of their decks this scenario (src/campaign/checklist-boons.ts keys).
+  // The pool's boons the players leave out of their decks this scenario (src/campaign/pool-cards/boon-choices.ts keys).
   const [leftOut, setLeftOut] = useState<readonly string[]>([]);
   // The hero swaps the save keeps (src/campaign/heroes/hero-swaps.ts): the heroes each seat plays in place of one its deck holds. The +1 penalty is
   // accepted for one set of swaps, so a swap made or taken back after it asks again.

@@ -13,7 +13,7 @@ import { loadScenario } from "../../../../scripts/data/load-scenarios.ts";
 import { oathLoadout, oathWorld } from "../../../../test/scenarios/the-oath/game.ts";
 
 import { checklist } from "../../checklist.ts";
-import { optionalBoons } from "../../checklist-boons.ts";
+import { optionalBoons } from "../../pool-cards/boon-choices.ts";
 import { poolChoicesOf } from "../../session.ts";
 import { emptyLog, poolCard, type CampaignLog } from "../../log.ts";
 

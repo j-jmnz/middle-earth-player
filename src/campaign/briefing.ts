@@ -12,7 +12,7 @@ import { hasEncounterKeyword } from "../rules/families/sidequests/encounter.ts";
 import type { StartScenario } from "../rules/setup/setup.ts";
 
 import { checklist, type ChecklistInput, type ChecklistPlan, type ChecklistStep, type Need } from "./checklist.ts";
-import { optionalBoons, type OptionalBoon } from "./checklist-boons.ts";
+import { optionalBoons, type OptionalBoon } from "./pool-cards/boon-choices.ts";
 import { heroBansOf, validateLoadout, type HeroBan, type LoadoutSeat, type SagaRules } from "./loadout.ts";
 import type { CampaignLog } from "./log.ts";
 import { logFacts } from "./log-facts.ts";

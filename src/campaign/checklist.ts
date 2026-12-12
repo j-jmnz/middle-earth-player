@@ -6,7 +6,7 @@ import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
 import { AFTER_HAND, type StartSeat } from "../rules/setup/setup.ts";
 
 import { poolCard, type CampaignLog, type PoolCard } from "./log.ts";
-import { attachPoolSetupCards, leftOutCards, poolSeat } from "./checklist-boons.ts";
+import { attachPoolSetupCards, leftOutCards, poolSeat } from "./pool-cards/boon-choices.ts";
 import { carriedIntoPlay } from "./carry-over.ts";
 import { fallenWithoutAragorn, freedBy, moveToGranted, sagaOf, sagaSeat, seatWhoseHeroes } from "./checklist-saga.ts";
 import { burdenLeftOut, chooseCopyOrResources, removePoolCards, shuffleIntoEachDeck, type BurdenRemoval } from "./checklist-two-towers.ts";
@@ -35,7 +35,7 @@ export type ChecklistInput = {
   choices?: readonly string[];
   // The difficulty the scenario is dealt at (Normal when absent): the encounter deck a Setup search looks through is built at it.
   difficulty?: Difficulty;
-  // The optional boons each seat leaves out of its deck this scenario, as checklist-boons.ts keys them (ltp.campaign-pool).
+  // The optional boons each seat leaves out of its deck this scenario, as pool-cards/boon-choices.ts keys them (ltp.campaign-pool).
   leftOut?: readonly string[];
   // A deal stored before the players chose these (save.ts, StoredLoadout `pool` absent): every boon joins its deck, none is left out, and a pool
   // card whose Setup attaches it to a hero is found in the deck instead of being asked for. It keeps an older game replaying as it was dealt.
@@ -194,7 +194,7 @@ function addToPool(table: Table, instruction: Extract<Instruction, { verb: "AddT
 
 // ChooseCards: each seat in turn takes a card (the first player alone, every player, or whichever one player takes it: the offer ends with the first taker). The cards a choice earns join the pool, a
 // hand or a hero; only a Permanent card stays recorded on its hero (ltp.campaign-pool): another gift goes on the hero for this
-// scenario, and in later ones its player chooses its hero again (checklist-boons.ts, attachPoolSetupCards).
+// scenario, and in later ones its player chooses its hero again (pool-cards/boon-choices.ts, attachPoolSetupCards).
 function chooseCards(table: Table, instruction: Extract<Instruction, { verb: "ChooseCards" }>): void {
   const { seats, pool, name, input } = table;
   const order = seats.map((_, index) => index);

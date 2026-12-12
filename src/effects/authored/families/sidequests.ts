@@ -783,7 +783,7 @@ export const RECORDS: readonly Effect[] = [
     instructions: [{ verb: "Pick", pick: { type: "card", control: "you", from: "deck", cardType: "player-side-quest" } }, { verb: "MovePicked", to: "hand" }, { verb: "ShuffleDeck" }],
   },
   // The Lórien gifts: "Setup: Attach to a hero in play." (in a later scenario the checklist asks its player for the hero and attaches it at
-  // the start, src/campaign/checklist-boons.ts; a deal stored before that shuffles it into the deck, where the Setup search finds and attaches it). Each Action adds the gift to the victory display and removes it from the campaign pool.
+  // the start, src/campaign/pool-cards/boon-choices.ts; a deal stored before that shuffles it into the deck, where the Setup search finds and attaches it). Each Action adds the gift to the victory display and removes it from the campaign pool.
   ...["142015", "142016", "142017", "142018"].map(
     (code): Effect => ({ id: `${code}:setup:1`, cardCode: code, lines: [`${code}:A:1`], timing: "setup", instructions: [{ verb: "AttachSelf", to: { kind: "hero" } }] }),
   ),

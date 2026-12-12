@@ -2,7 +2,7 @@
 // added to a player's deck"). One switch for each seat's boon, on while the boon goes into that deck (docs/design-system.md, Briefing).
 import { View } from "react-native";
 
-import type { OptionalBoon } from "../../campaign/checklist-boons";
+import type { OptionalBoon } from "../../campaign/pool-cards/boon-choices";
 import { Label, Section, ToggleChip } from "../kit/chrome";
 
 export function PoolBoons({ boons, leftOut, seatCount, nameOf, onToggle }: { boons: readonly OptionalBoon[]; leftOut: readonly string[]; seatCount: number; nameOf: (code: string) => string; onToggle: (key: string) => void }) {

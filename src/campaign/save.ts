@@ -107,7 +107,7 @@ export type StoredLoadout = {
   acceptPenalty: boolean;
   // The Hard/Expert Mode card the briefing chose (dcce.hard-expert); absent for none and in a campaign without one.
   modeCard?: ModeCard | undefined;
-  // The boons each seat left out of its deck (checklist-boons.ts keys). A new deal always carries it; a loadout stored before boons could be
+  // The boons each seat left out of its deck (pool-cards/boon-choices.ts keys). A new deal always carries it; a loadout stored before boons could be
   // left out has none, and replays as it was dealt (ChecklistInput `legacyPool`).
   pool?: { leftOut: string[] } | undefined;
 };
