@@ -45,6 +45,11 @@ export function gainLine(text: string | null | undefined): string | null {
  */
 export function needWords(seat: number, options: readonly string[], traitsOf: (code: string) => readonly string[], nameOf?: (code: string) => string): { intro: string | null; waiting: string; cardWord: string } {
   const codes = options.filter((option) => option !== "skip").map((option) => option.split(">")[0] ?? "");
+  // One card for a hero of the seat: a pool card whose Setup attaches it to a hero (checklist-boons.ts), its sentence the checklist's note.
+  const [only] = codes;
+  if (only != null && codes.every((code) => code === only) && options.every((option) => option.includes(">"))) {
+    return { intro: null, waiting: `Choose the hero for ${nameOf ? nameOf(only) : "the card"} for seat ${seat + 1} above.`, cardWord: "Card" };
+  }
   const adaptation = codes.length > 0 && codes.every((code) => traitsOf(code).includes("Adaptation"));
   // Raid on the Grey Havens (11182:A:2): each player may take one Galdor's Counsel into hand; it joins the Campaign Pool only if the scenario is won.
   const counsel = codes.length > 0 && nameOf != null && codes.every((code) => nameOf(code) === COUNSEL);

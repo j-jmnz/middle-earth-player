@@ -33,6 +33,8 @@ function inputOf(save: Save, world: World, loadout: StoredLoadout): BriefingInpu
     choices: loadout.choices,
     acceptPenalty: loadout.acceptPenalty,
     modeCard: loadout.modeCard,
+    leftOut: loadout.pool?.leftOut ?? [],
+    legacyPool: loadout.pool == null,
   };
 }
 

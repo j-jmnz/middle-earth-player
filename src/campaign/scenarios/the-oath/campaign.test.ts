@@ -154,13 +154,12 @@ describe("The Oath's Setup at the Campaign Setup Checklist (41050:A:2)", () => {
     expect(dealt.encounterDeck.filter((code) => code === "41041")).toHaveLength(1);
   });
 
-  it("is dealt again by a later scenario: the Adaptation joins its seat's deck, Stalking Goblin the encounter deck, and the Setup search attaches the boon", () => {
+  it("is dealt again by a later scenario: each Adaptation goes on the hero its seat chooses (its Setup), Stalking Goblin joins the encounter deck", () => {
     const plan = checklist({ log, scenario: oath, seats: oathLoadout(2), effects: EFFECTS, cards, choices: ["41044>q1", "41045>q4"] });
     if (!plan.ok) throw new Error(plan.errors.join("; "));
-    const next = checklist({ log: plan.log, scenario: loadScenario("the-caves-of-nibin-dum"), seats: oathLoadout(2), effects: EFFECTS, cards });
+    const next = checklist({ log: plan.log, scenario: loadScenario("the-caves-of-nibin-dum"), seats: oathLoadout(2), effects: EFFECTS, cards, choices: ["41044>q3", "41045>q4"] });
     if (!next.ok) throw new Error(next.errors.join("; "));
-    expect(next.seats[0]?.deck).toContain("41044");
-    expect(next.seats[1]?.deck).toContain("41045");
+    expect(next.seats.map((seat) => seat.attachments)).toEqual([[{ host: "q3", code: "41044" }], [{ host: "q4", code: "41045" }]]);
     expect(next.poolEncounterCards).toEqual(["41041"]);
     expect(EFFECTS.find((effect) => effect.id === "41044:setup:1")?.instructions).toEqual([{ verb: "AttachSelf", to: { kind: "hero" } }]);
   });

@@ -24,6 +24,8 @@ import { NO_COPY_LIMITS } from "../../wilderland.ts";
 import { goldenState } from "../../../../test/harness/golden-state.ts";
 
 const mini = loadCampaign("the-dark-of-mirkwood");
+// The two-handed Oath golden's Adaptations, The Fervor of Lore (seat 1) and The Might of Tactics (seat 2), each on a hero its seat chooses (41044:A:1).
+const ADAPTATION_HOSTS = ["41044>q1", "41045>q4"];
 const EARLIER = ["passage-through-mirkwood", "journey-along-the-anduin", "escape-from-dol-guldur"];
 
 // The worlds the goldens were dealt in (the checklist reads their heroes).
@@ -61,13 +63,13 @@ describe("The Caves of Nibin-Dûm in Mirkwood Paths and The Dark of Mirkwood", (
     expect([...caves.campaignPlaced].sort()).toEqual(["41042", "41048", "41049"]);
   });
 
-  it("receives The Oath's pool through the Campaign Setup Checklist in Mirkwood Paths: each seat's Adaptation in its deck, Stalking Goblin and Guilty Conscience in the encounter deck", () => {
+  it("receives The Oath's pool through the Campaign Setup Checklist in Mirkwood Paths: each seat's Adaptation on the hero it chooses, Stalking Goblin and Guilty Conscience in the encounter deck", () => {
     expect(oathTwo.completed.at(-1)).toBe("the-oath");
-    const plan = checklist({ log: oathTwo, scenario: caves, seats: cavesLoadout(2), effects: EFFECTS, cards });
+    const plan = checklist({ log: oathTwo, scenario: caves, seats: cavesLoadout(2), effects: EFFECTS, cards, choices: ADAPTATION_HOSTS });
     if (!plan.ok) throw new Error(plan.errors.join("; "));
     const adaptations = oathTwo.campaignPool.filter((card) => ["41044", "41045", "41046", "41047"].includes(card.code));
     expect(adaptations).toHaveLength(2);
-    for (const card of adaptations) expect(plan.seats[card.seat ?? 0]?.deck, card.code).toContain(card.code);
+    for (const card of adaptations) expect(plan.seats[card.seat ?? 0]?.attachments?.map((item) => item.code), card.code).toContain(card.code);
     expect([...plan.poolEncounterCards].sort()).toEqual(["41041", "41043"]);
     // The campaign card's own Setup: a "No Time to Waste!" in each hand after the mulligan, Shiny Distraction shuffled into the encounter deck, and all of them in the pool.
     expect(plan.seats.map((seat) => seat.afterMulligan)).toEqual([["41048"], ["41048"]]);
@@ -78,7 +80,7 @@ describe("The Caves of Nibin-Dûm in Mirkwood Paths and The Dark of Mirkwood", (
   });
 
   it("deals it on a log holding only The Oath in The Dark of Mirkwood the same way, and on a blank log with no pool", () => {
-    const plan = checklist({ log: oathBlank, scenario: caves, seats: cavesLoadout(2), effects: EFFECTS, cards });
+    const plan = checklist({ log: oathBlank, scenario: caves, seats: cavesLoadout(2), effects: EFFECTS, cards, choices: ADAPTATION_HOSTS });
     if (!plan.ok) throw new Error(plan.errors.join("; "));
     expect(plan.poolEncounterCards).toEqual(expect.arrayContaining(["41041"]));
     expect(plan.seats.map((seat) => seat.afterMulligan)).toEqual([["41048"], ["41048"]]);
@@ -91,7 +93,7 @@ describe("The Caves of Nibin-Dûm in Mirkwood Paths and The Dark of Mirkwood", (
 
   it("starts from The Oath's facts: the once-per-campaign uses it recorded are in the game", () => {
     expect(oathSolo.usedOnce).toContain("41044");
-    const plan = checklist({ log: oathSolo, scenario: caves, seats: cavesLoadout(1), effects: EFFECTS, cards });
+    const plan = checklist({ log: oathSolo, scenario: caves, seats: cavesLoadout(1), effects: EFFECTS, cards, choices: ["41044>q1"] });
     if (!plan.ok) throw new Error(plan.errors.join("; "));
     const dealt = buildStart({ campaign, scenario: caves, seatCount: 1, seed: 1, threatModifier: plan.threatModifier, seats: plan.seats, effects: EFFECTS, poolEncounterCards: plan.poolEncounterCards, poolIntoPlay: plan.poolIntoPlay, facts: { prisoner: oathSolo.prisoner, usedOnce: oathSolo.usedOnce, counters: oathSolo.counters } });
     // The cards of The Oath's pool are printed data the game needs.

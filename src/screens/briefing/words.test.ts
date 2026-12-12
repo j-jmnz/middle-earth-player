@@ -38,6 +38,11 @@ describe("campaign choice words (41050:A:2)", () => {
     expect(words.cardWord).toBe("Boon");
   });
 
+  it("asks for the hero of one pool card whose Setup attaches it, and leaves the sentence to the checklist's note", () => {
+    const nameOf = (code: string) => (code === "41047" ? "The Secret of Leadership" : code);
+    expect(needWords(0, ["41047>02116", "41047>01001"], adaptation, nameOf)).toEqual({ intro: null, waiting: "Choose the hero for The Secret of Leadership for seat 1 above.", cardWord: "Card" });
+  });
+
   it("says a card for any other choice and adds no explanation", () => {
     expect(needWords(0, ["02001", "skip"], adaptation)).toEqual({ intro: null, waiting: "Choose a card for seat 1 above.", cardWord: "Card" });
   });
