@@ -8,27 +8,26 @@ import { shownName } from "../../play/cards/shown-name";
 import type { SheetNames } from "../../play/choice/sheet-types";
 import type { TableStore } from "../../play/store/store";
 import { officialKey } from "../images/official/available";
-import { scanAssets } from "../images/scan-map";
-import { cachedImage } from "../images/store";
+import { pictureFor, type Held } from "../images/lookup";
 import type { OpenedTable } from "./view";
 
 // What the table view asks of a card by its picture key: the name it shows, its sphere, the picture it is drawn from, whether a
 // printed line of it is not applied. A Lost Island lying on its Lost Island side (dcce.uncharted) answers as that side only.
 
-// By picture key (src/play/canvas/picture-key.ts): the bundled picture of the key, else its downloaded file. `exact`: that picture only, never the other side's: a
+// By picture key (src/play/canvas/picture-key.ts): the held Italian picture of the key, else its bundled picture, else its downloaded file (images/lookup.ts). `exact`: that picture only, never the other side's: a
 // Lost Island's side B never shows the real side behind it (dcce.uncharted), and a card on its B side that has a side B picture to download (a quest stage
-// turned to 1B) never shows side A meanwhile; until the file lands the card is drawn on paper. Otherwise a key with neither falls back to side A's picture.
+// turned to 1B) never shows side A meanwhile; until the file lands the card is drawn on paper. Otherwise a key with neither falls back to side A's English picture: side A's
+// Italian picture is never drawn for a side B.
+function sourceOf(held: Held): PictureSource | null {
+  if (held.bundled) return held.bundled.moduleId;
+  return held.cached ? { uri: held.cached.uri } : null;
+}
+
 function picture(key: string, exact = false): PictureSource | null {
-  const bundledSide = scanAssets[key];
-  if (bundledSide) return bundledSide.moduleId;
-  const cachedSide = cachedImage(key);
-  if (cachedSide) return { uri: cachedSide.uri };
-  if (exact) return null;
+  const own = sourceOf(pictureFor(key));
+  if (own || exact) return own;
   const code = pictureCode(key);
-  const bundled = scanAssets[code];
-  if (bundled) return bundled.moduleId;
-  const cached = cachedImage(code);
-  return cached ? { uri: cached.uri } : null;
+  return sourceOf(pictureFor(code, code !== key));
 }
 
 // The lookups made since the image cache last changed (`revision`, images/store.ts). A card shown large (the preview, the advanced stage) is

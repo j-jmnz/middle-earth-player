@@ -8,7 +8,7 @@ import { Image as RNImage, PixelRatio } from "react-native";
 
 import { encodedSize } from "../../ui/skia/encoded-size.ts";
 import type { PictureSource } from "./table-canvas-types.ts";
-import { boxesKey, coverPixels, pixelBoxes, redecode, SLACK, type Box } from "./table-pictures.ts";
+import { boxesKey, coverPixels, pixelBoxes, redecode, SLACK, sourceId, type Box, type SourceId } from "./table-pictures.ts";
 
 function uriOf(source: PictureSource): string | null {
   if (typeof source !== "number") return source.uri;
@@ -53,7 +53,7 @@ export const PARKED = 20;
 const NONE: ReadonlyMap<string, SkImage> = new Map();
 
 // A picture waiting for its turn to decode.
-type Job = { source: PictureSource; box: Box };
+type Job = { source: PictureSource; box: Box; src: SourceId };
 
 /**
  * The decoded copies of the table's pictures, and the queue that makes them. Plain state outside React: the hook below owns one, tells
@@ -66,8 +66,13 @@ type Job = { source: PictureSource; box: Box };
  * then the hand, and cards that are leaving last). Finished copies are announced once a frame, however many finished in it.
  */
 class Pictures {
-  private held = new Map<string, { image: SkImage; box: Box }>();
+  // `src` is the picture a copy was decoded from: an Italian and an English picture of one code are two copies, never one (images/policy, pictureFor).
+  private held = new Map<string, { image: SkImage; box: Box; src: SourceId }>();
   private loading = new Map<string, Box>();
+  // The picture each decode in `loading` reads; read only while `loading` holds the code.
+  private loadingSrc = new Map<string, SourceId>();
+  // The picture each code is drawn from as of the last `want`: a decode of any other is released when it ends.
+  private srcNow = new Map<string, SourceId>();
   private queue = new Map<string, Job>();
   private wanted: ReadonlyMap<string, Box> = new Map();
   // How much smaller than wanted a copy may be and stay (redecode): half a point, in the pixels the boxes are in.
@@ -115,7 +120,13 @@ class Pictures {
     }
     if (changed) this.announceSoon();
     for (const [code, box] of boxes) {
-      if (!redecode(this.held.get(code)?.box, box, this.slack)) {
+      const source = picture(code);
+      const src = source ? sourceId(source) : null;
+      if (src != null) this.srcNow.set(code, src);
+      const copy = this.held.get(code);
+      // A copy of another picture (an Italian one landed, or was removed) is decoded again at any size.
+      const other = src != null && copy != null && copy.src !== src;
+      if (!other && !redecode(copy?.box, box, this.slack)) {
         // The copy held fits: a decode queued for another size (a quick High, Low, High) is dropped, and one already running is
         // disposed when it ends (keep).
         this.queue.delete(code);
@@ -123,11 +134,11 @@ class Pictures {
         continue;
       }
       const pending = this.loading.get(code);
-      if (pending && !redecode(pending, box, this.slack)) continue;
-      const source = picture(code);
-      if (!source) continue;
+      if (pending && (src == null || this.loadingSrc.get(code) === src) && !redecode(pending, box, this.slack)) continue;
+      if (!source || src == null) continue;
       this.loading.set(code, box);
-      this.queue.set(code, { source, box });
+      this.loadingSrc.set(code, src);
+      this.queue.set(code, { source, box, src });
     }
     this.pump();
   }
@@ -192,23 +203,23 @@ class Pictures {
       void decode(job.source, box).then((image) => {
         this.running -= 1;
         if (this.loading.get(code) === job.box) this.loading.delete(code);
-        this.keep(code, box, image);
+        this.keep(code, box, job.src, image);
         this.pump();
       });
     }
   }
 
   // A decoded copy: kept for its code, or released when its card left the table or a later decode for a larger box is on its way.
-  private keep(code: string, box: Box, image: SkImage | null): void {
+  private keep(code: string, box: Box, src: SourceId, image: SkImage | null): void {
     if (!image) return;
     const wanted = this.wanted.get(code);
-    if (!wanted || redecode(box, wanted, this.slack) || this.loading.has(code) || this.queue.has(code)) {
+    if (!wanted || redecode(box, wanted, this.slack) || this.loading.has(code) || this.queue.has(code) || this.srcNow.get(code) !== src) {
       image.dispose();
       return;
     }
     const old = this.held.get(code)?.image;
     if (old) this.retired.push(old);
-    this.held.set(code, { image, box });
+    this.held.set(code, { image, box, src });
     this.announceSoon();
   }
 }

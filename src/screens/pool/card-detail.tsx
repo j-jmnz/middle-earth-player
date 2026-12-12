@@ -14,8 +14,7 @@ import { enqueueImageDownloads } from "../images/queue";
 import { imageLayoutSize, shownCardImage } from "../images/policy";
 import { remotePictureUrl } from "../images/remote";
 import { InspectCardImage } from "../images/picture";
-import { scanAssets } from "../images/scan-map";
-import { useCachedImage } from "../images/store";
+import { usePictureFor } from "../images/lookup";
 import { usePalette } from "../kit/palette-hook";
 import { cardCorner } from "../../ui/card-corner";
 import { CardTextView } from "../../play/cards/card-text-view";
@@ -111,9 +110,7 @@ export function useCardRow(code: string | null): CardRow | undefined {
  * its intrinsic size, so a quest card (printed sideways) is told apart; and the download queued once.
  */
 export function useCardPicture(code: string | null, imagesrc: string | null) {
-  const cached = useCachedImage(code ?? "");
-  const bundled = code ? (scanAssets[code] ?? null) : null;
-  const { resolved, source } = shownCardImage({ cached, imagesrc, bundled });
+  const { resolved, source } = shownCardImage({ ...usePictureFor(code ?? ""), imagesrc });
   const remote = !source && imagesrc ? remotePictureUrl(imagesrc) : null;
   const preview = source ?? (remote ? { uri: remote } : null);
   const intrinsic = resolved.kind === "file" || resolved.kind === "asset" ? { width: resolved.width, height: resolved.height } : remote ? { width: 423, height: 600 } : null;

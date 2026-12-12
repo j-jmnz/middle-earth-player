@@ -2,7 +2,7 @@
 // one group (`language:it`), three files at a time, with `passMissing` and `passDamaged`: a file the bucket lacks (403 or 404) or whose bytes are not the row's (the owner replaced it) is passed over, its card keeps
 // its English picture, and the run says once how many it passed. `languageQueue` is made when this module loads (no file is read and no request made); `startLanguage` runs once at launch, reads the folder, deletes
 // a file the list no longer names and publishes what is held; it makes no request. Only Download and Resume fetch, and no mode, no other group's download and no launch starts this one. A held picture is published into
-// the image store under `it:<key>` (`italianKey`), beside the English entry: no reader looks there yet (section 4 of the plan adds the one lookup), and Remove only withdraws the Italian entry.
+// the image store under `it:<key>` (`italianKey`), beside the English entry: every reader looks there through the one lookup (images/lookup.ts), and Remove only withdraws the Italian entry.
 import { announce } from "../../../ui/announce";
 import type { Failure } from "../fan-made/keep";
 import { countOf } from "../fan-made/plan";

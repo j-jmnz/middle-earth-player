@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { CardSlot } from "../layout/layout.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
-import { boxesKey, coverPixels, HAND_PICTURE_SCALE, pictureBoxes, pictureBytes, pictureRatio, pixelBoxes, redecode, SLACK } from "./table-pictures.ts";
+import { boxesKey, coverPixels, HAND_PICTURE_SCALE, pictureBoxes, pictureBytes, pictureRatio, pixelBoxes, redecode, SLACK, sourceId } from "./table-pictures.ts";
 
 const slot = (id: string, code: string, zone: CardSlot["zone"], w: number, h: number, extra: Partial<CardSlot> = {}): CardSlot => ({
   id,
@@ -125,5 +125,13 @@ describe("a full table's pictures", () => {
     const low = pictureBytes(boxes, SCAN, pictureRatio(3, "low"));
     expect(low / 2 ** 20).toBeLessThan(4.5);
     expect(low).toBeLessThanOrEqual(high * 0.27);
+  });
+});
+
+describe("sourceId", () => {
+  it("tells an Italian file from the English picture of the same code, and a module number from a uri", () => {
+    expect(sourceId({ uri: "file:///it/01001.jpg" })).not.toBe(sourceId({ uri: "file:///en/01001.jpg" }));
+    expect(sourceId({ uri: "file:///a.jpg" })).toBe("file:///a.jpg");
+    expect(sourceId(7)).toBe(7);
   });
 });

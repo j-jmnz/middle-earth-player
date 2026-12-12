@@ -7,16 +7,14 @@ import { useUiScale } from "../../ui/ui-scale";
 import { CroppedArt } from "../art/art";
 import { PAINTING } from "../art/crop";
 import type { HeroFace } from "../art/hero-tile";
+import { usePictureFor } from "../images/lookup";
 import { RowCardImage } from "../images/picture";
 import { shownCardImage } from "../images/policy";
 import { remotePictureUrl } from "../images/remote";
-import { scanAssets } from "../images/scan-map";
-import { useCachedImage } from "../images/store";
 
 export function CardThumb({ code, imagesrc }: { code: string; imagesrc: string | null }) {
   const s = useUiScale();
-  const cached = useCachedImage(code);
-  const { source } = shownCardImage({ cached, imagesrc, bundled: scanAssets[code] ?? null });
+  const { source } = shownCardImage({ ...usePictureFor(code), imagesrc });
   const remote = !source && imagesrc ? remotePictureUrl(imagesrc) : null;
   const picture = source ?? (remote ? { uri: remote } : null);
   return (

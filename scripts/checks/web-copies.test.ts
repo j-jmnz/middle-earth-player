@@ -120,17 +120,6 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     ],
   },
   {
-    // The lookup of useCardPreview, repeated with the picture's availability (the header of picture.canvaskit.tsx).
-    phone: "src/screens/images/picture.tsx",
-    web: "src/screens/images/picture.canvaskit.tsx",
-    from: "(code: string, imagesrc: string | null): { uri: string } | number | null {",
-    to: "    return remote ? { uri: remote } : null;\n  }, [",
-    edits: [
-      ["  const cached = useCachedImage(code);\n  return useMemo", "  const cached = useCachedImage(code);\n  const here = useHere(code);\n  return useMemo"],
-      ["    const { source } = shownCardImage({\n      cached,\n      imagesrc,\n      bundled: scanAssets[code] ?? null,\n    });\n", "    const { source } = shownCardImage({ cached, imagesrc, bundled: here ? (scanAssets[code] ?? null) : null });\n"],
-    ],
-  },
-  {
     // A scenario's scene that renders again when its file lands or goes (the header of art.canvaskit.tsx).
     phone: "src/screens/art/art.tsx",
     web: "src/screens/art/art.canvaskit.tsx",
@@ -174,8 +163,8 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
       ["  private pumping: number | null = null;\n", ""],
       ["    if (this.pumping != null) cancelAnimationFrame(this.pumping);\n", ""],
       ["    this.announcing = null;\n    this.pumping = null;\n", "    this.announcing = null;\n"],
-      ["  // Decodes the next job, then the one after it while the frame (begun at `began`, ms) has budget left, else a frame later.\n  private pump(began: number = performance.now()): void {\n    if (this.busy) return;\n    const next = this.next();\n    if (!next) return;\n    const [code, job] = next;\n    this.queue.delete(code);\n    // The box the code wants now, not the one it was queued for; a code that left the table is not decoded.\n    const wanted = this.wanted.get(code);\n    if (!wanted) {\n      this.loading.delete(code);\n      this.pump(began);\n      return;\n    }\n    const box = redecode(job.box, wanted, this.slack) ? wanted : job.box;\n    this.busy = true;\n    void decode(job.source, box).then((image) => {\n      this.busy = false;\n      if (this.loading.get(code) === job.box) this.loading.delete(code);\n      this.keep(code, box, image);\n      if (performance.now() - began < FRAME_BUDGET) {\n        this.pump(began);\n        return;\n", "  // Starts the next jobs while fewer than AT_ONCE decodes run; each that ends starts the next.\n  private pump(): void {\n    while (this.running < AT_ONCE) {\n      const next = this.next();\n      if (!next) return;\n      const [code, job] = next;\n      this.queue.delete(code);\n      // The box the code wants now, not the one it was queued for; a code that left the table is not decoded.\n      const wanted = this.wanted.get(code);\n      if (!wanted) {\n        this.loading.delete(code);\n        continue;\n"],
-      ["      this.pumping = requestAnimationFrame(() => {\n        this.pumping = null;\n", "      const box = redecode(job.box, wanted, this.slack) ? wanted : job.box;\n      this.running += 1;\n      void decode(job.source, box).then((image) => {\n        this.running -= 1;\n        if (this.loading.get(code) === job.box) this.loading.delete(code);\n        this.keep(code, box, image);\n"],
+      ["  // Decodes the next job, then the one after it while the frame (begun at `began`, ms) has budget left, else a frame later.\n  private pump(began: number = performance.now()): void {\n    if (this.busy) return;\n    const next = this.next();\n    if (!next) return;\n    const [code, job] = next;\n    this.queue.delete(code);\n    // The box the code wants now, not the one it was queued for; a code that left the table is not decoded.\n    const wanted = this.wanted.get(code);\n    if (!wanted) {\n      this.loading.delete(code);\n      this.pump(began);\n      return;\n    }\n    const box = redecode(job.box, wanted, this.slack) ? wanted : job.box;\n    this.busy = true;\n    void decode(job.source, box).then((image) => {\n      this.busy = false;\n      if (this.loading.get(code) === job.box) this.loading.delete(code);\n      this.keep(code, box, job.src, image);\n      if (performance.now() - began < FRAME_BUDGET) {\n        this.pump(began);\n        return;\n", "  // Starts the next jobs while fewer than AT_ONCE decodes run; each that ends starts the next.\n  private pump(): void {\n    while (this.running < AT_ONCE) {\n      const next = this.next();\n      if (!next) return;\n      const [code, job] = next;\n      this.queue.delete(code);\n      // The box the code wants now, not the one it was queued for; a code that left the table is not decoded.\n      const wanted = this.wanted.get(code);\n      if (!wanted) {\n        this.loading.delete(code);\n        continue;\n"],
+      ["      this.pumping = requestAnimationFrame(() => {\n        this.pumping = null;\n", "      const box = redecode(job.box, wanted, this.slack) ? wanted : job.box;\n      this.running += 1;\n      void decode(job.source, box).then((image) => {\n        this.running -= 1;\n        if (this.loading.get(code) === job.box) this.loading.delete(code);\n        this.keep(code, box, job.src, image);\n"],
       ["      });\n    });\n", "      });\n    }\n"],
     ],
   },
