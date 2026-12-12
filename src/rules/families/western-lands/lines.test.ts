@@ -34,11 +34,11 @@ const ROWS: readonly Row[] = [
   { line: "131055:A:2", name: "a player who chooses the reveal reveals an additional encounter card", layout: { threat: [30, 30], deck: ["f0", "f0"] }, act: [resolve("131055", "whenRevealed"), answer("reveal")], expect: [threat(30), deckCount(1)] },
   { line: "131055:A:3", name: "Shadow: the defending player raises his threat by 2", layout: { threat: [30, 30] }, act: attack("f3", { shadow: "131055", undefended: true }), expect: [threat(32)] },
   // 131056 Wind-whipped Rain.
-  { line: "131056:A:1", name: "When Revealed: every attachment in play is discarded", layout: { attached: [{ code: "attachment", to: "dh1" }] }, act: resolve("131056", "whenRevealed"), expect: [zone("attachment", "encounterDiscard")] },
+  { line: "131056:A:1", name: "When Revealed: every attachment in play is discarded, a player's to its owner's discard pile", layout: { attached: [{ code: "attachment", to: "dh1" }] }, act: resolve("131056", "whenRevealed"), expect: [zone("attachment", "discard")] },
   // The second pass: two players, the false case and what the line leaves out.
   { line: "131041:A:1", name: "with two players two cards go from the discard pile to the bottom of the deck", layout: { staging: ["131041"], seats: 2, discard: ["f0", "f3", "f3"], deck: ["f0"] }, act: announce("endOfRound"), expect: [deckCount(3), count("f3", "encounterDiscard", 0), count("f0", "encounterDiscard", 1)] },
   { line: "131055:A:2", name: "with two players each player chooses: the first raises his threat by 4, the second reveals a card", layout: { seats: 2, threat: [30, 30], deck: ["f0", "f0"] }, act: [resolve("131055", "whenRevealed"), answer("threat"), answer("reveal")], expect: [threat(34, 0), threat(30, 1), deckCount(1)] },
-  { line: "131056:A:1", name: "an attached objective (the Troll Key) stays while an attachment is discarded", layout: { attached: [{ code: "attachment", to: "dh1" }, { code: "131043", to: "dh1", encounter: true }] }, act: resolve("131056", "whenRevealed"), expect: [zone("attachment", "encounterDiscard"), zone("131043", "attached")] },
+  { line: "131056:A:1", name: "an attached objective (the Troll Key) stays while an attachment is discarded", layout: { attached: [{ code: "attachment", to: "dh1" }, { code: "131043", to: "dh1", encounter: true }] }, act: resolve("131056", "whenRevealed"), expect: [zone("attachment", "discard"), zone("131043", "attached")] },
   // 131057 More Like a Grocer.
 ];
 
@@ -149,4 +149,15 @@ lineSpec("131057:A:2", "Shadow: its When Revealed effect resolves, so Bilbo's po
 lineSpec("131056:A:2", "Shadow: the defending character gets -1 Defense until the end of the attack", (effects) => {
   const fight = fightEnemy((layout) => tableFromLayout(ID, layout, { effects }), "131056", "131032", {});
   expect(fight.run.state.cards[idOf(fight.run.state, "dh1")]?.damage).toBe(4);
+});
+
+// 131056 Wind-whipped Rain: a discarded attachment goes to the discard pile of its owner, the player whose deck held it, not of the player who controls it now (rr.discard-pile-and-victory-display, rr.ownership-and-control).
+lineSpec("131056:A:1", "When Revealed (131056:whenRevealed:1): an attachment the second player owns goes to that player's discard pile", (effects) => {
+  const table = tableFromLayout(ID, { seats: 2, attached: [{ code: "attachment", to: "dh1" }] }, { effects });
+  const attachment = idOf(table.state, "attachment");
+  const owned = updateCard(table.state, attachment, { owner: 1 });
+  const done = resolveRecords(owned, table.ctx, "131056", "whenRevealed");
+  expect(done.state.cards[attachment]?.zone).toBe("discard");
+  expect([done.state.seats[0]?.discard.includes(attachment), done.state.seats[1]?.discard.includes(attachment)]).toEqual([false, true]);
+  expect(done.state.encounterDiscard).not.toContain(attachment);
 });

@@ -69,6 +69,14 @@ function heroHostInPlay(state: ScenarioState, instance: CardInstance): boolean {
   return state.cards[instance.host]?.zone === "heroes";
 }
 
+/** The seat whose discard pile a discarded player card goes to, or null for a card that goes to the encounter discard pile: a card goes to the discard pile of its originating deck (rr.discard-pile-and-victory-display).
+ * An ally in the staging area under nobody's control (Retreat from Osgiliath, 145074:B:2) and a player card lying on a Nameless enemy (families/nameless) are still their owner's: they go to that discard pile. */
+export function playerDiscardSeat(instance: CardInstance, printed: PrintedCard): number | null {
+  if (fromEncounterDeck(printed)) return null;
+  if (instance.controller != null || ((instance.captive === true || instance.zone === "staging" || instance.nameless === true) && instance.owner != null)) return instance.owner ?? instance.controller ?? 0;
+  return null;
+}
+
 export function defeatedDestination(
   instance: CardInstance,
   printed: PrintedCard,
@@ -83,10 +91,10 @@ export function defeatedDestination(
   if (instance.temporary || (state.modifiers.length > 0 && flagged(state, instance.id, "removedWhenLeavesPlay"))) return { zone: "removed" };
   // A claimed objective whose text returns it (01108:A:2, 12071:A:1) goes back to the staging area when discarded or detached (families/objectives/claimed.ts).
   // A Captive destroyed under To Isengard! or an enemy goes to its owner's discard pile (families/captives).
+  const ownerSeat = playerDiscardSeat(instance, printed);
   const usual: Destination =
-    // An ally in the staging area under nobody's control (Retreat from Osgiliath, 145074:B:2) and a player card lying on a Nameless enemy (families/nameless) are still their owner's: they go to that discard pile.
-    !fromEncounterDeck(printed) && (instance.controller != null || ((instance.captive === true || instance.zone === "staging" || instance.nameless === true) && instance.owner != null))
-      ? { zone: "discard", seat: instance.owner ?? instance.controller ?? 0 }
+    ownerSeat != null
+      ? { zone: "discard", seat: ownerSeat }
       : printed.type === "quest"
         ? { zone: "setAside" }
         : { zone: "encounterDiscard" };
