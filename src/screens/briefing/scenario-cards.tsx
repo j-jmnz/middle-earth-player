@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { useWords } from "../../ui/words";
 import { ListRow, Section } from "../kit/chrome";
 import { SpoilerAsk } from "../kit/spoiler-ask";
 import type { CardSide } from "../pool/list-preview";
@@ -13,6 +14,7 @@ import { useCardFacts } from "./card-rows";
 import { questSides } from "./scenario-sides";
 
 export function ScenarioCards({ campaignCard, stages, onOpen }: { campaignCard?: string; stages: readonly string[]; onOpen: (sides: readonly CardSide[]) => void }) {
+  const w = useWords();
   // The spoiler warning under All quest cards, until the player shows them or says not now.
   const [warning, setWarning] = useState(false);
   const campaign = useCardFacts(campaignCard);
@@ -23,27 +25,27 @@ export function ScenarioCards({ campaignCard, stages, onOpen }: { campaignCard?:
     <View testID="briefing-scenario-cards">
       {campaign && campaignCard ? (
         <View testID="briefing-campaign-card" className="mt-5">
-          <Section title="Campaign card" />
-          <ListRow testID="briefing-campaign-card-open" label={campaign.name} detail="Setup · tap to see the card" leading={<CardThumb code={campaignCard} imagesrc={campaign.imagesrc} />} onPress={() => onOpen([{ code: campaignCard, side: "A" }])} />
+          <Section title={w.cardsCampaignCard} />
+          <ListRow testID="briefing-campaign-card-open" label={campaign.name} detail={w.cardsSetupTap} leading={<CardThumb code={campaignCard} imagesrc={campaign.imagesrc} />} onPress={() => onOpen([{ code: campaignCard, side: "A" }])} />
         </View>
       ) : null}
       {firstRow && first ? (
         <View testID="briefing-quest-cards" className="mt-5">
-          <Section title="Quest cards" />
-          <ListRow testID="briefing-quest-first" label={firstRow.name} detail="Stage 1 · both sides" leading={<CardThumb code={first} imagesrc={firstRow.imagesrc} />} onPress={() => onOpen(questSides([first]))} />
+          <Section title={w.cardsQuestCards} />
+          <ListRow testID="briefing-quest-first" label={firstRow.name} detail={w.cardsStageOne} leading={<CardThumb code={first} imagesrc={firstRow.imagesrc} />} onPress={() => onOpen(questSides([first]))} />
           {later ? (
             <ListRow
               testID="briefing-quest-all"
-              label="All quest cards"
-              detail={`Stages 1 to ${stages.length} · spoilers`}
+              label={w.cardsAllQuest}
+              detail={w.cardsStagesSpoilers(stages.length)}
               onPress={() => setWarning(true)}
             />
           ) : null}
           {later && warning ? (
             <SpoilerAsk
               testID="briefing-quest-spoiler"
-              text="The later quest cards spoil what's ahead in this scenario. Read them anyway?"
-              showLabel="Show all stages"
+              text={w.cardsQuestSpoiler}
+              showLabel={w.cardsShowAllStages}
               onShow={() => {
                 setWarning(false);
                 onOpen(questSides(stages));

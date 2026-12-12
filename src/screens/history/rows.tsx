@@ -21,6 +21,7 @@ import { runDate, runDetail } from "./words";
 import { usePalette } from "../kit/palette-hook";
 import { useUiScale } from "../../ui/ui-scale";
 import { useTheme } from "../../ui/theme";
+import { useWords } from "../../ui/words";
 
 const LINE_CLASS: Record<CardLine["tone"], string> = { muted: "text-muted", accent: "text-accentHigh", danger: "text-danger" };
 
@@ -76,6 +77,7 @@ export function HistoryCard({
 }) {
   const palette = usePalette();
   const t = useTableTokens();
+  const w = useWords();
   // The runs a Share button is for: a game's one run, or each run of a playthrough.
   const shares = gameRun ? [gameRun] : runs;
   return (
@@ -104,7 +106,7 @@ export function HistoryCard({
                   </Text>
                   {fanMade ? <FanMadeMark /> : null}
                   {chip ? <Chip label={chip.label} tone={chip.tone} /> : null}
-                  {state === "archived" ? <Chip label="Archived" tone="faint" /> : null}
+                  {state === "archived" ? <Chip label={w.histArchived} tone="faint" /> : null}
                 </View>
                 {lines.map((line, at) => (
                   <Text key={at} className={`text-label ${LINE_CLASS[line.tone]}`}>
@@ -152,8 +154,9 @@ export function HistoryCard({
  * loss's cause in danger, and the rounds, threat and, on a win, the score and what it earned (`runDetail`).
  */
 function RunLine({ run, nameOf, faces }: { run: RunRecord; nameOf: (code: string) => string; faces: ReadonlyMap<string, HeroFace> }) {
-  const date = runDate(run);
-  const detail = runDetail(run, nameOf);
+  const w = useWords();
+  const date = runDate(run, w);
+  const detail = runDetail(run, nameOf, w);
   const won = run.result === "won";
   // A won run with a cause is a scenario that ended when its last player fell and went on to its Resolution (campaign/runs.ts): it reads as an end, not a win.
   const ended = runEnded(run);
@@ -163,7 +166,7 @@ function RunLine({ run, nameOf, faces }: { run: RunRecord; nameOf: (code: string
         <Text className="shrink text-body font-semibold text-bone" numberOfLines={1}>
           {scenarioName(run.scenarioId)}
         </Text>
-        <Chip label={ended ? "Ended" : won ? "Won" : "Lost"} tone={won ? "accent" : "danger"} />
+        <Chip label={ended ? w.histEnded : won ? w.statusWon : w.statusLost} tone={won ? "accent" : "danger"} />
         <View className="flex-1" />
         {date ? <Label tone="faint">{date}</Label> : null}
       </View>
@@ -202,13 +205,14 @@ function RunShare({ run, named, onShare }: { run: RunRecord; named: boolean; onS
  */
 function RunParty({ heroes, faces, nameOf, testID }: { heroes: readonly (readonly string[])[]; faces: ReadonlyMap<string, HeroFace>; nameOf: (code: string) => string; testID: string }) {
   const s = useUiScale();
+  const w = useWords();
   const seats = heroes.filter((seat) => seat.length > 0);
   if (seats.length === 0) return null;
   return (
     <View testID={testID} pointerEvents="none" className="mt-2.5 gap-2">
       {seats.map((seat, at) => (
         <View key={at}>
-          {seats.length > 1 ? <Label tone="faint">{`Player ${at + 1}`}</Label> : null}
+          {seats.length > 1 ? <Label tone="faint">{w.histPlayer(at + 1)}</Label> : null}
           <View className="mt-1 flex-row gap-2">
             {seat.map((code) => (
               <HeroTile key={code} hero={heroFace(faces, code, nameOf(code))} height={PARTY_TILE_HEIGHT * s} dense />
@@ -245,13 +249,14 @@ export function CardActions({
   onDelete: () => void;
   onKeep: () => void;
 }) {
+  const w = useWords();
   if (asking) {
     return (
       <AskInPlace
         testID={`delete-confirm-${id}`}
         className="pt-2.5"
         sentence={sentence}
-        confirm={{ label: "Delete for good", testID: `delete-yes-${id}`, accessibilityLabel: `Delete ${described}, for good`, onPress: onDelete }}
+        confirm={{ label: w.histDeleteForGood, testID: `delete-yes-${id}`, accessibilityLabel: `Delete ${described}, for good`, onPress: onDelete }}
         keep={{ testID: `delete-no-${id}`, accessibilityLabel: `Keep ${described}`, onPress: onKeep }}
       />
     );
@@ -259,8 +264,8 @@ export function CardActions({
   const keep = archived ? "Restore" : "Archive";
   return (
     <View className="-mx-3 flex-row">
-      <TextButton label={keep} testID={`${keep.toLowerCase()}-${id}`} tone="accent" accessibilityLabel={`${keep} ${described}`} onPress={onArchive} />
-      <TextButton label="Delete" testID={`delete-${id}`} tone="danger" accessibilityLabel={`Delete ${described}`} onPress={onAsk} />
+      <TextButton label={archived ? w.histRestore : w.histArchive} testID={`${keep.toLowerCase()}-${id}`} tone="accent" accessibilityLabel={`${keep} ${described}`} onPress={onArchive} />
+      <TextButton label={w.histDelete} testID={`delete-${id}`} tone="danger" accessibilityLabel={`Delete ${described}`} onPress={onAsk} />
     </View>
   );
 }

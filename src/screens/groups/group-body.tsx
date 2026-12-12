@@ -16,7 +16,8 @@ import { groupDataOf } from "./cache";
 import { cardGroupOf, type CardGroup, type GroupKind } from "./card-group";
 import { GroupCell } from "./group-cell";
 import type { GroupCard } from "./group-types";
-import { revealSpoilers, SPOILER_TEXT, useSpoilersRevealed } from "./reveal";
+import { revealSpoilers, useSpoilersRevealed } from "./reveal";
+import { useWords } from "../../ui/words";
 
 type Item = { kind: "head"; id: string; title: string } | { kind: "cards"; id: string; cards: readonly GroupCard[]; columns: number };
 
@@ -110,6 +111,7 @@ export function useCardGroup(kind: GroupKind | null, id: string | null): CardGro
 /** The group: the ask, then the grid; "That group is not in the catalog." for none. `onDecline` is Not now. */
 export function CardGroupBody({ group, onDecline, onPreview }: { group: CardGroup | null; onDecline: () => void; onPreview: ReturnType<typeof useListPreview>["open"] }) {
   const shown = useSpoilersRevealed();
+  const w = useWords();
   if (!group) {
     return (
       <BodyText testID="group-missing" tone="muted" className="mt-6">
@@ -123,8 +125,8 @@ export function CardGroupBody({ group, onDecline, onPreview }: { group: CardGrou
         <SpoilerAsk
           testID="group-spoiler"
           className="mt-6"
-          text={SPOILER_TEXT}
-          showLabel="Show them"
+          text={w.spoilerText}
+          showLabel={w.spoilerShowThem}
           onShow={revealSpoilers}
           onCancel={onDecline}
         />

@@ -37,9 +37,11 @@ import { sessionStore, useTableSession, type SessionStore, type TableSession } f
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
+import { useWords } from "../../../ui/words";
 
 function Resolution({ session, opened, saveId }: { session: Extract<TableSession, { ok: true }>; opened: SessionStore; saveId: string }) {
   const router = useRouter();
+  const w = useWords();
   const { size } = useSizeClass();
   const palette = usePalette();
   const bottom = useBottomInset();
@@ -81,7 +83,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   const toPath = () => router.dismissTo({ pathname: "/path/[saveId]", params: { saveId } });
   // Back is a labelled control, never a gesture alone. Each choice is already saved, so leaving loses nothing; the
   // resolution waits on the path (Resume).
-  const back = <NavBar onBack={() => goBack(router, { pathname: "/path/[saveId]", params: { saveId } })} backTestID="resolution-path" backLabel="Path" />;
+  const back = <NavBar onBack={() => goBack(router, { pathname: "/path/[saveId]", params: { saveId } })} backTestID="resolution-path" backLabel={w.navPath} />;
 
   // Undo puts back an unconfirmed pick first, then takes back the move that ended the game, or a choice made since, and returns to the table once the game is on again, with the route param that tells it (`landing=undo`).
   // A pick never carries over a store Undo: the decline's id is the same in every group.
@@ -114,7 +116,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
             </BodyText>
           ) : null}
           <BodyText tone="muted" className={view.reason ? "mt-2 text-center" : "mt-6 text-center"} testID="resolution-consequence">
-            Scenario lost. Nothing goes in the log.
+            {w.resLostConsequence}
           </BodyText>
           {feats}
           {report ? (
@@ -124,7 +126,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
           ) : null}
         </ScreenScroll>
         <ActionBar>
-          <PrimaryButton label="Back to path" testID="resolution-back" onPress={close} />
+          <PrimaryButton label={w.resBackToPath} testID="resolution-back" onPress={close} />
           <View className="mt-1 items-center">{undo}</View>
         </ActionBar>
       </Screen>
@@ -134,8 +136,8 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   if (view.kind === "playing") {
     return (
       <Screen testID="resolution" scene="calm">
-        <NavBar onBack={() => goBack(router, { pathname: "/table/[saveId]", params: { saveId } })} backTestID="resolution-table" backLabel="Table" />
-        <BodyText tone="muted">The scenario is not over yet.</BodyText>
+        <NavBar onBack={() => goBack(router, { pathname: "/table/[saveId]", params: { saveId } })} backTestID="resolution-table" backLabel={w.navTable} />
+        <BodyText tone="muted">{w.resNotOver}</BodyText>
       </Screen>
     );
   }
@@ -148,7 +150,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   // The last scenario of the campaign: the win completes it.
   const completes = !done && at >= 0 && nextId == null ? (campaign?.name ?? null) : null;
   // The words of the campaign's end: the campaign card's printed line, and where the campaign stands.
-  const end = completes && campaign ? campaignEnd(campaign, scenarioOf(game.scenarioId)?.campaignCard ?? null, view.kind === "settled" ? (view.campaignEnd ?? null) : null) : null;
+  const end = completes && campaign ? campaignEnd(campaign, scenarioOf(game.scenarioId)?.campaignCard ?? null, view.kind === "settled" ? (view.campaignEnd ?? null) : null, w) : null;
   // The scenario ended (The Black Gate Opens) or the ring was kept, which loses the campaign (Mount Doom): neither a win nor a defeat, so the scene is calm and the title muted, with no glow and no red.
   const keptRing = view.kind === "settled" && view.campaignEnd === "lost";
   const calm = (view.kind === "settled" && view.ended === true) || keptRing;
@@ -171,7 +173,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
       <OutcomeTitle won ended={calm} scenario={scenarioName(game.scenarioId)} testID="resolution-outcome" />
       {view.kind === "settled" && view.ended ? (
         <BodyText className="mt-3 text-center" testID="resolution-ended">
-          Every player fell. The scenario ends here, and the campaign goes on.
+          {w.resEndedAll}
         </BodyText>
       ) : null}
       {end && view.kind === "settled" && !keptRing ? (
@@ -189,12 +191,12 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
         </View>
       ) : null}
       <View className="mt-4 flex-row gap-2" testID="resolution-tiles">
-        <StatTile label="Score" value={String(scoreTotal(parts))} />
-        <StatTile label="Rounds" value={String(parts.rounds)} />
+        <StatTile label={w.resScore} value={String(scoreTotal(parts))} />
+        <StatTile label={w.resRounds} value={String(parts.rounds)} />
         {/* Two-handed, the score counts both seats' threat: the tile says so, rather than show a threat past 50. */}
-        <StatTile label={game.seatCount > 1 ? "Threat, both" : "Final threat"} value={String(parts.threat)} tone="danger" />
+        <StatTile label={game.seatCount > 1 ? w.resThreatBoth : w.resFinalThreat} value={String(parts.threat)} tone="danger" />
       </View>
-      <Label className="mt-2 text-center">Lower score is better.</Label>
+      <Label className="mt-2 text-center">{w.resLowerBetter}</Label>
     </View>
   );
   const choiceBlock =
@@ -211,7 +213,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
         {/* Two-handed, the choices the seats before this one confirmed. */}
         {view.answered.map((answer) => (
           <BodyText key={answer.seat} tone="muted" className="text-center" testID={`resolution-answered-${answer.seat}`}>
-            {`Player ${answer.seat + 1}: ${answer.words}`}
+            {w.resAnswered(answer.seat + 1, answer.words)}
           </BodyText>
         ))}
         <View className="mt-4 flex-row flex-wrap gap-3">
@@ -281,7 +283,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
                 {consequenceSentence(view, picked, declined)}
               </Label>
               <PrimaryButton
-                label="Confirm"
+                label={w.resConfirm}
                 testID="resolution-confirm"
                 disabled={answer == null}
                 onPress={() => {
@@ -298,7 +300,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
                     selected={declined}
                     onPress={() => setChosen(view.decline?.optionId ?? null)}
                   />
-                  {declined ? <Text className="text-label font-semibold text-accentHigh">Selected</Text> : null}
+                  {declined ? <Text className="text-label font-semibold text-accentHigh">{w.selectedMark}</Text> : null}
                 </View>
               ) : null}
             </>
@@ -312,7 +314,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
                 className="mb-3 text-center text-label text-muted"
               />
               <PrimaryButton
-                label={end ? "Finish the campaign" : "Confirm"}
+                label={end ? w.resFinishCampaign : w.resConfirm}
                 testID="resolution-confirm"
                 onPress={() => close()}
               />
@@ -334,6 +336,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
 
 export default function ResolutionScreen() {
   const router = useRouter();
+  const w = useWords();
   const params = useLocalSearchParams<{ saveId: string }>();
   const saveId = routeCode(params.saveId);
   const { user } = useDatabases();
@@ -342,9 +345,9 @@ export default function ResolutionScreen() {
   if (!saveId || !session?.ok || !opened) {
     return (
       <Screen testID="resolution" scene="calm">
-        <NavBar onBack={() => goBack(router, saveId ? { pathname: "/path/[saveId]", params: { saveId } } : "/")} backTestID="resolution-path" backLabel="Path" />
+        <NavBar onBack={() => goBack(router, saveId ? { pathname: "/path/[saveId]", params: { saveId } } : "/")} backTestID="resolution-path" backLabel={w.navPath} />
         <BodyText tone="muted" testID="resolution-closed">
-          No scenario is open.
+          {w.resNoScenario}
         </BodyText>
       </Screen>
     );

@@ -32,6 +32,7 @@ import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { ThemeContext, useResolvedTheme } from "../../ui/theme";
 import { READING_SCRIM } from "./reading-scrim";
+import { useWords } from "../../ui/words";
 
 // The music waits this long under the win or loss sting, then fades back in (docs/design-system-table.md, Sound).
 const STING_MS = 5000;
@@ -437,6 +438,7 @@ export function PaperSheet({ step, title, titleLabel, children, footer, maxHeigh
  * say it this way.
  */
 export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; scenario: string; testID: string; ended?: boolean }) {
+  const w = useWords();
   const palette = usePalette();
   const t = useTableTokens();
   const { size, s, short } = useSizeClass();
@@ -486,7 +488,7 @@ export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; s
           ...(light || ended === true ? {} : { textShadowColor: won ? withAlphaHex(palette.glow, 0.7) : withAlphaHex(palette.threat, 0.7), textShadowRadius: 24, textShadowOffset: { width: 0, height: 0 } }),
         }}
       >
-        {ended ? "The end" : won ? "Victory" : "Defeat"}
+        {ended ? w.resTheEnd : won ? w.resVictory : w.resDefeat}
       </Text>
       <Text className="mt-1 text-center font-display text-heading text-muted">{scenario}</Text>
     </View>

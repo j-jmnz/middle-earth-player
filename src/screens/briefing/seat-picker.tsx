@@ -24,6 +24,7 @@ import { COVER_GAP, coverColumns, coverWidth } from "./layout";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 
 const COVER_HEIGHT = 112;
 
@@ -67,6 +68,7 @@ export function SeatPicker({
   nameOf: (code: string) => string;
 }) {
   const s = useUiScale();
+  const w = useWords();
   const router = useRouter();
   const openCard = useContext(OpenCardContext);
   const view = useDeckListView();
@@ -87,7 +89,7 @@ export function SeatPicker({
   // The folded header says the short line only: a ready deck under 50 cards reads Ready there (seat-state.ts).
   const short = pickedDeck && pickedMinimum != null ? deckShortLine(pickedDeck, faces, pickedMinimum) : null;
   // One word or a short "Seat 2": the folded header keeps the whole title and shrinks the deck name instead (FoldHeader's `lead`).
-  const title = seatCount === 1 ? (saga ? "Fellowship" : "Heroes") : `Seat ${index + 1}`;
+  const title = seatCount === 1 ? (saga ? w.seatTitleFellowship : w.seatTitleHeroes) : w.seatTitleSeat(index + 1);
   // The seat folds to its header line; the body is hidden, not unmounted, so the list's `changing` state and scroll stay. The fold is
   // stored per seat index in `sections`, like every FoldSection (fold-section.tsx); a seat that needs the player opens anyway (seat-state.ts).
   const folds = useFolds();
@@ -96,7 +98,7 @@ export function SeatPicker({
   const heroesOf = (deck: SavedDeck): readonly string[] => (campaign ? swappedHeroes(deck.heroes, campaign.swaps, index) : deck.heroes);
   const readyOf = (deck: SavedDeck): { ready: boolean; text: string } => {
     const played = heroesOf(deck);
-    if (played.every((code, at) => code === deck.heroes[at])) return readiness.get(deck.id) ?? { ready: false, text: "Not read yet" };
+    if (played.every((code, at) => code === deck.heroes[at])) return readiness.get(deck.id) ?? { ready: false, text: w.seatNotReadYet };
     // The minimum is the saved deck's: a hero swap does not make a printed list another deck.
     return deckReadiness({ ...deck, heroes: [...played] }, faces, saga, deckMinimum(deck, casual));
   };
@@ -108,7 +110,7 @@ export function SeatPicker({
     readiness: pickedDeck ? new Map([[pickedDeck.id, readyOf(pickedDeck)]]) : readiness,
     short,
     missingRingBearer: slot && !ringBearer,
-  });
+  }, w);
   const folded = seatFolded(folds.folded(foldId), state);
   // The deck list's own fold, stored per seat index like the seat's.
   const decksFoldId = `briefing-decks-${index}`;
@@ -136,15 +138,15 @@ export function SeatPicker({
       <View testID={`seat-body-${index}`} style={folded ? { display: "none" } : undefined} accessibilityElementsHidden={folded} importantForAccessibility={folded ? "no-hide-descendants" : "auto"}>
         {pickedDeck && changing ? (
           <View className="items-end">
-            <TextButton label="Done" testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={`Keep ${pickedDeck.name}`} onPress={() => setChanging(false)} />
+            <TextButton label={w.doneButton} testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={`Keep ${pickedDeck.name}`} onPress={() => setChanging(false)} />
           </View>
         ) : null}
         {seeded === "pending" ? (
-          <BodyText tone="muted">Loading</BodyText>
+          <BodyText tone="muted">{w.briefingLoading}</BodyText>
         ) : savedDecks.length === 0 ? (
           <View className="gap-2">
             <BodyText tone={seeded === "missing" ? "danger" : "muted"} testID="briefing-no-deck">
-              {seeded === "missing" ? "The starter decks are missing. Save a deck in Decks first." : "No saved deck. Save one in Decks first."}
+              {seeded === "missing" ? w.seatStartersMissing : w.seatNoDeck}
             </BodyText>
             {seeded === "missing" && seedReason ? (
               <BodyText tone="danger" testID="briefing-starter-reason">
@@ -154,8 +156,8 @@ export function SeatPicker({
           </View>
         ) : choosing ? (
           // The list folds on its own, so a long one never keeps the player from what is under it: the seat itself stays open while it needs a deck.
-          <FoldSection id={decksFoldId} title="Decks" folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit="deck">
-            {pickedDeck ? <Label>Pick another deck for this seat.</Label> : null}
+          <FoldSection id={decksFoldId} title={w.tabDecks} folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit="deck">
+            {pickedDeck ? <Label>{w.seatPickAnother}</Label> : null}
 
             <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={savedDecks.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
             <View
@@ -175,7 +177,7 @@ export function SeatPicker({
                   heroes: played.map(faceOf),
                   detail: deckCountLine(deck, faces, minimum),
                   short: deckSizeLine(deck, faces, minimum),
-                  status: fell.length > 0 && ready.ready ? { ready: false, text: fallenWords(fell.map(nameOf)) } : ready,
+                  status: fell.length > 0 && ready.ready ? { ready: false, text: fallenWords(fell.map(nameOf), w) } : ready,
                   note: deckNote(deck, faces, inactive),
                   onPress: () => choose(deck.id),
                   selected: picked === deck.id,
@@ -186,7 +188,7 @@ export function SeatPicker({
                   !ready.ready ? (
                     <View className="items-start px-1">
                       <TextButton
-                        label="Open in Decks"
+                        label={w.seatOpenInDecks}
                         testID={`deck-open-${index}-${deck.id}`}
                         tone="accent"
                         accessibilityLabel={`Open ${deck.name} in Decks to finish it`}
@@ -214,10 +216,10 @@ export function SeatPicker({
               {listed.length === 0 ? (
                 <View className="items-start">
                   <BodyText tone="muted" testID={`briefing-no-match-${index}`}>
-                    No decks match.
+                    {w.seatNoMatch}
                   </BodyText>
                   <View className="-mx-3">
-                    <TextButton testID={`briefing-clear-filter-${index}`} label="Clear filter" tone="accent" onPress={() => setFilter(emptyDeckListFilter)} />
+                    <TextButton testID={`briefing-clear-filter-${index}`} label={w.seatClearFilter} tone="accent" onPress={() => setFilter(emptyDeckListFilter)} />
                   </View>
                 </View>
               ) : null}
@@ -231,7 +233,7 @@ export function SeatPicker({
               <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck, faces, pickedMinimum ?? undefined)}`} className="min-w-0 flex-1 font-display text-title text-bone">
                 {pickedDeck.name}
               </Text>
-              <TextButton label="Change" testID={`deck-change-${index}`} tone="accent" accessibilityLabel={`Change the deck of ${title.toLowerCase()}, now ${pickedDeck.name}`} onPress={() => setChanging(true)} />
+              <TextButton label={w.briefingChange} testID={`deck-change-${index}`} tone="accent" accessibilityLabel={`Change the deck of ${title.toLowerCase()}, now ${pickedDeck.name}`} onPress={() => setChanging(true)} />
             </View>
             {short ? <Label>{short}</Label> : null}
             <PartyHeroes
@@ -251,7 +253,7 @@ export function SeatPicker({
             {/* The picked deck names each card whose text the app does not apply, and what that costs: say it before the deal. */}
             {notAppliedCards(pickedDeck, inactive).length > 0 ? (
               <View testID={`briefing-not-applied-${index}`} className="mt-3">
-                <Label tone="muted">Not applied in this deck:</Label>
+                <Label tone="muted">{w.seatNotApplied}</Label>
                 <Label tone="muted" className="mt-0.5">
                   {notAppliedCards(pickedDeck, inactive)
                     .map((card) => `${nameOf(card.code)}: ${notAppliedWords(card.code, typeOf(card.code)).toLowerCase()}`)
@@ -263,7 +265,7 @@ export function SeatPicker({
         )}
         {pickedDeck && !choosing && slot && !ringBearer ? (
           <View testID="ringbearer-slot" className="mt-3">
-            <Section title="Ring-bearer" />
+            <Section title={w.seatRingBearer} />
             <View className="gap-2">
               {candidates.map((candidate) => (
                 <HeroRow

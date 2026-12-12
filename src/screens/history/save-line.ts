@@ -53,6 +53,6 @@ export function nextSummary(next: NextStep, w: Words = wordsNow()): string {
 }
 
 /** What Delete asks, naming the playthrough by `describe`, since two of one campaign differ only there. */
-export function deleteSentence(described: string): string {
-  return `Delete ${described}? Its log, pool and any open scenario are gone for good. Your decks stay.`;
+export function deleteSentence(described: string, w: Words = wordsNow()): string {
+  return w.histDeleteSave(described);
 }

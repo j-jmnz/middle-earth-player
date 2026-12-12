@@ -9,6 +9,7 @@ import { longPressA11y } from "../../ui/long-press-action";
 import { glassSurface, selectedRingOf, tileSurface } from "../../ui/surfaces";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { touchSlop, useUiScale } from "../../ui/ui-scale";
 import { CardThumb } from "../images/picture";
@@ -17,6 +18,7 @@ import { Magnifier } from "../kit/chrome-marks";
 export function ResolutionChoiceTile({ tile, selected, imagesrc, onPress, onPreview }: { tile: ResolutionTile; selected: boolean; imagesrc: string | null; onPress: () => void; onPreview: (() => void) | null }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const label = tile.label;
   // A tile with no card (the campaign log line) is a row of its own across the group, in body type: a sentence does not fit a card's cell.
   const wide = tile.wide === true;
@@ -56,7 +58,7 @@ export function ResolutionChoiceTile({ tile, selected, imagesrc, onPress, onPrev
               <Text className={`mt-2.5 text-center font-display text-heading ${selected ? "text-accentHigh" : "text-bone"}`}>{label}</Text>
             )}
             {tile.tag ? <Text className="mt-0.5 text-center text-label text-muted">{tile.tag}</Text> : null}
-            {selected ? <Text className={wide ? "mt-0.5 text-label font-semibold text-accentHigh" : "mt-0.5 text-center text-label font-semibold text-accentHigh"}>Selected</Text> : null}
+            {selected ? <Text className={wide ? "mt-0.5 text-label font-semibold text-accentHigh" : "mt-0.5 text-center text-label font-semibold text-accentHigh"}>{w.selectedMark}</Text> : null}
           </View>
         )}
       </Pressable>

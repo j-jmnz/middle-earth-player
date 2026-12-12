@@ -8,7 +8,7 @@ import type { PoolCard } from "../../campaign/log";
 import type { Save } from "../../campaign/save";
 import { campaignOf } from "../data/campaign-data";
 import { listArchivedSaves, listSaves, savedAt, type ListedSave } from "../data/campaign-store";
-import { carrySource, carryWords, continueWords } from "./carry-words";
+import { carrySource, carryTable, carryWords, continueWords } from "./carry-words";
 import { deckFaces } from "../deck/store";
 import type { AppDatabases } from "../data/open-databases";
 import { seatLabel } from "../data/seats";
@@ -46,13 +46,13 @@ export function useCarryChoices(catalog: AppDatabases["catalog"], user: AppDatab
     saveId: offer.saveId,
     label: campaignOf(offer.campaignId)?.name ?? offer.campaignId,
     source: carrySource(seatLabel(offer.seatCount, w), stores.saved.get(offer.saveId) ?? null, offer.score, w),
-    words: carryWords(offer.cards, (code) => faces.get(code)?.name ?? code),
+    words: carryWords(offer.cards, (code) => faces.get(code)?.name ?? code, carryTable(w)),
     cards: offer.cards,
   }));
   const continues = continuing.flatMap((offer): ContinueChoice[] => {
     const from = every.find((save) => save.id === offer.saveId);
     return from
-      ? [{ saveId: offer.saveId, label: campaignOf(offer.campaignId)?.name ?? offer.campaignId, source: carrySource(seatLabel(offer.seatCount, w), stores.saved.get(offer.saveId) ?? null, offer.score, w), words: continueWords(offer), seatCount: offer.seatCount, from: { id: from.id, campaignId: from.campaignId, seatCount: from.seatCount, log: from.log } }]
+      ? [{ saveId: offer.saveId, label: campaignOf(offer.campaignId)?.name ?? offer.campaignId, source: carrySource(seatLabel(offer.seatCount, w), stores.saved.get(offer.saveId) ?? null, offer.score, w), words: continueWords(offer, carryTable(w)), seatCount: offer.seatCount, from: { id: from.id, campaignId: from.campaignId, seatCount: from.seatCount, log: from.log } }]
       : [];
   });
   return { carry, continues };

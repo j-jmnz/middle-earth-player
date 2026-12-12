@@ -30,7 +30,9 @@ import { withAlphaHex } from "../../../ui/tokens";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
-import { seatWord } from "../../data/seats";
+import { seatLabel } from "../../data/seats";
+import { carryTable } from "../../campaign/carry-words";
+import { useWords } from "../../../ui/words";
 import { Text, TextInput } from "../../../ui/text";
 
 // A rule between the log's rows: a faint line of the ink, as on the printed sheet.
@@ -41,6 +43,7 @@ const RULE = 0.28;
 function Row({ label, value, lines, onCard, testID, icon, speech }: { label: string; value?: string; lines?: readonly Line[]; onCard?: (code: string) => void; testID: string; icon?: IconName; speech?: string }) {
   const s = useUiScale();
   const palette = usePalette();
+  const w = useWords();
   return (
     <View className="py-2.5" style={{ borderBottomWidth: 1, borderBottomColor: withAlphaHex(palette.inkLine, RULE) }}>
       <View className="flex-row items-center gap-1">
@@ -48,7 +51,7 @@ function Row({ label, value, lines, onCard, testID, icon, speech }: { label: str
         <Text className="shrink font-bold text-eyebrow uppercase text-inkLabel">{label}</Text>
       </View>
       {lines && onCard ? (
-        <CardLines lines={lines} empty="None" onCard={onCard} testID={testID} className="mt-0.5 text-body text-ink" {...(speech ? { speech } : {})} />
+        <CardLines lines={lines} empty={w.logNone} onCard={onCard} testID={testID} className="mt-0.5 text-body text-ink" {...(speech ? { speech } : {})} />
       ) : (
         <Text testID={testID} className="mt-0.5 text-body text-ink" {...(speech ? { accessibilityLabel: speech } : {})}>
           {value}
@@ -69,6 +72,7 @@ function extrasWords(xp: number | undefined, mode: ModeCard | undefined): string
 }
 
 export default function Log() {
+  const w = useWords();
   const palette = usePalette();
   const t = useTableTokens();
   const { size, s } = useSizeClass();
@@ -113,14 +117,14 @@ export default function Log() {
     update({ ...save, log: { ...save.log, notes: edited } });
     setEdited(null);
   }
-  const back = <NavBar onBack={() => { saveNotes(); goBack(router, save ? { pathname: "/path/[saveId]", params: { saveId: save.id } } : "/"); }} backTestID="log-back" backLabel="Path" right={save ? <IconButton icon="lore" label="Open the booklet" testID="booklet-open" onPress={() => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId) })} /> : undefined} />;
-  if (!loaded) return <Screen testID="log" scene="ember">{back}<BodyText tone="muted">Loading</BodyText></Screen>;
+  const back = <NavBar onBack={() => { saveNotes(); goBack(router, save ? { pathname: "/path/[saveId]", params: { saveId: save.id } } : "/"); }} backTestID="log-back" backLabel={w.navPath} right={save ? <IconButton icon="lore" label="Open the booklet" testID="booklet-open" onPress={() => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId) })} /> : undefined} />;
+  if (!loaded) return <Screen testID="log" scene="ember">{back}<BodyText tone="muted">{w.briefingLoading}</BodyText></Screen>;
   const campaign = save ? campaignOf(save.campaignId) : null;
   if (!save || !campaign) {
     return (
       <Screen testID="log" scene="ember">
         {back}
-        <BodyText tone="danger">That playthrough is not on this phone.</BodyText>
+        <BodyText tone="danger">{w.logNotHere}</BodyText>
       </Screen>
     );
   }
@@ -129,12 +133,12 @@ export default function Log() {
   const seats = Array.from({ length: save.seatCount }, (_, index) => index);
   // Each seat's heroes on a line ("Player 1: " in two-handed play); no lines when no seat has any.
   const bySeat = (lists: readonly (readonly string[])[]): Line[] =>
-    lists.every((list) => list.length === 0) ? [] : seats.map((seat) => [{ text: save.seatCount > 1 ? `Player ${seat + 1}: ` : "" }, ...((lists[seat] ?? []).length > 0 ? namesLine(lists[seat] ?? [], nameOf) : [{ text: "None" }])]);
+    lists.every((list) => list.length === 0) ? [] : seats.map((seat) => [{ text: save.seatCount > 1 ? w.logPlayerPrefix(seat + 1) : "" }, ...((lists[seat] ?? []).length > 0 ? namesLine(lists[seat] ?? [], nameOf) : [{ text: w.logNone }])]);
   const pool = (kind: "boon" | "burden"): Line[] => {
     const picked = log.campaignPool.filter((card) => printed.get(card.code)?.campaignKind === kind);
     // A boon stuck to a hero names that hero, and in two-handed play the seat that took it (141044:B:1).
-    const seatOf = (card: (typeof picked)[number]) => (save.seatCount > 1 && card.attachedTo && card.seat != null ? `Player ${card.seat + 1}: ` : "");
-    return picked.map((card) => [{ text: seatOf(card) }, ...poolCardLine(card, log.usedOnce, nameOf)]);
+    const seatOf = (card: (typeof picked)[number]) => (save.seatCount > 1 && card.attachedTo && card.seat != null ? w.logPlayerPrefix(card.seat + 1) : "");
+    return picked.map((card) => [{ text: seatOf(card) }, ...poolCardLine(card, log.usedOnce, nameOf, w)]);
   };
   // The Dream-chaser's marked cards, each with its boxes.
   const marked = (kind: "scalable" | "upgradable"): Line[] => markedRows(log, kind).map((row) => [{ text: row.name, code: row.code }, { text: ` ${row.boxes}` }]);
@@ -148,7 +152,7 @@ export default function Log() {
   const sagaNotes = sagaColumns ? returnOfTheKingRows(log) : [];
   // Angmar Awakened's Damage Tracking (mec108.campaign-log-tracking): the damage on Protect the Innocent, on each hero, the unique cards the Goblins stole and the determined characters.
   const angmar = keepsAngmarAwakenedLog(campaign) ? angmarAwakenedRows(log, save.seatCount) : [];
-  const angmarLine = (line: AngmarLine): Line => [{ text: line.prefix }, ...(line.codes.length > 0 ? namesLine(line.codes, nameOf) : [{ text: "None" }]), ...(line.amount != null ? [{ text: `: ${line.amount}` }] : [])];
+  const angmarLine = (line: AngmarLine): Line => [{ text: line.prefix }, ...(line.codes.length > 0 ? namesLine(line.codes, nameOf) : [{ text: w.logNone }]), ...(line.amount != null ? [{ text: `: ${line.amount}` }] : [])];
   const names = scenarioNames(campaign);
   const notes = edited ?? log.notes;
 
@@ -160,9 +164,9 @@ export default function Log() {
         {/* Weathered parchment on the ember fog (docs/design-system.md, Campaign log): the same sheet on both themes. */}
         <View className="mb-6 mt-2 rounded-container px-5 py-5" style={parchmentSurface(t)}>
           <View>
-            <Eyebrow tone="inkLabel">{`${campaign.name} · ${seatWord(save.seatCount)}`}</Eyebrow>
+            <Eyebrow tone="inkLabel">{`${campaign.name} · ${seatLabel(save.seatCount, w)}`}</Eyebrow>
             <Text accessibilityRole="header" className="mt-1 font-display text-ink" style={{ fontSize: (size === "compact" ? 30 : 38) * s, lineHeight: (size === "compact" ? 36 : 46) * s }}>
-              Campaign Log
+              {w.logTitle}
             </Text>
           </View>
           {/* A double rule under the title, as the printed log sheet has. */}
@@ -171,9 +175,9 @@ export default function Log() {
             <View className="h-px bg-inkLine" />
           </View>
           {/* A card's name in a row opens its preview (user request, 2026-11-01). */}
-          <Row label="Heroes" lines={bySeat(log.heroesBySeat)} onCard={card} testID="log-heroes" />
-          <Row label="Fallen Heroes" lines={bySeat(log.fallenHeroesBySeat)} onCard={card} testID="log-fallen" />
-          <Row label="Threat Modifiers" value={threatWords(log, save.seatCount)} testID="log-threat" icon="threat" />
+          <Row label={w.logHeroes} lines={bySeat(log.heroesBySeat)} onCard={card} testID="log-heroes" />
+          <Row label={w.logFallen} lines={bySeat(log.fallenHeroesBySeat)} onCard={card} testID="log-fallen" />
+          <Row label={w.logThreat} value={threatWords(log, save.seatCount)} testID="log-threat" icon="threat" />
           {/* Dream-chaser: the XP the Resolutions gave and what is unspent, and the boxes marked beside the scalable and upgradable cards (MEC111 p31). */}
           {campaign.xp ? <Row label="XP" value={xpWords(log)} testID="log-xp" /> : null}
           {campaign.xp ? <Row label="Scalable Cards" lines={marked("scalable")} onCard={card} speech={markedSpeech(log, "scalable")} testID="log-scalable" /> : null}
@@ -186,19 +190,19 @@ export default function Log() {
           {wilderland ? <Row label="Beldis" lines={wilderland.beldis.map((row): Line => [{ text: `${row.prefix}${row.boxes}` }])} onCard={card} speech={wilderland.beldis.map((row) => row.speech).join(". ")} testID="log-beldis" /> : null}
           {wilderland ? <Row label="Encounter cards in the Campaign Pool" lines={wilderland.encounter.map((entry): Line => [cardSegment(entry.code, nameOf), { text: copiesMark(entry.copies) }])} onCard={card} speech={encounterSpeech(wilderland.encounter, nameOf)} testID="log-pool-encounter" /> : null}
           <Row
-            label="Captives"
-            lines={log.captives.map((captive) => [cardSegment(captive.hero, nameOf), { text: save.seatCount > 1 ? ` (Player ${captive.seat + 1})` : "" }])}
+            label={w.logCaptives}
+            lines={log.captives.map((captive) => [cardSegment(captive.hero, nameOf), { text: save.seatCount > 1 ? w.logCaptiveSeat(captive.seat + 1) : "" }])}
             onCard={card}
             testID="log-captives"
           />
           {/* The hero Journey Along the Anduin's Resolution took prisoner (01130:B:1), taken at the start of Escape from Dol Guldur; the row goes once that scenario is completed (the hero is rescued or the scenario is over). */}
-          {log.prisoner && !log.completed.includes("escape-from-dol-guldur") ? <Row label="Prisoner" lines={[[cardSegment(log.prisoner, nameOf)]]} onCard={card} testID="log-prisoner" /> : null}
+          {log.prisoner && !log.completed.includes("escape-from-dol-guldur") ? <Row label={w.logPrisoner} lines={[[cardSegment(log.prisoner, nameOf)]]} onCard={card} testID="log-prisoner" /> : null}
           {/* Once-per-campaign uses ("Record in Campaign Log when used", the Adaptations of The Oath, 41044:A:3 to 41047:A:3). */}
-          {log.usedOnce.length > 0 ? <Row label="Used this campaign" lines={[...new Set(log.usedOnce)].map((code) => [cardSegment(code, nameOf)])} onCard={card} testID="log-used-once" /> : null}
+          {log.usedOnce.length > 0 ? <Row label={w.logUsedOnce} lines={[...new Set(log.usedOnce)].map((code) => [cardSegment(code, nameOf)])} onCard={card} testID="log-used-once" /> : null}
           {/* The cards a Resolution keeps for the next campaign, not this one (Escape from Dol Guldur's Mendor, 01131:B:2). */}
-          {log.carryOver.length > 0 ? <Row label="Next Campaign" lines={[carryLine(log.carryOver, nameOf)]} onCard={card} testID="log-carry-over" /> : null}
+          {log.carryOver.length > 0 ? <Row label={w.logNextCampaign} lines={[carryLine(log.carryOver, nameOf, carryTable(w))]} onCard={card} testID="log-carry-over" /> : null}
           <View className="py-2.5" style={{ borderBottomWidth: 1, borderBottomColor: withAlphaHex(palette.inkLine, RULE) }}>
-            <Text className="font-bold text-eyebrow uppercase text-inkLabel">Scenarios Completed</Text>
+            <Text className="font-bold text-eyebrow uppercase text-inkLabel">{w.logScenariosDone}</Text>
             {campaign.scenarios.map((id) => {
               const score = log.scenarios[id];
               const extras = extrasWords(log.xpGained[id], log.modes[id]);
@@ -208,7 +212,7 @@ export default function Log() {
                     <Text className={score ? "shrink text-body text-ink" : "shrink text-body text-inkMuted"}>{names[id] ?? id}</Text>
                     {/* Dotted leaders to the score, as a printed log ruled by hand. */}
                     <View className="min-w-3 flex-1" style={{ borderBottomWidth: 1.5, borderStyle: "dotted", borderColor: withAlphaHex(palette.inkLine, 0.4), marginBottom: 4 * s }} />
-                    <Text className={score ? "font-display text-label text-ink" : "text-label text-inkMuted"}>{score ? `${score.rounds} rounds · ${score.score}` : "Not completed"}</Text>
+                    <Text className={score ? "font-display text-label text-ink" : "text-label text-inkMuted"}>{score ? w.logRoundsScore(score.rounds, score.score) : w.logNotCompleted}</Text>
                   </View>
                   {score && extras ? <Text testID={`log-extras-${id}`} className="text-label text-inkMuted">{extras}</Text> : null}
                 </View>
@@ -224,21 +228,21 @@ export default function Log() {
               <Text className="font-display text-label text-ink">{log.scoreBase}</Text>
             </View>
           ) : null}
-          <Row label="Campaign Total" value={String(log.score)} testID="log-score" />
+          <Row label={w.logTotal} value={String(log.score)} testID="log-score" />
           {/* Journey to the Cross-roads' Resolution: "the name and quantity of each enemy underneath The Black Gate" goes in the notes section. */}
           {blackGate.length > 0 ? <Row label="Enemies under The Black Gate" lines={blackGate.map((enemy): Line => [{ text: `${enemy.count} \u00d7 ` }, cardSegment(enemy.code, nameOf)])} onCard={card} testID="log-black-gate" /> : null}
           {/* The Return of the King's records: the resources on The Corsair Fleet, the resource tokens on The Black Gate and how the saga ended, each once recorded. */}
           {sagaNotes.map((row) => <Row key={row.id} label={row.label} value={row.value} testID={row.id} />)}
           <View className="py-3">
-            <Text className="font-bold text-eyebrow uppercase text-inkLabel">Notes</Text>
+            <Text className="font-bold text-eyebrow uppercase text-inkLabel">{w.logNotes}</Text>
             <TextInput
               testID="log-notes"
-              accessibilityLabel="Notes"
+              accessibilityLabel={w.logNotes}
               multiline
               value={notes}
               onChangeText={setEdited}
               onBlur={saveNotes}
-              placeholder="Write a note"
+              placeholder={w.logNotePlaceholder}
               placeholderTextColor={palette.inkMuted}
               className="mt-1 min-h-24 text-body italic text-ink"
               textAlignVertical="top"
@@ -248,7 +252,7 @@ export default function Log() {
         {changed ? (
           <View className="mt-4">
             <PrimaryButton
-              label="Save notes"
+              label={w.logSaveNotes}
               testID="log-save-notes"
               onPress={saveNotes}
             />

@@ -12,7 +12,8 @@ import { printedScenarioName } from "../../campaign/printed-name";
 import { scenarioOf } from "../data/campaign-data";
 import { encounterWords, stagesWords } from "../groups/campaign-scenarios";
 import { CampaignSections } from "../groups/campaign-sections";
-import { revealSpoilers, SPOILER_TEXT, useSpoilersRevealed } from "../groups/reveal";
+import { revealSpoilers, useSpoilersRevealed } from "../groups/reveal";
+import { useWords } from "../../ui/words";
 import { ListRow, Section } from "../kit/chrome";
 import { SpoilerAsk } from "../kit/spoiler-ask";
 import type { CardSide } from "../pool/list-preview";
@@ -24,6 +25,7 @@ export type CampaignSetupCardsProps = { id: string; scenarios: readonly string[]
 
 export function CampaignSetupCards({ campaign, onOpen }: { campaign: CampaignSetupCardsProps; onOpen: (sides: readonly CardSide[]) => void }) {
   const router = useRouter();
+  const w = useWords();
   const shown = useSpoilersRevealed();
   const [asking, setAsking] = useState(false);
   const firstId = campaign.scenarios[0];
@@ -32,29 +34,29 @@ export function CampaignSetupCards({ campaign, onOpen }: { campaign: CampaignSet
   const card = useCardFacts(cardCode);
   if (!first || !firstId) return null;
   const name = printedScenarioName(first.name);
-  const spoilers = shown ? "" : " · spoilers";
+  const spoilers = shown ? "" : w.spoilerSuffix;
   const later = campaign.scenarios.length - 1;
   const openQuest = () => onOpen(questSides(first.stages));
   const openScenario = (id: string) => router.push({ pathname: "/card-group/[kind]/[id]", params: { kind: "scenario", id, from: "setup" } });
   return (
     <View testID="setup-campaign-cards" className="mt-5">
-      <Section title={`Scenario 1 · ${name}`} />
+      <Section title={w.setupCardsFirst(name)} />
       {cardCode && card ? (
         <ListRow
           testID="setup-campaign-first"
-          label="Campaign card"
-          detail="Setup side"
+          label={w.cardsCampaignCard}
+          detail={w.setupCardsSetupSide}
           leading={<CardThumb code={cardCode} imagesrc={card.imagesrc} />}
-          onPress={() => onOpen([{ code: cardCode, side: "A", label: `${name} · Setup` }])}
+          onPress={() => onOpen([{ code: cardCode, side: "A", label: w.setupCardsSetupOf(name) }])}
         />
       ) : null}
-      <ListRow testID="setup-quest-cards" label="Quest cards" detail={`${stagesWords(first.stages.length)}${spoilers}`} onPress={() => (shown ? openQuest() : setAsking(true))} />
+      <ListRow testID="setup-quest-cards" label={w.cardsQuestCards} detail={`${stagesWords(first.stages.length, w)}${spoilers}`} onPress={() => (shown ? openQuest() : setAsking(true))} />
       {asking && !shown ? (
         <SpoilerAsk
           testID="setup-spoiler"
           className="mb-4 mt-3"
-          text={SPOILER_TEXT}
-          showLabel="Show them"
+          text={w.spoilerText}
+          showLabel={w.spoilerShowThem}
           onShow={() => {
             setAsking(false);
             revealSpoilers();
@@ -63,14 +65,14 @@ export function CampaignSetupCards({ campaign, onOpen }: { campaign: CampaignSet
           onCancel={() => setAsking(false)}
         />
       ) : null}
-      <ListRow testID="setup-encounter-cards" label="Encounter cards" detail={`${encounterWords(first.encounterSets)}${spoilers}`} onPress={() => openScenario(firstId)} />
+      <ListRow testID="setup-encounter-cards" label={w.briefingEncounterCards} detail={`${encounterWords(first.encounterSets, w)}${spoilers}`} onPress={() => openScenario(firstId)} />
       {later > 0 ? (
         <>
-          <Section title="Later scenarios" className="mt-4" />
+          <Section title={w.setupCardsLater} className="mt-4" />
           <ListRow
             testID="setup-later-scenarios"
-            label={later === 1 ? "Scenario 2" : `Scenarios 2 to ${later + 1}`}
-            detail={`${later} ${later === 1 ? "scenario" : "scenarios"}${spoilers}`}
+            label={later === 1 ? w.setupCardsSecond : w.setupCardsRange(later + 1)}
+            detail={`${w.setupCardsLaterCount(later)}${spoilers}`}
             onPress={() => router.push({ pathname: "/campaign-cards/[campaignId]", params: { campaignId: campaign.id, after: "1" } })}
           />
         </>

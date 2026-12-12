@@ -23,7 +23,7 @@ import { deleteGameSentence, gameDestination, gameWords, saveWords, type CardSta
 import { libraryItems, type FoldedSection, type LibraryItem, type OpenSection } from "./list";
 import { EMPTY_LIBRARY, readLibrary, type Library, type LibrarySave } from "./read";
 import { CardActions, HistoryCard } from "./rows";
-import { emptyWords, REVEAL_MISSING } from "./words";
+import { emptyWords } from "./words";
 import { usePalette } from "../kit/palette-hook";
 import { useListGutter } from "../nav/list-gutter";
 import { pathHref } from "../campaign/scenario-links";
@@ -36,6 +36,7 @@ import { showToast } from "../kit/toast";
 import { ToastView } from "../kit/toast-view";
 import { useBottomInset } from "../nav/use-bottom-inset";
 import { announce } from "../../ui/announce";
+import { useWords, wordsNow, type Words } from "../../ui/words";
 import { tableSettings } from "../../ui/table-settings";
 import { useStore } from "zustand";
 import type { GameFields } from "../../campaign/feats/share/card-fields";
@@ -46,13 +47,20 @@ import { fanMadeShown } from "../data/fan-made";
 const KINDS = ["Campaign", "Standalone"] as const;
 type KindWord = (typeof KINDS)[number];
 
-const SECTION_TITLES: Record<OpenSection | FoldedSection, string> = { "in-progress": "In progress", finished: "Finished", archived: "Archived" };
+// What the kinds say, by their stored word.
+function kindWords(w: Words): Record<KindWord, string> {
+  return { Campaign: w.histKindCampaign, Standalone: w.scnGroupStandalone };
+}
+
+function sectionTitle(section: OpenSection | FoldedSection, w: Words): string {
+  return section === "in-progress" ? w.statusPlaying : section === "finished" ? w.histFinished : w.histArchived;
+}
 
 
 type Item = LibraryItem<LibrarySave, ListedStandalone>;
 
 // What a fold counts: playthroughs or games.
-const foldUnit = (kind: RunKind): string => (kind === "campaign" ? "playthrough" : "game");
+const foldUnit = (kind: RunKind, w: Words): ((count: number) => string) => (kind === "campaign" ? w.histCountPlaythroughs : w.histCountGames);
 
 /** The card of the game a feat's sheet opened History on: a still outline for a moment (no motion, so reduced motion needs nothing). The net size is the card's own. */
 function Marked({ on, children }: { on: boolean; children: ReactNode }) {
@@ -70,6 +78,7 @@ type Managed = { id: string; name: string; described: string; sentence: string; 
 /** The History screen for one starting kind (the tab that opened it). `reveal` is the id of a playthrough or game to scroll to (a feat's sheet opens History on the game that earned it). */
 export function HistoryView({ initial, reveal = null }: { initial: RunKind; reveal?: string | null }) {
   const router = useRouter();
+  const w = useWords();
   const list = useListGutter();
   const bottom = useBottomInset();
   const { catalog, user } = useDatabases();
@@ -130,13 +139,13 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
     router.setParams({ game: undefined });
     if (revealAt < 0) {
       setMissing(true);
-      announce(REVEAL_MISSING);
+      announce(wordsNow().histRevealMissing);
       return;
     }
     listRef.current?.scrollToIndex({ index: revealAt, animated: false });
     setMarked(reveal);
     const item = items[revealAt];
-    const name = item?.type === "game" ? scenarioName(item.game.scenarioId) : item?.type === "save" ? describe(item.save.line) : "";
+    const name = item?.type === "game" ? scenarioName(item.game.scenarioId) : item?.type === "save" ? describe(item.save.line, w) : "";
     announce(name ? `Showing ${name}.` : "Showing the game.");
   });
   useEffect(() => afterPaint(showReveal), [library, reveal]);
@@ -165,7 +174,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
     // The Archived fold opens, so the card is seen landing there and Restore is in reach.
     if (!archived) folds.setFolded(foldId("archived"), false, true);
     refresh();
-    showToast(`${archived ? "Restored" : "Archived"} ${entry.name}`, {
+    showToast(archived ? w.histToastRestored(entry.name) : w.histToastArchived(entry.name), {
       undo: () => {
         if (archived) entry.archive();
         else entry.restore();
@@ -176,14 +185,14 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
   function remove(entry: Managed): void {
     entry.remove();
     refresh();
-    showToast(`Deleted ${entry.name}`);
+    showToast(w.histToastDeleted(entry.name));
   }
 
   const managedSave = (ref: LibrarySave): Managed => ({
     id: ref.id,
     name: ref.line.name,
-    described: describe(ref.line),
-    sentence: deleteSentence(describe(ref.line)),
+    described: describe(ref.line, w),
+    sentence: deleteSentence(describe(ref.line, w), w),
     archive: () => archiveSave(user, ref.id),
     restore: () => restoreSave(user, ref.id),
     remove: () => {
@@ -195,8 +204,8 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
   const managedGame = (game: ListedStandalone): Managed => ({
     id: game.id,
     name: scenarioName(game.scenarioId),
-    described: `${scenarioName(game.scenarioId)}, ${gameCaption(game)}`,
-    sentence: deleteGameSentence(`${scenarioName(game.scenarioId)}, ${gameCaption(game)}`),
+    described: `${scenarioName(game.scenarioId)}, ${gameCaption(game, w)}`,
+    sentence: deleteGameSentence(`${scenarioName(game.scenarioId)}, ${gameCaption(game, w)}`, w),
     archive: () => archiveStandalone(user, game.id),
     restore: () => restoreStandalone(user, game.id),
     // A game that is over and was never left is a run that was never recorded: it is recorded before the game goes.
@@ -265,7 +274,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
         return (
           // The title lines up with a fold's, past where its chevron sits.
           <View className="pt-2">
-            <Section title={SECTION_TITLES[item.section]} testID={item.id} className="pl-6" />
+            <Section title={sectionTitle(item.section, w)} testID={item.id} className="pl-6" />
           </View>
         );
       case "fold":
@@ -274,9 +283,9 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
             <FoldHeader
               id={item.id}
               testID={item.id}
-              title={SECTION_TITLES[item.section]}
+              title={sectionTitle(item.section, w)}
               count={item.count}
-              unit={foldUnit(kind)}
+              unit={foldUnit(kind, w)}
               folded={item.folded}
               onFold={(next) => folds.setFolded(foldId(item.section), next, true)}
             />
@@ -287,21 +296,21 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
         return (
           <View className="pb-3">
             <Marked on={marked === item.save.id}>
-            {card(`entry-${item.save.id}`, item.archived ? "archived" : "live", saveWords(item.save, item.runs, item.started, item.archived, nameOf), item.runs, { onPress: go(pathHref(item.save.id)), verb: "", hint: "Opens the campaign" }, actions(entry, item.archived))}
+            {card(`entry-${item.save.id}`, item.archived ? "archived" : "live", saveWords(item.save, item.runs, item.started, item.archived, nameOf, w), item.runs, { onPress: go(pathHref(item.save.id)), verb: "", hint: "Opens the campaign" }, actions(entry, item.archived))}
             </Marked>
           </View>
         );
       }
       case "game": {
         const entry = managedGame(item.game);
-        const open = gameDestination(item.game, item.run != null);
+        const open = gameDestination(item.game, item.run != null, w);
         return (
           <View className="pb-3">
             <Marked on={marked === item.game.id}>
             {card(
               `entry-${item.game.id}`,
               item.archived ? "archived" : "live",
-              gameWords(item.game, managing ? null : item.run, open?.word ?? null, item.archived, nameOf),
+              gameWords(item.game, managing ? null : item.run, open?.word ?? null, item.archived, nameOf, w),
               [],
               open ? { onPress: go(gameHref(item.game, open.to)), verb: open.verb, hint: "Opens the game" } : null,
               actions(entry, item.archived),
@@ -316,12 +325,12 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
   };
 
   const manage = anyRef ? (
-    <PillButton testID="history-manage" label={managing ? "Done" : "Manage"} accessibilityLabel={managing ? "Done managing" : kind === "campaign" ? "Manage playthroughs" : "Manage games"} onPress={managing ? () => setManaging(false) : startManaging} />
+    <PillButton testID="history-manage" label={managing ? w.doneButton : w.histManage} accessibilityLabel={managing ? "Done managing" : kind === "campaign" ? "Manage playthroughs" : "Manage games"} onPress={managing ? () => setManaging(false) : startManaging} />
   ) : undefined;
 
   return (
     <Screen testID="history" scene="calm">
-      <NavBar onBack={() => goBack(router, kind === "campaign" ? "/" : "/scenarios")} backTestID="history-back" title="History" right={manage} />
+      <NavBar onBack={() => goBack(router, kind === "campaign" ? "/" : "/scenarios")} backTestID="history-back" title={w.hubHistory} right={manage} />
       <View className="min-h-0 flex-1" testID="history-list" onLayout={list.onLayout}>
         <FlashList
           ref={listRef}
@@ -334,10 +343,10 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={
             <View className="pb-1 pt-1">
-              <Segmented options={KINDS} value={kindWord} onChange={chooseKind} testIDPrefix="history" accessibilityLabel="Show" stretch />
+              <Segmented options={KINDS} value={kindWord} onChange={chooseKind} testIDPrefix="history" words={kindWords(w)} accessibilityLabel={w.histShow} stretch />
               {missing ? (
                 <BodyText tone="muted" className="mt-3" testID="history-reveal-missing">
-                  {REVEAL_MISSING}
+                  {w.histRevealMissing}
                 </BodyText>
               ) : null}
             </View>
@@ -345,7 +354,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
           ListFooterComponent={<View className="pb-safe" />}
           ListEmptyComponent={
             <BodyText tone="muted" className="mt-4" testID="history-empty">
-              {emptyWords(kind)}
+              {emptyWords(kind, w)}
             </BodyText>
           }
           renderItem={renderItem}
