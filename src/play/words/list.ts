@@ -1,5 +1,7 @@
 // The line under a card's name in a card list (docs/design-system-table.md, Reading panels): its type and its sphere, "Event · Tactics", from its
-// printing. A side quest reads "Side quest"; an encounter card has no sphere ("Enemy"). Pure.
+// printing. A side quest reads "Side quest"; an encounter card has no sphere ("Enemy"). Also the small word helpers the words files share: a capital,
+// plurals and a pick filter's card words. Pure.
+import type { PickSpec } from "../../catalog/boundary.ts";
 import type { PrintedCard } from "../../rules/core/printed.ts";
 
 /** The text with its first letter capitalized. */
@@ -96,3 +98,32 @@ export function setAsideWords(kind: string | null, kept: string | null): string 
 
 /** "A", "A and B", "A, B and C": the one way the table's words join a list of names. */
 export const listAnd = (parts: readonly string[]): string => (parts.length <= 1 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`);
+
+// The words of a pick filter's cards, shared by the pick and stat sentences (instruction.ts) and the deck family's (deck.ts): the Traits, "unique",
+// "non-<Trait>" and the printed cost a filter names, so two branches that pick from different cards read apart.
+/** A filter's card words without an article: "non-unique card with printed cost 2 or less", "questing Noldor character", "Spell card". `kind` is the noun. */
+export function filterNoun(pick: PickSpec, kind: string): string {
+  const traits = pick.traits ?? (pick.trait ? [pick.trait] : []);
+  const words = [
+    // "A questing character" (41025:A:2): the pick is of the characters committed to the quest.
+    pick.committed === true ? "questing" : "",
+    pick.unique === true ? "unique" : pick.nonUnique === true ? "non-unique" : "",
+    ...(pick.notTraits ?? []).map((trait) => `non-${trait}`),
+    traits.join(" or "),
+    kind,
+  ].filter((part) => part !== "");
+  // "A card with printed cost 2 or less (3 or less if it is unique)" (300020:A:2): the cost a branch allows.
+  const cost = typeof pick.maxCost === "number" ? ` with printed cost ${pick.maxCost} or less` : "";
+  return `${words.join(" ")}${cost}`;
+}
+
+/** "a" or "an" before a noun: "an ally", "a unique card" ("unique" starts with a vowel letter but a consonant sound). */
+export function article(noun: string): string {
+  if (/^unique\b/i.test(noun)) return `a ${noun}`;
+  return /^[aeiou]/i.test(noun) ? `an ${noun}` : `a ${noun}`;
+}
+
+/** A printed card type as a noun in a sentence: "side quest" for a player side quest, else the type ("ally", "attachment"). */
+export function cardTypeNoun(cardType: string): string {
+  return cardType === "player-side-quest" ? "side quest" : cardType;
+}
