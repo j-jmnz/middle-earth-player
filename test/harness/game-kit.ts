@@ -261,7 +261,9 @@ export function campaignGame<D extends string, P extends object>(spec: CampaignG
   }
 
   function plan(seatCount: 1 | 2, log: CampaignLog = emptyLog(seatCount), choices?: readonly string[], difficulty?: Difficulty, loadout: LoadoutSeat[] = spec.loadout?.(seatCount) ?? fillerLoadout(seatCount)) {
-    const input = { log, scenario: campaignScenario(spec.scenario), seats: loadout, effects: EFFECTS, cards: cardsOrThrow(), ...(difficulty ? { difficulty } : {}) };
+    // The goldens were recorded on a deal from before the players chose their boons: every boon joins its deck and a pool card whose Setup attaches it
+    // to a hero is found there (ChecklistInput `legacyPool`), as a save stored then replays. src/campaign/scenarios/the-oath/boons.test.ts tests the choices.
+    const input = { log, scenario: campaignScenario(spec.scenario), seats: loadout, effects: EFFECTS, cards: cardsOrThrow(), legacyPool: true, ...(difficulty ? { difficulty } : {}) };
     // With `declineSetup` in the spec and no answers given: the Setup's offers are declined, as many as it asks (test/harness/setup-answers.ts), so a skeleton needs no count typed.
     const answers = choices ?? (spec.declineSetup ? skippedSetupAnswers(input) : undefined);
     const checked = checklist({ ...input, ...(answers ? { choices: answers } : {}) });

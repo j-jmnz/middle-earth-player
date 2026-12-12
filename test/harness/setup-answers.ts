@@ -23,7 +23,8 @@ export function skippedSetupAnswers(input: Omit<ChecklistInput, "choices">): str
 export function skippedSetupAnswersOf(world: Pick<World, "scenario" | "effects" | "cards">, seats: ChecklistInput["seats"], log: CampaignLog): string[] {
   const { scenario } = world;
   if (scenario.campaignCard === undefined) return [];
-  return skippedSetupAnswers({ log, scenario, seats, effects: world.effects, cards: world.cards });
+  // Its callers store a loadout with no `pool` (scripts/e2e/seed-kit.ts, the fixtures), which deals as one stored before the boon choices (ChecklistInput `legacyPool`).
+  return skippedSetupAnswers({ log, scenario, seats, effects: world.effects, cards: world.cards, legacyPool: true });
 }
 
 /** The number of answers the Setup takes (the length of `skippedSetupAnswersOf`). */

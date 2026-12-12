@@ -94,7 +94,7 @@ export function worldCodes(campaign: CampaignData, scenario: AnyScenarioData, ef
 
 // The codes a log names: its heroes, its fallen heroes, the cards of its pool and the cards it takes in from another campaign.
 export function logCodes(log: CampaignLog): string[] {
-  return [...log.heroesBySeat.flat(), ...log.fallenHeroesBySeat.flat(), ...log.campaignPool.map((card) => card.code), ...log.carryIn.map((card) => card.code), ...log.campaignPool.flatMap((card) => (card.attachedTo ? [card.attachedTo] : [])), ...log.treasures, ...Object.keys(log.encounterPool), ...Object.keys(log.blackGate)];
+  return [...log.heroesBySeat.flat(), ...log.fallenHeroesBySeat.flat(), ...log.campaignPool.map((card) => card.code), ...log.carryIn.map((card) => card.code), ...log.carryOver.map((card) => card.code), ...log.campaignPool.flatMap((card) => (card.attachedTo ? [card.attachedTo] : [])), ...log.treasures, ...Object.keys(log.encounterPool), ...Object.keys(log.blackGate)];
 }
 
 // The codes of a deal's loadout: the Ring-bearer and the heroes and cards of each seat's deck. Shared by what the table opens with (a save's

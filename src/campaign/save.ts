@@ -107,6 +107,9 @@ export type StoredLoadout = {
   acceptPenalty: boolean;
   // The Hard/Expert Mode card the briefing chose (dcce.hard-expert); absent for none and in a campaign without one.
   modeCard?: ModeCard | undefined;
+  // The boons each seat left out of its deck (pool-cards/boon-choices.ts keys). A new deal always carries it; a loadout stored before boons could be
+  // left out has none, and replays as it was dealt (ChecklistInput `legacyPool`).
+  pool?: { leftOut: string[] } | undefined;
 };
 
 // What any deal keeps, campaign or standalone: the scenario, the difficulty, each seat's deck and the Ring-bearer slot.
@@ -122,6 +125,7 @@ export const storedLoadoutSchema = dealtLoadoutSchema.extend({
   choices: z.array(z.string()),
   acceptPenalty: z.boolean(),
   modeCard: z.enum(MODE_CARDS).optional(),
+  pool: z.strictObject({ leftOut: z.array(z.string()) }).optional(),
 });
 
 export type Save = {

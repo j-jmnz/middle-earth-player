@@ -51,7 +51,8 @@ export const wilderlandStart = (seatCount: 1 | 2, seed: number, difficulty: Diff
 export function wilderlandSetupChoices(seatCount: 1 | 2, log: CampaignLog, difficulty: Difficulty = "Normal", loadout: LoadoutSeat[] = fillerLoadout(seatCount)): string[] {
   const answers: string[] = [];
   for (let guard = 0; guard < 40; guard += 1) {
-    const plan = checklist({ log, scenario: campaignScenario(wilderland), seats: loadout, effects: EFFECTS, cards: worldCards(), difficulty, choices: answers });
+    // As the harness deals them (test/harness/game-kit.ts, plan): a loadout stored before the boon choices.
+    const plan = checklist({ log, scenario: campaignScenario(wilderland), seats: loadout, effects: EFFECTS, cards: worldCards(), difficulty, choices: answers, legacyPool: true });
     if (plan.ok) return answers;
     const needs = plan.needs;
     if (!needs) throw new Error(plan.errors.join("; "));

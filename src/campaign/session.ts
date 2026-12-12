@@ -21,6 +21,11 @@ export function contextOf(world: World): ReduceContext {
   return { effects: world.effects, cards: world.cards };
 }
 
+/** The boon choices a stored loadout deals with: a loadout with no `pool` was stored before them and replays as it was dealt (ChecklistInput `legacyPool`). */
+export function poolChoicesOf(loadout: Pick<StoredLoadout, "pool">): { leftOut: readonly string[]; legacyPool: boolean } {
+  return { leftOut: loadout.pool?.leftOut ?? [], legacyPool: loadout.pool == null };
+}
+
 function inputOf(save: Save, world: World, loadout: StoredLoadout): BriefingInput {
   const seats: BriefingSeat[] = loadout.seats.map((seat) => ({ deckId: seat.deckId, heroes: seat.heroes, deck: seat.deck, ...(seat.side ? { side: seat.side } : {}), ...(seat.minimum != null ? { minimum: seat.minimum } : {}) }));
   return {
@@ -33,6 +38,7 @@ function inputOf(save: Save, world: World, loadout: StoredLoadout): BriefingInpu
     choices: loadout.choices,
     acceptPenalty: loadout.acceptPenalty,
     modeCard: loadout.modeCard,
+    ...poolChoicesOf(loadout),
   };
 }
 

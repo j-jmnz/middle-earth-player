@@ -11,7 +11,8 @@ import { printedOf } from "../rules/core/printed.ts";
 import { hasEncounterKeyword } from "../rules/families/sidequests/encounter.ts";
 import type { StartScenario } from "../rules/setup/setup.ts";
 
-import { checklist, type ChecklistPlan, type ChecklistStep, type Need } from "./checklist.ts";
+import { checklist, type ChecklistInput, type ChecklistPlan, type ChecklistStep, type Need } from "./checklist.ts";
+import { optionalBoons, type OptionalBoon } from "./pool-cards/boon-choices.ts";
 import { heroBansOf, validateLoadout, type HeroBan, type LoadoutSeat, type SagaRules } from "./loadout.ts";
 import type { CampaignLog } from "./log.ts";
 import { logFacts } from "./log-facts.ts";
@@ -47,6 +48,9 @@ export type BriefingInput = {
   acceptPenalty?: boolean;
   // The Hard/Expert Mode card the players put next to the quest deck (dcce.hard-expert). Only a campaign with XP offers it.
   modeCard?: ModeCard | undefined;
+  // The optional boons each seat leaves out of its deck, and whether the deal was stored before that choice (ChecklistInput).
+  leftOut?: readonly string[];
+  legacyPool?: boolean;
 };
 
 export type Problem = { rule: string; message: string };
@@ -64,6 +68,8 @@ export type Briefing = {
   penaltyWaived: boolean;
   steps: ChecklistStep[];
   dealable: boolean;
+  // The boons of the pool each seat may leave out of its deck (ltp.campaign-pool).
+  optionalBoons: OptionalBoon[];
 };
 
 export function isRingBearerCard(world: World, code: string): boolean {
@@ -213,15 +219,34 @@ function waivesPenalty(world: World): boolean {
   return card !== undefined && recordInstructions(world.effects, card, "campaignSetup").some((instruction) => instruction.verb === "WaiveThreatPenalty");
 }
 
+// The checklist's input for a briefing and the loadout its check built.
+function checklistInput(input: BriefingInput, loadout: ChecklistInput["seats"]): ChecklistInput {
+  const { world, log } = input;
+  return {
+    log,
+    scenario: campaignScenarioOf(world),
+    seats: loadout,
+    effects: world.effects,
+    cards: world.cards,
+    difficulty: input.difficulty,
+    ...(input.choices ? { choices: input.choices } : {}),
+    ...(input.leftOut ? { leftOut: input.leftOut } : {}),
+    ...(input.legacyPool ? { legacyPool: true } : {}),
+  };
+}
+
 export function briefing(input: BriefingInput): Briefing {
   const { world, log } = input;
   const { problems, loadout } = check(input);
   const needsRingBearer = needsRingBearerSlot(world, input.seats[0]);
   const waived = waivesPenalty(world);
-  const empty: Briefing = { problems, needs: null, needsRingBearer, penaltyAdded: 0, penaltyWaived: waived, steps: [], dealable: false };
+  const card = world.scenario.campaignCard;
+  const removed = new Set((card === undefined ? [] : recordInstructions(world.effects, card, "campaignSetup")).flatMap((instruction) => (instruction.verb === "RemovePoolCards" ? instruction.codes : [])));
+  const boons = optionalBoons([...log.campaignPool, ...log.carryIn], input.seatCount, world.cards, removed);
+  const empty: Briefing = { problems, needs: null, needsRingBearer, penaltyAdded: 0, penaltyWaived: waived, steps: [], dealable: false, optionalBoons: boons };
   if (problems.length > 0) return empty;
 
-  const plan = checklist({ log, scenario: campaignScenarioOf(world), seats: loadout, effects: world.effects, cards: world.cards, difficulty: input.difficulty, ...(input.choices ? { choices: input.choices } : {}) });
+  const plan = checklist(checklistInput(input, loadout));
   if (!plan.ok) {
     return { ...empty, needs: plan.needs, problems: plan.errors.map((message) => ({ rule: "Campaign Setup Checklist", message })) };
   }
@@ -241,8 +266,7 @@ export function briefing(input: BriefingInput): Briefing {
 export function checklistPlan(input: BriefingInput): Extract<ChecklistPlan, { ok: true }> {
   const { problems, loadout } = check(input);
   if (problems.length > 0) throw new Error(problems.map((problem) => problem.message).join(" "));
-  const { world, log } = input;
-  const plan = checklist({ log, scenario: campaignScenarioOf(world), seats: loadout, effects: world.effects, cards: world.cards, difficulty: input.difficulty, ...(input.choices ? { choices: input.choices } : {}) });
+  const plan = checklist(checklistInput(input, loadout));
   if (!plan.ok) throw new Error(plan.errors.join(" ") || "The campaign card asks for a choice");
   return plan;
 }

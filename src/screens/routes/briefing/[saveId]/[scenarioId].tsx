@@ -23,6 +23,7 @@ import { needWords } from "../../../briefing/words";
 import { NeedChoices } from "../../../briefing/need-choices";
 import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, ModePicker, ScenarioBanner, useBriefingDecks } from "../../../briefing/parts";
 import { SeatPicker } from "../../../briefing/seat-picker";
+import { PoolBoons } from "../../../briefing/pool-boons";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { heroFace } from "../../../art/hero-tile";
 import { routeCode } from "../../../nav/route-code";
@@ -66,6 +67,8 @@ export default function Briefing() {
   // seat keeps, with Change). The checklist reads the options alone.
   const [made, setMade] = useState<readonly Made[]>([]);
   const choices = useMemo(() => made.map((answer) => answer.option), [made]);
+  // The pool's boons the players leave out of their decks this scenario (src/campaign/pool-cards/boon-choices.ts keys).
+  const [leftOut, setLeftOut] = useState<readonly string[]>([]);
   // The hero swaps the save keeps (src/campaign/heroes/hero-swaps.ts): the heroes each seat plays in place of one its deck holds. The +1 penalty is
   // accepted for one set of swaps, so a swap made or taken back after it asks again.
   const swaps = useMemo(() => save?.log.heroSwaps ?? [], [save]);
@@ -109,8 +112,8 @@ export default function Briefing() {
   }, [catalog, hasSave, campaign, scenario, codeKey]);
 
   const input: BriefingInput | null = useMemo(
-    () => (save && world ? { world, log: save.log, seatCount: save.seatCount, seats, ringBearer, difficulty, choices, acceptPenalty: accepted, modeCard: modeCard ?? undefined } : null),
-    [save, world, seats, ringBearer, difficulty, choices, accepted, modeCard],
+    () => (save && world ? { world, log: save.log, seatCount: save.seatCount, seats, ringBearer, difficulty, choices, leftOut, acceptPenalty: accepted, modeCard: modeCard ?? undefined } : null),
+    [save, world, seats, ringBearer, difficulty, choices, leftOut, accepted, modeCard],
   );
   const result = useMemo(() => (input ? briefing(input) : null), [input]);
   const facts = useMemo(() => (world ? scenarioFacts(world, difficulty) : null), [world, difficulty]);
@@ -164,6 +167,12 @@ export default function Briefing() {
     setMade([]);
   }
 
+  // A boon left out asks nothing for it, so the answers given so far are asked again.
+  function toggleBoon(key: string): void {
+    setLeftOut((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
+    setMade([]);
+  }
+
   // Opens the hero list for a seat: in place of `out`, or, for a trade, after the player names the hero to trade.
   function chooseHero(seat: number, out: string | null): void {
     if (!saveId) return;
@@ -182,6 +191,7 @@ export default function Briefing() {
       choices: [...choices],
       acceptPenalty: accepted,
       ...(modeCard ? { modeCard } : {}),
+      pool: { leftOut: [...leftOut] },
     };
     const problem = attempt(() => {
       const dealt = deal(save, world ?? input.world, stored, dealSeed(), Date.now());
@@ -276,6 +286,8 @@ export default function Briefing() {
           nameOf={nameOf}
         />
       ))}
+
+      <PoolBoons boons={result.optionalBoons} leftOut={leftOut} seatCount={seatCount} nameOf={nameOf} onToggle={toggleBoon} />
 
       {made.map((answer, index) => (
         <View key={`${index}-${answer.option}`} testID={`briefing-chosen-${index}`} className="mt-4 flex-row items-center gap-3">

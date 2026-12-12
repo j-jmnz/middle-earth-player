@@ -52,7 +52,8 @@ const opened = (seats: 1 | 2, log: CampaignLog, choices: readonly string[] = [])
 const copies = (state: ScenarioState, code: string) => Object.values(state.cards).filter((card) => card.code === code);
 const zones = (state: ScenarioState, code: string) => copies(state, code).map((card) => card.zone);
 const hostOf = (state: ScenarioState, code: string) => state.cards[copies(state, code)[0]?.host ?? ""]?.code;
-const plan = (log: CampaignLog, choices: readonly string[] = []) => checklist({ log, scenario: campaignScenario(ungol), seats: ungolLoadout(2), effects: EFFECTS, cards: world.cards, choices });
+// Dealt as the harness deals the goldens (test/harness/game-kit.ts, plan): a loadout stored before the boon choices.
+const plan = (log: CampaignLog, choices: readonly string[] = []) => checklist({ log, scenario: campaignScenario(ungol), seats: ungolLoadout(2), effects: EFFECTS, cards: world.cards, choices, legacyPool: true });
 
 // The Tower of Cirith Ungol in the the-return-of-the-king campaign (part 4, campaign card 146069).
 describe("The Tower of Cirith Ungol in the the-return-of-the-king campaign", () => {
