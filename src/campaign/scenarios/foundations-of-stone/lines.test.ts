@@ -52,6 +52,17 @@ describe("04113 Washed Away!", () => {
     expect(made.state.seats).toHaveLength(2);
   });
 
+  it("04113:B:1 discards a player's Weapon to its owner's discard pile, not to the encounter discard pile (rr.discard-pile-and-victory-display)", () => {
+    const made = table({ stage: "04113", active: "04122" });
+    withPrinted(made, { code: "01039", name: "Blade of Gondolin", type: "attachment", sphere: "tactics", cost: 1, traits: ["Item", "Weapon"] });
+    const spawned = spawn(made.state, "01039", { zone: "play", seat: 0 });
+    const armed = attachTo(spawned.state, spawned.id, idOf(spawned.state, "dh1"));
+    const state = resolveRecords(armed, made.ctx, "04113", "whenRevealed", idOf(armed, "04113")).state;
+    expect(state.cards[spawned.id]?.zone).toBe("discard");
+    expect(state.seats[0]?.discard).toContain(spawned.id);
+    expect(state.encounterDiscard).not.toContain(spawned.id);
+  });
+
   it("04113:B:1 gives a player alone one of the four stage 4 cards in a staging area of his own and removes the other three", () => {
     const { state } = afterWashedAway(1);
     expect(["04114", "04115", "04116", "04117"]).toContain(stageOf(state, 0));
