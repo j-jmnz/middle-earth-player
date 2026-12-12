@@ -14,6 +14,8 @@ import { poolCardLine, type Line } from "../../campaign/log-facts";
 import { PoolEncounterLine, WilderlandLine } from "../../campaign/wilderland-log";
 import { useListPreview } from "../../pool/list-preview";
 import { carryVerb, carryWords } from "../../../campaign/carry-words";
+import { carryTable } from "../../campaign/carry-words";
+import { useWords } from "../../../ui/words";
 import { keepsWilderlandLog, wilderlandView } from "../../../campaign/wilderland-view";
 import { xpWords } from "../../../campaign/xp-view";
 import { xpUnspentOf } from "../../../campaign/xp";
@@ -73,6 +75,7 @@ function WonRow({ node, rounds, rewards, onReplay }: { node: PathNode; rounds: n
 }
 
 export default function CampaignPath() {
+  const w = useWords();
   const { size } = useSizeClass();
   const router = useRouter();
   const params = useLocalSearchParams<{ saveId: string }>();
@@ -115,7 +118,7 @@ export default function CampaignPath() {
   const asksChoice = open != null && save.active != null && needsChoiceBeforeOpen(save.active, save.active.intents.length, save.active.checks?.length ?? null);
   const name = (code: string) => names.get(code) ?? code;
   // The pool on one line, the cards a comma apart, each name opening its card.
-  const poolLines: Line[] = save.log.campaignPool.length === 0 ? [] : [save.log.campaignPool.flatMap((card, at) => [...(at > 0 ? [{ text: ", " }] : []), ...poolCardLine(card, save.log.usedOnce, name)])];
+  const poolLines: Line[] = save.log.campaignPool.length === 0 ? [] : [save.log.campaignPool.flatMap((card, at) => [...(at > 0 ? [{ text: ", " }] : []), ...poolCardLine(card, save.log.usedOnce, name, w)])];
 
   const current = currentIndex >= 0 ? nodes[currentIndex] : null;
   // The path stops at a scenario the app cannot deal yet: "Coming soon", no Begin, no briefing.
@@ -128,7 +131,7 @@ export default function CampaignPath() {
   // Every scenario is won: the bar says so, and says what waits for the next campaign (the carry-over a Resolution kept, 41051:B:1).
   const complete = nodes.length > 0 && done === nodes.length;
   const kept = save.log.carryOver.map((card) => ({ code: card.code, perPlayer: card.perPlayer }));
-  const waiting = kept.length > 0 ? carryWords(kept, name) : null;
+  const waiting = kept.length > 0 ? carryWords(kept, name, carryTable(w)) : null;
   // The campaign's end: "Ered Mithrin won. The players win the campaign!", the line the last campaign card prints.
   const lastId = nodes.at(-1)?.id;
   const end = complete ? campaignEnd(campaign, lastId ? (scenarioOf(lastId)?.campaignCard ?? null) : null, save.log.campaignEnd) : null;
@@ -234,7 +237,7 @@ export default function CampaignPath() {
           </Label>
           {waiting ? (
             <Text testID="path-carry" className="mb-2.5 text-center text-label text-bone">
-              {`${waiting.charAt(0).toUpperCase()}${waiting.slice(1)} ${carryVerb(kept) === "is" ? "waits" : "wait"} for your next campaign.`}
+              {w.carryWaits(`${waiting.charAt(0).toUpperCase()}${waiting.slice(1)}`, carryVerb(kept) !== "is")}
             </Text>
           ) : null}
           <PrimaryButton label="Start a new campaign" testID="path-new-campaign" onPress={() => router.navigate({ pathname: "/", params: { start: "1" } })} />

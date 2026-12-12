@@ -1,0 +1,56 @@
+// The first-launch sheets' words in Italian, typed against en/sheets.ts.
+import type { sheets as english } from "../en/sheets.ts";
+import type { WordsOf } from "../types.ts";
+
+export const sheets: WordsOf<typeof english> = {
+  askTitle: "Immagini per giocare offline",
+  askSentence: "Le immagini delle carte vengono salvate su questo dispositivo, così puoi giocare offline. Puoi cambiare questa scelta in Impostazioni, Archiviazione.",
+  askQuestion: "Come vuoi scaricarle?",
+  modeLabelPlay: "Scarica mentre gioco",
+  modeLabelEverything: "Scarica tutto adesso",
+  modeLabelAsk: "Scarica solo se lo chiedo",
+
+  officialAskTitle: "Immagini delle carte",
+  officialAskSentence: (size: string) =>
+    `Le immagini delle carte non sono incluse nell'app, così gli aggiornamenti restano leggeri. Si scaricano da ringsplayer.app (${size}) e restano su questo dispositivo. Gli aggiornamenti successivi scaricano solo quelle nuove o modificate. Finché un'immagine non arriva, la sua carta appare come testo.`,
+  officialAskSizeWifi: (size: string) => `${size}, meglio con il Wi-Fi`,
+  officialAskDownload: "Scarica ora",
+  officialAskLater: "Più tardi",
+  officialAskLaterNote: "Puoi avviare il download in Impostazioni, Archiviazione.",
+  officialAskClose: "Chiudi. Te lo chiederemo di nuovo al prossimo avvio.",
+  officialRunDone: "Immagini delle carte scaricate.",
+  officialRunStopped: (percent: number) => `Download interrotto al ${percent}%`,
+  officialRunDownloading: (percent: number) => `Download in corso ${percent}%`,
+  officialRunNote: "Il download continua mentre giochi. Controlla l'avanzamento in Impostazioni, Archiviazione.",
+  officialRunContinue: "Continua",
+  officialRunRetry: "Riprova",
+  officialRunClose: "Chiudi",
+
+  installTitle: "Aggiungi l'app alla schermata Home",
+  installSentence: "Poi si apre come qualsiasi altra app, funziona offline e tiene al sicuro le tue partite.",
+  installStepShare: "Scegli Condividi. Lo trovi nella barra degli strumenti della pagina o sotto il menu •••.",
+  installStepScroll: "Scorri in basso. Scegli Aggiungi alla schermata Home.",
+  installStepAdd: "Scegli Aggiungi. Poi apri l'app dalla schermata Home.",
+  installWarning: (browser: string) => `${browser} elimina le partite di questa scheda dopo una settimana di inattività. L'app nella schermata Home non le avrà.`,
+  installContinue: "Per portarle con te, usa Crea backup in Impostazioni, Salvataggi qui, poi Ripristina nell'app.",
+  installNotNow: "Non ora",
+  installRowTitle: "Installa l'app",
+  installRowTitleAndroid: "Aggiungi l'app web alla schermata Home",
+  installRowSteps: (browser: string) => `Usa il pulsante Condividi di ${browser} per aggiungere l'app alla schermata Home. Le partite di questa scheda vengono eliminate dopo una settimana di inattività.`,
+  installRowPrompt: "Apre l'app in una finestra tutta sua, senza la barra del browser.",
+  installShowSteps: "Mostra i passaggi",
+  installNow: "Installa",
+  browserThis: "Questo browser",
+  browserThisLower: "questo browser",
+
+  androidTitle: "Scarica l'app per Android",
+  androidSentence: "L'app per Android è più veloce e più piacevole da usare dell'app web.",
+  androidFile: "Si scarica come file, non dal Play Store, quindi Android ti chiede di consentire l'installazione.",
+  androidNoGames: "Le partite che giochi qui non passano all'app per Android.",
+  androidGet: "Scarica l'app",
+  androidStay: "Resta nell'app web",
+  androidClose: "Chiudi",
+  androidHint: "Apre il download dell'app per Android",
+  androidDownloadingChrome: "Il file si sta scaricando. Aprilo, poi lascia che Chrome lo installi.",
+  androidDownloadingOther: "Il file si sta scaricando. Aprilo, poi consenti l'installazione.",
+};

@@ -7,29 +7,31 @@ import { TextButton } from "../kit/chrome";
 import { useAndroidNeeded, useInstallPrompt, useStepsNeeded, useStepsSafari } from "./hooks";
 import { installNow } from "./install-store";
 import { webPrefsStore } from "./prefs";
-import { INSTALL, INSTALL_ROW_PROMPT, installRowSteps, INSTALL_ROW_TITLE, installRowTitle, SHOW_STEPS } from "./words";
+import { useWords } from "../../ui/words";
+import { installRowSteps, installRowTitle } from "./words";
 
 const showSteps = () => webPrefsStore.getState().update({ installNotNow: false });
 
 export function InstallGroup() {
+  const w = useWords();
   const steps = useStepsNeeded();
   const safari = useStepsSafari();
   const prompt = useInstallPrompt();
   const android = useAndroidNeeded();
   if (steps) {
     return (
-      <SettingChoice title={INSTALL_ROW_TITLE} detail={installRowSteps(safari)} testID="app-settings-install">
+      <SettingChoice title={w.installRowTitle} detail={installRowSteps(safari, w)} testID="app-settings-install">
         <View className="-mx-3 items-start">
-          <TextButton label={SHOW_STEPS} tone="accent" testID="app-settings-install-steps" accessibilityHint="Opens the steps to add the app to your Home Screen" onPress={showSteps} />
+          <TextButton label={w.installShowSteps} tone="accent" testID="app-settings-install-steps" accessibilityHint="Opens the steps to add the app to your Home Screen" onPress={showSteps} />
         </View>
       </SettingChoice>
     );
   }
   if (prompt === null) return null;
   return (
-    <SettingChoice title={installRowTitle(android)} detail={INSTALL_ROW_PROMPT} testID="app-settings-install">
+    <SettingChoice title={installRowTitle(android, w)} detail={w.installRowPrompt} testID="app-settings-install">
       <View className="-mx-3 items-start">
-        <TextButton label={INSTALL} tone="accent" testID="app-settings-install-now" accessibilityHint="Asks the browser to install the app" onPress={() => void installNow()} />
+        <TextButton label={w.installNow} tone="accent" testID="app-settings-install-now" accessibilityHint="Asks the browser to install the app" onPress={() => void installNow()} />
       </View>
     </SettingChoice>
   );

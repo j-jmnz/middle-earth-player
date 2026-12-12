@@ -17,15 +17,14 @@ import { hasSideB, sideBText } from "./card-back";
 
 import { shownCardImage } from "../images/policy";
 import { remotePictureUrl } from "../images/remote";
-import { scanAssets } from "../images/scan-map";
-import { cachedImage } from "../images/store";
+import { pictureFor } from "../images/lookup";
 
 /** One side of a card to show: side B reads its own picture (`<code>.B`, picture-key.ts) and its ledger lines. `label` is the line over its name ("Stage 2B"). */
 export type CardSide = { code: string; side: "A" | "B"; label?: string };
 
-// The picture a card shows now, read on the tap: its downloaded file, else its bundled scan, else its remote picture.
+// The picture a card shows now, read on the tap: its held Italian picture, else its downloaded file or bundled scan, else its remote picture (images/lookup.ts).
 function pictureNow(code: string, imagesrc: string | null): PictureSource | null {
-  const { source } = shownCardImage({ cached: cachedImage(code), imagesrc, bundled: scanAssets[code] ?? null });
+  const { source } = shownCardImage({ ...pictureFor(code), imagesrc });
   if (source) return source;
   const remote = imagesrc ? remotePictureUrl(imagesrc) : null;
   return remote ? { uri: remote } : null;

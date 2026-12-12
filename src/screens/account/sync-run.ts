@@ -16,7 +16,8 @@ import { syncFeats } from "./feats-run";
 import { exclusively } from "./restore-lock";
 import type { SaveFacts } from "./facts";
 import type { AccountIo } from "./io";
-import { CHANGED_AGAIN, failed, noSavesToUpload, NOT_ASKED, refusalText, RESTORED, said, UPLOADED, type Say } from "./words";
+import { wordsNow } from "../../ui/words";
+import { failed, noSavesToUpload, refusalText, said, type Say } from "./words";
 
 /**
  * The player's answer to a question that said what would be replaced. Only the control that asked makes one; no run function makes it for itself. `seen` is the revision of the online save
@@ -68,10 +69,10 @@ export async function uploadAlone(user: ExpoSQLiteDatabase, io: AccountIo, repla
     // The device's save is now the online save: its printed achievements replace the account's set (feats-run.ts).
     await syncFeats(user, io, { withTicks: true });
     await io.tokens.merge({ revision: result.value.revision, marker: change.marker, uploadedAt: io.now() });
-    return { kind: "done", say: said(UPLOADED), online: result.value };
+    return { kind: "done", say: said(wordsNow().acctUploaded), online: result.value };
   }
   const { reason, retryAfter, online } = result.refusal;
-  if (reason === "conflict") return { kind: "conflict", say: failed(replace ? CHANGED_AGAIN : refusalText(reason)), online: online ?? null };
+  if (reason === "conflict") return { kind: "conflict", say: failed(replace ? wordsNow().acctChangedAgain : refusalText(reason)), online: online ?? null };
   return { kind: "failed", say: failed(refusalText(reason, retryAfter)) };
 }
 
@@ -90,11 +91,11 @@ export function get(user: ExpoSQLiteDatabase, io: AccountIo, answered: Answered)
 }
 
 async function getAlone(user: ExpoSQLiteDatabase, io: AccountIo, answered: Answered): Promise<GetResult> {
-  if (answered.asked !== true) return { kind: "failed", say: failed(NOT_ASKED) };
+  if (answered.asked !== true) return { kind: "failed", say: failed(wordsNow().acctNotAsked) };
   const file = await downloadOnline(io);
   if (!file.ok) return { kind: "failed", say: failed(refusalText(file.refusal.reason, file.refusal.retryAfter)) };
   // The question showed one online save: when another device uploaded since, the file that came is not the one the player saw, and nothing is restored (the same check an upload makes with `base`).
-  if (file.value.revision !== answered.seen) return { kind: "failed", say: failed(CHANGED_AGAIN) };
+  if (file.value.revision !== answered.seen) return { kind: "failed", say: failed(wordsNow().acctChangedAgain) };
   if (!hasSqliteHeader(file.value.bytes)) return { kind: "failed", say: failed(REFUSALS.notDatabase) };
   flushRuns();
   // The restore replaces the device's feats with the file's: the device's own go back in after it, so no feat earned here is lost to the save the player chose.
@@ -106,5 +107,5 @@ async function getAlone(user: ExpoSQLiteDatabase, io: AccountIo, answered: Answe
   await syncFeats(user, io, { withTicks: true });
   await io.tokens.merge({ revision: file.value.revision, marker: readDeviceChange(user).marker });
   io.reload();
-  return { kind: "done", say: said(RESTORED) };
+  return { kind: "done", say: said(wordsNow().acctRestored) };
 }

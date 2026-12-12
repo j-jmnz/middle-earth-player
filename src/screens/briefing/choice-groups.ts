@@ -2,6 +2,7 @@
 // boons, 41050:A:2) arrives as every legal "card>hero" pair; the briefing asks for the card and the hero apart, so four boons and three heroes
 // are seven rows, not twelve. Any other choice is one list. Pure, so a test reads it.
 import { sphereTell } from "../../play/words/scenarios/aflame";
+import { wordsNow, type Words } from "../../ui/words";
 
 /** A choice of a card for a hero, split in two: the cards and the heroes in the order the options name them, and whether Skip is offered. */
 export type PairedChoice = { cards: readonly string[]; hosts: readonly string[]; skip: boolean };
@@ -49,11 +50,11 @@ export function optionCard(option: string): string {
 }
 
 /** What an option is called: its own words (put resources on the heroes), Skip, "card on hero", or the card's name with its sphere when copies share it. */
-export function optionLabel(option: string, nameOf: (code: string) => string, printedText: Readonly<Record<string, string | null | undefined>>, words?: Readonly<Record<string, string>>): string {
+export function optionLabel(option: string, nameOf: (code: string) => string, printedText: Readonly<Record<string, string | null | undefined>>, words?: Readonly<Record<string, string>>, w: Words = wordsNow()): string {
   const plain = words?.[option];
   if (plain) return plain;
-  if (option === SKIP) return "Skip";
+  if (option === SKIP) return w.needSkip;
   const { card, host } = split(option);
-  if (host) return `${nameOf(card)} on ${nameOf(host)}`;
+  if (host) return w.needOptionOn(nameOf(card), nameOf(host));
   return `${nameOf(card)}${sphereTell(nameOf(card), printedText[card])}`;
 }

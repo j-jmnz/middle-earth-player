@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { alwaysCodes, alwaysRows, FOG_LIGHT_LINE, FOG_LINE, FOG_MORDOR_LINE, CONFIRM_TIME_WORDS, FOG_REDUCED_LINE, fogLine, TABLE_LIST_WORDS, NONE_YET, QUALITY_WORDS, REDUCE_MOTION_WORDS, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, STRONG_OUTLINES_WORDS, CONTRAST_LINE, TABLE_LIST_LINE, TITLE_FACE_LINE, THEME_LABELS, THEME_WORDS, TIMING_TIPS_LINE } from "./settings-words.ts";
+import { alwaysCodes, alwaysRows, confirmTimeWords, contrastLine, fanMadeCredits, fogLine, qualityWords, reduceMotionWords, scaleWords, speedWords, strongOutlinesWords, tableListLine, tableListWords, themeLabels, themeWords } from "./settings-words.ts";
+import { TABLES } from "../../ui/words/index.ts";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { CARD_QUALITY_OPTIONS, CONFIRM_TIME_OPTIONS, DEFAULT_SETTINGS, TABLE_LIST_OPTIONS, REDUCE_MOTION_OPTIONS, restoreDefaults, tableSettings, THEME_OPTIONS, UI_SCALE_OPTIONS } from "../../ui/table-settings.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
 
+const en = TABLES.en;
+const italian = TABLES.it;
 const effects = [
   { id: "sam.ready", cardCode: "01015" },
   { id: "pippin.draw", cardCode: "02001" },
@@ -29,25 +32,29 @@ describe("the Responses list", () => {
     expect(alwaysRows([], effects, () => undefined)).toEqual([]);
     expect(alwaysCodes([], effects)).toEqual([]);
     expect(alwaysCodes(["sam.ready", "sam.ready", "unknown"], effects)).toEqual(["01015"]);
-    expect(NONE_YET).toBe("None yet");
+    expect(en.setLineAlwaysNone).toBe("None yet");
   });
 });
 
 describe("the words of each choice", () => {
-  it("has a word for every option", () => {
-    expect(Object.keys(THEME_WORDS)).toEqual([...THEME_OPTIONS]);
-    expect(Object.keys(THEME_LABELS)).toEqual([...THEME_OPTIONS]);
-    expect(Object.keys(REDUCE_MOTION_WORDS)).toEqual([...REDUCE_MOTION_OPTIONS]);
-    expect(Object.keys(SCALE_WORDS)).toEqual([...UI_SCALE_OPTIONS]);
-    expect(Object.keys(SPEED_WORDS)).toEqual([...SPEEDS]);
-    expect(Object.keys(TABLE_LIST_WORDS)).toEqual([...TABLE_LIST_OPTIONS]);
-    expect(Object.keys(CONFIRM_TIME_WORDS)).toEqual([...CONFIRM_TIME_OPTIONS]);
-    expect(SPEED_WORDS.slow).toBe("Slow");
+  it("has a word for every option, in both languages", () => {
+    for (const w of [en, italian]) {
+      expect(Object.keys(themeWords(w))).toEqual([...THEME_OPTIONS]);
+      expect(Object.keys(themeLabels(w))).toEqual([...THEME_OPTIONS]);
+      expect(Object.keys(reduceMotionWords(w))).toEqual([...REDUCE_MOTION_OPTIONS]);
+      expect(Object.keys(scaleWords(w))).toEqual([...UI_SCALE_OPTIONS]);
+      expect(Object.keys(speedWords(w))).toEqual([...SPEEDS]);
+      expect(Object.keys(tableListWords(w))).toEqual([...TABLE_LIST_OPTIONS]);
+      expect(Object.keys(confirmTimeWords(w))).toEqual([...CONFIRM_TIME_OPTIONS]);
+      expect(Object.keys(qualityWords(w))).toEqual([...CARD_QUALITY_OPTIONS]);
+    }
+    expect(speedWords(en).slow).toBe("Slow");
+    expect(speedWords(italian).slow).toBe("Lenta");
     // One word for "follows the device" and one for "on" on every row that has them.
-    expect([THEME_WORDS.system, REDUCE_MOTION_WORDS.system, STRONG_OUTLINES_WORDS.system, TABLE_LIST_WORDS.system]).toEqual(["Auto", "Auto", "Auto", "Auto"]);
-    expect([REDUCE_MOTION_WORDS.always, STRONG_OUTLINES_WORDS.always, TABLE_LIST_WORDS.always]).toEqual(["On", "On", "On"]);
-    expect(CONFIRM_TIME_WORDS.once).toBe("One tap");
-    expect(Object.keys(QUALITY_WORDS)).toEqual([...CARD_QUALITY_OPTIONS]);
+    expect([themeWords(en).system, reduceMotionWords(en).system, strongOutlinesWords(en).system, tableListWords(en).system]).toEqual(["Auto", "Auto", "Auto", "Auto"]);
+    expect([reduceMotionWords(en).always, strongOutlinesWords(en).always, tableListWords(en).always]).toEqual(["On", "On", "On"]);
+    expect([reduceMotionWords(italian).always, strongOutlinesWords(italian).always, tableListWords(italian).always]).toEqual(["Sì", "Sì", "Sì"]);
+    expect(confirmTimeWords(en).once).toBe("One tap");
   });
 });
 
@@ -65,26 +72,32 @@ describe("the hints and Reset all settings", () => {
 
 describe("the Moving background row's detail", () => {
   it("says why the background is already still, else what the switch moves: fog, the table's mist on Rivendell, embers on Mordor", () => {
-    expect(fogLine("dark", false)).toBe(FOG_LINE);
-    expect(fogLine("light", false)).toBe(FOG_LIGHT_LINE);
-    expect(fogLine("mordor", false)).toBe(FOG_MORDOR_LINE);
-    for (const theme of ["dark", "light", "mordor"] as const) expect(fogLine(theme, true)).toBe(FOG_REDUCED_LINE);
+    expect(fogLine(en, "dark", false)).toBe("Drifting fog in the background. Turn it off to save battery.");
+    expect(fogLine(en, "light", false)).toBe("Drifting mist behind the table. Turn it off to save battery.");
+    expect(fogLine(en, "mordor", false)).toBe("Embers rising in the background. Turn it off to save battery.");
+    for (const theme of ["dark", "light", "mordor"] as const) expect(fogLine(en, theme, true)).toBe("Reduce motion already stops the moving background.");
   });
 
-  it("names what moves in each theme and keeps the battery clause the web drops", () => {
-    expect(FOG_LINE).toContain("fog");
-    expect(FOG_LIGHT_LINE).toContain("mist");
-    expect(FOG_MORDOR_LINE).toContain("Embers");
-    expect(FOG_REDUCED_LINE).toBe("Reduce motion already stops the moving background.");
+  it("keeps the battery clause a phone says and drops it where a computer does", () => {
+    expect(fogLine(en, "dark", false, false)).toBe("Drifting fog in the background.");
+    expect(fogLine(italian, "dark", false, false)).toBe("Nebbia che scorre sullo sfondo.");
+    expect(en.setLineAwake(false)).toBe("Keeps the screen on during a game.");
+    expect(en.setLineMusic(false)).toBe("Music for the menus and each scenario.");
+    expect(en.setLineMusic(true)).toContain("It pauses while another app plays audio.");
   });
 });
 
 describe("the long details", () => {
   it("name the phone's own setting and say what each choice does", () => {
-    expect(CONTRAST_LINE).toContain("Auto follows Increase Contrast on your device");
-    expect(TABLE_LIST_LINE).toContain("Auto turns it on with VoiceOver");
-    expect(TIMING_TIPS_LINE).toBe("Adds a label to words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.");
-    expect(SPEED_LINE).toContain("Quick also skips the phase titles");
-    expect(TITLE_FACE_LINE).toBe("Carved is decorative. Plain is easier to read.");
+    expect(contrastLine(en)).toContain("Auto follows Increase Contrast on your device");
+    expect(tableListLine(en)).toContain("Auto turns it on with VoiceOver");
+    expect(en.setLineTimingTips).toBe("Adds a label to words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.");
+    expect(en.setLineSpeed).toContain("Quick also skips the phase titles");
+    expect(en.setLineTitleFace).toBe("Carved is decorative. Plain is easier to read.");
+  });
+
+  it("name the fan-made publisher in the credit, in both languages", () => {
+    expect(fanMadeCredits(en)).toContain("(ALeP)");
+    expect(fanMadeCredits(italian)).toContain("Sostieni ALeP");
   });
 });

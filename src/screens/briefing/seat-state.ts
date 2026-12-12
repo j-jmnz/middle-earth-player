@@ -1,5 +1,6 @@
 // What a briefing seat's folded header says (docs/design-system.md, Briefing): the picked deck's state in words, and whether the seat
 // needs the player before the deal, in which case it opens whatever its stored fold. Pure, so a test reads it.
+import { wordsNow, type Words } from "../../ui/words";
 import type { StarterSeed } from "../deck/starter-decks";
 
 export type SeatStateInput = {
@@ -26,21 +27,21 @@ export function pickedReady(input: Pick<SeatStateInput, "deck" | "fallen" | "rea
   return readiness.get(deck.id)?.ready ?? false;
 }
 
-export function seatState(input: SeatStateInput): SeatState {
+export function seatState(input: SeatStateInput, w: Words = wordsNow()): SeatState {
   const { seeded, deck, fallen, readiness, short, missingRingBearer, nameOf } = input;
-  if (seeded === "pending") return { text: "Loading", attention: false };
-  if (!deck) return { text: "No deck yet", attention: true };
+  if (seeded === "pending") return { text: w.briefingLoading, attention: false };
+  if (!deck) return { text: w.seatNoDeckYet, attention: true };
   // A picked deck whose hero fell in the campaign cannot be dealt until the seat chooses a hero in its place, whatever its readiness says; the picker words it the same way.
   const fell = deck.heroes.filter((code) => fallen.includes(code));
-  if (fell.length > 0) return { text: fallenWords(fell.map(nameOf)), attention: true };
-  if (!pickedReady(input)) return { text: readiness.get(deck.id)?.text ?? "Not ready", attention: true };
-  if (missingRingBearer) return { text: "Needs a Ring-bearer", attention: true };
-  return { text: short ?? "Ready", attention: false };
+  if (fell.length > 0) return { text: fallenWords(fell.map(nameOf), w), attention: true };
+  if (!pickedReady(input)) return { text: readiness.get(deck.id)?.text ?? w.seatNotReady, attention: true };
+  if (missingRingBearer) return { text: w.seatNeedsRingBearer, attention: true };
+  return { text: short ?? w.seatReady, attention: false };
 }
 
 /** What a seat or a deck in its list says while a hero it would play fell: "Háma fell: choose a new hero". */
-export function fallenWords(names: readonly string[]): string {
-  return `${names.join(", ")} fell: choose ${names.length === 1 ? "a new hero" : "new heroes"}`;
+export function fallenWords(names: readonly string[], w: Words = wordsNow()): string {
+  return w.seatFellChoose(names.join(", "), names.length);
 }
 
 /** Whether the seat's body shows: a seat that needs the player opens whatever it was folded to. */

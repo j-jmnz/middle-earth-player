@@ -10,16 +10,16 @@
 // entries of the large-file cache this build no longer has, and the older builds' shell caches once this shell is complete.
 import { HASH_HEADER, stored } from "./answer.ts";
 import type { ShellEntry, SwConfig } from "./config.ts";
-import { isFanMadeKey, keyOf } from "./kinds.ts";
+import { isFanMadeKey, isLanguageKey, keyOf } from "./kinds.ts";
 import { dropOlderShells, resetOlder, staleShellCaches } from "./older.ts";
 import type { CachesLike, WorkerDeps } from "./store.ts";
 
 /** How many files install fetches at once. */
 export const INSTALL_PARALLEL = 6;
 
-/** The large-file entries to delete: the URLs whose key is not in this build's list. `origin` is stripped from each URL. A fan-made picture is in no build's list and stays until a Remove. */
+/** The large-file entries to delete: the URLs whose key is not in this build's list. `origin` is stripped from each URL. A fan-made picture and an Italian picture are in no build's list and stay until a Remove. */
 export function staleFiles(urls: readonly string[], keep: ReadonlySet<string>, origin: string): string[] {
-  return urls.filter((url) => url.startsWith(`${origin}/`) && !keep.has(url.slice(origin.length + 1)) && !isFanMadeKey(url.slice(origin.length + 1)));
+  return urls.filter((url) => url.startsWith(`${origin}/`) && !keep.has(url.slice(origin.length + 1)) && !isFanMadeKey(url.slice(origin.length + 1)) && !isLanguageKey(url.slice(origin.length + 1)));
 }
 
 /** The entry that marks a build's shell cache complete. No request names it: it is not a file of the build. */

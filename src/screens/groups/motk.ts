@@ -2,9 +2,6 @@
 // their own type chip in the Cards tab's Player cards view. Each is tied to its ally's code (99 and the ally's code). Pure.
 export const MOTK_PACK = "MotKA";
 
-/** The line a hero's card screen carries: the heroes are for browsing, the contract plays the ally. */
-export const MOTK_NOTE = "Browse only · played with the Messenger of the King contract";
-
 // The ally's code is five digits, or six for a Hobbit saga ally (99131006 stands for 131006).
 const MOTK_HERO = /^99(\d{5,6})$/;
 

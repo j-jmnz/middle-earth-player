@@ -13,27 +13,25 @@ import { ShortcutList } from "../../play/chrome/web/shortcut-list";
 import { keyPrefs, type KeyPrefs } from "../../ui/web/key-prefs";
 import { SettingSwitch } from "../../ui/setting-switch";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { webAppBuild } from "../nav/webapp";
 import { CategoryPage as PhoneCategoryPage } from "./page.tsx";
 import { FULL_SCREEN, FullScreenRow } from "./web/full-screen-row";
 import { pageExtra } from "./web/page-extras";
 import { StoragePage } from "./web/storage-page";
 
-export const SHORTCUTS_LINE = "Space presses the main button, 1 to 9 the others. The arrows and Enter play from the hand, Z undoes and ? shows the list. Off leaves only Escape and Ctrl+Z or Cmd+Z.";
-export const FIT_LINE = "Draws the table larger in a big window, as one block in the middle. Off spreads it across the whole window at the Text and button size.";
-export const KEY_LABELS_LINE = "Shows each dock button's key on the button.";
-
 // A change from a row: the store's own update, read when the row is pressed, not during the render.
 const setKeyPrefs = (change: Partial<KeyPrefs>) => keyPrefs.getState().update(change);
 
 function KeyboardSection() {
   const s = useUiScale();
+  const w = useWords();
   const prefs = useStore(keyPrefs, (state) => state.prefs);
   return (
     <View testID="app-settings-keyboard" style={{ gap: 4 * s, marginTop: 16 * s }}>
-      <Section title="Keyboard" />
-      <SettingSwitch roomy label="Keyboard shortcuts" detail={SHORTCUTS_LINE} value={prefs.shortcuts} onChange={(shortcuts) => setKeyPrefs({ shortcuts })} testID="app-settings-shortcuts" />
-      <SettingSwitch roomy label="Key labels" detail={KEY_LABELS_LINE} dim={!prefs.shortcuts} value={prefs.hints} onChange={(hints) => setKeyPrefs({ hints })} testID="app-settings-key-labels" />
+      <Section title={w.keyboardTitle} />
+      <SettingSwitch roomy label={w.shortcutsTitle} detail={w.shortcutsLine} value={prefs.shortcuts} onChange={(shortcuts) => setKeyPrefs({ shortcuts })} testID="app-settings-shortcuts" />
+      <SettingSwitch roomy label={w.keyLabelsTitle} detail={w.keyLabelsLine} dim={!prefs.shortcuts} value={prefs.hints} onChange={(hints) => setKeyPrefs({ hints })} testID="app-settings-key-labels" />
       <View style={{ marginTop: 8 * s }}>
         <ShortcutList testID="app-settings-shortcut-list" />
       </View>
@@ -43,10 +41,11 @@ function KeyboardSection() {
 
 function FitRow() {
   const s = useUiScale();
+  const w = useWords();
   const fit = useStore(keyPrefs, (state) => state.prefs.fit);
   return (
     <View style={{ marginTop: 8 * s }}>
-      <SettingSwitch roomy label="Fit the table to the window" detail={FIT_LINE} value={fit} onChange={(next) => setKeyPrefs({ fit: next })} testID="app-settings-fit-table" />
+      <SettingSwitch roomy label={w.fitTitle} detail={w.fitLine} value={fit} onChange={(next) => setKeyPrefs({ fit: next })} testID="app-settings-fit-table" />
     </View>
   );
 }

@@ -7,6 +7,7 @@ import { SectionHeading } from "../../ui/section-heading.tsx";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
+import { useWords } from "../../ui/words/index.ts";
 import { CLOSE_CLEAR, PanelClose } from "./reading-panels.tsx";
 import { SettingRow } from "./setting-row.tsx";
 import { PANEL_BARE_ROWS, panelGroupsFor } from "./settings-catalog.ts";
@@ -35,6 +36,7 @@ export function SettingsPanel({
   onClose: () => void;
 }) {
   const s = useUiScale();
+  const w = useWords();
   const focus = usePanelFocus();
   const { panel, scroll, hold, onScroll, onPanelLayout, onViewLayout, onContentSize, onGroupLayout, onRowLayout } = useKeepRow();
   const change = (next: Partial<TableSettings>) => {
@@ -64,7 +66,7 @@ export function SettingsPanel({
         onContentSizeChange={onContentSize}
       >
         <View style={{ gap: 4 * s }} testID="settings-rows">
-          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0).map((group) => (
+          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0, w).map((group) => (
             <View key={group.id} testID={`settings-group-${group.id}`} onLayout={group.rows.includes("scale") ? onGroupLayout : undefined}>
               <SectionHeading title={group.title} />
               {group.rows.map((id) => {

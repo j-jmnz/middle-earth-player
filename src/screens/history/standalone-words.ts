@@ -1,40 +1,38 @@
 // The words the standalone screens show for a game: its status on the list and the lines of its outcome. Pure.
 import { causeWords } from "../../campaign/runs";
 import { standaloneStatus, unsettledOutcome, type ListedStandalone, type StandaloneResult } from "../../campaign/standalone";
-import { seatWord } from "../data/seats";
+import { difficultyWord } from "../data/difficulty-words";
+import { seatLabel } from "../data/seats";
+import { wordsNow, type Words } from "../../ui/words";
 
 
 /** The game's line under its scenario name on the list: seats, difficulty, and how it stands. */
-export function gameCaption(game: ListedStandalone): string {
-  const parts = [seatWord(game.seatCount), ...(game.loadout ? [game.loadout.difficulty] : [])];
-  return `${parts.join(" · ")} · ${statusWord(game)}`;
+export function gameCaption(game: ListedStandalone, w: Words = wordsNow()): string {
+  const parts = [seatLabel(game.seatCount, w), ...(game.loadout ? [difficultyWord(game.loadout.difficulty, w)] : [])];
+  return `${parts.join(" · ")} · ${statusWord(game, w)}`;
 }
 
-export function statusWord(game: ListedStandalone): string {
+export function statusWord(game: ListedStandalone, w: Words = wordsNow()): string {
   switch (unsettledOutcome(game) ?? standaloneStatus(game)) {
     case "playing":
-      return "In progress";
+      return w.statusPlaying;
     case "needsChoice":
-      return "Needs a choice";
+      return w.needsChoice;
     case "won":
-      return game.result?.outcome === "won" ? `Won · score ${game.result.score.score}` : "Won";
+      return game.result?.outcome === "won" ? w.statusWonScore(game.result.score.score) : w.statusWon;
     case "lost":
-      return "Lost";
+      return w.statusLost;
     case "dropped":
-      return "Dropped";
+      return w.statusDropped;
   }
-}
-
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
 /** The lines under Victory or Defeat. A win shows the score and what made it (ltp.scoring); lower is better. A loss gives the engine's reason, or `reason` when the final game is at hand to say the cause of each elimination (rules/core/elimination-words.ts). */
-export function outcomeLines(result: StandaloneResult, reason?: string | null): string[] {
+export function outcomeLines(result: StandaloneResult, reason?: string | null, w: Words = wordsNow()): string[] {
   if (result.outcome === "lost") {
     const why = causeWords(reason ?? result.reason);
-    return [...(why ? [why.endsWith(".") ? why : `${why}.`] : []), `${plural(result.rounds, "round")} completed.`];
+    return [...(why ? [why.endsWith(".") ? why : `${why}.`] : []), w.outcomeLostRounds(result.rounds)];
   }
   const { score, rounds, victoryPoints } = result.score;
-  return [`Score ${score}. Lower is better.`, `${plural(rounds, "completed round")} · ${plural(victoryPoints, "victory point")}`];
+  return [w.outcomeScoreLine(score), w.outcomeWonLine(rounds, victoryPoints)];
 }

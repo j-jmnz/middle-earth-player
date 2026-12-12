@@ -15,16 +15,23 @@ import { BriefingScreen, DealBar, DifficultyPicker, EncounterDetails, expand, Sc
 import { SeatPicker } from "../../../briefing/seat-picker";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaign-data";
+import { wordsNow, useWords, type Words } from "../../../../ui/words";
 import { BodyText, Section, Segmented } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
 import { dealSeed } from "../../../nav/e2e";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
-import { SEAT_WORDS, seatCountOf, seatWord } from "../../../data/seats";
+import { SEAT_WORDS, seatCountOf, seatLabel, seatWord } from "../../../data/seats";
 import { newStandaloneId, readStandalone, writeStandaloneDealt } from "../../../data/standalone-store";
+
+// What the seat switch says for each stored seat word.
+function seatWords(w: Words): Record<string, string> {
+  return { [seatWord(1)]: seatLabel(1, w), [seatWord(2)]: seatLabel(2, w) };
+}
 
 export default function StandaloneBriefing() {
   const router = useRouter();
+  const w = useWords();
   const params = useLocalSearchParams<{ scenarioId: string; from?: string }>();
   const scenarioId = routeCode(params.scenarioId);
   const fromId = routeCode(params.from);
@@ -74,7 +81,7 @@ export default function StandaloneBriefing() {
   const frame = {
     testID: "standalone-briefing",
     scenarioId,
-    backLabel: "Scenarios",
+    backLabel: w.tabScenarios,
     onBack: () => goBack(router, "/scenarios"),
     ...(booklet ? { onBooklet: () => router.push({ pathname: "/booklet/[id]", params: booklet }) } : {}),
   } as const;
@@ -82,7 +89,7 @@ export default function StandaloneBriefing() {
     return (
       <BriefingScreen {...frame} banner={null}>
         <BodyText tone="danger" className="mt-4">
-          That scenario is not on this phone.
+          {w.briefingNotHere}
         </BodyText>
       </BriefingScreen>
     );
@@ -112,7 +119,7 @@ export default function StandaloneBriefing() {
       writeStandaloneDealt(user, dealt.game);
       router.replace({ pathname: "/standalone/table/[gameId]", params: { gameId: dealt.game.id } });
     } catch (error: unknown) {
-      setDealError(error instanceof Error ? error.message : "The scenario could not be dealt.");
+      setDealError(error instanceof Error ? error.message : wordsNow().briefingDealFailed);
     }
   }
 
@@ -121,12 +128,12 @@ export default function StandaloneBriefing() {
       {...frame}
       campaignCard={world.scenario.campaignCard}
       stages={world.scenario.stages}
-      banner={<ScenarioBanner facts={facts} eyebrow={`Standalone · Scenario ${facts.number}`} scenarioId={world.scenario.id} />}
+      banner={<ScenarioBanner facts={facts} eyebrow={w.briefingEyebrowStandalone(facts.number)} scenarioId={world.scenario.id} />}
       bar={<DealBar problems={result.problems} dealError={dealError} dealable={result.dealable} onDeal={onDeal} />}
       aside={<EncounterDetails facts={facts} codes={codes} />}
     >
-      <Section title="Players" className="mt-4" />
-      <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch accessibilityLabel="Number of players" />
+      <Section title={w.briefingPlayers} className="mt-4" />
+      <Segmented options={SEAT_WORDS} value={seatWord(seatCount)} onChange={(next) => setSeatCount(seatCountOf(next))} testIDPrefix="seats" stretch words={seatWords(w)} accessibilityLabel={w.briefingPlayersLabel} />
       <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={setDifficulty} nightmare={isNightmarePlayable(world.scenario.id)} />
       {seats.map((seat, index) => (
         <SeatPicker

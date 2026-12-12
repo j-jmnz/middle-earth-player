@@ -9,6 +9,7 @@ import { View } from "react-native";
 import { swapBar, withSwap } from "../../campaign/heroes/hero-swaps";
 import { unownedCodes } from "../../catalog/collection";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { collectionPacks } from "../collection/sets";
 import { useNotOwned } from "../collection/store";
 import { useDatabases } from "../data/databases";
@@ -24,9 +25,6 @@ import { HeroRow } from "./hero-row";
 
 type Shown = { hero: PoolEntry; bar: string | null };
 
-const FALLEN_WORDS = "The new hero plays in this campaign. Your saved deck doesn't change.";
-const TRADE_WORDS = "Between scenarios, a player may trade 1 hero for one with a different name. Your saved deck doesn't change.";
-const PENALTY_WORDS = "Each player takes a permanent +1 starting threat penalty, unless the campaign card waives it.";
 // The saga spheres have places of their own (the Ring-bearer, the Hobbit box's Bilbo), never this list's: their heroes are not listed.
 const SAGA_SPHERES = new Set(["fellowship", "baggins"]);
 
@@ -47,6 +45,7 @@ export function HeroChoice({
   others: readonly string[];
 }) {
   const router = useRouter();
+  const w = useWords();
   const list = useListGutter("readable", 0);
   const pad = list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, 24) } : undefined;
   const { catalog } = useDatabases();
@@ -93,7 +92,7 @@ export function HeroChoice({
   function renderRow({ item }: { item: Shown }) {
     const { hero, bar } = item;
     // Until a trade names its hero, every row waits on it.
-    const reason = bar ?? (replaced ? null : "Pick the hero to trade first");
+    const reason = bar ?? (replaced ? null : w.heroPickTradeFirst);
     return (
       <View className="px-6 pb-2" style={pad}>
         <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={reason} spoken={`Choose ${hero.name}, ${detailOf(hero.code)}`} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
@@ -101,13 +100,13 @@ export function HeroChoice({
     );
   }
 
-  const nav = <NavBar backLabel="Briefing" backTestID="hero-choice-back" title="Choose a hero" subtitle={`Seat ${seat + 1}`} onBack={back} />;
+  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={w.partyChooseHero} subtitle={w.seatTitleSeat(seat + 1)} onBack={back} />;
   if (loaded && !save) {
     return (
       <Screen scene="calm">
         {nav}
         <BodyText tone="danger" className="mt-4" testID="hero-choice-missing">
-          That campaign is not on this device.
+          {w.heroMissing}
         </BodyText>
       </Screen>
     );
@@ -115,13 +114,13 @@ export function HeroChoice({
 
   const head = (
     <View className="px-6 pb-2" style={pad}>
-      <ScreenTitle>{out ? `In place of ${nameOf(out)}` : "Trade a hero"}</ScreenTitle>
+      <ScreenTitle>{out ? w.heroInPlaceOf(nameOf(out)) : w.partyTrade}</ScreenTitle>
       <BodyText tone="muted" className="mt-1">
-        {`${out ? `${nameOf(out)} fell. ${FALLEN_WORDS}` : TRADE_WORDS} ${PENALTY_WORDS}`}
+        {`${out ? w.heroWordsFell(nameOf(out)) : w.heroWordsTrade} ${w.heroWordsPenalty}`}
       </BodyText>
       {out ? null : (
-        <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel="Hero to trade">
-          <Section title="Hero to trade" />
+        <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.heroToTrade}>
+          <Section title={w.heroToTrade} />
           {tradable.map((code) => (
             <RadioTile key={code} selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-14 flex-row items-center gap-3 px-3 py-2">
               <HeroPainting face={faceOf(code)} />
@@ -129,18 +128,18 @@ export function HeroChoice({
                 <Text className="font-display text-heading text-bone">{nameOf(code)}</Text>
                 <Text className="text-label text-muted">{detailOf(code)}</Text>
               </View>
-              {traded === code ? <Text className="text-label font-semibold text-accent">Selected</Text> : null}
+              {traded === code ? <Text className="text-label font-semibold text-accent">{w.selectedMark}</Text> : null}
             </RadioTile>
           ))}
         </View>
       )}
       <View className="mt-4 flex-row flex-wrap items-center gap-2">
-        <SearchField value={search} onChangeText={setSearch} placeholder="Search heroes" testID="hero-choice-search" accessibilityLabel="Search heroes" accessibilityHint="Name, trait or sphere" minWidth={200} />
-        {collectionSet ? <ToggleChip label="My collection" selected={owned} asSwitch testID="hero-choice-owned" onPress={() => setOwned(!owned)} /> : null}
+        <SearchField value={search} onChangeText={setSearch} placeholder={w.heroSearch} testID="hero-choice-search" accessibilityLabel={w.heroSearch} accessibilityHint="Name, trait or sphere" minWidth={200} />
+        {collectionSet ? <ToggleChip label={w.heroMyCollection} selected={owned} asSwitch testID="hero-choice-owned" onPress={() => setOwned(!owned)} /> : null}
       </View>
       {shown.length === 0 ? (
         <BodyText tone="muted" className="mt-3" testID="hero-choice-none">
-          No heroes match.
+          {w.heroNone}
         </BodyText>
       ) : null}
     </View>

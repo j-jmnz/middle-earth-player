@@ -1,6 +1,7 @@
 // What the web app's picture queue fetches, keeps and may delete (docs/architecture.md, Web app). Pure: the controller
 // (controller.ts) hands in what the page knows, so every rule here is a function of its arguments and plan.test.ts runs it. A picture is named by its key in the scan map: a card's code,
 // `<code>.B` for its side B and `<code>.scene` for its scene.
+import { wordsNow, type Words } from "../../../ui/words";
 
 /** The picture keys a card code has in the map, in the order the screens want them: the card, its side B, its scene. */
 export function keysOfCode(code: string, has: (key: string) => boolean): string[] {
@@ -95,12 +96,12 @@ export type Keep = "none" | "kept" | "stopped";
  * The line a campaign shows where the player is (the hub, the setup screen): empty while nothing of it was asked for. The pictures a campaign shares with another one on the device are not
  * a download of this one, so only a kept group, or a running download, shows a share.
  */
-export function statusWords(progress: Progress, running: boolean, noRoom: boolean, keep: Keep): string {
-  if (progress.total > 0 && progress.held === progress.total) return "Ready offline";
-  if (noRoom) return "No room for the pictures";
-  if (running) return `Pictures ${progress.percent}%`;
+export function statusWords(progress: Progress, running: boolean, noRoom: boolean, keep: Keep, w: Words = wordsNow()): string {
+  if (progress.total > 0 && progress.held === progress.total) return w.stateReady;
+  if (noRoom) return w.tileNoRoom;
+  if (running) return w.tilePictures(progress.percent);
   if (keep === "none" || progress.held === 0) return "";
-  return keep === "stopped" ? `Pictures ${progress.percent}%, stopped` : `Pictures ${progress.percent}%`;
+  return keep === "stopped" ? w.tilePicturesStopped(progress.percent) : w.tilePictures(progress.percent);
 }
 
 /**
@@ -108,14 +109,14 @@ export function statusWords(progress: Progress, running: boolean, noRoom: boolea
  * asked for (the scenarios of a briefing or a chosen campaign) is here and the rest is not, "Not downloaded yet." while nothing of it was asked for, else its share on the device; a download
  * that is wanted while the page is offline says it waits for the network.
  */
-export function setupWords(progress: Progress, askedReady: boolean, running: boolean, online: boolean, keep: Keep): string {
-  if (progress.total > 0 && progress.held === progress.total) return "Ready offline";
-  if (askedReady) return "First scenarios ready offline";
-  if (keep === "none" && progress.held === 0) return "Not downloaded yet.";
-  const share = `${progress.percent}% on this device`;
+export function setupWords(progress: Progress, askedReady: boolean, running: boolean, online: boolean, keep: Keep, w: Words = wordsNow()): string {
+  if (progress.total > 0 && progress.held === progress.total) return w.stateReady;
+  if (askedReady) return w.setupPicturesFirstReady;
+  if (keep === "none" && progress.held === 0) return w.setupPicturesNotYet;
+  const share = w.setupPicturesShare(progress.percent);
   const wanted = running || keep === "kept";
-  if (wanted && !online) return `${share}. The download waits for the network.`;
-  return keep === "stopped" ? `${share}, stopped` : share;
+  if (wanted && !online) return w.setupPicturesWaits(share);
+  return keep === "stopped" ? w.setupPicturesShareStopped(progress.percent) : share;
 }
 
 /** The briefing's line when there is no network: how many of the scenario's cards have a picture that is not on the device, so that many are drawn as their text. Empty when all are here. */
@@ -125,10 +126,13 @@ export function offlineBriefingLine(codes: readonly string[], has: (key: string)
   return `You're offline. ${absent} ${absent === 1 ? "card" : "cards"} will show as text.`;
 }
 
-/** A size as a player reads it: megabytes under a gigabyte, else gigabytes with one decimal. */
-export function sizeWords(bytes: number): string {
+/**
+ * A size as a player reads it: megabytes under a gigabyte, else gigabytes with one decimal. A render passes the table it reads (`w`), so a language change reaches the line; an event leaves it out and
+ * speaks the table of the moment.
+ */
+export function sizeWords(bytes: number, w: Words = wordsNow()): string {
   const mb = bytes / (1024 * 1024);
-  if (mb < 1) return "Under 1 MB";
-  if (mb < 1000) return `${Math.round(mb)} MB`;
-  return `${(mb / 1024).toFixed(1)} GB`;
+  if (mb < 1) return w.sizeUnder;
+  if (mb < 1000) return w.sizeMb(Math.round(mb));
+  return w.sizeGb((mb / 1024).toFixed(1));
 }

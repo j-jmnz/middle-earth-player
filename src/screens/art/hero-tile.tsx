@@ -18,6 +18,7 @@ import { usePalette } from "../kit/palette-hook";
 import { useUiScale } from "../../ui/ui-scale";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 
 export type HeroFace = {
   code: string;
@@ -211,6 +212,7 @@ export function HeroTile({
 export function EmptyHeroSlot({ height, label = "Hero", onPress, testID, lead, action, spoken }: { height: number; label?: string; onPress: () => void; testID?: string; lead?: string; action?: string; spoken?: string }) {
   const t = useTableTokens();
   const pressedNight = usePressedNight();
+  const w = useWords();
   const frame = { height, ...slateSurface(false, t) };
   return (
     <Pressable
@@ -231,7 +233,7 @@ export function EmptyHeroSlot({ height, label = "Hero", onPress, testID, lead, a
           ) : null}
           <Text className="font-display text-title text-accent">+</Text>
           <Text className="text-center font-display text-label text-accent" numberOfLines={2}>
-            {action ?? `Add ${label.toLowerCase()}`}
+            {action ?? (label === "Hero" ? w.dkAddHero : `Add ${label.toLowerCase()}`)}
           </Text>
         </View>
       )}
@@ -301,11 +303,12 @@ function pressProps({ name, heroes, detail, status, note, onPress, onLongPress, 
 }
 
 function SelectedMark({ selected }: { selected: boolean | undefined }) {
+  const w = useWords();
   if (selected === undefined) return null;
   return (
     <View className="flex-row items-center gap-1.5">
       <RingMark size={14} state={selected ? "done" : "locked"} />
-      {selected ? <Text className="text-label font-semibold text-accentHigh">Selected</Text> : null}
+      {selected ? <Text className="text-label font-semibold text-accentHigh">{w.selectedMark}</Text> : null}
     </View>
   );
 }
@@ -315,7 +318,8 @@ function heroNames(heroes: readonly HeroFace[]): string {
 }
 
 function StatusLine({ testID, short, status, note }: { testID: string; short?: string | null; status: DeckSummary["status"]; note?: string | null }) {
-  const count = shortToShow(short, status);
+  const w = useWords();
+  const count = shortToShow(short, status, w);
   return (
     <View>
       {count || !status.ready ? (
@@ -343,7 +347,8 @@ export function DeckCover(props: DeckSummary & { height: number }) {
   const t = useTableTokens();
   const s = useUiScale();
   const { name, heroes, short, status, note, height, testID, children, selected, disabled, favourite } = props;
-  const count = shortToShow(short, status);
+  const w = useWords();
+  const count = shortToShow(short, status, w);
   const foot = t.depth === "light" ? palette.raised : palette.dusk;
   return (
     <View className="overflow-hidden rounded-item" style={{ backgroundColor: foot, ...(selected ? { boxShadow: selectedRingOf(t) } : {}) }}>

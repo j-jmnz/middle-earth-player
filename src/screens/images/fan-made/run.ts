@@ -43,12 +43,17 @@ export type FanMadeDeps = {
   /** A picture left the device. */
   hide: (key: string) => void;
   /** A run ended by itself: with the failure that stopped it, or with null when its last file came. Not called for Pause or Remove. The screens say it aloud. */
-  ended?: (publisher: string, failure: Failure | null) => void;
+  ended?: (publisher: string, failure: Failure | null, passed: number) => void;
   /**
    * A file the site does not have is passed over and the run goes on to the rest; when the others have come, the run ends with that failure. For the official pictures: an older build names a
    * picture a later release replaced on the site, and that one file must not hold back the thousands after it. Without it the first failure of any kind stops the run.
    */
   passMissing?: boolean;
+  /**
+   * With `passMissing`, a file whose bytes do not match its row is passed over too (the Italian pictures: the owner replaced the file since the list was made). Without it that failure, `damaged`, still stops the run.
+   * The run ends with the failure `missing`, and `ended` gets how many files were passed over.
+   */
+  passDamaged?: boolean;
 };
 
 export type FanMade = {
@@ -63,7 +68,7 @@ export type FanMade = {
   remove(publisher: string | null): Promise<void>;
 };
 
-type Run = { stopped: boolean; failure: Failure | null; missed: boolean; done: Promise<void> };
+type Run = { stopped: boolean; failure: Failure | null; passed: number; done: Promise<void> };
 
 export function createFanMade(deps: FanMadeDeps): FanMade {
   const store = createStore<FanMadeState>()(() => ({ scanned: false, held: NO_FILES, runs: {} }));
@@ -129,8 +134,8 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
         return;
       }
       const failure = await deps.backend.fetch(file.sha256, file.size);
-      if (failure === "missing" && deps.passMissing) {
-        run.missed = true;
+      if (deps.passMissing && (failure === "missing" || (failure === "damaged" && deps.passDamaged))) {
+        run.passed += 1;
         continue;
       }
       if (failure !== null) {
@@ -154,13 +159,13 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
     const queue = wantedOf(deps.files, publisher, store.getState().held);
     setRun(publisher, { running: queue.length > 0, paused: false, failure: null });
     if (queue.length === 0) return;
-    const run: Run = { stopped: false, failure: null, missed: false, done: Promise.resolve() };
+    const run: Run = { stopped: false, failure: null, passed: 0, done: Promise.resolve() };
     run.done = Promise.all(Array.from({ length: Math.min(AT_ONCE, queue.length) }, () => worker(publisher, queue, run))).then(() => {
       working.delete(publisher);
       // Every other file came and some were passed over (`passMissing`): the run ends with that failure, said once.
-      if (run.missed && !run.stopped) run.failure = "missing";
+      if (run.passed > 0 && !run.stopped) run.failure = "missing";
       setRun(publisher, run.failure === null ? { running: false } : { running: false, failure: run.failure });
-      if (run.failure !== null || !run.stopped) deps.ended?.(publisher, run.failure);
+      if (run.failure !== null || !run.stopped) deps.ended?.(publisher, run.failure, run.passed);
     });
     working.set(publisher, run);
     await run.done;

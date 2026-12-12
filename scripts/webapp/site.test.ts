@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CSP } from "../../desktop/serve.ts";
 import { ACCOUNT_SITE } from "../../desktop/policy.ts";
+import { ITALIAN_BUCKET } from "../../src/screens/images/language/files.ts";
 import { palette } from "../../src/screens/kit/palette.js";
 import { ASSET_FILE_LIMIT, assetsIgnore, dynamicPages, headersFile, HEADER_RULE_LIMIT, ICON_FILES, manifest, oversize, pagePatterns, SITE_HEADERS, WEBAPP_CSP, withHomeScreenTags, withViewportFit } from "./site.ts";
 import { headersFor, parseHeadersFile } from "./headers-file.ts";
@@ -20,7 +21,7 @@ describe("what the web app adds to the export for Cloudflare", () => {
     const directives = (policy: string) => new Map(policy.split("; ").map((each) => [each.split(" ")[0], each] as const));
     const web = directives(WEBAPP_CSP);
     const desktop = directives(CSP);
-    expect(web.get("connect-src")).toBe(`connect-src 'self' https://ringsdb.com ${ACCOUNT_SITE}`);
+    expect(web.get("connect-src")).toBe(`connect-src 'self' https://ringsdb.com ${ACCOUNT_SITE} ${ITALIAN_BUCKET}`);
     expect(WEBAPP_CSP).not.toContain("github");
     expect(web.get("manifest-src")).toBe("manifest-src 'self'");
     expect(desktop.has("manifest-src")).toBe(false);

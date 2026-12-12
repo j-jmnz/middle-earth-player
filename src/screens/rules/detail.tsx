@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { CardTextView } from "../../play/cards/card-text-view";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { useUiScale } from "../../ui/ui-scale";
 import { Eyebrow, Label, ScreenTitle, SecondaryButton, ToggleChip } from "../kit/chrome";
 import { bookPage, glossary, paragraphs, seeAlso, type GlossaryEntry } from "./glossary";
@@ -16,6 +17,7 @@ import { bookPage, glossary, paragraphs, seeAlso, type GlossaryEntry } from "./g
 export function RuleBody({ entry, onSeeAlso, reading = false }: { entry: GlossaryEntry; onSeeAlso: (id: string) => void; reading?: boolean }) {
   const router = useRouter();
   const s = useUiScale();
+  const w = useWords();
   const body = paragraphs(entry).filter((paragraph) => !paragraph.startsWith("See also:"));
   const links = seeAlso(entry, glossary());
   const book = bookPage(entry);
@@ -31,7 +33,7 @@ export function RuleBody({ entry, onSeeAlso, reading = false }: { entry: Glossar
   const openBook = book ? (
     <View className="mt-2 flex-row">
       <SecondaryButton
-        label={`Open in book · page ${book.page}`}
+        label={w.ruOpenInBook(book.page)}
         icon="lore"
         testID="rule-open-book"
         accessibilityLabel={`Open ${book.name} at page ${book.page}`}
@@ -43,7 +45,7 @@ export function RuleBody({ entry, onSeeAlso, reading = false }: { entry: Glossar
   const seeAlsoRow =
     links.length > 0 ? (
       <View testID="rule-see-also">
-        <Eyebrow header>See also</Eyebrow>
+        <Eyebrow header>{w.ruSeeAlso}</Eyebrow>
         <View className="mt-1 flex-row flex-wrap items-center gap-x-1.5">
           {links.map(({ name, entry: target }) =>
             target ? (

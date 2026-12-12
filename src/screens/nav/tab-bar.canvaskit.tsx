@@ -13,6 +13,7 @@ import { GearMark } from "../kit/chrome-marks";
 import { usePalette } from "../kit/palette-hook";
 import { RAIL } from "../../ui/size-class";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { useSizeClass } from "../../ui/use-size-class";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
@@ -57,6 +58,7 @@ function CompactRail(props: TabBarProps) {
   const { state } = props;
   const palette = usePalette();
   const router = useRouter();
+  const w = useWords();
   const insets = useSafeAreaInsets();
   const { height, s } = useSizeClass();
   const t = useTableTokens();
@@ -85,8 +87,8 @@ function CompactRail(props: TabBarProps) {
           height={each}
           focused={false}
           icon={<GearMark color={palette.faint} size={22} />}
-          word="Settings"
-          button={{ testID: "settings-open", collapsable: false, accessibilityRole: "button", accessibilityLabel: "Settings", onPress: pressSettings(router) }}
+          word={w.settingsTitle}
+          button={{ testID: "settings-open", collapsable: false, accessibilityRole: "button", accessibilityLabel: w.settingsTitle, onPress: pressSettings(router) }}
         />
       </View>
     </View>

@@ -2,11 +2,18 @@
 // Cards): the largest box the canvas draws that code in, so nothing is drawn larger than its copy. A hand card is drawn up to the
 // scrub's scale times the lifted card's grow (src/ui/motion-tokens.ts, SHAPE), so it is decoded at that size; every other card at its slot's
 // size. Pure, so a test can weigh a full table's memory.
+import type { PictureSource } from "./table-canvas-types.ts";
 import type { CardSlot } from "../layout/layout.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
 import type { CardQualityOption } from "../../ui/table-settings.ts";
 
 export type Box = { w: number; h: number };
+
+/** What a picture is drawn from: its asset's module number, or its file's uri. Two pictures of one code differ in it (an Italian file and the English one). */
+export type SourceId = number | string;
+export function sourceId(source: PictureSource): SourceId {
+  return typeof source === "number" ? source : source.uri;
+}
 
 /** The most the hand scrub grows a hand card: the risen hand's scale times the lifted card's. */
 export const HAND_PICTURE_SCALE = SHAPE.scrubScale * SHAPE.scrubLiftScale;

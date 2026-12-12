@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import type { FanMadeFile } from "./files";
 import { countOf, filesOf, heldBytesOf, offerBytes, publisherBytes, publishersOf, staleOf, storageSummary, wantedOf } from "./plan";
-import { failureLine, PARTIAL_LINE } from "./words";
+import { TABLES } from "../../../ui/words";
+import { failureLine } from "./words";
 
 const file = (key: string, publisher: string, sha: string, size: number): FanMadeFile => ({ key, publisher, sha256: sha.repeat(64), size, width: 750, height: 1050 });
 const FILES = [file("1", "alep", "a", 100), file("1.B", "alep", "b", 200), file("2", "alep", "c", 300), file("9", "other", "d", 50)];
@@ -69,7 +70,7 @@ describe("the fan-made plan", () => {
 
   it("says one phrase more when a download stopped after some pictures came", () => {
     expect(failureLine("offline", false)).toBe("Can't reach the site. Try again when you're online.");
-    expect(failureLine("offline", true)).toBe(`Can't reach the site. Try again when you're online. ${PARTIAL_LINE}`);
-    expect(PARTIAL_LINE).toBe("The pictures that finished are kept.");
+    expect(failureLine("offline", true)).toBe("Can't reach the site. Try again when you're online. The pictures that finished are kept.");
+    expect(failureLine("offline", true, TABLES.it)).toBe("Impossibile raggiungere il sito. Riprova quando sei online. Le immagini già scaricate restano.");
   });
 });

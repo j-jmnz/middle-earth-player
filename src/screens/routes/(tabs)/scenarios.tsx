@@ -3,9 +3,10 @@ import type { FlashListRef } from "@shopify/flash-list";
 import { useCallback, useDeferredValue, useEffect, useEffectEvent, useRef, useState } from "react";
 import { View } from "react-native";
 
+import { CAMPAIGN_GROUPS, type CampaignGroup } from "../../../catalog/campaign-groups";
 import { isPlayable } from "../../../campaign/playable";
 import { isOpenStatus, standaloneStatus, type ListedStandalone } from "../../../campaign/standalone";
-import { BOX_GROUPS, boxOf, hasFanMadeBox, listedBoxes, publisherOfCampaign, scenarioName, scenarioOf } from "../../data/campaign-data";
+import { boxOf, hasFanMadeBox, listedBoxes, publisherOfCampaign, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { fanMadeShown, publisherName, publisherShortName, sourceLine } from "../../data/fan-made";
 import { scenariosSource } from "../../data/source-view";
 import { campaignListQueries } from "../../campaign/list";
@@ -23,14 +24,13 @@ import { boxFoldId, hubItems, searchHub, type HubEntry, type HubItem } from "../
 import { HubListPage } from "../../campaign/hub-page";
 import { comingLater, splitRuns } from "../../campaign/hub-runs";
 import { usePalette } from "../../kit/palette-hook";
-import { seatWord } from "../../data/seats";
+import { seatLabel } from "../../data/seats";
 import { gameCaption, statusWord } from "../../history/standalone-words";
-import { plural } from "../../history/words";
 import { listStandalone } from "../../data/standalone-store";
-import { STALE_STEP } from "../../session/stale-words";
 import { announce } from "../../../ui/announce";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
+import { useWords, type Words } from "../../../ui/words";
 
 // Standalone play (mec109.campaign-mode: "players can still play the scenarios as standalone adventures"). The Scenarios hub
 // (docs/design-system.md, Scenarios): the game in progress dealt last as the hero over its scenario's scene, the
@@ -39,6 +39,7 @@ import { useSizeClass } from "../../../ui/use-size-class";
 // are in History. Reads the scenario files, user.db and the campaigns and heroes the catalog names.
 export default function Scenarios() {
   const palette = usePalette();
+  const w = useWords();
   const s = useUiScale();
   const { size } = useSizeClass();
   const router = useRouter();
@@ -72,12 +73,12 @@ export default function Scenarios() {
   const { hero, others } = splitRuns(games, (game) => isOpenStatus(standaloneStatus(game)));
   const seatsOf = (game: ListedStandalone) => game.loadout?.seats.map((seat) => seat.heroes) ?? [];
   const faces = deckFaces(catalog, [hero, ...others].flatMap((game) => (game ? seatsOf(game).flat() : [])));
-  const spoken = (game: ListedStandalone) => `${scenarioName(game.scenarioId)}, ${gameCaption(game)}`;
+  const spoken = (game: ListedStandalone) => w.scnSpoken(scenarioName(game.scenarioId), gameCaption(game, w));
 
   const heroBlock = hero ? (
     <RunHero
       title={scenarioName(hero.scenarioId)}
-      detail={detailOf(hero)}
+      detail={detailOf(hero, w)}
       seats={seatsOf(hero).map((seat) => seat.map((code) => heroFace(faces, code)))}
       testID="continue-game"
     />
@@ -85,21 +86,21 @@ export default function Scenarios() {
   // Under its words the hero holds the screen's one primary, Resume.
   const heroAction = hero ? (
     <PrimaryPlate>
-      <PrimaryButton label="Resume" testID={`resume-${hero.id}`} accessibilityLabel={`Resume ${spoken(hero)}`} onPress={() => resume(hero)} />
+      <PrimaryButton label={w.actionResume} testID={`resume-${hero.id}`} accessibilityLabel={w.scnResumeLabel(spoken(hero))} onPress={() => resume(hero)} />
     </PrimaryPlate>
   ) : null;
 
   const othersBlock =
     others.length > 0 ? (
-      <OtherRuns testID="other-games" title="Other games" fold={{ id: "other-games", ...fold("other-games") }}>
+      <OtherRuns testID="other-games" title={w.hubOtherGames} fold={{ id: "other-games", ...fold("other-games") }}>
         {others.map((game) => (
           <RunRow
             key={game.id}
             testID={`other-game-${game.id}`}
             title={scenarioName(game.scenarioId)}
-            line={[seatWord(game.seatCount), game.loadout?.difficulty, standaloneStatus(game) === "needsChoice" ? STALE_STEP : "On the table"].filter((part) => part != null).join(" · ")}
+            line={[seatLabel(game.seatCount, w), game.loadout?.difficulty, standaloneStatus(game) === "needsChoice" ? w.needsChoice : w.nextWordOnTable].filter((part) => part != null).join(" · ")}
             heroes={(seatsOf(game)[0] ?? []).map((code) => heroFace(faces, code))}
-            accessibilityLabel={`Resume ${spoken(game)}`}
+            accessibilityLabel={w.scnResumeLabel(spoken(game))}
             onPress={() => resume(game)}
           />
         ))}
@@ -110,11 +111,11 @@ export default function Scenarios() {
   const standing = (id: string): { line: string; tone: string } => {
     const game = games.find((entry) => entry.scenarioId === id);
     const state = game ? standaloneStatus(game) : null;
-    if (game && state === "won") return { line: statusWord(game), tone: palette.ok };
-    if (state === "playing") return { line: "In progress", tone: palette.accentHigh };
-    if (state === "needsChoice") return { line: "Needs a choice", tone: palette.accentHigh };
+    if (game && state === "won") return { line: statusWord(game, w), tone: palette.ok };
+    if (state === "playing") return { line: w.statusPlaying, tone: palette.accentHigh };
+    if (state === "needsChoice") return { line: w.needsChoice, tone: palette.accentHigh };
     const stages = scenarioOf(id)?.stages.length ?? 0;
-    return { line: stages > 0 ? `${stages} quest ${stages === 1 ? "stage" : "stages"}` : "", tone: palette.faint };
+    return { line: stages > 0 ? w.scnQuestStages(stages) : "", tone: palette.faint };
   };
   // A tablet shows each box as poster tiles: six across in landscape, four in portrait. A phone lists them as 64 pt rows.
   const posters = size === "expanded" ? 6 : size === "medium" ? 4 : 0;
@@ -133,7 +134,7 @@ export default function Scenarios() {
   // Coming later: the scenarios no box can deal yet and the locked campaigns and cycles, in the campaigns table's order (no card is read for them). A fan-made source has its own, of its boxes and campaigns.
   const waitingOf = (publisher: string | undefined) => {
     const mine = (campaignId: string) => publisher === undefined || publisherOfCampaign(campaignId) === publisher;
-    const tiles = comingLater(listed.filter((box) => mine(box.campaignId)), rows.filter((row) => mine(row.id)), isPlayable, scenarioName);
+    const tiles = comingLater(listed.filter((box) => mine(box.campaignId)), rows.filter((row) => mine(row.id)), isPlayable, scenarioName, w);
     return tiles.map((tile) => ({ ...tile, publisher, find: [tile.find, sourceWords(publisher)].filter((words) => words != null).join(" ") }));
   };
   const waiting = publishers ? publishers.flatMap(waitingOf) : waitingOf(undefined);
@@ -145,8 +146,8 @@ export default function Scenarios() {
   const sayFound = useEffectEvent(() => {
     if (!found.searching) return;
     const kept = found.boxes.reduce((sum, { playable }) => sum + playable.length, 0);
-    const parts = [kept > 0 ? plural(kept, "scenario") : null, found.waiting.length > 0 ? `${found.waiting.length} coming later` : null].filter((part) => part != null);
-    announce(parts.length > 0 ? parts.join(", ") : "No scenario matches");
+    const parts = [kept > 0 ? w.scnFoundScenarios(kept) : null, found.waiting.length > 0 ? w.scnFoundComing(found.waiting.length) : null].filter((part) => part != null);
+    announce(parts.length > 0 ? parts.join(", ") : w.scnFoundNone);
   });
   useEffect(() => sayFound(), [query]);
   // On focus the field goes to the top of the list, over what it finds: under a game in progress it sits low on the first screen.
@@ -155,7 +156,7 @@ export default function Scenarios() {
   // The catalog is the list's items (hub-items.ts): a folded box mounts its header alone.
   const items = hubItems({
     boxes: found.boxes,
-    groups: BOX_GROUPS,
+    groups: CAMPAIGN_GROUPS.map((id) => ({ id, title: groupTitle(id, w) })),
     waiting: found.waiting.length,
     posters,
     folded: (id, defaultFolded = false) => folds.folded(id, defaultFolded),
@@ -165,12 +166,15 @@ export default function Scenarios() {
   });
   // The scenarios list's folds, each box and Coming later: Collapse all folds every one while any is open, else Expand all opens them.
   const listFolds = [...boxes.map(({ box }) => ({ id: boxFoldId(box.id), defaultFolded: false })), ...(waiting.length > 0 ? [{ id: "scenarios-coming", defaultFolded: false }] : [])];
-  const offer = foldAllOffer(listFolds.map(({ id, defaultFolded }) => folds.folded(id, defaultFolded)));
+  const offer = foldAllOffer(
+    listFolds.map(({ id, defaultFolded }) => folds.folded(id, defaultFolded)),
+    w,
+  );
 
   const tile = ({ id, number }: HubEntry) => {
     const { line, tone } = standing(id);
     return (
-      <CatalogTile key={id} testID={`standalone-${id}`} sceneId={id} number={number} name={scenarioName(id)} line={line} tone={tone} accessibilityLabel={[`Scenario ${number}`, scenarioName(id), line].filter(Boolean).join(", ")} accessibilityHint="Opens its briefing" posters={posters} listed onPress={() => brief(id)} />
+      <CatalogTile key={id} testID={`standalone-${id}`} sceneId={id} number={number} name={scenarioName(id)} line={line} tone={tone} accessibilityLabel={[w.scnNumber(number), scenarioName(id), line].filter(Boolean).join(", ")} accessibilityHint={w.hubOpensBriefing} posters={posters} listed onPress={() => brief(id)} />
     );
   };
   // Each item's space above it: 18 between sections, 8 between a phone's rows and 12 between posters. The search is the list's first
@@ -182,7 +186,7 @@ export default function Scenarios() {
         return (
           // On a tablet the field keeps the hero's measure.
           <View className="flex-row" style={{ ...(lead ? undefined : section), ...(size === "expanded" ? { maxWidth: 620 * s } : undefined) }}>
-            <SearchField testID="scenarios-search" value={search} onChangeText={setSearch} onFocus={toSearch} placeholder={publishers ? "Search scenario, box or source" : "Search scenario or box"} accessibilityLabel="Search scenarios" accessibilityHint={publishers ? "Searches scenario, box and source names" : "Searches scenario and box names"} />
+            <SearchField testID="scenarios-search" value={search} onChangeText={setSearch} onFocus={toSearch} placeholder={publishers ? w.scnSearchFans : w.scnSearch} accessibilityLabel={w.scnSearchLabel} accessibilityHint={publishers ? w.scnSearchHintFans : w.scnSearchHint} />
           </View>
         );
       case "source":
@@ -195,14 +199,14 @@ export default function Scenarios() {
         return (
           // A source's fold, in the title size over the box titles inside it.
           <View testID={item.id} style={section}>
-            <FoldHeader id={item.id} title={publisherShortName(item.publisher)} count={item.count} unit="scenario" major spokenTitle={publisherName(item.publisher)} {...listFold(item.id, item.defaultFolded)} />
+            <FoldHeader id={item.id} title={publisherShortName(item.publisher)} count={item.count} unit={w.unitScenario} major spokenTitle={publisherName(item.publisher)} {...listFold(item.id, item.defaultFolded)} />
           </View>
         );
       case "notice":
         return (
           // Indented to the title's edge, past the header's chevron.
           <BodyText testID={item.id} tone="muted" className="pl-6">
-            {sourceLine(item.publisher)}
+            {sourceLine(item.publisher, w)}
           </BodyText>
         );
       case "pictures":
@@ -210,7 +214,7 @@ export default function Scenarios() {
       case "empty":
         return (
           <BodyText testID="scenarios-empty" tone="muted" className="mt-6">
-            No scenario matches.
+            {w.scnEmpty}
           </BodyText>
         );
       case "fold-all":
@@ -221,7 +225,7 @@ export default function Scenarios() {
               tone="accent"
               small
               testID="scenarios-fold-all"
-              accessibilityHint={offer.folds ? "Folds every box and Coming later" : "Opens every box and Coming later"}
+              accessibilityHint={offer.folds ? w.scnFoldAllHintFold : w.scnFoldAllHintOpen}
               onPress={() => folds.setAll(listFolds, offer.folds)}
             />
           </View>
@@ -238,7 +242,7 @@ export default function Scenarios() {
       case "box":
         return (
           <View testID={item.id} style={section}>
-            <FoldHeader id={item.id} title={item.name} count={item.count} unit="scenario" {...(item.plain ? { folded: false } : listFold(item.id))} />
+            <FoldHeader id={item.id} title={item.name} count={item.count} unit={w.unitScenario} {...(item.plain ? { folded: false } : listFold(item.id))} />
           </View>
         );
       case "tiles": {
@@ -254,7 +258,7 @@ export default function Scenarios() {
       case "coming":
         return (
           <View style={section}>
-            <FoldHeader id={item.id} title="Coming later" count={item.count} {...listFold(item.id, item.defaultFolded)} />
+            <FoldHeader id={item.id} title={w.hubComingLater} count={item.count} {...listFold(item.id, item.defaultFolded)} />
           </View>
         );
       case "locked":
@@ -268,10 +272,10 @@ export default function Scenarios() {
       listTestID="standalone-scenarios"
       listRef={list}
       fill={found.searching}
-      title="Scenarios"
+      title={w.tabScenarios}
       actions={
         <>
-          <PillButton label="History" testID="history-open" accessibilityLabel="History: games in progress, finished and archived" onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />
+          <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryGames} onPress={() => router.push({ pathname: "/history", params: { kind: "standalone" } })} />
           <FeatsCapsule />
         </>
       }
@@ -287,8 +291,20 @@ export default function Scenarios() {
 }
 
 // "Revised Core Set · Scenario 2 · Normal": the hero's box, the scenario's place in its book and the difficulty it was dealt on.
-function detailOf(game: ListedStandalone): string {
+function detailOf(game: ListedStandalone, w: Words): string {
   const box = boxOf(game.scenarioId);
-  const parts = [standaloneStatus(game) === "needsChoice" ? STALE_STEP : undefined, box?.name, box ? `Scenario ${box.scenarios.indexOf(game.scenarioId) + 1}` : undefined, game.loadout?.difficulty];
+  const parts = [standaloneStatus(game) === "needsChoice" ? w.needsChoice : undefined, box?.name, box ? w.scnNumber(box.scenarios.indexOf(game.scenarioId) + 1) : undefined, game.loadout?.difficulty];
   return parts.filter((part): part is string => part != null).join(" · ");
+}
+
+// A group's heading over its boxes (CAMPAIGN_GROUPS: the core set and the cycles, the sagas, the standalone packs).
+function groupTitle(id: CampaignGroup, w: Words): string {
+  switch (id) {
+    case "cycle":
+      return w.scnGroupCycles;
+    case "saga":
+      return w.scnGroupSagas;
+    default:
+      return w.scnGroupStandalone;
+  }
 }

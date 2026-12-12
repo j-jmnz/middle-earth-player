@@ -9,6 +9,7 @@ import { campaignPictureCodes } from "./codes";
 import { buildFiles, fileKey } from "./files";
 import { heldKeys, markHeld, resetHere } from "./here";
 import { BOOKLETS_GROUP, MUSIC_GROUP } from "../storage/plan";
+import { bindItalian } from "./italian";
 import { freedBy, freedByAll, removeEverything, removeFanMade, removeGroups } from "./remove";
 import { createRunner } from "./runner";
 import { entryKeys, fileKeys, session, state } from "./session";
@@ -128,6 +129,20 @@ describe("Remove deletes only what no other kept group uses", () => {
     expect(deleted).toHaveLength(4);
     expect(heldKeys().size).toBe(0);
     expect(state().prefs).toMatchObject({ mode: "ask", entries: [] });
+  });
+});
+
+describe("Remove all takes the Italian pictures too", () => {
+  it("counts their bytes in what it frees and removes them after the page's own files", async () => {
+    keep([{ id: "deck:1", codes: ["a"] }]);
+    markHeld(["a"]);
+    const calls: string[] = [];
+    bindItalian({ bytes: () => 7000, subscribe: () => () => undefined, remove: async () => void calls.push("italian") });
+    expect(freedByAll()).toBe(7100);
+    await removeEverything();
+    expect(calls).toEqual(["italian"]);
+    expect(heldKeys().size).toBe(0);
+    bindItalian(null);
   });
 });
 

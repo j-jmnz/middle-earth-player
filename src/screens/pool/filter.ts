@@ -2,6 +2,7 @@ import { sideRefusedType, traitTokens } from "../../catalog/deck-save";
 import { matchCard, searchIndexOf, searchTerms, type SearchRow } from "./card-search";
 import { untagged } from "../groups/motk";
 import { sphereWord } from "../kit/sphere-mark";
+import { wordsNow, type Words } from "../../ui/words";
 import { inRanges, rangeCount, type PoolStat, type StatRange, type StatRanges } from "./stats";
 
 export type PoolPack = {
@@ -191,26 +192,26 @@ export type PackChooserRow = {
  * The Pack or cycle rows: each collection switch, then its packs when it holds more than one (a switch of one pack is that pack's row).
  * With `notOwned` (My collection on), only the packs the player owns, and no switch they own none of.
  */
-export function packChooserRows(groups: readonly PackGroup[], notOwned: ReadonlySet<string> | null): PackChooserRow[] {
-  const rows: PackChooserRow[] = [{ key: "any", label: "Any", detail: "", pack: null }];
+export function packChooserRows(groups: readonly PackGroup[], notOwned: ReadonlySet<string> | null, w: Words = wordsNow()): PackChooserRow[] {
+  const rows: PackChooserRow[] = [{ key: "any", label: w.dlAny, detail: "", pack: null }];
   for (const group of groups) {
     const packs = notOwned ? group.packs.filter((pack) => !notOwned.has(pack.code)) : group.packs;
     if (packs.length === 0) continue;
     if (group.packs.length > 1) {
-      rows.push({ key: `set-${group.id}`, label: group.label, detail: "Cycle", pack: { kind: "set", id: group.id } });
+      rows.push({ key: `set-${group.id}`, label: group.label, detail: w.plCycle, pack: { kind: "set", id: group.id } });
     }
     for (const pack of packs) {
-      rows.push({ key: `pack-${pack.code}`, label: pack.name, detail: "Pack", pack: { kind: "pack", code: pack.code } });
+      rows.push({ key: `pack-${pack.code}`, label: pack.name, detail: w.plPack, pack: { kind: "pack", code: pack.code } });
     }
   }
   return rows;
 }
 
 /** The chooser's word for the pick: the switch's name or the pack's, or Any. */
-export function packDetail(filter: PoolFilter, groups: readonly PackGroup[]): string {
+export function packDetail(filter: PoolFilter, groups: readonly PackGroup[], w: Words = wordsNow()): string {
   const selected = filter.pack;
-  if (!selected) return "Any";
-  if (selected.kind === "set") return groups.find((group) => group.id === selected.id)?.label ?? "Cycle";
+  if (!selected) return w.dlAny;
+  if (selected.kind === "set") return groups.find((group) => group.id === selected.id)?.label ?? w.plCycle;
   for (const group of groups) {
     const pack = group.packs.find((candidate) => candidate.code === selected.code);
     if (pack) return pack.name;
@@ -219,11 +220,11 @@ export function packDetail(filter: PoolFilter, groups: readonly PackGroup[]): st
 }
 
 /** The count over the pool: "642 cards in your collection", "1,048 cards · 406 you don't own", or "852 cards" while all are owned. */
-export function poolCountLine(shown: number, owned: boolean, collectionSet: boolean, unownedShown: number): string {
-  const cards = `${shown.toLocaleString("en-US")} ${shown === 1 ? "card" : "cards"}`;
+export function poolCountLine(shown: number, owned: boolean, collectionSet: boolean, unownedShown: number, w: Words = wordsNow()): string {
+  const cards = w.coCards(shown.toLocaleString(w.coLocale), shown);
   if (!collectionSet) return cards;
-  if (owned) return `${cards} in your collection`;
-  return unownedShown > 0 ? `${cards} · ${unownedShown.toLocaleString("en-US")} you don't own` : cards;
+  if (owned) return w.plInCollection(cards);
+  return unownedShown > 0 ? w.plNotOwnedCount(cards, unownedShown.toLocaleString(w.coLocale)) : cards;
 }
 
 export type TraitChooserRow = {
@@ -232,9 +233,9 @@ export type TraitChooserRow = {
   detail: string;
 };
 
-export function traitChooserRows(traits: readonly string[]): TraitChooserRow[] {
+export function traitChooserRows(traits: readonly string[], w: Words = wordsNow()): TraitChooserRow[] {
   return [
-    { key: "any", label: "Any", detail: "" },
+    { key: "any", label: w.dlAny, detail: "" },
     ...traits.map((trait) => ({ key: trait, label: trait, detail: "" })),
   ];
 }
@@ -309,6 +310,6 @@ export function typeChoices(rows: readonly { typeCode: string; typeName: string 
 }
 
 /** The words on a pool row while cards go to the side deck: a hero, contract or player objective never goes there. Null otherwise. */
-export function sideRefusedNote(side: boolean, typeCode: string): string | null {
-  return side && sideRefusedType(typeCode) ? "Not a side deck card" : null;
+export function sideRefusedNote(side: boolean, typeCode: string, w: Words = wordsNow()): string | null {
+  return side && sideRefusedType(typeCode) ? w.plNotSideCard : null;
 }

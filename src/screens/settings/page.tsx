@@ -7,9 +7,10 @@ import { Label } from "../kit/chrome";
 import { SettingRows } from "../../play/chrome/setting-row";
 import { categoryOf, rowsFor, type CategoryId } from "../../play/chrome/settings-catalog";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
-import { FEATS_NOTE, type AlwaysRow } from "../../play/chrome/settings-words";
+import type { AlwaysRow } from "../../play/chrome/settings-words";
 import type { TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { AboutPage } from "./about";
 import { FanMadeStoragePage } from "./fan-made-storage";
 import { ScrollToEnd } from "./saves-scroll";
@@ -30,7 +31,8 @@ export function CategoryPage({
   scrollRef: RefObject<ComponentRef<typeof ScrollView> | null>;
 }) {
   const s = useUiScale();
-  const category = categoryOf(id);
+  const w = useWords();
+  const category = categoryOf(id, w);
   if (id === "storage") return <FanMadeStoragePage />;
   if (id === "about") return <AboutPage settings={settings} onChange={onChange} scrollRef={scrollRef} />;
   return (
@@ -43,7 +45,7 @@ export function CategoryPage({
       {id === "saves" ? <ScrollToEnd.Provider value={() => scrollRef.current?.scrollToEnd({ animated: false })}>{saves}</ScrollToEnd.Provider> : <SettingRows rows={rowsFor(category.rows, SETTINGS_PLATFORM)} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />}
       {id === "playing" ? (
         <Label testID="app-settings-feats-note" className="pt-1">
-          {FEATS_NOTE}
+          {w.featsNote}
         </Label>
       ) : null}
     </View>

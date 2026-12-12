@@ -17,9 +17,10 @@ import { OfficialAsk } from "../images/official/ask-sheet";
 import { floatingSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
-import { OFFER_LINK_HINT, offerDetail, offerLinkLabel, offerTitle, ribbonShows, updateStore } from "../../ui/update/offer";
-import { applyWorkerUpdate, closeWorkerOffer, WORKER_ACTION, WORKER_ACTION_HINT, WORKER_DETAIL, WORKER_OFFER, WORKER_TITLE } from "../../ui/web/worker-updates";
+import { offerDetail, offerLinkHint, offerLinkLabel, offerTitle, ribbonShows, updateStore } from "../../ui/update/offer";
+import { applyWorkerUpdate, closeWorkerOffer, WORKER_OFFER } from "../../ui/web/worker-updates";
 import { useTableTokens } from "../../ui/use-table-tokens";
+import { useWords, wordsNow } from "../../ui/words";
 import { webAppBuild } from "../nav/webapp";
 import { AndroidSheet } from "../browser/android-sheet";
 import { InstallSheet } from "../browser/install-sheet";
@@ -40,12 +41,13 @@ let announced: string | null = null;
 function announceOnce(version: string): void {
   if (announced === version) return;
   announced = version;
-  announce(version === WORKER_OFFER ? WORKER_TITLE : offerTitle(version));
+  announce(version === WORKER_OFFER ? wordsNow().updateWorkerTitle : offerTitle(version));
 }
 
 function UpdateRibbon({ version, top, left, right, onLayout }: { version: string; top: number; left: number; right: number; onLayout: (event: LayoutChangeEvent) => void }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   // A screen reader hears the offer when the ribbon first appears; the ribbon is then the first thing it reaches on every screen.
   useEffect(() => {
     announceOnce(version);
@@ -71,17 +73,17 @@ function UpdateRibbon({ version, top, left, right, onLayout }: { version: string
         <GameIcon name="oneRing" size={22 * s} tint="accent" />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text testID="update-ribbon-title" className="font-display text-body text-bone">
-            {version === WORKER_OFFER ? WORKER_TITLE : offerTitle(version)}
+            {version === WORKER_OFFER ? w.updateWorkerTitle : offerTitle(version, w)}
           </Text>
-          <Text className="text-label text-muted">{version === WORKER_OFFER ? WORKER_DETAIL : offerDetail(APP_VERSION)}</Text>
+          <Text className="text-label text-muted">{version === WORKER_OFFER ? w.updateWorkerDetail : offerDetail(APP_VERSION, w)}</Text>
         </View>
         {version === WORKER_OFFER ? (
-          <TextButton label={WORKER_ACTION} tone="accent" testID="update-ribbon-reload" accessibilityHint={WORKER_ACTION_HINT} onPress={applyWorkerUpdate} />
+          <TextButton label={w.updateWorkerAction} tone="accent" testID="update-ribbon-reload" accessibilityHint={w.updateWorkerHint} onPress={applyWorkerUpdate} />
         ) : (
-          <TextButton label="Download" tone="accent" testID="update-ribbon-get" accessibilityLabel={offerLinkLabel(version)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(version)} />
+          <TextButton label={w.actionDownload} tone="accent" testID="update-ribbon-get" accessibilityLabel={offerLinkLabel(version, w)} accessibilityHint={offerLinkHint(w)} onPress={() => openReleasePage(version)} />
         )}
         <GlassIconButton
-          label={version === WORKER_OFFER ? "Close for now" : "Close until the next version"}
+          label={version === WORKER_OFFER ? w.updateCloseNow : w.updateCloseNext}
           testID="update-ribbon-close"
           mark={(color) => <CrossMark color={color} />}
           onPress={() => (version === WORKER_OFFER ? closeWorkerOffer() : dismissUpdate(version))}

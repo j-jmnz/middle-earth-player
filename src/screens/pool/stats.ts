@@ -2,6 +2,7 @@
 // the Sort sheet orders the kept cards by name or by one stat. A card without the stat (an event has no Willpower, a card whose
 // cost is X has no number) is outside any range set on it, and sorts after every card that has it, whichever way the order runs.
 import type { IconName } from "../../ui/icon-map";
+import { wordsNow, type Words } from "../../ui/words";
 
 export type PoolStat = "cost" | "threat" | "willpower" | "attack" | "defense" | "health";
 
@@ -14,6 +15,26 @@ export const POOL_STATS: readonly { key: PoolStat; label: string; icon: IconName
   { key: "defense", label: "Defense", icon: "defense" },
   { key: "health", label: "Hit points", icon: null },
 ];
+
+/** The stat's name as the screens write it in the table's language (the sheets' rows, a sorted card's line); `label` above is the English one the spoken labels still use. */
+export function statLabel(key: PoolSortKey, w: Words): string {
+  switch (key) {
+    case "name":
+      return w.plSortName;
+    case "cost":
+      return w.plStatCost;
+    case "threat":
+      return w.plStatThreat;
+    case "willpower":
+      return w.plStatWillpower;
+    case "attack":
+      return w.plStatAttack;
+    case "defense":
+      return w.plStatDefense;
+    case "health":
+      return w.plStatHitPoints;
+  }
+}
 
 /** The stat's entry: its label and icon. */
 export function poolStat(key: PoolStat): (typeof POOL_STATS)[number] {
@@ -64,12 +85,12 @@ export function rangeCount(ranges: StatRanges): number {
 }
 
 /** A range in words, as the sheet's row shows it: "Any", "2", "2 to 4", "2 or more", "2 or less". */
-export function rangeWords(range: StatRange | undefined): string {
-  if (!bounded(range)) return "Any";
+export function rangeWords(range: StatRange | undefined, w: Words = wordsNow()): string {
+  if (!bounded(range)) return w.dlAny;
   const { min, max } = range;
-  if (min != null && max != null) return min === max ? String(min) : `${min} to ${max}`;
-  if (min != null) return `${min} or more`;
-  return `${String(max)} or less`;
+  if (min != null && max != null) return min === max ? String(min) : w.plRangeTo(min, max);
+  if (min != null) return w.plRangeMore(min);
+  return w.plRangeLess(max ?? 0);
 }
 
 /** Picks a bound: a pick that would cross the other bound moves that bound with it, so the range is never empty. */

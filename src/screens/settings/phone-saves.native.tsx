@@ -3,6 +3,7 @@
 // the Account section under it (online-save/group.tsx).
 import { useState } from "react";
 
+import { useWords } from "../../ui/words";
 import { useDatabases } from "../data/databases";
 import { BackupPanel } from "./backup-panel";
 // A phone-only file with no web sibling, so it is named whole.
@@ -11,10 +12,9 @@ import { guardFileRestore } from "./online-save/restore";
 import { PHONE_IO } from "./phone-backup-io.native";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./phone-backup-run";
 
-const PLACE = "this device";
-
 export function PhoneSaves() {
   const { user } = useDatabases();
+  const w = useWords();
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<Say | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -43,7 +43,7 @@ export function PhoneSaves() {
 
   return (
     <SavesPanels>
-      <BackupPanel place={PLACE} makeHint="Makes a backup file and asks where to put it" timeLine={null} busy={busy} picked={picked} said={said} onBackUp={onBackUp} onPick={onPick} onRestore={onRestore} onKeep={() => setPicked(null)} />
+      <BackupPanel place={w.placeDevice} makeHint="Makes a backup file and asks where to put it" timeLine={null} busy={busy} picked={picked} said={said} onBackUp={onBackUp} onPick={onPick} onRestore={onRestore} onKeep={() => setPicked(null)} />
     </SavesPanels>
   );
 }

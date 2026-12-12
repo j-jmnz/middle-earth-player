@@ -4,10 +4,12 @@ import { CardPool } from "../pool/card-pool";
 import { NavBar } from "../kit/chrome";
 import { useDeckDraft } from "../deck/draft";
 import { goBack } from "../nav/go-back";
+import { useWords } from "../../ui/words";
 
 // The pool the deck editor opens to add cards (`adding=1`). Browsing alone is the Cards tab.
 export default function DeckPool() {
   const router = useRouter();
+  const w = useWords();
   const params = useLocalSearchParams<{ adding?: string | string[]; type?: string | string[] }>();
   const adding = params.adding === "1" || (Array.isArray(params.adding) && params.adding[0] === "1");
   // An empty hero slot opens the pool on heroes; a subsection's Add on its type.
@@ -16,6 +18,6 @@ export default function DeckPool() {
   const side = useDeckDraft((current) => current.target === "side");
   const back = () => goBack(router, "/decks");
   // Adding, the bar names the deck the cards go into.
-  const title = adding ? name.trim() || "New deck" : undefined;
-  return <CardPool adding={adding} startType={startType} onDone={back} header={<NavBar backLabel="Deck" backTestID="pool-back" onBack={back} title={title} subtitle={adding ? (side ? "Adding to the side deck" : "Adding cards") : undefined} />} />;
+  const title = adding ? name.trim() || w.dkNewDeck : undefined;
+  return <CardPool adding={adding} startType={startType} onDone={back} header={<NavBar backLabel={w.plPileDeck} backTestID="pool-back" onBack={back} title={title} subtitle={adding ? (side ? w.plAddingSide : w.plAddingCards) : undefined} />} />;
 }

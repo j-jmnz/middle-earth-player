@@ -3,7 +3,7 @@
 // or a restore left. Restore opens the file chooser; a picked file asks in place before it replaces anything (ask-in-place.tsx), and the question stands where the two buttons were.
 import { AskInPlace } from "../kit/ask-in-place";
 import { ButtonPair, Label, SecondaryButton, TitledSection } from "../kit/chrome";
-import { BACKUP_TITLE, backupNote, MAKE_BACKUP, RESTORE } from "./backup-words";
+import { useWords } from "../../ui/words";
 
 type Props = {
   /** Where the saves are, as the page names it: "this computer" or "this device". */
@@ -23,22 +23,23 @@ type Props = {
 };
 
 export function BackupPanel({ place, makeHint, timeLine, busy, picked, said, onBackUp, onPick, onRestore, onKeep }: Props) {
+  const w = useWords();
   return (
-    <TitledSection title={BACKUP_TITLE} testID="app-settings-backup">
+    <TitledSection title={w.backupTitle} testID="app-settings-backup">
       {picked ? (
         <AskInPlace
           testID="app-settings-backup-ask"
-          sentence={`Replace everything on ${place} with ${picked.name}?`}
-          confirm={{ label: "Replace", testID: "app-settings-backup-confirm", accessibilityLabel: `Replace everything on ${place} with ${picked.name}`, onPress: onRestore }}
+          sentence={w.backupReplaceAsk(place, picked.name)}
+          confirm={{ label: w.backupReplace, testID: "app-settings-backup-confirm", accessibilityLabel: `Replace everything on ${place} with ${picked.name}`, onPress: onRestore }}
           keep={{ testID: "app-settings-backup-keep", accessibilityLabel: `Keep what is on ${place}`, onPress: onKeep }}
         />
       ) : (
         <ButtonPair>
-          <SecondaryButton label={MAKE_BACKUP} tone="bone" testID="app-settings-backup-make" accessibilityHint={makeHint} disabled={busy} onPress={onBackUp} />
-          <SecondaryButton label={RESTORE} tone="bone" testID="app-settings-backup-choose" accessibilityHint="Opens your file picker" disabled={busy} onPress={onPick} />
+          <SecondaryButton label={w.backupMake} tone="bone" testID="app-settings-backup-make" accessibilityHint={makeHint} disabled={busy} onPress={onBackUp} />
+          <SecondaryButton label={w.backupRestore} tone="bone" testID="app-settings-backup-choose" accessibilityHint="Opens your file picker" disabled={busy} onPress={onPick} />
         </ButtonPair>
       )}
-      <Label>{backupNote(place)}</Label>
+      <Label>{w.backupNote(place)}</Label>
       {timeLine ? <Label testID="app-settings-backup-time">{timeLine}</Label> : null}
       {said ? (
         <Label testID="app-settings-backup-said" tone={said.failed ? "danger" : "muted"}>

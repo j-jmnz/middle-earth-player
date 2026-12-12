@@ -6,6 +6,7 @@ import { announceDraftChange, moveDraftCard, type DraftAdd, type DraftPile, type
 import { usePalette } from "../kit/palette-hook";
 import { dropShadowOf } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { touchSlop, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 
@@ -33,6 +34,7 @@ export function MoveMark({ add, pile, count, full, lookup }: { add: DraftAdd; pi
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
+  const w = useWords();
   const side = pile === "side";
   const height = MARK_HEIGHT * s;
   const slop = touchSlop(s, height);
@@ -64,7 +66,7 @@ export function MoveMark({ add, pile, count, full, lookup }: { add: DraftAdd; pi
             boxShadow: dropShadowOf(t, 4, 10, 0.85),
           }}
         >
-          <Text className="text-micro text-accentHigh">{side ? "Deck" : "Side"}</Text>
+          <Text className="text-micro text-accentHigh">{side ? w.dkMarkDeck : w.dkMarkSide}</Text>
           <MoveArrow up={side} color={palette.accent} size={11 * s} />
         </View>
       )}

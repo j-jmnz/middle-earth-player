@@ -21,7 +21,6 @@ import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns
 import { applyTypeRequest, emptyPoolFilter, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, poolCountLine, typeChoices, typeRequestWords, type PoolFilter } from "./filter";
 import { useSourcedPool, usePoolSources } from "./source";
 import { unownedCodes } from "../../catalog/collection";
-import { NO_SET_ON_LINE } from "../data/fan-made";
 import { collectionPacks } from "../collection/sets";
 import { useNotOwned } from "../collection/store";
 import { openFanMadeCollection } from "../collection/open";
@@ -39,6 +38,7 @@ import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { announce } from "../../ui/announce";
 import { useScreenReader } from "../../ui/screen-reader";
+import { useWords, type Words } from "../../ui/words";
 
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
@@ -89,6 +89,7 @@ export function CardPoolBody({
 }) {
   // Only the heroes, the cards and the side deck: typing the deck's name in the editor does not render the pool. While adding, − and +
   // change the pile the editor chose (the deck, or the side deck), and the switch above the search moves between them.
+  const w = useWords();
   const heroes = useDeckDraft((current) => current.heroes);
   const deckCards = useDeckDraft((current) => current.cards);
   const sideCards = useDeckDraft((current) => current.side);
@@ -263,8 +264,8 @@ export function CardPoolBody({
         request={typeRequest}
       />
       <View className="mt-1 flex-row items-center justify-between">
-        <Text testID="pool-shown" className="text-label text-muted">{motkOn ? `${cardsWord(visible.length)} · Browse only` : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown)}</Text>
-        <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel="Card view" />
+        <Text testID="pool-shown" className="text-label text-muted">{motkOn ? w.plBrowseOnly(cardsWord(visible.length, w)) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}</Text>
+        <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel="Card view" words={{ Grid: w.plViewGrid, List: w.dlViewList }} />
       </View>
     </>
   );
@@ -274,16 +275,16 @@ export function CardPoolBody({
       {adding ? (
         <View className="mt-3 flex-row items-center gap-2">
           <View className="flex-1">
-            <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel="Add cards to" />
+            <Segmented options={PILE_WORDS} value={pileWord(target)} onChange={(word) => setDraftTarget(word === "Side deck" ? "side" : "deck")} testIDPrefix="pool-pile" stretch accessibilityLabel="Add cards to" words={{ Deck: w.plPileDeck, "Side deck": w.plPileSide }} />
           </View>
-          <ToggleChip testID="pool-in-deck" label="In deck" selected={inDeck} onPress={() => {
+          <ToggleChip testID="pool-in-deck" label={w.plInDeck} selected={inDeck} onPress={() => {
               setInDeck(!inDeck);
               setListed(null);
             }} asSwitch accessibilityLabel={target === "side" ? "Show only the side deck's cards" : "Show only the deck's cards"} />
         </View>
       ) : null}
       <View className="mt-3 flex-row items-center gap-2">
-        <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder="Search cards" accessibilityLabel="Search cards" accessibilityHint="Searches card name, traits, type, sphere and text" />
+        <SearchField testID="pool-search" value={search} onChangeText={setSearch} placeholder={w.plSearchCards} accessibilityLabel="Search cards" accessibilityHint="Searches card name, traits, type, sphere and text" />
         <SortButton sort={sort} onPress={() => setSorting(true)} />
         <FilterButton testID="pool-filter" count={filters} onPress={openSheet} />
       </View>
@@ -323,11 +324,11 @@ export function CardPoolBody({
             ListEmptyComponent={
               <>
                 <BodyText testID="pool-empty" tone="muted" className="mt-6">
-                  {noSet ? NO_SET_ON_LINE : emptyWords(held, target)}
+                  {noSet ? w.plNoSetOn : emptyWords(held, target, w)}
                 </BodyText>
                 {noSet ? (
                   <View className="mt-1 flex-row">
-                    <TextButton testID="pool-open-collection" label="Open Collection" tone="accent" onPress={() => openFanMadeCollection((href) => router.push(href))} />
+                    <TextButton testID="pool-open-collection" label={w.actionOpenCollection} tone="accent" onPress={() => openFanMadeCollection((href) => router.push(href))} />
                   </View>
                 ) : null}
               </>
@@ -345,20 +346,20 @@ export function CardPoolBody({
 
 // The bar's count of the side deck: "12 cards", or "9 of 14 loot" while the deck's contract builds a loot deck from it ("16 loot, 14
 // kept" past the size: the player leaves the rest out at Setup).
-function sideDeckLine(count: number, loot: { found: number; size: number } | null): string {
-  if (loot && loot.found > loot.size) return `${loot.found} loot, ${loot.size} kept`;
-  if (loot) return `${loot.found} of ${loot.size} loot`;
-  return `${count} ${count === 1 ? "card" : "cards"}`;
+function sideDeckLine(count: number, loot: { found: number; size: number } | null, w: Words): string {
+  if (loot && loot.found > loot.size) return w.plLootKept(loot.found, loot.size);
+  if (loot) return w.plLootOf(loot.found, loot.size);
+  return w.cardsCount(count);
 }
 
 // The two piles the pool adds to while adding, by name.
 const PILE_WORDS = ["Deck", "Side deck"] as const;
 
 // The pool's empty line: with In deck on it says whether the pile is empty or the other filters hide its cards.
-function emptyWords(held: ReadonlySet<string> | null, target: DraftPile): string {
-  const pile = target === "side" ? "side deck" : "deck";
-  if (!held) return "No cards match.";
-  return held.size === 0 ? `The ${pile} holds no cards yet.` : `None of the ${pile}'s cards match.`;
+function emptyWords(held: ReadonlySet<string> | null, target: DraftPile, w: Words): string {
+  const side = target === "side";
+  if (!held) return w.plNoCards;
+  return held.size === 0 ? w.plPileEmpty(side) : w.plPileNoMatch(side);
 }
 
 function pileWord(pile: DraftPile): (typeof PILE_WORDS)[number] {
@@ -384,6 +385,7 @@ export function CardPool({
   const sideCards = useDeckDraft((current) => current.side);
   const minimum = deckMinimum({ heroes, cards: deckCards }, useCasualDecks());
   const side = useDeckDraft((current) => current.target === "side");
+  const w = useWords();
   const preview = useListPreview();
   const { catalog } = useDatabases();
   // With The Burglar's Turn in the deck, the side deck's bar counts the loot deck against its size (src/catalog/loot.ts).
@@ -402,9 +404,9 @@ export function CardPool({
             <View className="flex-row items-center gap-3.5">
               <View className="flex-1">
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-label text-muted">{side ? "Side deck" : "Deck"}</Text>
+                  <Text className="text-label text-muted">{side ? w.dkSideDeck : w.plPileDeck}</Text>
                   <Text testID="pool-deck-count" className="text-label text-bone" numberOfLines={1}>
-                    {side ? sideDeckLine(sideCount, loot ? { found: lootFound, size: loot.size } : null) : deckCountLine({ heroes, cards: deckCards }, byCode, minimum)}
+                    {side ? sideDeckLine(sideCount, loot ? { found: lootFound, size: loot.size } : null, w) : deckCountLine({ heroes, cards: deckCards }, byCode, minimum, w)}
                   </Text>
                 </View>
                 {side && !loot ? null : (
@@ -413,7 +415,7 @@ export function CardPool({
                   </View>
                 )}
               </View>
-              <PrimaryButton testID="pool-done" label="Done" onPress={() => onDone?.()} />
+              <PrimaryButton testID="pool-done" label={w.doneButton} onPress={() => onDone?.()} />
             </View>
           </ActionBar>
         ) : null}

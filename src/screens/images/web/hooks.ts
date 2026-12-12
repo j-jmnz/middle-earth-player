@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { useStore } from "zustand";
 
 import { NO_PUBLISHERS } from "../../data/fan-made";
+import { useWords } from "../../../ui/words";
 import { scenarioPictureCodes } from "./codes";
 import { campaignKeys, countHeld, entryKeys, everythingKeys, fanMadeOf, hasPicture, sizeOfKeys, type FanMade } from "./controller";
 import { heldKeys, isOnline, subscribeVersion } from "./here";
@@ -50,6 +51,7 @@ export type GroupStatus = { progress: Progress; running: boolean; words: string;
 /** A campaign's status where the player is: the share of its pictures on the device, whether its download is running, and the words for it. */
 export function useCampaignStatus(campaignId: string): GroupStatus {
   const prefs = usePicturePrefs();
+  const w = useWords();
   const busy = useStore(picturesStore, (state) => state.busy);
   const noRoom = useStore(picturesStore, (state) => state.noRoom !== null);
   // The campaign's keys are worked out when the page is idle: a hub of tiles must not wait on the campaign data (docs/architecture.md, Performance).
@@ -77,7 +79,7 @@ export function useCampaignStatus(campaignId: string): GroupStatus {
   const running = busy && held < keys.length && (prefs.mode === "everything" || entry?.on === true);
   const keep = keepOf(campaignGroup(campaignId), prefs.entries);
   const askedReady = asked.length > 0 && heldAsked === asked.length;
-  return { progress, running, words: statusWords(progress, running, noRoom, keep), setup: setupWords(progress, askedReady, running, online, keep), online, entry };
+  return { progress, running, words: statusWords(progress, running, noRoom, keep, w), setup: setupWords(progress, askedReady, running, online, keep, w), online, entry };
 }
 
 export type Everything = { progress: Progress; bytes: number; listed: boolean };

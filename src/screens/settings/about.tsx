@@ -9,19 +9,17 @@ import { BodyText, Label, Section, TextButton } from "../kit/chrome";
 import { AskInPlace } from "../kit/ask-in-place";
 import { CATALOG_VERSION } from "../../catalog/version";
 import { SettingRow } from "../../play/chrome/setting-row";
-import { FAN_MADE_CREDITS, FAN_MADE_CREDITS_TITLE, FAN_MADE_SITE_HINT, FAN_MADE_SITE_LABEL, FAN_MADE_SUPPORT_HINT, FAN_MADE_SUPPORT_LABEL, FEATS_CREDITS, OFFICIAL_CREDITS, OFFICIAL_CREDITS_TITLE, PRIVACY_HINT, SUPPORT_APP_HINT, SUPPORT_APP_LABEL, THIS_APP_TITLE, UNOFFICIAL_NOTICE } from "../../play/chrome/settings-words";
+import { fanMadeCredits, fanMadeSiteLabel, fanMadeSupportLabel, FAN_MADE_SITE_HINT, FAN_MADE_SUPPORT_HINT, PRIVACY_HINT, SUPPORT_APP_HINT } from "../../play/chrome/settings-words";
 import { deviceUiScale } from "./device-scale";
 import { restoreDefaults, tableSettings, type TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
-import { CHECK_NOW_HINT, CHECK_NOW_LABEL, checksFor, manualLine, offerLinkLabel, offerOf, OFFER_LINK_HINT, offerTitle, releasedLine, updateStore } from "../../ui/update/offer";
+import { useWords } from "../../ui/words";
+import { checksFor, manualLine, offerLinkHint, offerLinkLabel, offerOf, offerTitle, releasedLine, updateStore } from "../../ui/update/offer";
 import { checkNow } from "../update/check";
 import { APP_VERSION, useUpdateOffer } from "../update/offer";
 import { openPrivacyPolicy, openPublisherSite, openPublisherSupport, openReleasePage, openSupport } from "./links";
 
 type Change = Partial<TableSettings>;
-
-// What the offer says under its title, after the release date when GitHub gave one.
-const INSTALL_LINE = "Install it over this version. Your saves are kept.";
 
 /** The later release Check now or the daily check found, or null: the line under About in the category list says it too. */
 export function useShownOffer() {
@@ -32,6 +30,7 @@ export function useShownOffer() {
 
 export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSettings; onChange: (change: Change) => void; scrollRef: RefObject<ComponentRef<typeof ScrollView> | null> }) {
   const s = useUiScale();
+  const w = useWords();
   const [confirming, setConfirming] = useState(false);
   // Asking is the last thing on the page: scroll it fully above the dock, where Reset and Keep can be reached.
   useEffect(() => {
@@ -41,27 +40,27 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
   }, [confirming, scrollRef]);
   const manual = useStore(updateStore, (state) => state.manual);
   const offer = useShownOffer();
-  const checkLine = manualLine(manual, offer, checksFor(APP_VERSION));
-  const released = useStore(updateStore, (state) => releasedLine(state.stored.latest?.publishedAt ?? null));
+  const checkLine = manualLine(manual, offer, checksFor(APP_VERSION), w);
+  const released = useStore(updateStore, (state) => releasedLine(state.stored.latest?.publishedAt ?? null, w));
   return (
     <View testID="app-settings-about" style={{ gap: 4 * s }}>
       <View style={{ paddingVertical: 6 * s }}>
-        <BodyText testID="app-settings-version">{`App version ${APP_VERSION}`}</BodyText>
-        <Label testID="app-settings-catalog">{`Card data version ${CATALOG_VERSION}`}</Label>
+        <BodyText testID="app-settings-version">{w.aboutAppVersion(APP_VERSION)}</BodyText>
+        <Label testID="app-settings-catalog">{w.aboutCatalogVersion(String(CATALOG_VERSION))}</Label>
       </View>
       {offer ? (
         <View testID="app-settings-update" style={{ paddingVertical: 6 * s }}>
-          <BodyText>{offerTitle(offer)}</BodyText>
-          <Label>{released ? `${released}. ${INSTALL_LINE}` : INSTALL_LINE}</Label>
+          <BodyText>{offerTitle(offer, w)}</BodyText>
+          <Label>{released ? `${released}. ${w.aboutInstallLine}` : w.aboutInstallLine}</Label>
           <View className="-mx-3 items-start">
-            <TextButton label="Download" tone="accent" testID="app-settings-update-get" accessibilityLabel={offerLinkLabel(offer)} accessibilityHint={OFFER_LINK_HINT} onPress={() => openReleasePage(offer)} />
+            <TextButton label={w.aboutDownload} tone="accent" testID="app-settings-update-get" accessibilityLabel={offerLinkLabel(offer, w)} accessibilityHint={offerLinkHint(w)} onPress={() => openReleasePage(offer)} />
           </View>
         </View>
       ) : null}
       <SettingRow id="checkUpdates" settings={settings} onChange={onChange} always={[]} testPrefix="app-settings" />
       {checksFor(APP_VERSION) ? (
         <View className="-mx-3 items-start">
-          <TextButton label={CHECK_NOW_LABEL} tone="accent" testID="app-settings-check-now" accessibilityHint={CHECK_NOW_HINT} disabled={manual === "checking"} onPress={checkNow} />
+          <TextButton label={w.updateCheckNow} tone="accent" testID="app-settings-check-now" accessibilityHint={w.updateCheckNowHint} disabled={manual === "checking"} onPress={checkNow} />
         </View>
       ) : null}
       {checkLine ? (
@@ -70,30 +69,31 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
         </Label>
       ) : null}
       <SettingRow id="debugTools" settings={settings} onChange={onChange} always={[]} testPrefix="app-settings" />
-      <Section title={OFFICIAL_CREDITS_TITLE} testID="app-settings-credits-official-title" className="pt-3" />
-      <Label testID="app-settings-credits">{OFFICIAL_CREDITS}</Label>
+      <Section title={w.officialCreditsTitle} testID="app-settings-credits-official-title" className="pt-3" />
+      <Label testID="app-settings-credits">{w.officialCredits}</Label>
+      <Label testID="app-settings-credits-italian">{w.italianCredits}</Label>
       <Label className="pb-2" testID="app-settings-credits-feats">
-        {FEATS_CREDITS}
+        {w.featsCredits}
       </Label>
-      <Section title={FAN_MADE_CREDITS_TITLE} testID="app-settings-credits-fan-made-title" className="pt-3" />
-      <Label testID="app-settings-credits-fan-made">{FAN_MADE_CREDITS}</Label>
+      <Section title={w.fanMadeCreditsTitle} testID="app-settings-credits-fan-made-title" className="pt-3" />
+      <Label testID="app-settings-credits-fan-made">{fanMadeCredits(w)}</Label>
       <View className="-mx-3 items-start pb-2">
-        <TextButton label={FAN_MADE_SITE_LABEL} tone="accent" testID="app-settings-alep-site" accessibilityHint={FAN_MADE_SITE_HINT} onPress={() => openPublisherSite("alep")} />
-        <TextButton label={FAN_MADE_SUPPORT_LABEL} tone="accent" testID="app-settings-alep-support" accessibilityHint={FAN_MADE_SUPPORT_HINT} onPress={() => openPublisherSupport("alep")} />
+        <TextButton label={fanMadeSiteLabel(w)} tone="accent" testID="app-settings-alep-site" accessibilityHint={FAN_MADE_SITE_HINT} onPress={() => openPublisherSite("alep")} />
+        <TextButton label={fanMadeSupportLabel(w)} tone="accent" testID="app-settings-alep-support" accessibilityHint={FAN_MADE_SUPPORT_HINT} onPress={() => openPublisherSupport("alep")} />
       </View>
-      <Section title={THIS_APP_TITLE} testID="app-settings-this-app-title" className="pt-3" />
-      <Label testID="app-settings-unofficial">{UNOFFICIAL_NOTICE}</Label>
+      <Section title={w.thisAppTitle} testID="app-settings-this-app-title" className="pt-3" />
+      <Label testID="app-settings-unofficial">{w.unofficialNotice}</Label>
       <View className="-mx-3 items-start pb-2">
-        <TextButton label="Privacy policy" tone="accent" testID="app-settings-privacy" accessibilityHint={PRIVACY_HINT} onPress={openPrivacyPolicy} />
-        <TextButton label={SUPPORT_APP_LABEL} tone="accent" testID="app-settings-support" accessibilityHint={SUPPORT_APP_HINT} onPress={openSupport} />
+        <TextButton label={w.aboutPrivacy} tone="accent" testID="app-settings-privacy" accessibilityHint={PRIVACY_HINT} onPress={openPrivacyPolicy} />
+        <TextButton label={w.supportAppLabel} tone="accent" testID="app-settings-support" accessibilityHint={SUPPORT_APP_HINT} onPress={openSupport} />
       </View>
-      <Section title="Reset" testID="app-settings-reset-title" className="pt-3" />
+      <Section title={w.aboutResetTitle} testID="app-settings-reset-title" className="pt-3" />
       {confirming ? (
         <AskInPlace
           testID="app-settings-restore-ask"
-          sentence="Reset every setting? Your games, decks and collection are kept."
+          sentence={w.aboutResetAsk}
           confirm={{
-            label: "Reset",
+            label: w.aboutResetConfirm,
             testID: "app-settings-restore-confirm",
             accessibilityLabel: "Reset every setting to its default",
             onPress: () => {
@@ -106,7 +106,7 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
         />
       ) : (
         <View className="-mx-3 items-start">
-          <TextButton label="Reset all settings" tone="danger" testID="app-settings-restore" onPress={() => setConfirming(true)} />
+          <TextButton label={w.aboutResetButton} tone="danger" testID="app-settings-restore" onPress={() => setConfirming(true)} />
         </View>
       )}
     </View>

@@ -13,6 +13,7 @@ import type { AlwaysRow } from "../../play/chrome/settings-words";
 import { announce } from "../../ui/announce";
 import { tableSettings, type TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 
 type Change = Partial<TableSettings>;
 
@@ -23,14 +24,15 @@ type Change = Partial<TableSettings>;
 export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings: TableSettings; aboutLine: string; picked?: CategoryId | null; onOpen: (id: CategoryId) => void }) {
   // In a build that downloads fan-made pictures, the Storage row says the state of the downloads.
   const fanLine = useFanMadeSummary();
+  const w = useWords();
   return (
     <View testID="app-settings-categories">
-      {categoriesFor(SCREEN_PLATFORM).map((category) => (
+      {categoriesFor(SCREEN_PLATFORM, w).map((category) => (
         <ListRow
           key={category.id}
           testID={`app-settings-open-${category.id}`}
           label={category.title}
-          detail={category.id === "about" ? aboutLine : (storageDetail(category.id, fanLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM))}
+          detail={category.id === "about" ? aboutLine : (storageDetail(category.id, fanLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}
           selected={picked === undefined ? undefined : picked === category.id}
           onPress={() => onOpen(category.id)}
         />
@@ -41,6 +43,7 @@ export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings
 
 function SetupRow({ setup, settings, onChange }: { setup: QuickSetup; settings: TableSettings; onChange: (change: Change) => void }) {
   const s = useUiScale();
+  const w = useWords();
   const inUse = setupInUse(settings, setup);
   return (
     <View testID={`app-settings-setup-${setup.id}`} className="min-h-touch flex-row items-center" style={{ gap: 12 * s, paddingVertical: 6 * s }}>
@@ -49,10 +52,10 @@ function SetupRow({ setup, settings, onChange }: { setup: QuickSetup; settings: 
         <Label>{setup.line}</Label>
       </View>
       {inUse ? (
-        <Label testID={`app-settings-setup-${setup.id}-in-use`}>In use</Label>
+        <Label testID={`app-settings-setup-${setup.id}-in-use`}>{w.presetInUse}</Label>
       ) : (
         <TextButton
-          label="Use"
+          label={w.presetUse}
           tone="accent"
           testID={`app-settings-setup-${setup.id}-use`}
           accessibilityLabel={`Use ${setup.title}`}
@@ -68,11 +71,12 @@ function SetupRow({ setup, settings, onChange }: { setup: QuickSetup; settings: 
 
 /** The quick presets: each changes several settings at once and says In use while all of them have its values. */
 export function QuickSetups({ settings, onChange }: { settings: TableSettings; onChange: (change: Change) => void }) {
+  const w = useWords();
   return (
     <View testID="app-settings-setups" className="mt-4">
-      <Section title="Quick presets" />
-      <Label className="pb-1">Each one changes a few settings at once. You can still change any of them.</Label>
-      {quickSetups(SETTINGS_PLATFORM).map((setup) => (
+      <Section title={w.presetsTitle} />
+      <Label className="pb-1">{w.presetsLine}</Label>
+      {quickSetups(SETTINGS_PLATFORM, w).map((setup) => (
         <SetupRow key={setup.id} setup={setup} settings={settings} onChange={onChange} />
       ))}
     </View>
@@ -82,11 +86,12 @@ export function QuickSetups({ settings, onChange }: { settings: TableSettings; o
 /** What a query finds: each setting with its category over it, working in place, then the categories whose names match. */
 export function SearchResults({ query, settings, always, onChange, onOpen }: { query: string; settings: TableSettings; always: readonly AlwaysRow[]; onChange: (change: Change) => void; onOpen: (id: CategoryId) => void }) {
   const s = useUiScale();
-  const hits = searchSettings(query, SCREEN_PLATFORM);
+  const w = useWords();
+  const hits = searchSettings(query, SCREEN_PLATFORM, w);
   if (hits.length === 0) {
     return (
       <BodyText testID="app-settings-no-match" tone="muted" className="mt-4">
-        {`No setting matches “${query.trim()}”.`}
+        {w.settingsNoMatch(query.trim())}
       </BodyText>
     );
   }
@@ -95,11 +100,11 @@ export function SearchResults({ query, settings, always, onChange, onOpen }: { q
       {hits.map((hit) =>
         hit.kind === "setting" ? (
           <View key={hit.id}>
-            <Label>{`In ${categoryOf(hit.home).title}`}</Label>
+            <Label>{w.settingsInCategory(categoryOf(hit.home, w).title)}</Label>
             <SettingRow id={hit.id} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />
           </View>
         ) : (
-          <ListRow key={`category-${hit.id}`} testID={`app-settings-found-${hit.id}`} label={`Open ${categoryOf(hit.id).title}`} onPress={() => onOpen(hit.id)} />
+          <ListRow key={`category-${hit.id}`} testID={`app-settings-found-${hit.id}`} label={w.settingsOpenCategory(categoryOf(hit.id, w).title)} onPress={() => onOpen(hit.id)} />
         ),
       )}
     </View>

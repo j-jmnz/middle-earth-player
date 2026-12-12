@@ -4,6 +4,7 @@
 import { sideText } from "../../play/cards/ledger";
 import type { CampaignEnd as Ended } from "../../catalog/campaign-record";
 import { campaignEndLine } from "../../campaign/return-of-the-king-words";
+import { wordsNow, type Words } from "../../ui/words";
 
 export type CampaignEnd = {
   /** "Ered Mithrin won. The players win the campaign!" (the printed line is left out when the campaign card prints none). A campaign the players lost: "The Return of the King lost. The One Ring is kept. The players lose the campaign." */
@@ -27,8 +28,8 @@ function winLine(campaignCard: string | null): string | null {
  * The words of the campaign's end: its name and the number of its scenarios, and the campaign card (of its last scenario) whose printed line says the players win. `ended` is what the log recorded when the last
  * Resolution decided how the campaign ends (a card whose back offers the choice prints one line for each option, so no printed line stands for it); it words the end instead of the card.
  */
-export function campaignEnd(campaign: { name: string; scenarios: readonly string[] }, campaignCard: string | null, ended: Ended | null = null): CampaignEnd {
-  if (ended === "lost") return { won: `${campaign.name} lost. ${campaignEndLine("lost")}`, line: campaignEndLine("lost"), summary: null, tone: "danger" };
+export function campaignEnd(campaign: { name: string; scenarios: readonly string[] }, campaignCard: string | null, ended: Ended | null = null, w: Words = wordsNow()): CampaignEnd {
+  if (ended === "lost") return { won: w.endLostWithLine(campaign.name, campaignEndLine("lost")), line: campaignEndLine("lost"), summary: null, tone: "danger" };
   const line = ended === "won" ? campaignEndLine("won") : winLine(campaignCard);
-  return { won: line ? `${campaign.name} won. ${line}` : `${campaign.name} won.`, line, summary: `${campaign.name} is complete: ${campaign.scenarios.length} of ${campaign.scenarios.length} scenarios won.`, tone: "default" };
+  return { won: line ? w.endWonWithLine(campaign.name, line) : w.endWon(campaign.name), line, summary: w.endComplete(campaign.name, campaign.scenarios.length), tone: "default" };
 }

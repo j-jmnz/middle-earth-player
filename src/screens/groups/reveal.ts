@@ -3,9 +3,6 @@
 // opens them all. Nothing is saved: a relaunch asks again. A tiny store read through useSyncExternalStore.
 import { useSyncExternalStore } from "react";
 
-/** The one ask: its answer shows every encounter and campaign card until the app closes. */
-export const SPOILER_TEXT = "Quest, encounter and campaign cards spoil what's in the scenarios. Show them all?";
-
 let shown = false;
 const listeners = new Set<() => void>();
 

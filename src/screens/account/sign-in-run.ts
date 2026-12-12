@@ -9,20 +9,8 @@ import type { AccountIo } from "./io";
 import type { Provider } from "./facts";
 import type { SessionState } from "./session";
 import type { Stored } from "./stored";
-import {
-  DELETED,
-  failed,
-  JOINED,
-  NO_SIGN_IN_WAITING,
-  providerAdded,
-  providerTaken,
-  refusalText,
-  said,
-  SIGN_IN_CANCELLED,
-  SIGNED_IN,
-  SIGNED_OUT,
-  type Say,
-} from "./words";
+import { wordsNow } from "../../ui/words";
+import { failed, providerAdded, providerTaken, refusalText, said, type Say } from "./words";
 
 const base64url = (bytes: Uint8Array): string => {
   let text = "";
@@ -116,7 +104,7 @@ async function keep(io: AccountIo, grant: Grant): Promise<Say | null> {
     return failed("This device cannot keep the sign-in. The browser may block its storage.");
   }
   await settle(io);
-  return said(grant.kind === "session" ? SIGNED_IN : providerAdded(grant.provider));
+  return said(grant.kind === "session" ? wordsNow().acctSignedIn : providerAdded(grant.provider));
 }
 
 // Whether a failed collection leaves the sign-in waiting: a wrong code, a network that failed and a rate limit can be tried again; anything else ends it.
@@ -130,7 +118,7 @@ export async function finishSignIn(io: AccountIo, claim: string): Promise<Say | 
   const pending = await io.pending.peek();
   if (!pending) {
     await settle(io);
-    return failed(NO_SIGN_IN_WAITING);
+    return failed(wordsNow().acctNoSignInWaiting);
   }
   const result = await collectGrant(io, pending.verifier, claim);
   if (!result.ok) {
@@ -149,7 +137,7 @@ export async function finishSignIn(io: AccountIo, claim: string): Promise<Say | 
 export async function cancelSignIn(io: AccountIo): Promise<Say> {
   await io.pending.take();
   await settle(io);
-  return said(SIGN_IN_CANCELLED);
+  return said(wordsNow().acctSignInCancelled);
 }
 
 /** The player's answer to a join: which online save stays. The server moves the identity and deletes the other account. */
@@ -161,7 +149,7 @@ export async function join(io: AccountIo, ticket: string, keepSave: "mine" | "th
   }
   await io.tokens.merge({ providers: result.value.providers });
   await settle(io);
-  return said(JOINED);
+  return said(wordsNow().acctJoined);
 }
 
 /** Signs out: the server forgets the session if it can be reached, and the device forgets everything either way. The saves on the device and the online save stay. */
@@ -170,7 +158,7 @@ export async function signOut(io: AccountIo): Promise<Say> {
   forgetLivePosts();
   await io.tokens.clear();
   setState(io, { kind: "signed-out" });
-  return said(SIGNED_OUT);
+  return said(wordsNow().acctSignedOut);
 }
 
 /** Deletes the account and the online save on the server, then everything the device kept. The device keeps its own saves. A failed call changes nothing. */
@@ -180,5 +168,5 @@ export async function deleteAccount(io: AccountIo): Promise<Say> {
   forgetLivePosts();
   await io.tokens.clear();
   setState(io, { kind: "signed-out" });
-  return said(DELETED);
+  return said(wordsNow().acctDeleted);
 }

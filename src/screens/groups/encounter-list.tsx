@@ -7,6 +7,7 @@ import { useMemo } from "react";
 import { View } from "react-native";
 
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { collectionSets } from "../collection/sets";
 import { useDatabases } from "../data/databases";
 import { BodyText, ListRow, ScreenScroll, Section } from "../kit/chrome";
@@ -40,10 +41,11 @@ export function EncounterList({
 }) {
   const s = useUiScale();
   const { catalog } = useDatabases();
+  const w = useWords();
   const products = useMemo(() => {
     const data = groupDataOf(catalog);
-    return encounterList(data.scenario(), data.campaign(), collectionSets());
-  }, [catalog]);
+    return encounterList(data.scenario(), data.campaign(), collectionSets(), w);
+  }, [catalog, w]);
   const shown = useMemo(() => searchEncounter(products, search), [products, search]);
   const searching = searchWords(search).length > 0;
   const ids = useMemo(() => products.map((product) => ({ id: productFoldId(product.id), defaultFolded: true })), [products]);
@@ -52,7 +54,7 @@ export function EncounterList({
       {searching ? null : <FoldAllBar folds={folds} ids={ids} noun="product" />}
       {shown.length === 0 ? (
         <BodyText testID="cards-encounter-empty" tone="muted" className="mt-6">
-          Nothing matches.
+          {w.plNothingMatches}
         </BodyText>
       ) : null}
       <View style={{ gap: 6 * s }}>

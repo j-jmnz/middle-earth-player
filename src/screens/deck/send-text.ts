@@ -7,6 +7,7 @@ import { Share } from "react-native";
 
 import { showToast } from "../kit/toast";
 import { copyText } from "../table/clipboard";
+import { wordsNow } from "../../ui/words";
 
 /** What one tap did: the share sheet took the text, the player closed it, the text went to the clipboard, or nothing worked. */
 export type SendOutcome = "shared" | "dismissed" | "copied" | "failed";
@@ -34,6 +35,6 @@ export async function copyDeckText(text: string): Promise<SendOutcome> {
 
 /** The toast after a Copy text or a Share as text: a copy names where to paste, a failure says so, a share or a closed sheet says nothing. */
 export function sayOutcome(name: string, outcome: SendOutcome): void {
-  if (outcome === "copied") showToast(`Copied ${name} as text. Paste it into RingsDB's Import.`);
-  else if (outcome === "failed") showToast("Couldn't copy the deck. The app can't write to this device's clipboard.", { tone: "danger" });
+  if (outcome === "copied") showToast(wordsNow().dkCopiedText(name));
+  else if (outcome === "failed") showToast(wordsNow().dkCopyFailed, { tone: "danger" });
 }

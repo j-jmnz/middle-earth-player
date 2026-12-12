@@ -4,9 +4,10 @@ import { useContext, useEffect, useEffectEvent } from "react";
 import { View } from "react-native";
 
 import type { Provider } from "../../account/facts";
-import { ACCOUNT_TITLE, accountNote, addLabel, DELETE_ACCOUNT, DELETE_CONFIRM, deleteAsk, signOutDetail, SIGN_OUT, type Place, type Say } from "../../account/words";
+import { accountNote, addLabel, deleteAsk, signOutDetail, type Place, type Say } from "../../account/words";
 import { AskInPlace } from "../../kit/ask-in-place";
 import { ListRow, TitledSection } from "../../kit/chrome";
+import { useWords } from "../../../ui/words";
 import { ScrollToEnd } from "../saves-scroll";
 import { Said } from "./said";
 
@@ -28,6 +29,7 @@ type Props = {
 };
 
 export function AccountPanel({ provider, label, place, add, busy, deleting, said, onAdd, onSignOut, onAskDelete, onKeepDelete, onDelete }: Props) {
+  const w = useWords();
   const toEnd = useContext(ScrollToEnd);
   const showEnd = useEffectEvent(toEnd);
   // The question opens under the rows at the foot of the page, below a phone's fold: the page scrolls to it once it is drawn.
@@ -37,15 +39,15 @@ export function AccountPanel({ provider, label, place, add, busy, deleting, said
     return () => clearTimeout(id);
   }, [deleting]);
   return (
-    <TitledSection title={ACCOUNT_TITLE} right={accountNote(provider, label)} testID="app-settings-account">
+    <TitledSection title={w.acctAccountTitle} right={accountNote(provider, label)} testID="app-settings-account">
       {/* ListRow leaves 6 pt under itself; the group takes the last one back, so the section ends at its last row. */}
       <View className="-mb-1.5">
-        {add ? <ListRow label={addLabel(add)} testID={`app-settings-online-add-${add}`} accessibilityHint="Opens the sign-in in your browser" disabled={busy} onPress={() => onAdd(add)} /> : null}
-        <ListRow label={SIGN_OUT} detail={signOutDetail(place)} chevron={false} testID="app-settings-online-sign-out" accessibilityHint="Signs out. Your saves and the online save stay" disabled={busy} onPress={onSignOut} />
+        {add ? <ListRow label={addLabel(add, w)} testID={`app-settings-online-add-${add}`} accessibilityHint="Opens the sign-in in your browser" disabled={busy} onPress={() => onAdd(add)} /> : null}
+        <ListRow label={w.acctSignOut} detail={signOutDetail(place, w)} chevron={false} testID="app-settings-online-sign-out" accessibilityHint="Signs out. Your saves and the online save stay" disabled={busy} onPress={onSignOut} />
         {deleting ? (
-          <AskInPlace testID="app-settings-online-delete-ask" sentence={deleteAsk(place)} confirm={{ label: DELETE_CONFIRM, testID: "app-settings-online-delete-confirm", accessibilityLabel: "Delete your account and the online save", onPress: onDelete }} keep={{ testID: "app-settings-online-delete-keep", accessibilityLabel: "Keep your account and the online save", onPress: onKeepDelete }} className="mb-1.5" />
+          <AskInPlace testID="app-settings-online-delete-ask" sentence={deleteAsk(place, w)} confirm={{ label: w.acctDeleteConfirm, testID: "app-settings-online-delete-confirm", accessibilityLabel: "Delete your account and the online save", onPress: onDelete }} keep={{ testID: "app-settings-online-delete-keep", accessibilityLabel: "Keep your account and the online save", onPress: onKeepDelete }} className="mb-1.5" />
         ) : (
-          <ListRow label={DELETE_ACCOUNT} tone="danger" chevron={false} testID="app-settings-online-delete" accessibilityHint="Asks before it deletes anything" disabled={busy} onPress={onAskDelete} />
+          <ListRow label={w.acctDelete} tone="danger" chevron={false} testID="app-settings-online-delete" accessibilityHint="Asks before it deletes anything" disabled={busy} onPress={onAskDelete} />
         )}
       </View>
       <Said said={said} region="app-settings-account-said-region" />

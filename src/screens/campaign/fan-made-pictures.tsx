@@ -6,11 +6,11 @@ import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { FAN_MADE_FILES } from "../images/fan-made/list";
 import { countOf } from "../images/fan-made/plan";
 import { IDLE, type FanMade } from "../images/fan-made/run";
 import { fanMadeQueue } from "../images/fan-made/session";
-import { PICTURES_ROW_NAME } from "../images/fan-made/words";
 import { picturesPlace, type PicturesPlace } from "./hub-items";
 import { FanMadePublisherRow } from "../settings/fan-made-publisher-row";
 
@@ -21,13 +21,14 @@ export function FanMadePictures({ publisher, place }: { publisher: string; place
 
 function Pictures({ queue, publisher, place }: { queue: FanMade; publisher: string; place: PicturesPlace }) {
   const s = useUiScale();
+  const w = useWords();
   const scanned = useStore(queue.store, (state) => state.scanned);
   const held = useStore(queue.store, (state) => state.held);
   const running = useStore(queue.store, (state) => (state.runs[publisher] ?? IDLE).running);
   if (!scanned || picturesPlace(countOf(FAN_MADE_FILES, publisher, held).wanted, running) !== place) return null;
   return (
     <View testID={`scenarios-pictures-${publisher}`} style={{ paddingTop: (place === "top" ? 8 : 18) * s }}>
-      <FanMadePublisherRow queue={queue} publisher={publisher} name={PICTURES_ROW_NAME} />
+      <FanMadePublisherRow queue={queue} publisher={publisher} name={w.storageKindPictures} />
     </View>
   );
 }

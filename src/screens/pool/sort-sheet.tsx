@@ -7,35 +7,38 @@ import { useReduceMotion } from "../../ui/motion-run";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { PaperSheet, PrimaryButton, SecondaryButton } from "../kit/chrome";
 import { SheetModal } from "../kit/sheet-modal";
 import { filterSheetAnimation } from "./filter";
-import { SORT_KEYS, sortBy, sortWords, type PoolSort } from "./stats";
+import { SORT_KEYS, sortBy, sortWords, statLabel, type PoolSort } from "./stats";
 import { PaperChip, StatMark } from "./sheet-parts";
 
 /** Sort, with the sorted stat's icon and an arrow beside the word while the pool is not in name order. */
 export function SortButton({ sort, onPress }: { sort: PoolSort; onPress: () => void }) {
   const s = useUiScale();
+  const w = useWords();
   const trailing = sort.key !== "name" ? (
     <View className="flex-row items-center" style={{ gap: 2 * s }}>
       <StatMark stat={sort.key} size={14} tint="accent" />
       <Text className="text-label text-accent">{sort.desc ? "↓" : "↑"}</Text>
     </View>
   ) : null;
-  return <SecondaryButton testID="pool-sort" label="Sort" accessibilityLabel={sortWords(sort)} trailing={trailing} onPress={onPress} />;
+  return <SecondaryButton testID="pool-sort" label={w.plSort} accessibilityLabel={sortWords(sort)} trailing={trailing} onPress={onPress} />;
 }
 
 export function PoolSortSheet({ open, sort, onChange, onDismiss }: { open: boolean; sort: PoolSort; onChange: (next: PoolSort) => void; onDismiss: () => void }) {
   const reduceMotion = useReduceMotion();
+  const w = useWords();
   return (
-    <SheetModal visible={open} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={onDismiss} scrimLabel="Close sort">
-      <PaperSheet title="Sort">
+    <SheetModal visible={open} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={onDismiss} scrimLabel={w.plCloseSort}>
+      <PaperSheet title={w.plSort}>
         <View accessibilityRole="radiogroup" accessibilityLabel="Sort by">
           {SORT_KEYS.map((entry) => (
             <SortRow
               key={entry.key}
               testID={`pool-sort-${entry.key}`}
-              label={entry.label}
+              label={statLabel(entry.key, w)}
               selected={sort.key === entry.key}
               onPress={() => onChange(sort.key === entry.key ? sort : sortBy(entry.key))}
             />
@@ -44,12 +47,12 @@ export function PoolSortSheet({ open, sort, onChange, onDismiss }: { open: boole
         {/* Name order has no direction: best match first while searching, else A to Z. */}
         {sort.key === "name" ? null : (
           <View className="mt-3 flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel="Order">
-            <PaperChip stretch testID="pool-sort-low" label="Low first" selected={!sort.desc} onPress={() => onChange(sort.desc ? { ...sort, desc: false } : sort)} />
-            <PaperChip stretch testID="pool-sort-high" label="High first" selected={sort.desc} onPress={() => onChange(sort.desc ? sort : { ...sort, desc: true })} />
+            <PaperChip stretch testID="pool-sort-low" label={w.plLowFirst} selected={!sort.desc} onPress={() => onChange(sort.desc ? { ...sort, desc: false } : sort)} />
+            <PaperChip stretch testID="pool-sort-high" label={w.plHighFirst} selected={sort.desc} onPress={() => onChange(sort.desc ? sort : { ...sort, desc: true })} />
           </View>
         )}
         <View className="mt-4">
-          <PrimaryButton testID="pool-sort-done" label="Done" surface="paper" onPress={onDismiss} />
+          <PrimaryButton testID="pool-sort-done" label={w.doneButton} surface="paper" onPress={onDismiss} />
         </View>
       </PaperSheet>
     </SheetModal>

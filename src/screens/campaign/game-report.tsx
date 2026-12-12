@@ -5,6 +5,7 @@ import { View } from "react-native";
 import type { GameReport } from "../../campaign/report";
 import { BodyText, Label, Section } from "../kit/chrome";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 
 function Row({ label, value, tone = "bone", testID }: { label: string; value: string; tone?: "bone" | "muted" | "danger"; testID?: string }) {
   return (
@@ -17,6 +18,7 @@ function Row({ label, value, tone = "bone", testID }: { label: string; value: st
 
 // `tiles`: the screen already shows the score, rounds and victory points as tiles, so the section lists only what the score adds up.
 export function GameReportView({ report, tiles = false, testID = "game-report" }: { report: GameReport; tiles?: boolean; testID?: string }) {
+  const w = useWords();
   const score = tiles ? report.score?.slice(0, -1) : report.score;
   return (
     <View testID={testID} className="gap-4">
@@ -32,7 +34,7 @@ export function GameReportView({ report, tiles = false, testID = "game-report" }
       </View>
       {score ? (
         <View>
-          <Section title={tiles ? "How the score adds up" : "Score"} />
+          <Section title={tiles ? w.resScoreAdds : w.resScore} />
           <View>
             {score.map((line, index) => (
               <Row key={line.label} label={line.label} value={line.value} tone={!tiles && index === score.length - 1 ? "bone" : "muted"} testID={`${testID}-score-${index}`} />
@@ -52,7 +54,7 @@ export function GameReportView({ report, tiles = false, testID = "game-report" }
       ))}
       {report.victory.length > 0 ? (
         <View>
-          <Section title="Victory display" />
+          <Section title={w.resVictoryDisplay} />
           <View>
             <BodyText tone="muted" testID={`${testID}-victory`}>
               {report.victory.join(" · ")}

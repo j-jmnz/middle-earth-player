@@ -4,18 +4,15 @@
 // other export is the phone's own, listed here (offer.canvaskit.test.ts fails when the phone's file gains one this file lacks).
 import { checksFor as phoneChecksFor, manualLine as phoneManualLine, offerOf as phoneOfferOf, type ManualCheck, type StoredUpdate } from "./offer";
 import { releaseChecksOffered } from "../web/release-checks.ts";
+import type { Words } from "../words";
 
 export {
   CHECK_INTERVAL_MS,
-  CHECK_LABEL,
-  CHECK_LINE,
-  CHECK_NOW_HINT,
-  CHECK_NOW_LABEL,
   checkDue,
   EMPTY_UPDATE,
   isNewer,
   LATEST_RELEASE_URL,
-  OFFER_LINK_HINT,
+  offerLinkHint,
   offerDetail,
   offerLinkLabel,
   offerTitle,
@@ -41,6 +38,6 @@ export function offerOf(stored: StoredUpdate, current: string, enabled: boolean)
 }
 
 /** The line under Check now: the phone's, but none in the web app, whose Settings has no check to explain (the phone's line says a development build is no release). */
-export function manualLine(manual: ManualCheck, offer: string | null, checks: boolean): string | null {
-  return releaseChecksOffered() ? phoneManualLine(manual, offer, checks) : null;
+export function manualLine(manual: ManualCheck, offer: string | null, checks: boolean, w?: Words): string | null {
+  return releaseChecksOffered() ? phoneManualLine(manual, offer, checks, w) : null;
 }

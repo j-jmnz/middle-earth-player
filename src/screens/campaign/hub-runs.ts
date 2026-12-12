@@ -1,6 +1,7 @@
 // The pure parts of the two hubs (docs/design-system.md, Campaigns (campaign list) and Scenarios): which run is the hero, which
 // scenarios wait under Coming later, and the words over a hero's next stop. hub-parts.tsx draws them.
 import type { NextStep, PathNode } from "../../campaign/path";
+import { wordsNow, type Words } from "../../ui/words";
 import type { Box } from "../data/campaign-data";
 import { nextWord } from "../history/save-line";
 import { lockedBoxTiles, type CampaignRow, type LockedTile } from "./list";
@@ -15,10 +16,10 @@ export function splitRuns<T>(runs: readonly T[], unfinished: (run: T) => boolean
 export type ComingScenario = { id: string; name: string; caption: string; find: string };
 
 /** The scenarios no box can deal yet, in box and book order; a cycle's scenarios not built yet (`later`) follow its built ones. */
-export function comingScenarios(boxes: readonly Box[], isPlayable: (scenarioId: string) => boolean, nameOf: (scenarioId: string) => string): ComingScenario[] {
+export function comingScenarios(boxes: readonly Box[], isPlayable: (scenarioId: string) => boolean, nameOf: (scenarioId: string) => string, w: Words = wordsNow()): ComingScenario[] {
   return boxes.flatMap((box) => {
-    const built = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [] : [{ id, name: nameOf(id), caption: `Coming soon · ${box.name} · ${index + 1}`, find: box.name }]));
-    const unbuilt = (box.later ?? []).map((name, index) => ({ id: `${box.id}:${name}`, name, caption: `Coming soon · ${box.name} · ${box.scenarios.length + index + 1}`, find: box.name }));
+    const built = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [] : [{ id, name: nameOf(id), caption: w.comingCaption(box.name, index + 1), find: box.name }]));
+    const unbuilt = (box.later ?? []).map((name, index) => ({ id: `${box.id}:${name}`, name, caption: w.comingCaption(box.name, box.scenarios.length + index + 1), find: box.name }));
     return [...built, ...unbuilt];
   });
 }
@@ -29,22 +30,22 @@ export function comingScenarios(boxes: readonly Box[], isPlayable: (scenarioId: 
  * the King. A locked campaign whose box is listed is one tile named by that box ("9 scenarios · Coming soon"), not a tile for each scenario
  * and the row besides. A box whose campaign has no row goes last.
  */
-export function comingLater(boxes: readonly Box[], rows: readonly CampaignRow[], isPlayable: (scenarioId: string) => boolean, nameOf: (scenarioId: string) => string): LockedTile[] {
-  const locked = new Map(lockedBoxTiles(rows).map((tile) => [tile.id, tile]));
+export function comingLater(boxes: readonly Box[], rows: readonly CampaignRow[], isPlayable: (scenarioId: string) => boolean, nameOf: (scenarioId: string) => string, w: Words = wordsNow()): LockedTile[] {
+  const locked = new Map(lockedBoxTiles(rows, w).map((tile) => [tile.id, tile]));
   const ids = new Set(rows.map((row) => row.id));
-  const waiting = (campaignId: string) => comingScenarios(boxes.filter((box) => box.campaignId === campaignId), isPlayable, nameOf);
+  const waiting = (campaignId: string) => comingScenarios(boxes.filter((box) => box.campaignId === campaignId), isPlayable, nameOf, w);
   const placed = rows.flatMap((row) => {
     const tile = locked.get(row.id);
     if (!tile) return waiting(row.id);
     const box = boxes.find((candidate) => candidate.campaignId === row.id);
     return box ? [{ ...tile, name: row.box ?? box.name }] : [tile];
   });
-  return [...placed, ...comingScenarios(boxes.filter((box) => !ids.has(box.campaignId)), isPlayable, nameOf)];
+  return [...placed, ...comingScenarios(boxes.filter((box) => !ids.has(box.campaignId)), isPlayable, nameOf, w)];
 }
 
 /** The eyebrow over a hero's next stop: "Next · Scenario 3 of 6", "On the table · Scenario 3 of 6" for the open scenario ("Needs a choice · Scenario 3 of 6" when it asks to be continued or restarted), or "Coming soon · Scenario 7 of 9" for one the app cannot deal yet. */
-export function nextLabel(next: NextStep, path: readonly PathNode[]): string {
-  if (next.kind === "finished") return "Campaign won";
-  if (next.kind === "soon") return `Coming soon \u00b7 Scenario ${next.node.number} of ${path.length}`;
-  return `${nextWord(next)} · Scenario ${next.node.number} of ${path.length}`;
+export function nextLabel(next: NextStep, path: readonly PathNode[], w: Words = wordsNow()): string {
+  if (next.kind === "finished") return w.campaignWon;
+  if (next.kind === "soon") return w.nextSoonEyebrow(next.node.number, path.length);
+  return w.nextEyebrow(nextWord(next, w), next.node.number, path.length);
 }

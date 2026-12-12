@@ -1,5 +1,7 @@
 // What the web app's Storage page counts (docs/design-system.md, Pictures on this device): every row's files and bytes, here and in all, and what the device holds by kind, as the one string
 // the hook compares (rows.ts, encodeCounted). It reads the page's session (the file list, the keys on the device), so the hook that calls it (storage-hooks.ts) says when either changed.
+import { wordsNow, type Words } from "../../../ui/words";
+import { italianHeldBytes } from "./italian";
 import { heldKeys, version } from "./here";
 import { BOOKLETS_GROUP, bytesOf, campaignGroup, groupKind, groupName, missingOf, MUSIC_GROUP, sizeWords } from "../storage/plan";
 import { DECKS_ROW, encodeCounted, OFFICIAL_GROUP, type RowCount, type Shares } from "../storage/rows";
@@ -61,7 +63,8 @@ export function counted(campaigns: readonly string[], entries: readonly Entry[])
   const here = (kind: "music" | "booklets"): number => sizeOfKeys(fileKeys(kind).filter((key) => held.has(key)));
   const music = here(MUSIC_GROUP);
   const booklets = here(BOOKLETS_GROUP);
-  const shares: Shares = { pictures: sizeOfKeys([...held]) - music - booklets, music, booklets };
+  // The Italian pictures are card pictures the page kept in the same cache, though no key of the build names them.
+  const shares: Shares = { pictures: sizeOfKeys([...held]) - music - booklets + italianHeldBytes(), music, booklets };
   return encodeCounted(rows, shares, groupBytes(campaigns, held));
 }
 
@@ -84,10 +87,10 @@ let heldSize: { of: unknown; at: number; bytes: number } | null = null;
 /** The bytes of every file the device holds. 0 while the build's list of sizes is not loaded. */
 export function heldBytes(): number {
   if (heldSize?.of !== session.files || heldSize.at !== version()) heldSize = { of: session.files, at: version(), bytes: sizeOfKeys([...heldKeys()]) };
-  return heldSize.bytes;
+  return heldSize.bytes + italianHeldBytes();
 }
 
 /** The line under Storage on Settings' first page: what the downloads weigh on this device. */
-export function storageLine(bytes: number): string {
-  return bytes === 0 ? "Nothing downloaded" : `${sizeWords(bytes)} on this device`;
+export function storageLine(bytes: number, w: Words = wordsNow()): string {
+  return bytes === 0 ? w.storageLineNone : w.groupSize(sizeWords(bytes, w));
 }

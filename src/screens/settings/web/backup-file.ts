@@ -1,17 +1,34 @@
 // The backup file's pure parts (docs/brief.md, Persistence and shipping): its name, what makes a file a SQLite database, how its migration
 // history compares with this build's, and the sentences a refused file is told. No database and no browser here, so tests can reach it.
 
+import { wordsNow } from "../../../ui/words";
+
 const MAGIC = "SQLite format 3\u0000";
 
-/** The Settings button's own words: one sentence per reason a restore is refused. */
+/**
+ * The Settings button's own words: one sentence per reason a restore is refused, in the language of the table (src/ui/words/en/settings-pages.ts) at the moment it is read. A getter, so the sentence a
+ * restore refuses with is the language the player has now, and the callers (the account's too) read `REFUSALS[reason]` as before.
+ */
 export const REFUSALS = {
-  notDatabase: "That file is not a Middle-earth Player backup.",
-  noSaves: "That file has no saves in it, so it is not a Middle-earth Player backup.",
-  newer: "That backup comes from a newer version of the app. Update, then restore it.",
-  damaged: "That backup is damaged and cannot be read.",
-  unreadable: "Part of that backup cannot be read, so nothing changed.",
-  failed: "The restore did not finish, so nothing changed.",
-} as const;
+  get notDatabase() {
+    return wordsNow().refusalNotDatabase;
+  },
+  get noSaves() {
+    return wordsNow().refusalNoSaves;
+  },
+  get newer() {
+    return wordsNow().refusalNewer;
+  },
+  get damaged() {
+    return wordsNow().refusalDamaged;
+  },
+  get unreadable() {
+    return wordsNow().refusalUnreadable;
+  },
+  get failed() {
+    return wordsNow().refusalFailed;
+  },
+};
 
 export type Refusal = keyof typeof REFUSALS;
 

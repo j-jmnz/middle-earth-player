@@ -2,6 +2,7 @@ import { deckReadyRefusal, encounterKeywordCodes } from "../../catalog/deck-read
 import { DECK_MINIMUM, formatDeckRefusal, outsideDeckType, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
 import { lootCodes, lootRuleOf, lootWords, type LootRule } from "../../catalog/loot";
 import { EFFECTS } from "../../effects";
+import { wordsNow, type Words } from "../../ui/words";
 import { fanMadeShown, namesWords, publisherName } from "../data/fan-made";
 
 // What the deck screens say about a deck: whether it is ready to play, its counts, and its cards grouped by type. A deck
@@ -67,13 +68,12 @@ export function deckLootRule(cards: DeckContent["cards"]): LootRule | null {
  * The line under the side deck's heading in the editor: what the deck's contract takes from it and how much of it is there
  * ("The Burglar's Turn takes its loot deck from here: 14 different Item or Artifact attachments, 9 so far."), or what a side deck is.
  */
-export function sideDeckNote(loot: LootRule | null, side: DeckContent["cards"], faces: ReadonlyMap<string, DeckSaveCard>): string {
-  if (!loot) return "Cards kept with the deck but not in it. Contracts that need cards from outside the deck take them from here.";
-  const name = faces.get(loot.cardCode)?.name ?? "The contract";
+export function sideDeckNote(loot: LootRule | null, side: DeckContent["cards"], faces: ReadonlyMap<string, DeckSaveCard>, w: Words = wordsNow()): string {
+  if (!loot) return w.dkSideNote;
+  const name = faces.get(loot.cardCode)?.name ?? w.dkTheContract;
   const found = lootCodes(loot, side, faces).length;
   const extra = found - loot.size;
-  const chooses = extra > 0 ? `: you leave ${extra} out at Setup` : "";
-  return `${name} takes its loot deck from here: ${lootWords(loot)}, ${found} so far${chooses}.`;
+  return w.dkLootNote(name, lootWords(loot), found, extra > 0 ? extra : 0);
 }
 
 // A ready deck has no words (nothing on the deck screens says it is ready): `text` is what a deck that is not ready still needs.
@@ -84,10 +84,10 @@ export type DeckReadiness = { ready: true; text: string } | { ready: false; text
  * (`saga` false: the briefing of a campaign or box that is not one) a Fellowship-sphere hero makes the deck not ready too
  * (mec109.the-fellowship-sphere).
  */
-export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>, saga = true, minimum: number = DECK_MINIMUM): DeckReadiness {
+export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>, saga = true, minimum: number = DECK_MINIMUM, w: Words = wordsNow()): DeckReadiness {
   if (!saga) {
     const fellowship = deck.heroes.map((code) => faces.get(code)).find((face) => face?.sphereCode === "fellowship");
-    if (fellowship) return { ready: false, text: `${fellowship.name}: Fellowship heroes only in a saga` };
+    if (fellowship) return { ready: false, text: w.dkFellowshipOnly(fellowship.name) };
   }
   const refusal = deckRefusal(deck, faces, minimum);
   if (!refusal) return { ready: true, text: "" };
@@ -95,54 +95,47 @@ export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, Deck
   const short = /^At least (\d+) cards\.$/.exec(refusal.rule);
   if (short) {
     const missing = Number(short[1]) - deckCardCount(deck.cards, faces);
-    return { ready: false, text: `Needs ${missing} more ${missing === 1 ? "card" : "cards"}` };
+    return { ready: false, text: w.dkNeedsMore(missing) };
   }
-  if (refusal.rule === "At least one hero.") return { ready: false, text: "Needs a hero" };
+  if (refusal.rule === "At least one hero.") return { ready: false, text: w.dkNeedsHero };
   return { ready: false, text: formatDeckRefusal(refusal) };
 }
 
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
 /** "3 heroes · 47 of 50 cards"; "3 heroes · 47 cards, As printed" for a deck with a size mark (deckSizeMark), so the spoken count says it too. */
-export function deckCountLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM): string {
+export function deckCountLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM, w: Words = wordsNow()): string {
   const total = deckCardCount(deck.cards, faces);
-  const cards = total < minimum ? `${total} of ${minimum} cards` : plural(total, "card", "cards");
-  const mark = total >= minimum && total < DECK_MINIMUM ? `, ${minimum === 0 ? AS_PRINTED : CASUAL_SIZE}` : "";
-  return `${plural(deck.heroes.length, "hero", "heroes")} · ${cards}${mark}`;
+  const cards = total < minimum ? w.dkCountOf(total, minimum) : w.cardsCount(total);
+  const mark = total >= minimum && total < DECK_MINIMUM ? `, ${minimum === 0 ? w.dkAsPrinted : w.dkCasualSize}` : "";
+  return `${w.dkHeroes(deck.heroes.length)} · ${cards}${mark}`;
 }
-
-/** The mark on a deck that is under 50 cards and not short of its own minimum: a printed list, or a deck under the Casual deck size setting. */
-export const AS_PRINTED = "As printed";
-export const CASUAL_SIZE = "Casual size";
 
 /** "48 of 50 cards" while the deck is short of its minimum, else null. */
-export function deckShortLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM): string | null {
+export function deckShortLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM, w: Words = wordsNow()): string | null {
   const total = deckCardCount(deck.cards, faces);
-  return total < minimum ? `${total} of ${minimum} cards` : null;
+  return total < minimum ? w.dkCountOf(total, minimum) : null;
 }
 
 /** "47 cards · As printed" or "42 cards · Casual size" for a deck under 50 that is not short of its own minimum (a printed list has none), else null. */
-export function deckSizeMark(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number): string | null {
+export function deckSizeMark(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number, w: Words = wordsNow()): string | null {
   const total = deckCardCount(deck.cards, faces);
   if (total < minimum || total >= DECK_MINIMUM) return null;
-  return `${plural(total, "card", "cards")} · ${minimum === 0 ? AS_PRINTED : CASUAL_SIZE}`;
+  return `${w.cardsCount(total)} · ${minimum === 0 ? w.dkAsPrinted : w.dkCasualSize}`;
 }
 
 /** The count line a cover or row shows under a deck: its short line, or its size mark. */
-export function deckSizeLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number): string | null {
-  return deckShortLine(deck, faces, minimum) ?? deckSizeMark(deck, faces, minimum);
+export function deckSizeLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number, w: Words = wordsNow()): string | null {
+  return deckShortLine(deck, faces, minimum, w) ?? deckSizeMark(deck, faces, minimum, w);
 }
 
 /** The count line a cover or row shows: "47 of 50 cards" says what "Needs 3 more cards" says, so a deck that shows the latter shows one of the two. */
-export function shortToShow(short: string | null | undefined, status: { ready: boolean; text: string }): string | null {
-  return short && !(!status.ready && /^Needs \d+ more cards?$/.test(status.text)) ? short : null;
+export function shortToShow(short: string | null | undefined, status: { ready: boolean; text: string }, w: Words = wordsNow()): string | null {
+  const missing = /\d+/.exec(status.text);
+  return short && !(!status.ready && missing && status.text === w.dkNeedsMore(Number(missing[0]))) ? short : null;
 }
 
 /** "2 heroes and 4 cards": what a deck holds, for a sentence. */
-export function deckContentsPhrase(deck: Pick<DeckContent, "heroes" | "cards">): string {
-  return `${plural(deck.heroes.length, "hero", "heroes")} and ${plural(cardCopies(deck.cards), "card", "cards")}`;
+export function deckContentsPhrase(deck: Pick<DeckContent, "heroes" | "cards">, w: Words = wordsNow()): string {
+  return w.dkContents(deck.heroes.length, cardCopies(deck.cards));
 }
 
 /** The heroes' printed threat added up: the starting threat before any campaign penalty (rr.initial-threat-level). */
@@ -158,15 +151,27 @@ export function startingThreat(heroes: readonly string[], faces: ReadonlyMap<str
 }
 
 const TYPE_ORDER = ["ally", "attachment", "event", "contract", "player-objective", "player-side-quest", "treasure"];
-const TYPE_TITLE: Readonly<Record<string, string>> = {
-  ally: "Allies",
-  attachment: "Attachments",
-  event: "Events",
-  contract: "Contracts",
-  "player-objective": "Player objectives",
-  "player-side-quest": "Side quests",
-  treasure: "Treasures",
-};
+// The heading of each type's group, by the table's key (a key is written out, never built).
+function typeTitle(type: string, w: Words): string {
+  switch (type) {
+    case "ally":
+      return w.dkTypeAllies;
+    case "attachment":
+      return w.dkTypeAttachments;
+    case "event":
+      return w.dkTypeEvents;
+    case "contract":
+      return w.dkTypeContracts;
+    case "player-objective":
+      return w.dkTypeObjectives;
+    case "player-side-quest":
+      return w.dkTypeSideQuests;
+    case "treasure":
+      return w.dkTypeTreasures;
+    default:
+      return w.dkTypeOther;
+  }
+}
 
 export type DeckSectionRow<TCard> =
   | { kind: "type"; key: string; type: string; title: string; count: number }
@@ -183,6 +188,7 @@ const ALWAYS_SHOWN = ["ally", "attachment", "event"];
  */
 export function deckSections<TCard extends { code: string; count: number; name: string; typeCode: string | null }>(
   cards: readonly TCard[],
+  w: Words = wordsNow(),
 ): DeckSectionRow<TCard>[] {
   const groups = new Map<string, TCard[]>(ALWAYS_SHOWN.map((type) => [type, []]));
   for (const card of cards) {
@@ -198,7 +204,7 @@ export function deckSections<TCard extends { code: string; count: number; name: 
   const rows: DeckSectionRow<TCard>[] = [];
   for (const type of [...groups.keys()].sort((left, right) => rank(left) - rank(right) || left.localeCompare(right))) {
     const group = (groups.get(type) ?? []).sort((left, right) => left.name.localeCompare(right.name) || left.code.localeCompare(right.code));
-    const title = TYPE_TITLE[type] ?? "Other cards";
+    const title = typeTitle(type, w);
     rows.push({ kind: "type", key: `type-${type}`, type, title, count: cardCopies(group) });
     if (group.length === 0) rows.push({ kind: "empty", key: `empty-${type}`, type, title });
     for (const card of group) rows.push({ kind: "card", key: card.code, card });
@@ -216,19 +222,19 @@ function unusedName(base: string, taken: Iterable<string>): string {
 }
 
 /** "New deck", or "New deck 2" when that name is taken. */
-export function newDeckName(taken: Iterable<string>): string {
-  return unusedName("New deck", taken);
+export function newDeckName(taken: Iterable<string>, w: Words = wordsNow()): string {
+  return unusedName(w.dkNewDeck, taken);
 }
 
 /** "Stealth and Steadfastness copy", numbered when that is taken too. */
-export function copyDeckName(name: string, taken: Iterable<string>): string {
-  return unusedName(`${name.trim()} copy`, taken);
+export function copyDeckName(name: string, taken: Iterable<string>, w: Words = wordsNow()): string {
+  return unusedName(w.dkDeckCopy(name.trim()), taken);
 }
 
 /** The name a deck is saved under: what was typed, or a fresh New deck name when the field was left empty. */
-export function savedDeckName(typed: string, taken: Iterable<string>): string {
+export function savedDeckName(typed: string, taken: Iterable<string>, w: Words = wordsNow()): string {
   const name = typed.trim();
-  return name.length > 0 ? name : newDeckName(taken);
+  return name.length > 0 ? name : newDeckName(taken, w);
 }
 
 /** The deck's cards (heroes included) with a printed line the app does not apply, each title once, in deck order. */
@@ -244,9 +250,9 @@ export function notAppliedCards(deck: Pick<DeckContent, "heroes" | "cards">, ina
  * the deck list, the editor and the briefing (docs/brief.md, Three layers). Null when the app applies every card. It is
  * not a readiness rule: such a deck stays ready to play.
  */
-export function notAppliedLine(deck: Pick<DeckContent, "heroes" | "cards">, inactive: ReadonlySet<string>): string | null {
+export function notAppliedLine(deck: Pick<DeckContent, "heroes" | "cards">, inactive: ReadonlySet<string>, w: Words = wordsNow()): string | null {
   const copies = notAppliedCards(deck, inactive).reduce((sum, card) => sum + card.copies, 0);
-  return copies === 0 ? null : `${plural(copies, "card", "cards")} with text not applied`;
+  return copies === 0 ? null : w.dkNotAppliedCount(copies);
 }
 
 /** The copies of fan-made cards (heroes included) a deck holds, from the faces' origin. */
@@ -255,16 +261,16 @@ export function fanMadeCopies(deck: Pick<DeckContent, "heroes"> & { cards: reado
 }
 
 /** "3 fan-made cards from A Long-extended Party", for a deck that holds some (the publishers, in the order its heroes and cards name them); null when it holds none. */
-export function fanMadeLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>): string | null {
+export function fanMadeLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>, w: Words = wordsNow()): string | null {
   const copies = fanMadeCopies(deck, faces);
   if (copies === 0) return null;
   const publishers = [...new Set([...deck.heroes, ...deck.cards.map((card) => card.code)].flatMap((code) => faces.get(code)?.origin ?? []))];
-  return `${plural(copies, "fan-made card", "fan-made cards")} from ${namesWords(publishers.map(publisherName))}`;
+  return w.dkFanMadeFrom(copies, namesWords(publishers.map(publisherName), w.listAnd));
 }
 
 /** The note under a deck in a list: its fan-made cards (where the app offers them, fanMadeShown) and its cards with text not applied, or null. */
-export function deckNote(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>, inactive: ReadonlySet<string>): string | null {
-  return [fanMadeShown() ? fanMadeLine(deck, faces) : null, notAppliedLine(deck, inactive)].filter((part) => part != null).join(" · ") || null;
+export function deckNote(deck: Pick<DeckContent, "heroes" | "cards">, faces: ReadonlyMap<string, Pick<DeckFace, "origin">>, inactive: ReadonlySet<string>, w: Words = wordsNow()): string | null {
+  return [fanMadeShown() ? fanMadeLine(deck, faces, w) : null, notAppliedLine(deck, inactive, w)].filter((part) => part != null).join(" · ") || null;
 }
 
 /** The editor's cost curve: the copies at each printed cost from 0 to 4, then 5 and over, and the average of the numbered costs. */

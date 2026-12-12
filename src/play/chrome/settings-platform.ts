@@ -4,20 +4,20 @@
 import { Platform } from "react-native";
 
 import type { SettingsPlatform } from "./settings-catalog.ts";
-import { TABLE_LIST_LINE } from "./settings-words.ts";
+import { tableListLine } from "./settings-words.ts";
 import { MUSIC_BUNDLED } from "../../ui/sound/music.ts";
 import { SOUNDS_BUNDLED } from "../../ui/sound/sound.ts";
+import type { Words } from "../../ui/words/index.ts";
 
-// Waits for the Italian card pictures, which are opt-in only: the phone shows Storage once a language's pictures can be downloaded there.
-// const STORAGE = true;
+// Off here: src/play may not import the picture lists, so the Settings screens add Storage in the phone and the desktop app once a download is offered, the Italian card pictures included (src/screens/settings/platform.ts, SCREEN_PLATFORM).
 const STORAGE = false;
 
 export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: true, tableList: Platform.OS !== "web", saves: true, storage: STORAGE, computer: false, sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED };
 
 // Show the table as a list's detail, which names the phone's screen reader.
-export const TABLE_LIST_DETAIL = TABLE_LIST_LINE;
+export const tableListDetail = (w: Words): string => tableListLine(w);
 
-/** A detail line as this platform says it: the phone keeps its battery clauses. */
-export function platformLine(line: string): string {
-  return line;
-}
+/**
+ * The clauses a detail line keeps on this platform: the phone says that music pauses for another app's audio and what costs battery (the rows ask: setting-row.tsx).
+ */
+export const PLATFORM_CLAUSES: { audio: boolean; battery: boolean } = { audio: true, battery: true };

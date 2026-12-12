@@ -9365,6 +9365,23 @@
         }
       ]
     },
+    "italian": {
+      "id": "italian",
+      "site": "https://il-signore-degli-anelli-lcg.s3.eu-north-1.amazonaws.com",
+      "pin": {
+        "kind": "sha256",
+        "value": "bcb947cb997c7c1f4af2b29140be58b2def98f91fa7772ca86a0cd78a7a81c5f"
+      },
+      "fetchedAt": "2026-12-12T11:34:13.227Z",
+      "files": [
+        {
+          "path": "raw/italian/files.json",
+          "url": "https://il-signore-degli-anelli-lcg.s3.eu-north-1.amazonaws.com",
+          "sha256": "a301f8ff446e1d33718bdcaa155c15c0d619f4ba6711642af04efc6574837e7d",
+          "bytes": 30956
+        }
+      ]
+    },
     "music": {
       "id": "music",
       "site": "The Lord of the Rings film trilogy's score (the player's own copy, cut by pnpm assets music --from)",

@@ -11,6 +11,7 @@ import { withAlphaHex } from "../../ui/tokens";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { withSound } from "../../ui/sound/sound";
+import { useWords, type Words } from "../../ui/words";
 
 // Night chips for the type, one tap from the search field: only types, one picked at a time. The filter sheet leaves the type to them and
 // holds the switches (Applied only, My collection).
@@ -33,7 +34,8 @@ export function TypeChips({
     const x = chipX.current.get(request.type ?? "all");
     if (x != null) row.current?.scrollTo({ x: Math.max(0, x - 24), animated: true });
   }, [request]);
-  const options = [{ code: null, name: "All" }, ...types];
+  const w = useWords();
+  const options = [{ code: null, name: w.dlStatusAll }, ...types.map((type) => ({ code: type.code, name: typeLabel(type.code, type.name, w) }))];
   return (
     <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-1 grow-0" contentContainerClassName="gap-1.5 px-6">
       {options.map((option) => (
@@ -48,6 +50,30 @@ export function TypeChips({
       ))}
     </ScrollView>
   );
+}
+
+// A card type's chip word in the table's language: the types the app names (the ones a deck holds, the MotK heroes chip); any other type as the data gives it.
+export function typeLabel(code: string, name: string, w: Words): string {
+  switch (code) {
+    case "hero":
+      return w.plTypeHero;
+    case "ally":
+      return w.plTypeAlly;
+    case "attachment":
+      return w.plTypeAttachment;
+    case "event":
+      return w.plTypeEvent;
+    case "contract":
+      return w.plTypeContract;
+    case "player-objective":
+      return w.plTypeObjective;
+    case "player-side-quest":
+      return w.plTypeSideQuest;
+    case "motk-heroes":
+      return w.plMotkHeroes;
+    default:
+      return name;
+  }
 }
 
 // The five sphere toggles under the search: a 44 pt capsule each, the sphere's printed icon in its colour with a glow on a wash of that

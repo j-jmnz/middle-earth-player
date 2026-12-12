@@ -3,6 +3,8 @@
 // here, in src/ui, so the table menu (src/play) and the screens read the same offer. Pure but for the store, so a test reads every rule.
 import { createStore } from "zustand/vanilla";
 
+import { wordsNow, type Words } from "../words";
+
 /** The repository whose GitHub releases are the app's (the same one Settings' links name, src/screens/settings/links.ts). */
 export const RELEASE_REPOSITORY = "j-jmnz/middle-earth-player";
 /** The one request the check makes: the latest published release, neither a draft nor a prerelease, through GitHub's public API. */
@@ -86,36 +88,30 @@ export function ribbonShows(offer: string | null, dismissed: string | null): boo
   return offer != null && offer !== dismissed;
 }
 
-/** The words the ribbon, the table menu and Settings say. */
-export const offerTitle = (version: string) => `Version ${version} is available`;
-export const offerDetail = (current: string) => `You have ${current}. Your saves are kept.`;
-export const OFFER_LINK_HINT = "Opens the release page in your browser";
+/** The words the ribbon, the table menu and Settings say. A render passes the table it reads (`w`); code that speaks at event time leaves it out and gets the table of the moment. */
+export const offerTitle = (version: string, w: Words = wordsNow()) => w.updateOfferTitle(version);
+export const offerDetail = (current: string, w: Words = wordsNow()) => w.updateOfferDetail(current);
+export const offerLinkHint = (w: Words = wordsNow()) => w.updateLinkHint;
 /** What a screen reader hears for Download, and for the table menu's row. */
-export const offerLinkLabel = (version: string) => `Download version ${version}`;
-export const CHECK_LABEL = "Check for updates";
-export const CHECK_LINE = "Looks for a new version once a day. Nothing about you or your games is sent.";
+export const offerLinkLabel = (version: string, w: Words = wordsNow()) => w.updateLinkLabel(version);
 
 /** The release date as Settings says it ("Released 15 November 2026"), or null without one. */
-export function releasedLine(publishedAt: string | null): string | null {
+export function releasedLine(publishedAt: string | null, w: Words = wordsNow()): string | null {
   if (!publishedAt) return null;
   const date = new Date(publishedAt);
   if (Number.isNaN(date.getTime())) return null;
-  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  return `Released ${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return w.updateReleased(date.getUTCDate(), w.updateMonth(date.getUTCMonth()), date.getUTCFullYear());
 }
 
 /** Where Settings' Check now stands: not pressed, asking, answered (the stored row says what was found) or no usable answer. Not saved. */
 export type ManualCheck = "idle" | "checking" | "answered" | "failed";
 
-export const CHECK_NOW_LABEL = "Check now";
-export const CHECK_NOW_HINT = "Asks GitHub for the latest release now";
-
 /** The line under Check now, or null before it is pressed; `offer` is the version it found, if any. A dev build says why it never asks. */
-export function manualLine(manual: ManualCheck, offer: string | null, checks: boolean): string | null {
-  if (!checks) return "This build is not a release, so it does not check.";
-  if (manual === "checking") return "Asking GitHub…";
-  if (manual === "failed") return "GitHub did not answer. Try again later.";
-  if (manual === "answered" && !offer) return "You have the latest version.";
+export function manualLine(manual: ManualCheck, offer: string | null, checks: boolean, w: Words = wordsNow()): string | null {
+  if (!checks) return w.updateNotRelease;
+  if (manual === "checking") return w.updateAsking;
+  if (manual === "failed") return w.updateFailed;
+  if (manual === "answered" && !offer) return w.updateLatest;
   return null;
 }
 

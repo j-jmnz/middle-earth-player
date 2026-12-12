@@ -1,6 +1,7 @@
 // Every sentence of the online group (words.ts): the five states, the other provider's line, the times, the client names and each refusal.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { TABLES } from "../../ui/words";
 import { localTime } from "../browser/words";
 import type { Reason } from "./api";
 import type { SaveFacts } from "./facts";
@@ -23,8 +24,6 @@ import {
   refusalText,
   signInLabel,
   signOutDetail,
-  SIGNED_OUT_LINE,
-  PRIVACY_LINE,
   accountNote,
   deviceSide,
   onlineSide,
@@ -67,7 +66,7 @@ describe("the times", () => {
     expect(deviceLine(null, NOON, "this device")).toBe("This device: No changes yet");
     expect(onlineLine(online(YESTERDAY, "phone"), NOON)).toBe(`Online: ${localTime(YESTERDAY)}, from the phone app`);
     expect(onlineLine(null, NOON)).toBe("Online: nothing yet");
-    expect([clientName("phone"), clientName("web"), clientName("desktop"), clientName("toaster")]).toEqual(["the phone app", "the web app", "the desktop app", "another device"]);
+    expect([clientName("phone"), clientName("web"), clientName("desktop"), clientName("toaster")]).toEqual(["from the phone app", "from the web app", "from the desktop app", "from another device"]);
   });
 
   it("keeps the dot of Latest with the word and the time before it, so a line never breaks at the dot", () => {
@@ -161,8 +160,8 @@ describe("the labels", () => {
   });
 
   it("keep what signing in does apart from what the server keeps, so the panel shows the second as a muted line", () => {
-    expect(SIGNED_OUT_LINE).toBe("Sign in to keep one copy of your saves online and move them to another device.");
-    expect(PRIVACY_LINE).toBe("The server keeps that copy and the id that Google or Discord gives it. It keeps no email, no name and no picture.");
+    expect(TABLES.en.acctSignedOutLine).toBe("Sign in to keep one copy of your saves online and move them to another device.");
+    expect(TABLES.en.acctPrivacyLine).toBe("The server keeps that copy and the id that Google or Discord gives it. It keeps no email, no name and no picture.");
   });
 });
 
@@ -209,5 +208,17 @@ describe("a refusal", () => {
   it("says how long a rate limit asks to wait, in minutes", () => {
     expect(refusalText("rate_limited", 120)).toBe("You did that too often. Try again in 2 min.");
     expect(refusalText("rate_limited")).toBe("You did that too often. Try again later.");
+  });
+});
+
+describe("the Italian table", () => {
+  it("says the place in Italian, keeps the English provider names and capitalises a place that starts a sentence", () => {
+    const it = TABLES.it;
+    expect(signOutDetail("this device", it)).toBe("I tuoi salvataggi restano su questo dispositivo");
+    expect(deviceLine(null, NOON, "this computer", it)).toBe("Questo computer: Nessuna modifica");
+    expect(signInLabel("discord", it)).toBe("Accedi con Discord");
+    expect(joinAsk(["google", "discord"], null, it)).toContain("Google e Discord");
+    expect(refusalText("rate_limited", 120, it)).toBe("Hai fatto troppe richieste. Riprova tra 2 min.");
+    expect(onlineLine(online(NOON, "web"), NOON, it)).toMatch(/^Online: .*, dall'app web$/);
   });
 });

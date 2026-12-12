@@ -9,6 +9,7 @@ import { buildCards, parseOverrides } from "./normalize/cards.ts";
 import { sourceOriginProblems } from "./sources/origins.ts";
 import type { SourceRecord } from "./sources/fetch.ts";
 import { loadRaw } from "./normalize/load-raw.ts";
+import { readItalianRows, renderItalianFiles } from "./italian-files.ts";
 import { asksFileNames, checkAsksNames, renderAsksBarrel } from "./effects/asks-barrel.ts";
 import { authoredFileNames, authoredOrder, renderAuthoredBarrel } from "./effects/barrel.ts";
 import { boxCodes, boxOwners, generateEffects, renderGenerated } from "./effects/generate.ts";
@@ -160,6 +161,10 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   const asksOut = process.env.ASKS_OUT ?? path.join(ROOT, "src", "play", "words", "asks");
   mkdirSync(asksOut, { recursive: true });
   writeFileSync(path.join(asksOut, "index.ts"), renderAsksBarrel(asksNames));
+  // The Italian picture list the app reads (scripts/data/italian-files.ts).
+  const italianOut = process.env.ITALIAN_OUT ?? path.join(ROOT, "src", "screens", "images", "language");
+  mkdirSync(italianOut, { recursive: true });
+  writeFileSync(path.join(italianOut, "it.ts"), renderItalianFiles(readItalianRows()));
   // The lists the share to Discord reads, one for the account server and one for the bot (scripts/data/share-lists.ts).
   const shareOut = process.env.SHARE_OUT ?? ROOT;
   const lists = shareLists(cards, built.scenarios, built.campaigns.map(({ id, name }) => ({ id, name })), achievements);

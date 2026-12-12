@@ -8,11 +8,11 @@ import { useStore } from "zustand";
 import { useUiScale } from "../../ui/ui-scale";
 import { countOf } from "../images/fan-made/plan";
 import { IDLE, type FanMade } from "../images/fan-made/run";
-import { READING_LINE } from "../images/fan-made/words";
 import { OFFICIAL } from "../images/official/files";
 import { OFFICIAL_QUEUE_FILES, downloadOfficial, pauseOfficial, removeOfficial } from "../images/official/session";
-import { OFFICIAL_ROW_NAME, REMOVE_ALSO, failureLine } from "../images/official/words";
-import { GROUP_NAME, type Freed } from "../images/storage/words";
+import { failureLine } from "../images/official/words";
+import { groupName, type Freed } from "../images/storage/words";
+import { useWords } from "../../ui/words";
 import { Label } from "../kit/chrome";
 import { StorageGroup } from "./storage-group";
 import { StorageRow } from "./storage-row";
@@ -21,26 +21,27 @@ const GROUP = "official";
 
 export function OfficialStorage({ queue }: { queue: FanMade }) {
   const s = useUiScale();
+  const w = useWords();
   const scanned = useStore(queue.store, (state) => state.scanned);
   const held = useStore(queue.store, (state) => state.held);
   const run = useStore(queue.store, (state) => state.runs[OFFICIAL] ?? IDLE);
   // What the open Remove question says it frees, or null while it is closed.
   const [asking, setAsking] = useState<Freed | null>(null);
-  if (!scanned) return <Label testID="official-storage-reading">{READING_LINE}</Label>;
+  if (!scanned) return <Label testID="official-storage-reading">{w.storageReading}</Label>;
   const count = countOf(OFFICIAL_QUEUE_FILES, OFFICIAL, held);
   return (
     // The row carries the Remove, so the group's heading has none.
-    <StorageGroup id={GROUP} title={GROUP_NAME[GROUP]} what={{ kind: "group", name: GROUP }} bytes={count.heldBytes} removable={false} stops={false} asking={null} onAsk={() => undefined} onConfirm={() => undefined} onKeep={() => undefined}>
+    <StorageGroup id={GROUP} title={groupName(w, GROUP)} what={{ kind: "group", name: GROUP }} bytes={count.heldBytes} removable={false} stops={false} asking={null} onAsk={() => undefined} onConfirm={() => undefined} onKeep={() => undefined}>
       <View style={{ gap: 4 * s }}>
         <StorageRow
           row={count}
-          name={OFFICIAL_ROW_NAME}
+          name={w.officialRowName}
           what={{ kind: "group", name: GROUP }}
           keep={run.paused ? "stopped" : run.running ? "kept" : "none"}
           busy={run.running && !run.paused}
           everything={false}
           asking={asking}
-          also={REMOVE_ALSO}
+          also={w.officialRemoveAlso}
           onStart={downloadOfficial}
           onResume={downloadOfficial}
           onStop={pauseOfficial}
@@ -53,7 +54,7 @@ export function OfficialStorage({ queue }: { queue: FanMade }) {
         />
         {run.failure ? (
           <Label tone="danger" testID="pictures-failure-official">
-            {failureLine(run.failure)}
+            {failureLine(run.failure, w)}
           </Label>
         ) : null}
       </View>

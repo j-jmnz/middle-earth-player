@@ -3,6 +3,7 @@
 import type { ExpoSQLiteDatabase } from "drizzle-orm/expo-sqlite";
 
 import { flushRuns } from "../data/pending-runs";
+import { wordsNow } from "../../ui/words";
 import { exportBackup, restoreBackup } from "./web/backup-db";
 import { backupFileName, hasSqliteHeader, REFUSALS } from "./web/backup-file";
 
@@ -28,11 +29,11 @@ export async function backUp(user: ExpoSQLiteDatabase, now: Date, io: PhoneIo): 
     const name = backupFileName(now);
     const handed = await io.hand(await exportBackup(user), name);
     if (handed === "cancelled") return null;
-    const what = "It holds every campaign, game, deck and run on this device.";
-    return { text: handed === "saved" ? `${name} is saved. ${what}` : `${name} is ready. ${what}`, failed: false };
+    const w = wordsNow();
+    return { text: handed === "saved" ? w.backupSaved(name) : w.backupReady(name), failed: false };
   } catch (error: unknown) {
     console.warn(`The backup was not made: ${error instanceof Error ? error.message : "unknown error"}`);
-    return { text: "The backup could not be made.", failed: true };
+    return { text: wordsNow().backupFailed, failed: true };
   }
 }
 
@@ -57,5 +58,6 @@ export async function restore(user: ExpoSQLiteDatabase, { bytes }: Picked, io: P
   const result = await restoreBackup(user, bytes);
   if (!result.ok) return { text: REFUSALS[result.reason], failed: true };
   io.reload();
-  return { text: more ? `Restored. The app is starting again. ${more}` : "Restored. The app is starting again.", failed: false };
+  const w = wordsNow();
+  return { text: more ? w.backupRestoredRestartMore(more) : w.backupRestoredRestart, failed: false };
 }

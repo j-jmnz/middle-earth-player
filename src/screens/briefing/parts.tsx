@@ -8,8 +8,7 @@ import { ScrollView, View, useWindowDimensions, type NativeScrollEvent, type Nat
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Problem, ScenarioFacts } from "../../campaign/briefing";
-import { MODE_CARDS, MODE_CARD_NAME, modeXp, type ModeCard } from "../../campaign/xp";
-import { EFFECTS } from "../../effects";
+import { difficultyWords } from "../data/difficulty-words";
 import { cards, packs } from "../../catalog/schema";
 import { DIFFICULTIES, type Difficulty } from "../../catalog/scenario-data";
 import { GroundedScene } from "../art/art";
@@ -17,7 +16,6 @@ import { dealSentence, problemWords } from "./words";
 import { CampaignSetupCards, type CampaignSetupCardsProps } from "./campaign-cards";
 import { ScenarioCards } from "./scenario-cards";
 import { groupDataOf } from "../groups/cache";
-import { cardsWord } from "../groups/card-group";
 import { setKeyFor } from "../groups/scenario-sets";
 import { useListPreview } from "../pool/list-preview";
 import { fanMadeShown } from "../data/fan-made";
@@ -35,16 +33,16 @@ import { capWidth } from "../../ui/size-class";
 import { useTheme } from "../../ui/theme";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
+import { useWords, type Words } from "../../ui/words";
 import { useTopInset } from "../nav/use-top-inset";
 
 export type { SavedDeck };
+export { ModePicker } from "./mode-picker";
 
 // What each difficulty changes (ltp.easy-mode, easy-mode.easy-mode, and the Nightmare setup card), in the briefing under the switch.
-const DIFFICULTY_NOTES: Readonly<Record<Difficulty, string>> = {
-  Easy: "Each hero starts with 1 resource, and encounter cards with the gold difficulty border are left out. Good for a first game.",
-  Normal: "Full encounter deck, no starting resources.",
-  Nightmare: "The setup card swaps some encounter cards for its Nightmare deck, then stays by the quest deck with its rules active all game. For seasoned players.",
-};
+function difficultyNote(difficulty: Difficulty, w: Words): string {
+  return difficulty === "Easy" ? w.difficultyNoteEasy : difficulty === "Normal" ? w.difficultyNoteNormal : w.difficultyNoteNightmare;
+}
 
 // The Eye of Sauron marks Nightmare on the switch (the Scenarios list's game line and the table's top bar carry it too).
 const DIFFICULTY_ICONS: Partial<Record<Difficulty, "nightmare">> = { Nightmare: "nightmare" };
@@ -86,6 +84,7 @@ export type BriefingDecks = {
  */
 // `extraHeroes`: heroes outside every saved deck whose faces the seats show (a campaign's hero swaps, src/campaign/heroes/hero-swaps.ts).
 export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[]): BriefingDecks {
+  const w = useWords();
   const { catalog, user } = useDatabases();
   // The starter decks are inserted just after launch; read the list again when that finishes.
   const seeded = useSyncExternalStore(subscribeStarterSeed, starterSeedStatus, () => "pending" as const);
@@ -122,7 +121,7 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[])
     [catalog, candidates, savedDecks, extraKey],
   );
   const casual = useCasualDecks();
-  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual))])), [savedDecks, faces, saga, casual]);
+  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual), w)])), [savedDecks, faces, saga, casual, w]);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
   const spheres = useMemo(() => deckListSpheres(savedDecks, faces), [savedDecks, faces]);
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
@@ -327,10 +326,11 @@ function BannerWords({ eyebrow, name, titleTestID }: { eyebrow: string; name: st
 /** Over the scene: an overline with the scenario's number and its campaign, its name large, and its stages in order as chips. */
 export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: ScenarioFacts; eyebrow: string; scenarioId?: string }) {
   const palette = usePalette();
+  const w = useWords();
   return (
     <>
       <BannerWords eyebrow={eyebrow} name={facts.name} titleTestID="briefing-title" />
-      <View testID="briefing-stages" accessible accessibilityLabel={`Stages: ${facts.stages.join(", ")}`} className="mt-3 flex-row flex-wrap items-center gap-x-1.5 gap-y-1.5">
+      <View testID="briefing-stages" accessible accessibilityLabel={w.briefingStages(facts.stages.join(", "))} className="mt-3 flex-row flex-wrap items-center gap-x-1.5 gap-y-1.5">
         {facts.stages.map((stage, index) => (
           <View key={`${stage}:${index}`} className="flex-row items-center gap-1.5">
             {/* The chevron trails its chip, so a wrapped line never opens on one. */}
@@ -364,50 +364,15 @@ export function DifficultyPicker({
   onDifficulty: (next: Difficulty) => void;
   nightmare?: boolean;
 }) {
+  const w = useWords();
   const options = nightmare ? DIFFICULTIES : DIFFICULTIES.filter((option) => option !== "Nightmare");
   return (
     <>
-      <Section title="Difficulty" className="mt-4" right={<Chip label={`${facts.deckSize} encounter cards`} />} />
-      <Segmented options={options} value={difficulty} onChange={onDifficulty} testIDPrefix="difficulty" stretch icons={DIFFICULTY_ICONS} accessibilityLabel="Difficulty" />
+      <Section title={w.difficultyTitle} className="mt-4" right={<Chip label={w.difficultyEncounterCards(facts.deckSize)} />} />
+      <Segmented options={options} value={difficulty} onChange={onDifficulty} testIDPrefix="difficulty" stretch icons={DIFFICULTY_ICONS} words={difficultyWords(w)} accessibilityLabel={w.difficultyTitle} />
       {/* What the difficulty changes, for a first game (ltp.easy-mode, easy-mode.easy-mode). */}
       <Label testID="briefing-difficulty-note" tone="muted" className="mt-2">
-        {DIFFICULTY_NOTES[difficulty]}
-      </Label>
-    </>
-  );
-}
-
-// The Hard/Expert Mode card's options (dcce.hard-expert), as the switch words: None leaves the card out. The note says what the app applies, the
-// XP the side's Resolution gains; the card's printed text is in the card inspect screen.
-const NONE = "None";
-const MODE_OPTIONS: readonly string[] = [NONE, ...MODE_CARDS.map((mode) => MODE_CARD_NAME[mode])];
-
-function optionOf(mode: ModeCard | null): string {
-  return mode == null ? NONE : MODE_CARD_NAME[mode];
-}
-
-function modeOfOption(option: string): ModeCard | null {
-  return MODE_CARDS.find((mode) => MODE_CARD_NAME[mode] === option) ?? null;
-}
-
-function modeNote(mode: ModeCard | null, setup: boolean): string {
-  const change = setup ? " Each scenario's briefing can change it." : "";
-  if (mode == null) return `No Hard/Expert Mode card.${change}`;
-  return `The ${MODE_CARD_NAME[mode]} side goes next to the quest deck at the end of setup. A win earns ${modeXp(EFFECTS, mode)} XP to spend on Campaign Log cards between scenarios. The card's other lines aren't applied.${change}`;
-}
-
-/**
- * The Hard/Expert Mode card for a campaign with XP: the campaign setup offers it for every briefing (`setup`), each briefing may change it
- * (dcce.hard-expert).
- */
-export function ModePicker({ mode, onMode, testIDPrefix, campaignName, setup }: { mode: ModeCard | null; onMode: (next: ModeCard | null) => void; testIDPrefix: string; campaignName: string; setup?: boolean }) {
-  const option = optionOf(mode);
-  return (
-    <>
-      <Section title="Hard/Expert Mode card" className="mt-4" />
-      <Segmented options={MODE_OPTIONS} value={option} onChange={(next) => onMode(modeOfOption(next))} testIDPrefix={testIDPrefix} stretch accessibilityLabel={`Hard or Expert Mode card for ${campaignName}`} />
-      <Label testID={`${testIDPrefix}-note`} tone="muted" className="mt-2">
-        {modeNote(mode, setup === true)}
+        {difficultyNote(difficulty, w)}
       </Label>
     </>
   );
@@ -420,6 +385,7 @@ export function ModePicker({ mode, onMode, testIDPrefix, campaignName, setup }: 
  */
 export function EncounterDetails({ facts, codes }: { facts: ScenarioFacts; codes: ReadonlySet<string> }) {
   const router = useRouter();
+  const w = useWords();
   const { catalog } = useDatabases();
   // The first render has the rows as listed; the deferred render, after the first paint, reads the tree and drops a set no pack lists.
   const ready = useDeferredValue(true, false);
@@ -435,10 +401,10 @@ export function EncounterDetails({ facts, codes }: { facts: ScenarioFacts; codes
   };
   return (
     <>
-      <Section title="Encounter cards" className="mt-5" />
+      <Section title={w.briefingEncounterCards} className="mt-5" />
       <View testID="briefing-sets">
         {facts.sets.map((set) =>
-          current?.get(set.name) === null ? null : <ListRow key={set.name} testID={`briefing-set-${set.name}`} label={set.name} detail={cardsWord(set.count)} onPress={() => openSet(set.name)} />,
+          current?.get(set.name) === null ? null : <ListRow key={set.name} testID={`briefing-set-${set.name}`} label={set.name} detail={w.briefingCardCount(set.count)} onPress={() => openSet(set.name)} />,
         )}
       </View>
       {facts.rules.length > 0 ? (
@@ -474,12 +440,13 @@ export function DealBar({
   onDeal: () => void;
   children?: ReactNode;
 }) {
-  const note = waiting ?? dealSentence(dropsOpen);
+  const w = useWords();
+  const note = waiting ?? dealSentence(dropsOpen, w);
   return (
     <View className="gap-2">
       {problems.map((problem, index) => (
         <Label key={`${index}-${problem.message}`} tone="danger" testID={`briefing-error-${index}`}>
-          {problemWords(problem)}
+          {problemWords(problem, w)}
         </Label>
       ))}
       {dealError ? (
@@ -493,7 +460,7 @@ export function DealBar({
           {note}
         </Label>
       ) : null}
-      <PrimaryButton label="Deal" testID="deal" disabled={!dealable} onPress={onDeal} />
+      <PrimaryButton label={w.dealButton} testID="deal" disabled={!dealable} onPress={onDeal} />
     </View>
   );
 }

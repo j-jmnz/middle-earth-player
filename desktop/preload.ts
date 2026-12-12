@@ -1,10 +1,10 @@
 // What the page gets from the shell: whether the platform's screen reader (or any assistive technology) is on, and when that changes; and the window's full screen, which
 // the page can read, set and be told of. The page cannot ask a browser the first, and "Auto" (Settings) turns the table into a list for it
 // (src/ui/web/accessibility.canvaskit.ts reads this object). Settings, Appearance draws the second as a switch (src/ui/web/full-screen.ts). Nothing else is exposed: no Node, no file,
-// no IPC channel but the four of the fan-made pictures (fanMade) and the four of the official pictures (pictures). The preload runs sandboxed, so it imports only Electron's renderer modules and ./identity.ts (bundled in).
+// no IPC channel but the four of the fan-made pictures (fanMade), the four of the official pictures (pictures) and the four of the Italian pictures (languagePictures). The preload runs sandboxed, so it imports only Electron's renderer modules and ./identity.ts (bundled in).
 import { contextBridge, ipcRenderer } from "electron";
 
-import { CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, DESKTOP_API } from "./identity.ts";
+import { CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, DESKTOP_API } from "./identity.ts";
 
 let enabled = ipcRenderer.sendSync(CHANNEL_GET) === true;
 const listeners = new Set<(value: boolean) => void>();
@@ -53,6 +53,16 @@ contextBridge.exposeInMainWorld(DESKTOP_API, {
     fetch: (sha256: string, name: string): Promise<string | null> => ipcRenderer.invoke(CHANNEL_PICTURES_FETCH, sha256, name) as Promise<string | null>,
     remove: (sha256: string): Promise<void> => ipcRenderer.invoke(CHANNEL_PICTURES_REMOVE, sha256) as Promise<void>,
     free: (): Promise<number | null> => ipcRenderer.invoke(CHANNEL_PICTURES_FREE) as Promise<number | null>,
+  },
+  /**
+   * The Italian pictures' folder (desktop/fan-made.ts, `languageAddress`): the main process downloads a picture from its path on the owner's bucket, checks it against its SHA-256 and keeps it under that hash,
+   * and the page reads it at `app://middle-earth-player/pictures-it/<sha256>`. The page never asks the bucket itself.
+   */
+  languagePictures: {
+    held: (): Promise<Record<string, number>> => ipcRenderer.invoke(CHANNEL_LANGUAGE_HELD) as Promise<Record<string, number>>,
+    fetch: (sha256: string, path: string): Promise<string | null> => ipcRenderer.invoke(CHANNEL_LANGUAGE_FETCH, sha256, path) as Promise<string | null>,
+    remove: (sha256: string): Promise<void> => ipcRenderer.invoke(CHANNEL_LANGUAGE_REMOVE, sha256) as Promise<void>,
+    free: (): Promise<number | null> => ipcRenderer.invoke(CHANNEL_LANGUAGE_FREE) as Promise<number | null>,
   },
   /** Calls `listener` when the window enters or leaves full screen, by Settings, F11 or the menu; returns the way to stop. */
   onFullScreenChanged: (listener: (value: boolean) => void): (() => void) => {

@@ -8,22 +8,24 @@ import { useDatabases } from "../data/databases";
 import { ListRow, Section } from "../kit/chrome";
 import { groupDataOf } from "./cache";
 import { cardsWord } from "./card-group";
+import { useWords } from "../../ui/words";
 
 export function CampaignSections({ campaignId, testIDPrefix, from, suffix }: { campaignId: string; testIDPrefix: string; from: string; /** Words after each count (" · spoilers"). */ suffix?: string }) {
   const router = useRouter();
   const { catalog } = useDatabases();
+  const w = useWords();
   const ready = useDeferredValue(true, false);
   const sections = useMemo(() => (ready ? (groupDataOf(catalog).campaign().byId.get(campaignId)?.sections ?? []) : []), [ready, catalog, campaignId]);
   if (sections.length === 0) return null;
   return (
     <>
-      <Section title="Campaign" className="mt-4" />
+      <Section title={w.plCampaign} className="mt-4" />
       {sections.map((section) => (
         <ListRow
           key={section.key}
           testID={`${testIDPrefix}-${section.key}`}
           label={section.title}
-          detail={`${cardsWord(section.count)}${suffix ?? ""}`}
+          detail={`${cardsWord(section.count, w)}${suffix ?? ""}`}
           onPress={() => router.push({ pathname: "/card-group/[kind]/[id]", params: { kind: "campaign", id: section.key, from } })}
         />
       ))}

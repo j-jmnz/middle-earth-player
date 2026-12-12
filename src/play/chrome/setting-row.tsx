@@ -8,14 +8,14 @@ import type { ReactNode } from "react";
 import { TextButton } from "../../ui/buttons.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { REVEAL_REDUCED_LINE, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_PROGRESS_OFF_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, MUSIC_OFF_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, type AlwaysRow } from "./settings-words.ts";
-import { SETTING_TITLES, type SettingId } from "./settings-catalog.ts";
-import { platformLine, TABLE_LIST_DETAIL } from "./settings-platform.ts";
-import { CHECK_LINE } from "../../ui/update/offer.ts";
+import { confirmTimeWords, featsWords, fogLine, onOffWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";
+import { settingTitles, type SettingId } from "./settings-catalog.ts";
+import { PLATFORM_CLAUSES, tableListDetail } from "./settings-platform.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { useReduceMotion } from "../../ui/motion-run.ts";
+import { LANGUAGE_NAMES, LANGUAGE_OPTIONS, useWords } from "../../ui/words/index.ts";
 import { CARD_QUALITY_OPTIONS, CONFIRM_TIME_OPTIONS, FEATS_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
 import { useTheme } from "../../ui/theme.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
@@ -51,7 +51,6 @@ export function ChoiceRow<T extends string>({ title, detail, id, options, words,
 
 // A two-word choice for a setting that is a flag (Progress at the end of a game).
 const ON_OFF = ["on", "off"] as const;
-const ON_OFF_WORDS = { on: "On", off: "Off" } as const;
 
 // A new effects volume is written, then a sound plays at it, so the player hears what they chose.
 function setVolume(onChange: (change: Partial<TableSettings>) => void, soundVolume: number): void {
@@ -91,76 +90,86 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
   // The fog is already off under reduced motion: the row says so, dimmed, and still saves. On Rivendell it moves only the table's fog, and says so.
   const theme = useTheme();
   const reduced = useReduceMotion();
-  const title = SETTING_TITLES[id];
+  const w = useWords();
+  const title = settingTitles(w)[id];
   switch (id) {
+    case "language":
+      // Named in the chosen language; each option is named in itself.
+      return <ChoiceRow title={w.languageTitle} detail={line(w.languageLine)} id={tid("language")} options={LANGUAGE_OPTIONS} words={LANGUAGE_NAMES} value={settings.language} onChange={(language) => onChange({ language })} />;
     case "theme":
-      return <ChoiceRow title={title} detail={line(THEME_LINE)} id={tid("theme")} options={THEME_OPTIONS} words={THEME_WORDS} labels={THEME_LABELS} value={settings.theme} onChange={(theme) => onChange({ theme })} />;
+      return <ChoiceRow title={title} detail={line(w.setLineTheme)} id={tid("theme")} options={THEME_OPTIONS} words={themeWords(w)} labels={themeLabels(w)} value={settings.theme} onChange={(theme) => onChange({ theme })} />;
     case "scale":
-      return <ChoiceRow title={title} detail={line(SCALE_LINE)} id={tid("scale")} options={UI_SCALE_OPTIONS} words={SCALE_WORDS} value={settings.uiScale} onChange={(uiScale) => onChange({ uiScale })} />;
+      return <ChoiceRow title={title} detail={line(w.setLineScale)} id={tid("scale")} options={UI_SCALE_OPTIONS} words={scaleWords(w)} value={settings.uiScale} onChange={(uiScale) => onChange({ uiScale })} />;
     case "contrast":
-      return <ChoiceRow title={title} detail={line(CONTRAST_LINE)} id={tid("contrast")} options={STRONG_OUTLINES_OPTIONS} words={STRONG_OUTLINES_WORDS} value={settings.highContrast} onChange={(highContrast) => onChange({ highContrast })} />;
+      return <ChoiceRow title={title} detail={line(contrastLine(w))} id={tid("contrast")} options={STRONG_OUTLINES_OPTIONS} words={strongOutlinesWords(w)} value={settings.highContrast} onChange={(highContrast) => onChange({ highContrast })} />;
     case "titleFace":
-      return <ChoiceRow title={title} detail={line(TITLE_FACE_LINE)} id={tid("title-face")} options={TITLE_FACE_OPTIONS} words={TITLE_FACE_WORDS} value={settings.titleFace} onChange={(titleFace) => onChange({ titleFace })} />;
+      return <ChoiceRow title={title} detail={line(w.setLineTitleFace)} id={tid("title-face")} options={TITLE_FACE_OPTIONS} words={titleFaceWords(w)} value={settings.titleFace} onChange={(titleFace) => onChange({ titleFace })} />;
     case "quality":
-      return <ChoiceRow title={title} detail={line(QUALITY_LINE)} id={tid("quality")} options={CARD_QUALITY_OPTIONS} words={QUALITY_WORDS} value={settings.cardQuality} onChange={(cardQuality) => onChange({ cardQuality })} />;
-    case "fog":
-      return <SettingSwitch roomy label={title} detail={line(platformLine(fogLine(theme, reduced)))} hint={platformLine(fogLine(theme, reduced))} dim={reduced} value={settings.fogDrift} onChange={(fogDrift) => onChange({ fogDrift })} testID={tid("fog")} />;
+      return <ChoiceRow title={title} detail={line(w.setLineQuality)} id={tid("quality")} options={CARD_QUALITY_OPTIONS} words={qualityWords(w)} value={settings.cardQuality} onChange={(cardQuality) => onChange({ cardQuality })} />;
+    case "fog": {
+      const fog = fogLine(w, theme, reduced, PLATFORM_CLAUSES.battery);
+      return <SettingSwitch roomy label={title} detail={line(fog)} hint={fog} dim={reduced} value={settings.fogDrift} onChange={(fogDrift) => onChange({ fogDrift })} testID={tid("fog")} />;
+    }
     case "speed":
-      return <ChoiceRow title={title} detail={line(SPEED_LINE)} id={tid("speed")} options={SPEEDS} words={SPEED_WORDS} value={settings.animationSpeed} onChange={(animationSpeed) => onChange({ animationSpeed })} />;
+      return <ChoiceRow title={title} detail={line(w.setLineSpeed)} id={tid("speed")} options={SPEEDS} words={speedWords(w)} value={settings.animationSpeed} onChange={(animationSpeed) => onChange({ animationSpeed })} />;
     case "revealSpeed":
       // Under reduced motion no reveal is shown large: the two reveal rows say so, dimmed, and still save.
-      return <ChoiceRow title={title} detail={reduced ? REVEAL_REDUCED_LINE : line(REVEAL_SPEED_LINE)} id={tid("reveal-speed")} options={SPEEDS} words={SPEED_WORDS} value={settings.revealSpeed} onChange={(revealSpeed) => onChange({ revealSpeed })} dim={reduced} />;
+      return <ChoiceRow title={title} detail={reduced ? w.setLineRevealReduced : line(w.setLineRevealSpeed)} id={tid("reveal-speed")} options={SPEEDS} words={speedWords(w)} value={settings.revealSpeed} onChange={(revealSpeed) => onChange({ revealSpeed })} dim={reduced} />;
     case "revealWait":
-      return <ChoiceRow title={title} detail={reduced ? REVEAL_REDUCED_LINE : line(REVEAL_WAIT_LINE)} id={tid("reveal-wait")} options={REVEAL_WAIT_OPTIONS} words={REVEAL_WAIT_WORDS} value={settings.revealWait} onChange={(revealWait) => onChange({ revealWait })} dim={reduced} />;
+      return <ChoiceRow title={title} detail={reduced ? w.setLineRevealReduced : line(w.setLineRevealWait)} id={tid("reveal-wait")} options={REVEAL_WAIT_OPTIONS} words={revealWaitWords(w)} value={settings.revealWait} onChange={(revealWait) => onChange({ revealWait })} dim={reduced} />;
     case "reduceMotion":
-      return <ChoiceRow title={title} detail={line(REDUCE_MOTION_LINE)} id={tid("reduce-motion")} options={REDUCE_MOTION_OPTIONS} words={REDUCE_MOTION_WORDS} value={settings.reduceMotion} onChange={(reduceMotion) => onChange({ reduceMotion })} />;
+      return <ChoiceRow title={title} detail={line(w.setLineReduceMotion)} id={tid("reduce-motion")} options={REDUCE_MOTION_OPTIONS} words={reduceMotionWords(w)} value={settings.reduceMotion} onChange={(reduceMotion) => onChange({ reduceMotion })} />;
     case "spotlight":
-      return <SettingSwitch roomy label={title} detail={line(SPOTLIGHT_LINE)} hint={SPOTLIGHT_LINE} value={settings.spotlight} onChange={(spotlight) => onChange({ spotlight })} testID={tid("spotlight")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineSpotlight)} hint={w.setLineSpotlight} value={settings.spotlight} onChange={(spotlight) => onChange({ spotlight })} testID={tid("spotlight")} />;
     case "haptics":
-      return <SettingSwitch roomy label={title} detail={line(HAPTICS_LINE)} hint={HAPTICS_LINE} value={settings.haptics} onChange={(haptics) => onChange({ haptics })} testID={tid("haptics")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineHaptics)} hint={w.setLineHaptics} value={settings.haptics} onChange={(haptics) => onChange({ haptics })} testID={tid("haptics")} />;
     case "sounds":
-      return <SettingSwitch roomy label={title} detail={line(SOUNDS_LINE)} hint={SOUNDS_LINE} value={settings.sounds} onChange={(sounds) => onChange({ sounds })} testID={tid("sounds")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineSounds)} hint={w.setLineSounds} value={settings.sounds} onChange={(sounds) => onChange({ sounds })} testID={tid("sounds")} />;
     case "soundVolume":
       return <VolumeSlider label={title} value={settings.soundVolume} dim={!settings.sounds} onChange={(soundVolume) => setVolume(onChange, soundVolume)} testID={tid("sound-volume")} />;
-    case "music":
-      return <SettingSwitch roomy label={title} detail={line(platformLine(MUSIC_LINE))} hint={platformLine(MUSIC_LINE)} value={settings.music} onChange={(music) => onChange({ music })} testID={tid("music")} />;
+    case "music": {
+      const music = w.setLineMusic(PLATFORM_CLAUSES.audio);
+      return <SettingSwitch roomy label={title} detail={line(music)} hint={music} value={settings.music} onChange={(music) => onChange({ music })} testID={tid("music")} />;
+    }
     case "musicVolume":
       return <VolumeSlider label={title} value={settings.musicVolume} dim={!settings.music} onChange={(musicVolume) => onChange({ musicVolume })} testID={tid("music-volume")} />;
     case "menuShuffle": {
       // With Music off the row is dimmed and says why, as the reveal rows do under Reduce motion.
-      const shuffleLine = settings.music ? MENU_SHUFFLE_LINE : MUSIC_OFF_LINE;
+      const shuffleLine = settings.music ? w.setLineMenuShuffle : w.setLineMusicOff;
       return <SettingSwitch roomy label={title} detail={line(shuffleLine)} hint={shuffleLine} dim={!settings.music} value={settings.menuShuffle} onChange={(menuShuffle) => onChange({ menuShuffle })} testID={tid("menu-shuffle")} />;
     }
     case "stopOtherAudio":
-      return <SettingSwitch roomy label={title} detail={line(STOP_OTHER_AUDIO_LINE)} hint={STOP_OTHER_AUDIO_LINE} value={settings.stopOtherAudio} onChange={(stopOtherAudio) => onChange({ stopOtherAudio })} testID={tid("stop-other-audio")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineStopOtherAudio)} hint={w.setLineStopOtherAudio} value={settings.stopOtherAudio} onChange={(stopOtherAudio) => onChange({ stopOtherAudio })} testID={tid("stop-other-audio")} />;
     case "guide":
-      return <SettingSwitch roomy label={title} detail={line(GUIDE_LINE)} hint={GUIDE_LINE} value={settings.guide} onChange={(guide) => onChange({ guide, ...(guide ? { guideSeen: {} } : {}) })} testID={tid("guide")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineGuide)} hint={w.setLineGuide} value={settings.guide} onChange={(guide) => onChange({ guide, ...(guide ? { guideSeen: {} } : {}) })} testID={tid("guide")} />;
     case "stops":
-      return <SettingSwitch roomy label={title} detail={line(STOPS_LINE)} hint={STOPS_LINE} value={settings.stopsOn} onChange={(stopsOn) => onChange({ stopsOn })} testID={tid("stops")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineStops)} hint={w.setLineStops} value={settings.stopsOn} onChange={(stopsOn) => onChange({ stopsOn })} testID={tid("stops")} />;
     case "tableList":
-      return <ChoiceRow title={title} detail={line(TABLE_LIST_DETAIL)} id={tid("table-list")} options={TABLE_LIST_OPTIONS} words={TABLE_LIST_WORDS} value={settings.tableAsList} onChange={(tableAsList) => onChange({ tableAsList })} />;
+      return <ChoiceRow title={title} detail={line(tableListDetail(w))} id={tid("table-list")} options={TABLE_LIST_OPTIONS} words={tableListWords(w)} value={settings.tableAsList} onChange={(tableAsList) => onChange({ tableAsList })} />;
     case "confirmTime":
-      return <ChoiceRow title={title} detail={line(CONFIRM_TIME_LINE)} id={tid("confirm-time")} options={CONFIRM_TIME_OPTIONS} words={CONFIRM_TIME_WORDS} value={settings.confirmTime} onChange={(confirmTime) => onChange({ confirmTime })} />;
+      return <ChoiceRow title={title} detail={line(w.setLineConfirmTime)} id={tid("confirm-time")} options={CONFIRM_TIME_OPTIONS} words={confirmTimeWords(w)} value={settings.confirmTime} onChange={(confirmTime) => onChange({ confirmTime })} />;
     case "timingTips":
-      return <SettingSwitch roomy label={title} detail={line(TIMING_TIPS_LINE)} hint={TIMING_TIPS_LINE} value={settings.timingTips} onChange={(timingTips) => onChange({ timingTips })} testID={tid("timing-tips")} />;
-    case "awake":
-      return <SettingSwitch roomy label={title} detail={line(platformLine(AWAKE_LINE))} hint={platformLine(AWAKE_LINE)} value={settings.keepAwake} onChange={(keepAwake) => onChange({ keepAwake })} testID={tid("awake")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineTimingTips)} hint={w.setLineTimingTips} value={settings.timingTips} onChange={(timingTips) => onChange({ timingTips })} testID={tid("timing-tips")} />;
+    case "awake": {
+      const awake = w.setLineAwake(PLATFORM_CLAUSES.battery);
+      return <SettingSwitch roomy label={title} detail={line(awake)} hint={awake} value={settings.keepAwake} onChange={(keepAwake) => onChange({ keepAwake })} testID={tid("awake")} />;
+    }
     case "casualDecks":
-      return <SettingSwitch roomy label={title} detail={line(CASUAL_DECKS_LINE)} hint={CASUAL_DECKS_LINE} value={settings.casualDecks} onChange={(casualDecks) => onChange({ casualDecks })} testID={tid("casual-decks")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineCasualDecks)} hint={w.setLineCasualDecks} value={settings.casualDecks} onChange={(casualDecks) => onChange({ casualDecks })} testID={tid("casual-decks")} />;
     case "checkUpdates":
-      return <SettingSwitch roomy label={title} detail={line(CHECK_LINE)} hint={CHECK_LINE} value={settings.checkUpdates} onChange={(checkUpdates) => onChange({ checkUpdates })} testID={tid("check-updates")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineCheckUpdates)} hint={w.setLineCheckUpdates} value={settings.checkUpdates} onChange={(checkUpdates) => onChange({ checkUpdates })} testID={tid("check-updates")} />;
     case "debugTools":
-      return <SettingSwitch roomy label={title} detail={line(DEBUG_LINE)} hint={DEBUG_LINE} value={settings.debugTools} onChange={(debugTools) => onChange({ debugTools })} testID={tid("debug-tools")} />;
+      return <SettingSwitch roomy label={title} detail={line(w.setLineDebugTools)} hint={w.setLineDebugTools} value={settings.debugTools} onChange={(debugTools) => onChange({ debugTools })} testID={tid("debug-tools")} />;
     case "feats":
-      return <ChoiceRow title={title} detail={line(FEATS_LINE)} id={tid("feats")} options={FEATS_OPTIONS} words={FEATS_WORDS} value={settings.feats} onChange={(feats) => onChange({ feats })} />;
+      return <ChoiceRow title={title} detail={line(w.setLineFeats)} id={tid("feats")} options={FEATS_OPTIONS} words={featsWords(w)} value={settings.feats} onChange={(feats) => onChange({ feats })} />;
     case "featsProgress":
-      return <ChoiceRow title={title} detail={settings.feats === "on" ? line(FEATS_PROGRESS_LINE) : FEATS_PROGRESS_OFF_LINE} id={tid("feats-progress")} options={ON_OFF} words={ON_OFF_WORDS} value={settings.featsProgress ? "on" : "off"} onChange={(next) => onChange({ featsProgress: next === "on" })} dim={settings.feats !== "on"} />;
+      return <ChoiceRow title={title} detail={settings.feats === "on" ? line(w.setLineFeatsProgress) : w.setLineFeatsProgressOff} id={tid("feats-progress")} options={ON_OFF} words={onOffWords(w)} value={settings.featsProgress ? "on" : "off"} onChange={(next) => onChange({ featsProgress: next === "on" })} dim={settings.feats !== "on"} />;
     case "always":
       return (
-        <SettingChoice title={title} detail={line(always.length > 0 ? ALWAYS_LINE : ALWAYS_EMPTY_LINE)} testID={tid("always")}>
+        <SettingChoice title={title} detail={line(always.length > 0 ? w.setLineAlways : w.setLineAlwaysEmpty)} testID={tid("always")}>
           {always.length === 0 ? (
             <Text testID={tid("always-none")} className="text-label text-muted">
-              {NONE_YET}
+              {w.setLineAlwaysNone}
             </Text>
           ) : null}
           <View className="-mx-3 items-start">

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 
-import { SearchField, Segmented, SphereMark, ToggleChip, markedSphere, sphereWord } from "../kit/chrome";
+import { SearchField, Segmented, SphereMark, ToggleChip, markedSphere } from "../kit/chrome";
 import { FilterButton } from "../pool/sheet-parts";
 import { DeckFilterSheet } from "./filter-sheet";
 import { StarGlyph } from "./favourite";
 import { deckFilterCount, deckListFiltered, setDeckListView, useDeckListView, type DeckListFilter, type DeckListSource, type DeckListStatus } from "./list";
 import { Text } from "../../ui/text";
+import { sphereLabel } from "../kit/sphere-mark";
+import { useWords, type Words } from "../../ui/words";
 import { useUiScale } from "../../ui/ui-scale";
 
 // The deck list's search, Filter (the sheet of starting threat, hero trait and Applied only), Cards / List switch and filter chips,
@@ -14,15 +16,15 @@ import { useUiScale } from "../../ui/ui-scale";
 // deck is starred or the last one unstarred.
 
 const VIEWS = ["Cards", "List"] as const;
-const STATUSES: { key: DeckListStatus; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "ready", label: "Ready" },
-  { key: "unready", label: "Not ready" },
+const statuses = (w: Words): { key: DeckListStatus; label: string }[] => [
+  { key: "all", label: w.dlStatusAll },
+  { key: "ready", label: w.dlStatusReady },
+  { key: "unready", label: w.dlStatusNotReady },
 ];
 
-const SOURCES: { key: Exclude<DeckListSource, "any">; label: string }[] = [
-  { key: "official", label: "Official only" },
-  { key: "fan-made", label: "With fan-made" },
+const sources = (w: Words): { key: Exclude<DeckListSource, "any">; label: string }[] => [
+  { key: "official", label: w.dlOfficialOnly },
+  { key: "fan-made", label: w.dlWithFanMade },
 ];
 
 // A filter chip: a capsule, tinted when on. A sphere chip carries the sphere's icon, Favourites the star.
@@ -58,17 +60,18 @@ export function DeckListBar({
 }) {
   const view = useDeckListView();
   const s = useUiScale();
+  const w = useWords();
   const [open, setOpen] = useState(false);
   return (
     <View className="mt-2">
       <View className="flex-row flex-wrap items-center gap-2">
-        <SearchField testID={`${testIDPrefix}-search`} value={filter.query} onChangeText={(query) => onFilter({ ...filter, query })} placeholder="Search" accessibilityLabel="Search decks or heroes" minWidth={160 * s} />
+        <SearchField testID={`${testIDPrefix}-search`} value={filter.query} onChangeText={(query) => onFilter({ ...filter, query })} placeholder={w.dlSearch} accessibilityLabel="Search decks or heroes" minWidth={160 * s} />
         <FilterButton testID={`${testIDPrefix}-filter`} count={deckFilterCount(filter)} onPress={() => setOpen(true)} />
-        <Segmented options={VIEWS} value={view} onChange={setDeckListView} testIDPrefix={`${testIDPrefix}-view`} accessibilityLabel="Deck view" />
+        <Segmented options={VIEWS} value={view} onChange={setDeckListView} testIDPrefix={`${testIDPrefix}-view`} accessibilityLabel="Deck view" words={{ Cards: w.dlViewCards, List: w.dlViewList }} />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-2 grow-0" contentContainerClassName="gap-1.5 px-6">
-        <FilterChip testID={`${testIDPrefix}-favourites`} label="Favourites" star selected={filter.favourites} onPress={() => onFilter({ ...filter, favourites: !filter.favourites })} />
-        {STATUSES.map((status) => (
+        <FilterChip testID={`${testIDPrefix}-favourites`} label={w.dlFavourites} star selected={filter.favourites} onPress={() => onFilter({ ...filter, favourites: !filter.favourites })} />
+        {statuses(w).map((status) => (
           <FilterChip
             key={status.key}
             testID={`${testIDPrefix}-status-${status.key}`}
@@ -81,14 +84,14 @@ export function DeckListBar({
           <FilterChip
             key={sphere.code}
             testID={`${testIDPrefix}-sphere-${sphere.code}`}
-            label={sphereWord(sphere.name)}
+            label={sphereLabel(sphere.name, w)}
             sphere={sphere.code}
             selected={filter.sphere === sphere.code}
             onPress={() => onFilter({ ...filter, sphere: filter.sphere === sphere.code ? null : sphere.code })}
           />
         ))}
         {fanMade
-          ? SOURCES.map((source) => (
+          ? sources(w).map((source) => (
               <FilterChip
                 key={source.key}
                 testID={`${testIDPrefix}-source-${source.key}`}
@@ -100,7 +103,7 @@ export function DeckListBar({
           : null}
       </ScrollView>
       <DeckFilterSheet open={open} filter={filter} threats={threats} traits={traits} onFilter={onFilter} onDismiss={() => setOpen(false)} testIDPrefix={testIDPrefix} />
-      {deckListFiltered(filter) ? <Text testID={`${testIDPrefix}-count`} className="mt-2 text-label text-muted">{`${shown} of ${total} decks`}</Text> : null}
+      {deckListFiltered(filter) ? <Text testID={`${testIDPrefix}-count`} className="mt-2 text-label text-muted">{w.dlShownOf(shown, total)}</Text> : null}
     </View>
   );
 }

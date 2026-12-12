@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { useUiScale } from "../../ui/ui-scale";
 import { Text } from "../../ui/text";
+import { useWords } from "../../ui/words";
 import { CardFacts, CardName, CardPicture, DeckUse, useCardRow } from "./card-detail";
 import { CardSideSwitch, useCardSide } from "./card-side";
 
@@ -12,7 +13,8 @@ export function CardDetailPane({ code, width }: { code: string; width: number })
   const row = useCardRow(code);
   const { twoSided, side, setSide, shown, picture } = useCardSide(row, "A");
   const s = useUiScale();
-  if (!row || !shown) return <Text className="text-body text-muted">{`Card ${code} is not in the catalog.`}</Text>;
+  const w = useWords();
+  if (!row || !shown) return <Text className="text-body text-muted">{w.plNotInCatalog(code)}</Text>;
   return (
     <View testID="card-detail-pane">
       {picture.preview && picture.intrinsic ? <CardPicture row={shown} preview={picture.preview} intrinsic={picture.intrinsic} width={Math.min(width - 32 * s, 260 * s)} /> : null}

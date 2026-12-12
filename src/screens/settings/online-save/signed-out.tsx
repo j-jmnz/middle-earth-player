@@ -4,9 +4,10 @@ import { View } from "react-native";
 
 import { PROVIDERS, type Provider } from "../../account/facts";
 import type { SessionState } from "../../account/session";
-import { CANCEL, CODE_BUTTON, CODE_LABEL, CODE_PLACEHOLDER, codeWaitingLine, ENDED_LINE, PRIVACY_LINE, signInLabel, SIGNED_OUT_LINE, signingInLine, TITLE, type Say } from "../../account/words";
+import { codeWaitingLine, signInLabel, signingInLine, type Say } from "../../account/words";
 import { BodyText, Label, PrimaryButton, SearchField, SecondaryButton, TitledSection } from "../../kit/chrome";
 import { useUiScale } from "../../../ui/ui-scale";
+import { useWords } from "../../../ui/words";
 import { Said } from "./said";
 
 type Props = {
@@ -20,6 +21,7 @@ type Props = {
 
 export function SignedOutRow({ state, said, busy, onSignIn, onCancel, onCode }: Props) {
   const s = useUiScale();
+  const w = useWords();
   const [code, setCode] = useState("");
   // Enter in the field and the button do the same: finish with the code that is typed, when there is one and nothing else is under way.
   const finish = () => {
@@ -27,34 +29,34 @@ export function SignedOutRow({ state, said, busy, onSignIn, onCancel, onCode }: 
   };
   if (state.kind === "signing-in") {
     return (
-      <TitledSection title={TITLE} testID="app-settings-online-row">
-        <BodyText>{state.returnKind === "poll" ? codeWaitingLine(state.provider, state.adding) : signingInLine(state.provider, state.adding)}</BodyText>
+      <TitledSection title={w.acctTitle} testID="app-settings-online-row">
+        <BodyText>{state.returnKind === "poll" ? codeWaitingLine(state.provider, state.adding, w) : signingInLine(state.provider, state.adding, w)}</BodyText>
         {/* The desktop's page stays where it is: the player types the code the browser's page shows. The web app and the phone are brought back with the code in the address. */}
         {state.returnKind === "poll" ? (
           <>
-            <SearchField search={false} value={code} onChangeText={setCode} placeholder={CODE_PLACEHOLDER} testID="app-settings-online-code" accessibilityLabel={CODE_LABEL} accessibilityHint="Type the code the browser shows" minWidth={160} onSubmit={finish} />
+            <SearchField search={false} value={code} onChangeText={setCode} placeholder={w.acctCodePlaceholder} testID="app-settings-online-code" accessibilityLabel={w.acctCodeLabel} accessibilityHint="Type the code the browser shows" minWidth={160} onSubmit={finish} />
             {/* A wrong code is said right under the field it concerns, in body size. */}
             <Said said={said} body />
-            <PrimaryButton label={CODE_BUTTON} testID="app-settings-online-code-go" accessibilityHint="Finishes the sign-in with the code" disabled={busy || code.trim() === ""} onPress={finish} />
+            <PrimaryButton label={w.acctCodeButton} testID="app-settings-online-code-go" accessibilityHint="Finishes the sign-in with the code" disabled={busy || code.trim() === ""} onPress={finish} />
           </>
         ) : null}
-        <SecondaryButton label={CANCEL} tone="bone" testID="app-settings-online-cancel" accessibilityHint="Stops the sign-in" disabled={busy} onPress={onCancel} />
+        <SecondaryButton label={w.acctCancel} tone="bone" testID="app-settings-online-cancel" accessibilityHint="Stops the sign-in" disabled={busy} onPress={onCancel} />
         {state.returnKind === "poll" ? null : <Said said={said} />}
       </TitledSection>
     );
   }
   return (
-    <TitledSection title={TITLE} testID="app-settings-online-row">
-      {state.kind === "ended" ? <Label testID="app-settings-online-ended">{ENDED_LINE}</Label> : null}
-      <BodyText>{SIGNED_OUT_LINE}</BodyText>
+    <TitledSection title={w.acctTitle} testID="app-settings-online-row">
+      {state.kind === "ended" ? <Label testID="app-settings-online-ended">{w.acctEndedLine}</Label> : null}
+      <BodyText>{w.acctSignedOutLine}</BodyText>
       {/* Google is the lit button and Discord the secondary one: the file backup is a section of its own, so no button here has to be the quiet one. */}
       <View style={{ gap: 8 * s }}>
         {PROVIDERS.map((provider, at) => {
-          const props = { label: signInLabel(provider), testID: `app-settings-online-sign-in-${provider}`, accessibilityHint: "Opens the sign-in in your browser", disabled: busy, onPress: () => onSignIn(provider) };
+          const props = { label: signInLabel(provider, w), testID: `app-settings-online-sign-in-${provider}`, accessibilityHint: "Opens the sign-in in your browser", disabled: busy, onPress: () => onSignIn(provider) };
           return at === 0 ? <PrimaryButton key={provider} {...props} /> : <SecondaryButton key={provider} {...props} tone="bone" />;
         })}
       </View>
-      <Label>{PRIVACY_LINE}</Label>
+      <Label>{w.acctPrivacyLine}</Label>
       <Said said={said} />
     </TitledSection>
   );
