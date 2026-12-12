@@ -14,8 +14,8 @@ import { attackPickWords } from "./attack.ts";
 import { assignDamageWords } from "./scenarios/south.ts";
 import { moriaBranchWords, moriaPickWords } from "./scenarios/moria.ts";
 import { burdenBranchWords, burdenPickWords } from "./scenarios/burden.ts";
-import { amountWords, article, instructionWords, PICK_NOUNS } from "./instruction.ts";
-import { capital, kindsOf } from "./list.ts";
+import { amountWords, instructionWords, PICK_NOUNS } from "./instruction.ts";
+import { article, capital, cardTypeNoun, kindsOf } from "./list.ts";
 import { miscPickWords } from "./misc.ts";
 import { eorlBranchWords, eorlPickSentence, eorlPickWords, eorlStayWords } from "./eorl.ts";
 import { playPickWords } from "./play.ts";
@@ -252,7 +252,7 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
     case "AddSetAsideToHand":
       return { verb: "Choose", prompt: `Choose the player who adds ${names.code(next.code)} to their hand.` };
     case "PutIntoPlay":
-      return { verb: "Put into play", prompt: `Choose ${pick.pick.cardType && pick.pick.cardType !== "player-side-quest" ? article(pick.pick.cardType) : one} to put into play.` };
+      return { verb: "Put into play", prompt: `Choose ${pick.pick.cardType ? article(cardTypeNoun(pick.pick.cardType)) : one} to put into play.` };
     // A revealed card that enters play under a chosen player's control (Gavin, 11210:A:5).
     case "TakeRevealedCard":
       return { verb: "Give", prompt: `Choose the player who takes control of ${sourceId ? names.card(sourceId) : "the revealed card"}${next.committed ? ", committed to the quest" : ""}.` };

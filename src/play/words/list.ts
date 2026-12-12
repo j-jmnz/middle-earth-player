@@ -117,8 +117,13 @@ export function filterNoun(pick: PickSpec, kind: string): string {
   return `${words.join(" ")}${cost}`;
 }
 
-/** "a" or "an" before a filter's words: "unique" starts with a vowel letter but a consonant sound. */
-export function filterArticle(noun: string): string {
-  if (noun.startsWith("unique")) return `a ${noun}`;
+/** "a" or "an" before a noun: "an ally", "a unique card" ("unique" starts with a vowel letter but a consonant sound). */
+export function article(noun: string): string {
+  if (/^unique\b/i.test(noun)) return `a ${noun}`;
   return /^[aeiou]/i.test(noun) ? `an ${noun}` : `a ${noun}`;
+}
+
+/** A printed card type as a noun in a sentence: "side quest" for a player side quest, else the type ("ally", "attachment"). */
+export function cardTypeNoun(cardType: string): string {
+  return cardType === "player-side-quest" ? "side quest" : cardType;
 }

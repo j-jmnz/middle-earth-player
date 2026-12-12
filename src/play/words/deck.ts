@@ -4,7 +4,7 @@
 import type { Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
 import type { PickWords } from "./choice.ts";
-import { filterArticle, filterNoun, kindsOf } from "./list.ts";
+import { article, cardTypeNoun, filterNoun, kindsOf } from "./list.ts";
 
 type DeckVerb = InstructionOf<| "MoveCard"
       | "GivePicked"
@@ -77,7 +77,7 @@ export function deckWords(instruction: Instruction): string | null {
     case "PlayFrom": {
       // Send for Help (Leadership, 11211:A:2) plays from the top cards of the player's own deck.
       // Need Brooks No Delay (300020:A:2) offers a non-unique card of cost 2 or less and a unique one of cost 3 or less: each branch says its own.
-      if (verb.pick.from === "deck") return `play ${filterArticle(filterNoun(verb.pick, "card"))} from the top ${verb.pick.top ?? "few"} cards of your deck${verb.free ? " for no cost" : ""}`;
+      if (verb.pick.from === "deck") return `play ${article(filterNoun(verb.pick, "card"))} from the top ${verb.pick.top ?? "few"} cards of your deck${verb.free ? " for no cost" : ""}`;
       return verb.free ? "play a card from a discard pile for no cost" : "play a card from your discard pile";
     }
     case "ReduceNextDoomed":
@@ -148,6 +148,6 @@ export function deckBranchWords(instructions: readonly Instruction[]): string | 
   const top = topOfDeck(pick);
   if (top == null || pick?.verb !== "Pick" || move?.verb !== "MovePicked" || move.to !== "hand" || rest.length !== 0) return null;
   // Blue Staff's search (308007:A:2) offers a side quest or a Spell card: each branch names its card.
-  const kind = pick.pick.cardType === "player-side-quest" ? "side quest" : (pick.pick.cardType ?? "card");
-  return `Draw ${filterArticle(filterNoun(pick.pick, kind))} from the top ${top} cards of your deck`;
+  const kind = pick.pick.cardType ? cardTypeNoun(pick.pick.cardType) : "card";
+  return `Draw ${article(filterNoun(pick.pick, kind))} from the top ${top} cards of your deck`;
 }

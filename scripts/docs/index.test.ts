@@ -32,6 +32,8 @@ describe("docs index", () => {
     const docs = new Map([["brief.md", "docs/brief.md"], ["design-system-table.md", "docs/design-system-table.md"]]);
     const text = "// (docs/brief.md, Card images; phase 5) and (docs/design-system-table.md, Spotlight; phase 24) and (docs/brief.md, phase 3)";
     expect(citationsIn("x.ts", text, docs).map((citation) => `${citation.doc}#${citation.section}`)).toEqual(["docs/brief.md#Card images", "docs/design-system-table.md#Spotlight"]);
+    // A path after "//" (a comment marker or a URL) still cites, as a leftmost scan finds it; a name with capitals cites nothing.
+    expect(citationsIn("x.ts", "x//docs/brief.md, Core round; README.md, Setup", docs).map((citation) => `${citation.doc}#${citation.section}`)).toEqual(["docs/brief.md#Core round"]);
   });
 
   it("matches a section by exact text, then prefix, then substring, then either half of an \"and\"", () => {

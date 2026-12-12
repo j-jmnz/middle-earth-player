@@ -158,6 +158,17 @@ describe("the branches of a choice that differ in cost, card kind or the enemies
     expect(branchesOf("10088:action:1")).toEqual([["Each enemy gets -1 Attack until the end of the phase", "Each enemy engaged with you gets -3 Attack until the end of the phase", "Each enemy engaged with another player gets -3 Attack until the end of the phase"]]);
   });
 
+  it("keeps \"each matching card\" for a filter its words cannot say, and says a pick's cost", () => {
+    const made = mirkwoodTable(world);
+    const stat = (holders: Extract<Instruction, { verb: "ModifyStat" }>["holders"]): string | null => instructionWords({ verb: "ModifyStat", stat: "attack", amount: -1, until: "endOfPhase", holders }, made.state, names, null);
+    // A bare enemy filter holds only the engaged enemies (src/rules/interpret/pick.ts): "each enemy" would name too many.
+    expect(stat({ type: "enemy", control: "any" })).toBe("each matching card gets -1 Attack until the end of the phase");
+    expect(stat({ type: "character", control: "you", committed: false })).toBe("each matching card gets -1 Attack until the end of the phase");
+    expect(stat({ type: "ally", control: "you", unique: true })).toBe("each unique ally you control gets -1 Attack until the end of the phase");
+    expect(instructionWords({ verb: "Pick", pick: { type: "card", control: "you", from: "deck", cardType: "ally", maxCost: 2 } }, made.state, names, null)).toBe("choose an ally with printed cost 2 or less from your deck");
+    expect(instructionWords({ verb: "Pick", pick: { type: "card", control: "you", from: "deck", cardType: "player-side-quest" } }, made.state, names, null)).toBe("choose a side quest from your deck");
+  });
+
   // The choices whose record words read the same and why the sheet still shows rows apart: the scenario's asks file words each row, or the branches' `requires` never hold together (src/rules/windows/choices.ts offers only the branches whose `requires` hold).
   const SETTLED: Readonly<Record<string, string>> = {
     "18027:forced:1": "requires: the attachment itself only when no other is there",

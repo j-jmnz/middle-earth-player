@@ -121,18 +121,28 @@ const CITATION = /(?:docs\/)?((?:[a-z0-9-]+\/)*[a-z0-9-]+\.md)`?(?:, |,\n\s*(?:\
 const CITATION_AT = new RegExp(CITATION.source, "y");
 const PATH_CHAR = /[a-z0-9/-]/;
 
-// The match of CITATION at each ".md" path, in order. The same matches as `text.matchAll(CITATION)`, without trying a match at every
-// character of every code file: a scan of the whole tree took most of a second, and the index test builds the graph twice.
+// The first match of CITATION in a run of path characters: at its start, else after each "//" in it ("x//docs/brief.md" cites from "docs/"),
+// where a leftmost scan would find it.
+function matchInRun(text: string, start: number, end: number): RegExpExecArray | null {
+  for (let at = start; at !== -1 && at < end; at = text.indexOf("//", at)) {
+    while (text[at] === "/") at++;
+    CITATION_AT.lastIndex = at;
+    const match = CITATION_AT.exec(text);
+    if (match) return match;
+  }
+  return null;
+}
+
+// The match of CITATION at each ".md" path, in order: the same matches as `text.matchAll(CITATION)`, without trying a match at every
+// character of every code file. A scan of the whole tree took most of a second, and the index test builds the graph twice.
 function citationMatches(text: string): RegExpExecArray[] {
   const found: RegExpExecArray[] = [];
   let from = 0;
   for (let at = text.indexOf(".md"); at !== -1; at = text.indexOf(".md", at + 3)) {
     let start = at;
     while (start > 0 && PATH_CHAR.test(text[start - 1]!)) start--;
-    while (text[start] === "/") start++;
     if (start < from) continue;
-    CITATION_AT.lastIndex = start;
-    const match = CITATION_AT.exec(text);
+    const match = matchInRun(text, start, at);
     if (match) {
       found.push(match);
       from = CITATION_AT.lastIndex;
