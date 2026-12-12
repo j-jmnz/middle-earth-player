@@ -14,6 +14,7 @@ import { oathLoadout, oathWorld } from "../../../../test/scenarios/the-oath/game
 
 import { checklist } from "../../checklist.ts";
 import { optionalBoons } from "../../checklist-boons.ts";
+import { poolChoicesOf } from "../../session.ts";
 import { emptyLog, poolCard, type CampaignLog } from "../../log.ts";
 
 const oath = loadScenario("the-oath");
@@ -55,6 +56,16 @@ describe("a boon each player may leave out of their deck (ltp.campaign-pool)", (
     expect(one.log.campaignPool.filter((card) => card.code === "01132")).toHaveLength(2);
     // A burden is not optional: Lingering Venom joins the encounter deck whatever the players leave out.
     expect(run(["0:01132", "1:01132", "0:01137"])).toMatchObject({ ok: true, poolEncounterCards: expect.arrayContaining(["01137"]) });
+  });
+
+  it("shows no switch for a boon the campaign card's Setup removes from the pool", () => {
+    expect(optionalBoons(afterCore.campaignPool, 2, cards, new Set(["01132"]))).toEqual([]);
+  });
+
+  it("reads a stored loadout with no pool as one dealt before the choice, and a new deal's choices as stored", () => {
+    expect(poolChoicesOf({})).toEqual({ leftOut: [], legacyPool: true });
+    expect(poolChoicesOf({ pool: { leftOut: ["1:01132"] } })).toEqual({ leftOut: ["1:01132"], legacyPool: false });
+    expect(poolChoicesOf({ pool: { leftOut: [] } })).toEqual({ leftOut: [], legacyPool: false });
   });
 
   it("deals every boon into its deck for a loadout stored before the choice, as that game was dealt", () => {

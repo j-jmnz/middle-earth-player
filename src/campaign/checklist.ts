@@ -194,7 +194,7 @@ function addToPool(table: Table, instruction: Extract<Instruction, { verb: "AddT
 
 // ChooseCards: each seat in turn takes a card (the first player alone, every player, or whichever one player takes it: the offer ends with the first taker). The cards a choice earns join the pool, a
 // hand or a hero; only a Permanent card stays recorded on its hero (ltp.campaign-pool): another gift goes on the hero for this
-// scenario and is shuffled into a deck in later ones.
+// scenario, and in later ones its player chooses its hero again (checklist-boons.ts, attachPoolSetupCards).
 function chooseCards(table: Table, instruction: Extract<Instruction, { verb: "ChooseCards" }>): void {
   const { seats, pool, name, input } = table;
   const order = seats.map((_, index) => index);
@@ -266,8 +266,8 @@ function campaignSetupSteps(campaignSetup: readonly Instruction[], input: Checkl
   }
   // The pool's cards with "Setup. Attach to a hero." go on the hero their player chooses, after the campaign card's own choices.
   if (!input.legacyPool && table.out.needs == null) {
-    const removed = new Set(campaignSetup.flatMap((instruction) => (instruction.verb === "RemovePoolCards" ? instruction.codes : [])));
-    const dealable = pool.filter((card) => card.attachedTo == null && !fresh.has(card) && !table.aside.has(card) && !omitted.has(card) && !removed.has(card.code) && !burdenLeftOut(table.burdens, card));
+    // A card the campaign card's Setup removed from the pool (RemovePoolCards) is already gone from `pool`.
+    const dealable = pool.filter((card) => card.attachedTo == null && !fresh.has(card) && !table.aside.has(card) && !omitted.has(card) && !burdenLeftOut(table.burdens, card));
     table.out.did.push(...attachPoolSetupCards({ seats, pool: dealable, effects: input.effects, cards: input.cards, name, take: (legal, seat, note) => takeAnswer(table, legal, seat, note) }));
   }
   return { ...table.out, removed: table.removed, removedCaves: table.removedCaves, leftOut: (card) => burdenLeftOut(table.burdens, card), aside: table.aside };
@@ -404,8 +404,8 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   const six = campaignSetupSteps(campaignSetup, input, seats, pool, fresh, omitted, name);
   if (six.needs) return { ok: false, errors, needs: six.needs };
   errors.push(...six.errors);
-  // A Permanent card already went on its hero in step 5 (it is not in a deck); the others with a Setup line are found
-  // in the deck they are shuffled into (mec109.setup).
+  // A Permanent card already went on its hero in step 5 and a card attached to a hero its player chose at step 6 is dealt (neither is in a deck);
+  // the others with a Setup line are found in the deck they are shuffled into (mec109.setup).
   const dealt = (card: PoolCard): boolean => seats.some((seat) => seat.hand.includes(card.code) || seat.attachments.some((attached) => attached.code === card.code));
   const withSetup = pool.filter((card) => card.attachedTo == null && !fresh.has(card) && !dealt(card) && !omitted.has(card) && input.effects.some((effect) => effect.cardCode === card.code && effect.timing === "setup"));
   const did6 = [...six.did, ...withSetup.map((card) => `${name(card.code)} has a Setup line: the Setup search finds it in its deck.`)];

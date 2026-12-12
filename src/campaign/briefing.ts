@@ -240,7 +240,9 @@ export function briefing(input: BriefingInput): Briefing {
   const { problems, loadout } = check(input);
   const needsRingBearer = needsRingBearerSlot(world, input.seats[0]);
   const waived = waivesPenalty(world);
-  const boons = optionalBoons([...log.campaignPool, ...log.carryIn], input.seatCount, world.cards);
+  const card = world.scenario.campaignCard;
+  const removed = new Set((card === undefined ? [] : recordInstructions(world.effects, card, "campaignSetup")).flatMap((instruction) => (instruction.verb === "RemovePoolCards" ? instruction.codes : [])));
+  const boons = optionalBoons([...log.campaignPool, ...log.carryIn], input.seatCount, world.cards, removed);
   const empty: Briefing = { problems, needs: null, needsRingBearer, penaltyAdded: 0, penaltyWaived: waived, steps: [], dealable: false, optionalBoons: boons };
   if (problems.length > 0) return empty;
 

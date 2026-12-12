@@ -26,12 +26,12 @@ function isOptionalBoon(card: PoolCard, cards: ReadonlyMap<string, PrintedCard>)
   return card.attachedTo == null && card.back === "player" && printedOf(cards, card.code).campaignKind === "boon";
 }
 
-/** The pool's boons each seat may leave out, once per seat and code, in seat order and then pool order. */
-export function optionalBoons(pool: readonly PoolCard[], seatCount: number, cards: ReadonlyMap<string, PrintedCard>): OptionalBoon[] {
+/** The pool's boons each seat may leave out, once per seat and code, in seat order and then pool order; none of the codes the campaign card's Setup removes from the pool (`removed`). */
+export function optionalBoons(pool: readonly PoolCard[], seatCount: number, cards: ReadonlyMap<string, PrintedCard>, removed: ReadonlySet<string> = new Set()): OptionalBoon[] {
   const out: OptionalBoon[] = [];
   for (let seat = 0; seat < seatCount; seat += 1) {
     for (const card of pool) {
-      if (poolSeat(card, seatCount) !== seat || !isOptionalBoon(card, cards)) continue;
+      if (poolSeat(card, seatCount) !== seat || !isOptionalBoon(card, cards) || removed.has(card.code)) continue;
       const key = boonKey(seat, card.code);
       if (!out.some((item) => item.key === key)) out.push({ seat, code: card.code, key });
     }
@@ -50,8 +50,9 @@ type HeroHost = Extract<Extract<Instruction, { verb: "AttachSelf" }>["to"], { ki
 function setupHost(effects: readonly Effect[], code: string): HeroHost | null {
   for (const effect of effects) {
     if (effect.cardCode !== code || effect.timing !== "setup") continue;
-    const [first] = effect.instructions;
-    if (first?.verb === "AttachSelf" && first.to.kind === "hero" && first.to.control == null) return first.to;
+    // Only a Setup that is the attach alone: attaching at the start runs no other line (Cunning's "Add 2 resources", 10161:A:2, stays the Setup search's).
+    const [only, ...more] = effect.instructions;
+    if (more.length === 0 && only?.verb === "AttachSelf" && only.to.kind === "hero" && only.to.control == null) return only.to;
   }
   return null;
 }
@@ -76,7 +77,8 @@ export function attachPoolSetupCards(ask: HostAsk): string[] {
   const did: string[] = [];
   const seatCount = ask.seats.length;
   for (const card of ask.pool) {
-    if (card.back !== "player") continue;
+    // A Permanent card goes on the hero the log records (step 5), never on one asked for here.
+    if (card.back !== "player" || printedOf(ask.cards, card.code).keywords.permanent) continue;
     const to = setupHost(ask.effects, card.code);
     const seat = ask.seats[poolSeat(card, seatCount)];
     if (!to || !seat || ask.seats.some((item) => item.attachments.some((attached) => attached.code === card.code))) continue;
