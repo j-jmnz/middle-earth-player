@@ -1,6 +1,7 @@
 // What the web app's picture queue fetches, keeps and may delete (docs/architecture.md, Web app). Pure: the controller
 // (controller.ts) hands in what the page knows, so every rule here is a function of its arguments and plan.test.ts runs it. A picture is named by its key in the scan map: a card's code,
 // `<code>.B` for its side B and `<code>.scene` for its scene.
+import { wordsNow, type Words } from "../../../ui/words";
 
 /** The picture keys a card code has in the map, in the order the screens want them: the card, its side B, its scene. */
 export function keysOfCode(code: string, has: (key: string) => boolean): string[] {
@@ -125,10 +126,13 @@ export function offlineBriefingLine(codes: readonly string[], has: (key: string)
   return `You're offline. ${absent} ${absent === 1 ? "card" : "cards"} will show as text.`;
 }
 
-/** A size as a player reads it: megabytes under a gigabyte, else gigabytes with one decimal. */
-export function sizeWords(bytes: number): string {
+/**
+ * A size as a player reads it: megabytes under a gigabyte, else gigabytes with one decimal. A render passes the table it reads (`w`), so a language change reaches the line; an event leaves it out and
+ * speaks the table of the moment.
+ */
+export function sizeWords(bytes: number, w: Words = wordsNow()): string {
   const mb = bytes / (1024 * 1024);
-  if (mb < 1) return "Under 1 MB";
-  if (mb < 1000) return `${Math.round(mb)} MB`;
-  return `${(mb / 1024).toFixed(1)} GB`;
+  if (mb < 1) return w.sizeUnder;
+  if (mb < 1000) return w.sizeMb(Math.round(mb));
+  return w.sizeGb((mb / 1024).toFixed(1));
 }

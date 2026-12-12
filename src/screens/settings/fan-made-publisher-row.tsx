@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { useStore } from "zustand";
 
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { publisherName } from "../data/fan-made";
 import { FAN_MADE_FILES } from "../images/fan-made/list";
 import { countOf } from "../images/fan-made/plan";
@@ -17,6 +18,7 @@ import { StorageRow } from "./storage-row";
 
 export function FanMadePublisherRow({ queue, publisher, name, covers }: { queue: FanMade; publisher: string; name?: string; covers?: string }) {
   const s = useUiScale();
+  const w = useWords();
   const held = useStore(queue.store, (state) => state.held);
   const run = useStore(queue.store, (state) => state.runs[publisher] ?? IDLE);
   // What the open Remove question says it frees, or null while it is closed.
@@ -46,7 +48,7 @@ export function FanMadePublisherRow({ queue, publisher, name, covers }: { queue:
       />
       {run.failure ? (
         <Label tone="danger" testID={`pictures-failure-${publisher}`}>
-          {failureLine(run.failure, count.held > 0)}
+          {failureLine(run.failure, count.held > 0, w)}
         </Label>
       ) : null}
     </View>

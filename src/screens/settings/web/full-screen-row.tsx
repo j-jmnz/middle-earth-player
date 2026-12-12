@@ -6,18 +6,18 @@ import { View } from "react-native";
 import { fullScreenOffered, isFullScreen, setFullScreen, subscribeFullScreen } from "../../../ui/web/full-screen";
 import { SettingSwitch } from "../../../ui/setting-switch";
 import { useUiScale } from "../../../ui/ui-scale";
-
-export const FULL_SCREEN_LINE = "Shows the app on the whole screen, with no menu bar. Turn it off here or press F11.";
+import { useWords } from "../../../ui/words";
 
 // The desktop shell's preload runs before the page, so whether it offers full screen is known once.
 export const FULL_SCREEN = fullScreenOffered();
 
 export function FullScreenRow() {
   const s = useUiScale();
+  const w = useWords();
   const on = useSyncExternalStore(subscribeFullScreen, isFullScreen);
   return (
     <View style={{ marginTop: 8 * s }}>
-      <SettingSwitch roomy label="Full screen" detail={FULL_SCREEN_LINE} value={on} onChange={setFullScreen} testID="app-settings-full-screen" />
+      <SettingSwitch roomy label={w.fullScreenTitle} detail={w.fullScreenLine} value={on} onChange={setFullScreen} testID="app-settings-full-screen" />
     </View>
   );
 }

@@ -5,11 +5,12 @@ import { View } from "react-native";
 import { Label, ProgressBar, Section, TextButton } from "../../kit/chrome";
 import { startGroup, stopGroup } from "./controller";
 import { useCampaignStatus, useNoRoomNow } from "./hooks";
-import { NO_ROOM_LINE } from "../storage/words";
+import { useWords } from "../../../ui/words";
 
 export function SetupPictures({ campaignId, name }: { campaignId: string; name: string }) {
   const { progress, running, setup } = useCampaignStatus(campaignId);
   const noRoom = useNoRoomNow();
+  const w = useWords();
   const ready = progress.total > 0 && progress.held === progress.total;
   if (progress.total === 0) return null;
   const group = `campaign:${campaignId}`;
@@ -21,7 +22,7 @@ export function SetupPictures({ campaignId, name }: { campaignId: string; name: 
       </Label>
       {noRoom ? (
         <Label tone="danger" testID="setup-pictures-no-room">
-          {NO_ROOM_LINE}
+          {w.noRoomLine}
         </Label>
       ) : null}
       {running ? <ProgressBar value={progress.held} max={progress.total} /> : null}

@@ -2,20 +2,19 @@
 import { describe, expect, it } from "vitest";
 
 import { namesWords } from "../../data/fan-made.ts";
+import { TABLES } from "../../../ui/words";
 import { publisherNames } from "../storage/words";
 
 import {
   ASK_QUESTION,
   ASK_SENTENCE,
   MODE_LABEL,
-  MODE_LINE,
-  MODE_SHORT,
-  MODE_TITLE,
+  modeShort,
   modeNote,
   needsSetOn,
   noDownloadLine,
   removeAllLine,
-  WHICH_SHORT,
+  whichShort,
   whichNote,
 } from "./words";
 
@@ -28,10 +27,10 @@ describe("the picture words", () => {
   });
 
   it("names the modes long on the sheet and short under What to download, which is the music's and the booklets' row too", () => {
-    expect(MODE_TITLE).toBe("What to download");
-    expect(MODE_LINE).toBe("Files are stored on this device, so you can play offline.");
+    expect(TABLES.en.modeTitle).toBe("What to download");
+    expect(TABLES.en.modeLine).toBe("Files are stored on this device, so you can play offline.");
     expect(MODE_LABEL).toEqual({ play: "Download as I play", everything: "Download everything now", ask: "Only download when I ask" });
-    expect(MODE_SHORT).toEqual({ play: "As I play", everything: "Everything now", ask: "Only when I ask" });
+    expect(modeShort(TABLES.en)).toEqual({ play: "As I play", everything: "Everything now", ask: "Only when I ask" });
   });
 
   it("says each mode's note, with everything's size where it is known", () => {
@@ -50,7 +49,8 @@ describe("the picture words", () => {
 
 describe("Which pictures", () => {
   it("names the three answers the same on the sheet and under Which pictures", () => {
-    expect(WHICH_SHORT).toEqual({ official: "Official", both: "Both", "fan-made": "Fan-made" });
+    expect(whichShort(TABLES.en)).toEqual({ official: "Official", both: "Both", "fan-made": "Fan-made" });
+    expect(whichShort(TABLES.it)).toEqual({ official: "Ufficiali", both: "Entrambe", "fan-made": "Fan-made" });
   });
 
   it("says each answer's note, with the publisher's name and the size from the data", () => {

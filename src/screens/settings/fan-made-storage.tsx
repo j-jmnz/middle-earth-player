@@ -14,11 +14,10 @@ import { FAN_MADE_FILES } from "../images/fan-made/list";
 import { heldBytesOf, publishersOf } from "../images/fan-made/plan";
 import type { FanMade } from "../images/fan-made/run";
 import { fanMadeQueue } from "../images/fan-made/session";
-import { OFFICIAL_NOTE, READING_LINE } from "../images/fan-made/words";
 import { languageQueue } from "../images/language/session";
 import { officialQueue } from "../images/official/session";
-import { DOWNLOADS_NOTE } from "../images/official/words";
-import { GROUP_NAME, type Freed } from "../images/storage/words";
+import { groupName, type Freed } from "../images/storage/words";
+import { useWords } from "../../ui/words";
 import { Label } from "../kit/chrome";
 import { poolOf } from "../pool/cache";
 import { LanguageStorage } from "./language-storage";
@@ -31,10 +30,11 @@ const GROUP = "fan-made";
 
 export function FanMadeStoragePage() {
   const s = useUiScale();
+  const w = useWords();
   if (!fanMadeQueue && !officialQueue && !languageQueue) return null;
   return (
     <View testID="app-settings-storage" style={{ gap: 4 * s }}>
-      {officialQueue || fanMadeQueue ? <Label testID="fan-made-storage-note">{officialQueue ? DOWNLOADS_NOTE : OFFICIAL_NOTE}</Label> : null}
+      {officialQueue || fanMadeQueue ? <Label testID="fan-made-storage-note">{officialQueue ? w.officialDownloadsNote : w.officialNote}</Label> : null}
       {officialQueue ? <OfficialStorage queue={officialQueue} /> : null}
       {fanMadeQueue ? <FanMadeGroup queue={fanMadeQueue} /> : null}
       {languageQueue ? <LanguageStorage queue={languageQueue} /> : null}
@@ -49,6 +49,7 @@ function setsOf(packs: readonly { name: string; publisher: string }[], publisher
 
 function FanMadeGroup({ queue }: { queue: FanMade }) {
   const { catalog } = useDatabases();
+  const w = useWords();
   const scanned = useStore(queue.store, (state) => state.scanned);
   const held = useStore(queue.store, (state) => state.held);
   // The group's Remove question, with what it frees, or null while it is closed (each publisher's row keeps its own).
@@ -59,11 +60,11 @@ function FanMadeGroup({ queue }: { queue: FanMade }) {
   const several = PUBLISHERS.length > 1;
 
   // The Official group above says it is reading where the build has one, so the page says it once.
-  if (!scanned) return officialQueue ? null : <Label testID="fan-made-storage-reading">{READING_LINE}</Label>;
+  if (!scanned) return officialQueue ? null : <Label testID="fan-made-storage-reading">{w.storageReading}</Label>;
   return (
         <StorageGroup
           id="fan-made"
-          title={GROUP_NAME[GROUP]}
+          title={groupName(w, GROUP)}
           what={{ kind: "group", name: GROUP }}
           bytes={bytes}
           removable={several && held.size > 0}

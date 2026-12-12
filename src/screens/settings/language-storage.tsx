@@ -7,12 +7,12 @@ import { useStore } from "zustand";
 
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { countOf } from "../images/fan-made/plan";
 import { IDLE, type FanMade } from "../images/fan-made/run";
-import { READING_LINE } from "../images/fan-made/words";
 import { ITALIAN } from "../images/language/files";
 import { ITALIAN_QUEUE_FILES, downloadItalian, pauseItalian, removeItalian } from "../images/language/session";
-import { ENGLISH_ROW_NAME, ENGLISH_STATE, ITALIAN_NAME, ITALIAN_ROW_NAME, LANGUAGE_GROUP_TITLE, LANGUAGE_NOTE, REMOVE_ALSO, failureLine } from "../images/language/words";
+import { failureLine } from "../images/language/words";
 import type { Freed } from "../images/storage/words";
 import { Label } from "../kit/chrome";
 import { StorageGroup } from "./storage-group";
@@ -20,33 +20,34 @@ import { StorageRow } from "./storage-row";
 
 export function LanguageStorage({ queue }: { queue: FanMade }) {
   const s = useUiScale();
+  const w = useWords();
   const scanned = useStore(queue.store, (state) => state.scanned);
   const held = useStore(queue.store, (state) => state.held);
   const run = useStore(queue.store, (state) => state.runs[ITALIAN] ?? IDLE);
   // What the open Remove question says it frees, or null while it is closed.
   const [asking, setAsking] = useState<Freed | null>(null);
-  if (!scanned) return <Label testID="language-storage-reading">{READING_LINE}</Label>;
+  if (!scanned) return <Label testID="language-storage-reading">{w.storageReading}</Label>;
   const count = countOf(ITALIAN_QUEUE_FILES, ITALIAN, held);
   return (
     // The Italiano row carries the Remove, so the section's heading has none.
-    <StorageGroup id="language" title={LANGUAGE_GROUP_TITLE} what={{ kind: "group", name: ITALIAN_NAME }} bytes={count.heldBytes} removable={false} stops={false} asking={null} onAsk={() => undefined} onConfirm={() => undefined} onKeep={() => undefined}>
-      <Label testID="language-storage-note">{LANGUAGE_NOTE}</Label>
+    <StorageGroup id="language" title={w.languageGroupTitle} what={{ kind: "group", name: "Italian" }} bytes={count.heldBytes} removable={false} stops={false} asking={null} onAsk={() => undefined} onConfirm={() => undefined} onKeep={() => undefined}>
+      <Label testID="language-storage-note">{w.languageNote}</Label>
       <View testID="pictures-row-english" className="min-h-touch flex-row flex-wrap items-center justify-between" style={{ paddingVertical: 6 * s, columnGap: 12 * s }}>
-        <Text className="shrink text-body font-semibold text-bone">{ENGLISH_ROW_NAME}</Text>
+        <Text className="shrink text-body font-semibold text-bone">{w.languageEnglishName}</Text>
         <Label testID="pictures-state-english" tone="bone">
-          {ENGLISH_STATE}
+          {w.languageEnglishState}
         </Label>
       </View>
       <View style={{ gap: 4 * s }}>
         <StorageRow
           row={count}
-          name={ITALIAN_ROW_NAME}
-          what={{ kind: "group", name: ITALIAN_NAME }}
+          name={w.languageItalianName}
+          what={{ kind: "group", name: "Italian" }}
           keep={run.paused ? "stopped" : run.running ? "kept" : "none"}
           busy={run.running && !run.paused}
           everything={false}
           asking={asking}
-          also={REMOVE_ALSO}
+          also={w.languageRemoveAlso}
           onStart={downloadItalian}
           onResume={downloadItalian}
           onStop={pauseItalian}
@@ -59,7 +60,7 @@ export function LanguageStorage({ queue }: { queue: FanMade }) {
         />
         {run.failure ? (
           <Label tone="danger" testID="pictures-failure-language">
-            {failureLine(run.failure)}
+            {failureLine(run.failure, w)}
           </Label>
         ) : null}
       </View>

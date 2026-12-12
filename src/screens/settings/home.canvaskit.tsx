@@ -12,6 +12,7 @@ import { storageDetail, useFanMadeSummary } from "./fan-made-summary";
 import { SCREEN_PLATFORM } from "./platform";
 import type { TableSettings } from "../../ui/table-settings";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { fullScreenSearched } from "../../ui/web/full-screen";
 import { useBackedUpAt } from "../browser/hooks";
 import { backupLine, localDay } from "../browser/words";
@@ -24,11 +25,12 @@ export { changeSettings, QuickSetups } from "./home.tsx";
 
 export function SearchResults(props: ComponentProps<typeof PhoneSearchResults>) {
   const s = useUiScale();
+  const w = useWords();
   if (!FULL_SCREEN || !fullScreenSearched(props.query)) return <PhoneSearchResults {...props} />;
   return (
     <View>
       <View testID="app-settings-found-full-screen" style={{ paddingTop: 8 * s }}>
-        <Label>{`In ${categoryOf("look").title}`}</Label>
+        <Label>{w.settingsInCategory(categoryOf("look", w).title)}</Label>
         <FullScreenRow />
       </View>
       <PhoneSearchResults {...props} />
@@ -39,22 +41,23 @@ export function SearchResults(props: ComponentProps<typeof PhoneSearchResults>) 
 export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings: TableSettings; aboutLine: string; picked?: CategoryId | null; onOpen: (id: CategoryId) => void }) {
   // In a build that downloads fan-made pictures, the Storage row says the state of the downloads.
   const fanLine = useFanMadeSummary();
+  const w = useWords();
   const backedUpAt = useBackedUpAt();
   const storageLine = useStorageLine();
   // The lines the web app's build says in place of the catalog's: the last backup's day under Saves, and the size on this device under Storage once it is known.
   const webLine = (id: CategoryId): string | null => {
     if (!webAppBuild()) return null;
-    if (id === "saves") return backupLine(backedUpAt, localDay);
+    if (id === "saves") return backupLine(backedUpAt, localDay, w);
     return id === "storage" && storageLine !== "" ? storageLine : null;
   };
   return (
     <View testID="app-settings-categories">
-      {categoriesFor(SCREEN_PLATFORM).map((category) => (
+      {categoriesFor(SCREEN_PLATFORM, w).map((category) => (
         <ListRow
           key={category.id}
           testID={`app-settings-open-${category.id}`}
           label={category.title}
-          detail={category.id === "about" ? aboutLine : (webLine(category.id) ?? storageDetail(category.id, fanLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM))}
+          detail={category.id === "about" ? aboutLine : (webLine(category.id) ?? storageDetail(category.id, fanLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}
           selected={picked === undefined ? undefined : picked === category.id}
           onPress={() => onOpen(category.id)}
         />

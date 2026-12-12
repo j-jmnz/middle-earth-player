@@ -1,5 +1,6 @@
 // What the web app's Storage page counts (docs/design-system.md, Pictures on this device): every row's files and bytes, here and in all, and what the device holds by kind, as the one string
 // the hook compares (rows.ts, encodeCounted). It reads the page's session (the file list, the keys on the device), so the hook that calls it (storage-hooks.ts) says when either changed.
+import { wordsNow, type Words } from "../../../ui/words";
 import { italianHeldBytes } from "./italian";
 import { heldKeys, version } from "./here";
 import { BOOKLETS_GROUP, bytesOf, campaignGroup, groupKind, groupName, missingOf, MUSIC_GROUP, sizeWords } from "../storage/plan";
@@ -90,6 +91,6 @@ export function heldBytes(): number {
 }
 
 /** The line under Storage on Settings' first page: what the downloads weigh on this device. */
-export function storageLine(bytes: number): string {
-  return bytes === 0 ? "Nothing downloaded" : `${sizeWords(bytes)} on this device`;
+export function storageLine(bytes: number, w: Words = wordsNow()): string {
+  return bytes === 0 ? w.storageLineNone : w.groupSize(sizeWords(bytes, w));
 }

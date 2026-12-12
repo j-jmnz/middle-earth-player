@@ -7,7 +7,8 @@ import { rememberRestored } from "./backup-note";
 import { downloadBytes } from "./backup-io";
 import { pickFile } from "../../../ui/web/pick-file";
 import { flushRuns } from "../../data/pending-runs";
-import { THIS_PLACE } from "./where";
+import { wordsNow } from "../../../ui/words";
+import { placeWords } from "./where";
 import { restoreKeepingWebRow } from "./web-row-keep";
 import { webPrefsStore } from "../../browser/prefs";
 import { webAppBuild } from "../../nav/webapp";
@@ -23,10 +24,11 @@ export async function backUp(user: ExpoSQLiteDatabase, now: Date): Promise<Say> 
     flushRuns();
     const name = backupFileName(now);
     downloadBytes(await exportBackup(user), name);
-    return { text: `${name} is ready to save. It holds every campaign, game, deck and run on ${THIS_PLACE}.`, failed: false };
+    const w = wordsNow();
+    return { text: w.backupReadyToSave(name, placeWords(w)), failed: false };
   } catch (error: unknown) {
     console.warn(`The backup was not made: ${error instanceof Error ? error.message : "unknown error"}`);
-    return { text: "The backup could not be made.", failed: true };
+    return { text: wordsNow().backupFailed, failed: true };
   }
 }
 
@@ -61,5 +63,6 @@ export async function restore(user: ExpoSQLiteDatabase, { bytes, name }: Picked,
   if (!result.ok) return { text: REFUSALS[result.reason], failed: true };
   rememberRestored(name);
   reload();
-  return { text: more ? `Restored. The app is reloading. ${more}` : "Restored. The app is reloading.", failed: false };
+  const w = wordsNow();
+  return { text: more ? w.backupRestoredReloadMore(more) : w.backupRestoredReload, failed: false };
 }

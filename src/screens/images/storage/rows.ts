@@ -1,5 +1,6 @@
 // The rows of the web app's Storage page (docs/design-system.md, Pictures on this device), pure: what one row counts, the state it shows, its words and its one main button. The hook that
 // counts them is storage-hooks.ts; the page is settings/web/storage-page.tsx. A row is a campaign, the decks, the music or the rules booklets.
+import { wordsNow, type Words } from "../../../ui/words";
 import { groupKind, sizeWords, type Keep } from "./plan";
 
 /**
@@ -30,31 +31,32 @@ export function rowPercent(row: RowCount): number {
   return row.total === 0 ? 0 : Math.floor((row.held * 100) / row.total);
 }
 
-export function stateLabel(state: RowState, percent: number): string {
-  if (state === "ready") return "Ready offline";
-  if (state === "downloading") return `Downloading ${percent}%`;
-  if (state === "paused") return "Paused";
-  return state === "partly" ? "Partly downloaded" : "Not downloaded";
+/** A row's state in words. A render passes the table it reads (`w`), so a language change reaches it. */
+export function stateLabel(state: RowState, percent: number, w: Words = wordsNow()): string {
+  if (state === "ready") return w.stateReady;
+  if (state === "downloading") return w.stateDownloading(percent);
+  if (state === "paused") return w.statePaused;
+  return state === "partly" ? w.statePartly : w.stateNone;
 }
 
 const MB = 1024 * 1024;
 
 /** A part of a whole as a player reads it, the unit said once: "61 of 156 MB", "0.4 of 1.2 GB". */
-export function partWords(part: number, whole: number): string {
-  if (whole / MB < 1) return sizeWords(whole);
-  if (whole / MB < 1000) return `${Math.round(part / MB)} of ${Math.round(whole / MB)} MB`;
-  return `${(part / (1024 * MB)).toFixed(1)} of ${(whole / (1024 * MB)).toFixed(1)} GB`;
+export function partWords(part: number, whole: number, w: Words = wordsNow()): string {
+  if (whole / MB < 1) return sizeWords(whole, w);
+  if (whole / MB < 1000) return w.sizePartMb(Math.round(part / MB), Math.round(whole / MB));
+  return w.sizePartGb((part / (1024 * MB)).toFixed(1), (whole / (1024 * MB)).toFixed(1));
 }
 
 /**
  * The size line: the size when ready, "171 MB to download" when nothing is here, else the part that is here. A row with no Download (`why`, words.ts `noDownloadLine`) says why in place of
  * "to download", and after the part that is here. Empty while the sizes are not known.
  */
-export function sizeLine(row: RowCount, state: RowState, why?: string | null): string {
+export function sizeLine(row: RowCount, state: RowState, why?: string | null, w: Words = wordsNow()): string {
   if (row.totalBytes === 0) return "";
-  if (state === "ready") return sizeWords(row.totalBytes);
-  if (row.held === 0) return why ?? `${sizeWords(row.totalBytes)} to download`;
-  const part = partWords(row.heldBytes, row.totalBytes);
+  if (state === "ready") return sizeWords(row.totalBytes, w);
+  if (row.held === 0) return why ?? w.sizeToDownload(sizeWords(row.totalBytes, w));
+  const part = partWords(row.heldBytes, row.totalBytes, w);
   return why ? `${part} · ${why}` : part;
 }
 

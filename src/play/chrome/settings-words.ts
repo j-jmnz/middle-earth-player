@@ -1,105 +1,55 @@
 // The words and lists the Settings screen (src/screens/settings/view.tsx) and the table's settings panel (reading-panels.tsx) share,
-// so the two say the same thing (user request, 2026-10-28). Pure, so a test reads them.
+// so the two say the same thing (user request, 2026-10-28). The words are in the table (src/ui/words/en/settings.ts, in the language of the Language setting); each function here takes the table
+// `w` it speaks from, which a render reads with `useWords()` and passes in, so the result follows the language. Pure, so a test reads them.
 import { Platform } from "react-native";
 
 import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
 import type { CardQualityOption, FeatsOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 import type { ThemeName } from "../../ui/theme.ts";
+import type { Words } from "../../ui/words/index.ts";
 
-// The themes go by Middle-earth names: Ringwraith is the dark theme, Rivendell the light, Mordor the dark one in red. A screen reader hears which is which (THEME_LABELS).
-export const THEME_WORDS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith", light: "Rivendell", mordor: "Mordor", system: "Auto" };
-export const THEME_LABELS: Readonly<Record<ThemeOption, string>> = { dark: "Ringwraith, dark", light: "Rivendell, light", mordor: "Mordor, dark and red", system: "Auto, matches your device" };
-export const REDUCE_MOTION_WORDS: Readonly<Record<ReduceMotionOption, string>> = { system: "Auto", always: "On" };
-export const SPEED_WORDS: Readonly<Record<Speed, string>> = { normal: "Normal", quick: "Quick", slow: "Slow" };
-export const REVEAL_WAIT_WORDS: Readonly<Record<RevealWaitOption, string>> = { auto: "Move on", tap: "Wait for a tap" };
-export const SCALE_WORDS: Readonly<Record<UiScaleOption, string>> = { small: "Small", medium: "Medium", large: "Large", xlarge: "Extra large" };
-export const TABLE_LIST_WORDS: Readonly<Record<TableListOption, string>> = { system: "Auto", always: "On" };
-export const CONFIRM_TIME_WORDS: Readonly<Record<ConfirmTimeOption, string>> = { standard: "Standard", long: "Long", none: "No limit", once: "One tap" };
-export const STRONG_OUTLINES_WORDS: Readonly<Record<StrongOutlinesOption, string>> = { system: "Auto", always: "On", off: "Off" };
-export const TITLE_FACE_WORDS: Readonly<Record<TitleFaceOption, string>> = { carved: "Carved", plain: "Plain" };
-export const FEATS_WORDS: Readonly<Record<FeatsOption, string>> = { on: "On", quiet: "Quiet", off: "Off" };
-export const QUALITY_WORDS: Readonly<Record<CardQualityOption, string>> = { high: "High", low: "Low" };
+// The themes go by Middle-earth names: Ringwraith is the dark theme, Rivendell the light, Mordor the dark one in red. A screen reader hears which is which (themeLabels).
+export const themeWords = (w: Words): Readonly<Record<ThemeOption, string>> => ({ dark: w.themeRingwraith, light: w.themeRivendell, mordor: w.themeMordor, system: w.optionAuto });
+export const themeLabels = (w: Words): Readonly<Record<ThemeOption, string>> => ({ dark: w.themeLabelRingwraith, light: w.themeLabelRivendell, mordor: w.themeLabelMordor, system: w.themeLabelAuto });
+export const reduceMotionWords = (w: Words): Readonly<Record<ReduceMotionOption, string>> => ({ system: w.optionAuto, always: w.optionOn });
+export const speedWords = (w: Words): Readonly<Record<Speed, string>> => ({ normal: w.speedNormal, quick: w.speedQuick, slow: w.speedSlow });
+export const revealWaitWords = (w: Words): Readonly<Record<RevealWaitOption, string>> => ({ auto: w.revealMoveOn, tap: w.revealWaitForTap });
+export const scaleWords = (w: Words): Readonly<Record<UiScaleOption, string>> => ({ small: w.scaleSmall, medium: w.scaleMedium, large: w.scaleLarge, xlarge: w.scaleXLarge });
+export const tableListWords = (w: Words): Readonly<Record<TableListOption, string>> => ({ system: w.optionAuto, always: w.optionOn });
+export const confirmTimeWords = (w: Words): Readonly<Record<ConfirmTimeOption, string>> => ({ standard: w.confirmStandard, long: w.confirmLong, none: w.confirmNone, once: w.confirmOnce });
+export const strongOutlinesWords = (w: Words): Readonly<Record<StrongOutlinesOption, string>> => ({ system: w.optionAuto, always: w.optionOn, off: w.optionOff });
+export const titleFaceWords = (w: Words): Readonly<Record<TitleFaceOption, string>> => ({ carved: w.titleFaceCarved, plain: w.titleFacePlain });
+export const featsWords = (w: Words): Readonly<Record<FeatsOption, string>> => ({ on: w.optionOn, quiet: w.featsQuiet, off: w.optionOff });
+export const qualityWords = (w: Words): Readonly<Record<CardQualityOption, string>> => ({ high: w.qualityHigh, low: w.qualityLow });
+// A two-word choice for a setting that is a flag (Progress at the end of a game).
+export const onOffWords = (w: Words): Readonly<Record<"on" | "off", string>> => ({ on: w.optionOn, off: w.optionOff });
 
-// Each row's detail states what the setting changes, in the player's words. The settings that make the game run smoother sit in the
-// Performance category (settings-catalog.ts). The two volume rows have no detail: the name and the slider say it.
-export const THEME_LINE = "Ringwraith is dark, Rivendell is light, Mordor is dark and red. Auto follows your device.";
-export const SCALE_LINE = "The size of text, buttons and cards everywhere in the app.";
 // What the phone calls the setting Auto reads: iOS Increase Contrast, Android High contrast text.
-export const CONTRAST_LINE = Platform.select({
-  ios: "Thicker outlines on icons and counters. Auto follows Increase Contrast on your device.",
-  default: "Thicker outlines on icons and counters. Auto follows High contrast text on your device.",
-});
-export const TITLE_FACE_LINE = "Carved is decorative. Plain is easier to read.";
-export const PERFORMANCE_LINE = "Turn these down if the game stutters or your device runs hot.";
-export const QUALITY_LINE = "Low runs smoother on older devices. Enlarged cards stay sharp.";
-// What the Moving background row says in each theme: fog on Ringwraith, the table's mist on Rivendell, embers on Mordor; and when Reduce motion already
-// holds it still (the switch still saves its value). The setting's key stays `fogDrift`, so no save changes.
-export const FOG_LINE = "Drifting fog in the background. Turn it off to save battery.";
-export const FOG_LIGHT_LINE = "Drifting mist behind the table. Turn it off to save battery.";
-export const FOG_MORDOR_LINE = "Embers rising in the background. Turn it off to save battery.";
-export const FOG_REDUCED_LINE = "Reduce motion already stops the moving background.";
-export const SPEED_LINE = "How fast cards, attacks and effects move. Quick also skips the phase titles.";
-export const REVEAL_SPEED_LINE = "How fast a revealed encounter card moves to the centre, and how long it stays.";
-export const REVEAL_WAIT_LINE = "Move on shows the next card by itself. Wait for a tap holds each card until you tap Continue.";
-export const REVEAL_REDUCED_LINE = "Not used while Reduce motion is on.";
-export const REDUCE_MOTION_LINE = "Cuts most animation, the moving background and attack replays. Auto follows your device.";
-export const SPOTLIGHT_LINE = "A short replay of each attack that deals or blocks damage. Tap to skip it.";
-export const HAPTICS_LINE = "A short buzz when something important happens.";
-export const SOUNDS_LINE = "Short sounds when something important happens.";
-export const MUSIC_LINE = "Music for the menus and each scenario. It pauses while another app plays audio.";
-export const MENU_SHUFFLE_LINE = "Each time the app opens, the menus play a calm piece of the score chosen at random. Games keep their own music.";
-export const MUSIC_OFF_LINE = "Not used while Music is off.";
-export const STOP_OTHER_AUDIO_LINE = "When on, your music or podcast stops as the game opens. When off, it keeps playing under the game's sounds.";
-export const GUIDE_LINE = "A short hint the first two times you reach each step of a round.";
-export const STOPS_LINE = "The game pauses where you can play a card. Pick the steps on the table's side rail.";
-export const TIMING_TIPS_LINE = "Adds a label to words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.";
-export const CASUAL_DECKS_LINE = "Lets you play a deck of 30 or more cards. The rules ask for 50.";
-export const DEBUG_LABEL = "Bug report tools";
-export const DEBUG_LINE = "Adds Copy game state to the table menu, for pasting a game into a bug report. The copy shows hidden cards and the deck order.";
-export const AWAKE_LINE = "Keeps the screen on during a game. Uses more battery.";
+export const contrastLine = (w: Words): string => Platform.select({ ios: w.setLineContrastIos, default: w.setLineContrastOther });
 // The assistive technology each platform names for the way in: VoiceOver and Switch Control and Voice Control, or TalkBack and Switch Access.
-export const TABLE_LIST_LINE = Platform.select({
-  ios: "Shows cards and choices as a text list. Auto turns it on with VoiceOver. Pick On for Switch Control or Voice Control.",
-  default: "Shows cards and choices as a text list. Auto turns it on with TalkBack. Pick On for Switch Access.",
-});
-export const CONFIRM_TIME_LINE = "Pass, Done and similar buttons ask for a second tap. Pick how long they wait. One tap needs no second tap, except on a choice that gives something up.";
-export const NONE_YET = "None yet";
-// The Automatic Responses row's detail, empty and not.
-export const ALWAYS_EMPTY_LINE = "Free Responses you set to Always use show up here and play without asking.";
-export const ALWAYS_LINE = "These play without asking. Tap one to be asked again.";
+export const tableListLine = (w: Words): string => Platform.select({ ios: w.setLineTableListIos, default: w.setLineTableListOther });
 
-export const OFFICIAL_CREDITS_TITLE = "Cards, data and type";
-export const OFFICIAL_CREDITS =
-  "Card data comes from RingsDB, Hall of Beorn and DragnCards. The type is Marcellus SC and Barlow Semi Condensed, under the SIL Open Font License.";
-
-// The owner's credit for the Italian pictures a player may download (Settings, Storage; guide/attribution.md). The exact wording is the owner's to give.
-export const ITALIAN_CREDITS = "Italian card pictures: scans by the Italian LOTR LCG community, served from their own server.";
-
-export const FEATS_CREDITS = "The pictures for feats and achievements were made by a machine with Higgsfield (GPT Image 2.6).";
-
-// The block about the app as a whole: the unofficial notice, then the privacy policy and Support this app.
-export const THIS_APP_TITLE = "This app";
-export const UNOFFICIAL_NOTICE = "This is a fan-made, unofficial app, not made, endorsed or sponsored by Fantasy Flight Games or Asmodee.";
-export const PRIVACY_HINT = "Opens the privacy policy of this app in your browser";
-export const SUPPORT_APP_LABEL = "Support this app";
-export const SUPPORT_APP_HINT = "Opens how to support this app in your browser";
+/**
+ * The Moving background row's detail: why it is already off (Reduce motion holds it), else what the switch moves in the theme: the fog, the table's mist on Rivendell, the embers on Mordor.
+ * `battery` keeps its clause about saving battery, which a computer drops (settings-platform.ts, PLATFORM_CLAUSES). The setting's key stays `fogDrift`, so no save changes.
+ */
+export function fogLine(w: Words, theme: ThemeName, reduced: boolean, battery = true): string {
+  if (reduced) return w.setLineFogReduced;
+  if (theme === "mordor") return w.setLineFogMordor(battery);
+  return theme === "light" ? w.setLineFogLight(battery) : w.setLineFogDark(battery);
+}
 
 // The fan-made credit names the publisher from FAN_MADE_PUBLISHERS (src/catalog/publishers.ts), which also holds the two links the About page opens.
 const ALEP = FAN_MADE_PUBLISHERS.alep;
-export const FAN_MADE_CREDITS_TITLE = "Fan-made content";
-export const FAN_MADE_SUPPORT_LABEL = `Support ${ALEP.shortName}`;
-export const FAN_MADE_CREDITS = `Fan-made scenarios and cards come from ${ALEP.name} (${ALEP.shortName}), used with their permission. Money given to this app does not reach ${ALEP.shortName}: to support them, tap ${FAN_MADE_SUPPORT_LABEL}.`;
-export const FAN_MADE_SITE_LABEL = `${ALEP.shortName} website`;
+export const fanMadeCredits = (w: Words): string => w.fanMadeCredits(ALEP.name, ALEP.shortName);
+export const fanMadeSupportLabel = (w: Words): string => w.fanMadeSupportLabel(ALEP.shortName);
+export const fanMadeSiteLabel = (w: Words): string => w.fanMadeSiteLabel(ALEP.shortName);
+// What a screen reader hears for the links (accessibility hints, which the accessibility pass moves to the table).
+export const PRIVACY_HINT = "Opens the privacy policy of this app in your browser";
+export const SUPPORT_APP_HINT = "Opens how to support this app in your browser";
 export const FAN_MADE_SITE_HINT = `Opens the ${ALEP.shortName} website in your browser`;
 export const FAN_MADE_SUPPORT_HINT = `Opens the ${ALEP.shortName} support page in your browser`;
-
-/** The Moving background row's detail: why it is already off (Reduce motion holds it), else what the switch moves in the theme: the fog, the table's mist on Rivendell, the embers on Mordor. */
-export function fogLine(theme: ThemeName, reduced: boolean): string {
-  if (reduced) return FOG_REDUCED_LINE;
-  if (theme === "mordor") return FOG_MORDOR_LINE;
-  return theme === "light" ? FOG_LIGHT_LINE : FOG_LINE;
-}
 
 export type AlwaysRow = { effectId: string; label: string };
 
@@ -123,9 +73,3 @@ export function alwaysCodes(alwaysUse: readonly string[], effects: readonly { id
   }
   return [...codes];
 }
-
-// The feats settings (docs/design-system-feats.md, The settings for feats).
-export const FEATS_LINE = "On: the end of a game shows the feats it earned. Quiet: nothing is shown, and the Feats screen stays. Off: the Feats capsule is hidden too.";
-export const FEATS_PROGRESS_LINE = "One line for a counted feat that the game moved.";
-export const FEATS_PROGRESS_OFF_LINE = "Shown only when Feats is On.";
-export const FEATS_NOTE = "Feats are recorded in every mode, so nothing is lost when you turn them on again. They never send a notification, never expire, never read the clock and never unlock or change anything in play.";

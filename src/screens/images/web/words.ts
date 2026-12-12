@@ -1,6 +1,7 @@
 // The words of the web app's picture screens (docs/design-system.md, Pictures on this device). Short and plain; the three modes are the three answers to the first-launch question.
 import { namesWords } from "../../data/fan-made";
 import { sizeWords } from "../storage/plan";
+import { wordsNow, type Words } from "../../../ui/words";
 import type { Mode, Which } from "./state";
 import { groupOffered } from "./which";
 
@@ -16,43 +17,34 @@ export const MODE_LABEL: Record<Mode, string> = {
   ask: "Only download when I ask",
 };
 
-/** The same three as Storage's What to download says them: the row is the pictures', the music's and the booklets'. */
-export const MODE_TITLE = "What to download";
-export const MODE_LINE = "Files are stored on this device, so you can play offline.";
-export const MODE_SHORT: Record<Mode, string> = {
-  play: "As I play",
-  everything: "Everything now",
-  ask: "Only when I ask",
-};
+/** The same three as Storage's What to download says them (`modeShort`): the row is the pictures', the music's and the booklets'. */
+export const modeShort = (w: Words): Record<Mode, string> => ({ play: w.modeShortPlay, everything: w.modeShortEverything, ask: w.modeShortAsk });
 
-export function modeNote(mode: Mode, bytes: number | null): string {
-  if (mode === "play") return "Recommended. A scenario's pictures download when you open it.";
-  if (mode === "everything") return `All pictures, booklets and music${bytes ? `: ${sizeWords(bytes)}` : ""}. Uses a lot of data.`;
-  return "Uses the least data. A card without a picture shows as text.";
+/** A mode's note under Storage's What to download and the first-launch sheet; `bytes` is what everything weighs, null while it is not known. A render passes the table it reads (`w`). */
+export function modeNote(mode: Mode, bytes: number | null, w: Words = wordsNow()): string {
+  if (mode === "play") return w.modeNotePlay;
+  if (mode === "everything") return w.modeNoteEverything(bytes ? sizeWords(bytes, w) : "");
+  return w.modeNoteAsk;
 }
 
 // --- Which pictures (the first-launch sheet and Settings, Storage): official, both, or fan-made ---
-export const WHICH_TITLE = "Which pictures";
 /** The three answers, the same on the sheet and under Storage's Which pictures. */
-export const WHICH_SHORT: Record<Which, string> = { official: "Official", both: "Both", "fan-made": "Fan-made" };
+export const whichShort = (w: Words): Record<Which, string> => ({ official: w.whichShortOfficial, both: w.whichShortBoth, "fan-made": w.whichShortFanMade });
 
 /** The note under the three answers, which changes with the pick (the sheet and Storage say it alike). `names` are the publishers the build lists pictures of and `bytes` what their pictures weigh (0 while the sizes are not loaded). */
-export function whichNote(which: Which, names: readonly string[], bytes: number): string {
-  if (which === "official") return "Official campaigns, cycles and player cards. No fan-made pictures.";
-  if (which === "both") return `Official pictures and those of ${namesWords(names)}${bytes > 0 ? `: ${sizeWords(bytes)} more` : ""}.`;
-  return "Fan-made pictures, plus the official cards a fan-made scenario or your deck uses.";
+export function whichNote(which: Which, names: readonly string[], bytes: number, w: Words = wordsNow()): string {
+  if (which === "official") return w.whichNoteOfficial;
+  if (which === "both") return w.whichNoteBoth(namesWords(names, w.listAnd), bytes > 0 ? sizeWords(bytes, w) : "");
+  return w.whichNoteFanMade;
 }
 
 /** Why a campaign row has no Download, said in its size line; null while it has one (which.ts, `groupOffered`). A publisher with no set on in the Collection is the last case. */
-export function noDownloadLine(origin: string | null, which: Which, on: ReadonlySet<string>): string | null {
+export function noDownloadLine(origin: string | null, which: Which, on: ReadonlySet<string>, w: Words = wordsNow()): string | null {
   if (groupOffered(origin, which, on)) return null;
-  if (origin === null) return "Only the cards a fan-made scenario or your deck uses.";
-  if (which === "official") return "Not in Official. Change Which pictures to get these.";
-  return NO_SET_REASON;
+  if (origin === null) return w.noDownloadDeck;
+  if (which === "official") return w.noDownloadOfficial;
+  return w.noDownloadNoSet;
 }
-
-/** The reason a fan-made row has no Download while none of its publisher's sets is on: it ends in the Collection's button. */
-export const NO_SET_REASON = "No fan-made set is on. Turn one on in the Collection to download these.";
 
 /** Whether the row's only reason for no Download is that no set of its publisher is on in the Collection (its row then offers Open Collection). */
 export function needsSetOn(origin: string | null, which: Which, on: ReadonlySet<string>): boolean {
@@ -60,13 +52,6 @@ export function needsSetOn(origin: string | null, which: Which, on: ReadonlySet<
 }
 
 // --- Storage (settings/web/storage-page.tsx) ---
-export const NOT_HERE_LINE = "Nothing on this page touches your games or decks. To back them up, go to Saves.";
-export const DECKS_NAME = "Deck cards";
-export const DECKS_NOTE = "Pictures of the cards in your decks";
-export const MUSIC_NAME = "Music";
-export const BOOKLETS_NAME = "Rules booklets";
-export const REMOVE_ALL = "Remove all downloads";
-export function removeAllLine(bytes: number): string {
-  return bytes === 0 ? "Nothing is downloaded on this device." : `Frees ${sizeWords(bytes)}. Your games, decks and settings stay.`;
+export function removeAllLine(bytes: number, w: Words = wordsNow()): string {
+  return w.storageRemoveAllLine(bytes === 0 ? "" : sizeWords(bytes, w));
 }
-

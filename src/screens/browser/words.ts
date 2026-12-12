@@ -2,6 +2,7 @@
 // Plain words, as the rest of the app speaks. Pure, so a test reads them. No "tap" or "click": the web app words a tap as a click for a mouse (src/ui/web/click-words.ts), and these steps are read on
 // a phone and on a computer alike.
 import type { System } from "../../ui/web/browser-check";
+import { wordsNow, type Words } from "../../ui/words";
 
 
 // --- Install steps (iOS, in a tab) ---
@@ -51,11 +52,12 @@ export const ANDROID_ROW_DETAIL = `${ANDROID_SENTENCE} ${ANDROID_FILE} ${ANDROID
 export const ANDROID_ROW_ACTION = "Download";
 
 // --- The backup line of the Saves page ---
-export const NO_BACKUP = "No backup yet";
-
-/** The line about the last backup: on the Saves page the day and the time, under Saves on the first page of Settings the day, or "No backup yet". */
-export function backupLine(at: number | null, format: (at: number) => string): string {
-  return at === null ? NO_BACKUP : `Last backup: ${format(at)}`;
+/**
+ * The line about the last backup: on the Saves page the day and the time, under Saves on the first page of Settings the day, or "No backup yet". A render passes the table it reads
+ * (`w`, the Settings words), so a language change reaches the line.
+ */
+export function backupLine(at: number | null, format: (at: number) => string, w: Words = wordsNow()): string {
+  return at === null ? w.backupNone : w.backupLast(format(at));
 }
 
 /** The day and the time as this browser's own locale writes them. */

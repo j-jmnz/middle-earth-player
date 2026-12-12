@@ -2,11 +2,11 @@
 import { describe, expect, it } from "vitest";
 
 import * as words from "./words";
-import { androidDownloading, ANDROID_FILE, ANDROID_ROW_DETAIL, ANDROID_SENTENCE, ANDROID_NO_GAMES, INSTALL_CONTINUE, INSTALL_ROW_TITLE, installRowTitle, backupLine, browserName, cannotRunSentence, CANNOT_RUN_SENTENCE, inAppSteps, inAppTitle, installRowSteps, INSTALL_STEPS, installWarning, NO_BACKUP, PRIVATE_WINDOW_SENTENCE, UPDATE_IOS_SENTENCE } from "./words";
+import { androidDownloading, ANDROID_FILE, ANDROID_ROW_DETAIL, ANDROID_SENTENCE, ANDROID_NO_GAMES, INSTALL_CONTINUE, INSTALL_ROW_TITLE, installRowTitle, backupLine, browserName, cannotRunSentence, CANNOT_RUN_SENTENCE, inAppSteps, inAppTitle, installRowSteps, INSTALL_STEPS, installWarning, PRIVATE_WINDOW_SENTENCE, UPDATE_IOS_SENTENCE } from "./words";
 
 describe("backupLine", () => {
   it("says no backup before the first, and the time after", () => {
-    expect(backupLine(null, () => "never read")).toBe(NO_BACKUP);
+    expect(backupLine(null, () => "never read")).toBe("No backup yet");
     expect(backupLine(5, (at) => `at ${at}`)).toBe("Last backup: at 5");
   });
 });

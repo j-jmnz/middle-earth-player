@@ -1,12 +1,14 @@
 // The one line a successful restore leaves for the page that reloads after it (backup-group.tsx): the page is gone with the reload, so the note goes through sessionStorage and is
 // shown once (read when the group mounts, spent in an effect). Each access is wrapped, since storage can be blocked or throw in a private window; without it the restore simply says nothing after the reload.
-import { THIS_PLACE } from "./where";
+import { wordsNow } from "../../../ui/words";
+import { placeWords } from "./where";
 
 const KEY = "middle-earth-player.restored";
 
 /** What the Saves group says after a restore has reloaded the page: the backup's file name. */
 export function restoredLine(name: string): string {
-  return `Restored ${name}. Everything on ${THIS_PLACE} now comes from that backup.`;
+  const w = wordsNow();
+  return w.backupRestoredLine(name, placeWords(w));
 }
 
 /** Leave the restored file's name for the page that opens after the reload. */

@@ -2,6 +2,7 @@
 // that changes only when a count does (rows.ts), so a landed picture that moves no number renders nothing; and the one number Settings' first page says under Storage.
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
+import { useWords } from "../../../ui/words";
 import { subscribeItalian } from "./italian";
 import { counted, heldBytes, storageLine } from "./count";
 import { subscribeVersion } from "./here";
@@ -36,5 +37,6 @@ const readHeldBytes = (): number => (picturesStore.getState().listed ? heldBytes
 /** The line under Storage on Settings' first page ("412 MB on this device", "Nothing downloaded"), or empty until the sizes are known. One number, worked out once for each change (count.ts). */
 export function useStorageLine(): string {
   const bytes = useSyncExternalStore(subscribeCounts, readHeldBytes, () => -1);
-  return bytes < 0 ? "" : storageLine(bytes);
+  const w = useWords();
+  return bytes < 0 ? "" : storageLine(bytes, w);
 }

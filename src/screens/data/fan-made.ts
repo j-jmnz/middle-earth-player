@@ -65,6 +65,6 @@ export function releaseLine(publisher: string, version: string | null | undefine
 }
 
 /** A list of names as a sentence reads it: "A", "A and B", "A, B and C". */
-export function namesWords(names: readonly string[]): string {
-  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+export function namesWords(names: readonly string[], and = "and"): string {
+  return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} ${and} ${names[names.length - 1]}`;
 }

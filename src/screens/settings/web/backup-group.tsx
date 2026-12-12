@@ -2,6 +2,7 @@
 // The phone's page is phone-saves.native.tsx. Restore asks in place before it replaces anything (ask-in-place.tsx) and refuses a file with a sentence that says why (backup-file.ts, REFUSALS).
 import { useEffect, useState } from "react";
 
+import { useWords } from "../../../ui/words";
 import { useDatabases } from "../../data/databases";
 import { savedToStorage } from "../../data/web/saved";
 import { useBackedUpAt } from "../../browser/hooks";
@@ -12,7 +13,7 @@ import { clearRestored, peekRestored, restoredLine } from "./backup-note";
 import { BackupPanel } from "../backup-panel";
 import { SavesPanels } from "../online-save/group";
 import { guardFileRestore } from "../online-save/restore";
-import { THIS_PLACE } from "./where";
+import { placeWords } from "./where";
 import { backUp, pickBackup, restore, type Picked, type Say } from "./backup-run";
 
 // The web app keeps its saves in memory and copies them to storage (src/screens/data/web/memory-databases.ts), so the restored rows are in storage before the page goes.
@@ -22,6 +23,7 @@ function reloadPage(): void {
 
 export function BackupGroup() {
   const { user } = useDatabases();
+  const w = useWords();
   const [busy, setBusy] = useState(false);
   // A restore reloads the page, which loses what it said: the restored file's name was left for this page (backup-note.ts) and is said once.
   const [said, setSaid] = useState<Say | null>(() => {
@@ -68,9 +70,9 @@ export function BackupGroup() {
   return (
     <SavesPanels>
       <BackupPanel
-        place={THIS_PLACE}
+        place={placeWords(w)}
         makeHint="Downloads a backup file"
-        timeLine={webAppBuild() ? backupLine(backedUpAt, localTime) : null}
+        timeLine={webAppBuild() ? backupLine(backedUpAt, localTime, w) : null}
         busy={busy}
         picked={picked}
         said={said}

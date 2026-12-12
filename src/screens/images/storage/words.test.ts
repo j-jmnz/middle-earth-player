@@ -1,7 +1,8 @@
 // The words the Storage pages share (storage/words.ts): the Remove question, which names what goes and the space it frees, what a screen reader hears for each button, and a group's size line.
 import { describe, expect, it } from "vitest";
 
-import { actionLabel, GROUP_REMOVE, groupSizeLine, publisherNames, removeAsk, removeLabels } from "./words";
+import { TABLES } from "../../../ui/words";
+import { actionLabel, groupName, groupRemove, groupSizeLine, publisherNames, removeAsk, removeLabels } from "./words";
 
 const MB = 1024 * 1024;
 const held = (megabytes: number) => ({ bytes: megabytes * MB, held: true });
@@ -45,12 +46,21 @@ describe("the Storage words", () => {
   it("says a group's size on this device, and names what its Remove all takes away", () => {
     expect(groupSizeLine(148 * MB)).toBe("148 MB on this device");
     expect(groupSizeLine(0)).toBe("None downloaded");
-    expect(GROUP_REMOVE).toEqual({ official: "Remove official", "fan-made": "Remove fan-made" });
+    expect([groupRemove(TABLES.en, "official"), groupRemove(TABLES.en, "fan-made"), groupName(TABLES.en, "official"), groupName(TABLES.en, "fan-made")]).toEqual(["Remove official", "Remove fan-made", "Official", "Fan-made"]);
     expect(removeAsk({ kind: "group", name: "fan-made" }, { bytes: 61 * MB, held: true }, false)).toBe("Remove the fan-made pictures? This frees 61 MB. Your games and decks stay. You can download the pictures again.");
     expect(removeLabels({ kind: "group", name: "official" }).confirm).toBe("Remove the official pictures from this device");
   });
 
   it("leaves out a publisher id no publisher declares", () => {
     expect(publisherNames(["alep", "nobody"])).toEqual(["A Long-extended Party"]);
+  });
+
+  it("asks in Italian with the thing, the space in Italian and what stays", () => {
+    const it = TABLES.it;
+    expect(removeAsk({ kind: "campaign", name: "The Two Towers" }, held(61), false, it)).toBe("Rimuovere le immagini di The Two Towers? Libera 61 MB. Le tue partite e i tuoi mazzi restano. Puoi scaricare di nuovo le immagini.");
+    expect(removeAsk({ kind: "music" }, { bytes: 1000, held: true }, true, it)).toBe("Rimuovere la musica? Libera meno di 1 MB. Le tue partite e i tuoi mazzi restano. Puoi scaricare di nuovo la musica. Questo ferma anche Tutto subito.");
+    expect(groupSizeLine(148 * MB, it)).toBe("148 MB su questo dispositivo");
+    // The labels a screen reader hears stay English until the accessibility pass.
+    expect(removeLabels({ kind: "decks" }).confirm).toBe("Remove the pictures of your deck cards from this device");
   });
 });

@@ -1,27 +1,29 @@
 // The web's and the desktop's settings lines (settings-platform.canvaskit.ts): a computer drops the battery clauses and the Music line's
-// promise to pause for other audio, which it cannot hear, and keeps each line a whole sentence.
+// promise to pause for other audio, which it cannot hear; the rows ask for each clause (PLATFORM_CLAUSES) and each line stays a whole sentence.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../ui/sound/sound.ts", () => ({ SOUNDS_BUNDLED: true }));
 vi.mock("../../ui/sound/music.ts", () => ({ MUSIC_BUNDLED: true }));
 
-// The lines as settings-words.ts holds them; that file reads react-native when it loads, which a test here does not load (vitest.config.mts, isolate).
-const MUSIC_LINE = "Music for the menus and each scenario. It pauses while another app plays audio.";
-const AWAKE_LINE = "Keeps the screen on during a game. Uses more battery.";
-
-const FOG_LINE = "Drifting fog in the background. Turn it off to save battery.";
-
-const { platformLine, SETTINGS_PLATFORM } = await import("./settings-platform.canvaskit.ts");
+const { PLATFORM_CLAUSES, SETTINGS_PLATFORM, tableListDetail } = await import("./settings-platform.canvaskit.ts");
+const { TABLES } = await import("../../ui/words/index.ts");
 
 describe("the web's settings lines", () => {
   it("drops the Music line's pause for other audio", () => {
-    expect(platformLine(MUSIC_LINE)).toBe("Music for the menus and each scenario.");
+    expect(PLATFORM_CLAUSES.audio).toBe(false);
+    expect(TABLES.en.setLineMusic(PLATFORM_CLAUSES.audio)).toBe("Music for the menus and each scenario.");
   });
 
-  it("drops a battery clause and leaves other lines as they are", () => {
-    expect(platformLine(AWAKE_LINE)).toBe("Keeps the screen on during a game.");
-    expect(platformLine(FOG_LINE)).toBe("Drifting fog in the background.");
-    expect(platformLine("Short sounds when something important happens.")).toBe("Short sounds when something important happens.");
+  it("drops a battery clause on a computer and leaves other lines as they are", () => {
+    expect(PLATFORM_CLAUSES.battery).toBe(false);
+    expect(TABLES.en.setLineAwake(PLATFORM_CLAUSES.battery)).toBe("Keeps the screen on during a game.");
+    expect(TABLES.en.setLineFogDark(PLATFORM_CLAUSES.battery)).toBe("Drifting fog in the background.");
+    expect(TABLES.en.setLineSounds).toBe("Short sounds when something important happens.");
+  });
+
+  it("words Show the table as a list for a browser", () => {
+    expect(tableListDetail(TABLES.en)).toContain("In a browser, pick On");
+    expect(tableListDetail(TABLES.it)).toContain("In un browser");
   });
 
   it("shows Sound when the export carries the sounds and the music", () => {
@@ -59,8 +61,8 @@ describe("the web app by its main pointer", () => {
   it("is not a computer on a touch screen: Save battery and the battery clause stay", async () => {
     const touch = await load(true, true);
     expect(touch.SETTINGS_PLATFORM.computer).toBe(false);
-    expect(touch.platformLine(AWAKE_LINE)).toBe(AWAKE_LINE);
+    expect(touch.PLATFORM_CLAUSES.battery).toBe(true);
     // A page still cannot hear another app's audio.
-    expect(touch.platformLine(MUSIC_LINE)).not.toMatch(/another app/);
+    expect(touch.PLATFORM_CLAUSES.audio).toBe(false);
   });
 });

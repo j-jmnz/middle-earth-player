@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 
 import { useUiScale } from "../../ui/ui-scale";
-import { GROUP_REMOVE, groupSizeLine, removeLabels, type Freed, type Removed } from "../images/storage/words";
+import { groupRemove, groupSizeLine, removeLabels, type Freed, type Removed } from "../images/storage/words";
+import { useWords } from "../../ui/words";
 import { Label, Section, TextButton } from "../kit/chrome";
 import { RemoveAsk } from "./storage-row";
 
@@ -38,8 +39,9 @@ export function StorageGroup({
   children: ReactNode;
 }) {
   const s = useUiScale();
+  const w = useWords();
   // The Italian section's row carries its own Remove, so it has no group button.
-  const removeLabel = id === "language" ? null : GROUP_REMOVE[id];
+  const removeLabel = id === "language" ? null : groupRemove(w, id);
   return (
     <View testID={`pictures-group-${id}`} style={{ gap: 4 * s }}>
       <Section
@@ -48,7 +50,7 @@ export function StorageGroup({
         right={
           // The size and the group's Remove at the heading's right, as a row's size and Remove sit at its right: the button is named for the group, so it is no Remove all downloads.
           <View className="flex-row flex-wrap items-center justify-end" style={{ columnGap: 12 * s }}>
-            <Label testID={`pictures-group-size-${id}`}>{groupSizeLine(bytes)}</Label>
+            <Label testID={`pictures-group-size-${id}`}>{groupSizeLine(bytes, w)}</Label>
             {removable && removeLabel ? (
               <View className="-mr-3">
                 <TextButton label={removeLabel} tone="muted" testID={`pictures-remove-${id}`} accessibilityLabel={removeLabels(what).confirm} onPress={onAsk} />

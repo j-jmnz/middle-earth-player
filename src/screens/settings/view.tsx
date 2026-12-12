@@ -17,6 +17,7 @@ import { alwaysCodes, alwaysRows } from "../../play/chrome/settings-words";
 import { tableSettings } from "../../ui/table-settings";
 import { offerTitle } from "../../ui/update/offer";
 import { useUiScale } from "../../ui/ui-scale";
+import { useWords } from "../../ui/words";
 import { useSizeClass } from "../../ui/use-size-class";
 import { APP_VERSION } from "../update/offer";
 import { useShownOffer } from "./about";
@@ -31,6 +32,7 @@ import { PhoneSaves } from "./phone-saves";
  */
 export function SettingsView({ fromTable = false, category, saves }: { fromTable?: boolean; category?: CategoryId; saves?: ReactNode }) {
   const s = useUiScale();
+  const w = useWords();
   const { size } = useSizeClass();
   const router = useRouter();
   const settings = useStore(tableSettings, (state) => state.settings);
@@ -42,7 +44,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   const [picked, setPicked] = useState<CategoryId>(category ?? "look");
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offer = useShownOffer();
-  const aboutLine = offer ? offerTitle(offer) : `Version ${APP_VERSION}`;
+  const aboutLine = offer ? offerTitle(offer) : w.settingsVersion(APP_VERSION);
   const query = search.trim();
   const expanded = size === "expanded";
   const back = category ? "Back to Settings" : fromTable ? "Back to the table" : "Back";
@@ -67,7 +69,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   };
   const searchField = (
     <View className="mt-1 flex-row">
-      <SearchField testID="app-settings-search" value={search} onChangeText={setSearch} placeholder="Search settings" accessibilityLabel="Search settings" accessibilityHint="Finds a setting by its name or what it does" />
+      <SearchField testID="app-settings-search" value={search} onChangeText={setSearch} placeholder={w.settingsSearch} accessibilityLabel={w.settingsSearch} accessibilityHint="Finds a setting by its name or what it does" />
     </View>
   );
   const page = (id: CategoryId) => <CategoryPage id={id} settings={settings} always={always} onChange={changeSettings} saves={saves ?? <PhoneSaves />} scrollRef={scroll} />;
@@ -77,7 +79,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
     // The list and the presets at the left; the picked category, or the search's results, at the right in a reading column.
     return (
       <Screen scene="calm" scrim testID="app-settings">
-        {header("Settings")}
+        {header(w.settingsTitle)}
         <TwoPane
           kind="list-detail"
           testID="app-settings-columns"
@@ -94,7 +96,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
             <ScreenScroll key={query ? "search" : picked} top={8} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max="readable" align="start">
               {/* The open page's title in the title face, a step above its own section headings. */}
               <View className="pb-2">
-                <ScreenTitle size="title">{query ? "Found" : categoryOf(picked).title}</ScreenTitle>
+                <ScreenTitle size="title">{query ? w.settingsFound : categoryOf(picked, w).title}</ScreenTitle>
               </View>
               {query ? results : page(picked)}
             </ScreenScroll>
@@ -107,7 +109,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   if (category) {
     return (
       <Screen scene="calm" scrim testID="app-settings">
-        {header(categoryOf(category).title)}
+        {header(categoryOf(category, w).title)}
         <ScreenScroll top={8} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max="readable">
           {page(category)}
         </ScreenScroll>
@@ -117,7 +119,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
 
   return (
     <Screen scene="calm" scrim testID="app-settings">
-      {header("Settings")}
+      {header(w.settingsTitle)}
       <ScreenScroll top={4} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max="readable">
         {searchField}
         {query ? (
