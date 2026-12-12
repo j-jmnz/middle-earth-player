@@ -6,6 +6,7 @@ import { lastPicked } from "../../rules/interpret/player-verbs.ts";
 import type { ScenarioState } from "../../rules/engine/reduce.ts";
 import { attachmentWords } from "./attachment.ts";
 import { deckWords } from "./deck.ts";
+import { filterArticle, filterNoun } from "./filter.ts";
 import { encounterWords } from "./encounter.ts";
 import { attackWords } from "./attack.ts";
 import { southWords } from "./scenarios/south.ts";
@@ -69,6 +70,9 @@ function placeWords(pick: PickSpec): string {
   return engaged && pick.staging === true ? `in the staging area or ${engaged}` : engaged;
 }
 
+// The filter keys the words below say. A holders filter with any other key (the attached hero, a Lost Island) keeps "each matching card", as the phrase would name more cards than it holds.
+const SAID_KEYS: ReadonlySet<string> = new Set(["type", "control", "trait", "traits", "notTraits", "names", "unique", "nonUnique", "committed", "staging", "stagingOnly", "engaged", "from", "maxCost", "who"]);
+
 /** A pick's filter as a noun phrase, so two branches that pick from different cards read apart (10140:A:1, 04059:A:1, 07006:A:1): "a Noldor hero",
  * "Aragorn", "a non-unique Noldor character", "an Oathbreaker ally from your deck", "an enemy in the staging area". */
 function pickFilterWords(pick: PickSpec, kind: string): string {
@@ -79,18 +83,18 @@ function pickFilterWords(pick: PickSpec, kind: string): string {
   const where = [pile, placeWords(pick), controller].filter((part) => part !== "");
   const suffix = where.length > 0 ? ` ${where.join(" ")}` : "";
   if (pick.names) return `${pick.names.join(" or ")}${suffix}`;
-  const traits = pick.traits ?? (pick.trait ? [pick.trait] : []);
-  const words = [
-    // "A questing character" (41025:A:2): the pick is of the characters committed to the quest.
-    pick.committed === true ? "questing" : "",
-    pick.unique === true ? "unique" : pick.nonUnique === true ? "non-unique" : "",
-    ...(pick.notTraits ?? []).map((trait) => `non-${trait}`),
-    traits.join(" or "),
-    kind,
-  ].filter((part) => part !== "");
-  const phrase = words.join(" ");
-  // "Unique" starts with a vowel letter but a consonant sound.
-  return `${phrase.startsWith("unique") ? `a ${phrase}` : article(phrase)}${suffix}`;
+  return `${filterArticle(filterNoun(pick, kind))}${suffix}`;
+}
+
+/** The cards a stat change holds, from its filter: "each enemy", "each enemy engaged with you", "each Hobbit character you control" (Horn's Cry, 10088:A:1-2).
+ * Null when the filter holds a key these words do not say. */
+function holdersWords(pick: PickSpec): string | null {
+  if (Object.keys(pick).some((key) => !SAID_KEYS.has(key)) || pick.type === "player" || pick.from != null) return null;
+  const kind = PICK_NOUNS[pick.type] ?? "card";
+  const controller = pick.type === "enemy" ? "" : pick.control === "you" ? "you control" : pick.control === "other" ? "another player controls" : "";
+  const where = [placeWords(pick), controller].filter((part) => part !== "");
+  const suffix = where.length > 0 ? ` ${where.join(" ")}` : "";
+  return pick.names ? `${pick.names.join(" or ")}${suffix}` : `each ${filterNoun(pick, kind)}${suffix}`;
 }
 
 // A record's amount in words: its number, or X when the engine reads it.
@@ -246,7 +250,7 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       const stat = STAT_WORDS[instruction.stat] ?? instruction.stat;
       const amount = typeof instruction.amount === "number" ? (instruction.amount >= 0 ? `+${instruction.amount}` : `${instruction.amount}`) : "+X";
       const until = instruction.until === "endOfPhase" ? " until the end of the phase" : instruction.until === "endOfRound" ? " until the end of the round" : "";
-      const who = instruction.holders ? (instruction.holders.uncharted === true ? "each Lost Island in the staging area" : "each matching card") : refWords(instruction.target === "picked" || instruction.target == null ? undefined : instruction.target);
+      const who = instruction.holders ? (instruction.holders.uncharted === true ? "each Lost Island in the staging area" : (holdersWords(instruction.holders) ?? "each matching card")) : refWords(instruction.target === "picked" || instruction.target == null ? undefined : instruction.target);
       return `${who === "it" ? "it gets" : `${who} gets`} ${amount} ${stat}${until}`;
     }
     case "Heal":

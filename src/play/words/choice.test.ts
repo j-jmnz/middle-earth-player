@@ -136,6 +136,51 @@ describe("the branches of a choice that pick from different cards", () => {
   });
 });
 
+describe("the branches of a choice that differ in cost, card kind or the enemies they hold", () => {
+  const branchesOf = (id: string): string[][] => {
+    const made = mirkwoodTable(world);
+    const rows: string[][] = [];
+    walk(EFFECTS.find((entry) => entry.id === id)?.instructions ?? [], (instruction) => {
+      if (instruction.verb === "Choose") rows.push(instruction.options.map((option) => branchWords(instruction, option.id, made.state, names, null)));
+    });
+    return rows;
+  };
+
+  it("Need Brooks No Delay's non-unique and unique cards (300020:A:2)", () => {
+    expect(branchesOf("300020:action:1")).toEqual([["Play a non-unique card with printed cost 2 or less from the top 10 cards of your deck for no cost", "Play a unique card with printed cost 3 or less from the top 10 cards of your deck for no cost"]]);
+  });
+
+  it("Blue Staff's side quest and Spell card (308007:A:2)", () => {
+    expect(branchesOf("308007:action:1")[1]).toEqual(["Draw a side quest from the top 10 cards of your deck", "Draw a Spell card from the top 10 cards of your deck", "Do nothing"]);
+  });
+
+  it("Horn's Cry's enemies (10088:A:1, 10088:A:2)", () => {
+    expect(branchesOf("10088:action:1")).toEqual([["Each enemy gets -1 Attack until the end of the phase", "Each enemy engaged with you gets -3 Attack until the end of the phase", "Each enemy engaged with another player gets -3 Attack until the end of the phase"]]);
+  });
+
+  // The choices whose record words read the same and why the sheet still shows rows apart: the scenario's asks file words each row, or the branches' `requires` never hold together (src/rules/windows/choices.ts offers only the branches whose `requires` hold).
+  const SETTLED: Readonly<Record<string, string>> = {
+    "18027:forced:1": "requires: the attachment itself only when no other is there",
+    "05060:whenRevealed:1": "asks: src/play/words/asks/the-siege-of-cair-andros.ts",
+    "06091:setup:1": "asks: src/play/words/asks/assault-on-osgiliath.ts",
+    "132037:whenRevealed:1": "asks: src/play/words/wilderland-asks.ts",
+    "902408:whenRevealed:1": "requires: 2 or more villager tokens, or fewer and no enemy to search for",
+  };
+
+  it("no other choice of any record has two branches that read the same", () => {
+    const made = mirkwoodTable(world);
+    const same: string[] = [];
+    for (const effect of EFFECTS) {
+      walk(effect.instructions, (instruction) => {
+        if (instruction.verb !== "Choose") return;
+        const rows = instruction.options.map((option) => branchWords(instruction, option.id, made.state, names, null));
+        if (new Set(rows).size < rows.length && !(effect.id in SETTLED)) same.push(`${effect.id}: ${rows.join(" | ")}`);
+      });
+    }
+    expect(same).toEqual([]);
+  });
+});
+
 describe("Caught in a Web's refresh choice (01080:A:1)", () => {
   it("names the host, says what paying costs and what skipping costs", () => {
     const made = mirkwoodTable(world);
