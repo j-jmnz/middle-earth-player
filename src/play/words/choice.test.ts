@@ -26,6 +26,7 @@ import { legalIntents } from "../../rules/engine/legal.ts";
 import { first, send, start } from "../../../test/harness/scene-kit.ts";
 
 import { branchWords, pickWords, type ChoiceNames } from "./choice.ts";
+import { instructionWords } from "./instruction.ts";
 import type { SheetNames } from "../choice/sheet-types.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import { ASKING_VERBS, walk } from "../../../test/harness/record-walk.ts";
@@ -118,6 +119,20 @@ describe("the branches of a choice that pick from different cards", () => {
   it("Elrond's Counsel's four characters (04059:A:1) and Fulfil Your Oath's Oathbreakers from the hand or the deck (309049:A:1)", () => {
     expect(new Set(branchesOf("04059:action:1")).size).toBe(4);
     expect(branchesOf("309049:response:1").slice(0, 2)).toEqual(["Choose an Oathbreaker ally from your hand, then put it into play", "Choose an Oathbreaker ally from your deck, then put it into play"]);
+  });
+
+  it("says whose pile, who controls the card, where the enemy stands and a unique card's article", () => {
+    const made = mirkwoodTable(world);
+    const say = (pick: Extract<Instruction, { verb: "Pick" }>["pick"]): string | null => instructionWords({ verb: "Pick", pick }, made.state, names, null);
+    // Bottomless Chasm (901606:A:1): "a card in any player's hand".
+    expect(say({ type: "card", control: "any", from: "hand", who: "firstPlayer" })).toBe("choose a card from any player's hand");
+    expect(say({ type: "hero", control: "any", from: "discard" })).toBe("choose a hero from any player's discard pile");
+    expect(say({ type: "card", control: "you", from: "hand", unique: true })).toBe("choose a unique card from your hand");
+    // Ceorl's give branch (12058:A:1) picks another player, not "a player another player controls".
+    expect(say({ type: "player", control: "other" })).toBe("choose another player");
+    expect(say({ type: "character", control: "other", trait: "Noldor", unique: true })).toBe("choose a unique Noldor character another player controls");
+    expect(say({ type: "enemy", control: "any", trait: "Goblin", staging: true, engaged: "you" })).toBe("choose a Goblin enemy in the staging area or engaged with you");
+    expect(say({ type: "character", control: "any", notTraits: ["Noldor"] })).toBe("choose a non-Noldor character");
   });
 });
 
