@@ -1,5 +1,5 @@
 // What the Settings screens list (docs/architecture.md, Fan-made pictures on the phone and the desktop): the platform's own (play/chrome/settings-platform.ts) with Storage added in the phone and the desktop app once the build lists
-// pictures to download, fan-made, official or Italian (docs/architecture.md, Official pictures on the phone and the desktop; Language pictures on the phone and the desktop), since that page holds only them. The web app lists Storage already; a build with no listed picture lists exactly what the platform does.
+// pictures to download, fan-made, official or Italian (docs/architecture.md, Official pictures on the phone and the desktop; Fan-made pictures on the phone and the desktop), since that page holds only them. The web app lists Storage already; a build with no listed picture lists exactly what the platform does.
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import type { SettingsPlatform } from "../../play/chrome/settings-catalog";
 import { ACCOUNT_SERVER_LIVE } from "../account/host";

@@ -125,7 +125,7 @@ describe("allowExternal", () => {
     for (const link of links) expect(allowExternal(link), link).toBe(true);
   });
 
-  // The Italian pictures' one address (docs/architecture.md, Language pictures on the phone and the desktop): the owner's bucket and one object path, equal to the one the phone asks.
+  // The Italian pictures' one address (docs/architecture.md, Fan-made pictures on the phone and the desktop): the owner's bucket and one object path, equal to the one the phone asks.
   it("lets one Italian picture's address through and nothing wider on the bucket", () => {
     expect([LANGUAGE_BUCKET, LANGUAGE_PICTURES_PATH]).toEqual([APP_BUCKET, APP_LANGUAGE_PICTURES_PATH]);
     for (const path of ["01/01001.jpg", "01/01119A.jpg", "01/01119B.jpg", "900/900101.jpg", "1000/1000001.jpg"]) {

@@ -4,7 +4,7 @@
 // The official pictures of a build that downloads them are kept by the same store in a folder of their own (`pictures`), asked at their own address (`officialAddress`) and served at `/pictures/<sha256>`
 // (docs/architecture.md, Official pictures on the phone and the desktop).
 // The Italian pictures are kept by the same store in a folder of their own (`pictures-it`), asked at a path on the owner's bucket (`languageAddress`) and served at `/pictures-it/<sha256>`; the main process
-// applies no CORS, so the bucket's answer for the page's origin is not needed (docs/architecture.md, Language pictures on the phone and the desktop).
+// applies no CORS, so the bucket's answer for the page's origin is not needed (docs/architecture.md, Fan-made pictures on the phone and the desktop).
 // Node-only over an injected `fetch`, so fan-made.test.ts runs it in a temporary folder.
 import { createHash } from "node:crypto";
 import { mkdir, open, readdir, rename, rm, stat, statfs, writeFile } from "node:fs/promises";

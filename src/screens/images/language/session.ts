@@ -1,4 +1,4 @@
-// The phone's and the desktop app's Italian-picture session (docs/architecture.md, Language pictures on the phone and the desktop): the fan-made queue's machine (images/fan-made/run.ts) over the generated list, as
+// The phone's and the desktop app's Italian-picture session (docs/architecture.md, Fan-made pictures on the phone and the desktop): the fan-made queue's machine (images/fan-made/run.ts) over the generated list, as
 // one group (`language:it`), three files at a time, with `passMissing` and `passDamaged`: a file the bucket lacks (403 or 404) or whose bytes are not the row's (the owner replaced it) is passed over, its card keeps
 // its English picture, and the run says once how many it passed. `languageQueue` is made when this module loads (no file is read and no request made); `startLanguage` runs once at launch, reads the folder, deletes
 // a file the list no longer names and publishes what is held; it makes no request. Only Download and Resume fetch, and no mode, no other group's download and no launch starts this one. A held picture is published into
