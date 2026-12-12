@@ -16,7 +16,7 @@ export function SetupPictures({ campaignId, name }: { campaignId: string; name: 
   const group = `campaign:${campaignId}`;
   return (
     <View testID="setup-pictures" className="gap-1">
-      <Section title="Pictures" className="mt-4" />
+      <Section title={w.setupPicturesTitle} className="mt-4" />
       <Label tone="muted" testID="setup-pictures-status">
         {setup}
       </Label>
@@ -29,10 +29,10 @@ export function SetupPictures({ campaignId, name }: { campaignId: string; name: 
       {ready ? null : (
         <View className="-mx-3 items-start">
           <TextButton
-            label={running ? "Stop" : "Download"}
+            label={running ? w.setupPicturesStop : w.actionDownload}
             tone="accent"
             testID={running ? "setup-pictures-stop" : "setup-pictures-start"}
-            accessibilityLabel={`${running ? "Stop downloading" : "Download"} the pictures of ${name}`}
+            accessibilityLabel={running ? w.setupPicturesStopLabel(name) : w.setupPicturesDownloadLabel(name)}
             onPress={() => (running ? stopGroup(group) : startGroup(group))}
           />
         </View>

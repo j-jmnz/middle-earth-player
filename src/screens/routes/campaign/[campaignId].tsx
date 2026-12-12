@@ -18,12 +18,14 @@ import { goBack } from "../../nav/go-back";
 import { RadioTile } from "../../kit/radio-tile";
 import { routeCode } from "../../nav/route-code";
 import { pathHref } from "../../campaign/scenario-links";
-import { SEAT_WORDS, seatCountOf, seatWord } from "../../data/seats";
+import { SEAT_WORDS, seatCountOf, seatLabel, seatWord } from "../../data/seats";
 import { fanMadeShown } from "../../data/fan-made";
 import { Text } from "../../../ui/text";
+import { useWords } from "../../../ui/words";
 
 export default function CampaignSetup() {
   const router = useRouter();
+  const w = useWords();
   const campaignId = routeCode(useLocalSearchParams<{ campaignId: string }>().campaignId);
   const { catalog, user } = useDatabases();
   const [seats, setSeats] = useState<1 | 2>(1);
@@ -40,12 +42,12 @@ export default function CampaignSetup() {
   const data = campaignId ? campaignOf(campaignId) : null;
   // The Fan-made side is read only where the app offers fan-made content (fanMadeShown).
   const row = [...campaignListQueries(catalog).campaigns.all(), ...(fanMadeShown() ? campaignListQueries(catalog, "Fan-made").campaigns.all() : [])].find((campaign) => campaign.id === campaignId);
-  const frame = { testID: "campaign-setup", backLabel: "Campaigns", backTestID: "campaign-setup-back", barTestID: "start-bar", onBack: () => goBack(router, "/") } as const;
+  const frame = { testID: "campaign-setup", backLabel: w.tabCampaigns, backTestID: "campaign-setup-back", barTestID: "start-bar", onBack: () => goBack(router, "/") } as const;
   if (!data || !row?.playable) {
     return (
       <BriefingScreen {...frame} scenarioId={null} banner={null}>
         <BodyText tone="muted" className="mt-4">
-          This campaign is not playable yet.
+          {w.setupNotPlayable}
         </BodyText>
       </BriefingScreen>
     );
@@ -55,7 +57,7 @@ export default function CampaignSetup() {
   const hasXp = data.xp === true;
   const name = row.name;
   const count = data.scenarios.length;
-  const words = `${count} ${count === 1 ? "scenario" : "scenarios"}`;
+  const words = w.unitScenario(count);
   const taken = carry.find((choice) => choice.saveId === taking) ?? null;
   const continued = continues.find((choice) => choice.saveId === continuing) ?? null;
   // A continued save takes the finished save's seat count: its log is per seat, and the count is chosen once.
@@ -76,24 +78,24 @@ export default function CampaignSetup() {
       {...frame}
       scenarioId={data.scenarios[0] ?? null}
       campaignSetup={{ id, scenarios: data.scenarios, campaignCards: data.campaignCards }}
-      banner={<CampaignBanner eyebrow={`Campaign · ${words}`} name={name} />}
+      banner={<CampaignBanner eyebrow={w.setupEyebrow(words)} name={name} />}
       bar={
         <View className="gap-2">
           <Label tone="muted" className="text-center">
-            {"Can't be changed later."}
+            {w.setupLock}
           </Label>
-          <PrimaryButton label="Start campaign" accessibilityLabel={`Start ${name}, ${words}, ${seatWord(seatsNow)}`} testID={fellowship ? "start-fellowship" : `start-${id}`} onPress={start} />
+          <PrimaryButton label={w.setupStart} accessibilityLabel={w.setupStartLabel(name, words, seatLabel(seatsNow, w))} testID={fellowship ? "start-fellowship" : `start-${id}`} onPress={start} />
         </View>
       }
     >
       {continues.length > 0 ? (
         <View className="gap-2" testID="continue-saga">
-          <Section title="Continue the saga" className="mt-4" />
-          <Text className="text-label text-muted">{id === RETURN_OF_THE_KING_CAMPAIGN ? "Heroes, fallen heroes, threat penalties (yours and each player's), the pool, captives, notes and the enemies under The Black Gate carry over from the finished campaign. That campaign stays as it is." : "A finished campaign's heroes, fallen heroes, threat penalty, pool, captives and notes carry over. The finished campaign stays as it is."}</Text>
-          <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={`Continue the saga in ${name}`}>
-            <RadioTile selected={continuing == null} testID="continue-none" label={`Start a new saga, ${name}`} onPress={() => setContinuing(null)} className="min-h-touch justify-center rounded-item px-4 py-2">
-              <Text className={continuing == null ? "text-body font-semibold text-bone" : "text-body text-muted"}>Start a new saga</Text>
-              <Text className="text-label text-muted">A fresh log with no heroes or captives carried over.</Text>
+          <Section title={w.setupContinueTitle} className="mt-4" />
+          <Text className="text-label text-muted">{id === RETURN_OF_THE_KING_CAMPAIGN ? w.setupContinueRotk : w.setupContinueNote}</Text>
+          <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.setupContinueGroup(name)}>
+            <RadioTile selected={continuing == null} testID="continue-none" label={w.setupContinueNewLabel(name)} onPress={() => setContinuing(null)} className="min-h-touch justify-center rounded-item px-4 py-2">
+              <Text className={continuing == null ? "text-body font-semibold text-bone" : "text-body text-muted"}>{w.setupContinueNew}</Text>
+              <Text className="text-label text-muted">{w.setupContinueNewNote}</Text>
             </RadioTile>
             {continues.map((choice) => {
               const selected = continuing === choice.saveId;
@@ -102,7 +104,7 @@ export default function CampaignSetup() {
                   key={choice.saveId}
                   selected={selected}
                   testID={`continue-${choice.saveId}`}
-                  label={`${choice.label}, ${choice.source}: ${choice.words}`}
+                  label={w.setupChoiceLabel(choice.label, choice.source, choice.words)}
                   onPress={() => setContinuing(choice.saveId)}
                   className="min-h-touch justify-center rounded-item px-4 py-2"
                 >
@@ -115,9 +117,9 @@ export default function CampaignSetup() {
           </View>
         </View>
       ) : null}
-      <Section title="Players" className="mt-4" />
+      <Section title={w.setupPlayers} className="mt-4" />
       {continued ? (
-        <Text testID="continue-seats" className="text-body text-muted">{`${seatWord(continued.seatCount)}, as in the finished campaign.`}</Text>
+        <Text testID="continue-seats" className="text-body text-muted">{w.setupContinueSeats(seatLabel(continued.seatCount, w))}</Text>
       ) : (
         <Segmented
           options={SEAT_WORDS}
@@ -125,19 +127,20 @@ export default function CampaignSetup() {
           onChange={(next) => setSeats(seatCountOf(next))}
           testIDPrefix="seats"
           testIDs={{ "True solo": seatId(1), "Two-handed": seatId(2) }}
-          labels={{ "True solo": `${seatWord(1)}, ${name}`, "Two-handed": `${seatWord(2)}, ${name}` }}
-          accessibilityLabel={`Players for ${name}`}
+          words={{ "True solo": w.seatSolo, "Two-handed": w.seatTwo }}
+          labels={{ "True solo": w.setupSeatLabel(w.seatSolo, name), "Two-handed": w.setupSeatLabel(w.seatTwo, name) }}
+          accessibilityLabel={w.setupPlayersLabel(name)}
           stretch
         />
       )}
       {hasXp ? <ModePicker mode={mode} onMode={setMode} testIDPrefix={`mode-${id}`} campaignName={name} setup /> : null}
       {carry.length > 0 ? (
         <View className="gap-2" testID="carry-over">
-          <Section title="Carry over from a finished campaign" className="mt-4" />
-          <Text className="text-label text-muted">{"The cards join this campaign's pool at its first scenario."}</Text>
-          <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={`Carry-over for ${name}`}>
-            <RadioTile selected={taking == null} testID="carry-none" label={`Carry nothing over, ${name}`} onPress={() => setTaking(null)} className="min-h-touch justify-center rounded-item px-4 py-2">
-              <Text className={taking == null ? "text-body font-semibold text-bone" : "text-body text-muted"}>Carry nothing over</Text>
+          <Section title={w.setupCarryTitle} className="mt-4" />
+          <Text className="text-label text-muted">{w.setupCarryNote}</Text>
+          <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.setupCarryGroup(name)}>
+            <RadioTile selected={taking == null} testID="carry-none" label={w.setupCarryNoneLabel(name)} onPress={() => setTaking(null)} className="min-h-touch justify-center rounded-item px-4 py-2">
+              <Text className={taking == null ? "text-body font-semibold text-bone" : "text-body text-muted"}>{w.setupCarryNone}</Text>
             </RadioTile>
             {carry.map((choice) => {
               const selected = taking === choice.saveId;
@@ -146,7 +149,7 @@ export default function CampaignSetup() {
                   key={choice.saveId}
                   selected={selected}
                   testID={`carry-${choice.saveId}`}
-                  label={`${choice.label}, ${choice.source}: ${choice.words}`}
+                  label={w.setupChoiceLabel(choice.label, choice.source, choice.words)}
                   onPress={() => setTaking(choice.saveId)}
                   className="min-h-touch justify-center rounded-item px-4 py-2"
                 >

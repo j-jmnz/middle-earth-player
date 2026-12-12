@@ -5,7 +5,8 @@ import { View } from "react-native";
 import { Segmented } from "../../ui/segmented";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
-import { FAN_MADE, NOT_OFFICIAL_LINE, publisherName, SOURCES, type Source } from "../data/fan-made";
+import { publisherName, SOURCES, type Source } from "../data/fan-made";
+import { useWords } from "../../ui/words";
 import { Chip } from "./chrome-marks";
 import { BodyText } from "./chrome-text";
 import { rowSurface } from "../../ui/surfaces";
@@ -13,25 +14,28 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 
 /** The Fan-made mark: an accent chip, with the word as its only signal (a card, a box, a deck row). */
 export function FanMadeMark({ testID, onArt = false }: { testID?: string; onArt?: boolean }) {
-  return <Chip label={FAN_MADE} tone="accent" testID={testID} onArt={onArt} />;
+  const w = useWords();
+  return <Chip label={w.groupFanMade} tone="accent" testID={testID} onArt={onArt} />;
 }
 
 /** The Official / Fan-made control above a list (Scenarios, Campaigns, Collection). */
 export function SourceControl({ value, onChange, testIDPrefix }: { value: Source; onChange: (next: Source) => void; testIDPrefix: string }) {
-  return <Segmented options={SOURCES} value={value} onChange={onChange} testIDPrefix={testIDPrefix} accessibilityLabel="Source" />;
+  const w = useWords();
+  return <Segmented options={SOURCES} value={value} onChange={onChange} testIDPrefix={testIDPrefix} accessibilityLabel={w.sourceLabel} words={{ Official: w.groupOfficial, "Fan-made": w.groupFanMade }} />;
 }
 
 /** A publisher's panel on the Campaigns tab's Fan-made side: its name under the mark, and the one line that says it is not an official product. */
 export function PublisherPanel({ publisher, testID }: { publisher: string; testID?: string }) {
   const s = useUiScale();
   const t = useTableTokens();
+  const w = useWords();
   return (
-    <View testID={testID} accessible accessibilityLabel={`${publisherName(publisher)}. ${FAN_MADE}. ${NOT_OFFICIAL_LINE}`} className="rounded-container" style={{ padding: 14 * s, gap: 6 * s, ...rowSurface(false, t) }}>
+    <View testID={testID} accessible accessibilityLabel={w.publisherPanelLabel(publisherName(publisher), w.groupFanMade, w.notOfficialLine)} className="rounded-container" style={{ padding: 14 * s, gap: 6 * s, ...rowSurface(false, t) }}>
       <View className="flex-row items-center" style={{ gap: 8 * s }}>
         <FanMadeMark />
       </View>
       <Text className="font-display text-body text-bone">{publisherName(publisher)}</Text>
-      <BodyText tone="muted">{NOT_OFFICIAL_LINE}</BodyText>
+      <BodyText tone="muted">{w.notOfficialLine}</BodyText>
     </View>
   );
 }

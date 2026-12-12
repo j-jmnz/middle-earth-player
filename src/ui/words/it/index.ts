@@ -9,6 +9,8 @@
 // A speed is veloce / normale / lenta; Auto stays Auto; on / off in a choice are Sì / No.
 // Online save = salvataggio online; sign in / sign out = accedi / esci; upload / get (the online save) = carica / scarica; sync = sincronizzazione; game (a played game) = partita; tab = scheda; Home Screen =
 // schermata Home; release = release; a device or a computer is questo dispositivo / questo computer; the in-app browser screens say Safari, Chrome and an app's name as they are.
+// Campaign log = diario della campagna; History = Cronologia; feats = imprese; Fellowship = Compagnia; resume (a game) = riprendi; playthrough (a started campaign) = partita; Coming later / Coming soon = In arrivo / Prossimamente;
+// True solo = Solitario; Two-handed = A due mani; fold / unfold (a section) = chiudi / apri; Source (Official / Fan-made) = Fonte (Ufficiali / Fan-made, as the Storage rows say it).
 import type { en } from "../en/index.ts";
 import type { WordsOf } from "../types.ts";
 import { settings } from "./settings.ts";
@@ -18,6 +20,8 @@ import { sheets } from "./sheets.ts";
 import { browser } from "./browser.ts";
 import { update } from "./update.ts";
 import { account } from "./account.ts";
+import { home } from "./home.ts";
+import { campaign } from "./campaign.ts";
 
-export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account } as const;
-export const it: WordsOf<typeof en> = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account };
+export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account, home, campaign } as const;
+export const it: WordsOf<typeof en> = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account, ...home, ...campaign };

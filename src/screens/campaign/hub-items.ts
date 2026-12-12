@@ -38,7 +38,7 @@ export type HubItemsInput = {
   source?: boolean;
   // The Fan-made side: the sources in order, each a fold that holds its own boxes and its own Coming later (`waiting` scenarios), whether it has a playable box or none. Left out for the Official side.
   publishers?: readonly { id: string; waiting: number }[];
-  // The groups' headings by group id, in no order: a box's group heads the list before its first box (BOX_GROUPS). A box with none is not headed. The Fan-made side has no group headings.
+  // The groups' headings by group id, in no order: a box's group heads the list before its first box (CAMPAIGN_GROUPS). A box with none is not headed. The Fan-made side has no group headings.
   groups?: readonly { id: string; title: string }[];
   // How many scenarios wait under the Official side's Coming later (0 leaves the fold out).
   waiting: number;

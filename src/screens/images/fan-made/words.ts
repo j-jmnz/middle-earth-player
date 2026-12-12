@@ -18,7 +18,3 @@ export const DONE_LINE = "Fan-made pictures downloaded and ready offline.";
 
 /** The pointer on the Collection's Fan-made side while a set is on and none of its pictures is on the device. */
 export const downloadPointerLabel = (size: string): string => `Download pictures (${size})`;
-
-
-/** The name of a publisher's pictures row inside its source's fold on the Scenarios tab. */
-export const PICTURES_ROW_NAME = "Card pictures";

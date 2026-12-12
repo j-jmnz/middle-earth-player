@@ -22,11 +22,13 @@ import { HubPage } from "../../campaign/hub-page";
 import { splitRuns } from "../../campaign/hub-runs";
 import { nextStepHref, pathHref } from "../../campaign/scenario-links";
 import { useSizeClass } from "../../../ui/use-size-class";
+import { useWords } from "../../../ui/words";
 
 // The Campaigns hub (docs/design-system.md, Campaigns (campaign list)): the unfinished playthrough written last as the hero over its
 // next scenario's scene, the other unfinished ones as rows, New playthrough (one tile per startable campaign), then Coming later.
 export default function CampaignList() {
   const palette = usePalette();
+  const w = useWords();
   const { size } = useSizeClass();
   const router = useRouter();
   // `start=1`: a finished campaign's path sends the player here to start another, so the list scrolls to New playthrough.
@@ -45,10 +47,10 @@ export default function CampaignList() {
   // A save's progress line names its own campaign, from either side.
   const everyCampaign = sourced ? [...campaigns, ...campaignListQueries(catalog, source === "Official" ? "Fan-made" : "Official").campaigns.all()] : campaigns;
   // A cycle (scenarios that are part of no campaign) waits only on the Scenarios tab.
-  const locked = lockedCampaignTiles(campaigns);
+  const locked = lockedCampaignTiles(campaigns, w);
   const nameOf = (id: string) => everyCampaign.find((campaign) => campaign.id === id)?.name ?? id;
   // Each save's progress line reads its own campaign.
-  const lineOf = (save: ListedSave): SaveLine => saveLine(save, nameOf(save.campaignId));
+  const lineOf = (save: ListedSave): SaveLine => saveLine(save, nameOf(save.campaignId), w);
   const { hero, others } = splitRuns(saves, (save) => lineOf(save).next.kind !== "finished");
   const faces = deckFaces(catalog, saves.flatMap(partyCodes));
   // The fellowship as the hero words show it, seat by seat: each hero's painting, name and sphere.
@@ -95,7 +97,7 @@ export default function CampaignList() {
 
   const othersBlock =
     others.length > 0 ? (
-      <OtherRuns testID="other-journeys" title="Other journeys" fold={{ id: "other-journeys", folded: folds.folded("other-journeys", false), onFold: (next) => folds.setFolded("other-journeys", next, false) }}>
+      <OtherRuns testID="other-journeys" title={w.hubOtherJourneys} fold={{ id: "other-journeys", folded: folds.folded("other-journeys", false), onFold: (next) => folds.setFolded("other-journeys", next, false) }}>
         {others.map((save) => {
           const line = lineOf(save);
           return (
@@ -103,10 +105,10 @@ export default function CampaignList() {
               key={save.id}
               testID={`save-${save.id}`}
               title={line.name}
-              line={`${line.seats} · ${nextSummary(line.next)}`}
+              line={`${line.seats} · ${nextSummary(line.next, w)}`}
               heroes={fellowshipOf(save)[0] ?? []}
-              accessibilityLabel={describe(line)}
-              accessibilityHint="Opens the campaign"
+              accessibilityLabel={describe(line, w)}
+              accessibilityHint={w.hubOpensCampaign}
               onPress={() => openPath(save)}
             />
           );
@@ -136,10 +138,10 @@ export default function CampaignList() {
       <View testID="new-playthrough-tiles">
         {sourceBlock}
         {startable.length > 0 ? (
-          <FoldSection id="new-playthrough" title="New playthrough" count={startable.length} unit="campaign" folded={folds.folded("new-playthrough", false)} onFold={(next) => folds.setFolded("new-playthrough", next, false)}>
+          <FoldSection id="new-playthrough" title={w.hubNewPlaythrough} count={startable.length} unit={w.unitCampaign} folded={folds.folded("new-playthrough", false)} onFold={(next) => folds.setFolded("new-playthrough", next, false)}>
             <CatalogGrid posters={posters}>
               {startable.map(({ id, name, data }) => {
-                const words = scenarioWords(data.scenarios.length);
+                const words = scenarioWords(data.scenarios.length, w);
                 return (
                   <CatalogTile
                     key={id}
@@ -148,7 +150,7 @@ export default function CampaignList() {
                     name={name}
                     line={words}
                     tone={palette.muted}
-                    accessibilityLabel={`New playthrough of ${name}, ${words}`}
+                    accessibilityLabel={w.hubNewPlaythroughOf(name, words)}
                     posters={posters}
                     onPress={() => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: id } })}
                   />
@@ -162,7 +164,7 @@ export default function CampaignList() {
 
   const coming =
     locked.length > 0 ? (
-      <FoldSection id="coming" title="Coming later" count={locked.length} unit="campaign" folded={folds.folded("coming", false)} onFold={(next) => folds.setFolded("coming", next, false)}>
+      <FoldSection id="coming" title={w.hubComingLater} count={locked.length} unit={w.unitCampaign} folded={folds.folded("coming", false)} onFold={(next) => folds.setFolded("coming", next, false)}>
         <LockedTiles tiles={locked} testID="locked-campaigns" />
       </FoldSection>
     ) : null;
@@ -170,10 +172,10 @@ export default function CampaignList() {
   return (
     <HubPage
       testID="campaign-list"
-      title="Campaigns"
+      title={w.tabCampaigns}
       actions={
         <>
-          <PillButton label="History" testID="history-open" accessibilityLabel="History: playthroughs in progress, finished and archived" onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />
+          <PillButton label={w.hubHistory} testID="history-open" accessibilityLabel={w.hubHistoryCampaigns} onPress={() => router.push({ pathname: "/history", params: { kind: "campaign" } })} />
           <FeatsCapsule />
         </>
       }

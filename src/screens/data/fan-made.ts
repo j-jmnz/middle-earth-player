@@ -1,5 +1,6 @@
 // What the screens say of fan-made content and when they offer it (docs/brief.md, Fan-made content; docs/plans/fan-made-content.md, 4. Screens). Pure, so the words are tested without a screen.
 import { FAN_MADE_PUBLISHERS, isPublisherId } from "../../catalog/publishers";
+import { wordsNow, type Words } from "../../ui/words";
 import { webAppBuild } from "../nav/webapp";
 import { fanMadeDownloads } from "../images/fan-made/available";
 
@@ -19,7 +20,7 @@ export const SOURCES: readonly Source[] = ["Official", "Fan-made"];
 /** The mark on a fan-made card, box or scenario, and the name of the Source's second side. */
 export const FAN_MADE = "Fan-made";
 
-/** The one line under a publisher's name on the Scenarios and Collection tabs. */
+/** The one line under a publisher's name on the Collection tab (the Collection's words move to the table in its own area; `notOfficialLine` is the same line). */
 export const NOT_OFFICIAL_LINE = "Made by fans. Not an official product.";
 
 /** No publisher: the one empty set every reader of the publishers with a set on shares, so a subscriber sees no change from one empty set to another. */
@@ -45,8 +46,8 @@ export function publisherShortName(id: string): string {
 }
 
 /** The first line inside a source's fold on the Scenarios tab: "A Long-extended Party. Made by fans. Not an official product." */
-export function sourceLine(id: string): string {
-  return `${publisherName(id)}. ${NOT_OFFICIAL_LINE}`;
+export function sourceLine(id: string, w: Words = wordsNow()): string {
+  return `${publisherName(id)}. ${w.notOfficialLine}`;
 }
 
 /** A set's name as the screens say it: the pack's name without its publisher's short prefix ("ALeP - Children of Eorl" is "Children of Eorl"). */

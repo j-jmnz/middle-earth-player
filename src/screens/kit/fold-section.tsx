@@ -15,6 +15,7 @@ import { Chevron } from "./chrome-marks";
 import { useDatabases } from "../data/databases";
 import { foldWords, isFolded, withAllFolded, type Sections } from "./fold-state";
 import { plural } from "../history/words";
+import { useWords } from "../../ui/words";
 import { usePalette } from "./palette-hook";
 import { readSections, writeSection, writeSections } from "../data/section-store";
 import { Text } from "../../ui/text";
@@ -78,7 +79,8 @@ export type FoldHeaderProps = {
   onFold?: (folded: boolean) => void;
   // What the section holds, said beside the title while folded ("3 scenarios" with a unit, else the bare number).
   count?: number;
-  unit?: string;
+  // A noun the count takes an s after (English only), or a function that says count and noun in the language of the table.
+  unit?: string | ((count: number) => string);
   // Words beside the title while folded, in place of the count (a seat's state): they never truncate, and `attention` sets them in danger.
   // `lead` goes before them and shrinks to one line (the seat's deck name).
   summary?: string;
@@ -97,7 +99,8 @@ export function FoldHeader({ id, title, folded, onFold, count, unit, summary, le
   const t = useTableTokens();
   const s = useUiScale();
   const plain = usePlainTitles();
-  const counted = summary != null ? (lead ? `${lead}, ${summary}` : summary) : count == null ? null : unit ? plural(count, unit) : String(count);
+  const w = useWords();
+  const counted = summary != null ? (lead ? `${lead}, ${summary}` : summary) : count == null ? null : typeof unit === "function" ? unit(count) : unit ? plural(count, unit) : String(count);
   const summaryTone = attention ? "text-danger" : "text-muted";
   // The title size (19) is a step over a section title in both title faces (15 and 17).
   const titleTone = major ? "text-title text-bone" : "text-moon";
@@ -106,7 +109,7 @@ export function FoldHeader({ id, title, folded, onFold, count, unit, summary, le
   if (!onFold) {
     const shown = count == null ? null : counted;
     return (
-      <View testID={testID ?? `section-${id}`} accessible accessibilityRole="header" accessibilityLabel={foldWords(said, false, shown)} className="min-h-touch flex-row items-center gap-3">
+      <View testID={testID ?? `section-${id}`} accessible accessibilityRole="header" accessibilityLabel={foldWords(said, false, shown, w)} className="min-h-touch flex-row items-center gap-3">
         <View className="w-3" />
         <Text className={`shrink font-display ${titleTone}`} style={titleStyle}>
           {title}
@@ -124,11 +127,11 @@ export function FoldHeader({ id, title, folded, onFold, count, unit, summary, le
         collapsable={false}
         accessibilityRole="button"
         accessibilityState={{ expanded: !folded }}
-        accessibilityLabel={foldWords(said, folded, counted)}
+        accessibilityLabel={foldWords(said, folded, counted, w)}
         onPress={() => {
           playSound(folded ? "ui.unfold" : "ui.fold");
           onFold(!folded);
-          announce(`${said} ${folded ? "unfolded" : "folded"}`);
+          announce(w.foldToggled(said, !folded));
         }}
         className="flex-1"
       >

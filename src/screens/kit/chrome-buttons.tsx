@@ -16,6 +16,7 @@ import { Text, TextInput } from "../../ui/text";
 import { GlassIconButton } from "../../ui/buttons";
 import { useFocusRing } from "../../ui/focus-ring.ts";
 import { withSound } from "../../ui/sound/sound";
+import { useWords } from "../../ui/words";
 import type { SoundSlot } from "../../ui/sound/slots";
 
 // The night switch row the table settings and the Settings screen share (src/play cannot import screens, so it lives there).
@@ -136,6 +137,7 @@ export function SearchField({
 }) {
   const palette = usePalette();
   const t = useTableTokens();
+  const w = useWords();
   const clears = search && value !== "";
   // The capsule wears the focus ring (focus-ring.ts), as a Segmented option does; on the web the hook puts the input's own square outline out while it shows.
   const ring = useFocusRing();
@@ -161,7 +163,7 @@ export function SearchField({
         className="min-h-touch min-w-0 flex-1 text-body text-bone"
       />
       {clears ? (
-        <Pressable testID={`${testID}-clear`} accessibilityRole="button" accessibilityLabel="Clear search" onPress={withSound(() => onChangeText(""), "ui.confirm")} className="min-h-touch min-w-touch items-center justify-center">
+        <Pressable testID={`${testID}-clear`} accessibilityRole="button" accessibilityLabel={w.clearSearch} onPress={withSound(() => onChangeText(""), "ui.confirm")} className="min-h-touch min-w-touch items-center justify-center">
           <Text className="text-body text-muted">{"\u2715"}</Text>
         </Pressable>
       ) : null}

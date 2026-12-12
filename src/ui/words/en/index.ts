@@ -6,6 +6,8 @@ import { sheets } from "./sheets.ts";
 import { browser } from "./browser.ts";
 import { update } from "./update.ts";
 import { account } from "./account.ts";
+import { home } from "./home.ts";
+import { campaign } from "./campaign.ts";
 
-export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account } as const;
-export const en = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account };
+export const AREAS = { settings, settingsPages, settingsStorage, sheets, browser, update, account, home, campaign } as const;
+export const en = { ...settings, ...settingsPages, ...settingsStorage, ...sheets, ...browser, ...update, ...account, ...home, ...campaign };

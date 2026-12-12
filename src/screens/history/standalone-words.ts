@@ -1,27 +1,28 @@
 // The words the standalone screens show for a game: its status on the list and the lines of its outcome. Pure.
 import { causeWords } from "../../campaign/runs";
 import { standaloneStatus, unsettledOutcome, type ListedStandalone, type StandaloneResult } from "../../campaign/standalone";
-import { seatWord } from "../data/seats";
+import { seatLabel } from "../data/seats";
+import { wordsNow, type Words } from "../../ui/words";
 
 
 /** The game's line under its scenario name on the list: seats, difficulty, and how it stands. */
-export function gameCaption(game: ListedStandalone): string {
-  const parts = [seatWord(game.seatCount), ...(game.loadout ? [game.loadout.difficulty] : [])];
-  return `${parts.join(" · ")} · ${statusWord(game)}`;
+export function gameCaption(game: ListedStandalone, w: Words = wordsNow()): string {
+  const parts = [seatLabel(game.seatCount, w), ...(game.loadout ? [game.loadout.difficulty] : [])];
+  return `${parts.join(" · ")} · ${statusWord(game, w)}`;
 }
 
-export function statusWord(game: ListedStandalone): string {
+export function statusWord(game: ListedStandalone, w: Words = wordsNow()): string {
   switch (unsettledOutcome(game) ?? standaloneStatus(game)) {
     case "playing":
-      return "In progress";
+      return w.statusPlaying;
     case "needsChoice":
-      return "Needs a choice";
+      return w.needsChoice;
     case "won":
-      return game.result?.outcome === "won" ? `Won · score ${game.result.score.score}` : "Won";
+      return game.result?.outcome === "won" ? w.statusWonScore(game.result.score.score) : w.statusWon;
     case "lost":
-      return "Lost";
+      return w.statusLost;
     case "dropped":
-      return "Dropped";
+      return w.statusDropped;
   }
 }
 
