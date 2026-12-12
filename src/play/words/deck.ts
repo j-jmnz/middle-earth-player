@@ -4,8 +4,7 @@
 import type { Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
 import type { PickWords } from "./choice.ts";
-import { kindsOf } from "./list.ts";
-import { filterArticle, filterNoun } from "./filter.ts";
+import { filterArticle, filterNoun, kindsOf } from "./list.ts";
 
 type DeckVerb = InstructionOf<| "MoveCard"
       | "GivePicked"
