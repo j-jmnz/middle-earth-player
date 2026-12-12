@@ -11,6 +11,10 @@ export const FIGURE_SPACE = "\u2007";
 /** "1 stage", "3 stages"; `many` when the plural is not the word with an s ("1 ally", "2 allies"). */
 export const plural = (count: number, one: string, many = `${one}s`): string => `${count} ${count === 1 ? one : many}`;
 
+// A card kind of a pick filter in the plural: "allies", "heroes", "locations".
+const IRREGULAR_KINDS: Readonly<Record<string, string>> = { hero: "heroes", ally: "allies", enemy: "enemies", treachery: "treacheries" };
+export const kindsOf = (kind: string): string => IRREGULAR_KINDS[kind] ?? `${kind}s`;
+
 /** "Event · Tactics", or null when the printing is not known. */
 export function kindWords(printed: Pick<PrintedCard, "type" | "sphere"> | undefined): string | null {
   if (!printed) return null;

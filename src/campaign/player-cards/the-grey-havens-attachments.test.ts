@@ -160,11 +160,10 @@ describe("Narya (11015:A:1, A:2, A:3)", () => {
     const [first = "", guide = "", other = ""] = allies;
     let run = sendUnledgered(begin(tab.state), { type: "Trigger", cardId: narya, effectId: "11015:action:1" }, tab.ctx);
     expect([run.state.cards[narya]?.exhausted, run.state.cards[cirdan]?.exhausted]).toEqual([true, true]);
-    expect(choices(run.state, tab).sort()).toEqual([...allies].sort());
+    // One choice of up to 2 allies: every ally is offered with Done, and the second ally is offered right after the first.
+    expect(choices(run.state, tab).sort()).toEqual([...allies, "done"].sort());
     run = sendUnledgered(run, { type: "Choose", optionId: first }, tab.ctx);
-    expect(choices(run.state, tab).sort()).toEqual(["done", "second"]);
-    run = sendUnledgered(run, { type: "Choose", optionId: "second" }, tab.ctx);
-    expect(choices(run.state, tab).sort()).toEqual([guide, other].sort());
+    expect(choices(run.state, tab).sort()).toEqual([guide, other, "done"].sort());
     run = sendUnledgered(run, { type: "Choose", optionId: other }, tab.ctx);
     for (const id of [first, other]) {
       expect(run.state.cards[id]?.exhausted).toBe(false);

@@ -114,10 +114,6 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return strikeBack(state, instruction, focus, ctx, steps);
     case "AddDefender":
       return addDefender(state, lastPicked(state), ctx);
-    case "EndDeclaring": {
-      const data = topFrame(state)?.data;
-      return data?.kind === "effect" ? patchTop(state, { data: { ...data, queue: [] } }) : state;
-    }
     case "CancelAttack":
       return cancelAttack(state);
     case "AssignAttackDamage":
@@ -143,4 +139,4 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
   }
 }
 
-export const manifest: RulesFamily = { name: "defense", verbs: ["ChooseAmount", "SpendFromPool", "RedirectDamage", "PreventAttacks", "DiscardShadowOf", "ExcessToCard", "DealShadowTo", "LookAtShadow", "ShadowAttacks", "StartShadowAttack", "StrikeBack", "AddDefender", "EndDeclaring", "CancelAttack", "AssignAttackDamage", "ReadyUnharmed", "ReadyAfterAttack", "RedirectAttack", "ModifyStatVersus"], run };
+export const manifest: RulesFamily = { name: "defense", verbs: ["ChooseAmount", "SpendFromPool", "RedirectDamage", "PreventAttacks", "DiscardShadowOf", "ExcessToCard", "DealShadowTo", "LookAtShadow", "ShadowAttacks", "StartShadowAttack", "StrikeBack", "AddDefender", "CancelAttack", "AssignAttackDamage", "ReadyUnharmed", "ReadyAfterAttack", "RedirectAttack", "ModifyStatVersus"], run };
