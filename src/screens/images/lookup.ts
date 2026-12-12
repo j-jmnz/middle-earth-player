@@ -1,4 +1,4 @@
-// The one lookup of a card's picture (docs/architecture.md, Images; the Italian pictures: Fan-made pictures on the phone and the desktop). Every screen and the table read a card's picture through it. A held
+// The one lookup of a card's picture (docs/architecture.md, Images; the Italian pictures: Italian pictures on every platform). Every screen and the table read a card's picture through it. A held
 // Italian picture (published under `it:<key>`, images/language/session.ts) is drawn in place of the English one; a key with none gives what the reader read before: the bundled scan and the downloaded file,
 // which `shownCardImage` (policy.ts) then orders with the card's remote picture and its text. A card's scene (`<code>.scene`) never takes the Italian picture. Removing the Italian pictures withdraws
 // only the `it:` entries, so the English entry is still there and the next lookup reads it.

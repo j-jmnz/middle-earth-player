@@ -1,4 +1,4 @@
-// The phone's side of the Italian downloads (docs/architecture.md, Fan-made pictures on the phone and the desktop): the folder `pictures-it` under the app's documents (fan-made/folder-backend.native.ts, kept out of the
+// The phone's side of the Italian downloads (docs/architecture.md, Italian pictures on every platform): the folder `pictures-it` under the app's documents (fan-made/folder-backend.native.ts, kept out of the
 // device backup). The only address asked is a listed picture's on the owner's bucket (files.ts, `languageUrl`): a hash the list does not name is not fetched. Native code applies no CORS.
 import { folderBackend } from "../fan-made/folder-backend.native";
 import type { Backend } from "../fan-made/run";

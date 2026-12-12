@@ -73,6 +73,9 @@ export const OFFICIAL_CREDITS_TITLE = "Cards, data and type";
 export const OFFICIAL_CREDITS =
   "Card data comes from RingsDB, Hall of Beorn and DragnCards. The type is Marcellus SC and Barlow Semi Condensed, under the SIL Open Font License.";
 
+// The owner's credit for the Italian pictures a player may download (Settings, Storage; guide/attribution.md). The exact wording is the owner's to give.
+export const ITALIAN_CREDITS = "Italian card pictures: scans by the Italian LOTR LCG community, served from their own server.";
+
 export const FEATS_CREDITS = "The pictures for feats and achievements were made by a machine with Higgsfield (GPT Image 2.6).";
 
 // The block about the app as a whole: the unofficial notice, then the privacy policy and Support this app.

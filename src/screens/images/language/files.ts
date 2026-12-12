@@ -12,7 +12,7 @@ export const ITALIAN = "language:it";
 /** The statuses that mean the bucket has no such picture: S3 answers 403 for an object it lacks when the caller may not list. */
 export const ITALIAN_ABSENT: readonly number[] = [403, 404, 410];
 
-// A folder of digits, a file of digits with an optional side letter and `.jpg`; the folder is the file's code without its last three digits (the owner's file rule, docs/architecture.md, Fan-made pictures on the phone and the desktop).
+// A folder of digits, a file of digits with an optional side letter and `.jpg`; the folder is the file's code without its last three digits (the owner's file rule, docs/architecture.md, Italian pictures on every platform).
 const PATH = /^(\d{2,4})\/(\d{5,7})[AB]?\.jpg$/;
 
 /** Whether a string is an object's path on the bucket in the one form asked: `01/01001.jpg`, `01/01119A.jpg`, `900/900101.jpg`. */
