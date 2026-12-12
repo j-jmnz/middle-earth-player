@@ -13,7 +13,8 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { releaseAttachments } from "../../core/keywords.ts";
 import { pickedList, seatOf } from "../../interpret/player-verbs.ts";
-import { fromEncounterDeck, isLocationId, printedOf, type CardType } from "../../core/printed.ts";
+import { isLocationId, printedOf, type CardType } from "../../core/printed.ts";
+import { playerDiscardSeat } from "../../core/destroy.ts";
 import { engageWith } from "../../quest/quest.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { travelBlocked } from "../../interpret/restrictions.ts";
@@ -123,9 +124,8 @@ export function moveEncounter(
       // The card leaves its seat's engaged list while it is still the seat's (moveCard reads its controller), then it has none (143049:A:2: an engaged enemy shuffles itself back in).
       return updateCard(shuffleIntoEncounterDeck(leavePlay(next, id, ctx, steps), id), id, { controller: null });
     case "discard": {
-      // A player card goes to its owner's discard pile, an encounter card to the encounter discard pile (rr.discard-pile-and-victory-display: "it goes to the discard pile belonging to the card's originating deck"),
-      // as defeatedDestination sends it (Wind-whipped Rain discards the players' attachments, 131056:A:1).
-      const seatOfOwner = fromEncounterDeck(printedOf(ctx.cards, card.code)) ? null : (card.owner ?? card.controller);
+      // A player card goes to its owner's discard pile, an encounter card to the encounter discard pile (Wind-whipped Rain discards the players' attachments, 131056:A:1).
+      const seatOfOwner = playerDiscardSeat(card, printedOf(ctx.cards, card.code));
       if (seatOfOwner != null) return updateCard(moveCard(leavePlay(next, id, ctx, steps), id, { zone: "discard", seat: seatOfOwner }), id, { face: "up" });
       return updateCard(moveCard(leavePlay(next, id, ctx, steps), id, { zone: "encounterDiscard" }), id, { face: "up", controller: null });
     }
