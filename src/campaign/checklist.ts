@@ -7,6 +7,7 @@ import { AFTER_HAND, type StartSeat } from "../rules/setup/setup.ts";
 
 import { poolCard, type CampaignLog, type PoolCard } from "./log.ts";
 import { attachPoolSetupCards, leftOutCards, poolSeat } from "./checklist-boons.ts";
+import { carriedIntoPlay } from "./carry-over.ts";
 import { fallenWithoutAragorn, freedBy, moveToGranted, sagaOf, sagaSeat, seatWhoseHeroes } from "./checklist-saga.ts";
 import { burdenLeftOut, chooseCopyOrResources, removePoolCards, shuffleIntoEachDeck, type BurdenRemoval } from "./checklist-two-towers.ts";
 import { logConditionHolds, poolEncounterCopies, removeFromDeck, searchableCaves, searchableDeck } from "./wilderland.ts";
@@ -461,6 +462,11 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
       seats[seat]?.deck.push(card.code);
       did7.push(`${name(card.code)} is shuffled into seat ${seat + 1}'s deck.`);
     }
+  }
+  // Mendor, carried over by Escape from Dol Guldur, starts in play in the later parts of Mirkwood Paths too (ALeP ruling 3.372); not on a legacy deal.
+  for (const code of input.legacyPool ? [] : carriedIntoPlay(log, (carried) => putsItselfIntoPlay(input.effects, carried))) {
+    poolIntoPlay.push(code);
+    did8.push(`${name(code)} is put into play: the last campaign card's Resolution kept him for the scenarios after it.`);
   }
   // The encounter cards the pool tallies join every encounter deck, whatever their set (emce.campaign-pool-encounter).
   poolEncounterCards.push(...poolEncounterCopies(log.encounterPool));

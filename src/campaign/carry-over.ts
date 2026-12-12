@@ -19,3 +19,14 @@ export function carryOffers(saves: readonly Pick<Save, "id" | "campaignId" | "se
     return finished && save.log.carryOver.length > 0 && !taken.has(save.id) ? [{ saveId: save.id, campaignId: save.campaignId, seatCount: save.seatCount, score: save.log.score, cards: save.log.carryOver }] : [];
   });
 }
+
+/**
+ * The cards a Resolution carried over to the next campaign that put themselves into play at the start of each scenario (Mendor, 01131:B:2 "put
+ * Mendor into play at the start of each scenario during your next campaign"): the later parts of the same campaign start them in play as well,
+ * as the designer ruled for The Oath and The Caves of Nibin-Dûm in Mirkwood Paths (ALeP ruling 3.372: "I would start with Mendor in play for The
+ * Oath and Caves of Nibin-dum"). Each code once, and none the pool already holds.
+ */
+export function carriedIntoPlay(log: { carryOver: readonly PoolCard[]; campaignPool: readonly PoolCard[] }, putsItselfIntoPlay: (code: string) => boolean): string[] {
+  const pooled = new Set(log.campaignPool.map((card) => card.code));
+  return [...new Set(log.carryOver.map((card) => card.code))].filter((code) => !pooled.has(code) && putsItselfIntoPlay(code));
+}

@@ -20,7 +20,8 @@ const oath = loadScenario("the-oath");
 const caves = loadScenario("the-caves-of-nibin-dum");
 const EARLIER = ["passage-through-mirkwood", "journey-along-the-anduin", "escape-from-dol-guldur"];
 let cards: Map<string, PrintedCard>;
-// Mirkwood Paths after Escape from Dol Guldur: a Mendor's Support for each player (01129:B:1) and the Lingering Venom burden.
+// Mirkwood Paths after Escape from Dol Guldur: a Mendor's Support for each player (01129:B:1) and the Lingering Venom burden in the pool, and
+// Mendor with a Mendor's Support for each player kept for the next campaign (01131:B:2).
 let afterCore: CampaignLog;
 // Mirkwood Paths after The Oath: seat 1's The Secret of Leadership and seat 2's The Power of Spirit, the Adaptations the report names.
 let afterOath: CampaignLog;
@@ -28,9 +29,9 @@ let afterOath: CampaignLog;
 beforeAll(async () => {
   const dol = await dolGuldurWorld("strong");
   const world = await oathWorld("strong");
-  cards = new Map([...dol.cards, ...world.cards, ...(await loadPrinted(["01132", "01137", "41042", "41048", "41049"]))]);
+  cards = new Map([...dol.cards, ...world.cards, ...(await loadPrinted(["01132", "01135", "01137", "41042", "41048", "41049"]))]);
   const pooled = (code: string, seat: number | null, perPlayer = false) => poolCard(printedOf(cards, code), code, null, seat, perPlayer);
-  afterCore = { ...emptyLog(2), completed: EARLIER, campaignPool: [pooled("01132", 0, true), pooled("01132", 1, true), pooled("01137", null)] };
+  afterCore = { ...emptyLog(2), completed: EARLIER, campaignPool: [pooled("01132", 0, true), pooled("01132", 1, true), pooled("01137", null)], carryOver: [pooled("01135", null), pooled("01132", null, true)] };
   afterOath = { ...afterCore, completed: [...EARLIER, "the-oath"], campaignPool: [...afterCore.campaignPool, pooled("41047", 0), pooled("41046", 1), pooled("41041", null)] };
 }, 120_000);
 
@@ -92,5 +93,25 @@ describe("an Adaptation goes on the hero its player chooses in a later scenario 
     if (!legacy.ok) throw new Error(legacy.errors.join("; "));
     expect(legacy.seats[0]?.deck).toContain("41047");
     expect(legacy.seats[1]?.deck).toContain("41046");
+  });
+});
+
+describe("Mendor starts in play in The Oath and The Caves of Nibin-Dûm in Mirkwood Paths (ALeP ruling 3.372)", () => {
+  it("puts Mendor, kept by Escape from Dol Guldur's Resolution, into play in parts 4 and 5, once, and adds no Mendor's Support to the decks", () => {
+    const oathPlan = checklist({ log: afterCore, scenario: oath, seats: oathLoadout(2), effects: EFFECTS, cards, choices: ["41047>q2", "41046>q5"] });
+    if (!oathPlan.ok) throw new Error(oathPlan.errors.join("; "));
+    expect(oathPlan.poolIntoPlay).toEqual(["01135"]);
+    expect(oathPlan.seats.map((seat) => seat.deck.filter((code) => code === "01132").length)).toEqual([1, 1]);
+    expect(oathPlan.steps.find((step) => step.n === 8)?.did).toContain("Mendor is put into play: the last campaign card's Resolution kept him for the scenarios after it.");
+    const cavesPlan = checklist({ log: afterOath, scenario: caves, seats: oathLoadout(2), effects: EFFECTS, cards, choices: ["41047>q2", "41046>q6"] });
+    if (!cavesPlan.ok) throw new Error(cavesPlan.errors.join("; "));
+    expect(cavesPlan.poolIntoPlay).toEqual(["01135"]);
+  });
+
+  it("does not put him into play on a log with nothing kept, nor on a loadout stored before the ruling was applied", () => {
+    const blank = checklist({ log: emptyLog(2), scenario: oath, seats: oathLoadout(2), effects: EFFECTS, cards, choices: ["41047>q2", "41046>q5"] });
+    expect(blank).toMatchObject({ ok: true, poolIntoPlay: [] });
+    const legacy = checklist({ log: afterCore, scenario: oath, seats: oathLoadout(2), effects: EFFECTS, cards, choices: ["41047>q2", "41046>q5"], legacyPool: true });
+    expect(legacy).toMatchObject({ ok: true, poolIntoPlay: [] });
   });
 });
