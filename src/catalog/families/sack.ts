@@ -17,7 +17,8 @@ const VERBS = [
   // With no eligible character the card is shuffled into the Sack deck. `anyTitle`: the printed line has no "(excluding Gandalf)", so a card titled Gandalf is eligible too (A Worn Sack, 131050:A:1: "Attach to hero with the most resources without a Sack attached").
   z.strictObject({ verb: z.literal("AttachSacked"), to: z.enum(["ally", "character", "hero"]), by: z.enum(["cost", "attack", "defense", "willpower", "hitPoints", "attachments", "resources"]), anyTitle: z.literal(true).optional(), ...when }),
   // "Remove all Troll enemies and Sack cards from the game" (131025:B:1): every card in play with one of these traits leaves the game; its attachments leave play with it. The line names no out-of-play area, so a card set aside, in the Sack deck or in the victory display stays (rr.in-play-and-out-of-play).
-  z.strictObject({ verb: z.literal("RemoveTraitFromGame"), traits: z.array(z.string().min(1)).min(1), ...when }),
+  // `everywhere`: the card leaves the game wherever it lies, out of play too, for a line whose reading is researched that way ("Remove all Suspicious cards ... from the game", 301037:A:1; docs/scenarios/oaths-of-the-rohirrim/the-aldburg-plot.md).
+  z.strictObject({ verb: z.literal("RemoveTraitFromGame"), traits: z.array(z.string().min(1)).min(1), everywhere: z.literal(true).optional(), ...when }),
   // The Travel cost of Troll Cave (131037:A:2): the first player spends `amount` resources from Bilbo Baggins' pool (`reduced` while Bilbo has the card with code `purse` attached), and the players can pay it only while Bilbo has the card with code `key` attached
   // and his pool holds the cost (rr.travel: a cost the players cannot pay bars the travel).
   z.strictObject({ verb: z.literal("SpendBagginsToTravel"), amount: z.number().int().positive(), reduced: z.number().int().positive(), key: z.string().min(1), purse: z.string().min(1), ...when }),

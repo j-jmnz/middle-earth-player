@@ -1,4 +1,4 @@
-// Rules: rr.in-play-and-out-of-play (data/rules/entries.json); ledger lines 500003:A:1, 500004:A:1. AddRandomSideQuestToStaging draws one set-aside encounter side quest by the game seed; RemoveEnemiesWithTrait takes the enemies with a Trait out of the game.
+// Rules: rr.in-play-and-out-of-play, faq.victory-display (data/rules/entries.json); ledger lines 500003:A:1, 500004:A:1. AddRandomSideQuestToStaging draws one set-aside encounter side quest by the game seed; RemoveEnemiesWithTrait takes the enemies with a Trait out of the game.
 import type { Instruction } from "../../../catalog/boundary.ts";
 
 import type { EngineStep } from "../../core/intents.ts";
@@ -25,5 +25,5 @@ export function removeEnemiesWithTrait(state: ScenarioState, instruction: Extrac
   const ids = Object.values(state.cards)
     .filter((card) => (inPlay(card.zone) || card.zone === "encounterDeck") && printedOf(ctx.cards, card.code).type === "enemy" && printedOf(ctx.cards, card.code).traits.includes(instruction.trait))
     .map((card) => card.id);
-  return ids.reduce((next, id) => (next.cards[id] && next.cards[id].zone !== "removed" ? moveCard(next, id, { zone: "removed" }) : next), state);
+  return ids.reduce((next, id) => (next.cards[id] && (inPlay(next.cards[id].zone) || next.cards[id].zone === "encounterDeck") ? moveCard(next, id, { zone: "removed" }) : next), state);
 }

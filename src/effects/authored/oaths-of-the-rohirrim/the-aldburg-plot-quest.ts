@@ -43,7 +43,7 @@ export const STAGES: readonly Effect[] = [
     lines: ["301037:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "RemoveTraitFromGame", traits: ["Suspicious"] },
+      { verb: "RemoveTraitFromGame", traits: ["Suspicious"], everywhere: true },
       { verb: "RemoveSideQuestsFromGame", names: [...SIDE_QUESTS], everywhere: true },
       { verb: "AddSetAsideToStaging", trait: "Dunland", all: true },
       { verb: "AddSetAsideToStaging", trait: "Garrison", all: true },
