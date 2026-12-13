@@ -16,6 +16,8 @@ Ways to start it:
 - GitHub CLI: `gh workflow run release.yml --ref main -f bump=auto -f dry_run=false`, then `gh run watch`.
 - GitHub MCP tools: `actions_run_trigger` with `method: run_workflow`, `workflow_id: release.yml`, `ref: main` and `inputs: { bump: "auto", dry_run: "false" }`. Follow it with `actions_list` and `actions_get`; read failed jobs with `get_job_logs`; the result is at `get_latest_release`.
 
+A release needs a commit since the last tag: the plan refuses a HEAD that is already released. To ship only fan-made pictures pushed to the production bucket after the last release (`pnpm webapp fan-made push --target production`), land a `repo` commit that says so, then run with `bump: patch`: the release's pack lists every pushed picture for the phone and the desktop app.
+
 Preview with `git fetch --tags && pnpm release plan --dry-run` (prints the tag and notes, changes nothing). A dry run on another branch only warns, so pipeline changes can be tried before merging; `workflow_dispatch` needs the workflow file on `main` first.
 
 ## Jobs
