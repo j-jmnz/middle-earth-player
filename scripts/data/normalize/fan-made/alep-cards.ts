@@ -39,6 +39,10 @@ const HOB_TYPE: Readonly<Record<string, string>> = {
 // type and files them as encounter side quests, so the set names the type.
 const CAVE_SET = "Exploring the Caves";
 
+// The ten cards of The Nine are Abroad's set Regions are regions, a card type of their own (the rules sheet's "The Middle-earth Map", docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, Readings): DragnCards files them as encounter
+// side quests, which would count as quest cards in play, so the set names the type.
+const REGION_SET = "Regions";
+
 // The DragnCards types a player card has (a row of one with no encounter set is a player card).
 const PLAYER_ROW_TYPES: ReadonlySet<string> = new Set(["Hero", "Ally", "Attachment", "Event", "Contract", "Player Objective"]);
 
@@ -101,7 +105,7 @@ export function alepCards(raw: Raw): HobCard[] {
       if (playerUuids !== null && listedNumber === undefined) continue;
       if (listedNumber === undefined && !front.encounterSet && raw.ringsdb !== undefined && PLAYER_ROW_TYPES.has(front.type ?? "")) continue;
       // DragnCards files a player side quest (Fulfil Your Oath) as a "Side Quest" too: in a player-cards-only product every card is RingsDB's player card, so it is the player kind.
-      const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : front.type === "Side Quest" && playerUuids !== null ? "Player_Side_Quest" : HOB_TYPE[front.type ?? ""];
+      const type = front.type === "Side Quest" && front.encounterSet === CAVE_SET ? "Cave" : front.type === "Side Quest" && front.encounterSet === REGION_SET ? "Region" : front.type === "Side Quest" && playerUuids !== null ? "Player_Side_Quest" : HOB_TYPE[front.type ?? ""];
       if (!type) throw new Error(`${product.name} ${front.name}: the DragnCards type ${front.type} has no Hall of Beorn type (scripts/data/normalize/fan-made/alep-cards.ts)`);
       const number = listedNumber ?? Number(front.numberInPack);
       if (!Number.isInteger(number) || number < 1) throw new Error(`${product.name} ${front.name}: no collector number (${front.numberInPack})`);

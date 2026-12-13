@@ -46,6 +46,8 @@ export type CardType =
   | "contract"
   // An encounter side quest (Fire in the Night, emce.side-quests): a quest card with an encounter card back. It is revealed into the staging area and may be the current quest, as a player side quest in play may (families/sidequests/play.ts) (families/wilderland/night-quest.ts).
   | "encounter-side-quest" | "cave"
+  // A region of the Middle-earth Map (A Long-extended Party's The Nine are Abroad): a card of the map the group stands on, in play outside the staging area (families/alep-standalone/regions/).
+  | "region"
   // A player objective (A Long-extended Party's The Shire's Reckoning, docs/scenarios/alep-player-cards.md): a player card the engine holds as a card with no play action yet.
   | "player-objective";
 
@@ -331,7 +333,7 @@ export function isPlayerCard(printed: PrintedCard): boolean {
   return isPlayerType(printed) && printed.backType !== "encounter";
 }
 
-const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest", "cave", "player-objective"];
+const CARD_TYPES: readonly CardType[] = ["hero", "ally", "attachment", "event", "enemy", "location", "treachery", "quest", "objective", "treasure", "campaign", "nightmare", "player-side-quest", "contract", "encounter-side-quest", "cave", "region", "player-objective"];
 const SPHERES: readonly Sphere[] = ["leadership", "tactics", "spirit", "lore", "neutral", "fellowship", "baggins"];
 
 // The engine-facing subset of a data/cards record. A type or sphere the engine does not know fails loudly.

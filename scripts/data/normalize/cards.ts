@@ -50,6 +50,8 @@ const TYPE_BY_HOB: Readonly<Record<string, { type: string; typeName: string }>> 
   Ship_Objective: { type: "ship-objective", typeName: "Ship-objective" },
   // A Long-extended Party's The Glittering Caves (the rules sheet's "The Cave Card Type"): a card of the Exploring the Caves set, an encounter card of its own type.
   Cave: { type: "cave", typeName: "Cave" },
+  // A Long-extended Party's The Nine are Abroad (the rules sheet's "The Middle-earth Map"): a card of the Regions set, a map cell the group stands on; never in the staging area.
+  Region: { type: "region", typeName: "Region" },
   // A Long-extended Party's Player Objective (The Shire's Reckoning on): a card of the player's deck, whose Setup lets the player opt in.
   Player_Objective: { type: "player-objective", typeName: "Player Objective" },
 };
@@ -133,7 +135,7 @@ function keywordOnly(card: HobCard): (line: string) => boolean {
 }
 
 export const PLAYER_TYPES = new Set(["hero", "ally", "attachment", "event"]);
-const ENCOUNTER_TYPES = new Set(["enemy", "location", "treachery", "objective", "encounter-side-quest", "ship-enemy", "ship-objective", "cave"]);
+const ENCOUNTER_TYPES = new Set(["enemy", "location", "treachery", "objective", "encounter-side-quest", "ship-enemy", "ship-objective", "cave", "region"]);
 
 // A Hall of Beorn Treasure of a campaign expansion (Ered Mithrin's, emce.treasure). The Hobbit saga's Treasure rows (Sting) are RingsDB's
 // "treasure / Campaign" cards and stay as they are.
