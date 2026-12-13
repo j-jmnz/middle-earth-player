@@ -114,10 +114,10 @@ function removeRingBearer(state: ScenarioState, ctx: ReduceContext, steps: Engin
   const hero = heroId ? state.cards[heroId] : undefined;
   if (!heroId || !hero) return state;
   const attachments = hero.attachments.flatMap((id) => {
-    const zone = state.cards[id]?.zone;
-    return zone === "play" || zone === "attached" ? [{ id, zone }] : [];
+    const card = state.cards[id];
+    return card?.zone === "play" || card?.zone === "attached" ? [{ id, zone: card.zone, owner: card.owner ?? card.controller }] : [];
   });
-  let next: ScenarioState = { ...state, ringBearerOut: { hero: heroId, attachments } };
+  let next: ScenarioState = { ...state, ringBearerOut: { hero: heroId, owner: hero.owner ?? hero.controller, attachments } };
   for (const id of hero.attachments) next = updateCard(moveCard(next, id, { zone: "removed" }), id, { controller: null, committed: false });
   next = updateCard(moveCard(next, heroId, { zone: "removed" }), heroId, { controller: null, committed: false });
   // A seat with no hero left is eliminated (rr.player-elimination).

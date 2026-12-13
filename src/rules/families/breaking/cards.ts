@@ -9,10 +9,10 @@ import { frameScope, refCard } from "../../interpret/amounts.ts";
 import { lastPicked, seatOf } from "../../interpret/player-verbs.ts";
 import { fallenBase, FALLEN_SUFFIX } from "../../core/printed.ts";
 import { announceAllyLeft } from "../../core/ally-left.ts";
-import type { ScenarioState } from "../../core/state.ts";
+import type { CardInstance, RingBearerAttachment, ScenarioState } from "../../core/state.ts";
 import { livingSeats, updateCard } from "../../core/state.ts";
 import { raiseFor } from "../../interpret/verbs.ts";
-import { attachTo, moveCard } from "../../core/zones.ts";
+import { attachTo, LEFT_PLAY, moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 import { areaOf, headOf, sharing, stageSeat, stagingDest } from "./areas.ts";
 import { addTableModifier } from "../encounter/index.ts";
@@ -190,27 +190,31 @@ function takeRingBearer(state: ScenarioState, seat: number, ctx: ReduceContext, 
   const heroId = ringBearerId(state, ctx);
   const hero = heroId ? state.cards[heroId] : undefined;
   if (!heroId || !hero || hero.controller == null || hero.controller === seat || !state.seats[seat]) return state;
-  const attachments = [...hero.attachments];
-  let next = moveCard(state, heroId, { zone: "heroes", seat });
-  for (const id of attachments) {
-    next = next.cards[id]?.zone === "play" ? moveCard(next, id, { zone: "play", seat }) : updateCard(next, id, { controller: seat });
-    next = attachTo(next, id, heroId);
-  }
-  return eliminateEmpties(next, steps);
+  const attachments = hero.attachments.map((id) => ({ id, zone: state.cards[id]?.zone === "play" ? ("play" as const) : ("attached" as const), owner: state.cards[id]?.owner ?? state.cards[id]?.controller ?? null }));
+  const moved = updateCard(moveCard(state, heroId, { zone: "heroes", seat }), heroId, { owner: hero.owner ?? hero.controller });
+  return eliminateEmpties(carryAttachments(moved, heroId, attachments, seat, {}), steps);
 }
 
 // The removed Ring-bearer enters play ready, among the actor's heroes, and its attachments go back on it: the cards left play, so they come back with no tokens
-// and not exhausted (rr.ready, rr.in-play-and-out-of-play). A player card is the actor's; an encounter attachment is in play on it as before.
+// and not exhausted (rr.ready, rr.in-play-and-out-of-play). Each keeps its owner (rr.ownership-and-control).
 function returnRingBearer(state: ScenarioState, out: NonNullable<ScenarioState["ringBearerOut"]>, seat: number): ScenarioState {
-  const fresh = { exhausted: false, committed: false, damage: 0, progress: 0, resources: 0 };
   const { ringBearerOut: _out, ...rest } = state;
-  let next: ScenarioState = rest;
+  const next: ScenarioState = rest;
   if (next.cards[out.hero]?.zone !== "removed" || !next.seats[seat]) return next;
-  next = updateCard(moveCard(next, out.hero, { zone: "heroes", seat }), out.hero, { ...fresh, controller: seat });
-  for (const { id, zone } of out.attachments) {
-    if (next.cards[id]?.zone !== "removed") continue;
-    next = zone === "play" ? moveCard(next, id, { zone: "play", seat }) : moveCard(next, id, { zone: "attached" });
-    next = attachTo(updateCard(next, id, { ...fresh, ...(zone === "play" ? { controller: seat } : {}) }), id, out.hero);
+  const hero = updateCard(moveCard(next, out.hero, { zone: "heroes", seat }), out.hero, { ...LEFT_PLAY, controller: seat, owner: out.owner ?? seat });
+  return carryAttachments(hero, out.hero, out.attachments.filter(({ id }) => next.cards[id]?.zone === "removed"), seat, LEFT_PLAY);
+}
+
+// The cards attached to the Ring-bearer go on it under the actor: a player card into the actor's play area, keeping its owner; an encounter card as an attachment
+// the actor controls (142068:A:2).
+function carryAttachments(state: ScenarioState, heroId: string, attachments: readonly RingBearerAttachment[], seat: number, reset: Partial<CardInstance>): ScenarioState {
+  let next = state;
+  for (const { id, zone, owner } of attachments) {
+    const card = next.cards[id];
+    if (!card) continue;
+    const moved = zone === "play" ? moveCard(next, id, { zone: "play", seat }) : card.zone === "removed" ? moveCard(next, id, { zone: "attached" }) : next;
+    const patch = zone === "play" ? { ...reset, controller: seat, owner: owner ?? seat } : { ...reset, controller: seat };
+    next = attachTo(updateCard(moved, id, patch), id, heroId);
   }
   return next;
 }

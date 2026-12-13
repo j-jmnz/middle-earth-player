@@ -14,7 +14,7 @@ import { restricted, defenseBlocked, travelBlocked } from "../../interpret/restr
 import { flagged, updateCard } from "../../core/state.ts";
 import { settle } from "../../engine/machine.ts";
 import { syncConstants } from "../../interpret/constants.ts";
-import { spawn } from "../../core/zones.ts";
+import { attachTo, spawn } from "../../core/zones.ts";
 import { revealsAllowed } from "../encounter/reveal.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { ARGONATH, PARTH_GALEN, SARN_GEBIR, SEAT_OF_SEEING, codes, fire, loadBreakingWorld, makeBreaking, recordOf, settled, type BreakingLayout, type BreakingTable, type BreakingWorld } from "../../../../test/scenarios/breaking-of-the-fellowship/scene.ts";
@@ -195,7 +195,10 @@ describe("Frodo's Choice returns the Ring-bearer stage 2A removed (142062:A:1, 1
   it("puts the Ring-bearer back into play under the revealer's control, ready and with no tokens, with its attachments and Frodo's Choice attached", () => {
     const table = makeBreaking(world, { seats: 2, stage: 2, heroes, threats: [30, 30] });
     const ring = table.ring ?? "";
-    const hurt = updateCard(updateCard(table.state, table.frodo, { damage: 1, exhausted: true, resources: 2 }), ring, { exhausted: true });
+    // Ill Fate (142090), an encounter attachment, is on Frodo too.
+    const fate = spawn(table.state, "142090", { zone: "attached" });
+    const fated = updateCard(attachTo(fate.state, fate.id, table.frodo), fate.id, { controller: 0 });
+    const hurt = updateCard(updateCard(fated, table.frodo, { damage: 1, exhausted: true, resources: 2 }), ring, { exhausted: true });
     const removed = fire(table, hurt, first(hurt, "142062"), "142062:whenRevealed:1", [], "whenRevealed", 0);
     expect(removed.cards[table.frodo]?.zone).toBe("removed");
     expect(removed.cards[ring]?.zone).toBe("removed");
@@ -212,7 +215,10 @@ describe("Frodo's Choice returns the Ring-bearer stage 2A removed (142062:A:1, 1
     expect(revealed.cards[ring]?.zone).toBe("play");
     expect(revealed.cards[ring]?.controller).toBe(1);
     expect(revealed.cards[ring]?.exhausted).toBe(false);
-    expect(frodo?.attachments).toEqual(expect.arrayContaining([ring, placed.id]));
+    expect(frodo?.attachments).toEqual(expect.arrayContaining([ring, placed.id, fate.id]));
+    expect(revealed.cards[fate.id]?.zone).toBe("attached");
+    // Seat 0 still owns Frodo and The One Ring: a card of theirs that leaves play goes to seat 0's pile (rr.ownership-and-control).
+    expect([frodo?.owner, revealed.cards[ring]?.owner]).toEqual([0, 0]);
     expect(revealed.cards[placed.id]?.zone).toBe("attached");
     expect(revealed.removed).not.toContain(table.frodo);
     expect(revealed.ringBearerOut).toBeUndefined();
