@@ -20,9 +20,6 @@ import type { Modifier, ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, inPlay, modifierActive, updateCard } from "../../core/state.ts";
 import { regionActive } from "../alep-standalone/regions/progress.ts";
 
-// The locations on the Middle-earth Map's current region are active: no Threat, and the progress goes on them first (families/alep-standalone/regions/progress.ts).
-export { askRegionSplit, regionActive } from "../alep-standalone/regions/progress.ts";
-
 // The quest cards in play an attachment may go on: the playing seat's current quest card (its own stage once stages are separate), and any other
 // quest card in play (a side quest).
 export function questHosts(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {

@@ -1,4 +1,5 @@
 import type { Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import { EACH_PLAYER } from "./the-nine-are-abroad-shared.ts";
 
 // The nine Riders of The Nine are Abroad (501018 to 501026, Nazgûl enemies of the encounter deck). Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings). When revealed each gains surge and is discarded, so the Riders pile up
 // in the encounter discard pile for stage 1B; when chosen by "investigate rumors" its Rumor effect has each player trigger the card's shadow effect, then the group (the first player chooses) places 1 resource token on a region next to its current region (the two directions its text names), or on the current region.
@@ -6,7 +7,6 @@ type Direction = "north" | "south" | "east" | "west" | "northeast" | "southeast"
 const MY_HERO: PickSpec = { type: "hero", control: "you" };
 const MY_CHARACTER: PickSpec = { type: "character", control: "you" };
 const SELF_SHADOW = { verb: "ResolveShadowEffect", of: "self", by: "actor" } as const;
-const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
 
 const placeToken = (where: readonly Direction[] | "current"): Extract<Instruction, { verb: "PlaceRegionTokens" }> => (where === "current" ? { verb: "PlaceRegionTokens", amount: 1, where: "current" } : { verb: "PlaceRegionTokens", amount: 1, where: { oneOf: [...where] } });
 // One Rider: the When Revealed line (A:1), the Rumor line (A:2: each player triggers the shadow effect, then the group places one token) and the Shadow line (A:3).

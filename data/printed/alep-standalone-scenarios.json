@@ -1300,7 +1300,12 @@
         "Forced: When you would investigate rumors, each player draws 1 card instead.",
         "If there are no Nazgûl enemies in play, the players win the game."
       ],
-      "inert": [],
+      "inert": [
+        {
+          "line": 1,
+          "reason": "The sum of the damage on each copy of a Nazgûl enemy among all groups: the app plays one group (Epic Multiplayer Mode is not built, docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, Readings), so the sum is the damage on the one copy, which the engine counts anyway."
+        }
+      ],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null
@@ -1398,7 +1403,12 @@
         "Planning Action: Exhaust Dúnedain Tracker to reveal the bottommost location in the encounter discard pile.",
         "Action: Discard Dúnedain Tracker to move 1 resource token from a region in your map to a copy of that region in another group's map."
       ],
-      "inert": [],
+      "inert": [
+        {
+          "line": 3,
+          "reason": "The Epic side moves a token to another group's map: the app plays one group (Epic Multiplayer Mode is not built, alep.modes-the-nine-are-abroad), so no copy of a region exists in another map."
+        }
+      ],
       "misprints": [],
       "readBy": "Claude Code, read from the publisher's picture (A Long-extended Party, Drive listing 2026-12-06)",
       "confirmedBy": null

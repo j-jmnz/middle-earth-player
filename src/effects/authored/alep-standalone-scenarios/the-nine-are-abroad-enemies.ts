@@ -1,14 +1,8 @@
 import type { Condition, Effect } from "../../../catalog/boundary.ts";
+import { ARNOR, RHOVANION, ERIADOR, ENEDWAITH, THE_OUTLANDS, GONDOR, WHILE } from "./the-nine-are-abroad-shared.ts";
 
 // The eight enemies of The Nine are Abroad (501027 to 501034). Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings). "While not engaged, place this card on X" is a constant record whose
 // PlaceOnRegion the family reads when the enemy is revealed and when it returns to the staging area (families/alep-standalone/regions/hooks.ts, placeOnReveal); the Rumor effects of the last four engage the enemy with the first player, who then chooses where the token goes.
-const WHILE = { until: "whileSourceInPlay" } as const;
-const ARNOR = "501002";
-const RHOVANION = "501003";
-const ERIADOR = "501005";
-const ENEDWAITH = "501007";
-const THE_OUTLANDS = "501009";
-const GONDOR = "501010";
 type Region = string;
 const place = (code: string, where: Region | "current", line = `${code}:A:1`): Effect => ({
   id: `${code}:constant:1`,

@@ -1,14 +1,8 @@
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
+import { BLUE_MOUNTAINS, RHOVANION, MIRKWOOD, ROHAN, THE_OUTLANDS, EACH_PLAYER, STAGE_ONE } from "./the-nine-are-abroad-shared.ts";
 
 // The eight locations of The Nine are Abroad (501035 to 501042). Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings). The first line of each is a Forced effect after the card enters play
 // (it is placed by it, alep.faq-the-nine-are-abroad-revealing); the last prints "investigates rumors" after the location is explored, which resolves once the location has left play (rr.explored). Easy Mode: before that, each player may ready a character (alep.modes-the-nine-are-abroad).
-const BLUE_MOUNTAINS = "501001";
-const RHOVANION = "501003";
-const MIRKWOOD = "501006";
-const ROHAN = "501008";
-const THE_OUTLANDS = "501009";
-const STAGE_ONE = { kind: "stageIsCurrent", code: "501011" } as const;
-const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
 const entered = (code: string, instructions: Instruction[]): Effect => ({ id: `${code}:forced:1`, cardCode: code, lines: [`${code}:A:1`], timing: "forced", trigger: "addedToStaging", subject: "self", instructions });
 // Easy Mode (alep.modes-the-nine-are-abroad): after a location is explored, before its Forced effect, each player may ready a character.
 const EASY_READY: Instruction = { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "ready", requires: { kind: "all", conditions: [{ kind: "mapEasy" }, { kind: "canPick", pick: { type: "character", control: "you", state: "exhausted" } }] }, instructions: [{ verb: "Pick", pick: { type: "character", control: "you", state: "exhausted" } }, { verb: "Ready", target: "picked" }] }, { id: "skip", instructions: [] }] }] };

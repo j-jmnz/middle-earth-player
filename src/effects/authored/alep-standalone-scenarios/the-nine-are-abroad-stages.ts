@@ -1,4 +1,5 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import { WHILE } from "./the-nine-are-abroad-shared.ts";
 
 // The two quest stages (501011, 501012), the objectives (Shadows of Terror 501014, Dúnedain Tracker 501015, Chief of the Nine 501013) of The Nine are Abroad. Readings are in docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings);
 // the engine is the alep-standalone family's (src/rules/families/alep-standalone/regions). Epic Multiplayer Mode is not built: a line that names other groups has a record with no instructions (the app plays one group).
@@ -7,7 +8,6 @@ export const TO_MORDOR = "501012";
 export const CHIEF_OF_THE_NINE = "501013";
 export const SHADOWS_OF_TERROR = "501014";
 export const DUNEDAIN_TRACKER = "501015";
-const WHILE = { until: "whileSourceInPlay" } as const;
 const NAZGUL_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Nazgûl" };
 const NAZGUL_IN_STAGING: PickSpec = { type: "enemy", control: "any", staging: true, stagingOnly: true, trait: "Nazgûl" };
 // "Other Nazgûl enemies": the Witch-king this objective is attached to is not one of them (notHost).
@@ -69,10 +69,9 @@ export const STAGE_RECORDS: readonly Effect[] = [
   },
   { id: `${SEARCH_FOR_THE_NINE}:triggered:1`, cardCode: SEARCH_FOR_THE_NINE, lines: [`${SEARCH_FOR_THE_NINE}:B:2`], timing: "triggered", trigger: "endOfPhase", condition: { kind: "count", pick: NAZGUL_ENEMY, min: 1 }, instructions: [{ verb: "AdvanceStage" }] },
 
-  // 501012 To Mordor We Will Send Them. A:1 When Revealed: every token leaves the map, Shadows of Terror flips (Found side) and Chief of the Nine attaches to the Nazgûl enemy placed last, the Witch-king. B:1 sums damage of copies among groups: with one group it changes nothing.
+  // 501012 To Mordor We Will Send Them. A:1 When Revealed: every token leaves the map, Shadows of Terror flips (Found side) and Chief of the Nine attaches to the Nazgûl enemy placed last, the Witch-king. B:1 (sums damage of copies among groups) is inert in the ledger.
   // B:2 investigating rumors is replaced by each player drawing 1 card. B:3 with no Nazgûl enemy in play the players win.
   { id: `${TO_MORDOR}:whenRevealed:1`, cardCode: TO_MORDOR, lines: [`${TO_MORDOR}:A:1`], timing: "whenRevealed", instructions: [{ verb: "RemoveRegionTokens", on: "every" }, { verb: "FlipToBack", target: SHADOWS_OF_TERROR }, { verb: "AttachSetAsideToLastNazgul", code: CHIEF_OF_THE_NINE }] },
-  { id: `${TO_MORDOR}:constant:1`, cardCode: TO_MORDOR, lines: [`${TO_MORDOR}:B:1`], timing: "constant", instructions: [] },
   { id: `${TO_MORDOR}:forced:1`, cardCode: TO_MORDOR, lines: [`${TO_MORDOR}:B:2`], timing: "forced", trigger: "investigationBegins", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Draw", amount: 1 }] }] },
   { id: `${TO_MORDOR}:constant:3`, cardCode: TO_MORDOR, lines: [`${TO_MORDOR}:B:3`], timing: "constant", condition: { kind: "enemyInPlay", trait: "Nazgûl", is: false }, instructions: [{ verb: "WinGame" }] },
 
@@ -92,9 +91,8 @@ export const STAGE_RECORDS: readonly Effect[] = [
   { id: `${SHADOWS_OF_TERROR}:forced:3`, cardCode: SHADOWS_OF_TERROR, lines: [`${SHADOWS_OF_TERROR}:B:3`], timing: "forced", trigger: "endOfRound", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "ResolveShadowEffect", of: "witchKing", by: "actor" }] }] },
 
   // 501015 Dúnedain Tracker. A:1 cannot quest, removed from the game when it leaves play. A:2 Planning Action: exhaust it to reveal the bottommost location of the discard pile. A:3 Action: discard it to move 1 token from the current region to a neighboring region. Side B (Epic Multiplayer Mode)
-  // reads the same, but for B:3, which names another group's map: one group has none, so it has no instructions.
+  // reads the same, but for B:3, which names another group's map and is inert in the ledger.
   { id: `${DUNEDAIN_TRACKER}:constant:1`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:1`, `${DUNEDAIN_TRACKER}:B:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotQuest", amount: 1, ...WHILE }, { verb: "ModifyStat", stat: "removedWhenLeavesPlay", amount: 1, ...WHILE }] },
   { id: `${DUNEDAIN_TRACKER}:action:1`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:2`, `${DUNEDAIN_TRACKER}:B:2`], timing: "action", condition: { kind: "all", conditions: [{ kind: "phase", is: "Planning" }, { kind: "canPick", pick: { type: "location", control: "any", from: "encounterDiscard" } }] }, cost: { kind: "exhaustSelf" }, instructions: [{ verb: "RevealBottomOfDiscard", type: "location" }] },
   { id: `${DUNEDAIN_TRACKER}:action:2`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:3`], timing: "action", condition: { kind: "regionHasToken" }, cost: { kind: "discardSelf" }, instructions: [{ verb: "MoveRegionToken" }] },
-  { id: `${DUNEDAIN_TRACKER}:action:3`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:B:3`], timing: "action", condition: { kind: "not", condition: { kind: "count", pick: { type: "player", control: "any" }, min: 0 } }, cost: { kind: "discardSelf" }, instructions: [] },
 ];

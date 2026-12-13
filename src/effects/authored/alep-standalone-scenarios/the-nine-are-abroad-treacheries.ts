@@ -1,20 +1,10 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
+import { ARNOR, RHOVANION, HARLINDON, ERIADOR, MIRKWOOD, ENEDWAITH, ROHAN, GONDOR, WHILE, EACH_PLAYER, STAGE_ONE } from "./the-nine-are-abroad-shared.ts";
 
 // The treacheries (501016, 501017, 501043 to 501049) and the three side quests (501050 to 501052) of The Nine are Abroad. Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings).
-const WHILE = { until: "whileSourceInPlay" } as const;
 const ALWAYS: Condition = { kind: "count", pick: { type: "hero", control: "any" }, min: 0 };
-const ERIADOR = "501005";
-const MIRKWOOD = "501006";
-const ENEDWAITH = "501007";
-const ROHAN = "501008";
-const ARNOR = "501002";
-const RHOVANION = "501003";
-const HARLINDON = "501004";
-const GONDOR = "501010";
-const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
 const MY_CHARACTER: PickSpec = { type: "character", control: "you" };
 const SELF_SHADOW_FOR_EACH: Instruction = EACH_PLAYER([{ verb: "ResolveShadowEffect", of: "self", by: "actor" }]);
-const STAGE_ONE: Condition = { kind: "stageIsCurrent", code: "501011" };
 const NOT_STAGE_ONE: Condition = { kind: "not", condition: STAGE_ONE };
 // A treachery that stays on the map ("place between ... Cannot be canceled"): it lies on the border and stays in the staging area, where its Forced effect hears the move of the group.
 const placedBetween = (code: string, a: string, b: string): Effect => ({ id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:A:2`], timing: "whenRevealed", uncancelable: ALWAYS, instructions: [{ verb: "PlaceOnRegion", where: { between: [a, b] } }, { verb: "MoveEncounterCard", card: "self", to: "staging" }] });

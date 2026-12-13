@@ -62,7 +62,7 @@ const placed = (regions: NonNullable<ScenarioState["regions"]>, id: string): boo
 
 /**
  * The settle sweep: a card that left the staging area lies on no region any more (a card on a border or beside the map goes when it leaves play), an enemy back in the staging area returns to its region, a Nazgûl in the staging area that no record places lies on the
- * current region (`recommended`, docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, The Nazgûl), and the Nazgûl enemies in play are noted in the order they entered play, by any route ("the Nazgûl enemy that entered play last").
+ * current region (`recommended`, docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, Readings), and the Nazgûl enemies in play are noted in the order they entered play, by any route ("the Nazgûl enemy that entered play last").
  */
 export function regionSweep(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   const regions = state.regions;
