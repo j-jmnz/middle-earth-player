@@ -16,6 +16,15 @@ const VERBS = [
   // "Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game)" (500016:B:2): the first player chooses among the enemies
   // with the Trait that are engaged with a player; the source attaches to the enemy, and the player it is engaged with controls the source, so a `GrantTurncoat` constant of the source makes the enemy that player's ally. With no such enemy the source leaves the game.
   z.strictObject({ verb: z.literal("AttachToEngagedEnemy"), trait: z.string().min(1), ...when }),
+  // "Put 3 non-Doom encounter side quests from the set-aside cards into play" (500003:A:1): one set-aside encounter side quest without the Trait `exceptTrait` is drawn by the game's seed and added to the staging area.
+  z.strictObject({ verb: z.literal("AddRandomSideQuestToStaging"), exceptTrait: z.string().min(1), ...when }),
+  // "Remove all Shirriff enemies from the game" (500004:A:1): every card of the type (enemy) that prints one of the traits leaves the game wherever it lies; cards of other types with the Trait stay.
+  z.strictObject({ verb: z.literal("RemoveEnemiesWithTrait"), trait: z.string().min(1), ...when }),
+  // A constant marker on a two-sided encounter side quest ("Forced: When this quest is defeated, flip this card over and reveal it", 500016:A:2): the defeated side quest is not added to the victory display; it stays in the staging area with its side B up, and the When Revealed effects of side B
+  // resolve in the first player's name (families/sidequests/quest.ts, defeatSideQuest). The card's side A records stop working and its side B records start (families/dreamchaser/faces.ts).
+  z.strictObject({ verb: z.literal("FlipToBackWhenDefeated"), ...when }),
+  // "Forced: After a Gang of Ruffians is defeated, flip this card over and reveal it" (500020:A:1): the source, in the staging area, shows side B and its When Revealed effects resolve, as for `FlipToBackWhenDefeated`.
+  z.strictObject({ verb: z.literal("FlipToBack"), ...when }),
 ] as const;
 
 const FLAGS = [

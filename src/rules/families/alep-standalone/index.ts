@@ -8,6 +8,8 @@ import type { RulesFamily } from "../../interpret/family-manifest.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 import { attachToEngagedEnemy } from "./rouse.ts";
+import { addRandomSideQuestToStaging, removeEnemiesWithTrait } from "./side-quests.ts";
+import { flipToBack } from "./flip.ts";
 import { buildSecondDeck, revealFromDeck } from "./sharkey.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -18,6 +20,14 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return revealFromDeck(state, instruction, ctx, steps);
     case "AttachToEngagedEnemy":
       return attachToEngagedEnemy(state, instruction, focus, ctx, steps);
+    case "AddRandomSideQuestToStaging":
+      return addRandomSideQuestToStaging(state, instruction, focus, ctx, steps);
+    case "RemoveEnemiesWithTrait":
+      return removeEnemiesWithTrait(state, instruction, ctx);
+    case "FlipToBackWhenDefeated":
+      return state;
+    case "FlipToBack":
+      return focus.sourceId ? flipToBack(state, focus.sourceId, ctx, steps) : state;
     default:
       return null;
   }
@@ -25,6 +35,6 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
 
 export const manifest: RulesFamily = {
   name: "alep-standalone",
-  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy"],
+  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated"],
   run,
 };
