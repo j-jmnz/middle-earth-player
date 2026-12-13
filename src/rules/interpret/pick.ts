@@ -89,7 +89,7 @@ export type PickContext = {
 export function seatsOf(state: ScenarioState, spec: PickSpec, asking: number): number[] {
   if (spec.control === "you") return [asking];
   // "At this stage": the chooser's own once stages are separate (mec109.multiple-staging-areas).
-  if (spec.atStage && state.separate) return sharing(state, asking);
+  if ((spec.atStage || spec.atSourceStage) && state.separate) return sharing(state, asking);
   if (spec.otherArea === true && state.separate) return livingSeats(state).filter((seat) => headOf(state, seat) !== headOf(state, asking));
   if (spec.control === "other") return livingSeats(state).filter((seat) => seat !== asking);
   return livingSeats(state);

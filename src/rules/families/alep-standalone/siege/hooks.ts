@@ -1,5 +1,5 @@
 // Rules: alep.multiple-stages, alep.west-and-east, alep.faq-the-siege-of-erebor (data/rules/entries.json). What The Siege of Erebor changes in the rules the core runs, and the conditions, amounts and pools its records read. Every function stops at `state.siege`.
-import type { Amount, Condition, PickSpec } from "../../../../catalog/boundary.ts";
+import type { Amount, Condition, Effect, PickSpec } from "../../../../catalog/boundary.ts";
 import { livingSeats, type ScenarioState } from "../../../core/state.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { AmountScope } from "../../../interpret/amounts.ts";
@@ -57,6 +57,15 @@ export function siegeCondition(state: ScenarioState, condition: Condition, scope
     }
     case "selfDamageAtLeast":
       return (scope.sourceId ? state.cards[scope.sourceId]?.damage ?? 0 : 0) >= (condition.base ?? 0);
+    case "westOfHere": {
+      const from = stageOfCard(state, condition.card === "attacker" ? (state.pendingAttack?.enemyId ?? null) : scope.sourceId);
+      return from != null && open.some((index) => index < from);
+    }
+    case "stageInPlay":
+      return open.some((index) => state.cards[siege.stages[index]?.quest ?? ""]?.code === condition.code);
+    // The seat that triggers the record is held to the stage by the trigger bar (siegeTriggerBar), which knows the seat.
+    case "actorHere":
+      return true;
     case "noEnemiesEastmost": {
       const last = open.at(-1);
       return last != null && (siege.stages[last]?.staging ?? []).every((id) => !isEnemy(state, id, ctx));
@@ -80,6 +89,8 @@ export function siegeAmount(state: ScenarioState, amount: Exclude<Amount, number
 export function siegePool(state: ScenarioState, spec: PickSpec): string[] | null {
   if (!state.siege || (spec.atAnyStage !== true && spec.atSourceStage !== true)) return null;
   if (spec.atSourceStage === true) {
+    // A character or a player at the stage of the source is a seat filter (the pick reads the seats at the stage), not a pool of staging cards.
+    if (spec.type === "character" || spec.type === "hero" || spec.type === "ally" || spec.type === "player") return null;
     const viewed = state.viewSeat == null ? null : stageIndexOf(state, state.viewSeat);
     const engaged = viewed == null ? [] : seatsAt(state, viewed).flatMap((seat) => state.seats[seat]?.engaged ?? []);
     return [...new Set([...state.staging, ...(state.activeLocation ? [state.activeLocation] : []), ...engaged])];
@@ -98,4 +109,13 @@ export function siegeSweep(state: ScenarioState, ctx: ReduceContext): ScenarioSt
   // Its effects are still resolving (an event frame for the win, or the Forced effect of Hold the North itself): the sweep waits, or it would queue the win again before the frames ran.
   if (state.stack.some((frame) => frame.cardId === hold.id || (frame.data.kind === "event" && frame.data.event.trigger === "holdTheNorthHeld"))) return state;
   return queueEvent(state, { trigger: "holdTheNorthHeld", seat: null, cardId: hold.id });
+}
+
+/** "Any player at this stage may trigger it" (502009:A:2, 502024:A:1): a record that holds the condition `actorHere` is offered only to the players at the stage of its card. Null for any other record. */
+export function siegeTriggerBar(state: ScenarioState, effect: Effect, sourceId: string, seat: number): string | null {
+  if (!state.siege || effect.anyPlayer !== true) return null;
+  const holdsHere = (condition: Condition | undefined): boolean => condition != null && ((condition.kind === "siege" && condition.is === "actorHere") || (condition.kind === "all" && condition.conditions.some(holdsHere)));
+  if (!holdsHere(effect.condition)) return null;
+  const at = stageOfCard(state, sourceId);
+  return at != null && state.siege.at[seat] !== at ? "Only a player at the stage of this card may trigger it." : null;
 }

@@ -18,7 +18,7 @@ import { flipTarget } from "./flip.ts";
 import { hitPointsOf } from "../angmar/quest.ts";
 import { fightBarred } from "./fight-bar.ts";
 import { buildSecondDeck, revealFromDeck } from "./sharkey.ts";
-import { siegeAmount, siegeCondition, siegePool, siegeSweep } from "./siege/hooks.ts";
+import { siegeAmount, siegeCondition, siegePool, siegeSweep, siegeTriggerBar } from "./siege/hooks.ts";
 import { regionCondition, regionPick, offRegionBar, placeOnReveal, regionSweep, sentinelImmune } from "./regions/hooks.ts";
 import { handMostAmount } from "./regions/amounts.ts";
 import { REGION_RUNS, runRegions } from "./regions/index.ts";
@@ -80,6 +80,7 @@ export const manifest: RulesFamily = {
   condition,
   amount: (state, amount, scope) => siegeAmount(state, amount, scope) ?? handMostAmount(state, amount),
   pool: (state, spec) => siegePool(state, spec),
+  triggerBar: (state, effect, sourceId, seat) => siegeTriggerBar(state, effect, sourceId, seat),
   travel: regionTravel,
   revealed: (state, id, ctx) => placeByMark(placeOnReveal(state, id, ctx), id, ctx),
   optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),

@@ -20,8 +20,8 @@ export const ALEP_SIEGE_TEMPLATES: Templates = {
   AddToStage: (i) => ({ text: `${i.card === "picked" ? "the picked card" : i.card === "self" ? "this card" : "no card"} is added to the staging area of the stage of ${questWords(i.quest)} (not revealed)`, read: ["card", "quest"] }),
   DamageMainQuest: (i, ctx) => ({ text: `${amt(i.amount, ctx)} damage is dealt to ${questWords(i.quest)} (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)`, read: ["amount", "quest"] }),
   HealMainQuest: (i, ctx) => ({ text: `${amt(i.amount, ctx)} damage is healed from ${questWords(i.quest)}`, read: ["amount", "quest"] }),
-  SpreadMainQuestDamage: (i) => ({ text: `${str(i.amount)} damage is dealt among the main quests in play, as evenly as possible${typeof i.eastmostAtLeast === "number" ? `, at least ${i.eastmostAtLeast} to the eastmost one` : ""}; the acting player chooses where what is left goes${Array.isArray(i.taken) ? ` (engine use: the stages ${i.taken.join(", ")} are already done)` : ""}`, read: ["amount", "eastmostAtLeast", "taken"] }),
-  DamageByEnemies: () => ({ text: "from the west, each main quest takes damage equal to the number of enemies in the staging area of its stage", read: [] }),
+  SpreadMainQuestDamage: (i) => ({ text: i.anywhere === true ? `${str(i.amount)} damage is dealt among the main quests in play: the acting player chooses the main quest for each point, one main quest may take them all (no even share)` : `${str(i.amount)} damage is dealt among the main quests in play, as evenly as possible${typeof i.eastmostAtLeast === "number" ? `, at least ${i.eastmostAtLeast} to the eastmost one` : ""}; the acting player chooses where what is left goes${Array.isArray(i.taken) ? ` (engine use: the stages ${i.taken.join(", ")} are already done)` : ""}`, read: ["amount", "eastmostAtLeast", "taken", "anywhere"] }),
+  DamageByEnemies: () => ({ text: "from the west, each main quest takes damage equal to the number of enemies in the staging area of its stage (a stage with no enemy deals 0 and still resolves; a main quest that should take damage and takes none, barred or canceled, leaves the step short for the \"Then\" steps after it)", read: [] }),
   AbandonMainQuest: (i) => ({ text: `${questWords(i.quest)} is abandoned (alep.abandoning-a-main-quest): its enemies move west, its locations are discarded and the players' threat rises, its players move west, its objectives and attachments leave, and the quest goes to the victory display and the stage is gone`, read: ["quest"] }),
   MoveWestOrEast: (i) => ({ text: `${i.card === "attacker" ? "the attacking enemy" : i.card === "picked" ? "the picked card" : "this card"} moves ${str(i.direction)}: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)`, read: ["direction", "card"] }),
   MoveLowestWest: (i) => ({ text: `${typeof i.from === "number" ? `(engine use: from the stage ${i.from} of the line) ` : ""}from the westmost stage, the enemy in each staging area with the lowest engagement cost moves west (the first player chooses among a tie)`, read: ["from"] }),
@@ -37,7 +37,7 @@ export const ALEP_SIEGE_SAMPLES: Samples = {
   AddToStage: [{ verb: "AddToStage", card: "self", quest: "eastmost" }, { verb: "AddToStage", card: "picked", quest: { code: "502005" } }],
   DamageMainQuest: [{ verb: "DamageMainQuest", amount: 1, quest: "this" }, { verb: "DamageMainQuest", amount: 2, quest: "eastmost" }, { verb: "DamageMainQuest", amount: 1, quest: { code: "502005" } }, { verb: "DamageMainQuest", amount: 1, quest: "chosen" }],
   HealMainQuest: [{ verb: "HealMainQuest", amount: 1, quest: "this" }, { verb: "HealMainQuest", amount: 1, quest: "each" }],
-  SpreadMainQuestDamage: [{ verb: "SpreadMainQuestDamage", amount: 3, eastmostAtLeast: 1, taken: [0] }, { verb: "SpreadMainQuestDamage", amount: 3 }],
+  SpreadMainQuestDamage: [{ verb: "SpreadMainQuestDamage", amount: 2, anywhere: true }, { verb: "SpreadMainQuestDamage", amount: 3, eastmostAtLeast: 1, taken: [0] }, { verb: "SpreadMainQuestDamage", amount: 3 }],
   DamageByEnemies: [{ verb: "DamageByEnemies" }],
   AbandonMainQuest: [{ verb: "AbandonMainQuest", quest: "subject" }, { verb: "AbandonMainQuest", quest: "this" }],
   MoveWestOrEast: [{ verb: "MoveWestOrEast", direction: "west" }, { verb: "MoveWestOrEast", direction: "east", card: "attacker" }, { verb: "MoveWestOrEast", direction: "east", card: "picked" }],
@@ -55,17 +55,22 @@ const SIEGE_CONDITION: Readonly<Record<string, string>> = {
   questedHere: "the players at the stage of this card quested successfully (heard once for each stage)",
   subjectHere: "the card the event is about lies at the stage of this card",
   damageToHere: "the damage the event announces is to the main quest at the stage of this card",
+  westOfHere: "a stage is in play west of the stage of this card (of the attacking enemy when the record names it)",
+  actorHere: "the player who triggers it is at the stage of this card (only such a player is offered it)",
+  stageInPlay: "the main quest with the code is in play",
   noEnemiesEastmost: "no enemy is in the staging area of the eastmost stage",
 };
 
 export const ALEP_SIEGE_CONDITIONS: ConditionTemplates = {
   siege: (c) => {
     if (c.is === "damageAtLeast") return { text: `the main quest the event is about holds at least ${str(c.base ?? 0)} damage${typeof c.perPlayer === "number" ? ` plus ${c.perPlayer} for each player in the game` : ""}`, read: ["is", "base", "perPlayer"] };
+    if (c.is === "stageInPlay") return { text: `the main quest ${str(c.code)} is in play`, read: ["is", "code"] };
+    if (c.is === "westOfHere" && c.card === "attacker") return { text: "a stage is in play west of the stage of the attacking enemy", read: ["is", "card"] };
     if (c.is === "selfDamageAtLeast") return { text: `this card holds at least ${str(c.base ?? 0)} damage`, read: ["is", "base"] };
     return { text: SIEGE_CONDITION[str(c.is)] ?? str(c.is), read: ["is"] };
   },
 };
 
 export const ALEP_SIEGE_CONDITION_SAMPLES: Samples = {
-  siege: ["easy", "onlyErebor", "fewerEnemiesThanStages", "questedHere", "subjectHere", "damageToHere", "noEnemiesEastmost"].map((is): Obj => ({ kind: "siege", is })).concat([{ kind: "siege", is: "selfDamageAtLeast", base: 3 }, { kind: "siege", is: "damageAtLeast", base: 8 }, { kind: "siege", is: "damageAtLeast", base: 8, perPlayer: 1 }]),
+  siege: ["easy", "onlyErebor", "fewerEnemiesThanStages", "questedHere", "subjectHere", "damageToHere", "noEnemiesEastmost", "westOfHere", "actorHere"].map((is): Obj => ({ kind: "siege", is })).concat([{ kind: "siege", is: "westOfHere", card: "attacker" }, { kind: "siege", is: "stageInPlay", code: "502004" }, { kind: "siege", is: "selfDamageAtLeast", base: 3 }, { kind: "siege", is: "damageAtLeast", base: 8 }, { kind: "siege", is: "damageAtLeast", base: 8, perPlayer: 1 }]),
 };

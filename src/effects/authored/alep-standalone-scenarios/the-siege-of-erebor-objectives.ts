@@ -4,6 +4,8 @@ import { MY_HERO, siegeIs } from "./the-siege-of-erebor-shared.ts";
 // The four objectives of The Siege of Erebor (502006 to 502009). Hold the North and Eastern Assault lie in their own area, outside the stages (zone modeCard), where they hear the whole table. The three lines of Eastern Assault about the staging step and the
 // abandon check are read by the engine from the card (siege/choose.ts, siege/hooks.ts); the record of each says so and holds the effect that is not the engine's. Readings: docs/scenarios/alep-standalone-scenarios/the-siege-of-erebor.md (Readings).
 // The end-of-round Forced effects of the other cards resolve before Hold the North's (`afterForcedOn`).
+// "Then" (rr.then): the damage of each stage must be dealt in full (a quest that should take damage and cannot leaves it short) before the 2 damage and the token.
+const THEN = { kind: "thenResolves" } as const;
 const END_OF_ROUND_FORCED = ["502010", "502011", "502013", "502019", "502020", "502032"];
 
 export const OBJECTIVE_RECORDS: readonly Effect[] = [
@@ -16,7 +18,7 @@ export const OBJECTIVE_RECORDS: readonly Effect[] = [
     timing: "forced",
     trigger: "endOfRound",
     afterForcedOn: END_OF_ROUND_FORCED,
-    instructions: [{ verb: "DamageByEnemies" }, { verb: "DamageMainQuest", amount: 2, quest: "eastmost" }, { verb: "PlaceProgressOn", amount: 1, target: "self" }],
+    instructions: [{ verb: "DamageByEnemies" }, { verb: "DamageMainQuest", amount: 2, quest: "eastmost", when: THEN }, { verb: "PlaceProgressOn", amount: 1, target: "self", when: THEN }],
   },
   { id: "502006:triggered:1", cardCode: "502006", lines: ["502006:A:2"], timing: "triggered", trigger: "holdTheNorthHeld", instructions: [{ verb: "WinGame" }] },
 
@@ -61,8 +63,8 @@ export const OBJECTIVE_RECORDS: readonly Effect[] = [
     timing: "response",
     trigger: "damaged",
     anyPlayer: true,
-    condition: siegeIs("damageToHere"),
-    instructions: [{ verb: "HealMainQuest", amount: { dealt: true }, quest: "this" }, { verb: "Pick", pick: { ...MY_HERO, atStage: true } }, { verb: "DamageCard", amount: { dealt: true }, target: "picked" }],
+    condition: { kind: "all", conditions: [siegeIs("damageToHere"), siegeIs("actorHere")] },
+    instructions: [{ verb: "HealMainQuest", amount: { dealt: true }, quest: "this" }, { verb: "Pick", pick: MY_HERO }, { verb: "DamageCard", amount: { dealt: true }, target: "picked" }],
   },
 ];
 

@@ -71,14 +71,14 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
 502004:B:2 (back): During the quest phase, characters at this stage get +1 Attack.
   502004:constant:1: Constant
     only if it is the Quest phase
-    - each character (any player controls) at the acting player's staging area (every area before they are separate): stat attack 1, while this card is in play
+    - each character (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage): stat attack 1, while this card is in play
 
 502004:B:3 (back): Response: After the players quest successfully at this stage, either deal 4 damage to an enemy at this stage, or deal 2 damage to an enemy at any stage.
   502004:response:1: Response after the players quest successfully
     only if the players at the stage of this card quested successfully (heard once for each stage)
     - the acting player chooses one of:
       * option "here":
-        - choose enemy (any player controls) or in the staging area, at the acting player's staging area (every area before they are separate)
+        - choose enemy (any player controls) or in the staging area, at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage)
         - deal 4 damage to the picked card
       * option "anywhere":
         - choose enemy (any player controls) or in the staging area, at any stage of the siege: in any staging area or engaged with any player
@@ -91,7 +91,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
     - for each player, first player first:
       - choose hero (you control)
       - discard the picked card
-    - each hero (any player controls): stat cannotBeHealed 1, until the end of the game
+    - every hero in play: stat cannotBeHealed 1, until the end of the game
     - the table: stat heroesDiscardLocked 1, until the end of the game
 
 ## 502005 Erebor
@@ -109,7 +109,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
 502005:B:2 (back): During the quest phase, characters at this stage get +1 Defense.
   502005:constant:1: Constant
     only if it is the Quest phase
-    - each character (any player controls) at the acting player's staging area (every area before they are separate): stat defense 1, while this card is in play
+    - each character (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage): stat defense 1, while this card is in play
 
 502005:B:3 (back): Response: After the players quest successfully at this stage, add Gate of Erebor to this stage's staging area.
   502005:response:1: Response after the players quest successfully
@@ -128,9 +128,9 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
   502006:forced:1: Forced at the end of the round (resolves after the Forced effects on each of Dale Besieger, Erebor Besieger, Wainriders, City Walls, Easterling Supply Camp, Focused Onslaught in play)
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - from the west, each main quest takes damage equal to the number of enemies in the staging area of its stage
-    - 2 damage is dealt to the eastmost main quest (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
-    - place 1 progress on this card
+    - from the west, each main quest takes damage equal to the number of enemies in the staging area of its stage (a stage with no enemy deals 0 and still resolves; a main quest that should take damage and takes none, barred or canceled, leaves the step short for the "Then" steps after it)
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): 2 damage is dealt to the eastmost main quest (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): place 1 progress on this card
 
 502006:A:2 (front): If there are at least 8 progress tokens here and fewer enemies in play than remaining stages, the players win the game.
   502006:triggered:1: Triggered (mandatory, not printed as Forced) on the event holdTheNorthHeld
@@ -181,8 +181,8 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
   502008:action:1: Action (cost: exhaust this card; any player may use it)
     who acts: any player may trigger it; the acting player is the one who does
     - the acting player chooses one of:
-      * option "progress" (only if there is a location (any player controls) at the stage of this card (its staging area, its active location, the enemies engaged with its players), whichever stage the acting player is at to choose):
-        - choose location (any player controls) at the stage of this card (its staging area, its active location, the enemies engaged with its players), whichever stage the acting player is at
+      * option "progress" (only if there is a location (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage) to choose):
+        - choose location (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage)
         - place 2 progress on the picked card
       * option "heal":
         - 1 damage is healed from the main quest at the stage of this card
@@ -201,10 +201,10 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
 
 502009:A:2 (front): Response: When X damage would be dealt to Erebor, deal X damage to 1 hero you control instead. Any player at this stage may trigger this effect.
   502009:response:2: Response after a card takes damage (any player may use it)
-    only if the damage the event announces is to the main quest at the stage of this card
+    only if all of: (the damage the event announces is to the main quest at the stage of this card) and (the player who triggers it is at the stage of this card (only such a player is offered it))
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the damage just dealt damage is healed from the main quest at the stage of this card
-    - choose hero (you control) at the acting player's staging area (every area before they are separate)
+    - choose hero (you control)
     - deal the damage just dealt damage to the picked card
 
 ## 502010 Dale Besieger
@@ -290,7 +290,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
   502015:forced:1: Forced on the event attackDamagedCharacter (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the acting player chooses one of:
-      * option "west":
+      * option "west" (only if a stage is in play west of the stage of this card (of the attacking enemy when the record names it)):
         - this card moves west: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
       * option "damage" (only if there is a hero (you control) to choose):
         - choose hero (you control)
@@ -351,8 +351,8 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - deal 1 damage to this card
-    - then, if this card holds at least 3 damage (checked when this step runs, after the steps above; not tied to whether they did anything): discard this card
     - then, if this card holds at least 3 damage (checked when this step runs, after the steps above; not tied to whether they did anything): 2 damage is dealt to the main quest 502004 (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+    - then, if this card holds at least 3 damage (checked when this step runs, after the steps above; not tied to whether they did anything): discard this card
 
 502019:A:2 (shadow): Shadow: Either deal 1 damage to the main quest or the attacking enemy gets +2 Attack.
   502019:shadow:1: Shadow
@@ -403,7 +403,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
 502022:A:2 (front): Forced: After Eaves of Mirkwood leaves play from the staging area, deal 2 damage among main quests in play.
   502022:forced:1: Forced on the event leftStagingArea (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - 2 damage is dealt among the main quests in play, as evenly as possible; the acting player chooses where what is left goes
+    - 2 damage is dealt among the main quests in play: the acting player chooses the main quest for each point, one main quest may take them all (no even share)
 
 ## 502023 The Desolation of Smaug
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -412,12 +412,15 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
   502023:forced:1: Forced after an encounter card is added to the staging area (heard about location (any player controls) other than this card)
     only if the card the event is about lies at the stage of this card
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - the acting player chooses one of:
-      * option "cancel" (only if there is a ally (you control) to choose):
-        - choose ally (you control)
-        - discard the picked card
-      * option "damage":
-        - 1 damage is dealt to the main quest 502003 (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player at this stage (the staging area holding this card, or the stage this card is attached to; every player before the areas are separate), first player first:
+      - the acting player chooses one of:
+        * option "cancel" (only if there is a ally (you control) to choose):
+          - choose ally (you control)
+          - discard the picked card
+          - the effect being resolved is canceled: nothing after this resolves
+        * option "keep":
+    - 1 damage is dealt to the main quest 502003 (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)
 
 502023:A:2 (shadow): Shadow: Deal 1 damage to either the defending character or the main quest.
   502023:shadow:1: Shadow
@@ -432,7 +435,8 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 502024:A:1 (front): Response: After City Gates is explored, 1 player at this stage may spend 1 resource to place 1 resource token on Dale. The next time Dale would take damage, remove that resource token to decrease the damage dealt to Dale by 1.
-  502024:response:1: Response on the event locationExplored (heard about this card; cost: pay 1 resource(s))
+  502024:response:1: Response on the event locationExplored (heard about this card; cost: pay 1 resource(s); any player may use it)
+    only if the player who triggers it is at the stage of this card (only such a player is offered it)
     - 1 resource token is placed on the main quest 502004; the next time it would take damage, the token is removed and the damage is 1 less
 
 ## 502025 City Streets
@@ -445,7 +449,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
 502025:A:2 (shadow): Shadow: Defending character uses its Attack instead of its Defense for this attack.
   502025:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - the defender: stat defenseFromAttack 1, until the end of the attack
+    - the defender: stat defenseFromAttack (the defending character uses its Attack in place of its Defense for this attack) 1, until the end of the attack
 
 ## 502026 Treasure Hoard
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -475,8 +479,8 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
   502027:constant:1: Constant
     only if all of: (this card is attached to a card) and (it is the Combat phase)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each character (any player controls) at the acting player's staging area (every area before they are separate): stat attack 1, while this card is in play
-    - each character (any player controls) at the acting player's staging area (every area before they are separate): stat defense 1, while this card is in play
+    - each character (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage): stat attack 1, while this card is in play
+    - each character (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage): stat defense 1, while this card is in play
 
 502027:A:2 (shadow): Shadow: Deal 2 damage to the attacking enemy.
   502027:shadow:1: Shadow
@@ -494,7 +498,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
     - the first player chooses one of:
       * option "erebor":
         - the picked card is added to the staging area of the stage of the main quest 502005 (not revealed)
-      * option "dale":
+      * option "dale" (only if the main quest 502004 is in play):
         - the picked card is added to the staging area of the stage of the main quest 502004 (not revealed)
 
 502028:A:2 (shadow): Shadow: After this attack, the attacking enemy either moves west or makes an additional attack against you.
@@ -502,7 +506,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
     who acts: the acting player is the defending player (the player the attack is against)
     - when the attack in progress ends:
       - the acting player chooses one of:
-        * option "west":
+        * option "west" (only if a stage is in play west of the stage of the attacking enemy):
           - the attacking enemy moves west: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
         * option "attack":
           - the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
@@ -579,4 +583,4 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
     - then, if not (Erebor is the only main quest in play) (checked when this step runs, after the steps above; not tied to whether they did anything): each player raises their threat by 2 from the doomed keyword this card gains (doomedRaised is announced for each)
     - then, if not (Erebor is the only main quest in play) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
-(rendered pieces: 322 by template, 0 as JSON)
+(rendered pieces: 331 by template, 0 as JSON)

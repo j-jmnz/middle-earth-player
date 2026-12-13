@@ -19,8 +19,8 @@ export const SIEGE_VERBS = [
   z.strictObject({ verb: z.literal("DamageMainQuest"), amount: positiveAmountSchema, quest: stageRef, ...when }),
   // "Heal 1 damage from the main quest": damage comes off the main quest `quest` names.
   z.strictObject({ verb: z.literal("HealMainQuest"), amount: positiveAmountSchema, quest: stageRef, ...when }),
-  // "Deal 3 damage among main quests in play (spread as evenly as possible). At least 1 damage must be assigned to the eastmost main quest" (502029:A:1, 502022:A:2): `eastmostAtLeast`; the acting player chooses where what is left goes. `taken` is engine use.
-  z.strictObject({ verb: z.literal("SpreadMainQuestDamage"), amount: z.number().int().positive(), eastmostAtLeast: z.number().int().positive().optional(), taken: z.array(z.number().int().min(0)).optional(), ...when }),
+  // "Deal 3 damage among main quests in play (spread as evenly as possible). At least 1 damage must be assigned to the eastmost main quest" (502029:A:1, 502022:A:2): `eastmostAtLeast`; the acting player chooses where what is left goes. `anywhere`: no even share, the acting player chooses the quest for each point ("deal 2 damage among main quests in play", 502022:A:2). `taken` is engine use.
+  z.strictObject({ verb: z.literal("SpreadMainQuestDamage"), amount: z.number().int().positive(), eastmostAtLeast: z.number().int().positive().optional(), taken: z.array(z.number().int().min(0)).optional(), anywhere: z.literal(true).optional(), ...when }),
   // "Deal damage to each stage's main quest (from west to east) equal to the number of enemies in that stage's staging area" (502006:A:1).
   z.strictObject({ verb: z.literal("DamageByEnemies"), ...when }),
   // "Abandon it" (502007:A:2): the six steps of alep.abandoning-a-main-quest for the main quest `quest` names (`subject`: the one the answered event is about).

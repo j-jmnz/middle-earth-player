@@ -22,7 +22,7 @@ export const LOCATION_RECORDS: readonly Effect[] = [
     lines: ["502019:A:1"],
     timing: "forced",
     trigger: "endOfRound",
-    instructions: [{ verb: "DamageCard", amount: 1, target: "self" }, { verb: "Discard", target: { kind: "self" }, when: { kind: "siege", is: "selfDamageAtLeast", base: 3 } }, { verb: "DamageMainQuest", amount: 2, quest: { code: DALE }, when: { kind: "siege", is: "selfDamageAtLeast", base: 3 } }],
+    instructions: [{ verb: "DamageCard", amount: 1, target: "self" }, { verb: "DamageMainQuest", amount: 2, quest: { code: DALE }, when: { kind: "siege", is: "selfDamageAtLeast", base: 3 } }, { verb: "Discard", target: { kind: "self" }, when: { kind: "siege", is: "selfDamageAtLeast", base: 3 } }],
   },
   {
     id: "502019:shadow:1",
@@ -43,7 +43,7 @@ export const LOCATION_RECORDS: readonly Effect[] = [
 
   // 502022 Eaves of Mirkwood. A:1 Travel: choose a main quest and deal 1 damage to it. A:2 Forced after it leaves play from the staging area: 2 damage among the main quests in play.
   { id: "502022:travel:1", cardCode: "502022", lines: ["502022:A:1"], timing: "travel", instructions: [{ verb: "DamageMainQuest", amount: 1, quest: "chosen" }] },
-  { id: "502022:forced:1", cardCode: "502022", lines: ["502022:A:2"], timing: "forced", trigger: "leftStagingArea", subject: "self", instructions: [{ verb: "SpreadMainQuestDamage", amount: 2 }] },
+  { id: "502022:forced:1", cardCode: "502022", lines: ["502022:A:2"], timing: "forced", trigger: "leftStagingArea", subject: "self", instructions: [{ verb: "SpreadMainQuestDamage", amount: 2, anywhere: true }] },
 
   // 502023 The Desolation of Smaug. A:1 Forced after another location enters this stage's staging area: 1 damage on The Riverlands; a player at this stage may discard an ally they control to cancel it. A:2 Shadow: 1 damage on the defending character or on the main quest.
   {
@@ -55,14 +55,8 @@ export const LOCATION_RECORDS: readonly Effect[] = [
     subject: { type: "location", control: "any", other: true },
     condition: siegeIs("subjectHere"),
     instructions: [
-      {
-        verb: "Choose",
-        who: "actor",
-        options: [
-          { id: "cancel", requires: { kind: "canPick", pick: MY_ALLY }, instructions: [{ verb: "Pick", pick: MY_ALLY }, { verb: "DiscardPicked" }] },
-          { id: "damage", instructions: [{ verb: "DamageMainQuest", amount: 1, quest: { code: RIVERLANDS } }] },
-        ],
-      },
+      { verb: "ForEachPlayer", order: "firstFirst", seats: "atStage", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "cancel", requires: { kind: "canPick", pick: MY_ALLY }, instructions: [{ verb: "Pick", pick: MY_ALLY }, { verb: "DiscardPicked" }, { verb: "CancelEffect" }] }, { id: "keep", instructions: [] }] }] },
+      { verb: "DamageMainQuest", amount: 1, quest: { code: RIVERLANDS } },
     ],
   },
   {
@@ -74,7 +68,7 @@ export const LOCATION_RECORDS: readonly Effect[] = [
   },
 
   // 502024 City Gates. A:1 after it is explored 1 player at this stage may spend 1 resource to place 1 resource token on Dale; the next time Dale would take damage the token goes and the damage is 1 less.
-  { id: "502024:response:1", cardCode: "502024", lines: ["502024:A:1"], timing: "response", trigger: "locationExplored", subject: "self", cost: { kind: "resources", amount: 1 }, instructions: [{ verb: "ShieldMainQuest", quest: { code: DALE } }] },
+  { id: "502024:response:1", cardCode: "502024", lines: ["502024:A:1"], timing: "response", trigger: "locationExplored", subject: "self", anyPlayer: true, condition: siegeIs("actorHere"), cost: { kind: "resources", amount: 1 }, instructions: [{ verb: "ShieldMainQuest", quest: { code: DALE } }] },
 
   // 502025 City Streets. A:1 When Revealed: 1 damage on Dale. A:2 Shadow: the defending character uses its Attack instead of its Defense for this attack.
   { id: "502025:whenRevealed:1", cardCode: "502025", lines: ["502025:A:1"], timing: "whenRevealed", instructions: [{ verb: "DamageMainQuest", amount: 1, quest: { code: DALE } }] },
@@ -101,7 +95,7 @@ export const LOCATION_RECORDS: readonly Effect[] = [
     lines: ["502027:A:1"],
     timing: "constant",
     condition: { kind: "all", conditions: [ATTACHED, { kind: "phase", is: "Combat" }] },
-    instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, ...WHILE, holders: { type: "character", control: "any", atStage: true } }, { verb: "ModifyStat", stat: "defense", amount: 1, ...WHILE, holders: { type: "character", control: "any", atStage: true } }],
+    instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, ...WHILE, holders: { type: "character", control: "any", atSourceStage: true } }, { verb: "ModifyStat", stat: "defense", amount: 1, ...WHILE, holders: { type: "character", control: "any", atSourceStage: true } }],
   },
   { id: "502027:shadow:1", cardCode: "502027", lines: ["502027:A:2"], timing: "shadow", instructions: [{ verb: "DamageCard", amount: 2, target: "attacker" }] },
 ];

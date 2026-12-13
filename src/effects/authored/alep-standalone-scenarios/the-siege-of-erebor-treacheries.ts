@@ -11,7 +11,7 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "DiscardUntil", type: "enemy" },
-      { verb: "Choose", who: "firstPlayer", options: [{ id: "erebor", instructions: [{ verb: "AddToStage", card: "picked", quest: { code: EREBOR } }] }, { id: "dale", instructions: [{ verb: "AddToStage", card: "picked", quest: { code: DALE } }] }] },
+      { verb: "Choose", who: "firstPlayer", options: [{ id: "erebor", instructions: [{ verb: "AddToStage", card: "picked", quest: { code: EREBOR } }] }, { id: "dale", requires: siegeIs("stageInPlay", { code: DALE }), instructions: [{ verb: "AddToStage", card: "picked", quest: { code: DALE } }] }] },
     ],
   },
   {
@@ -19,7 +19,7 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
     cardCode: "502028",
     lines: ["502028:A:2"],
     timing: "shadow",
-    instructions: [{ verb: "AfterAttack", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "west", instructions: [{ verb: "MoveWestOrEast", direction: "west", card: "attacker" }] }, { id: "attack", instructions: [{ verb: "ImmediateAttack", afterThis: true }] }] }] }],
+    instructions: [{ verb: "AfterAttack", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "west", requires: siegeIs("westOfHere", { card: "attacker" }), instructions: [{ verb: "MoveWestOrEast", direction: "west", card: "attacker" }] }, { id: "attack", instructions: [{ verb: "ImmediateAttack", afterThis: true }] }] }] }],
   },
 
   // 502029 The North Burns. A:1 When Revealed: 3 damage among the main quests, as evenly as possible, at least 1 on the eastmost; it cannot be canceled. A:2 Shadow: 1 damage on the main quest; it cannot be canceled.

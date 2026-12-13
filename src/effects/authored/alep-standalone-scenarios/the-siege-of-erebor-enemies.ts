@@ -52,7 +52,7 @@ export const ENEMY_RECORDS: readonly Effect[] = [
     timing: "forced",
     trigger: "attackDamagedCharacter",
     subject: "self",
-    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "west", instructions: [{ verb: "MoveWestOrEast", direction: "west" }] }, { id: "damage", requires: { kind: "canPick", pick: MY_HERO }, instructions: [{ verb: "Pick", pick: MY_HERO }, { verb: "DamageCard", amount: 4, target: "picked" }] }] }],
+    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "west", requires: siegeIs("westOfHere"), instructions: [{ verb: "MoveWestOrEast", direction: "west" }] }, { id: "damage", requires: { kind: "canPick", pick: MY_HERO }, instructions: [{ verb: "Pick", pick: MY_HERO }, { verb: "DamageCard", amount: 4, target: "picked" }] }] }],
   },
 
   // 502016 Easterling Archer. A:1 Archery X, A:2 X is the stage number of the main quest. A:3 Shadow: X damage among the characters you control, X the stage number of the main quest.

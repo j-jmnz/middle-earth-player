@@ -6,6 +6,7 @@ import type { EngineStep } from "../../../core/intents.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
+import { markShort } from "../../../interpret/effect-verbs.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { queueEvent } from "../../../windows/queue.ts";
 import { healDamage } from "../../dreamchaser/heal-cap.ts";
@@ -50,7 +51,13 @@ function enemiesAt(state: ScenarioState, index: number, ctx: ReduceContext): num
 
 /** DamageByEnemies: each stage's main quest takes as much damage as its staging area holds enemies, from west to east (Hold the North). */
 export function damageByEnemies(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
-  return stageIndexes(state).reduce((next, index) => hurtMainQuest(next, index, enemiesAt(next, index, ctx), ctx, steps), state);
+  // A stage with no enemy deals 0 and still resolves; a quest that should take damage and takes none (barred, canceled) leaves the step short, so what follows "Then" is not attempted (rr.then).
+  return stageIndexes(state).reduce((next, index) => {
+    const quest = next.siege?.stages[index]?.quest;
+    const before = quest ? (next.cards[quest]?.damage ?? 0) : 0;
+    const hurt = hurtMainQuest(next, index, enemiesAt(next, index, ctx), ctx, steps);
+    return quest && enemiesAt(next, index, ctx) > 0 && (hurt.cards[quest]?.damage ?? 0) <= before ? markShort(hurt, ctx) : hurt;
+  }, state);
 }
 
 /**
@@ -63,6 +70,14 @@ export function spreadMainQuestDamage(state: ScenarioState, instruction: Instruc
   if (open.length === 0 || east == null) return state;
   const taken = instruction.taken ?? [];
   const chosenIndex = (state.siege?.stages ?? []).findIndex((stage) => stage.quest != null && stage.quest === focus.chosen);
+  // No even share: each point goes where the acting player chooses, a main quest taking any number of them.
+  if (instruction.anywhere === true) {
+    const only = open.length === 1 ? open[0] : undefined;
+    const index = chosenIndex >= 0 ? chosenIndex : only;
+    if (index == null) return askMainQuest(state, instruction, focus, steps);
+    const next = hurtMainQuest(state, index, only != null ? instruction.amount : 1, ctx, steps);
+    return only != null || instruction.amount <= 1 ? next : askMainQuest(next, { ...instruction, amount: instruction.amount - 1 }, { seat: focus.seat, sourceId: focus.sourceId }, steps);
+  }
   if (instruction.taken == null) {
     // The even share goes first, then the eastmost's guaranteed point from the rest.
     const base = Math.floor(instruction.amount / open.length);

@@ -5,7 +5,7 @@ import { EASTERN_ASSAULT, GATE_OF_EREBOR, HOLD_THE_NORTH, IRON_HILLS, MY_HERO, M
 // stages 2 to 5 are the main quests, side B up. "The players quest successfully at this stage" is the Response to `questSucceeded` that the engine tells once for each stage (the condition `questedHere`); "added to the victory display" is the Forced effect
 // the quest card hears from the victory display after it is abandoned (`mainQuestAbandoned`, `fromVictory`). The keywords of Dale (Battle) and Erebor (Siege) need no record.
 const PLAYERS_EXACTLY = (n: number): Condition => ({ kind: "count", pick: { type: "player", control: "any" }, min: n, max: n });
-const AT_STAGE_CHARACTERS = { type: "character", control: "any", atStage: true } as const;
+const AT_STAGE_CHARACTERS = { type: "character", control: "any", atSourceStage: true } as const;
 const QUEST_PHASE: Condition = { kind: "phase", is: "Quest" };
 
 export const STAGE_RECORDS: readonly Effect[] = [
@@ -53,7 +53,7 @@ export const STAGE_RECORDS: readonly Effect[] = [
         verb: "Choose",
         who: "actor",
         options: [
-          { id: "here", instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", staging: true, atStage: true } }, { verb: "DamageCard", amount: 4, target: "picked" }] },
+          { id: "here", instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", staging: true, atSourceStage: true } }, { verb: "DamageCard", amount: 4, target: "picked" }] },
           { id: "anywhere", instructions: [{ verb: "Pick", pick: { type: "enemy", control: "any", staging: true, atAnyStage: true } }, { verb: "DamageCard", amount: 2, target: "picked" }] },
         ],
       },
@@ -68,7 +68,7 @@ export const STAGE_RECORDS: readonly Effect[] = [
     fromVictory: true,
     instructions: [
       eachPlayer([{ verb: "Pick", pick: MY_HERO }, { verb: "Discard", target: { kind: "picked" } }]),
-      { verb: "ModifyStat", stat: "cannotBeHealed", amount: 1, until: "endOfGame", holders: { type: "hero", control: "any" } },
+      { verb: "ModifyStat", stat: "cannotBeHealed", amount: 1, until: "endOfGame", target: "heroes" },
       { verb: "ModifyStat", stat: "heroesDiscardLocked", amount: 1, until: "endOfGame", target: "table" },
     ],
   },
