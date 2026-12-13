@@ -1,6 +1,6 @@
 // The stat templates: ModifyStat (who holds the stat, what a flag means, how long it lasts) and Restrict (a prohibition read from the record's own fields), with the glosses they share. Beside the other verb modules (verbs.ts).
 import { cardRef, renderAmount } from "./amounts.ts";
-import { ALEP_STANDALONE_STAT_NOTES } from "./families/alep-standalone.ts";
+import { ALEP_STANDALONE_STAT_NOTES } from "./alep-standalone.ts";
 import { ERECH_STAT_NOTES } from "./families/erech.ts";
 import { RIDDLES_STAT_NOTES } from "./families/riddles.ts";
 import { ESCAPE_STAT_NOTES } from "./families/escape.ts";

@@ -15,7 +15,7 @@ const ON_STAGE_SIDE = { until: "whileSourceInPlay" } as const;
 
 export const STAGE_RECORDS: readonly Effect[] = [
   // 500001 Many Partings. A:1 the Sharkey treacheries (set aside by the piles) form the Sharkey deck, shuffled; the other cards named are set aside by the piles. B:1 Action: exhaust a ready non-Fellowship hero and discard 1 resource from its pool (a hero with none cannot pay), then 2 tokens go on the set-aside Saruman.
-  { id: "500001:setup:1", cardCode: "500001", lines: ["500001:A:1"], timing: "setup", instructions: [{ verb: "BuildSecondDeck", deck: "sharkey", trait: "Sharkey" }, { verb: "ShuffleEncounterDeck" }] },
+  { id: "500001:setup:1", cardCode: "500001", lines: ["500001:A:1"], timing: "setup", instructions: [{ verb: "BuildSecondDeck", deck: "sharkey", trait: "Sharkey" }, { verb: "ShuffleEncounterDeck" }, { verb: "ModifyStat", stat: "noteQuestProgress", amount: 1, until: "endOfGame", target: "table" }] },
   {
     id: "500001:action:1",
     cardCode: "500001",
@@ -29,7 +29,7 @@ export const STAGE_RECORDS: readonly Effect[] = [
   // 500002 Escorted "Prisoners". A:1 the set-aside Gate is the active location (any other goes back to staging) and the Stone joins the staging area. B:1 at most 12 progress (its quest points). B:2 at the end of the quest phase, with no progress placed here by questing the first player raises their threat by 3;
   // with more than 3, each player engaged with 2 or more Shirriffs may discard 1 of them (a discard, not a destruction: Indestructible does not stop it).
   { id: "500002:whenRevealed:1", cardCode: "500002", lines: ["500002:A:1"], timing: "whenRevealed", instructions: [{ verb: "MakeSetAsideActive", code: BRANDYWINE_GATE }, { verb: "AddSetAsideToStaging", code: THREE_FARTHING_STONE }] },
-  { id: "500002:constant:1", cardCode: "500002", lines: ["500002:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "stageCapped", amount: 1, ...ON_STAGE_SIDE, target: "self" }] },
+  { id: "500002:constant:2", cardCode: "500002", lines: ["500002:B:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "stageCapped", amount: 1, ...ON_STAGE_SIDE, target: "self" }] },
   { id: "500002:forced:1", cardCode: "500002", lines: ["500002:B:2"], timing: "forced", trigger: "endOfPhase", condition: { kind: "all", conditions: [{ kind: "phase", is: "Quest" }, { kind: "questProgressNoted", is: false }] }, instructions: [{ verb: "RaiseThreat", amount: 3, who: "firstPlayer" }] },
   {
     id: "500002:forced:2",
@@ -46,9 +46,6 @@ export const STAGE_RECORDS: readonly Effect[] = [
       },
     ],
   },
-  { id: "500002:constant:2", cardCode: "500002", lines: ["500002:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "noteQuestProgress", amount: 1, ...ON_STAGE_SIDE, target: "table" }] },
-
-  { id: "500002:constant:3", cardCode: "500002", lines: ["500002:B:3"], timing: "constant", condition: { kind: "inPlay", code: THREE_FARTHING_STONE, is: true }, instructions: [{ verb: "Restrict", what: "advance" }] },
 
   // 500003 Raise the Shire. A:1 3 of the set-aside non-Doom side quests (4 with 3 or 4 players) are put into play, drawn by the game's seed. B:1 after a side quest is defeated a Shirriff is searched in the deck and the discard pile (alep.errata.500003). B:2 at the end of the round 1 token here, each player's
   // threat rises by the tokens here, and then the players may advance.

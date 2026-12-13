@@ -1,15 +1,19 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
-// The encounter deck of The Scouring of the Shire (500023 to 500036) and Frodo Baggins (500006). Readings: docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Card readings.
+// The encounter deck of The Scouring of the Shire (500023 to 500036) and Frodo Baggins (500006). Readings are in docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md (Readings).
 const IN_STAGING = { kind: "sourceIn", zone: "staging" } as const satisfies Condition;
 const MY_ALLY: PickSpec = { type: "ally", control: "you" };
 const MY_HERO_WITH_RESOURCE: PickSpec = { type: "hero", control: "you", hasResources: true };
 const MY_READY_CHARACTER: PickSpec = { type: "character", control: "you", state: "ready" };
 const HIGH_ATTACK_READY: PickSpec = { type: "character", control: "any", state: "ready", printedAttack: 3 };
+const LOCATION_IN_PLAY: PickSpec = { type: "location", control: "any", staging: true };
 const RUFFIAN_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Ruffian" };
 const ATTACKER_RUFFIAN = { kind: "matches", card: "attacker", pick: RUFFIAN_ENEMY } as const satisfies Condition;
 const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
 const WHILE = { until: "whileSourceInPlay" } as const;
+const PLAYERS_EXACTLY = (n: number) => ({ kind: "count", pick: { type: "player", control: "any" }, min: n, max: n }) as const satisfies Condition;
+// "If there are fewer than 1 Per Player <cards> in play": one copy of the steps for each number of players, which names the player count and the most cards that count allows.
+const FEWER_PER_PLAYER = (pick: PickSpec, steps: readonly Instruction[]): Instruction[] => [1, 2, 3, 4].flatMap((n) => steps.map((step) => ({ ...step, when: { kind: "all", conditions: [PLAYERS_EXACTLY(n), { kind: "count", pick, max: n - 1 }] } }) as Instruction));
 const ABOVE: Condition = { kind: "threatAboveEngagement", of: "attacker" };
 const NOT_ABOVE: Condition = { kind: "not", condition: ABOVE };
 // Shadow of Sharkey's Men (500034, 500035, 500036 share the first): if the player's threat is above the attacker's engagement cost it gets +2 Attack, otherwise the player's threat rises by 2.
@@ -49,12 +53,12 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
   },
 
   // 500026 Gang of Ruffians. A:1 the damage of its attack is distributed among the defending player's characters. A:2 after it attacks, if the attack destroyed one of your characters: discard 1 card at random from your hand and raise your threat by 1.
-  { id: "500026:constant:1", cardCode: "500026", lines: ["500026:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "spreadsCombatDamage", amount: 1, ...WHILE, target: "self" }] },
+  { id: "500026:response:1", cardCode: "500026", lines: ["500026:A:1"], timing: "response", trigger: "attacks", subject: "self", instructions: [{ verb: "ModifyStat", stat: "spreadsCombatDamage", amount: 1, until: "endOfAttack", target: "self" }] },
   { id: "500026:forced:1", cardCode: "500026", lines: ["500026:A:2"], timing: "forced", trigger: "attackResolved", subject: "self", condition: { kind: "attackDestroyed" }, instructions: [{ verb: "DiscardRandomFromHand" }, { verb: "RaiseThreat", amount: 1, who: "actor" }] },
 
   // 500027 The Lockholes. Peril. When revealed: the highest cost ally you control, with its attachments and tokens gone, is put facedown under The Lockholes; it comes back, ready, when The Lockholes leaves play (families/captured/rescue.ts).
   { id: "500027:whenRevealed:1", cardCode: "500027", lines: ["500027:A:2"], timing: "whenRevealed", instructions: [{ verb: "ImprisonAlly" }] },
-  { id: "500027:constant:1", cardCode: "500027", lines: ["500027:A:3"], timing: "constant", instructions: [{ verb: "ReturnsCapturedAllies" }] },
+  { id: "500027:forced:1", cardCode: "500027", lines: ["500027:A:3"], timing: "forced", trigger: "leftPlay", subject: "self", condition: { kind: "subjectExplored" }, instructions: [{ verb: "ReturnsCapturedAllies" }] },
 
   // 500028 East Road. Peril. When revealed: raise your threat by 2 or East Road gains surge.
   { id: "500028:whenRevealed:1", cardCode: "500028", lines: ["500028:A:2"], timing: "whenRevealed", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "threat", instructions: [{ verb: "RaiseThreat", amount: 2, who: "actor" }] }, { id: "surge", instructions: [{ verb: "GainSurge" }] }] }] },
@@ -97,8 +101,7 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "ModifyStat", stat: "threat", amount: 1, until: "endOfRound", holders: { type: "location", control: "any", staging: true } },
-      { verb: "DiscardUntil", type: "location", when: { kind: "not", condition: { kind: "count", pick: { type: "location", control: "any", staging: true }, min: 1, perPlayer: true } } },
-      { verb: "MoveEncounterCard", card: "picked", to: "staging", when: { kind: "not", condition: { kind: "count", pick: { type: "location", control: "any", staging: true }, min: 1, perPlayer: true } } },
+      ...FEWER_PER_PLAYER(LOCATION_IN_PLAY, [{ verb: "DiscardUntil", type: "location" }, { verb: "MoveEncounterCard", card: "picked", to: "staging" }]),
     ],
   },
 
@@ -133,8 +136,7 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfRound", holders: { type: "enemy", control: "any", staging: true } },
-      { verb: "DiscardUntil", type: "enemy", trait: "Ruffian", when: { kind: "not", condition: { kind: "count", pick: RUFFIAN_ENEMY, min: 1, perPlayer: true } } },
-      { verb: "MoveEncounterCard", card: "picked", to: "staging", when: { kind: "not", condition: { kind: "count", pick: RUFFIAN_ENEMY, min: 1, perPlayer: true } } },
+      ...FEWER_PER_PLAYER(RUFFIAN_ENEMY, [{ verb: "DiscardUntil", type: "enemy", trait: "Ruffian" }, { verb: "MoveEncounterCard", card: "picked", to: "staging" }]),
     ],
   },
   {
@@ -142,7 +144,15 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
     cardCode: "500036",
     lines: ["500036:A:2"],
     timing: "shadow",
-    condition: ATTACKER_RUFFIAN,
-    instructions: [{ verb: "Choose", who: "actor", options: [{ id: "cancel", requires: { kind: "canPick", pick: MY_ALLY }, instructions: [{ verb: "Pick", pick: MY_ALLY }, { verb: "DiscardPicked" }] }, { id: "allow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ImmediateAttack" }] }] }] }],
+    instructions: [
+      {
+        verb: "Choose",
+        who: "actor",
+        options: [
+          { id: "cancel", requires: { kind: "all", conditions: [ATTACKER_RUFFIAN, { kind: "canPick", pick: MY_ALLY }] }, instructions: [{ verb: "Pick", pick: MY_ALLY }, { verb: "DiscardPicked" }] },
+          { id: "allow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ImmediateAttack", when: ATTACKER_RUFFIAN }] }] },
+        ],
+      },
+    ],
   },
 ];

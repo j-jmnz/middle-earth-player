@@ -1,6 +1,6 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
-// The Sharkey treacheries of The Scouring of the Shire (500010 to 500014), the second encounter deck. Readings: docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Card readings.
+// The Sharkey treacheries of The Scouring of the Shire (500010 to 500014), the second encounter deck. Readings are in docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md (Readings).
 const SARUMAN_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, names: ["Saruman"] };
 const EXHAUSTED_CHARACTER: PickSpec = { type: "character", control: "any", state: "exhausted" };
 const MY_ALLY: PickSpec = { type: "ally", control: "you" };

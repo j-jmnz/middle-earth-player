@@ -4,7 +4,6 @@
 import { z } from "zod";
 
 import type { CatalogFamily } from "../family-manifest.ts";
-import { pickSchema } from "../effect-schema-pick.ts";
 import { when } from "../effect-schema-conditions.ts";
 import { verbFlags } from "../verb-flags.ts";
 
@@ -26,8 +25,6 @@ const VERBS = [
   z.strictObject({ verb: z.literal("FlipToBackWhenDefeated"), ...when }),
   // "Forced: After a Gang of Ruffians is defeated, flip this card over and reveal it" (500020:A:1): the source, in the staging area, shows side B and its When Revealed effects resolve, as for `FlipToBackWhenDefeated`.
   z.strictObject({ verb: z.literal("FlipToBack"), ...when }),
-  // "Randomly select 1 ally controlled by each player" (500012:A:1): the card the acting player's Pick filter finds that the game's seed draws becomes the last picked card, as a `Pick` does; with no candidate nothing is picked.
-  verbFlags(z.strictObject({ verb: z.literal("PickRandom"), pick: pickSchema, ...when }), { runsInFrame: true }),
   // "Discard all attachments from the hero they control with the most attachments" (500012:A:1): the acting player's hero with the most attachments (the player chooses among a tie) loses them all.
   verbFlags(z.strictObject({ verb: z.literal("DiscardMostAttachments"), ...when }), { runsInFrame: true }),
   // "The first player discards all resources from each hero they control" (500018:A:3): every hero the acting player controls loses all its resource tokens (discarded, not spent).

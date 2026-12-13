@@ -10,7 +10,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { Focus } from "../index.ts";
 import { attachToEngagedEnemy } from "./rouse.ts";
 import { addRandomSideQuestToStaging, removeEnemiesWithTrait } from "./side-quests.ts";
-import { discardAllHeroResources, discardMostAttachments, pickRandom } from "./random.ts";
+import { discardAllHeroResources, discardMostAttachments } from "./random.ts";
 import { threatAboveEngagement } from "./threat-gap.ts";
 import { imprisonAlly } from "./imprison.ts";
 import { printedOf } from "../../core/printed.ts";
@@ -33,8 +33,6 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return state;
     case "FlipToBack":
       return focus.sourceId ? flipToBack(state, focus.sourceId, ctx, steps) : state;
-    case "PickRandom":
-      return pickRandom(state, instruction, focus, ctx);
     case "DiscardMostAttachments":
       return discardMostAttachments(state, instruction, focus, ctx, steps);
     case "DiscardAllHeroResources":
@@ -59,7 +57,7 @@ function pick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceConte
 
 export const manifest: RulesFamily = {
   name: "alep-standalone",
-  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated", "PickRandom", "DiscardMostAttachments", "DiscardAllHeroResources", "ImprisonAlly", "ReturnsCapturedAllies"],
+  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated", "DiscardMostAttachments", "DiscardAllHeroResources", "ImprisonAlly", "ReturnsCapturedAllies"],
   run,
   condition,
   pick: (state, id, spec, _at, ctx) => pick(state, id, spec, ctx),

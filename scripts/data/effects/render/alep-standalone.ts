@@ -1,6 +1,6 @@
 // The alep-standalone family's pieces (src/catalog/families/alep-standalone.ts, the standalone scenarios of A Long-extended Party): templates for its verbs, the words of its stat flags, its condition and the samples read-fields.test.ts checks them with.
-import { amt, pck, type ConditionTemplates, type Samples, type Templates } from "../family-kit.ts";
-import { str } from "../kit.ts";
+import { type ConditionTemplates, type Samples, type Templates } from "./family-kit.ts";
+import { str } from "./kit.ts";
 
 export const ALEP_STANDALONE_TEMPLATES: Templates = {
   BuildSecondDeck: (i) => ({ text: `Setup: every set-aside card with the trait ${str(i.trait)} is put facedown into the ${str(i.deck)} deck, a second encounter deck, and the deck is shuffled by the game seed (no card of it is ever discarded: it goes to the bottom of this deck)`, read: ["deck", "trait"] }),
@@ -10,7 +10,6 @@ export const ALEP_STANDALONE_TEMPLATES: Templates = {
   RemoveEnemiesWithTrait: (i) => ({ text: `every enemy card with the trait ${str(i.trait)} leaves the game wherever it lies (in play, in the deck, in the discard pile or in the victory display)`, read: ["trait"] }),
   FlipToBackWhenDefeated: () => ({ text: "marker: when this side quest is defeated it is not added to the victory display; it shows side B in the staging area and the When Revealed effects of side B resolve in the first player's name", read: [] }),
   FlipToBack: () => ({ text: "this card flips over: it shows side B in the staging area (no progress, no longer the current quest) and the When Revealed effects of side B resolve in the first player's name", read: [] }),
-  PickRandom: (i, ctx) => ({ text: `the game seed picks one ${pck(i.pick, ctx)} for the acting player; it becomes the picked card (nothing is picked with none)`, read: ["pick"] }),
   DiscardMostAttachments: () => ({ text: "the acting player's hero with the most attachments (the player chooses among heroes tied; none with no attachment) is discarded all its attachments", read: [] }),
   DiscardAllHeroResources: () => ({ text: "every hero the acting player controls loses all its resource tokens (discarded, not spent)", read: [] }),
   ImprisonAlly: () => ({ text: "the acting player's ally with the highest printed cost (they choose among a tie) loses its attachments and tokens and is captured facedown under this card; it returns into play, ready and under its owner, when this card leaves play", read: [] }),
@@ -25,7 +24,6 @@ export const ALEP_STANDALONE_SAMPLES: Samples = {
   RemoveEnemiesWithTrait: [{ verb: "RemoveEnemiesWithTrait", trait: "Shirriff" }],
   FlipToBackWhenDefeated: [{ verb: "FlipToBackWhenDefeated" }],
   FlipToBack: [{ verb: "FlipToBack" }],
-  PickRandom: [{ verb: "PickRandom", pick: { type: "ally", control: "you" } }],
   DiscardMostAttachments: [{ verb: "DiscardMostAttachments" }],
   DiscardAllHeroResources: [{ verb: "DiscardAllHeroResources" }],
   ImprisonAlly: [{ verb: "ImprisonAlly" }],

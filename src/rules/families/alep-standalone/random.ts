@@ -1,27 +1,15 @@
-// Rules: rr.the-word-choose, rr.encounter-deck (data/rules/entries.json); ledger line 500012:A:1 (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Card readings). PickRandom: the card an effect picks is drawn by the game's seed among the candidates, "randomly select 1 ally controlled by each player".
-// DiscardMostAttachments: "discard all attachments from the hero they control with the most attachments" (the player picks among those tied).
+// Rules: rr.the-word-choose (data/rules/entries.json); ledger line 500012:A:1 (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md, Card readings). DiscardMostAttachments: "discard all attachments from the hero they control with the most attachments" (the player picks among those tied).
 import type { InstructionOf } from "../../../catalog/boundary.ts";
 
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
-import { nextUint } from "../../core/seed.ts";
 import { releaseAttachments } from "../../core/keywords.ts";
 import { updateCard, type ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { pickCandidates } from "../../interpret/pick.ts";
 import { askTarget } from "../../windows/choices.ts";
-import { byId } from "../../core/set-aside-draw.ts";
-import { effectData, pushPicked } from "../encounter/moves.ts";
+import { effectData } from "../encounter/moves.ts";
 import type { Focus } from "../index.ts";
-
-/** The seed picks one of the cards the Pick filter finds for the acting player (id order, so one seed always picks the same card) and the seed moves on; with none, nothing is picked and the later instructions that read the pick find none. */
-export function pickRandom(state: ScenarioState, instruction: InstructionOf<"PickRandom">, focus: Focus, ctx: ReduceContext): ScenarioState {
-  const data = effectData(state);
-  if (!data) return state;
-  const found = pickCandidates(state, instruction.pick, focus.seat, data.picked ?? [], focus.sourceId ?? null, ctx, data.x, data.participants).sort(byId);
-  const id = found[nextUint(state.seed, state.seedCursor) % Math.max(found.length, 1)];
-  return id == null ? state : pushPicked({ ...state, seedCursor: state.seedCursor + 1 }, id);
-}
 
 /** The heroes the acting player controls with the most attachments (at least 1) lose all of them; the player chooses among the heroes tied. With no attachment on any hero nothing happens. */
 export function discardMostAttachments(state: ScenarioState, instruction: InstructionOf<"DiscardMostAttachments">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
