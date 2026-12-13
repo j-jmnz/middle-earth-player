@@ -12,7 +12,7 @@ import { attachToEngagedEnemy } from "./rouse.ts";
 import { addRandomSideQuestToStaging, removeEnemiesWithTrait } from "./side-quests.ts";
 import { discardAllHeroResources, discardMostAttachments } from "./random.ts";
 import { threatAboveEngagement } from "./threat-gap.ts";
-import { imprisonAlly } from "./imprison.ts";
+import { imprisonAlly, returnCapturedAlly } from "./imprison.ts";
 import { printedOf } from "../../core/printed.ts";
 import { flipToBack } from "./flip.ts";
 import { buildSecondDeck, revealFromDeck } from "./sharkey.ts";
@@ -39,8 +39,8 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
       return discardAllHeroResources(state, focus, ctx);
     case "ImprisonAlly":
       return imprisonAlly(state, focus, ctx, steps);
-    case "ReturnsCapturedAllies":
-      return state;
+    case "ReturnCapturedAlly":
+      return returnCapturedAlly(state, focus);
     default:
       return null;
   }
@@ -57,7 +57,7 @@ function pick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceConte
 
 export const manifest: RulesFamily = {
   name: "alep-standalone",
-  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated", "DiscardMostAttachments", "DiscardAllHeroResources", "ImprisonAlly", "ReturnsCapturedAllies"],
+  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated", "DiscardMostAttachments", "DiscardAllHeroResources", "ImprisonAlly", "ReturnCapturedAlly"],
   run,
   condition,
   pick: (state, id, spec, _at, ctx) => pick(state, id, spec, ctx),

@@ -147,6 +147,7 @@ const SCENARIO_MUSIC: Readonly<Record<string, Pair>> = {
   "attack-on-dol-guldur": FORTRESS,
   "the-wizards-quest": { calm: "shadow", combat: "isengard" },
   "the-woodland-realm": FOREST,
+  "the-scouring-of-the-shire": { calm: "bree", combat: "isengard" },
   "the-mines-of-moria": UNDERGROUND,
   "escape-from-khazad-dum": UNDERGROUND,
   "the-hunt-for-the-dreadnaught": SEA,

@@ -56,9 +56,9 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
   { id: "500026:response:1", cardCode: "500026", lines: ["500026:A:1"], timing: "response", trigger: "attacks", subject: "self", instructions: [{ verb: "ModifyStat", stat: "spreadsCombatDamage", amount: 1, until: "endOfAttack", target: "self" }] },
   { id: "500026:forced:1", cardCode: "500026", lines: ["500026:A:2"], timing: "forced", trigger: "attackResolved", subject: "self", condition: { kind: "attackDestroyed" }, instructions: [{ verb: "DiscardRandomFromHand" }, { verb: "RaiseThreat", amount: 1, who: "actor" }] },
 
-  // 500027 The Lockholes. Peril. When revealed: the highest cost ally you control, with its attachments and tokens gone, is put facedown under The Lockholes; it comes back, ready, when The Lockholes leaves play (families/captured/rescue.ts).
+  // 500027 The Lockholes. Peril. When revealed: the highest cost ally you control, with its attachments and tokens gone, is put facedown under The Lockholes; it comes back, ready, after The Lockholes is explored.
   { id: "500027:whenRevealed:1", cardCode: "500027", lines: ["500027:A:2"], timing: "whenRevealed", instructions: [{ verb: "ImprisonAlly" }] },
-  { id: "500027:forced:1", cardCode: "500027", lines: ["500027:A:3"], timing: "forced", trigger: "leftPlay", subject: "self", condition: { kind: "subjectExplored" }, instructions: [{ verb: "ReturnsCapturedAllies" }] },
+  { id: "500027:forced:1", cardCode: "500027", lines: ["500027:A:3"], timing: "forced", trigger: "leftPlay", subject: "self", condition: { kind: "subjectExplored" }, instructions: [{ verb: "ReturnCapturedAlly" }] },
 
   // 500028 East Road. Peril. When revealed: raise your threat by 2 or East Road gains surge.
   { id: "500028:whenRevealed:1", cardCode: "500028", lines: ["500028:A:2"], timing: "whenRevealed", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "threat", instructions: [{ verb: "RaiseThreat", amount: 2, who: "actor" }] }, { id: "surge", instructions: [{ verb: "GainSurge" }] }] }] },

@@ -12,8 +12,8 @@ export const ALEP_STANDALONE_TEMPLATES: Templates = {
   FlipToBack: () => ({ text: "this card flips over: it shows side B in the staging area (no progress, no longer the current quest) and the When Revealed effects of side B resolve in the first player's name", read: [] }),
   DiscardMostAttachments: () => ({ text: "the acting player's hero with the most attachments (the player chooses among heroes tied; none with no attachment) is discarded all its attachments", read: [] }),
   DiscardAllHeroResources: () => ({ text: "every hero the acting player controls loses all its resource tokens (discarded, not spent)", read: [] }),
-  ImprisonAlly: () => ({ text: "the acting player's ally with the highest printed cost (they choose among a tie) loses its attachments and tokens and is captured facedown under this card; it returns into play, ready and under its owner, when this card leaves play", read: [] }),
-  ReturnsCapturedAllies: () => ({ text: "marker: the ally captured under this card comes back into play, faceup and ready, under its owner when this card leaves play (families/captured/rescue.ts)", read: [] }),
+  ImprisonAlly: () => ({ text: "the acting player's ally with the highest printed cost (they choose among a tie) loses its attachments and tokens and is captured facedown under this card; it stays there until ReturnCapturedAlly", read: [] }),
+  ReturnCapturedAlly: () => ({ text: "each card captured facedown under this card comes back into play, faceup and ready, under its owner (this card is no longer in play: it was explored)", read: [] }),
 };
 
 export const ALEP_STANDALONE_SAMPLES: Samples = {
@@ -27,7 +27,7 @@ export const ALEP_STANDALONE_SAMPLES: Samples = {
   DiscardMostAttachments: [{ verb: "DiscardMostAttachments" }],
   DiscardAllHeroResources: [{ verb: "DiscardAllHeroResources" }],
   ImprisonAlly: [{ verb: "ImprisonAlly" }],
-  ReturnsCapturedAllies: [{ verb: "ReturnsCapturedAllies" }],
+  ReturnCapturedAlly: [{ verb: "ReturnCapturedAlly" }],
 };
 
 export const ALEP_STANDALONE_CONDITIONS: ConditionTemplates = {
@@ -44,5 +44,4 @@ export const ALEP_STANDALONE_STAT_NOTES: Readonly<Record<string, string>> = {
   stageCappedByTokens: " (this quest stage cannot hold more progress than the resource tokens on the cards in play that hold tokenCapsStage; with no such card in play it has no cap)",
   tokenCapsStage: " (the resource tokens on this card cap the progress of a quest stage that holds stageCappedByTokens)",
   spreadsCombatDamage: " (the damage of this enemy's attack is not dealt to the defender: the defending player distributes it among their characters)",
-  returnsWhenReleased: " (when this captured card is rescued it returns into play under its owner, faceup and ready, and not into the owner's hand)",
 };
