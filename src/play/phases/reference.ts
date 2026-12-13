@@ -52,9 +52,9 @@ function decisionOf(step: string, stat: QuestStat | undefined, game: ScenarioSta
   if (step === "6.E" && game.questStage != null && game.modifiers.length > 0 && flagged(game, game.questStage, "undefendedToVillagers")) return UNDEFENDED_VILLAGERS_GUIDE;
   // Assault on Osgiliath: the undefended attack still damages a hero, and returns the unique locations a player controls (06096:A:2).
   if (step === "6.E" && game.scenarioId === "assault-on-osgiliath") return OSGILIATH_GUIDE;
-  // The Blood of Gondor: on stage 1 the players turn or take hidden cards at the start of combat, before the shadow cards (06117:B:2).
   // The Middle-earth Map: the group never travels to a location, it moves its mark to a region next to it.
   if (step === "4.2" && game.regions != null) return REGION_TRAVEL_GUIDE;
+  // The Blood of Gondor: on stage 1 the players turn or take hidden cards at the start of combat, before the shadow cards (06117:B:2).
   const hidden = combatStartDecision(game, step);
   if (hidden) return hidden;
   return quest && stat ? quest(stat) : DECISIONS[step];

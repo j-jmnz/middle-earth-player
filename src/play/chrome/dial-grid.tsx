@@ -1,4 +1,4 @@
-// The grid a dial's panel draws above its lists (docs/design-system-table.md, The Glittering Caves' table pieces): the Caves Map as 4 columns by 3 rows of tiles on paper. A tile shows the cave's name, a bridge across the gap where two caves connect and a notch
+// The grid a dial's panel draws above its lists (docs/design-system-table.md, The Glittering Caves' table pieces, and The Nine are Abroad's map grid): the Caves Map as 4 columns by 3 rows of tiles on paper, and The Nine are Abroad's Middle-earth map, a grid with gap cells. A tile shows the cave's name, a bridge across the gap where two caves connect and a notch
 // where a path leads nowhere, and its marks: player tokens, Helm's token with his side, progress, a searched cave, a clue, Twisting Paths and the Horn. Marks on paper wear ink and paper in both themes, never the accent. While a question offers caves
 // (`pick`), the offered tiles are outlined and a tap picks one; otherwise a tap shows the card large. Every tile is one control of at least 44 pt, heard as its `words`.
 import { Pressable, useWindowDimensions, View } from "react-native";
@@ -13,7 +13,7 @@ import { Text } from "../../ui/text.tsx";
 const GAP = 12;
 // A grid taller than the Caves' three rows (the Middle-earth Map has four) on a window this short or shorter draws tighter tiles so the whole grid shows: a smaller gap and the 44 pt touch floor as the tile's height.
 const SHORT_WINDOW = 480;
-const TALL_GRID = 3;
+const CAVES_ROWS = 3;
 const TIGHT_GAP = 6;
 // A bridge (a connection) is as wide as `long` and reaches `GAP / 2` out of its tile and `BRIDGE_IN` into it, so the two bridges of connected tiles meet across the gap; a notch (a path to nowhere) is `NOTCH` deep, hollow.
 const BAR = { long: 22, bridgeIn: 5, notch: 6, notchLong: 16 };
@@ -28,7 +28,7 @@ export function DialGridView({ grid, onRead, pick, legend }: { grid: DialGrid; o
   const s = useUiScale();
   const rows = Math.ceil(grid.cells.length / grid.cols);
   const height = useWindowDimensions().height;
-  const tight = rows > TALL_GRID && height < SHORT_WINDOW;
+  const tight = rows > CAVES_ROWS && height < SHORT_WINDOW;
   const gap = (tight ? TIGHT_GAP : GAP) * s;
   return (
     <View testID="dial-grid" style={{ gap }}>

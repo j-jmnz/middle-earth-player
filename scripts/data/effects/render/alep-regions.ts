@@ -124,6 +124,6 @@ export function regionNote(effect: Obj, ctx: Ctx): string {
   const json = JSON.stringify(effect.instructions ?? null);
   if (effect.timing === "shadow" && json.includes('"verb":"EngageShadowCard"') && onMap(ctx)) return "the shadow card is put into play engaged with the defending player (the player the attack is against), not in the staging area; engaged, it lies on no region";
   if (json.includes('"verb":"ImmediateAttackBy"') && onMap(ctx)) return "an enemy that lies in the staging area but is considered engaged with the actor (a Nazgûl) counts as engaged with the actor: it makes the additional attack from there";
-  if (json.includes('"notTraits":["Nazgûl"]') && json.includes('"engaged":"other"') && json.includes('"engaged":"you"')) return "a Nazgûl in the staging area is considered engaged with each player, but takes the damage once: the first step reaches it as engaged with the chosen player, the second leaves Nazgûl out";
+  if (json.includes('"notTraits":["Nazgûl"]') && json.includes('"engaged":"other"') && json.includes('"engaged":"you"') && onMap(ctx)) return "a Nazgûl in the staging area is considered engaged with each player, but takes the damage once: the first step reaches it as engaged with the chosen player, the second leaves Nazgûl out";
   return "";
 }
