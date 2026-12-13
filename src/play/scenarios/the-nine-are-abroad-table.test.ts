@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 
 import { mapGrid, nineDials } from "../readouts/standalone-scenarios/nine.ts";
-import { regionMoveNote } from "../words/scenarios/regions.ts";
+import { regionMoveNote } from "../readouts/standalone-scenarios/nine-words.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 
 const ID = "the-nine-are-abroad";

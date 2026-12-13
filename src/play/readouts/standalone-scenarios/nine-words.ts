@@ -1,3 +1,5 @@
+import type { ScenarioState } from "../../../rules/core/state.ts";
+import { freeMoveUsed } from "../../../rules/families/alep-standalone/regions/round.ts";
 import { plural } from "../../words/list.ts";
 
 /** The note and the spoken words of the Map dial: the most resource tokens any region holds against the 3 that bring a Nazgûl (stage 1). */
@@ -21,3 +23,11 @@ export const LEGEND: readonly string[] = [
   "Group is the group's current region; Move is a region it may move to now, in the Travel phase.",
   "●n is the resource tokens on the region; n cards is the cards lying on it, listed below.",
 ];
+
+/** The note over the Travel sheet while the map is laid: what the move costs and that the group may move again; null with no map. */
+export function regionMoveNote(game: ScenarioState): string | null {
+  const regions = game.regions;
+  if (!regions) return null;
+  const cost = freeMoveUsed(game) ? `This move removes ${regions.easy ? "1 progress token" : "3 progress tokens"} from the main quest.` : "The first move of each round is free; each later one removes progress from the main quest.";
+  return `The group's mark moves to the region north, east, south or west of its current region. ${cost} You may move again.`;
+}

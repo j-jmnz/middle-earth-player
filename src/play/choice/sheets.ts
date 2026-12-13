@@ -24,7 +24,7 @@ import { askAt, asksChoose, asksChooseX, asksOption, isXChoice, type AskedWords 
 import { branchThreat, branchWords, outOfPlayLabel, type ChoiceNames } from "../words/choice.ts";
 import { islandBlocked, islandBlockedTitle, islandOptionLabel, islandTravelNote, islandTravelRow } from "../words/scenarios/island.ts";
 import { grantedTravelWords, grappleOptionLabel, grappleTravel, returnsNote, travelNote } from "../words/scenarios/grapple.ts";
-import { regionMoveNote } from "../words/scenarios/regions.ts";
+import { regionMoveNote } from "../readouts/standalone-scenarios/nine-words.ts";
 import { isBoonCode } from "../words/scenarios/angmar/angmar-table.ts";
 import { trialsChoice } from "../words/scenarios/ring-maker/trials-table.ts";
 import { burgleChooseNote, burgleWindowNote } from "../words/scenarios/the-hobbit/burgle.ts";
