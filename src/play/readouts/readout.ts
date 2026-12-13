@@ -28,6 +28,7 @@ import { companyProgressWords } from "./company.ts";
 import { erechQuestWords } from "./standalone-scenarios/erech.ts";
 import { downsHoldWords, downsQuestWords, downsRaise } from "./standalone-scenarios/barrow-downs.ts";
 import { forestHoldWords } from "./standalone-scenarios/old-forest.ts";
+import { regionMoveCost } from "./standalone-scenarios/nine-words.ts";
 import { stagingThreatNow } from "./the-hobbit/riddles.ts";
 import { lairProgressWords } from "./lair.ts";
 import { blackGateQuestEnd } from "./black-gate.ts";
@@ -204,6 +205,8 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
   }
   // Travel: the staging threat now and after the picked location leaves staging, and the progress it takes first (rr.travel).
   if (sheet?.kind === "pick" && game.window?.kind === "travel") {
+    // A move on the Middle-earth Map leaves no location from the staging area: the readout says what the move costs.
+    if (game.regions) return { kind: "travel", stats: [], result: regionMoveCost(game) };
     // Once stages are separate the traveler reads its own staging area (mec109.multiple-staging-areas).
     const area = viewOf(game, questSeat(game));
     const now = stagingThreat(area, ctx.cards);

@@ -9,7 +9,7 @@ import { freeMoveUsed } from "../../../rules/families/alep-standalone/regions/ro
 import { plural } from "../../words/list.ts";
 import type { DialGrid, DialList, GridCell, GridMark, TableDial } from "../dials.ts";
 
-import { LEGEND, groupLine, mapLimitWords, mapNearWords, mapNote } from "./nine-words.ts";
+import { LEGEND, groupLine, mapFoot, mapLimitWords, mapNearWords, mapNote } from "./nine-words.ts";
 
 const SCENARIO = "the-nine-are-abroad";
 const STAGE_ONE = "501011";
@@ -20,7 +20,7 @@ export const MAP_TITLE = "The Middle-earth Map";
 const live = (game: ScenarioState): boolean => game.scenarioId === SCENARIO && game.regions?.current != null;
 const cardsOn = (game: ScenarioState, region: string): string[] => Object.entries(game.regions?.at ?? {}).filter(([, at]) => at === region).map(([id]) => id);
 
-function cellOfRegion(game: ScenarioState, nameOf: (code: string) => string, id: string, row: number, col: number, reach: ReadonlySet<string>): GridCell {
+function cellOfRegion(game: ScenarioState, nameOf: (code: string) => string, id: string, row: number, col: number, reach: ReadonlySet<string>, countsDown: boolean): GridCell {
   const regions = game.regions;
   const name = nameOf(game.cards[id]?.code ?? "");
   const marks: GridMark[] = [];
@@ -35,12 +35,16 @@ function cellOfRegion(game: ScenarioState, nameOf: (code: string) => string, id:
   }
   const tokens = game.cards[id]?.resources ?? 0;
   if (tokens > 0) {
-    marks.push({ kind: "tokens", text: `●${tokens}` });
+    marks.push({ kind: "tokens", text: String(tokens) });
     parts.push(plural(tokens, "resource token", "resource tokens"));
+  }
+  if (countsDown && tokens === LIMIT - 1) {
+    marks.push({ kind: "near", text: "Near" });
+    parts.push("one more token brings a Nazgûl onto it");
   }
   const on = cardsOn(game, id);
   if (on.length > 0) {
-    marks.push({ kind: "cards", text: plural(on.length, "card", "cards") });
+    marks.push({ kind: "cards", text: String(on.length) });
     parts.push(`${on.map((card) => nameOf(game.cards[card]?.code ?? "")).join(", ")} lie${on.length === 1 ? "s" : ""} on it`);
   }
   return { id, name, marks, edges: { N: 0, E: 0, S: 0, W: 0 }, searched: false, words: [`${name}, row ${row + 1}, column ${col + 1}`, ...parts].join("; ") };
@@ -48,10 +52,11 @@ function cellOfRegion(game: ScenarioState, nameOf: (code: string) => string, id:
 
 /** The map as the panel draws it, or null in another game. */
 export function mapGrid(game: ScenarioState, nameOf: (code: string) => string): DialGrid | null {
+  const countsDown = game.questStage != null && game.cards[game.questStage]?.code === STAGE_ONE;
   const regions = game.regions;
   if (!live(game) || !regions) return null;
   const reach = new Set(game.window?.kind === "travel" ? regionReach(game) : []);
-  const cells = regions.cells.map((id, at): GridCell => (id ? cellOfRegion(game, nameOf, id, Math.floor(at / COLS), at % COLS, reach) : { id: `gap-${at}`, name: "", marks: [], edges: { N: 0, E: 0, S: 0, W: 0 }, searched: false, words: "", gap: true }));
+  const cells = regions.cells.map((id, at): GridCell => (id ? cellOfRegion(game, nameOf, id, Math.floor(at / COLS), at % COLS, reach, countsDown) : { id: `gap-${at}`, name: "", marks: [], edges: { N: 0, E: 0, S: 0, W: 0 }, searched: false, words: "", gap: true }));
   return { cols: COLS, cells, legend: LEGEND, cellId: "map-region", noun: "region" };
 }
 
@@ -98,7 +103,8 @@ export function nineDials(game: ScenarioState, nameOf: (code: string) => string)
       ...(near ? { warn: { level: "near" as const, words: near } } : {}),
       note,
       ...(grid ? { grid } : {}),
-      lists: lists(game, nameOf),
+      lists: [...(near ? [{ heading: "Warning", lines: [near] }] : []), { heading: "Tokens on a region", lines: [note] }, ...lists(game, nameOf)],
+      ...(stageOne ? { foot: mapFoot } : {}),
       said: `${MAP_TITLE}. ${note}${flagged(game, "table", "regionMoved") ? " The free move of this round is used." : ""}`,
     },
   ];

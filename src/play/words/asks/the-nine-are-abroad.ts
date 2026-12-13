@@ -3,6 +3,10 @@ import type { Ask } from "../asks.ts";
 // The choice words of The Nine are Abroad (alep-standalone-scenarios part 2), one entry for each Pick and Choose of its records: `<record id> @<instruction path> <verb | option id>` (src/play/words/asks.ts; docs/design-system-table.md, Choice tray).
 // `pnpm test scenario the-nine-are-abroad --words` fails on a Pick or Choose with neither an entry nor words of its own, and `WORDS_DUMP=the-nine-are-abroad` prints each sentence.
 export const ASKS: Readonly<Record<string, Ask>> = {
+  // 501040:forced:1, 501041:forced:1, 501042:forced:1 (the searched locations): the first player places the location on a region with the Trait that holds no copy of it.
+  "501040:forced:1 @0 PlaceOnRegion": { note: "{card} enters play: choose a River region without a copy of it to place it on.", title: "Place {card} on a River region", verb: "Place" },
+  "501041:forced:1 @0 PlaceOnRegion": { note: "{card} enters play: choose a Coastland region without a copy of it to place it on.", title: "Place {card} on a Coastland region", verb: "Place" },
+  "501042:forced:1 @0 PlaceOnRegion": { note: "{card} enters play: choose a Road region without a copy of it to place it on.", title: "Place {card} on a Road region", verb: "Place" },
   // 501016:forced:1 (Nameless Fear): the first player chooses the hero that takes the 5 damage.
   "501016:forced:1 @1 Pick": { note: "{card}: the first player chooses a hero to take 5 damage.", verb: "Damage" },
   // 501039:forced:2, 501041:forced:2, 501042:forced:2 (explored locations): the first player resolves the effect, so the pick only names that player.

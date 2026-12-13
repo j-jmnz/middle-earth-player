@@ -24,7 +24,7 @@ import { askAt, asksChoose, asksChooseX, asksOption, isXChoice, type AskedWords 
 import { branchThreat, branchWords, outOfPlayLabel, type ChoiceNames } from "../words/choice.ts";
 import { islandBlocked, islandBlockedTitle, islandOptionLabel, islandTravelNote, islandTravelRow } from "../words/scenarios/island.ts";
 import { grantedTravelWords, grappleOptionLabel, grappleTravel, returnsNote, travelNote } from "../words/scenarios/grapple.ts";
-import { regionMoveNote } from "../readouts/standalone-scenarios/nine-words.ts";
+import { regionMoveNote, regionRowDetail } from "../readouts/standalone-scenarios/nine-words.ts";
 import { isBoonCode } from "../words/scenarios/angmar/angmar-table.ts";
 import { trialsChoice } from "../words/scenarios/ring-maker/trials-table.ts";
 import { burgleChooseNote, burgleWindowNote } from "../words/scenarios/the-hobbit/burgle.ts";
@@ -448,7 +448,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
           const label = [mapped?.lead, base.label, line, granted, caller?.words, grapple?.words, attacks?.words, mapped?.words, noVast ? "no vast active location" : null].filter((part) => part != null && part !== "").join(" · ");
           // A rule that charges for leaving where the players are (Streets of Umbar, 12160:A:1) is said before the confirm sends.
           const caution = caller?.caution ?? grapple?.caution ?? attacks?.caution ?? mapped?.caution ?? travelTaxCaution(game, ctx, id, names) ?? (noVast ? `Tap again: ${noVast}` : null);
-          return { ...base, label, stats, ...(caution ? { caution } : {}), ...(mapped ? { place: mapped.place } : {}), intent: { type: "Travel", locationId: id } };
+          return { ...base, label, stats, ...(game.regions ? { detail: regionRowDetail(game, id, names.card) } : {}), ...(caution ? { caution } : {}), ...(mapped ? { place: mapped.place } : {}), intent: { type: "Travel", locationId: id } };
         }),
         ...(unavailable.length > 0 ? { unavailable } : {}),
         primary: null,
