@@ -351,8 +351,8 @@ function cancelAnswered(state: ScenarioState, shadowAction: boolean): ScenarioSt
     const shadowId = facedownShadow(state, attack.enemyId);
     return shadowId ? updateCard(canceled, shadowId, { face: "up" }) : canceled;
   }
-  // A Shadow effect that any player may cancel by discarding a hero (50209:A:2, 50210:A:2) is the one running on top too.
-  if ((running?.frame === "whenRevealed" || running?.frame === "shadow") && running.data.kind === "effect") return noteRevealCanceled(patchTop(state, { data: { ...running.data, canceled: true } }), state.stack.length - 1);
+  // A Shadow effect that any player may cancel by discarding a hero (50209:A:2, 50210:A:2) is the one running on top too, and so is a Forced effect a player cancels by discarding an ally (502023:A:1).
+  if ((running?.frame === "whenRevealed" || running?.frame === "shadow" || running?.frame === "forced") && running.data.kind === "effect") return noteRevealCanceled(patchTop(state, { data: { ...running.data, canceled: true } }), state.stack.length - 1);
   return state;
 }
 

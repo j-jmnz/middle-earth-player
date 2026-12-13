@@ -6,11 +6,12 @@ import { settle } from "../../../src/rules/engine/machine.ts";
 import { startScenario, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../../src/rules/engine/reduce.ts";
 import { moveToStage } from "../../../src/rules/families/alep-standalone/siege/move.ts";
 import { pushEffectFrame } from "../../../src/rules/interpret/effect-frames.ts";
+import { queueEvent } from "../../../src/rules/windows/queue.ts";
 import { fireForced } from "../../../src/rules/windows/triggers.ts";
 import type { GameEvent } from "../../../src/rules/core/state.ts";
 import type { EngineStep } from "../../../src/rules/core/intents.ts";
 
-import { allyCard, drive, finish, idOf, legalIntents, revealFromTop, send, start, type Run } from "../../harness/scene-kit.ts";
+import { allyCard, drive, finish, resolveRecords, idOf, legalIntents, revealFromTop, send, start, type Run } from "../../harness/scene-kit.ts";
 import { ereborStart, ereborWorld } from "./game.ts";
 
 // Test helper. The tables the line tests of The Siege of Erebor (src/campaign/scenarios/the-siege-of-erebor/lines-*.test.ts) share: the game after the first Keep (stages built, the player at Erebor, the westmost stage), a card's
@@ -104,9 +105,9 @@ export function quest(t: Table, code: string, second?: { code: string; commit: b
 }
 
 /** The card enters the staging area of the stage (it hears the entry, as a card put there by an effect does) and the table settles, so a Response to the entry is offered. */
-export function enter(t: Table, state: ScenarioState, code: string, stage: number): { state: ScenarioState; id: string } {
+export function enter(t: Table, state: ScenarioState, code: string, stage: number, pick?: (state: ScenarioState) => string): { state: ScenarioState; id: string } {
   const spawned = spawn({ ...state, window: null }, code, { zone: "encounterDeck" }, "up");
-  return { state: finish({ state: settled(t, moveToStage(spawned.state, spawned.id, stage)), steps: [] }, t.ctx).state, id: spawned.id };
+  return { state: finish({ state: settled(t, moveToStage(spawned.state, spawned.id, stage)), steps: [] }, t.ctx, pick).state, id: spawned.id };
 }
 
 /** A card of the code in a player's play area (allies, attachments) or hand. */
@@ -127,3 +128,21 @@ export const pickOf = (...wanted: string[]) => (state: ScenarioState): string =>
 };
 /** The options of the open choice. */
 export const options = (state: ScenarioState): readonly string[] => (state.window?.kind === "choose" ? state.window.options : []);
+
+/** The engine tells the event to its Forced effects and offers its Responses: the table settles with the event queued (the Responses are then the Triggers of the open window). */
+export function event(t: Table, state: ScenarioState, found: Partial<GameEvent> & Pick<GameEvent, "trigger">): ScenarioState {
+  return settled(t, queueEvent({ ...state, window: null }, { seat: 0, ...found } as GameEvent));
+}
+
+/** The seats are at the stages: `at[seat]` is the stage index from the west. */
+export const seatsAt = (state: ScenarioState, ...at: readonly [number, number]): ScenarioState => ({ ...state, siege: { ...state.siege!, at } });
+
+/** A Shadow card dealt to the enemy that attacks the first seat: the enemy engaged, the first hero its defender, the card's Shadow records resolved (the choices answered by `pick`). */
+export function shadow(t: Table, state: ScenarioState, code: string, enemyCode: string, pick?: (state: ScenarioState) => string): { state: ScenarioState; enemy: string; card: string; hero: string } {
+  const enemy = spawn(state, enemyCode, { zone: "engaged", seat: 0 }, "up");
+  const card = spawn(enemy.state, code, { zone: "shadow", enemyId: enemy.id }, "down");
+  const hero = card.state.seats[0]!.heroes[0]!;
+  const attacking = { ...card.state, pendingAttack: { enemyId: enemy.id, seat: 0, defenderId: hero } };
+  const run = resolveRecords(attacking, t.ctx, code, "shadow", card.id, pick);
+  return { state: run.state, enemy: enemy.id, card: card.id, hero };
+}

@@ -1,6 +1,6 @@
 // Rules: alep.multiple-stages, alep.west-and-east, alep.abandoning-a-main-quest, rr.forced, rr.response, rr.then, rr.lasting-effects (data/rules/entries.json); ledger lines 502001:A:1, 502001:B:1, 502002:A:1, 502002:B:1, 502002:B:2, 502003:A:1, 502003:B:1, 502003:B:2, 502004:A:1, 502004:B:2, 502004:B:3, 502004:B:4, 502005:A:1, 502005:B:2, 502005:B:3, 502005:B:4.
 // The quest cards of The Siege of Erebor on the game its Setup deals (lines-kit.ts): each test starts its title with the line id and runs again without the records of the line, where it must fail (lineSpec).
-import { expect } from "vitest";
+import { expect, it } from "vitest";
 
 import { flagged } from "../../../rules/core/state.ts";
 import { healDamage } from "../../../rules/families/dreamchaser/heal-cap.ts";
@@ -104,7 +104,7 @@ lineSpec("502004:B:3", "Response: 4 damage to an enemy at this stage or 2 damage
   expect(anywhere.state.cards[far.id]?.damage).toBe(2);
 });
 
-lineSpec("502004:B:4", "Forced: after it is added to the victory display each player discards a hero, and heroes, those that enter play later too, cannot be healed or leave a discard pile", async (effects) => {
+lineSpec("502004:B:4", "Forced: after it is added to the victory display each player discards a hero, and heroes cannot be healed or leave a discard pile, a hero that enters play again later included", async (effects) => {
   const t = await table(effects);
   const after = play(t, t.state, idOf(t.state, "502006"), abandon("502004"));
   expect(after.seats[0]?.heroes.length).toBe(2);
@@ -145,3 +145,10 @@ lineSpec("502005:B:4", "Forced: when Erebor is abandoned the players lose the ga
   expect(after.lost).toBeTruthy();
 });
 
+
+it("502004:B:4 heroes cannot be healed again after the Forced effect: a hero that comes into play later is held too, until the end of the game", async () => {
+  const t = await table();
+  const after = play(t, t.state, idOf(t.state, "502006"), abandon("502004"));
+  const later = give(after, "q5", "heroes");
+  expect(healDamage(patch(later.state, later.id, { damage: 2 }), later.id, 1, t.ctx).healed).toBe(0);
+});

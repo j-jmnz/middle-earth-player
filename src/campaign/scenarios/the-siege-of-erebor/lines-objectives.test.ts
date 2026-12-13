@@ -1,6 +1,6 @@
 // Rules: alep.multiple-stages, alep.west-and-east, alep.moves-west-or-east, alep.abandoning-a-main-quest, alep.errata.502007, rr.forced, rr.response, rr.then (data/rules/entries.json); ledger lines 502006:A:1, 502006:A:2, 502007:A:1, 502007:A:2, 502007:A:3, 502007:B:1, 502007:B:2, 502008:A:1, 502008:A:2, 502009:A:1, 502009:A:2, 502010:A:2, 502010:A:3, 502011:A:2, 502011:A:3, 502012:A:1, 502012:A:2, 502013:A:1, 502013:A:2, 502014:A:1, 502015:A:1, 502016:A:1, 502016:A:2, 502016:A:3.
 // The objectives and the enemies of The Siege of Erebor on the game its Setup deals (lines-kit.ts): each test starts its title with the line id and runs again without the records of the line, where it must fail (lineSpec).
-import { expect } from "vitest";
+import { expect, it } from "vitest";
 
 import { archeryTotal } from "../../../rules/combat/archery.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
@@ -10,8 +10,8 @@ import { siegeRevealSeats } from "../../../rules/families/alep-standalone/siege/
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { finish, idOf, legalIntents, opening, resolveRecords, send } from "../../../../test/harness/scene-kit.ts";
 import { withoutLine } from "../../../../test/harness/card-spec.ts";
-import { lineDefault, lineSpec } from "../../../../test/harness/line-spec.ts";
-import { announce, dmg, enter, patch, pickOf, play, put, stageOf, stagingCodes, table, trigger, type Table } from "../../../../test/scenarios/the-siege-of-erebor/lines-kit.ts";
+import { lineSpec } from "../../../../test/harness/line-spec.ts";
+import { announce, enter, patch, pickOf, play, put, seatsAt, stageOf, stagingCodes, table, trigger, type Table } from "../../../../test/scenarios/the-siege-of-erebor/lines-kit.ts";
 
 const HOLD = "502006";
 const damageOf = (state: Table["state"], code: string): number => state.cards[idOf(state, code)]?.damage ?? 0;
@@ -58,12 +58,12 @@ lineSpec("502006:A:2", "with 8 progress tokens and fewer enemies in play than st
   expect(withTokens(7)?.stageCleared).toBeFalsy();
 });
 
-lineDefault("502007:A:1", "the first player alone reveals 1 + 1 Per Player cards in the staging step, in place of each stage revealing", async () => {
+it("502007:A:1 the first player alone reveals 1 + 1 Per Player cards in the staging step, in place of each stage revealing (the engine reads the card)", async () => {
   const t = await table();
   expect(siegeRevealSeats(t.state)).toEqual([0, 0]);
 });
 
-lineDefault("502007:B:1", "on its Easy side the first player alone reveals 1 + 1 Per Player cards too", async () => {
+it("502007:B:1 on its Easy side the first player alone reveals 1 + 1 Per Player cards too (the engine reads the card)", async () => {
   const t = await table();
   expect(siegeRevealSeats(patch(t.state, idOf(t.state, "502007"), { face: "B" }))).toEqual([0, 0]);
 });
@@ -244,4 +244,18 @@ lineSpec("502016:A:3", "Shadow: X damage among characters you control, X the sta
   expect(heroDamage(run.state)).toBe(2);
   const dale = put(t.state, "502016", 1);
   expect(heroDamage(resolveRecords(dale.state, t.ctx, "502016", "shadow", dale.id).state)).toBe(4);
+});
+
+it("502009:A:2 in a game of two with the players at different stages only the player at Erebor is offered the redirect, and a hero of that player takes the damage", async () => {
+  const t = await table(undefined, 2);
+  const gate = put(seatsAt(t.state, 0, 1), "502009", 0);
+  const hit = hurt(t, gate.state, "502005", 2);
+  expect(trigger(t, hit, "502009:response:2")).toBeDefined();
+  expect(hit.window?.kind === "response" ? hit.window.seat : null).toBe(0);
+  const done = finish(send({ state: hit, steps: [] }, trigger(t, hit, "502009:response:2") as PlayerIntent, t.ctx), t.ctx).state;
+  const damageOn = (seat: number) => (done.seats[seat]?.heroes ?? []).reduce((sum, id) => sum + (done.cards[id]?.damage ?? 0), 0);
+  expect([damageOn(0), damageOn(1)]).toEqual([2, 0]);
+  // With both players at Dale nobody is at Erebor: the redirect is offered to no one.
+  const apart = put(seatsAt(t.state, 1, 1), "502009", 0);
+  expect(trigger(t, hurt(t, apart.state, "502005", 2), "502009:response:2")).toBeUndefined();
 });

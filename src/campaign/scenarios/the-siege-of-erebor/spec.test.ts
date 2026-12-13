@@ -1,12 +1,13 @@
-// Rules: TODO name the rule ids the rows exercise (data/rules/entries.json).
-import { describe, it } from "vitest";
+// Rules: alep.multiple-stages (data/rules/entries.json). The lines of The Siege of Erebor are tested in lines-stages.test.ts, lines-objectives.test.ts, lines-places.test.ts and lines-treacheries.test.ts (a test titled with each line id, run
+// again without the records of the line by `lineSpec`): a card-spec row builds its table from a layout, which has no stages, so a row cannot show a line that reads the stage of a card.
+import { readdirSync } from "node:fs";
+import path from "node:path";
 
-import { cardSpecs, type Row } from "../../../../test/harness/card-spec.ts";
+import { describe, expect, it } from "vitest";
 
-// Card specs for The Siege of Erebor (alep-standalone-scenarios part 3): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
-// `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests).
-// TODO: the rows; the todo below stands in until there is one.
-const ROWS: readonly Row[] = [];
-
-if (ROWS.length > 0) cardSpecs("the-siege-of-erebor", ROWS);
-else describe("the-siege-of-erebor card specs", () => it.todo("a row for each record whose behaviour needs a game moment"));
+describe("the-siege-of-erebor card specs", () => {
+  it("holds the line tests of the four card groups next to this file", () => {
+    expect(readdirSync(import.meta.dirname).filter((name) => /^lines-.*\.test\.ts$/.test(name)).sort()).toEqual(["lines-objectives.test.ts", "lines-places.test.ts", "lines-stages.test.ts", "lines-treacheries.test.ts"]);
+    expect(path.basename(import.meta.dirname)).toBe("the-siege-of-erebor");
+  });
+});

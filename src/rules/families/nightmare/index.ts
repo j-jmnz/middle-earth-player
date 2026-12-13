@@ -241,6 +241,8 @@ export function cancelNotAllowed(state: ScenarioState, offer: ResponseOffer, eff
 // and only when the canceled card has a When Revealed effect to cancel (a revealed enemy with none announces nothing, 144049:A:1). The event's seat is the player who canceled it: "makes an immediate attack against that player" (146031:A:2, `who: eventSeat`).
 export function announceCanceled(state: ScenarioState, before: ScenarioState, ctx: ReduceContext, seat: number | null): ScenarioState {
   if (state === before) return state;
+  // A Forced effect that cancels itself (the player's discard of an ally cancels Desolation of Smaug's own Forced effect) is no canceled "when revealed": Eastern Assault does not hear it (alep.errata.502007).
+  if (before.stack.at(-1)?.frame === "forced") return state;
   // A canceled Shadow effect is heard by its own event, not as a canceled "when revealed" ("After an encounter card effect is canceled", 906706:A:1).
   if (state.pendingAttack?.shadowCanceled && !before.pendingAttack?.shadowCanceled) return listenerInPlay(state, "shadowCanceled", ctx.effects) ? queueEvent(state, { trigger: "shadowCanceled", seat }) : state;
   if (!listenerInPlay(state, "whenRevealedCanceled", ctx.effects)) return state;

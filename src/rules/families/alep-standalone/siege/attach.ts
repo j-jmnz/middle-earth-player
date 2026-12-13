@@ -31,7 +31,8 @@ export function shieldMainQuest(state: ScenarioState, instruction: InstructionOf
 export function attachToMainQuest(state: ScenarioState, instruction: InstructionOf<"AttachToMainQuest">, focus: Focus): ScenarioState {
   const source = focus.sourceId ? state.cards[focus.sourceId] : undefined;
   if (!source) return state;
-  const quests = questsOf(state, instruction.quest as StageRef, focus).reverse();
+  // `withoutCopy` looks along every stage from the east, the others at the stage the reference names.
+  const quests = questsOf(state, instruction.withoutCopy === true ? "each" : (instruction.quest as StageRef), focus).reverse();
   const quest = instruction.withoutCopy === true ? quests.find((id) => !(state.cards[id]?.attachments ?? []).some((other) => state.cards[other]?.code === source.code)) : quests[0];
   if (!quest) return state;
   return updateCard(attachTo(moveCard(state, source.id, { zone: "attached" }), source.id, quest), source.id, { face: "up", controller: null });
