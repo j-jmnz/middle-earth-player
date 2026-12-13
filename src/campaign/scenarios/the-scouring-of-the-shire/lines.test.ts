@@ -4,9 +4,12 @@ import { describe, expect, it } from "vitest";
 
 import { settle } from "../../../rules/engine/machine.ts";
 import { flagged } from "../../../rules/core/state.ts";
+import { flaggedByClass } from "../../../rules/core/holder-classes.ts";
+import { printedOf } from "../../../rules/core/printed.ts";
+import { modifiedStat } from "../../../rules/core/modified-stat.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 import type { PlayerIntent } from "../../../rules/core/intents.ts";
-import { finish, first, legalIntents, legalTargets, resolveRecords, send, start, tableFromLayout, type Layout, type Run } from "../../../../test/harness/scene-kit.ts";
+import { finish, first, opening, legalIntents, legalTargets, resolveRecords, send, start, tableFromLayout, type Layout, type Run, type ScenePhase } from "../../../../test/harness/scene-kit.ts";
 
 const table = (layout: Layout) => tableFromLayout("the-scouring-of-the-shire", layout);
 const trigger = (run: Run, made: ReturnType<typeof table>, code: string): PlayerIntent | undefined => legalIntents(run.state, made.ctx).find((i) => i.type === "Trigger" && i.cardId === first(run.state, code)) as PlayerIntent | undefined;
@@ -152,5 +155,55 @@ describe("500002:B:2 counts the progress that questing placed on the stage", () 
     }
     expect(Object.values(done.state.cards).filter((card) => card.code === "500023" && card.zone === "encounterDiscard")).toHaveLength(1);
     expect(done.state.seats[0]?.threat).toBe(30);
+  });
+});
+
+describe("what lasts until the end of the round ends with the round", () => {
+  // Passes every window of the table, answering a choice with its first option, until the next round begins.
+  const nextRound = (made: ReturnType<typeof table>, from: Run): Run => {
+    // A table an effect left between windows opens the window of its phase again.
+    let run = from.state.mode === "stopped" && !from.state.window ? { ...from, state: { ...from.state, ...opening(from.state.phase as ScenePhase) } } : from;
+    for (let guard = 0; guard < 200 && run.state.round === from.state.round; guard += 1) {
+      const window = run.state.window;
+      const intent: PlayerIntent | undefined = window?.kind === "choose" ? { type: "Choose", optionId: window.options[0] ?? "" } : window?.kind === "chooseEnemy" ? { type: "ChooseEnemy", enemyId: window.options[0] ?? "" } : (legalIntents(run.state, made.ctx).find((i) => ["Pass", "DeclineAttack", "DeclineEngage", "DeclineTravel", "Keep", "Undefended"].includes(i.type)) as PlayerIntent | undefined);
+      if (!intent) break;
+      run = send(run, intent.type === "Undefended" ? { type: "Undefended", heroId: made.hero } : intent, made.ctx);
+    }
+    return run;
+  };
+  const stat = (run: Run, made: ReturnType<typeof table>, code: string, name: "threat" | "attack") => modifiedStat(run.state, run.state.cards[first(run.state, code)]!, name, made.ctx.cards);
+
+  it("500011:A:1 characters cannot be healed until the end of the round, then they can", () => {
+    const made = table({ exhaustedCards: ["dh1"], play: ["ally"] });
+    const run = resolveRecords(made.state, made.ctx, "500011", "whenRevealed");
+    const healed = (at: Run) => flaggedByClass(at.state, at.state.cards[first(at.state, "ally")]!, printedOf(made.ctx.cards, "ally"), "cannotBeHealed");
+    expect(healed(run)).toBe(true);
+    expect(healed(nextRound(made, run))).toBe(false);
+  });
+
+  it("500033:A:2 gives each location +1 Threat until the end of the round, and the Threat is printed again after it", () => {
+    const made = table({ deck: ["f0", "place", "f0"] });
+    const run = resolveRecords(made.state, made.ctx, "500033", "whenRevealed");
+    // The stand-in location has a Threat of 2.
+    expect(stat(run, made, "place", "threat")).toBe(3);
+    expect(stat(nextRound(made, run), made, "place", "threat")).toBe(2);
+  });
+
+  it("500036:A:1 gives each enemy +1 Attack until the end of the round, and the Attack is printed again after it", () => {
+    const made = table({ staging: ["f3"], deck: ["f0", "500024", "f0"] });
+    const run = resolveRecords(made.state, made.ctx, "500036", "whenRevealed");
+    // The stand-in enemy has an Attack of 1.
+    expect(stat(run, made, "f3", "attack")).toBe(2);
+    expect(stat(nextRound(made, run), made, "f3", "attack")).toBe(1);
+  });
+
+  it("500006:A:2 keeps the attacker from taking damage until the end of the round, then it takes damage again", () => {
+    const made = table({ phase: "Encounter", sagaHero: { resources: 1 }, threat: [30, 30], engaged: [{ code: "500024", seat: 0 }], deck: ["filler", "f0"] } as Layout);
+    let run = toDefense(made);
+    run = send(run, { type: "DeclareDefender", defenderId: first(run.state, "500006") }, made.ctx);
+    run = send(run, { ...(trigger(run, made, "500006") as Extract<PlayerIntent, { type: "Trigger" }>), payments: [{ heroId: first(run.state, "500006"), amount: 1 }] }, made.ctx);
+    const enemy = first(run.state, "500024");
+    expect(flagged(run.state, enemy, "cannotTakeDamage")).toBe(true);
+    expect(flagged(nextRound(made, run).state, enemy, "cannotTakeDamage")).toBe(false);
   });
 });
