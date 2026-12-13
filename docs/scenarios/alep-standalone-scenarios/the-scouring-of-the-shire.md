@@ -34,3 +34,14 @@ Read for all rows: https://alongextendedparty.com/alep-errata-faq/, https://hall
 - **Setup of the encounter sets** (settled by the printed cards). The sheet prints no Setup paragraph with the set icons. Hall of Beorn lists the set twice, so the def names it once (`encounterSets`, `scripts/data/cycle-defs.ts`).
 - **Printed text against the errata** (settled by the picture). The ledger holds the printed text: Watch the East Road prints "reveal an equal number" and Raise the Shire side B prints no Shirriff search of the discard pile. The records follow the errata (`alep.errata.500003`, `alep.errata.500022`).
 - **Three-farthing Stone** (settled by the picture). The card prints "Three-farthing Stone"; the ledger keeps the printed spelling.
+
+### Readings fixed in Tests (`recommended`; agent recommendation, no source settles them)
+
+- **Progress that counts for Escorted "Prisoners" B:2** (500002:B:2): only the progress that questing successfully placed on the stage in the quest phase (rr.step-3-4) counts. Progress from an effect, a side quest or a location does not count. The table holds `noteQuestingProgress` from the Setup of Many Partings.
+- **Saruman, cancel bar** (500007:A:1): "Sharkey card effects cannot be canceled" bars the cancel of a Sharkey card's When Revealed effects and of the whole reveal (a cancel of the card as it is revealed), while Saruman holds the flag.
+- **Gang of Ruffians A:1** (500026:A:1): a Response to the event "would deal damage", offered to the defending player after the defender and the shadow card are known. The damage is then put on the characters the player chooses.
+- **The Battle of Bywater B:1** (500004:B:1): "damage below its hit points" reads the hit points left of each Ruffian in play. The search of A:1 that finds no Gang of Ruffians marks the steps after it as not resolved (rr.then), so the Shirriffs and side quests that follow stay in play.
+- **Roused Hobbits** (500016 to 500022 B:1): when Roused Hobbits or its Shirriff would leave play, both cards are removed from the game. The enemy is marked for the game (not while the Hobbits are attached), because the attachments are released before the enemy's destination is chosen.
+- **Awake! Fire, Foes! Awake!** (500017:A:2): the Response is heard only for an enemy engaged with the first player, so a kill by another player places no progress.
+- **Find the Gaffer** (500021:A:1): "You cannot declare defenders or attackers this round" bars every character of the seat that took the action until the end of the round, a character that arrives later included (rr.lasting-effects).
+- **X quest points** (500005, 500009, 500015, 500019, 500022): the card text sets X, so the data override marks `questPointsX`. A side quest with X quest points is swept and defeated like any other.

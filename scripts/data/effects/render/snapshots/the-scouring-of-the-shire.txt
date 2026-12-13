@@ -762,13 +762,12 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 
 500036:A:2 (shadow): Shadow: If the attacking enemy is a Ruffian, it makes an additional attack. The defending player may discard an ally they control to cancel this effect.
   500036:shadow:1: Shadow
-    only if the attacking enemy is a Ruffian enemy (any player controls) or in the staging area
     who acts: the acting player is the defending player (the player the attack is against)
     - the acting player chooses one of:
-      * option "cancel" (only if there is a ally (you control) to choose):
+      * option "cancel" (only if all of: (the attacking enemy is a Ruffian enemy (any player controls) or in the staging area) and (there is a ally (you control) to choose)):
         - choose ally (you control)
         - discard the picked card
-      * option "allow":
+      * option "allow" (only if the attacking enemy is a Ruffian enemy (any player controls) or in the staging area):
         - the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
 
-(rendered pieces: 619 by template, 13 as JSON)
+(rendered pieces: 622 by template, 13 as JSON)
