@@ -265,7 +265,7 @@ export function inPlay(zone: ZoneName): boolean {
     zone === "staging" ||
     zone === "seatStaging" ||
     zone === "activeLocation" ||
-    zone === "secondActiveLocation" || zone === "stormcallerArea" || zone === "orcsArea" || zone === "islandMap" || zone === "cavesMap" ||
+    zone === "secondActiveLocation" || zone === "stormcallerArea" || zone === "orcsArea" || zone === "islandMap" || zone === "cavesMap" || zone === "regionMap" ||
     zone === "questStage" ||
     zone === "attached" ||
     zone === "campaign" ||

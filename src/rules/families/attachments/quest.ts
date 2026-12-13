@@ -18,6 +18,10 @@ import { hasQuestPoints, isQuestCardType, printedOf, type PrintedCard } from "..
 import { committedWillpower, stagingThreat } from "../../quest/quest.ts";
 import type { Modifier, ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, inPlay, modifierActive, updateCard } from "../../core/state.ts";
+import { regionActive } from "../alep-standalone/regions/progress.ts";
+
+// The locations on the Middle-earth Map's current region are active: no Threat, and the progress goes on them first (families/alep-standalone/regions/progress.ts).
+export { askRegionSplit, regionActive } from "../alep-standalone/regions/progress.ts";
 
 // The quest cards in play an attachment may go on: the playing seat's current quest card (its own stage once stages are separate), and any other
 // quest card in play (a side quest).
@@ -44,7 +48,7 @@ export function progressFirstLocations(state: ScenarioState, amount: number, car
   let remaining = amount;
   for (const id of state.staging) {
     const location = next.cards[id];
-    if (remaining <= 0 || !location || !(flagged(next, id, "progressFirstRequired") || (chosen && flagged(next, id, "takesProgressFirst"))) || !hasQuestPoints(printedOf(cards, location.code))) continue;
+    if (remaining <= 0 || !location || !(flagged(next, id, "progressFirstRequired") || regionActive(next, id, cards) || (chosen && flagged(next, id, "takesProgressFirst"))) || !hasQuestPoints(printedOf(cards, location.code))) continue;
     const points = modifiedStat(next, location, "questPoints", cards);
     const wanted = Math.min(remaining, Math.max(0, points - location.progress));
     if (wanted <= 0) continue;

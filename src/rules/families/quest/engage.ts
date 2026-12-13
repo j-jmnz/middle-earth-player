@@ -8,11 +8,13 @@ import { optionalEnemies } from "../../quest/quest.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged, heldAmount, modifierActive } from "../../core/state.ts";
 import { seatThreat } from "../play/hooks.ts";
+import { offRegionBar } from "../alep-standalone/regions/hooks.ts";
 import { queueHeard } from "./events.ts";
 
 // The enemy is barred from this seat: it cannot engage it (`engage`), or, for an engagement check, it also makes none against
 // it (`checks`, 19009:A:2, 22061:A:1, 06056:A:1).
 export function engagementBarred(state: ScenarioState, enemyId: string, seat: number, what: "checks" | "engage"): boolean {
+  if (what === "checks" && offRegionBar(state, enemyId)) return true;
   return state.modifiers.some(
     (modifier) =>
       modifier.instanceId === enemyId &&

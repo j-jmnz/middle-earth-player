@@ -7,7 +7,7 @@ import { checkCost } from "../families/costs/stats.ts";
 import { engagementBarred, noteEngaged, optionalThreatBarred } from "../families/quest/engage.ts";
 import { currentQuestHas, willpowerIgnored } from "../families/quest/conditions.ts";
 import { noteHostDefeated, withStagingThreat } from "../families/attachments/hold.ts";
-import { progressFirstLocations } from "../families/attachments/quest.ts";
+import { askRegionSplit, progressFirstLocations, regionActive } from "../families/attachments/quest.ts";
 import { absorbFirst } from "../families/quest/blizzard.ts";
 import { passSorcery } from "../families/angmar/reanimate/stage.ts";
 import type { EngineStep } from "../core/intents.ts";
@@ -73,7 +73,7 @@ export function stagingThreatSources(state: ScenarioState, cards: Cards, seat?: 
   for (const id of view.staging) {
     const instance = view.cards[id];
     // "Does not contribute its Threat" (a flag on the card).
-    if (!instance || flagged(view, id, "noThreatContribution")) continue;
+    if (!instance || flagged(view, id, "noThreatContribution") || regionActive(view, id, cards)) continue;
     sources.push({ id, threat: modifiedStat(view, instance, "threat", cards), from: "staging" });
   }
   // An enemy engaged with a player that contributes its Threat to the staging area's ("each Ship enemy engaged with you contributes its Threat", 11060:A:1; "While engaged with a player, Faithless Desecrator
@@ -213,7 +213,7 @@ export function placeQuestProgress(
   if (currentQuestBarred(state)) return state; // "No progress can be placed on the current quest this round" (906007:A:1), the active location's share included
   const started = steps.length;
   // The active locations take it first (rr.active-location; two in The Ring Goes South stage 4); the players divide it between Fisherman's Dock and the other (families/smaug/split.ts).
-  const placedOn = askSplit(state, amount, cards, steps) ?? placeOnActive(state, amount, cards, steps);
+  const placedOn = askSplit(state, amount, cards, steps) ?? askRegionSplit(state, amount, cards, steps) ?? placeOnActive(state, amount, cards, steps);
   let { state: next, remaining } = placedOn;
   if (remaining > 0) ({ state: next, remaining } = progressFirstLocations(next, remaining, cards, steps, questing, state));
   const onSide = currentSideQuest(next) != null; // the progress goes on the side quest, so the stage's replacements below read none (mec108.side-quests-in-play)

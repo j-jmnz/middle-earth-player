@@ -6,6 +6,7 @@ import { z } from "zod";
 import type { CatalogFamily } from "../family-manifest.ts";
 import { when } from "../effect-schema-conditions.ts";
 import { verbFlags } from "../verb-flags.ts";
+import { REGION_FLAGS, REGION_TRIGGERS, REGION_VERBS } from "./alep-standalone/regions.ts";
 
 const VERBS = [
   // Setup: "Create the Sharkey deck" (500001:A:1; alep.sharkey-deck): every set-aside card with the Trait joins the deck (`deck`: the Sharkey deck, the zone `sharkeyDeck` of `piles`), facedown, and the deck is shuffled with the game's seed.
@@ -23,8 +24,8 @@ const VERBS = [
   // A constant marker on a two-sided encounter side quest ("Forced: When this quest is defeated, flip this card over and reveal it", 500016:A:2): the defeated side quest is not added to the victory display; it stays in the staging area with its side B up, and the When Revealed effects of side B
   // resolve in the first player's name (families/sidequests/quest.ts, defeatSideQuest). The card's side A records stop working and its side B records start (families/dreamchaser/faces.ts).
   z.strictObject({ verb: z.literal("FlipToBackWhenDefeated"), ...when }),
-  // "Forced: After a Gang of Ruffians is defeated, flip this card over and reveal it" (500020:A:1): the source, in the staging area, shows side B and its When Revealed effects resolve, as for `FlipToBackWhenDefeated`.
-  z.strictObject({ verb: z.literal("FlipToBack"), ...when }),
+  // "Forced: After a Gang of Ruffians is defeated, flip this card over and reveal it" (500020:A:1): the source, in the staging area, shows side B and its When Revealed effects resolve, as for `FlipToBackWhenDefeated`. `target`: the card in play with that code flips instead ("Flip Shadows of Terror over", 501012:A:1).
+  z.strictObject({ verb: z.literal("FlipToBack"), target: z.string().min(1).optional(), ...when }),
   // "Discard all attachments from the hero they control with the most attachments" (500012:A:1): the acting player's hero with the most attachments (the player chooses among a tie) loses them all.
   verbFlags(z.strictObject({ verb: z.literal("DiscardMostAttachments"), ...when }), { runsInFrame: true }),
   // "The first player discards all resources from each hero they control" (500018:A:3): every hero the acting player controls loses all its resource tokens (discarded, not spent).
@@ -34,11 +35,13 @@ const VERBS = [
   z.strictObject({ verb: z.literal("ImprisonAlly"), ...when }),
   // "After The Lockholes is explored, return the attached ally to its owner's control, faceup and ready" (500027:A:3): each card captured under the source is put back into play under its owner, ready. A Forced effect of the source's leaving play, read as the location is explored.
   z.strictObject({ verb: z.literal("ReturnCapturedAlly"), ...when }),
+  ...REGION_VERBS,
 ] as const;
 
 const TRIGGERS = [
   // Heard by the enemy that attacks: its attack is about to deal combat damage, the shadow effects resolved and the defender declared ("When Gang of Ruffians would deal damage during an attack", 500026:A:1; rr.step-6-4-3).
   "wouldDealDamage",
+  ...REGION_TRIGGERS,
 ] as const;
 
 const FLAGS = [
@@ -57,6 +60,7 @@ const FLAGS = [
   "cannotFight",
   // On Roused Hobbits (500016:B:1): when it is discarded from the enemy it lies on, that enemy is removed from the game with it (families/alep-standalone/rouse.ts, removeHostWithIt).
   "removesHostWhenLeaves",
+  ...REGION_FLAGS,
 ] as const;
 
 export const manifest = { name: "alep-standalone", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

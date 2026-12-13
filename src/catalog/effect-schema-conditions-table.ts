@@ -31,6 +31,11 @@ export const tableAtomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("soleAttacker") }),
   // The threat of the player an enemy is engaged with is higher than its engagement cost ("While the engaged player's threat is higher than Feather-capped Shirriff's engagement cost", 500023:A:2); `of` the source enemy (`self`) or the attacking enemy (`attacker`, a Shadow effect, 500034:A:2). Read by the alep-standalone family.
   z.strictObject({ kind: z.literal("threatAboveEngagement"), of: z.enum(["self", "attacker"]) }),
+  // The Middle-earth Map of The Nine are Abroad (alep.middle-earth-map; families/alep-standalone/regions/hooks.ts): the group's current region is the Region card with the `code` or prints the `trait`; the move the answered event announces (`groupMoved`) lies between the two regions the source lies
+  // between, in either direction ("After your group moves between Eriador and Mirkwood", 501016:A:3); the game plays on Easy (alep.modes-the-nine-are-abroad).
+  z.strictObject({ kind: z.literal("currentRegionIs"), code: z.string().min(1).optional(), trait: z.string().min(1).optional() }),
+  z.strictObject({ kind: z.literal("movedBetween") }),
+  z.strictObject({ kind: z.literal("mapEasy") }),
   // The Captives in play (the Uruk-hai's heroes under To Isengard! or held by an enemy; src/rules/families/captives): at least `min` and at most `max` of them, or with `of: "actor"` only the acting seat's ("a seat with no Captive chooses one", 143069:A:1; "if there are no Captives in play", 143022:A:1).
   z.strictObject({ kind: z.literal("captives"), min: z.number().int().min(0).optional(), max: z.number().int().min(0).optional(), of: z.literal("actor").optional() }),
   // A Resolution's ChooseOption was answered with `option` (the first player's answer for the group, or any seat's when each player answers): "either each player earns one of the Skill boons ... or one player

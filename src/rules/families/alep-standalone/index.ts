@@ -14,10 +14,13 @@ import { discardAllHeroResources, discardMostAttachments } from "./random.ts";
 import { threatAboveEngagement } from "./threat-gap.ts";
 import { imprisonAlly, returnCapturedAlly } from "./imprison.ts";
 import { printedOf } from "../../core/printed.ts";
-import { flipToBack } from "./flip.ts";
+import { flipTarget } from "./flip.ts";
 import { hitPointsOf } from "../angmar/quest.ts";
 import { fightBarred } from "./fight-bar.ts";
 import { buildSecondDeck, revealFromDeck } from "./sharkey.ts";
+import { regionCondition, regionPick, offRegionBar, placeOnReveal, regionSweep } from "./regions/hooks.ts";
+import { REGION_RUNS, runRegions } from "./regions/index.ts";
+import { regionTravel } from "./regions/move.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   switch (instruction.verb) {
@@ -34,7 +37,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "FlipToBackWhenDefeated":
       return state;
     case "FlipToBack":
-      return focus.sourceId ? flipToBack(state, focus.sourceId, ctx, steps) : state;
+      return flipTarget(state, instruction.target, focus.sourceId, ctx, steps);
     case "DiscardMostAttachments":
       return discardMostAttachments(state, instruction, focus, ctx, steps);
     case "DiscardAllHeroResources":
@@ -44,16 +47,17 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "ReturnCapturedAlly":
       return returnCapturedAlly(state, focus);
     default:
-      return null;
+      return runRegions(state, instruction, focus, ctx, steps);
   }
 }
 
 function condition(state: ScenarioState, found: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
-  return found.kind === "threatAboveEngagement" ? threatAboveEngagement(state, found, scope, ctx) : null;
+  return found.kind === "threatAboveEngagement" ? threatAboveEngagement(state, found, scope, ctx) : regionCondition(state, found, scope, ctx);
 }
 
 // The pick filters `printedAttack` (the character prints at least that much Attack, whatever modifies it now) and `hitPointsLeft` (its damage is below its hit points).
 function pick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
+  if (regionPick(state, id, spec, ctx) === false) return false;
   if (spec.hitPointsLeft === true) {
     const card = state.cards[id];
     if (!card || card.damage >= hitPointsOf(state, card, ctx)) return false;
@@ -63,9 +67,13 @@ function pick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceConte
 
 export const manifest: RulesFamily = {
   name: "alep-standalone",
-  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated", "DiscardMostAttachments", "DiscardAllHeroResources", "ImprisonAlly", "ReturnCapturedAlly"],
+  verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated", "DiscardMostAttachments", "DiscardAllHeroResources", "ImprisonAlly", "ReturnCapturedAlly", ...REGION_RUNS],
   run,
   condition,
+  travel: regionTravel,
+  revealed: placeOnReveal,
+  optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),
+  settle: { sweep: (state, ctx) => regionSweep(state, ctx) },
   pick: (state, id, spec, _at, ctx) => pick(state, id, spec, ctx),
   combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => fightBarred(state, attackerId), defense: (state, _defender, _cards, defenderId) => fightBarred(state, defenderId) },
 };

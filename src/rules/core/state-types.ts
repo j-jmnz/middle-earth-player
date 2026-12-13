@@ -9,6 +9,7 @@ import type { SeaState } from "../families/sea/types.ts";
 import type { OrcsArea } from "../families/haradrim/orcs-types.ts";
 import type { UnchartedState } from "../families/uncharted/types.ts";
 import type { CavesState } from "../families/eorl/caves/types.ts";
+import type { RegionState } from "../families/alep-standalone/regions/types.ts";
 import type { PileZone } from "./piles.ts";
 import type { Discount } from "./discount-types.ts";
 import type { ModeName, Phase } from "./mode-types.ts";
@@ -61,7 +62,7 @@ export type ZoneName =
   | "corsairDeck"
   | "corsairDiscard"
   // The Uncharted deck (dcce.uncharted-deck), out of play, every card Lost Island side up; the Stormcaller's area (dcce.stormcallers-area) and the Island Map (dcce.island-map), in play, outside the staging area.
-  | "unchartedDeck" | "stormcallerArea" | "islandMap" | "orcsArea" | "cavesMap"
+  | "unchartedDeck" | "stormcallerArea" | "islandMap" | "orcsArea" | "cavesMap" | "regionMap"
   // The decks beside the encounter deck in Ered Mithrin (emce.caves-deck, emce.evil-creatures-deck), out of play (core/piles.ts): the Caves deck, the Evil Creatures deck and its own discard pile, and the two encounter sets Lost in Mirkwood sets aside.
   | PileZone
   | "victory"
@@ -243,6 +244,8 @@ export type ScenarioState = {
   uncharted?: UnchartedState;
   // The Caves Map of The Glittering Caves (alep.cave): the twelve cave cards in a grid and the tokens on them, present once its Setup has laid it out (families/eorl/caves/).
   caves?: CavesState;
+  // The Middle-earth Map of The Nine are Abroad (alep.middle-earth-map): the ten regions in a grid, the group's current region and what lies on each, present once the game deals a region card (families/alep-standalone/regions/).
+  regions?: RegionState;
   // What the sea family keeps for a game with ships or the Stormcaller Elite: the heading, the cards that leave play by a route of their own, a Sailing test in progress. Absent in every other game (families/sea/types.ts).
   sea?: SeaState;
   // The Orcs' area of Race Across Harad: the Orcs' quest stage, its deck and the cards of the area (hrd.orcs-area). Absent in every other game (families/haradrim/orcs-types.ts).

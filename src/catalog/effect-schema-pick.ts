@@ -463,6 +463,10 @@ export const pickSchema = z.strictObject({
   printedAttack: z.number().int().min(0).optional(),
   // An enemy with damage below its hit points now ("any Ruffian enemy in play has any remaining hit points", 500004:B:1). Read by the alep-standalone family.
   hitPointsLeft: z.literal(true).optional(),
+  // A card that lies on the group's current region (`onCurrentRegion`) or not (`offCurrentRegion`); a character that `shares` a Trait with the current region or `lacks` all of them (Late for Tea, 501043:A:1). Read by the alep-standalone family.
+  onCurrentRegion: z.literal(true).optional(),
+  offCurrentRegion: z.literal(true).optional(),
+  regionTrait: z.enum(["shares", "lacks"]).optional(),
   // Among the allies the card's controller controls (the card itself counting), the one with the `lowest` or `highest` printed cost (an X cost or none counts 0); cards that tie all match, and the player who picks chooses among them (301018:A:2, 301029:A:1).
   printedCost: z.enum(["lowest", "highest"]).optional(),
   // Among the ready characters the card's controller controls, the one with the highest current `defense` or `willpower`; cards that tie all match (301024:A:2, 301032:A:1, 301034:A:1).
