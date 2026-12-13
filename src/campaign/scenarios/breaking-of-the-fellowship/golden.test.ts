@@ -49,9 +49,11 @@ goldenSuite<BreakingGolden, BreakingDecks, BreakingGame>({
     // One seat reached stage 4B (there is one copy of 142067); Parth Galen was explored before the win.
     expect(state.seats.map((seat) => state.cards[seat.stage ?? ""]?.code)).toContain("142067");
     expect(Object.values(state.cards).filter((card) => card.code === PARTH_GALEN).map((card) => card.zone)).not.toContain("staging");
-    expect(state.cards[Object.values(state.cards).find((card) => card.code === FRODOS_CHOICE)?.id ?? ""]?.zone).toBe("staging");
-    // Stage 2A removed the Ring-bearer and The One Ring from the game.
-    expect(Object.values(state.cards).filter((card) => ["141001", "141085"].includes(card.code)).map((card) => card.zone)).toEqual(["removed", "removed"]);
+    // Stage 2A removed the Ring-bearer and The One Ring from the game; Frodo's Choice brought them back, under its revealer's control, and is attached to the Ring-bearer.
+    const choice = Object.values(state.cards).find((card) => card.code === FRODOS_CHOICE);
+    const frodo = Object.values(state.cards).find((card) => card.code === "141001");
+    const ring = Object.values(state.cards).find((card) => card.code === "141085");
+    expect([choice?.zone, choice?.host, frodo?.zone, ring?.zone, ring?.host]).toEqual(["attached", frodo?.id, "heroes", "play", frodo?.id]);
     // The Resolution: the first player chose Followed by Night; each seat named a captive (not the Ring-bearer); a hero held by Fallen Into Evil is fallen.
     expect(state.resolutionLog.earned.map((item) => item.code)).toEqual(["142089"]);
     expect(state.resolutionLog.captives).toHaveLength(golden.seatCount);

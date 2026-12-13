@@ -182,8 +182,11 @@ function removeFromGame(state: ScenarioState, id: string): ScenarioState {
   return { ...gone, removedFromPool: [...(gone.removedFromPool ?? []), { code: card.code, seat: null }] };
 }
 
-// The Ring-bearer, when one is in play, and each card attached to it pass to the actor (142068:A:2). After stage 2A removed it there is none.
+// The Ring-bearer and each card attached to it pass to the actor (142068:A:2). One that stage 2A removed from the game comes back into play under the actor's
+// control with the cards that were attached to it: the card names it, as the scenario means (docs/scenarios/fellowship-of-the-ring/breaking-of-the-fellowship.md,
+// Breaking of the Fellowship, stage 2B).
 function takeRingBearer(state: ScenarioState, seat: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  if (state.ringBearerOut) return returnRingBearer(state, state.ringBearerOut, seat);
   const heroId = ringBearerId(state, ctx);
   const hero = heroId ? state.cards[heroId] : undefined;
   if (!heroId || !hero || hero.controller == null || hero.controller === seat || !state.seats[seat]) return state;
@@ -196,3 +199,18 @@ function takeRingBearer(state: ScenarioState, seat: number, ctx: ReduceContext, 
   return eliminateEmpties(next, steps);
 }
 
+// The removed Ring-bearer enters play ready, among the actor's heroes, and its attachments go back on it: the cards left play, so they come back with no tokens
+// and not exhausted (rr.ready, rr.in-play-and-out-of-play). A player card is the actor's; an encounter attachment is in play on it as before.
+function returnRingBearer(state: ScenarioState, out: NonNullable<ScenarioState["ringBearerOut"]>, seat: number): ScenarioState {
+  const fresh = { exhausted: false, committed: false, damage: 0, progress: 0, resources: 0 };
+  const { ringBearerOut: _out, ...rest } = state;
+  let next: ScenarioState = rest;
+  if (next.cards[out.hero]?.zone !== "removed" || !next.seats[seat]) return next;
+  next = updateCard(moveCard(next, out.hero, { zone: "heroes", seat }), out.hero, { ...fresh, controller: seat });
+  for (const { id, zone } of out.attachments) {
+    if (next.cards[id]?.zone !== "removed") continue;
+    next = zone === "play" ? moveCard(next, id, { zone: "play", seat }) : moveCard(next, id, { zone: "attached" });
+    next = attachTo(updateCard(next, id, { ...fresh, ...(zone === "play" ? { controller: seat } : {}) }), id, out.hero);
+  }
+  return next;
+}

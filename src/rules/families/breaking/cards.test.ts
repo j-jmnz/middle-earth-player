@@ -184,10 +184,40 @@ describe("Frodo's Choice (142068:A:2)", () => {
     const revealed = fire(table, table.state, choice, "142068:whenRevealed:1", [], "whenRevealed", 1);
     expect(revealed.firstPlayer).toBe(1);
     expect(flagged(revealed, "table", "firstPlayerLocked")).toBe(true);
-    // The Ring-bearer was removed from the game by stage 2A: the card stays in the staging area.
+    // No Ring-bearer was in play or removed: the card stays in the staging area, in play.
     expect(revealed.cards[choice]?.zone).toBe("staging");
     const refresh = settle(syncConstants({ ...revealed, window: null, phase: "Refresh", boundaryPhase: "Refresh", mode: "refresh" }, table.ctx), table.ctx, []);
     expect(refresh.firstPlayer).toBe(1);
+  });
+});
+
+describe("Frodo's Choice returns the Ring-bearer stage 2A removed (142062:A:1, 142068:A:2)", () => {
+  it("puts the Ring-bearer back into play under the revealer's control, ready and with no tokens, with its attachments and Frodo's Choice attached", () => {
+    const table = makeBreaking(world, { seats: 2, stage: 2, heroes, threats: [30, 30] });
+    const ring = table.ring ?? "";
+    const hurt = updateCard(updateCard(table.state, table.frodo, { damage: 1, exhausted: true, resources: 2 }), ring, { exhausted: true });
+    const removed = fire(table, hurt, first(hurt, "142062"), "142062:whenRevealed:1", [], "whenRevealed", 0);
+    expect(removed.cards[table.frodo]?.zone).toBe("removed");
+    expect(removed.cards[ring]?.zone).toBe("removed");
+    // Seat 1 reveals Frodo's Choice later in the game.
+    const placed = spawn(removed, "142068", { zone: "staging" });
+    const revealed = fire(table, placed.state, placed.id, "142068:whenRevealed:1", [], "whenRevealed", 1);
+    const frodo = revealed.cards[table.frodo];
+    expect(frodo?.zone).toBe("heroes");
+    expect(frodo?.controller).toBe(1);
+    expect(revealed.seats[1].heroes).toContain(table.frodo);
+    expect(revealed.seats[0].heroes).not.toContain(table.frodo);
+    expect({ damage: frodo?.damage, exhausted: frodo?.exhausted, resources: frodo?.resources }).toEqual({ damage: 0, exhausted: false, resources: 0 });
+    // The One Ring is back on him, under the same control, ready; Frodo's Choice is attached to him too.
+    expect(revealed.cards[ring]?.zone).toBe("play");
+    expect(revealed.cards[ring]?.controller).toBe(1);
+    expect(revealed.cards[ring]?.exhausted).toBe(false);
+    expect(frodo?.attachments).toEqual(expect.arrayContaining([ring, placed.id]));
+    expect(revealed.cards[placed.id]?.zone).toBe("attached");
+    expect(revealed.removed).not.toContain(table.frodo);
+    expect(revealed.ringBearerOut).toBeUndefined();
+    expect(revealed.firstPlayer).toBe(1);
+    expect(revealed.lost).toBe(false);
   });
 });
 

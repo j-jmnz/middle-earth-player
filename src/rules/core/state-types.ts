@@ -292,6 +292,9 @@ export type ScenarioState = {
   questResolved: boolean;
   // Stage 2B has created a staging area and a quest stage for each seat (`Seat.staging`, `Seat.stage`; families/breaking/areas.ts). Absent in every other game and until then.
   separate?: true;
+  // The Ring-bearer stage 2A of Breaking of the Fellowship removed from the game (142062:A:1), and the cards attached to it with the zone each was in, so Frodo's Choice can
+  // put them back into play under its revealer's control (142068:A:2; families/breaking/cards.ts takeRingBearer). Absent in every other game, and once they are back.
+  ringBearerOut?: { hero: string; attachments: readonly { id: string; zone: "play" | "attached" }[] };
   // The heroes a card shuffled into their owners' decks (Lost and Alone, 04124:A:1): each is put into play when its owner draws it, and its seat is not out of heroes while it waits (families/deck/hero.ts). Absent in every game that shuffles none.
   heroesInDeck?: readonly string[];
   // The areas are isolated outside Escape from Mount Gram too: set while a player of Fog on the Barrow-downs is trapped at a stage of his own, so "each player", "the first player", "in play" and a player card's Doomed read the area (`isolatedAreas`, families/breaking/areas.ts). Dropped when the areas combine into one. Absent otherwise.

@@ -265,9 +265,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 91, scenarios: "all", note: "Hold the Line asks for its up to 3 defenders in one choice: you choose them one after the other, or Done to stop." },
   { version: 92, scenarios: ["we-must-away-ere-break-of-day", "over-the-misty-mountains-grim", "foundations-of-stone"], note: "A player's attachment that Wind-whipped Rain or Washed Away! discards goes to its owner's discard pile, not to the encounter discard pile." },
   { version: 93, scenarios: ["the-treachery-of-rhudaur"], note: "The Action of Decipher Ancient Texts can be used by any player while it lies in the staging area; it was not offered there before." },
+  { version: 94, scenarios: ["breaking-of-the-fellowship"], note: "Frodo's Choice brings back the Ring-bearer that The Company Divided removed from the game: it enters play ready under the control of the player who revealed Frodo's Choice, with its attachments and Frodo's Choice attached." },
 ];
 
-export const ENGINE_VERSION = 93;
+export const ENGINE_VERSION = 94;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

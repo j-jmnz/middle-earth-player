@@ -107,12 +107,17 @@ function splitToOwnStage(state: ScenarioState, code: string, seat: number, ctx: 
 
 // RemoveRingBearer (142062:A:1): the Ring-bearer, and each card attached to it, leave the game. The cards go to the removed zone directly: The One Ring
 // is neither destroyed nor discarded, so "If The One Ring leaves play, the players lose the game" (leavesPlayLoses) has no text to fire (its text is
-// blank while this resolves). The attachments go first, so the hero's leaving finds none left to discard (rr.attachment-cards).
+// blank while this resolves). The attachments go first, so the hero's leaving finds none left to discard (rr.attachment-cards). The state keeps which cards they
+// were (`ringBearerOut`), for Frodo's Choice to put back into play (142068:A:2).
 function removeRingBearer(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const heroId = ringBearerId(state, ctx);
   const hero = heroId ? state.cards[heroId] : undefined;
   if (!heroId || !hero) return state;
-  let next = state;
+  const attachments = hero.attachments.flatMap((id) => {
+    const zone = state.cards[id]?.zone;
+    return zone === "play" || zone === "attached" ? [{ id, zone }] : [];
+  });
+  let next: ScenarioState = { ...state, ringBearerOut: { hero: heroId, attachments } };
   for (const id of hero.attachments) next = updateCard(moveCard(next, id, { zone: "removed" }), id, { controller: null, committed: false });
   next = updateCard(moveCard(next, heroId, { zone: "removed" }), heroId, { controller: null, committed: false });
   // A seat with no hero left is eliminated (rr.player-elimination).
