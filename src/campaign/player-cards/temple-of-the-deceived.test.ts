@@ -179,9 +179,10 @@ describe("Déorwine (12060:A:2)", () => {
   it("12060:A:2 Déorwine: another player may trigger the Response and pay for it", () => {
     const tab = table(EFFECTS, { seats: 2, heroes: [{ code: SPIRIT, seat: 0 }, { code: PAL, seat: 1 }], allies: [{ code: DEORWINE, seat: 0 }], engaged: [{ code: RIDER, seat: 0 }], deck: [GREEN_HILL] });
     let run = passAll(send(atDefense(tab), { type: "DeclareDefender", defenderId: idsOf(tab, DEORWINE) }, tab.ctx), tab.ctx);
-    // The Responses go to the defending player first, who has no Leadership hero; passing hands them to the second player.
-    for (let guard = 0; guard < 3 && !triggers(run.state, tab).includes("12060:response:1"); guard += 1) run = send(run, { type: "Pass" }, tab.ctx);
+    // The defending player has no Leadership hero and cannot pay, so the Response goes straight to the second player.
+    expect(run.state.window?.kind).toBe("response");
     expect(run.state.activeSeat).toBe(1);
+    expect(triggers(run.state, tab)).toContain("12060:response:1");
     const from = run.steps.length;
     run = cancel(run, tab, PAL);
     expect(run.state.cards[idsOf(tab, PAL)]?.resources).toBe(6 - 1);

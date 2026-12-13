@@ -942,9 +942,14 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "Claude Code, read from the scan image",
-      "confirmedBy": null,
-      "notes": "Line 2 holds the erratum of the Dream-chaser Hero Expansion reprint (docs/brief.md, Data sources); the scan prints \"Action: While Déorwine is defending, spend 1 Leadership resource to cancel a shadow effect dealt to the attacking enemy. Any player may trigger this action.\" (https://alongextendedparty.com/semi-official-errata-faq-1-10/ 3.210)."
+      "readBy": "Claude Code, read from the scan image; line 2 is the Dream-chaser Hero Expansion (#25) reprint erratum, not the scan's wording (basis)",
+      "confirmedBy": "sources",
+      "basis": [
+        "Scan: the first printing reads \"Action: While Déorwine is defending, spend 1 Leadership resource to cancel a shadow effect dealt to the attacking enemy. Any player may trigger this action.\".",
+        "Erratum: the Dream-chaser Hero Expansion (#25) reprint changes the wording. https://alongextendedparty.com/semi-official-errata-faq-1-10/ item 3.210: Caleb Grace, 'Déorwine's Action should be a Response ... cancel the shadow effect after it is revealed and before it resolves'; ALeP's note, 'made official by Déorwine's erratum in The Dream-chaser Hero Expansion'.",
+        "RingsDB (has_errata) prints the line as the ledger holds it (https://ringsdb.com/card/12060). The FFG FAQ 1.9 has no entry for the card.",
+        "Decision: the erratum (docs/brief.md, Data sources: an official erratum replaces the printed wording, a later official reprint's wording included)."
+      ]
     },
     {
       "code": "12066",
@@ -959,9 +964,14 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "Claude Code, read from the scan image",
-      "confirmedBy": null,
-      "notes": "Line 1 holds the erratum of the Dwarves of Durin and Dream-chaser Hero Expansion reprints (docs/brief.md, Data sources); the scan prints \"discarded from the top of your deck\" (https://ringsdb.com/card/12066)."
+      "readBy": "Claude Code, read from the scan image; line 1 is the Dwarves of Durin and Dream-chaser Hero Expansion reprint erratum, not the scan's wording (basis)",
+      "confirmedBy": "sources",
+      "basis": [
+        "Scan: the first printing reads \"discarded from the top of your deck\".",
+        "Erratum: the Dwarves of Durin and Dream-chaser Hero Expansion reprint changes the wording. https://alongextendedparty.com/semi-official-errata-faq-1-10/ item 3.338 cites the card as [TDC 66/DoD 8/TDCHE 69]: both reprints.",
+        "RingsDB (has_errata) prints the line as the ledger holds it (https://ringsdb.com/card/12066). The FFG FAQ 1.9 has no entry for the card.",
+        "Decision: the erratum (docs/brief.md, Data sources: an official erratum replaces the printed wording, a later official reprint's wording included)."
+      ]
     },
     {
       "code": "12116",
@@ -978,9 +988,14 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "Claude Code, read from the scan image",
-      "confirmedBy": null,
-      "notes": "Line 3 holds the erratum of the Dream-chaser Hero Expansion reprint (docs/brief.md, Data sources); the scan prints \"to commit attached hero to the quest\" (https://ringsdb.com/card/12116)."
+      "readBy": "Claude Code, read from the scan image; line 3 is the Dream-chaser Hero Expansion reprint erratum, not the scan's wording (basis)",
+      "confirmedBy": "sources",
+      "basis": [
+        "Scan: the first printing reads \"to commit attached hero to the quest\".",
+        "Erratum: the Dream-chaser Hero Expansion reprint changes the wording. No ruling names the card; RingsDB gives the reprint's wording as its errata, and the record already played it.",
+        "RingsDB (has_errata) prints the line as the ledger holds it (https://ringsdb.com/card/12116). The FFG FAQ 1.9 has no entry for the card.",
+        "Decision: the erratum (docs/brief.md, Data sources: an official erratum replaces the printed wording, a later official reprint's wording included)."
+      ]
     },
     {
       "code": "132011",
@@ -1063,9 +1078,14 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "Claude Code, read from the scan image",
-      "confirmedBy": null,
-      "notes": "Line 1 holds the erratum of the Ered Mithrin Hero Expansion reprint (docs/brief.md, Data sources); the scan prints \"You may use resources from Radagast's pool to pay for Creature allies of any sphere.\" (https://alongextendedparty.com/semi-official-errata-faq-1-10/ 3.384)."
+      "readBy": "Claude Code, read from the scan image; line 1 is the Ered Mithrin Hero Expansion (#8) reprint erratum, not the scan's wording (basis)",
+      "confirmedBy": "sources",
+      "basis": [
+        "Scan: the first printing reads \"You may use resources from Radagast's pool to pay for Creature allies of any sphere.\".",
+        "Erratum: the Ered Mithrin Hero Expansion (#8) reprint changes the wording. https://alongextendedparty.com/semi-official-errata-faq-1-10/ item 3.384: Caleb Grace, 'Radagast and Reforged would both benefit from errata' when the repackaged content was built.",
+        "RingsDB (has_errata) prints the line as the ledger holds it (https://ringsdb.com/card/19145). The FFG FAQ 1.9 has no entry for the card.",
+        "Decision: the erratum (docs/brief.md, Data sources: an official erratum replaces the printed wording, a later official reprint's wording included)."
+      ]
     },
     {
       "code": "19153",
@@ -1080,9 +1100,14 @@
       ],
       "inert": [],
       "misprints": [],
-      "readBy": "Claude Code, read from the scan image",
-      "confirmedBy": null,
-      "notes": "The line holds the erratum of the Ered Mithrin Hero Expansion reprint (docs/brief.md, Data sources); the scan prints \"Choose an attachment\" with no Item (https://alongextendedparty.com/semi-official-errata-faq-1-10/ 3.384)."
+      "readBy": "Claude Code, read from the scan image; line 1 is the Ered Mithrin Hero Expansion (#52) reprint erratum, not the scan's wording (basis)",
+      "confirmedBy": "sources",
+      "basis": [
+        "Scan: the first printing reads \"Choose an attachment\" with no Item.",
+        "Erratum: the Ered Mithrin Hero Expansion (#52) reprint changes the wording. https://alongextendedparty.com/semi-official-errata-faq-1-10/ item 3.384: Caleb Grace, 'Radagast and Reforged would both benefit from errata' when the repackaged content was built.",
+        "RingsDB (has_errata) prints the line as the ledger holds it (https://ringsdb.com/card/19153). The FFG FAQ 1.9 has no entry for the card.",
+        "Decision: the erratum (docs/brief.md, Data sources: an official erratum replaces the printed wording, a later official reprint's wording included)."
+      ]
     },
     {
       "code": "22090",
