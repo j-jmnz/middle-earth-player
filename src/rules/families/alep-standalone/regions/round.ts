@@ -3,8 +3,8 @@
 import type { ScenarioState } from "../../../core/state.ts";
 import { flagged } from "../../../core/state.ts";
 
-/** The enemy was on the current region at some point of this round. */
-export const isMet = (state: ScenarioState, id: string): boolean => state.modifiers.length > 0 && flagged(state, id, "regionMet");
+/** The enemy was on the current region at some point of this round: it lies on it now, or it was noted when it was placed or the group moved to it. */
+export const isMet = (state: ScenarioState, id: string): boolean => (state.regions?.current != null && state.regions.at[id] === state.regions.current) || (state.modifiers.length > 0 && flagged(state, id, "regionMet"));
 
 /** The enemy is noted as met until the end of the round. */
 export const noteMet = (state: ScenarioState, id: string): ScenarioState => (flagged(state, id, "regionMet") ? state : { ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId: id, stat: "regionMet", amount: 1, until: "endOfRound" }] });

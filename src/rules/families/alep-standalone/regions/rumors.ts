@@ -62,7 +62,7 @@ function resolve(state: ScenarioState, chosen: string | null, ctx: ReduceContext
   const { investigating: _done, ...rest } = regions;
   next = { ...next, regions: { ...rest, aside: [] } };
   const code = chosen ? next.cards[chosen]?.code : undefined;
-  const records = code ? ctx.effects.filter((effect) => effect.cardCode === code && effect.trigger === "rumorChosen") : [];
+  const records = code ? effectsOf(ctx, code).filter((effect) => effect.trigger === "rumorChosen") : [];
   return chosen && records.length > 0 ? pushCardEffects(next, "ResolveEffect", chosen, next.firstPlayer, false, records, ctx, steps) : next;
 }
 
@@ -70,7 +70,7 @@ function resolve(state: ScenarioState, chosen: string | null, ctx: ReduceContext
 function replacements(state: ScenarioState, ctx: ReduceContext): { id: string; records: Effect[] } | null {
   for (const card of Object.values(state.cards)) {
     if (!inPlay(card.zone) && card.id !== state.questStage) continue;
-    const records = ctx.effects.filter((effect) => effect.cardCode === card.code && effect.trigger === "investigationBegins");
+    const records = effectsOf(ctx, card.code).filter((effect) => effect.trigger === "investigationBegins");
     if (records.length > 0) return { id: card.id, records };
   }
   return null;

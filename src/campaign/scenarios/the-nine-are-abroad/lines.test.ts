@@ -3,11 +3,12 @@ import { expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
-import { announce, answer, reveal, resolve } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, cancel, reveal, resolve } from "../../../../test/harness/card-spec.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { idOf, type Layout } from "../../../../test/harness/scene-kit.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
+import { flagged } from "../../../rules/core/state.ts";
 
 // The lines of The Nine are Abroad that the card-spec rows (spec.test.ts) cannot show: where a card lies on the map, the moves of the group, and the lines whose records change nothing with one group. Each test runs on every
 // record and again without the records of its line (lineSpec); the engine checks of the family (who acts, which player an effect names) are in engine.test.ts.
@@ -87,11 +88,30 @@ lineSpec("501011:B:1", "Forced: the third token on a region goes with the other 
   expect(state.cards[idOf(state, ERIADOR)]?.resources).toBe(0);
   expect(state.cards[idOf(state, "501018")]?.zone).toBe("staging");
   onRegion(state, "501018", ERIADOR);
-  expect(state.regions?.nazgul).toEqual([idOf(state, "501018")]);
+  // The Rider whose Rumor ran lies in the staging area in this layout, so it is noted too: the placed one entered play last.
+  expect(state.regions?.nazgul.at(-1)).toBe(idOf(state, "501018"));
 });
 
 it("501012:B:1 with one group the damage on a Nazgûl enemy is its own, so its remaining hit points need no sum over other groups", () => {
   const effects = EFFECTS;
   const state = played(effects, { stage: "501012", staging: [{ code: "501018", damage: 3 }] }, undefined).run.state;
   expect(state.cards[idOf(state, "501018")]?.damage).toBe(3);
+});
+
+// A Rider whose When Revealed is canceled (a cancel of an immune card's ability is legal, rr.immune, faq.cancel-encounter-effect) stays in the staging area: it lies on the current region (`recommended`), counts as the Nazgûl enemy that entered play last, and the group can attack it once stage 2A makes it the Witch-king.
+lineSpec("501018:A:1", "a canceled When Revealed leaves the Rider on the current region: stage 2A attaches Chief of the Nine to it and the group can attack it", (effects) => {
+  const canceler: Effect = { id: "attachment:response:1", cardCode: "attachment", lines: ["attachment:A:1"], timing: "response", trigger: "encounterRevealed", instructions: [{ verb: "CancelEffect" }] };
+  const layout = { play: ["501014", "attachment"], setAside: ["501013"], deck: ["f0", "f0", "f0"] };
+  const state = played([...effects, canceler], layout, undefined, reveal("501018"), cancel, announce("endOfPhase", undefined, { seat: null, phase: "Quest" })).run.state;
+  const rider = idOf(state, "501018");
+  // The same Rider revealed with no cancel gains surge and is discarded.
+  const plain = played(effects, layout, undefined, reveal("501018")).run.state;
+  expect(plain.cards[idOf(plain, "501018")]?.zone).toBe("encounterDiscard");
+  expect(state.cards[rider]?.zone).toBe("staging");
+  onRegion(state, "501018", ERIADOR);
+  expect(state.regions?.nazgul.at(-1)).toBe(rider);
+  expect(state.cards[idOf(state, "501012")]?.zone).toBe("questStage");
+  expect(state.cards[idOf(state, "501013")]?.host).toBe(rider);
+  expect(flagged(state, rider, "engagedWithAll")).toBe(true);
+  expect(flagged(state, rider, "attackableByAny")).toBe(true);
 });

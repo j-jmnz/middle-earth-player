@@ -14,7 +14,7 @@ import { noteMet } from "./round.ts";
 import type { RegionState } from "./types.ts";
 
 /** The place of the card dropped: it lies on no region, on no border and beside nothing. */
-function withoutPlace(regions: RegionState, id: string): RegionState {
+export function withoutPlace(regions: RegionState, id: string): RegionState {
   const { [id]: _at, ...at } = regions.at;
   const { [id]: _beside, ...beside } = regions.beside;
   const { [id]: _between, ...between } = regions.between;

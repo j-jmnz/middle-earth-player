@@ -7,6 +7,7 @@ import { announce, answer, attack, respond, resolve, travel, withoutLine } from 
 import { EFFECTS } from "../../../effects/index.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
 import { fightEnemy, finish, idOf, resolveRecords, legalIntents, opened, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { offRegionBar } from "../../../rules/families/alep-standalone/regions/hooks.ts";
 import { dealRegions } from "../../../rules/families/alep-standalone/regions/setup.ts";
 import { readyBarred } from "../../../rules/core/holder-classes.ts";
 import { attachTo, spawn } from "../../../rules/core/zones.ts";
@@ -209,4 +210,20 @@ lineSpec("501011:A:1", "Setup: the map is assembled, the group marks the region 
   expect(done.cards[idOf(done, "501015")]?.zone).toBe("play");
   expect(done.cards[idOf(done, "501013")]?.zone).toBe("setAside");
   expect(done.cards[idOf(done, "501040")]?.zone).toBe("staging");
+});
+
+// "Enemies that were on the same region as you at any point during the round" (alep.exploring-middle-earth): an enemy that stays on the current region from one round to the next still makes engagement checks and may be optionally engaged.
+it("an enemy that stays on the current region is met in every round, one on another region is not", () => {
+  const done = played(EFFECTS, { staging: ["501027", "501029"], deck: DECK }, { current: ERIADOR, at: { "501027": ERIADOR, "501029": MIRKWOOD } }, announce("endOfRound", undefined, { seat: null }), announce("endOfRound", undefined, { seat: null }));
+  const { state } = done.run;
+  expect(offRegionBar(state, idOf(state, "501027"))).toBe(false);
+  expect(offRegionBar(state, idOf(state, "501029"))).toBe(true);
+});
+
+// A card off the grid lies there while it is in play: Nameless Fear in the victory display is on no border any more.
+it("a card on a border leaves it when it leaves play", () => {
+  const done = played(EFFECTS, { ...TRAVEL, staging: ["501016"] }, { current: ERIADOR, between: { "501016": [ERIADOR, MIRKWOOD] } }, travel(MIRKWOOD));
+  const { state } = done.run;
+  expect(state.cards[idOf(state, "501016")]?.zone).toBe("victory");
+  expect(state.regions?.between[idOf(state, "501016")]).toBeUndefined();
 });

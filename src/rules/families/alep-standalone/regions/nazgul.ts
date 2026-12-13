@@ -10,6 +10,7 @@ import { pushCardEffects } from "../../../interpret/effect-frames.ts";
 import { attachSelf } from "../../../interpret/effect-targeted.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { startReveal } from "../../../windows/frames.ts";
+import { effectsOf } from "../../../windows/listen.ts";
 import type { Focus } from "../../index.ts";
 
 export const CHIEF_OF_THE_NINE = "501013";
@@ -27,7 +28,7 @@ export function resolveShadowEffect(state: ScenarioState, instruction: Instructi
   const scope = frameScope(state, focus.seat, focus.sourceId);
   const id = instruction.of === "witchKing" ? witchKingOf(state) : refCard(state, instruction.of, scope);
   const code = id ? state.cards[id]?.code : undefined;
-  const effects = code ? ctx.effects.filter((effect) => effect.cardCode === code && effect.timing === "shadow") : [];
+  const effects = code ? effectsOf(ctx, code).filter((effect) => effect.timing === "shadow") : [];
   if (!id || effects.length === 0) return state;
   const seats = instruction.by === "actor" ? [focus.seat] : instruction.by === "firstPlayer" ? [state.firstPlayer] : livingSeats(state).slice().sort((a, b) => ((a - state.firstPlayer + state.seatCount) % state.seatCount) - ((b - state.firstPlayer + state.seatCount) % state.seatCount));
   // The frames stack: the last one pushed resolves first, so the first seat is pushed last.
@@ -40,9 +41,11 @@ export function revealBottomOfDiscard(state: ScenarioState, instruction: Instruc
   return id && !state.seats[focus.seat]?.eliminated ? startReveal(state, focus.seat, ctx, steps, id, { fromDiscard: true }) : state;
 }
 
-/** AttachSetAsideToLastNazgul: the set-aside card with the code attaches to the Nazgûl enemy stage 1B placed last, still in play. */
+/** AttachSetAsideToLastNazgul: the set-aside card with the code attaches to the Nazgûl enemy that entered play last, still in play (the sweep notes them in `regions.nazgul`; a Nazgûl in play the list lacks is the last of the staging area, then of the engaged enemies). With no Nazgûl in play nothing attaches. */
 export function attachSetAsideToLastNazgul(state: ScenarioState, instruction: InstructionOf<"AttachSetAsideToLastNazgul">, ctx: ReduceContext): ScenarioState {
-  const host = [...(state.regions?.nazgul ?? [])].reverse().find((id) => state.cards[id] != null && (state.cards[id].zone === "staging" || state.cards[id].zone === "engaged"));
+  const live = (id: string): boolean => state.cards[id] != null && (state.cards[id].zone === "staging" || state.cards[id].zone === "engaged");
+  const nazgul = (id: string): boolean => printedOf(ctx.cards, state.cards[id]?.code ?? "").traits.includes("Nazgûl");
+  const host = [...(state.regions?.nazgul ?? [])].reverse().find(live) ?? [...state.staging, ...Object.values(state.cards).filter((card) => card.zone === "engaged").map((card) => card.id)].filter((id) => live(id) && nazgul(id)).pop();
   const copy = state.setAside.find((id) => state.cards[id]?.code === instruction.code);
   return host && copy ? updateCard(attachSelf(state, copy, host, ctx), copy, { controller: null }) : state;
 }

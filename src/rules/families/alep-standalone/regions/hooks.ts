@@ -5,13 +5,13 @@ import type { Condition, Instruction, PickSpec } from "../../../../catalog/bound
 import type { PrintedCard } from "../../../core/printed.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { flagged } from "../../../core/state.ts";
+import { flagged, inPlay } from "../../../core/state.ts";
 import { shadowCards } from "../../../core/zones.ts";
 import { effectsOf } from "../../../windows/listen.ts";
 import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { traitsOf } from "../../misc/traits.ts";
-import { onCurrentRegion, placeOnRegion } from "./place.ts";
+import { onCurrentRegion, placeOnRegion, withoutPlace } from "./place.ts";
 import { isMet } from "./round.ts";
 
 /** Whether the map makes the card immune to player card effects: an enemy or a location in the staging area that is not on the current region, and (with Shadows of Terror in play) a Nazgûl enemy in any zone, the decks and the discard pile too. */
@@ -35,8 +35,8 @@ export function offRegionBar(state: ScenarioState, enemyId: string): boolean {
 
 // The place a card's constant record gives it ("While not engaged, place this card on Eriador": a PlaceOnRegion at the top of a constant record), or null.
 function placeRecord(ctx: ReduceContext, code: string): Extract<Instruction, { verb: "PlaceOnRegion" }> | null {
-  for (const effect of ctx.effects) {
-    if (effect.cardCode !== code || effect.timing !== "constant") continue;
+  for (const effect of effectsOf(ctx, code)) {
+    if (effect.timing !== "constant") continue;
     const found = effect.instructions.find((instruction): instruction is Extract<Instruction, { verb: "PlaceOnRegion" }> => instruction.verb === "PlaceOnRegion");
     if (found) return found;
   }
@@ -50,18 +50,37 @@ export function placeOnReveal(state: ScenarioState, id: string, ctx: ReduceConte
   return place ? placeOnRegion(state, place, { seat: state.firstPlayer, sourceId: id }, ctx, []) : state;
 }
 
-/** The settle sweep: a card that left the staging area lies on no region any more, and an enemy back in the staging area returns to its region. */
+const isNazgul = (state: ScenarioState, id: string, ctx: ReduceContext): boolean => {
+  const card = state.cards[id];
+  if (!card) return false;
+  const printed = printedOf(ctx.cards, card.code);
+  return printed.type === "enemy" && printed.traits.includes("Nazgûl");
+};
+
+// The card lies on a region, on a border or beside the map.
+const placed = (regions: NonNullable<ScenarioState["regions"]>, id: string): boolean => regions.at[id] != null || regions.between[id] != null || regions.beside[id] != null;
+
+/**
+ * The settle sweep: a card that left the staging area lies on no region any more (a card on a border or beside the map goes when it leaves play), an enemy back in the staging area returns to its region, a Nazgûl in the staging area that no record places lies on the
+ * current region (`recommended`, docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, The Nazgûl), and the Nazgûl enemies in play are noted in the order they entered play, by any route ("the Nazgûl enemy that entered play last").
+ */
 export function regionSweep(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   const regions = state.regions;
   if (!regions) return state;
   const gone = Object.keys(regions.at).filter((id) => state.cards[id]?.zone !== "staging");
-  let next = gone.length === 0 ? state : { ...state, regions: { ...regions, at: Object.fromEntries(Object.entries(regions.at).filter(([id]) => !gone.includes(id))) } };
+  const goneOff = [...Object.keys(regions.between), ...Object.keys(regions.beside)].filter((id) => !state.cards[id] || !inPlay(state.cards[id].zone));
+  let next = gone.length === 0 && goneOff.length === 0 ? state : { ...state, regions: [...gone, ...goneOff].reduce((current, id) => withoutPlace(current, id), regions) };
   for (const id of next.staging) {
     const card = next.cards[id];
-    if (!card || next.regions?.at[id] != null || next.regions?.between[id] != null || next.regions?.beside[id] != null || printedOf(ctx.cards, card.code).type !== "enemy") continue;
-    next = placeOnReveal(next, id, ctx);
+    const now = next.regions;
+    if (!card || !now || placed(now, id) || printedOf(ctx.cards, card.code).type !== "enemy") continue;
+    next = placeRecord(ctx, card.code) ? placeOnReveal(next, id, ctx) : isNazgul(next, id, ctx) ? placeOnRegion(next, { verb: "PlaceOnRegion", where: "current" }, { seat: next.firstPlayer, sourceId: id }, ctx, []) : next;
   }
-  return next;
+  const after = next.regions;
+  if (!after) return next;
+  const here = [...next.staging, ...Object.values(next.cards).filter((card) => card.zone === "engaged").map((card) => card.id)].filter((id) => next.cards[id] && isNazgul(next, id, ctx));
+  const order = [...after.nazgul.filter((id) => here.includes(id)), ...here.filter((id) => !after.nazgul.includes(id))];
+  return order.length === after.nazgul.length && order.every((id, at) => after.nazgul[at] === id) ? next : { ...next, regions: { ...after, nazgul: order } };
 }
 
 /** The conditions `currentRegionIs` (the group's current region has the code or the Trait), `movedBetween` (the move the answered event announces was between the two regions the source lies between, either way) and `mapEasy`. */
