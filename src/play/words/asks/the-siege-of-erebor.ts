@@ -18,9 +18,9 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "502008:action:1 @0 heal": { label: "Heal 1 damage from the main quest at its stage" },
   "502008:action:1 @0 east": { label: "Move Iron Hills Reinforcements one stage east" },
   "502008:action:1 @0 west": { label: "Move Iron Hills Reinforcements one stage west" },
-  // 502012:shadow:1 (Rhûn Vanguard, shadow): either engage it or add it to the eastmost staging area (Erebor's).
+  // 502012:shadow:1 (Rhûn Vanguard, shadow): either engage it or add it to the eastmost staging area (the eastmost stage in play).
   "502012:shadow:1 @0 engage": { label: "Rhûn Vanguard engages you" },
-  "502012:shadow:1 @0 east": { label: "Add Rhûn Vanguard to the eastmost staging area (Erebor)" },
+  "502012:shadow:1 @0 east": { label: "Add Rhûn Vanguard to the eastmost staging area" },
   // 502015:forced:1 (Balchoth Avenger): after it damages a character, it moves one stage west or 4 damage goes on a hero.
   "502015:forced:1 @0 west": { label: "Balchoth Avenger moves one stage west" },
   // 502019:shadow:1 (City Walls, shadow): either 1 damage to the main quest, or the attacker gets +2 Attack.
@@ -28,7 +28,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 502023:shadow:1 (The Desolation of Smaug, shadow): 1 damage to the defending character or the main quest.
   "502023:shadow:1 @0 quest": { label: "Deal 1 damage to the main quest at your stage" },
   // 502028:whenRevealed:1 (Flanked!): the enemy discarded goes to Erebor's or Dale's staging area.
-  "502028:whenRevealed:1 @1 erebor": { label: "Add the enemy to Erebor's staging area (the east stage)" },
+  "502028:whenRevealed:1 @1 erebor": { label: "Add the enemy to Erebor's staging area, the westmost stage" },
   "502028:whenRevealed:1 @1 dale": { label: "Add the enemy to Dale's staging area" },
   // 502028:shadow:1 (Flanked!, shadow): after the attack, the attacker moves one stage west or attacks you again.
   "502028:shadow:1 @0.0 west": { label: "The attacking enemy moves one stage west" },
