@@ -516,7 +516,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 301037:A:1 (front): When Revealed: Remove all Suspicious cards and encounter side quests from the game. Add any set aside Dunland or Garrison enemies to the staging area, if able.
   301037:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - every card with the trait Suspicious leaves the game wherever it lies, its attachments with it (a Clue objective lying side B up holds none of these traits and stays)
+    - every card with the trait Suspicious leaves the game wherever it lies, out of play too, its attachments with it (a Clue objective lying side B up holds none of these traits and stays)
     - each card in the staging area, the encounter deck, the encounter discard pile or set aside titled "Red Harvest" or "The Prisoner in White" or "The Man with the Twisted Lip" or "A Fire Rises" or "A Case of Identity" or "Whisperer in the Darkness" (an encounter side quest, quest side up) is removed from the game, not added to the victory display; its attachments are discarded
     - every set-aside card with the trait Dunland joins the staging area (it is not revealed)
     - every set-aside card with the trait Garrison joins the staging area (it is not revealed)
