@@ -12,7 +12,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 501040:forced:2 (The Anduin River): the first player shuffles up to 2 cards from their discard pile into their deck.
   "501040:forced:2 @1 Each": { note: "{card}: the first player chooses up to 2 cards in their discard pile to shuffle into their deck, one at a time. Done stops.", verb: "Shuffle in" },
   // 501042:forced:2 (Old North-South Road): the first player may add 1 of the 2 discarded cards to their hand.
-  "501042:forced:2 @4 Each": { note: "{card}: the first player may add 1 of the 2 cards just discarded from their deck to their hand. Done stops.", verb: "Add to hand" },
+  "501042:forced:2 @4 Each": { note: "{card}: the first player may add 1 of the 2 cards just discarded from their deck to their hand. Done stops.", verb: "Take" },
   // 501026:shadow:1 (The Ninth Rider, shadow): Shadow: Discard the top card of the encounter deck. If it is a non-unique enemy, engage it.
   "501026:shadow:1 @1 Pick": { owned: true, note: "{card}: choose a non-unique enemy among the cards just discarded from the encounter deck. It is put into play engaged with you.", verb: "Engage" },
   // 501034:forced:1 (Anfalas Pillager, forced): Forced: After Anfalas Pillager attacks, move 1 resource from a hero you control to Anfalas Pillager.
