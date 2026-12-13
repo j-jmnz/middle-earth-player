@@ -12,7 +12,7 @@ import { placeQuestProgress } from "../../../rules/quest/quest.ts";
 import { limitSpent } from "../../../rules/player/usage.ts";
 import { giveControl } from "../../../rules/families/play/control.ts";
 import { queueEvent } from "../../../rules/windows/queue.ts";
-import { codesIn, finish, fightEnemy, HERO, idOf, resolveRecords, revealFromTop, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { codesIn, finish, fightEnemy, HERO, idOf, legalIntents, resolveRecords, revealFromTop, send, start, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { setCurrentQuest } from "../../../rules/families/angmar/quest.ts";
 import { moveEncounter } from "../../../rules/families/encounter/moves.ts";
 
@@ -294,6 +294,17 @@ describe("Decipher Ancient Texts", () => {
     const use = (seat: number) => ({ effectId: effect.id, sourceId: card, seat, round: t.state.round, phase: t.state.phase });
     const spent = (count: number) => limitSpent({ ...t.state, uses: Array.from({ length: count }, (_, index) => use(index % 2)) }, effect, card, 0);
     expect([spent(2), spent(3)]).toEqual([false, true]);
+  });
+
+  // An encounter side quest in the staging area functions like a quest card, so its Action is any player's there (emce.side-quests-in-play, rr.action).
+  it("10113:A:2 is offered in the staging area, and paying 1 resource places 1 progress on it", () => {
+    const t = built({ phase: "Planning", staging: ["10113"], heroResources: 1 });
+    const card = idOf(t.state, "10113");
+    const opened = start(t.state);
+    const offered = legalIntents(opened.state, t.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === card);
+    expect(offered).toBeDefined();
+    const done = finish(send(opened, { type: "Trigger", cardId: card, effectId: "10113:action:1", payments: [{ heroId: idOf(opened.state, HERO), amount: 1 }] }, t.ctx), t.ctx);
+    expect(done.state.cards[card]?.progress).toBe(1);
   });
 });
 

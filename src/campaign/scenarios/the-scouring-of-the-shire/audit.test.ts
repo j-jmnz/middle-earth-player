@@ -1,10 +1,10 @@
-// Rules: rr.damage, rr.attacks, rr.shadow-effects, rr.forced, rr.threat, rr.then (data/rules/entries.json); ledger lines of data/printed/alep-standalone-scenarios.json (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md)
+// Rules: rr.damage, rr.step-6-4-3, rr.shadow-effects, rr.forced, emce.side-quests-in-play, rr.action, rr.threat-threat-dial, rr.then (data/rules/entries.json); ledger lines of data/printed/alep-standalone-scenarios.json (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md)
 import { describe, expect, it } from "vitest";
 
 import { answer, endPhase, endRound, reveal, quest, travel, withoutLine } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { finish, fightEnemy, type FightOptions, idOf, legalIntents, revealFromTop, send, start, statOf, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { answering, finish, fightEnemy, type FightOptions, idOf, legalIntents, revealFromTop, send, start, statOf, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import type { EngineStep } from "../../../rules/core/intents.ts";
@@ -46,20 +46,6 @@ describe("Feather-capped Shirriff", () => {
     expect(attack({ threat: [20, 26], engaged: [{ code: "500023", seat: 1 }] })).toBe(3);
   });
 });
-
-// The answers to the choices of a moment, in order: an option, or the code of a card a Pick offers; the first option answers what is left. `asked` lists the options each choice offered.
-function answering(...wanted: readonly string[]) {
-  const queue = [...wanted];
-  const asked: (readonly string[])[] = [];
-  const pick = (state: ScenarioState): string => {
-    if (state.window?.kind !== "choose") return "";
-    const options = state.window.options;
-    asked.push(options);
-    const want = queue.shift();
-    return options.find((option) => option === want || state.cards[option]?.code === want) ?? options[0] ?? "";
-  };
-  return { pick, asked };
-}
 
 describe("Thieving Ruffian and Highway Robber", () => {
   // The Ruffian (Attack 3) is defended by dh1 (Defense 2): 1 damage, and the threat rises by the attachments on dh1 only.
@@ -344,8 +330,7 @@ describe("The Lockholes and Set up Barriers", () => {
     expect(Object.values(done.cards).filter((card) => card.code === "ally").map((card) => card.zone)).toEqual(["play", "play"]);
   });
 
-  // FAULT: Set up Barriers prints an Action that any player may use while the encounter side quest lies in the staging area (rr.action, emce.side-quests-in-play: it functions like a quest card), but the engine offers no Trigger for it there (it offers it only when the card lies in the play zone).
-  it.fails("500018:A:2 the Action of Set up Barriers, in the staging area where Raise the Shire leaves it, spends 1 resource of the group and places 3 progress on it", () => {
+  it("500018:A:2 the Action of Set up Barriers, in the staging area where Raise the Shire leaves it, spends 1 resource of the group and places 3 progress on it", () => {
     const made = table({ ...STAGE, stage: "500003", phase: "Planning", heroResources: 1, staging: ["500018"] });
     const quest = idOf(made.state, "500018");
     const opened = start(made.state);
@@ -354,5 +339,32 @@ describe("The Lockholes and Set up Barriers", () => {
     const done = finish(send(opened, offered as PlayerIntent, made.ctx), made.ctx);
     expect(done.state.cards[quest]?.progress).toBe(3);
     expect(["dh1", "dh2"].map((code) => done.state.cards[idOf(done.state, code)]?.resources ?? 0).reduce((sum, n) => sum + n, 0)).toBe(1);
+  });
+
+  // The encounter side quests whose Action lies in the staging area (emce.side-quests-in-play): the Trigger is offered there, to any player.
+  const offeredFor = (layout: Layout, code: string, decline = false) => {
+    const made = table({ ...STAGE, stage: "500003", staging: [code], ...layout });
+    const card = idOf(made.state, code);
+    const opened = start(made.state);
+    const moved = decline ? send(opened, { type: "DeclineTravel" } as PlayerIntent, made.ctx) : opened;
+    const offered = legalIntents(moved.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === card);
+    return { made, moved, card, offered };
+  };
+
+  it("500017:A:1 the Encounter Action of Awake! Fire, Foes! Awake!, in the staging area, engages a Ruffian from the encounter discard pile", () => {
+    const { made, moved, offered } = offeredFor({ phase: "Planning", discard: ["500024"] }, "500017");
+    expect(offered).toBeDefined();
+    const done = finish(send(moved, offered as PlayerIntent, made.ctx), made.ctx);
+    expect(done.state.cards[idOf(done.state, "500024")]?.zone).toBe("engaged");
+    expect(offeredFor({ phase: "Planning" }, "500017").offered).toBeUndefined();
+  });
+
+  it("500021:A:1 the Travel Action of Find the Gaffer, in the staging area, is offered in the travel phase's action window and not in the planning phase, and exhausts a hero to place 2 progress", () => {
+    expect(offeredFor({ phase: "Planning" }, "500021").offered).toBeUndefined();
+    const { made, moved, card, offered } = offeredFor({ phase: "Travel" }, "500021", true);
+    expect(offered).toBeDefined();
+    const done = finish(send(moved, offered as PlayerIntent, made.ctx), made.ctx, answering("dh1").pick);
+    expect(done.state.cards[card]?.progress).toBe(2);
+    expect(done.state.cards[idOf(done.state, "dh1")]?.exhausted).toBe(true);
   });
 });

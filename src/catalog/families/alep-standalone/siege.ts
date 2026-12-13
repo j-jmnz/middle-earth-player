@@ -16,11 +16,11 @@ export const SIEGE_VERBS = [
   // "Put Hold the North and Eastern Assault into play in their own area, outside of the 4 stages" (502002:A:1): the set-aside card with the code lies faceup outside the stages, where it hears the whole table; with `flipOnEasy` it shows its side B in a game on Easy.
   z.strictObject({ verb: z.literal("PutOutsideStages"), code, flipOnEasy: z.literal(true).optional(), ...when }),
   // "Deal 1 damage to the main quest" and its kin: the damage goes to the main quest `quest` names; it is damage like any other (it can be canceled, and a main quest that cannot take damage takes none). The state check of Eastern Assault hears it after the Responses.
-  z.strictObject({ verb: z.literal("DamageMainQuest"), amount: positiveAmountSchema, quest: stageRef, ...when }),
-  // "Heal 1 damage from the main quest": damage comes off the main quest `quest` names.
-  z.strictObject({ verb: z.literal("HealMainQuest"), amount: positiveAmountSchema, quest: stageRef, ...when }),
+  verbFlags(z.strictObject({ verb: z.literal("DamageMainQuest"), amount: positiveAmountSchema, quest: stageRef, ...when }), { runsInFrame: true }),
+  // "Heal 1 damage from the main quest": damage comes off the main quest `quest` names. The three verbs that can ask the acting player for a main quest (`chosen`, `anywhere`) run in a frame as a Shadow effect's top-level verb: only a frame holds the question (502018:A:3).
+  verbFlags(z.strictObject({ verb: z.literal("HealMainQuest"), amount: positiveAmountSchema, quest: stageRef, ...when }), { runsInFrame: true }),
   // "Deal 3 damage among main quests in play (spread as evenly as possible). At least 1 damage must be assigned to the eastmost main quest" (502029:A:1, 502022:A:2): `eastmostAtLeast`; the acting player chooses where what is left goes. `anywhere`: no even share, the acting player chooses the quest for each point ("deal 2 damage among main quests in play", 502022:A:2). `taken` is engine use.
-  z.strictObject({ verb: z.literal("SpreadMainQuestDamage"), amount: z.number().int().positive(), eastmostAtLeast: z.number().int().positive().optional(), taken: z.array(z.number().int().min(0)).optional(), anywhere: z.literal(true).optional(), ...when }),
+  verbFlags(z.strictObject({ verb: z.literal("SpreadMainQuestDamage"), amount: z.number().int().positive(), eastmostAtLeast: z.number().int().positive().optional(), taken: z.array(z.number().int().min(0)).optional(), anywhere: z.literal(true).optional(), ...when }), { runsInFrame: true }),
   // "Deal damage to each stage's main quest (from west to east) equal to the number of enemies in that stage's staging area" (502006:A:1).
   z.strictObject({ verb: z.literal("DamageByEnemies"), ...when }),
   // "Abandon it" (502007:A:2): the six steps of alep.abandoning-a-main-quest for the main quest `quest` names (`subject`: the one the answered event is about).

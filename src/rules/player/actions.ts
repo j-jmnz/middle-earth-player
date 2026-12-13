@@ -10,7 +10,7 @@ import type { ReduceContext } from "../interpret/interpret.ts";
 import { applyResponse, responseIntents, responseReason } from "../windows/responses.ts";
 import { applyMulliganTrigger, mulliganTriggerReason } from "../families/deck/play.ts";
 import { textBlank } from "../families/attachments/hold.ts";
-import { isAllyLike, printedOf } from "../core/printed.ts";
+import { isAllyLike, isSideQuestType, printedOf } from "../core/printed.ts";
 import { flagged, inPlay, inPlayerArea, type ScenarioState } from "../core/state.ts";
 import { hostLostToCost, payUsage, usable, usageReason } from "./usage.ts";
 import { announcePlayerAbility } from "../families/deck/pressure.ts";
@@ -42,7 +42,9 @@ function actionEffect(state: ScenarioState, ctx: ReduceContext, cardId: string, 
   const printed = printedOf(ctx.cards, instance.code);
   // A revealed card carries its revealing seat as controller, so "controlled" means in a player's play area, not a set controller.
   const controlledAlly = isAllyLike(printed) && inPlayerArea(instance);
-  const shared = inPlay(instance.zone) && !controlledAlly && (SHARED_TYPES.has(printed.type) || instance.zone === "campaign" || instance.zone === "modeCard");
+  // A side quest in the staging area functions like a quest card (emce.side-quests-in-play), so its Action is any player's; one turned to its objective side (Road to Ruin's Folcwine, attached to a hero) is not in the staging area and stays its controller's.
+  const sideQuestInStaging = isSideQuestType(printed.type) && (instance.zone === "staging" || instance.zone === "seatStaging");
+  const shared = inPlay(instance.zone) && !controlledAlly && (SHARED_TYPES.has(printed.type) || sideQuestInStaging || instance.zone === "campaign" || instance.zone === "modeCard");
   // An Action used from the hand ("put ~ into play from your hand", effect.fromHand) is used there, one used from the discard pile (effect.fromDiscard, "return ~ from your discard pile") from there, one used from the victory display (effect.fromVictory, Small Stream, 304114:A:2) from there, one used from a Guarded attachment waiting on its guard (effect.fromGuard, Elendilmir, 306187:A:4) from there; any other in play.
   // An enemy engaged with a player is in that player's area and gives its Action to that player (Prison Guard's gained Planning Action, 904103:A:2).
   const outOfPlay = effect?.fromHand ? "hand" : effect?.fromDiscard ? "discard" : effect?.fromVictory ? "victory" : effect?.fromGuard ? "setAside" : null;

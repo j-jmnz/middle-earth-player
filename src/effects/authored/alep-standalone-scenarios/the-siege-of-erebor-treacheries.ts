@@ -19,7 +19,7 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
     cardCode: "502028",
     lines: ["502028:A:2"],
     timing: "shadow",
-    instructions: [{ verb: "AfterAttack", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "west", requires: siegeIs("westOfHere", { card: "attacker" }), instructions: [{ verb: "MoveWestOrEast", direction: "west", card: "attacker" }] }, { id: "attack", instructions: [{ verb: "ImmediateAttack", afterThis: true }] }] }] }],
+    instructions: [{ verb: "AfterAttack", instructions: [{ verb: "Choose", who: "actor", options: [{ id: "west", requires: siegeIs("westOfHere", { card: "attacker" }), instructions: [{ verb: "MoveWestOrEast", direction: "west", card: "attacker" }] }, { id: "attack", instructions: [{ verb: "ImmediateAttack" }] }] }] }],
   },
 
   // 502029 The North Burns. A:1 When Revealed: 3 damage among the main quests, as evenly as possible, at least 1 on the eastmost; it cannot be canceled. A:2 Shadow: 1 damage on the main quest; it cannot be canceled.

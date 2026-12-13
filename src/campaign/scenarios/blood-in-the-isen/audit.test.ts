@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { endPhase, endRound, reveal, travel } from "../../../../test/harness/card-spec.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { fightEnemy, finish, idOf, opened, resolveRecords, send, statOf, type Layout } from "../../../../test/harness/scene-kit.ts";
-import { answering, damageOf, tokensOn, isenTable, ISEN } from "../../../../test/scenarios/blood-in-the-isen/moments.ts";
+import { answering, fightEnemy, finish, idOf, opened, resolveRecords, send, statOf, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { damageOf, tokensOn, isenTable, ISEN } from "../../../../test/scenarios/blood-in-the-isen/moments.ts";
 import type { Effect } from "../../../catalog/boundary.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 

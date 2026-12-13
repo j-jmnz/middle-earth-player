@@ -6,7 +6,7 @@ import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { queueEvent } from "../../../windows/queue.ts";
 import { enemiesAt, seatsAt, siegeHeadOf, stageIndexes, stageIndexOf } from "./areas.ts";
-import { stageOfCard } from "./refs.ts";
+import { attackerOf, stageOfCard } from "./refs.ts";
 
 /** The code of Hold the North. */
 export const HOLD_THE_NORTH = "502006";
@@ -73,7 +73,7 @@ export function siegeCondition(state: ScenarioState, condition: Condition, scope
     case "selfDamageAtLeast":
       return (scope.sourceId ? state.cards[scope.sourceId]?.damage ?? 0 : 0) >= (condition.base ?? 0);
     case "westOfHere": {
-      const from = stageOfCard(state, condition.card === "attacker" ? (state.pendingAttack?.enemyId ?? null) : scope.sourceId);
+      const from = stageOfCard(state, condition.card === "attacker" ? attackerOf(state, scope.sourceId) : scope.sourceId);
       return from != null && open.some((index) => index < from);
     }
     case "eastOfHere": {

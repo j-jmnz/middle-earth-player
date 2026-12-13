@@ -347,3 +347,17 @@ export function fightEnemy<T extends FightTable, L>(table: (layout: L) => T, sha
 // The table built from a layout is test/harness/layout.ts; it lives there so this file keeps to the scene's helpers.
 export { attachTargetCodes, claimedBy, engagedHandTable, layoutTableFor, printedIn, tableFromLayout } from "./layout.ts";
 export type { Layout, LayoutTable, Placed, PileZone } from "./layout.ts";
+
+/** The answers to the choices of a moment, in order: an option, or the code of a card a Pick offers. The first option answers what is left; `asked` lists the options each choice offered. */
+export function answering(...wanted: readonly string[]) {
+  const queue = [...wanted];
+  const asked: (readonly string[])[] = [];
+  const pick = (state: ScenarioState): string => {
+    if (state.window?.kind !== "choose") return "";
+    const options = state.window.options;
+    asked.push(options);
+    const want = queue.shift();
+    return options.find((option) => option === want || state.cards[option]?.code === want) ?? options[0] ?? "";
+  };
+  return { pick, asked };
+}

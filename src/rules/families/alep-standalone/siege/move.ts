@@ -13,7 +13,7 @@ import { askTarget } from "../../../windows/choices.ts";
 import { queueEvent } from "../../../windows/queue.ts";
 import type { Focus } from "../../index.ts";
 import { enemiesAt, stageHead, stageIndexes } from "./areas.ts";
-import { stageOfCard, stagesOf } from "./refs.ts";
+import { attackerOf, stageOfCard, stagesOf } from "./refs.ts";
 
 /** The stage a card at stage `from` moves to going `direction`, or null at the end of the line. */
 export function neighborStage(state: ScenarioState, from: number, direction: "west" | "east"): number | null {
@@ -29,7 +29,7 @@ export function moveToStage(state: ScenarioState, id: string, to: number): Scena
 
 /** MoveWestOrEast: the source (or the attacking enemy, or the picked card) moves one stage west or east. */
 export function moveWestOrEast(state: ScenarioState, instruction: InstructionOf<"MoveWestOrEast">, focus: Focus): ScenarioState {
-  const id = instruction.card === "attacker" ? state.pendingAttack?.enemyId : instruction.card === "picked" ? lastPicked(state) : focus.sourceId;
+  const id = instruction.card === "attacker" ? attackerOf(state, focus.sourceId) : instruction.card === "picked" ? lastPicked(state) : focus.sourceId;
   const from = stageOfCard(state, id ?? null);
   const card = id ? state.cards[id] : undefined;
   if (!id || !card || from == null || (card.zone !== "staging" && card.zone !== "engaged")) return state;

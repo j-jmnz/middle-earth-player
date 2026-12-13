@@ -4,6 +4,7 @@ import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { askTarget } from "../../../windows/choices.ts";
+import { topFrame } from "../../../windows/windows.ts";
 import type { Focus } from "../../index.ts";
 import { siegeAreaHeadOf, siegeHeadOf, stageIndexes, stageIndexOf } from "./areas.ts";
 
@@ -14,6 +15,13 @@ export type StageRef = "this" | "eastmost" | "each" | "chosen" | "actor" | { rea
 export function stageOfCard(state: ScenarioState, id: string | null): number | null {
   const head = id == null ? null : siegeAreaHeadOf(state, id);
   return head == null ? (id == null ? null : (state.siege?.last?.[id] ?? null)) : stageIndexOf(state, head);
+}
+
+/** The attacking enemy: the one of the attack in progress, else the source of the after-attack frame an `AfterAttack` leaves (the attack has ended there); outside both, no card. */
+export function attackerOf(state: ScenarioState, sourceId: string | null): string | null {
+  if (state.pendingAttack) return state.pendingAttack.enemyId;
+  const data = topFrame(state)?.data;
+  return sourceId != null && data?.kind === "effect" && data.effectId.endsWith(":afterAttack") ? sourceId : null;
 }
 
 /** The stage index "this stage" is for the instruction: the stage of its source card, else the stage the acting player is at. */

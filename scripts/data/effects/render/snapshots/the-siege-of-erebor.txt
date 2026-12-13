@@ -509,7 +509,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
         * option "west" (only if a stage is in play west of the stage of the attacking enemy):
           - the attacking enemy moves west: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
         * option "attack":
-          - the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
+          - the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
 
 ## 502029 The North Burns
 (the scenario deals it into the encounter pile; the piles place it, no record does)
