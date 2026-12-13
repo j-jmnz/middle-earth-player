@@ -320,6 +320,9 @@ const ROWS: readonly Row[] = [
   { line: "500012:A:1", name: "When Revealed: a random ally deals its Attack to a hero and is discarded, and the attachments stay", layout: { play: ["ally"], attached: [{ code: "attachment", to: "dh1" }] }, act: resolve("500012", "whenRevealed"), expect: [damageOn("dh1", 1), zone("ally", "discard"), zone("attachment", "play")] },
   { line: "500012:A:1", name: "with no ally the player discards all attachments of the hero with the most", layout: { attached: [{ code: "attachment", to: "dh1" }] }, act: resolve("500012", "whenRevealed"), expect: [zone("attachment", "discard"), damageOn("dh1", 0)] },
   { line: "500029:A:1", name: "After it becomes the active location each character with 2 or more printed Attack exhausts", layout: { staging: ["500029"], play: ["ally"] }, act: announce("becameActive", "500029"), expect: [exhausted("dh1"), exhausted("dh2"), exhausted("ally", false)] },
+  { line: "500005:B:1", name: "X is 6 Per Player and the stage cannot have more progress than the tokens on Saruman", layout: { stage: "500005" }, act: [], expect: [stat("500005", "questPoints", 6), flag("500005", "stageCappedByTokens")] },
+  { line: "500027:A:2", name: "When Revealed: the highest cost ally you control goes under it", layout: { staging: ["500027"], play: ["ally"] }, act: resolve("500027", "whenRevealed"), expect: [zone("ally", "captured")] },
+  { line: "500027:A:3", name: "Forced: after it is explored the ally under it comes back into play", layout: { staging: ["500027"], play: ["ally"] }, act: [resolve("500027", "whenRevealed"), announce("leftPlay", "500027", { explored: true })], expect: [zone("ally", "play"), exhausted("ally", false)] },
 ];
 
 if (ROWS.length > 0) cardSpecs("the-scouring-of-the-shire", ROWS);
