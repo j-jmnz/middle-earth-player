@@ -43,7 +43,7 @@ export const OBJECTIVE_RECORDS: readonly Effect[] = [
         verb: "Choose",
         who: "actor",
         options: [
-          { id: "progress", requires: { kind: "canPick", pick: { type: "location", control: "any", atStage: true } }, instructions: [{ verb: "Pick", pick: { type: "location", control: "any", atStage: true } }, { verb: "PlaceProgressOn", amount: 2, target: "picked" }] },
+          { id: "progress", requires: { kind: "canPick", pick: { type: "location", control: "any", atSourceStage: true } }, instructions: [{ verb: "Pick", pick: { type: "location", control: "any", atSourceStage: true } }, { verb: "PlaceProgressOn", amount: 2, target: "picked" }] },
           { id: "heal", instructions: [{ verb: "HealMainQuest", amount: 1, quest: "this" }] },
           { id: "east", instructions: [{ verb: "MoveWestOrEast", direction: "east" }] },
           { id: "west", instructions: [{ verb: "MoveWestOrEast", direction: "west" }] },

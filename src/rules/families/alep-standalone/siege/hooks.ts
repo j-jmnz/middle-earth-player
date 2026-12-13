@@ -6,7 +6,7 @@ import type { AmountScope } from "../../../interpret/amounts.ts";
 import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { queueEvent } from "../../../windows/queue.ts";
-import { siegeHeadOf, stageIndexes } from "./areas.ts";
+import { seatsAt, siegeHeadOf, stageIndexes, stageIndexOf } from "./areas.ts";
 import { stageOfCard } from "./refs.ts";
 
 /** The code of Hold the North. */
@@ -76,9 +76,14 @@ export function siegeAmount(state: ScenarioState, amount: Exclude<Amount, number
   return (stage?.staging ?? []).filter((id) => id !== scope.sourceId && state.cards[id]?.code === code).length;
 }
 
-/** The pool of a pick at any stage: every card of every staging area and every engaged enemy (the pick's own filters narrow it). Null for any other pick. */
+/** The pool of a pick at any stage (`atAnyStage`: every staging area and every engaged enemy) or at the stage of the source (`atSourceStage`: the staging area and active location of the viewed stage, and the enemies engaged with its players, whoever acts); the pick's own filters narrow it. Null for any other pick. */
 export function siegePool(state: ScenarioState, spec: PickSpec): string[] | null {
-  if (!state.siege || spec.atAnyStage !== true) return null;
+  if (!state.siege || (spec.atAnyStage !== true && spec.atSourceStage !== true)) return null;
+  if (spec.atSourceStage === true) {
+    const viewed = state.viewSeat == null ? null : stageIndexOf(state, state.viewSeat);
+    const engaged = viewed == null ? [] : seatsAt(state, viewed).flatMap((seat) => state.seats[seat]?.engaged ?? []);
+    return [...new Set([...state.staging, ...(state.activeLocation ? [state.activeLocation] : []), ...engaged])];
+  }
   const staged = state.siege.stages.flatMap((stage) => stage.staging);
   const here = state.viewSeat != null ? state.staging : [];
   return [...new Set([...staged, ...here, ...livingSeats(state).flatMap((seat) => state.seats[seat]?.engaged ?? [])])];

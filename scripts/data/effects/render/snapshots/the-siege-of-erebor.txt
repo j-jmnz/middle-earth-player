@@ -181,8 +181,8 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
   502008:action:1: Action (cost: exhaust this card; any player may use it)
     who acts: any player may trigger it; the acting player is the one who does
     - the acting player chooses one of:
-      * option "progress" (only if there is a location (any player controls) at the acting player's staging area (every area before they are separate) to choose):
-        - choose location (any player controls) at the acting player's staging area (every area before they are separate)
+      * option "progress" (only if there is a location (any player controls) at the stage of this card (its staging area, its active location, the enemies engaged with its players), whichever stage the acting player is at to choose):
+        - choose location (any player controls) at the stage of this card (its staging area, its active location, the enemies engaged with its players), whichever stage the acting player is at
         - place 2 progress on the picked card
       * option "heal":
         - 1 damage is healed from the main quest at the stage of this card

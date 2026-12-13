@@ -96,6 +96,7 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   note(["maxDefense"], typeof pick.maxDefense === "number" ? `with a current Defense of ${pick.maxDefense} or less` : null);
   note(["printedAttack"], typeof pick.printedAttack === "number" ? `whose printed Attack is ${pick.printedAttack} or more (the printed number, whatever modifies it now)` : null);
   note(["atAnyStage"], pick.atAnyStage === true ? "at any stage of the siege: in any staging area or engaged with any player" : null);
+  note(["atSourceStage"], pick.atSourceStage === true ? "at the stage of this card (its staging area, its active location, the enemies engaged with its players), whichever stage the acting player is at" : null);
   note(["hitPointsLeft"], pick.hitPointsLeft === true ? "that has hit points left (its damage is below its hit points)" : null);
   note(["minAttack"], typeof pick.minAttack === "number" ? `with a current Attack of at least ${pick.minAttack}` : null);
   note(["oddCost"], pick.oddCost === true ? "with an odd printed cost (a card with no printed cost, or with X, is not)" : null);
