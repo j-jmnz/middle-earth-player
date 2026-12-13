@@ -154,7 +154,7 @@ export function dealScenario(input: StartScenario, ctx: ReduceContext): Scenario
   state = markCapture(state, ctx);
   state = markEnemyDamage(state, ctx);
   state = markSeatedRows(state, ctx);
-  state = dealRegions(state, input.difficulty, ctx);
+  state = dealRegions(state, input.definition.setup, input.difficulty, ctx);
   // The Nightmare setup card, side A faceup next to the quest deck: its lines stay active all game (docs/scenarios/nightmare.md, Nightmare).
   if (input.definition.nightmareCard) state = spawn(state, input.definition.nightmareCard, { zone: "nightmare" }, "A").state;
   const chosen = input.seats.slice(0, input.seatCount).flatMap((seat, at) => (seat.chosen ?? []).map((code) => ({ code, seat: at })));

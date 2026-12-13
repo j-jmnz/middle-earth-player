@@ -1,5 +1,6 @@
 // Rules: alep.middle-earth-map, alep.faq-the-nine-are-abroad-region-tie (data/rules/entries.json); ledger line 501011:A:1. The Setup of the Middle-earth Map: the Region cards dealt set aside become the map (AssembleMap) and the first player marks the region that shares a Trait with the
-// most heroes (PlaceStartRegion). `dealRegions` is the one call the deal makes: it notes the difficulty for a game that deals Region cards and does nothing for any other.
+// most heroes (PlaceStartRegion). `dealRegions` is the one call the deal makes: it notes the difficulty for a game whose Setup sets Region cards aside and does nothing for any other.
+import type { Instruction } from "../../../../catalog/boundary.ts";
 import type { Difficulty } from "../../../../catalog/scenario-data.ts";
 import { currentCause, ruleCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
@@ -16,9 +17,9 @@ import type { RegionState } from "./types.ts";
 
 const EMPTY: Omit<RegionState, "easy"> = { cells: [], current: null, at: {}, beside: {}, between: {}, aside: [], nazgul: [] };
 
-/** The deal's note for a game with Region cards set aside: the map exists, empty, with the difficulty (Easy: the move costs 1 progress, alep.modes-the-nine-are-abroad). A game with no Region card is left as it is. */
-export function dealRegions(state: ScenarioState, difficulty: Difficulty | undefined, ctx: ReduceContext): ScenarioState {
-  const dealt = Object.values(state.cards).some((card) => card.zone === "setAside" && printedOf(ctx.cards, card.code).type === "region");
+/** The deal's note for a game whose Setup sets Region cards aside: the map exists, empty, with the difficulty (Easy: the move costs 1 progress, alep.modes-the-nine-are-abroad). A game that sets none aside is left as it is. */
+export function dealRegions(state: ScenarioState, setup: readonly Instruction[], difficulty: Difficulty | undefined, ctx: ReduceContext): ScenarioState {
+  const dealt = setup.some((instruction) => instruction.verb === "SetAside" && printedOf(ctx.cards, instruction.code).type === "region");
   return dealt ? { ...state, regions: { ...EMPTY, easy: difficulty === "Easy" } } : state;
 }
 

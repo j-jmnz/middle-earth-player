@@ -11,9 +11,11 @@ import { drive, idOf, opened, run, send, tableFromLayout, where } from "../../..
 import { dealRegions } from "./setup.ts";
 
 const REGIONS = ["501001", "501002", "501003", "501004", "501005", "501006", "501007", "501008", "501009", "501010"];
+// The Setup of the scenario sets the ten Region cards aside, one SetAside instruction each.
+const REGION_SETUP: Instruction[] = REGIONS.map((code) => ({ verb: "SetAside", code }));
 const table = (layout: Parameters<typeof tableFromLayout>[1] = {}) => {
   const made = tableFromLayout("the-nine-are-abroad", { seats: 1, stage: "501011", phase: "Quest", setAside: REGIONS, ...layout });
-  const dealt = dealRegions(made.state, "Normal", made.ctx);
+  const dealt = dealRegions(made.state, REGION_SETUP, "Normal", made.ctx);
   const assembled = run(made, opened(made, dealt).state, { verb: "AssembleMap" });
   return { made, state: assembled };
 };
