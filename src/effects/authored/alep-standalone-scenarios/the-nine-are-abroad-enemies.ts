@@ -1,6 +1,6 @@
 import type { Condition, Effect } from "../../../catalog/boundary.ts";
 
-// The eight enemies of The Nine are Abroad (501027 to 501034). Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Cards that sit on a region, Enemies and engagement). "While not engaged, place this card on X" is a constant record whose
+// The eight enemies of The Nine are Abroad (501027 to 501034). Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings). "While not engaged, place this card on X" is a constant record whose
 // PlaceOnRegion the family reads when the enemy is revealed and when it returns to the staging area (families/alep-standalone/regions/hooks.ts, placeOnReveal); the Rumor effects of the last four engage the enemy with the first player, who then chooses where the token goes.
 const WHILE = { until: "whileSourceInPlay" } as const;
 const ARNOR = "501002";

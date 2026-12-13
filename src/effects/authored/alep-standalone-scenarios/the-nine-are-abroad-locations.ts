@@ -1,6 +1,6 @@
 import type { Effect, Instruction } from "../../../catalog/boundary.ts";
 
-// The eight locations of The Nine are Abroad (501035 to 501042). Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Locations on the current region, Explored locations, Cards that sit on a region). The first line of each is a Forced effect after the card enters play
+// The eight locations of The Nine are Abroad (501035 to 501042). Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings). The first line of each is a Forced effect after the card enters play
 // (it is placed by it, alep.faq-the-nine-are-abroad-revealing); the last prints "investigates rumors" after the location is explored, which resolves once the location has left play (rr.explored). Easy Mode: before that, each player may ready a character (alep.modes-the-nine-are-abroad).
 const BLUE_MOUNTAINS = "501001";
 const RHOVANION = "501003";

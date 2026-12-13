@@ -1,6 +1,6 @@
 import type { Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
-// The nine Riders of The Nine are Abroad (501018 to 501026, Nazgûl enemies of the encounter deck). Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (The Nazgûl, Triggering a shadow effect). When revealed each gains surge and is discarded, so the Riders pile up
+// The nine Riders of The Nine are Abroad (501018 to 501026, Nazgûl enemies of the encounter deck). Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings). When revealed each gains surge and is discarded, so the Riders pile up
 // in the encounter discard pile for stage 1B; when chosen by "investigate rumors" its Rumor effect has each player trigger the card's shadow effect and place 1 resource token on a region next to their current region (the two directions its text names), or on the current region.
 type Direction = "north" | "south" | "east" | "west" | "northeast" | "southeast" | "southwest" | "northwest";
 const MY_HERO: PickSpec = { type: "hero", control: "you" };

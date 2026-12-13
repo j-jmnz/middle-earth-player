@@ -1,6 +1,6 @@
 import type { Condition, Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
-// The treacheries (501016, 501017, 501043 to 501049) and the three side quests (501050 to 501052) of The Nine are Abroad. Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Cards between regions, Triggering a shadow effect, Moving between regions).
+// The treacheries (501016, 501017, 501043 to 501049) and the three side quests (501050 to 501052) of The Nine are Abroad. Readings: docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings).
 const WHILE = { until: "whileSourceInPlay" } as const;
 const ALWAYS: Condition = { kind: "count", pick: { type: "hero", control: "any" }, min: 0 };
 const ERIADOR = "501005";
