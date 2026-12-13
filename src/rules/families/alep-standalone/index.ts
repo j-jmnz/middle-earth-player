@@ -18,7 +18,7 @@ import { flipTarget } from "./flip.ts";
 import { hitPointsOf } from "../angmar/quest.ts";
 import { fightBarred } from "./fight-bar.ts";
 import { buildSecondDeck, revealFromDeck } from "./sharkey.ts";
-import { regionCondition, regionPick, offRegionBar, placeOnReveal, regionSweep } from "./regions/hooks.ts";
+import { regionCondition, regionPick, offRegionBar, placeOnReveal, regionSweep, sentinelImmune } from "./regions/hooks.ts";
 import { REGION_RUNS, runRegions } from "./regions/index.ts";
 import { regionTravel } from "./regions/move.ts";
 
@@ -75,5 +75,5 @@ export const manifest: RulesFamily = {
   optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),
   settle: { sweep: (state, ctx) => regionSweep(state, ctx) },
   pick: (state, id, spec, _at, ctx) => pick(state, id, spec, ctx),
-  combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => fightBarred(state, attackerId), defense: (state, _defender, _cards, defenderId) => fightBarred(state, defenderId) },
+  combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => fightBarred(state, attackerId), defense: (state, _defender, _cards, defenderId) => fightBarred(state, defenderId) ?? sentinelImmune(state, defenderId) },
 };

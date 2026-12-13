@@ -86,3 +86,11 @@ export function regionPick(state: ScenarioState, id: string, spec: PickSpec, ctx
   const region = current ? printedOf(ctx.cards, current.code).traits : [];
   return traitsOf(state, id, ctx).some((trait) => region.includes(trait)) === (spec.regionTrait === "shares");
 }
+
+/** "Its attacks are immune to sentinel" (501013:A:1): a character another player controls may not defend an attack by an enemy that holds `immuneToSentinel`, which is the one way such a character defends. */
+export function sentinelImmune(state: ScenarioState, defenderId: string): string | null {
+  const attack = state.pendingAttack;
+  if (!attack || state.modifiers.length === 0 || !flagged(state, attack.enemyId, "immuneToSentinel")) return null;
+  const controller = state.cards[defenderId]?.controller;
+  return controller != null && controller !== attack.seat ? "This enemy's attacks are immune to sentinel" : null;
+}

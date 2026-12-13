@@ -64,6 +64,8 @@ export const REGION_FLAGS = [
   // On the table (501012:B:2): "When you would investigate rumors, each player draws 1 card instead".
   "investigateReplaced",
   // On an enemy until the end of the round: it was on the group's current region at some point of the round, so it may be optionally engaged and makes engagement checks (engine use; families/alep-standalone/regions/round.ts). On the table `regionMoved`: the free move of the round is used.
+  // On an enemy (the Witch-king, 501013:A:1): its attacks are immune to sentinel, so only the attacked player's characters defend them (families/alep-standalone/regions/hooks.ts).
+  "immuneToSentinel",
   "regionMet",
   "regionMoved",
 ] as const;
