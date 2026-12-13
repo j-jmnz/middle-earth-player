@@ -4,11 +4,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import type { Instruction } from "../../../../catalog/boundary.ts";
 import { ereborStart, ereborWorld } from "../../../../../test/scenarios/the-siege-of-erebor/game.ts";
-import { idOf, send, start } from "../../../../../test/harness/scene-kit.ts";
+import { drive, finish, idOf, legalIntents, revealFromTop, send, start } from "../../../../../test/harness/scene-kit.ts";
 import type { ScenarioState } from "../../../core/state.ts";
+import type { PlayerIntent } from "../../../engine/reduce.ts";
 import { startScenario } from "../../../engine/reduce.ts";
+import { modifiedStat } from "../../../core/keywords.ts";
+import { syncConstants } from "../../../interpret/constants.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { settle } from "../../../engine/machine.ts";
+import { archeryTotal } from "../../../combat/archery.ts";
+import { committedWillpower } from "../../../quest/quest.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
 import { stageHead, stageIndexes } from "./areas.ts";
 import { neighborStage } from "./move.ts";
@@ -53,6 +58,138 @@ describe("a card revealed at its stage (alep.revealing-the-siege-of-erebor)", ()
   it("lies in the staging area of the stage its mark names, and one with no stage in play is discarded", () => {
     const made = play(kept, idOf(kept, "502010"), [{ verb: "MoveEncounterCard", card: "self", to: "staging" }]);
     expect(made.cards[idOf(made, "502010")]?.zone).toBe("staging");
+  });
+});
+
+// The card revealed from the top of the encounter deck by the first player, its effects resolved.
+const revealed = (state: ScenarioState, code: string): { state: ScenarioState; id: string } => {
+  const steps: never[] = [];
+  const made = revealFromTop(state, ctx, code, steps);
+  return { state: finish({ state: made.state, steps }, ctx).state, id: made.id };
+};
+
+describe("the stage mark of a revealed card (502010 to 502027)", () => {
+  it("puts an enemy at the stage its mark names and Rhûn Rearguard, marked Eastmost, at the eastern stage with X the number of its main quest", () => {
+    const besieger = revealed(kept, "502010");
+    expect(besieger.state.siege?.stages[1]?.staging).toContain(besieger.id);
+    const rearguard = revealed(kept, "502014");
+    expect(rearguard.state.siege?.stages[3]?.staging).toContain(rearguard.id);
+    const synced = syncConstants(rearguard.state, ctx);
+    const card = synced.cards[rearguard.id] as NonNullable<(typeof synced.cards)[string]>;
+    expect(modifiedStat(synced, card, "attack", ctx.cards)).toBe(2);
+    expect(modifiedStat(synced, card, "threat", ctx.cards)).toBe(2);
+  });
+
+  it("discards a card whose stage is not in play and deals 2 damage to the eastmost main quest", () => {
+    const gone = play(kept, idOf(kept, "502006"), [{ verb: "AbandonMainQuest", quest: { code: "502004" } }]);
+    const before = gone.cards[idOf(gone, "502002")]?.damage ?? 0;
+    const besieger = revealed(gone, "502010");
+    expect(besieger.state.cards[besieger.id]?.zone).toBe("encounterDiscard");
+    expect(besieger.state.cards[idOf(besieger.state, "502002")]?.damage).toBe(before + 2);
+  });
+});
+
+describe("Wainriders and the Besiegers (502013:A:1, 502010:A:3)", () => {
+  it("deals 1 damage to the main quest of its stage when it enters a staging area", () => {
+    const wain = revealed(kept, "502013");
+    expect(wain.state.cards[idOf(wain.state, "502002")]?.damage).toBe(1);
+  });
+
+  it("heals 1 damage from the main quest of its stage when a Besieger is destroyed, and removes it from the game", () => {
+    const besieger = revealed(kept, "502010");
+    const hurt = { ...besieger.state, cards: { ...besieger.state.cards, [idOf(besieger.state, "502004")]: { ...besieger.state.cards[idOf(besieger.state, "502004")]!, damage: 3 } } };
+    const killed = play(hurt, besieger.id, [{ verb: "DamageCard", amount: 20, target: "self" }]);
+    const offered = legalIntents(killed, ctx).filter((intent) => intent.type === "Trigger");
+    const answered = finish(send({ state: killed, steps: [] }, offered[0] as PlayerIntent, ctx), ctx).state;
+    expect(answered.cards[besieger.id]?.zone).toBe("removed");
+    expect(answered.cards[idOf(answered, "502004")]?.damage).toBe(2);
+  });
+});
+
+describe("the six steps of an abandon (alep.abandoning-a-main-quest)", () => {
+  it("moves its enemies west, discards its locations and raises threat, moves its players west and removes its objectives, then the quest goes to the victory display", () => {
+    const stage = revealed(kept, "502010");
+    // Dale (index 1) is abandoned: Dale Besieger there moves to Erebor, the objective Iron Hills Reinforcements of Dale leaves, the player at Erebor stays.
+    const threatBefore = kept.seats[0]?.threat ?? 0;
+    const after = play(stage.state, idOf(kept, "502006"), [{ verb: "AbandonMainQuest", quest: { code: "502004" } }]);
+    expect(after.siege?.stages[1]?.gone).toBe(true);
+    expect(after.siege?.stages[0]?.staging).toContain(stage.id);
+    expect(after.cards[idOf(after, "502004")]?.zone).toBe("victory");
+    expect(after.seats[0]?.threat).toBeGreaterThanOrEqual(threatBefore);
+    expect(after.siege?.stages[1]?.staging).toEqual([]);
+  });
+
+  it("moves the players of an abandoned stage to the stage west of it", () => {
+    const east = { ...kept, siege: { ...kept.siege!, at: [3, 3] as const } };
+    const after = play(east, idOf(kept, "502006"), [{ verb: "AbandonMainQuest", quest: { code: "502002" } }]);
+    expect(after.siege?.at[0]).toBe(2);
+  });
+});
+
+describe("an abandon while characters are committed (decision 7 of the Build task)", () => {
+  it("keeps them committed and reads the willpower of the stage they stand at after the move", () => {
+    const chosen = send({ state: kept, steps: [] }, { type: "Choose", optionId: idOf(kept, "502003") }, ctx);
+    const atCommit = drive({ ctx }, chosen, (state) => state.phase === "Quest" && state.mode === "questCommit");
+    const hero = atCommit.state.seats[0]?.heroes[0] ?? "";
+    const committed = send(atCommit, { type: "Commit", cardIds: [hero] } as PlayerIntent, ctx);
+    const before = committedWillpower(committed.state, ctx.cards, 0);
+    const after = play(committed.state, idOf(kept, "502006"), [{ verb: "AbandonMainQuest", quest: { code: "502003" } }]);
+    expect(before).toBeGreaterThan(0);
+    expect(after.cards[hero]?.committed).toBe(true);
+    expect(after.siege?.at[0]).toBe(1);
+    // At Dale (Battle) the committed hero counts its Attack, 12 printed and +1 from Dale (502004:B:2), in place of its 20 Willpower.
+    expect(before).toBe(20);
+    expect(committedWillpower(after, ctx.cards, 0)).toBe(13);
+    expect(committedWillpower(after, ctx.cards, 1 + after.seatCount)).toBe(0);
+  });
+});
+
+describe("Hold the North and the Gate of Erebor (502006:A:2, 502009:A:2)", () => {
+  it("wins the game with 8 progress tokens on Hold the North and fewer enemies in play than stages", () => {
+    const hold = idOf(kept, "502006");
+    const full = { ...kept, cards: { ...kept.cards, [hold]: { ...kept.cards[hold]!, progress: 8 } } };
+    const won = settle({ ...full, window: null }, ctx, []);
+    expect(won.stageCleared).toBeTruthy();
+    const held = settle({ ...full, window: null, mode: "stopped", cards: { ...full.cards, [hold]: { ...full.cards[hold]!, progress: 7 } } }, ctx, []);
+    expect(held.stageCleared).toBeFalsy();
+  });
+
+  it("offers the Gate's Response when damage lands on Erebor, and moves the damage to a hero", () => {
+    const gate = play(kept, idOf(kept, "502005"), [{ verb: "AddSetAsideToStaging", code: "502009" }]);
+    const hit = play(gate, idOf(kept, "502006"), [{ verb: "DamageMainQuest", amount: 2, quest: { code: "502005" } }]);
+    const offered = legalIntents(hit, ctx).filter((intent) => intent.type === "Trigger");
+    expect(offered.map((intent) => (intent as { effectId: string }).effectId)).toContain("502009:response:2");
+    const answered = finish(send({ state: hit, steps: [] }, offered.find((intent) => (intent as { effectId: string }).effectId === "502009:response:2") as PlayerIntent, ctx), ctx).state;
+    expect(answered.cards[idOf(answered, "502005")]?.damage).toBe(0);
+    expect(answered.seats[0]?.heroes.map((hero) => answered.cards[hero]?.damage).reduce((total, damage) => total + (damage ?? 0), 0)).toBe(2);
+  });
+});
+
+describe("two players at two stages (alep.west-and-east)", () => {
+  it("quests at each stage on its own: the Response of a stage is offered once, to the stage that quested successfully", () => {
+    const two = send(start(startScenario(ereborStart(2, 1, "Normal"), ctx)), { type: "Keep" }, ctx);
+    const kept2 = send(two, { type: "Keep" }, ctx);
+    const erebor = send(kept2, { type: "Choose", optionId: idOf(kept2.state, "502005") }, ctx);
+    const dale = send(erebor, { type: "Choose", optionId: idOf(kept2.state, "502004") }, ctx);
+    expect(dale.state.siege?.at).toEqual([0, 1]);
+    const atCommit = drive({ ctx }, dale, (state) => state.phase === "Quest" && state.mode === "questCommit");
+    const first = send(atCommit, { type: "Commit", cardIds: atCommit.state.seats[0]?.heroes ?? [] } as PlayerIntent, ctx);
+    const second = send(send(first, { type: "Pass" }, ctx), { type: "Pass" }, ctx);
+    const done = drive({ ctx }, second, (state) => state.phase !== "Quest" || state.window?.kind === "response");
+    // P1 committed at Erebor; P2 committed nobody at Dale, so Dale does not quest successfully (a stage with no committed Willpower never succeeds).
+    const offered = legalIntents(done.state, ctx).filter((intent) => intent.type === "Trigger").map((intent) => (intent as { effectId: string }).effectId);
+    expect(offered.some((id) => id.startsWith("502005"))).toBe(true);
+    expect(offered.some((id) => id.startsWith("502004:response"))).toBe(false);
+  });
+});
+
+describe("Archery X of the Easterling Archer (502016:A:1)", () => {
+  it("is the stage number of the main quest, totaled at the stage the archer lies at and nowhere else", () => {
+    const archer = revealed(kept, "502016");
+    const synced = syncConstants(archer.state, ctx);
+    expect(archer.state.siege?.stages[3]?.staging).toContain(archer.id);
+    expect(archeryTotal({ ...synced, siege: { ...synced.siege!, at: [3, 3] as const } }, ctx.cards, 0)).toBe(2);
+    expect(archeryTotal(synced, ctx.cards, 0)).toBe(0);
   });
 });
 

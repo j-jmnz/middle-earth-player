@@ -17,4 +17,6 @@ export type SiegeState = {
   easy: boolean;
   chosen: number;
   abandoned?: readonly string[];
+  // The stage index each card was at when it left a staging area or an engagement (a destroyed or discarded card is "at the stage it was at": 502010:A:3).
+  last?: Readonly<Record<string, number>>;
 };

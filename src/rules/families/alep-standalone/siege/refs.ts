@@ -13,7 +13,7 @@ export type StageRef = "this" | "eastmost" | "each" | "chosen" | "actor" | { rea
 /** The stage index of a card (its staging area, active location, quest, engagement or host), or null with none. */
 export function stageOfCard(state: ScenarioState, id: string | null): number | null {
   const head = id == null ? null : siegeAreaHeadOf(state, id);
-  return head == null ? null : stageIndexOf(state, head);
+  return head == null ? (id == null ? null : (state.siege?.last?.[id] ?? null)) : stageIndexOf(state, head);
 }
 
 /** The stage index "this stage" is for the instruction: the stage of its source card, else the stage the acting player is at. */

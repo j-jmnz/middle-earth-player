@@ -162,8 +162,14 @@ export function siegeMergeView(state: ScenarioState, asked: number, view: Scenar
 /** The card leaves every stage list it was in (core/zones.ts moveCard, before the zone's own removal). */
 export function siegeLeave(state: ScenarioState, id: string): ScenarioState {
   const siege = state.siege;
-  if (!siege || !siege.stages.some((stage) => stage.staging.includes(id) || stage.active === id || stage.quest === id)) return state;
-  return { ...state, siege: { ...siege, stages: siege.stages.map((stage) => (stage.staging.includes(id) || stage.active === id || stage.quest === id ? { ...stage, staging: stage.staging.filter((other) => other !== id), active: stage.active === id ? null : stage.active, quest: stage.quest === id ? null : stage.quest } : stage)) } };
+  if (!siege) return state;
+  const card = state.cards[id];
+  const index = siege.stages.findIndex((stage) => stage.staging.includes(id));
+  // Where an enemy was when it left, kept for the effects that name "the stage it was at".
+  const was = index >= 0 ? index : card?.zone === "engaged" && card.controller != null ? stageIndexOf(state, card.controller) : -1;
+  const last = was >= 0 && siege.last?.[id] !== was ? { last: { ...siege.last, [id]: was } } : {};
+  if (!siege.stages.some((stage) => stage.staging.includes(id) || stage.active === id || stage.quest === id)) return was >= 0 && "last" in last ? { ...state, siege: { ...siege, ...last } } : state;
+  return { ...state, siege: { ...siege, ...last, stages: siege.stages.map((stage) => (stage.staging.includes(id) || stage.active === id || stage.quest === id ? { ...stage, staging: stage.staging.filter((other) => other !== id), active: stage.active === id ? null : stage.active, quest: stage.quest === id ? null : stage.quest } : stage)) } };
 }
 
 /** The card arrived in a zone of a stage (core/zones.ts moveCard, after the zone's own placement): into the staging area of the area named, the quest or active slot of the seat named. `before` is the state before the card arrived: the shared slots go back to it when the card belongs to another stage. */

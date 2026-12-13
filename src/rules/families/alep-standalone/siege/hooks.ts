@@ -90,5 +90,7 @@ export function siegeSweep(state: ScenarioState, ctx: ReduceContext): ScenarioSt
   const hold = Object.values(state.cards).find((card) => card.code === HOLD_THE_NORTH && card.zone === "modeCard");
   if (!hold || hold.progress < 8 || enemiesInPlay(state, ctx) >= stageIndexes(state).length) return state;
   if ((state.pendingEvents ?? []).some((event) => event.trigger === "holdTheNorthHeld")) return state;
+  // Its effects are still resolving (an event frame for the win, or the Forced effect of Hold the North itself): the sweep waits, or it would queue the win again before the frames ran.
+  if (state.stack.some((frame) => frame.cardId === hold.id || (frame.data.kind === "event" && frame.data.event.trigger === "holdTheNorthHeld"))) return state;
   return queueEvent(state, { trigger: "holdTheNorthHeld", seat: null, cardId: hold.id });
 }
