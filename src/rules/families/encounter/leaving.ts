@@ -3,7 +3,6 @@
 // What moveCard (core/zones.ts) announces when a card leaves play, and so what leavePlay (moves.ts) must not announce again.
 import { flagged, heldHero, hostsCaptives, type CardInstance, type ScenarioState } from "../../core/state.ts";
 import { queueEvent } from "../../windows/queue.ts";
-import { EAVES_OF_MIRKWOOD } from "../alep-standalone/siege/areas.ts";
 
 // A player card that leaves play is announced to the abilities that hear it ("After ~ leaves play", "After a character leaves play").
 // An ally a guard holds in the staging area (Arwen under Goblin Gate, `guardedAlly`) leaves play the same way.
@@ -33,8 +32,8 @@ export function announceLeaving(before: ScenarioState, moved: ScenarioState, car
   // A card no player controls that was not attached (an ally objective committed or guarded in the staging area, Celador) left as the character it was: `asCharacter` (windows/listen.ts, leftAsCharacter).
   const unowned = card.controller == null && card.host == null ? { asCharacter: true as const } : {};
   if (leavesAsPlayerCard(before, card)) next = queueEvent(next, { trigger: "leftPlay", seat: card.controller, cardId: card.id, ...unowned });
-  // In The Siege of Erebor Eaves of Mirkwood leaving a staging area is announced, for its own Forced effect (502022:A:2). A card that holds the sponge (Forbidden Descent, 10101:A:2) leaves play from the staging area: announced to its own Forced effect, whether it was explored there by progress or discarded.
-  if (card.zone === "staging" && (flagged(before, card.id, "progressSponge") || (before.siege != null && card.code === EAVES_OF_MIRKWOOD))) next = queueEvent(next, { trigger: "leftStagingArea", seat: null, cardId: card.id });
+  // In a siege game a card leaving a staging area is announced, for a Forced effect of its own that hears it (Eaves of Mirkwood, 502022:A:2). A card that holds the sponge (Forbidden Descent, 10101:A:2) leaves play from the staging area: announced to its own Forced effect, whether it was explored there by progress or discarded.
+  if (card.zone === "staging" && (flagged(before, card.id, "progressSponge") || before.siege != null)) next = queueEvent(next, { trigger: "leftStagingArea", seat: null, cardId: card.id });
   if (leavesAsHost(before, moved, card)) next = queueEvent(next, { trigger: "leftPlay", seat: null, cardId: card.id });
   return next;
 }

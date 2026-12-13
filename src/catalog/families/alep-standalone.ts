@@ -7,7 +7,7 @@ import type { CatalogFamily } from "../family-manifest.ts";
 import { when } from "../effect-schema-conditions.ts";
 import { verbFlags } from "../verb-flags.ts";
 import { REGION_FLAGS, REGION_TRIGGERS, REGION_VERBS } from "./alep-standalone/regions.ts";
-import { SIEGE_FLAGS, SIEGE_TRIGGERS, SIEGE_VERBS } from "./alep-standalone/siege.ts";
+import { SIEGE_TRIGGERS, SIEGE_VERBS } from "./alep-standalone/siege.ts";
 
 const VERBS = [
   // Setup: "Create the Sharkey deck" (500001:A:1; alep.sharkey-deck): every set-aside card with the Trait joins the deck (`deck`: the Sharkey deck, the zone `sharkeyDeck` of `piles`), facedown, and the deck is shuffled with the game's seed.
@@ -64,7 +64,6 @@ const FLAGS = [
   // On Roused Hobbits (500016:B:1): when it is discarded from the enemy it lies on, that enemy is removed from the game with it (families/alep-standalone/rouse.ts, removeHostWithIt).
   "removesHostWhenLeaves",
   ...REGION_FLAGS,
-  ...SIEGE_FLAGS,
 ] as const;
 
 export const manifest = { name: "alep-standalone", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

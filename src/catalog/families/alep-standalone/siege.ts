@@ -49,8 +49,3 @@ export const SIEGE_TRIGGERS = [
   // Hold the North (cardId) holds 8 progress tokens and fewer enemies are in play than stages (the settle sweep tells it; the record of 502006:A:2 wins the game).
   "holdTheNorthHeld",
 ] as const;
-
-export const SIEGE_FLAGS = [
-  // On a character: it uses its Attack instead of its Defense, while a modifier of it holds ("Defending character uses its Attack instead of its Defense for this attack", 502025:A:2).
-  "defenseFromAttack",
-] as const;

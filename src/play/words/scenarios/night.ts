@@ -100,7 +100,8 @@ export function nightQuestNames(game: ScenarioState, ctx: ReduceContext, choose:
 export function nightMainNow(game: ScenarioState, ctx: ReduceContext, choose: Choose): { name: string; barred: boolean; offered: boolean; progress: number; held?: string } | null {
   if (kindOf(choose) !== "current") return null;
   // In The Siege of Erebor the main quest is the one of the first player's stage (the table holds no single quest stage).
-  const sieged = game.siege ? game.siege.stages[game.siege.at[game.firstPlayer] ?? 0]?.quest : undefined;
+  const at = game.siege?.at[game.firstPlayer];
+  const sieged = game.siege && at != null ? game.siege.stages[at]?.quest : undefined;
   const stage = game.questStage ? game.cards[game.questStage] : sieged ? game.cards[sieged] : undefined;
   const keep = beaconKeepWords(game);
   const held = keep ? { held: keep } : {};
