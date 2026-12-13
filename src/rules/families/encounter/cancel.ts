@@ -8,6 +8,7 @@ import { printedOf } from "../../core/printed.ts";
 import type { GameEvent, ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { flagged } from "../../core/state.ts";
+import { sharkeyBarred } from "../alep-standalone/sharkey-cancel.ts";
 
 export function encounterUncancelable(state: ScenarioState): boolean {
   return flagged(state, "table", "encounterUncancelable");
@@ -25,7 +26,7 @@ export function cancelsReveal(state: ScenarioState, event: GameEvent, effect: Ef
 // offered in the When Revealed or Shadow window. The window itself stays: a Response that only reacts (Round Shield's Defense) is still offered.
 export function cancelBarred(state: ScenarioState, event: GameEvent, effect: Effect, ctx?: ReduceContext): boolean {
   const cancels = effect.instructions.some((instruction) => instruction.verb === "CancelEffect");
-  if (cancels && ctx != null && treacheryBarred(state, event, ctx)) return true;
+  if (cancels && ctx != null && (treacheryBarred(state, event, ctx) || sharkeyBarred(state, event, ctx))) return true;
   // The Beast of Taur-nu-Fuin's own shadow cards cannot be canceled (50916:A:1): the enemy of the attack in progress holds the flag.
   if (event.trigger === "shadowPending" && cancels && flagged(state, state.pendingAttack?.enemyId ?? "", "shadowsUncancelable")) return true;
   // While Chieftain of the Pit is in play no shadow effect can be canceled, whoever's enemy it is on (51348:A:2).

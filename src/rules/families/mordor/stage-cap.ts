@@ -5,6 +5,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import { heldLeast, modifierActive } from "../../core/state.ts";
 import type { Cause } from "../../core/cause.ts";
 import type { PrintedCard } from "../../core/printed.ts";
+import { tokenCapRoom } from "../alep-standalone/token-cap.ts";
 import { playerCardBarred } from "./circuit.ts";
 
 /** The tightest cap the stage card holds this round and the progress it took under it, or null with no cap. */
@@ -20,7 +21,7 @@ export function stageCapRoom(state: ScenarioState, stageId: string, cause: Cause
   if (playerCardBarred(state, stageId, cause, cards)) return 0;
   const held = stageCapOf(state, stageId);
   const room = held == null ? Number.MAX_SAFE_INTEGER : Math.max(0, held.cap - held.placed);
-  return Math.min(room, questingCapRoom(state, cause));
+  return Math.min(room, questingCapRoom(state, cause), tokenCapRoom(state, stageId));
 }
 
 /**
