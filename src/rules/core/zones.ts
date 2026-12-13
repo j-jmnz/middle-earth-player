@@ -337,6 +337,9 @@ export type MoveOptions = { readonly released?: readonly string[]; readonly defe
 // `supersedes` (option): an effect that overrides "cannot leave the staging area" moves the card (Dark Pit's discard of Durin's Bane, FAQ 3.026, families/flame/bane.ts).
 // `destroyed` (option): the card is leaving because it was destroyed (destroyCard); a card that holds `cannotLeaveUnlessDestroyed` leaves play by no other move ("Murzag cannot leave play unless destroyed", 06144:B:1).
 // `defeated` (option): the card is leaving because damage destroyed it; a card that holds `leavesStagingWhenDefeated` then leaves the staging area although it cannot leave it any other way (Thaurdir on stage 2B, 10126:B:1, 10126:B:3).
+// What a card that left play no longer has: it is ready, not committed and holds no tokens (rr.in-play-and-out-of-play).
+export const LEFT_PLAY = { exhausted: false, committed: false, damage: 0, progress: 0, resources: 0 } as const satisfies Partial<CardInstance>;
+
 export function moveCard(state: ScenarioState, id: string, requested: Destination, options: MoveOptions = {}): ScenarioState {
   const dead = state.cards[id];
   // A Reanimated Dead stays an enemy in an engaged row or the staging area; by any other exit it is its owner's card again, faceup in the owner's discard pile (mec108.reanimated-dead, rules/core/printed.ts DEAD_SUFFIX).
@@ -392,7 +395,7 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   // The lasting modifiers it held end with its time in play, or with its time as a shadow card (the cancel of its shadow effect, Helm 304112:B:2); rr.in-play-and-out-of-play, core/lasting.ts.
   if ((inPlay(current.zone) && !inPlay(dest.zone)) || (current.zone === "shadow" && dest.zone !== "shadow")) moved = endLastingOn(moved, id);
   // A card that goes back to a hand or a deck has left play: it is no longer exhausted or committed and holds no tokens (rr.in-play-and-out-of-play: Sneak Attack returns an exhausted Halfling Bounder to the hand, and he is ready when played again).
-  if (inPlay(current.zone) && (dest.zone === "hand" || dest.zone === "deck" || dest.zone === "encounterDeck")) moved = updateCard(moved, id, { exhausted: false, committed: false, damage: 0, progress: 0, resources: 0 });
+  if (inPlay(current.zone) && (dest.zone === "hand" || dest.zone === "deck" || dest.zone === "encounterDeck")) moved = updateCard(moved, id, LEFT_PLAY);
   // Its attachments leave play with it, however it left (rr.attachment-cards, families/play/zones.ts).
   if (inPlay(current.zone) && !inPlay(dest.zone)) moved = leaveWith(moved, current, released);
   // An Orc Guard that leaves play takes the deck card it is made of to its owner's discard pile and leaves the game (families/dungeon/guard.ts).
