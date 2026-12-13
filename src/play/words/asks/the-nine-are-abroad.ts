@@ -15,6 +15,8 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   "501042:forced:2 @4 Each": { note: "{card}: the first player may add 1 of the 2 cards just discarded from their deck to their hand. Done stops.", verb: "Take" },
   // 501050:response:1 (Charter the Dream-chaser): after the move, a location on the new region takes 4 progress.
   "501050:response:1 @2 Pick": { note: "{card} is defeated: choose a location on your new region to place 4 progress on.", verb: "Place" },
+  // 501025:shadow:1 (The Eighth Rider): the player discards 1 copy in play of the card just discarded from their deck.
+  "501025:shadow:1 @1 DiscardCopiesOfDiscarded": { owned: true, note: "{card}: choose 1 copy in play of the card just discarded from your deck to discard.", verb: "Discard" },
   // 501026:shadow:1 (The Ninth Rider, shadow): Shadow: Discard the top card of the encounter deck. If it is a non-unique enemy, engage it.
   "501026:shadow:1 @1 Pick": { owned: true, note: "{card}: choose a non-unique enemy among the cards just discarded from the encounter deck. It is put into play engaged with you.", verb: "Engage" },
   // 501034:forced:1 (Anfalas Pillager, forced): Forced: After Anfalas Pillager attacks, move 1 resource from a hero you control to Anfalas Pillager.

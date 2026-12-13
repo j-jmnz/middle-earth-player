@@ -57,13 +57,16 @@ function asksWithOption(instruction: Instruction): boolean {
     // Of several sets the one with the most cards left is drawn from, and the first player chooses among tied sets (hrd.multiple-encounter-sets).
     case "RandomSetAside":
       return instruction.sets.length > 1;
+    // `one`: the player picks which copy in play of the discarded card goes (The Nine are Abroad, 501025).
+    case "DiscardCopiesOfDiscarded":
+      return instruction.one === true;
     default:
       return false;
   }
 }
 
 /** Every verb the words check counts as asking, with or without an option (scripts/checks/engine-asks.test.ts reads it). */
-export const ASKING_VERB_NAMES: ReadonlySet<string> = new Set([...ASKING, "RevealCorsair", "RemoveTimeCounters", "RevealOutOfPlay", "Each", "TriggerScour", "RandomSetAside", "MoveSteeds", "CaptureSteeds"]);
+export const ASKING_VERB_NAMES: ReadonlySet<string> = new Set([...ASKING, "RevealCorsair", "RemoveTimeCounters", "RevealOutOfPlay", "Each", "TriggerScour", "RandomSetAside", "MoveSteeds", "CaptureSteeds", "DiscardCopiesOfDiscarded"]);
 
 /**
  * Does the instruction ask a player something the sheet has to word: a verb of ASKING, or RevealCorsair when the first player names who reveals it (12154:A:1; its other readings name nobody). The one predicate the words
