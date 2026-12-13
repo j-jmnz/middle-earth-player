@@ -1,5 +1,5 @@
 // The Middle-earth Map's pieces of the alep-standalone family (src/catalog/families/alep-standalone/regions.ts; the engine is src/rules/families/alep-standalone/regions/): templates for its verbs, the words of its conditions, pick filters and stat flags, and the notes a record on the map carries.
-// The map is read from docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, Readings.
+// The rules the map follows are in docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, Readings (the Nazgûl, the regions, the rumors).
 import { amt, type ConditionTemplates, type Samples, type Templates } from "./family-kit.ts";
 import { isObj, str, type Ctx, type Obj } from "./kit.ts";
 
