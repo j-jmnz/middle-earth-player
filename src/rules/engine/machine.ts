@@ -355,7 +355,7 @@ function startCombat(state: ScenarioState, ctx: ReduceContext): ScenarioState {
 // its own window, and the combat phase goes on once every stage has dealt its archery.
 function startSeparateCombat(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   const done = state.archeryDone ?? [];
-  for (const seat of livingSeats(state)) {
+  for (const seat of state.siege ? areaSeats(state) : livingSeats(state)) {
     if (done.includes(seat)) continue;
     const total = archeryTotal(state, ctx.cards, seat);
     if (total <= 0 || archeryRecipients(state, ctx.cards, seat).length === 0) continue;

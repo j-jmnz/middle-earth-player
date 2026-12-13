@@ -8,6 +8,7 @@ function questWords(quest: unknown): string {
   if (quest === "eastmost") return "the eastmost main quest";
   if (quest === "each") return "each main quest, from the west";
   if (quest === "chosen") return "a main quest the acting player chooses";
+  if (quest === "actor") return "the main quest at the stage the acting player is at";
   if (quest === "subject") return "the main quest the answered event is about";
   if (quest === "this") return "the main quest at the stage of this card";
   return "no main quest";
@@ -15,7 +16,8 @@ function questWords(quest: unknown): string {
 
 export const ALEP_SIEGE_TEMPLATES: Templates = {
   BuildStages: () => ({ text: "Setup: four stages are built in a line from west to east, the main quest cards 5A (Erebor), 4A, 3A and 2A in that order; the when revealed effects of 2A, 3A, 4A and 5A resolve in that order and each card turns to its side B; the players choose their stages at the start of each round", read: [] }),
-  PutOutsideStages: (i, ctx) => ({ text: `the set-aside card ${ctx.nameOf?.(str(i.code)) ?? str(i.code)} (${str(i.code)}) is put into play faceup in the area outside the stages, where it hears the whole table`, read: ["code"] }),
+  PutOutsideStages: (i, ctx) => ({ text: `the set-aside card ${ctx.nameOf?.(str(i.code)) ?? str(i.code)} (${str(i.code)}) is put into play faceup in the area outside the stages, where it hears the whole table${i.flipOnEasy === true ? "; in a game on Easy it shows its side B" : ""}`, read: ["code", "flipOnEasy"] }),
+  AddToStage: (i) => ({ text: `${i.card === "picked" ? "the picked card" : "this card"} is added to the staging area of the stage of ${questWords(i.quest)} (not revealed)`, read: ["card", "quest"] }),
   DamageMainQuest: (i, ctx) => ({ text: `${amt(i.amount, ctx)} damage is dealt to ${questWords(i.quest)} (damage like any other: it can be canceled, and a main quest that cannot take damage takes none)`, read: ["amount", "quest"] }),
   HealMainQuest: (i, ctx) => ({ text: `${amt(i.amount, ctx)} damage is healed from ${questWords(i.quest)}`, read: ["amount", "quest"] }),
   SpreadMainQuestDamage: (i) => ({ text: `${str(i.amount)} damage is dealt among the main quests in play, as evenly as possible${typeof i.eastmostAtLeast === "number" ? `, at least ${i.eastmostAtLeast} to the eastmost one` : ""}; the acting player chooses where what is left goes${Array.isArray(i.taken) ? ` (engine use: the stages ${i.taken.join(", ")} are already done)` : ""}`, read: ["amount", "eastmostAtLeast", "taken"] }),
@@ -31,7 +33,8 @@ export const ALEP_SIEGE_TEMPLATES: Templates = {
 
 export const ALEP_SIEGE_SAMPLES: Samples = {
   BuildStages: [{ verb: "BuildStages" }],
-  PutOutsideStages: [{ verb: "PutOutsideStages", code: "502006" }],
+  PutOutsideStages: [{ verb: "PutOutsideStages", code: "502006" }, { verb: "PutOutsideStages", code: "502007", flipOnEasy: true }],
+  AddToStage: [{ verb: "AddToStage", card: "self", quest: "eastmost" }, { verb: "AddToStage", card: "picked", quest: { code: "502005" } }],
   DamageMainQuest: [{ verb: "DamageMainQuest", amount: 1, quest: "this" }, { verb: "DamageMainQuest", amount: 2, quest: "eastmost" }, { verb: "DamageMainQuest", amount: 1, quest: { code: "502005" } }, { verb: "DamageMainQuest", amount: 1, quest: "chosen" }],
   HealMainQuest: [{ verb: "HealMainQuest", amount: 1, quest: "this" }, { verb: "HealMainQuest", amount: 1, quest: "each" }],
   SpreadMainQuestDamage: [{ verb: "SpreadMainQuestDamage", amount: 3, eastmostAtLeast: 1, taken: [0] }, { verb: "SpreadMainQuestDamage", amount: 3 }],
@@ -58,10 +61,11 @@ const SIEGE_CONDITION: Readonly<Record<string, string>> = {
 export const ALEP_SIEGE_CONDITIONS: ConditionTemplates = {
   siege: (c) => {
     if (c.is === "damageAtLeast") return { text: `the main quest the event is about holds at least ${str(c.base ?? 0)} damage${typeof c.perPlayer === "number" ? ` plus ${c.perPlayer} for each player in the game` : ""}`, read: ["is", "base", "perPlayer"] };
+    if (c.is === "selfDamageAtLeast") return { text: `this card holds at least ${str(c.base ?? 0)} damage`, read: ["is", "base"] };
     return { text: SIEGE_CONDITION[str(c.is)] ?? str(c.is), read: ["is"] };
   },
 };
 
 export const ALEP_SIEGE_CONDITION_SAMPLES: Samples = {
-  siege: ["easy", "onlyErebor", "fewerEnemiesThanStages", "questedHere", "subjectHere", "damageToHere", "noEnemiesEastmost"].map((is): Obj => ({ kind: "siege", is })).concat([{ kind: "siege", is: "damageAtLeast", base: 8 }, { kind: "siege", is: "damageAtLeast", base: 8, perPlayer: 1 }]),
+  siege: ["easy", "onlyErebor", "fewerEnemiesThanStages", "questedHere", "subjectHere", "damageToHere", "noEnemiesEastmost"].map((is): Obj => ({ kind: "siege", is })).concat([{ kind: "siege", is: "selfDamageAtLeast", base: 3 }, { kind: "siege", is: "damageAtLeast", base: 8 }, { kind: "siege", is: "damageAtLeast", base: 8, perPlayer: 1 }]),
 };

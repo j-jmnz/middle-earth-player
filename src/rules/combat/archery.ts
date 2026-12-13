@@ -12,6 +12,7 @@ import { inPlay } from "../core/zones.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { archeryBattlegrounds, archeryFocused } from "../families/nightmare/heirs.ts";
 import { stagedCommitted } from "../families/pelargir/committed.ts";
+import { siegeArcheryCards, siegeArcheryRecipient } from "../families/alep-standalone/siege/archery.ts";
 import { characters } from "./combat.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
@@ -33,7 +34,7 @@ export function cardArchery(state: ScenarioState, cards: Cards, instance: CardIn
 // The archery total. Once stages are separate it is calculated at each stage (mec109.multiple-staging-areas): `seat`'s staging area, its engaged
 // enemies and its stage.
 export function archeryTotal(state: ScenarioState, cards: Cards, seat?: number): number {
-  const stage = seat != null && state.separate ? new Set([...(state.seats[seat]?.staging ?? []), ...(state.seats[seat]?.engaged ?? []), ...(state.seats[seat]?.stage ? [state.seats[seat]?.stage ?? ""] : [])]) : null;
+  const stage = seat != null && state.siege ? siegeArcheryCards(state, seat) : seat != null && state.separate ? new Set([...(state.seats[seat]?.staging ?? []), ...(state.seats[seat]?.engaged ?? []), ...(state.seats[seat]?.stage ? [state.seats[seat]?.stage ?? ""] : [])]) : null;
   let total = 0;
   for (const instance of Object.values(state.cards)) {
     if (!inPlay(instance.zone) || (stage && !stage.has(instance.id))) continue;
@@ -52,7 +53,7 @@ export function archeryRecipients(state: ScenarioState, cards: Cards, seat?: num
   const ids: string[] = [];
   for (let index = 0; index < state.seatCount; index += 1) {
     const owner = state.seats[index];
-    if (!owner || owner.eliminated || (seat != null && state.separate && index !== seat)) continue;
+    if (!owner || owner.eliminated || (seat != null && state.separate && (state.siege ? !siegeArcheryRecipient(state, seat, index) : index !== seat))) continue;
     ids.push(...characters(state, index, cards));
   }
   // An ally objective committed from the staging area is a character in play too (05052:A:1, families/pelargir/committed.ts).

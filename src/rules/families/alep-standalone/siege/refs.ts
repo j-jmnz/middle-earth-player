@@ -8,7 +8,7 @@ import type { Focus } from "../../index.ts";
 import { siegeAreaHeadOf, siegeHeadOf, stageIndexes, stageIndexOf } from "./areas.ts";
 
 /** What a verb means by "the main quest": the quest of the stage of the source ("this"), the eastmost, each, the one with a code, or the one the acting player chooses. */
-export type StageRef = "this" | "eastmost" | "each" | "chosen" | { readonly code: string };
+export type StageRef = "this" | "eastmost" | "each" | "chosen" | "actor" | { readonly code: string };
 
 /** The stage index of a card (its staging area, active location, quest, engagement or host), or null with none. */
 export function stageOfCard(state: ScenarioState, id: string | null): number | null {
@@ -26,6 +26,7 @@ export function stagesOf(state: ScenarioState, ref: StageRef, focus: Focus): num
   const open = stageIndexes(state);
   if (ref === "each") return open;
   if (ref === "eastmost") return open.slice(-1);
+  if (ref === "actor") return [stageIndexOf(state, siegeHeadOf(state, focus.seat))];
   if (ref === "this") return open.includes(thisStage(state, focus)) ? [thisStage(state, focus)] : [];
   if (ref === "chosen") {
     const index = (state.siege?.stages ?? []).findIndex((stage) => stage.quest != null && stage.quest === focus.chosen);

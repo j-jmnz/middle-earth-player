@@ -3,8 +3,10 @@ import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { printedOf } from "../../../core/printed.ts";
-import type { ScenarioState } from "../../../core/state.ts";
+import { inPlay, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
+import { moveEncounter } from "../../encounter/moves.ts";
+import { withView } from "../../breaking/areas.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { lastPicked } from "../../../interpret/player-verbs.ts";
 import { engagementCostOf } from "../../../quest/quest.ts";
@@ -12,7 +14,7 @@ import { askTarget } from "../../../windows/choices.ts";
 import { queueEvent } from "../../../windows/queue.ts";
 import type { Focus } from "../../index.ts";
 import { stageHead, stageIndexes } from "./areas.ts";
-import { stageOfCard } from "./refs.ts";
+import { stageOfCard, stagesOf } from "./refs.ts";
 
 /** The stage a card at stage `from` moves to going `direction`, or null at the end of the line. */
 export function neighborStage(state: ScenarioState, from: number, direction: "west" | "east"): number | null {
@@ -55,4 +57,15 @@ export function moveLowestWest(state: ScenarioState, instruction: InstructionOf<
     next = moveToStage(next, pick, to);
   }
   return next;
+}
+
+/** AddToStage: the source (or the picked card) is added to the staging area of the stage the reference names, as a card added by an effect: not revealed, and it hears that it entered the staging area. A card already in play that was there moves. */
+export function addToStage(state: ScenarioState, instruction: InstructionOf<"AddToStage">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const id = instruction.card === "self" ? focus.sourceId : lastPicked(state);
+  const index = stagesOf(state, instruction.quest, focus)?.[0];
+  const card = id ? state.cards[id] : undefined;
+  if (!id || !card || index == null) return state;
+  const wasInPlay = inPlay(card.zone);
+  const placed = withView(state, stageHead(state, index), (view) => moveEncounter(view, id, "staging", focus.seat, ctx, steps));
+  return wasInPlay && placed !== state ? queueEvent(placed, { trigger: "addedToStaging", seat: null, cardId: id }) : placed;
 }

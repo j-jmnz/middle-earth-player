@@ -43,5 +43,5 @@ export function buildStages(state: ScenarioState, focus: Focus, ctx: ReduceConte
 /** PutOutsideStages (502002:A:1): the set-aside card with the code lies faceup in its own area, outside the stages (the zone of the cards that belong to the table, `modeCard`); nothing when no copy is set aside. */
 export function putOutsideStages(state: ScenarioState, instruction: InstructionOf<"PutOutsideStages">): ScenarioState {
   const id = state.setAside.find((other) => state.cards[other]?.code === instruction.code);
-  return id ? updateCard(moveCard(state, id, { zone: "modeCard" }), id, { face: "A", controller: null }) : state;
+  return id ? updateCard(moveCard(state, id, { zone: "modeCard" }), id, { face: instruction.flipOnEasy === true && state.siege?.easy === true ? "B" : "A", controller: null }) : state;
 }

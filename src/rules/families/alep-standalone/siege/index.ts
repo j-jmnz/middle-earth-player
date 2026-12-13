@@ -9,11 +9,11 @@ import { setStage } from "./choose.ts";
 import { buildStages, putOutsideStages } from "./setup.ts";
 import { abandonMainQuest } from "./abandon.ts";
 import { damageByEnemies, damageMainQuest, healMainQuest, spreadMainQuestDamage } from "./damage.ts";
-import { moveLowestWest, moveWestOrEast } from "./move.ts";
+import { addToStage, moveLowestWest, moveWestOrEast } from "./move.ts";
 import { attachToMainQuest, barMainQuestDamage, shieldMainQuest } from "./attach.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const SIEGE_RUNS = ["BuildStages", "PutOutsideStages", "SetStage", "DamageMainQuest", "HealMainQuest", "SpreadMainQuestDamage", "DamageByEnemies", "AbandonMainQuest", "MoveWestOrEast", "MoveLowestWest", "BarMainQuestDamage", "ShieldMainQuest", "AttachToMainQuest"] as const;
+export const SIEGE_RUNS = ["BuildStages", "PutOutsideStages", "SetStage", "DamageMainQuest", "HealMainQuest", "SpreadMainQuestDamage", "DamageByEnemies", "AbandonMainQuest", "MoveWestOrEast", "MoveLowestWest", "AddToStage", "BarMainQuestDamage", "ShieldMainQuest", "AttachToMainQuest"] as const;
 
 /** Runs a verb of the stages, or returns null when the instruction is not one of them. */
 export function runSiege(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -36,6 +36,8 @@ export function runSiege(state: ScenarioState, instruction: Instruction, focus: 
       return abandonMainQuest(state, instruction, focus, ctx, steps);
     case "MoveWestOrEast":
       return moveWestOrEast(state, instruction, focus);
+    case "AddToStage":
+      return addToStage(state, instruction, focus, ctx, steps);
     case "MoveLowestWest":
       return moveLowestWest(state, instruction, focus, ctx, steps);
     case "BarMainQuestDamage":

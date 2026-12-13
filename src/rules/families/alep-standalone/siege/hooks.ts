@@ -55,6 +55,8 @@ export function siegeCondition(state: ScenarioState, condition: Condition, scope
       const mine = stageOfCard(state, scope.sourceId);
       return mine != null && scope.subject != null && siege.stages[mine]?.quest === scope.subject;
     }
+    case "selfDamageAtLeast":
+      return (scope.sourceId ? state.cards[scope.sourceId]?.damage ?? 0 : 0) >= (condition.base ?? 0);
     case "noEnemiesEastmost": {
       const last = open.at(-1);
       return last != null && (siege.stages[last]?.staging ?? []).every((id) => !isEnemy(state, id, ctx));

@@ -7,14 +7,14 @@ import { when } from "../../effect-schema-conditions.ts";
 import { verbFlags } from "../../verb-flags.ts";
 
 const code = z.string().min(1);
-// Which main quest: that of the stage of the card whose effect it is (`this`), the eastmost, each in turn from the west, the one with a code, or the one the acting player chooses (`chosen`).
-const stageRef = z.union([z.enum(["this", "eastmost", "each", "chosen"]), z.strictObject({ code })]);
+// Which main quest: that of the stage of the card whose effect it is (`this`), the eastmost, each in turn from the west, the one with a code, the one the acting player chooses (`chosen`), or that of the stage the acting player is at (`actor`: "your stage's main quest").
+const stageRef = z.union([z.enum(["this", "eastmost", "each", "chosen", "actor"]), z.strictObject({ code })]);
 
 export const SIEGE_VERBS = [
   // "Create 4 stages from right (east) to left (west) ... Assign the main quest cards 2A, 3A, 4A and 5A to the stages from east to west ... Resolve the when revealed effects on quest cards 2A, 3A, 4A and 5A, in that order, and then turn them over" (502001:A:1): the four stages are built from the quest pile.
   verbFlags(z.strictObject({ verb: z.literal("BuildStages"), ...when }), { setupRuns: "top" }),
-  // "Put Hold the North and Eastern Assault into play in their own area, outside of the 4 stages" (502002:A:1): the set-aside card with the code lies faceup outside the stages, where it hears the whole table.
-  z.strictObject({ verb: z.literal("PutOutsideStages"), code, ...when }),
+  // "Put Hold the North and Eastern Assault into play in their own area, outside of the 4 stages" (502002:A:1): the set-aside card with the code lies faceup outside the stages, where it hears the whole table; with `flipOnEasy` it shows its side B in a game on Easy.
+  z.strictObject({ verb: z.literal("PutOutsideStages"), code, flipOnEasy: z.literal(true).optional(), ...when }),
   // "Deal 1 damage to the main quest" and its kin: the damage goes to the main quest `quest` names; it is damage like any other (it can be canceled, and a main quest that cannot take damage takes none). The state check of Eastern Assault hears it after the Responses.
   z.strictObject({ verb: z.literal("DamageMainQuest"), amount: positiveAmountSchema, quest: stageRef, ...when }),
   // "Heal 1 damage from the main quest": damage comes off the main quest `quest` names.
@@ -35,6 +35,8 @@ export const SIEGE_VERBS = [
   z.strictObject({ verb: z.literal("ShieldMainQuest"), quest: stageRef, ...when }),
   // "Attach it to Erebor" (502026:A:1) and "Attach Focused Onslaught to the eastmost main quest without a copy of Focused Onslaught attached" (502032:A:2): the source attaches to the main quest `quest` names; `withoutCopy` takes the eastmost stage whose main quest holds no copy of the source's title (none: the source stays where it is).
   z.strictObject({ verb: z.literal("AttachToMainQuest"), quest: stageRef, withoutCopy: z.literal(true).optional(), ...when }),
+  // "Add that enemy to either Erebor's staging area or Dale's staging area" (502028:A:1) and "add it to the eastmost staging area" (502012:A:2): the card (the source, or the card the last Pick chose) is added to the staging area of the stage `quest` names, not revealed.
+  z.strictObject({ verb: z.literal("AddToStage"), card: z.enum(["self", "picked"]), quest: stageRef, ...when }),
   // The choice of a stage at the beginning of a round (engine use; families/alep-standalone/siege/choose.ts): the acting player is at the stage `stage` (its place in the line, west to east from 0).
   z.strictObject({ verb: z.literal("SetStage"), stage: z.number().int().min(0) }),
 ] as const;
@@ -48,4 +50,7 @@ export const SIEGE_TRIGGERS = [
   "holdTheNorthHeld",
 ] as const;
 
-export const SIEGE_FLAGS = [] as const;
+export const SIEGE_FLAGS = [
+  // On a character: it uses its Attack instead of its Defense, while a modifier of it holds ("Defending character uses its Attack instead of its Defense for this attack", 502025:A:2).
+  "defenseFromAttack",
+] as const;
