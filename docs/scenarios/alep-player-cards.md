@@ -1,6 +1,6 @@
 # ALeP player cards
 
-The player cards of A Long-extended Party's packs whose scenarios are not playable (publisher `alep`; `docs/brief.md`, Data sources, Fan-made content). The player cards and their effect records are built (`src/effects/authored/`, tests in `src/campaign/player-cards/`). The player cards of Oaths of the Rohirrim are in `docs/scenarios/oaths-of-the-rohirrim.md`; the data of the standalone scenarios The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor is in `docs/scenarios/alep-standalone-scenarios.md`.
+The player cards of A Long-extended Party's packs (publisher `alep`; `docs/brief.md`, Data sources, Fan-made content). The player cards and their effect records are built (`src/effects/authored/`, tests in `src/campaign/player-cards/`). The player cards of Oaths of the Rohirrim are in `docs/scenarios/oaths-of-the-rohirrim.md`; the standalone scenarios The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor are playable (`docs/scenarios/alep-standalone-scenarios.md`).
 
 ## Products
 
