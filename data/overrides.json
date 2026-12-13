@@ -1635,6 +1635,66 @@
     },
     {
       "match": {
+        "code": "500005"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "The Very Last Stroke prints X for its quest points on side B (\"X is 6 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500005:constant:1 sets the value.",
+      "source": "scan 500005.B (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "500009"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Three-farthing Stone prints X for its quest points on side A (\"X is 3 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500009:constant:1 sets the value.",
+      "source": "scan 500009.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "500015"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Gríma’s Choice prints X for its quest points on side A (\"X is 3 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500015:constant:1 sets the value.",
+      "source": "scan 500015.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "500019"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Muster the Tooks prints X for its quest points on side A (\"X is 4 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500019:constant:1 sets the value.",
+      "source": "scan 500019.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
+        "code": "500022"
+      },
+      "set": {
+        "keywords": {
+          "questPointsX": true
+        }
+      },
+      "reason": "Watch the East Road prints X for its quest points on side A (\"X is 1 plus 1 Per Player.\"). The fan-made card has no quest points in its source, and the builder reads an X only for the Two Towers boxes and for locations of Hall of Beorn, so the card would have no quest points and never be defeated or explored; the record 500022:constant:1 sets the value.",
+      "source": "scan 500022.A (data/printed/alep-standalone-scenarios.json)"
+    },
+    {
+      "match": {
         "code": "145064"
       },
       "set": {

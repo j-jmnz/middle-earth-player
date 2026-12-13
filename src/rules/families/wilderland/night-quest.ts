@@ -8,7 +8,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { capMainOnly, noteQuestPlaced, sideQuestRoom } from "../caves/progress.ts";
 import { ceilingRoom } from "../eorl/ceiling.ts";
 import { NAMED_PILES, pileDealt } from "../../core/piles.ts";
-import { cardTypeOf, isQuestCardType, isSideQuestType, printedOf } from "../../core/printed.ts";
+import { cardTypeOf, hasQuestPoints, isQuestCardType, isSideQuestType, printedOf } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { flagged, updateCard } from "../../core/state.ts";
 import { noteProgressPlaced, reduceQuestProgress } from "../angmar/progress.ts";
@@ -54,7 +54,7 @@ export function currentQuestId(state: ScenarioState): string | null {
 
 /** The quest points a side quest needs to be full, as modified now, or null when it prints none. */
 export function sideQuestPoints(state: ScenarioState, quest: CardInstance, cards: ReduceContext["cards"]): number | null {
-  return printedOf(cards, quest.code).questPoints == null ? null : modifiedStat(state, quest, "questPoints", cards);
+  return hasQuestPoints(printedOf(cards, quest.code)) ? modifiedStat(state, quest, "questPoints", cards) : null;
 }
 
 /** The side quest that is the current quest until the end of the phase, or null (emce.side-quests-in-play). */

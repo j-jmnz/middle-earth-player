@@ -144,13 +144,14 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
     cardCode: "500036",
     lines: ["500036:A:2"],
     timing: "shadow",
+    condition: ATTACKER_RUFFIAN,
     instructions: [
       {
         verb: "Choose",
         who: "actor",
         options: [
-          { id: "cancel", requires: { kind: "all", conditions: [ATTACKER_RUFFIAN, { kind: "canPick", pick: MY_ALLY }] }, instructions: [{ verb: "Pick", pick: MY_ALLY }, { verb: "DiscardPicked" }] },
-          { id: "allow", instructions: [{ verb: "AfterAttack", instructions: [{ verb: "ImmediateAttack", when: ATTACKER_RUFFIAN }] }] },
+          { id: "cancel", requires: { kind: "canPick", pick: MY_ALLY }, instructions: [{ verb: "Pick", pick: MY_ALLY }, { verb: "DiscardPicked" }] },
+          { id: "allow", instructions: [{ verb: "ImmediateAttack", afterThis: true }] },
         ],
       },
     ],
