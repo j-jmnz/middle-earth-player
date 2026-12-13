@@ -17,6 +17,7 @@ import { committedWillpower } from "../../../quest/quest.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
 import { withSeat } from "../../../core/state.ts";
 import { stageHead, stageIndexes } from "./areas.ts";
+import { damageLimit } from "./hooks.ts";
 import { siegeRevealSeats } from "./choose.ts";
 import { neighborStage } from "./move.ts";
 
@@ -292,5 +293,18 @@ describe("Iron Hills Reinforcements offers only what can happen (502008:A:2)", (
     const atDale = options(eastmost, 1);
     expect(atDale.options).toEqual([]);
     expect(atDale.at).toBe(0);
+  });
+});
+
+describe("the damage limit the table shows (502007:A:2, 502007:B:2)", () => {
+  it("is the damage that abandons a main quest: 8 plus 1 per player on Normal, 10 plus 1 on Easy", () => {
+    expect(damageLimit(kept, ctx.effects)).toBe(9);
+    const easy = send(start(startScenario(ereborStart(1, 1, "Easy"), ctx)), { type: "Keep" }, ctx).state;
+    expect(damageLimit(easy, ctx.effects)).toBe(11);
+    const eastern = idOf(easy, "502002");
+    const edge = play(easy, idOf(easy, "502006"), [{ verb: "DamageMainQuest", amount: 10, quest: { code: "502002" } }]);
+    expect(edge.cards[eastern]?.zone).toBe("questStage");
+    const over = play(easy, idOf(easy, "502006"), [{ verb: "DamageMainQuest", amount: 11, quest: { code: "502002" } }]);
+    expect(over.cards[eastern]?.zone).toBe("victory");
   });
 });
