@@ -45,3 +45,14 @@ Read for all rows: https://alongextendedparty.com/alep-errata-faq/, https://hall
 - **Awake! Fire, Foes! Awake!** (500017:A:2): the Response is heard only for an enemy engaged with the first player, so a kill by another player places no progress.
 - **Find the Gaffer** (500021:A:1): "You cannot declare defenders or attackers this round" bars every character of the seat that took the action until the end of the round, a character that arrives later included (rr.lasting-effects).
 - **X quest points** (500005, 500009, 500015, 500019, 500022): the card text sets X, so the data override marks `questPointsX`. A side quest with X quest points is swept and defeated like any other.
+
+## Table
+
+The Table step (`docs/agents/agent-brief.md`, Scenario procedure; test `src/play/scenarios/the-scouring-of-the-shire-table.test.ts`).
+
+- **The Sharkey deck** (`500001:A:1`, `500007:A:2`, `500010` to `500014`): a second pile beside the encounter deck, labelled "Sharkey deck" with its count and no discard pile, since a revealed card goes to the bottom (`src/play/store/pile-ids.ts`, `layout/layout.ts`, `canvas/table-canvas-views.ts`, `canvas/pile-piece.native.tsx`, `motion/motion.ts`). The cards stay facedown, so no title shows.
+- **The tokens on Saruman** (`500001:B:1`, `500007:A:2`, `500005:B:1`; `readouts/standalone-scenarios/scouring.ts`, `scouring-words.ts`): one top-bar dial. "Saruman" counts his resource tokens while he lies set aside or is in play, with no limit. On The Very Last Stroke with Saruman in play it becomes "Cap": the stage's progress against the tokens (the engine's `tokenCapRoom`), warning "near" at the cap. A tap shows Saruman. The tokens are shared, so there is no dial for each seat.
+- **The ally under The Lockholes** (`500027:A:2`, `500027:A:3`): the captured ally is drawn as the pill "1 captured" on The Lockholes in every zone it can be in (staging, active location), spoken with its owner, and its preview says it lies facedown under it, out of play, and returns ready when The Lockholes is explored (`cards/card-effects.ts` `heldMark`, `cards/dungeon-preview.ts`).
+- **Roused Hobbits on a Shirriff** (`500016` to `500022` side B:1): an attachment on the enemy that becomes an ally. The attachment pile and the ally's strip are the table's own; no tracker, limit or zone is new.
+- **Picks that span seats** (`500017:A:1`, `500030:A:1`, `500035:A:1`): the asks name the owner ("Player 2: choose ..."); the first player's choice of a player (Hobbiton Road) says so. See `src/play/words/asks/the-scouring-of-the-shire.ts`.
+- **The One Ring** (setup record `141085:setup:1`, with Frodo Baggins `500006`): the first player's Ring-bearer holds the Ring as an attachment, the same piece the Two Towers scenarios draw (`docs/scenarios/the-two-towers/shelobs-lair.md`, Table); no tracker, zone or held card is new.

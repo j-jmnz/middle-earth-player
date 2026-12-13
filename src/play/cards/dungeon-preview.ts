@@ -1,6 +1,7 @@
 // Rules: rr.guarded, rr.attachment-cards, rr.in-play-and-out-of-play, rr.ownership-and-control (data/rules/entries.json); ledger lines 01108:A:1-2, 01107:A:1, 01123:B:1, 01105:A:1.
 // The one line a card of Escape from Dol Guldur says about itself in the card preview (table-preview.ts) when it has more to say than its text:
 // an objective's guard, the prisoner, an Orc Guard's card, Iron Shackles on a deck; and of A Storm on Cobas Haven, a tower the players control and the Ship enemy a location holds out of play. The engine decided each; nothing here changes one.
+import { lockholesPreview } from "../readouts/standalone-scenarios/scouring.ts";
 import { mumakDetail } from "../readouts/haradrim/orcs.ts";
 import { serpentDetail } from "../readouts/haradrim/serpent.ts";
 import { carriesWords } from "../words/scenarios/haradrim/serpent-table.ts";
@@ -152,6 +153,9 @@ function ownDetail(game: ScenarioState, ctx: ReduceContext, cardId: string, name
   // The Fortress of Nurn: the facedown cards under a Castle side quest and the faceup Power of Mordor card, told before the hands of Lost in Mirkwood, which would say they go back to hand (keyed on the scenario).
   const castle = nurnDetail(game, ctx, cardId);
   if (castle) return castle;
+  // The Scouring of the Shire: the ally captured under The Lockholes (keyed on the scenario).
+  const lockholes = lockholesPreview(game, ctx, cardId);
+  if (lockholes) return lockholes;
   // Ambush at Erelas: a host's loot pile and a card in a pile, told before the hands of Lost in Mirkwood (keyed on the scenario).
   const erelas = erelasDetail(game, ctx, cardId) ?? beaconDetail(game, cardId) ?? attackersLine(game, cardId) ?? steedsDetail(game, ctx, cardId) ?? gapDetail(game, ctx, cardId) ?? massingPreview(game, cardId);
   if (erelas) return erelas;
