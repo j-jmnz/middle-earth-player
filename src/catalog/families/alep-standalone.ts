@@ -20,7 +20,7 @@ const VERBS = [
   z.strictObject({ verb: z.literal("AttachToEngagedEnemy"), trait: z.string().min(1), ...when }),
   // "Put 3 non-Doom encounter side quests from the set-aside cards into play" (500003:A:1): one set-aside encounter side quest without the Trait `exceptTrait` is drawn by the game's seed and added to the staging area.
   z.strictObject({ verb: z.literal("AddRandomSideQuestToStaging"), exceptTrait: z.string().min(1), ...when }),
-  // "Remove all Shirriff enemies from the game" (500004:A:1): every card of the type (enemy) that prints one of the traits leaves the game wherever it lies; cards of other types with the Trait stay.
+  // "Remove each Shirriff enemy in play and in the encounter deck from the game" (500004:A:1): every card of the type (enemy) that prints the Trait, in play or in the encounter deck, leaves the game; one in the victory display stays, and cards of other types with the Trait stay.
   z.strictObject({ verb: z.literal("RemoveEnemiesWithTrait"), trait: z.string().min(1), ...when }),
   // A constant marker on a two-sided encounter side quest ("Forced: When this quest is defeated, flip this card over and reveal it", 500016:A:2): the defeated side quest is not added to the victory display; it stays in the staging area with its side B up, and the When Revealed effects of side B
   // resolve in the first player's name (families/sidequests/quest.ts, defeatSideQuest). The card's side A records stop working and its side B records start (families/dreamchaser/faces.ts).

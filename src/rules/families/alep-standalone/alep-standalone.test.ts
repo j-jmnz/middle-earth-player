@@ -48,11 +48,17 @@ describe("AddRandomSideQuestToStaging and RemoveEnemiesWithTrait (500003:A:1, 50
     expect(where(third, "500015")).toBe("setAside");
   });
 
-  it("removes the enemies with the Trait from the game wherever they lie and no other card", () => {
-    const made = table({ staging: ["500023"], deck: ["500024", "500032"], discard: ["500023"] });
+  it("removes the enemies with the Trait in play and in the encounter deck from the game and no other card", () => {
+    const made = table({ staging: ["500023"], deck: ["500024", "500032", "500023"] });
     const state = run(made, opened(made).state, { verb: "RemoveEnemiesWithTrait", trait: "Shirriff" });
     expect(Object.values(state.cards).filter((card) => card.code === "500023").map((card) => card.zone)).toEqual(["removed", "removed"]);
     expect(where(state, "500024")).toBe("encounterDeck");
+  });
+
+  it("leaves a Shirriff in the victory display there, with its victory points (rr.in-play-and-out-of-play)", () => {
+    const made = table({ staging: ["500023"], victory: ["500023"] });
+    const state = run(made, opened(made).state, { verb: "RemoveEnemiesWithTrait", trait: "Shirriff" });
+    expect(Object.values(state.cards).filter((card) => card.code === "500023").map((card) => card.zone).sort()).toEqual(["removed", "victory"]);
   });
 });
 

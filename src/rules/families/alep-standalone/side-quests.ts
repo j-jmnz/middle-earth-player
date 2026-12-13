@@ -4,7 +4,7 @@ import type { Instruction } from "../../../catalog/boundary.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
 import { drawRandomSetAside } from "../../core/set-aside-draw.ts";
-import type { ScenarioState } from "../../core/state.ts";
+import { inPlay, type ScenarioState } from "../../core/state.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { moveEncounter } from "../encounter/moves.ts";
@@ -20,10 +20,10 @@ export function addRandomSideQuestToStaging(state: ScenarioState, instruction: E
   return moveEncounter({ ...state, seedCursor: state.seedCursor + 1 }, drawn, "staging", focus.seat, ctx, steps);
 }
 
-/** Every enemy card with the Trait leaves the game, wherever it lies (in play, the deck, the discard pile or the victory display). */
+/** Every enemy card with the Trait in play and in the encounter deck leaves the game ("Remove each Shirriff enemy in play and in the encounter deck", 500004:A:1). One in the victory display stays there with its victory points (rr.in-play-and-out-of-play). */
 export function removeEnemiesWithTrait(state: ScenarioState, instruction: Extract<Instruction, { verb: "RemoveEnemiesWithTrait" }>, ctx: ReduceContext): ScenarioState {
   const ids = Object.values(state.cards)
-    .filter((card) => card.zone !== "removed" && printedOf(ctx.cards, card.code).type === "enemy" && printedOf(ctx.cards, card.code).traits.includes(instruction.trait))
+    .filter((card) => (inPlay(card.zone) || card.zone === "encounterDeck") && printedOf(ctx.cards, card.code).type === "enemy" && printedOf(ctx.cards, card.code).traits.includes(instruction.trait))
     .map((card) => card.id);
   return ids.reduce((next, id) => (next.cards[id] && next.cards[id].zone !== "removed" ? moveCard(next, id, { zone: "removed" }) : next), state);
 }

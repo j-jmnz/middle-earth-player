@@ -1,4 +1,4 @@
-// Rules: hob.sack-deck, hob.sack-x, hob.sack-x-example, rr.travel, rr.in-play-and-out-of-play (data/rules/entries.json); ledger lines 131023:A:1, 131032:A:2, 131044:A:1, 131044:A:2, 131045:A:1, 131049:A:1, 131050:A:1, 131025:B:1, 131037:A:2, 131024:B:1.
+// Rules: hob.sack-deck, hob.sack-x, hob.sack-x-example, rr.travel, rr.in-play-and-out-of-play, faq.victory-display (data/rules/entries.json); ledger lines 131023:A:1, 131032:A:2, 131044:A:1, 131044:A:2, 131045:A:1, 131049:A:1, 131050:A:1, 131025:B:1, 131037:A:2, 131024:B:1.
 // The sack family's verbs and conditions on the scenario's own table: the Sack deck from the Setup, Sack X with the When Sacked attach, a Sack card that leaves play going back into the deck, the removal of the Trolls and Sack cards, Troll Cave's Baggins cost.
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -170,12 +170,21 @@ describe("131044:A:2 a Sack card that leaves play", () => {
 });
 
 describe("131025:B:1 remove all Troll enemies and Sack cards", () => {
-  it("removes them wherever they lie, the Sack cards in play and in the deck included", () => {
+  it("removes the Trolls and the Sack cards in play, and no card out of play", () => {
     const start = withAllies("131044", ["a4"]);
     const sacked = quiet(run(start, { verb: "Sack", amount: 1 }));
-    const done = run(sacked, { verb: "RemoveTraitFromGame", traits: ["Troll", "Sack"] });
-    for (const code of [...SACKS, "131032", "131033", "131034"]) expect(ofCode(done, code)?.zone).toBe("removed");
+    const staged = moveCard(sacked, ofCode(sacked, "131032")!.id, { zone: "staging" });
+    const done = run(staged, { verb: "RemoveTraitFromGame", traits: ["Troll", "Sack"] });
+    for (const code of ["131044", "131032"]) expect(ofCode(done, code)?.zone).toBe("removed");
+    for (const code of SACKS.slice(1)) expect(ofCode(done, code)?.zone).toBe("sackDeck");
+    expect(ofCode(done, "131034")?.zone).toBe("setAside");
     expect(ofCode(done, "131037")?.zone).toBe("setAside");
+  });
+
+  it("leaves a defeated Troll in the victory display, with its victory points (rr.in-play-and-out-of-play)", () => {
+    const defeated = moveCard(table, ofCode(table, "131033")!.id, { zone: "victory" });
+    const done = run(defeated, { verb: "RemoveTraitFromGame", traits: ["Troll", "Sack"] });
+    expect(ofCode(done, "131033")?.zone).toBe("victory");
   });
 });
 
