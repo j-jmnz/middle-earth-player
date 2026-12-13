@@ -1,7 +1,7 @@
 // Rules: rr.forced, rr.response, rr.reveal, rr.shadow-effects, rr.lasting-effects, rr.explored, rr.triggered-ability, rr.quest-advancement, rr.first-player, alep.middle-earth-map, alep.exploring-middle-earth, alep.investigate-rumors, alep.faq-the-nine-are-abroad-revealing, alep.faq-501014, alep.modes-the-nine-are-abroad (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, cardSpecs, attachedTo, count, damageOn, defend, endPhase, endRound, exhausted, flag, handCount, offers, revealedBy, progressOn, quest, resolve, resourcesOn, reveal, side, stat, threat, won, notWon, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, cardSpecs, attachedTo, attackersOf, count, damageOn, defend, endPhase, endRound, exhausted, flag, handCount, offers, revealedBy, progressOn, quest, resolve, resourcesOn, reveal, side, stat, threat, won, notWon, zone, type Row } from "../../../../test/harness/card-spec.ts";
 import type { Layout } from "../../../../test/harness/scene-kit.ts";
 
 // Card specs for The Nine are Abroad (alep-standalone-scenarios part 2): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
@@ -125,6 +125,57 @@ const ROWS: readonly Row[] = [
   // 501026:A:3 printed: Shadow: Discard the top card of the encounter deck. If it is a non-unique enemy, engage it.
   { line: "501026:A:3", name: "Shadow effect", layout: map({ deck: ["f3", "f0"] }), act: [attack("f0", { shadow: "501026", undefended: true })], expect: [zone("f3", "engaged")] },
 
+
+  // 501027 Johnny Goblin-fingers.
+  // 501027:A:2 printed: Forced: When Johnny Goblin-fingers is defeated, your group investigates rumors.
+  { line: "501027:A:2", name: "Forced: when Johnny is defeated the group investigates rumors (a ready character exhausts)", layout: map({ engaged: ["501027"], deck: ["f0", "f0", "f0", "f0"] }), act: announce("enemyDestroyed", "501027"), expect: [exhausted("dh1")] },
+  // 501027:A:3 printed: Shadow: Reveal Johnny Goblin-fingers.
+  { line: "501027:A:3", name: "Shadow: Johnny is revealed and joins the staging area", layout: map({ deck: ["f0"] }), act: attack("f0", { shadow: "501027", undefended: true }), expect: [zone("501027", "staging")] },
+
+  // 501028 Pursuing Wargs.
+  // 501028:A:2 printed: Pursuing Wargs cannot take combat damage unless it has been dealt a shadow card with a shadow effect this round.
+  { line: "501028:A:2", name: "it takes no combat damage until a shadow card with a shadow effect is dealt to it", layout: map({ engaged: ["501028"] }), act: [], expect: [flag("501028", "combatDamageCanceled")] },
+  { line: "501028:A:2", name: "dealt a shadow card with a shadow effect (and a blank one) it takes combat damage for the rest of the round", layout: map({ deck: ["f0", "f0"], engaged: ["501028"] }), act: attack("501028", { shadow: "501046", undefended: true }), expect: [flag("501028", "shadowEffectDealt"), flag("501028", "combatDamageCanceled", false)] },
+  // 501028:A:3 printed: Shadow: Engage Pursuing Wargs.
+  { line: "501028:A:3", name: "Shadow: the Wargs engage the defending player", layout: map(), act: attack("f0", { shadow: "501028", undefended: true }), expect: [zone("501028", "engaged")] },
+
+  // 501029 Roaming Easterling.
+  // 501029:A:2 printed: If Roaming Easterling did not enter play this round, it gets +2 Attack.
+  { line: "501029:A:2", name: "it gets +2 Attack when it did not enter play this round", layout: map({ staging: ["501029"] }), act: [], expect: [stat("501029", "attack", 5)] },
+  // 501029:A:3 printed: Rumor: The first player engages this enemy. Choose either the region north or south of your current region and place 1 resource token on it.
+  { line: "501029:A:3", name: "Rumor: the first player engages it, and the group places 1 token north or south of the current region", layout: map({ staging: ["501029"] }), act: [resolve("501029", "triggered"), answer(ARNOR)], expect: [zone("501029", "engaged"), resourcesOn(ARNOR, 1)] },
+
+  // 501030 South Downs Troll.
+  // 501030:A:2 printed: Excess combat damage dealt by South Downs Troll must be assigned as an increase to your threat.
+  { line: "501030:A:2", name: "excess combat damage raises the defending player's threat", layout: map({ threat: [30, 30], play: ["ally"] }), act: [attack("501030"), defend("ally")], expect: [threat(33)] },
+  // 501030:A:3 printed: Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, attacking enemy makes an additional attack against you.
+  { line: "501030:A:3", name: "Shadow: the attacker gets +1 Attack, and when the attack destroys a character it makes an additional attack against you", layout: map({ play: [{ code: "ally", damage: 1 }], deck: ["f0", "f0"] }), act: [attack("f0", { shadow: "501030" }), defend("ally")], expect: [zone("ally", "discard"), attackersOf("dh2", ["f0"])] },
+
+  // 501031 Barrow-wight.
+  // 501031:A:2 printed: Characters attacking or defending Barrow-wight use their Willpower in place of their Attack and Defense.
+  { line: "501031:A:2", name: "characters attacking it use their Willpower in place of their Attack", layout: map({ staging: ["501031"] }), act: [], expect: [flag("501031", "attackedByWillpower")] },
+  // 501031:A:3 printed: Rumor: The first player engages this enemy. Choose either the region east or west of your current region and place 1 resource token on it.
+  { line: "501031:A:3", name: "Rumor: the first player engages it, and the group places 1 token east or west of the current region", layout: map({ staging: ["501031"] }), act: [resolve("501031", "triggered"), answer(MIRKWOOD)], expect: [zone("501031", "engaged"), resourcesOn(MIRKWOOD, 1)] },
+
+  // 501032 Dunlending Warband.
+  // 501032:A:2 printed: X is the number of cards in the hand of the player with the greatest number of cards in their hand.
+  { line: "501032:A:2", name: "X, its Attack and its hit points, is the most cards any player holds in hand", layout: map({ staging: ["501032"], hand: ["filler", "filler", "filler"] }), act: [], expect: [stat("501032", "attack", 3), stat("501032", "hitPoints", 3)] },
+  // 501032:A:3 printed: Shadow: Deal 1 damage to the defending character.
+  { line: "501032:A:3", name: "Shadow: 1 damage to the defending character", layout: map(), act: [attack("f0", { shadow: "501032" }), defend("dh1")], expect: [damageOn("dh1", 1)] },
+
+  // 501033 Morgul Scout.
+  // 501033:A:2 printed: Forced: After Morgul Scout is destroyed, reveal an encounter card.
+  { line: "501033:A:2", name: "Forced: after it is destroyed an encounter card is revealed", layout: map({ engaged: ["501033"], deck: ["f3"] }), act: announce("enemyDestroyed", "501033"), expect: [revealedBy("f3", 0)] },
+  // 501033:A:3 printed: Rumor: The first player engages this enemy. Choose either the region northeast or southwest of your current region and place 1 resource token on it.
+  { line: "501033:A:3", name: "Rumor: the first player engages it, and the group places 1 token northeast of the current region", layout: map({ staging: ["501033"] }), act: resolve("501033", "triggered"), expect: [zone("501033", "engaged"), resourcesOn("501003", 1)] },
+
+  // 501034 Anfalas Pillager.
+  // 501034:A:1 printed: While not engaged, place this card on The Outlands. Anfalas Pillager gets +1 Defense for each resource token on it.
+  { line: "501034:A:1", name: "it gets +1 Defense for each resource token on it", layout: map({ staging: [{ code: "501034", resources: 2 }] }), act: [], expect: [stat("501034", "defense", 5)] },
+  // 501034:A:2 printed: Forced: After Anfalas Pillager attacks, move 1 resource from a hero you control to Anfalas Pillager.
+  { line: "501034:A:2", name: "Forced: after it attacks 1 resource moves from a hero you control to it", layout: map({ heroResources: 1 }), act: [attack("501034", { undefended: true }), answer("dh1")], expect: [resourcesOn("501034", 1)] },
+  // 501034:A:3 printed: Rumor: The first player engages this enemy. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
+  { line: "501034:A:3", name: "Rumor: the first player engages it, and the group places 1 token southeast or northwest of the current region", layout: map({ staging: ["501034"] }), act: [resolve("501034", "triggered"), answer("501008")], expect: [zone("501034", "engaged"), resourcesOn("501008", 1)] },
 ];
 
 cardSpecs("the-nine-are-abroad", ROWS);

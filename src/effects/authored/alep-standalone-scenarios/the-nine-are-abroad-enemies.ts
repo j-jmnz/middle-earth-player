@@ -40,7 +40,7 @@ export const ENEMY_RECORDS: readonly Effect[] = [
   place("501028", "current"),
   { id: "501028:constant:2", cardCode: "501028", lines: ["501028:A:2"], timing: "constant", condition: NO_SHADOW_EFFECT_YET, instructions: [{ verb: "ModifyStat", stat: "combatDamageCanceled", amount: 1, ...WHILE, target: "self" }] },
   { id: "501028:forced:1", cardCode: "501028", lines: ["501028:A:2"], timing: "forced", trigger: "attacks", subject: "self", condition: HAS_SHADOW_EFFECT, instructions: [{ verb: "ModifyStat", stat: "shadowEffectDealt", amount: 1, until: "endOfRound", target: "self" }] },
-  { id: "501028:shadow:1", cardCode: "501028", lines: ["501028:A:3"], timing: "shadow", instructions: [{ verb: "Engage", target: "self" }] },
+  { id: "501028:shadow:1", cardCode: "501028", lines: ["501028:A:3"], timing: "shadow", instructions: [{ verb: "EngageShadowCard" }] },
 
   // 501029 Roaming Easterling. A:1 lies on Rhovanion. A:2 +2 Attack unless it entered play this round. A:3 Rumor.
   place("501029", RHOVANION),
@@ -55,7 +55,7 @@ export const ENEMY_RECORDS: readonly Effect[] = [
     cardCode: "501030",
     lines: ["501030:A:3"],
     timing: "shadow",
-    instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfAttack", target: "attacker" }, { verb: "AfterAttack", instructions: [{ verb: "ImmediateAttackBy", target: "attacker", when: { kind: "x", min: 1 } }] }],
+    instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfAttack", target: "attacker" }, { verb: "AfterAttack", instructions: [{ verb: "ImmediateAttackBy", target: "self", when: { kind: "x", min: 1 } }] }],
   },
 
   // 501031 Barrow-wight. A:1 lies on Arnor. A:2 characters attacking or defending it use their Willpower in place of Attack and Defense (the attack side is the flag Spectral reads; the defense side is the Willpower defense against a Wight, the Trait it prints). A:3 Rumor.

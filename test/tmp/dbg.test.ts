@@ -1,7 +1,9 @@
 import { it } from "vitest";
 import { play } from "../harness/card-spec-play.ts";
 it("dbg", async () => {
-  const row = { line: "501026:A:2", layout: { stage: "501011", regions: { current: "501005" }, deck: ["f0"] }, act: [{ act: "resolve", code: "501026", timing: "shadow" }], expect: [] } as never;
-  const done = play("the-nine-are-abroad", row, (await import("../../src/effects/index.ts")).EFFECTS);
-  console.log(Object.values(done.run.state.cards).map((c) => c.code + ":" + c.zone + ":" + c.resources).join(" "), done.run.state.window?.kind, done.run.state.stack.length);
+  const { EFFECTS } = await import("../../src/effects/index.ts");
+  const eff = EFFECTS.map((e) => (e.id === "501030:shadow:1" ? { ...e, instructions: [{ verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfAttack", target: "attacker" }, { verb: "AfterAttack", instructions: [{ verb: "ImmediateAttackBy", target: "self" }] }] } : e)) as never;
+  const row = { line: "501030:A:3", layout: { stage: "501011", regions: { current: "501005" }, play: [{ code: "ally", damage: 1 }], deck: ["f0", "f0"] }, act: [{ act: "attack", enemy: "f0", shadow: "501030" }, { act: "defend", with: "ally" }], expect: [] } as never;
+  const done = play("the-nine-are-abroad", row, eff);
+  console.log(Object.values(done.run.state.cards).slice(0,8).map((c)=>c.id+"="+c.code).join(" "), done.run.steps.length); console.log(done.run.steps.map((s) => JSON.stringify(s)).join("\n").slice(0, 3500));
 });
