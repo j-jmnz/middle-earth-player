@@ -129,6 +129,7 @@ import * as rohan from "../scenarios/the-gap-of-rohan/game.ts";
 import * as glittering from "../scenarios/the-glittering-caves/game.ts";
 import * as rohirrim from "../scenarios/mustering-of-the-rohirrim/game.ts";
 import * as bloodisen from "../scenarios/blood-in-the-isen/game.ts";
+// import * as shire from "../scenarios/the-scouring-of-the-shire/game.ts";
 
 import type { PlayedGame } from "./game-kit.ts";
 
@@ -284,4 +285,5 @@ export const GOLDEN_REGISTRY: readonly GoldenEntry[] = [
   entry("the-mines-of-moria", "The Mines of Moria", mines.MINES_GOLDENS, mines.minesWorld, mines.playGolden),
   entry("escape-from-khazad-dum", "Escape from Khazad-dûm", khazad.KHAZAD_GOLDENS, khazad.khazadWorld, khazad.playGolden),
   entry("the-hunt-for-the-dreadnaught", "The Hunt for the Dreadnaught", dreadnaught.DREADNAUGHT_GOLDENS, dreadnaught.dreadnaughtWorld, dreadnaught.playGolden),
+  // entry("the-scouring-of-the-shire", "The Scouring of the Shire", shire.SHIRE_GOLDENS, shire.shireWorld, shire.playGolden),
 ];

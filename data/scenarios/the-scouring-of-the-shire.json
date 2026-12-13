@@ -231,6 +231,9 @@
     }
   ],
   "campaignPlaced": [],
+  "sagaStart": {
+    "hero": "500006"
+  },
   "widgets": {
     "hide": false,
     "secondActiveLocation": false,

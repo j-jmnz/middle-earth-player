@@ -184,7 +184,7 @@ export const PRODUCTS: readonly ProductDef[] = [
   { name: "Mustering of the Rohirrim", publisher: "alep", packs: ["MotR"], home: "oaths-of-the-rohirrim", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   { name: "Blood in the Isen", publisher: "alep", packs: ["BitI"], home: "oaths-of-the-rohirrim", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   // ALeP's standalone scenarios, one box each (cycle alep-standalone-scenarios): the player cards are RingsDB's pack, the encounter and quest cards come from the DragnCards `alep` set table.
-  { name: "The Scouring of the Shire", publisher: "alep", packs: ["TSotS"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
+  { name: "The Scouring of the Shire", publisher: "alep", packs: ["TSotS"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true, sagaStart: true },
   { name: "The Nine are Abroad", publisher: "alep", packs: ["TNaA"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   { name: "The Siege of Erebor", publisher: "alep", packs: ["TSoEr"], home: "alep-standalone-scenarios", load: "dragncards", easySheet: false, twinPack: null, ledgerKeywords: true },
   // The ALeP packs whose scenarios are not built (docs/scenarios/alep-player-cards.md): their player cards only, as RingsDB lists them. The Mirror of Galadriel Set 2 (TMoG2) is not here: its

@@ -133,6 +133,7 @@ import rohanFixtures from "./fixtures/the-gap-of-rohan.json";
 import glitteringFixtures from "./fixtures/the-glittering-caves.json";
 import rohirrimFixtures from "./fixtures/mustering-of-the-rohirrim.json";
 import bloodisenFixtures from "./fixtures/blood-in-the-isen.json";
+import shireFixtures from "./fixtures/the-scouring-of-the-shire.json";
 
 import type { PlayerIntent } from "../rules/core/intents.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
@@ -284,6 +285,7 @@ const FILES: Readonly<Record<FixtureScenarioId, unknown>> = {
   "the-glittering-caves": glitteringFixtures,
   "mustering-of-the-rohirrim": rohirrimFixtures,
   "blood-in-the-isen": bloodisenFixtures,
+  "the-scouring-of-the-shire": shireFixtures,
 };
 
 const STORED: Readonly<Partial<Record<FixtureName, StoredFixture>>> = Object.fromEntries(
