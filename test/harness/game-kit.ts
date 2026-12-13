@@ -158,6 +158,9 @@ export const HERO_STATS = {
 /** The Mirkwood Paths and Fellowship goldens give the stand-in heroes a starting threat of 8. */
 export const HERO_STATS_8 = { strong: { ...HERO_STATS.strong, threat: 8 }, weak: HERO_STATS.weak, brittle: { ...HERO_STATS.brittle, threat: 8 } } as const satisfies Record<string, HeroStats>;
 
+/** HERO_STATS and "bold": strong heroes that start at a threat of 10 each (The Mûmakil, The Siege of Erebor). */
+export const HERO_STATS_BOLD = { ...HERO_STATS, bold: { ...HERO_STATS.strong, threat: 10 } } as const satisfies Record<string, HeroStats>;
+
 /** Frodo, the Ring-bearer (test/harness/scene.ts). */
 export const RING_BEARER = FRODO;
 

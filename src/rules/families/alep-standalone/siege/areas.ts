@@ -2,8 +2,13 @@
 // The areas of families/breaking/areas.ts are keyed by seat; here they are keyed by stage, so a stage no player is at keeps its own. Each function of that file calls the one of the same name here while `state.siege` is set (the head of an area is a seat, as there, or `seatCount + stage index`
 // for a stage with no player: the address a Destination `area`, a view and a focus name it by), and no other game reaches this file.
 import type { CardInstance, ScenarioState } from "../../../core/state.ts";
+import { printedOf } from "../../../core/printed.ts";
 import { livingSeats } from "../../../core/state.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
 import type { SiegeStage } from "./types.ts";
+
+/** The code of Eaves of Mirkwood, whose Forced effect hears that it left the staging area (502022:A:2). */
+export const EAVES_OF_MIRKWOOD = "502022";
 
 const PLAYER_ZONES: ReadonlySet<string> = new Set(["hand", "heroes", "play", "discard", "deck", "seatStaging"]);
 
@@ -44,9 +49,15 @@ export function siegeAreaSeats(state: ScenarioState): number[] {
   return stageHeads(state).filter((head) => head < state.seatCount);
 }
 
-/** The living seats at a stage, in player order from the lowest seat. */
+/** The living seats at a stage, in player order from the first player. */
 export function seatsAt(state: ScenarioState, index: number): number[] {
-  return livingSeats(state).filter((seat) => state.siege?.at[seat] === index).sort((left, right) => left - right);
+  const count = Math.max(1, state.seatCount);
+  return livingSeats(state).filter((seat) => state.siege?.at[seat] === index).sort((left, right) => ((left - state.firstPlayer + count) % count) - ((right - state.firstPlayer + count) % count));
+}
+
+/** The enemies in the staging area of a stage (the cards of the type enemy). */
+export function enemiesAt(state: ScenarioState, index: number, ctx: ReduceContext): string[] {
+  return (state.siege?.stages[index]?.staging ?? []).filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "enemy");
 }
 
 /** Whether the effect that resolves is a player card's: only then does a card consider just the players and cards at its stage (alep.multiple-stages). */
@@ -58,9 +69,7 @@ export function siegeIsolated(state: ScenarioState): boolean {
 
 /** The first player an effect of the stage's area reads. */
 function areaFirst(state: ScenarioState, head: number): number {
-  const mine = seatsAt(state, stageIndexOf(state, head));
-  const count = Math.max(1, state.seatCount);
-  return [...mine].sort((left, right) => ((left - state.firstPlayer + count) % count) - ((right - state.firstPlayer + count) % count))[0] ?? state.firstPlayer;
+  return seatsAt(state, stageIndexOf(state, head))[0] ?? state.firstPlayer;
 }
 
 /** The stage a staging card lies in: its list, or the viewed stage while the card lies in the view's staging area only. */

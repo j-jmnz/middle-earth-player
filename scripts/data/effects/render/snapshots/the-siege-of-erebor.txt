@@ -184,11 +184,11 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
       * option "progress" (only if there is a location (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage) to choose):
         - choose location (any player controls) at the stage of this card, whichever stage the acting player is at (a location or enemy: its staging area, its active location, the enemies engaged with its players; a character or player: those at that stage)
         - place 2 progress on the picked card
-      * option "heal":
+      * option "heal" (only if the main quest at the stage of this card holds damage):
         - 1 damage is healed from the main quest at the stage of this card
-      * option "east":
+      * option "east" (only if a stage is in play east of the stage of this card):
         - this card moves east: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
-      * option "west":
+      * option "west" (only if a stage is in play west of the stage of this card (of the attacking enemy when the record names it)):
         - this card moves west: it is added to the nearest staging area in play on that side of its stage (at the end of the line nothing happens)
 
 ## 502009 Gate of Erebor
@@ -583,4 +583,4 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
     - then, if not (Erebor is the only main quest in play) (checked when this step runs, after the steps above; not tied to whether they did anything): each player raises their threat by 2 from the doomed keyword this card gains (doomedRaised is announced for each)
     - then, if not (Erebor is the only main quest in play) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
-(rendered pieces: 331 by template, 0 as JSON)
+(rendered pieces: 334 by template, 0 as JSON)

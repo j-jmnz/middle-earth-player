@@ -15,7 +15,9 @@ import { settle } from "../../../engine/machine.ts";
 import { archeryTotal } from "../../../combat/archery.ts";
 import { committedWillpower } from "../../../quest/quest.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
+import { withSeat } from "../../../core/state.ts";
 import { stageHead, stageIndexes } from "./areas.ts";
+import { siegeRevealSeats } from "./choose.ts";
 import { neighborStage } from "./move.ts";
 
 let ctx: ReduceContext;
@@ -56,8 +58,11 @@ describe("the four stages the Setup builds (502001:A:1)", () => {
 
 describe("a card revealed at its stage (alep.revealing-the-siege-of-erebor)", () => {
   it("lies in the staging area of the stage its mark names, and one with no stage in play is discarded", () => {
-    const made = play(kept, idOf(kept, "502010"), [{ verb: "MoveEncounterCard", card: "self", to: "staging" }]);
-    expect(made.cards[idOf(made, "502010")]?.zone).toBe("staging");
+    const made = revealed(kept, "502010");
+    expect(made.state.cards[made.id]?.zone).toBe("staging");
+    // The mark names Dale, the second stage of the line: the card lies in its staging area and in no other.
+    expect(made.state.siege?.stages[1]?.staging).toContain(made.id);
+    expect(made.state.siege?.stages.filter((stage) => stage.staging.includes(made.id))).toHaveLength(1);
   });
 });
 
@@ -108,14 +113,19 @@ describe("Wainriders and the Besiegers (502013:A:1, 502010:A:3)", () => {
 
 describe("the six steps of an abandon (alep.abandoning-a-main-quest)", () => {
   it("moves its enemies west, discards its locations and raises threat, moves its players west and removes its objectives, then the quest goes to the victory display", () => {
-    const stage = revealed(kept, "502010");
+    const besieger = revealed(kept, "502010");
+    const stage = revealed(besieger.state, "502024");
     // Dale (index 1) is abandoned: Dale Besieger there moves to Erebor, the objective Iron Hills Reinforcements of Dale leaves, the player at Erebor stays.
     const threatBefore = kept.seats[0]?.threat ?? 0;
+    const dale = stage.state.siege?.stages[1];
+    const places = [...(dale?.staging ?? []), ...(dale?.active ? [dale.active] : [])].filter((id) => ctx.cards.get(stage.state.cards[id]?.code ?? "")?.type === "location");
     const after = play(stage.state, idOf(kept, "502006"), [{ verb: "AbandonMainQuest", quest: { code: "502004" } }]);
     expect(after.siege?.stages[1]?.gone).toBe(true);
-    expect(after.siege?.stages[0]?.staging).toContain(stage.id);
+    expect(after.siege?.stages[0]?.staging).toContain(besieger.id);
     expect(after.cards[idOf(after, "502004")]?.zone).toBe("victory");
-    expect(after.seats[0]?.threat).toBeGreaterThanOrEqual(threatBefore);
+    expect(places.length).toBeGreaterThan(0);
+    expect(places.every((id) => after.cards[id]?.zone === "encounterDiscard")).toBe(true);
+    expect(after.seats[0]?.threat).toBe(threatBefore + places.length);
     expect(after.siege?.stages[1]?.staging).toEqual([]);
   });
 
@@ -225,3 +235,62 @@ describe("the damage verbs and the abandon check (502007:A:2, alep.abandoning-a-
   });
 });
 
+
+describe("damage from a card with no stage (502007:A:2, alep.revealing-the-siege-of-erebor)", () => {
+  it("reaches Eastern Assault's abandon check: the 2 damage of a Dale card revealed with Dale gone abandons the Eastern Defenses at 8 damage", () => {
+    const gone = play(kept, idOf(kept, "502006"), [{ verb: "AbandonMainQuest", quest: { code: "502004" } }]);
+    const east = idOf(gone, "502002");
+    const primed = { ...gone, cards: { ...gone.cards, [east]: { ...gone.cards[east]!, damage: 8 } } };
+    const besieger = revealed(primed, "502010");
+    expect(besieger.state.cards[besieger.id]?.zone).toBe("encounterDiscard");
+    expect(besieger.state.siege?.stages[3]?.gone).toBe(true);
+    expect(besieger.state.cards[east]?.zone).toBe("victory");
+  });
+});
+
+describe("Eastern Assault's reveal count (502007:A:2)", () => {
+  it("is 1 plus the players in the game: an eliminated seat does not count", () => {
+    const two = send(send(start(startScenario(ereborStart(2, 1, "Normal"), ctx)), { type: "Keep" }, ctx), { type: "Keep" }, ctx).state;
+    expect(siegeRevealSeats(two)).toHaveLength(3);
+    const alone = withSeat(two, 1, { ...two.seats[1], eliminated: true });
+    expect(siegeRevealSeats(alone)).toHaveLength(2);
+  });
+});
+
+describe("Iron Hills Reinforcements offers only what can happen (502008:A:2)", () => {
+  // The Iron Hills of the stage (0 Erebor, 1 Dale) in the quest commit window where its Action may be played, after `change` on the game at the stage choice; the options its Choose asks.
+  const options = (change: (state: ScenarioState) => ScenarioState, stage: number): { options: readonly string[]; at: number } => {
+    const base = change(kept);
+    const quest = base.siege?.stages[stage]?.quest ?? "";
+    const chosen = send({ state: base, steps: [] }, { type: "Choose", optionId: quest }, ctx);
+    const atCommit = drive({ ctx }, chosen, (state) => state.phase === "Quest" && state.mode === "questCommit");
+    const iron = atCommit.state.siege?.stages[stage]?.staging.find((id) => atCommit.state.cards[id]?.code === "502008") ?? "";
+    const offered = legalIntents(atCommit.state, ctx).filter((intent) => intent.type === "Trigger" && intent.cardId === iron && intent.effectId === "502008:action:1");
+    const next = send(atCommit, offered[0] as PlayerIntent, ctx).state;
+    return { options: next.window?.kind === "choose" ? next.window.options : [], at: next.siege?.stages.findIndex((entry) => entry.staging.includes(iron)) ?? -1 };
+  };
+  const hurt = (state: ScenarioState): ScenarioState => {
+    const id = idOf(state, "502005");
+    return { ...state, cards: { ...state.cards, [id]: { ...state.cards[id]!, damage: 2 } } };
+  };
+
+  it("moves it east when nothing else can happen at the westmost stage: west and healing are not offered", () => {
+    // Erebor holds no damage and no location: east is the only option, taken without asking.
+    const atErebor = options((state) => state, 0);
+    expect(atErebor.options).toEqual([]);
+    expect(atErebor.at).toBe(1);
+  });
+
+  it("offers healing once the main quest of its stage holds damage, and west once a stage lies west", () => {
+    expect(options(hurt, 0).options).toContain("heal");
+    expect(options(hurt, 0).options).not.toContain("west");
+    expect(options((state) => state, 1).options).toContain("west");
+  });
+
+  it("moves it west when nothing else can happen at the eastmost stage: east is not offered", () => {
+    const eastmost = (state: ScenarioState): ScenarioState => ({ ...state, siege: { ...state.siege!, stages: state.siege!.stages.map((stage, index) => (index >= 2 ? { ...stage, gone: true as const } : stage)) } });
+    const atDale = options(eastmost, 1);
+    expect(atDale.options).toEqual([]);
+    expect(atDale.at).toBe(0);
+  });
+});

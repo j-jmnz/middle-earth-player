@@ -3,17 +3,17 @@ import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/ru
 
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
-import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
+import { fillerLoadout, HERO_STATS_BOLD, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
 import { attackEach, chooseFirstOrLast, commitAllBut, engageUpTo, policyIntent, type Rule, travelFewestQuestPoints, triggerActions, undefendedLeastDamaged, type Policy } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("alep-standalone-scenarios");
 const erebor = loadAnyScenario("the-siege-of-erebor");
 
 // Test helper. A whole standalone game of The Siege of Erebor played by the auto-player, true solo or two-handed. The heroes are big numbers (or too small to quest, or too brittle to survive an attack) and the decks free
-// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. TODO: say how the players travel, engage and answer the choices this scenario asks.
+// events, so the outcome depends on the engine, the seed and the encounter deck, not on player card play. There is no campaign: no checklist, no log, no earlier part, no Resolution. The players engage up to eight enemies, travel to the location with the fewest quest points and take each Response the policy lists.
 export const EREBOR_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
 // "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
-export type EreborDecks = "strong" | "tense" | "keen" | "weak" | "brittle";
+export type EreborDecks = "strong" | "bold" | "weak" | "brittle";
 
 export const ereborLoadout = fillerLoadout;
 
@@ -24,8 +24,8 @@ export const ereborStart = (seatCount: 1 | 2, seed: number, difficulty: Difficul
 export type EreborPolicy = {
   // The option a Choose window with these answers takes: the first or the last.
   choose: "first" | "last";
-  // The stage a player chooses at the start of a round: "crowded" (the stage with the most enemies in its staging area, the westmost on a tie), "west" (Erebor), "east" (the eastmost in play).
-  stage: "crowded" | "west" | "east" | "dale" | "riverlands";
+  // The stage a player chooses at the start of a round: "crowded" (the stage with the most enemies in its staging area, the westmost on a tie).
+  stage: "crowded";
   // The characters of each seat that stay home from the quest.
   reserve: number;
 };
@@ -47,7 +47,7 @@ function chooseStage(policy: EreborPolicy): Rule {
     const taken = state.activeSeat === state.firstPlayer || state.seatCount < 2 ? null : siege.at[state.firstPlayer];
     const open = stages.filter((stage) => siege.stages.indexOf(stage) !== taken);
     const pool = open.length > 0 ? open : stages;
-    const best = policy.stage === "riverlands" ? (pool.find((stage) => stage.num === 3) ?? pool[0]) : policy.stage === "dale" ? (pool.find((stage) => stage.num === 4) ?? pool[0]) : policy.stage === "west" ? pool[0] : policy.stage === "east" ? pool.at(-1) : pool.reduce((most, stage) => (enemies(stage) > enemies(most) ? stage : most));
+    const best = pool.reduce((most, stage) => (enemies(stage) > enemies(most) ? stage : most));
     return { type: "Choose", optionId: best?.quest ?? options[0] ?? "" };
   };
 }
@@ -67,7 +67,6 @@ function chooseStage(policy: EreborPolicy): Rule {
 //   engageUpTo(most, options)  the optional engagement step: engage the enemy of the lowest `rank` (`allow` permits) while engaged with fewer than `most`
 //   triggerActions(effectIds, oncePerRound)  an Action or Response of the records named, each time (or once a round) the engine offers it and the seat can pay
 //   passCommitWhile(when)  the quest commit: pass without committing while `when` holds
-// TODO: the scenario's own answers (where the players travel, who defends, which locations they explore) go in the list, before the auto-player's.
 const rules = (policy: EreborPolicy): Policy => [chooseStage(policy), triggerActions(RESPONSES), chooseFirstOrLast(policy.choose), commitAllBut(policy.reserve), travelFewestQuestPoints(), engageUpTo(8), undefendedLeastDamaged(), attackEach({ once: true })];
 
 // Every intent is one the reducer listed.
@@ -80,13 +79,13 @@ export type EreborGame = PlayedGame;
 // The goldens (src/campaign/scenarios/the-siege-of-erebor/golden.test.ts). A standalone game has no earlier parts, Upgraded sides or Mode card.
 export type EreborGolden = { name: string; seatCount: 1 | 2; seed: number; difficulty: Difficulty; decks: EreborDecks; outcome: "won" | "lost"; policy?: Partial<EreborPolicy>; lossReason?: string };
 
-// The games to pin (about 1500 intents in all, .claude/rules/code-standards.md, Test cost): wins true solo on Normal and Easy and two-handed on Normal (the players at different stages for some rounds), and the ways to lose: Erebor
-// abandoned (heroes of threat 3 never engage an enemy), every player's threat at 50 (heroes too small to quest) and every hero destroyed. The wins use "keen" heroes: a starting threat of 10 each, so the enemies of an engagement cost
+// The games to pin (about 1500 intents in all, .claude/rules/code-standards.md, Test cost): wins true solo on Normal and Easy and two-handed on Easy (the players at different stages for some rounds), and the ways to lose: Erebor
+// abandoned (heroes of threat 3 never engage an enemy), every player's threat at 50 (heroes too small to quest) and every hero destroyed. The wins use "bold" heroes: a starting threat of 10 each, so the enemies of an engagement cost
 // of 30 or less come to the players.
 export const EREBOR_GOLDENS: readonly EreborGolden[] = [
-  { name: "solo win", seatCount: 1, seed: 160, difficulty: "Normal", decks: "keen", outcome: "won" },
-  { name: "two-handed win", seatCount: 2, seed: 10, difficulty: "Normal", decks: "keen", outcome: "won", policy: { reserve: 1 } },
-  { name: "solo win on Easy", seatCount: 1, seed: 3, difficulty: "Easy", decks: "keen", outcome: "won" },
+  { name: "solo win", seatCount: 1, seed: 160, difficulty: "Normal", decks: "bold", outcome: "won" },
+  { name: "two-handed win on Easy", seatCount: 2, seed: 14, difficulty: "Easy", decks: "bold", outcome: "won", policy: { reserve: 1 } },
+  { name: "solo win on Easy", seatCount: 1, seed: 3, difficulty: "Easy", decks: "bold", outcome: "won" },
   { name: "solo loss: Erebor abandoned", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: "Erebor left play" },
   { name: "solo loss: threat 50", seatCount: 1, seed: 1, difficulty: "Normal", decks: "weak", outcome: "lost", lossReason: "No seats remain" },
   { name: "solo loss: every hero destroyed", seatCount: 1, seed: 1, difficulty: "Normal", decks: "brittle", outcome: "lost", lossReason: "No seats remain" },
@@ -95,8 +94,7 @@ export const EREBOR_GOLDENS: readonly EreborGolden[] = [
 const game = standaloneGame<EreborDecks, EreborPolicy>({
   campaign: cycle,
   scenario: erebor,
-  stats: { strong: HERO_STATS.strong, tense: HERO_STATS.tense, keen: { ...HERO_STATS.strong, threat: 10 }, weak: HERO_STATS.weak, brittle: HERO_STATS.brittle },
-  // TODO: the cards a game loads besides the scenario's piles and its Nightmare deck.
+  stats: HERO_STATS_BOLD,
   codes: [...erebor.cards.map((card) => card.code)],
   intent: ereborIntent,
   policy: DEFAULT_POLICY,

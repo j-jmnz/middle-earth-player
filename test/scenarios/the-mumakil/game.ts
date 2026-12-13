@@ -3,7 +3,7 @@ import type { PlayerIntent, ReduceContext, ScenarioState } from "../../../src/ru
 
 import { loadAnyScenario, loadCampaign } from "../../../scripts/data/load-scenarios.ts";
 import type { PolicyOptions } from "../../harness/auto-player.ts";
-import { fillerLoadout, HERO_STATS, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
+import { fillerLoadout, HERO_STATS_BOLD, standaloneGame, type PlayedGame } from "../../harness/game-kit.ts";
 import { archeryLeastDamaged, attackAllTogether, chooseFirstOrLast, commitAllBut, defendFirst, engageUpTo, policyIntent, triggerActions, type Policy } from "../../harness/policy-kit.ts";
 
 const cycle = loadCampaign("haradrim");
@@ -14,8 +14,7 @@ const mumakil = loadAnyScenario("the-mumakil");
 export const MUMAKIL_POLICY: PolicyOptions = { scout: "", prefer: "", protect: "", play: false, act: false };
 // "strong": big-number heroes that win; "weak": heroes too small to quest, so the players lose on threat; "brittle": strong questers that die to an attack.
 export type MumakilDecks = "strong" | "weak" | "brittle" | "bold";
-// "bold": strong heroes that start at a threat of 10 each, so the players reach the Wild Mûmak's engagement cost of 40 when stage 1 is done.
-const STATS = { ...HERO_STATS, bold: { ...HERO_STATS.strong, threat: 10 } };
+// "bold" (test/harness/game-kit.ts): strong heroes that start at a threat of 10 each, so the players reach the Wild Mûmak's engagement cost of 40 when stage 1 is done.
 
 export const mumakilLoadout = fillerLoadout;
 
@@ -72,7 +71,7 @@ export const MUMAKIL_GOLDENS: readonly MumakilGolden[] = [
 const game = standaloneGame<MumakilDecks, MumakilPolicy>({
   campaign: cycle,
   scenario: mumakil,
-  stats: STATS,
+  stats: HERO_STATS_BOLD,
   codes: [...mumakil.cards.map((card) => card.code)],
   intent: mumakilIntent,
   policy: DEFAULT_POLICY,

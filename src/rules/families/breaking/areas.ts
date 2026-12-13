@@ -20,6 +20,7 @@ import type { CardInstance, ScenarioState } from "../../core/state.ts";
 import { livingSeats, updateCard, withSeat } from "../../core/state.ts";
 import type { Destination } from "../../core/zones.ts";
 import { moveCard } from "../../core/zones.ts";
+import { siegeArcheryCards, siegeArcheryRecipient } from "../alep-standalone/siege/archery.ts";
 import { siegeActiveOf, siegeAreaHeadOf, siegeAreaOf, siegeActives, siegeAreaSeats, siegeHeadOf, siegeIsolated, siegeMergeView, siegeSharedStaging, siegeStageOf, siegeStageSeat, siegeStagingDest, siegeStagingOf, siegeViewOf, stageHeads } from "../alep-standalone/siege/areas.ts";
 
 export function isSeparate(state: ScenarioState): boolean {
@@ -278,4 +279,18 @@ function passArea(state: ScenarioState, seat: number, heir: number): ScenarioSta
   }
   const { stage: _stage, active: _active, ...left } = next.seats[seat] ?? owner;
   return mirrorActive(withSeat(next, seat, { ...left, staging: [] }));
+}
+
+/** The cards whose archery counts at the stage of `seat` (its staging area, its engaged enemies and its stage); null for every card in play when the stages are not separate. */
+export function archeryCardsOf(state: ScenarioState, seat: number | undefined): ReadonlySet<string> | null {
+  if (seat == null) return null;
+  if (state.siege) return siegeArcheryCards(state, seat);
+  const owner = state.seats[seat];
+  return state.separate ? new Set([...(owner?.staging ?? []), ...(owner?.engaged ?? []), ...(owner?.stage ? [owner.stage] : [])]) : null;
+}
+
+/** Whether the characters of seat `index` take the archery damage of the stage of `seat`. */
+export function archeryRecipient(state: ScenarioState, seat: number | undefined, index: number): boolean {
+  if (seat == null || !state.separate) return true;
+  return state.siege ? siegeArcheryRecipient(state, seat, index) : index === seat;
 }

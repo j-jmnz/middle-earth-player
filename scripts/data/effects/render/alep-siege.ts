@@ -56,6 +56,8 @@ const SIEGE_CONDITION: Readonly<Record<string, string>> = {
   subjectHere: "the card the event is about lies at the stage of this card",
   damageToHere: "the damage the event announces is to the main quest at the stage of this card",
   westOfHere: "a stage is in play west of the stage of this card (of the attacking enemy when the record names it)",
+  eastOfHere: "a stage is in play east of the stage of this card",
+  damagedHere: "the main quest at the stage of this card holds damage",
   actorHere: "the player who triggers it is at the stage of this card (only such a player is offered it)",
   stageInPlay: "the main quest with the code is in play",
   noEnemiesEastmost: "no enemy is in the staging area of the eastmost stage",
@@ -72,5 +74,5 @@ export const ALEP_SIEGE_CONDITIONS: ConditionTemplates = {
 };
 
 export const ALEP_SIEGE_CONDITION_SAMPLES: Samples = {
-  siege: ["easy", "onlyErebor", "fewerEnemiesThanStages", "questedHere", "subjectHere", "damageToHere", "noEnemiesEastmost", "westOfHere", "actorHere"].map((is): Obj => ({ kind: "siege", is })).concat([{ kind: "siege", is: "westOfHere", card: "attacker" }, { kind: "siege", is: "stageInPlay", code: "502004" }, { kind: "siege", is: "selfDamageAtLeast", base: 3 }, { kind: "siege", is: "damageAtLeast", base: 8 }, { kind: "siege", is: "damageAtLeast", base: 8, perPlayer: 1 }]),
+  siege: ["easy", "onlyErebor", "fewerEnemiesThanStages", "questedHere", "subjectHere", "damageToHere", "noEnemiesEastmost", "westOfHere", "eastOfHere", "damagedHere", "actorHere"].map((is): Obj => ({ kind: "siege", is })).concat([{ kind: "siege", is: "westOfHere", card: "attacker" }, { kind: "siege", is: "stageInPlay", code: "502004" }, { kind: "siege", is: "selfDamageAtLeast", base: 3 }, { kind: "siege", is: "damageAtLeast", base: 8 }, { kind: "siege", is: "damageAtLeast", base: 8, perPlayer: 1 }]),
 };

@@ -46,9 +46,9 @@ export const OBJECTIVE_RECORDS: readonly Effect[] = [
         who: "actor",
         options: [
           { id: "progress", requires: { kind: "canPick", pick: { type: "location", control: "any", atSourceStage: true } }, instructions: [{ verb: "Pick", pick: { type: "location", control: "any", atSourceStage: true } }, { verb: "PlaceProgressOn", amount: 2, target: "picked" }] },
-          { id: "heal", instructions: [{ verb: "HealMainQuest", amount: 1, quest: "this" }] },
-          { id: "east", instructions: [{ verb: "MoveWestOrEast", direction: "east" }] },
-          { id: "west", instructions: [{ verb: "MoveWestOrEast", direction: "west" }] },
+          { id: "heal", requires: siegeIs("damagedHere"), instructions: [{ verb: "HealMainQuest", amount: 1, quest: "this" }] },
+          { id: "east", requires: siegeIs("eastOfHere"), instructions: [{ verb: "MoveWestOrEast", direction: "east" }] },
+          { id: "west", requires: siegeIs("westOfHere"), instructions: [{ verb: "MoveWestOrEast", direction: "west" }] },
         ],
       },
     ],

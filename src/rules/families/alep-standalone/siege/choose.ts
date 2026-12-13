@@ -22,7 +22,7 @@ export function easternAssaultIn(state: ScenarioState): string | null {
 /** The seats that reveal in the staging step, one for each card: the first player alone for Eastern Assault's 1 + 1 per player, else each stage's players in turn from the westmost. Null while no stage is built. */
 export function siegeRevealSeats(state: ScenarioState): readonly number[] | null {
   if (!state.siege || state.siege.stages.length === 0) return null;
-  if (easternAssaultIn(state) != null) return Array.from({ length: 1 + state.seatCount }, () => state.firstPlayer);
+  if (easternAssaultIn(state) != null) return Array.from({ length: 1 + livingSeats(state).length }, () => state.firstPlayer);
   return stageIndexes(state).flatMap((index) => seatsAt(state, index));
 }
 

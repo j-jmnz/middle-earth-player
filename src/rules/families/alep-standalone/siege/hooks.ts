@@ -1,22 +1,19 @@
 // Rules: alep.multiple-stages, alep.west-and-east, alep.faq-the-siege-of-erebor (data/rules/entries.json). What The Siege of Erebor changes in the rules the core runs, and the conditions, amounts and pools its records read. Every function stops at `state.siege`.
 import type { Amount, Condition, Effect, PickSpec } from "../../../../catalog/boundary.ts";
 import { livingSeats, type ScenarioState } from "../../../core/state.ts";
-import { printedOf } from "../../../core/printed.ts";
 import type { AmountScope } from "../../../interpret/amounts.ts";
 import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { queueEvent } from "../../../windows/queue.ts";
-import { seatsAt, siegeHeadOf, stageIndexes, stageIndexOf } from "./areas.ts";
+import { enemiesAt, seatsAt, siegeHeadOf, stageIndexes, stageIndexOf } from "./areas.ts";
 import { stageOfCard } from "./refs.ts";
 
 /** The code of Hold the North. */
 export const HOLD_THE_NORTH = "502006";
 
-const isEnemy = (state: ScenarioState, id: string, ctx: ReduceContext): boolean => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "enemy";
-
 /** The enemies in play: in a staging area or engaged with a player. */
 export function enemiesInPlay(state: ScenarioState, ctx: ReduceContext): number {
-  const staged = (state.siege?.stages ?? []).flatMap((stage) => stage.staging).filter((id) => isEnemy(state, id, ctx));
+  const staged = (state.siege?.stages ?? []).flatMap((_, index) => enemiesAt(state, index, ctx));
   const engaged = livingSeats(state).flatMap((seat) => state.seats[seat]?.engaged ?? []);
   return new Set([...staged, ...engaged]).size;
 }
@@ -61,6 +58,14 @@ export function siegeCondition(state: ScenarioState, condition: Condition, scope
       const from = stageOfCard(state, condition.card === "attacker" ? (state.pendingAttack?.enemyId ?? null) : scope.sourceId);
       return from != null && open.some((index) => index < from);
     }
+    case "eastOfHere": {
+      const from = stageOfCard(state, scope.sourceId);
+      return from != null && open.some((index) => index > from);
+    }
+    case "damagedHere": {
+      const from = stageOfCard(state, scope.sourceId);
+      return from != null && (state.cards[siege.stages[from]?.quest ?? ""]?.damage ?? 0) > 0;
+    }
     case "stageInPlay":
       return open.some((index) => state.cards[siege.stages[index]?.quest ?? ""]?.code === condition.code);
     // The seat that triggers the record is held to the stage by the trigger bar (siegeTriggerBar), which knows the seat.
@@ -68,7 +73,7 @@ export function siegeCondition(state: ScenarioState, condition: Condition, scope
       return true;
     case "noEnemiesEastmost": {
       const last = open.at(-1);
-      return last != null && (siege.stages[last]?.staging ?? []).every((id) => !isEnemy(state, id, ctx));
+      return last != null && enemiesAt(state, last, ctx).length === 0;
     }
     default:
       return null;

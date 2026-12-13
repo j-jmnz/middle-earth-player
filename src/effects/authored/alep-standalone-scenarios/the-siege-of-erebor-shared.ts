@@ -24,5 +24,5 @@ export const ENEMY_ANYWHERE: PickSpec = { type: "enemy", control: "any", staging
 export const ALWAYS: Condition = { kind: "count", pick: { type: "hero", control: "any" }, min: 0 };
 export const QUESTED_HERE = { kind: "siege", is: "questedHere" } as const;
 type SiegeCondition = Extract<Condition, { kind: "siege" }>;
-export const siegeIs = (is: "easy" | "onlyErebor" | "fewerEnemiesThanStages" | "questedHere" | "subjectHere" | "damageToHere" | "noEnemiesEastmost" | "actorHere" | "westOfHere" | "stageInPlay", extra?: { code?: string; card?: "attacker" }): SiegeCondition => ({ kind: "siege", is, ...extra });
+export const siegeIs = (is: "easy" | "onlyErebor" | "fewerEnemiesThanStages" | "questedHere" | "subjectHere" | "damageToHere" | "noEnemiesEastmost" | "actorHere" | "westOfHere" | "eastOfHere" | "damagedHere" | "stageInPlay", extra?: { code?: string; card?: "attacker" }): SiegeCondition => ({ kind: "siege", is, ...extra });
 export type { Effect };

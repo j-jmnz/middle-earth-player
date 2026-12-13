@@ -129,6 +129,12 @@ export function defenseFromWillpower(state: ScenarioState, instance: CardInstanc
   );
 }
 
+// The stat a character uses in place of its Defense, or null: Willpower first (above), else its Attack while a modifier `defenseFromAttack` holds ("uses its Attack instead of its Defense", 502025:A:2).
+export function defenseStatInstead(state: ScenarioState, instance: CardInstance, cards: ReadonlyMap<string, PrintedCard>): "willpower" | "attack" | null {
+  if (defenseFromWillpower(state, instance, cards)) return "willpower";
+  return state.modifiers.some((modifier) => modifier.stat === "defenseFromAttack" && modifier.instanceId === instance.id && modifier.amount > 0 && modifierActive(state, modifier)) ? "attack" : null;
+}
+
 // Progress from questing successfully (rr.step-3-4): the active location takes what it needs first, and while an enemy holds
 // takesQuestProgress the rest is assigned to it as damage instead of being placed on the quest (Ride Them Down, 08142).
 export function placeQuestingProgress(state: ScenarioState, amount: number, cards: Cards, steps: EngineStep[], canAdvance: (state: ScenarioState) => boolean, causeOf?: QuestDamageCause): ScenarioState {

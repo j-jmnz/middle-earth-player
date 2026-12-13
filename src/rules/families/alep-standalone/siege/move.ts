@@ -2,7 +2,6 @@
 import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
-import { printedOf } from "../../../core/printed.ts";
 import { inPlay, type ScenarioState } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { moveEncounter } from "../../encounter/moves.ts";
@@ -13,7 +12,7 @@ import { engagementCostOf } from "../../../quest/quest.ts";
 import { askTarget } from "../../../windows/choices.ts";
 import { queueEvent } from "../../../windows/queue.ts";
 import type { Focus } from "../../index.ts";
-import { stageHead, stageIndexes } from "./areas.ts";
+import { enemiesAt, stageHead, stageIndexes } from "./areas.ts";
 import { stageOfCard, stagesOf } from "./refs.ts";
 
 /** The stage a card at stage `from` moves to going `direction`, or null at the end of the line. */
@@ -38,6 +37,17 @@ export function moveWestOrEast(state: ScenarioState, instruction: InstructionOf<
   return to == null ? state : moveToStage(state, id, to);
 }
 
+/** Step of "the enemy with the lowest engagement cost moves west": the enemy of the stage's staging area with the lowest cost goes to stage `to`. `tie` lists the lowest ones when `chosen` is none of them and more than one is (the first player chooses); `moved` is false with no enemy. */
+export function moveLowestEnemy(state: ScenarioState, index: number, to: number, chosen: string | undefined, ctx: ReduceContext): { state: ScenarioState; moved: boolean; tie: string[] | null } {
+  const enemies = enemiesAt(state, index, ctx);
+  const cost = (id: string): number => engagementCostOf(state, state.cards[id] as NonNullable<typeof state.cards[string]>, ctx.cards) ?? 0;
+  const lowest = enemies.filter((id) => cost(id) === Math.min(...enemies.map(cost)));
+  const pick = chosen != null && lowest.includes(chosen) ? chosen : lowest.length === 1 ? lowest[0] : null;
+  if (lowest.length === 0) return { state, moved: false, tie: null };
+  if (pick == null) return { state, moved: false, tie: lowest };
+  return { state: moveToStage(state, pick, to), moved: true, tie: null };
+}
+
 /**
  * MoveLowestWest (Driven by the Eye): starting with the westmost stage, the enemy of its staging area with the lowest engagement cost moves west; the first player chooses among a tie. `from` (engine use) is the stage index the pass
  * has reached, so a choice does not repeat the stages before it.
@@ -47,14 +57,11 @@ export function moveLowestWest(state: ScenarioState, instruction: InstructionOf<
   let chosen = focus.chosen;
   for (const index of stageIndexes(state).filter((at) => at >= (instruction.from ?? 0))) {
     const to = neighborStage(next, index, "west");
-    const enemies = (next.siege?.stages[index]?.staging ?? []).filter((id) => printedOf(ctx.cards, next.cards[id]?.code ?? "").type === "enemy");
-    const cost = (id: string): number => engagementCostOf(next, next.cards[id] as NonNullable<typeof next.cards[string]>, ctx.cards) ?? 0;
-    const lowest = enemies.length === 0 ? [] : enemies.filter((id) => cost(id) === Math.min(...enemies.map(cost)));
-    const pick = chosen != null && lowest.includes(chosen) ? chosen : lowest.length === 1 ? lowest[0] : null;
+    if (to == null) continue;
+    const step = moveLowestEnemy(next, index, to, chosen, ctx);
     chosen = undefined;
-    if (lowest.length === 0 || to == null) continue;
-    if (pick == null) return askTarget(next, { instruction: { ...instruction, from: index }, seat: next.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, lowest);
-    next = moveToStage(next, pick, to);
+    if (step.tie) return askTarget(next, { instruction: { ...instruction, from: index }, seat: next.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, step.tie);
+    next = step.state;
   }
   return next;
 }

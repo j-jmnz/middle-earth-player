@@ -10,12 +10,11 @@ import { raiseThreat } from "../../../core/threat-dial.ts";
 import { moveCard } from "../../../core/zones.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { frameScope } from "../../../interpret/amounts.ts";
-import { engagementCostOf } from "../../../quest/quest.ts";
 import { askTarget } from "../../../windows/choices.ts";
 import { queueEvent } from "../../../windows/queue.ts";
 import type { Focus } from "../../index.ts";
 import { stageIndexes } from "./areas.ts";
-import { neighborStage, moveToStage } from "./move.ts";
+import { moveLowestEnemy, neighborStage } from "./move.ts";
 import { stagesOf, type StageRef } from "./refs.ts";
 
 // Step 1: the enemies in the staging area leave it going west one at a time; with a tie the first player chooses. Returns the state asking, or the state with the staging area free of enemies.
@@ -24,14 +23,11 @@ function sendEnemiesWest(state: ScenarioState, index: number, instruction: Instr
   let next = state;
   let chosen = focus.chosen;
   for (let guard = 0; guard < 60 && to != null; guard += 1) {
-    const enemies = (next.siege?.stages[index]?.staging ?? []).filter((id) => printedOf(ctx.cards, next.cards[id]?.code ?? "").type === "enemy");
-    if (enemies.length === 0) break;
-    const cost = (id: string): number => engagementCostOf(next, next.cards[id] as NonNullable<typeof next.cards[string]>, ctx.cards) ?? 0;
-    const lowest = enemies.filter((id) => cost(id) === Math.min(...enemies.map(cost)));
-    const pick = chosen != null && lowest.includes(chosen) ? chosen : lowest.length === 1 ? lowest[0] : null;
+    const step = moveLowestEnemy(next, index, to, chosen, ctx);
     chosen = undefined;
-    if (pick == null) return { state: askTarget(next, { instruction, seat: next.firstPlayer, chosen: null, cause: currentCause(steps, ruleCause("alep.abandoning-a-main-quest")) }, lowest), asked: true };
-    next = moveToStage(next, pick, to);
+    if (step.tie) return { state: askTarget(next, { instruction, seat: next.firstPlayer, chosen: null, cause: currentCause(steps, ruleCause("alep.abandoning-a-main-quest")) }, step.tie), asked: true };
+    if (!step.moved) break;
+    next = step.state;
   }
   return { state: next, asked: false };
 }

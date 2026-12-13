@@ -3,7 +3,6 @@ import type { InstructionOf } from "../../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import { placeDamage } from "../../../core/damage.ts";
 import type { EngineStep } from "../../../core/intents.ts";
-import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
 import { markShort } from "../../../interpret/effect-verbs.ts";
@@ -12,7 +11,7 @@ import { queueEvent } from "../../../windows/queue.ts";
 import { healDamage } from "../../dreamchaser/heal-cap.ts";
 import type { Focus } from "../../index.ts";
 import { askMainQuest, stagesOf, type StageRef } from "./refs.ts";
-import { stageIndexes } from "./areas.ts";
+import { enemiesAt, stageIndexes } from "./areas.ts";
 
 /** Deals `amount` damage to the main quest at the stage, then tells the table (`damaged`, whose Responses may redirect it; `mainQuestDamaged`, which the state check of Eastern Assault hears after them). A stage with no main quest takes none. */
 export function hurtMainQuest(state: ScenarioState, index: number, amount: number, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
@@ -44,19 +43,14 @@ export function healMainQuest(state: ScenarioState, instruction: InstructionOf<"
   }, state);
 }
 
-// The enemies in the staging area of the stage (a card of the type enemy).
-function enemiesAt(state: ScenarioState, index: number, ctx: ReduceContext): number {
-  return (state.siege?.stages[index]?.staging ?? []).filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "enemy").length;
-}
-
 /** DamageByEnemies: each stage's main quest takes as much damage as its staging area holds enemies, from west to east (Hold the North). */
 export function damageByEnemies(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   // A stage with no enemy deals 0 and still resolves; a quest that should take damage and takes none (barred, canceled) leaves the step short, so what follows "Then" is not attempted (rr.then).
   return stageIndexes(state).reduce((next, index) => {
     const quest = next.siege?.stages[index]?.quest;
     const before = quest ? (next.cards[quest]?.damage ?? 0) : 0;
-    const hurt = hurtMainQuest(next, index, enemiesAt(next, index, ctx), ctx, steps);
-    return quest && enemiesAt(next, index, ctx) > 0 && (hurt.cards[quest]?.damage ?? 0) <= before ? markShort(hurt, ctx) : hurt;
+    const hurt = hurtMainQuest(next, index, enemiesAt(next, index, ctx).length, ctx, steps);
+    return quest && enemiesAt(next, index, ctx).length > 0 && (hurt.cards[quest]?.damage ?? 0) <= before ? markShort(hurt, ctx) : hurt;
   }, state);
 }
 

@@ -4,8 +4,7 @@ import { defendingAgainst } from "../families/angmar/combat.ts";
 import { cardTypeOf, printedOf, type PrintedCard } from "./printed.ts";
 import type { CardInstance, ScenarioState } from "./state.ts";
 import { flagged, inPlay, isExhausted, modifierActive } from "./state.ts";
-import { defenseFromWillpower } from "../families/defense/damage.ts";
-import { defenseFromAttack } from "../families/alep-standalone/siege/flags.ts";
+import { defenseStatInstead } from "../families/defense/damage.ts";
 import { attackingHolds } from "../families/attack/strike.ts";
 import { seatThreat } from "../families/play/hooks.ts";
 import { grappleThreat } from "../families/grapple/values.ts";
@@ -33,10 +32,9 @@ export function modifiedStat(
   cards: ReadonlyMap<string, PrintedCard>,
   against?: string,
 ): number {
-  // "Use their Willpower instead of Defense" (06038).
-  if (stat === "defense" && defenseFromWillpower(state, instance, cards)) return modifiedStat(state, instance, "willpower", cards, against);
-  // "Uses its Attack instead of its Defense" (502025:A:2).
-  if (stat === "defense" && defenseFromAttack(state, instance)) return modifiedStat(state, instance, "attack", cards, against);
+  // "Use their Willpower instead of Defense" (06038); "uses its Attack instead of its Defense" (502025:A:2).
+  const instead = stat === "defense" ? defenseStatInstead(state, instance, cards) : null;
+  if (instead) return modifiedStat(state, instance, instead, cards, against);
   // "During the encounter phase, treat each enemy's engagement cost as if it were 0" (41005:B:1).
   if (stat === "engagementCost" && state.phase === "Encounter" && flagged(state, "table", "engagementCostZero")) return 0;
   const printed = printedOf(cards, instance.code);
