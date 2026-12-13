@@ -90,6 +90,9 @@ export const ENGINE_MADE_EFFECTS: ReadonlySet<ModifierStat> = new Set<ModifierSt
   "discardGrantPlays",
   // A seat opted in to a player objective (families/player-objectives/opt-in.ts): held on the objective, it ends with the card.
   "optedIn",
+  // The Nine are Abroad (families/alep-standalone/regions/round.ts): the note on an enemy that was on the current region this round, which ends with the enemy, and the note on the table that the free move of the round is used; both lapse with the round.
+  "regionMet",
+  "regionMoved",
   // Mustering of the Rohirrim (families/eorl/massing/half-allies.ts): the note of how many allies are still to choose, held by the acting seat (`seat:N`, source "table"), so no card's leaving play meets it; it lapses when the effect is done.
   "halfAlliesLeft",
   // Blood in the Isen (families/eorl/isen/chaos.ts): the note on a Dunland enemy that Chaos and Confusion has made repeat its engaged Forced effect this phase; it lapses with the phase.
