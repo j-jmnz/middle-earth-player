@@ -219,3 +219,16 @@ describe("500004:A:1 counts the encounter side quests in play for X", () => {
     expect(stagedEnemies(resolveRecords(turned, made.ctx, "500004", "whenRevealed").state)).toBe(1);
   });
 });
+
+describe("500015:A:1 follows the quest points of The Very Last Stroke after an elimination", () => {
+  it("500015:A:1 holds the bar while the stage has fewer progress than 6 for each player still in the game", () => {
+    const made = table({ seats: 2, stage: "500005", progress: 6, staging: ["500015"] } as Layout);
+    const barred = (state: ScenarioState): boolean => flagged(settle(state, made.ctx, []), first(state, "500015"), "cannotBeCurrentQuest");
+    // Two players in the game: 12 quest points, 6 progress: the bar holds.
+    expect(barred(made.state)).toBe(true);
+    // One player eliminated: 6 quest points, 6 progress: the stage has none left, so the bar is lifted.
+    const [one, two] = made.state.seats;
+    const out = { ...made.state, seats: [one!, { ...two!, eliminated: true }] as const };
+    expect(barred(out)).toBe(false);
+  });
+});

@@ -156,6 +156,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
   PickDiscardTop: [{ verb: "PickDiscardTop", types: ["enemy"], trait: "Undead" }],
   MoveEncounterCard: [{ verb: "MoveEncounterCard", card: "deckTop", to: "staging" }],
   GainSurge: [{ verb: "GainSurge" }],
+  ChooseAmount: [{ verb: "ChooseAmount", upTo: [{ stat: "progress", of: "self" }, { dealt: true }] }],
   CountsAs: [{ verb: "CountsAs", cardType: "attachment", trait: "Sorcery" }],
   IncreaseCost: [{ verb: "IncreaseCost", amount: 1, pick: HERO, fromHand: true }],
   RaiseStagingThreat: [{ verb: "RaiseStagingThreat", amount: 2, until: "endOfRound" }, { verb: "RaiseStagingThreat", live: "scoutEnemiesInPlay", until: "endOfPhase" }, { verb: "RaiseStagingThreat", live: "firstPlayerHand", until: "endOfRound" }],

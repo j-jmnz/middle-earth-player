@@ -15,14 +15,14 @@ const quest = (code: string, line: string, n: number, instructions: Instruction[
 
 // Side B of each: "While attached, counts as a Condition attachment with the text: ..." and "When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it ...".
 const roused = (code: string): Effect[] => [
-  { id: `${code}:constant:9`, cardCode: code, lines: [`${code}:B:1`], timing: "constant", condition: SIDE_B, instructions: [{ verb: "CountsAs", cardType: "attachment" }, { verb: "GrantTurncoat" }, { verb: "ModifyStat", stat: "removedWithHost", amount: 1, ...WHILE, target: "self" }, { verb: "ModifyStat", stat: "removesHostWhenLeaves", amount: 1, ...WHILE, target: "self" }] },
+  { id: `${code}:constant:9`, cardCode: code, lines: [`${code}:B:1`], timing: "constant", condition: SIDE_B, instructions: [{ verb: "CountsAs", cardType: "attachment", trait: "Condition" }, { verb: "GrantTurncoat" }, { verb: "ModifyStat", stat: "removedWithHost", amount: 1, ...WHILE, target: "self" }, { verb: "ModifyStat", stat: "removesHostWhenLeaves", amount: 1, ...WHILE, target: "self" }] },
   { id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:B:2`], timing: "whenRevealed", condition: SIDE_B, instructions: [{ verb: "AttachToEngagedEnemy", trait: "Shirriff" }] },
 ];
 
 export const SIDE_QUEST_RECORDS: readonly Effect[] = [
-  // 500015 Gríma's Choice (Doom). X is 3 Per Player; it cannot be the current quest while The Very Last Stroke has quest points left (the main stage holds fewer than 6 Per Player progress). Forced: when defeated, Saruman is discarded from play.
+  // 500015 Gríma's Choice (Doom). X is 3 Per Player; it cannot be the current quest while The Very Last Stroke has quest points left (the main stage holds fewer progress than its quest points, which follow the players still in the game). Forced: when defeated, Saruman is discarded from play.
   { id: "500015:constant:1", cardCode: "500015", lines: ["500015:A:1"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "questPoints", amount: { players: true, times: 3 }, ...WHILE, target: "self" }] },
-  { id: "500015:constant:2", cardCode: "500015", lines: ["500015:A:1"], timing: "constant", condition: { kind: "not", condition: { kind: "stageProgress", min: 6, perStartedPlayer: true } }, instructions: [{ verb: "ModifyStat", stat: "cannotBeCurrentQuest", amount: 1, ...WHILE, target: "self" }] },
+  { id: "500015:constant:2", cardCode: "500015", lines: ["500015:A:1"], timing: "constant", condition: { kind: "fellMainQuestLeft", min: 1 }, instructions: [{ verb: "ModifyStat", stat: "cannotBeCurrentQuest", amount: 1, ...WHILE, target: "self" }] },
   { id: "500015:forced:1", cardCode: "500015", lines: ["500015:A:2"], timing: "forced", trigger: "questDefeating", instructions: [{ verb: "DiscardAllInPlay", pick: SARUMAN_ENEMY }] },
 
   // 500016 Rouse the Cottons. While it is the current quest, allies cannot commit to the quest.

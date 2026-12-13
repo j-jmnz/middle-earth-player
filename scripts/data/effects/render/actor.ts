@@ -7,6 +7,8 @@ const PLAYER_TYPES: ReadonlySet<string> = new Set(["hero", "ally", "attachment",
 const SHARED_TYPES: ReadonlySet<string> = new Set(["objective", "quest", "location"]);
 // Events with no player: an encounter card's Forced effect on one then answers to the first player.
 const PHASE_EVENTS: ReadonlySet<string> = new Set(["beginningOfPhase", "endOfPhase", "endOfRound", "stagingStepBegins"]);
+// A side quest of the encounter deck is no player's: the event of its defeat names no player.
+const QUEST_DEFEAT_EVENTS: ReadonlySet<string> = new Set(["questDefeating", "questDefeated"]);
 const ATTACK_EVENTS: ReadonlySet<string> = new Set(["attacks", "attackResolved"]);
 
 // An objective ally that a player controls is used as any other ally: its Action condition names an ally the actor controls (The Blood of Gondor, 06132:A:2), so it is the controller's alone.
@@ -40,9 +42,12 @@ export function actorNote(effect: Obj, ctx: Ctx): string {
     if (ATTACK_EVENTS.has(trigger)) return "the acting player is the defending player (the player the attack is against)";
     if (trigger === "engaged") return "the acting player is the player the enemy engaged";
     if (PHASE_EVENTS.has(trigger)) return "the acting player is the first player (a phase has no player of its own)";
+    if (QUEST_DEFEAT_EVENTS.has(trigger) && ctx.cardType === "encounter-side-quest") return "the acting player is the first player (an encounter side quest is no player's: its defeat names no player)";
     if (trigger !== "") return "the acting player is the player the event happened to (the first player when the event names no player)";
   }
   // A quest stage belongs to no player: what its Constant reads of "the actor" is the first player (the player whose stage it is while the stages are split).
+  // A Response of an encounter card to a phase event: the event names no player, so the first player answers it (the staging step, alep.errata.500022).
+  if (timing === "response" && encounterCard && PHASE_EVENTS.has(trigger)) return "the acting player is the first player (a phase has no player of its own)";
   if (timing === "constant" && ctx.cardType === "quest" && /"kind":"(controls|handSize|anyHand)"|"hand":true/.test(JSON.stringify(effect))) return "the acting player is the first player (a quest stage belongs to no player; while the stages are split between the players, the player whose stage it is)";
   if (timing === "action" && ctx.cardType !== undefined && SHARED_TYPES.has(ctx.cardType)) return controllerOnly(effect, ctx) ? "only the player who controls it may trigger it, as for any ally; the acting player is that player" : "any player may trigger it; the acting player is the one who does";
   return "";

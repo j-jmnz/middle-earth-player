@@ -91,6 +91,8 @@ export function familyPickNotes(pick: Obj, note: Note): void {
   note(["minResources"], typeof pick.minResources === "number" ? `with at least ${pick.minResources} resources on it` : null);
   note(["noVictory"], pick.noVictory === true ? "that prints no victory points" : pick.noVictory === false ? "that prints some victory points" : null);
   note(["maxDefense"], typeof pick.maxDefense === "number" ? `with a current Defense of ${pick.maxDefense} or less` : null);
+  note(["printedAttack"], typeof pick.printedAttack === "number" ? `whose printed Attack is ${pick.printedAttack} or more (the printed number, whatever modifies it now)` : null);
+  note(["hitPointsLeft"], pick.hitPointsLeft === true ? "that has hit points left (its damage is below its hit points)" : null);
   note(["minAttack"], typeof pick.minAttack === "number" ? `with a current Attack of at least ${pick.minAttack}` : null);
   note(["oddCost"], pick.oddCost === true ? "with an odd printed cost (a card with no printed cost, or with X, is not)" : null);
   note(["intoPlay"], pick.intoPlay === true ? "that can be put into play (a unique card with a copy in play, or one a play restriction bars, cannot be chosen)" : null);

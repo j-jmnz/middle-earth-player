@@ -6,6 +6,7 @@ Scenario piles that place cards with no record (quest: 16071 Surprise Attack; qu
 16031:A:1 (front): Response: At the beginning of the planning phase, add 1 resource to a hero's pool.
   16031:response:1: Response when a phase begins
     only if it is the Planning phase
+    who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose hero (any player controls)
     - add 1 resources to the picked card

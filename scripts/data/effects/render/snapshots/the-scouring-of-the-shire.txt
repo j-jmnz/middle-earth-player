@@ -8,7 +8,6 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     (steps run in order; a step depends on an earlier one only through its own condition)
     - Setup: every set-aside card with the trait Sharkey is put facedown into the sharkey deck, a second encounter deck, and the deck is shuffled by the game seed (no card of it is ever discarded: it goes to the bottom of this deck)
     - shuffle the encounter deck
-    - the table: stat noteQuestingProgress (the table notes the progress placed on the main quest stage by questing successfully, to the end of the round: the condition questProgressNoted reads it) 1, until the end of the game
 
 500001:B:1 (back): Action: Exhaust a non-Fellowship hero and discard a resource token from its pool. Then, add 2 resource tokens to the set-aside Saruman.
   500001:action:1: Action
@@ -40,6 +39,8 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     - this card: stat stageCapped (the stage takes no more progress than its quest points even while it cannot advance; the rest is not placed) 1, while this card is in play
 
 500002:B:2 (back): Forced: At the end of the quest phase, if no progress was placed here as a result of questing successfully, the first player raises their threat by 3. If more than 3 progress was placed, each player engaged with 2 or more Shirriff enemies may discard 1 of them.
+  500002:constant:3: Constant
+    - the table: stat noteQuestingProgress (the table notes the progress placed on the main quest stage by questing successfully, to the end of the round: the condition questProgressNoted reads it) 1, while this card is in play
   500002:forced:1: Forced at the end of the phase
     only if all of: (it is the Quest phase) and (no progress was placed on the current quest card this quest phase (the quest card itself; progress an active location took does not count))
     who acts: the acting player is the first player (a phase has no player of its own)
@@ -107,7 +108,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 
 500004:B:1 (back): While any Ruffian enemy in play has any remaining hit points, all Ruffian enemies gain indestructible.
   500004:constant:1: Constant
-    only if the number of Ruffian enemy (any player controls) or in the staging area [also {"hitPointsLeft":true}] is at least 1
+    only if the number of Ruffian enemy (any player controls) or in the staging area, that has hit points left (its damage is below its hit points) is at least 1
     - each Ruffian enemy (any player controls) or in the staging area: stat indestructible 1, while this card is in play
 
 500004:B:2 (back): If there are no enemies in play, advance to the next quest stage.
@@ -279,12 +280,12 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
   500015:constant:1: Constant
     - this card: stat questPoints the number of players x 3, while this card is in play
   500015:constant:2: Constant
-    only if not (the main quest stage (the main quest card, also while a side quest is the current quest) holds at least 6 progress for each player who started the game)
+    only if the main quest card has at least 1 quest point left (quest points minus the progress on it)
     - this card: stat cannotBeCurrentQuest (in the quest phase it cannot be the current quest: only a side quest the first player chooses is, else there is none) 1, while this card is in play
 
 500015:A:2 (front): Forced: When this stage is defeated, discard Saruman from play.
   500015:forced:1: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
     - discard every card in play that matches enemy (any player controls) or in the staging area, named "Saruman" (not destroyed: no Victory, no "when destroyed"), its attachments with it; an encounter card goes to the encounter discard pile, a player's card to its owner's
 
 ## 500016 Rouse the Cottons
@@ -298,22 +299,22 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 500016:A:2 (front): Forced: When this quest is defeated, flip this card over and reveal it.
   500016:forced:1: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
     only if this card shows side A
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
     - marker: when this side quest is defeated it is not added to the victory display; it shows side B in the staging area and the When Revealed effects of side B resolve in the first player's name
 
 500016:B:1 (back): While attached, counts as a Condition attachment with the text: "Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game."
   500016:constant:9: Constant
     only if this card shows side B
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card counts as an attachment while it is attached
-    - [json GrantTurncoat {"verb":"GrantTurncoat"}]
+    - this card counts as a Condition attachment while it is attached
+    - while this card is attached to an enemy, that enemy turns coat (alep.turncoat-enemies): it loses indestructible and the enemy card type, gains the ally card type with Willpower equal to its Threat, loses its tokens, and is an ally under the control of the player who controls this card (it is an enemy engaged with that player again when this card stops granting it)
     - this card: stat removedWithHost 1, while this card is in play
     - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500016:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500016:whenRevealed:1: When revealed
     only if this card shows side B
-    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card (with none, this card is removed from the game)
+    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card; through its turncoat that player then controls the enemy as an ally, and the enemy leaves its engagement (with none, this card is removed from the game)
 
 ## 500017 Awake! Fire, Foes! Awake!
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -333,22 +334,22 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 500017:A:3 (front): Forced: When this quest is defeated, flip this card over and reveal it.
   500017:forced:1: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
     only if this card shows side A
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
     - marker: when this side quest is defeated it is not added to the victory display; it shows side B in the staging area and the When Revealed effects of side B resolve in the first player's name
 
 500017:B:1 (back): While attached, counts as a Condition attachment with the text: "Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game."
   500017:constant:9: Constant
     only if this card shows side B
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card counts as an attachment while it is attached
-    - [json GrantTurncoat {"verb":"GrantTurncoat"}]
+    - this card counts as a Condition attachment while it is attached
+    - while this card is attached to an enemy, that enemy turns coat (alep.turncoat-enemies): it loses indestructible and the enemy card type, gains the ally card type with Willpower equal to its Threat, loses its tokens, and is an ally under the control of the player who controls this card (it is an enemy engaged with that player again when this card stops granting it)
     - this card: stat removedWithHost 1, while this card is in play
     - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500017:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500017:whenRevealed:1: When revealed
     only if this card shows side B
-    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card (with none, this card is removed from the game)
+    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card; through its turncoat that player then controls the enemy as an ally, and the enemy leaves its engagement (with none, this card is removed from the game)
 
 ## 500018 Set up Barriers
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -382,26 +383,26 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 
 500018:A:3 (front): Forced: When this quest is defeated, the first player discards all resources from each hero they control. Then, flip this card over and reveal it.
   500018:forced:1: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
     - every hero the acting player controls loses all its resource tokens (discarded, not spent)
   500018:forced:2: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
     only if this card shows side A
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
     - marker: when this side quest is defeated it is not added to the victory display; it shows side B in the staging area and the When Revealed effects of side B resolve in the first player's name
 
 500018:B:1 (back): While attached, counts as a Condition attachment with the text: "Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game."
   500018:constant:9: Constant
     only if this card shows side B
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card counts as an attachment while it is attached
-    - [json GrantTurncoat {"verb":"GrantTurncoat"}]
+    - this card counts as a Condition attachment while it is attached
+    - while this card is attached to an enemy, that enemy turns coat (alep.turncoat-enemies): it loses indestructible and the enemy card type, gains the ally card type with Willpower equal to its Threat, loses its tokens, and is an ally under the control of the player who controls this card (it is an enemy engaged with that player again when this card stops granting it)
     - this card: stat removedWithHost 1, while this card is in play
     - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500018:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500018:whenRevealed:1: When revealed
     only if this card shows side B
-    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card (with none, this card is removed from the game)
+    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card; through its turncoat that player then controls the enemy as an ally, and the enemy leaves its engagement (with none, this card is removed from the game)
 
 ## 500019 Muster the Tooks
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -417,22 +418,22 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 500019:A:2 (front): Forced: When this quest is defeated, flip this card over and reveal it.
   500019:forced:1: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
     only if this card shows side A
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
     - marker: when this side quest is defeated it is not added to the victory display; it shows side B in the staging area and the When Revealed effects of side B resolve in the first player's name
 
 500019:B:1 (back): While attached, counts as a Condition attachment with the text: "Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game."
   500019:constant:9: Constant
     only if this card shows side B
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card counts as an attachment while it is attached
-    - [json GrantTurncoat {"verb":"GrantTurncoat"}]
+    - this card counts as a Condition attachment while it is attached
+    - while this card is attached to an enemy, that enemy turns coat (alep.turncoat-enemies): it loses indestructible and the enemy card type, gains the ally card type with Willpower equal to its Threat, loses its tokens, and is an ally under the control of the player who controls this card (it is an enemy engaged with that player again when this card stops granting it)
     - this card: stat removedWithHost 1, while this card is in play
     - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500019:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500019:whenRevealed:1: When revealed
     only if this card shows side B
-    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card (with none, this card is removed from the game)
+    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card; through its turncoat that player then controls the enemy as an ally, and the enemy leaves its engagement (with none, this card is removed from the game)
 
 ## 500020 Ambush Sharkey’s Men
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -455,15 +456,15 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
   500020:constant:9: Constant
     only if this card shows side B
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card counts as an attachment while it is attached
-    - [json GrantTurncoat {"verb":"GrantTurncoat"}]
+    - this card counts as a Condition attachment while it is attached
+    - while this card is attached to an enemy, that enemy turns coat (alep.turncoat-enemies): it loses indestructible and the enemy card type, gains the ally card type with Willpower equal to its Threat, loses its tokens, and is an ally under the control of the player who controls this card (it is an enemy engaged with that player again when this card stops granting it)
     - this card: stat removedWithHost 1, while this card is in play
     - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500020:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500020:whenRevealed:1: When revealed
     only if this card shows side B
-    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card (with none, this card is removed from the game)
+    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card; through its turncoat that player then controls the enemy as an ally, and the enemy leaves its engagement (with none, this card is removed from the game)
 
 ## 500021 Find the Gaffer
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -480,22 +481,22 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 500021:A:2 (front): Forced: When this quest is defeated, flip this card over and reveal it.
   500021:forced:1: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
     only if this card shows side A
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
     - marker: when this side quest is defeated it is not added to the victory display; it shows side B in the staging area and the When Revealed effects of side B resolve in the first player's name
 
 500021:B:1 (back): While attached, counts as a Condition attachment with the text: "Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game."
   500021:constant:9: Constant
     only if this card shows side B
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card counts as an attachment while it is attached
-    - [json GrantTurncoat {"verb":"GrantTurncoat"}]
+    - this card counts as a Condition attachment while it is attached
+    - while this card is attached to an enemy, that enemy turns coat (alep.turncoat-enemies): it loses indestructible and the enemy card type, gains the ally card type with Willpower equal to its Threat, loses its tokens, and is an ally under the control of the player who controls this card (it is an enemy engaged with that player again when this card stops granting it)
     - this card: stat removedWithHost 1, while this card is in play
     - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500021:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500021:whenRevealed:1: When revealed
     only if this card shows side B
-    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card (with none, this card is removed from the game)
+    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card; through its turncoat that player then controls the enemy as an ally, and the enemy leaves its engagement (with none, this card is removed from the game)
 
 ## 500022 Watch the East Road
 (the scenario deals it into the setAside pile; the piles place it, no record does)
@@ -510,30 +511,31 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 500022:A:2 (front): Response: At the beginning of the staging step, the first player places any number of progress here and reveal an equal number of encounter cards.
   500022:response:1: Response when the staging step begins, before the first card is revealed
     only if this card shows side A
+    who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - [json ChooseAmount {"verb":"ChooseAmount","upTo":[{"stat":"questPoints","of":"self"}]}]
+    - the acting player chooses a number from 1 to the smallest of quest points of this card (read when it is chosen); it becomes the effect's X (a single possible number is taken without asking, none leaves X at 0)
     - place X progress on this card
     - the first player reveals X encounter cards, one after the other, each in a staging of its own
 
 500022:A:3 (front): Forced: When this quest is defeated, flip this card over and reveal it.
   500022:forced:2: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
     only if this card shows side A
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
     - marker: when this side quest is defeated it is not added to the victory display; it shows side B in the staging area and the When Revealed effects of side B resolve in the first player's name
 
 500022:B:1 (back): While attached, counts as a Condition attachment with the text: "Attached card loses indestructible and the enemy card type and gains the ally card type with Willpower equal to its Threat. If either attached card or Roused Hobbits would leave play, remove both cards from the game."
   500022:constant:9: Constant
     only if this card shows side B
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - this card counts as an attachment while it is attached
-    - [json GrantTurncoat {"verb":"GrantTurncoat"}]
+    - this card counts as a Condition attachment while it is attached
+    - while this card is attached to an enemy, that enemy turns coat (alep.turncoat-enemies): it loses indestructible and the enemy card type, gains the ally card type with Willpower equal to its Threat, loses its tokens, and is an ally under the control of the player who controls this card (it is an enemy engaged with that player again when this card stops granting it)
     - this card: stat removedWithHost 1, while this card is in play
     - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500022:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500022:whenRevealed:1: When revealed
     only if this card shows side B
-    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card (with none, this card is removed from the game)
+    - the first player chooses a Shirriff enemy engaged with a player; this card attaches to it and that player controls this card; through its turncoat that player then controls the enemy as an ally, and the enemy leaves its engagement (with none, this card is removed from the game)
 
 ## 500023 Feather-capped Shirriff
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -623,7 +625,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 500029:A:1 (front): Forced: After Shirriff House becomes the active location, exhaust each character with 2 or more printed Attack.
   500029:forced:1: Forced after this location becomes the active location (heard about this card)
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
-    - exhaust each character (any player controls) [also {"printedAttack":2}]
+    - exhaust each character (any player controls) whose printed Attack is 2 or more (the printed number, whatever modifies it now)
 
 500029:A:2 (front): Forced: After Shirriff House leaves play, the first player must search the encounter deck and discard pile for a Shirriff enemy and engage it, if able. Shuffle the encounter deck.
   500029:forced:2: Forced after a card leaves play (heard about this card)
@@ -698,14 +700,14 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
   500033:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - every location in play (staging area or active) with the trait, now and arriving later while the effect lasts: stat threat 1, until the end of the round
-    - then, if all of: (the number of player (any player controls) is at least 1 and at most 1) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 0) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
-    - then, if all of: (the number of player (any player controls) is at least 1 and at most 1) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 0) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
-    - then, if all of: (the number of player (any player controls) is at least 2 and at most 2) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 1) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
-    - then, if all of: (the number of player (any player controls) is at least 2 and at most 2) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 1) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
-    - then, if all of: (the number of player (any player controls) is at least 3 and at most 3) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 2) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
-    - then, if all of: (the number of player (any player controls) is at least 3 and at most 3) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 2) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
-    - then, if all of: (the number of player (any player controls) is at least 4 and at most 4) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 3) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
-    - then, if all of: (the number of player (any player controls) is at least 4 and at most 4) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 3) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+    - then, if all of: (the number of player (any player controls) is at least 1 and at most 1) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), in the staging area only is at most 0) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
+    - then, if all of: (the number of player (any player controls) is at least 1 and at most 1) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), in the staging area only is at most 0) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+    - then, if all of: (the number of player (any player controls) is at least 2 and at most 2) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), in the staging area only is at most 1) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
+    - then, if all of: (the number of player (any player controls) is at least 2 and at most 2) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), in the staging area only is at most 1) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+    - then, if all of: (the number of player (any player controls) is at least 3 and at most 3) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), in the staging area only is at most 2) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
+    - then, if all of: (the number of player (any player controls) is at least 3 and at most 3) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), in the staging area only is at most 2) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+    - then, if all of: (the number of player (any player controls) is at least 4 and at most 4) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), in the staging area only is at most 3) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
+    - then, if all of: (the number of player (any player controls) is at least 4 and at most 4) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included), in the staging area only is at most 3) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
 
 ## 500034 Against the Rules
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -714,9 +716,9 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
   500034:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
-      - if not (there is a ready character (you control) [also {"printedAttack":3}] to choose): choose ready character (you control)
-      - then, if not (there is a ready character (you control) [also {"printedAttack":3}] to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
-    - exhaust each ready character (any player controls) [also {"printedAttack":3}]
+      - if not (there is a ready character (you control) whose printed Attack is 3 or more (the printed number, whatever modifies it now) to choose): choose ready character (you control)
+      - then, if not (there is a ready character (you control) whose printed Attack is 3 or more (the printed number, whatever modifies it now) to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): exhaust the picked card
+    - exhaust each ready character (any player controls) whose printed Attack is 3 or more (the printed number, whatever modifies it now)
 
 500034:A:2 (shadow): Shadow: If your threat is higher than the attacking enemy's engagement cost, the attacking enemy gets +2 Attack. Otherwise, raise your threat by 2.
   500034:shadow:1: Shadow
@@ -770,4 +772,4 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
       * option "allow" (only if the attacking enemy is a Ruffian enemy (any player controls) or in the staging area):
         - the attacking enemy makes an additional attack against the defending player once this attack has ended, dealt a new shadow card
 
-(rendered pieces: 622 by template, 13 as JSON)
+(rendered pieces: 636 by template, 0 as JSON)

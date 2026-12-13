@@ -5,6 +5,7 @@ import { EFFECTS } from "../../src/effects/index.ts";
 import { isCharacterType, printedFromCard, type PrintedCard } from "../../src/rules/core/printed.ts";
 import { blankScenario, updateCard, withThreat, type Modifier } from "../../src/rules/core/state.ts";
 import { addModifier } from "../../src/rules/core/modified-stat.ts";
+import { settle } from "../../src/rules/engine/machine.ts";
 import { attachTo, moveCard, spawn, type Destination } from "../../src/rules/core/zones.ts";
 import type { ReduceContext, ScenarioState } from "../../src/rules/engine/reduce.ts";
 import { attachmentTargets } from "../../src/rules/player/planning.ts";
@@ -91,7 +92,7 @@ export type Layout = {
   modeCard?: true | "easy";
   // Cards attached to the first card of `to`, wherever it lies (an attachment is spawned in play and attached). An objective on a character is a plain attachment in play here, controlled and marked claimed; `claimed` builds the one ClaimObjective leaves (zone attached, `claimedBy`).
   // `encounter`: an encounter card attached the way its own effect attaches it (zone attached, controlled by no one, not claimed): the Sack cards, the Troll Key and the Troll Purse; an enemy lies as an attachment (Mugash, 07024:A:2).
-  attached?: readonly { code: string; to: string; encounter?: true; guard?: true }[];
+  attached?: readonly { code: string; to: string; encounter?: true; guard?: true; side?: "B" }[];
   // Objectives a hero holds, as ClaimObjective leaves them: `code` lies attached to the first card of `by` (zone attached, faceup, claimed, controlled by that hero's player).
   // `clue`: a double-sided card of The Aldburg Plot that lies on the hero showing its Clue side, face B (301018 to 301025).
   claimed?: readonly { code: string; by: string; clue?: true }[];
@@ -299,7 +300,9 @@ export function tableFromLayout(scenarioId: string, layout: Layout = {}, options
     if (attachment.encounter) {
       const spawned = spawn(state, attachment.code, { zone: "play", seat: 0 });
       state = attachTo(moveCard(spawned.state, spawned.id, { zone: "attached" }), spawned.id, host);
-      state = updateCard(state, spawned.id, { controller: null, ...(cards.get(attachment.code)?.type === "enemy" ? { asAttachment: true } : {}) });
+      // `side: B`: the card lies on its back, controlled by the seat the host is engaged with; the settle turns the host as the card's turncoat record says (Roused Hobbits, 500016:B:1).
+      state = updateCard(state, spawned.id, { controller: null, ...(attachment.side === "B" ? { face: "B" as const, controller: state.cards[host]?.controller ?? 0 } : {}), ...(cards.get(attachment.code)?.type === "enemy" ? { asAttachment: true } : {}) });
+      if (attachment.side === "B") state = settle(state, ctx, []);
       continue;
     }
     const spawned = spawn(state, attachment.code, { zone: "play", seat: 0 });

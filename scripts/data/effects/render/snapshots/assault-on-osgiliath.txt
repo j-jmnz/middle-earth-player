@@ -296,6 +296,7 @@ Scenario piles that place cards with no record (quest: 06091 Retake the City)
 902501:A:3 (front): If there are more Osgiliath locations in the staging area than players in the game, this card gains: 'Response: At the beginning of the quest phase, choose 1 non-unique location. If the players quest successfully this phase, remaining progress made beyond the active location's quest points is placed on the chosen location.'
   902501:response:1: Response when a phase begins
     only if all of: (it is the Quest phase) and (the number of players is less than the number of Osgiliath location (any player controls) in the staging area only) and (there is a non-unique location (any player controls) chosen by the first player to choose)
+    who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose non-unique location (any player controls) chosen by the first player
     - the picked card: stat leftoverProgressHere (held by the location the players chose, which may lie in the staging area, be the active location or lie in a player's play area, until the end of the phase: when the players quest successfully, the progress made beyond the active location's quest points, which would go on the current quest, goes on this location instead, and it is explored if it then holds its quest points; with no active location, or a quest that is not successful, nothing changes) 1, until the end of the phase

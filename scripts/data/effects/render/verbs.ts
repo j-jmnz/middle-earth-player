@@ -296,6 +296,7 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
   EarnAttached: (i) => ({ text: `each copy of ${Array.isArray(i.codes) ? joinAnd(i.codes.map((code) => `code ${str(code)}`)) : "?"} attached to a hero in play joins the Campaign Pool attached to that hero`, read: ["codes"] }),
   RemoveFromCampaignPool: () => ({ text: "this card is removed from the Campaign Pool", read: [] }),
   CancelDamage: (i, ctx) => ({ text: i.all === true ? "cancel all of the damage just dealt" : `cancel up to ${i.amount === undefined ? "1" : amount(i.amount, ctx)} point(s) of the damage just dealt${i.target === undefined ? "" : ` to ${cardRef(i.target)}`}`, read: ["amount", "all", "target"] }),
+  ChooseAmount: (i, ctx) => ({ text: `the acting player chooses a number from 1 to the smallest of ${Array.isArray(i.upTo) ? joinAnd(i.upTo.map((one) => amount(one, ctx))) : "?"} (read when it is chosen); it becomes the effect's X (a single possible number is taken without asking, none leaves X at 0)`, read: ["upTo"] }),
   ChooseX: (i, ctx) => ({ text: `the acting player chooses X, from ${i.min === undefined ? "1" : str(i.min)} to ${chooseXMost(i.max, ctx)}`, read: ["min", "max"] }),
   PayFromHero: (i) => ({ text: `a resource from the pool of the hero named ${str(i.name)} may pay for this card, even when its player does not control that hero`, read: ["name"] }),
   MaxX: (i, ctx) => ({ text: `X can be at most ${amount(i.amount, ctx)}; a higher payment is refused`, read: ["amount"] }),

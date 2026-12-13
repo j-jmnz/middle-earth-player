@@ -315,7 +315,7 @@ Scenario piles that place cards with no record (activeLocation: 09048 Shrouded H
 
 10173:A:2 (front): Forced: When Fend Off Despair is defeated, mark in the Campaign Log that each player's starting threat is reduced by 2. (This reduction is cumulative.)
   10173:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
-    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
     - mark in the Campaign Log that each player's starting threat is reduced by 2 (cumulative; written when the scenario is won)
 
 === Nightmare deck (the cards the scenario's Nightmare deck adds) ===

@@ -325,6 +325,7 @@ Scenario piles that place cards with no record (staging: 41010 The Eaves of Mirk
 
 41050:A:3 (front): Response: At the end of each round, place 1 resource token here.
   41050:response:1: Response at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
     - 1 resource token(s) are placed on this card
 
 41050:B:1 (back): Resolution: If there are 6 or more resource tokens here, the thought of the captured villagers suffering weighs heavily on you. Add the Guilty Conscience treachery burden to the Campaign Pool.
