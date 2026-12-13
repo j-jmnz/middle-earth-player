@@ -10,6 +10,7 @@ import type { OrcsArea } from "../families/haradrim/orcs-types.ts";
 import type { UnchartedState } from "../families/uncharted/types.ts";
 import type { CavesState } from "../families/eorl/caves/types.ts";
 import type { RegionState } from "../families/alep-standalone/regions/types.ts";
+import type { SiegeState } from "../families/alep-standalone/siege/types.ts";
 import type { PileZone } from "./piles.ts";
 import type { Discount } from "./discount-types.ts";
 import type { ModeName, Phase } from "./mode-types.ts";
@@ -246,6 +247,8 @@ export type ScenarioState = {
   caves?: CavesState;
   // The Middle-earth Map of The Nine are Abroad (alep.middle-earth-map): the ten regions in a grid, the group's current region and what lies on each, present once the game deals a region card (families/alep-standalone/regions/).
   regions?: RegionState;
+  // The stages of The Siege of Erebor (alep.multiple-stages): the line of main quests with their staging areas and active locations, and the stage each seat is at. Absent in every other game; with it `separate` is true (families/alep-standalone/siege/).
+  siege?: SiegeState;
   // What the sea family keeps for a game with ships or the Stormcaller Elite: the heading, the cards that leave play by a route of their own, a Sailing test in progress. Absent in every other game (families/sea/types.ts).
   sea?: SeaState;
   // The Orcs' area of Race Across Harad: the Orcs' quest stage, its deck and the cards of the area (hrd.orcs-area). Absent in every other game (families/haradrim/orcs-types.ts).

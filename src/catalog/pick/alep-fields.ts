@@ -28,4 +28,6 @@ export const alepPickFields = {
   fearAttached: z.literal(true).optional(),
   // A card that prints flavor text (`hasFlavor` of its catalog row; "If that card has flavor text", 307009:A:1). Read by src/rules/interpret/pick.ts.
   hasFlavor: z.literal(true).optional(),
+  // The cards at any stage of The Siege of Erebor, not only the chooser's: every staging area and every engaged enemy ("an enemy at any stage", 502004:B:3). Read by the alep-standalone family (siege/hooks.ts, the pool hook).
+  atAnyStage: z.literal(true).optional(),
 } as const;

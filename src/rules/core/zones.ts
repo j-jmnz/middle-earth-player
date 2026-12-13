@@ -14,6 +14,7 @@ import { captureOnEntry } from "../families/captured/entry.ts";
 import { rescueUnder } from "../families/captured/rescue.ts";
 import { attachmentLeaves } from "../families/angmar/reanimate/attached.ts";
 import { areaHeadOf } from "../families/breaking/areas.ts";
+import { siegeEnter, siegeLeave } from "../families/alep-standalone/siege/areas.ts";
 import { discardedFromDeck, joinStormcallerArea } from "../families/stormcaller/zone.ts";
 import { joinOrcsArea } from "../families/haradrim/orcs-zone.ts";
 import { joinUnchartedDeck, shuffleUnchartedDeck, unchartedRoute, unchartedWon } from "../families/uncharted/zone.ts";
@@ -363,10 +364,11 @@ function moveCardTo(state: ScenarioState, id: string, requested: Destination, op
   if (!destroyed && !defeated && inPlay(current.zone) && !inPlay(dest.zone) && keptInPlay(state, id)) return state;
   if (current.zone === "hand" && heldInHand(state, id)) return state; // a card that cannot leave the hand stays in it, whatever moves it (Ill Tidings, 07023:A:1)
   const leavingPlay = current.zone === "play" || current.zone === "heroes" || current.zone === "attached";
-  let next = detach(state, id);
+  let next = detach(state.siege ? siegeLeave(state, id) : state, id);
   if ((leavingPlay || guardLeaves(current, dest)) && current.host) next = unhost(next, id);
   // The Last Alliance's mark ends when the card goes into a deck.
   let moved = dropMark(stampEntry(attach(next, id, dest), id, current.zone), id, dest.zone);
+  if (moved.siege) moved = siegeEnter(moved, id, dest, current, next); // a stage keeps its own lists (families/alep-standalone/siege/areas.ts)
   // A Captive that leaves the captive zone is a Captive no more, and no seat holds it (families/captives): the discard pile it went to was read above.
   if (current.captive === true && dest.zone !== "captive") moved = updateCard(moved, id, { captive: undefined, owner: undefined, heroSlot: undefined });
   // A captured card that leaves the zone is no one's but its owner's again (mec108.captured-cards); a card that enters play from out of play with Capture X captures (families/captured/entry.ts).

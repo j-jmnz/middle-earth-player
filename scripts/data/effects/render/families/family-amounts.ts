@@ -47,6 +47,8 @@ export function familyAmount(expr: Obj): Made | null {
     return { text: `the printed ${held.stat === "cost" ? "cost" : "Willpower"} of the captive this card holds${held.ownedByActor === true ? " that the acting player owns" : ""} (0 when it holds none)`, read: ["heldPrinted"] };
   }
   if (typeof expr.prowl === "string") return { text: `the Prowl value of ${cardRef(expr.prowl)}, the number its own Prowl record discards (0 when it has no Prowl)`, read: ["prowl"] };
+  if (expr.siegeStage === true) return { text: "the number of the main quest at the stage of this card (2 The Eastern Defenses to 5 Erebor; for an enemy engaged with a player, the stage of that player)", read: ["siegeStage"] };
+  if (expr.siegeCopies === true) return { text: "the number of other copies of this card's title in the staging area of its stage", read: ["siegeCopies"] };
   if (expr.part === true) return { text: "the part number of the campaign card of the scenario being played: its place in its campaign, counting from 1", read: ["part"] };
   return null;
 }
@@ -71,6 +73,8 @@ export const FAMILY_AMOUNT_SAMPLES: readonly Obj[] = [
   { stagedAlliesCost: true },
   { recorded: "corsairFleet" },
   { part: true },
+  { siegeStage: true },
+  { siegeCopies: true },
   { temperature: "value" },
   { temperature: "tens" },
   { willpowerGap: true },

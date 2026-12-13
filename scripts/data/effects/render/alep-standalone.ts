@@ -1,6 +1,7 @@
 // The alep-standalone family's pieces (src/catalog/families/alep-standalone.ts, the standalone scenarios of A Long-extended Party): templates for its verbs, the words of its stat flags, its condition and the samples read-fields.test.ts checks them with.
 import { type ConditionTemplates, type Samples, type Templates } from "./family-kit.ts";
 import { ALEP_REGION_CONDITIONS, ALEP_REGION_CONDITION_SAMPLES, ALEP_REGION_SAMPLES, ALEP_REGION_STAT_NOTES, ALEP_REGION_TEMPLATES } from "./alep-regions.ts";
+import { ALEP_SIEGE_CONDITIONS, ALEP_SIEGE_CONDITION_SAMPLES, ALEP_SIEGE_SAMPLES, ALEP_SIEGE_TEMPLATES } from "./alep-siege.ts";
 import { str } from "./kit.ts";
 
 export const ALEP_STANDALONE_TEMPLATES: Templates = {
@@ -16,6 +17,7 @@ export const ALEP_STANDALONE_TEMPLATES: Templates = {
   ImprisonAlly: () => ({ text: "the acting player's ally with the highest printed cost (they choose among a tie) loses its attachments and tokens and is captured facedown under this card; it stays there until ReturnCapturedAlly", read: [] }),
   ReturnCapturedAlly: () => ({ text: "each card captured facedown under this card comes back into play, faceup and ready, under its owner (this card is no longer in play: it was explored)", read: [] }),
   ...ALEP_REGION_TEMPLATES,
+  ...ALEP_SIEGE_TEMPLATES,
 };
 
 export const ALEP_STANDALONE_SAMPLES: Samples = {
@@ -31,16 +33,19 @@ export const ALEP_STANDALONE_SAMPLES: Samples = {
   ImprisonAlly: [{ verb: "ImprisonAlly" }],
   ReturnCapturedAlly: [{ verb: "ReturnCapturedAlly" }],
   ...ALEP_REGION_SAMPLES,
+  ...ALEP_SIEGE_SAMPLES,
 };
 
 export const ALEP_STANDALONE_CONDITIONS: ConditionTemplates = {
   threatAboveEngagement: (c) => ({ text: `the threat of the player ${c.of === "attacker" ? "the attacking enemy is engaged with (the defending player)" : "this enemy is engaged with"} is higher than ${c.of === "attacker" ? "the attacking" : "this"} enemy's engagement cost`, read: ["of"] }),
   ...ALEP_REGION_CONDITIONS,
+  ...ALEP_SIEGE_CONDITIONS,
 };
 
 export const ALEP_STANDALONE_CONDITION_SAMPLES: Samples = {
   threatAboveEngagement: [{ kind: "threatAboveEngagement", of: "self" }, { kind: "threatAboveEngagement", of: "attacker" }],
   ...ALEP_REGION_CONDITION_SAMPLES,
+  ...ALEP_SIEGE_CONDITION_SAMPLES,
 };
 
 // The plain words a stat flag of the family adds after its name.

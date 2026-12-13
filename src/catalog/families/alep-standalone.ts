@@ -7,6 +7,7 @@ import type { CatalogFamily } from "../family-manifest.ts";
 import { when } from "../effect-schema-conditions.ts";
 import { verbFlags } from "../verb-flags.ts";
 import { REGION_FLAGS, REGION_TRIGGERS, REGION_VERBS } from "./alep-standalone/regions.ts";
+import { SIEGE_FLAGS, SIEGE_TRIGGERS, SIEGE_VERBS } from "./alep-standalone/siege.ts";
 
 const VERBS = [
   // Setup: "Create the Sharkey deck" (500001:A:1; alep.sharkey-deck): every set-aside card with the Trait joins the deck (`deck`: the Sharkey deck, the zone `sharkeyDeck` of `piles`), facedown, and the deck is shuffled with the game's seed.
@@ -36,12 +37,14 @@ const VERBS = [
   // "After The Lockholes is explored, return the attached ally to its owner's control, faceup and ready" (500027:A:3): each card captured under the source is put back into play under its owner, ready. A Forced effect of the source's leaving play, read as the location is explored.
   z.strictObject({ verb: z.literal("ReturnCapturedAlly"), ...when }),
   ...REGION_VERBS,
+  ...SIEGE_VERBS,
 ] as const;
 
 const TRIGGERS = [
   // Heard by the enemy that attacks: its attack is about to deal combat damage, the shadow effects resolved and the defender declared ("When Gang of Ruffians would deal damage during an attack", 500026:A:1; rr.step-6-4-3).
   "wouldDealDamage",
   ...REGION_TRIGGERS,
+  ...SIEGE_TRIGGERS,
 ] as const;
 
 const FLAGS = [
@@ -61,6 +64,7 @@ const FLAGS = [
   // On Roused Hobbits (500016:B:1): when it is discarded from the enemy it lies on, that enemy is removed from the game with it (families/alep-standalone/rouse.ts, removeHostWithIt).
   "removesHostWhenLeaves",
   ...REGION_FLAGS,
+  ...SIEGE_FLAGS,
 ] as const;
 
 export const manifest = { name: "alep-standalone", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

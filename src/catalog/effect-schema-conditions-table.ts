@@ -36,6 +36,10 @@ export const tableAtomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("currentRegionIs"), code: z.string().min(1).optional(), trait: z.string().min(1).optional() }),
   z.strictObject({ kind: z.literal("movedBetween") }),
   z.strictObject({ kind: z.literal("mapEasy") }),
+  // The stages of The Siege of Erebor (alep.multiple-stages; families/alep-standalone/siege/hooks.ts): `easy` the game plays on Easy; `onlyErebor` Erebor is the only main quest in play; `fewerEnemiesThanStages` fewer enemies are in play than stages (the win of Hold the North);
+  // `questedHere` the event is a player of the source's stage that quested (heard once for each stage, by its lowest seat); `damageAtLeast` the main quest the event is about holds `base` + `perPlayer` for each player in the game; `subjectHere` the answered event's card lies at the source's stage;
+  // `damageToHere` the event is damage to the main quest at the source's stage; `noEnemiesEastmost` no enemy lies in the staging area of the eastmost stage.
+  z.strictObject({ kind: z.literal("siege"), is: z.enum(["easy", "onlyErebor", "fewerEnemiesThanStages", "questedHere", "damageAtLeast", "subjectHere", "damageToHere", "noEnemiesEastmost"]), base: z.number().int().min(0).optional(), perPlayer: z.number().int().min(0).optional() }),
   // The current region holds at least one resource token (the Dúnedain Tracker's action has something to move, 501015:A:3); the source enemy holds a shadow card with a shadow effect, dealt this attack (Pursuing Wargs, 501028:A:2).
   z.strictObject({ kind: z.literal("regionHasToken") }),
   z.strictObject({ kind: z.literal("shadowEffectDealt") }),

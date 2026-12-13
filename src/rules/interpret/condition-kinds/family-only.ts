@@ -14,7 +14,7 @@ export const familyOnlyHandlers = {
   // The haradrim family's hook answers these.
   stageInPlayWholeRound: no, locationExploredThisRound: no, raisedThreatThisRound: no, temperature: no, threatAboveWillpower: no, everySeatHasAlly: no, orcsStage: no,
   // The alep-standalone family's hook answers the region conditions (families/alep-standalone/index.ts).
-  threatAboveEngagement: no, currentRegionIs: no, movedBetween: no, mapEasy: no, regionHasToken: no, shadowEffectDealt: no,
+  threatAboveEngagement: no, currentRegionIs: no, movedBetween: no, mapEasy: no, siege: no, regionHasToken: no, shadowEffectDealt: no,
   // The mordor family's hook answers these (families/mordor/outnumber.ts, guard.ts).
   controlsOutnumberStaging: no, circuit: no,
   // The poison family's hook answers canPoisonAllHeroes, the nightmare family's playedAllyThisPhase.

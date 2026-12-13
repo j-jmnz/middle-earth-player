@@ -1,0 +1,92 @@
+// Rules: alep.multiple-stages, alep.west-and-east, alep.faq-the-siege-of-erebor (data/rules/entries.json). What The Siege of Erebor changes in the rules the core runs, and the conditions, amounts and pools its records read. Every function stops at `state.siege`.
+import type { Amount, Condition, PickSpec } from "../../../../catalog/boundary.ts";
+import { livingSeats, type ScenarioState } from "../../../core/state.ts";
+import { printedOf } from "../../../core/printed.ts";
+import type { AmountScope } from "../../../interpret/amounts.ts";
+import type { Scope } from "../../../interpret/conditions.ts";
+import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { queueEvent } from "../../../windows/queue.ts";
+import { siegeHeadOf, stageIndexes } from "./areas.ts";
+import { stageOfCard } from "./refs.ts";
+
+/** The code of Hold the North. */
+export const HOLD_THE_NORTH = "502006";
+
+const isEnemy = (state: ScenarioState, id: string, ctx: ReduceContext): boolean => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "enemy";
+
+/** The enemies in play: in a staging area or engaged with a player. */
+export function enemiesInPlay(state: ScenarioState, ctx: ReduceContext): number {
+  const staged = (state.siege?.stages ?? []).flatMap((stage) => stage.staging).filter((id) => isEnemy(state, id, ctx));
+  const engaged = livingSeats(state).flatMap((seat) => state.seats[seat]?.engaged ?? []);
+  return new Set([...staged, ...engaged]).size;
+}
+
+// The stage the answered event's card lies at, compared with the source's.
+function sameStage(state: ScenarioState, scope: Scope): boolean {
+  const mine = stageOfCard(state, scope.sourceId);
+  return mine != null && mine === stageOfCard(state, scope.subject ?? null);
+}
+
+/** The condition `siege` of the records, or null for any other. */
+export function siegeCondition(state: ScenarioState, condition: Condition, scope: Scope, ctx: ReduceContext): boolean | null {
+  if (condition.kind !== "siege") return null;
+  const siege = state.siege;
+  if (!siege) return false;
+  const open = stageIndexes(state);
+  switch (condition.is) {
+    case "easy":
+      return siege.easy;
+    case "onlyErebor":
+      return open.length === 1 && siege.stages[open[0] ?? 0]?.num === 5;
+    case "fewerEnemiesThanStages":
+      return enemiesInPlay(state, ctx) < open.length;
+    case "questedHere": {
+      // The event is heard once for each player at the stage that quested; the lowest seat of the stage answers for it.
+      const at = scope.eventSeat == null ? null : (siege.at[scope.eventSeat] ?? null);
+      return at != null && at === stageOfCard(state, scope.sourceId) && siegeHeadOf(state, scope.eventSeat ?? 0) === scope.eventSeat;
+    }
+    case "damageAtLeast": {
+      const quest = scope.subject ? state.cards[scope.subject] : undefined;
+      return quest != null && siege.stages.some((stage) => stage.quest === quest.id) && quest.damage >= (condition.base ?? 0) + (condition.perPlayer ?? 0) * livingSeats(state).length;
+    }
+    case "subjectHere":
+      return sameStage(state, scope);
+    case "damageToHere": {
+      const mine = stageOfCard(state, scope.sourceId);
+      return mine != null && scope.subject != null && siege.stages[mine]?.quest === scope.subject;
+    }
+    case "noEnemiesEastmost": {
+      const last = open.at(-1);
+      return last != null && (siege.stages[last]?.staging ?? []).every((id) => !isEnemy(state, id, ctx));
+    }
+    default:
+      return null;
+  }
+}
+
+/** The amounts `siegeStage` (the number of the main quest at the stage of the source) and `siegeCopies` (the other copies of the source's title in the staging area of its stage), or null for any other. */
+export function siegeAmount(state: ScenarioState, amount: Exclude<Amount, number>, scope: AmountScope): number | null {
+  if (!state.siege || (!amount.siegeStage && !amount.siegeCopies)) return null;
+  const index = stageOfCard(state, scope.sourceId) ?? state.siege.at[scope.actor] ?? 0;
+  const stage = state.siege.stages[index];
+  if (amount.siegeStage) return stage?.num ?? 0;
+  const code = scope.sourceId ? state.cards[scope.sourceId]?.code : undefined;
+  return (stage?.staging ?? []).filter((id) => id !== scope.sourceId && state.cards[id]?.code === code).length;
+}
+
+/** The pool of a pick at any stage: every card of every staging area and every engaged enemy (the pick's own filters narrow it). Null for any other pick. */
+export function siegePool(state: ScenarioState, spec: PickSpec): string[] | null {
+  if (!state.siege || spec.atAnyStage !== true) return null;
+  const staged = state.siege.stages.flatMap((stage) => stage.staging);
+  const here = state.viewSeat != null ? state.staging : [];
+  return [...new Set([...staged, ...here, ...livingSeats(state).flatMap((seat) => state.seats[seat]?.engaged ?? [])])];
+}
+
+/** The settle sweep: Hold the North with its tokens, and fewer enemies in play than stages, tells the table (the record of its line wins the game). */
+export function siegeSweep(state: ScenarioState, ctx: ReduceContext): ScenarioState {
+  if (!state.siege || state.siege.stages.length === 0 || state.stageCleared) return state;
+  const hold = Object.values(state.cards).find((card) => card.code === HOLD_THE_NORTH && card.zone === "modeCard");
+  if (!hold || hold.progress < 8 || enemiesInPlay(state, ctx) >= stageIndexes(state).length) return state;
+  if ((state.pendingEvents ?? []).some((event) => event.trigger === "holdTheNorthHeld")) return state;
+  return queueEvent(state, { trigger: "holdTheNorthHeld", seat: null, cardId: hold.id });
+}

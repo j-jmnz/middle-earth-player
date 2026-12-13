@@ -33,7 +33,7 @@ import { topmostMatching } from "./topmost.ts";
 import { hasKeyword, isPlayerCardEffect, modifiedStat, playerCardEffectCanChoose, shieldedSeat, sourcePrinted, uniqueBlocked } from "../core/keywords.ts";
 import { flaggedByClass } from "../core/holder-classes.ts";
 import { cardTypeOf, isCharacterType, isQuestCardType, isSideQuestType, isPlayerType, printedOf } from "../core/printed.ts";
-import { activeFor, firstPlayerFor, headOf, sharedStaging, sharing } from "../families/breaking/areas.ts";
+import { activeFor, firstPlayerFor, headOf, sharedStaging, sharing, stagingOf } from "../families/breaking/areas.ts";
 import { breakingPickMatches } from "../families/breaking/attack.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { flagged, heldAmount, inPlay, isExhausted, livingSeats } from "../core/state.ts";
@@ -99,7 +99,7 @@ export function seatsOf(state: ScenarioState, spec: PickSpec, asking: number): n
 // seat's (`stagingArea`, families/breaking/areas.ts).
 function stagingFor(state: ScenarioState, spec: PickSpec, asking: number): readonly string[] {
   if (!state.separate || spec.stagingArea === "any") return state.staging;
-  return spec.stagingArea === "shared" ? sharedStaging(state) : (state.seats[asking]?.staging ?? []);
+  return spec.stagingArea === "shared" ? sharedStaging(state) : state.siege ? stagingOf(state, asking) : (state.seats[asking]?.staging ?? []);
 }
 
 // The cards a filter starts from: its zone group and whose cards they are.
@@ -124,7 +124,7 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
   // The quest cards in play (families/quest/quest-card.ts).
   if (spec.questCard) return questCardPool(state, asking, ctx);
   // The captured cards (families/captured/values.ts), the cards of the riddle area (families/riddles/area.ts), every card in play of any kind (families/angmar/reanimate/pick.ts) and the cards of a loot pile (families/eorl/loot-pick.ts) a pick starts from.
-  const familial = spec.captured || spec.riddleArea || spec.allInPlay || spec.lootPile ? familyPool(state, spec, asking, sourceId, ctx) : null;
+  const familial = spec.captured || spec.riddleArea || spec.allInPlay || spec.lootPile || spec.atAnyStage ? familyPool(state, spec, asking, sourceId, ctx) : null;
   if (familial) return familial;
   // The Uruk-hai's Captives, alone or among the heroes (families/captives).
   if (spec.captive === "only" || spec.captive === "free") return captiveIds(state, spec.captive, ctx.cards);

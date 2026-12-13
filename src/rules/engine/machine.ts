@@ -37,7 +37,7 @@ import { attackResumes, discardShadows, resolveAttack, resumeAttack } from "../c
 import { stepWindow, stepWindowResumes } from "./step-window.ts";
 import { areaSeats } from "../families/breaking/areas.ts";
 import { flagged, inPlay, livingSeats, reached, updateCard, withMode, type ModeName, type ScenarioState } from "../core/state.ts";
-import { runSettle } from "../interpret/family-hooks.ts";
+import { familyRoundStart, runSettle } from "../interpret/family-hooks.ts";
 import { heldByLapsedStage } from "../families/grapple/values.ts";
 import { heldBySettingAside } from "../families/wilderland/heath.ts";
 import { damageHeld, destroyOverwhelmed } from "../core/keywords.ts";
@@ -229,7 +229,7 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
       // The end-of-round effects are done (they held the table in the End of round phase): the round begins.
       return state.phase === "End of round" ? { ...state, phase: "Beginning of round", boundaryPhase: "Beginning of round" } : enterBegin(state, ctx);
     case "resourceGrant":
-      return askCurrentStage(state, steps) ?? grant(state, steps, ctx);
+      return askCurrentStage(state, steps) ?? familyRoundStart(state, ctx, steps) ?? grant(state, steps, ctx);
     case "resourceActions":
       return openPass(state);
     // The Sailing test comes before the characters are committed to the quest (dcce.sailing).
