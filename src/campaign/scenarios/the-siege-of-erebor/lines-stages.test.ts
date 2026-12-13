@@ -2,6 +2,7 @@
 // The quest cards of The Siege of Erebor on the game its Setup deals (lines-kit.ts): each test starts its title with the line id and runs again without the records of the line, where it must fail (lineSpec).
 import { expect } from "vitest";
 
+import { flagged } from "../../../rules/core/state.ts";
 import { healDamage } from "../../../rules/families/dreamchaser/heal-cap.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
