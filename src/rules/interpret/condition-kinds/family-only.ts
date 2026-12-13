@@ -12,7 +12,7 @@ export const familyOnlyHandlers = {
   // The armies family's hook answers these.
   stagesComplete: no, stageIsCurrent: no, stageNoProgress: no,
   // The haradrim family's hook answers these.
-  stageInPlayWholeRound: no, locationExploredThisRound: no, raisedThreatThisRound: no, temperature: no, threatAboveWillpower: no, everySeatHasAlly: no, orcsStage: no,
+  stageInPlayWholeRound: no, locationExploredThisRound: no, raisedThreatThisRound: no, temperature: no, threatAboveWillpower: no, threatAboveEngagement: no, everySeatHasAlly: no, orcsStage: no,
   // The mordor family's hook answers these (families/mordor/outnumber.ts, guard.ts).
   controlsOutnumberStaging: no, circuit: no,
   // The poison family's hook answers canPoisonAllHeroes, the nightmare family's playedAllyThisPhase.

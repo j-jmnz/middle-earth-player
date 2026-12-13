@@ -29,6 +29,8 @@ export const tableAtomSchema = z.discriminatedUnion("kind", [
   // `min`: and at least that much progress was noted in all ("if 10 or more progress was placed here this phase", 51108:B:3, docs/scenarios/standalone-scenarios/the-woodland-realm.md, The Woodland Realm, reading 14).
   z.strictObject({ kind: z.literal("questProgressNoted"), is: z.boolean(), min: z.number().int().positive().optional() }),
   z.strictObject({ kind: z.literal("soleAttacker") }),
+  // The threat of the player an enemy is engaged with is higher than its engagement cost ("While the engaged player's threat is higher than Feather-capped Shirriff's engagement cost", 500023:A:2); `of` the source enemy (`self`) or the attacking enemy (`attacker`, a Shadow effect, 500034:A:2). Read by the alep-standalone family.
+  z.strictObject({ kind: z.literal("threatAboveEngagement"), of: z.enum(["self", "attacker"]) }),
   // The Captives in play (the Uruk-hai's heroes under To Isengard! or held by an enemy; src/rules/families/captives): at least `min` and at most `max` of them, or with `of: "actor"` only the acting seat's ("a seat with no Captive chooses one", 143069:A:1; "if there are no Captives in play", 143022:A:1).
   z.strictObject({ kind: z.literal("captives"), min: z.number().int().min(0).optional(), max: z.number().int().min(0).optional(), of: z.literal("actor").optional() }),
   // A Resolution's ChooseOption was answered with `option` (the first player's answer for the group, or any seat's when each player answers): "either each player earns one of the Skill boons ... or one player

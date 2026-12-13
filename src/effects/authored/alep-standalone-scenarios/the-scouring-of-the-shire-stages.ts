@@ -48,6 +48,8 @@ export const STAGE_RECORDS: readonly Effect[] = [
   },
   { id: "500002:constant:2", cardCode: "500002", lines: ["500002:B:2"], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "noteQuestProgress", amount: 1, ...ON_STAGE_SIDE, target: "table" }] },
 
+  { id: "500002:constant:3", cardCode: "500002", lines: ["500002:B:3"], timing: "constant", condition: { kind: "inPlay", code: THREE_FARTHING_STONE, is: true }, instructions: [{ verb: "Restrict", what: "advance" }] },
+
   // 500003 Raise the Shire. A:1 3 of the set-aside non-Doom side quests (4 with 3 or 4 players) are put into play, drawn by the game's seed. B:1 after a side quest is defeated a Shirriff is searched in the deck and the discard pile (alep.errata.500003). B:2 at the end of the round 1 token here, each player's
   // threat rises by the tokens here, and then the players may advance.
   {
@@ -97,7 +99,7 @@ export const STAGE_RECORDS: readonly Effect[] = [
     lines: ["500004:B:1"],
     timing: "constant",
     condition: { kind: "count", pick: { type: "enemy", control: "any", staging: true, trait: "Ruffian" }, min: 1 },
-    instructions: [{ verb: "ModifyStat", stat: "indestructible", amount: 1, ...ON_STAGE_SIDE, holders: { type: "enemy", control: "any", trait: "Ruffian" } }],
+    instructions: [{ verb: "ModifyStat", stat: "indestructible", amount: 1, ...ON_STAGE_SIDE, holders: { type: "enemy", control: "any", staging: true, trait: "Ruffian" } }],
   },
   { id: "500004:constant:2", cardCode: "500004", lines: ["500004:B:2"], timing: "constant", condition: { kind: "enemyInPlay", is: false }, instructions: [{ verb: "ModifyStat", stat: "advanceNow", amount: 1, ...ON_STAGE_SIDE, target: "self" }] },
 

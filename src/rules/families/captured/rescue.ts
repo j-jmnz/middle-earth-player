@@ -4,7 +4,7 @@
 // owner, ready and with no tokens; the permanent boons it held when it was put into the captured deck wait set aside until it is back (`heroBoons`). One "captured cards rescued" occurrence announces every card one effect rescued, whatever
 // the number (the host is its subject), so Jailor Gornákh and Dungeon Guard answer once. A rescue changes no threat.
 import type { ScenarioState } from "../../core/state.ts";
-import { updateCard } from "../../core/state.ts";
+import { flagged, updateCard } from "../../core/state.ts";
 import { attachTo, moveCard } from "../../core/zones.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { nextUint } from "../../core/seed.ts";
@@ -38,6 +38,8 @@ function release(state: ScenarioState, id: string): { state: ScenarioState; toHa
     const entered = updateCard(moveCard(state, id, { zone: "heroes", seat: owner }), id, { face: "up", heroSlot: undefined });
     return { state: queueEvent(entered, { trigger: "heroEnteredPlay", seat: owner, cardId: id }), toHand: false };
   }
+  // An ally a card put under itself that says it comes back (The Lockholes, 500027:A:3) returns into play under its owner, faceup and ready.
+  if (flagged(state, id, "returnsWhenReleased")) return { state: { ...updateCard(moveCard(state, id, { zone: "play", seat: owner }), id, { face: "up", exhausted: false, controller: owner }), modifiers: state.modifiers.filter((modifier) => !(modifier.instanceId === id && modifier.stat === "returnsWhenReleased")) }, toHand: false };
   return { state: updateCard(moveCard(state, id, { zone: "hand", seat: owner }), id, { face: "up" }), toHand: true };
 }
 

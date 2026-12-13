@@ -4,6 +4,7 @@
 import { z } from "zod";
 
 import type { CatalogFamily } from "../family-manifest.ts";
+import { pickSchema } from "../effect-schema-pick.ts";
 import { when } from "../effect-schema-conditions.ts";
 import { verbFlags } from "../verb-flags.ts";
 
@@ -25,6 +26,17 @@ const VERBS = [
   z.strictObject({ verb: z.literal("FlipToBackWhenDefeated"), ...when }),
   // "Forced: After a Gang of Ruffians is defeated, flip this card over and reveal it" (500020:A:1): the source, in the staging area, shows side B and its When Revealed effects resolve, as for `FlipToBackWhenDefeated`.
   z.strictObject({ verb: z.literal("FlipToBack"), ...when }),
+  // "Randomly select 1 ally controlled by each player" (500012:A:1): the card the acting player's Pick filter finds that the game's seed draws becomes the last picked card, as a `Pick` does; with no candidate nothing is picked.
+  verbFlags(z.strictObject({ verb: z.literal("PickRandom"), pick: pickSchema, ...when }), { runsInFrame: true }),
+  // "Discard all attachments from the hero they control with the most attachments" (500012:A:1): the acting player's hero with the most attachments (the player chooses among a tie) loses them all.
+  verbFlags(z.strictObject({ verb: z.literal("DiscardMostAttachments"), ...when }), { runsInFrame: true }),
+  // "The first player discards all resources from each hero they control" (500018:A:3): every hero the acting player controls loses all its resource tokens (discarded, not spent).
+  z.strictObject({ verb: z.literal("DiscardAllHeroResources"), ...when }),
+  // "Remove all attachments and discard all tokens from the highest cost ally you control and attach it facedown under The Lockholes" (500027:A:2): the acting player's ally with the highest printed cost (they choose among a tie) loses its attachments and tokens and is captured
+  // underneath the source (families/captured/): out of play, facedown. `returnsWhenReleased` makes the rescue put it back into play, ready, instead of into its owner's hand.
+  z.strictObject({ verb: z.literal("ImprisonAlly"), ...when }),
+  // A constant marker on The Lockholes (500027:A:3): "After The Lockholes is explored, return the attached ally to its owner's control, faceup and ready". The return itself is the rescue of the captured card when the card leaves play (families/captured/rescue.ts); the marker does nothing.
+  z.strictObject({ verb: z.literal("ReturnsCapturedAllies"), ...when }),
 ] as const;
 
 const FLAGS = [
@@ -35,6 +47,10 @@ const FLAGS = [
   "stageCappedByTokens",
   // On a card in play (Saruman, 500005:A): the resource tokens on it cap the progress of a stage that holds `stageCappedByTokens`.
   "tokenCapsStage",
+  // On an enemy (Gang of Ruffians, 500026:A:1): the damage of its attack is not dealt to the defender; the defending player distributes it among their characters (families/alep-standalone/spread.ts, read by combatDamage in families/defense/excess.ts).
+  "spreadsCombatDamage",
+  // On a card captured under another (500027:A:2): when it is rescued it returns into play under its owner, faceup and ready, and not into the owner's hand.
+  "returnsWhenReleased",
 ] as const;
 
 export const manifest = { name: "alep-standalone", verbs: VERBS, triggers: [] as readonly string[], flags: FLAGS } as const satisfies CatalogFamily;
