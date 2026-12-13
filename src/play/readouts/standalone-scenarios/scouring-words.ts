@@ -12,13 +12,5 @@ export const capLimitWords = (tokens: number): string => `${plural(tokens, "toke
 
 export const capNearWords = (): string => "No more progress can be placed on the stage until Saruman gets more tokens.";
 
-/** The pill of a Lockholes that holds a captured ally, spoken with its owner. */
-export const lockholesPill = (count: number, owners: readonly string[]): { text: string; loses: boolean; speech: string; count: number } => ({
-  text: `${count} captured`,
-  loses: false,
-  count,
-  speech: `${plural(count, "ally", "allies")} captured underneath: ${owners.join(", ")}`,
-});
-
-/** The line under a card The Lockholes holds. */
-export const lockholesLine = (owners: readonly string[]): string => `${owners.join(", ")} lies facedown under The Lockholes, out of play. It returns to play ready, under its owner's control, when The Lockholes is explored.`;
+/** The line under a card The Lockholes holds: each ally with its owner ("Faramir, your ally"). */
+export const lockholesLine = (allies: readonly string[]): string => `${allies.join("; ")} ${allies.length === 1 ? "lies" : "lie"} facedown under The Lockholes, out of play. ${allies.length === 1 ? "It returns" : "They return"} to play ready, under ${allies.length === 1 ? "its" : "their"} owner's control, when The Lockholes is explored.`;

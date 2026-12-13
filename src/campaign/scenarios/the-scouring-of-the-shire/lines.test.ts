@@ -130,11 +130,10 @@ describe("500010:A:1 Hidden Blade", () => {
 });
 
 describe("500002:B:2 counts the progress that questing placed on the stage", () => {
-  // The quest phase of stage 2B, played to its end with `commit` committed, for a table that notes the progress questing places (the setup of 500001:A:1 puts the mark on the table).
+  // The quest phase of stage 2B, played to its end with `commit` committed, (500002:B:3 is the stage, whose constant record marks the table to note the progress questing places).
   const quested = (commit: readonly string[], engaged: number) => {
     const made = table({ stage: "500002", phase: "Quest", threat: [30, 30], play: ["ally", "ally", "ally", "ally"], engaged: Array.from({ length: engaged }, () => ({ code: "500023", seat: 0 })), deck: ["f0", "f0", "f0"] } as Layout);
-    const marked = { ...made.state, modifiers: [...made.state.modifiers, { instanceId: "table", sourceId: "table", stat: "noteQuestingProgress" as const, amount: 1, until: "endOfGame" as const }] };
-    let run = send(start(marked), { type: "Commit", cardIds: commit.map((code) => first(marked, code)).concat(commit.includes("ally") ? idsOfCode(marked, "ally") : []) }, made.ctx);
+    let run = send(start(made.state), { type: "Commit", cardIds: commit.map((code) => first(made.state, code)).concat(commit.includes("ally") ? idsOfCode(made.state, "ally") : []) }, made.ctx);
     for (let guard = 0; guard < 12 && run.state.window?.kind !== "choose" && run.state.phase === "Quest"; guard += 1) run = send(run, { type: "Pass" }, made.ctx);
     return { made, run };
   };
@@ -205,5 +204,18 @@ describe("what lasts until the end of the round ends with the round", () => {
     const enemy = first(run.state, "500024");
     expect(flagged(run.state, enemy, "cannotTakeDamage")).toBe(true);
     expect(flagged(nextRound(made, run).state, enemy, "cannotTakeDamage")).toBe(false);
+  });
+});
+
+describe("500004:A:1 counts the encounter side quests in play for X", () => {
+  const stagedEnemies = (state: ScenarioState): number => Object.values(state.cards).filter((card) => card.zone === "staging" && ["500024", "500025"].includes(card.code)).length;
+
+  it("500004:A:1 does not count a Roused Hobbits (an attachment on side B) as an encounter side quest", () => {
+    const made = table({ stage: "500004", staging: ["500016", "500023"], attached: [{ code: "500017", to: "dh1", encounter: true }], victory: ["500026"], deck: ["500024", "f0", "f0"], discard: ["500025"] } as Layout);
+    const hobbits = first(made.state, "500017");
+    const turned = { ...made.state, cards: { ...made.state.cards, [hobbits]: { ...made.state.cards[hobbits]!, face: "B" as const } } };
+    expect(printedOf(made.ctx.cards, "500017").type).toBe("encounter-side-quest");
+    // One side quest in play (Rouse the Cottons) and the attached Roused Hobbits: X is 1, so one enemy is discarded and added to the staging area.
+    expect(stagedEnemies(resolveRecords(turned, made.ctx, "500004", "whenRevealed").state)).toBe(1);
   });
 });

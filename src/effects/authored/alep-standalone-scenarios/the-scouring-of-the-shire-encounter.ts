@@ -6,7 +6,8 @@ const MY_ALLY: PickSpec = { type: "ally", control: "you" };
 const MY_HERO_WITH_RESOURCE: PickSpec = { type: "hero", control: "you", hasResources: true };
 const MY_READY_CHARACTER: PickSpec = { type: "character", control: "you", state: "ready" };
 const HIGH_ATTACK_READY: PickSpec = { type: "character", control: "any", state: "ready", printedAttack: 3 };
-const LOCATION_IN_PLAY: PickSpec = { type: "location", control: "any", staging: true };
+// "In the staging area": the active location does not count.
+const LOCATION_IN_STAGING: PickSpec = { type: "location", control: "any", staging: true, stagingOnly: true };
 const RUFFIAN_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Ruffian" };
 const ATTACKER_RUFFIAN = { kind: "matches", card: "attacker", pick: RUFFIAN_ENEMY } as const satisfies Condition;
 const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
@@ -101,7 +102,7 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       { verb: "ModifyStat", stat: "threat", amount: 1, until: "endOfRound", target: "locationsInPlay" },
-      ...FEWER_PER_PLAYER(LOCATION_IN_PLAY, [{ verb: "DiscardUntil", type: "location" }, { verb: "MoveEncounterCard", card: "picked", to: "staging" }]),
+      ...FEWER_PER_PLAYER(LOCATION_IN_STAGING, [{ verb: "DiscardUntil", type: "location" }, { verb: "MoveEncounterCard", card: "picked", to: "staging" }]),
     ],
   },
 

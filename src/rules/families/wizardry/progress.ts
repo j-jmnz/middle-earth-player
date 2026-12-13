@@ -8,6 +8,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import { isLocationId, type PrintedCard } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
+import { noteQuestingProgress } from "../alep-standalone/questing-note.ts";
 import { removeQuestProgress } from "../caves/progress.ts";
 
 /**
@@ -16,8 +17,8 @@ import { removeQuestProgress } from "../caves/progress.ts";
  */
 export function noteQuestPhase(state: ScenarioState, amount: number, byQuesting = false): ScenarioState {
   if (amount <= 0) return state;
-  // `noteQuestingProgress` (500002:B:2): only the progress that questing successfully placed on the stage (rr.step-3-4), not an effect's or a side quest's.
-  if (byQuesting && state.phase === "Quest" && flagged(state, "table", "noteQuestingProgress")) return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: "table", stat: "questProgressPhase", amount, until: "endOfRound" }] };
+  const questingNote = noteQuestingProgress(state, amount, byQuesting);
+  if (questingNote) return questingNote;
   if (flagged(state, "table", "trackQuestProgress")) return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: "table", stat: "questProgressPhase", amount, until: "endOfPhase" }] };
   if (state.phase !== "Quest" || !flagged(state, "table", "noteQuestProgress")) return state;
   return { ...state, modifiers: [...state.modifiers, { instanceId: "table", sourceId: "table", stat: "questProgressPhase", amount, until: "endOfRound" }] };

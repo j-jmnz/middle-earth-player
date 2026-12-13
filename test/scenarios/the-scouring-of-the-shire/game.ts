@@ -84,7 +84,6 @@ const game = standaloneGame<ShireDecks, ShirePolicy>({
   campaign: cycle,
   scenario: shire,
   stats: STATS,
-  // TODO: the cards a game loads besides the scenario's piles and its Nightmare deck.
   codes: [FRODO, ...shire.cards.map((card) => card.code)],
   loadout: shireLoadout,
   intent: shireIntent,

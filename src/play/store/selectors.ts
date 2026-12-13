@@ -231,8 +231,8 @@ function entriesOf(game: ScenarioState, ids: readonly string[], pairs: ReturnTyp
   const entries: ZoneEntry[] = [];
   // The Captives in play, read once for the zone (none in every game but The Uruk-hai's): the zone's cards then ask this list, not every card of the game.
   const held = ids.length > 0 ? captivesOf(game) : EMPTY;
-  // The cards captured underneath each host in Escape from Mount Gram, drawn facedown under it (mec108.captured-cards); none in any other game.
-  const captured = ids.length > 0 && game.capture != null ? capturedByHost(game) : null;
+  // The cards captured underneath each host (Escape from Mount Gram, the ally under The Lockholes), drawn facedown under it (mec108.captured-cards); none in any other game.
+  const captured = ids.length > 0 ? capturedByHost(game) : null;
   for (const id of ids) {
     const card = game.cards[id];
     if (!card) continue;

@@ -164,8 +164,7 @@ export function validateLoadout(seats: readonly LoadoutSeat[], cards: ReadonlyMa
   // A title the box refuses (mec112.saruman-grima-smeagol): a hero or an ally, or any card for Frodo Baggins in the scenarios that grant ☺ Aragorn.
   for (const ban of rules.titleBans ?? []) {
     for (const card of [...heroCards.flat(), ...deckCards.flat()]) {
-      // The hero the scenario grants is no "other" card of the title (alep.saga-rules-the-scouring-of-the-shire: no other Frodo Baggins).
-      if (card != null && card.code !== rules.hero && sameTitle(card.name, ban.title) && (ban.types == null || ban.types.includes(card.type))) fail("bannedTitle", card, `the players cannot use ${ban.types == null ? "any card" : "any ally or hero card"} titled ${ban.title} in this box (${ban.rule})`);
+      if (card != null && sameTitle(card.name, ban.title) && (ban.types == null || ban.types.includes(card.type))) fail("bannedTitle", card, `the players cannot use ${ban.types == null ? "any card" : "any ally or hero card"} titled ${ban.title} in this box (${ban.rule})`);
     }
   }
 

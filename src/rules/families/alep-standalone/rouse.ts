@@ -35,5 +35,6 @@ export function attachToEngagedEnemy(state: ScenarioState, instruction: Instruct
 export function removeHostWithIt(state: ScenarioState, current: CardInstance, dest: Destination, before: ScenarioState): ScenarioState {
   const host = current.zone === "attached" ? current.host : null;
   if (host == null || dest.zone === "removed" || dest.zone === "attached" || !flagged(before, current.id, "removesHostWhenLeaves") || !inPlay(state.cards[host]?.zone ?? "removed")) return state;
-  return moveCard(state, host, { zone: "removed" });
+  // Both cards leave the game: the enemy, and the Roused Hobbits that has just gone to the discard pile.
+  return moveCard(moveCard(state, host, { zone: "removed" }), current.id, { zone: "removed" });
 }

@@ -8,7 +8,7 @@ import { slotNumbers } from "../cards/card-effects.ts";
 import { dungeonDetail } from "../cards/dungeon-preview.ts";
 import { printedOf } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
-import { scouringDials } from "../readouts/standalone-scenarios/scouring.ts";
+import { capPreview, scouringDials } from "../readouts/standalone-scenarios/scouring.ts";
 import { pileIds, secondPilesOf } from "../store/pile-ids.ts";
 
 const ID = "the-scouring-of-the-shire";
@@ -39,7 +39,8 @@ describe("the dial of the tokens on Saruman", () => {
     const stage = idOf(made.state, "500005");
     const state = updateCard(updateCard(made.state, saruman, { resources: 3 }), stage, { progress: 3 });
     const [dial] = scouringDials(state, nameOfIn(made));
-    expect(dial).toMatchObject({ id: "cap", value: 3, limit: 3, warn: { level: "near" } });
+    expect(dial).toMatchObject({ id: "cap", value: 3, limit: 3, extra: [stage], warn: { level: "near" } });
+    expect(capPreview(state, stage)).toContain("holds 3 of the 3 tokens on Saruman");
     const [open] = scouringDials(updateCard(state, stage, { progress: 1 }), nameOfIn(made));
     expect(open?.warn).toBeUndefined();
   });
@@ -57,10 +58,10 @@ describe("the ally captured under The Lockholes", () => {
     const host = idOf(made.state, "500027");
     expect(slotNumbers(made.state, made.ctx, host).under).toBeNull();
     const held = resolveRecords(made.state, made.ctx, "500027", "whenRevealed", host).state;
-    expect(slotNumbers(held, made.ctx, host).under).toMatchObject({ text: "1 captured", loses: false, speech: "1 ally captured underneath: your" });
+    expect(slotNumbers(held, made.ctx, host).under).toMatchObject({ text: "1 captured", loses: false, speech: "1 ally captured underneath: ally, your ally" });
     const ally = Object.values(held.cards).find((card) => card.code === "ally")!;
     const name = (id: string) => printedOf(made.ctx.cards, held.cards[id]?.code ?? "").name;
-    expect(dungeonDetail(held, made.ctx, host, name)).toContain("lies facedown under The Lockholes, out of play");
+    expect(dungeonDetail(held, made.ctx, host, name)).toContain("ally, your ally lies facedown under The Lockholes, out of play");
     expect(ally.zone).toBe("captured");
   });
 });

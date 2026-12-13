@@ -231,7 +231,7 @@ export function placeQuestProgress(
       // The explored location's Forced effect may cancel this progress (Orthanc): the stage takes what it needs and advances once those effects have resolved (families/wizardry/progress.ts).
       const waits = overflowWaits(next, steps, started, cards);
       const points = questPointsOf(next, stage, cards);
-      next = putOnStage(next, stageId, waits && points != null ? Math.min(remaining, Math.max(0, points - stage.progress)) : remaining, points, cards, steps, waits ? () => false : canAdvance, ruleCause("rr.step-3-4"), { counted: true });
+      next = putOnStage(next, stageId, waits && points != null ? Math.min(remaining, Math.max(0, points - stage.progress)) : remaining, points, cards, steps, waits ? () => false : canAdvance, ruleCause("rr.step-3-4"), { counted: true, questing });
     }
   }
   return next;
@@ -248,13 +248,13 @@ export function placeOnMainQuest(state: ScenarioState, amount: number, cards: Ca
   return putOnStage(state, stageId, capped ? Math.min(amount, questRoom(state)) : amount, questPointsOf(state, stage, cards), cards, steps, canAdvance, ruleCause("mec108.side-quests-in-play"), { counted: capped, reduced: false });
 }
 
-export type PutOnStageOptions = { readonly counted: boolean; readonly reduced?: boolean };
+export type PutOnStageOptions = { readonly counted: boolean; readonly reduced?: boolean; readonly questing?: boolean };
 
 // Progress put on the current quest card: a quest that can advance takes what it needs, the rest does not carry over to the next stage (rr.quest-advancement); one that cannot advance
 // has no upper limit (faq.progress-without-advancing); a full one advances. `counted`: the progress counts toward what a card in play limits this round (families/caves/progress.ts).
-// `reduced`: Orc Grunts reduce it, as progress placed on the current quest (false for progress placed on the main quest card while a side quest is the current quest).
+// `reduced`: Orc Grunts reduce it, as progress placed on the current quest (false for progress placed on the main quest card while a side quest is the current quest). `questing`: from questing successfully (rr.step-3-4), noted by a table that notes only that (families/alep-standalone/questing-note.ts).
 export function putOnStage(from: ScenarioState, stageId: string, wanted: number, points: number | null, cards: Cards, steps: EngineStep[], canAdvance: Gate, cause: Cause, options: PutOnStageOptions): ScenarioState {
-  const { counted, reduced = true } = options;
+  const { counted, reduced = true, questing = false } = options;
   // "Progress cannot be placed here" (148003:B:1, while a Great Barrow is in play): the stage takes none, whatever places it.
   if (flagged(from, stageId, "noProgressPlaced")) return from;
   // "Progress cannot be placed on the main quest." (17079:A:2): no main quest card takes any, whatever places it; a side quest that is the current quest still does.
@@ -278,7 +278,7 @@ export function putOnStage(from: ScenarioState, stageId: string, wanted: number,
     next = updateCard(next, stageId, { progress: stage.progress + placed });
     if (counted) next = noteQuestPlaced(next, placed);
     next = noteStageCapPlaced(next, stageId, placed);
-    next = noteQuestPhase(next, placed, (currentCause(steps, cause) as { rule?: string }).rule === "rr.step-3-4");
+    next = noteQuestPhase(next, placed, questing);
     steps.push({ kind: "progress", targetId: stageId, amount: placed, cause });
   }
   const updated = next.cards[stageId];

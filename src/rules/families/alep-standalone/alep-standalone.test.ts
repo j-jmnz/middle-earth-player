@@ -85,7 +85,7 @@ describe("FlipToBack and AttachToEngagedEnemy: Roused Hobbits (500016:A:2, 50001
     };
     const hobbits = attach();
     const hobbitsGone = moveCard(hobbits.state, hobbits.quest, { zone: "encounterDiscard" });
-    expect(hobbitsGone.cards[hobbits.quest]?.zone).toBe("encounterDiscard");
+    expect(hobbitsGone.cards[hobbits.quest]?.zone).toBe("removed");
     expect(hobbitsGone.cards[hobbits.enemy]?.zone).toBe("removed");
     const host = attach();
     // The enemy is destroyed in play, not moved: the cards attached to it are released first, so the mark must not lapse with them.
@@ -132,6 +132,12 @@ describe("the condition threatAboveEngagement (500023:A:2)", () => {
     const scopeOf = (made: ReturnType<typeof table>) => ({ actor: 0, sourceId: idOf(made.state, "500023"), returned: 0 });
     expect(holds(opened(low).state, { kind: "threatAboveEngagement", of: "self" }, scopeOf(low), low.ctx)).toBe(false);
     expect(holds(opened(high).state, { kind: "threatAboveEngagement", of: "self" }, scopeOf(high), high.ctx)).toBe(true);
+  });
+
+  it("is false for an enemy in the staging area, whatever the first player's threat (500023:A:2)", () => {
+    const staged = table({ staging: ["500023"], threat: [40, 0] });
+    const scope = { actor: 0, sourceId: idOf(staged.state, "500023"), returned: 0 };
+    expect(holds(opened(staged).state, { kind: "threatAboveEngagement", of: "self" }, scope, staged.ctx)).toBe(false);
   });
 });
 

@@ -38,7 +38,7 @@ import { campMark, captiveMark } from "../readouts/mordor/camp.ts";
 import { tavernMark } from "../readouts/mordor/tavern.ts";
 import { capturedPill } from "../words/scenarios/angmar/gram-table.ts";
 import { capturedOwners } from "../readouts/gram.ts";
-import { lockholesMark } from "../readouts/standalone-scenarios/scouring.ts";
+import { capturedAllies } from "../readouts/standalone-scenarios/scouring.ts";
 import { hiddenMark, isHeldFaceup, keptMark } from "../readouts/standalone-scenarios/wizards-quest.ts";
 import { placedLimit } from "../../rules/families/uncharted/limit.ts";
 import { modifiedStat, printedStat } from "../../rules/core/keywords.ts";
@@ -405,11 +405,9 @@ function heldMark(game: ScenarioState, ctx: ReduceContext, cardId: string): Unde
   const alleyway = alleywayMark(game, ctx, cardId);
   if (alleyway) return alleyway;
   // The cards captured underneath a card in Escape from Mount Gram: "3 captured", with their owners spoken (readouts/gram.ts).
-  const owners = game.capture != null ? capturedOwners(game, cardId) : [];
-  if (owners.length > 0) return capturedPill(owners);
-  // The ally The Lockholes holds captured in The Scouring of the Shire: "1 captured" (readouts/standalone-scenarios/scouring.ts).
-  const lockholes = lockholesMark(game, cardId);
-  if (lockholes) return lockholes;
+  // The ally The Lockholes holds in The Scouring of the Shire is told by name (readouts/standalone-scenarios/scouring.ts).
+  const owners = capturedOwners(game, cardId);
+  if (owners.length > 0) return capturedPill(owners, capturedAllies(game, ctx, cardId));
   // The player cards Carried Away, Necromancer's Pass and Nameless Thing hold faceup under them, and the cards Hidden Threat lays facedown under the main quest (readouts/standalone-scenarios/wizards-quest.ts): a card with both shows both.
   const facedown = aldburgHeldMark(game, ctx, cardId);
   if (facedown) return facedown;

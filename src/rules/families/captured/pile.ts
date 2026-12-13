@@ -70,13 +70,12 @@ export function capturedByHost(state: ScenarioState): ReadonlyMap<string, readon
   const kept = BY_HOST.get(state);
   if (kept) return kept;
   const held = new Map<string, string[]>();
-  if (state.capture != null) {
-    for (const card of Object.values(state.cards)) {
-      if (card.zone !== "captured" || card.host == null) continue;
-      held.set(card.host, [...(held.get(card.host) ?? []), card.id]);
-    }
-    for (const ids of held.values()) ids.sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+  // Any game with a card under a host: Escape from Mount Gram's, and the ally The Lockholes holds (500027:A:2).
+  for (const card of Object.values(state.cards)) {
+    if (card.zone !== "captured" || card.host == null) continue;
+    held.set(card.host, [...(held.get(card.host) ?? []), card.id]);
   }
+  for (const ids of held.values()) ids.sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
   BY_HOST.set(state, held);
   return held;
 }
