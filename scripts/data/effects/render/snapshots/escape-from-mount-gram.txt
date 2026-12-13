@@ -307,7 +307,7 @@ Scenario piles that place cards with no record (quest: 10038 Unexpected Rescue; 
 
 10175:A:2 (front): Forced: When Loot the Dungeons is defeated, each player (at every staging area) may choose one of the following boons and add it to their hand: Berelind, Chieftain's Brooch, Coruhaer, Laermuin, Mail of Eärnur, or Silverthorn. Add the chosen cards to the Campaign Pool.
   10175:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - in order from the first player, each player may choose one of the boons with codes 10176, 10177, 10178, 10179, 10180, 10181 that are still set aside and add it to their hand, and it joins the Campaign Pool (a boon taken is not offered again)
 
 ## 10176 Berelind

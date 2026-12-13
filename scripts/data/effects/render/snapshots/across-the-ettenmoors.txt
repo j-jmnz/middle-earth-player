@@ -391,7 +391,7 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
 
 10083:A:2 (front): Forced: When this stage is defeated, search the encounter deck and discard pile for a Troll enemy and put it into play engaged with the player with the highest threat. Each player may play a card from his hand, at no cost.
   10083:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the player with the highest threat becomes the picked player (the first player chooses among a tie)
     - the acting player finds one Troll enemy in the encounter deck or its discard pile and puts it into play engaged with the picked player (it is not revealed)
@@ -653,7 +653,7 @@ Scenario piles that place cards with no record (quest: 10064 Into the Ettenmoors
 
 904211:A:3 (front): Forced: When Rescue from the Trolls is defeated, each player takes control of each of his heroes underneath it.
   904211:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - every card captured underneath this card is rescued at once, each to its owner (a hero into play, any other card into its owner's hand)
 
 (rendered pieces: 412 by template, 0 as JSON)

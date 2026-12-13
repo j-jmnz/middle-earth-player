@@ -12,7 +12,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301012:A:2 (front): Forced: After this stage is defeated, shuffle the encounter discard pile into the encounter deck. Each player discards cards from the encounter deck until an enemy is discarded and adds that enemy to the staging area. Add The Armoury to the staging area.
   301012:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     (steps run in order; a step depends on an earlier one only through its own condition)
     - shuffle the encounter discard pile into the encounter deck
     - for each player, first player first:
@@ -31,7 +31,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301013:A:2 (front): Forced: After this stage is defeated, add Ossian to the staging area.
   301013:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - one set-aside card with code 301021 joins the staging area (it is not revealed)
 
 ## 301014 The Man with the Twisted Lip
@@ -44,7 +44,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301014:A:2 (front): Forced: After this stage is defeated, add The Spy Master to the staging area.
   301014:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - one set-aside card with code 301020 joins the staging area (it is not revealed)
 
 ## 301015 A Fire Rises
@@ -56,7 +56,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301015:A:2 (front): Forced: After this stage is defeated, reveal Spreading Inferno.
   301015:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - the set-aside card with the Trait Inferno is revealed by the actor as an encounter card (its Doomed, When Revealed effects, Surge and the effects that hear a reveal resolve) and so added to the staging area; with none set aside nothing happens
 
 ## 301016 A Case of Identity
@@ -71,7 +71,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301016:A:2 (front): Forced: After this stage is defeated, add Great Mead Hall to the staging area.
   301016:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - one set-aside card with code 301025 joins the staging area (it is not revealed)
 
 ## 301017 Whisperer in the Darkness
@@ -84,7 +84,7 @@ Scenario piles that place cards with no record (staging: 301028 Aldburg Malconte
 
 301017:A:2 (front): Forced: After this stage is defeated, add The Whisperer to the staging area.
   301017:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card only: with no subject, an event about one card is heard by that card alone)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - one set-aside card with code 301019 joins the staging area (it is not revealed)
 
 ## 301018 Spreading Inferno

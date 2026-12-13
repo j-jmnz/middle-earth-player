@@ -16,7 +16,7 @@ export function markCapture(state: ScenarioState, ctx: ReduceContext): ScenarioS
   const everyArea: string[] = [];
   const instead: string[] = [];
   let refresh = false;
-  // A card that captures a hero from play (Rescue from the Trolls Nightmare, 904211:A:1) needs the table's record of captured cards, which keeps the player in the game (core/eliminate.ts) and shows the cards under their host.
+  // A card that captures a hero from play (Rescue from the Trolls Nightmare, 904211:A:1) needs the table's record of captured cards, which keeps the player in the game (core/eliminate.ts); `stacksUnder` and `sheet-parts.ts` also key on it.
   let capturesHeroes = false;
   // The cards dealt, and the cards the Setup names to put into play (the campaign card's Loot the Dungeons).
   const codes = new Set([...Object.values(state.cards).map((card) => card.code), ...state.setup.flatMap((instruction) => ("code" in instruction && typeof instruction.code === "string" ? [instruction.code] : []))]);

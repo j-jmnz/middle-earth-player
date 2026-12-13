@@ -279,7 +279,7 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
 
 09067:A:3 (front): Forced: After this stage is defeated, each player shuffles the top 5 cards of his discard pile back into his deck.
   09067:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - for each card (any player controls) in the discard pile, among the top 5 cards of each player's own discard pile:
       - the picked card goes into its owner's deck, which is shuffled
 
@@ -613,7 +613,7 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
 
 903927:A:3 (front): Forced: When this quest is defeated, shuffle each card under this quest into its owner's deck.
   903927:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already)
 
 (rendered pieces: 332 by template, 0 as JSON)

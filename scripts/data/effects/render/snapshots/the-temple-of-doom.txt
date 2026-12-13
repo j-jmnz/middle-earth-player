@@ -15,7 +15,7 @@ Scenario piles that place cards with no record (quest: 21080 The Forgotten Templ
     only if the card with code 21054 in play has damage below its hit points (any hit points remaining)
     - this card: stat cannotBeCurrentQuest (in the quest phase it cannot be the current quest: only a side quest the first player chooses is, else there is none) 1, while this card is in play
   21053:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
-    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    who acts: the acting player is the player who revealed the side quest
     - the players win the game
 
 ## 21054 Thane Ulchor
