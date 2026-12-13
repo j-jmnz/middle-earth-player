@@ -8,7 +8,7 @@ import { printedOf } from "../../../rules/core/printed.ts";
 import { flagged } from "../../../rules/core/state.ts";
 import { MAIN_QUEST } from "../../../rules/families/wilderland/night.ts";
 import { sideQuestPoints } from "../../../rules/families/wilderland/night-quest.ts";
-import type { ScenarioState } from "../../../rules/core/state.ts";
+import type { CardInstance, ScenarioState } from "../../../rules/core/state.ts";
 import type { GameEvent } from "../../../rules/windows/frame-types.ts";
 import type { ReduceContext } from "../../../rules/interpret/interpret.ts";
 import { stormHidden, stormName } from "../../readouts/mordor/nurn-cards.ts";
@@ -73,13 +73,24 @@ export function nightQuestsNow(game: ScenarioState, ctx: ReduceContext, choose: 
 /** Whether a Choose is the first player's choice of the current quest at the beginning of the quest phase (emce.side-quests-in-play). */
 export const nightIsCurrentChoice = (choose: Choose): boolean => kindOf(choose) === "current";
 
+// In The Siege of Erebor two players may each hold a side quest of one title (Double Back): each row names its owner.
+function siegeOwnerName(game: ScenarioState, ctx: ReduceContext, choose: Choose, quest: CardInstance): string | null {
+  if (!game.siege || quest.owner == null) return null;
+  const name = printedOf(ctx.cards, quest.code).name;
+  const twins = choose.options.filter((option) => {
+    const step = option.instructions[0];
+    return step?.verb === "MakeCurrentQuest" && game.cards[step.card]?.code === quest.code;
+  });
+  return twins.length > 1 ? `${name} (Player ${quest.owner + 1}'s)` : null;
+}
+
 /** The names the first player's choice of the current quest gives the side quests that share a title with no B side to tell them apart ("1st Storm the Castle"): by option id; null with none. */
 export function nightQuestNames(game: ScenarioState, ctx: ReduceContext, choose: Choose): Record<string, string> | null {
   const found: Record<string, string> = {};
   for (const option of choose.options) {
     const step = option.instructions[0];
     const quest = step?.verb === "MakeCurrentQuest" ? game.cards[step.card] : undefined;
-    const named = quest ? stormName(game, quest.id, printedOf(ctx.cards, quest.code).name) : null;
+    const named = quest ? (stormName(game, quest.id, printedOf(ctx.cards, quest.code).name) ?? siegeOwnerName(game, ctx, choose, quest)) : null;
     if (named) found[option.id] = named;
   }
   return Object.keys(found).length > 0 ? found : null;
@@ -88,7 +99,9 @@ export function nightQuestNames(game: ScenarioState, ctx: ReduceContext, choose:
 /** The main quest card the first player's question is about, and whether it cannot be the current quest in the quest phase (Secrets of Rhudaur, 10094:B:3): declining the side quests then leaves no current quest. Null for another Choose. */
 export function nightMainNow(game: ScenarioState, ctx: ReduceContext, choose: Choose): { name: string; barred: boolean; offered: boolean; progress: number; held?: string } | null {
   if (kindOf(choose) !== "current") return null;
-  const stage = game.questStage ? game.cards[game.questStage] : undefined;
+  // In The Siege of Erebor the main quest is the one of the first player's stage (the table holds no single quest stage).
+  const sieged = game.siege ? game.siege.stages[game.siege.at[game.firstPlayer] ?? 0]?.quest : undefined;
+  const stage = game.questStage ? game.cards[game.questStage] : sieged ? game.cards[sieged] : undefined;
   const keep = beaconKeepWords(game);
   const held = keep ? { held: keep } : {};
   return stage ? { name: printedOf(ctx.cards, stage.code).name, barred: flagged(game, stage.id, "cannotBeCurrentQuest"), offered: choose.options.some((option) => option.id === MAIN_QUEST), progress: stage.progress, ...held } : null;

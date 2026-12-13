@@ -20,7 +20,7 @@ import { askWords } from "../words/ask.ts";
 import { seatChoiceNote } from "../words/scenarios/against-the-shadow/blood-choice.ts";
 import { fellSummerBranchDetail } from "../words/alep/fell-summer-choices.ts";
 import { towerBranchDetail } from "../words/alep/player-objectives.ts";
-import { stageChoiceNote, stageChoiceRow } from "../readouts/standalone-scenarios/erebor-choice.ts";
+import { stageChoiceNote, stageChoiceRow } from "../words/alep/erebor-choice.ts";
 import { askAt, asksChoose, asksChooseX, asksOption, isXChoice, type AskedWords } from "../words/asks.ts";
 import { branchThreat, branchWords, outOfPlayLabel, type ChoiceNames } from "../words/choice.ts";
 import { islandBlocked, islandBlockedTitle, islandOptionLabel, islandTravelNote, islandTravelRow } from "../words/scenarios/island.ts";
@@ -288,7 +288,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         // The claim of a freed guarded treasure is the settle sweep's, not the Setup that guarded it.
         step: isFreedTreasureClaim(game, ctx, source, data?.picked?.at(-1) ?? null) ? "Claim" : effect ? TIMING_WORDS[effect.timing] : step(game),
         // Stand Together's further defenders (families/defense/defenders.ts): the sheet names the attack it is about.
-        title: frameTitle(data?.effectId) ?? (source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose"),
+        title: frameTitle(data?.effectId, game) ?? (source ? names.card(source) : defending && game.pendingAttack ? `${names.card(game.pendingAttack.enemyId)} attacks` : "Choose"),
         ...(defending && game.pendingAttack ? { stats: statOf(game, ctx, game.pendingAttack.enemyId, "attack") } : {}),
         ...(source && game.cards[source] ? { about: [source] } : {}), // The card that asks (a When Revealed): Read and the title open it.
         primary: null,

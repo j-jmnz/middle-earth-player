@@ -8,6 +8,7 @@ import { longPressA11y, mergeA11yActions } from "../../ui/long-press-action.ts";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
+import { GameIcon } from "../../ui/game-icon.tsx";
 import { Text } from "../../ui/text.tsx";
 
 const GAP = 12;
@@ -85,7 +86,16 @@ function Mark({ mark, t, s }: { mark: GridMark; t: TableTokens; s: number }) {
       </View>
     );
   }
-  if (mark.kind === "helm" || mark.kind === "here" || mark.kind === "reach" || mark.kind === "near") {
+  if (mark.kind === "damage") {
+    // The damage on a main quest of The Siege of Erebor: the damage icon and the number, boxed one short of the damage that abandons it.
+    return (
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 2 * s, paddingHorizontal: 3 * s, borderRadius: 3 * s, borderWidth: mark.warn ? 3 : 0, borderColor: t.ink }}>
+        <GameIcon name="damage" size={12 * s} tint="ink" />
+        <Text className="font-display text-label text-ink">{mark.text}</Text>
+      </View>
+    );
+  }
+  if (mark.kind === "helm" || mark.kind === "here" || mark.kind === "reach" || mark.kind === "near" || mark.kind === "shown") {
     // "Helm" and his side word, in a square box: the square tells Helm from a player's disc. The group's mark on the Middle-earth Map ("Group") and a region it may move to ("Move") wear the same box, the second dashed.
     return (
       <View style={{ paddingHorizontal: 4 * s, paddingVertical: 1 * s, borderRadius: 3 * s, alignItems: "center", justifyContent: "center", borderWidth: mark.kind === "near" ? 3 : 2, borderColor: t.ink, borderStyle: mark.kind === "reach" ? "dashed" : "solid", backgroundColor: mark.kind === "here" ? withAlphaHex(t.ink, 0.18) : "transparent" }}>

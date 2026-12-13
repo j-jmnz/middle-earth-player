@@ -11,11 +11,29 @@ import { stageOfCard } from "./refs.ts";
 /** The code of Hold the North. */
 export const HOLD_THE_NORTH = "502006";
 
+/** The progress tokens on Hold the North that win the game, with fewer enemies in play than stages (502006:A:2). */
+export const HOLD_GOAL = 8;
+
 /** The enemies in play: in a staging area or engaged with a player. */
 export function enemiesInPlay(state: ScenarioState, ctx: ReduceContext): number {
   const staged = (state.siege?.stages ?? []).flatMap((_, index) => enemiesAt(state, index, ctx));
   const engaged = livingSeats(state).flatMap((seat) => state.seats[seat]?.engaged ?? []);
   return new Set([...staged, ...engaged]).size;
+}
+
+/** Whether fewer enemies are in play than stages: the second half of Hold the North's win (502006:A:2). */
+export function fewerEnemiesThanStages(state: ScenarioState, ctx: ReduceContext): boolean {
+  return enemiesInPlay(state, ctx) < stageIndexes(state).length;
+}
+
+// The damage a main quest holds at the least to be abandoned: the base and the amount for each player of a record's condition `damageAtLeast`.
+const limitOf = (state: ScenarioState, condition: Extract<Condition, { kind: "siege" }>): number => (condition.base ?? 0) + (condition.perPlayer ?? 0) * livingSeats(state).length;
+
+/** The damage that abandons a main quest, read from the record of the side of Eastern Assault the game plays (502007:A:2, or B:2 on Easy): null outside The Siege of Erebor or without the record. */
+export function damageLimit(state: ScenarioState, effects: readonly Effect[]): number | null {
+  if (!state.siege) return null;
+  const record = effects.find((effect) => effect.id === (state.siege?.easy ? "502007:triggered:2" : "502007:triggered:1"));
+  return record?.condition?.kind === "siege" && record.condition.is === "damageAtLeast" ? limitOf(state, record.condition) : null;
 }
 
 // The stage the answered event's card lies at, compared with the source's.
@@ -36,7 +54,7 @@ export function siegeCondition(state: ScenarioState, condition: Condition, scope
     case "onlyErebor":
       return open.length === 1 && siege.stages[open[0] ?? 0]?.num === 5;
     case "fewerEnemiesThanStages":
-      return enemiesInPlay(state, ctx) < open.length;
+      return fewerEnemiesThanStages(state, ctx);
     case "questedHere": {
       // The event is heard once for each player at the stage that quested; the lowest seat of the stage answers for it.
       const at = scope.eventSeat == null ? null : (siege.at[scope.eventSeat] ?? null);
@@ -44,7 +62,7 @@ export function siegeCondition(state: ScenarioState, condition: Condition, scope
     }
     case "damageAtLeast": {
       const quest = scope.subject ? state.cards[scope.subject] : undefined;
-      return quest != null && siege.stages.some((stage) => stage.quest === quest.id) && quest.damage >= (condition.base ?? 0) + (condition.perPlayer ?? 0) * livingSeats(state).length;
+      return quest != null && siege.stages.some((stage) => stage.quest === quest.id) && quest.damage >= limitOf(state, condition);
     }
     case "subjectHere":
       return sameStage(state, scope);
@@ -115,7 +133,7 @@ export function siegePool(state: ScenarioState, spec: PickSpec, sourceId: string
 export function siegeSweep(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   if (!state.siege || state.siege.stages.length === 0 || state.stageCleared) return state;
   const hold = Object.values(state.cards).find((card) => card.code === HOLD_THE_NORTH && card.zone === "modeCard");
-  if (!hold || hold.progress < 8 || enemiesInPlay(state, ctx) >= stageIndexes(state).length) return state;
+  if (!hold || hold.progress < HOLD_GOAL || !fewerEnemiesThanStages(state, ctx)) return state;
   if ((state.pendingEvents ?? []).some((event) => event.trigger === "holdTheNorthHeld")) return state;
   // Its effects are still resolving (an event frame for the win, or the Forced effect of Hold the North itself): the sweep waits, or it would queue the win again before the frames ran.
   if (state.stack.some((frame) => frame.cardId === hold.id || (frame.data.kind === "event" && frame.data.event.trigger === "holdTheNorthHeld"))) return state;
