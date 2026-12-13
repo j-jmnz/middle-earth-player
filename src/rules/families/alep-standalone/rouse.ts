@@ -28,7 +28,7 @@ export function attachToEngagedEnemy(state: ScenarioState, instruction: Instruct
   const seat = engagedSeat(state, host) ?? state.firstPlayer;
   // "If either attached card or Roused Hobbits would leave play, remove both cards from the game": the enemy leaves the game, not the discard pile (removedWithHost on the source's own record removes the source with it).
   const attached = updateCard(attachSelf(state, source, host, ctx), source, { controller: seat, face: "B" });
-  return { ...attached, modifiers: [...attached.modifiers, { instanceId: host, sourceId: source, stat: "removedWhenLeavesPlay", amount: 1, until: "whileSourceInPlay" }] };
+  return { ...attached, modifiers: [...attached.modifiers, { instanceId: host, sourceId: source, stat: "removedWhenLeavesPlay", amount: 1, until: "endOfGame" }] };
 }
 
 /** "If either attached card or Roused Hobbits would leave play, remove both cards from the game" (500016:B:1), the Roused Hobbits' half: the card that holds `removesHostWhenLeaves` is discarded while attached, so the enemy it lay on leaves the game with it. A host that leaves first takes the Roused Hobbits to the removed zone (`removedWithHost`), which is not read here. */

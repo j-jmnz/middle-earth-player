@@ -4,7 +4,6 @@ import type { Effect } from "../../src/catalog/boundary.ts";
 
 /** Record ids with no test, each with the reason no test can show it. */
 export const EXEMPT: Readonly<Record<string, string>> = {
-  "500002:constant:1": "A template record of The Scouring of the Shire's stage 2B (500002:B:3): the scenario is data only, with no engine half, game or spec file yet, so no test can play the card. Its spec row comes with the scenario's phase (docs/scenarios/alep-standalone-scenarios/the-scouring-of-the-shire.md).",
   "501035:shadow:1": "A template record of Gladden Fields (501035:A:3): The Nine are Abroad is data only, with no engine half, game or spec file yet, so no test can play the card. Its spec row comes with the scenario's phase (docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md).",
 };
 

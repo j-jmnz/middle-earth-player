@@ -1,15 +1,18 @@
-// Rules: alep.sharkey-deck, alep.saga-rules-the-scouring-of-the-shire, rr.encounter-deck, rr.in-play-and-out-of-play, rr.engaged, rr.damage (data/rules/entries.json); ledger lines 500001:A:1, 500003:A:1, 500004:A:1, 500005:B:1, 500007:A:2, 500012:A:1, 500016:A:2, 500016:B:2,
+// Rules: alep.sharkey-deck, alep.saga-rules-the-scouring-of-the-shire, rr.encounter-deck, rr.in-play-and-out-of-play, rr.engaged, rr.damage (data/rules/entries.json); ledger lines 500001:A:1, 500016:B:1, 500021:A:1, 500003:A:1, 500004:A:1, 500005:B:1, 500007:A:2, 500012:A:1, 500016:A:2, 500016:B:2,
 // 500018:A:3, 500023:A:2, 500027:A:2, 500029:A:1. The verbs and hooks the alep-standalone family adds for The Scouring of the Shire, each on a table of the scenario.
 import { describe, expect, it } from "vitest";
 
 import { pileOf } from "../../core/piles.ts";
 import { updateCard } from "../../core/state.ts";
+import { settle } from "../../engine/machine.ts";
+import { fightBarred } from "./fight-bar.ts";
 import { sharkeyBarred } from "./sharkey-cancel.ts";
 import { holds } from "../../interpret/conditions.ts";
 import { pickCandidates } from "../../interpret/pick.ts";
 import { stageCapRoom } from "../mordor/stage-cap.ts";
 import { UNATTRIBUTED } from "../../core/cause.ts";
 import { moveCard } from "../../core/zones.ts";
+import { destroyCard } from "../../core/destroy.ts";
 import { defeatSideQuest } from "../sidequests/quest.ts";
 import { drive, fight, idOf, opened, run, tableFromLayout, where, type Layout } from "../../../../test/harness/scene-kit.ts";
 
@@ -65,9 +68,42 @@ describe("FlipToBack and AttachToEngagedEnemy: Roused Hobbits (500016:A:2, 50001
   it("attaches to an engaged Shirriff, which the player it is engaged with controls", () => {
     const made = table({ staging: ["500016"], engaged: ["500023"] });
     const quest = idOf(opened(made).state, "500016");
+    const enemy = idOf(opened(made).state, "500023");
     const state = run(made, updateCard(opened(made).state, quest, { face: "B" }), { verb: "AttachToEngagedEnemy", trait: "Shirriff" }, { sourceId: quest });
-    expect(state.cards[quest]?.host).toBe(idOf(state, "500023"));
+    expect(state.cards[quest]?.host).toBe(enemy);
     expect(state.cards[quest]?.controller).toBe(0);
+  });
+
+  it("removes both cards from the game when either leaves play (500016:B:1)", () => {
+    const made = table({ staging: ["500016"], engaged: ["500023"] });
+    const attach = () => {
+      const made = table({ staging: ["500016"], engaged: ["500023"] });
+      const quest = idOf(opened(made).state, "500016");
+      const enemy = idOf(opened(made).state, "500023");
+      const state = settle(run(made, updateCard(opened(made).state, quest, { face: "B" }), { verb: "AttachToEngagedEnemy", trait: "Shirriff" }, { sourceId: quest }), made.ctx, []);
+      return { state, quest, enemy };
+    };
+    const hobbits = attach();
+    const hobbitsGone = moveCard(hobbits.state, hobbits.quest, { zone: "encounterDiscard" });
+    expect(hobbitsGone.cards[hobbits.quest]?.zone).toBe("encounterDiscard");
+    expect(hobbitsGone.cards[hobbits.enemy]?.zone).toBe("removed");
+    const host = attach();
+    // The enemy is destroyed in play, not moved: the cards attached to it are released first, so the mark must not lapse with them.
+    const hostGone = destroyCard(host.state, host.enemy, made.cards, []);
+    expect(hostGone.cards[host.enemy]?.zone).toBe("removed");
+    expect(hostGone.cards[host.quest]?.zone).toBe("removed");
+  });
+});
+
+describe("cannotFight bars declaring attackers and defenders for the seat (500021:A:1)", () => {
+  it("bars a character of the seat that holds the flag and no other", () => {
+    const made = table({ seats: 2 });
+    const state = opened(made).state;
+    const mine = idOf(state, "dh1");
+    expect(fightBarred(state, mine)).toBeNull();
+    const barred = { ...state, modifiers: [...state.modifiers, { instanceId: "seat:0", sourceId: "table", stat: "cannotFight" as const, amount: 1, until: "endOfRound" as const }] };
+    expect(fightBarred(barred, mine)).not.toBeNull();
+    expect(fightBarred(barred, made.seat1Hero as string)).toBeNull();
   });
 });
 

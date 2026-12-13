@@ -31,7 +31,7 @@ export const SIDE_QUEST_RECORDS: readonly Effect[] = [
 
   // 500017 Awake! Fire, Foes! Awake! Encounter Action (any player): engage a Ruffian from the discard pile. Response: after the first player destroys an enemy, 2 progress here.
   { id: "500017:action:1", cardCode: "500017", lines: ["500017:A:1"], timing: "action", anyPlayer: true, condition: { kind: "all", conditions: [SIDE_A, { kind: "canPick", pick: RUFFIAN_IN_DISCARD }] }, instructions: [{ verb: "Pick", pick: RUFFIAN_IN_DISCARD }, { verb: "MoveEncounterCard", card: "picked", to: "engaged" }] },
-  { id: "500017:response:1", cardCode: "500017", lines: ["500017:A:2"], timing: "response", trigger: "enemyDestroyed", subject: { type: "enemy", control: "any", staging: true }, condition: { kind: "all", conditions: [SIDE_A, { kind: "firstPlayer" }] }, instructions: [{ verb: "PlaceProgressOn", amount: 2, target: "self" }] },
+  { id: "500017:response:1", cardCode: "500017", lines: ["500017:A:2"], timing: "response", trigger: "enemyDestroyed", subject: { type: "enemy", control: "any", staging: true }, eventSeat: "you", condition: { kind: "all", conditions: [SIDE_A, { kind: "firstPlayer" }] }, instructions: [{ verb: "PlaceProgressOn", amount: 2, target: "self" }] },
   FLIP_WHEN_DEFEATED("500017", "500017:A:3", 1),
 
   // 500018 Set up Barriers. Players cannot draw cards. Action: spend 1 Per Player resources as a group to place 3 progress here (one record for each number of players). Forced: when defeated, the first player discards all resources from each hero they control, then it flips.
