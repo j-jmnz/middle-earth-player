@@ -49,5 +49,5 @@ export const LOCATION_RECORDS: readonly Effect[] = [
   entered("501041", [onRegion({ trait: "Coastland" })]),
   explored("501041", "501041:A:2", [...AS_FIRST_PLAYER, { verb: "LowerThreat", amount: 2, who: "actor" }, INVESTIGATE]),
   entered("501042", [onRegion({ trait: "Road" })]),
-  explored("501042", "501042:A:2", [...AS_FIRST_PLAYER, { verb: "DiscardFromDeck", amount: 2 }, { verb: "Each", pick: { type: "card", control: "you", from: "discard", looked: true }, upTo: 1, instructions: [{ verb: "TakeIntoHand", card: "picked" }] }, INVESTIGATE]),
+  explored("501042", "501042:A:2", [...AS_FIRST_PLAYER, { verb: "DiscardFromDeck", amount: 2 }, { verb: "Each", pick: { type: "card", control: "you", from: "discard", looked: true }, upTo: 1, instructions: [{ verb: "TakeIntoHand", card: "picked" }] }, { ...INVESTIGATE, when: { kind: "thenResolves" } }]),
 ];

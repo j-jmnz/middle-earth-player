@@ -564,7 +564,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose hero (you control) with resources on it
-    - choose enemy (any player controls) that is this card itself
+    - choose enemy (any player controls) or in the staging area, that is this card itself
     - move 1 resource tokens from the card picked before the last to the last card picked
 
 501034:A:3 (front): Rumor: The first player engages this enemy. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
@@ -783,7 +783,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     - the top 2 card(s) of the acting player's deck go to their discard pile
     - for each card (you control) in the discard pile, among the cards this effect looked at or discarded (up to 1 chosen):
       - [json TakeIntoHand {"verb":"TakeIntoHand","card":"picked"}]
-    - [json InvestigateRumors {"verb":"InvestigateRumors"}]
+    - [json InvestigateRumors {"verb":"InvestigateRumors","when":{"kind":"thenResolves"}}]
 
 ## 501043 Late for Tea
 (the scenario deals it into the encounter pile; the piles place it, no record does)

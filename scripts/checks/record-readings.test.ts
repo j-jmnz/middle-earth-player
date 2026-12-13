@@ -68,6 +68,8 @@ const THEN_SHORT: Readonly<Record<string, string>> = {
   "06112:action:1": "The record's own condition holds that the deck has 3 cards, so the discard before \"Then\" (a cost in the printed words) always resolves in full; the `when` is the card's own \"if any of the discarded cards have the sphere\".",
   "04083:action:1": "The action is not offered with no damaged character (the Warden of Healing test of src/campaign/player-cards/idle-abilities.test.ts), so the heal before the \"Then\" resolves.",
   "131012:action:1": "The record's own condition holds that an exhausted character other than the host exists, so the ready always resolves.",
+  "501011:forced:1": "The removal of 3 tokens comes before \"Then\" and cannot come up short: the Forced effect answers a region that holds 3 tokens; the later steps read the card the discard stopped at (`picked`), and with no Nazgûl enemy there is none to place (docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md, Readings, The Nazgûl).",
+  "501025:shadow:1": "The copy discarded from play is a copy of the card the first step discarded: with an empty deck no card was discarded and `DiscardCopiesOfDiscarded` matches none.",
 };
 
 // (c) A "Limit" or "until the end of" line whose line id no test title names with a word for the second use or the end. The records of the day the check was added are the generated list

@@ -294,6 +294,15 @@ describe("ImmediateAttackBy (12179:A:4)", () => {
     const made = spawn(table(), "orc", { zone: "staging" });
     expect(immediateAttackBy(made.state, { verb: "ImmediateAttackBy", target: "self" }, focus(made.id), ctxOf([]), [])).toBe(made.state);
   });
+
+  // 501030:A:3: a Nazgûl in the staging area that is engaged with every player attacks the actor from there.
+  it("attacks the actor from the staging area when the enemy is engaged with every player", () => {
+    const made = spawn(table(), "orc", { zone: "staging" });
+    const held = { ...made.state, modifiers: [...made.state.modifiers, { instanceId: made.id, sourceId: made.id, stat: "engagedWithAll" as const, amount: 1, until: "whileSourceInPlay" as const }] };
+    const after = immediateAttackBy(held, { verb: "ImmediateAttackBy", target: "self" }, focus(made.id), ctxOf([]), []);
+    expect(after.pendingAttack?.enemyId).toBe(made.id);
+    expect(after.pendingAttack?.seat).toBe(0);
+  });
 });
 
 describe("drawTreasures (12175:B:7)", () => {

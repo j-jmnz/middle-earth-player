@@ -3,10 +3,10 @@ import { expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { playedLayout } from "../../../../test/harness/card-spec-play.ts";
-import { announce, answer, attack, respond, resolve, travel } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, respond, resolve, travel, withoutLine } from "../../../../test/harness/card-spec.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { lineSpec } from "../../../../test/harness/line-spec.ts";
-import { finish, idOf, resolveRecords, legalIntents, opened, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
+import { fightEnemy, finish, idOf, resolveRecords, legalIntents, opened, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import { dealRegions } from "../../../rules/families/alep-standalone/regions/setup.ts";
 import { readyBarred } from "../../../rules/core/holder-classes.ts";
 import { attachTo, spawn } from "../../../rules/core/zones.ts";
@@ -14,7 +14,7 @@ import type { EngineStep } from "../../../rules/core/intents.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
-import { flagged } from "../../../rules/core/state.ts";
+import { expireModifiers, flagged } from "../../../rules/core/state.ts";
 
 // What the engine half of The Nine are Abroad does that no printed line shows on its own: the player an effect names (the first player, not the player an event happened to), the lines with nothing to act on, the Setup, the moves of the group and
 // the Easy Mode step. Each test runs on every record and again without the records of its line (lineSpec).
@@ -48,6 +48,20 @@ lineSpec("501041:A:2", "Forced: after it is explored the first player's threat f
 lineSpec("501042:A:2", "Forced: after it is explored the first player discards 2 cards of their deck and may take 1 to their hand", (effects) => {
   const done = played(effects, { ...TWO, staging: ["501042"], deck: DECK, deckOf: [{ code: "ally", seat: 1 }, { code: "ally", seat: 1 }, { code: "ally", seat: 1 }] }, undefined, announce("leftPlay", "501042", { explored: true }), answer("ally"));
   expect(done.run.state.seats.map((seat) => seat.hand.length)).toEqual([0, 1]);
+});
+// 501030:A:3 for a Nazgûl enemy that attacks from the staging area (501014:B:1 considers it engaged with each player): the additional attack is made from there too.
+lineSpec("501030:A:3", "Shadow: a Nazgûl enemy attacking from the staging area makes the additional attack when it destroys a character", (effects) => {
+  const made = (layout: Layout) => tableFromLayout("the-nine-are-abroad", layoutOf(layout, { current: ERIADOR, at: { "501018": ERIADOR } }), { effects });
+  const fight = fightEnemy(made, "501030", "501018", { play: [{ code: "501014", upgraded: true }, { code: "ally", damage: 1 }], staging: ["501018"], engaged: [], deck: ["501030", "f0", "f0"] }, { defender: (table) => idOf(table.state, "ally") });
+  expect(fight.run.steps.filter((step) => step.kind === "attack")).toHaveLength(2);
+});
+
+// "Then": the group investigates only when the discard of 2 cards resolved in full (rr.then).
+lineSpec("501042:A:2", "Then: with a deck of 1 card the discard falls short and the group does not investigate rumors", (effects) => {
+  const run = (cards: number) => played(effects, { staging: ["501042"], deck: DECK, deckOf: Array.from({ length: cards }, () => "ally") }, undefined, announce("leftPlay", "501042", { explored: true }), answer("ally"));
+  const heroExhausted = (done: Done): boolean => done.run.state.cards[idOf(done.run.state, "dh1")]?.exhausted === true;
+  expect(heroExhausted(run(3))).toBe(true);
+  expect(heroExhausted(run(1))).toBe(false);
 });
 // An event announced on a table built by hand (a card of another seat's discard pile or hand), the choices it opens answered with the first option.
 function fireOn(made: ReturnType<typeof tableFromLayout>, state: ScenarioState, event: Parameters<typeof fireForced>[1]): ScenarioState {
@@ -98,6 +112,16 @@ lineSpec("501048:A:3", "Shadow: the characters that enter play later this round 
   const done = played(effects, {}, undefined, attack("f0", { shadow: "501048", undefended: true }), answer("dh1"));
   const later = spawn(done.run.state, "ally", { zone: "play", seat: 0 });
   expect(readyBarred(later.state, later.id, done.table.cards)).toBe(true);
+});
+
+const heldLater = (effects: readonly Effect[]): boolean => {
+  const done = played(effects, {}, undefined, attack("f0", { shadow: "501048", undefended: true }), answer("dh1"));
+  const later = spawn(done.run.state, "ally", { zone: "play", seat: 0 });
+  return readyBarred(later.state, later.id, done.table.cards) && !readyBarred(expireModifiers(later.state, ["endOfRound"]), later.id, done.table.cards);
+};
+it("501048:A:3 Shadow: the hold on readying ends at the end of the round", () => {
+  expect(heldLater(EFFECTS)).toBe(true);
+  expect(heldLater(withoutLine(EFFECTS, "501048:A:3"))).toBe(false);
 });
 
 // A line with nothing to act on offers nothing: the Tracker's Planning Action needs a location in the encounter discard pile, its Action a token on the current region.

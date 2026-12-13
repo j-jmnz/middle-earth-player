@@ -89,7 +89,7 @@ export const ENEMY_RECORDS: readonly Effect[] = [
     timing: "forced",
     trigger: "attackResolved",
     subject: "self",
-    instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", hasResources: true } }, { verb: "Pick", pick: { type: "enemy", control: "any", isSource: true } }, { verb: "MoveResources", amount: 1 }],
+    instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", hasResources: true } }, { verb: "Pick", pick: { type: "enemy", control: "any", isSource: true, staging: true } }, { verb: "MoveResources", amount: 1 }],
   },
   engagingRumor("501034", "501034:A:3", "southeast", "northwest"),
 ];
