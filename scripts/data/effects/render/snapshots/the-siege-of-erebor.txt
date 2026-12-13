@@ -527,7 +527,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
     (steps run in order; a step depends on an earlier one only through its own condition)
     - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
     - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
-    - from the westmost stage, the enemy in each staging area with the lowest engagement cost moves west (the first player chooses among a tie)
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): from the westmost stage, the enemy in each staging area with the lowest engagement cost moves west (the first player chooses among a tie)
 
 502030:A:2 (shadow): Shadow: If there are no enemies in the eastmost staging area, reveal an encounter card.
   502030:shadow:1: Shadow
@@ -579,4 +579,4 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
     - then, if not (Erebor is the only main quest in play) (checked when this step runs, after the steps above; not tied to whether they did anything): each player raises their threat by 2 from the doomed keyword this card gains (doomedRaised is announced for each)
     - then, if not (Erebor is the only main quest in play) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
 
-(rendered pieces: 321 by template, 0 as JSON)
+(rendered pieces: 322 by template, 0 as JSON)

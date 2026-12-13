@@ -27,7 +27,7 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
   { id: "502029:shadow:1", cardCode: "502029", lines: ["502029:A:2"], timing: "shadow", uncancelable: ALWAYS, instructions: [{ verb: "DamageMainQuest", amount: 1, quest: "this" }] },
 
   // 502030 Driven by the Eye. A:1 When Revealed: cards are discarded until an enemy is discarded; it is revealed; then from the westmost stage the enemy of each staging area with the lowest engagement cost moves west. A:2 Shadow: with no enemy in the eastmost staging area, reveal an encounter card.
-  { id: "502030:whenRevealed:1", cardCode: "502030", lines: ["502030:A:1"], timing: "whenRevealed", instructions: [{ verb: "DiscardUntil", type: "enemy" }, { verb: "RevealCard", card: "picked" }, { verb: "MoveLowestWest" }] },
+  { id: "502030:whenRevealed:1", cardCode: "502030", lines: ["502030:A:1"], timing: "whenRevealed", instructions: [{ verb: "DiscardUntil", type: "enemy" }, { verb: "RevealCard", card: "picked" }, { verb: "MoveLowestWest", when: { kind: "thenResolves" } }] },
   { id: "502030:shadow:1", cardCode: "502030", lines: ["502030:A:2"], timing: "shadow", instructions: [{ verb: "RevealEncounter", who: "firstPlayer", when: siegeIs("noEnemiesEastmost") }] },
 
   // 502031 Fight or Flight (Doomed 1). A:2 When Revealed: each player in the game chooses: 1 damage on each exhausted character they control, or 1 damage on their stage's main quest.
