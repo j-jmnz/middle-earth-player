@@ -19,6 +19,7 @@ import { hitPointsOf } from "../angmar/quest.ts";
 import { fightBarred } from "./fight-bar.ts";
 import { buildSecondDeck, revealFromDeck } from "./sharkey.ts";
 import { regionCondition, regionPick, offRegionBar, placeOnReveal, regionSweep, sentinelImmune } from "./regions/hooks.ts";
+import { handMostAmount } from "./regions/amounts.ts";
 import { REGION_RUNS, runRegions } from "./regions/index.ts";
 import { regionTravel } from "./regions/move.ts";
 
@@ -70,6 +71,7 @@ export const manifest: RulesFamily = {
   verbs: ["BuildSecondDeck", "RevealFromDeck", "AttachToEngagedEnemy", "AddRandomSideQuestToStaging", "RemoveEnemiesWithTrait", "FlipToBack", "FlipToBackWhenDefeated", "DiscardMostAttachments", "DiscardAllHeroResources", "ImprisonAlly", "ReturnCapturedAlly", ...REGION_RUNS],
   run,
   condition,
+  amount: (state, amount) => handMostAmount(state, amount),
   travel: regionTravel,
   revealed: placeOnReveal,
   optionalEngage: (state, enemyId) => offRegionBar(state, enemyId),

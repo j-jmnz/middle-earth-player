@@ -35,7 +35,7 @@ export const REGION_VERBS = [
   // The group moves from its current region to `to` without paying (The Carrock: any other region; Charter the Dream-chaser: a Coastland region other than this one, `trait`). The move is announced (`groupMoved`).
   z.strictObject({ verb: z.literal("MoveCurrentRegion"), to: z.union([z.literal("any"), z.strictObject({ trait: z.string().min(1) })]), ...when }),
   // "Your group investigates rumors" (alep.investigate-rumors): with a ready character the players must begin; each pass exhausts one ready character to discard the top X cards of the encounter deck, and the discarded cards with a Rumor effect are set aside. The players stop when they choose,
-  // the first player chooses one set-aside card, all of them are discarded and the chosen card's Rumor effect resolves. While `investigateReplaced` is held each player draws 1 card instead.
+  // the first player chooses one set-aside card, all of them are discarded and the chosen card's Rumor effect resolves. A card in play with a Forced effect on `investigationBegins` replaces it.
   verbFlags(z.strictObject({ verb: z.literal("InvestigateRumors"), ...when }), { runsInFrame: true }),
   // "Trigger this card's shadow effect" (alep.faq-501014): the shadow effect of `of` resolves outside an attack for the player `by` names as the defending player (an instruction that names the attacking enemy does nothing).
   verbFlags(z.strictObject({ verb: z.literal("ResolveShadowEffect"), of: z.enum(["self", "subject", "picked", "witchKing"]), by: z.enum(["actor", "eachPlayer", "firstPlayer"]), ...when }), { runsInFrame: true }),
@@ -43,6 +43,8 @@ export const REGION_VERBS = [
   z.strictObject({ verb: z.literal("RevealBottomOfDiscard"), type: z.literal("location"), ...when }),
   // "Attach the set aside Chief of the Nine objective to the Nazgûl enemy that entered play last" (501012:A:1): the set-aside card with the code attaches to the last Nazgûl enemy stage 1B placed.
   z.strictObject({ verb: z.literal("AttachSetAsideToLastNazgul"), code, ...when }),
+  // "Deal 1 damage to its attached character" (501045:A:3): the card the last picked attachment is attached to takes `amount` damage from the encounter card. Nothing with no picked attachment.
+  z.strictObject({ verb: z.literal("DamageHostOfPicked"), amount: z.number().int().positive(), ...when }),
   // The first player divides `amount` progress among the locations on the current region (engine use: the frame quest.ts pushes; `shares` are the shares chosen so far; families/alep-standalone/regions/progress.ts).
   z.strictObject({ verb: z.literal("SplitRegionProgress"), amount: z.number().int().positive(), shares: z.array(z.number().int().min(0)).optional() }),
 ] as const;
@@ -54,6 +56,8 @@ export const REGION_TRIGGERS = [
   "groupMoved",
   // The Rumor effect of a card the players chose when they investigated rumors (heard by the chosen card alone; the verb InvestigateRumors runs the records of this trigger in a frame).
   "rumorChosen",
+  // Heard by the card in play whose record replaces the investigation: the group would investigate rumors (501012:B:2). The verb InvestigateRumors runs those records in a frame instead of investigating.
+  "investigationBegins",
 ] as const;
 
 export const REGION_FLAGS = [
@@ -61,11 +65,12 @@ export const REGION_FLAGS = [
   "blackSpeechUncancelable",
   // On the table (501014:A:1, Shadows of Terror): Nazgûl enemies are immune to player card effects in every zone, the encounter deck and its discard pile included (alep.faq-501014).
   "nazgulImmuneAnywhere",
-  // On the table (501012:B:2): "When you would investigate rumors, each player draws 1 card instead".
-  "investigateReplaced",
   // On an enemy until the end of the round: it was on the group's current region at some point of the round, so it may be optionally engaged and makes engagement checks (engine use; families/alep-standalone/regions/round.ts). On the table `regionMoved`: the free move of the round is used.
   // On an enemy (the Witch-king, 501013:A:1): its attacks are immune to sentinel, so only the attacked player's characters defend them (families/alep-standalone/regions/hooks.ts).
   "immuneToSentinel",
+  // On an enemy: it was dealt a shadow card with a shadow effect this round (501028:A:2, Pursuing Wargs). On an enemy (501031:A:2): characters attacking it use their Willpower in place of their Attack, as against a Spectral enemy.
+  "shadowEffectDealt",
+  "attackedByWillpower",
   "regionMet",
   "regionMoved",
 ] as const;

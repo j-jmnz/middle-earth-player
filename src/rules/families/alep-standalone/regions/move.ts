@@ -1,7 +1,7 @@
 // Rules: alep.exploring-middle-earth (data/rules/entries.json); ledger lines 501037:A:2, 501050:A:4, and the Travel phase of the map. The group's mark moves: in the Travel phase the first player may move it to the region north, east, south or west of the current one (the first move of the
 // round is free, each later one removes 3 progress tokens from the main quest, 1 in Easy Mode), and the Carrock and Charter the Dream-chaser move it by their effects. Every move is announced (`groupMoved`); the travel hooks make the move a Travel to a Region card (families/alep-standalone/index.ts).
 import type { InstructionOf } from "../../../../catalog/boundary.ts";
-import { currentCause, ruleCause } from "../../../core/cause.ts";
+import { currentCause, inCause, ruleCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { printedOf } from "../../../core/printed.ts";
 import { takeProgressOff } from "../../../core/progress.ts";
@@ -61,7 +61,7 @@ export const regionTravel: TravelHooks = {
   divert: (state, ctx, locationId, steps) => {
     if (!regionReach(state).includes(locationId) || !state.window) return null;
     const free = !freeMoveUsed(state);
-    const paid = costOf(state) > 0 ? takeProgressOff(state, state.questStage, costOf(state), steps) : state;
+    const paid = costOf(state) > 0 ? inCause(steps, ruleCause("alep.exploring-middle-earth"), () => takeProgressOff(state, state.questStage, costOf(state), steps)) : state;
     const waiting = pushFrame({ ...paid, window: null }, { frame: "event", cardId: null, seat: state.activeSeat, peril: false, data: { kind: "resume", window: state.window, seat: state.activeSeat, passed: [] } }, steps);
     return arrive(waiting, locationId, ctx, state.firstPlayer, free);
   },

@@ -46,6 +46,8 @@ export const amountExprSchema = z.strictObject({
   threat: z.enum(["actor", "tens"]).optional(),
   // Cards in the actor's hand.
   hand: z.literal(true).optional(),
+  // The most cards any player holds in their hand ("X is the number of cards in the hand of the player with the greatest number of cards in their hand", 501032:A:2). Read by the alep-standalone family (regions/amounts.ts).
+  handMost: z.literal(true).optional(),
   // The damage the answered event dealt ("cancel that damage", "place that damage on ~ instead").
   dealt: z.literal(true).optional(),
   // The total Threat of all cards in the staging area now, modifiers and the active location's effects read as they are (the staging step's total, rr.staging-area; "raises his threat by the total Threat of all cards in the staging area", 02047:A:1).

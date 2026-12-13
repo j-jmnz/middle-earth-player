@@ -1,17 +1,16 @@
 // Rules: alep.investigate-rumors, alep.investigate-rumors-example, alep.faq-the-nine-are-abroad-investigate-rumors (data/rules/entries.json); ledger lines 501027:A:2, 501035:A:2 to 501042:A:2, 501012:B:2. The group investigates rumors: a group with a ready character must begin; the first player
 // chooses a ready character to exhaust, X cards (its highest of Willpower, Attack and Defense) are discarded from the encounter deck and the ones with a Rumor effect are set aside; the players stop when they choose. The first player then chooses one set-aside card, all of them go to the
 // discard pile and the chosen card's Rumor effect resolves. `rumorChosen` is the trigger of a Rumor record: the verb runs those records in a frame of their own, so the effect is never heard as an event. The verb runs again after each answer (`focus.chosen`).
-import type { InstructionOf } from "../../../../catalog/boundary.ts";
+import type { Effect, InstructionOf } from "../../../../catalog/boundary.ts";
 import { currentCause, ruleCause } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { modifiedStat } from "../../../core/modified-stat.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
-import { flagged, inPlay, updateCard } from "../../../core/state.ts";
+import { inPlay, updateCard } from "../../../core/state.ts";
 import { moveCard } from "../../../core/zones.ts";
 import { pushCardEffects } from "../../../interpret/effect-frames.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
-import { runInstruction } from "../../../interpret/interpret.ts";
 import { exhaustCard } from "../../../interpret/player-verbs.ts";
 import { reshuffleDiscard } from "../../../interpret/verbs.ts";
 import { askTarget } from "../../../windows/choices.ts";
@@ -67,10 +66,21 @@ function resolve(state: ScenarioState, chosen: string | null, ctx: ReduceContext
   return chosen && records.length > 0 ? pushCardEffects(next, "ResolveEffect", chosen, next.firstPlayer, false, records, ctx, steps) : next;
 }
 
+// The cards in play whose Forced effect replaces the investigation ("When you would investigate rumors, each player draws 1 card instead", 501012:B:2): the first such card with its records, or null.
+function replacements(state: ScenarioState, ctx: ReduceContext): { id: string; records: Effect[] } | null {
+  for (const card of Object.values(state.cards)) {
+    if (!inPlay(card.zone) && card.id !== state.questStage) continue;
+    const records = ctx.effects.filter((effect) => effect.cardCode === card.code && effect.trigger === "investigationBegins");
+    if (records.length > 0) return { id: card.id, records };
+  }
+  return null;
+}
+
 /** InvestigateRumors: see the file's header. */
 export function investigateRumors(state: ScenarioState, instruction: InstructionOf<"InvestigateRumors">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (!state.regions) return state;
-  if (flagged(state, "table", "investigateReplaced")) return runInstruction(state, { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Draw", amount: 1 }] }, focus, ctx, steps);
+  const replaced = focus.chosen == null && (state.regions.investigating ?? 0) === 0 ? replacements(state, ctx) : null;
+  if (replaced) return pushCardEffects(state, "ResolveEffect", replaced.id, state.firstPlayer, false, replaced.records, ctx, steps);
   const cause = currentCause(steps, ruleCause(ROUND));
   const answer = focus.chosen;
   if (answer?.startsWith(RUMOR)) return resolve(state, answer.slice(RUMOR.length), ctx, steps);

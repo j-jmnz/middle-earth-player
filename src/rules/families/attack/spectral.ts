@@ -13,5 +13,5 @@ export function hasSpectral(state: ScenarioState, enemyId: string, cards: Readon
 
 /** The stat a character attacking this enemy reads for its attack strength: its Willpower against a Spectral enemy, its Attack otherwise. */
 export function attackStatAgainst(state: ScenarioState, enemyId: string, cards: ReadonlyMap<string, PrintedCard>): "attack" | "willpower" {
-  return hasSpectral(state, enemyId, cards) ? "willpower" : "attack";
+  return hasSpectral(state, enemyId, cards) || flagged(state, enemyId, "attackedByWillpower") ? "willpower" : "attack";
 }

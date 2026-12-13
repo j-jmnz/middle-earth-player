@@ -4,9 +4,13 @@ import type { GameEvent, ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 
-/** Whether the cancel offered in this window is barred because the revealed card has the Trait Sharkey while Saruman holds the bar. */
+/** Whether the cancel offered in this window is barred: the revealed card has the Trait Sharkey while Saruman holds the bar, or the Trait Black Speech while Mordor (501051:A:3) holds it (the Shadow window is not covered: its event names no shadow card). */
 export function sharkeyBarred(state: ScenarioState, event: GameEvent, ctx: ReduceContext): boolean {
-  if ((event.trigger !== "whenRevealedPending" && event.trigger !== "encounterRevealed") || state.modifiers.length === 0 || !flagged(state, "table", "sharkeyUncancelable")) return false;
+  if ((event.trigger !== "whenRevealedPending" && event.trigger !== "encounterRevealed") || state.modifiers.length === 0) return false;
+  const sharkey = flagged(state, "table", "sharkeyUncancelable");
+  const blackSpeech = flagged(state, "table", "blackSpeechUncancelable");
+  if (!sharkey && !blackSpeech) return false;
   const id = event.subject ?? event.cardId;
-  return id != null && printedOf(ctx.cards, state.cards[id]?.code ?? "").traits.includes("Sharkey");
+  const traits = id != null ? printedOf(ctx.cards, state.cards[id]?.code ?? "").traits : [];
+  return (sharkey && traits.includes("Sharkey")) || (blackSpeech && traits.includes("Black Speech"));
 }

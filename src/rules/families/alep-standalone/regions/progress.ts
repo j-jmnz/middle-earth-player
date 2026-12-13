@@ -30,7 +30,7 @@ export function askRegionSplit(state: ScenarioState, amount: number, cards: Card
   if (amount <= 0 || !state.regions) return null;
   const { ids, rooms } = takers(state, cards);
   if (ids.length < 2 || amount >= rooms.reduce((sum, room) => sum + room, 0)) return null;
-  const asked = pushEffectFrame(state, { frame: "whenRevealed", sourceId: ids[0] ?? "none", actor: state.firstPlayer, peril: false, effectId: "alep.region-split", instructions: [{ verb: "SplitRegionProgress", amount }], cancel: null, blockCancel: null }, steps);
+  const asked = pushEffectFrame(state, { frame: "whenRevealed", sourceId: ids[0] ?? "none", actor: state.firstPlayer, peril: false, effectId: "region-split", instructions: [{ verb: "SplitRegionProgress", amount }], cancel: null, blockCancel: null }, steps);
   return { state: asked, remaining: 0 };
 }
 

@@ -12,12 +12,12 @@ const NAZGUL_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, t
 const NAZGUL_IN_STAGING: PickSpec = { type: "enemy", control: "any", staging: true, stagingOnly: true, trait: "Nazgûl" };
 const OTHER_NAZGUL: Condition = { kind: "count", pick: { ...NAZGUL_ENEMY, other: true }, min: 1 };
 const PLAYERS_EXACTLY = (n: number): Condition => ({ kind: "count", pick: { type: "player", control: "any" }, min: n, max: n });
-const flag = (stat: "nazgulImmuneAnywhere" | "investigateReplaced" | "immuneToSentinel", target: "table" | "host"): Instruction => ({ verb: "ModifyStat", stat, amount: 1, ...WHILE, target });
+const flag = (stat: "nazgulImmuneAnywhere" | "immuneToSentinel", target: "table" | "host"): Instruction => ({ verb: "ModifyStat", stat, amount: 1, ...WHILE, target });
 // "Nazgûl enemies are immune to player card effects and cannot be optionally engaged": the immunity holds in every zone (alep.faq-501014), the engagement bar in the staging area.
 const NAZGUL_SHIELD: Instruction[] = [flag("nazgulImmuneAnywhere", "table"), { verb: "ModifyStat", stat: "cannotBeOptionallyEngaged", amount: 1, ...WHILE, holders: NAZGUL_IN_STAGING }];
 // A hit point total of "10 hit points for each group, plus 5 hit points for each player": one record for each number of players, an amount that moves the printed 20 of every Nazgûl enemy (one group in the app).
 const WITCH_KING_HIT_POINTS = ([[1, 5, true], [3, 5, false], [4, 10, false]] as const).map(([players, amount, subtract]): Effect => ({
-  id: `${CHIEF_OF_THE_NINE}:constant:${players + 3}`,
+  id: `${CHIEF_OF_THE_NINE}:constant:${players + 20}`,
   cardCode: CHIEF_OF_THE_NINE,
   lines: [`${CHIEF_OF_THE_NINE}:A:2`],
   timing: "constant",
@@ -72,7 +72,7 @@ export const STAGE_RECORDS: readonly Effect[] = [
   // B:2 investigating rumors is replaced by each player drawing 1 card. B:3 with no Nazgûl enemy in play the players win.
   { id: `${TO_MORDOR}:whenRevealed:1`, cardCode: TO_MORDOR, lines: [`${TO_MORDOR}:A:1`], timing: "whenRevealed", instructions: [{ verb: "RemoveRegionTokens", on: "every" }, { verb: "FlipToBack", target: SHADOWS_OF_TERROR }, { verb: "AttachSetAsideToLastNazgul", code: CHIEF_OF_THE_NINE }] },
   { id: `${TO_MORDOR}:constant:1`, cardCode: TO_MORDOR, lines: [`${TO_MORDOR}:B:1`], timing: "constant", instructions: [] },
-  { id: `${TO_MORDOR}:constant:2`, cardCode: TO_MORDOR, lines: [`${TO_MORDOR}:B:2`], timing: "constant", instructions: [flag("investigateReplaced", "table")] },
+  { id: `${TO_MORDOR}:forced:1`, cardCode: TO_MORDOR, lines: [`${TO_MORDOR}:B:2`], timing: "forced", trigger: "investigationBegins", instructions: [{ verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "Draw", amount: 1 }] }] },
   { id: `${TO_MORDOR}:constant:3`, cardCode: TO_MORDOR, lines: [`${TO_MORDOR}:B:3`], timing: "constant", condition: { kind: "enemyInPlay", trait: "Nazgûl", is: false }, instructions: [{ verb: "WinGame" }] },
 
   // 501013 Chief of the Nine, attached to the Witch-king. A:1 +5 Threat and +2 Attack, its attacks ignore sentinel, at most 5 damage for each player in a round, and it stays in play while another Nazgûl enemy is. A:2 10 hit points for each group and 5 for each player.
@@ -95,5 +95,5 @@ export const STAGE_RECORDS: readonly Effect[] = [
   { id: `${DUNEDAIN_TRACKER}:constant:1`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:1`, `${DUNEDAIN_TRACKER}:B:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotQuest", amount: 1, ...WHILE }, { verb: "ModifyStat", stat: "removedWhenLeavesPlay", amount: 1, ...WHILE }] },
   { id: `${DUNEDAIN_TRACKER}:action:1`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:2`, `${DUNEDAIN_TRACKER}:B:2`], timing: "action", condition: { kind: "phase", is: "Planning" }, cost: { kind: "exhaustSelf" }, instructions: [{ verb: "RevealBottomOfDiscard", type: "location" }] },
   { id: `${DUNEDAIN_TRACKER}:action:2`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:3`], timing: "action", cost: { kind: "discardSelf" }, instructions: [{ verb: "MoveRegionToken" }] },
-  { id: `${DUNEDAIN_TRACKER}:constant:2`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:B:3`], timing: "constant", instructions: [] },
+  { id: `${DUNEDAIN_TRACKER}:action:3`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:B:3`], timing: "action", condition: { kind: "not", condition: { kind: "count", pick: { type: "player", control: "any" }, min: 0 } }, cost: { kind: "discardSelf" }, instructions: [] },
 ];
