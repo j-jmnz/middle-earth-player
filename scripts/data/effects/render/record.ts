@@ -50,6 +50,7 @@ const TRIGGER: Readonly<Record<string, string>> = {
   progressReplaced: "after progress that would be placed on the current quest is replaced by the stage's flag (X is that progress: the amount that would have gone on the quest)",
   progressPlaced: "after progress is placed on a card in play (X is the amount placed by that one placement)",
   attacks: "when this enemy attacks, before the defender is declared",
+  wouldDealDamage: "when this enemy's attack would deal combat damage, after the shadow effects and the defender",
   revealed: "after a card is revealed",
   engaged: "after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it)",
   encounterRevealed: "after an encounter card is revealed from the encounter deck, before any of its effects (its keywords included) resolve; a Response here can cancel all of them",

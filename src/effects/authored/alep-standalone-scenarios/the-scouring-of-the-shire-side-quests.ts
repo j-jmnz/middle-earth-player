@@ -15,7 +15,7 @@ const quest = (code: string, line: string, n: number, instructions: Instruction[
 
 // Side B of each: "While attached, counts as a Condition attachment with the text: ..." and "When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it ...".
 const roused = (code: string): Effect[] => [
-  { id: `${code}:constant:9`, cardCode: code, lines: [`${code}:B:1`], timing: "constant", condition: SIDE_B, instructions: [{ verb: "CountsAs", cardType: "attachment" }, { verb: "GrantTurncoat" }, { verb: "ModifyStat", stat: "removedWithHost", amount: 1, ...WHILE, target: "self" }] },
+  { id: `${code}:constant:9`, cardCode: code, lines: [`${code}:B:1`], timing: "constant", condition: SIDE_B, instructions: [{ verb: "CountsAs", cardType: "attachment" }, { verb: "GrantTurncoat" }, { verb: "ModifyStat", stat: "removedWithHost", amount: 1, ...WHILE, target: "self" }, { verb: "ModifyStat", stat: "removesHostWhenLeaves", amount: 1, ...WHILE, target: "self" }] },
   { id: `${code}:whenRevealed:1`, cardCode: code, lines: [`${code}:B:2`], timing: "whenRevealed", condition: SIDE_B, instructions: [{ verb: "AttachToEngagedEnemy", trait: "Shirriff" }] },
 ];
 
@@ -69,8 +69,7 @@ export const SIDE_QUEST_RECORDS: readonly Effect[] = [
       { verb: "Pick", pick: READY_HERO },
       { verb: "Exhaust", target: { kind: "picked" } },
       { verb: "PlaceProgressOn", amount: 2, target: "self" },
-      { verb: "ModifyStat", stat: "cannotAttack", amount: 1, until: "endOfRound", holders: { type: "character", control: "you" } },
-      { verb: "ModifyStat", stat: "cannotDefend", amount: 1, until: "endOfRound", holders: { type: "character", control: "you" } },
+      { verb: "ModifyStat", stat: "cannotFight", amount: 1, until: "endOfRound", target: "actorSeat" },
     ],
   },
   FLIP_WHEN_DEFEATED("500021", "500021:A:2", 1),

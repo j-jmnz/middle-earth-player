@@ -6,6 +6,7 @@ const EXHAUSTED_CHARACTER: PickSpec = { type: "character", control: "any", state
 const MY_ALLY: PickSpec = { type: "ally", control: "you" };
 const PLAYERS_3_OR_4: Condition = { kind: "count", pick: { type: "player", control: "any" }, min: 3 };
 const FEWER_THAN_3: Condition = { kind: "not", condition: PLAYERS_3_OR_4 };
+const NO_ALLY: Condition = { kind: "not", condition: { kind: "canPick", pick: MY_ALLY } };
 const EACH_PLAYER = (instructions: Extract<Instruction, { verb: "ForEachPlayer" }>["instructions"]): Instruction => ({ verb: "ForEachPlayer", order: "firstFirst", instructions });
 const LOCATIONS: PickSpec = { type: "location", control: "any", staging: true };
 
@@ -28,7 +29,7 @@ export const SHARKEY_RECORDS: readonly Effect[] = [
     cardCode: "500011",
     lines: ["500011:A:1"],
     timing: "whenRevealed",
-    instructions: [{ verb: "DamageEach", amount: 1, pick: EXHAUSTED_CHARACTER }, { verb: "ModifyStat", stat: "cannotBeHealed", amount: 1, until: "endOfRound", holders: { type: "character", control: "any" } }],
+    instructions: [{ verb: "DamageEach", amount: 1, pick: EXHAUSTED_CHARACTER }, { verb: "ModifyStat", stat: "cannotBeHealed", amount: 1, until: "endOfRound", target: "characters" }],
   },
   // 500012 Voice of Saruman. Each player in turn: a random ally of theirs deals its Attack in damage to one of their heroes and is discarded; with no ally they discard all attachments of their hero with the most.
   {
@@ -38,10 +39,11 @@ export const SHARKEY_RECORDS: readonly Effect[] = [
     timing: "whenRevealed",
     instructions: [
       EACH_PLAYER([
+        // The "no ally" branch is first, so it tests the player's allies before the picked one is discarded.
+        { verb: "DiscardMostAttachments", when: NO_ALLY },
         { verb: "PickRandom", pick: MY_ALLY, when: { kind: "canPick", pick: MY_ALLY } },
         { verb: "AssignDamage", amount: { stat: "attack", of: "picked" }, pick: { type: "hero", control: "you" }, single: true, when: { kind: "canPick", pick: MY_ALLY } },
         { verb: "DiscardPicked", when: { kind: "canPick", pick: MY_ALLY } },
-        { verb: "DiscardMostAttachments", when: { kind: "not", condition: { kind: "canPick", pick: MY_ALLY } } },
       ]),
     ],
   },

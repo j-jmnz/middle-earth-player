@@ -15,6 +15,8 @@ import { threatAboveEngagement } from "./threat-gap.ts";
 import { imprisonAlly, returnCapturedAlly } from "./imprison.ts";
 import { printedOf } from "../../core/printed.ts";
 import { flipToBack } from "./flip.ts";
+import { hitPointsOf } from "../angmar/quest.ts";
+import { fightBarred } from "./fight-bar.ts";
 import { buildSecondDeck, revealFromDeck } from "./sharkey.ts";
 
 export function run(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -50,8 +52,12 @@ function condition(state: ScenarioState, found: Condition, scope: Scope, ctx: Re
   return found.kind === "threatAboveEngagement" ? threatAboveEngagement(state, found, scope, ctx) : null;
 }
 
-// The pick filter `printedAttack`: the character prints at least that much Attack, whatever modifies it now.
+// The pick filters `printedAttack` (the character prints at least that much Attack, whatever modifies it now) and `hitPointsLeft` (its damage is below its hit points).
 function pick(state: ScenarioState, id: string, spec: PickSpec, ctx: ReduceContext): boolean {
+  if (spec.hitPointsLeft === true) {
+    const card = state.cards[id];
+    if (!card || card.damage >= hitPointsOf(state, card, ctx)) return false;
+  }
   return spec.printedAttack == null || (printedOf(ctx.cards, state.cards[id]?.code ?? "").attack ?? 0) >= spec.printedAttack;
 }
 
@@ -61,4 +67,5 @@ export const manifest: RulesFamily = {
   run,
   condition,
   pick: (state, id, spec, _at, ctx) => pick(state, id, spec, ctx),
+  combat: { attack: (state, _enemyId, _attacker, _target, attackerId) => fightBarred(state, attackerId), defense: (state, _defender, _cards, defenderId) => fightBarred(state, defenderId) },
 };

@@ -36,8 +36,13 @@ const VERBS = [
   z.strictObject({ verb: z.literal("ReturnCapturedAlly"), ...when }),
 ] as const;
 
+const TRIGGERS = [
+  // Heard by the enemy that attacks: its attack is about to deal combat damage, the shadow effects resolved and the defender declared ("When Gang of Ruffians would deal damage during an attack", 500026:A:1; rr.step-6-4-3).
+  "wouldDealDamage",
+] as const;
+
 const FLAGS = [
-  // On the table (Saruman's constant, 500007:A:1): no cancel Response is offered against the When Revealed effects of a card with the Trait Sharkey ("Sharkey card effects cannot be canceled"). The whole reveal can still be canceled
+  // On the table (Saruman's constant, 500007:A:1): no cancel Response is offered against the When Revealed effects of a card with the Trait Sharkey ("Sharkey card effects cannot be canceled"). The cancel of the whole reveal is barred too
   // (faq.cancel-encounter-card). Read by cancelBarred (families/encounter/cancel.ts).
   "sharkeyUncancelable",
   // On a quest stage (500005:B:1): it cannot hold more progress than the resource tokens on the cards that hold `tokenCapsStage` in play; with no such card in play it has no cap. Read by stageCapRoom (families/mordor/stage-cap.ts).
@@ -46,6 +51,12 @@ const FLAGS = [
   "tokenCapsStage",
   // On an enemy (Gang of Ruffians, 500026:A:1): the damage of its attack is not dealt to the defender; the defending player distributes it among their characters (families/alep-standalone/spread.ts, read by combatDamage in families/defense/excess.ts).
   "spreadsCombatDamage",
+  // On the table (500001:A:1 setup): the condition `questProgressNoted` counts only progress placed on the main stage by questing successfully (rr.step-3-4), kept to the end of the round (500002:B:2). Read by noteQuestPhase (families/wizardry/progress.ts).
+  "noteQuestingProgress",
+  // On a seat (500021:A:1, the acting player, until the end of the round): no character that seat controls is declared as a defender or an attacker, whenever it enters play (families/alep-standalone/fight-bar.ts).
+  "cannotFight",
+  // On Roused Hobbits (500016:B:1): when it is discarded from the enemy it lies on, that enemy is removed from the game with it (families/alep-standalone/rouse.ts, removeHostWithIt).
+  "removesHostWhenLeaves",
 ] as const;
 
-export const manifest = { name: "alep-standalone", verbs: VERBS, triggers: [] as readonly string[], flags: FLAGS } as const satisfies CatalogFamily;
+export const manifest = { name: "alep-standalone", verbs: VERBS, triggers: TRIGGERS, flags: FLAGS } as const satisfies CatalogFamily;

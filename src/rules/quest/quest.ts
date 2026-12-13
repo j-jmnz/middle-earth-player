@@ -278,7 +278,7 @@ export function putOnStage(from: ScenarioState, stageId: string, wanted: number,
     next = updateCard(next, stageId, { progress: stage.progress + placed });
     if (counted) next = noteQuestPlaced(next, placed);
     next = noteStageCapPlaced(next, stageId, placed);
-    next = noteQuestPhase(next, placed);
+    next = noteQuestPhase(next, placed, (currentCause(steps, cause) as { rule?: string }).rule === "rr.step-3-4");
     steps.push({ kind: "progress", targetId: stageId, amount: placed, cause });
   }
   const updated = next.cards[stageId];

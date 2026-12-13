@@ -11,11 +11,13 @@ const ENGAGED_SHIRRIFF = { type: "enemy", control: "any", trait: "Shirriff", eng
 /** A ready hero the acting player controls with a resource in its pool. */
 const HERO_WITH_RESOURCE = { type: "hero", control: "you", state: "ready", hasResources: true } as const satisfies PickSpec;
 const PLAYERS_3_OR_4: Condition = { kind: "count", pick: { type: "player", control: "any" }, min: 3 };
+const THEN: Condition = { kind: "thenResolves" };
+const NO_RUFFIAN_ENGAGED: Condition = { kind: "all", conditions: [THEN, { kind: "count", pick: { type: "enemy", control: "any", trait: "Ruffian", engaged: "you" }, max: 0 }] };
 const ON_STAGE_SIDE = { until: "whileSourceInPlay" } as const;
 
 export const STAGE_RECORDS: readonly Effect[] = [
   // 500001 Many Partings. A:1 the Sharkey treacheries (set aside by the piles) form the Sharkey deck, shuffled; the other cards named are set aside by the piles. B:1 Action: exhaust a ready non-Fellowship hero and discard 1 resource from its pool (a hero with none cannot pay), then 2 tokens go on the set-aside Saruman.
-  { id: "500001:setup:1", cardCode: "500001", lines: ["500001:A:1"], timing: "setup", instructions: [{ verb: "BuildSecondDeck", deck: "sharkey", trait: "Sharkey" }, { verb: "ShuffleEncounterDeck" }, { verb: "ModifyStat", stat: "noteQuestProgress", amount: 1, until: "endOfGame", target: "table" }] },
+  { id: "500001:setup:1", cardCode: "500001", lines: ["500001:A:1"], timing: "setup", instructions: [{ verb: "BuildSecondDeck", deck: "sharkey", trait: "Sharkey" }, { verb: "ShuffleEncounterDeck" }, { verb: "ModifyStat", stat: "noteQuestingProgress", amount: 1, until: "endOfGame", target: "table" }] },
   {
     id: "500001:action:1",
     cardCode: "500001",
@@ -83,11 +85,12 @@ export const STAGE_RECORDS: readonly Effect[] = [
     instructions: [
       { verb: "ShuffleEncounterDiscard" },
       { verb: "RemoveEnemiesWithTrait", trait: "Shirriff" },
-      { verb: "SearchMove", title: "Gang of Ruffians", type: "enemy", to: "engagedFirstPlayer", victory: true },
-      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "SearchMove", trait: "Ruffian", type: "enemy", to: "engaged", when: { kind: "not", condition: { kind: "canPick", pick: { type: "enemy", control: "any", trait: "Ruffian", engaged: "you" } } } }] },
-      { verb: "ShuffleEncounterDeck" },
-      { verb: "Repeat", times: { count: { type: "card", control: "any", cardType: "encounter-side-quest" } }, instructions: [{ verb: "DiscardUntil", type: "enemy" }, { verb: "MoveEncounterCard", card: "picked", to: "staging" }] },
-      { verb: "RemoveSideQuestsFromGame", names: ["Rouse the Cottons", "Awake! Fire, Foes! Awake!", "Set up Barriers", "Muster the Tooks", "Ambush Sharkey’s Men", "Find the Gaffer", "Watch the East Road", "Gríma’s Choice"] },
+      // "Then": what follows the first player's search of the Gang of Ruffians is attempted only when it found a card (rr.then).
+      { verb: "SearchMove", title: "Gang of Ruffians", type: "enemy", to: "engagedFirstPlayer", victory: true, full: true },
+      { verb: "ForEachPlayer", order: "firstFirst", instructions: [{ verb: "SearchMove", trait: "Ruffian", type: "enemy", to: "engaged", when: NO_RUFFIAN_ENGAGED }] },
+      { verb: "ShuffleEncounterDeck", when: THEN },
+      { verb: "Repeat", times: { count: { type: "card", control: "any", cardType: "encounter-side-quest" } }, instructions: [{ verb: "DiscardUntil", type: "enemy", when: THEN }, { verb: "MoveEncounterCard", card: "picked", to: "staging", when: THEN }] },
+      { verb: "RemoveSideQuestsFromGame", names: ["Rouse the Cottons", "Awake! Fire, Foes! Awake!", "Set up Barriers", "Muster the Tooks", "Ambush Sharkey’s Men", "Find the Gaffer", "Watch the East Road", "Gríma’s Choice"], when: THEN },
     ],
   },
   {
@@ -95,7 +98,7 @@ export const STAGE_RECORDS: readonly Effect[] = [
     cardCode: "500004",
     lines: ["500004:B:1"],
     timing: "constant",
-    condition: { kind: "count", pick: { type: "enemy", control: "any", staging: true, trait: "Ruffian" }, min: 1 },
+    condition: { kind: "count", pick: { type: "enemy", control: "any", staging: true, trait: "Ruffian", hitPointsLeft: true }, min: 1 },
     instructions: [{ verb: "ModifyStat", stat: "indestructible", amount: 1, ...ON_STAGE_SIDE, holders: { type: "enemy", control: "any", staging: true, trait: "Ruffian" } }],
   },
   { id: "500004:constant:2", cardCode: "500004", lines: ["500004:B:2"], timing: "constant", condition: { kind: "enemyInPlay", is: false }, instructions: [{ verb: "ModifyStat", stat: "advanceNow", amount: 1, ...ON_STAGE_SIDE, target: "self" }] },

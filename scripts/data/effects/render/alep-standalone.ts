@@ -40,8 +40,11 @@ export const ALEP_STANDALONE_CONDITION_SAMPLES: Samples = {
 
 // The plain words a stat flag of the family adds after its name.
 export const ALEP_STANDALONE_STAT_NOTES: Readonly<Record<string, string>> = {
-  sharkeyUncancelable: " (no cancel Response is offered against the When Revealed effects of a card with the trait Sharkey; the whole reveal can still be canceled)",
+  sharkeyUncancelable: " (no cancel Response is offered against the When Revealed effects of a card with the trait Sharkey; nor the whole reveal)",
   stageCappedByTokens: " (this quest stage cannot hold more progress than the resource tokens on the cards in play that hold tokenCapsStage; with no such card in play it has no cap)",
   tokenCapsStage: " (the resource tokens on this card cap the progress of a quest stage that holds stageCappedByTokens)",
+  noteQuestingProgress: " (the table notes the progress placed on the main quest stage by questing successfully, to the end of the round: the condition questProgressNoted reads it)",
+  cannotFight: " (no character this seat controls, now or entering play later, is declared as an attacker or a defender)",
+  removesHostWhenLeaves: " (when this card is discarded from the enemy it lies on, that enemy is removed from the game too)",
   spreadsCombatDamage: " (the damage of this enemy's attack is not dealt to the defender: the defending player distributes it among their characters)",
 };

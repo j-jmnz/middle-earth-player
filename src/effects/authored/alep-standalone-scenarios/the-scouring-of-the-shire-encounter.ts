@@ -52,8 +52,8 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
     instructions: [{ verb: "Choose", who: "actor", options: [{ id: "discard", requires: { kind: "canPick", pick: MY_HERO_WITH_RESOURCE }, instructions: [{ verb: "Pick", pick: MY_HERO_WITH_RESOURCE }, { verb: "DiscardResources", amount: 1, target: "picked" }] }, { id: "attack", instructions: [{ verb: "ModifyStat", stat: "attack", amount: 2, until: "endOfAttack", target: "self" }] }] }],
   },
 
-  // 500026 Gang of Ruffians. A:1 the damage of its attack is distributed among the defending player's characters. A:2 after it attacks, if the attack destroyed one of your characters: discard 1 card at random from your hand and raise your threat by 1.
-  { id: "500026:response:1", cardCode: "500026", lines: ["500026:A:1"], timing: "response", trigger: "attacks", subject: "self", instructions: [{ verb: "ModifyStat", stat: "spreadsCombatDamage", amount: 1, until: "endOfAttack", target: "self" }] },
+  // 500026 Gang of Ruffians. A:1 Response when its attack would deal damage (after the shadow and the defender): the damage is distributed among the defending player's characters. A:2 after it attacks, if the attack destroyed one of your characters: discard 1 card at random from your hand and raise your threat by 1.
+  { id: "500026:response:1", cardCode: "500026", lines: ["500026:A:1"], timing: "response", trigger: "wouldDealDamage", subject: "self", instructions: [{ verb: "ModifyStat", stat: "spreadsCombatDamage", amount: 1, until: "endOfAttack", target: "self" }] },
   { id: "500026:forced:1", cardCode: "500026", lines: ["500026:A:2"], timing: "forced", trigger: "attackResolved", subject: "self", condition: { kind: "attackDestroyed" }, instructions: [{ verb: "DiscardRandomFromHand" }, { verb: "RaiseThreat", amount: 1, who: "actor" }] },
 
   // 500027 The Lockholes. Peril. When revealed: the highest cost ally you control, with its attachments and tokens gone, is put facedown under The Lockholes; it comes back, ready, after The Lockholes is explored.
@@ -100,7 +100,7 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
     lines: ["500033:A:2"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "ModifyStat", stat: "threat", amount: 1, until: "endOfRound", holders: { type: "location", control: "any", staging: true } },
+      { verb: "ModifyStat", stat: "threat", amount: 1, until: "endOfRound", target: "locationsInPlay" },
       ...FEWER_PER_PLAYER(LOCATION_IN_PLAY, [{ verb: "DiscardUntil", type: "location" }, { verb: "MoveEncounterCard", card: "picked", to: "staging" }]),
     ],
   },
@@ -135,7 +135,7 @@ export const ENCOUNTER_RECORDS: readonly Effect[] = [
     lines: ["500036:A:1"],
     timing: "whenRevealed",
     instructions: [
-      { verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfRound", holders: { type: "enemy", control: "any", staging: true } },
+      { verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfRound", target: "enemies" },
       ...FEWER_PER_PLAYER(RUFFIAN_ENEMY, [{ verb: "DiscardUntil", type: "enemy", trait: "Ruffian" }, { verb: "MoveEncounterCard", card: "picked", to: "staging" }]),
     ],
   },

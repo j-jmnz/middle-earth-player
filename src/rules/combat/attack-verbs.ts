@@ -145,9 +145,9 @@ export function modifyStat(
     case "damagedStagingLocations":
       targets = [DAMAGED_STAGING_LOCATIONS_CLASS];
       break;
-    // Every location in play with the Trait, in the staging area or active, now and arriving later (900707:A:2): the holder is the class, read by heldBy.
+    // Every location in play with the Trait (every one without it, 500033:A:2), in the staging area or active, now and arriving later (900707:A:2): the holder is the class, read by heldBy.
     case "locationsInPlay":
-      targets = instruction.trait != null ? [traitedLocations(widenedTrait(state, sourceId, instruction.trait))] : [];
+      targets = [traitedLocations(instruction.trait != null ? widenedTrait(state, sourceId, instruction.trait) : "")];
       break;
     // The card the answered event was about ("that ally gets +2 Attack"), the source's host.
     case "subject":

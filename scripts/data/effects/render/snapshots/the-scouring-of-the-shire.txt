@@ -8,7 +8,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     (steps run in order; a step depends on an earlier one only through its own condition)
     - Setup: every set-aside card with the trait Sharkey is put facedown into the sharkey deck, a second encounter deck, and the deck is shuffled by the game seed (no card of it is ever discarded: it goes to the bottom of this deck)
     - shuffle the encounter deck
-    - the table: stat noteQuestProgress (the engine notes the progress placed on the current quest card in the quest phase, to the end of the round, so a Forced effect at the end of the quest phase can read it) 1, until the end of the game
+    - the table: stat noteQuestingProgress (the table notes the progress placed on the main quest stage by questing successfully, to the end of the round: the condition questProgressNoted reads it) 1, until the end of the game
 
 500001:B:1 (back): Action: Exhaust a non-Fellowship hero and discard a resource token from its pool. Then, add 2 resource tokens to the set-aside Saruman.
   500001:action:1: Action
@@ -96,18 +96,18 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     (steps run in order; a step depends on an earlier one only through its own condition)
     - shuffle the encounter discard pile into the encounter deck
     - every enemy card with the trait Shirriff leaves the game wherever it lies (in play, in the deck, in the discard pile or in the victory display)
-    - the acting player finds one enemy titled "Gang of Ruffians" in the encounter deck or its discard pile or the victory display and puts it into play engaged with the first player (it is not revealed)
+    - the acting player finds one enemy titled "Gang of Ruffians" in the encounter deck or its discard pile or the victory display and puts it into play engaged with the first player (it is not revealed); a search that finds no card is not resolved in full, so what follows "then" is not attempted
     - for each player, first player first:
-      - if not (there is a Ruffian enemy (any player controls) engaged with you to choose): the acting player finds one Ruffian enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
-    - shuffle the encounter deck
+      - if all of: (every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did)) and (the number of Ruffian enemy (any player controls) engaged with you is at most 0): the acting player finds one Ruffian enemy in the encounter deck or its discard pile and puts it into play engaged with them (it is not revealed)
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): shuffle the encounter deck
     - repeat the number of card (any player controls) or in the staging area or the active location, of card type encounter-side-quest times:
-      - cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
-      - the picked card goes to the staging area (it is not revealed)
-    - each card in the staging area titled "Rouse the Cottons" or "Awake! Fire, Foes! Awake!" or "Set up Barriers" or "Muster the Tooks" or "Ambush Sharkey’s Men" or "Find the Gaffer" or "Watch the East Road" or "Gríma’s Choice" (an encounter side quest, quest side up) is removed from the game, not added to the victory display; its attachments are discarded
+      - if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did): cards are discarded from the top of the encounter deck until an enemy is discarded, or the deck is empty; that card becomes the picked card
+      - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
+    - then, if every draw, every discard from a deck, every discard of resources and every ready this effect ran so far resolved in full: a draw or a discard that found fewer cards or tokens than it named, and a ready that did not happen (the card was ready already, or cannot ready), did not (what follows "then" is attempted only when they all did) (checked when this step runs, after the steps above; not tied to whether they did anything): each card in the staging area titled "Rouse the Cottons" or "Awake! Fire, Foes! Awake!" or "Set up Barriers" or "Muster the Tooks" or "Ambush Sharkey’s Men" or "Find the Gaffer" or "Watch the East Road" or "Gríma’s Choice" (an encounter side quest, quest side up) is removed from the game, not added to the victory display; its attachments are discarded
 
 500004:B:1 (back): While any Ruffian enemy in play has any remaining hit points, all Ruffian enemies gain indestructible.
   500004:constant:1: Constant
-    only if the number of Ruffian enemy (any player controls) or in the staging area is at least 1
+    only if the number of Ruffian enemy (any player controls) or in the staging area [also {"hitPointsLeft":true}] is at least 1
     - each Ruffian enemy (any player controls) or in the staging area: stat indestructible 1, while this card is in play
 
 500004:B:2 (back): If there are no enemies in play, advance to the next quest stage.
@@ -174,7 +174,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     (steps run in order; a step depends on an earlier one only through its own condition)
     - this card: stat immuneToPlayerCards 1, while this card is in play
     - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
-    - the table: stat sharkeyUncancelable (no cancel Response is offered against the When Revealed effects of a card with the trait Sharkey; the whole reveal can still be canceled) 1, while this card is in play
+    - the table: stat sharkeyUncancelable (no cancel Response is offered against the When Revealed effects of a card with the trait Sharkey; nor the whole reveal) 1, while this card is in play
 
 500007:A:2 (front): Forced: At the end of the staging step, add 1 Per Player resource tokens to Saruman and reveal the top card of the Sharkey deck. Then, put the revealed card on the bottom of the Sharkey deck.
   500007:forced:1: Forced on the event stagingStepEnds
@@ -233,7 +233,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
   500011:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
     - deal 1 damage to each exhausted character (any player controls)
-    - each character (any player controls) (only the cards that match now: one that arrives later does not get it): stat cannotBeHealed 1, until the end of the round
+    - every character in play, now and entering later: stat cannotBeHealed 1, until the end of the round
 
 ## 500012 Voice of Saruman
 (the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
@@ -241,10 +241,10 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 500012:A:1 (front): When Revealed: Randomly select 1 ally controlled by each player, if able. Each player deals X damage to one of their heroes, where X is their chosen ally's Attack, then discards that ally. If a player controls no allies, that player instead discards all attachments from the hero they control with the most attachments.
   500012:whenRevealed:1: When revealed
     - for each player, first player first:
-      - if there is a ally (you control) to choose: one card among ally (you control) is chosen with the game's seed and becomes the picked card; with none nothing is picked and nobody is asked
+      - if not (there is a ally (you control) to choose): the acting player's hero with the most attachments (the player chooses among heroes tied; none with no attachment) is discarded all its attachments
+      - then, if there is a ally (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): one card among ally (you control) is chosen with the game's seed and becomes the picked card; with none nothing is picked and nobody is asked
       - then, if there is a ally (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player assigns attack of the picked card damage to 1 of the hero (you control), all of it
       - then, if there is a ally (you control) to choose (checked when this step runs, after the steps above; not tied to whether they did anything): discard the picked card
-      - then, if not (there is a ally (you control) to choose) (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player's hero with the most attachments (the player chooses among heroes tied; none with no attachment) is discarded all its attachments
 
 ## 500013 Curse Upon the Shire
 (the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
@@ -308,6 +308,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     - this card counts as an attachment while it is attached
     - [json GrantTurncoat {"verb":"GrantTurncoat"}]
     - this card: stat removedWithHost 1, while this card is in play
+    - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500016:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500016:whenRevealed:1: When revealed
@@ -342,6 +343,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     - this card counts as an attachment while it is attached
     - [json GrantTurncoat {"verb":"GrantTurncoat"}]
     - this card: stat removedWithHost 1, while this card is in play
+    - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500017:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500017:whenRevealed:1: When revealed
@@ -394,6 +396,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     - this card counts as an attachment while it is attached
     - [json GrantTurncoat {"verb":"GrantTurncoat"}]
     - this card: stat removedWithHost 1, while this card is in play
+    - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500018:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500018:whenRevealed:1: When revealed
@@ -424,6 +427,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     - this card counts as an attachment while it is attached
     - [json GrantTurncoat {"verb":"GrantTurncoat"}]
     - this card: stat removedWithHost 1, while this card is in play
+    - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500019:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500019:whenRevealed:1: When revealed
@@ -454,6 +458,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     - this card counts as an attachment while it is attached
     - [json GrantTurncoat {"verb":"GrantTurncoat"}]
     - this card: stat removedWithHost 1, while this card is in play
+    - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500020:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500020:whenRevealed:1: When revealed
@@ -470,8 +475,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     - choose ready hero (you control)
     - exhaust the picked card
     - place 2 progress on this card
-    - each character (you control) (only the cards that match now: one that arrives later does not get it): stat cannotAttack 1, until the end of the round
-    - each character (you control) (only the cards that match now: one that arrives later does not get it): stat cannotDefend 1, until the end of the round
+    - the acting player: stat cannotFight (no character this seat controls, now or entering play later, is declared as an attacker or a defender) 1, until the end of the round
 
 500021:A:2 (front): Forced: When this quest is defeated, flip this card over and reveal it.
   500021:forced:1: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
@@ -486,6 +490,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     - this card counts as an attachment while it is attached
     - [json GrantTurncoat {"verb":"GrantTurncoat"}]
     - this card: stat removedWithHost 1, while this card is in play
+    - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500021:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500021:whenRevealed:1: When revealed
@@ -523,6 +528,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
     - this card counts as an attachment while it is attached
     - [json GrantTurncoat {"verb":"GrantTurncoat"}]
     - this card: stat removedWithHost 1, while this card is in play
+    - this card: stat removesHostWhenLeaves (when this card is discarded from the enemy it lies on, that enemy is removed from the game too) 1, while this card is in play
 
 500022:B:2 (back): When Revealed: Choose 1 player to take control of a Shirriff enemy engaged with them and attach Roused Hobbits to it (if there are no engaged Shirriff enemies, remove Roused Hobbits from the game).
   500022:whenRevealed:1: When revealed
@@ -570,7 +576,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 (the scenario deals it into the encounter pile; the piles place it, no record does)
 
 500026:A:1 (front): Response: When Gang of Ruffians would deal damage during an attack, instead distribute that damage among characters controlled by the defending player.
-  500026:response:1: Response when this enemy attacks, before the defender is declared (heard about this card)
+  500026:response:1: Response when this enemy's attack would deal combat damage, after the shadow effects and the defender (heard about this card)
     - this card: stat spreadsCombatDamage (the damage of this enemy's attack is not dealt to the defender: the defending player distributes it among their characters) 1, until the end of the attack
 
 500026:A:2 (front): Forced: After Gang of Ruffians attacks, if the attack destroyed at least 1 of your characters, discard 1 card at random from your hand and raise your threat by 1.
@@ -691,7 +697,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 500033:A:2 (front): When Revealed: Each location gets +1 Threat until the end of the round. If there are fewer than 1 Per Player locations in the staging area, discard cards from the encounter deck until a location is discarded and add it to the staging area.
   500033:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) (only the cards that match now: one that arrives later does not get it): stat threat 1, until the end of the round
+    - every location in play (staging area or active) with the trait, now and arriving later while the effect lasts: stat threat 1, until the end of the round
     - then, if all of: (the number of player (any player controls) is at least 1 and at most 1) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 0) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
     - then, if all of: (the number of player (any player controls) is at least 1 and at most 1) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 0) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
     - then, if all of: (the number of player (any player controls) is at least 2 and at most 2) and (the number of location (any player controls) or in the staging area or the active location (the Island Map's cards outside the staging area included) is at most 1) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until a location is discarded, or the deck is empty; that card becomes the picked card
@@ -744,7 +750,7 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
 500036:A:1 (front): When Revealed: Each enemy in play gets +1 Attack until the end of the round. If there are fewer than 1 Per Player Ruffian enemies in play, discard cards from the encounter deck until a Ruffian enemy is discarded and add it to the staging area.
   500036:whenRevealed:1: When revealed
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - each enemy (any player controls) or in the staging area (only the cards that match now: one that arrives later does not get it): stat attack 1, until the end of the round
+    - every enemy in play, staged or engaged, now and entering later while the effect lasts: stat attack 1, until the end of the round
     - then, if all of: (the number of player (any player controls) is at least 1 and at most 1) and (the number of Ruffian enemy (any player controls) or in the staging area is at most 0) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until an enemy with the trait Ruffian is discarded, or the deck is empty; that card becomes the picked card
     - then, if all of: (the number of player (any player controls) is at least 1 and at most 1) and (the number of Ruffian enemy (any player controls) or in the staging area is at most 0) (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card goes to the staging area (it is not revealed)
     - then, if all of: (the number of player (any player controls) is at least 2 and at most 2) and (the number of Ruffian enemy (any player controls) or in the staging area is at most 1) (checked when this step runs, after the steps above; not tied to whether they did anything): cards are discarded from the top of the encounter deck until an enemy with the trait Ruffian is discarded, or the deck is empty; that card becomes the picked card
@@ -765,4 +771,4 @@ Scenario piles that place cards with no record (quest: 500001 Many Partings; que
         - when the attack in progress ends:
           - if the attacking enemy is a Ruffian enemy (any player controls) or in the staging area: the attacking enemy attacks again, the player it is engaged with (the defending player; an additional attack), dealt a new shadow card after its old ones are discarded
 
-(rendered pieces: 618 by template, 12 as JSON)
+(rendered pieces: 623 by template, 13 as JSON)

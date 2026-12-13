@@ -6,9 +6,8 @@ import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { engagedSeat } from "../../core/engaged.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { printedOf } from "../../core/printed.ts";
-import type { ScenarioState } from "../../core/state.ts";
-import { updateCard } from "../../core/state.ts";
-import { moveCard } from "../../core/zones.ts";
+import { flagged, inPlay, updateCard, type CardInstance, type ScenarioState } from "../../core/state.ts";
+import { moveCard, type Destination } from "../../core/zones.ts";
 import { attachSelf } from "../../interpret/effect-targeted.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { askTarget } from "../../windows/choices.ts";
@@ -30,4 +29,11 @@ export function attachToEngagedEnemy(state: ScenarioState, instruction: Instruct
   // "If either attached card or Roused Hobbits would leave play, remove both cards from the game": the enemy leaves the game, not the discard pile (removedWithHost on the source's own record removes the source with it).
   const attached = updateCard(attachSelf(state, source, host, ctx), source, { controller: seat });
   return { ...attached, modifiers: [...attached.modifiers, { instanceId: host, sourceId: source, stat: "removedWhenLeavesPlay", amount: 1, until: "whileSourceInPlay" }] };
+}
+
+/** "If either attached card or Roused Hobbits would leave play, remove both cards from the game" (500016:B:1), the Roused Hobbits' half: the card that holds `removesHostWhenLeaves` is discarded while attached, so the enemy it lay on leaves the game with it. A host that leaves first takes the Roused Hobbits to the removed zone (`removedWithHost`), which is not read here. */
+export function removeHostWithIt(state: ScenarioState, current: CardInstance, dest: Destination, before: ScenarioState): ScenarioState {
+  const host = current.zone === "attached" ? current.host : null;
+  if (host == null || dest.zone === "removed" || dest.zone === "attached" || !flagged(before, current.id, "removesHostWhenLeaves") || !inPlay(state.cards[host]?.zone ?? "removed")) return state;
+  return moveCard(state, host, { zone: "removed" });
 }
