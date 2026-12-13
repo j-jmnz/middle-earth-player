@@ -414,7 +414,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - discard 1 card(s) from the top of the encounter deck
-    - choose non-unique enemy in the encounter discard pile, among the cards this effect looked at or discarded, that is the topmost of its type in the pile (the last put there)
+    - choose non-unique enemy in the encounter discard pile, among the cards this effect looked at or discarded
     - the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
 
 ## 501027 Johnny Goblin-fingers
@@ -453,7 +453,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501028:A:3 (shadow): Shadow: Engage Pursuing Wargs.
   501028:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
-    - engage this card
+    - the shadow card this is, an enemy, leaves its attacker and engages the player the attack is against; it enters play there
 
 ## 501029 Roaming Easterling
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -491,7 +491,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the attacking enemy: stat attack 1, until the end of the attack
     - when the attack in progress ends:
-      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): the attacking enemy (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
+      - if X is at least 1 (X is the number the running effect counted; in an after-attack step, the characters the attack destroyed): this card (an enemy engaged with the actor) makes an immediate attack against the actor, dealt a shadow card of its own
 
 ## 501031 Barrow-wight
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -611,7 +611,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - [json PlaceOnRegion {"verb":"PlaceOnRegion","where":{"code":"501001"}}]
-    - choose attachment (any player controls) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides), controlled by the first player
+    - choose attachment (you control) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides), chosen by the first player
     - discard the picked card
 
 501036:A:2 (front): Forced: After Icebay of Forochel is explored, choose a group. Reduce each player's threat in that group by 5. Then, your group investigates rumors.
@@ -706,8 +706,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
           - choose exhausted character (you control)
           - ready the picked card
         * option "skip":
-    - for each player, first player first:
-      - deal 2 damage to each enemy (any player controls) engaged with you
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
+    - deal 2 damage to each enemy (any player controls) engaged with you
+    - deal 2 damage to each enemy (any player controls) engaged with another player, without Nazgûl
     - [json InvestigateRumors {"verb":"InvestigateRumors"}]
 
 ## 501040 The Anduin River
@@ -752,6 +754,8 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
           - choose exhausted character (you control)
           - ready the picked card
         * option "skip":
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
     - lower threat by 2 (the acting player)
     - [json InvestigateRumors {"verb":"InvestigateRumors"}]
 
@@ -774,6 +778,8 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
           - choose exhausted character (you control)
           - ready the picked card
         * option "skip":
+    - choose player (any player controls) chosen by the first player
+    - the effect goes on with the picked player as the acting player
     - the top 2 card(s) of the acting player's deck go to their discard pile
     - for each card (you control) in the discard pile, among the cards this effect looked at or discarded (up to 1 chosen):
       - [json TakeIntoHand {"verb":"TakeIntoHand","card":"picked"}]
@@ -938,7 +944,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     - [json PlaceOnRegion {"verb":"PlaceOnRegion","where":{"beside":{"code":"501004","side":"west"}}}]
 
 501050:A:4 (front): Response: After Charter the Dream-chaser is defeated, move your group to any other Coastland region. If you are in stage 1, place 1 resource token on that region. Otherwise, place 4 progress tokens on a location on that region.
-  501050:response:1: Response when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone; any player may use it)
+  501050:response:1: Response after a side quest is defeated (its progress reached its quest points) (heard about this card; any player may use it)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - [json MoveCurrentRegion {"verb":"MoveCurrentRegion","to":{"trait":"Coastland"}}]
     - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":"current","when":{"kind":"stageIsCurrent","code":"501011"}}]
@@ -989,7 +995,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     who acts: the acting player is the first player (a phase has no player of its own)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - discard 1 card(s) from the top of the encounter deck
-    - choose non-unique enemy in the encounter discard pile, among the cards this effect looked at or discarded, that is the topmost of its type in the pile (the last put there)
+    - choose non-unique enemy in the encounter discard pile, among the cards this effect looked at or discarded
     - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
 
-(rendered pieces: 482 by template, 106 as JSON)
+(rendered pieces: 492 by template, 106 as JSON)

@@ -1,7 +1,7 @@
 // Rules: rr.forced, rr.response, rr.reveal, rr.shadow-effects, rr.lasting-effects, rr.explored, rr.triggered-ability, rr.quest-advancement, rr.first-player, alep.middle-earth-map, alep.exploring-middle-earth, alep.investigate-rumors, alep.faq-the-nine-are-abroad-revealing, alep.faq-501014, alep.modes-the-nine-are-abroad (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, cardSpecs, attachedTo, attackersOf, classFlag, count, damageOn, defend, endPhase, endRound, exhausted, flag, handCount, offers, revealedBy, progressOn, quest, resolve, respond, resourcesOn, reveal, side, stat, threat, won, notWon, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, cardSpecs, attachedTo, attackersOf, classFlag, count, damageOn, defend, endPhase, exhausted, flag, handCount, revealedBy, progressOn, resolve, respond, resourcesOn, reveal, side, stat, threat, won, zone, type Row } from "../../../../test/harness/card-spec.ts";
 import type { Layout } from "../../../../test/harness/scene-kit.ts";
 
 // Card specs for The Nine are Abroad (alep-standalone-scenarios part 2): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
@@ -12,7 +12,6 @@ const ARNOR = "501002";
 const HARLINDON = "501004";
 const ERIADOR = "501005";
 const MIRKWOOD = "501006";
-const ENEDWAITH = "501007";
 // The table of a row: quest stage 1B, the map with the group on Eriador; `more` adds to the layout.
 const map = (more: Layout = {}, regions: NonNullable<Layout["regions"]> = { current: ERIADOR }): Layout => ({ stage: "501011", regions, ...more });
 const ROWS: readonly Row[] = [
