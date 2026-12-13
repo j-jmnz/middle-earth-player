@@ -1,408 +1,132 @@
-// Rules: TODO name the rule ids the rows exercise (data/rules/entries.json).
+// Rules: rr.forced, rr.response, rr.reveal, rr.shadow-effects, rr.lasting-effects, rr.explored, rr.triggered-ability, rr.quest-advancement, rr.first-player, alep.middle-earth-map, alep.exploring-middle-earth, alep.investigate-rumors, alep.faq-the-nine-are-abroad-revealing, alep.faq-501014, alep.modes-the-nine-are-abroad (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings).
 import { describe, it } from "vitest";
 
-import { cardSpecs, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, cardSpecs, attachedTo, count, damageOn, defend, endPhase, endRound, exhausted, flag, handCount, offers, revealedBy, progressOn, quest, resolve, resourcesOn, reveal, side, stat, threat, won, notWon, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import type { Layout } from "../../../../test/harness/scene-kit.ts";
 
 // Card specs for The Nine are Abroad (alep-standalone-scenarios part 2): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
-// `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests).
-// TODO: the rows; the todo below stands in until there is one.
+// `cardSpecs` runs each row again with the records of its line removed and fails a row that still passes (docs/agents/agent-brief.md, Scenario procedure, Tests). The map is the layout key `regions`: the group's current region is Eriador
+// (501005, the region of the grid with Arnor to its north, Mirkwood to its east, Enedwaith to its south and Harlindon to its west) unless a row says otherwise. The lines whose records do nothing in a game of one group, and the engine checks
+// of the family (who acts, which player an effect names), are tests of `lines.test.ts`.
+const ARNOR = "501002";
+const HARLINDON = "501004";
+const ERIADOR = "501005";
+const MIRKWOOD = "501006";
+const ENEDWAITH = "501007";
+// The table of a row: quest stage 1B, the map with the group on Eriador; `more` adds to the layout.
+const map = (more: Layout = {}, regions: NonNullable<Layout["regions"]> = { current: ERIADOR }): Layout => ({ stage: "501011", regions, ...more });
 const ROWS: readonly Row[] = [
   // 501011 Search for the Nine.
   // 501011:B:2 printed: When the number of Nazgûl enemies in play matches the number of groups, advance to stage 2A at the end of the current phase.
-  // records 501011:triggered:1; timing triggered
-  { line: "501011:B:2", name: "When the number of Nazgûl enemies in play matches the number of", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
+  { line: "501011:B:2", name: "with a Nazgûl enemy in play (one group) the quest advances to stage 2A at the end of the phase", layout: map({ staging: ["501018"], setAside: ["501013"], play: ["501014"] }, { current: ERIADOR, nazgul: ["501018"] }), act: announce("endOfPhase", undefined, { seat: null, phase: "Quest" }), expect: [zone("501012", "questStage")] },
 
   // 501012 To Mordor We Will Send Them.
   // 501012:A:1 printed: When Revealed: Remove all resource tokens from each region. Flip Shadows of Terror over, Found side faceup. Attach the set aside Chief of the Nine objective to the Nazgûl enemy that entered play last. That enemy is "the Witch-king". If there are other groups, take a moment to strategize with them about who will handle each Nazgûl enemy.
-  // records 501012:whenRevealed:1; timing whenRevealed
-  { line: "501012:A:1", name: "When Revealed: Remove all resource tokens from each region. Flip", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501012:B:1 printed: When calculating the remaining hit points of a Nazgûl enemy, add up all damage on each copy of that enemy among all groups.
-  // records 501012:constant:1; timing constant
-  { line: "501012:B:1", name: "When calculating the remaining hit points of a Nazgûl enemy, add up", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
+  { line: "501012:A:1", name: "When Revealed: every token leaves the map, Shadows of Terror flips and Chief of the Nine attaches to the Nazgûl enemy placed last", layout: map({ stage: "501012", side: "A", staging: ["501018", "501019"], setAside: ["501013"], play: ["501014"] }, { current: ERIADOR, tokens: { "501001": 2, [ERIADOR]: 1 }, nazgul: ["501018", "501019"] }), act: resolve("501012", "whenRevealed"), expect: [resourcesOn("501001", 0), resourcesOn(ERIADOR, 0), side("501014", "B"), attachedTo("501013", "501019")] },
   // 501012:B:3 printed: If there are no Nazgûl enemies in play, the players win the game.
-  // records 501012:constant:3; timing constant
-  { line: "501012:B:3", name: "If there are no Nazgûl enemies in play, the players win the game.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
+  { line: "501012:B:3", name: "with no Nazgûl enemy in play the players win", layout: map({ stage: "501012", staging: ["f0"] }), act: endPhase, expect: [won] },
 
-  // 501013 Chief of the Nine.
+  // 501013 Chief of the Nine, attached to the Witch-king (the Nazgûl enemy placed last).
   // 501013:A:1 printed: The Witch-king gets +5 Threat, +2 Attack, and its attacks are immune to sentinel. Your group cannot deal it more than 5 Per Player damage per round, and it cannot be defeated while there are other Nazgûl enemies in play.
-  // records 501013:constant:1, 501013:constant:2, 501013:constant:7, 501013:constant:8, 501013:constant:9, 501013:constant:10; timing constant
-  { line: "501013:A:1", name: "The Witch-king gets +5 Threat, +2 Attack, and its attacks are immune", todo: "write the row from the printed line (6 records, timing constant)", layout: {}, act: [], expect: [] },
+  { line: "501013:A:1", name: "the Witch-king gets +5 Threat and +2 Attack, its attacks are immune to sentinel and it takes at most 5 damage a round (one player)", layout: map({ stage: "501012", staging: ["501018"], attached: [{ code: "501013", to: "501018" }] }), act: [], expect: [stat("501018", "threat", 5), stat("501018", "attack", 8), flag("501018", "immuneToSentinel"), stat("501018", "damageCap", 5)] },
+  { line: "501013:A:1", name: "with two players the Witch-king takes at most 10 damage a round", layout: map({ stage: "501012", seats: 2, staging: ["501018"], attached: [{ code: "501013", to: "501018" }] }), act: [], expect: [stat("501018", "damageCap", 10)] },
+  { line: "501013:A:1", name: "with another Nazgûl enemy in play the Witch-king cannot be defeated", layout: map({ stage: "501012", staging: ["501018", "501019"], attached: [{ code: "501013", to: "501018" }] }), act: [], expect: [flag("501018", "indestructible"), flag("501019", "indestructible", false)] },
   // 501013:A:2 printed: Instead of its printed hit points, the Witch-king has 10 hit points for each group, plus 5 hit points for each player among all groups.
-  // records 501013:constant:21, 501013:constant:23, 501013:constant:24; timing constant
-  { line: "501013:A:2", name: "Instead of its printed hit points, the Witch-king has 10 hit points", todo: "write the row from the printed line (3 records, timing constant)", layout: {}, act: [], expect: [] },
+  { line: "501013:A:2", name: "the Witch-king has 10 hit points and 5 for the one player: 15", layout: map({ stage: "501012", staging: ["501018"], attached: [{ code: "501013", to: "501018" }] }), act: [], expect: [stat("501018", "hitPoints", 15)] },
 
   // 501014 Shadows of Terror.
   // 501014:A:1 printed: Nazgûl enemies are immune to player card effects and cannot be optionally engaged.
-  // records 501014:constant:1; timing constant
-  { line: "501014:A:1", name: "Nazgûl enemies are immune to player card effects and cannot be", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
+  { line: "501014:A:1", name: "Nazgûl enemies are immune to player card effects in every zone and cannot be optionally engaged", layout: map({ play: ["501014"], staging: ["501018"] }), act: [], expect: [flag("table", "nazgulImmuneAnywhere"), flag("501018", "cannotBeOptionallyEngaged")] },
   // 501014:A:2 printed: Forced: The first time a Nazgûl enemy is revealed each round, the first player must trigger its shadow effect.
-  // records 501014:forced:1; timing forced
-  { line: "501014:A:2", name: "Forced: The first time a Nazgûl enemy is revealed each round, the", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+  { line: "501014:A:2", name: "Forced: the first Nazgûl enemy revealed in a round has its shadow effect triggered for the first player: threat +1, and no more for the second", layout: map({ play: ["501014"], deck: ["f0", "f0", "f0", "f0"] }), act: [reveal("501018"), reveal("501019")], expect: [threat(29)] },
   // 501014:B:1 printed: Nazgûl enemies are immune to player card effects and cannot be optionally engaged. Nazgûl enemies on your current region are considered to be engaged with each player.
-  // records 501014:constant:2, 501014:constant:3; timing constant
-  { line: "501014:B:1", name: "Nazgûl enemies are immune to player card effects and cannot be", todo: "write the row from the printed line (2 records, timing constant)", layout: {}, act: [], expect: [] },
+  { line: "501014:B:1", name: "the Nazgûl enemy on the current region is considered engaged with each player and cannot be engaged, the one off it is not", layout: map({ play: [{ code: "501014", upgraded: true }], staging: ["501018", "501019"] }, { current: ERIADOR, at: { "501018": ERIADOR, "501019": MIRKWOOD } }), act: [], expect: [flag("501018", "engagedWithAll"), flag("501018", "cannotBeEngaged"), flag("501018", "attackableByAny"), flag("501019", "engagedWithAll", false), flag("table", "nazgulImmuneAnywhere")] },
   // 501014:B:2 printed: Forced: After a Nazgûl enemy attacks, it triggers its own shadow effect.
-  // records 501014:forced:2; timing forced
-  { line: "501014:B:2", name: "Forced: After a Nazgûl enemy attacks, it triggers its own shadow", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+  { line: "501014:B:2", name: "Forced: after a Nazgûl enemy attacks the player it triggers its own shadow effect: the First Rider raises their threat by 1", layout: map({ play: [{ code: "501014", upgraded: true }], threat: [30, 30], deck: ["f0", "f0"] }), act: [attack("501018", { undefended: true })], expect: [threat(31)] },
   // 501014:B:3 printed: Forced: At the end of the round, each player triggers the Witch-king's shadow effect.
-  // records 501014:forced:3; timing forced
-  { line: "501014:B:3", name: "Forced: At the end of the round, each player triggers the Witch-king's", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
+  { line: "501014:B:3", name: "Forced: at the end of the round each player triggers the Witch-king's shadow effect (the First Rider raises their threat by 1)", layout: map({ play: [{ code: "501014", upgraded: true }], staging: ["501018"], attached: [{ code: "501013", to: "501018", encounter: true }], threat: [30, 30] }, { current: ERIADOR, nazgul: ["501018"] }), act: announce("endOfRound", undefined, { seat: null }), expect: [threat(31)] },
 
   // 501015 Dúnedain Tracker.
   // 501015:A:1 printed: Cannot quest. If Dúnedain Tracker leaves play, remove it from the game.
-  // records 501015:constant:1; timing constant
-  { line: "501015:A:1", name: "Cannot quest. If Dúnedain Tracker leaves play, remove it from the", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
+  { line: "501015:A:1", name: "the Tracker cannot quest and is removed from the game when it leaves play", layout: map({ play: ["501015"] }), act: [], expect: [flag("501015", "cannotQuest"), flag("501015", "removedWhenLeavesPlay")] },
   // 501015:A:2 printed: Planning Action: Exhaust Dúnedain Tracker to reveal the bottommost location in the encounter discard pile.
-  // records 501015:action:1; timing action
-  { line: "501015:A:2", name: "Planning Action: Exhaust Dúnedain Tracker to reveal the bottommost", todo: "write the row from the printed line (1 record, timing action)", layout: {}, act: [], expect: [] },
-  // 501015:B:3 printed: Action: Discard Dúnedain Tracker to move 1 resource token from a region in your map to a copy of that region in another group's map.
-  // records 501015:action:3; timing action
-  { line: "501015:B:3", name: "Action: Discard Dúnedain Tracker to move 1 resource token from a", todo: "write the row from the printed line (1 record, timing action)", layout: {}, act: [], expect: [] },
-
-  // 501016 Nameless Fear.
-  // 501016:A:2 printed: When Revealed: Place Nameless Fear between Eriador and Mirkwood. Cannot be canceled.
-  // records 501016:whenRevealed:1; timing whenRevealed
-  { line: "501016:A:2", name: "When Revealed: Place Nameless Fear between Eriador and Mirkwood.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501016:A:3 printed: Forced: After your group moves between Eriador and Mirkwood, add Nameless Fear to the victory display. Then, deal 5 damage to 1 hero the players control.
-  // records 501016:forced:1; timing forced
-  { line: "501016:A:3", name: "Forced: After your group moves between Eriador and Mirkwood, add", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501017 Birds of Ill Omen.
-  // 501017:A:2 printed: When Revealed: Place Birds of Ill Omen between Enedwaith and Rohan. Cannot be canceled.
-  // records 501017:whenRevealed:1; timing whenRevealed
-  { line: "501017:A:2", name: "When Revealed: Place Birds of Ill Omen between Enedwaith and Rohan.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501017:A:3 printed: Forced: After your group moves between Enedwaith and Rohan, trigger doomed 2.
-  // records 501017:forced:1; timing forced
-  { line: "501017:A:3", name: "Forced: After your group moves between Enedwaith and Rohan, trigger", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
+  { line: "501015:A:2", name: "Planning Action: the bottommost location of the encounter discard pile is revealed", layout: map({ play: ["501015"], phase: "Planning", discard: ["501040", "501041"] }), act: resolve("501015", "action"), expect: [zone("501040", "staging"), zone("501041", "encounterDiscard")] },
+  // 501015:A:3 printed: Action: Discard Dúnedain Tracker to move 1 resource token from your current region to a neighboring region.
+  { line: "501015:A:3", name: "Action: a token moves from the current region to the neighboring region the player chooses", layout: map({ play: ["501015"] }, { current: ERIADOR, tokens: { [ERIADOR]: 1 } }), act: [resolve("501015", "action"), answer(ARNOR)], expect: [resourcesOn(ERIADOR, 0), resourcesOn(ARNOR, 1)] },
   // 501018 The First Rider.
   // 501018:A:1 printed: When Revealed: This card gains surge. Discard this card.
-  // records 501018:whenRevealed:1; timing whenRevealed
-  { line: "501018:A:1", name: "When Revealed: This card gains surge. Discard this card.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  { line: "501018:A:1", name: "When Revealed: it gains surge (the next card is revealed) and is discarded", layout: map({ deck: ["f0", "f0"] }), act: reveal("501018"), expect: [zone("501018", "encounterDiscard"), revealedBy("f0", 0)] },
+  // 501018:A:2 printed: Rumor: Each player must trigger this card's shadow effect. Choose either the region east or west of your current region and place 1 resource token on it.
+  { line: "501018:A:2", name: "Rumor: each player triggers the shadow effect, then the group places 1 token on the region it chooses", layout: map(), act: [resolve("501018", "triggered"), answer("501006")], expect: [threat(29), resourcesOn("501006", 1)] },
+  // 501018:A:3 printed: Shadow: Raise your threat by 1.
+  { line: "501018:A:3", name: "Shadow effect", layout: map({ threat: [30, 30] }), act: [attack("f0", { shadow: "501018", undefended: true })], expect: [threat(31)] },
 
   // 501019 The Second Rider.
   // 501019:A:1 printed: When Revealed: This card gains surge. Discard this card.
-  // records 501019:whenRevealed:1; timing whenRevealed
-  { line: "501019:A:1", name: "When Revealed: This card gains surge. Discard this card.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  { line: "501019:A:1", name: "When Revealed: it gains surge (the next card is revealed) and is discarded", layout: map({ deck: ["f0", "f0"] }), act: reveal("501019"), expect: [zone("501019", "encounterDiscard"), revealedBy("f0", 0)] },
   // 501019:A:2 printed: Rumor: Each player must trigger this card's shadow effect. Choose either the region north or south of your current region and place 1 resource token on it.
-  // records 501019:triggered:1; timing triggered
-  { line: "501019:A:2", name: "Rumor: Each player must trigger this card's shadow effect. Choose", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
+  { line: "501019:A:2", name: "Rumor: each player triggers the shadow effect, then the group places 1 token on the region it chooses", layout: map({ heroResources: 2 }), act: [resolve("501019", "triggered"), answer("501002")], expect: [resourcesOn("dh1", 1), resourcesOn("501002", 1)] },
   // 501019:A:3 printed: Shadow: Discard 1 resource from the pool of each hero you control.
-  // records 501019:shadow:1; timing shadow
-  { line: "501019:A:3", name: "Shadow: Discard 1 resource from the pool of each hero you control.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "501019:A:3", name: "Shadow effect", layout: map({ heroResources: 2 }), act: [attack("f0", { shadow: "501019", undefended: true })], expect: [resourcesOn("dh1", 1)] },
 
   // 501020 The Third Rider.
   // 501020:A:1 printed: When Revealed: This card gains surge. Discard this card.
-  // records 501020:whenRevealed:1; timing whenRevealed
-  { line: "501020:A:1", name: "When Revealed: This card gains surge. Discard this card.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  { line: "501020:A:1", name: "When Revealed: it gains surge (the next card is revealed) and is discarded", layout: map({ deck: ["f0", "f0"] }), act: reveal("501020"), expect: [zone("501020", "encounterDiscard"), revealedBy("f0", 0)] },
   // 501020:A:2 printed: Rumor: Each player must trigger this card's shadow effect. Choose either the region northeast or southwest of your current region and place 1 resource token on it.
-  // records 501020:triggered:1; timing triggered
-  { line: "501020:A:2", name: "Rumor: Each player must trigger this card's shadow effect. Choose", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
+  { line: "501020:A:2", name: "Rumor: each player triggers the shadow effect, then the group places 1 token on the region it chooses", layout: map(), act: [resolve("501020", "triggered"), answer("dh1")], expect: [exhausted("dh1"), resourcesOn("501003", 1)] },
   // 501020:A:3 printed: Shadow: Exhaust 1 hero you control.
-  // records 501020:shadow:1; timing shadow
-  { line: "501020:A:3", name: "Shadow: Exhaust 1 hero you control.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "501020:A:3", name: "Shadow effect", layout: map(), act: [attack("f0", { shadow: "501020", undefended: true }), answer("dh1")], expect: [exhausted("dh1")] },
 
   // 501021 The Fourth Rider.
   // 501021:A:1 printed: When Revealed: This card gains surge. Discard this card.
-  // records 501021:whenRevealed:1; timing whenRevealed
-  { line: "501021:A:1", name: "When Revealed: This card gains surge. Discard this card.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  { line: "501021:A:1", name: "When Revealed: it gains surge (the next card is revealed) and is discarded", layout: map({ deck: ["f0", "f0"] }), act: reveal("501021"), expect: [zone("501021", "encounterDiscard"), revealedBy("f0", 0)] },
   // 501021:A:2 printed: Rumor: Each player must trigger this card's shadow effect. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
-  // records 501021:triggered:1; timing triggered
-  { line: "501021:A:2", name: "Rumor: Each player must trigger this card's shadow effect. Choose", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
+  { line: "501021:A:2", name: "Rumor: each player triggers the shadow effect, then the group places 1 token on the region it chooses", layout: map({ hand: ["filler", "filler"] }), act: [resolve("501021", "triggered"), answer("501008")], expect: [handCount(1), resourcesOn("501008", 1)] },
   // 501021:A:3 printed: Shadow: Discard 1 random card from your hand.
-  // records 501021:shadow:1; timing shadow
-  { line: "501021:A:3", name: "Shadow: Discard 1 random card from your hand.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "501021:A:3", name: "Shadow effect", layout: map({ hand: ["filler", "filler"] }), act: [attack("f0", { shadow: "501021", undefended: true })], expect: [handCount(1)] },
 
   // 501022 The Fifth Rider.
   // 501022:A:1 printed: When Revealed: This card gains surge. Discard this card.
-  // records 501022:whenRevealed:1; timing whenRevealed
-  { line: "501022:A:1", name: "When Revealed: This card gains surge. Discard this card.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  { line: "501022:A:1", name: "When Revealed: it gains surge (the next card is revealed) and is discarded", layout: map({ deck: ["f0", "f0"] }), act: reveal("501022"), expect: [zone("501022", "encounterDiscard"), revealedBy("f0", 0)] },
   // 501022:A:2 printed: Rumor: Each player must trigger this card's shadow effect. Choose either the region north or south of your current region and place 1 resource token on it.
-  // records 501022:triggered:1; timing triggered
-  { line: "501022:A:2", name: "Rumor: Each player must trigger this card's shadow effect. Choose", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
+  { line: "501022:A:2", name: "Rumor: each player triggers the shadow effect, then the group places 1 token on the region it chooses", layout: map(), act: [resolve("501022", "triggered"), answer("dh1"), answer("501007")], expect: [damageOn("dh1", 2), resourcesOn("501007", 1)] },
   // 501022:A:3 printed: Shadow: Deal 2 damage to a character you control.
-  // records 501022:shadow:1; timing shadow
-  { line: "501022:A:3", name: "Shadow: Deal 2 damage to a character you control.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "501022:A:3", name: "Shadow effect", layout: map(), act: [attack("f0", { shadow: "501022" }), defend("dh1"), answer("dh1")], expect: [damageOn("dh1", 2)] },
 
   // 501023 The Sixth Rider.
   // 501023:A:1 printed: When Revealed: This card gains surge. Discard this card.
-  // records 501023:whenRevealed:1; timing whenRevealed
-  { line: "501023:A:1", name: "When Revealed: This card gains surge. Discard this card.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  { line: "501023:A:1", name: "When Revealed: it gains surge (the next card is revealed) and is discarded", layout: map({ deck: ["f0", "f0"] }), act: reveal("501023"), expect: [zone("501023", "encounterDiscard"), revealedBy("f0", 0)] },
   // 501023:A:2 printed: Rumor: Each player must trigger this card's shadow effect. Choose either the region east or west of your current region and place 1 resource token on it.
-  // records 501023:triggered:1; timing triggered
-  { line: "501023:A:2", name: "Rumor: Each player must trigger this card's shadow effect. Choose", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
+  { line: "501023:A:2", name: "Rumor: each player triggers the shadow effect, then the group places 1 token on the region it chooses", layout: map({ attached: [{ code: "attachment", to: "dh1" }] }), act: [resolve("501023", "triggered"), answer("501006")], expect: [count("attachment", "discard", 1), resourcesOn("501006", 1)] },
   // 501023:A:3 printed: Shadow: Discard an attachment you control.
-  // records 501023:shadow:1; timing shadow
-  { line: "501023:A:3", name: "Shadow: Discard an attachment you control.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "501023:A:3", name: "Shadow effect", layout: map({ attached: [{ code: "attachment", to: "dh1" }] }), act: [attack("f0", { shadow: "501023", undefended: true })], expect: [count("attachment", "discard", 1)] },
 
   // 501024 The Seventh Rider.
   // 501024:A:1 printed: When Revealed: This card gains surge. Discard this card.
-  // records 501024:whenRevealed:1; timing whenRevealed
-  { line: "501024:A:1", name: "When Revealed: This card gains surge. Discard this card.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  { line: "501024:A:1", name: "When Revealed: it gains surge (the next card is revealed) and is discarded", layout: map({ deck: ["f0", "f0"] }), act: reveal("501024"), expect: [zone("501024", "encounterDiscard"), revealedBy("f0", 0)] },
   // 501024:A:2 printed: Rumor: Each player must trigger this card's shadow effect. Choose either the region northeast or southwest of your current region and place 1 resource token on it.
-  // records 501024:triggered:1; timing triggered
-  { line: "501024:A:2", name: "Rumor: Each player must trigger this card's shadow effect. Choose", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
+  { line: "501024:A:2", name: "Rumor: each player triggers the shadow effect, then the group places 1 token on the region it chooses", layout: map({ play: ["ally"] }), act: [resolve("501024", "triggered")], expect: [exhausted("ally"), damageOn("ally", 1), resourcesOn("501003", 1)] },
   // 501024:A:3 printed: Shadow: Choose 1 ready ally you control. Exhaust it and deal 1 damage to it.
-  // records 501024:shadow:1; timing shadow
-  { line: "501024:A:3", name: "Shadow: Choose 1 ready ally you control. Exhaust it and deal 1 damage", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "501024:A:3", name: "Shadow effect", layout: map({ play: ["ally"] }), act: [attack("f0", { shadow: "501024" }), defend("dh1")], expect: [exhausted("ally"), damageOn("ally", 1)] },
 
   // 501025 The Eighth Rider.
   // 501025:A:1 printed: When Revealed: This card gains surge. Discard this card.
-  // records 501025:whenRevealed:1; timing whenRevealed
-  { line: "501025:A:1", name: "When Revealed: This card gains surge. Discard this card.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  { line: "501025:A:1", name: "When Revealed: it gains surge (the next card is revealed) and is discarded", layout: map({ deck: ["f0", "f0"] }), act: reveal("501025"), expect: [zone("501025", "encounterDiscard"), revealedBy("f0", 0)] },
   // 501025:A:2 printed: Rumor: Each player must trigger this card's shadow effect. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
-  // records 501025:triggered:1; timing triggered
-  { line: "501025:A:2", name: "Rumor: Each player must trigger this card's shadow effect. Choose", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
+  { line: "501025:A:2", name: "Rumor: each player triggers the shadow effect, then the group places 1 token on the region it chooses", layout: map({ deckOf: ["ally"], play: ["ally"] }), act: [resolve("501025", "triggered"), answer("501008")], expect: [count("ally", "discard", 2), resourcesOn("501008", 1)] },
   // 501025:A:3 printed: Shadow: Discard the top card of your deck, then discard 1 copy of that card from play.
-  // records 501025:shadow:1; timing shadow
-  { line: "501025:A:3", name: "Shadow: Discard the top card of your deck, then discard 1 copy of that", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "501025:A:3", name: "Shadow effect", layout: map({ deckOf: ["ally"], play: ["ally"] }), act: [attack("f0", { shadow: "501025", undefended: true })], expect: [count("ally", "discard", 2)] },
 
   // 501026 The Ninth Rider.
   // 501026:A:1 printed: When Revealed: This card gains surge. Discard this card.
-  // records 501026:whenRevealed:1; timing whenRevealed
-  { line: "501026:A:1", name: "When Revealed: This card gains surge. Discard this card.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
+  { line: "501026:A:1", name: "When Revealed: it gains surge (the next card is revealed) and is discarded", layout: map({ deck: ["f0", "f0"] }), act: reveal("501026"), expect: [zone("501026", "encounterDiscard"), revealedBy("f0", 0)] },
   // 501026:A:2 printed: Rumor: Each player must trigger this card's shadow effect. Place 1 resource token on your current region.
-  // records 501026:triggered:1; timing triggered
-  { line: "501026:A:2", name: "Rumor: Each player must trigger this card's shadow effect. Place 1", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
+  { line: "501026:A:2", name: "Rumor: each player triggers the shadow effect, then the group places 1 token on the region it chooses", layout: map({ deck: ["f3"] }), act: [resolve("501026", "triggered")], expect: [zone("f3", "engaged"), resourcesOn("501005", 1)] },
   // 501026:A:3 printed: Shadow: Discard the top card of the encounter deck. If it is a non-unique enemy, engage it.
-  // records 501026:shadow:1; timing shadow
-  { line: "501026:A:3", name: "Shadow: Discard the top card of the encounter deck. If it is a", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
+  { line: "501026:A:3", name: "Shadow effect", layout: map({ deck: ["f3", "f0"] }), act: [attack("f0", { shadow: "501026", undefended: true })], expect: [zone("f3", "engaged")] },
 
-  // 501027 Johnny Goblin-fingers.
-  // 501027:A:1 printed: While not engaged, place this card on Eriador.
-  // records 501027:constant:1; timing constant
-  { line: "501027:A:1", name: "While not engaged, place this card on Eriador.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501027:A:2 printed: Forced: When Johnny Goblin-fingers is defeated, your group investigates rumors.
-  // records 501027:forced:1; timing forced
-  { line: "501027:A:2", name: "Forced: When Johnny Goblin-fingers is defeated, your group", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 501027:A:3 printed: Shadow: Reveal Johnny Goblin-fingers.
-  // records 501027:shadow:1; timing shadow
-  { line: "501027:A:3", name: "Shadow: Reveal Johnny Goblin-fingers.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 501028 Pursuing Wargs.
-  // 501028:A:1 printed: While not engaged, place this card on your current region.
-  // records 501028:constant:1; timing constant
-  { line: "501028:A:1", name: "While not engaged, place this card on your current region.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501028:A:2 printed: Pursuing Wargs cannot take combat damage unless it has been dealt a shadow card with a shadow effect this round.
-  // records 501028:constant:2, 501028:forced:1; timing constant, forced
-  { line: "501028:A:2", name: "Pursuing Wargs cannot take combat damage unless it has been dealt a", todo: "write the row from the printed line (2 records, timing constant, forced)", layout: {}, act: [], expect: [] },
-  // 501028:A:3 printed: Shadow: Engage Pursuing Wargs.
-  // records 501028:shadow:1; timing shadow
-  { line: "501028:A:3", name: "Shadow: Engage Pursuing Wargs.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 501029 Roaming Easterling.
-  // 501029:A:1 printed: While not engaged, place this card on Rhovanion.
-  // records 501029:constant:1; timing constant
-  { line: "501029:A:1", name: "While not engaged, place this card on Rhovanion.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501029:A:2 printed: If Roaming Easterling did not enter play this round, it gets +2 Attack.
-  // records 501029:constant:2; timing constant
-  { line: "501029:A:2", name: "If Roaming Easterling did not enter play this round, it gets +2", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501029:A:3 printed: Rumor: The first player engages this enemy. Choose either the region north or south of your current region and place 1 resource token on it.
-  // records 501029:triggered:1; timing triggered
-  { line: "501029:A:3", name: "Rumor: The first player engages this enemy. Choose either the region", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
-
-  // 501030 South Downs Troll.
-  // 501030:A:1 printed: While not engaged, place this card on Eriador.
-  // records 501030:constant:1; timing constant
-  { line: "501030:A:1", name: "While not engaged, place this card on Eriador.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501030:A:2 printed: Excess combat damage dealt by South Downs Troll must be assigned as an increase to your threat.
-  // records 501030:constant:2; timing constant
-  { line: "501030:A:2", name: "Excess combat damage dealt by South Downs Troll must be assigned as an", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501030:A:3 printed: Shadow: Attacking enemy gets +1 Attack. If this attack destroys a character, attacking enemy makes an additional attack against you.
-  // records 501030:shadow:1; timing shadow
-  { line: "501030:A:3", name: "Shadow: Attacking enemy gets +1 Attack. If this attack destroys a", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 501031 Barrow-wight.
-  // 501031:A:1 printed: While not engaged, place this card on Arnor.
-  // records 501031:constant:1; timing constant
-  { line: "501031:A:1", name: "While not engaged, place this card on Arnor.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501031:A:2 printed: Characters attacking or defending Barrow-wight use their Willpower in place of their Attack and Defense.
-  // records 501031:constant:2; timing constant
-  { line: "501031:A:2", name: "Characters attacking or defending Barrow-wight use their Willpower in", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501031:A:3 printed: Rumor: The first player engages this enemy. Choose either the region east or west of your current region and place 1 resource token on it.
-  // records 501031:triggered:1; timing triggered
-  { line: "501031:A:3", name: "Rumor: The first player engages this enemy. Choose either the region", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
-
-  // 501032 Dunlending Warband.
-  // 501032:A:1 printed: While not engaged, place this card on Enedwaith.
-  // records 501032:constant:1; timing constant
-  { line: "501032:A:1", name: "While not engaged, place this card on Enedwaith.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501032:A:2 printed: X is the number of cards in the hand of the player with the greatest number of cards in their hand.
-  // records 501032:constant:2; timing constant
-  { line: "501032:A:2", name: "X is the number of cards in the hand of the player with the greatest", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501032:A:3 printed: Shadow: Deal 1 damage to the defending character.
-  // records 501032:shadow:1; timing shadow
-  { line: "501032:A:3", name: "Shadow: Deal 1 damage to the defending character.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 501033 Morgul Scout.
-  // 501033:A:1 printed: While not engaged, place this card on Gondor.
-  // records 501033:constant:1; timing constant
-  { line: "501033:A:1", name: "While not engaged, place this card on Gondor.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501033:A:2 printed: Forced: After Morgul Scout is destroyed, reveal an encounter card.
-  // records 501033:forced:1; timing forced
-  { line: "501033:A:2", name: "Forced: After Morgul Scout is destroyed, reveal an encounter card.", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 501033:A:3 printed: Rumor: The first player engages this enemy. Choose either the region northeast or southwest of your current region and place 1 resource token on it.
-  // records 501033:triggered:1; timing triggered
-  { line: "501033:A:3", name: "Rumor: The first player engages this enemy. Choose either the region", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
-
-  // 501034 Anfalas Pillager.
-  // 501034:A:1 printed: While not engaged, place this card on The Outlands. Anfalas Pillager gets +1 Defense for each resource token on it.
-  // records 501034:constant:1, 501034:constant:2; timing constant
-  { line: "501034:A:1", name: "While not engaged, place this card on The Outlands. Anfalas Pillager", todo: "write the row from the printed line (2 records, timing constant)", layout: {}, act: [], expect: [] },
-  // 501034:A:2 printed: Forced: After Anfalas Pillager attacks, move 1 resource from a hero you control to Anfalas Pillager.
-  // records 501034:forced:1; timing forced
-  { line: "501034:A:2", name: "Forced: After Anfalas Pillager attacks, move 1 resource from a hero", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 501034:A:3 printed: Rumor: The first player engages this enemy. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
-  // records 501034:triggered:1; timing triggered
-  { line: "501034:A:3", name: "Rumor: The first player engages this enemy. Choose either the region", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
-
-  // 501035 Gladden Fields.
-  // 501035:A:2 printed: Forced: After Gladden Fields is explored, choose a group. If you are in stage 1, place 1 resource token on that group's Mirkwood region. Then, your group investigates rumors.
-  // records 501035:forced:2; timing forced
-  { line: "501035:A:2", name: "Forced: After Gladden Fields is explored, choose a group. If you are", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501036 Icebay of Forochel.
-  // 501036:A:1 printed: Forced: After this card enters play, place it on The Blue Mountains. Then, the first player must discard the highest cost attachment they control.
-  // records 501036:forced:1; timing forced
-  { line: "501036:A:1", name: "Forced: After this card enters play, place it on The Blue Mountains.", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 501036:A:2 printed: Forced: After Icebay of Forochel is explored, choose a group. Reduce each player's threat in that group by 5. Then, your group investigates rumors.
-  // records 501036:forced:2; timing forced
-  { line: "501036:A:2", name: "Forced: After Icebay of Forochel is explored, choose a group. Reduce", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501037 The Carrock.
-  // 501037:A:1 printed: Forced: After this card enters play, place it on Rhovanion. Then, each player must exhaust 1 non-Creature character they control.
-  // records 501037:forced:1; timing forced
-  { line: "501037:A:1", name: "Forced: After this card enters play, place it on Rhovanion. Then, each", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501038 Old Púkel Land.
-  // 501038:A:1 printed: Forced: After this card enters play, place it on The Outlands. Then, discard 1 resource from each hero in play.
-  // records 501038:forced:1; timing forced
-  { line: "501038:A:1", name: "Forced: After this card enters play, place it on The Outlands. Then", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 501038:A:2 printed: Forced: When Old Púkel Land is explored, choose a group. Add 6 progress to that group's main quest for each player in that group (bypassing any active locations). Then, your group investigates rumors.
-  // records 501038:forced:2; timing forced
-  { line: "501038:A:2", name: "Forced: When Old Púkel Land is explored, choose a group. Add 6", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501039 Paths of the Dead.
-  // 501039:A:1 printed: Forced: After this card enters play, place it on Rohan. Then, for each non-Noble hero in play, its controller must either exhaust it or deal 1 damage to it.
-  // records 501039:forced:1; timing forced
-  { line: "501039:A:1", name: "Forced: After this card enters play, place it on Rohan. Then, for each", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 501039:A:2 printed: Forced: After Paths of the Dead is explored, choose a group. Deal 2 damage to all enemies engaged with that group's players. Then, your group investigates rumors.
-  // records 501039:forced:2; timing forced
-  { line: "501039:A:2", name: "Forced: After Paths of the Dead is explored, choose a group. Deal 2", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501040 The Anduin River.
-  // 501040:A:1 printed: Forced: After this card enters play, place it on a River region without a copy of The Anduin River on it.
-  // records 501040:forced:1; timing forced
-  { line: "501040:A:1", name: "Forced: After this card enters play, place it on a River region", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 501040:A:2 printed: Forced: After The Anduin River is explored, the first player shuffles up to 2 cards from their discard pile into their deck. Then, your group must investigate rumors.
-  // records 501040:forced:2; timing forced
-  { line: "501040:A:2", name: "Forced: After The Anduin River is explored, the first player shuffles", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501041 Shores of Belegaer.
-  // 501041:A:1 printed: Forced: After this card enters play, place it on a Coastland region without a copy of Shores of Belegaer on it.
-  // records 501041:forced:1; timing forced
-  { line: "501041:A:1", name: "Forced: After this card enters play, place it on a Coastland region", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 501041:A:2 printed: Forced: After Shores of Belegaer is explored, the first player reduces their threat by 2. Then, your group investigates rumors.
-  // records 501041:forced:2; timing forced
-  { line: "501041:A:2", name: "Forced: After Shores of Belegaer is explored, the first player reduces", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501042 Old North-South Road.
-  // 501042:A:1 printed: Forced: After this card enters play, place it on a Road region without a copy of Old North-South Road on it.
-  // records 501042:forced:1; timing forced
-  { line: "501042:A:1", name: "Forced: After this card enters play, place it on a Road region without", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-  // 501042:A:2 printed: Forced: After Old North-South Road is explored, the first player discards the top 2 cards of their deck and may add 1 of those cards to their hand. Then, your group investigates rumors.
-  // records 501042:forced:2; timing forced
-  { line: "501042:A:2", name: "Forced: After Old North-South Road is explored, the first player", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501043 Late for Tea.
-  // 501043:A:1 printed: When Revealed: Heal 1 damage from each character that shares a Trait with your current region. Deal 1 damage to each exhausted character that does not.
-  // records 501043:whenRevealed:1; timing whenRevealed
-  { line: "501043:A:1", name: "When Revealed: Heal 1 damage from each character that shares a Trait", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501043:A:2 printed: Rumor: Each player deals 3 damage among characters they control. Place 1 resource token on your current region.
-  // records 501043:triggered:1; timing triggered
-  { line: "501043:A:2", name: "Rumor: Each player deals 3 damage among characters they control. Place", todo: "write the row from the printed line (1 record, timing triggered)", layout: {}, act: [], expect: [] },
-
-  // 501044 The Nine are Abroad.
-  // 501044:A:2 printed: When Revealed: Announce to all groups, "The Nine are Abroad." Each player in each group must choose to either deal 1 damage to 1 character they control, or raise their threat by 1. Then, add The Nine are Abroad to the victory display.
-  // records 501044:whenRevealed:1; timing whenRevealed
-  { line: "501044:A:2", name: "When Revealed: Announce to all groups, \"The Nine are Abroad.\" Each", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501044:A:3 printed: Shadow: Resolve this card's "when revealed" effect.
-  // records 501044:shadow:1; timing shadow
-  { line: "501044:A:3", name: "Shadow: Resolve this card's \"when revealed\" effect.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 501045 Ash Nazg Durbatulûk.
-  // 501045:A:2 printed: When Revealed: Each player must resolve this card's shadow effect.
-  // records 501045:whenRevealed:1; timing whenRevealed
-  { line: "501045:A:2", name: "When Revealed: Each player must resolve this card's shadow effect.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501045:A:3 printed: Shadow: For each attachment you control, either exhaust it, discard it, or deal 1 damage to its attached character.
-  // records 501045:shadow:1; timing shadow
-  { line: "501045:A:3", name: "Shadow: For each attachment you control, either exhaust it, discard", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 501046 Ash Nazg Gimbatul.
-  // 501046:A:2 printed: When Revealed: Each player must resolve this card's shadow effect.
-  // records 501046:whenRevealed:1; timing whenRevealed
-  { line: "501046:A:2", name: "When Revealed: Each player must resolve this card's shadow effect.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501046:A:3 printed: Shadow: Raise your threat by 2.
-  // records 501046:shadow:1; timing shadow
-  { line: "501046:A:3", name: "Shadow: Raise your threat by 2.", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 501047 Ash Nazg Thrakatulûk.
-  // 501047:A:2 printed: When Revealed: Each player must resolve this card's shadow effect.
-  // records 501047:whenRevealed:1; timing whenRevealed
-  { line: "501047:A:2", name: "When Revealed: Each player must resolve this card's shadow effect.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501047:A:3 printed: Shadow: Either engage a non-unique enemy on a region other than your current region, or discard the top 3 cards of the encounter deck and engage the topmost non-unique enemy in the encounter discard pile.
-  // records 501047:shadow:1; timing shadow
-  { line: "501047:A:3", name: "Shadow: Either engage a non-unique enemy on a region other than your", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 501048 Agh Burzum-ishi Krimpatul.
-  // 501048:A:2 printed: When Revealed: Each player must resolve this card's shadow effect.
-  // records 501048:whenRevealed:1; timing whenRevealed
-  { line: "501048:A:2", name: "When Revealed: Each player must resolve this card's shadow effect.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501048:A:3 printed: Shadow: Exhaust 1 character you control. Until the end of the round, your characters cannot be readied by player card effects.
-  // records 501048:shadow:1; timing shadow
-  { line: "501048:A:3", name: "Shadow: Exhaust 1 character you control. Until the end of the round", todo: "write the row from the printed line (1 record, timing shadow)", layout: {}, act: [], expect: [] },
-
-  // 501049 Lost in Goblin Town.
-  // 501049:A:1 printed: When Revealed: Attach to a hero. Counts as a Condition attachment with the text: "Attached hero cannot quest, attack, defend, or ready. Treat attached hero's text box as if it were blank, except for Traits. Response: After the players move between Arnor and Rhovanion, add Lost in Goblin Town to the victory display."
-  // records 501049:whenRevealed:1, 501049:constant:1, 501049:response:1; timing whenRevealed, constant, response
-  { line: "501049:A:1", name: "When Revealed: Attach to a hero. Counts as a Condition attachment with", todo: "write the row from the printed line (3 records, timing whenRevealed, constant, response)", layout: {}, act: [], expect: [] },
-
-  // 501050 Charter the Dream-chaser.
-  // 501050:A:2 printed: Charter the Dream-chaser cannot be chosen as the current quest during the quest phase unless your current region is Harlindon.
-  // records 501050:constant:1; timing constant
-  { line: "501050:A:2", name: "Charter the Dream-chaser cannot be chosen as the current quest during", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501050:A:3 printed: When Revealed: Place Charter the Dream-chaser to the west of Harlindon.
-  // records 501050:whenRevealed:1; timing whenRevealed
-  { line: "501050:A:3", name: "When Revealed: Place Charter the Dream-chaser to the west of", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501050:A:4 printed: Response: After Charter the Dream-chaser is defeated, move your group to any other Coastland region. If you are in stage 1, place 1 resource token on that region. Otherwise, place 4 progress tokens on a location on that region.
-  // records 501050:response:1; timing response
-  { line: "501050:A:4", name: "Response: After Charter the Dream-chaser is defeated, move your group", todo: "write the row from the printed line (1 record, timing response)", layout: {}, act: [], expect: [] },
-
-  // 501051 Mordor.
-  // 501051:A:2 printed: Mordor is not a map region, and cannot be chosen as the current quest during the quest phase unless your current region is Gondor.
-  // records 501051:constant:1; timing constant
-  { line: "501051:A:2", name: "Mordor is not a map region, and cannot be chosen as the current quest", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501051:A:3 printed: Black Speech card effects cannot be canceled.
-  // records 501051:constant:2; timing constant
-  { line: "501051:A:3", name: "Black Speech card effects cannot be canceled.", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501051:A:4 printed: When Revealed: Place Mordor to the east of Gondor.
-  // records 501051:whenRevealed:1; timing whenRevealed
-  { line: "501051:A:4", name: "When Revealed: Place Mordor to the east of Gondor.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501051:A:5 printed: Forced: At the end of the round, raise each player's threat by 1.
-  // records 501051:forced:1; timing forced
-  { line: "501051:A:5", name: "Forced: At the end of the round, raise each player's threat by 1.", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
-
-  // 501052 Rhûn.
-  // 501052:A:2 printed: Rhûn is not a map region, and cannot be chosen as the current quest during the quest phase unless your current region is Rohan.
-  // records 501052:constant:1; timing constant
-  { line: "501052:A:2", name: "Rhûn is not a map region, and cannot be chosen as the current quest", todo: "write the row from the printed line (1 record, timing constant)", layout: {}, act: [], expect: [] },
-  // 501052:A:3 printed: When Revealed: Place Rhûn to the east of Rohan.
-  // records 501052:whenRevealed:1; timing whenRevealed
-  { line: "501052:A:3", name: "When Revealed: Place Rhûn to the east of Rohan.", todo: "write the row from the printed line (1 record, timing whenRevealed)", layout: {}, act: [], expect: [] },
-  // 501052:A:4 printed: Forced: At the end of the round, discard the top card of the encounter deck. If that card is a non-unique enemy, reveal it.
-  // records 501052:forced:1; timing forced
-  { line: "501052:A:4", name: "Forced: At the end of the round, discard the top card of the encounter", todo: "write the row from the printed line (1 record, timing forced)", layout: {}, act: [], expect: [] },
 ];
 
-if (ROWS.length > 0) cardSpecs("the-nine-are-abroad", ROWS);
-else describe("the-nine-are-abroad card specs", () => it.todo("a row for each record whose behaviour needs a game moment"));
+cardSpecs("the-nine-are-abroad", ROWS);
+void describe;
+void it;

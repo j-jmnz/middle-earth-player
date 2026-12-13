@@ -32,7 +32,7 @@ export const RIDER_RECORDS: readonly Effect[] = [
   ...rider("501025", ["southeast", "northwest"], [{ verb: "DiscardFromDeck", amount: 1 }, { verb: "DiscardCopiesOfDiscarded", one: true }]),
   ...rider("501026", "current", [
     { verb: "DiscardEncounterTop", count: 1 },
-    { verb: "Pick", pick: { type: "enemy", control: "any", from: "encounterDiscard", looked: true, topmost: true, nonUnique: true } },
+    { verb: "Pick", pick: { type: "enemy", control: "any", from: "encounterDiscard", looked: true, nonUnique: true } },
     { verb: "MoveEncounterCard", card: "picked", to: "engaged" },
   ]),
 ];

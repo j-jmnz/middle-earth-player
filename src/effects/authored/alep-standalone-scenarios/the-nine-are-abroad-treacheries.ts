@@ -124,6 +124,6 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
     lines: ["501052:A:4"],
     timing: "forced",
     trigger: "endOfRound",
-    instructions: [{ verb: "DiscardEncounterTop", count: 1 }, { verb: "Pick", pick: { type: "enemy", control: "any", from: "encounterDiscard", topmost: true, nonUnique: true, looked: true } }, { verb: "RevealCard", card: "picked" }],
+    instructions: [{ verb: "DiscardEncounterTop", count: 1 }, { verb: "Pick", pick: { type: "enemy", control: "any", from: "encounterDiscard", looked: true, nonUnique: true } }, { verb: "RevealCard", card: "picked" }],
   },
 ];
