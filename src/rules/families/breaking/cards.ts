@@ -198,9 +198,11 @@ function takeRingBearer(state: ScenarioState, seat: number, ctx: ReduceContext, 
 // The removed Ring-bearer enters play ready, among the actor's heroes, and its attachments go back on it: the cards left play, so they come back with no tokens
 // and not exhausted (rr.ready, rr.in-play-and-out-of-play). Each keeps its owner (rr.ownership-and-control).
 function returnRingBearer(state: ScenarioState, out: NonNullable<ScenarioState["ringBearerOut"]>, seat: number): ScenarioState {
+  // With no seat to take them, the cards stay out and the record stays for a later reveal.
+  if (!state.seats[seat]) return state;
   const { ringBearerOut: _out, ...rest } = state;
   const next: ScenarioState = rest;
-  if (next.cards[out.hero]?.zone !== "removed" || !next.seats[seat]) return next;
+  if (next.cards[out.hero]?.zone !== "removed") return next;
   const hero = updateCard(moveCard(next, out.hero, { zone: "heroes", seat }), out.hero, { ...LEFT_PLAY, controller: seat, owner: out.owner ?? seat });
   return carryAttachments(hero, out.hero, out.attachments.filter(({ id }) => next.cards[id]?.zone === "removed"), seat, LEFT_PLAY);
 }
