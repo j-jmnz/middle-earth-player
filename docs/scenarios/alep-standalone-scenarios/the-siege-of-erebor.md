@@ -41,6 +41,8 @@ Sources read: https://visionofthepalantir.com/2023/11/21/the-siege-of-erebor/ , 
 
 ## Engine readings (Build)
 
+Sources read: https://visionofthepalantir.com/2023/11/21/the-siege-of-erebor/ , https://alongextendedparty.com/alep-errata-faq/ (none settles the readings marked recommended; they are agent recommendation).
+
 - **State** (`recommended`, agent recommendation). `state.siege` holds the four stages in a line, west to east (Erebor 5, Dale 4, The Riverlands 3, The Eastern Defenses 2): each with its main quest, staging area and active location. The order never changes; an abandoned stage keeps its place with `gone`. `state.separate` is set at the deal, so the areas of Breaking of the Fellowship (`families/breaking/areas.ts`) delegate to `families/alep-standalone/siege/` while `state.siege` is set. A stage with no player is addressed as `seatCount + stage index`. Agent recommendation: no source settles it.
 - **Who sees which stage** (`recommended`). `Only consider players and cards at your stage` binds the effects of player cards. An encounter card's effect acts for the table: it runs in the view of the stage of its own card ("this stage"), and each player named by the line ("each player in the game") is read from every stage. A pick for a card at a stage of the card (`atSourceStage`) reads that stage whoever acts; `atStage` reads the stage of the acting player. Agent recommendation: no source settles it.
 - **Stage mark** (`span-settled`, `alep.revealing-the-siege-of-erebor`). The mark of each enemy and location is a table in `siege/mark.ts`, read from the pictures (the list above): the revealed card goes to its stage, and with that stage gone the card is discarded and the eastmost main quest takes 2 damage.
