@@ -74,7 +74,7 @@ export function regionSweep(state: ScenarioState, ctx: ReduceContext): ScenarioS
     const card = next.cards[id];
     const now = next.regions;
     if (!card || !now || placed(now, id) || printedOf(ctx.cards, card.code).type !== "enemy") continue;
-    next = placeRecord(ctx, card.code) ? placeOnReveal(next, id, ctx) : isNazgul(next, id, ctx) ? placeOnRegion(next, { verb: "PlaceOnRegion", where: "current" }, { seat: next.firstPlayer, sourceId: id }, ctx, []) : next;
+    next = placeRecord(ctx, card.code) ? placeOnReveal(next, id, ctx) : isNazgul(next, id, ctx) && now.current != null ? { ...next, regions: { ...now, at: { ...now.at, [id]: now.current } } } : next;
   }
   const after = next.regions;
   if (!after) return next;

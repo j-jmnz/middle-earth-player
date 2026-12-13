@@ -69,7 +69,7 @@ export function countsEachAttack(state: ScenarioState, id: string): boolean {
 }
 
 // Whether the enemy in the staging area is considered engaged with this seat: every seat for the Watcher, the first player for the Balrog, the seats with a relaying enemy engaged for the Thing.
-function engagedWithSeat(state: ScenarioState, id: string, seat: number): boolean {
+export function engagedWithSeat(state: ScenarioState, id: string, seat: number): boolean {
   if (state.cards[id]?.zone !== "staging") return false;
   return flagged(state, id, "engagedWithAll") || engagedWithBySeatRule(state, id, seat) || (viaRelay(state, id) && relayedTo(state, seat));
 }

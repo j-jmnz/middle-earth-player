@@ -47,7 +47,7 @@ describe("The Nine are Abroad golden", () => {
       expect(nazgul.length, golden.name).toBeGreaterThan(0);
       expect(nazgul.filter((card) => card.zone === "staging" || card.zone === "engaged"), golden.name).toEqual([]);
       expect(Object.values(state.cards).find((card) => card.code === "501013")?.zone, golden.name).toBe("encounterDiscard");
-      expect(state.regions?.nazgul.length, golden.name).toBeGreaterThan(0);
+      expect(state.regions?.nazgul, golden.name).toEqual([]);
     },
     lost(state, golden) {
       const seats = state.seats.slice(0, golden.seatCount);
