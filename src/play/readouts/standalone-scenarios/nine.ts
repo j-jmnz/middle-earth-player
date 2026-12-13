@@ -52,7 +52,7 @@ export function mapGrid(game: ScenarioState, nameOf: (code: string) => string): 
   if (!live(game) || !regions) return null;
   const reach = new Set(game.window?.kind === "travel" ? regionReach(game) : []);
   const cells = regions.cells.map((id, at): GridCell => (id ? cellOfRegion(game, nameOf, id, Math.floor(at / COLS), at % COLS, reach) : { id: `gap-${at}`, name: "", marks: [], edges: { N: 0, E: 0, S: 0, W: 0 }, searched: false, words: "", gap: true }));
-  return { cols: COLS, cells, legend: LEGEND, cellId: "map-region" };
+  return { cols: COLS, cells, legend: LEGEND, cellId: "map-region", noun: "region" };
 }
 
 // The headed lines under the grid: the group, the regions with tokens, the cards on the regions and the cards beside or between them.

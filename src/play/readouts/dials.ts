@@ -12,7 +12,7 @@ export type GridEdges = { N: 0 | 1 | 2; E: 0 | 1 | 2; S: 0 | 1 | 2; W: 0 | 1 | 2
 /** One tile of a dial's grid (The Glittering Caves' map): `id` is the card a tap on it shows, `words` what a screen reader hears. */
 export type GridCell = { id: string; name: string; marks: readonly GridMark[]; edges: GridEdges; searched: boolean; words: string; /** A gap of the grid (no card lies there): drawn as empty room, never a control. */ gap?: true };
 /** The tiles a dial's panel draws before its lists, row by row, `cols` to a row, with the legend lines under them. */
-export type DialGrid = { cols: number; cells: readonly GridCell[]; legend: readonly string[]; /** The test id of a tile is `<cellId>-<row>-<column>`: absent, `caves-map-cell`. */ cellId?: string };
+export type DialGrid = { cols: number; cells: readonly GridCell[]; legend: readonly string[]; /** The test id of a tile is `<cellId>-<row>-<column>`: absent, `caves-map-cell`. */ cellId?: string; /** What a tile is called in the line that asks for a pick: absent, "cave". */ noun?: string };
 
 /** One headed list of names in a dial's panel. */
 export type DialList = { heading: string; lines: readonly string[] };

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 
 import { mapGrid, nineDials } from "../readouts/standalone-scenarios/nine.ts";
+import { regionMoveNote } from "../words/scenarios/regions.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 
 const ID = "the-nine-are-abroad";
@@ -65,5 +66,13 @@ describe("the map's grid", () => {
   it("is one of the scenario's dials", () => {
     const made = table({ stage: "501011", regions: { current: ERIADOR } });
     expect(scenarioDials(made.state, made.ctx, nameOfIn(made)).some((dial) => dial.testID === "nine-map")).toBe(true);
+  });
+});
+
+describe("the Travel sheet", () => {
+  it("says the group moves to a region and what the move costs", () => {
+    const made = table({ stage: "501011", phase: "Travel", regions: { current: ERIADOR } });
+    expect(regionMoveNote(made.state)).toContain("The first move of each round is free");
+    expect(regionMoveNote(tableFromLayout("the-old-forest", { staging: ["f0"] }).state)).toBeNull();
   });
 });

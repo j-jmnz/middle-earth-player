@@ -24,6 +24,7 @@ import { askAt, asksChoose, asksChooseX, asksOption, isXChoice, type AskedWords 
 import { branchThreat, branchWords, outOfPlayLabel, type ChoiceNames } from "../words/choice.ts";
 import { islandBlocked, islandBlockedTitle, islandOptionLabel, islandTravelNote, islandTravelRow } from "../words/scenarios/island.ts";
 import { grantedTravelWords, grappleOptionLabel, grappleTravel, returnsNote, travelNote } from "../words/scenarios/grapple.ts";
+import { regionMoveNote } from "../words/scenarios/regions.ts";
 import { isBoonCode } from "../words/scenarios/angmar/angmar-table.ts";
 import { trialsChoice } from "../words/scenarios/ring-maker/trials-table.ts";
 import { burgleChooseNote, burgleWindowNote } from "../words/scenarios/the-hobbit/burgle.ts";
@@ -417,18 +418,18 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         kind: "pick",
         key: `travel:${game.round}`,
         step: "Travel",
-        title: targets.length > 0 ? "Travel to a location" : blocked && active ? (islandBlockedTitle(game, (activePoints ?? 0) - active.progress, names.card(active.id)) ?? `Explore ${names.card(active.id)} first`) : "No location to travel to",
+        title: targets.length > 0 ? (game.regions ? "Move to a region" : "Travel to a location") : blocked && active ? (islandBlockedTitle(game, (activePoints ?? 0) - active.progress, names.card(active.id)) ?? `Explore ${names.card(active.id)} first`) : "No location to travel to",
         note:
           targets.length > 0
-            ? [islandTravelNote(game, names.card, targets.some((id) => game.cards[id]?.face === "B")) ?? travelNote(game, targets), returnsNote(game, ctx, names.card)].filter((part) => part != null).join(" ")
+            ? [islandTravelNote(game, names.card, targets.some((id) => game.cards[id]?.face === "B")) ?? regionMoveNote(game) ?? travelNote(game, targets), returnsNote(game, ctx, names.card)].filter((part) => part != null).join(" ")
             : blocked && active && activePoints != null
               ? (islandBlocked(game) ?? `${Math.max(0, activePoints - active.progress)} more progress explores it. Only one location can be active.`)
               : null,
-        verb: "Travel to",
+        verb: game.regions ? "Move to" : "Travel to",
         options: targets.map((id) => {
           const location = game.cards[id];
           const points = location ? questPointsOf(game, location, ctx.cards) : null;
-          const stats: SheetStat[] = [...statOf(game, ctx, id, "threat"), ...(points == null ? [] : [{ icon: "questPoints" as const, value: points, word: "Quest points" }])];
+          const stats: SheetStat[] = game.regions ? [] : [...statOf(game, ctx, id, "threat"), ...(points == null ? [] : [{ icon: "questPoints" as const, value: points, word: "Quest points" }])];
           // Its Travel line, when it prints one (a cost the travel pays: Great Forest Web's "exhaust 1 hero").
           const travel = location ? recordsOfFace(location, effectsOf(ctx, location.code)).find((effect) => effect.timing === "travel") : undefined;
           const line = lineOf(travel, names);
