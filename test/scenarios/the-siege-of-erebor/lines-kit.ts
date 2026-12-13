@@ -106,7 +106,7 @@ export function quest(t: Table, code: string, second?: { code: string; commit: b
 /** The card enters the staging area of the stage (it hears the entry, as a card put there by an effect does) and the table settles, so a Response to the entry is offered. */
 export function enter(t: Table, state: ScenarioState, code: string, stage: number): { state: ScenarioState; id: string } {
   const spawned = spawn({ ...state, window: null }, code, { zone: "encounterDeck" }, "up");
-  return { state: settled(t, moveToStage(spawned.state, spawned.id, stage)), id: spawned.id };
+  return { state: finish({ state: settled(t, moveToStage(spawned.state, spawned.id, stage)), steps: [] }, t.ctx).state, id: spawned.id };
 }
 
 /** A card of the code in a player's play area (allies, attachments) or hand. */
