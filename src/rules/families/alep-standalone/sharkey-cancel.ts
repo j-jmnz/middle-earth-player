@@ -1,4 +1,4 @@
-// Rules: alep.sharkey-deck (data/rules/entries.json); ledger line 500007:A:1. "Sharkey card effects cannot be canceled": while the table holds `sharkeyUncancelable`, no Response cancels the When Revealed effects of a card with the Trait Sharkey, nor the whole card's reveal (faq.cancel-encounter-card: a card's reveal is one of its effects).
+// Rules: alep.sharkey-deck (data/rules/entries.json); ledger lines 500007:A:1, 501051:A:3. "Sharkey card effects cannot be canceled": while the table holds `sharkeyUncancelable`, no Response cancels the When Revealed effects of a card with the Trait Sharkey, nor the whole card's reveal (faq.cancel-encounter-card: a card's reveal is one of its effects).
 import { printedOf } from "../../core/printed.ts";
 import type { GameEvent, ScenarioState } from "../../core/state.ts";
 import { flagged } from "../../core/state.ts";
