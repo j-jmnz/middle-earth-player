@@ -123,8 +123,8 @@ const VERBS = [
   z.strictObject({ verb: z.literal("SelectRandomStage"), codes: z.array(code).min(2), ...when }),
   // "place it in his play area under his control" (50902:A:1, Power of Lórien): the card in the staging area with this code enters the first player's play area, faceup and ready. Nothing happens when it is not in the staging area.
   z.strictObject({ verb: z.literal("TakeControlOfStaged"), code, ...when }),
-  // "Then, discard each copy of that card from play" (50911:A:2): after a DiscardFromDeck, each card in play with the title of the card it discarded last, whoever controls it, is discarded.
-  z.strictObject({ verb: z.literal("DiscardCopiesOfDiscarded"), ...when }),
+  // "Then, discard each copy of that card from play" (50911:A:2): after a DiscardFromDeck, each card in play with the title of the card it discarded last, whoever controls it, is discarded. `one`: a single copy, chosen by the actor ("discard 1 copy of that card from play", 501025:A:3).
+  z.strictObject({ verb: z.literal("DiscardCopiesOfDiscarded"), one: z.literal(true).optional(), ...when }),
   // Truly Lost (18075:A:1): "Each player places his hand of cards facedown under a different location in the staging area." The actor chooses a location in the staging area (an Objective-Location is one) that no player has put a hand under yet, and every card of their hand goes facedown under it, still theirs.
   // With an empty hand nothing is chosen.
   z.strictObject({ verb: z.literal("PlaceHandUnderLocation"), ...when }),

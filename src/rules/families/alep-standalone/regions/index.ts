@@ -8,13 +8,13 @@ import { damageHostOfPicked } from "./host.ts";
 import { moveCurrentRegion } from "./move.ts";
 import { attachSetAsideToLastNazgul, resolveShadowEffect, revealBottomOfDiscard } from "./nazgul.ts";
 import { placeOnRegion } from "./place.ts";
-import { splitRegionProgress } from "./progress.ts";
+import { mainQuestProgress, splitRegionProgress } from "./progress.ts";
 import { investigateRumors } from "./rumors.ts";
 import { assembleMap, placeStartRegion } from "./setup.ts";
 import { moveRegionToken, placeRegionTokens, removeRegionTokens } from "./tokens.ts";
 
 /** The verbs of this folder, listed in the family manifest. */
-export const REGION_RUNS = ["AssembleMap", "PlaceStartRegion", "PlaceOnRegion", "PlaceRegionTokens", "RemoveRegionTokens", "MoveRegionToken", "MoveCurrentRegion", "InvestigateRumors", "ResolveShadowEffect", "RevealBottomOfDiscard", "AttachSetAsideToLastNazgul", "SplitRegionProgress", "DamageHostOfPicked"] as const;
+export const REGION_RUNS = ["AssembleMap", "PlaceStartRegion", "PlaceOnRegion", "PlaceRegionTokens", "RemoveRegionTokens", "MoveRegionToken", "MoveCurrentRegion", "InvestigateRumors", "ResolveShadowEffect", "RevealBottomOfDiscard", "AttachSetAsideToLastNazgul", "SplitRegionProgress", "MainQuestProgress", "DamageHostOfPicked"] as const;
 
 /** Runs a verb of the Middle-earth Map, or returns null when the instruction is not one of them. */
 export function runRegions(state: ScenarioState, instruction: Instruction, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
@@ -43,6 +43,8 @@ export function runRegions(state: ScenarioState, instruction: Instruction, focus
       return attachSetAsideToLastNazgul(state, instruction, ctx);
     case "SplitRegionProgress":
       return splitRegionProgress(state, instruction, ctx, steps);
+    case "MainQuestProgress":
+      return mainQuestProgress(state, instruction, focus, ctx, steps);
     case "DamageHostOfPicked":
       return damageHostOfPicked(state, instruction, ctx, steps);
     default:

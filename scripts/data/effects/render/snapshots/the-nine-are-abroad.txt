@@ -65,7 +65,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     - its host: stat attack 2, while this card is in play
     - its host: stat immuneToSentinel 1, while this card is in play
   501013:constant:2: Constant
-    only if the number of Nazgûl enemy (any player controls) or in the staging area, other than this card is at least 1
+    only if the number of Nazgûl enemy (any player controls) or in the staging area, other than the card this card is attached to is at least 1
     - its host: stat indestructible 1, while this card is in play
   501013:constant:7: Constant
     only if the number of player (any player controls) is at least 1 and at most 1
@@ -138,12 +138,13 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 
 501015:A:2 (front): Planning Action: Exhaust Dúnedain Tracker to reveal the bottommost location in the encounter discard pile.
   501015:action:1: Action (cost: exhaust this card) (record also names 501015:B:2)
-    only if it is the Planning phase
+    only if all of: (it is the Planning phase) and (there is a location in the encounter discard pile to choose)
     who acts: any player may trigger it; the acting player is the one who does
     - [json RevealBottomOfDiscard {"verb":"RevealBottomOfDiscard","type":"location"}]
 
 501015:A:3 (front): Action: Discard Dúnedain Tracker to move 1 resource token from your current region to a neighboring region.
   501015:action:2: Action (cost: discard this card)
+    only if [json condition {"kind":"regionHasToken"}]
     who acts: any player may trigger it; the acting player is the one who does
     - [json MoveRegionToken {"verb":"MoveRegionToken"}]
 
@@ -155,7 +156,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 
 501015:B:2 (back): Planning Action: Exhaust Dúnedain Tracker to reveal the bottommost location in the encounter discard pile.
   501015:action:1: Action (cost: exhaust this card) (record also names 501015:A:2)
-    only if it is the Planning phase
+    only if all of: (it is the Planning phase) and (there is a location in the encounter discard pile to choose)
     who acts: any player may trigger it; the acting player is the one who does
     - [json RevealBottomOfDiscard {"verb":"RevealBottomOfDiscard","type":"location"}]
 
@@ -215,9 +216,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501018:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region east or west of your current region and place 1 resource token on it.
   501018:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - [json ResolveShadowEffect {"verb":"ResolveShadowEffect","of":"self","by":"actor"}]
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["east","west"]}}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["east","west"]}}]
 
 501018:A:3 (shadow): Shadow: Raise your threat by 1.
   501018:shadow:1: Shadow
@@ -236,9 +238,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501019:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region north or south of your current region and place 1 resource token on it.
   501019:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - [json ResolveShadowEffect {"verb":"ResolveShadowEffect","of":"self","by":"actor"}]
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["north","south"]}}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["north","south"]}}]
 
 501019:A:3 (shadow): Shadow: Discard 1 resource from the pool of each hero you control.
   501019:shadow:1: Shadow
@@ -258,9 +261,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501020:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region northeast or southwest of your current region and place 1 resource token on it.
   501020:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - [json ResolveShadowEffect {"verb":"ResolveShadowEffect","of":"self","by":"actor"}]
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["northeast","southwest"]}}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["northeast","southwest"]}}]
 
 501020:A:3 (shadow): Shadow: Exhaust 1 hero you control.
   501020:shadow:1: Shadow
@@ -281,9 +285,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501021:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
   501021:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - [json ResolveShadowEffect {"verb":"ResolveShadowEffect","of":"self","by":"actor"}]
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["southeast","northwest"]}}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["southeast","northwest"]}}]
 
 501021:A:3 (shadow): Shadow: Discard 1 random card from your hand.
   501021:shadow:1: Shadow
@@ -302,9 +307,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501022:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region north or south of your current region and place 1 resource token on it.
   501022:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - [json ResolveShadowEffect {"verb":"ResolveShadowEffect","of":"self","by":"actor"}]
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["north","south"]}}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["north","south"]}}]
 
 501022:A:3 (shadow): Shadow: Deal 2 damage to a character you control.
   501022:shadow:1: Shadow
@@ -325,9 +331,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501023:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region east or west of your current region and place 1 resource token on it.
   501023:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - [json ResolveShadowEffect {"verb":"ResolveShadowEffect","of":"self","by":"actor"}]
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["east","west"]}}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["east","west"]}}]
 
 501023:A:3 (shadow): Shadow: Discard an attachment you control.
   501023:shadow:1: Shadow
@@ -348,9 +355,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501024:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region northeast or southwest of your current region and place 1 resource token on it.
   501024:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - [json ResolveShadowEffect {"verb":"ResolveShadowEffect","of":"self","by":"actor"}]
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["northeast","southwest"]}}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["northeast","southwest"]}}]
 
 501024:A:3 (shadow): Shadow: Choose 1 ready ally you control. Exhaust it and deal 1 damage to it.
   501024:shadow:1: Shadow
@@ -372,16 +380,17 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501025:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
   501025:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - [json ResolveShadowEffect {"verb":"ResolveShadowEffect","of":"self","by":"actor"}]
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["southeast","northwest"]}}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":{"oneOf":["southeast","northwest"]}}]
 
 501025:A:3 (shadow): Shadow: Discard the top card of your deck, then discard 1 copy of that card from play.
   501025:shadow:1: Shadow
     who acts: the acting player is the defending player (the player the attack is against)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - the top 1 card(s) of the acting player's deck go to their discard pile
-    - discard each card in play, whoever controls it, with the title of the card this effect last discarded from a deck
+    - discard each card in play, whoever controls it, with the title of the card this effect last discarded from a deck [also {"one":true}]
 
 ## 501026 The Ninth Rider
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -395,9 +404,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501026:A:2 (front): Rumor: Each player must trigger this card's shadow effect. Place 1 resource token on your current region.
   501026:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - [json ResolveShadowEffect {"verb":"ResolveShadowEffect","of":"self","by":"actor"}]
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":"current"}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":"current"}]
 
 501026:A:3 (shadow): Shadow: Discard the top card of the encounter deck. If it is a non-unique enemy, engage it.
   501026:shadow:1: Shadow
@@ -436,9 +446,9 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     only if this card does not hold the flag shadowEffectDealt
     - this card: stat combatDamageCanceled 1, while this card is in play
   501028:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)
-    only if not (the enemy held a shadow card with no shadow effect (read when the attack ends, as the card the event is about; X is how many such cards it held))
+    only if [json condition {"kind":"shadowEffectDealt"}]
     who acts: the acting player is the defending player (the player the attack is against)
-    - if 0 is less than shadowCards of this card: this card: stat shadowEffectDealt 1, until the end of the round
+    - this card: stat shadowEffectDealt 1, until the end of the round
 
 501028:A:3 (shadow): Shadow: Engage Pursuing Wargs.
   501028:shadow:1: Shadow
@@ -601,7 +611,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     (steps run in order; a step depends on an earlier one only through its own condition)
     - [json PlaceOnRegion {"verb":"PlaceOnRegion","where":{"code":"501001"}}]
-    - choose attachment (you control) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides), chosen by the first player
+    - choose attachment (any player controls) with the highest printed cost of those (no printed cost counts as 0; ties: the chooser decides), controlled by the first player
     - discard the picked card
 
 501036:A:2 (front): Forced: After Icebay of Forochel is explored, choose a group. Reduce each player's threat in that group by 5. Then, your group investigates rumors.
@@ -666,7 +676,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
           - choose exhausted character (you control)
           - ready the picked card
         * option "skip":
-    - add the number of players x 6 progress to the main quest (the main quest card takes it: the active location takes it first only while the main quest is the current quest)
+    - [json MainQuestProgress {"verb":"MainQuestProgress","amount":{"players":true,"times":6}}]
     - [json InvestigateRumors {"verb":"InvestigateRumors"}]
 
 ## 501039 Paths of the Dead
@@ -783,9 +793,10 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
 501043:A:2 (front): Rumor: Each player deals 3 damage among characters they control. Place 1 resource token on your current region.
   501043:triggered:1: Triggered (mandatory, not printed as Forced) on the event rumorChosen
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - for each player, first player first:
       - the acting player assigns 3 damage among the character (you control), one at a time
-      - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":"current"}]
+    - [json PlaceRegionTokens {"verb":"PlaceRegionTokens","amount":1,"where":"current"}]
 
 ## 501044 The Nine are Abroad
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -889,7 +900,7 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     (steps run in order; a step depends on an earlier one only through its own condition)
     - choose ready character (you control)
     - exhaust the picked card
-    - each character (you control) (only the cards that match now: one that arrives later does not get it): stat cannotReadyByPlayerCard 1, until the end of the round
+    - ownCharacters: stat cannotReadyByPlayerCard 1, until the end of the round
 
 ## 501049 Lost in Goblin Town
 (the scenario deals it into the encounter pile; the piles place it, no record does)
@@ -981,4 +992,4 @@ Scenario piles that place cards with no record (quest: 501011 Search for the Nin
     - choose non-unique enemy in the encounter discard pile, among the cards this effect looked at or discarded, that is the topmost of its type in the pile (the last put there)
     - the picked card is revealed by the acting player as an encounter card, wherever it lies: Surge and Doomed, When Revealed effects and the Responses to a reveal resolve, and it ends where its type puts it (nothing with no card picked)
 
-(rendered pieces: 484 by template, 102 as JSON)
+(rendered pieces: 482 by template, 106 as JSON)

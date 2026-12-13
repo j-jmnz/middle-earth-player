@@ -36,6 +36,9 @@ export const tableAtomSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("currentRegionIs"), code: z.string().min(1).optional(), trait: z.string().min(1).optional() }),
   z.strictObject({ kind: z.literal("movedBetween") }),
   z.strictObject({ kind: z.literal("mapEasy") }),
+  // The current region holds at least one resource token (the Dúnedain Tracker's action has something to move, 501015:A:3); the source enemy holds a shadow card with a shadow effect, dealt this attack (Pursuing Wargs, 501028:A:2).
+  z.strictObject({ kind: z.literal("regionHasToken") }),
+  z.strictObject({ kind: z.literal("shadowEffectDealt") }),
   // The Captives in play (the Uruk-hai's heroes under To Isengard! or held by an enemy; src/rules/families/captives): at least `min` and at most `max` of them, or with `of: "actor"` only the acting seat's ("a seat with no Captive chooses one", 143069:A:1; "if there are no Captives in play", 143022:A:1).
   z.strictObject({ kind: z.literal("captives"), min: z.number().int().min(0).optional(), max: z.number().int().min(0).optional(), of: z.literal("actor").optional() }),
   // A Resolution's ChooseOption was answered with `option` (the first player's answer for the group, or any seat's when each player answers): "either each player earns one of the Skill boons ... or one player

@@ -2,6 +2,7 @@
 // alep.investigate-rumors. The alep-standalone family spreads these lists into its own; src/rules/families/alep-standalone/regions/ runs and reads them.
 import { z } from "zod";
 
+import { positiveAmountSchema } from "../../effect-schema-amount.ts";
 import { when } from "../../effect-schema-conditions.ts";
 import { verbFlags } from "../../verb-flags.ts";
 
@@ -45,6 +46,8 @@ export const REGION_VERBS = [
   z.strictObject({ verb: z.literal("AttachSetAsideToLastNazgul"), code, ...when }),
   // "Deal 1 damage to its attached character" (501045:A:3): the card the last picked attachment is attached to takes `amount` damage from the encounter card. Nothing with no picked attachment.
   z.strictObject({ verb: z.literal("DamageHostOfPicked"), amount: z.number().int().positive(), ...when }),
+  // "Add progress to the main quest (bypassing any active locations)" (501038:A:2): the main quest card takes `amount` at once, with the locations on the current region taking none of it.
+  z.strictObject({ verb: z.literal("MainQuestProgress"), amount: positiveAmountSchema, ...when }),
   // The first player divides `amount` progress among the locations on the current region (engine use: the frame quest.ts pushes; `shares` are the shares chosen so far; families/alep-standalone/regions/progress.ts).
   z.strictObject({ verb: z.literal("SplitRegionProgress"), amount: z.number().int().positive(), shares: z.array(z.number().int().min(0)).optional() }),
 ] as const;

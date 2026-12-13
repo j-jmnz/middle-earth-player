@@ -1,15 +1,19 @@
 // Rules: alep.exploring-middle-earth, rr.step-3-4, rr.explored (data/rules/entries.json). The locations on the group's current region are "considered to be active": they do not contribute their Threat, and the progress from questing goes on them, "distributed in any way", before it goes on the current
 // quest. With 2 or more of them that can take progress and not enough progress to fill them all, the first player divides it (`recommended`, as the first player divides it between Fisherman's Dock and the other location, families/smaug/split.ts); a full location is explored at once.
 import type { InstructionOf } from "../../../../catalog/boundary.ts";
-import { currentCause, UNATTRIBUTED } from "../../../core/cause.ts";
+import { currentCause, ruleCause, UNATTRIBUTED } from "../../../core/cause.ts";
 import type { EngineStep } from "../../../core/intents.ts";
 import { hasQuestPoints, printedOf, type PrintedCard } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
+import { frameScope, resolveAmount } from "../../../interpret/amounts.ts";
+import { restricted } from "../../../interpret/restrictions.ts";
 import { pushEffectFrame } from "../../../interpret/effect-frames.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
+import { putOnStage, questPointsOf } from "../../../quest/quest.ts";
 import { afterProgress } from "../../../quest/stage-reveal.ts";
 import { openBranch } from "../../../windows/choices.ts";
 import { placeOn, progressRoom } from "../../south/locations.ts";
+import type { Focus } from "../../index.ts";
 import { onCurrentRegion } from "./place.ts";
 
 type Cards = ReadonlyMap<string, PrintedCard>;
@@ -53,3 +57,14 @@ export function splitRegionProgress(state: ScenarioState, instruction: Instructi
   return openBranch(state, { instruction: { verb: "Choose", who: "firstPlayer", options }, seat: state.firstPlayer, chosen: null, cause: currentCause(steps, UNATTRIBUTED) }, 0, ctx);
 }
 
+
+/** MainQuestProgress: the main quest card takes the progress straight, whatever the active locations on the region (501038:A:2). */
+export function mainQuestProgress(state: ScenarioState, instruction: InstructionOf<"MainQuestProgress">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const stageId = state.questStage;
+  const stage = stageId ? state.cards[stageId] : undefined;
+  const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
+  if (!stageId || !stage || state.stageCleared || amount <= 0) return state;
+  const before = steps.length;
+  const placed = putOnStage(state, stageId, amount, questPointsOf(state, stage, ctx.cards), ctx.cards, steps, (current) => !restricted(current, ctx, "advance").length, ruleCause("alep.exploring-middle-earth"), { counted: false, reduced: false });
+  return afterProgress(placed, before, ctx, steps);
+}

@@ -27,8 +27,8 @@ const engagingRumor = (code: string, line: string, first: "north" | "east" | "no
   instructions: [{ verb: "MoveEncounterCard", card: "self", to: "engaged" }, { verb: "PlaceRegionTokens", amount: 1, where: { oneOf: [first, second] } }],
 });
 const NO_SHADOW_EFFECT_YET: Condition = { kind: "flag", stat: "shadowEffectDealt", holder: "self", is: false };
-const NO_BLANK_SHADOW: Condition = { kind: "not", condition: { kind: "shadowBlank" } };
-const HAS_SHADOW: Condition = { kind: "less", left: 0, right: { stat: "shadowCards", of: "self" } };
+// "Dealt a shadow card with a shadow effect this round" is read when it attacks, after the shadow cards are dealt and before the defender is declared: one such card is enough, a blank one beside it does not matter.
+const HAS_SHADOW_EFFECT: Condition = { kind: "shadowEffectDealt" };
 
 export const ENEMY_RECORDS: readonly Effect[] = [
   // 501027 Johnny Goblin-fingers. A:1 lies on Eriador. A:2 Forced: when he is defeated your group investigates rumors. A:3 Shadow: reveal him.
@@ -36,10 +36,10 @@ export const ENEMY_RECORDS: readonly Effect[] = [
   { id: "501027:forced:1", cardCode: "501027", lines: ["501027:A:2"], timing: "forced", trigger: "enemyDestroyed", subject: "self", instructions: [{ verb: "InvestigateRumors" }] },
   { id: "501027:shadow:1", cardCode: "501027", lines: ["501027:A:3"], timing: "shadow", instructions: [{ verb: "RevealCard", card: "self" }] },
 
-  // 501028 Pursuing Wargs. A:1 lies on the current region. A:2 it takes no combat damage unless it has been dealt a shadow card with a shadow effect this round (the flag is set when an attack starts with such a card dealt). A:3 Shadow: engage it.
+  // 501028 Pursuing Wargs. A:1 lies on the current region. A:2 it takes no combat damage unless it has been dealt a shadow card with a shadow effect this round (the flag is set when an attack starts with at least one such card dealt). A:3 Shadow: engage it.
   place("501028", "current"),
   { id: "501028:constant:2", cardCode: "501028", lines: ["501028:A:2"], timing: "constant", condition: NO_SHADOW_EFFECT_YET, instructions: [{ verb: "ModifyStat", stat: "combatDamageCanceled", amount: 1, ...WHILE, target: "self" }] },
-  { id: "501028:forced:1", cardCode: "501028", lines: ["501028:A:2"], timing: "forced", trigger: "attacks", subject: "self", condition: NO_BLANK_SHADOW, instructions: [{ verb: "ModifyStat", stat: "shadowEffectDealt", amount: 1, until: "endOfRound", target: "self", when: HAS_SHADOW }] },
+  { id: "501028:forced:1", cardCode: "501028", lines: ["501028:A:2"], timing: "forced", trigger: "attacks", subject: "self", condition: HAS_SHADOW_EFFECT, instructions: [{ verb: "ModifyStat", stat: "shadowEffectDealt", amount: 1, until: "endOfRound", target: "self" }] },
   { id: "501028:shadow:1", cardCode: "501028", lines: ["501028:A:3"], timing: "shadow", instructions: [{ verb: "Engage", target: "self" }] },
 
   // 501029 Roaming Easterling. A:1 lies on Rhovanion. A:2 +2 Attack unless it entered play this round. A:3 Rumor.

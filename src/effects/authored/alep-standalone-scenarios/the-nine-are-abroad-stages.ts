@@ -10,7 +10,8 @@ export const DUNEDAIN_TRACKER = "501015";
 const WHILE = { until: "whileSourceInPlay" } as const;
 const NAZGUL_ENEMY: PickSpec = { type: "enemy", control: "any", staging: true, trait: "Nazgûl" };
 const NAZGUL_IN_STAGING: PickSpec = { type: "enemy", control: "any", staging: true, stagingOnly: true, trait: "Nazgûl" };
-const OTHER_NAZGUL: Condition = { kind: "count", pick: { ...NAZGUL_ENEMY, other: true }, min: 1 };
+// "Other Nazgûl enemies": the Witch-king this objective is attached to is not one of them (notHost).
+const OTHER_NAZGUL: Condition = { kind: "count", pick: { ...NAZGUL_ENEMY, notHost: true }, min: 1 };
 const PLAYERS_EXACTLY = (n: number): Condition => ({ kind: "count", pick: { type: "player", control: "any" }, min: n, max: n });
 const flag = (stat: "nazgulImmuneAnywhere" | "immuneToSentinel", target: "table" | "host"): Instruction => ({ verb: "ModifyStat", stat, amount: 1, ...WHILE, target });
 // "Nazgûl enemies are immune to player card effects and cannot be optionally engaged": the immunity holds in every zone (alep.faq-501014), the engagement bar in the staging area.
@@ -93,7 +94,7 @@ export const STAGE_RECORDS: readonly Effect[] = [
   // 501015 Dúnedain Tracker. A:1 cannot quest, removed from the game when it leaves play. A:2 Planning Action: exhaust it to reveal the bottommost location of the discard pile. A:3 Action: discard it to move 1 token from the current region to a neighboring region. Side B (Epic Multiplayer Mode)
   // reads the same, but for B:3, which names another group's map: one group has none, so it has no instructions.
   { id: `${DUNEDAIN_TRACKER}:constant:1`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:1`, `${DUNEDAIN_TRACKER}:B:1`], timing: "constant", instructions: [{ verb: "ModifyStat", stat: "cannotQuest", amount: 1, ...WHILE }, { verb: "ModifyStat", stat: "removedWhenLeavesPlay", amount: 1, ...WHILE }] },
-  { id: `${DUNEDAIN_TRACKER}:action:1`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:2`, `${DUNEDAIN_TRACKER}:B:2`], timing: "action", condition: { kind: "phase", is: "Planning" }, cost: { kind: "exhaustSelf" }, instructions: [{ verb: "RevealBottomOfDiscard", type: "location" }] },
-  { id: `${DUNEDAIN_TRACKER}:action:2`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:3`], timing: "action", cost: { kind: "discardSelf" }, instructions: [{ verb: "MoveRegionToken" }] },
+  { id: `${DUNEDAIN_TRACKER}:action:1`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:2`, `${DUNEDAIN_TRACKER}:B:2`], timing: "action", condition: { kind: "all", conditions: [{ kind: "phase", is: "Planning" }, { kind: "canPick", pick: { type: "location", control: "any", from: "encounterDiscard" } }] }, cost: { kind: "exhaustSelf" }, instructions: [{ verb: "RevealBottomOfDiscard", type: "location" }] },
+  { id: `${DUNEDAIN_TRACKER}:action:2`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:A:3`], timing: "action", condition: { kind: "regionHasToken" }, cost: { kind: "discardSelf" }, instructions: [{ verb: "MoveRegionToken" }] },
   { id: `${DUNEDAIN_TRACKER}:action:3`, cardCode: DUNEDAIN_TRACKER, lines: [`${DUNEDAIN_TRACKER}:B:3`], timing: "action", condition: { kind: "not", condition: { kind: "count", pick: { type: "player", control: "any" }, min: 0 } }, cost: { kind: "discardSelf" }, instructions: [] },
 ];

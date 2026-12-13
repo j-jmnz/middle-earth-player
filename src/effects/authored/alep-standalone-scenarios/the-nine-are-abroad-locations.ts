@@ -22,7 +22,7 @@ export const LOCATION_RECORDS: readonly Effect[] = [
   explored("501035", "501035:A:2", [{ verb: "PlaceRegionTokens", amount: 1, where: { code: MIRKWOOD }, when: STAGE_ONE }, INVESTIGATE]),
 
   // 501036 Icebay of Forochel. A:1 it lies on The Blue Mountains; the first player discards the highest cost attachment they control. A:2 explored: each player's threat falls by 5; investigate.
-  entered("501036", [onRegion({ code: BLUE_MOUNTAINS }), { verb: "Pick", pick: { type: "attachment", control: "you", who: "firstPlayer", highestCost: true } }, { verb: "Discard", target: { kind: "picked" } }]),
+  entered("501036", [onRegion({ code: BLUE_MOUNTAINS }), { verb: "Pick", pick: { type: "attachment", control: "any", controlledBy: "firstPlayer", highestCost: true } }, { verb: "Discard", target: { kind: "picked" } }]),
   explored("501036", "501036:A:2", [{ verb: "LowerThreat", amount: 5, who: "eachSeat" }, INVESTIGATE]),
 
   // 501037 The Carrock. A:1 it lies on Rhovanion; each player exhausts 1 non-Creature character they control. A:2 explored: the group may move to any other region; investigate.
@@ -31,7 +31,7 @@ export const LOCATION_RECORDS: readonly Effect[] = [
 
   // 501038 Old Púkel Land. A:1 it lies on The Outlands; each hero in play loses 1 resource. A:2 explored: 6 progress for each player go on the main quest (the active location takes none); investigate.
   entered("501038", [onRegion({ code: THE_OUTLANDS }), { verb: "Each", pick: { type: "hero", control: "any" }, instructions: [{ verb: "DiscardResources", amount: 1, target: "picked" }] }]),
-  explored("501038", "501038:A:2", [{ verb: "QuestProgress", amount: { players: true, times: 6 }, main: true }, INVESTIGATE]),
+  explored("501038", "501038:A:2", [{ verb: "MainQuestProgress", amount: { players: true, times: 6 } }, INVESTIGATE]),
 
   // 501039 Paths of the Dead. A:1 it lies on Rohan; for each non-Noble hero its controller exhausts it or deals it 1 damage. A:2 explored: 2 damage to each enemy engaged with the players; investigate.
   entered("501039", [

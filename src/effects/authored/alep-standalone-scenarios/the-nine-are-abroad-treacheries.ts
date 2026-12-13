@@ -30,7 +30,7 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
 
   // 501043 Heal 1 damage from each character that shares a Trait with the current region; 1 damage to each exhausted one that does not. Rumor: each player deals 3 damage among their characters and places 1 token on their current region.
   { id: "501043:whenRevealed:1", cardCode: "501043", lines: ["501043:A:1"], timing: "whenRevealed", instructions: [{ verb: "Each", pick: { type: "character", control: "any", regionTrait: "shares" }, instructions: [{ verb: "Heal", amount: 1, target: "picked" }] }, { verb: "Each", pick: { type: "character", control: "any", state: "exhausted", regionTrait: "lacks" }, instructions: [{ verb: "DamageCard", amount: 1, target: "picked" }] }] },
-  { id: "501043:triggered:1", cardCode: "501043", lines: ["501043:A:2"], timing: "triggered", trigger: "rumorChosen", instructions: [EACH_PLAYER([{ verb: "AssignDamage", amount: 3, pick: MY_CHARACTER }, { verb: "PlaceRegionTokens", amount: 1, where: "current" }])] },
+  { id: "501043:triggered:1", cardCode: "501043", lines: ["501043:A:2"], timing: "triggered", trigger: "rumorChosen", instructions: [EACH_PLAYER([{ verb: "AssignDamage", amount: 3, pick: MY_CHARACTER }]), { verb: "PlaceRegionTokens", amount: 1, where: "current" }] },
 
   // 501044 The Nine are Abroad (Surge). When Revealed: each player chooses 1 damage to a character they control or 1 threat; then it goes to the victory display. Shadow: its When Revealed effect resolves.
   {
@@ -77,7 +77,7 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
     cardCode: "501048",
     lines: ["501048:A:3"],
     timing: "shadow",
-    instructions: [{ verb: "Pick", pick: { ...MY_CHARACTER, state: "ready" } }, { verb: "Exhaust", target: { kind: "picked" } }, { verb: "ModifyStat", stat: "cannotReadyByPlayerCard", amount: 1, until: "endOfRound", holders: MY_CHARACTER }],
+    instructions: [{ verb: "Pick", pick: { ...MY_CHARACTER, state: "ready" } }, { verb: "Exhaust", target: { kind: "picked" } }, { verb: "ModifyStat", stat: "cannotReadyByPlayerCard", amount: 1, until: "endOfRound", target: "ownCharacters" }],
   },
 
   // 501049 Lost in Goblin Town. When Revealed: attached to a hero, lying between Arnor and Rhovanion. It counts as a Condition attachment: the hero cannot quest, attack, defend or ready and its text box is blank but for Traits. Response: after the players move between Arnor and Rhovanion, it goes to the victory display.

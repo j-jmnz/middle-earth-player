@@ -15,6 +15,9 @@ import { moveCard } from "../../core/zones.ts";
 import { inPlay, updateCard } from "../../core/state.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
+import { askTarget } from "../../windows/choices.ts";
+import { currentCause, ruleCause } from "../../core/cause.ts";
+import type { Focus } from "../index.ts";
 
 type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 
@@ -63,18 +66,17 @@ export function takeControlOfStaged(state: ScenarioState, instruction: Verb<"Tak
   return updateCard(moveCard(state, id, { zone: "play", seat: state.firstPlayer }), id, { face: "up", exhausted: false });
 }
 
-/** DiscardCopiesOfDiscarded: each card in play with the title of the card the running effect last discarded from a deck goes to its owner's discard pile ("Then, discard each copy of that card from play", 50911:A:2). */
-export function discardCopiesOfDiscarded(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+/** DiscardCopiesOfDiscarded: each card in play with the title of the card the running effect last discarded from a deck goes to its owner's discard pile ("Then, discard each copy of that card from play", 50911:A:2). With `one`, a single copy goes: the actor chooses it when there are several ("discard 1 copy of that card from play", 501025:A:3). */
+export function discardCopiesOfDiscarded(state: ScenarioState, instruction: Verb<"DiscardCopiesOfDiscarded">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const data = topFrame(state)?.data;
   const last = data?.kind === "effect" ? data.discardedFromDecks?.at(-1) : undefined;
   const name = last ? printedOf(ctx.cards, state.cards[last]?.code ?? "").name : null;
   if (!name) return state;
-  let next = state;
-  for (const card of Object.values(state.cards)) {
-    if (card.id === last || !inPlay(card.zone) || printedOf(ctx.cards, card.code).name !== name) continue;
-    next = destroyCard(next, card.id, ctx.cards, steps);
-  }
-  return next;
+  const copies = Object.values(state.cards).filter((card) => card.id !== last && inPlay(card.zone) && printedOf(ctx.cards, card.code).name === name).map((card) => card.id);
+  if (!instruction.one) return copies.reduce((next, id) => destroyCard(next, id, ctx.cards, steps), state);
+  const chosen = focus.chosen != null && copies.includes(focus.chosen) ? focus.chosen : copies.length === 1 ? copies[0] : null;
+  if (chosen != null) return destroyCard(state, chosen, ctx.cards, steps);
+  return copies.length === 0 ? state : askTarget(state, { instruction, seat: focus.seat, chosen: null, cause: currentCause(steps, ruleCause("rr.destroy")) }, copies);
 }
 
 const AT_FIVE_PROGRESS: Readonly<Partial<Record<ModifierStat, ModifierStat>>> = { attack: "attackAtFiveProgress", defense: "defenseAtFiveProgress" };

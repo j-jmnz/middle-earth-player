@@ -6,6 +6,8 @@ import type { PrintedCard } from "../../../core/printed.ts";
 import { printedOf } from "../../../core/printed.ts";
 import type { ScenarioState } from "../../../core/state.ts";
 import { flagged } from "../../../core/state.ts";
+import { shadowCards } from "../../../core/zones.ts";
+import { effectsOf } from "../../../windows/listen.ts";
 import type { Scope } from "../../../interpret/conditions.ts";
 import type { ReduceContext } from "../../../interpret/interpret.ts";
 import { traitsOf } from "../../misc/traits.ts";
@@ -74,6 +76,9 @@ export function regionCondition(state: ScenarioState, condition: Condition, scop
     const pair = regions && scope.sourceId ? regions.between[scope.sourceId] : undefined;
     return pair != null && scope.subject != null && scope.other != null && ((pair[0] === scope.subject && pair[1] === scope.other) || (pair[1] === scope.subject && pair[0] === scope.other));
   }
+  if (condition.kind === "regionHasToken") return regions?.current != null && (state.cards[regions.current]?.resources ?? 0) > 0;
+  // The source enemy was dealt a shadow card with a shadow effect (a card with no shadow record is blank, 501028:A:2).
+  if (condition.kind === "shadowEffectDealt") return shadowCards(scope.sourceId ? state.cards[scope.sourceId] : undefined).some((id) => effectsOf(ctx, state.cards[id]?.code ?? "").some((effect) => effect.timing === "shadow"));
   return condition.kind === "mapEasy" ? regions?.easy === true : null;
 }
 

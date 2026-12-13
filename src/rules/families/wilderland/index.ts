@@ -101,7 +101,7 @@ export function run(state: ScenarioState, instruction: Instruction, focus: Focus
     case "TakeControlOfStaged":
       return takeControlOfStaged(state, instruction);
     case "DiscardCopiesOfDiscarded":
-      return discardCopiesOfDiscarded(state, ctx, steps);
+      return discardCopiesOfDiscarded(state, instruction, focus, ctx, steps);
     case "SelectRandomStage":
       return selectRandomStage(state, instruction);
     case "DiscardHeldHero":
