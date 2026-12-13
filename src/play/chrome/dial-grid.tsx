@@ -30,7 +30,7 @@ export function DialGridView({ grid, onRead, pick, legend }: { grid: DialGrid; o
       {Array.from({ length: rows }, (_, row) => (
         <View key={row} style={{ flexDirection: "row", gap: GAP * s }}>
           {grid.cells.slice(row * grid.cols, (row + 1) * grid.cols).map((cell, col) => (
-            <Tile key={cell.id} cell={cell} row={row} col={col} onRead={onRead} pick={pick ?? null} />
+            cell.gap ? <View key={cell.id} style={{ flex: 1 }} /> : <Tile key={cell.id} cell={cell} row={row} col={col} onRead={onRead} pick={pick ?? null} testPrefix={grid.cellId ?? "caves-map-cell"} />
           ))}
         </View>
       ))}
@@ -75,10 +75,10 @@ function Mark({ mark, t, s }: { mark: GridMark; t: TableTokens; s: number }) {
       </View>
     );
   }
-  if (mark.kind === "helm") {
-    // "Helm" and his side word, in a square box: the square tells Helm from a player's disc.
+  if (mark.kind === "helm" || mark.kind === "here" || mark.kind === "reach") {
+    // "Helm" and his side word, in a square box: the square tells Helm from a player's disc. The group's mark on the Middle-earth Map ("Group") and a region it may move to ("Move") wear the same box, the second dashed.
     return (
-      <View style={{ paddingHorizontal: 4 * s, paddingVertical: 1 * s, borderRadius: 3 * s, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: t.ink }}>
+      <View style={{ paddingHorizontal: 4 * s, paddingVertical: 1 * s, borderRadius: 3 * s, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: t.ink, borderStyle: mark.kind === "reach" ? "dashed" : "solid", backgroundColor: mark.kind === "here" ? withAlphaHex(t.ink, 0.18) : "transparent" }}>
         <Text className="font-display text-label text-ink">{mark.text}</Text>
         {mark.sub ? <Text className="text-label text-ink">{mark.sub}</Text> : null}
       </View>
@@ -88,7 +88,7 @@ function Mark({ mark, t, s }: { mark: GridMark; t: TableTokens; s: number }) {
 }
 
 // One tile: at least a thumb in both directions. A searched cave is dimmed and ruled with a cross; its name stays readable. While a question offers caves, an offered tile has a heavy ink outline, a picked one a fill and a check, and the others fade.
-function Tile({ cell, row, col, onRead, pick }: { cell: GridCell; row: number; col: number; onRead: (cardId: string) => void; pick: GridPick | null }) {
+function Tile({ cell, row, col, onRead, pick, testPrefix }: { cell: GridCell; row: number; col: number; onRead: (cardId: string) => void; pick: GridPick | null; testPrefix: string }) {
   const t = useTableTokens();
   const s = useUiScale();
   const offered = pick?.offered.has(cell.id) === true;
@@ -98,7 +98,7 @@ function Tile({ cell, row, col, onRead, pick }: { cell: GridCell; row: number; c
   const actions = mergeA11yActions(pick ? longPressA11y("Show card", () => onRead(cell.id)) : null);
   return (
     <Pressable
-      testID={`caves-map-cell-${row + 1}-${col + 1}`}
+      testID={`${testPrefix}-${row + 1}-${col + 1}`}
       accessibilityRole="button"
       accessibilityLabel={cell.words}
       accessibilityActions={actions.accessibilityActions}
