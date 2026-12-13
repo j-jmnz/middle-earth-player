@@ -38,6 +38,9 @@ export function attachmentWords(value: unknown): string | null {
 const COST_PEERS = (pick: Obj): string => (pick.type === "attachment" ? "the attachments on the same card (a cost of X counts 0, and a tie is the chooser's choice)" : "the allies its controller controls");
 
 export function familyPickNotes(pick: Obj, note: Note): void {
+  note(["onCurrentRegion"], pick.onCurrentRegion === true ? "that lies on the group's current region" : null);
+  note(["offCurrentRegion"], pick.offCurrentRegion === true ? "that does not lie on the group's current region (an engaged enemy, or a card on no region, counts)" : null);
+  note(["regionTrait"], pick.regionTrait === "shares" ? "that has a Trait the group's current region prints" : pick.regionTrait === "lacks" ? "that has none of the Traits the group's current region prints" : null);
   note(["fearAttached"], pick.fearAttached === true ? "that has a Fear attachment (an Oathbreaker ally attached to it as one)" : null);
   note(["riddleRole"], pick.riddleRole === "thief" ? "that The Riddle-game chose as the Thief" : pick.riddleRole === "present" ? "that The Riddle-game attached as the Birthday-present" : null);
   note(["costOfOther"], pick.costOfOther === true ? "whose printed cost (none counts 0) is the Threat (none counts 0) of the card the answered event dealt" : null);

@@ -1,4 +1,5 @@
 // Who "the acting player" is in a record's steps, read from the record's own fields and the type of its card (the engine's rules: forcedActor in src/rules/windows/triggers.ts, resolveShadowCard in src/rules/combat/shadow.ts, actionEffect in src/rules/player/actions.ts).
+import { regionActorNote } from "./alep-regions.ts";
 import { isObj, type Ctx, type Obj } from "./kit.ts";
 
 // The card types a player owns: a Forced effect of one answers to its controller. Any other card's Forced effect answers to the player the event happened to.
@@ -23,6 +24,8 @@ export function actorNote(effect: Obj, ctx: Ctx): string {
   const timing = effect.timing;
   const trigger = typeof effect.trigger === "string" ? effect.trigger : "";
   const encounterCard = ctx.cardType !== undefined && !PLAYER_TYPES.has(ctx.cardType);
+  const onMap = regionActorNote(effect, ctx);
+  if (onMap) return onMap;
   // A When Revealed record that itself makes the first player act: `who: firstPlayer` on a step, or a ForEachPlayer with no seats filter (a filter such as engaged or guardian does not start at the first player) that starts with the first player and stops after one.
   if (timing === "whenRevealed" && encounterCard && Array.isArray(effect.instructions) && effect.instructions.some(makesFirstPlayerAct)) return "the acting player is the first player (the record names the first player, not the player who revealed the card)";
   // A Travel effect that engages an enemy: the player who takes the travel opportunity is the first player, so the first player engages it (the engine: the travel window opens for the first living seat, src/rules/engine/machine.ts).
