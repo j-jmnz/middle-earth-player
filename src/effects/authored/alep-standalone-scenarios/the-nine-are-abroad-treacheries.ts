@@ -99,7 +99,8 @@ export const TREACHERY_RECORDS: readonly Effect[] = [
     cardCode: "501050",
     lines: ["501050:A:4"],
     timing: "response",
-    trigger: "questDefeating",
+    trigger: "questDefeated",
+    subject: "self",
     anyPlayer: true,
     instructions: [
       { verb: "MoveCurrentRegion", to: { trait: "Coastland" } },

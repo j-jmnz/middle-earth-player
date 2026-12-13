@@ -1,7 +1,7 @@
 // Rules: rr.forced, rr.response, rr.reveal, rr.shadow-effects, rr.lasting-effects, rr.explored, rr.triggered-ability, rr.quest-advancement, rr.first-player, alep.middle-earth-map, alep.exploring-middle-earth, alep.investigate-rumors, alep.faq-the-nine-are-abroad-revealing, alep.faq-501014, alep.modes-the-nine-are-abroad (data/rules/entries.json); docs/scenarios/alep-standalone-scenarios/the-nine-are-abroad.md (Readings).
 import { describe, it } from "vitest";
 
-import { announce, answer, attack, cardSpecs, attachedTo, attackersOf, count, damageOn, defend, endPhase, endRound, exhausted, flag, handCount, offers, revealedBy, progressOn, quest, resolve, resourcesOn, reveal, side, stat, threat, won, notWon, zone, type Row } from "../../../../test/harness/card-spec.ts";
+import { announce, answer, attack, cardSpecs, attachedTo, attackersOf, classFlag, count, damageOn, defend, endPhase, endRound, exhausted, flag, handCount, offers, revealedBy, progressOn, quest, resolve, respond, resourcesOn, reveal, side, stat, threat, won, notWon, zone, type Row } from "../../../../test/harness/card-spec.ts";
 import type { Layout } from "../../../../test/harness/scene-kit.ts";
 
 // Card specs for The Nine are Abroad (alep-standalone-scenarios part 2): one row for each record whose behaviour needs a game moment (a line id, the table by zone, one action, what must hold afterwards).
@@ -176,6 +176,95 @@ const ROWS: readonly Row[] = [
   { line: "501034:A:2", name: "Forced: after it attacks 1 resource moves from a hero you control to it", layout: map({ heroResources: 1 }), act: [attack("501034", { undefended: true }), answer("dh1")], expect: [resourcesOn("501034", 1)] },
   // 501034:A:3 printed: Rumor: The first player engages this enemy. Choose either the region southeast or northwest of your current region and place 1 resource token on it.
   { line: "501034:A:3", name: "Rumor: the first player engages it, and the group places 1 token southeast or northwest of the current region", layout: map({ staging: ["501034"] }), act: [resolve("501034", "triggered"), answer("501008")], expect: [zone("501034", "engaged"), resourcesOn("501008", 1)] },
+
+  // 501035 Gladden Fields.
+  // 501035:A:1 printed: Forced: After this card enters play, place it on Mirkwood. Then, raise each player's threat by 2.
+  { line: "501035:A:1", name: "Forced: after it enters play each player raises their threat by 2", layout: map({ staging: ["501035"], threat: [30, 30] }), act: announce("addedToStaging", "501035"), expect: [threat(32)] },
+  // 501035:A:2 printed: Forced: After Gladden Fields is explored, choose a group. If you are in stage 1, place 1 resource token on that group's Mirkwood region. Then, your group investigates rumors.
+  { line: "501035:A:2", name: "Forced: after it is explored, in stage 1, 1 token goes on Mirkwood and the group investigates rumors", layout: map({ staging: ["501035"], deck: ["f0", "f0", "f0", "f0"] }), act: announce("leftPlay", "501035", { explored: true }), expect: [resourcesOn(MIRKWOOD, 1), exhausted("dh1")] },
+  // 501035:A:3 printed: Shadow: Attacking enemy gets +1 Attack.
+  { line: "501035:A:3", name: "Shadow: the attacking enemy gets +1 Attack", layout: map(), act: attack("f0", { shadow: "501035", undefended: true }), expect: [damageOn("dh1", 2)] },
+
+  // 501036 Icebay of Forochel.
+  // 501036:A:1 printed: Forced: After this card enters play, place it on The Blue Mountains. Then, the first player must discard the highest cost attachment they control.
+  { line: "501036:A:1", name: "Forced: after it enters play the first player discards the highest cost attachment they control", layout: map({ staging: ["501036"], attached: [{ code: "attachment", to: "dh1" }] }), act: announce("addedToStaging", "501036"), expect: [count("attachment", "discard", 1)] },
+  // 501036:A:2 printed: Forced: After Icebay of Forochel is explored, choose a group. Reduce each player's threat in that group by 5. Then, your group investigates rumors.
+  { line: "501036:A:2", name: "Forced: after it is explored each player's threat falls by 5 and the group investigates rumors", layout: map({ staging: ["501036"], threat: [33, 33], deck: ["f0", "f0", "f0", "f0"] }), act: announce("leftPlay", "501036", { explored: true }), expect: [threat(28), exhausted("dh1")] },
+
+  // 501037 The Carrock.
+  // 501037:A:1 printed: Forced: After this card enters play, place it on Rhovanion. Then, each player must exhaust 1 non-Creature character they control.
+  { line: "501037:A:1", name: "Forced: after it enters play each player exhausts 1 non-Creature character they control", layout: map({ staging: ["501037"] }), act: [announce("addedToStaging", "501037"), answer("dh1")], expect: [exhausted("dh1"), exhausted("dh2", false)] },
+  // 501037:A:2 printed: Forced: When The Carrock is explored, choose a group. That group may move from their current region to any other region in their map. Then, your group investigates rumors.
+  { line: "501037:A:2", name: "Forced: after it is explored the group may move to another region, then investigates rumors", layout: map({ staging: ["501037"], deck: ["f0", "f0", "f0", "f0"] }), act: [announce("leftPlay", "501037", { explored: true }), answer(HARLINDON)], expect: [exhausted("dh1")] },
+
+  // 501038 Old Púkel Land.
+  // 501038:A:1 printed: Forced: After this card enters play, place it on The Outlands. Then, discard 1 resource from each hero in play.
+  { line: "501038:A:1", name: "Forced: after it enters play 1 resource is discarded from each hero in play", layout: map({ staging: ["501038"], heroResources: 2 }), act: announce("addedToStaging", "501038"), expect: [resourcesOn("dh1", 1), resourcesOn("dh2", 1)] },
+  // 501038:A:2 printed: Forced: When Old Púkel Land is explored, choose a group. Add 6 progress to that group's main quest for each player in that group (bypassing any active locations). Then, your group investigates rumors.
+  { line: "501038:A:2", name: "Forced: after it is explored 6 progress go on the main quest, an active location takes none, then the group investigates rumors", layout: map({ staging: ["501038", "501041"], deck: ["f0", "f0", "f0", "f0"] }, { current: ERIADOR, at: { "501041": ERIADOR } }), act: announce("leftPlay", "501038", { explored: true }), expect: [progressOn("501011", 6), progressOn("501041", 0), exhausted("dh1")] },
+
+  // 501039 Paths of the Dead.
+  // 501039:A:1 printed: Forced: After this card enters play, place it on Rohan. Then, for each non-Noble hero in play, its controller must either exhaust it or deal 1 damage to it.
+  { line: "501039:A:1", name: "Forced: after it enters play each non-Noble hero is exhausted or takes 1 damage, its controller chooses", layout: map({ staging: ["501039"] }), act: [announce("addedToStaging", "501039"), answer("exhaust"), answer("damage")], expect: [exhausted("dh1"), damageOn("dh2", 1)] },
+  // 501039:A:2 printed: Forced: After Paths of the Dead is explored, choose a group. Deal 2 damage to all enemies engaged with that group's players. Then, your group investigates rumors.
+  { line: "501039:A:2", name: "Forced: after it is explored 2 damage go on each enemy engaged with the players, then the group investigates rumors", layout: map({ staging: ["501039"], engaged: ["f3"], deck: ["f0", "f0", "f0", "f0"] }), act: announce("leftPlay", "501039", { explored: true }), expect: [damageOn("f3", 2), exhausted("dh1")] },
+
+  // 501040 The Anduin River, 501041 Shores of Belegaer and 501042 Old North-South Road.
+  // 501041:A:2 printed: Forced: After Shores of Belegaer is explored, the first player reduces their threat by 2. Then, your group investigates rumors.
+  { line: "501041:A:2", name: "Forced: after it is explored the first player reduces their threat by 2, then the group investigates rumors", layout: map({ staging: ["501041"], threat: [30, 30], deck: ["f0", "f0", "f0", "f0"] }), act: announce("leftPlay", "501041", { explored: true }), expect: [threat(28), exhausted("dh1")] },
+  // 501042:A:2 printed: Forced: After Old North-South Road is explored, the first player discards the top 2 cards of their deck and may add 1 of those cards to their hand. Then, your group investigates rumors.
+  { line: "501042:A:2", name: "Forced: after it is explored the first player discards the top 2 cards of their deck and may add 1 to their hand, then the group investigates rumors", layout: map({ staging: ["501042"], deckOf: ["ally", "ally", "ally"], deck: ["f0", "f0", "f0", "f0"] }), act: [announce("leftPlay", "501042", { explored: true }), answer("ally")], expect: [handCount(1), exhausted("dh1")] },
+
+  // 501043 Late for Tea.
+  // 501043:A:1 printed: When Revealed: Heal 1 damage from each character that shares a Trait with your current region. Deal 1 damage to each exhausted character that does not.
+  { line: "501043:A:1", name: "When Revealed: 1 damage to each exhausted character that shares no Trait with the current region", layout: map({ exhaustedCards: ["dh1"] }), act: resolve("501043", "whenRevealed"), expect: [damageOn("dh1", 1), damageOn("dh2", 0)] },
+  // 501043:A:2 printed: Rumor: Each player deals 3 damage among characters they control. Place 1 resource token on your current region.
+  { line: "501043:A:2", name: "Rumor: each player deals 3 damage among characters they control, and the group places 1 token on the current region", layout: map(), act: [resolve("501043", "triggered"), answer("dh1"), answer("dh1"), answer("dh1")], expect: [damageOn("dh1", 3), resourcesOn(ERIADOR, 1)] },
+
+  // 501044 The Nine are Abroad.
+  // 501044:A:2 printed: When Revealed: Announce to all groups, "The Nine are Abroad." Each player in each group must choose to either deal 1 damage to 1 character they control, or raise their threat by 1. Then, add The Nine are Abroad to the victory display.
+  { line: "501044:A:2", name: "When Revealed: each player chooses 1 damage to a character they control or 1 threat, then it goes to the victory display", layout: map({ deck: ["f0", "f0"] }), act: [reveal("501044"), answer("threat")], expect: [threat(29), zone("501044", "victory")] },
+  { line: "501044:A:2", name: "or the player deals 1 damage to a character they control", layout: map({ deck: ["f0", "f0"] }), act: [reveal("501044"), answer("damage"), answer("dh1")], expect: [damageOn("dh1", 1), zone("501044", "victory")] },
+  // 501044:A:3 printed: Shadow: Resolve this card's "when revealed" effect.
+  { line: "501044:A:3", name: "Shadow: its When Revealed effect resolves", layout: map(), act: [attack("f0", { shadow: "501044", undefended: true }), answer("threat")], expect: [threat(29)] },
+
+  // 501045 to 501048 (Black Speech).
+  // 501045:A:2 printed: When Revealed: Each player must resolve this card's shadow effect.
+  { line: "501045:A:2", name: "When Revealed: each player resolves the shadow effect, here discarding an attachment", layout: map({ attached: [{ code: "attachment", to: "dh1" }], deck: ["f0", "f0"] }), act: [reveal("501045"), answer("discard")], expect: [count("attachment", "discard", 1)] },
+  // 501045:A:3 printed: Shadow: For each attachment you control, either exhaust it, discard it, or deal 1 damage to its attached character.
+  { line: "501045:A:3", name: "Shadow: for each attachment you control, exhaust it, discard it or deal 1 damage to its attached character", layout: map({ attached: [{ code: "attachment", to: "dh1" }] }), act: [attack("f0", { shadow: "501045", undefended: true }), answer("damage")], expect: [damageOn("dh1", 2)] },
+  // 501046:A:2 printed: When Revealed: Each player must resolve this card's shadow effect.
+  { line: "501046:A:2", name: "When Revealed: each player resolves the shadow effect: threat +2", layout: map({ deck: ["f0", "f0"] }), act: reveal("501046"), expect: [threat(31)] },
+  // 501046:A:3 printed: Shadow: Raise your threat by 2.
+  { line: "501046:A:3", name: "Shadow: raise your threat by 2", layout: map({ threat: [30, 30] }), act: attack("f0", { shadow: "501046", undefended: true }), expect: [threat(32)] },
+  // 501047:A:2 printed: When Revealed: Each player must resolve this card's shadow effect.
+  { line: "501047:A:2", name: "When Revealed: each player resolves the shadow effect, here engaging a non-unique enemy off the current region", layout: map({ staging: ["f3"], deck: ["f0", "f0"] }), act: [reveal("501047"), answer("engage")], expect: [zone("f3", "engaged")] },
+  // 501047:A:3 printed: Shadow: Either engage a non-unique enemy on a region other than your current region, or discard the top 3 cards of the encounter deck and engage the topmost non-unique enemy in the encounter discard pile.
+  { line: "501047:A:3", name: "Shadow: or discard the top 3 cards of the encounter deck and engage the topmost non-unique enemy of the discard pile", layout: map({ deck: ["f0", "f0", "f3", "f0"] }), act: [attack("f0", { shadow: "501047", undefended: true }), answer("discard")], expect: [zone("f3", "engaged")] },
+  // 501048:A:2 printed: When Revealed: Each player must resolve this card's shadow effect.
+  { line: "501048:A:2", name: "When Revealed: each player resolves the shadow effect: exhaust 1 character, and their characters cannot be readied by player card effects", layout: map({ deck: ["f0", "f0"] }), act: [reveal("501048"), answer("dh1")], expect: [exhausted("dh1"), classFlag("dh2", "cannotReadyByPlayerCard")] },
+  // 501048:A:3 printed: Shadow: Exhaust 1 character you control. Until the end of the round, your characters cannot be readied by player card effects.
+  { line: "501048:A:3", name: "Shadow: exhaust 1 character; until the end of the round characters you control, those that enter play later too, cannot be readied by player card effects", layout: map({ play: ["ally"] }), act: [attack("f0", { shadow: "501048", undefended: true }), answer("dh1")], expect: [exhausted("dh1"), classFlag("ally", "cannotReadyByPlayerCard")] },
+
+  // 501049 Lost in Goblin Town.
+  // 501049:A:1 printed: When Revealed: Attach to a hero. Counts as a Condition attachment with the text: "Attached hero cannot quest, attack, defend, or ready. Treat attached hero's text box as if it were blank, except for Traits. Response: After the players move between Arnor and Rhovanion, add Lost in Goblin Town to the victory display."
+  { line: "501049:A:1", name: "When Revealed: attached to a hero, which counts as a Condition: the hero cannot quest, attack, defend or ready and its text box is blank", layout: map({ deck: ["f0", "f0"] }), act: [reveal("501049"), answer("dh1")], expect: [attachedTo("501049", "dh1"), flag("dh1", "cannotQuest"), flag("dh1", "cannotAttack"), flag("dh1", "cannotDefend"), flag("dh1", "cannotReady"), flag("dh1", "blankText")] },
+
+  // 501050 Charter the Dream-chaser, 501051 Mordor and 501052 Rhûn.
+  // 501050:A:2 printed: Charter the Dream-chaser cannot be chosen as the current quest during the quest phase unless your current region is Harlindon.
+  { line: "501050:A:2", name: "it cannot be the current quest unless the current region is Harlindon", layout: map({ staging: ["501050"] }), act: [], expect: [flag("501050", "cannotBeCurrentQuest")] },
+  // 501050:A:4 printed: Response: After Charter the Dream-chaser is defeated, move your group to any other Coastland region. If you are in stage 1, place 1 resource token on that region. Otherwise, place 4 progress tokens on a location on that region.
+  { line: "501050:A:4", name: "Response: after it is defeated the group moves to another Coastland region; in stage 1 a token goes on it", layout: map({ staging: [{ code: "501050", progress: 5 }] }), act: [announce("questDefeated", "501050"), respond("501050"), answer(HARLINDON)], expect: [resourcesOn(HARLINDON, 1)] },
+  // 501051:A:2 printed: Mordor is not a map region, and cannot be chosen as the current quest during the quest phase unless your current region is Gondor.
+  { line: "501051:A:2", name: "Mordor cannot be the current quest unless the current region is Gondor", layout: map({ staging: ["501051"] }), act: [], expect: [flag("501051", "cannotBeCurrentQuest")] },
+  // 501051:A:3 printed: Black Speech card effects cannot be canceled.
+  { line: "501051:A:3", name: "Black Speech card effects cannot be canceled", layout: map({ staging: ["501051"] }), act: [], expect: [flag("table", "blackSpeechUncancelable")] },
+  // 501051:A:5 printed: Forced: At the end of the round, raise each player's threat by 1.
+  { line: "501051:A:5", name: "Forced: at the end of the round each player raises their threat by 1", layout: map({ staging: ["501051"], threat: [30, 30] }), act: announce("endOfRound", undefined, { seat: null }), expect: [threat(31)] },
+  // 501052:A:2 printed: Rhûn is not a map region, and cannot be chosen as the current quest during the quest phase unless your current region is Rohan.
+  { line: "501052:A:2", name: "Rhûn cannot be the current quest unless the current region is Rohan", layout: map({ staging: ["501052"] }), act: [], expect: [flag("501052", "cannotBeCurrentQuest")] },
+  // 501052:A:4 printed: Forced: At the end of the round, discard the top card of the encounter deck. If that card is a non-unique enemy, reveal it.
+  { line: "501052:A:4", name: "Forced: at the end of the round the top card of the encounter deck is discarded, and a non-unique enemy is revealed", layout: map({ staging: ["501052"], deck: ["f3"] }), act: announce("endOfRound", undefined, { seat: null }), expect: [zone("f3", "staging")] },
 ];
 
 cardSpecs("the-nine-are-abroad", ROWS);
