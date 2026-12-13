@@ -79,7 +79,7 @@ export const manifest: RulesFamily = {
   round: { start: askStages, reveals: siegeRevealSeats },
   condition,
   amount: (state, amount, scope) => siegeAmount(state, amount, scope) ?? handMostAmount(state, amount),
-  pool: (state, spec) => siegePool(state, spec),
+  pool: (state, spec, _asking, sourceId) => siegePool(state, spec, sourceId),
   triggerBar: (state, effect, sourceId, seat) => siegeTriggerBar(state, effect, sourceId, seat),
   travel: regionTravel,
   revealed: (state, id, ctx) => placeByMark(placeOnReveal(state, id, ctx), id, ctx),

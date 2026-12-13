@@ -91,7 +91,7 @@ Scenario piles that place cards with no record (setAside: 502019 City Walls; set
     - for each player, first player first:
       - choose hero (you control)
       - discard the picked card
-    - every hero in play: stat cannotBeHealed 1, until the end of the game
+    - every hero in play, now and entering play later while the effect lasts: stat cannotBeHealed 1, until the end of the game
     - the table: stat heroesDiscardLocked 1, until the end of the game
 
 ## 502005 Erebor

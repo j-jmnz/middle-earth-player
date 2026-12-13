@@ -52,6 +52,7 @@ const TARGET_STAT: Readonly<Record<string, string>> = {
   table: "the table",
   currentQuest: "the main quest card (also while a side quest is the current quest)",
   eachSeat: "each player",
+  everyHero: "every hero in play, now and entering play later while the effect lasts",
   questingCharacters: "every character committed to the quest, now and committing later while the effect lasts",
 };
 // A constant record reads the player who controls the card (the first player when none does; constants.ts); any other record reads the acting player (attack-verbs.ts).

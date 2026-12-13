@@ -86,11 +86,17 @@ export function siegeAmount(state: ScenarioState, amount: Exclude<Amount, number
 }
 
 /** The pool of a pick at any stage (`atAnyStage`: every staging area and every engaged enemy) or at the stage of the source (`atSourceStage`: the staging area and active location of the viewed stage, and the enemies engaged with its players, whoever acts); the pick's own filters narrow it. Null for any other pick. */
-export function siegePool(state: ScenarioState, spec: PickSpec): string[] | null {
+export function siegePool(state: ScenarioState, spec: PickSpec, sourceId: string | null = null): string[] | null {
   if (!state.siege || (spec.atAnyStage !== true && spec.atSourceStage !== true)) return null;
   if (spec.atSourceStage === true) {
     // A character or a player at the stage of the source is a seat filter (the pick reads the seats at the stage), not a pool of staging cards.
     if (spec.type === "character" || spec.type === "hero" || spec.type === "ally" || spec.type === "player") return null;
+    // The stage of the source card; with none (a source outside every stage) the viewed stage.
+    const own = stageOfCard(state, sourceId);
+    if (own != null) {
+      const stage = state.siege.stages[own];
+      return [...new Set([...(stage?.staging ?? []), ...(stage?.active ? [stage.active] : []), ...seatsAt(state, own).flatMap((seat) => state.seats[seat]?.engaged ?? [])])];
+    }
     const viewed = state.viewSeat == null ? null : stageIndexOf(state, state.viewSeat);
     const engaged = viewed == null ? [] : seatsAt(state, viewed).flatMap((seat) => state.seats[seat]?.engaged ?? []);
     return [...new Set([...state.staging, ...(state.activeLocation ? [state.activeLocation] : []), ...engaged])];

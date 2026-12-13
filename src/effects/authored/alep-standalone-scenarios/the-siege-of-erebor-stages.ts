@@ -68,7 +68,7 @@ export const STAGE_RECORDS: readonly Effect[] = [
     fromVictory: true,
     instructions: [
       eachPlayer([{ verb: "Pick", pick: MY_HERO }, { verb: "Discard", target: { kind: "picked" } }]),
-      { verb: "ModifyStat", stat: "cannotBeHealed", amount: 1, until: "endOfGame", target: "heroes" },
+      { verb: "ModifyStat", stat: "cannotBeHealed", amount: 1, until: "endOfGame", target: "everyHero" },
       { verb: "ModifyStat", stat: "heroesDiscardLocked", amount: 1, until: "endOfGame", target: "table" },
     ],
   },

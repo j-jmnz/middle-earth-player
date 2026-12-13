@@ -11,7 +11,7 @@ import { lastPicked, seatOf } from "../interpret/player-verbs.ts";
 import { topFrame } from "../windows/windows.ts";
 import { addModifier } from "../core/keywords.ts";
 import { headOf, isolatedAreas } from "../families/breaking/areas.ts";
-import { addClassModifier, ALLIES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, DAMAGED_STAGING_LOCATIONS_CLASS, ENEMIES_CLASS, PLAYER_ATTACHMENTS_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
+import { addClassModifier, ALLIES_CLASS, HEROES_CLASS, CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, DAMAGED_STAGING_LOCATIONS_CLASS, ENEMIES_CLASS, PLAYER_ATTACHMENTS_CLASS, QUESTING_CHARACTERS_CLASS, STAGING_LOCATIONS_CLASS, isClassHolder, isTraitedEnemies, isTraitedLocations, isTraitedStaging, STAGING_CLASS, traitedEnemies, traitedLocations, traitedStaging, ownCharacters, engagedEnemies } from "../core/holder-classes.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { inPlay, livingSeats } from "../core/state.ts";
 import type { VerbFocus } from "../interpret/verbs.ts";
@@ -104,6 +104,10 @@ export function modifyStat(
     // 141071:A:1). The holder is the class, read by modifiedStat.
     case "allies":
       targets = [ALLIES_CLASS];
+      break;
+    // Every hero, now and entering play later (502004:B:4): the holder is the class, read by heldBy.
+    case "everyHero":
+      targets = [HEROES_CLASS];
       break;
     // Every character, hero or ally, now and entering play later (19020:A:2): the holder is the class, read by heldBy.
     case "characters":

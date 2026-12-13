@@ -86,7 +86,7 @@ export const modifyStatSchema = z.strictObject({
   // `engagedEnemies` is every enemy engaged with the actor, now and engaging later in the phase (an encounter card's lasting effect, 903107:A:2).
   // `areaStage` is the quest stage of the staging area the source lies in once stages are separate, the current quest before: a location's "this quest stage" (906604:A:1).
   target: z
-    .enum(["self", "attacker", "host", "table", "engagedSeat", "eachSeat", "heroes", "hobbitCharacters", "enemies", "picked", "pickedPlayerCharacters", "ownHeroes", "defender", "allies", "characters", "ownCharacters", "engagedSeatCharacters", "subject", "actorSeat", "pickedSeat", "other", "pickedPlayerHeroes", "currentQuest", "stormcaller", "stagingCards", "stagingLocations", "damagedCharacters", "locationsInPlay", "questingCharacters", "areaStage", "engagedEnemies", "damagedStagingLocations", "playerAttachments"])
+    .enum(["self", "attacker", "host", "table", "engagedSeat", "eachSeat", "heroes", "hobbitCharacters", "enemies", "picked", "pickedPlayerCharacters", "ownHeroes", "defender", "allies", "characters", "everyHero", "ownCharacters", "engagedSeatCharacters", "subject", "actorSeat", "pickedSeat", "other", "pickedPlayerHeroes", "currentQuest", "stormcaller", "stagingCards", "stagingLocations", "damagedCharacters", "locationsInPlay", "questingCharacters", "areaStage", "engagedEnemies", "damagedStagingLocations", "playerAttachments"])
     .optional(),
   // Only holders with this trait ("Spy enemies get +1 Threat", 141047:A:1).
   trait: z.string().min(1).optional(),
