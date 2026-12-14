@@ -108,16 +108,65 @@ describe("GET /totals", () => {
   it("gives the verified games apart from all of them, and holds no device or account count", async () => {
     const kit = makeKit();
     const verified = await Promise.all(Array.from({ length: 10 }, (_, at) => gameRow(`v-${at}`)));
-    const loose = await Promise.all(Array.from({ length: 5 }, (_, at) => gameRow(`u-${at}`)));
+    const loose = await Promise.all(Array.from({ length: FLOOR }, (_, at) => gameRow(`u-${at}`)));
     await new Ingest({}, kit.env).ingest(verified);
     await send(kit.env, "POST", "/report", { json: { rows: loose } });
     await send(kit.env, "POST", "/signal", { json: { firstToday: true, firstThisWeek: true, firstThisMonth: true, firstEver: true, client: "web", version: "1.0.0" } });
     const totals = await totalsOf(kit);
-    expect(totals.all.games).toBe(15);
+    expect(totals.all.games).toBe(20);
     expect(totals.verified.games).toBe(10);
     expect(totals.verified.scenarios[0]?.games).toBe(10);
     expect(Object.keys(totals).sort()).toEqual(["all", "floor", "madeAt", "verified", "version"]);
     expect(JSON.stringify(totals)).not.toMatch(/device|account|signal|\"ever\"/i);
+  });
+
+  it("leaves the verified figures out when the unverified games they leave are fewer than the floor", async () => {
+    const kit = makeKit();
+    await new Ingest({}, kit.env).ingest(await Promise.all(Array.from({ length: 12 }, (_, at) => gameRow(`v-${at}`))));
+    await send(kit.env, "POST", "/report", { json: { rows: await Promise.all(Array.from({ length: FLOOR - 1 }, (_, at) => gameRow(`u-${at}`))) } });
+    const totals = await totalsOf(kit);
+    expect(totals.all.games).toBe(12 + FLOOR - 1);
+    expect(totals.verified).toMatchObject({ games: 0, wins: 0, scenarios: [], heroes: [], difficulties: [] });
+  });
+
+  it("leaves a verified cell out when the unverified games of the same cell are fewer than the floor", async () => {
+    const kit = makeKit();
+    const mine = (id: string, scenarioId: string) => gameRow(id, { scenarioId });
+    await new Ingest({}, kit.env).ingest(await Promise.all([...Array.from({ length: 12 }, (_, at) => mine(`a-${at}`, scenario)), ...Array.from({ length: 12 }, (_, at) => mine(`c-${at}`, first(SCENARIO_IDS, 2)))]));
+    const loose = await Promise.all([...Array.from({ length: 3 }, (_, at) => mine(`x-${at}`, scenario)), ...Array.from({ length: FLOOR }, (_, at) => mine(`y-${at}`, other))]);
+    await send(kit.env, "POST", "/report", { json: { rows: loose.slice(0, 3) } });
+    await send(kit.env, "POST", "/report", { json: { rows: loose.slice(3) } });
+    const totals = await totalsOf(kit);
+    expect(totals.all.scenarios.map((one) => [one.id, one.games])).toEqual([scenario, other, first(SCENARIO_IDS, 2)].sort().map((id) => [id, id === scenario ? 15 : id === other ? FLOOR : 12]));
+    // 15 games of the first quest, 12 verified: the other 3 would show, so its verified figure is left out. The third quest has no unverified game.
+    expect(totals.verified.scenarios.map((one) => one.id)).toEqual([first(SCENARIO_IDS, 2)]);
+    expect(totals.verified.games).toBe(24);
+  });
+
+  it("leaves more children out until the games left out are none or at least the floor", async () => {
+    const kit = makeKit();
+    // 12 Normal, 11 Easy and 3 on another difficulty: the 3 are under the floor, so the scenario's 26 games less the shown 23 would name them; the smaller shown difficulty goes too.
+    const levels = ["Normal", "Easy", "Nightmare"] as const;
+    const rows = await Promise.all([...Array.from({ length: 12 }, (_, at) => gameRow(`n-${at}`, { difficulty: levels[0] })), ...Array.from({ length: 11 }, (_, at) => gameRow(`e-${at}`, { difficulty: levels[1] })), ...Array.from({ length: 3 }, (_, at) => gameRow(`h-${at}`, { difficulty: levels[2] }))]);
+    await new Ingest({}, kit.env).ingest(rows);
+    const totals = await totalsOf(kit);
+    const quest = totals.all.scenarios[0];
+    expect(quest?.games).toBe(26);
+    expect(quest?.byDifficulty.map((one) => one.difficulty)).toEqual(["Normal"]);
+    const shown = (quest?.byDifficulty ?? []).reduce((sum, one) => sum + one.games, 0);
+    expect(26 - shown).toBeGreaterThanOrEqual(FLOOR);
+    // The same rule for the top-level lists: the games of the small difficulty are not 26 less the shown ones.
+    expect(totals.all.difficulties.map((one) => one.difficulty)).toEqual(["Normal"]);
+  });
+
+  it("leaves a hero's seat counts out when the games left out would name a small group", async () => {
+    const kit = makeKit();
+    const one = Array.from({ length: 12 }, (_, at) => gameRow(`o-${at}`, { heroes: [[hero(0)]] }));
+    const two = Array.from({ length: 3 }, (_, at) => gameRow(`w-${at}`, { heroes: [[hero(0)], [hero(1)]], prebuilt: [false, false], threats: [1, 2] }));
+    await new Ingest({}, kit.env).ingest(await Promise.all([...one, ...two]));
+    const found = (await totalsOf(kit)).all.heroes.find((entry) => entry.code === hero(0));
+    expect(found?.games).toBe(15);
+    expect(found?.bySeats).toEqual([]);
   });
 
   it("replaces the document each run", async () => {
