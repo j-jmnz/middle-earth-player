@@ -9,7 +9,7 @@ import type { SettingsPlatform } from "./settings-catalog.ts";
 // The lines that name the phone's own setting follow the platform (settings-catalog.test.ts).
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
 
-const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, storage: false, computer: true, sounds: false, music: false };
+const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, storage: false, computer: true, sounds: false, music: false, mouse: true };
 
 describe("the settings search on the web", () => {
   afterEach(() => {
@@ -86,12 +86,17 @@ describe("the settings search on the web", () => {
     vi.unstubAllGlobals();
   });
 
+  it("draws Full card with a mouse, and finds it by hover", () => {
+    expect(web.rowsFor(["tableLook", "fullCard"], COMPUTER)).toEqual(["tableLook", "fullCard"]);
+    expect(searchSettings("hover", COMPUTER).some((hit) => hit.kind === "setting" && hit.id === "fullCard")).toBe(true);
+  });
+
   it("groups the table's panel with its own rowsFor", () => {
     expect(web.panelGroupsFor({ ...COMPUTER, music: true }, false).map((group) => [group.id, ...group.rows])).toEqual([
       ["pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["sound", "music", "musicVolume"],
       ["help", "guide", "timingTips"],
-      ["display", "scale", "quality", "fog"],
+      ["display", "scale", "tableLook", "fullCard", "quality", "fog"],
     ]);
     // The web draws no Vibration row, so the group is headed Sound.
     expect(web.panelGroupsFor({ ...COMPUTER, music: true }, false).find((group) => group.id === "sound")?.title).toBe("Sound");

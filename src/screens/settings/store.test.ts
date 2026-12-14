@@ -152,6 +152,13 @@ describe("parseSettings table look", () => {
     expect(parseSettings({ tableLook: "avatars" }).tableLook).toBe("avatars");
     expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, tableLook: "avatars" }))).tableLook).toBe("avatars");
   });
+
+  it("defaults Full card with a mouse to a press, and keeps a stored hover", () => {
+    expect(parseSettings({}).fullCardWith).toBe("press");
+    expect(parseSettings({ fullCardWith: "tap" }).fullCardWith).toBe("press");
+    expect(parseSettings({ fullCardWith: "hover" }).fullCardWith).toBe("hover");
+    expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, fullCardWith: "hover" }))).fullCardWith).toBe("hover");
+  });
 });
 
 describe("parseSettings table as a list and confirm time", () => {

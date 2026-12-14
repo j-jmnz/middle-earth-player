@@ -69,7 +69,7 @@ describe("the categories", () => {
   it("say what each is set to now", () => {
     expect(categorySummary("sound", DEFAULT_SETTINGS, PHONE)).toBe("Effects 80% · Music 50%");
     expect(categorySummary("sound", { ...DEFAULT_SETTINGS, music: false }, { ...PHONE, sounds: false })).toBe("Music off");
-    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium text · Carved titles");
+    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium text · Carved titles · Cards");
     expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Replays on · Vibration on");
     expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Replays on");
     expect(categorySummary("motion", { ...DEFAULT_SETTINGS, animationSpeed: "quick", revealSpeed: "slow", revealWait: "tap" }, COMPUTER)).toBe("Quick speed · Slow reveals · Reveals wait · Replays on");
@@ -84,7 +84,7 @@ describe("the table's panel", () => {
       ["Pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
       ["Help", "guide", "timingTips", "always"],
-      ["Display and performance", "scale", "quality", "fog"],
+      ["Display and performance", "scale", "tableLook", "fullCard", "quality", "fog"],
     ]);
     expect(PANEL_ROWS).toEqual(PANEL_GROUPS.flatMap((group) => group.rows));
     expect(PANEL_ROWS).not.toContain("stops");
@@ -113,8 +113,19 @@ describe("the table's panel", () => {
     expect(title({ ...PHONE, sounds: false, music: false })).toBe("Feedback");
   });
 
+  it("draws Full card with a mouse where there is a mouse, and Table look everywhere", () => {
+    const display = (platform: SettingsPlatform) => panelGroupsFor(platform, false).find((group) => group.id === "display")?.rows;
+    expect(display(PHONE)).toEqual(["scale", "tableLook", "quality", "fog"]);
+    expect(homeOf("tableLook")).toBe("look");
+    expect(homeOf("fullCard")).toBe("look");
+    expect(rowsFor(["tableLook", "fullCard"], PHONE)).toEqual(["tableLook"]);
+    expect(rowsFor(["tableLook", "fullCard"], { ...COMPUTER, mouse: true })).toEqual(["tableLook", "fullCard"]);
+    expect(ids("avatars")).toContain("setting:tableLook");
+    expect(ids("hover")).not.toContain("setting:fullCard");
+  });
+
   it("draws no line under the rows whose name says what they do, and keeps it where the name does not", () => {
-    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality"]);
+    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook"]);
     expect(PANEL_BARE_ROWS.every((id) => PANEL_ROWS.includes(id))).toBe(true);
     for (const id of ["confirmTime", "timingTips", "fog", "always"] as const) expect(PANEL_BARE_ROWS).not.toContain(id);
   });

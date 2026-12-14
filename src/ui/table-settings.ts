@@ -64,6 +64,8 @@ export type TableSettings = {
   cardQuality: CardQualityOption;
   // How the table draws the cards in play: as cards, or as avatars (docs/plans/avatar-table-view.md). The layout and the canvas read it (layout.ts, table-canvas.native.tsx); Cards is the default.
   tableLook: TableLookOption;
+  // How a mouse opens the full card of a card on the table, web and desktop only: On a press (the click and the right click, as always) or also On hover, after a quarter of a second at rest (play/canvas/web/alt-look-events.ts).
+  fullCardWith: FullCardOption;
   // Whether the fog behind every screen drifts. Off holds it still (src/screens/art/backdrop-drift.ts).
   fogDrift: boolean;
   // Show the table as a list: the reader table (the tray as the default path, the reader notes) follows the phone's screen reader, or is always on, for a
@@ -110,6 +112,8 @@ export const CARD_QUALITY_OPTIONS = ["high", "low"] as const;
 export type CardQualityOption = (typeof CARD_QUALITY_OPTIONS)[number];
 export const TABLE_LOOK_OPTIONS = ["cards", "avatars"] as const;
 export type TableLookOption = (typeof TABLE_LOOK_OPTIONS)[number];
+export const FULL_CARD_OPTIONS = ["press", "hover"] as const;
+export type FullCardOption = (typeof FULL_CARD_OPTIONS)[number];
 
 /** Whether Strong outlines is in effect: On and Off decide it; Auto is on while the phone's Increase Contrast or High contrast text is. */
 export function strongOutlines(option: StrongOutlinesOption, increaseContrast: boolean): boolean {
@@ -120,7 +124,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
 
 /** Settings read back from storage: unknown keys dropped, missing ones defaulted, wrong types replaced. */
 export function parseSettings(raw: unknown): TableSettings {
@@ -157,6 +161,7 @@ export function parseSettings(raw: unknown): TableSettings {
     theme: THEME_OPTIONS.find((option) => option === value.theme) ?? DEFAULT_SETTINGS.theme,
     cardQuality: CARD_QUALITY_OPTIONS.find((option) => option === value.cardQuality) ?? DEFAULT_SETTINGS.cardQuality,
     tableLook: TABLE_LOOK_OPTIONS.find((option) => option === value.tableLook) ?? DEFAULT_SETTINGS.tableLook,
+    fullCardWith: FULL_CARD_OPTIONS.find((option) => option === value.fullCardWith) ?? DEFAULT_SETTINGS.fullCardWith,
     fogDrift: flag(value.fogDrift, DEFAULT_SETTINGS.fogDrift),
     tableAsList: TABLE_LIST_OPTIONS.find((option) => option === value.tableAsList) ?? DEFAULT_SETTINGS.tableAsList,
     confirmTime: CONFIRM_TIME_OPTIONS.find((option) => option === value.confirmTime) ?? DEFAULT_SETTINGS.confirmTime,

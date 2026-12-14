@@ -3,7 +3,7 @@
 import { Platform } from "react-native";
 
 import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
-import type { CardQualityOption, FeatsOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
+import type { CardQualityOption, FeatsOption, FullCardOption, TableLookOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 import type { ThemeName } from "../../ui/theme.ts";
 
@@ -20,6 +20,8 @@ export const STRONG_OUTLINES_WORDS: Readonly<Record<StrongOutlinesOption, string
 export const TITLE_FACE_WORDS: Readonly<Record<TitleFaceOption, string>> = { carved: "Carved", plain: "Plain" };
 export const FEATS_WORDS: Readonly<Record<FeatsOption, string>> = { on: "On", quiet: "Quiet", off: "Off" };
 export const QUALITY_WORDS: Readonly<Record<CardQualityOption, string>> = { high: "High", low: "Low" };
+export const TABLE_LOOK_WORDS: Readonly<Record<TableLookOption, string>> = { cards: "Cards", avatars: "Avatars" };
+export const FULL_CARD_WORDS: Readonly<Record<FullCardOption, string>> = { press: "On a press", hover: "On hover" };
 
 // Each row's detail states what the setting changes, in the player's words. The settings that make the game run smoother sit in the
 // Performance category (settings-catalog.ts). The two volume rows have no detail: the name and the slider say it.
@@ -32,6 +34,8 @@ export const CONTRAST_LINE = Platform.select({
 });
 export const TITLE_FACE_LINE = "Carved is decorative. Plain is easier to read.";
 export const PERFORMANCE_LINE = "Turn these down if the game stutters or your device runs hot.";
+export const TABLE_LOOK_LINE = "Cards draws each card in play as a card. Avatars draws it as a portrait in a frame with its stats under it. A press or a hover opens the full card in both.";
+export const FULL_CARD_LINE = "On a press opens a card's full picture when you click it. On hover also shows it after the pointer rests on a card for a moment. Holding Alt shows it at once in both.";
 export const QUALITY_LINE = "Low runs smoother on older devices. Enlarged cards stay sharp.";
 // What the Moving background row says in each theme: fog on Ringwraith, the table's mist on Rivendell, embers on Mordor; and when Reduce motion already
 // holds it still (the switch still saves its value). The setting's key stays `fogDrift`, so no save changes.

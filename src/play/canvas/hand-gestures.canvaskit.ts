@@ -38,6 +38,7 @@ import { setScrubUnder } from "./web/scrub-under.ts";
 import type { TouchMark } from "./web/touch-press.ts";
 import type { CardSlot } from "../layout/layout.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
+import { tableSettings } from "../../ui/table-settings.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 
@@ -253,6 +254,7 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview }: Args
       live: () => live.get(),
       touch,
       shortcuts: () => keyPrefs.getState().prefs.shortcuts,
+      hover: () => tableSettings.getState().settings.fullCardWith === "hover",
       state: looking.current,
       show: setLook,
       commandLeft,
