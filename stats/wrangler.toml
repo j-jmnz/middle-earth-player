@@ -3,7 +3,6 @@
 #
 # It has one binding, D1. No secret and no account: the database holds no account, device or address. The account server binds this Worker's `Ingest` class (stats/ingest.ts) as a service to store
 # the games of an online save; deploy this Worker before the account server, since a binding to a Worker that does not exist fails the deploy.
-# The user creates the databases named below before the first deploy and puts each database id here (docs/development.md, The stats server on Cloudflare).
 #
 # Rate limiting: PRIVACY.md says the project keeps no record of who asked for what, so the Worker counts no request by address. Put a Cloudflare rate-limiting rule on the zone instead (dashboard, Security,
 # WAF, Rate limiting rules): the expression `http.host eq "stats.ringsplayer.app" and http.request.uri.path in {"/report" "/signal"}`, counted per IP address, at most 30 requests in 10 seconds, action Block
@@ -22,7 +21,7 @@ WEB_ORIGIN = "https://middle-earth-player.middle-earth-issues.workers.dev"
 [[d1_databases]]
 binding = "DB"
 database_name = "ringsplayer-stats-test"
-database_id = "00000000-0000-0000-0000-000000000000" # wrangler d1 create ringsplayer-stats-test prints the id
+database_id = "34baefb5-4ec2-4d4f-b46c-f611eb9a444e"
 migrations_dir = "migrations"
 
 # Once a day: works out the totals document that GET /totals answers (stats/totals-job.ts).
@@ -51,5 +50,5 @@ WEB_ORIGIN = "https://ringsplayer.app"
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "ringsplayer-stats"
-database_id = "00000000-0000-0000-0000-000000000000" # wrangler d1 create ringsplayer-stats prints the id
+database_id = "53fdee19-af99-4a6b-8391-0c16cef9ada1"
 migrations_dir = "migrations"

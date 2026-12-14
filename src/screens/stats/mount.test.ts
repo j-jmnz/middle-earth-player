@@ -65,13 +65,16 @@ describe("while the stats server is not live, or in a development build", () => 
     }
   });
 
-  it("is off in the committed tree, with no seam", async () => {
+});
+
+describe("with no seam", () => {
+  it("follows the committed constant, which is live now that the stats server exists", async () => {
     const { all, source } = options();
     const { live: _live, ...rest } = all;
     const stop = startStats(user(), rest);
-    expect(source.listeners.size).toBe(0);
-    expect(vi.getTimerCount()).toBe(0);
+    expect(source.listeners.size).toBe(1);
     stop();
+    expect(source.listeners.size).toBe(0);
   });
 });
 
