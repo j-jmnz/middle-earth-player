@@ -265,6 +265,7 @@ const atomSchema = z.discriminatedUnion("kind", [
   // The source card is attached to a card with this name.
   z.strictObject({ kind: z.literal("hostNamed"), name: z.string().min(1) }),
   // The actor controls a hero or ally in play with this code; with `who: "anyPlayer"`, any player does ("unless they control Derufin", 50303:B:2).
+  // It matches one printing: a player line that names a title ("if you control Sam Gamgee", 141006:A:1) counts characters by `names` instead.
   z.strictObject({ kind: z.literal("controls"), code: z.string().min(1), who: z.literal("anyPlayer").optional() }),
   // A copy of this card is out of play where an effect can take it from ("shuffle 1 out of play Ringwraith into the encounter
   // deck" on 141026:B:2, 141051:A:2, 141053:A:1, 141054:A:2): set aside, in the encounter discard pile or the victory display
