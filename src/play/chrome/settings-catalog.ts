@@ -280,7 +280,7 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
     case "storage":
       return platform.storageSummary ?? "Card pictures, music and booklets";
     case "community":
-      return "Count of players and shared games";
+      return "Player count and shared games";
     case "about":
       return "Version, updates, credits";
   }
