@@ -14,6 +14,7 @@ import {
   packDetail,
   packGroups,
   sourceRows,
+  toggleSphere,
   startSource,
   poolCountLine,
   poolDetail,
@@ -103,6 +104,20 @@ describe("filterPool", () => {
     expect(
       filterPool(rows, "", { ...emptyPoolFilter, activeText: true }, groups, new Set(["01073", "141002", "04101", "priced"]), new Set()).map((row) => row.code),
     ).toEqual(["01057"]);
+  });
+
+  it("keeps a card in any sphere that is on, and every card while none is", () => {
+    const codes = (spheres: string[]) => filterPool(rows, "", { ...emptyPoolFilter, spheres }, groups, new Set(), new Set()).map((row) => row.code);
+    expect(codes([])).toHaveLength(rows.length);
+    expect(codes(["spirit"])).toEqual(["01057"]);
+    expect(codes(["spirit", "neutral"])).toEqual(["01073", "01057"]);
+    expect(codes(["fellowship"])).toEqual([]);
+  });
+
+  it("turns one sphere on or off and leaves the others", () => {
+    expect(toggleSphere([], "lore")).toEqual(["lore"]);
+    expect(toggleSphere(["lore"], "spirit")).toEqual(["lore", "spirit"]);
+    expect(toggleSphere(["lore", "spirit"], "lore")).toEqual(["spirit"]);
   });
 
   it("shows the cost on the row, or a hero's threat when cost is empty", () => {
@@ -203,6 +218,7 @@ describe("activeFilterCount", () => {
     expect(activeFilterCount({ ...emptyPoolFilter, typeCode: "hero" })).toBe(0);
     expect(activeFilterCount({ ...emptyPoolFilter, typeCode: "hero", unique: true, pack: { kind: "pack", code: "Core" } })).toBe(2);
     expect(activeFilterCount({ ...emptyPoolFilter, stats: { attack: { min: 2, max: null }, cost: { min: null, max: null } } })).toBe(1);
+    expect(activeFilterCount({ ...emptyPoolFilter, spheres: ["lore", "spirit", "tactics"] })).toBe(1);
   });
 });
 
@@ -231,7 +247,7 @@ describe("the Source filter", () => {
   });
 
   it("leaves the source out of the badge while the Messenger heroes are picked, since the sheet hides it", () => {
-    const picked = { ...emptyPoolFilter, source: "Fan-made" as const, sphere: "tactics" };
+    const picked = { ...emptyPoolFilter, source: "Fan-made" as const, spheres: ["tactics"] };
     expect(filterBadge(picked, "Official", false)).toBe(2);
     expect(filterBadge(picked, "Official", true)).toBe(1);
     expect(filterBadge({ ...picked, source: "Both" }, "Both", true)).toBe(1);

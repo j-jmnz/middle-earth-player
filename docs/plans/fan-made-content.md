@@ -17,7 +17,7 @@ Sections 1 to 6 are run by `orchestrator` in order. Section 7 is one cycle run e
   - **Scope.** The Mirror of Galadriel Set 2 joins the roadmap. The First Age sets in Hall of Beorn's export are another publisher's, with no permission on record, and are dropped.
   - **The switch.** Official and Fan-made, on Scenarios, Campaigns and Collection. Campaigns shows it only when a fan-made campaign exists.
   - **Fan-made player cards** are off in the Collection until the player turns them on.
-  - **Pictures.** No build bundles a fan-made picture; they download. "Fan-made only" still downloads the official cards a fan-made scenario or a kept deck uses. A fan-made set that is off in the Collection downloads nothing in the web app; on the phone and the desktop app Download needs no set on (user instruction, 2026-12-08).
+  - **Pictures.** No build bundles a fan-made picture; they download. "Fan-made only" still downloads the official cards a fan-made scenario or a kept deck uses. The Collection plays no part in the downloads: a fan-made set that is off there still downloads, on every platform (user instructions, 2026-12-08, 2026-12-14).
   - **Campaign Mode.** Oaths of the Rohirrim has none: its rules sheet prints no campaign rules, so the cycle is `kind: "cycle"`, played from the Scenarios tab.
   - **Donations.** The project's own links stay. The README and the About page say that fan-made content is free and that no donation pays for it. The credit links ALeP's support page for players who want to support the fan-made content (user instruction, 2026-12-06).
 
@@ -95,7 +95,7 @@ The Storage page of Settings and the first-launch question (`docs/design-system.
 
 - A setting, Which pictures: Official, Both, Fan-made, in the `pictures` settings row. Official is the default. The first-launch sheet asks it above how pictures come.
 - The Storage page splits its campaign rows into an Official group and a Fan-made group by publisher, each with its size and its own Remove all.
-- The download plan (`src/screens/images/web/`) reads each picture's origin and the Collection: a fan-made set that is off downloads nothing, Fan-made still keeps the official cards a fan-made scenario or a kept deck uses, and Download everything follows the setting. A publisher counts as on while one of its sets is on in the Collection.
+- The download plan (`src/screens/images/web/`) reads each picture's origin, not the Collection: Fan-made still keeps the official cards a fan-made scenario or a kept deck uses, Download everything follows the setting, and a Download of a fan-made campaign under Official turns the setting to Both.
 - While the build lists no fan-made picture, the page and the sheet show no new control. The tests use a fixture with an origin.
 
 Exit: `pnpm browser shot` of the Storage page and the sheet with a fixture fan-made group, both themes; `ux` reports no block.

@@ -10,6 +10,7 @@ import { chipSurface } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { touch, useUiScale } from "../../ui/ui-scale";
+import { toggleSphere } from "./filter";
 import { withSound } from "../../ui/sound/sound";
 
 // Night chips for the type, one tap from the search field: only types, one picked at a time. The filter sheet leaves the type to them and
@@ -51,30 +52,30 @@ export function TypeChips({
 }
 
 // The five sphere toggles under the search: a 44 pt capsule each, the sphere's printed icon in its colour with a glow on a wash of that
-// colour when on, grey on the tonal fill when off. A second tap turns a sphere off again.
+// colour when on, grey on the tonal fill when off. Each turns its sphere on or off, so several can be on at once: a card in any of them stays.
 const SPHERES = ["leadership", "tactics", "spirit", "lore", "neutral"] as const;
 
-export function SphereToggles({ value, onChange }: { value: string | null; onChange: (next: string | null) => void }) {
+export function SphereToggles({ value, onChange }: { value: readonly string[]; onChange: (next: string[]) => void }) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
   const box = touch(s, 44);
   return (
-    <View className="mt-2 flex-row" style={{ gap: 6 * s }} accessibilityRole="radiogroup" accessibilityLabel="Sphere">
+    <View className="mt-2 flex-row" style={{ gap: 6 * s }} accessibilityLabel="Sphere">
       {SPHERES.map((sphere) => {
-        const on = value === sphere;
+        const on = value.includes(sphere);
         const tint = SPHERE_TINT[sphere] ?? "faint";
         const color = palette[tint];
         return (
           <Pressable
             key={sphere}
             testID={`pool-sphere-${sphere}`}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: on, checked: on }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: on }}
             aria-checked={on}
             accessibilityLabel={sphereWord(sphere)}
-            // Picking a sphere plays the choice's sound; tapping the picked one again clears the filter.
-            onPress={withSound(() => onChange(on ? null : sphere), on ? "ui.toggle-off" : "ui.select")}
+            // Turning a sphere on plays the choice's sound; turning it off plays the toggle-off sound.
+            onPress={withSound(() => onChange(toggleSphere(value, sphere)), on ? "ui.toggle-off" : "ui.select")}
           >
             {({ pressed }) => (
               <View

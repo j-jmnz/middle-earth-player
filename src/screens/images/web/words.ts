@@ -38,25 +38,14 @@ export const WHICH_SHORT: Record<Which, string> = { official: "Official", both: 
 
 /** The note under the three answers, which changes with the pick (the sheet and Storage say it alike). `names` are the publishers the build lists pictures of and `bytes` what their pictures weigh (0 while the sizes are not loaded). */
 export function whichNote(which: Which, names: readonly string[], bytes: number): string {
-  if (which === "official") return "Official campaigns, cycles and player cards. No fan-made pictures.";
+  if (which === "official") return "Official campaigns, cycles and player cards. Fan-made pictures download only when you tap their Download.";
   if (which === "both") return `Official pictures and those of ${namesWords(names)}${bytes > 0 ? `: ${sizeWords(bytes)} more` : ""}.`;
   return "Fan-made pictures, plus the official cards a fan-made scenario or your deck uses.";
 }
 
-/** Why a campaign row has no Download, said in its size line; null while it has one (which.ts, `groupOffered`). A publisher with no set on in the Collection is the last case. */
-export function noDownloadLine(origin: string | null, which: Which, on: ReadonlySet<string>): string | null {
-  if (groupOffered(origin, which, on)) return null;
-  if (origin === null) return "Only the cards a fan-made scenario or your deck uses.";
-  if (which === "official") return "Not in Official. Change Which pictures to get these.";
-  return NO_SET_REASON;
-}
-
-/** The reason a fan-made row has no Download while none of its publisher's sets is on: it ends in the Collection's button. */
-export const NO_SET_REASON = "No fan-made set is on. Turn one on in the Collection to download these.";
-
-/** Whether the row's only reason for no Download is that no set of its publisher is on in the Collection (its row then offers Open Collection). */
-export function needsSetOn(origin: string | null, which: Which, on: ReadonlySet<string>): boolean {
-  return origin !== null && which !== "official" && !on.has(origin);
+/** Why a campaign row has no Download, said in its size line; null while it has one (which.ts, `groupOffered`). Only an official campaign under Fan-made has none. */
+export function noDownloadLine(origin: string | null, which: Which): string | null {
+  return groupOffered(origin, which) ? null : "Only the cards a fan-made scenario or your deck uses.";
 }
 
 // --- Storage (settings/web/storage-page.tsx) ---

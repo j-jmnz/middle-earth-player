@@ -33,3 +33,13 @@ export const downloadPointerLabel = (size: string): string => `Download pictures
 
 /** The name of a publisher's pictures row inside its source's fold on the Scenarios tab. */
 export const PICTURES_ROW_NAME = "Card pictures";
+
+/**
+ * The line under that row while some of its pictures are not on the device and no download runs: what the player sees until they tap Download, and that the Collection needs no change (a
+ * download never waits on a set that is on). Null once every picture is here, and while a download runs.
+ */
+export function picturesMissingLine(held: number, total: number, running: boolean): string | null {
+  if (total === 0 || held >= total || running) return null;
+  const what = held === 0 ? "These pictures are not on this device, so the cards show as text." : "Some of these pictures are not on this device, so those cards show as text.";
+  return `${what} Tap Download to get them. No set needs to be on in the Collection.`;
+}
