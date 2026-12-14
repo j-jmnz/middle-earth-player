@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import type { FanMadeFile } from "./files";
 import { countOf, filesOf, heldBytesOf, offerBytes, publisherBytes, publishersOf, staleOf, storageSummary, wantedOf } from "./plan";
-import { failureLine, PARTIAL_LINE } from "./words";
+import { failureLine, PARTIAL_LINE, picturesMissingLine } from "./words";
 
 const file = (key: string, publisher: string, sha: string, size: number): FanMadeFile => ({ key, publisher, sha256: sha.repeat(64), size, width: 750, height: 1050 });
 const FILES = [file("1", "alep", "a", 100), file("1.B", "alep", "b", 200), file("2", "alep", "c", 300), file("9", "other", "d", 50)];
@@ -71,5 +71,13 @@ describe("the fan-made plan", () => {
     expect(failureLine("offline", false)).toBe("Can't reach the site. Try again when you're online.");
     expect(failureLine("offline", true)).toBe(`Can't reach the site. Try again when you're online. ${PARTIAL_LINE}`);
     expect(PARTIAL_LINE).toBe("The pictures that finished are kept.");
+  });
+
+  it("says on the Scenarios tab that the pictures are not on the device, until they all are or while a download runs", () => {
+    expect(picturesMissingLine(0, 4, false)).toBe("These pictures are not on this device, so the cards show as text. Tap Download to get them. No set needs to be on in the Collection.");
+    expect(picturesMissingLine(1, 4, false)).toBe("Some of these pictures are not on this device, so those cards show as text. Tap Download to get them. No set needs to be on in the Collection.");
+    expect(picturesMissingLine(4, 4, false)).toBeNull();
+    expect(picturesMissingLine(0, 4, true)).toBeNull();
+    expect(picturesMissingLine(0, 0, false)).toBeNull();
   });
 });

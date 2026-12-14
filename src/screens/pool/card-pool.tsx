@@ -255,7 +255,7 @@ export function CardPoolBody({
   // The sphere toggles, the type chips and the count with Grid / List: in the page's flow, or over the top of the list while they fold.
   const filterRows = (
     <>
-      <SphereToggles value={applied.sphere} onChange={(sphere) => setApplied({ ...applied, sphere })} />
+      <SphereToggles value={applied.spheres} onChange={(spheres) => setApplied({ ...applied, spheres })} />
       <TypeChips
         types={types}
         value={applied.typeCode}

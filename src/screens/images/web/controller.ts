@@ -8,7 +8,6 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import "../scan-map";
 import { OFFLINE_LIST_FILE } from "../../../ui/web/offline-cache";
 import { campaignIds } from "../../data/campaign-data";
-import { collectionStore } from "../../collection/store";
 
 import { campaignOfBriefing, campaignPictureCodes, nextScenario, scenarioPictureCodes } from "./codes";
 import { picturesFixture } from "./e2e-fixture";
@@ -16,11 +15,12 @@ import { buildFiles, parseOfflineList } from "./files";
 import { fetchKeys, leaveEverything, resumeEntries } from "./fetching";
 import { announceAll, heldKeys, isOnline, markHeld, setOnline } from "./here";
 import { getPacked, setFanMade } from "./packed";
-import { bytesOf, deckGroup, groupKind, keysOfCodes } from "../storage/plan";
+import { bytesOf, deckGroup, groupKind, groupName, keysOfCodes } from "../storage/plan";
 import { bindPicturePrefs } from "./prefs-store";
 import { createRunner, type CacheStore } from "./runner";
-import { entryKeys, everythingKeys, groupKeys, openFiles, permitted, resolveAsset, session, state, tell } from "./session";
+import { entryKeys, everythingKeys, groupKeys, openFiles, permitted, resolveAsset, session, state, tell, whichNow } from "./session";
 import { withEntry, withoutEntry, withScenarios, type Entry, type Mode, type Which } from "./state";
+import { whichForDownload } from "./which";
 import { askPersist, listenToPage } from "./window";
 
 export { campaignKeys, entryKeys, everythingKeys, fileKeys } from "./session";
@@ -149,9 +149,18 @@ export function forgetDeck(deckId: string): void {
   if (state().prefs.entries.some((entry) => entry.id === id)) state().update({ entries: withoutEntry(state().prefs.entries, id) });
 }
 
+// A Download or a Resume of a fan-made campaign under Official turns Which pictures to Both: the tap is the player's choice of those pictures, so it never comes to nothing (which.ts, `whichForDownload`).
+// It needs no set on in the Collection.
+function letThrough(id: string): void {
+  if (groupKind(id) !== "campaign") return;
+  const which = whichForDownload(session.files.campaignOrigin(groupName(id)), whichNow());
+  if (which !== whichNow()) setWhich(which);
+}
+
 /** Download: the player starts a group's download, whole: a campaign (every scenario, whatever part of it was kept), a deck, the music or the rules booklets. */
 export function startGroup(id: string): void {
   if (!session.started) return;
+  letThrough(id);
   const current = state().prefs.entries.find((entry) => entry.id === id);
   const entry: Entry = groupKind(id) === "campaign" ? { id, on: true } : { id, on: true, ...(current?.codes ? { codes: current.codes } : {}) };
   state().update({ entries: withEntry(state().prefs.entries, entry) });
@@ -161,6 +170,7 @@ export function startGroup(id: string): void {
 /** Resume: the kept group goes on as it is, so a campaign kept for some of its scenarios downloads those and no more. A group with no entry starts whole. */
 export function resumeGroup(id: string): void {
   if (!session.started) return;
+  letThrough(id);
   const current = state().prefs.entries.find((entry) => entry.id === id);
   if (!current) {
     startGroup(id);
@@ -192,7 +202,7 @@ export function setMode(mode: Mode): void {
   else if (before === "everything") leaveEverything();
 }
 
-// What the setting or the Collection no longer allows leaves the line; what it allows now is asked for again (a picture already on the device stays).
+// What the setting no longer allows leaves the line; what it allows now is asked for again (a picture already on the device stays).
 function reconcile(): void {
   if (!session.started) return;
   if (session.runner) session.runner.cancel(new Set(session.files.pictureKeys.filter((key) => !permitted([key]).length)));
@@ -206,20 +216,6 @@ export function setWhich(which: Which): void {
   if (!session.started) return;
   state().update({ which });
   reconcile();
-}
-
-/** The publishers whose sets are on in the Collection (`followCollection` feeds it). None is on until the Collection is read, so no fan-made picture downloads before. */
-export function setFanMadeOn(on: ReadonlySet<string>): void {
-  state().setRuntime({ fanMadeOn: on });
-  reconcile();
-}
-
-/** Feeds `setFanMadeOn` from the Collection's store: now, and each time a publisher gains its first set or loses its last one. */
-function followCollection(): void {
-  setFanMadeOn(collectionStore.getState().publishersOn);
-  collectionStore.subscribe((now, before) => {
-    if (now.publishersOn !== before.publishersOn) setFanMadeOn(now.publishersOn);
-  });
 }
 
 function storeOf(cache: Cache): CacheStore {
@@ -254,7 +250,6 @@ export function startPictures<TRun>(user: Db<TRun>): void {
     },
   });
   listenToPage();
-  followCollection();
   void (async () => {
     await loadList();
     await loadHeld();
