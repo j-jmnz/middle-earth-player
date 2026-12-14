@@ -1,7 +1,7 @@
 // The games of an online save (docs/architecture.md, Accounts, The online save; docs/plans/anonymous-statistics.md, What a game row holds). After `PUT /save` has stored the file and answered, the account server
 // reads the `runs` table of the same bytes and the ids and run ids of the `feats` table (the earned feats and the printed achievements), builds a game row for each finished game and hands the rows to the
-// stats Worker's `Ingest` through the `STATS` service binding. It reads no other table and no other column of those two. The row's key is the SHA-256 of the run's id (stats/run-hash.ts): no account id, session,
-// address or time of upload goes with it, and the server keeps nothing of what it read. A run that was back-filled, or has no `setup`, gives no row. The work runs after the answer (`Call.after`), catches every
+// stats Worker's `Ingest` through the `STATS` service binding. It reads no other table and no other column of those two. The row's key is the SHA-256 of the run's random report key (the `report_key` column, made on the device; stats/run-hash.ts): no account id, session,
+// address or time of upload goes with it, and the server keeps nothing of what it read. A run that was back-filled, or has no `setup`, or no report key (a save from an app older than 0016), gives no row. The work runs after the answer (`Call.after`), catches every
 // failure and logs nothing: an upload is never changed, slowed or failed by it.
 import type { Env } from "./env.ts";
 import { MAX_STATS_ROWS } from "./limits.ts";
@@ -11,7 +11,7 @@ import { MAX_BATCH } from "../stats/limits.ts";
 import { runHash } from "../stats/run-hash.ts";
 
 /** The columns of `runs` that are read, and the only ones. */
-export const RUN_COLUMNS = ["id", "kind", "scenario_id", "result", "loss_cause", "heroes", "rounds", "threats", "score", "ended_at", "active_ms", "engine_version", "backfilled", "setup", "play"] as const;
+export const RUN_COLUMNS = ["id", "kind", "scenario_id", "result", "loss_cause", "heroes", "rounds", "threats", "score", "ended_at", "active_ms", "engine_version", "backfilled", "setup", "play", "report_key"] as const;
 /** The columns of `feats` that are read, and the only ones: a feat's id and the run that earned it. */
 export const FEAT_COLUMNS = ["id", "run_id"] as const;
 
@@ -26,9 +26,9 @@ function json(value: Value): unknown {
 
 /** The game row of one `runs` row (id not yet hashed), or null for a run that was back-filled, has no `setup`, or lacks a field a row needs: the shared builder (stats/game-row.ts) reads the parsed columns. */
 function rowOf(values: Value[], feats: ReadonlyMap<string, string[]>): BuiltRow | null {
-  const [id, kind, scenarioId, result, lossCause, heroes, rounds, threats, score, endedAt, activeMs, engineVersion, backfilled, setup, play] = values;
+  const [id, kind, scenarioId, result, lossCause, heroes, rounds, threats, score, endedAt, activeMs, engineVersion, backfilled, setup, play, reportKey] = values;
   return buildRow(
-    { id, kind, scenarioId, result, lossCause, heroes: json(heroes ?? null), rounds, threats: json(threats ?? null), score, endedAt, activeMs, engineVersion, backfilled: backfilled !== 0, setup: json(setup ?? null), play: json(play ?? null) },
+    { id, reportKey, kind, scenarioId, result, lossCause, heroes: json(heroes ?? null), rounds, threats: json(threats ?? null), score, endedAt, activeMs, engineVersion, backfilled: backfilled !== 0, setup: json(setup ?? null), play: json(play ?? null) },
     typeof id === "string" ? (feats.get(id) ?? []) : [],
   );
 }
@@ -40,7 +40,7 @@ function featsOf(database: Database): Map<string, string[]> {
   return featsByRun(rows);
 }
 
-/** The rows of the finished games of a backup file, newest first, at most `MAX_STATS_ROWS`, each keyed by the hash of its run's id. A file with no `runs` table gives none; a file that cannot be read throws. */
+/** The rows of the finished games of a backup file, newest first, at most `MAX_STATS_ROWS`, each keyed by the hash of its run's report key. A file with no `runs` table gives none; a file that cannot be read throws. */
 export async function gameRows(bytes: Uint8Array): Promise<Record<string, unknown>[]> {
   const database = new Database(bytes);
   const feats = featsOf(database);
@@ -50,7 +50,7 @@ export async function gameRows(bytes: Uint8Array): Promise<Record<string, unknow
     if (one) built.push(one);
   });
   built.sort((a, b) => b.endedAt - a.endedAt);
-  return Promise.all(built.slice(0, MAX_STATS_ROWS).map(async ({ id, row }) => ({ run: await runHash(id), ...row })));
+  return Promise.all(built.slice(0, MAX_STATS_ROWS).map(async ({ key, row }) => ({ run: await runHash(key), ...row })));
 }
 
 /**

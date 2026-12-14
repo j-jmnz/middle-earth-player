@@ -1,6 +1,7 @@
 // A `user.db` as the app writes it, for the tests that read an online save (save-games.test.ts, sqlite-read.test.ts): the app's own migrations (`drizzle/`) run on a real SQLite, rows go in by the column names
 // the schema gives, and the file is serialised as a backup is. Not part of the Worker.
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 
 import Database from "better-sqlite3";
@@ -19,8 +20,13 @@ export function migrationSql(upTo?: string): string[] {
 }
 
 /** A run as the app writes it (src/campaign/runs.ts); the JSON columns are values, written as JSON text as drizzle's json mode writes them. */
+/** The report key a test run gets when it names none: 32 hex characters made from its id, so a test can say which key a run has. */
+export const reportKeyOf = (id: string): string => createHash("sha256").update(`report-key:${id}`).digest("hex").slice(0, 32);
+
 export interface RunInput {
   id: string;
+  /** The run's random report key; the default is `reportKeyOf(id)`, and null leaves it empty (a run an older app wrote). */
+  reportKey?: string | null;
   kind?: "campaign" | "standalone";
   refId?: string;
   campaignId?: string | null;
@@ -64,10 +70,11 @@ export function buildUserDb(input: UserDbInput = {}): Uint8Array {
   if (input.pageSize) db.pragma(`page_size = ${input.pageSize}`);
   for (const statement of migrationSql(input.upTo)) if (statement.trim()) db.exec(statement);
   const hasPlay = db.prepare("SELECT 1 FROM pragma_table_info('runs') WHERE name = 'play'").get() !== undefined;
+  const hasKey = db.prepare("SELECT 1 FROM pragma_table_info('runs') WHERE name = 'report_key'").get() !== undefined;
   const insertRun = db.prepare(
     hasPlay
-      ? `INSERT INTO runs (id, kind, ref_id, campaign_id, box, scenario_id, result, loss_cause, seat_count, heroes, rounds, threats, victory_points, score, reward, started_at, ended_at, active_ms, engine_version, backfilled, setup, play)
-         VALUES (@id, @kind, @refId, @campaignId, @box, @scenarioId, @result, @lossCause, @seatCount, @heroes, @rounds, @threats, @victoryPoints, @score, @reward, @startedAt, @endedAt, @activeMs, @engineVersion, @backfilled, @setup, @play)`
+      ? `INSERT INTO runs (id, kind, ref_id, campaign_id, box, scenario_id, result, loss_cause, seat_count, heroes, rounds, threats, victory_points, score, reward, started_at, ended_at, active_ms, engine_version, backfilled, setup, play${hasKey ? ", report_key" : ""})
+         VALUES (@id, @kind, @refId, @campaignId, @box, @scenarioId, @result, @lossCause, @seatCount, @heroes, @rounds, @threats, @victoryPoints, @score, @reward, @startedAt, @endedAt, @activeMs, @engineVersion, @backfilled, @setup, @play${hasKey ? ", @reportKey" : ""})`
       : `INSERT INTO runs (id, kind, ref_id, campaign_id, box, scenario_id, result, loss_cause, seat_count, heroes, rounds, threats, victory_points, score, reward, started_at, ended_at, active_ms, engine_version, backfilled)
          VALUES (@id, @kind, @refId, @campaignId, @box, @scenarioId, @result, @lossCause, @seatCount, @heroes, @rounds, @threats, @victoryPoints, @score, @reward, @startedAt, @endedAt, @activeMs, @engineVersion, @backfilled)`,
   );
@@ -94,6 +101,7 @@ export function buildUserDb(input: UserDbInput = {}): Uint8Array {
       engineVersion: run.engineVersion === undefined ? 3 : run.engineVersion,
       backfilled: run.backfilled ? 1 : 0,
       ...(hasPlay ? { setup: text(run.setup), play: text(run.play) } : {}),
+      ...(hasKey ? { reportKey: run.reportKey === undefined ? reportKeyOf(run.id) : run.reportKey } : {}),
     });
   }
   if (db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'feats'").get() !== undefined) {

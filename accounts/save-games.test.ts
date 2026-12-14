@@ -16,7 +16,7 @@ import type { StatsService } from "./env.ts";
 import { MAX_STATS_ROWS } from "./limits.ts";
 import { FEAT_COLUMNS, RUN_COLUMNS, shareGames } from "./save-games.ts";
 import { makeKit, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
-import { buildUserDb, type RunInput } from "./user-db-kit.ts";
+import { buildUserDb, reportKeyOf, type RunInput } from "./user-db-kit.ts";
 
 let kit: Kit;
 let token: string;
@@ -32,7 +32,8 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 
 const first = (ids: ReadonlySet<string>, at = 0): string => [...ids][at] ?? "";
-const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+/** The row key of a test run: the SHA-256 of its report key (the kit gives each run one made from its id). */
+const sha256 = (id: string): string => createHash("sha256").update(reportKeyOf(id)).digest("hex");
 const SCENARIO = first(SCENARIO_IDS);
 const FEAT = first(FEAT_IDS, 0);
 const FEAT_2 = first(FEAT_IDS, 1);
@@ -110,6 +111,21 @@ describe("the rows of an uploaded save", () => {
       run("fine"),
     ]);
     expect(kit.stats.rows.map((row) => row["run"])).toEqual([sha256("fine")]);
+  });
+
+  it("keys a row by the run's random report key, never by its id", async () => {
+    await put([run("campaign-seed-1-1700000000000", { reportKey: "0123456789abcdef0123456789abcdef" })]);
+    const key = createHash("sha256").update("0123456789abcdef0123456789abcdef").digest("hex");
+    expect(kit.stats.rows.map((row) => row["run"])).toEqual([key]);
+    expect(key).not.toBe(createHash("sha256").update("campaign-seed-1-1700000000000").digest("hex"));
+  });
+
+  it("gives no row for a run with no report key, and none for a save from an app older than the key", async () => {
+    await put([run("no-key", { reportKey: null }), run("odd-key", { reportKey: "not hex" }), run("fine")]);
+    expect(kit.stats.rows.map((row) => row["run"])).toEqual([sha256("fine")]);
+    kit.stats.calls.length = 0;
+    await put([run("old")], [], { upTo: "0015_run_reports" });
+    expect(kit.stats.rows).toEqual([]);
   });
 
   it("keeps the feats of the app's lists that name the run, once each, and drops a campaign's feat and another run's", async () => {
@@ -262,7 +278,7 @@ describe("the app's tables", () => {
     for (const column of FEAT_COLUMNS) expect(columnsOf("feats"), column).toContain(column);
     // A column added or removed: read it into a row (or leave it unread, never sent) and update this list (docs/plans/anonymous-statistics.md, What a game row holds).
     expect(columnsOf("runs")).toEqual(
-      ["id", "kind", "ref_id", "campaign_id", "box", "scenario_id", "result", "loss_cause", "seat_count", "heroes", "rounds", "threats", "victory_points", "score", "reward", "started_at", "ended_at", "active_ms", "engine_version", "backfilled", "rebased", "setup", "play"].sort(),
+      ["id", "kind", "ref_id", "campaign_id", "box", "scenario_id", "result", "loss_cause", "seat_count", "heroes", "rounds", "threats", "victory_points", "score", "reward", "started_at", "ended_at", "active_ms", "engine_version", "backfilled", "rebased", "setup", "play", "report_key"].sort(),
     );
     expect(columnsOf("feats")).toEqual(["earned_at", "id", "run_id"]);
     db.close();

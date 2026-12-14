@@ -8,6 +8,8 @@ import { MAX_ENEMY_COUNT, MAX_ENEMY_KINDS, MAX_HEROES_DESTROYED, MAX_MINUTES, MI
 
 const PRINTED_PREFIX = "printed:";
 const MINUTE = 60_000;
+/** A report key: 32 lowercase hex characters (src/screens/data/report-key.ts). */
+const REPORT_KEY = /^[0-9a-f]{32}$/;
 
 const isCount = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0;
 const isList = (value: unknown): value is unknown[] => Array.isArray(value);
@@ -15,6 +17,8 @@ const isList = (value: unknown): value is unknown[] => Array.isArray(value);
 /** The fields of a `runs` row a game row reads, the JSON ones parsed. Any field may be of the wrong kind: a row is built only when each one reads. */
 export interface RunFields {
   id: unknown;
+  /** The run's random report key (user.db `runs.report_key`): a save from an older app has none. */
+  reportKey: unknown;
   kind: unknown;
   scenarioId: unknown;
   result: unknown;
@@ -94,23 +98,23 @@ function playOf(value: unknown): { heroesDestroyed?: number; enemiesDestroyed?: 
 
 export interface BuiltRow {
   endedAt: number;
-  /** The run's id, not yet hashed. */
-  id: string;
-  /** The row without its `run` key: the caller hashes the id (stats/run-hash.ts) and puts the hash first. */
+  /** The run's random report key, not yet hashed. */
+  key: string;
+  /** The row without its `run` key: the caller hashes the key (stats/run-hash.ts) and puts the hash first. */
   row: Record<string, unknown>;
 }
 
-/** The game row of a run (id not yet hashed), or null for a run that was back-filled, has no `setup`, or lacks a field a row needs. `feats` are the ids `featsByRun` gave for the run. */
+/** The game row of a run (key not yet hashed), or null for a run that was back-filled, has no `setup` or no report key, or lacks a field a row needs. `feats` are the ids `featsByRun` gave for the run. */
 export function buildRow(run: RunFields, feats: readonly string[]): BuiltRow | null {
-  const { id, kind, scenarioId, result, lossCause, heroes, rounds, threats, score, endedAt, activeMs, engineVersion } = run;
-  if (typeof id !== "string" || run.backfilled) return null;
+  const { id, reportKey, kind, scenarioId, result, lossCause, heroes, rounds, threats, score, endedAt, activeMs, engineVersion } = run;
+  if (typeof id !== "string" || typeof reportKey !== "string" || !REPORT_KEY.test(reportKey) || run.backfilled) return null;
   const setup = setupOf(run.setup);
   if (!setup) return null;
   if ((kind !== "campaign" && kind !== "standalone") || typeof scenarioId !== "string" || (result !== "won" && result !== "lost")) return null;
   if (!isList(heroes) || !isList(threats) || !isCount(rounds) || typeof endedAt !== "number" || !Number.isFinite(endedAt)) return null;
   const minutes = typeof activeMs === "number" ? Math.round(activeMs / MINUTE / MINUTES_STEP) * MINUTES_STEP : null;
   return {
-    id,
+    key: reportKey,
     endedAt,
     row: {
       scenarioId,

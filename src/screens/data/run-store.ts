@@ -8,6 +8,7 @@ import { parseLog, parseSeatCount } from "../../campaign/save";
 import { parseStandaloneLoadout, parseStandaloneResult } from "../../campaign/standalone";
 import { forgetFeatNews } from "./feat-news";
 import { flushRuns } from "./pending-runs";
+import { newReportKey } from "./report-key";
 import { dropRunReport } from "./run-reports";
 import { feats, runs, saves, settings, standaloneGames } from "./user-schema";
 
@@ -16,9 +17,18 @@ type UserDb<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 
 const BACKFILL_KEY = "runs-backfill";
 
-/** Writes the run once. A run is never rewritten: a second write with the same id changes nothing. */
+/** The key of a new run's report, or null when the device has no secure random source (the run then gives no report, never a guessable one). */
+function reportKeyOrNull(): string | null {
+  try {
+    return newReportKey();
+  } catch {
+    return null;
+  }
+}
+
+/** Writes the run once, with a random report key made now. A run is never rewritten: a second write with the same id changes nothing. */
 export function writeRun<TRun>(user: UserDb<TRun>, run: RunRecord): void {
-  user.insert(runs).values(run).onConflictDoNothing().run();
+  user.insert(runs).values({ ...run, reportKey: reportKeyOrNull() }).onConflictDoNothing().run();
 }
 
 /** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. The feats whose row names the run go with it (a feat of no run stays), and so does its queued report (run-reports.ts). */
@@ -46,7 +56,7 @@ export function listRunRows<TRun>(user: UserDb<TRun>): RunRecord[] {
     .from(runs)
     .orderBy(asc(sql`rowid`))
     .all()
-    .map((row) => ({ ...row, seatCount: parseSeatCount(row.seatCount), setup: readRunSetup(row.setup), play: readPlayFacts(row.play) }));
+    .map(({ reportKey: _key, ...row }) => ({ ...row, seatCount: parseSeatCount(row.seatCount), setup: readRunSetup(row.setup), play: readPlayFacts(row.play) }));
 }
 
 export function knownSaves<TRun>(user: UserDb<TRun>): KnownSave[] {

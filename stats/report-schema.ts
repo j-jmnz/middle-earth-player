@@ -15,7 +15,7 @@ export { dayOf };
 /** A real calendar day as `YYYY-MM-DD`. */
 const calendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((day) => !Number.isNaN(Date.parse(day)) && dayOf(Date.parse(day)) === day, "not a day");
 
-/** The game row. `run` is the SHA-256 of the run's id in lowercase hex; the seats are the length of `heroes`, and `prebuilt` and `threats` hold one entry for each. */
+/** The game row. `run` is the SHA-256 of the run's random report key in lowercase hex; the seats are the length of `heroes`, and `prebuilt` and `threats` hold one entry for each. */
 export const gameRowSchema = z
   .strictObject({
     run: z.string().regex(/^[0-9a-f]{64}$/),

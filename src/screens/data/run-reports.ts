@@ -42,6 +42,7 @@ export function reportSources<TRun>(user: UserDb<TRun>, ids: readonly string[]) 
     runs: user
       .select({
         id: runs.id,
+        reportKey: runs.reportKey,
         kind: runs.kind,
         scenarioId: runs.scenarioId,
         result: runs.result,

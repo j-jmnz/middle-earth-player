@@ -1,5 +1,5 @@
 // The game rows of the reports waiting on this device (docs/plans/anonymous-statistics.md, What a game row holds): the run's columns and its feats from user.db go through the shared builder (stats/game-row.ts, which the
-// account server uses for an online save too, so a run gives the same row on either path), the run id through the shared hash (stats/run-hash.ts), and the row through the server's own check (stats/report-schema.ts)
+// account server uses for an online save too, so a run gives the same row on either path), the run's random report key through the shared hash (stats/run-hash.ts), and the row through the server's own check (stats/report-schema.ts)
 // so a row the server would refuse is never sent. A run that gives no row (back-filled, no setup, an id the lists lack) is dropped from the queue; one whose play facts are not worked out yet waits.
 import { buildRow, featsByRun, type RunFields } from "../../../stats/game-row.ts";
 import { readRow } from "../../../stats/report-schema.ts";
@@ -8,6 +8,7 @@ import { REPORT_SETTLE_MS } from "./timing";
 
 type Source = {
   id: string;
+  reportKey: string | null;
   kind: string;
   scenarioId: string;
   result: string;
@@ -51,7 +52,7 @@ export async function buildReports(ids: readonly string[], runs: readonly Source
       continue;
     }
     const built = buildRow(run satisfies RunFields, earned.get(id) ?? []);
-    const row = built ? readRow({ run: await runHash(id, sha256), ...built.row }, now) : null;
+    const row = built ? readRow({ run: await runHash(built.key, sha256), ...built.row }, now) : null;
     if (row) out.rows.push({ runId: id, row });
     else out.never.push(id);
   }

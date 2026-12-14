@@ -1,5 +1,5 @@
 // The stats server: a Cloudflare Worker at stats.ringsplayer.app (docs/architecture.md, Statistics) that takes anonymous counts and game rows and answers the community totals. It is called by the app and
-// nowhere else. D1 holds a game under the hash of its run id and counters for the signal; it stores no account, no device and no address, sets no cookie and keeps no request log (wrangler.toml). The
+// nowhere else. D1 holds a game under the hash of its random report key and counters for the signal; it stores no account, no device and no address, sets no cookie and keeps no request log (wrangler.toml). The
 // account server (and later the multiplayer server) store verified rows through the `Ingest` entrypoint; no route reaches it. A Worker module exports its handlers and nothing else, so each route is in its own file.
 import { originAllowed, preflight, withCors } from "./cors.ts";
 import type { Context, Env } from "./env.ts";

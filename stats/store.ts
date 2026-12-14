@@ -1,4 +1,4 @@
-// What the stats database holds and how a row gets in (docs/architecture.md, Statistics). A game is stored under the SHA-256 of its run id with no account, device or address (migrations/0001_stats.sql).
+// What the stats database holds and how a row gets in (docs/architecture.md, Statistics). A game is stored under the SHA-256 of its random report key with no account, device or address (migrations/0001_stats.sql).
 // A hash the database holds is ignored, except that a verified row replaces an unverified one: the replaced row and its child rows go, and the verified one is inserted in the same transaction.
 import type { D1Db, D1Statement } from "./env.ts";
 import type { GameRow } from "./report-schema.ts";

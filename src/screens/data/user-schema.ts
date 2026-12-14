@@ -137,6 +137,9 @@ export const runs = sqliteTable("runs", {
   setup: text("setup", { mode: "json" }).$type<StoredJson | null>(),
   // What happened in the game (src/campaign/run-facts/play-facts.ts) as one JSON value: null on a run written before 0013, and until the fold over the finished game's replay has run (run-facts.ts).
   play: text("play", { mode: "json" }).$type<StoredJson | null>(),
+  // The random key of the run's statistics report (src/screens/data/report-key.ts): 32 hex characters made on this device when the run is written, from nothing of the game. The stats row's key is its SHA-256 (stats/run-hash.ts),
+  // so no row names a run id, which holds the deal's seed and times. Null only on a row a test wrote: every migrated row has one (0016).
+  reportKey: text("report_key"),
 });
 
 // One row per feat earned (src/campaign/feats, docs/architecture.md, Persistence, Feats): the feat's id, the time the row was written and the run that earned it (null for a feat

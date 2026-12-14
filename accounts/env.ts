@@ -57,7 +57,7 @@ export interface StatsOutcome {
   rejected: number;
 }
 
-/** The stats Worker's RPC entrypoint (stats/ingest.ts, `Ingest`), bound by name in wrangler.toml. It checks every row and stores it verified under the hash of its run's id. */
+/** The stats Worker's RPC entrypoint (stats/ingest.ts, `Ingest`), bound by name in wrangler.toml. It checks every row and stores it verified under the hash of its run's random report key. */
 export interface StatsService {
   ingest(rows: Record<string, unknown>[]): Promise<StatsOutcome>;
 }

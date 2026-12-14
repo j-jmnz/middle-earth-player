@@ -49,7 +49,7 @@ export const GAMES_LIST: readonly string[] = [
   "The version of the rules the game was played on.",
   "How many heroes the game destroyed, and how many times each enemy was destroyed.",
   "The feats and printed achievements the game earned.",
-  "A code made from the game's id, so no game is counted twice. It means nothing outside your saves.",
+  "A random code made for the game, so no game is counted twice. It means nothing outside your saves.",
 ];
 export const GAMES_FINAL = "A sent game cannot be deleted. Nothing records whose it is.";
 

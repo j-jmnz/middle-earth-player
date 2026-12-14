@@ -4,10 +4,11 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { gameRows } from "../../../accounts/save-games";
-import { buildUserDb, type RunInput } from "../../../accounts/user-db-kit";
+import { buildUserDb, reportKeyOf, type RunInput } from "../../../accounts/user-db-kit";
 import { DIFFICULTIES, ENEMY_NAMES, FEAT_IDS, HERO_CODES, SCENARIO_IDS } from "../../../stats/ids.generated";
 import { MAX_BATCH } from "../../../stats/limits";
 import { readRow } from "../../../stats/report-schema";
+import { runHash } from "../../../stats/run-hash";
 import { dropWaiting, queueHeldRuns, queueRunReport, wantReports, waitingRuns } from "../data/run-reports";
 import { deleteRun } from "../data/run-store";
 import { runReports } from "../data/user-schema";
@@ -110,6 +111,9 @@ describe("the flush", () => {
     expect(row["feats"]).toEqual([first(FEAT_IDS)]);
     expect(JSON.stringify(row)).not.toMatch(/private-deck-id|Core Set|a note/);
     expect(row["run"]).toMatch(/^[0-9a-f]{64}$/);
+    // The key is the hash of the run's random report key, not of its id.
+    expect(row["run"]).toBe(await runHash(reportKeyOf("a")));
+    expect(row["run"]).not.toBe(await runHash("a"));
   });
 
   it("gives the same row for a run as the account server's path does for the same save", async () => {
@@ -141,7 +145,7 @@ describe("the flush", () => {
   });
 
   it("drops a run that gives no row, so it is not asked about again", async () => {
-    const { user } = open([run("a", { heroes: [["not-a-hero-of-the-app"]] }), run("b")]);
+    const { user } = open([run("a", { heroes: [["not-a-hero-of-the-app"]] }), run("b"), run("c", { reportKey: null })]);
     queueHeldRuns(user);
     const one = io();
     await flushReports(user, one);
