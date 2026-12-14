@@ -5,7 +5,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
+import { addModifier } from "../../rules/core/modified-stat.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
+import type { ScenarioState } from "../../rules/core/state.ts";
+import type { Sheet } from "../choice/sheet-types.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { idsOf } from "../../../test/harness/scene.ts";
@@ -31,11 +34,16 @@ beforeAll(async () => {
   base = { ...starter, cards };
 });
 
-// The readout's words while the attack against `enemy` with `attacker` is declared and not yet dealt.
-function words(enemy: string, attacker: string): string | null | undefined {
+// The readout's words for an attack on `enemy` with `attacker`: dealt (the strike open), or while the attackers are picked
+// (the attack sheet's build, with the line on what destroys the enemy). `held` gives the enemy that much Toughness from an effect.
+function words(enemy: string, attacker: string, opts: { picking?: boolean; held?: number } = {}): string | null | undefined {
   const tab = table(EFFECTS, { heroes: [{ code: BLADE, seat: 0 }, { code: AXE, seat: 0 }], engaged: [{ code: enemy, seat: 0 }] });
-  const state = attacking(tab.state);
-  return readoutFor({ ...state, pendingStrike: { seat: 0, enemyId: idsOf(tab, enemy), attackerIds: [idsOf(tab, attacker)] } }, tab.ctx, null, null, (id) => id)?.result;
+  const [enemyId, attackerId] = [idsOf(tab, enemy), idsOf(tab, attacker)];
+  const open = attacking(tab.state);
+  const state: ScenarioState = opts.held ? addModifier(open, enemyId, enemyId, "toughness", opts.held, "endOfRound") : open;
+  if (!opts.picking) return readoutFor({ ...state, pendingStrike: { seat: 0, enemyId, attackerIds: [attackerId] } }, tab.ctx, null, null, (id) => id)?.result;
+  const sheet: Sheet = { kind: "multi", key: "attack", step: "Combat", title: "Attack", note: null, verb: "Attack", options: [{ id: attackerId, label: attacker, code: attacker }], build: { kind: "attack", enemyId }, allowEmpty: false, preselected: [], alternative: null };
+  return readoutFor(state, tab.ctx, sheet, { key: "attack", ids: [attackerId], shares: [] }, (id) => id)?.result;
 }
 
 describe("the attack readout and Toughness", () => {
@@ -49,6 +57,15 @@ describe("the attack readout and Toughness", () => {
 
   it("143064:A:1 takes Toughness 2 off the 2 damage of Attack 4 against Defense 2", () => {
     expect(words(FIGHTER, AXE)).toBe("No damage after Toughness 2");
+  });
+
+  it("143036:A:1 says what destroys it while the attackers are picked, counted before Toughness", () => {
+    expect(words(SOLDIER, BLADE, { picking: true })).toBe("No damage after Toughness 1; 4 more damage destroys it");
+  });
+
+  it("adds the Toughness an effect gives to the printed one (143043:A:2 gives Toughness 2)", () => {
+    expect(words(SOLDIER, AXE, { held: 2 })).toBe("No damage after Toughness 3");
+    expect(words(PLAIN, AXE, { held: 2 })).toBe("1 damage after Toughness 2");
   });
 
   it("an enemy with no Toughness keeps the plain words", () => {

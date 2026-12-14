@@ -91,7 +91,7 @@ function damageWords(attack: number, defense: number, placed?: number, toughness
   const damage = Math.max(0, dealt - toughness);
   const cut = toughness > 0 ? ` after Toughness ${toughness}` : "";
   if (damage === 0) return `No damage${cut}`;
-  return placed != null && placed < damage ? `${placed} damage, the most it takes at a time` : `${damage} damage${cut}`;
+  return placed != null && placed < damage ? `${placed} damage${cut}, the most it takes at a time` : `${damage} damage${cut}`;
 }
 
 // The card the open sheet has picked, and what the pick means in the enemy's attack: a defender, or the hero an undefended
