@@ -10,6 +10,7 @@ import { FRAME_SPAN, markScale, STRIP, stripPlan, type StripSize } from "../canv
 import type { ZoneEntry } from "../store/selectors.ts";
 import type { CardSlot, Rect } from "./layout.ts";
 import { MIN_TARGET } from "./slots.ts";
+import type { PortraitSizeOption } from "../../ui/table-settings.ts";
 import { touch } from "../../ui/ui-scale.ts";
 
 /** What the layout needs to know of a card to size its avatar: the frame it takes and how many stats its strip shows. */
@@ -25,9 +26,12 @@ const DIGIT_EM = 0.6;
 // 120 points at Medium, times the UI scale): the cap only stops a huge piece on a very large canvas, and the steps of a crowded row take it down from there.
 export const UNIT_MAX = 120;
 
-/** The unit the frames of a table with cards `cardW` wide are sized from, at a UI scale. */
-export function unitOf(cardW: number, scale: number): number {
-  return Math.min(cardW, Math.round(UNIT_MAX * scale));
+// What Portrait size (Settings) multiplies the starting unit by; the steps of a crowded row come after it and take the frames down to what the room allows (never under the tap floor).
+export const PORTRAIT_FACTOR: Readonly<Record<PortraitSizeOption, number>> = { small: 0.85, medium: 1, large: 1.2 };
+
+/** The unit the frames of a table with cards `cardW` wide are sized from, at a UI scale and a Portrait size factor (1 is Medium). Large may pass the card's width. */
+export function unitOf(cardW: number, scale: number, factor = 1): number {
+  return Math.round(Math.min(cardW, Math.round(UNIT_MAX * scale)) * factor);
 }
 
 // The gap kept after the last hero in the play area, in gaps, so the heroes read as a group.

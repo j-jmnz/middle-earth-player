@@ -96,7 +96,7 @@ describe("the settings search on the web", () => {
       ["pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["sound", "music", "musicVolume"],
       ["help", "guide", "timingTips"],
-      ["display", "scale", "tableLook", "fullCard", "quality", "fog"],
+      ["display", "scale", "tableLook", "portraitSize", "fullCard", "quality", "fog"],
     ]);
     // The web draws no Vibration row, so the group is headed Sound.
     expect(web.panelGroupsFor({ ...COMPUTER, music: true }, false).find((group) => group.id === "sound")?.title).toBe("Sound");

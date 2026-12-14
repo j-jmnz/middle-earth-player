@@ -14,6 +14,7 @@ export {
   categoriesFor,
   categoryOf,
   categorySummary,
+  drawnFor,
   homeOf,
   PANEL_BARE_ROWS,
   PANEL_GROUPS,

@@ -51,7 +51,7 @@ import { avatarPictureBox, discPictureBox } from "./avatars/avatar-geometry.ts";
 import { FanLayer } from "./avatars/avatar-fan.native.tsx";
 import { fanHostOf, fanSlots, fannedOf } from "../layout/avatar-fan.ts";
 import { asCard } from "./avatars/avatar-ghost.ts";
-import { useAvatarOf, useAvatarsOn } from "./avatars/use-avatar-of.ts";
+import { useAvatarOf, useAvatarsOn, usePortraitFactor } from "./avatars/use-avatar-of.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
 import { showPlace, type RevealHit } from "../motion/reveal.ts";
 import { CAPTION_H, Visiting } from "../motion/reveal-visit.native.tsx";
@@ -130,9 +130,10 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const keep = useMemo(() => new Set([...marked.keep, ...targetIds, ...beating, ...(selected ? [selected] : [])]), [marked, targetIds, beating, selected]);
   // The Avatars look (docs/design-system-table.md, Avatars): the layout sizes each card that is an avatar as its frame; the Cards look passes nothing.
   const avatarOf = useAvatarOf(store, avatars);
+  const portraitFactor = usePortraitFactor();
   const layout = useMemo(
-    () => tableLayout(width, height, views, piles, { raised, deckTop, deckShown, attacker, preview: fight, bottomInset, scale: s, keep, look: strip, lookLeavesStaging: discovered.length > 0, stacks, column, reach: reach ?? 0, ...(avatarOf ? { avatars: avatarOf } : {}) }),
-    [width, height, views, piles, raised, deckTop, deckShown, attacker, fight, bottomInset, s, keep, strip, discovered, stacks, column, reach, avatarOf],
+    () => tableLayout(width, height, views, piles, { raised, deckTop, deckShown, attacker, preview: fight, bottomInset, scale: s, keep, look: strip, lookLeavesStaging: discovered.length > 0, stacks, column, reach: reach ?? 0, ...(avatarOf ? { avatars: avatarOf, portraitFactor } : {}) }),
+    [width, height, views, piles, raised, deckTop, deckShown, attacker, fight, bottomInset, s, keep, strip, discovered, stacks, column, reach, avatarOf, portraitFactor],
   );
   // The row of attachments a tap on an avatar opened, over the avatar: in the list a tap finds, and in none that moves (the motions, the pops and the spotlight read the table's own).
   const fanned = useMemo(() => {
@@ -321,10 +322,11 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
 function RowFeetProbe({ store, width, height, column, onRowFeet, facts, bottomInset, avatars }: TableCanvasProps) {
   const s = useUiScale();
   const avatarOf = useAvatarOf(store, avatars);
+  const portraitFactor = usePortraitFactor();
   const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat));
   const { views, piles } = useViews(store, seat, facts);
   const stacks = useStore(store, stacksUnder);
-  const feet = rowFeet(tableLayout(width, height, views, piles, { bottomInset, scale: s, stacks, column, ...(avatarOf ? { avatars: avatarOf } : {}) }));
+  const feet = rowFeet(tableLayout(width, height, views, piles, { bottomInset, scale: s, stacks, column, ...(avatarOf ? { avatars: avatarOf, portraitFactor } : {}) }));
   useLayoutEffect(() => {
     onRowFeet?.({ staging: feet.staging, engaged: feet.engaged });
   }, [onRowFeet, feet.staging, feet.engaged]);

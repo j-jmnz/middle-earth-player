@@ -64,6 +64,8 @@ export type TableSettings = {
   cardQuality: CardQualityOption;
   // How the table draws the cards in play: as cards, or as avatars (docs/design-system-table.md, Avatars). The layout and the canvas read it (layout.ts, table-canvas.native.tsx); Cards is the default.
   tableLook: TableLookOption;
+  // How large the portraits are on the table, with the Portraits look: Small, Medium or Large. It scales the frames' starting size; a crowded table still takes them down to what fits (play/layout/avatar-rows.ts, portraitFactor).
+  portraitSize: PortraitSizeOption;
   // How a mouse opens the full card of a card on the table, web and desktop only: On click (the click and the right click, as always) or also On hover, after a quarter of a second at rest (play/canvas/web/alt-look-events.ts).
   fullCardWith: FullCardOption;
   // Whether the fog behind every screen drifts. Off holds it still (src/screens/art/backdrop-drift.ts).
@@ -112,6 +114,8 @@ export const CARD_QUALITY_OPTIONS = ["high", "low"] as const;
 export type CardQualityOption = (typeof CARD_QUALITY_OPTIONS)[number];
 export const TABLE_LOOK_OPTIONS = ["cards", "avatars"] as const;
 export type TableLookOption = (typeof TABLE_LOOK_OPTIONS)[number];
+export const PORTRAIT_SIZE_OPTIONS = ["small", "medium", "large"] as const;
+export type PortraitSizeOption = (typeof PORTRAIT_SIZE_OPTIONS)[number];
 export const FULL_CARD_OPTIONS = ["press", "hover"] as const;
 export type FullCardOption = (typeof FULL_CARD_OPTIONS)[number];
 
@@ -124,7 +128,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
 
 /** Settings read back from storage: unknown keys dropped, missing ones defaulted, wrong types replaced. */
 export function parseSettings(raw: unknown): TableSettings {
@@ -161,6 +165,7 @@ export function parseSettings(raw: unknown): TableSettings {
     theme: THEME_OPTIONS.find((option) => option === value.theme) ?? DEFAULT_SETTINGS.theme,
     cardQuality: CARD_QUALITY_OPTIONS.find((option) => option === value.cardQuality) ?? DEFAULT_SETTINGS.cardQuality,
     tableLook: TABLE_LOOK_OPTIONS.find((option) => option === value.tableLook) ?? DEFAULT_SETTINGS.tableLook,
+    portraitSize: PORTRAIT_SIZE_OPTIONS.find((option) => option === value.portraitSize) ?? DEFAULT_SETTINGS.portraitSize,
     fullCardWith: FULL_CARD_OPTIONS.find((option) => option === value.fullCardWith) ?? DEFAULT_SETTINGS.fullCardWith,
     fogDrift: flag(value.fogDrift, DEFAULT_SETTINGS.fogDrift),
     tableAsList: TABLE_LIST_OPTIONS.find((option) => option === value.tableAsList) ?? DEFAULT_SETTINGS.tableAsList,

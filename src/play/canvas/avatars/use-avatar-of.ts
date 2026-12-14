@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useStore } from "zustand";
 
-import type { AvatarOf } from "../../layout/avatar-rows.ts";
+import { PORTRAIT_FACTOR, type AvatarOf } from "../../layout/avatar-rows.ts";
 import type { TableStore } from "../../store/store.ts";
 import { tableSettings } from "../../../ui/table-settings.ts";
 import type { AvatarStats } from "../../cards/avatar/avatar-stats.ts";
@@ -18,6 +18,12 @@ export function footingOf(stats: AvatarStats | null): ReturnType<AvatarOf> {
 /** Whether the table is drawn as avatars. */
 export function useAvatarsOn(): boolean {
   return useStore(tableSettings, (state) => state.settings.tableLook === "avatars");
+}
+
+/** The factor of the Portrait size (avatar-rows.ts, PORTRAIT_FACTOR) for the layout's `portraitFactor`; 1 outside Portraits, where the setting is not read. */
+export function usePortraitFactor(): number {
+  const size = useStore(tableSettings, (state) => (state.settings.tableLook === "avatars" ? state.settings.portraitSize : "medium"));
+  return PORTRAIT_FACTOR[size];
 }
 
 /** The layout's `avatars` option: absent in the Cards look. `stats` reads a card's numbers from the state it is handed. */

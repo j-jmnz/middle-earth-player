@@ -153,6 +153,15 @@ describe("parseSettings table look", () => {
     expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, tableLook: "avatars" }))).tableLook).toBe("avatars");
   });
 
+  it("defaults Portrait size to Medium, and keeps a stored size", () => {
+    expect(parseSettings({}).portraitSize).toBe("medium");
+    expect(parseSettings({ portraitSize: "huge" }).portraitSize).toBe("medium");
+    expect(parseSettings({ portraitSize: 2 }).portraitSize).toBe("medium");
+    expect(parseSettings({ portraitSize: "large" }).portraitSize).toBe("large");
+    expect(parseSettings({ tableLook: "avatars" }).portraitSize).toBe("medium");
+    expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, portraitSize: "small" }))).portraitSize).toBe("small");
+  });
+
   it("defaults Show the full card to a press, and keeps a stored hover", () => {
     expect(parseSettings({}).fullCardWith).toBe("press");
     expect(parseSettings({ fullCardWith: "tap" }).fullCardWith).toBe("press");

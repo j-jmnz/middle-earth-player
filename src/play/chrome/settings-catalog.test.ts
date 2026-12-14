@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CATEGORIES, categoriesFor, categorySummary, homeOf, PANEL_BARE_ROWS, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, SETTING_TITLES, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
+import { CATEGORIES, categoriesFor, categorySummary, drawnFor, homeOf, PANEL_BARE_ROWS, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, SETTING_TITLES, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
 import { DEFAULT_SETTINGS, restoreDefaults } from "../../ui/table-settings.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
 vi.mock("react-native", () => ({ Platform: { OS: "ios", select: (choices: { ios?: string; default?: string }) => choices.ios ?? choices.default } }));
@@ -84,7 +84,7 @@ describe("the table's panel", () => {
       ["Pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
       ["Help", "guide", "timingTips", "always"],
-      ["Display and performance", "scale", "tableLook", "fullCard", "quality", "fog"],
+      ["Display and performance", "scale", "tableLook", "portraitSize", "fullCard", "quality", "fog"],
     ]);
     expect(PANEL_ROWS).toEqual(PANEL_GROUPS.flatMap((group) => group.rows));
     expect(PANEL_ROWS).not.toContain("stops");
@@ -115,7 +115,7 @@ describe("the table's panel", () => {
 
   it("draws Show the full card where there is a mouse, and Cards in play everywhere", () => {
     const display = (platform: SettingsPlatform) => panelGroupsFor(platform, false).find((group) => group.id === "display")?.rows;
-    expect(display(PHONE)).toEqual(["scale", "tableLook", "quality", "fog"]);
+    expect(display(PHONE)).toEqual(["scale", "tableLook", "portraitSize", "quality", "fog"]);
     expect(homeOf("tableLook")).toBe("look");
     expect(homeOf("fullCard")).toBe("look");
     expect(rowsFor(["tableLook", "fullCard"], PHONE)).toEqual(["tableLook"]);
@@ -124,8 +124,20 @@ describe("the table's panel", () => {
     expect(ids("hover")).not.toContain("setting:fullCard");
   });
 
+  it("draws Portrait size after Cards in play, only while Cards in play is Portraits", () => {
+    const look = CATEGORIES.find((category) => category.id === "look");
+    expect(look?.rows.slice(look.rows.indexOf("tableLook"), look.rows.indexOf("tableLook") + 2)).toEqual(["tableLook", "portraitSize"]);
+    expect(homeOf("portraitSize")).toBe("look");
+    expect(SETTING_TITLES.portraitSize).toBe("Portrait size");
+    expect(PANEL_ROWS).toContain("portraitSize");
+    expect(drawnFor("portraitSize", DEFAULT_SETTINGS)).toBe(false);
+    expect(drawnFor("portraitSize", { ...DEFAULT_SETTINGS, tableLook: "avatars" })).toBe(true);
+    expect(drawnFor("tableLook", DEFAULT_SETTINGS)).toBe(true);
+    expect(ids("portrait")).toContain("setting:portraitSize");
+  });
+
   it("draws no line under the rows whose name says what they do, and keeps it where the name does not", () => {
-    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook"]);
+    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook", "portraitSize"]);
     expect(PANEL_BARE_ROWS.every((id) => PANEL_ROWS.includes(id))).toBe(true);
     for (const id of ["confirmTime", "timingTips", "fog", "always"] as const) expect(PANEL_BARE_ROWS).not.toContain(id);
   });

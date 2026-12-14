@@ -165,6 +165,8 @@ export type LayoutOptions = {
   scale?: number;
   // The Avatars look (docs/design-system-table.md, Avatars): the footing of each card that is an avatar. Absent: the Cards look, whose rules this leaves as they are.
   avatars?: AvatarOf;
+  // Portrait size (avatar-rows.ts, PORTRAIT_FACTOR): the factor the frames' starting unit is multiplied by. Default 1 (Medium); read only with `avatars`.
+  portraitFactor?: number;
 };
 
 // These are Medium's sizes; `metricsOf` multiplies them by the UI scale.
@@ -303,7 +305,7 @@ export function tableLayout(
   // The Avatars look stands each row as tall as its avatars, shorter than a card, so the rows keep their height whichever avatars stand in them (avatar-rows.ts, bandHeights);
   // a row that holds a card (a scenario's piece, a card with no avatar) is a card tall. The Cards look's rows are a card tall.
   const avatarOf = options.avatars ?? null;
-  const unit = unitOf(card.w, scale);
+  const unit = unitOf(card.w, scale, options.portraitFactor);
   const bands = avatarOf ? bandHeights(unit, card, { staging: Math.max(pile.h, Math.round(leftW / ASPECT)), engaged: pile.h, play: pile.h }) : null;
   const rowStaging = avatarOf && bands && !holdsCard(views.staging.entries, avatarOf) ? bands.staging : card.h;
   const rowEngaged = avatarOf && bands && !holdsCard(views.engaged.entries, avatarOf) ? bands.engaged : card.h;
