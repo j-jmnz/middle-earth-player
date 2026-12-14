@@ -8,10 +8,13 @@ export function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
+/** "24 Oct 2026": the day of a time in the player's own time zone. */
+export const dateWords = (ms: number): string => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
 /** "24 Oct 2026", or null when the run has no time. */
 export function runDate(run: RunRecord): string | null {
   const when = whenOf(run);
-  return when == null ? null : new Date(when).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return when == null ? null : dateWords(when);
 }
 
 /** "Won", or "Lost" and the cause the engine gave. */

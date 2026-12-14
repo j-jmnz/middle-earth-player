@@ -13,7 +13,7 @@ export function useStatsLine(): string {
   const signal = useStore(statsStore, (state) => state.record.signal);
   const reports = useStore(statsStore, (state) => state.record.reports);
   const signedIn = useStore(signInStore, (state) => state.signedIn);
-  return loaded ? statsSummary({ ...statsStore.getState().record, signal, reports }, signedIn) : "";
+  return loaded ? statsSummary({ signal, reports }, signedIn) : "";
 }
 
 /** The Statistics row's line where it has one; another category's row keeps the catalog's. */

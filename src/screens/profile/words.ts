@@ -1,6 +1,6 @@
 // The words the Profile and History's Profile row use (docs/design-system.md, Profile). Pure. A figure the runs could not know is
 // left out of its line, never shown as 0.
-import { plural } from "../history/words";
+import { dateWords, plural } from "../history/words";
 import type { Tally } from "../../campaign/profile/profile";
 import type { CauseFigures } from "../../campaign/profile/endings";
 import type { Streak } from "../../campaign/profile/pace";
@@ -42,16 +42,15 @@ export function causeLine(causes: readonly CauseFigures[], limit = 3): string {
   return causes.length > limit ? `${shown.join(", ")} and ${causes.length - limit} more` : shown.join(", ");
 }
 
-
 /** "38", the average threat to the whole number. */
 export const threatWords = (threat: number): string => String(Math.round(threat));
 
-/** "On average over 20 games" under the average threat. */
+/** "Highest seat's threat, averaged over 20 games" under the average threat. */
 export const threatLine = (games: number): string => `Highest seat's threat, averaged over ${plural(games, "game")}`;
 
-/** "5 rounds · 24 Oct 2026", each part left out when unknown. */
+/** "5 rounds · 24 Oct 2026" (the day in the player's own time zone, as History shows it), each part left out when unknown. */
 export function escapeLine(rounds: number | null, endedAt: number | null): string | null {
-  const parts = [rounds == null ? null : plural(rounds, "round"), endedAt == null ? null : new Date(endedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })].filter((part) => part != null);
+  const parts = [rounds == null ? null : plural(rounds, "round"), endedAt == null ? null : dateWords(endedAt)].filter((part) => part != null);
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
@@ -71,11 +70,14 @@ export function countsLine(entries: readonly { name: string; count: number }[], 
 /** "1.5": heroes lost for each game, one decimal. */
 export const perGameWords = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(1));
 
-/** "3 wins in a row" or "1 loss in a row": the current streak. */
-export function streakWords(streak: Streak): string {
-  const noun = streak.result === "won" ? (streak.games === 1 ? "win" : "wins") : streak.games === 1 ? "loss" : "losses";
-  return `${streak.games} ${noun}`;
-}
+/** "1 win", "3 wins". */
+export const winWords = (games: number): string => `${games} ${games === 1 ? "win" : "wins"}`;
+
+/** "1 loss", "3 losses". */
+export const lossWords = (games: number): string => `${games} ${games === 1 ? "loss" : "losses"}`;
+
+/** "3 wins" or "1 loss": the current streak. */
+export const streakWords = (streak: Streak): string => (streak.result === "won" ? winWords(streak.games) : lossWords(streak.games));
 
 /** "3.2" a week, or "12" from ten up. */
 export const weeklyWords = (perWeek: number): string => (perWeek >= 10 ? String(Math.round(perWeek)) : (Math.round(perWeek * 10) / 10).toString());
@@ -92,9 +94,6 @@ export function unwonLine(names: readonly string[], limit = 3): string {
 
 /** "Aragorn and Gimli". */
 export const pairWords = (a: string, b: string): string => `${a} and ${b}`;
-
-/** "1 loss", "3 losses". */
-export const lossWords = (games: number): string => `${games} ${games === 1 ? "loss" : "losses"}`;
 
 export const COMPARE_BUTTON = "Compare with all players";
 export const COMPARE_NOTE = "Gets the community totals. Nothing about you is sent.";

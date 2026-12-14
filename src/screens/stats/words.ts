@@ -60,7 +60,7 @@ export const POLICY_LABEL = "Read the privacy policy";
 export const POLICY_HINT = "Opens the privacy policy in your browser";
 
 /** The line under the Community category in Settings' list. */
-export function statsSummary(record: StatsRecord, signedIn: boolean): string {
+export function statsSummary(record: Pick<StatsRecord, "signal" | "reports">, signedIn: boolean): string {
   const signal = record.signal ? "Player count on" : "Player count off";
   if (signedIn) return `${signal} · Games from your online save`;
   return `${signal} · ${record.reports ? "Games shared" : "Games not shared"}`;

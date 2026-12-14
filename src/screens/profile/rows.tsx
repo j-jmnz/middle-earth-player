@@ -56,8 +56,8 @@ export function RateRow({ testID, title, rate, rateWords, line, said, leading, a
   );
 }
 
-/** A row with no bar: a title, a figure at the end in the accent and an optional line under it (a count, a streak, a record). `said` is the whole row for a screen reader. */
-export function FactRow({ testID, title, figure, line, said }: { testID: string; title: string; figure: string; line?: string | null; said: string }) {
+/** A row with no bar: a title, a figure at the end in the accent (none for a row whose line is the breakdown of a figure another row shows) and an optional line under it (a count, a streak, a record). `said` is the whole row for a screen reader. */
+export function FactRow({ testID, title, figure, line, said }: { testID: string; title: string; figure?: string | null; line?: string | null; said: string }) {
   const t = useTableTokens();
   const s = useUiScale();
   return (
@@ -66,7 +66,7 @@ export function FactRow({ testID, title, figure, line, said }: { testID: string;
         <Text numberOfLines={2} className="flex-1 font-display text-heading text-bone">
           {title}
         </Text>
-        <Text className="font-display text-heading text-accentHigh">{figure}</Text>
+        {figure != null ? <Text className="font-display text-heading text-accentHigh">{figure}</Text> : null}
       </View>
       {line ? <Text className="mt-0.5 text-label text-muted">{line}</Text> : null}
     </View>

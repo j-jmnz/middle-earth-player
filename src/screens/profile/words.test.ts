@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { allPlayersWords, compareNote, TOO_FEW, lossWords, causeLine, countsLine, escapeLine, pairWords, perGameWords, progressWords, sourceWords, streakWords, unwonLine, weeklyWords, heroLine, playedWords, questLine, rateWords, totalsLine } from "./words";
+import { dateWords } from "../history/words";
+import { allPlayersWords, compareNote, TOO_FEW, lossWords, causeLine, countsLine, escapeLine, pairWords, perGameWords, progressWords, sourceWords, streakWords, winWords, unwonLine, weeklyWords, heroLine, playedWords, questLine, rateWords, totalsLine } from "./words";
 
 describe("profile words", () => {
   it("words the rate", () => {
@@ -29,7 +30,8 @@ describe("profile words", () => {
     expect(lossWords(3)).toBe("3 losses");
     expect(causeLine([{ cause: "A", games: 3 }, { cause: "B", games: 1 }])).toBe("3 × A, 1 × B");
     expect(causeLine([1, 2, 3, 4, 5].map((games) => ({ cause: `c${games}`, games })))).toBe("1 × c1, 2 × c2, 3 × c3 and 2 more");
-    expect(escapeLine(5, Date.UTC(2026, 9, 24))).toBe("5 rounds · 24 Oct 2026");
+    expect(escapeLine(5, Date.UTC(2026, 9, 24, 12))).toBe("5 rounds · 24 Oct 2026");
+    expect(escapeLine(5, Date.UTC(2026, 9, 24, 12))).toBe(`5 rounds · ${dateWords(Date.UTC(2026, 9, 24, 12))}`);
     expect(escapeLine(null, null)).toBeNull();
   });
   it("says where the play facts come from only when they are partial", () => {
@@ -42,6 +44,7 @@ describe("profile words", () => {
   it("words the pace, the progress and the pairs", () => {
     expect(streakWords({ result: "won", games: 3 })).toBe("3 wins");
     expect(streakWords({ result: "lost", games: 1 })).toBe("1 loss");
+    expect(winWords(1)).toBe("1 win");
     expect(weeklyWords(3.24)).toBe("3.2");
     expect(weeklyWords(12.4)).toBe("12");
     expect(progressWords(5, 9)).toBe("5 of 9");
