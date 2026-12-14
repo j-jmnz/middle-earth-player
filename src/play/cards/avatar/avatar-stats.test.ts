@@ -78,8 +78,16 @@ describe("avatar stats", () => {
       { stat: "questPoints", printed: 4, current: 4 },
     ]);
     expect(stats?.portrait?.layout).toBe("location");
+    // Away from the active place only progress is shown, and only once there is some.
+    expect(stats?.questPointsTotal).toBeNull();
+    expect(avatarStats(table.state, table.ctx, place)?.progress).toBeNull();
+    // The active location has one progress badge against the quest points, which leave its strip.
     const active = updateCard(state, place, { zone: "activeLocation" });
-    expect(avatarStats(active, table.ctx, place)?.active).toBe(true);
+    const now = avatarStats(active, table.ctx, place);
+    expect(now?.active).toBe(true);
+    expect([now?.progress, now?.questPointsTotal]).toEqual([3, 4]);
+    expect(now?.stats.map((entry) => entry.stat)).toEqual(["threat"]);
+    expect(avatarStats(updateCard(table.state, place, { zone: "activeLocation" }), table.ctx, place)?.progress).toBe(0);
   });
 
   it("show a character objective as an ally frame with its own portrait layout", () => {

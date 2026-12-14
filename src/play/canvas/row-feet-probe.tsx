@@ -15,7 +15,7 @@ import { useAvatarOf } from "./avatars/use-avatar-of.ts";
 // do not depend on the reach, so the first table that is drawn, folded and answered is the one the reach decides, and a resumed game opens as the same moment reached in play.
 export function RowFeetProbe({ store, width, height, column, onRowFeet, facts, bottomInset, avatars }: TableCanvasProps) {
   const s = useUiScale();
-  const avatarOf = useAvatarOf(store, (now, id) => avatars(now, id));
+  const avatarOf = useAvatarOf(store, avatars);
   const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat));
   const { views, piles } = useViews(store, seat, facts);
   const stacks = useStore(store, stacksUnder);

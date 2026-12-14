@@ -64,6 +64,12 @@ export function rowXs(widths: readonly number[], x: number, width: number, gap: 
   return xs;
 }
 
+/** The room an engaged enemy's face-up shadow cards take beside it, each `shadow` wide with half a gap after it (the Cards look's group and the avatar's both). */
+export function faceUpShadowRoom(entry: ZoneEntry, shadow: number, m: Metrics): number {
+  const faceUp = entry.attached.filter((card) => card.zone === "shadow" && card.face !== "down").length;
+  return faceUp * (shadow + m.gap / 2);
+}
+
 // A card at the left edge `x` of its footprint: an exhausted card is drawn centered in its sideways footprint.
 export function cardRect(card: CardInstance, x: number, y: number, size: { w: number; h: number }): Rect {
   const offset = isExhausted(card) ? (size.h - size.w) / 2 : 0;

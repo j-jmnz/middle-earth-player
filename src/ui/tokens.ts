@@ -150,7 +150,7 @@ const lightTableTokens: TableTokens = {
   avatarEnemy: "#7E1E14",
   avatarLocation: "#33492F",
   avatarObjective: "#3A2A5C",
-  avatarGlow: "#8A6410",
+  avatarGlow: "#F0A30A",
 };
 
 // Mordor: black stone and red (docs/design-system.md, Color). Its depth is Dark: panels lift with black shadow, and the haze and the lit
@@ -203,7 +203,7 @@ const mordorTableTokens: TableTokens = {
   parchmentRim: "#5A2A14",
   haze: "none",
   edge: "#8A3F28",
-  avatarHero: "#FFE2A8",
+  avatarHero: "#E2E6EC",
   avatarAlly: "#B79A8C",
   avatarEnemy: "#FF5A2E",
   avatarLocation: "#B9A8C8",

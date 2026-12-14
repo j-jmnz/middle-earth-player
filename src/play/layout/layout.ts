@@ -18,9 +18,9 @@ import type { AreaRole } from "../store/stormcaller-table.ts";
 import { acrossGaps, DOWN, downGaps, SLACK } from "./table-spacing.ts";
 import { touch } from "../../ui/ui-scale.ts";
 import type { AvatarKind } from "../../ui/art/avatar-frames.ts";
-import type { StripSize } from "../canvas/avatars/avatar-geometry.ts";
+import { FRAME_SPAN, markScale, type StripSize } from "../canvas/avatars/avatar-geometry.ts";
 import { avatarPlayPlan, placeAvatarPlay } from "./avatar-play.ts";
-import { avatarSlot, bandHeights, FRAME_SPAN, holdsCard, pieceOf, stripWidth, unitOf, type AvatarOf } from "./avatar-rows.ts";
+import { avatarSlot, bandHeights, holdsCard, pieceOf, stripWidth, unitOf, type AvatarOf, type AvatarSpec } from "./avatar-rows.ts";
 
 export { MIN_TARGET } from "./slots.ts";
 export { PLAY_FLOOR, SHIP_GAP } from "./play-area.ts";
@@ -302,26 +302,26 @@ export function tableLayout(
 
   // The Avatars look stands each row as tall as its avatars, shorter than a card, so the rows keep their height whichever avatars stand in them (avatar-rows.ts, bandHeights);
   // a row that holds a card (a scenario's piece, a card with no avatar) is a card tall. The Cards look's rows are a card tall.
-  const look = options.avatars ?? null;
+  const avatarOf = options.avatars ?? null;
   const unit = unitOf(card.w, scale);
-  const bands = look ? bandHeights(unit, card, { staging: Math.max(pile.h, Math.round(leftW / ASPECT)), engaged: pile.h, play: pile.h }) : null;
-  const rowStaging = look && bands && !holdsCard(views.staging.entries, look) ? bands.staging : card.h;
-  const rowEngaged = look && bands && !holdsCard(views.engaged.entries, look) ? bands.engaged : card.h;
-  const rowPlay = look && bands && !holdsCard(views.play.entries, look) ? bands.play : card.h;
-  const avatarSpec = (rowH: number) => (look ? { of: look, unit, card, rowH, s: scale } : null);
+  const bands = avatarOf ? bandHeights(unit, card, { staging: Math.max(pile.h, Math.round(leftW / ASPECT)), engaged: pile.h, play: pile.h }) : null;
+  const rowStaging = avatarOf && bands && !holdsCard(views.staging.entries, avatarOf) ? bands.staging : card.h;
+  const rowEngaged = avatarOf && bands && !holdsCard(views.engaged.entries, avatarOf) ? bands.engaged : card.h;
+  const rowPlay = avatarOf && bands && !holdsCard(views.play.entries, avatarOf) ? bands.play : card.h;
+  const avatarSpec = avatarOf ? (rowH: number): AvatarSpec => ({ of: avatarOf, unit, card, rowH, s: scale }) : null;
 
   // Rows, top to bottom, laid out at their minimum gaps first. The band is as deep as its deepest stack: an enemy with two
   // face-down shadow cards peeks out two steps under it.
-  const engagedH = rowEngaged + peek * Math.max(1, deepestUnder(views.engaged.entries, look ?? undefined));
+  const engagedH = rowEngaged + peek * Math.max(1, deepestUnder(views.engaged.entries, avatarOf ?? undefined));
   const oneRow = rowPlay + 2 * peek;
   // The peek of a staging card with cards under it (a grappled enemy: one peek and its count) hangs below the card by a peek, deeper than the gap: the engagement row starts under it.
-  const stagingDrop = Math.max(gap, peek * (options.stacks ? stackedDepth(views.staging.entries, look ?? undefined) : heldDepth(views.staging.entries)));
+  const stagingDrop = Math.max(gap, peek * (options.stacks ? stackedDepth(views.staging.entries, avatarOf ?? undefined) : heldDepth(views.staging.entries)));
   const shown = Math.max(m.handMin, Math.round(card.h * HAND_SHOW));
   const restY = height - bottom - shown;
   // The room under the play area's one row, down to a gap above the hand: the play area's extra rows take it first, and the gaps
   // share what is left (table-spacing.ts).
   const spare = restY - gap - (gutter + rowStaging + stagingDrop + engagedH + gap + oneRow);
-  const avatarPlan = look ? avatarPlayPlan(views.play.entries, centerW, avatarSpec(rowPlay) as NonNullable<ReturnType<typeof avatarSpec>>, oneRow, oneRow + Math.max(0, spare), m) : null;
+  const avatarPlan = avatarSpec ? avatarPlayPlan(views.play.entries, centerW, avatarSpec(rowPlay), oneRow, oneRow + Math.max(0, spare), m) : null;
   const plan = avatarPlan ? null : playPlan(views.play.entries, centerW, card, oneRow, oneRow + Math.max(0, spare), m);
   const planH = (avatarPlan ?? plan)?.h ?? oneRow;
   const grow = downGaps(spare, card.h, scale, planH - oneRow);
@@ -385,9 +385,9 @@ export function tableLayout(
     const entry = views[id].entries[0];
     if (!entry) continue;
     // In Avatars the active location is its frame's box in the column's place, as wide as the place and centred in the engagement row; the strip is the full one when the box is wide enough for it.
-    const footing = look ? look(entry.card) : null;
+    const footing = avatarOf ? avatarOf(entry.card) : null;
     const fitUnit = footing ? Math.min(rect.w, unit) / FRAME_SPAN[footing.kind] : 0;
-    const shown = footing ? pieceOf(footing, { strip: stripWidth("full", footing.stats, scale) <= rect.w ? "full" : "small", unit: fitUnit }, scale) : null;
+    const shown = footing ? pieceOf(footing, { strip: stripWidth("full", footing.stats, markScale(fitUnit, scale)) <= rect.w ? "full" : "small", unit: fitUnit }, scale) : null;
     const box = shown ? shown.box : null;
     const place: Rect = box ? { x: rect.x + (rect.w - box.w) / 2, y: rect.y + Math.max(0, (rowEngaged - box.h) / 2), w: box.w, h: box.h } : rect;
     if (options.stacks) placeCounted(entry, id, place, slots, peek, false, shown != null);
@@ -406,9 +406,9 @@ export function tableLayout(
     return { hole: start - (row.x + row.w), extra: width + (options.column ?? 0) - rightGutter - start };
   };
   // Staging's cards stay left of its piles: a row that reaches widens by the column's room up to the piles, which move to the screen's edge.
-  const stagingReached = placeRow(views.staging.entries, "staging", staging, card, slots, m, folding, reach >= 1 ? { hole: 0, extra: options.column ?? 0 } : null, avatarSpec(rowStaging));
+  const stagingReached = placeRow(views.staging.entries, "staging", staging, card, slots, m, folding, reach >= 1 ? { hole: 0, extra: options.column ?? 0 } : null, avatarSpec?.(rowStaging) ?? null);
   const { encounterDeck, encounterDiscard, victory } = stagingPiles(stagingReached ? (options.column ?? 0) : 0);
-  placeEngaged(views.engaged.entries, engaged, card, slots, marks, options.preview?.enemyId ?? null, m, folding, options.attacker ?? null, reach >= 2 ? reachOf(engaged, second) : null, avatarSpec(rowEngaged));
+  placeEngaged(views.engaged.entries, engaged, card, slots, marks, options.preview?.enemyId ?? null, m, folding, options.attacker ?? null, reach >= 2 ? reachOf(engaged, second) : null, avatarSpec?.(rowEngaged) ?? null);
   if (avatarPlan) placeAvatarPlay(avatarPlan, play, slots, m);
   else if (plan) placePlay(plan, play, slots, m);
   // Each second-slot deck stands in the slot's left place, its discard pile in the right one (only the Corsair and Evil Creatures pairs have one).
@@ -458,7 +458,7 @@ export function tableLayout(
     zones,
     piles: pileRects,
     folds,
-    stagingFoot: stagingY + rowStaging + peek * (options.stacks ? stackedDepth(views.staging.entries, look ?? undefined) : deepestUnder(views.staging.entries, look ?? undefined)),
+    stagingFoot: stagingY + rowStaging + peek * (options.stacks ? stackedDepth(views.staging.entries, avatarOf ?? undefined) : deepestUnder(views.staging.entries, avatarOf ?? undefined)),
     // An attachment's tap band stops at the hand's top (hits.ts, bandBounds): the strip under a front-row hero lies just above the hand, and the hand strip scrubs.
     slots: slots.map((slot) => (slot.kind === "attachment" ? { ...slot, bandPeek: peek * (slot.strip ?? 1), bandFloor: hand.y } : slot)),
     marks,

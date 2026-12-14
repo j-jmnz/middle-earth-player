@@ -13,6 +13,19 @@ export const STRIP = {
   small: { height: 14, number: 8.5, icon: 7.5, gap: 2, pad: 3, inner: 1 },
 } as const;
 
+/** The frame's width over the unit, which is the table's card width: a hero's is 1.15 times an ally's, and an enemy's and a location's are an ally's. */
+export const FRAME_SPAN: Readonly<Record<AvatarKind, number>> = { hero: 1.15, ally: 1, enemy: 1, location: 1 };
+
+// The frame unit at which the marks (strip, badges, diamonds) start to grow with the frame, in points at Medium, and the most they grow: a phone's frames keep the 14 pt strip,
+// and a desktop's larger frames take a strip in proportion (at most 1.6 times).
+const MARK_UNIT = 84;
+const MARK_GROW = 1.6;
+
+/** The scale the marks of a frame of this unit (`box.w` over `FRAME_SPAN[kind]`) are drawn at: the UI scale, grown with the unit once it passes a phone's. Never under `s`. */
+export function markScale(unit: number, s: number): number {
+  return s * Math.min(MARK_GROW, Math.max(1, unit / (MARK_UNIT * s)));
+}
+
 /** The size of a badge pill and its parts. */
 export const BADGE = { height: 14, number: 9, icon: 8, token: 11, inner: 1.5, padLeft: 2, padRight: 3, sphere: 14, sphereIcon: 9.5 } as const;
 
@@ -90,13 +103,39 @@ export function badgeWidth(iconSize: number, textWidth: number, s: number): numb
   return (BADGE.padLeft + iconSize + BADGE.inner) * s + textWidth + BADGE.padRight * s;
 }
 
-/** The corner the badges stand at, from the portrait box (docs/plans/avatar-table-view.md, The piece). */
-export function badgeSpots(art: Rect, s: number) {
-  return {
-    sphere: { x: art.x - 4 * s, y: art.y - 3 * s },
-    hitPoints: { x: art.x + art.w - 15 * s, y: art.y - 3 * s },
-    foot: { x: art.x - 9 * s, y: art.y + art.h - 24 * s },
+/**
+ * Where the badges stand, from the portrait box (docs/plans/avatar-table-view.md, The piece): each is anchored to a point of the opening's circle, so that it touches the
+ * frame's band, not the box's empty corner. The sphere is at the circle's upper left, the hit points at its upper right and the foot badge at its left, a little under the middle (clear of the strip). An arch's
+ * top is a half circle on its width; its foot badge keeps the box's lower left corner. Each value is a pill's top left corner.
+ */
+export function badgeSpots(art: Rect, s: number, shape: "round" | "arch" = "round", strip?: Rect) {
+  const at = (degrees: number) => circlePoint(art, shape, degrees);
+  const sphere = at(135);
+  const hitPoints = at(45);
+  // The foot badge starts a little under the circle's middle and climbs until it is clear of the strip (an enemy's strip hangs higher than the others').
+  const footAt = (degrees: number) => {
+    const point = at(degrees);
+    return { x: point.x - 12 * s, y: point.y - (BADGE.height / 2) * s };
   };
+  const clearOfStrip = (spot: { x: number; y: number }) => !strip || spot.y + BADGE.height * s <= strip.y + 0.01 || spot.x + 26 * s <= strip.x || spot.x >= strip.x + strip.w;
+  let degrees = 200;
+  while (degrees > 150 && !clearOfStrip(footAt(degrees))) degrees -= 2;
+  const foot = shape === "arch" ? { x: art.x + 3 * s - 12 * s, y: art.y + art.h - 17 * s - (BADGE.height / 2) * s } : footAt(degrees);
+  return {
+    sphere: { x: sphere.x - (BADGE.sphere / 2) * s, y: sphere.y - (BADGE.sphere / 2) * s },
+    hitPoints: { x: hitPoints.x - 9 * s, y: hitPoints.y - (BADGE.height / 2) * s },
+    foot,
+  };
+}
+
+// The point of the opening's circle at an angle (degrees from the right, counter-clockwise): the whole box's ellipse for a round opening, the half circle on an arch's width for its top.
+function circlePoint(art: Rect, shape: "round" | "arch", degrees: number): { x: number; y: number } {
+  const rx = art.w / 2;
+  const ry = shape === "arch" ? art.w / 2 : art.h / 2;
+  const cx = art.x + rx;
+  const cy = art.y + ry;
+  const a = (degrees * Math.PI) / 180;
+  return { x: cx + rx * Math.cos(a), y: cy - ry * Math.sin(a) };
 }
 
 /** The most attachment diamonds an avatar shows before "+n". */
@@ -108,8 +147,8 @@ const DIAMOND_GAP = 0.5;
 const DIAMOND_PITCH = 12;
 
 /** The room the hit points badge takes where `badgeSpots` puts it, for a number `textWidth` wide. */
-export function hitPointsRoom(art: Rect, textWidth: number, s: number): Rect {
-  const spot = badgeSpots(art, s);
+export function hitPointsRoom(art: Rect, textWidth: number, s: number, shape: "round" | "arch" = "round"): Rect {
+  const spot = badgeSpots(art, s, shape);
   return { x: spot.hitPoints.x, y: spot.hitPoints.y, w: badgeWidth(BADGE.icon, textWidth, s), h: BADGE.height * s };
 }
 
@@ -157,10 +196,12 @@ export function diamondPlan(art: Rect, count: number, avoid: readonly Rect[], s:
   return { spots, more: count - spots.length, moreAt: { x: last.x + (spots.length > 0 ? 9 : 0) * s, y: last.y } };
 }
 
-/** Where the shadow cards' disc stands: at the portrait box's lower left, above the foot badge when there is one (an enemy in staging). Its centre and radius. */
-export function shadowDisc(art: Rect, footBadge: boolean, s: number): { x: number; y: number; r: number } {
+/** Where the shadow cards' disc stands: on the opening's circle at its left, above the foot badge `foot` (its top left corner) when there is one (an enemy in staging). Its centre and radius. */
+export function shadowDisc(art: Rect, foot: { x: number; y: number } | null, s: number, shape: "round" | "arch" = "round"): { x: number; y: number; r: number } {
   const r = 7 * s;
-  return { x: art.x + 3 * s, y: art.y + art.h - (footBadge ? 33 : 11) * s, r };
+  if (foot) return { x: foot.x + 9 * s, y: foot.y - r - 1 * s, r };
+  const at = circlePoint(art, shape, 200);
+  return { x: at.x, y: at.y, r };
 }
 
 /** The glow's ellipse: the frame's box grown to stand clear of the mist, and of the portrait box. */
@@ -187,7 +228,7 @@ export function greyMatrix(keep: number, brightness: number, alpha: number): num
 export const PORTRAIT_FADED = greyMatrix(0, 0.62, 1);
 export const FRAME_FADED = greyMatrix(0.25, 0.72, 0.85);
 /** What the strip, badges and diamonds do in a faded state. */
-export const MARKS_FADED = 0.62;
+export const MARKS_FADED = 0.7;
 
 /** The opacity of the strip, badges and diamonds: a step down in a faded state, the same step a card's marks take under the veil of a pick. */
 export function marksOpacity(faded: boolean, dimmed: boolean): number {

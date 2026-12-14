@@ -129,7 +129,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   // The moment's own cards (`marked.keep`) count while the tray is open or the table peeks, when nothing glows.
   const keep = useMemo(() => new Set([...marked.keep, ...targetIds, ...beating, ...(selected ? [selected] : [])]), [marked, targetIds, beating, selected]);
   // The Avatars look (docs/plans/avatar-table-view.md): the layout sizes each card that is an avatar as its frame; the Cards look passes nothing.
-  const avatarOf = useAvatarOf(store, (now, id) => avatars(now, id));
+  const avatarOf = useAvatarOf(store, avatars);
   const layout = useMemo(
     () => tableLayout(width, height, views, piles, { raised, deckTop, deckShown, attacker, preview: fight, bottomInset, scale: s, keep, look: strip, lookLeavesStaging: discovered.length > 0, stacks, column, reach: reach ?? 0, ...(avatarOf ? { avatars: avatarOf } : {}) }),
     [width, height, views, piles, raised, deckTop, deckShown, attacker, fight, bottomInset, s, keep, strip, discovered, stacks, column, reach, avatarOf],
@@ -171,14 +171,16 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   // A card that leaves the table or is revealed is a card, drawn at the centre of its avatar's box (avatars/avatar-ghost.ts); an avatar's picture is decoded whole, at the crop's scale.
   const ghosts = useMemo(() => moves.ghosts.map((ghost) => (ghost.slot.frame ? { ...ghost, slot: asCard(ghost.slot, layout.card) } : ghost)), [moves, layout.card]);
   const visits = useMemo(() => moves.visits.map((visit) => (visit.slot.frame ? { ...visit, slot: asCard(visit.slot, layout.card) } : visit)), [moves, layout.card]);
+  // The Cards look has no framed slot, so its pictures do not depend on the game: the memo keeps one value there.
+  const portraitGame = useAvatarsOn() ? game : null;
   const boxes = useMemo(
     () =>
       pictureBoxes([...layout.slots, ...fanned, ...ghosts.map((ghost) => ghost.slot), ...visits.map((visit) => ({ ...visit.slot, w: visit.slot.w * visit.show.scale, h: visit.slot.h * visit.show.scale }))], layout.card, (slot) => {
         if (slot.underRow) return discPictureBox(slot.w);
-        const portrait = slot.frame ? avatars(game, slot.id)?.portrait : null;
+        const portrait = slot.frame && portraitGame ? avatars(portraitGame, slot.id)?.portrait : null;
         return slot.frame && portrait ? avatarPictureBox(slot.frame, slot, portrait.region, portrait.focus) : null;
       }),
-    [layout, fanned, ghosts, visits, avatars, game],
+    [layout, fanned, ghosts, visits, avatars, portraitGame],
   );
   const quality = useStore(tableSettings, (state) => state.settings.cardQuality);
   const images = useTableImages(boxes, picture, pictureRevision, pictureRatio(PixelRatio.get(), quality));
@@ -318,7 +320,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
 // do not depend on the reach, so the first table that is drawn, folded and answered is the one the reach decides, and a resumed game opens as the same moment reached in play.
 function RowFeetProbe({ store, width, height, column, onRowFeet, facts, bottomInset, avatars }: TableCanvasProps) {
   const s = useUiScale();
-  const avatarOf = useAvatarOf(store, (now, id) => avatars(now, id));
+  const avatarOf = useAvatarOf(store, avatars);
   const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat));
   const { views, piles } = useViews(store, seat, facts);
   const stacks = useStore(store, stacksUnder);

@@ -3,10 +3,10 @@
 // narrower than the stat strip it shows. A hero's frame is 1.15 times an ally's. A crowded row takes these steps in order, each only when the one before is
 // not enough: wrap to a second row (the play area), take the small strip, shrink to the tap floor, fold (staging and the engagement area). Heroes keep the
 // full strip. Pure geometry: the Cards look's rules stay in play-area.ts and row-place.ts, and nothing here runs for it.
-import type { CardInstance } from "../../rules/core/state.ts";
+import { isExhausted, type CardInstance } from "../../rules/core/state.ts";
 
 import { frameAspect, type AvatarKind } from "../../ui/art/avatar-frames.ts";
-import { STRIP, stripPlan, type StripSize } from "../canvas/avatars/avatar-geometry.ts";
+import { FRAME_SPAN, markScale, STRIP, stripPlan, type StripSize } from "../canvas/avatars/avatar-geometry.ts";
 import type { ZoneEntry } from "../store/selectors.ts";
 import type { CardSlot, Rect } from "./layout.ts";
 import { MIN_TARGET } from "./slots.ts";
@@ -17,9 +17,6 @@ export type AvatarFooting = { kind: AvatarKind; stats: number };
 
 /** The footing of a card in play, or null for a card that stays a card (a cave, a region, a scenario's piece, a face-down card). */
 export type AvatarOf = (card: CardInstance) => AvatarFooting | null;
-
-/** The frame's width over the unit, which is the table's card width: a hero's is 1.15 times an ally's, and an enemy's and a location's are an ally's. */
-export const FRAME_SPAN: Readonly<Record<AvatarKind, number>> = { hero: 1.15, ally: 1, enemy: 1, location: 1 };
 
 // The widest a stat number is taken to be, in em, when the layout does not know the font: one digit and a little over.
 const DIGIT_EM = 0.6;
@@ -45,7 +42,7 @@ export type AvatarRow = { of: AvatarOf; choice: StripChoice; card: { w: number; 
 /** One avatar's size in a row: its frame's box, its strip and the room it takes (the box, or the strip when that is wider). */
 export type Piece = { kind: AvatarKind; box: { w: number; h: number }; strip: StripSize; width: number };
 
-/** The width of a stat strip with `stats` one-digit numbers. */
+/** The width of a stat strip with `stats` one-digit numbers, drawn at scale `s` (the marks' scale, `markScale`). */
 export function stripWidth(size: StripSize, stats: number, s: number): number {
   if (stats <= 0) return 0;
   return stripPlan(size, Array.from({ length: stats }, () => DIGIT_EM * STRIP[size].number * s), s).width;
@@ -61,7 +58,7 @@ export function frameBox(kind: AvatarKind, unit: number): { w: number; h: number
 export function pieceOf(footing: AvatarFooting, choice: StripChoice, s: number): Piece {
   const box = frameBox(footing.kind, choice.unit);
   const strip: StripSize = footing.kind === "hero" ? "full" : choice.strip;
-  return { kind: footing.kind, box, strip, width: Math.max(box.w, Math.ceil(stripWidth(strip, footing.stats, s))) };
+  return { kind: footing.kind, box, strip, width: Math.max(box.w, Math.ceil(stripWidth(strip, footing.stats, markScale(choice.unit, s)))) };
 }
 
 /** The piece a card of a row is drawn as, or null when the card stays a card. */
@@ -77,14 +74,42 @@ export function measure(row: AvatarRow, card: CardInstance, turned: boolean): { 
   return { w: turned ? row.card.h : row.card.w, h: row.card.h, piece: null };
 }
 
+// The most stats a strip shows (a character's, an enemy's), for the question of whether the full strip is wider than its frame.
+const MOST_STATS = 3;
+
+/** Whether the full strip is no wider than an ally's frame at `unit`: the small strip then saves no room, so a row does not take it. */
+export function fullStripFits(unit: number, scale: number): boolean {
+  return stripWidth("full", MOST_STATS, markScale(unit, scale)) <= unit;
+}
+
+/** What a row needs to be laid out as avatars: the footing of each card, the unit the frames are sized from, the table's card, the row's height and the UI scale. */
+export type AvatarSpec = { of: AvatarOf; unit: number; card: { w: number; h: number }; rowH: number; s: number };
+
+/** The row of `spec` at `choice`. */
+export function rowAt(spec: AvatarSpec, choice: StripChoice): AvatarRow {
+  return { of: spec.of, choice, card: spec.card, rowH: spec.rowH, s: spec.s };
+}
+
+/** `measure` of a card as it stands (an exhausted card that is no avatar takes its sideways footprint). */
+export function measureOf(row: AvatarRow, card: CardInstance): { w: number; h: number; piece: Piece | null } {
+  return measure(row, card, isExhausted(card));
+}
+
+/** The room a card takes in its row. */
+export function roomOf(row: AvatarRow, card: CardInstance): number {
+  return measureOf(row, card).w;
+}
+
 /**
- * The choices a crowded row tries, in the order the plan gives: the full strip, the small strip, then the small strip with the frames shrunk a point at a time
- * down to the floor, the 44 pt tap target (at the UI scale).
+ * The choices a crowded row tries, in the order the plan gives: the full strip, the small strip (only where the full strip is wider than the frame, so that it saves
+ * room), then the frames shrunk a point at a time down to the floor, the 44 pt tap target (at the UI scale), each with the small strip where the full one is wider than the frame.
  */
 export function choices(unit: number, scale: number): StripChoice[] {
   const floor = Math.min(unit, touch(scale, MIN_TARGET));
-  const out: StripChoice[] = [{ strip: "full", unit }, { strip: "small", unit }];
-  for (let w = unit - 1; w >= floor; w -= 1) out.push({ strip: "small", unit: w });
+  const stripAt = (at: number): StripSize => (fullStripFits(at, scale) ? "full" : "small");
+  const out: StripChoice[] = [{ strip: "full", unit }];
+  if (stripAt(unit) === "small") out.push({ strip: "small", unit });
+  for (let w = unit - 1; w >= floor; w -= 1) out.push({ strip: stripAt(w), unit: w });
   return out;
 }
 

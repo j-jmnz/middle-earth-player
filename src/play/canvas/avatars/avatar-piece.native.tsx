@@ -13,7 +13,7 @@ import { fit, wrapName } from "../wrap.ts";
 import { PICTURE_SAMPLING, type BackImages, type TokenImages } from "../pieces.native.tsx";
 import { masterOf } from "./avatar-tint.ts";
 import type { AvatarImages } from "./avatar-tints.native.ts";
-import { artBoxOf, FRAME_FADED, glowOf, lookOf, marksOpacity, openingOf, PORTRAIT_FADED, portraitPlacement, stripCentre, type AvatarLook, type StripSize } from "./avatar-geometry.ts";
+import { artBoxOf, FRAME_FADED, FRAME_SPAN, glowOf, lookOf, markScale, marksOpacity, openingOf, PORTRAIT_FADED, portraitPlacement, stripCentre, type AvatarLook, type StripSize } from "./avatar-geometry.ts";
 import type { AvatarFonts } from "./avatar-fonts.native.ts";
 import { openingPath } from "./avatar-opening.native.ts";
 import { Marks, Strip } from "./avatar-marks.native.tsx";
@@ -92,7 +92,12 @@ function Piece(p: AvatarPieceProps) {
   const portrait = stats.portrait;
   const placed = image && portrait ? portraitPlacement(art, { width: image.width(), height: image.height() }, portrait.region, portrait.focus) : null;
   const centre = { x: art.x + art.w / 2, y: art.y + art.h / 2 };
-  const strip = stripCentre(kind, box);
+  // The marks are laid out in a box shrunk about the frame's centre by how much they grow (`markScale`), and drawn scaled back up: their sizes stay in the strip's own points.
+  const grow = markScale(box.w / FRAME_SPAN[kind], s) / s;
+  const mid = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+  const small: Rect = { x: mid.x + (box.x - mid.x) / grow, y: mid.y + (box.y - mid.y) / grow, w: box.w / grow, h: box.h / grow };
+  const markArt = artBoxOf(kind, small);
+  const strip = stripCentre(kind, small);
   const veil = withAlphaHex(t.night, 0.45);
   const frame = frames[stats.master];
   return (
@@ -117,7 +122,13 @@ function Piece(p: AvatarPieceProps) {
         {faded ? <ColorMatrix matrix={FRAME_FADED} /> : null}
       </Image>
       <Group transform={[{ translateX: opening.x }, { translateY: opening.y }]}>
-        {glows ? <Path path={edge} color={t.flash} style="stroke" strokeWidth={1.5 * s} /> : null}
+        {glows ? (
+          // A solid amber ring 2 pt wide inside the opening, on a thin dark line, so it shows on any portrait, in any theme and without colour (the clip keeps the inner half of a stroke twice as wide).
+          <Group clip={edge}>
+            <Path path={edge} color={withAlphaHex(t.night, 0.6)} style="stroke" strokeWidth={5.5 * s} />
+            <Path path={edge} color={t.avatarGlow} style="stroke" strokeWidth={4 * s} />
+          </Group>
+        ) : null}
         {p.picked > 0 ? <Path path={edge} color={t.accent} style="stroke" strokeWidth={2.5 * s} /> : null}
         {p.beat ? <Path path={edge} color={t.bone} style="stroke" strokeWidth={2 * s} /> : null}
       </Group>
@@ -133,8 +144,10 @@ function Piece(p: AvatarPieceProps) {
       ) : null}
       {p.bare ? null : (
         <Group opacity={marksOpacity(faded, p.dimmed)}>
-          <Marks stats={stats} art={art} strip={{ size: p.strip, at: strip }} asked={asked} fonts={p.fonts} tokens={p.tokens} backs={p.backs} t={t} s={s} />
-          <Strip stats={stats} size={p.strip} cx={strip.x} cy={strip.y} fonts={p.fonts} tokens={p.tokens} t={t} s={s} />
+          <Group transform={[{ translateX: mid.x }, { translateY: mid.y }, { scale: grow }, { translateX: -mid.x }, { translateY: -mid.y }]}>
+            <Marks stats={stats} art={markArt} shape={shape} strip={{ size: p.strip, at: strip }} asked={asked} fonts={p.fonts} tokens={p.tokens} backs={p.backs} t={t} s={s} />
+            <Strip stats={stats} size={p.strip} cx={strip.x} cy={strip.y} fonts={p.fonts} tokens={p.tokens} t={t} s={s} />
+          </Group>
         </Group>
       )}
     </Group>

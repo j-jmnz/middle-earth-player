@@ -148,13 +148,13 @@ describe("a full table's pictures in the Avatars look", () => {
   it("decodes each picture at the crop's scale: the whole picture, larger than the frame's box and as wide as the portrait needs", () => {
     const { boxes, table } = avatars(54, 1);
     const hero = boxes.get("T0");
-    // The picture is decoded about 63 x 88 pt for a hero frame of 57 pt, which is more than a 54 pt card of today (the plan's 42 pt estimate was low).
+    // The picture is decoded about 63 x 88 pt for a hero frame of 57 pt, which is more than a 54 pt card.
     expect(hero?.w).toBeGreaterThan(table[0]?.w ?? 0);
     expect(hero?.w).toBeGreaterThan(54);
     expect((hero?.h ?? 0) / (hero?.w ?? 1)).toBeCloseTo(1200 / 853, 1);
   });
 
-  it("weighs about as much as the Cards look: both under 16 MB on a 3x phone (the commit records the two numbers: the plan's claim that Avatars holds less is not true)", () => {
+  it("holds both looks under 16 MB on a 3x phone (the Portraits look decodes more than Full cards)", () => {
     const cards = pictureBytes(pictureBoxes(Array.from({ length: 40 }, (_, i) => slot(`c${i}`, `C${i}`, i < 8 ? "hand" : "play", 54, 76)), { w: 54, h: 76 }), SCAN, 3);
     const { boxes } = avatars(54, 1);
     const avatar = pictureBytes(boxes, SCAN, 3);

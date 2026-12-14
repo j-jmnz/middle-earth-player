@@ -53,11 +53,15 @@ const baseline = (mid: number, size: number): number => mid + size * 0.35;
 
 const STAT_ICON: Readonly<Record<AvatarStat["stat"], IconName | null>> = { willpower: "willpower", attack: "attack", defense: "defense", threat: "threat", questPoints: null };
 
-/** The ink of a number the effects changed: the good colour when it rose, the danger colour when it fell. */
-export function statInk(stat: AvatarStat, commitAccent: boolean, t: TableTokens): string {
+/**
+ * The ink of a number: the good colour when an effect raised it, the danger colour when it lowered it. The committed character's quest stat stands on a filled accent pill
+ * (a shape, so it shows without colour and a boost does not hide it), where its ink is the pill's own and a small triangle says a change.
+ */
+export function statInk(stat: AvatarStat, onPill: boolean, t: TableTokens): string {
+  if (onPill) return t.onAccent;
   if (stat.current > stat.printed) return t.ok;
   if (stat.current < stat.printed) return t.danger;
-  return commitAccent ? t.accent : t.bone;
+  return t.bone;
 }
 
 /** The stat strip, centred on (cx, cy): an icon and a number for each stat; the committed character's quest stat takes the accent. */
@@ -79,9 +83,15 @@ export function Strip({ stats, size, cx, cy, fonts, tokens, t, s }: { stats: Ava
         const name = STAT_ICON[stat.stat];
         const iconSize = m.icon * s;
         const iconY = cy - iconSize / 2;
+        const textWidth = font.getTextWidth(texts[i] ?? "");
+        const changed = stat.current === stat.printed ? 0 : stat.current > stat.printed ? 1 : -1;
+        const tick = 3 * s;
+        const tickX = left + cell.text + textWidth + 1.5 * s;
         return (
           <Group key={stat.stat}>
-            {name ? <Glyph name={name} x={left + cell.icon} y={iconY} size={iconSize} color={withAlphaHex(t.bone, 0.72)} /> : null}
+            {accent ? <RoundedRect x={left + cell.icon - 2 * s} y={top + 1.5 * s} width={cell.text + textWidth - cell.icon + 4 * s} height={plan.height - 3 * s} r={(plan.height - 3 * s) / 2} color={t.accent} /> : null}
+            {name ? <Glyph name={name} x={left + cell.icon} y={iconY} size={iconSize} color={accent ? withAlphaHex(t.onAccent, 0.8) : withAlphaHex(t.bone, 0.72)} /> : null}
+            {accent && changed !== 0 ? <Path path={changed > 0 ? `M ${tickX} ${cy - 0.5 * s} L ${tickX + tick} ${cy - 0.5 * s} L ${tickX + tick / 2} ${cy - 0.5 * s - tick} Z` : `M ${tickX} ${cy + 0.5 * s} L ${tickX + tick} ${cy + 0.5 * s} L ${tickX + tick / 2} ${cy + 0.5 * s + tick} Z`} color={t.onAccent} /> : null}
             {name === null && tokens.questPoints ? <Image image={tokens.questPoints} x={left + cell.icon} y={iconY} width={iconSize} height={iconSize} fit="contain" /> : null}
             <Text x={left + cell.text} y={baseline(cy, font.getSize())} text={texts[i] ?? ""} font={font} color={statInk(stat, accent, t)} />
           </Group>
@@ -156,6 +166,8 @@ function ShadowDisc({ at, count, backs, fonts, t, s }: { at: { x: number; y: num
         </Group>
       ) : null}
       <Circle cx={at.x} cy={at.y} r={at.r} color={t.threat} style="stroke" strokeWidth={1 * s} />
+      {/* A plain pill behind the digit, so the count reads on the card back's eye. */}
+      <Pill x={at.x - Math.max(at.r * 0.62, fonts.badge.getTextWidth(text) / 2 + 2 * s)} y={at.y - 4.5 * s} w={2 * Math.max(at.r * 0.62, fonts.badge.getTextWidth(text) / 2 + 2 * s)} h={9 * s} t={t} s={s} />
       <Text x={at.x - fonts.badge.getTextWidth(text) / 2} y={baseline(at.y, fonts.badge.getSize())} text={text} font={fonts.badge} color={t.bone} />
     </Group>
   );
@@ -165,18 +177,19 @@ function ShadowDisc({ at, count, backs, fonts, t, s }: { at: { x: number; y: num
  * Everything over the frame but the strip: the sphere mark, the hit points, the resource, progress and engagement badges, the attachment
  * diamonds and the shadow disc. `art` is the portrait box, `strip` the strip's size and centre, `asked` the attachments the open moment asks about.
  */
-export function Marks({ stats, art, strip, asked, fonts, tokens, backs, t, s }: { stats: AvatarStats; art: Rect; strip: { size: StripSize; at: { x: number; y: number } }; asked: ReadonlySet<string>; fonts: AvatarFonts; tokens: TokenImages; backs: BackImages } & Look) {
-  const spot = badgeSpots(art, s);
+export function Marks({ stats, art, shape, strip, asked, fonts, tokens, backs, t, s }: { stats: AvatarStats; art: Rect; shape: "round" | "arch"; strip: { size: StripSize; at: { x: number; y: number } }; asked: ReadonlySet<string>; fonts: AvatarFonts; tokens: TokenImages; backs: BackImages } & Look) {
+  const stripRect = stripRoom(strip.at, strip.size, stats.stats.map((stat) => (strip.size === "full" ? fonts.strip : fonts.stripSmall).getTextWidth(String(stat.current))), s);
+  const spot = badgeSpots(art, s, shape, stripRect);
   const hp = stats.hitPoints;
   const hurt = hp !== null && hp.damage > 0;
-  const foot = stats.resources !== null ? { text: String(stats.resources), picture: tokens.resource } : stats.engagementCost ? { text: String(stats.engagementCost.current), picture: tokens.engagementCost } : stats.progress !== null ? { text: String(stats.progress), picture: tokens.progress } : null;
-  const plan = diamondPlan(art, stats.attachments.length, [hitPointsRoom(art, fonts.badge.getTextWidth(String(hp?.left ?? 0)), s), stripRoom(strip.at, strip.size, stats.stats.map((stat) => (strip.size === "full" ? fonts.strip : fonts.stripSmall).getTextWidth(String(stat.current))), s)], s);
+  const foot = stats.resources !== null ? { text: String(stats.resources), picture: tokens.resource } : stats.engagementCost ? { text: String(stats.engagementCost.current), picture: tokens.engagementCost } : stats.progress !== null ? { text: stats.questPointsTotal != null ? `${stats.progress}/${stats.questPointsTotal}` : String(stats.progress), picture: tokens.progress } : null;
+  const plan = diamondPlan(art, stats.attachments.length, [hitPointsRoom(art, fonts.badge.getTextWidth(String(hp?.left ?? 0)), s, shape), stripRect], s);
   return (
     <Group>
       {stats.sphere ? <SphereMark x={spot.sphere.x} y={spot.sphere.y} sphere={stats.sphere} t={t} s={s} /> : null}
       {hp ? <Badge x={spot.hitPoints.x} y={spot.hitPoints.y} text={String(hp.left)} glyph="hitPoints" glyphColor={hurt ? t.onThreatPill : t.threat} {...(hurt ? { fill: t.threat, ink: t.onThreatPill } : {})} fonts={fonts} t={t} s={s} /> : null}
       {foot && foot.picture ? <Badge x={spot.foot.x} y={spot.foot.y} text={foot.text} picture={foot.picture} fonts={fonts} t={t} s={s} /> : null}
-      {stats.shadows > 0 ? <ShadowDisc at={shadowDisc(art, foot != null, s)} count={stats.shadows} backs={backs} fonts={fonts} t={t} s={s} /> : null}
+      {stats.shadows > 0 ? <ShadowDisc at={shadowDisc(art, foot != null ? spot.foot : null, s, shape)} count={stats.shadows} backs={backs} fonts={fonts} t={t} s={s} /> : null}
       {plan.spots.map((at, i) => {
         const held = stats.attachments[i];
         if (!held) return null;

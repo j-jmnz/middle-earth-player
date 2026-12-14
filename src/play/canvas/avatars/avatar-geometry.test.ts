@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { AVATAR_FRAMES, AVATAR_KINDS, frameAspect } from "../../../ui/art/avatar-frames.ts";
 import { portraitOf } from "../../../ui/art/portrait.ts";
-import { artBoxOf, avatarPictureBox, badgeSpots, badgeWidth, diamondPlan, hitPointsRoom, shadowDisc, stripRoom, glowOf, greyMatrix, marksOpacity, openingOf, portraitPlacement, stripCentre, stripPlan, STRIP } from "./avatar-geometry.ts";
+import { artBoxOf, avatarPictureBox, markScale, FRAME_SPAN, badgeSpots, badgeWidth, diamondPlan, hitPointsRoom, shadowDisc, stripRoom, glowOf, greyMatrix, marksOpacity, openingOf, portraitPlacement, stripCentre, stripPlan, STRIP } from "./avatar-geometry.ts";
 
 const box = (kind: (typeof AVATAR_KINDS)[number], w: number) => ({ x: 10, y: 20, w, h: w / frameAspect(kind) });
 
@@ -83,15 +83,44 @@ describe("the strip and the badges", () => {
     expect(stripPlan("full", [0], 2).height).toBe(28);
   });
 
-  it("puts the sphere at the top left, hit points at the top right and the foot badge at the lower left of the portrait box", () => {
+  it("puts the sphere at the top left, hit points at the top right and the foot badge at the left of the portrait box, each on the opening's circle", () => {
     const art = artBoxOf("hero", box("hero", 57));
     const spot = badgeSpots(art, 1);
-    expect(spot.sphere.x).toBeLessThan(art.x);
+    expect(spot.sphere.x).toBeLessThan(art.x + art.w / 2);
     expect(spot.hitPoints.x).toBeGreaterThan(art.x + art.w / 2);
-    expect(spot.foot.y).toBeGreaterThan(art.y);
-    expect(spot.foot.y + 14).toBeLessThan(art.y + art.h);
-    expect(spot.foot.x).toBeLessThan(art.x);
+    expect(spot.foot.y).toBeGreaterThan(art.y + art.h / 2 - 14);
+    expect(spot.foot.x).toBeLessThan(art.x + art.w / 2);
+    // The sphere's centre is on the circle's upper left, inside the box's corner.
+    const rx = art.w / 2;
+    const centre = { x: spot.sphere.x + 7, y: spot.sphere.y + 7 };
+    expect(Math.hypot((centre.x - (art.x + rx)) / rx, (centre.y - (art.y + art.h / 2)) / (art.h / 2))).toBeCloseTo(1, 5);
     expect(badgeWidth(8, 6, 1)).toBe(2 + 8 + 1.5 + 6 + 3);
+  });
+
+  it("keeps the foot badge, the shadow disc, the hit points and the sphere clear of each other and of the strip, on every frame at every scale", () => {
+    for (const kind of AVATAR_KINDS) {
+      for (const s of [0.85, 1, 1.3]) {
+        const b = box(kind, 54 * s);
+        const art = artBoxOf(kind, b);
+        const shape = AVATAR_FRAMES[kind].opening.shape;
+        const strip = stripRoom(stripCentre(kind, b), "full", [5.7 * s, 5.7 * s, 5.7 * s], s);
+        const spot = badgeSpots(art, s, shape, strip);
+        const rooms: Record<string, { x: number; y: number; w: number; h: number }> = {
+          foot: { ...spot.foot, w: badgeWidth(11, 5.7 * s, s), h: 14 * s },
+          hitPoints: hitPointsRoom(art, 5.7 * s, s, shape),
+          sphere: { ...spot.sphere, w: 14 * s, h: 14 * s },
+          strip,
+        };
+        const disc = shadowDisc(art, spot.foot, s, shape);
+        rooms.disc = { x: disc.x - disc.r, y: disc.y - disc.r, w: 2 * disc.r, h: 2 * disc.r };
+        const apart = (a: { x: number; y: number; w: number; h: number }, c: { x: number; y: number; w: number; h: number }) => a.x + a.w <= c.x + 0.01 || c.x + c.w <= a.x + 0.01 || a.y + a.h <= c.y + 0.01 || c.y + c.h <= a.y + 0.01;
+        for (const [one, other] of ([["foot", "strip"], ["foot", "disc"], ["foot", "hitPoints"], ["hitPoints", "strip"], ["sphere", "disc"], ["sphere", "foot"]] as const).map(([a, c]) => [a as string, c as string])) {
+          // The shadow disc and the foot badge stand together on an enemy in staging only; a sphere stands on a player card only.
+          if ((one === "sphere" && (kind === "enemy" || kind === "location")) || ((one === "disc" || other === "disc") && kind !== "enemy")) continue;
+          expect(apart(rooms[one] as never, rooms[other] as never), `${kind} @${s}: ${one} and ${other}`).toBe(true);
+        }
+      }
+    }
   });
 
   it("stacks the diamonds up the lower right of the arc, each clear of the hit points badge and the strip, and counts what is past three or does not fit", () => {
@@ -123,11 +152,22 @@ describe("the strip and the badges", () => {
 
   it("puts the shadow disc at the lower left, above the foot badge when it has one", () => {
     const art = artBoxOf("enemy", box("enemy", 50));
-    const plain = shadowDisc(art, false, 1);
-    const raised = shadowDisc(art, true, 1);
+    const plain = shadowDisc(art, null, 1);
+    const raised = shadowDisc(art, badgeSpots(art, 1).foot, 1);
     expect(plain.x).toBeLessThan(art.x + art.w / 2);
     expect(raised.y).toBeLessThan(plain.y);
-    expect(raised.y + raised.r).toBeLessThan(badgeSpots(art, 1).foot.y);
+    expect(raised.y + raised.r).toBeLessThanOrEqual(badgeSpots(art, 1).foot.y + 0.01);
+  });
+});
+
+describe("the marks' scale", () => {
+  it("is the UI scale on a phone's frames and grows with the frame once it passes them, up to 1.6 times", () => {
+    expect(markScale(54, 1)).toBe(1);
+    expect(markScale(67, 1)).toBe(1);
+    expect(markScale(120, 1)).toBeCloseTo(120 / 84, 5);
+    expect(markScale(400, 1)).toBe(1.6);
+    expect(markScale(100, 1.3)).toBe(1.3);
+    expect(FRAME_SPAN.hero).toBe(1.15);
   });
 });
 

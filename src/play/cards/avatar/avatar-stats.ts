@@ -40,8 +40,10 @@ export type AvatarStats = {
   hitPoints: { printed: number; current: number; damage: number; left: number } | null;
   /** A hero shows its resources always (0 too); an ally or enemy never; an objective only when it holds some. */
   resources: number | null;
-  /** Progress on a location or an objective that prints quest points. */
+  /** Progress on a location or an objective that prints quest points: shown only above 0, or on the active location. */
   progress: number | null;
+  /** The quest points of the active location, which its progress badge reads against ("3/4"); null elsewhere. Its strip then holds no quest points number. */
+  questPointsTotal: number | null;
   /** The enemy's engagement cost, only while it is in the staging area. */
   engagementCost: { printed: number; current: number } | null;
   /** The stat the quest counts for a committed character (willpower unless the quest says otherwise). */
@@ -120,21 +122,26 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
   const hitPoints = health == null ? null : { printed: health, current: modifiedStat(game, card, "hitPoints", ctx.cards), damage: card.damage, left: Math.max(0, modifiedStat(game, card, "hitPoints", ctx.cards) - card.damage) };
   const cost = card.zone === "staging" && kind === "enemy" ? engagementCostOf(game, card, ctx.cards) : null;
   const takesProgress = printed.questPoints != null || printed.questPointsX;
+  const active = card.zone === "activeLocation" || card.zone === "secondActiveLocation";
+  // The active location has one "progress/quest points" badge; any other card shows progress only once it holds some.
+  const total = stats.find((one) => one.stat === "questPoints")?.current ?? null;
+  const against = active && takesProgress && total != null;
   return {
     kind,
     master,
     portrait: portraitOf(card.code, portraitType(printed)),
     sphere: printed.sphere,
-    stats,
+    stats: against ? stats.filter((one) => one.stat !== "questPoints") : stats,
     hitPoints,
     resources: kind === "hero" ? card.resources : card.resources > 0 && kind === "objective" ? card.resources : null,
-    progress: takesProgress ? card.progress : null,
+    progress: takesProgress && (card.progress > 0 || active) ? card.progress : null,
+    questPointsTotal: against ? total : null,
     engagementCost: cost == null ? null : { printed: printedStat(printed, "engagementCost", card.face), current: cost },
     commitStat: questStatOf(game, cardId, ctx.cards),
     committed: card.committed || committedInStaging(game, cardId),
     exhausted: card.exhausted && card.unconscious !== true,
     unconscious: card.unconscious === true,
-    active: card.zone === "activeLocation" || card.zone === "secondActiveLocation",
+    active,
     shadows: shadowCards(card).filter((id) => game.cards[id]?.face === "down").length,
     attachments: card.attachments.flatMap((id) => {
       const held = game.cards[id];

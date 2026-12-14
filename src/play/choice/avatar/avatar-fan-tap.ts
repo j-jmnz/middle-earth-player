@@ -7,12 +7,13 @@ import type { ScenarioState } from "../../../rules/core/state.ts";
 
 import { avatarStats } from "../../cards/avatar/avatar-stats.ts";
 import { drawnOnAvatar } from "../../layout/slots.ts";
+import { areaRoleOf } from "../../store/stormcaller-table.ts";
 
-/** Whether a card is an attachment the Avatars look draws as a diamond on its host (a host that is an avatar), so it is on the table while its host is and a tap on the host opens it. */
+/** Whether a card is an attachment the Avatars look draws as a diamond on its host (a host that is an avatar; a card of the Stormcaller's area stays a card, so its attachments are not), so it is on the table while its host is and a tap on the host opens it. */
 export function attachedOnAvatar(game: ScenarioState, ctx: ReduceContext, cardId: string): boolean {
   const held = game.cards[cardId];
   const host = held?.host != null ? game.cards[held.host] : undefined;
-  return held != null && host != null && host.attachments.includes(cardId) && drawnOnAvatar(host, held) && avatarStats(game, ctx, host.id) != null;
+  return held != null && host != null && host.attachments.includes(cardId) && drawnOnAvatar(host, held) && areaRoleOf(game, host.id) == null && avatarStats(game, ctx, host.id) != null;
 }
 
 /** `open`: open the row of this host. `close`: close it and stop. `drop`: close it and go on with the tap. `go`: the row is not in play; go on with the tap. */

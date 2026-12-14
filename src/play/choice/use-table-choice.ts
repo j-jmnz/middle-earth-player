@@ -39,7 +39,7 @@ import { listedOnPaper, pickResult } from "./pick-route.ts";
 import { listsResponses, tapAction, tapRoute, trayOpen } from "./tray-logic.ts";
 import { sheetFor } from "./sheets.ts";
 import { tapTarget } from "../canvas/hand-copies.ts";
-import { attachedOnAvatar, fanTap } from "../canvas/avatars/avatar-fan-tap.ts";
+import { attachedOnAvatar, fanTap } from "./avatar/avatar-fan-tap.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState, TableStore } from "../store/store.ts";
 import type { LayoutOptions } from "../layout/layout.ts";

@@ -3,12 +3,9 @@
 // only when the one before is not enough: wrap to more rows (as many as the band is tall for), take the small strip, shrink to the tap floor, close the gap between the rows to a
 // hair, then overlap in one row, the last step the Cards look's play area has too (it has no fold stack). The heroes never overlap each other, and an allied piece that a
 // neighbour covers draws no strip, badge or mark, so no number prints over another. Pure, beside play-area.ts, whose rules stay as they are.
-import { isExhausted } from "../../rules/core/state.ts";
-
 import type { ZoneEntry } from "../store/selectors.ts";
 import type { CardSlot, Rect } from "./layout.ts";
-import type { AvatarSpec } from "./avatar-place.ts";
-import { avatarSlot, choices, HERO_GAP, measure, pieceRect, type AvatarRow, type StripChoice } from "./avatar-rows.ts";
+import { avatarSlot, choices, HERO_GAP, measureOf, pieceRect, rowAt, type AvatarRow, type AvatarSpec, type StripChoice } from "./avatar-rows.ts";
 import { cardRect, deepestUnder, placeUnder, rowXs, slotOf, type Metrics } from "./slots.ts";
 import { wrapRows } from "./table-spacing.ts";
 
@@ -18,21 +15,19 @@ export type AvatarPlan = { row: AvatarRow; rows: readonly (readonly ZoneEntry[])
 // The gap between rows once the rows have no room for the gap of the table's rhythm: the pieces of two rows still do not touch.
 const TIGHT_ROWS = 2;
 
-const rowAt = (spec: AvatarSpec, choice: StripChoice): AvatarRow => ({ of: spec.of, choice, card: spec.card, rowH: spec.rowH, s: spec.s });
-
 // The room each entry takes: its footprint, and the extra gap after the last hero while another card follows it.
 function widthsOf(entries: readonly ZoneEntry[], row: AvatarRow, m: Metrics): number[] {
   return entries.map((entry, at) => {
-    const here = measure(row, entry.card, isExhausted(entry.card));
+    const here = measureOf(row, entry.card);
     const next = entries[at + 1];
-    const heroEnds = here.piece?.kind === "hero" && next != null && measure(row, next.card, isExhausted(next.card)).piece?.kind !== "hero";
+    const heroEnds = here.piece?.kind === "hero" && next != null && measureOf(row, next.card).piece?.kind !== "hero";
     return here.w + (heroEnds ? HERO_GAP * m.gap : 0);
   });
 }
 
 // How deep a row is: its tallest piece and the attachments peeking out under it.
 function depthOf(rowEntries: readonly ZoneEntry[], row: AvatarRow, m: Metrics): number {
-  const tallest = Math.max(0, ...rowEntries.map((entry) => measure(row, entry.card, isExhausted(entry.card)).h));
+  const tallest = Math.max(0, ...rowEntries.map((entry) => measureOf(row, entry.card).h));
   return tallest + m.peek * deepestUnder(rowEntries, row.of);
 }
 
@@ -54,8 +49,17 @@ export function avatarPlayPlan(entries: readonly ZoneEntry[], width: number, spe
       if (h <= band + 1e-9) return { row, rows, rowGap, h: Math.max(oneRow, h), overlapped: false };
     }
   }
+  // Overlap as few allies as the band allows: as many rows as it holds, of the same number of pieces, each squeezed only as far as its row needs.
   const last = rowAt(spec, all[all.length - 1] as StripChoice);
-  return { row: last, rows: [entries], rowGap: m.gap, h: oneRow, overlapped: true };
+  const rowGap = Math.min(m.gap, TIGHT_ROWS * spec.s);
+  const natural = wrapRows(widthsOf(entries, last, m), width, m.gap).length;
+  for (let count = natural - 1; count >= 2; count -= 1) {
+    const size = Math.ceil(entries.length / count);
+    const rows = Array.from({ length: Math.ceil(entries.length / size) }, (_, at) => entries.slice(at * size, (at + 1) * size));
+    const h = heightOf(rows, last, m, rowGap);
+    if (h <= band + 1e-9) return { row: last, rows, rowGap, h: Math.max(oneRow, h), overlapped: true };
+  }
+  return { row: last, rows: [entries], rowGap, h: oneRow, overlapped: true };
 }
 
 // Whether the next piece (at `next`) stands over this one, which starts at `left` and takes `width`.
@@ -63,7 +67,7 @@ const covers = (next: number | undefined, left: number, width: number): boolean 
 
 // The left edges of an overlapped row: the heroes side by side, never over each other, then the rest squeezed into what is left of the row.
 function overlapXs(entries: readonly ZoneEntry[], widths: readonly number[], row: AvatarRow, area: Rect, m: Metrics): number[] {
-  const heroes = entries.filter((entry) => measure(row, entry.card, isExhausted(entry.card)).piece?.kind === "hero").length;
+  const heroes = entries.filter((entry) => measureOf(row, entry.card).piece?.kind === "hero").length;
   const first = rowXs(widths.slice(0, heroes), area.x, area.w, m.gap);
   const end = heroes === 0 ? area.x : (first[heroes - 1] ?? area.x) + (widths[heroes - 1] ?? 0) + m.gap;
   return [...first, ...rowXs(widths.slice(heroes), end, Math.max(0, area.x + area.w - end), m.gap)];
@@ -73,11 +77,11 @@ function overlapXs(entries: readonly ZoneEntry[], widths: readonly number[], row
 export function placeAvatarPlay(plan: AvatarPlan, area: Rect, out: CardSlot[], m: Metrics): void {
   let y = area.y;
   for (const entries of plan.rows) {
-    const tallest = Math.max(0, ...entries.map((entry) => measure(plan.row, entry.card, isExhausted(entry.card)).h));
+    const tallest = Math.max(0, ...entries.map((entry) => measureOf(plan.row, entry.card).h));
     const widths = widthsOf(entries, plan.row, m);
     const xs = plan.overlapped ? overlapXs(entries, widths, plan.row, area, m) : rowXs(widths, area.x, area.w, m.gap);
     entries.forEach((entry, at) => {
-      const here = measure(plan.row, entry.card, isExhausted(entry.card));
+      const here = measureOf(plan.row, entry.card);
       const left = xs[at] ?? area.x;
       const rect = here.piece ? pieceRect(here.piece, left, y, tallest) : cardRect(entry.card, left, y, plan.row.card);
       placeUnder(entry, "play", rect, out, [], m.peek, here.piece != null);

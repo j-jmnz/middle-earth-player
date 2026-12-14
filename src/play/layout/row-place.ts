@@ -1,13 +1,13 @@
 // Where the cards of the staging and the engagement rows stand: the groups a row holds (a guard over its objective, the Stormcaller's area), the
 // fold stack that takes the cards a crowded row cannot show, and each enemy's shadow cards and the characters fighting it (layout.ts calls these).
-import { isExhausted, type CardInstance } from "../../rules/core/state.ts";
+import type { CardInstance } from "../../rules/core/state.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import { hidesFace } from "../store/selectors.ts";
 import type { ZoneEntry, ZoneId } from "../store/selectors.ts";
 import type { CardSlot, CombatMark, FoldPlace, Rect } from "./layout.ts";
-import { cardRect, footprint, MIN_TARGET, PAIR_STEP, placeStaging, placeUnder, rowXs, slotOf, type Metrics } from "./slots.ts";
+import { cardRect, faceUpShadowRoom, footprint, MIN_TARGET, PAIR_STEP, placeStaging, placeUnder, rowXs, slotOf, type Metrics } from "./slots.ts";
 import { avatarEngagedWidth, avatarGroupWidth, avatarRowFor, memberOffsets, type AvatarSpec } from "./avatar-place.ts";
-import { avatarSlot, measure, pieceRect, type AvatarRow } from "./avatar-rows.ts";
+import { avatarSlot, measureOf, pieceRect, type AvatarRow } from "./avatar-rows.ts";
 import { groupCards, keeps, stagingRank, type FoldGroup } from "./row-fold.ts";
 import { reachRow, type RowReach } from "./row-reach.ts";
 import { areaGroupFold, areaWidth, isAreaGroup, placeArea } from "./stormcaller-layout.ts";
@@ -65,7 +65,7 @@ export function placeRow(placed: readonly ZoneEntry[], zone: ZoneId, area: Rect,
     }
     const offsets = avatar ? memberOffsets(group, avatar, m) : null;
     group.forEach((entry, at) => {
-      const piece = avatar ? measure(avatar, entry.card, isExhausted(entry.card)).piece : null;
+      const piece = avatar ? measureOf(avatar, entry.card).piece : null;
       const rect = piece && avatar ? pieceRect(piece, left + (offsets?.[at] ?? 0), area.y, avatar.rowH) : cardRect(entry.card, left + (offsets ? (offsets[at] ?? 0) : at * step), area.y, size);
       if (zone === "staging" && folding?.stacks) placeStaging(entry, rect, out, m, piece != null);
       else placeUnder(entry, zone, rect, out, [], m.peek, piece != null);
@@ -83,8 +83,7 @@ export function placeRow(placed: readonly ZoneEntry[], zone: ZoneId, area: Rect,
 
 // The engagement area: each enemy, its resolved shadow cards beside it, then the characters fighting it.
 function groupWidth(entry: ZoneEntry, size: { w: number; h: number }, m: Metrics): number {
-  const shadowsUp = entry.attached.filter((card) => card.zone === "shadow" && card.face !== "down").length;
-  const shadows = shadowsUp * (Math.round(size.w * SHADOW_SCALE) + m.gap / 2);
+  const shadows = faceUpShadowRoom(entry, Math.round(size.w * SHADOW_SCALE), m);
   const paired = entry.paired.length === 0 ? 0 : m.mark + footprint(entry.paired[0] as CardInstance, size) + (entry.paired.length - 1) * size.w * PAIR_STEP;
   return footprint(entry.card, size) + shadows + paired;
 }
@@ -106,13 +105,13 @@ export function placeEngaged(entries: readonly ZoneEntry[], area: Rect, size: { 
     const left = xs[index];
     if (left == null) return;
     const x = left;
-    const piece = avatar ? measure(avatar, entry.card, isExhausted(entry.card)).piece : null;
+    const piece = avatar ? measureOf(avatar, entry.card).piece : null;
     const rect = piece && avatar ? pieceRect(piece, x, area.y, avatar.rowH) : cardRect(entry.card, x, area.y, size);
     const faceUp: CardInstance[] = [];
     placeUnder(entry, "engaged", rect, out, faceUp, m.peek, piece != null);
     const slot = slotOf(entry.card, "engaged", "card", rect);
     out.push(piece ? avatarSlot(slot, piece) : slot);
-    let at = x + (avatar ? measure(avatar, entry.card, isExhausted(entry.card)).w : footprint(entry.card, size)) + m.gap / 2;
+    let at = x + (avatar ? measureOf(avatar, entry.card).w : footprint(entry.card, size)) + m.gap / 2;
     const small = { w: shadowW, h: Math.round(size.h * SHADOW_SCALE) };
     for (const shadow of faceUp) {
       out.push(slotOf(shadow, "engaged", "shadow", { x: at, y: area.y + (band - small.h), w: small.w, h: small.h }));
@@ -124,7 +123,7 @@ export function placeEngaged(entries: readonly ZoneEntry[], area: Rect, size: { 
     // A character drawn here brings no attachment strips with it; the preview still lists them. Avatars stand side by side.
     let fighterAt = at;
     entry.paired.forEach((fighter, pairIndex) => {
-      const fighterPiece = avatar ? measure(avatar, fighter, isExhausted(fighter)).piece : null;
+      const fighterPiece = avatar ? measureOf(avatar, fighter).piece : null;
       if (fighterPiece && avatar) {
         out.push(avatarSlot(slotOf(fighter, "engaged", "card", pieceRect(fighterPiece, fighterAt, area.y, avatar.rowH)), fighterPiece));
         fighterAt += fighterPiece.width + m.gap / 2;

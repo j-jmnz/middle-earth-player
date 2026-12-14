@@ -138,8 +138,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   const look = useLook();
   // The card shown large, and cards listed with it that are not on the table (the Look window's).
   const [preview, setPreview] = useState<{ id: string; extra: readonly string[] } | null>(null);
-  // The scenario's setup card shown large from the menu (user request, 2026-11-01): a preview of its own, since the card need not be on the table.
-  // The cards listed in the preview from the menu's Setup card or the quest advance screen's Earlier stages, or null.
+  // The cards listed in the preview from the menu's Setup card (large, a preview of its own: the card need not be on the table; user request, 2026-11-01) or the quest advance screen's Earlier stages, or null.
   const [listed, setListed] = useState<"setup" | "earlier" | null>(null);
   const setupShown = listed != null;
 
@@ -366,8 +365,10 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
                 inactive={inactive}
                 facts={facts}
                 success={success}
-                info={info} avatars={avatars}
-                highlight={choice.highlight} readerSeed={choice.readerSeed}
+                info={info}
+                avatars={avatars}
+                highlight={choice.highlight}
+                readerSeed={choice.readerSeed}
                 beats={beats}
                 raised={choice.raised}
                 fight={choice.fight}

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { CardInstance } from "../../rules/core/state.ts";
 import type { ZoneEntry } from "../store/selectors.ts";
 import { avatarPlayPlan } from "./avatar-play.ts";
-import { choices, chooseFor, frameBox, pieceOf, stripWidth, unitOf, UNIT_MAX, type AvatarOf } from "./avatar-rows.ts";
+import { choices, chooseFor, frameBox, fullStripFits, pieceOf, stripWidth, unitOf, UNIT_MAX, type AvatarOf } from "./avatar-rows.ts";
 import { CROWDED_CANVASES, CROWDED_SCALES, crowdedAvatarOf, crowdedTable, slotRows } from "./crowded-table.ts";
 import { foldRow, type FoldGroup } from "./row-fold.ts";
 import { tableLayout, type LayoutViews } from "./layout.ts";
@@ -135,7 +135,7 @@ describe("3 heroes and 12 allies on the shortest phone (667 by 375, the command 
     }
   });
 
-  it("as the last step overlap the allies in one row, never the heroes, and draw no strip on a piece a neighbour covers", () => {
+  it("as the last step overlap the allies in as few rows as the band allows, never the heroes, and draw no strip on a piece a neighbour covers", () => {
     const { views, piles } = playOnly(heroesAndAllies(40));
     const layout = tableLayout(457, 375, views, piles, { avatars: of });
     const play = layout.slots.filter((slot) => slot.zone === "play" && slot.kind === "card");
@@ -143,9 +143,24 @@ describe("3 heroes and 12 allies on the shortest phone (667 by 375, the command 
     for (let at = 1; at < heroes.length; at += 1) expect(heroes[at]?.x ?? 0).toBeGreaterThanOrEqual((heroes[at - 1]?.x ?? 0) + (heroes[at - 1]?.w ?? 0));
     expect(heroes.every((slot) => slot.covered === undefined)).toBe(true);
     const allies = play.filter((slot) => slot.frame === "ally");
-    expect(allies.at(-1)?.covered).toBeUndefined();
-    expect(allies.slice(0, -1).every((slot, at) => (slot.covered === true) === (allies[at + 1]?.x ?? Infinity) < slot.x + slot.w)).toBe(true);
     expect(allies.some((slot) => slot.covered === true)).toBe(true);
+    // Within a row a piece is covered exactly when the next one starts before it ends, and a row's last piece is never covered.
+    for (const [at, slot] of allies.entries()) {
+      const next = allies[at + 1];
+      const over = next != null && next.y === slot.y && next.x < slot.x + slot.w - 1e-9;
+      expect(slot.covered === true, `${slot.id}`).toBe(over);
+    }
+  });
+
+  it("on the table with its staging and engagement rows full, overlap in several rows, not one, and cover no hero", () => {
+    const { views, piles } = crowdedTable();
+    const play = { zone: "play" as const, seat: 0, entries: heroesAndAllies(30) };
+    const layout = tableLayout(457, 375, { ...views, play }, piles, { avatars: (card) => (/^h/.test(card.id) ? { kind: "hero", stats: 3 } : /^a/.test(card.id) ? { kind: "ally", stats: 3 } : crowdedAvatarOf(card)) });
+    const slots = layout.slots.filter((slot) => slot.zone === "play" && slot.kind === "card" && slot.frame != null);
+    expect(slots).toHaveLength(33);
+    expect(new Set(slots.filter((slot) => slot.frame === "ally").map((slot) => slot.y)).size).toBeGreaterThanOrEqual(2);
+    expect(slots.some((slot) => slot.covered === true)).toBe(true);
+    expect(slots.filter((slot) => slot.frame === "hero").every((slot) => slot.covered === undefined)).toBe(true);
   });
 });
 
@@ -158,6 +173,16 @@ describe("the steps of a crowded row, in order", () => {
     expect(list.at(-1)?.unit).toBe(44);
     expect(choices(30, 1)).toHaveLength(2);
     expect(list.slice(1).every((choice) => choice.strip === "small")).toBe(true);
+  });
+
+  it("takes no small strip where the full strip is no wider than the frame (a large frame): the small strip would save no room", () => {
+    expect(fullStripFits(54, 1)).toBe(false);
+    expect(choices(54, 1)[1]).toEqual({ strip: "small", unit: 54 });
+    expect(fullStripFits(120, 1)).toBe(true);
+    const large = choices(120, 1);
+    expect(large[0]).toEqual({ strip: "full", unit: 120 });
+    expect(large[1]).toEqual({ strip: "full", unit: 119 });
+    expect(large.every((choice) => choice.strip === (fullStripFits(choice.unit, 1) ? "full" : "small"))).toBe(true);
   });
 
   it("takes the first step that fits, and the floor when none does", () => {
