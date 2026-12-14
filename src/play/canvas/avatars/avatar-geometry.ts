@@ -13,8 +13,8 @@ export const STRIP = {
   small: { height: 14, number: 8.5, icon: 7.5, gap: 2, pad: 3, inner: 1 },
 } as const;
 
-/** The frame's width over the unit, which is the table's card width: a hero's is 1.15 times an ally's, and an enemy's and a location's are an ally's. */
-export const FRAME_SPAN: Readonly<Record<AvatarKind, number>> = { hero: 1.15, ally: 1, enemy: 1, location: 1 };
+/** The frame's width over the unit, which is the table's card width: a hero's is 1.41 times an ally's, so that its opening is about 1.15 times an ally's (0.664 of its box against 0.816), and an enemy's and a location's are an ally's. */
+export const FRAME_SPAN: Readonly<Record<AvatarKind, number>> = { hero: 1.41, ally: 1, enemy: 1, location: 1 };
 
 // The frame unit at which the marks (strip, badges, diamonds) start to grow with the frame, in points at Medium, and the most they grow: a phone's frames keep the 14 pt strip,
 // and a desktop's larger frames take a strip in proportion (at most 1.6 times).

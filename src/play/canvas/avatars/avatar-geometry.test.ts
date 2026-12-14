@@ -167,7 +167,7 @@ describe("the marks' scale", () => {
     expect(markScale(120, 1)).toBeCloseTo(120 / 84, 5);
     expect(markScale(400, 1)).toBe(1.6);
     expect(markScale(100, 1.3)).toBe(1.3);
-    expect(FRAME_SPAN.hero).toBe(1.15);
+    expect(FRAME_SPAN.hero).toBe(1.41);
   });
 });
 

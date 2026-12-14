@@ -9,10 +9,11 @@ import { CROWDED_CANVASES, CROWDED_SCALES, crowdedAvatarOf, crowdedTable, slotRo
 import { foldRow, type FoldGroup } from "./row-fold.ts";
 import { tableLayout, type LayoutViews } from "./layout.ts";
 import { MIN_TARGET } from "./slots.ts";
+import { AVATAR_FRAMES } from "../../ui/art/avatar-frames.ts";
 import { touch } from "../../ui/ui-scale.ts";
 
 // Rules: none of the rules engine's; the Avatars look's layout (docs/design-system-table.md, Avatars; docs/design-system-table.md, Spacing and the play area's rows).
-// A piece's footprint is its frame's box, never narrower than its strip; a hero's frame is 1.15 times an ally's; a crowded row wraps, takes the small strip, shrinks to the tap floor, then folds.
+// A piece's footprint is its frame's box, never narrower than its strip; a hero's frame is 1.41 times an ally's, its opening 1.15 times; a crowded row wraps, takes the small strip, shrinks to the tap floor, then folds.
 // Set UPDATE_AVATAR_BASELINE=1 to write the baseline again after a deliberate change to the rules.
 
 const BASELINE = new URL("./crowded-table.avatars.baseline.json", import.meta.url);
@@ -38,7 +39,7 @@ describe("the Avatars look's crowded table baseline (crowded-table.avatars.basel
     expect(rows).toEqual(JSON.parse(readFileSync(BASELINE, "utf8")));
   });
 
-  it("folds nothing where the strips and frames fit the table (each canvas at the two smaller UI scales), keeps the play area's pieces at full size and no frame under the tap floor", () => {
+  it("folds nothing where the strips and frames fit the table (each canvas at the two smaller UI scales), keeps the play area's pieces at full size where the canvas is wider than the phone (the phone's heroes take the shrink step) and no frame under the tap floor", () => {
     for (const { canvas, scale, layout } of laid.filter((one) => one.scale <= 1)) {
       const unit = unitOf(layout.card.w, scale);
       const avatars = layout.slots.filter((slot) => slot.frame != null);
@@ -47,7 +48,7 @@ describe("the Avatars look's crowded table baseline (crowded-table.avatars.basel
         const full = frameBox(slot.frame ?? "ally", unit).w;
         expect(slot.w, `${key(canvas, scale)} ${slot.id}`).toBeLessThanOrEqual(full);
         expect(slot.w, `${key(canvas, scale)} ${slot.id}`).toBeGreaterThanOrEqual(Math.min(full, touch(scale, MIN_TARGET)));
-        if (slot.zone === "play" || slot.zone === "activeLocation") expect(slot.w, `${key(canvas, scale)} ${slot.id}`).toBe(full);
+        if (canvas.width > 591 && (slot.zone === "play" || slot.zone === "activeLocation")) expect(slot.w, `${key(canvas, scale)} ${slot.id}`).toBe(full);
       }
       expect(layout.folds, key(canvas, scale)).toEqual([]);
       // Nothing is turned: an avatar is its frame's box, exhausted or not.
@@ -55,12 +56,15 @@ describe("the Avatars look's crowded table baseline (crowded-table.avatars.basel
     }
   });
 
-  it("stands a hero 1.15 times an ally, and heroes first with a wider gap after the last one", () => {
+  it("stands a hero's opening 1.15 times an ally's (its frame 1.41 times), and heroes first with a wider gap after the last one", () => {
     const { layout } = laid.find((one) => one.canvas.width === 591 && one.scale === 1) as (typeof laid)[number];
     const play = layout.slots.filter((slot) => slot.zone === "play" && slot.kind === "card");
     const heroes = play.filter((slot) => slot.frame === "hero");
     const allies = play.filter((slot) => slot.frame === "ally");
-    expect(heroes[0]?.w).toBe(Math.round(1.15 * (allies[0]?.w ?? 0)));
+    const opened = (slot: (typeof play)[number] | undefined) => (slot?.w ?? 0) * AVATAR_FRAMES[slot?.frame ?? "ally"].opening.w;
+    expect(opened(heroes[0]) / opened(allies[0])).toBeGreaterThan(1.12);
+    expect(opened(heroes[0]) / opened(allies[0])).toBeLessThan(1.18);
+    expect((heroes[0]?.w ?? 0) / (allies[0]?.w ?? 1)).toBeCloseTo(1.41, 1);
     const gaps = play.slice(1).map((slot, at) => slot.x - ((play[at]?.x ?? 0) + (play[at]?.w ?? 0)));
     expect(Math.max(...gaps.slice(0, 2))).toBeLessThan(gaps[2] ?? 0);
   });
@@ -72,7 +76,7 @@ describe("the Avatars look's crowded table baseline (crowded-table.avatars.basel
 });
 
 describe("3 heroes and 12 allies in the play area", () => {
-  it("fit a phone in landscape in two rows with the small strip, no piece shrunk and no fold", () => {
+  it("fit a phone in landscape with the small strip, the frames shrunk one step (hero 68, ally 48 points, above the 44 tap floor) and no fold", () => {
     const { views, piles } = playOnly(heroesAndAllies(12));
     const layout = tableLayout(591, 338, views, piles, { avatars: of });
     const play = layout.slots.filter((slot) => slot.zone === "play" && slot.kind === "card");
@@ -83,7 +87,15 @@ describe("3 heroes and 12 allies in the play area", () => {
     expect(play.filter((slot) => slot.y >= firstBottom)).toHaveLength(play.filter((slot) => slot.frame === "ally" && slot.y >= firstBottom).length);
     expect(play.some((slot) => slot.frame === "ally" && slot.y >= firstBottom)).toBe(true);
     const unit = unitOf(layout.card.w, 1);
-    for (const slot of play) expect(slot.w).toBe(frameBox(slot.frame ?? "ally", unit).w);
+    // The heroes' larger frames take the shrink step: the unit goes from 54 to 48, and no frame is under the floor.
+    const shrunk = play.find((slot) => slot.frame === "ally")?.w ?? 0;
+    expect(shrunk).toBe(48);
+    expect(shrunk).toBeLessThan(unit);
+    for (const slot of play) {
+      expect(slot.w).toBe(frameBox(slot.frame ?? "ally", shrunk).w);
+      expect(slot.w).toBeGreaterThanOrEqual(touch(1, MIN_TARGET));
+    }
+    expect(frameBox("hero", shrunk).w).toBe(68);
     expect(play.filter((slot) => slot.frame === "ally").every((slot) => slot.stripSize === "small")).toBe(true);
     expect(play.filter((slot) => slot.frame === "hero").every((slot) => slot.stripSize === "full")).toBe(true);
     // Nothing overlaps and the rows stay in the play area.
@@ -102,17 +114,18 @@ describe("3 heroes and 12 allies in the play area", () => {
     const m = { scale: 1, gutter: 8, gap: 6, peek: 10, handMin: 52, mark: 16 };
     const spec = { of, unit, card: layout.card, rowH: frameBox("hero", unit).h, s: 1 };
     const full = avatarPlayPlan(heroesAndAllies(12), area.w, spec, 0, area.h, m);
-    expect(full.row.choice).toEqual({ strip: "small", unit });
+    expect(full.row.choice).toEqual({ strip: "small", unit: 48 });
     expect(full.overlapped).toBe(false);
     // The full strip is wider than the frame, so a row holds fewer pieces and the third row would not fit.
     expect(stripWidth("full", 3, 1)).toBeGreaterThan(frameBox("ally", unit).w);
   });
 
-  it("on the 844 by 390 canvas keep the full strip: the frames are as wide as it", () => {
+  it("on the 844 by 390 canvas keep the heroes' full strip and the allies' small one (frames 80 and 57 points), with no fold", () => {
     const { views, piles } = playOnly(heroesAndAllies(12));
     const layout = tableLayout(844, 390, views, piles, { avatars: of });
     const play = layout.slots.filter((slot) => slot.zone === "play" && slot.kind === "card");
-    expect(play.every((slot) => slot.stripSize === "full")).toBe(true);
+    expect(play.filter((slot) => slot.frame === "hero").every((slot) => slot.stripSize === "full" && slot.w === 80)).toBe(true);
+    expect(play.filter((slot) => slot.frame === "ally").every((slot) => slot.stripSize === "small" && slot.w === 57)).toBe(true);
     expect(layout.folds).toEqual([]);
   });
 });
