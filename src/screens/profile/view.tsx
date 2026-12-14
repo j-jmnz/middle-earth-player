@@ -68,8 +68,8 @@ export function ProfileView() {
 
   const tiles = (
     <View className="flex-row gap-2" testID="profile-tiles">
-      <StatTile testID="profile-games" label="Games" value={String(total?.games ?? 0)} />
-      <StatTile testID="profile-won" label="Won" value={String(total?.wins ?? 0)} />
+      <StatTile testID="profile-games" label="Games" value={total ? String(total.games) : "–"} />
+      <StatTile testID="profile-won" label="Won" value={total ? String(total.wins) : "–"} />
       <StatTile testID="profile-rate" label="Win rate" value={rateWords(total?.rate ?? null) ?? "–"} />
       <StatTile testID="profile-played" label="Played" value={total && total.activeMs > 0 ? playedWords(total.activeMs) : "–"} />
     </View>
@@ -107,6 +107,8 @@ export function ProfileView() {
     );
   });
 
+  const compact = !wide;
+  const compareBlock = compare ? <CompareSection open={comparing} status={status} made={everyone ? { at: everyone.madeAt, games: everyone.all.games } : null} onCompare={compareNow} onHide={() => setComparing(false)} /> : null;
   const questsBlock = (
     <View className={wide ? "flex-1" : undefined} testID="profile-quests">
       <Section title="Quests" />
@@ -133,6 +135,8 @@ export function ProfileView() {
             <View className="pt-1">{tiles}</View>
             {shown ? (
               <>
+                {/* Wide: under the two lists. Compact: under the tiles, above Quests, so the control that adds the marks is read before the rows that get them. */}
+                {compact ? compareBlock : null}
                 {wide ? (
                   <View className="mt-2 flex-row items-start gap-6">
                     {questsBlock}
@@ -144,7 +148,7 @@ export function ProfileView() {
                     {heroesBlock}
                   </>
                 )}
-                {compare ? <CompareSection open={comparing} status={status} made={everyone ? { at: everyone.madeAt, games: everyone.all.games } : null} onCompare={compareNow} onHide={() => setComparing(false)} /> : null}
+                {wide ? compareBlock : null}
                 <EndingsSections endings={shown.profile.endings} wide={wide} />
                 <SetupSection setup={shown.profile.setup} wide={wide} />
                 {shown.profile.play ? <PlaySection play={shown.profile.play} wide={wide} /> : null}

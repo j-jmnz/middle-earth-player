@@ -20,7 +20,7 @@ export function CompareSection({ open, status, made, onCompare, onHide }: Compar
   if (!open) {
     return (
       <View testID="profile-compare-block" className="mt-3 items-start gap-2">
-        <SecondaryButton testID="profile-compare" label={COMPARE_BUTTON} onPress={onCompare} />
+        <SecondaryButton testID="profile-compare" label={COMPARE_BUTTON} expanded={false} onPress={onCompare} />
         <Text className="text-label text-muted">{COMPARE_NOTE}</Text>
       </View>
     );
@@ -32,8 +32,11 @@ export function CompareSection({ open, status, made, onCompare, onHide }: Compar
       <Text testID="profile-compare-note" accessibilityLiveRegion="polite" className="text-label text-muted">
         {line}
       </Text>
-      {failed ? <TextButton testID="profile-compare-retry" label={COMPARE_RETRY} onPress={onCompare} /> : null}
-      <TextButton testID="profile-compare-hide" label={COMPARE_HIDE} onPress={onHide} />
+      {/* The text buttons carry their own padding: pulled out by it, their words line up with the note. */}
+      <View className="-mx-3 items-start">
+        {failed ? <TextButton testID="profile-compare-retry" label={COMPARE_RETRY} onPress={onCompare} /> : null}
+        <TextButton testID="profile-compare-hide" label={COMPARE_HIDE} expanded onPress={onHide} />
+      </View>
     </View>
   );
 }

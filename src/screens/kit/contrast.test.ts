@@ -28,6 +28,8 @@ const PAIRS: readonly (readonly [text: Token, ground: Token])[] = [
 
 // Graphics and large marks need 3:1 (WCAG 1.4.11): the dashed slots, path segments and frames drawn in accentLine.
 const GRAPHIC_PAIRS: readonly (readonly [Token, Token])[] = [["accentLine", "night"], ["accentLine", "raised"], ["inkLine", "paper"]];
+// The all-players tick on a Profile row (ProgressBar, `marker`): its 1 pt halo is the row's surface token (dusk on Dark and Mordor, raisedTop on Light), which must stand out of the accent fill and of the tick itself.
+const MARK_PAIRS: readonly (readonly [Token, Token])[] = [["bone", "dusk"], ["bone", "raisedTop"], ["accent", "dusk"], ["accent", "raisedTop"]];
 
 // A fill the chrome lays over the ground at some opacity (surfaces.ts): the colour it composites to over `ground`.
 function over(fill: string, alpha: number, ground: string): string {
@@ -58,7 +60,7 @@ describe("palette contrast", () => {
 
   for (const theme of ["dark", "light", "mordor"] as const) {
     describe(`${theme} graphics`, () => {
-      for (const [mark, ground] of GRAPHIC_PAIRS) {
+      for (const [mark, ground] of [...GRAPHIC_PAIRS, ...MARK_PAIRS]) {
         it(`${mark} on ${ground} is at least 3:1`, () => {
           expect(contrast(palettes[theme][mark], palettes[theme][ground])).toBeGreaterThanOrEqual(3);
         });

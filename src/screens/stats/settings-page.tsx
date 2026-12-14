@@ -19,7 +19,9 @@ function Bullets({ lines, testID }: { lines: readonly string[]; testID: string }
     <View testID={testID} style={{ gap: 4 * s, paddingBottom: 4 * s }}>
       {lines.map((line) => (
         <View key={line} className="flex-row" style={{ gap: 8 * s }}>
-          <Label>{"•"}</Label>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Label>{"•"}</Label>
+          </View>
           <View className="min-w-0 flex-1">
             <Label>{line}</Label>
           </View>
@@ -45,9 +47,9 @@ export function StatisticsPage() {
       <SettingSwitch roomy label={SIGNAL_SWITCH} detail={SIGNAL_DETAIL} value={record.signal} onChange={(signal) => changeRecord({ signal })} testID="app-settings-stats-signal" />
       <BodyText className="pt-1 font-semibold">{SIGNAL_SENT}</BodyText>
       <Bullets lines={SIGNAL_LIST} testID="app-settings-stats-signal-list" />
-      <Section title={GAMES_TITLE} className="pt-3" />
       {signedIn ? null : (
         <>
+          <Section title={GAMES_TITLE} className="pt-3" />
           <SettingSwitch roomy label={GAMES_SWITCH} detail={GAMES_DETAIL} value={record.reports} onChange={(reports) => changeRecord({ reports, gamesAnswered: true })} testID="app-settings-stats-games" />
           <BodyText className="pt-1 font-semibold">{GAMES_SENT}</BodyText>
           <Bullets lines={GAMES_LIST} testID="app-settings-stats-games-list" />

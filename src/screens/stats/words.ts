@@ -17,6 +17,7 @@ export const GAMES_PART: NoticePart = {
   sentences: [
     "Your finished games add to the win rates of each quest and hero that every player sees.",
     "Each game sends its quest, heroes, result, rounds, score and feats. Nothing links it to you.",
+    "A sent game cannot be taken back.",
   ],
   testID: "stats-sheet-games",
 };

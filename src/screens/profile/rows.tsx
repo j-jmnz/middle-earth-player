@@ -43,7 +43,7 @@ export function RateRow({ testID, title, rate, rateWords, line, said, leading, a
           {rateWords ? <Text className="font-display text-heading text-accentHigh">{rateWords}</Text> : null}
         </View>
         <View className="my-1.5">
-          <ProgressBar value={rate ?? 0} max={1} marker={all?.rate ?? null} />
+          <ProgressBar value={rate ?? 0} max={1} marker={all?.rate ?? null} halo={rowSurface(false, t).backgroundColor?.slice(0, 7)} />
         </View>
         <Text className="text-label text-muted">{line}</Text>
         {all ? (
