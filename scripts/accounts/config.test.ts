@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { deployArgs } from "../webapp/wrangler.ts";
-import { answersAsServer, copiedFromTest, migrateArgs, missingSecrets, productionHost, targetPart, unfilled } from "./config.ts";
+import { answersAsServer, copiedFromTest, migrateArgs, missingSecrets, productionHost, targetPart, unfilled, withoutStatsBinding } from "./config.ts";
 
 const TOML = readFileSync(path.join(import.meta.dirname, "..", "..", "accounts", "wrangler.toml"), "utf8");
 const bound = (part: string, key: string): string[] => [...part.matchAll(new RegExp(`^${key}\\s*=\\s*"([^"]*)"`, "gm"))].map((match) => match[1] ?? "");
@@ -97,5 +97,27 @@ describe("the check after a production deploy", () => {
   it("takes a 401 with no token as the server, and nothing else", () => {
     expect(answersAsServer(401)).toBe(true);
     for (const status of [0, 200, 404, 503, 522]) expect(answersAsServer(status)).toBe(false);
+  });
+});
+
+describe("the account server without the stats Worker", () => {
+  const stats = (toml: string, binding: string): number => [...toml.matchAll(new RegExp(`binding = "${binding}"`, "g"))].length;
+
+  it("drops the STATS binding of the target asked and keeps every other table", () => {
+    const test = withoutStatsBinding(TOML, "test");
+    expect(stats(test, "STATS")).toBe(1);
+    expect(test).not.toContain('service = "middle-earth-stats"');
+    expect(test).toContain('service = "ringsplayer-stats"');
+    const production = withoutStatsBinding(TOML, "production");
+    expect(stats(production, "STATS")).toBe(1);
+    expect(production).not.toContain('service = "ringsplayer-stats"');
+    expect(production).toContain('service = "middle-earth-stats"');
+    expect(stats(production, "BOT")).toBe(1);
+    expect(production).toContain("[env.production.observability]");
+    expect(stats(withoutStatsBinding(withoutStatsBinding(TOML, "test"), "production"), "STATS")).toBe(0);
+  });
+
+  it("leaves a file with no such binding as it is", () => {
+    expect(withoutStatsBinding("name = \"a\"\n", "production")).toBe("name = \"a\"\n");
   });
 });

@@ -62,6 +62,7 @@ webapp/.wrangler/
 accounts/.wrangler/
 stats/.wrangler/
 webapp/wrangler.deploy.toml
+accounts/wrangler.deploy.toml
 
 # CanvasKit's wasm, copied by pnpm assets canvaskit
 public/canvaskit.wasm

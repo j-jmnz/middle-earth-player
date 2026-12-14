@@ -62,6 +62,15 @@ describe("release.yml account server jobs", () => {
     expect(accounts).toMatch(/\[ "\$LIVE" = true \] && \[ "\$DRY_RUN" != true \][\s\S]*exit 1/);
   });
 
+  it("deploys the stats Worker before the account server, with the same token and gate, and fails on a placeholder only while the stats switch is on", () => {
+    expect(accounts.indexOf("pnpm stats deploy")).toBeGreaterThan(0);
+    expect(accounts.indexOf('pnpm stats deploy --target')).toBeLessThan(accounts.indexOf('pnpm accounts deploy --target'));
+    expect(all.get("plan") ?? "").toContain("grep -qx 'export const STATS_SERVER_LIVE = true;' src/screens/stats/host.ts");
+    expect(accounts).toContain('if [ "$STATS_LIVE" = true ] && [ "$target" = production ]; then flags=; fi');
+    expect(accounts).toContain('pnpm stats deploy --target "$target" $flags');
+    expect(accounts.match(/if: \$\{\{ steps\.settings\.outputs\.ready == 'true' && \(inputs\.dry_run \|\| steps\.gate\.outputs\.deploy == 'true'\) \}\}/g)).toHaveLength(2);
+  });
+
   it("comes before the release: publish waits for it, never runs after a failed deploy, and runs without one only while the app's switch is off", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";

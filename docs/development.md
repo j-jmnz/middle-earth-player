@@ -214,7 +214,8 @@ Steps only the owner can do, once for each target:
 
 1. **The database.** `wrangler d1 create ringsplayer-stats-test` and `ringsplayer-stats` (the names are in `stats/wrangler.toml`). Put each id in the target's `database_id`. In production, `stats.ringsplayer.app` must be a name in the zone that `ringsplayer.app` is in. The Worker has no secret and no other binding.
 2. **A rate-limiting rule.** The Worker stores no address, so it cannot count requests by one. In the Cloudflare dashboard (the zone's Security, WAF, Rate limiting rules) add the rule `stats/wrangler.toml` describes for `/report` and `/signal`. Cloudflare keeps that count on its side; this project does not read or keep it.
-3. **Order.** Deploy the stats Worker before the account server: the account server binds its `Ingest` class. `pnpm stats deploy --target test` needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. **Order.** Deploy the stats Worker before the account server: the account server binds its `Ingest` class. `release.yml` does both in its `accounts` job, in that order (`docs/releasing.md`, Account server). `pnpm accounts deploy` leaves the `STATS` binding out while the target's stats ids are placeholders. `pnpm stats deploy --target test` needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+4. **The app's switch.** The change that fills the production database id in `stats/wrangler.toml` also sets `STATS_SERVER_LIVE` to `true` in `src/screens/stats/host.ts`; `scripts/checks/stats-live.test.ts` holds the two together.
 
 The limits (the floor of a shown cell, the batch cap, the bounds of a row) are constants in `stats/limits.ts`. The totals appear after the daily job's first run; until then `GET /totals` answers 503 `not_ready`.
 
