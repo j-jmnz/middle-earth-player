@@ -1,4 +1,4 @@
-// The games of an online save (docs/architecture.md, Accounts, The online save; docs/plans/anonymous-statistics.md, What a game row holds). After `PUT /save` has stored the file and answered, the account server
+// The games of an online save (docs/architecture.md, Accounts, The online save; docs/architecture.md, What a game row holds). After `PUT /save` has stored the file and answered, the account server
 // reads the `runs` table of the same bytes and the ids and run ids of the `feats` table (the earned feats and the printed achievements), builds a game row for each finished game and hands the rows to the
 // stats Worker's `Ingest` through the `STATS` service binding. It reads no other table and no other column of those two. The row's key is the SHA-256 of the run's random report key (the `report_key` column, made on the device; stats/run-hash.ts): no account id, session,
 // address or time of upload goes with it, and the server keeps nothing of what it read. A run that was back-filled, or has no `setup`, or no report key (a save from an app older than 0016), gives no row. The work runs after the answer (`Call.after`), catches every

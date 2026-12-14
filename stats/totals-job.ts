@@ -1,4 +1,4 @@
-// The daily job (wrangler.toml, `triggers`): reads the games, works out the figures `GET /totals` answers and writes the one `totals` row (docs/plans/anonymous-statistics.md, 2. The stats Worker). The figures
+// The daily job (wrangler.toml, `triggers`): reads the games, works out the figures `GET /totals` answers and writes the one `totals` row (docs/architecture.md, Statistics). The figures
 // come twice, for every game and for the verified games alone. A cell under FLOOR games is left out, so no figure describes a handful of games; the feat and printed-achievement counts are the one exception, since a count of games alone points to no hero, quest or line-up. A parent's total and its children, and the figures of all games and of the verified ones, are both published, so a cell is also left out when the difference would name a small group (floor.ts). The document holds no device or account count (`pnpm stats counts`).
 import type { D1Db } from "./env.ts";
 import { shownChildren, unnamed, verifiedApart } from "./floor.ts";

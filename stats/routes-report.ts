@@ -1,4 +1,4 @@
-// `POST /report`: a batch of game rows from a signed-out device that chose to share its games (docs/plans/anonymous-statistics.md, Decisions). `{ rows: [GameRow, ...] }`, at most MAX_BATCH rows. Every row
+// `POST /report`: a batch of game rows from a signed-out device that chose to share its games (docs/brief.md, Persistence and shipping). `{ rows: [GameRow, ...] }`, at most MAX_BATCH rows. Every row
 // passes the check of report-schema.ts and is stored unverified: nothing here proves the device played the game. The answer counts what was stored. Nothing about the request is kept.
 import type { Env } from "./env.ts";
 import { fail, json, readJson } from "./http.ts";

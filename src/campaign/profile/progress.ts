@@ -1,4 +1,4 @@
-// Progress through each campaign and cycle (docs/plans/anonymous-statistics.md, 1. The profile): for each box the player has played at least
+// Progress through each campaign and cycle (docs/design-system.md, Profile): for each box the player has played at least
 // once, the quests won at least once and the quests never won, against the box's list of playable scenarios the caller passes from the
 // catalog. A won run counts for the box that lists its scenario, whichever campaign or standalone game it came from.
 import type { ReadRun } from "./run.ts";

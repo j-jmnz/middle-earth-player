@@ -1,4 +1,4 @@
-// What happened in the games, from the `play` facts (docs/plans/anonymous-statistics.md, 1. The profile). Only a run whose facts read counts
+// What happened in the games, from the `play` facts (docs/design-system.md, Profile). Only a run whose facts read counts
 // (`games` says how many), and a figure a fact set of an older version lacks (`questSizes`, before version 3) leaves that run out of it.
 import type { ReadRun } from "./run.ts";
 

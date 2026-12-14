@@ -1,4 +1,4 @@
-// The profile: what a device's own runs say about the player (docs/plans/anonymous-statistics.md, 1. The profile). A pure fold over
+// The profile: what a device's own runs say about the player (docs/design-system.md, Profile). A pure fold over
 // run rows, with no request and nothing stored. It reads only the columns of `ProfileRun`; a field a back-filled run could not
 // know is null and is left out of the figure it would feed, never counted as 0. Wins and rate are the run's stored result.
 import { endingsOf, type Endings } from "./endings.ts";

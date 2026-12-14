@@ -1,4 +1,4 @@
-// The count signal (docs/architecture.md, Statistics; docs/plans/anonymous-statistics.md, What a count signal holds): at most once a day, by the device's UTC date, four flags worked out from the last day the device
+// The count signal (docs/architecture.md, Statistics): at most once a day, by the device's UTC date, four flags worked out from the last day the device
 // remembers it sent one, the kind of app and its version, and nothing else. A signed-out device never sends before the first-open sheet was shown, unless it sent while signed in earlier. A request that does not
 // pass leaves the record as it was, so the next launch tries again.
 import { dayOf, weekOf } from "../../../stats/period.ts";

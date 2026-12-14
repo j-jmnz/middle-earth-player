@@ -1,4 +1,4 @@
-// `POST /signal`: the count of devices in use (docs/plans/anonymous-statistics.md, What a count signal holds). `{ firstToday, firstThisWeek, firstThisMonth, firstEver, client, version }`: four flags from the last day the
+// `POST /signal`: the count of devices in use (docs/architecture.md, Statistics). `{ firstToday, firstThisWeek, firstThisMonth, firstEver, client, version }`: four flags from the last day the
 // device remembers it sent one, the kind of app and its version. The server adds each true flag to the counter of the current day, week or month (the server's clock, UTC) or of "ever", for that kind of app and version.
 // It stores no row for a device and no address or header. Weeks and months do not nest (a week can start in one month and end in the next), so a flag implies only the day: a first of the week or the month
 // is also a first of the day, and a first ever is also a first of its month.

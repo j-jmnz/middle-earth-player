@@ -1,4 +1,4 @@
-// The game row (docs/plans/anonymous-statistics.md, What a game row holds) and the one check every row passes, whatever path it came by: `POST /report`, `Ingest` from the account server or, later, the multiplayer server.
+// The game row (docs/architecture.md, What a game row holds) and the one check every row passes, whatever path it came by: `POST /report`, `Ingest` from the account server or, later, the multiplayer server.
 // Every field is an id from the app's own lists (ids.generated.ts) or a small number; there is no free text. This file imports no Worker module, so the app's client can import it. A row has no `verified` field:
 // the path decides that (store.ts).
 import { z } from "zod";

@@ -1,4 +1,4 @@
-// The game rows of the reports waiting on this device (docs/plans/anonymous-statistics.md, What a game row holds): the run's columns and its feats from user.db go through the shared builder (stats/game-row.ts, which the
+// The game rows of the reports waiting on this device (docs/architecture.md, What a game row holds): the run's columns and its feats from user.db go through the shared builder (stats/game-row.ts, which the
 // account server uses for an online save too, so a run gives the same row on either path), the run's random report key through the shared hash (stats/run-hash.ts), and the row through the server's own check (stats/report-schema.ts)
 // so a row the server would refuse is never sent. A run that gives no row (back-filled, no setup, an id the lists lack) is dropped from the queue; one whose play facts are not worked out yet waits.
 import { buildRow, featsByRun, type RunFields } from "../../../stats/game-row.ts";

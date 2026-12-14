@@ -1,4 +1,4 @@
-// How games ended (docs/plans/anonymous-statistics.md, 1. The profile): the cause of each lost game, in all and by quest, the threat at the
+// How games ended (docs/design-system.md, Profile): the cause of each lost game, in all and by quest, the threat at the
 // end and the closest escapes. A lost run with no stored cause, and a run with no stored threat, are left out of the figure, never counted as 0.
 import { lossCauseOf } from "../../../stats/loss-cause.ts";
 import { causeWords } from "../runs.ts";

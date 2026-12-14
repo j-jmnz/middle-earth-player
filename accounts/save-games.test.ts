@@ -288,7 +288,7 @@ describe("the app's tables", () => {
     expect(columnsOf("feats")).toEqual(schema(featsTable));
     for (const column of RUN_COLUMNS) expect(columnsOf("runs"), column).toContain(column);
     for (const column of FEAT_COLUMNS) expect(columnsOf("feats"), column).toContain(column);
-    // A column added or removed: read it into a row (or leave it unread, never sent) and update this list (docs/plans/anonymous-statistics.md, What a game row holds).
+    // A column added or removed: read it into a row (or leave it unread, never sent) and update this list (docs/architecture.md, What a game row holds).
     expect(columnsOf("runs")).toEqual(
       ["id", "kind", "ref_id", "campaign_id", "box", "scenario_id", "result", "loss_cause", "seat_count", "heroes", "rounds", "threats", "victory_points", "score", "reward", "started_at", "ended_at", "active_ms", "engine_version", "backfilled", "rebased", "setup", "play", "report_key"].sort(),
     );

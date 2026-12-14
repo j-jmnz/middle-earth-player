@@ -1,5 +1,5 @@
 // The ids the stats Worker's game row may name (docs/architecture.md, Statistics), written by the data build because the Worker imports nothing from src/. The Worker checks every field of a row against
-// `stats/ids.generated.ts`; the app's client (a later section of docs/plans/anonymous-statistics.md) reads the same file to name a row's loss cause. Scenarios, heroes and the feat lists come from the
+// `stats/ids.generated.ts`; the app's client (`src/screens/stats/`) reads the same file to name a row's loss cause. Scenarios, heroes and the feat lists come from the
 // share lists (share-lists.ts); a feat that no one game earns (a campaign log's: form "many") is not a row's feat.
 import type { Card } from "../../src/catalog/card-facts.ts";
 import { DIFFICULTIES } from "../../src/catalog/scenario-data.ts";

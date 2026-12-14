@@ -1,4 +1,4 @@
-// The Community page of Settings (docs/design-system.md, Settings; docs/plans/anonymous-statistics.md, The app's half): the count switch with the full list of what the signal sends, the games switch with the list
+// The Community page of Settings (docs/design-system.md, Settings; docs/architecture.md, Statistics): the count switch with the full list of what the signal sends, the games switch with the list
 // of what a game sends, and, while the player is signed in, the line that says what the online save adds, with the games switch hidden (the save carries the games). The switches change the device's record
 // (record.ts) and the module (mount.ts) acts on it. It draws only where the stats server is live (settings/platform.ts).
 import { useEffect } from "react";

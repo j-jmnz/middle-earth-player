@@ -1,4 +1,4 @@
-// Streaks and pace (docs/plans/anonymous-statistics.md, 1. The profile). The streaks follow the order the games ended in; a run with no time
+// Streaks and pace (docs/design-system.md, Profile). The streaks follow the order the games ended in; a run with no time
 // (a back-filled win) is left out of them, since its place in the order is not known. The weekly figure is the games over the weeks from the
 // first game to the last (at least one week), so a quiet month lowers it.
 import { finite, whenOf, type ReadRun } from "./run.ts";

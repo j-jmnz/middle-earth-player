@@ -1,4 +1,4 @@
-// The win rate by difficulty, by mode card and for pre-built decks against the player's own (docs/plans/anonymous-statistics.md, 1. The profile),
+// The win rate by difficulty, by mode card and for pre-built decks against the player's own (docs/design-system.md, Profile),
 // from the `setup` a run kept. A run with no setup is left out. A game is pre-built when every seat dealt a pre-built deck unchanged and
 // the player's own when no seat did; a mix, or a seat whose `prebuilt` the build could not tell (null), is left out of that split.
 import { MODE_CARD_NAME } from "../xp.ts";

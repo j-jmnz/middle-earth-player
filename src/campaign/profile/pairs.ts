@@ -1,4 +1,4 @@
-// The hero pairs that win most often together (docs/plans/anonymous-statistics.md, 1. The profile). A pair is two heroes dealt in the same
+// The hero pairs that win most often together (docs/design-system.md, Profile). A pair is two heroes dealt in the same
 // game, in one seat or two (a two-handed game counts the heroes of both seats), counted once for a game.
 import { bump, type Count, type ReadRun } from "./run.ts";
 import { tally, type Tally } from "./tally.ts";

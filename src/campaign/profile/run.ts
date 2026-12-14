@@ -1,4 +1,4 @@
-// The run a profile figure reads: the narrow columns of a run row (docs/plans/anonymous-statistics.md, 1. The profile) and its `setup` and
+// The run a profile figure reads: the narrow columns of a run row (docs/design-system.md, Profile) and its `setup` and
 // `play` JSON read once, so every figure of the fold shares one parse. A column that is null or does not read is null here, and the figures it
 // would feed leave the run out. Pure.
 import type { RunRecord } from "../runs.ts";

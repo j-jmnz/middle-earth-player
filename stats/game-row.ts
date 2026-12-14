@@ -1,4 +1,4 @@
-// The game row of one finished run (docs/plans/anonymous-statistics.md, What a game row holds), built from the run's own fields. The account server builds the rows of an online save with it (accounts/save-games.ts,
+// The game row of one finished run (docs/architecture.md, What a game row holds), built from the run's own fields. The account server builds the rows of an online save with it (accounts/save-games.ts,
 // from the columns it reads) and the app builds the rows of a signed-out player's finished games with it (src/screens/stats/rows.ts, from `user.db`), so the same run gives the same row on either path. The
 // input is what a `runs` row holds once its JSON columns are parsed; nothing here reads a database. This file imports no Worker module and nothing from src/: `src/` may import it.
 import { DIFFICULTIES, ENEMY_NAMES, FEAT_IDS, MODE_CARDS } from "./ids.generated.ts";

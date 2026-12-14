@@ -1,4 +1,4 @@
-// The words of the statistics screens (docs/design-system.md, Settings; docs/plans/anonymous-statistics.md, The app's half): the first-open sheet and the Community page. Plain strings, so a test reads them and
+// The words of the statistics screens (docs/design-system.md, Settings; docs/architecture.md, Statistics): the first-open sheet and the Community page. Plain strings, so a test reads them and
 // scripts/checks/privacy-policy.test.ts holds the page's lists to the policy's. The lists say what is sent in full; the sheet is brief and points to them.
 import type { NoticePart } from "../kit/notice-parts";
 import type { StatsRecord } from "./record";

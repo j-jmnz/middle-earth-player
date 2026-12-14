@@ -1,4 +1,4 @@
-// Everyone's figure for a quest or a hero (docs/design-system.md, Profile; docs/plans/anonymous-statistics.md, The totals, shown). Pure. The figures are the ones of all shared games, verified or not (`totals.all`), the
+// Everyone's figure for a quest or a hero (docs/design-system.md, Profile; docs/architecture.md, Statistics). Pure. The figures are the ones of all shared games, verified or not (`totals.all`), the
 // same games the feat sheet's rarity counts: the Profile compares the player's rate with the whole community's. The server leaves a quest or a hero under its floor out of the document, so an entry that is not there
 // reads "Too few shared games", the same as a document that never held it.
 import type { Rate, Totals } from "../../../stats/totals-types.ts";
