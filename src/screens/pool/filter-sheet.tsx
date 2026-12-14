@@ -15,6 +15,7 @@ import {
   withStatRange,
   type PackGroup,
   type PoolCard,
+  toggleSphere,
   type PoolFilter,
 } from "./filter";
 import { pickBound, POOL_STATS, poolStat, rangeWords, statOptions, type PoolStat } from "./stats";
@@ -202,14 +203,17 @@ function FilterBody({
       <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
         Sphere
       </Text>
-      <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel="Sphere">
+      {/* Each chip turns its sphere on or off: a card in any sphere that is on stays. */}
+      <View className="flex-row flex-wrap" accessibilityLabel="Sphere">
         {spheres.map((sphere) => (
           <PaperChip
             key={sphere.code}
+            testID={`pool-sheet-sphere-${sphere.code}`}
             label={sphere.name}
             sphere={sphere.code}
-            selected={filter.sphere === sphere.code}
-            onPress={() => onChange({ ...filter, sphere: filter.sphere === sphere.code ? null : sphere.code })}
+            multiple
+            selected={filter.spheres.includes(sphere.code)}
+            onPress={() => onChange({ ...filter, spheres: toggleSphere(filter.spheres, sphere.code) })}
           />
         ))}
       </View>
