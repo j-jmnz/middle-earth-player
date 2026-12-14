@@ -104,6 +104,8 @@ export function startStats<TRun>(user: UserDb<TRun>, options: StatsMountOptions 
   void bindRecord(options.place ?? devicePlace).then((loaded) => {
     if (stopped) return;
     reportsOn = loaded.reports;
+    // The sign-in is read at once, so the sheet can decide; the signal and the reports wait for the delay.
+    void refreshSignIn(signedIn);
     timer = setTimeout(() => void turn(false), options.delayMs ?? SIGNAL_DELAY_MS);
   });
   const unlisten = (options.onState ?? appState)((state) => {
