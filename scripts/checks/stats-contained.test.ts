@@ -9,7 +9,7 @@ import { ROOT, tracked } from "./tracked.ts";
 
 const MODULE = "src/screens/stats/";
 
-/** The files outside the module that may import one module file each: the app's root starts it, the update frame hosts the sheet, the Settings pages draw the Statistics page and its line, Settings' platform reads whether the server is live, and the policy test reads the intervals. */
+/** The files outside the module that may import one module file each: the app's root starts it, the update frame hosts the sheet, the Settings pages draw the Community page and its line, Settings' platform reads whether the server is live, and the policy test reads the intervals. */
 const ENTRY: Readonly<Record<string, readonly string[]>> = {
   "src/screens/routes/_layout.tsx": ["src/screens/stats/mount"],
   "src/screens/update/ribbon.tsx": ["src/screens/stats/sheet-host"],

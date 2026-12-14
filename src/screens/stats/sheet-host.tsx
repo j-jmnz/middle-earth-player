@@ -56,7 +56,7 @@ function Sheet({ picturesAsking }: { picturesAsking: boolean }) {
       parts={open === "games" ? [GAMES_PART] : [COUNT_PART, GAMES_PART]}
       answers={[
         { label: SHEET_SHARE, onPress: () => answer(true), testID: "stats-sheet-share", accessibilityHint: "Sends your finished games to the project, with no link to you" },
-        { label: SHEET_LATER, onPress: () => answer(false), testID: "stats-sheet-later", accessibilityHint: "Sends none of your games. You can change this in Settings, Statistics" },
+        { label: SHEET_LATER, onPress: () => answer(false), testID: "stats-sheet-later", accessibilityHint: "Sends none of your games. You can change this in Settings, Community" },
       ]}
     />
   );

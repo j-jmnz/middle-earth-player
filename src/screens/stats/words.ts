@@ -1,4 +1,4 @@
-// The words of the statistics screens (docs/design-system.md, Settings; docs/plans/anonymous-statistics.md, The app's half): the first-open sheet and the Statistics page. Plain strings, so a test reads them and
+// The words of the statistics screens (docs/design-system.md, Settings; docs/plans/anonymous-statistics.md, The app's half): the first-open sheet and the Community page. Plain strings, so a test reads them and
 // scripts/checks/privacy-policy.test.ts holds the page's lists to the policy's. The lists say what is sent in full; the sheet is brief and points to them.
 import type { NoticePart } from "../kit/notice-parts";
 import type { StatsRecord } from "./record";
@@ -7,7 +7,7 @@ export const COUNT_PART: NoticePart = {
   title: "Help us know how many players we have",
   sentences: [
     "A count of players tells the project which quests and features to build next.",
-    "Once a day the app says “in use”, with no identifier and nothing about your games. Turn it off in Settings, Statistics.",
+    "Once a day the app says “in use”, with no identifier and nothing about your games. Turn it off in Settings, Community.",
   ],
   testID: "stats-sheet-count",
 };
@@ -59,7 +59,7 @@ export const ONLINE_LINE = "While you are signed in, the server reads the finish
 export const POLICY_LABEL = "Read the privacy policy";
 export const POLICY_HINT = "Opens the privacy policy in your browser";
 
-/** The line under the Statistics category in Settings' list. */
+/** The line under the Community category in Settings' list. */
 export function statsSummary(record: StatsRecord, signedIn: boolean): string {
   const signal = record.signal ? "Count signal on" : "Count signal off";
   if (signedIn) return `${signal} · Games from your online save`;

@@ -33,7 +33,7 @@ export function CategoryPage({
   const s = useUiScale();
   const category = categoryOf(id);
   if (id === "storage") return <FanMadeStoragePage />;
-  if (id === "statistics") return <StatisticsPage />;
+  if (id === "community") return <StatisticsPage />;
   if (id === "about") return <AboutPage settings={settings} onChange={onChange} scrollRef={scrollRef} />;
   return (
     <View testID={`app-settings-page-${id}`} style={{ gap: 4 * s }}>

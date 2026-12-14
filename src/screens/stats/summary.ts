@@ -1,4 +1,4 @@
-// The line under the Statistics category on Settings' first page (settings/home.tsx): the count signal and the games, as they are set now. Null for any other category and where the stats server is not live, so the row
+// The line under the Community category on Settings' first page (settings/home.tsx): the count signal and the games, as they are set now. Null for any other category and where the stats server is not live, so the row
 // keeps the catalog's line.
 import { useStore } from "zustand";
 
@@ -17,4 +17,4 @@ export function useStatsLine(): string {
 }
 
 /** The Statistics row's line where it has one; another category's row keeps the catalog's. */
-export const statsDetail = (id: CategoryId, line: string): string | null => (id === "statistics" && line !== "" ? line : null);
+export const statsDetail = (id: CategoryId, line: string): string | null => (id === "community" && line !== "" ? line : null);

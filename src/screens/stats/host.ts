@@ -2,7 +2,7 @@
 export const STATS_HOST = "https://stats.ringsplayer.app";
 
 /**
- * Whether the stats server exists. While it is false the app shows no trace of statistics: no Statistics category in Settings, no sheet, no listener, no timer, no request, and no run is queued.
+ * Whether the stats server exists. While it is false the app shows no trace of statistics: no Community category in Settings, no sheet, no listener, no timer, no request, and no run is queued.
  * The change that fills `stats/wrangler.toml` with the real ids sets it to true.
  */
 export const STATS_SERVER_LIVE = false;

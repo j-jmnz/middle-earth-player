@@ -16,7 +16,7 @@ export async function readSignedIn(now: number): Promise<boolean> {
 
 export type SignInState = { known: boolean; signedIn: boolean };
 
-/** What the sheet and the Statistics page read; `refreshSignIn` fills it. */
+/** What the sheet and the Community page read; `refreshSignIn` fills it. */
 export const signInStore = createStore<SignInState>()(() => ({ known: false, signedIn: false }));
 
 /** Reads the account record again and puts the answer in the store. */
