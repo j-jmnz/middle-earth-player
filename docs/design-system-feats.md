@@ -144,7 +144,7 @@ Words, not pictures, name a feat: the picture inside a cell or a row is hidden.
 
 ## Credit line
 
-The pictures are made by a machine, and Settings, About says so. The Cards, data and type block (`app-settings-credits`) ends with one more label-type sentence (`app-settings-credits-feats`): "The pictures for feats and achievements were made by a machine with Higgsfield (GPT Image 2.6)."
+The pictures are made by a machine, and Settings, About says so. The Cards, data and type block (`app-settings-credits`) ends with two more label-type sentences (`app-settings-credits-feats`): "The pictures for feats and achievements were made by a machine with Higgsfield (GPT Image 2.6)." The avatar frames of the table are credited by the sentence after it (`app-settings-credits-avatars`): "The avatar frames on the table were made by a machine with Higgsfield."
 
 ## Picture file size
 

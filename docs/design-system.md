@@ -82,6 +82,21 @@ Colour vision (`colour-vision.test.ts`): the sphere tints against one another an
 
 The table's copy of the tokens (`tokens.ts`) carries keys that are not colours of the palette: `lit` (the lit edge), `depth` ("dark" or "light": how surfaces.ts builds depth), `shade` (the shadow colour: black on Dark, a warm brown on Light) `primaryTop`/`primaryMid` (the primary's lit top and middle), and the dock's gold for an answer that reaches past one window: `phase` (its word and armed line on the ground), `phaseTop`/`phaseMid`/`phaseDeep` (the gold primary's fill) and `onPhase` (its word); see Two taps in `docs/design-system-table.md`.
 
+### Avatar tints
+
+The Avatars look draws each card in a frame (`assets/images/avatars/`: hero, ally, enemy and location, four white masters whose mist is their opacity; geometry in `src/ui/art/avatar-frames.ts`). A theme's tint decides the hue. `src/ui/tokens.ts` holds one colour for each kind and the gold (table-only keys, not palette keys; `OWN` in `play-tokens.test.ts`): `avatarHero`, `avatarAlly`, `avatarEnemy`, `avatarLocation`, `avatarObjective` and `avatarGlow`. The enemy is the warmest of the four kinds and the hero the brightest on Dark and Mordor; the objective is its own colour, on the ally master for a character, the hero master for an objective-hero and the location master otherwise; the glow is a gold clear of the hero's tint and of the accent. Light's tints are dark, so the mist reads as ink on the pale ground.
+
+| Token | Dark | Light | Mordor |
+| --- | --- | --- | --- |
+| `avatarHero` | `#E6EEF0` | `#3E3410` | `#FFE2A8` |
+| `avatarAlly` | `#9FB0B4` | `#4E4A42` | `#B79A8C` |
+| `avatarEnemy` | `#E0604A` | `#7E1E14` | `#FF5A2E` |
+| `avatarLocation` | `#A9C4A0` | `#33492F` | `#B9A8C8` |
+| `avatarObjective` | `#B79CDB` | `#3A2A5C` | `#8FBDB6` |
+| `avatarGlow` | `#EDBE45` | `#8A6410` | `#FFD23F` |
+
+The canvas tints each master once when the masters have loaded and when the theme's tints change (`useAvatarImages`, `src/play/canvas/avatars/avatar-tints.native.ts`): a master is drawn into a 256 px surface in its colour, and on Dark and Mordor (`depth` "dark") a second pass lifts the brightest mist toward white, up to 60%. A frame is then an ordinary image draw, with no filter. A replaced image is disposed only after the canvas has the new set. The pictures are credited on the About page (`docs/design-system-feats.md`, Credit line).
+
 ## Surfaces
 
 `src/ui/surfaces.ts` builds every surface from the tokens; screens and the table both read it. While the phone's Reduce Transparency is on (iOS; no setting), `useTableTokens` hands out the same tokens with `veil` solid (`tokensFor`, `tokens.ts`), and every fill drawn at 90% or less (`panelSurface`, `rowSurface`, `glassSurface`, the table's last-move line, the spotlight's HUD pill) is drawn opaque (`fillAlpha`); `floatingSurface`, already 98%, and the peek pill, which is opaque `raised`, do not change. A panel is a fill, a gradient over it and a `boxShadow`; a control is a flat fill with no shadow. Depth differs in kind between the themes: Dark lifts a panel with black shadow and a faint green haze, Light with a warm brown shade.

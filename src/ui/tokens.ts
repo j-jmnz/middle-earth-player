@@ -76,6 +76,15 @@ export const tableTokens = {
   haze: "red",
   // Not a palette key: "none", or the colour of a thin edge round a card drawn as a name on raised night (a missing picture), where raised night would sink into the theme's picture (Mordor).
   edge: "none",
+  // Not palette keys: the avatar frames' tints (docs/design-system.md, Avatar tints; src/play/canvas/avatars/avatar-tint.ts). Each master frame is white
+  // mist with its opacity from the picture, and the canvas draws it once in the colour of its kind: the hero the brightest, the enemy the warmest,
+  // the objective its own, and `avatarGlow` the gold of a frame that asks for the player's eye (clear of the hero's tint and of the theme's accent).
+  avatarHero: "#E6EEF0",
+  avatarAlly: "#9FB0B4",
+  avatarEnemy: "#E0604A",
+  avatarLocation: "#A9C4A0",
+  avatarObjective: "#B79CDB",
+  avatarGlow: "#EDBE45",
 } as const;
 
 export type TableToken = keyof typeof tableTokens;
@@ -136,6 +145,12 @@ const lightTableTokens: TableTokens = {
   veil: "clear",
   haze: "red",
   edge: "none",
+  avatarHero: "#3E3410",
+  avatarAlly: "#4E4A42",
+  avatarEnemy: "#7E1E14",
+  avatarLocation: "#33492F",
+  avatarObjective: "#3A2A5C",
+  avatarGlow: "#8A6410",
 };
 
 // Mordor: black stone and red (docs/design-system.md, Color). Its depth is Dark: panels lift with black shadow, and the haze and the lit
@@ -188,6 +203,12 @@ const mordorTableTokens: TableTokens = {
   parchmentRim: "#5A2A14",
   haze: "none",
   edge: "#8A3F28",
+  avatarHero: "#FFE2A8",
+  avatarAlly: "#B79A8C",
+  avatarEnemy: "#FF5A2E",
+  avatarLocation: "#B9A8C8",
+  avatarObjective: "#8FBDB6",
+  avatarGlow: "#FFD23F",
 };
 
 export const tableTokensByTheme: { readonly dark: TableTokens; readonly light: TableTokens; readonly mordor: TableTokens } = { dark: tableTokens, light: lightTableTokens, mordor: mordorTableTokens };
