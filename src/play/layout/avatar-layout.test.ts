@@ -8,9 +8,11 @@ import { choices, chooseFor, frameBox, pieceOf, stripWidth, unitOf, UNIT_MAX, ty
 import { CROWDED_CANVASES, CROWDED_SCALES, crowdedAvatarOf, crowdedTable, slotRows } from "./crowded-table.ts";
 import { foldRow, type FoldGroup } from "./row-fold.ts";
 import { tableLayout, type LayoutViews } from "./layout.ts";
+import { MIN_TARGET } from "./slots.ts";
+import { touch } from "../../ui/ui-scale.ts";
 
 // Rules: none of the rules engine's; the Avatars look's layout (docs/plans/avatar-table-view.md, The layout; docs/design-system-table.md, Spacing and the play area's rows).
-// A piece's footprint is its frame's box, never narrower than its strip; a hero's frame is 1.15 times an ally's; a crowded row wraps, takes the small strip, shrinks, then folds.
+// A piece's footprint is its frame's box, never narrower than its strip; a hero's frame is 1.15 times an ally's; a crowded row wraps, takes the small strip, shrinks to the tap floor, then folds.
 // Set UPDATE_AVATAR_BASELINE=1 to write the baseline again after a deliberate change to the rules.
 
 const BASELINE = new URL("./crowded-table.avatars.baseline.json", import.meta.url);
@@ -36,12 +38,17 @@ describe("the Avatars look's crowded table baseline (crowded-table.avatars.basel
     expect(rows).toEqual(JSON.parse(readFileSync(BASELINE, "utf8")));
   });
 
-  it("holds every piece at full size and folds nothing where the strips and frames fit the table: each canvas at the two smaller UI scales", () => {
+  it("folds nothing where the strips and frames fit the table (each canvas at the two smaller UI scales), keeps the play area's pieces at full size and no frame under the tap floor", () => {
     for (const { canvas, scale, layout } of laid.filter((one) => one.scale <= 1)) {
       const unit = unitOf(layout.card.w, scale);
       const avatars = layout.slots.filter((slot) => slot.frame != null);
       expect(avatars.length, key(canvas, scale)).toBeGreaterThan(20);
-      for (const slot of avatars) expect(slot.w, `${key(canvas, scale)} ${slot.id}`).toBe(frameBox(slot.frame ?? "ally", unit).w);
+      for (const slot of avatars) {
+        const full = frameBox(slot.frame ?? "ally", unit).w;
+        expect(slot.w, `${key(canvas, scale)} ${slot.id}`).toBeLessThanOrEqual(full);
+        expect(slot.w, `${key(canvas, scale)} ${slot.id}`).toBeGreaterThanOrEqual(Math.min(full, touch(scale, MIN_TARGET)));
+        if (slot.zone === "play" || slot.zone === "activeLocation") expect(slot.w, `${key(canvas, scale)} ${slot.id}`).toBe(full);
+      }
       expect(layout.folds, key(canvas, scale)).toEqual([]);
       // Nothing is turned: an avatar is its frame's box, exhausted or not.
       expect(layout.slots.filter((slot) => slot.frame != null && slot.exhausted)).toEqual([]);
@@ -150,9 +157,10 @@ describe("the steps of a crowded row, in order", () => {
     for (let at = 1; at < xs.length; at += 1) expect((xs[at] ?? 0) - (xs[at - 1] ?? 0)).toBeGreaterThanOrEqual(56 - 1e-9);
   });
 
-  it("caps the unit at UNIT_MAX points at the UI scale", () => {
-    expect(unitOf(120, 1)).toBe(UNIT_MAX);
+  it("takes the table's card width as the unit, up to UNIT_MAX points at the UI scale", () => {
+    expect(unitOf(300, 1)).toBe(UNIT_MAX);
+    expect(unitOf(55, 1)).toBe(55);
     expect(unitOf(40, 1)).toBe(40);
-    expect(unitOf(120, 1.15)).toBe(Math.round(UNIT_MAX * 1.15));
+    expect(unitOf(300, 1.15)).toBe(Math.round(UNIT_MAX * 1.15));
   });
 });

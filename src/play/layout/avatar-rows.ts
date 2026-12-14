@@ -24,17 +24,14 @@ export const FRAME_SPAN: Readonly<Record<AvatarKind, number>> = { hero: 1.15, al
 // The widest a stat number is taken to be, in em, when the layout does not know the font: one digit and a little over.
 const DIGIT_EM = 0.6;
 
-// The unit a frame is sized from is the table's card width up to this many points (Medium's, times the UI scale): the strip's numbers and badges are drawn at fixed sizes,
-// so a larger frame only enlarges the portrait, and on a tablet the crowded rows would shrink and fold the pieces to make room for it.
-export const UNIT_MAX = 50;
+// The unit a frame is sized from is the table's card width, so an avatar starts from the room the Cards look gives its card (the table's card is never wider than
+// 120 points at Medium, times the UI scale): the cap only stops a huge piece on a very large canvas, and the steps of a crowded row take it down from there.
+export const UNIT_MAX = 120;
 
 /** The unit the frames of a table with cards `cardW` wide are sized from, at a UI scale. */
 export function unitOf(cardW: number, scale: number): number {
   return Math.min(cardW, Math.round(UNIT_MAX * scale));
 }
-
-// A row's avatars shrink to this share of the unit at the least (as the play area's cards do), and never under a tap target.
-const SHRINK_FLOOR = 0.7;
 
 // The gap kept after the last hero in the play area, in gaps, so the heroes read as a group.
 export const HERO_GAP = 1;
@@ -82,10 +79,10 @@ export function measure(row: AvatarRow, card: CardInstance, turned: boolean): { 
 
 /**
  * The choices a crowded row tries, in the order the plan gives: the full strip, the small strip, then the small strip with the frames shrunk a point at a time
- * down to the floor (a share of the card, and never under a 44 pt target).
+ * down to the floor, the 44 pt tap target (at the UI scale).
  */
 export function choices(unit: number, scale: number): StripChoice[] {
-  const floor = Math.max(Math.round(unit * SHRINK_FLOOR), touch(scale, MIN_TARGET));
+  const floor = Math.min(unit, touch(scale, MIN_TARGET));
   const out: StripChoice[] = [{ strip: "full", unit }, { strip: "small", unit }];
   for (let w = unit - 1; w >= floor; w -= 1) out.push({ strip: "small", unit: w });
   return out;
