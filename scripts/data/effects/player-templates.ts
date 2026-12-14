@@ -81,10 +81,20 @@ const PLAYER_CARD_TEMPLATES: readonly Template[] = [
   {
     id: "lower-cost-if-control-cannot-have-attachments",
     pattern: /^Lower the cost to play \{self\} by (\d+) if you control (.+?)\. Cannot have attachments\.$/,
+    // The named card is read by its title, as 12035:A:1 is: every printing with that title counts, a hero or an ally
+    // (an ally made a hero by Messenger of the King too), so the ally Sam Gamgee (12035) lowers Bill the Pony's cost.
     build: (match, context) => {
-      const code = context.codeOf(match[2] ?? "");
-      if (!code) return null;
-      return [{ timing: "constant", instructions: [{ verb: "ReduceCost", amount: count(match[1]), when: { kind: "controls", code } }, { verb: "Restrict", what: "attach" }] }];
+      const name = match[2] ?? "";
+      if (!context.codeOf(name)) return null;
+      return [
+        {
+          timing: "constant",
+          instructions: [
+            { verb: "ReduceCost", amount: count(match[1]), when: { kind: "count", pick: { type: "character", control: "you", names: [name] }, min: 1 } },
+            { verb: "Restrict", what: "attach" },
+          ],
+        },
+      ];
     },
   },
   {
