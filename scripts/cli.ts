@@ -99,6 +99,10 @@ export const GROUPS: Record<string, Record<string, Command>> = {
   accounts: {
     deploy: { steps: [{ script: "accounts/deploy.ts" }], about: "applies the D1 migrations and deploys the account server's Worker (--target test|production, --dry-run); refuses a target whose wrangler.toml still holds a placeholder; the release workflow runs it for the test target on a dry run and for production on a real release (docs/releasing.md, Account server)" },
   },
+  stats: {
+    deploy: { steps: [{ script: "stats/deploy.ts" }], about: "applies the D1 migrations and deploys the stats server's Worker (--target test|production, --dry-run, --skip-unfilled); refuses a target whose wrangler.toml still holds a placeholder (docs/development.md, The stats server on Cloudflare)" },
+    counts: { steps: [{ script: "stats/counts.ts" }], about: "prints the devices that sent the count signal by day, week, month and kind of app, read from the stats database with the owner's Wrangler login (--target test|production)" },
+  },
   webapp: {
     build: { steps: [{ script: "webapp/build.ts" }], about: "assets and the web export with Cloudflare's headers, manifest, page list, ignore file and service worker, in webapp/build/web (--skip-assets, --optional, --skip-export, --stand-in-audio for a check without the real sounds and music)" },
     deploy: { steps: [{ script: "webapp/deploy.ts" }], about: "puts a built export on Cloudflare: the files over the asset limit into the target's R2 bucket by SHA-256, then wrangler deploy (--target test|production, --dir, --dry-run); only release.yml deploys the public site" },

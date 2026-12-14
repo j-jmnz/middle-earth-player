@@ -206,6 +206,18 @@ Steps only the owner can do, once for each target (the test target and productio
 
 The limits are constants in `accounts/limits.ts`. A provider whose secret or id is unset answers 503 at its sign-in, so a server with one provider set up works with that one.
 
+## The stats server on Cloudflare
+
+`stats/` is the Worker behind the anonymous statistics (`docs/architecture.md`, Statistics), at `stats.ringsplayer.app` in production and a `workers.dev` name for the test target. `pnpm vitest run stats` tests it with D1 over `node:sqlite` (the real migration runs on it); no test reaches the network. `pnpm stats deploy --target test --dry-run` builds the Worker and checks `stats/wrangler.toml`; without `--dry-run` it first applies `stats/migrations/` to the target's database, then runs `wrangler deploy`, and it refuses a target whose `wrangler.toml` still holds a placeholder (`--skip-unfilled` skips with a notice). `pnpm stats counts --target production` prints the devices that sent the count signal, by day, week, month and kind of app, read from the database with the owner's Wrangler login.
+
+Steps only the owner can do, once for each target:
+
+1. **The database.** `wrangler d1 create ringsplayer-stats-test` and `ringsplayer-stats` (the names are in `stats/wrangler.toml`). Put each id in the target's `database_id`. In production, `stats.ringsplayer.app` must be a name in the zone that `ringsplayer.app` is in. The Worker has no secret and no other binding.
+2. **A rate-limiting rule.** The Worker stores no address, so it cannot count requests by one. In the Cloudflare dashboard (the zone's Security, WAF, Rate limiting rules) add the rule `stats/wrangler.toml` describes for `/report` and `/signal`. Cloudflare keeps that count on its side; this project does not read or keep it.
+3. **Order.** Deploy the stats Worker before the account server: the account server binds its `Ingest` class. `pnpm stats deploy --target test` needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+The limits (the floor of a shown cell, the batch cap, the bounds of a row) are constants in `stats/limits.ts`. The totals appear after the daily job's first run; until then `GET /totals` answers 503 `not_ready`.
+
 ## Asset mirror
 
 The asset mirror is a private Cloudflare R2 bucket that holds every file `data/sources.json` pins in `.cache/` (the card scans, the pictures, the PDFs, the sound effects and the music loops), each at `sha256/<hash>` (`scripts/data/mirror/client.ts`). It is a cache in front of the sources, not a source: the pins keep the original URLs, and `data sync` still reads the sources. The sound effects and the music loops are the exception (user decision, 2026-11-21): cut from the player's own files, they have no URL, so the mirror is their only copy online, and `pnpm assets sounds` and `pnpm assets music` read them only from `.cache/audio` and the mirror.

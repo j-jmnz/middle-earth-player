@@ -52,6 +52,8 @@ export default defineConfig({
       { find: "@", replacement: path.resolve(root, "src") },
       // The bot Worker imports resvg's module as a compiled `.wasm`, which Node cannot load; the one test that renders feeds the bytes itself (discord/card-test-assets.ts).
       { find: /^@resvg\/resvg-wasm\/index_bg\.wasm$/, replacement: path.resolve(root, "discord/wasm-stub.ts") },
+      // The stats Worker's RPC class extends the runtime's WorkerEntrypoint, a module Node does not have (stats/workers-stub.ts).
+      { find: /^cloudflare:workers$/, replacement: path.resolve(root, "stats/workers-stub.ts") },
     ],
   },
   test: {
@@ -61,6 +63,7 @@ export default defineConfig({
       "scripts/**/*.test.ts",
       "desktop/**/*.test.ts",
       "accounts/**/*.test.ts",
+      "stats/**/*.test.ts",
       "discord/**/*.test.ts",
       "webapp/**/*.test.ts",
       "test/**/*.test.ts",

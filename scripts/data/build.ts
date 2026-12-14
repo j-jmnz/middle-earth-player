@@ -28,6 +28,7 @@ import { buildSteps } from "./rules/steps.ts";
 import { buildAchievements } from "./rules/achievements.ts";
 import { buildEntries, indexSchema } from "./rules/spans.ts";
 import { renderIds, renderNames, shareLists } from "./share-lists.ts";
+import { renderStatsIds } from "./stats-lists.ts";
 
 // Offline and deterministic: data/raw -> data/cards. The same input writes the same bytes.
 // DATA_OUT overrides the output directory so data check can build into a temporary one.
@@ -167,6 +168,8 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   mkdirSync(path.join(shareOut, "discord"), { recursive: true });
   writeFileSync(path.join(shareOut, "accounts", "share-ids.generated.ts"), renderIds(lists));
   writeFileSync(path.join(shareOut, "discord", "share-names.generated.ts"), renderNames(lists));
+  mkdirSync(path.join(shareOut, "stats"), { recursive: true });
+  writeFileSync(path.join(shareOut, "stats", "ids.generated.ts"), renderStatsIds(lists, cards));
   log.info(`share lists: ${lists.feats.length} feats, ${lists.printed.length} printed achievements, ${lists.scenarios.length} scenarios, ${lists.heroes.length} heroes`);
   const icons = log.step("icons", () => buildIcons(process.env.ICONS_OUT ?? path.join(ROOT, "assets", "icons"), process.env.ICON_MODULES_OUT ?? path.join(ROOT, "src", "ui", "icons")));
   log.info(`icons: ${icons.length} (${icons.filter((icon) => icon.kind === "vector").length} vector, ${icons.filter((icon) => icon.kind === "raster").length} raster)`);
