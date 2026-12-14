@@ -275,10 +275,38 @@ function withPreview(views: LayoutViews, preview: NonNullable<LayoutOptions["pre
   return { ...views, play: { ...views.play, entries: views.play.entries.filter((entry) => !moving.has(entry.card.id)) }, engaged: { ...views.engaged, entries: engaged } };
 }
 
+// Portrait size keeps its order on every table: the frames with Large are never smaller than with Medium, and with Small never larger. A larger starting unit takes taller bands,
+// which can leave the crowded rows less room, so the steps shrink the frames further; a table where that happens (or where a frame folds or appears) is laid out as Medium's.
+function keepsOrder(layout: TableLayout, medium: TableLayout, factor: number): boolean {
+  const framed = (from: TableLayout) => new Map(from.slots.filter((slot) => slot.frame != null && slot.kind === "card").map((slot) => [`${slot.zone}:${slot.id}`, slot.w]));
+  const have = framed(layout);
+  const base = framed(medium);
+  if (have.size !== base.size) return false;
+  for (const [key, w] of base) {
+    const got = have.get(key);
+    if (got == null || (factor > 1 ? got < w : got > w)) return false;
+  }
+  return true;
+}
+
 /**
- * The table for one seat. `views` are the zones, `piles` the four piles.
+ * The table for one seat. `views` are the zones, `piles` the four piles. With a Portrait size other than Medium the table is Medium's wherever the size would break its order (keepsOrder).
  */
 export function tableLayout(
+  width: number,
+  height: number,
+  given: LayoutViews,
+  piles: PileViews,
+  options: LayoutOptions = {},
+): TableLayout {
+  const factor = options.avatars && options.portraitFactor != null ? options.portraitFactor : 1;
+  const sized = layoutAt(width, height, given, piles, options);
+  if (factor === 1) return sized;
+  const medium = layoutAt(width, height, given, piles, { ...options, portraitFactor: 1 });
+  return keepsOrder(sized, medium, factor) ? sized : medium;
+}
+
+function layoutAt(
   width: number,
   height: number,
   given: LayoutViews,

@@ -71,9 +71,33 @@ describe("Portrait size", () => {
       for (const slot of each?.play ?? []) expect(slot.w).toBeGreaterThanOrEqual(FLOOR);
     }
     expect(medium?.ally).toBe(57);
-    expect(large?.ally).toBeLessThanOrEqual(medium?.ally ?? 0);
+    expect(large?.ally).toBeGreaterThanOrEqual(medium?.ally ?? 0);
     expect(small?.ally).toBeLessThanOrEqual(medium?.ally ?? 0);
   });
+
+  // Every framed piece keeps the order Large >= Medium >= Small, on tables of each size and each crowd.
+  const CANVASES = [[844, 390], [591, 338], [457, 375], [1600, 1000]] as const;
+  const widths = (layout: ReturnType<typeof tableLayout>) => new Map(layout.slots.filter((slot) => slot.frame != null && slot.kind === "card").map((slot) => [`${slot.zone}:${slot.id}`, slot.w]));
+
+  for (const [width, height] of CANVASES) {
+    for (const [name, build, avatars] of [
+      ["3 heroes and 12 allies", () => playOnly(crowd(12)), of],
+      ["3 heroes and 3 allies", () => playOnly(crowd(3)), of],
+      ["the crowded table", () => crowdedTable(), crowdedAvatarOf],
+    ] as const) {
+      it(`keeps Small <= Medium <= Large for every piece: ${name} at ${width} by ${height}`, () => {
+        const { views, piles } = build();
+        const [small, medium, large] = SIZES.map((size) => widths(tableLayout(width, height, views, piles, { avatars, portraitFactor: PORTRAIT_FACTOR[size] })));
+        expect(medium?.size).toBeGreaterThan(0);
+        expect(small?.size).toBe(medium?.size);
+        expect(large?.size).toBe(medium?.size);
+        for (const [key, w] of medium ?? []) {
+          expect(large?.get(key) ?? 0, key).toBeGreaterThanOrEqual(w);
+          expect(small?.get(key) ?? 0, key).toBeLessThanOrEqual(w);
+        }
+      });
+    }
+  }
 
   it("keeps the tap floor for Small and Large on the crowded table of staging, engagement and play", () => {
     for (const size of ["small", "large"] as const) {
