@@ -149,6 +149,7 @@ export function ReaderTable({ store, width, height, bottomInset, nameOf, inactiv
   // No row of this table is folded away: every card is a button, so the pick reaches all of them (row-fold.ts).
   useLayoutEffect(() => {
     store.getState().setRowFolds({ staging: [], engaged: [] });
+    store.getState().setCrowded(false);
   }, [store]);
   const deckFaceUp = useStore(store, (state) => state.faceUpDecks.includes(seat));
   const rows = readerRows(game, seat, { facts, cards: readerSeed.cards, nameOf, playable: highlight.tappable, discover, lookWord, deckFaceUp });

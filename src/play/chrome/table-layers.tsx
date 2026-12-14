@@ -18,6 +18,7 @@ import { threatRows, threatVerdict } from "../store/foresight.ts";
 import { logLines, type LogNames } from "../store/log.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
+import { PortraitsNotice } from "./portraits-notice.tsx";
 import { PhaseSweep } from "../phases/phase-sweep.tsx";
 import type { Reading } from "./reading.ts";
 import { copiesLabel, copiesSaid, facedownWords, keptWords, kindWords, SET_ASIDE_TITLE, setAsideHead, setAsideWords, threatSourceSaid, threatSourceWords, victorySaid, victoryWords } from "../words/list.ts";
@@ -334,6 +335,8 @@ export function TableLayers({
           </Text>
         ) : null}
       </TrayFrame>
+      {/* The notice that suggests Portraits on a crowded table, over the canvas side under the top bar (portraits-notice.tsx): only at a plain window with no tray open, never over a spotlight, a reading layer or the peek banner. */}
+      <PortraitsNotice store={store} quiet={!spotlit && reading == null && !trayShown && peek.words == null && choice.sheet.kind === "window"} top={barBottom + PEEK_TOP * s} left={insets.left + EDGE * s} width={canvas - 2 * EDGE * s} />
       {/* The combat spotlight dims the bar and the dock while it plays; a tap on it skips and reaches nothing under it. */}
       <SpotlightScrim store={store} insets={insets} barBottom={barBottom} commandWidth={commandWidth} />
     </>

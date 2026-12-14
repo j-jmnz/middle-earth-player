@@ -64,6 +64,9 @@ export type TableState = {
   viewedSeat: number | null;
   // The cards the staging row and the engagement row folded away, written by the canvas when it lays the table out (UI-only, never in the save).
   rowFolds: RowFolds;
+  // Whether the canvas laid the table out crowded in the Full cards look (layout.ts, `crowded`), and where the notice that suggests Portraits stands in this game: idle (not shown yet), open (shown, not answered) or done (answered, or never again in this game). UI-only, never in the save.
+  crowded: boolean;
+  portraitsHint: "idle" | "open" | "done";
   // Whether the table opened on a save that had intents already (a resumed game, not a new deal): the quest screen the table opens on
   // then says Continue, not Begin (quest-advance.ts, advanceButton). Set once when the store is built.
   resumed: boolean;
@@ -74,6 +77,8 @@ export type TableState = {
 export type TableActions = {
   // The canvas says which cards its rows folded; the same lists leave the state as it was.
   setRowFolds: (folds: RowFolds) => void;
+  setCrowded: (on: boolean) => void;
+  setPortraitsHint: (phase: TableState["portraitsHint"]) => void;
   // `accepted` is called the moment the reducer accepts the intent, before the table's next state is built and the save is written, so a
   // haptic tick for an accepted intent does not wait for them. It is not called for a refused one.
   dispatch: (intent: PlayerIntent, accepted?: () => void) => boolean;
@@ -179,6 +184,8 @@ export function createTableStore(input: TableInput): TableStore {
     revealing: false,
     viewedSeat: null,
     rowFolds: NO_ROW_FOLDS,
+    crowded: false,
+    portraitsHint: "idle",
     resumed: (input.roundSteps?.length ?? 0) > 0 || (input.history?.length ?? 0) > 0,
     setRevealing: (on) => {
       if (get().revealing !== on) set({ revealing: on });
@@ -188,6 +195,12 @@ export function createTableStore(input: TableInput): TableStore {
       const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id, at) => id === b[at]);
       if (same(now.staging, folds.staging) && same(now.engaged, folds.engaged)) return;
       set({ rowFolds: folds });
+    },
+    setCrowded: (on) => {
+      if (get().crowded !== on) set({ crowded: on });
+    },
+    setPortraitsHint: (phase) => {
+      if (get().portraitsHint !== phase) set({ portraitsHint: phase });
     },
     dispatch: (intent, accepted) => {
       const before = get().game;

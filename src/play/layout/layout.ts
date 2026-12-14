@@ -130,6 +130,8 @@ export type TableLayout = {
   attacker: string | null;
   // The UI scale the table was laid out at (ui-scale.ts), for the worklets that hit-test and spread it; absent means 1.
   scale?: number;
+  // The Full cards look only: a row folded into a "+n More" stack or the play area took the smallest cards it allows (a little overlap alone is not it). The table's notice that suggests Portraits reads it.
+  crowded?: true;
 };
 
 export type LayoutViews = Readonly<Record<ZoneId, ZoneView>>;
@@ -480,5 +482,6 @@ function layoutAt(
     marks,
     attacker: options.attacker ?? null,
     scale,
+    ...(!avatarOf && (folds.length > 0 || plan?.crowded === true) ? { crowded: true as const } : {}),
   };
 }

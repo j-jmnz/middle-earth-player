@@ -38,7 +38,7 @@ function rowsHeight(rows: readonly (readonly ZoneEntry[])[], size: { w: number; 
 }
 
 /** The play area's cards: their size, their rows, how tall the band they fill is, and the step between stacked rows (absent: a gap apart). */
-export type PlayPlan = { size: { w: number; h: number }; rows: readonly (readonly ZoneEntry[])[]; h: number; pitch?: number };
+export type PlayPlan = { size: { w: number; h: number }; rows: readonly (readonly ZoneEntry[])[]; h: number; pitch?: number; crowded?: true };
 
 // The smallest step between neighbours when `row` is laid out across `width` at `size` (squeezed when it does not fit).
 function rowStep(row: readonly ZoneEntry[], size: { w: number; h: number }, width: number, m: Metrics): number {
@@ -95,7 +95,8 @@ export function playPlan(entries: readonly ZoneEntry[], width: number, card: { w
   for (let w = card.w - 1; w >= floor; w -= 1) {
     const size = { w, h: Math.round(w * ASPECT) };
     const rows = playRows(entries, size, width, m);
-    if (rowsHeight(rows, size, m) <= band) return { size, rows, h: Math.max(oneRow, rowsHeight(rows, size, m)) };
+    // The cards at the floor's size are the smallest the play area allows: the table is crowded (the notice that suggests Portraits reads it, layout.ts).
+    if (rowsHeight(rows, size, m) <= band) return { size, rows, h: Math.max(oneRow, rowsHeight(rows, size, m)), ...(w <= floor ? { crowded: true as const } : {}) };
   }
   // Under the floor the cards overlap: one row at the floor's size while every step is still a target (so the play area does not
   // grow back to the table's card as one more card comes in), or two stacked rows, whichever has the larger card; else one row of
@@ -103,8 +104,8 @@ export function playPlan(entries: readonly ZoneEntry[], width: number, card: { w
   const small = { w: floor, h: Math.round(floor * ASPECT) };
   const tight: PlayPlan | null = rowStep(entries, small, width, m) >= touch(m.scale, MIN_TARGET) ? { size: small, rows: [entries], h: oneRow } : null;
   const stack = stacked(entries, width, card, band, m);
-  if (tight && (!stack || tight.size.w >= stack.size.w)) return tight;
-  return stack ?? squeezed;
+  if (tight && (!stack || tight.size.w >= stack.size.w)) return { ...tight, crowded: true };
+  return stack ? { ...stack, crowded: true } : { ...squeezed, crowded: true };
 }
 
 // The play area, row under row (stacked rows a 44 pt band apart, the later one in front); a row that does not fit (the squeezed

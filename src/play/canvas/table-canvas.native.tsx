@@ -156,6 +156,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
     const folds = { staging: [] as string[], engaged: [] as string[] };
     for (const fold of layout.folds ?? []) folds[fold.zone].push(...fold.cards);
     store.getState().setRowFolds(folds);
+    store.getState().setCrowded(layout.crowded === true);
   }, [store, foldedKey, layout]);
 
   // Each new layout: where every card comes from, which tokens changed, and the clock that runs them (card-motion.native.tsx).
