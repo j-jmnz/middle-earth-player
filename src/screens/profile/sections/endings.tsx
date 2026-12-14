@@ -1,4 +1,4 @@
-// "How games end" and "Threat" (docs/design-system.md, Profile): the causes of the lost games, in all and by quest, then the threat at the end and
+// "Defeats" and "Threat" (docs/design-system.md, Profile): the causes of the lost games, in all and by quest, then the threat at the end and
 // the closest escapes. A section with nothing to show is not drawn.
 import type { Endings } from "../../../campaign/profile/endings";
 import { scenarioName } from "../../data/campaign-data";
@@ -13,7 +13,7 @@ export function EndingsSections({ endings, wide }: { endings: Endings; wide: boo
   return (
     <>
       {losses.games > 0 ? (
-        <Block id="endings" title="How games end">
+        <Block id="endings" title="Defeats">
           <Columns wide={wide}>
             {[
               ...losses.causes.map((one) => <FactRow key={`all:${one.cause}`} testID={`profile-endings-${slug(one.cause)}`} title={one.cause} figure={lossWords(one.games)} said={`${one.cause}, ${lossWords(one.games)}`} />),
