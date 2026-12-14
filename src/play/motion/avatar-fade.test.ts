@@ -7,16 +7,17 @@ import { avatarSlot, pieceOf } from "../layout/avatar-rows.ts";
 import { asCard } from "../canvas/avatars/avatar-ghost.ts";
 import { motionCues } from "./motion-sounds.ts";
 import { motionsBetween, slotRotation } from "./motion.ts";
+import { lookAtTurn, lookOf } from "../canvas/avatars/avatar-geometry.ts";
 import { turnOnly } from "./pose.ts";
 
 const base = (over: Partial<CardSlot>): CardSlot => ({ x: 10, y: 10, w: 50, h: 50, id: "a", code: "a", zone: "play", kind: "card", exhausted: false, faceDown: false, landscape: false, resources: 0, damage: 0, progress: 0, tilt: 0, count: 0, committed: false, ...over });
 const piece = pieceOf({ kind: "ally", stats: 3 }, { strip: "full", unit: 50 }, 1);
-const avatar = (exhausted: boolean): CardSlot => avatarSlot(base({ exhausted }), piece);
+const avatar = (exhausted: boolean, over: Partial<CardSlot> = {}): CardSlot => avatarSlot(base({ exhausted, ...over }), piece);
 const layout = (...slots: CardSlot[]): TableLayout => ({ width: 800, height: 400, card: { w: 50, h: 70 }, zones: {} as TableLayout["zones"], piles: {} as TableLayout["piles"], slots, marks: [], attacker: null });
 
 describe("an avatar that exhausts or readies", () => {
   it("is marked faded and never turned, exhausted or not", () => {
-    expect(avatar(true).faded).toBe(true);
+    expect(avatar(true).faded).toBe("exhausted");
     expect(avatar(true).exhausted).toBe(false);
     expect(avatar(false).faded).toBeUndefined();
     expect(slotRotation(avatar(true))).toBe(0);
@@ -31,6 +32,30 @@ describe("an avatar that exhausts or readies", () => {
     expect(refresh && turnOnly(refresh)).toBe(true);
     expect(motionCues(new Map([["a", exhaust!]]), [], spent.slots, new Set(["a"]), false)).toEqual([{ at: 0, slot: "card.exhaust" }]);
     expect(motionCues(new Map([["a", refresh!]]), [], ready.slots, new Set(["a"]), false)).toEqual([{ at: 0, slot: "card.ready" }]);
+  });
+
+  it("fades from exhausted to unconscious with the exhaust cue, a half turn after the quarter turn", () => {
+    const spent = layout(avatar(true));
+    const out = layout(avatar(false, { unconscious: true }));
+    expect(out.slots[0]?.faded).toBe("unconscious");
+    const motion = motionsBetween(spent, out, () => "play").motions.get("a");
+    expect(motion && turnOnly(motion)).toBe(true);
+    expect([motion?.fromRot, motion?.toRot]).toEqual([Math.PI / 2, Math.PI]);
+    expect(motionCues(new Map([["a", motion!]]), [], out.slots, new Set(["a"]), false)).toEqual([{ at: 0, slot: "card.exhaust" }]);
+  });
+
+  it("carries the fade when it also moves (committed to the quest lifts it)", () => {
+    const ready = layout(avatar(false));
+    const lifted = layout({ ...avatar(true), y: 0 });
+    const motion = motionsBetween(ready, lifted, () => "play").motions.get("a");
+    expect(motion && turnOnly(motion)).toBe(false);
+    expect(motion?.fromRot).not.toBe(motion?.toRot);
+    expect(lookAtTurn(motion!.fromRot)).toBe("ready");
+    expect(lookOf({ exhausted: true, unconscious: false })).toBe("exhausted");
+  });
+
+  it("reads the look a hand card's slight fan, a quarter turn and a half turn start from", () => {
+    expect([0.1, Math.PI / 2, Math.PI, 0].map(lookAtTurn)).toEqual(["ready", "exhausted", "unconscious", "ready"]);
   });
 
   it("makes no motion when its state did not change", () => {

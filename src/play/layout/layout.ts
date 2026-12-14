@@ -53,8 +53,10 @@ export type CardSlot = Rect & {
   // An avatar (the Avatars look): the master its frame is drawn from and the strip its row takes. The slot's rectangle is the frame's box and it never turns (`exhausted` is false).
   frame?: AvatarKind;
   stripSize?: StripSize;
-  // An avatar that is exhausted or unconscious: it never turns, so its motion carries the change as a turn that is not drawn as one (motion.ts, turnOf), and its exhaust and ready sound follows it.
-  faded?: true;
+  // An avatar that is exhausted or unconscious: it never turns, so its motion carries the change as the turn of the card (a quarter, a half) that is not drawn as one (motion.ts, turnOf), and its exhaust and ready sound follows it.
+  faded?: "exhausted" | "unconscious";
+  // An avatar that a neighbour stands over in an overlapped play row: it draws no strip, badge or mark, so that no number prints over another (avatar-play.ts).
+  covered?: true;
   // One of the attachments of an avatar, in the row its tap opens over the host (avatar-fan.ts): a disc with a 44 pt tap target, in no band of an attachment's.
   underRow?: true;
   // An attachment's tap band (`bandBounds`): the peek it was laid out with and the lowest y the band may reach, the top of the hand (hits.ts).

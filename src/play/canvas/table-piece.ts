@@ -251,6 +251,7 @@ const SLOT_FIELDS = Object.keys({
   fan: true,
   points: true,
   faded: true,
+  covered: true,
   underRow: true,
 } satisfies Record<keyof CardSlot, true>) as (keyof CardSlot)[];
 

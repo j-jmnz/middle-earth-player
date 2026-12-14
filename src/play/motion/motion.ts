@@ -70,10 +70,11 @@ export function slotRotation(slot: CardSlot): number {
   return slot.exhausted ? Math.PI / 2 : slot.tilt;
 }
 
-/** The turn a slot's motion carries: its turn, and for an avatar (which never turns) a quarter turn while it is exhausted or unconscious, which the avatar's layer draws as a fade. */
+/** The turn a slot's motion carries: its turn, and for an avatar (which never turns) the quarter turn of an exhausted card or the half turn of an unconscious one, which the avatar's layer draws as a fade. */
 export function turnOf(slot: CardSlot): number {
   "worklet";
-  return slot.faded === true ? Math.PI / 2 : slotRotation(slot);
+  if (slot.faded != null) return slot.faded === "unconscious" ? Math.PI : Math.PI / 2;
+  return slotRotation(slot);
 }
 
 // Where each card a row folded into its stack stands: the stack's rectangle (row-fold.ts).

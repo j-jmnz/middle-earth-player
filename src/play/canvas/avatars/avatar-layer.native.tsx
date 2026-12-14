@@ -5,12 +5,12 @@ import type { SkImage } from "@shopify/react-native-skia";
 import type { CardSlot } from "../../layout/layout.ts";
 import { Moving } from "../../motion/card-motion.native.tsx";
 import { AT_REST } from "../../motion/motion.ts";
-import { turnOnly } from "../../motion/pose.ts";
 import { Back } from "../pieces.native.tsx";
 import { asCard } from "./avatar-ghost.ts";
 import { isDimmed, isTappable, pickedCount, type PieceContext } from "../table-piece.ts";
 import type { AvatarStats } from "../../cards/avatar/avatar-stats.ts";
 import { AvatarPiece } from "./avatar-piece.native.tsx";
+import { lookAtTurn, lookOf } from "./avatar-geometry.ts";
 import type { AvatarFonts } from "./avatar-fonts.native.ts";
 import type { AvatarImages } from "./avatar-tints.native.ts";
 
@@ -45,15 +45,17 @@ export function AvatarLayer({ slots, ctx, stats, assets, card }: { slots: readon
       dimmed: isDimmed(slot, ctx) && asked === "",
       beat: ctx.beating.has(slot.id),
       asked,
-      fadedAs: null,
+      was: null,
+      bare: slot.covered === true,
       fonts,
       tokens: ctx.tokens,
       backs: ctx.backs,
       t: ctx.t,
       s: ctx.s,
     };
-    // A change of exhausted or ready is a fade from the look it had (motion.ts, turnOf), its sound and clock the turn's; a card that is revealed turns over to its frame as a card does.
-    const before = turnOnly(motion) ? <AvatarPiece {...props} fadedAs={slot.faded !== true} /> : undefined;
+    // A change of exhausted, unconscious or ready is a fade from the look it had (motion.ts, turnOf), whether the avatar also moves or not; its sound and clock are the turn's. A card that is revealed turns over to its frame as a card does.
+    const was = lookAtTurn(motion.fromRot);
+    const before = motion.fromRot !== motion.toRot && was !== lookOf(numbers) ? <AvatarPiece {...props} was={was} /> : undefined;
     const at = asCard(slot, card);
     const encounter = slot.zone === "staging" || slot.zone === "engaged" || slot.zone === "activeLocation" || slot.zone === "secondActiveLocation";
     const back = motion.flip ? <Back x={at.x} y={at.y} w={at.w} h={at.h} encounter={encounter} backs={ctx.backs} t={ctx.t} s={ctx.s} /> : undefined;

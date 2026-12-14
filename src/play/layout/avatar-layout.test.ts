@@ -117,6 +117,38 @@ describe("3 heroes and 12 allies in the play area", () => {
   });
 });
 
+describe("3 heroes and 12 allies on the shortest phone (667 by 375, the command column 210 wide)", () => {
+  it("use the empty band under the play row for more rows, with the rows a hair apart, and no piece overlaps another", () => {
+    const { views, piles } = playOnly(heroesAndAllies(12));
+    const layout = tableLayout(457, 375, views, piles, { avatars: of });
+    const play = layout.slots.filter((slot) => slot.zone === "play" && slot.kind === "card");
+    expect(play).toHaveLength(15);
+    expect(layout.folds).toEqual([]);
+    expect(new Set(play.map((slot) => slot.y)).size).toBeGreaterThanOrEqual(3);
+    for (const [at, slot] of play.entries()) {
+      expect(slot.covered).toBeUndefined();
+      for (const other of play.slice(at + 1)) {
+        const apart = slot.x + slot.w <= other.x + 1e-9 || other.x + other.w <= slot.x + 1e-9 || slot.y + slot.h <= other.y + 1e-9 || other.y + other.h <= slot.y + 1e-9;
+        expect(apart, `${slot.id} and ${other.id}`).toBe(true);
+      }
+      expect(slot.y + slot.h).toBeLessThanOrEqual(layout.zones.play.y + layout.zones.play.h + 0.5);
+    }
+  });
+
+  it("as the last step overlap the allies in one row, never the heroes, and draw no strip on a piece a neighbour covers", () => {
+    const { views, piles } = playOnly(heroesAndAllies(40));
+    const layout = tableLayout(457, 375, views, piles, { avatars: of });
+    const play = layout.slots.filter((slot) => slot.zone === "play" && slot.kind === "card");
+    const heroes = play.filter((slot) => slot.frame === "hero");
+    for (let at = 1; at < heroes.length; at += 1) expect(heroes[at]?.x ?? 0).toBeGreaterThanOrEqual((heroes[at - 1]?.x ?? 0) + (heroes[at - 1]?.w ?? 0));
+    expect(heroes.every((slot) => slot.covered === undefined)).toBe(true);
+    const allies = play.filter((slot) => slot.frame === "ally");
+    expect(allies.at(-1)?.covered).toBeUndefined();
+    expect(allies.slice(0, -1).every((slot, at) => (slot.covered === true) === (allies[at + 1]?.x ?? Infinity) < slot.x + slot.w)).toBe(true);
+    expect(allies.some((slot) => slot.covered === true)).toBe(true);
+  });
+});
+
 describe("the steps of a crowded row, in order", () => {
   it("tries the full strip, the small strip, then the small strip shrunk a point at a time to the floor (never under 44 pt)", () => {
     const list = choices(54, 1);

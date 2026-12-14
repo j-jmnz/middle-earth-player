@@ -117,5 +117,5 @@ export function pieceRect(piece: Piece, left: number, top: number, rowH: number)
 /** An avatar's slot: the card's slot with its frame and strip, and no turn (an exhausted or unconscious avatar is drawn grey, never sideways). */
 export function avatarSlot(slot: CardSlot, piece: Piece): CardSlot {
   const { unconscious, ...rest } = slot;
-  return { ...rest, exhausted: false, frame: piece.kind, stripSize: piece.strip, ...(slot.exhausted || unconscious === true ? { faded: true as const } : {}) };
+  return { ...rest, exhausted: false, frame: piece.kind, stripSize: piece.strip, ...(unconscious === true ? { faded: "unconscious" as const } : slot.exhausted ? { faded: "exhausted" as const } : {}) };
 }

@@ -53,6 +53,9 @@ function tintedSet(masters: Readonly<Record<AvatarKind, SkImage>>, t: TableToken
   return made as AvatarImages;
 }
 
+// How long a hidden table keeps its frames before it releases them (an Activity-hidden screen shows again without a blank commit; a screen that is gone frees them).
+const HIDDEN_MS = 60_000;
+
 /**
  * The tinted set a hook holds and the images waiting to be released. Plain state outside React, like the table's `Pictures`: `make` draws a
  * set and announces it, the images it replaces wait in `retired` until `disposeRetired` runs after the new set is committed.
@@ -60,6 +63,7 @@ function tintedSet(masters: Readonly<Record<AvatarKind, SkImage>>, t: TableToken
 class Tinter {
   private held: { key: string; images: AvatarImages } | null = null;
   private retired: SkImage[] = [];
+  private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly announce: (images: AvatarImages | null) => void;
 
   constructor(announce: (images: AvatarImages | null) => void) {
@@ -82,6 +86,21 @@ class Tinter {
     const done = this.retired;
     this.retired = [];
     for (const image of done) image.dispose();
+  }
+
+  /** The screen is hidden or gone: the set stays for `HIDDEN_MS`, so a screen shown again draws its avatars in its first frame; after that it is released as `close` does. */
+  hide(): void {
+    this.show();
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.close();
+    }, HIDDEN_MS);
+  }
+
+  /** The screen is shown: a set waiting to be released is kept. */
+  show(): void {
+    if (this.timer != null) clearTimeout(this.timer);
+    this.timer = null;
   }
 
   /** Announces no set, then releases everything: a state set from the announcements never holds a disposed image. */
@@ -120,8 +139,12 @@ export function useAvatarImages(t: TableTokens): AvatarImages | null {
     if (ready) draw();
   }, [ready, key]);
 
-  // The cleanup of a screen hidden by Activity runs this too: it announces no set before it disposes the images.
-  useEffect(() => () => tinter.close(), [tinter]);
+  // A screen hidden by Activity runs the cleanup too, and runs the effect again on show: the set is kept meanwhile (so the first frame after a show draws every avatar)
+  // and released a minute after the last hide, announcing no set before it disposes the images.
+  useEffect(() => {
+    tinter.show();
+    return () => tinter.hide();
+  }, [tinter]);
 
   return images;
 }

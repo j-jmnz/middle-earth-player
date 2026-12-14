@@ -194,3 +194,16 @@ export function marksOpacity(faded: boolean, dimmed: boolean): number {
   if (dimmed) return 0.55;
   return faded ? MARKS_FADED : 1;
 }
+
+/** How an avatar is drawn: upright and in colour, grey (exhausted), or grey and upside down (unconscious). */
+export type AvatarLook = "ready" | "exhausted" | "unconscious";
+
+/** The look the numbers of an avatar give. */
+export function lookOf(stats: { exhausted: boolean; unconscious: boolean }): AvatarLook {
+  return stats.unconscious ? "unconscious" : stats.exhausted ? "exhausted" : "ready";
+}
+
+/** The look at a turn of a card's motion: a half turn is unconscious, a quarter turn exhausted, anything else (a hand card's slight fan) ready. */
+export function lookAtTurn(rot: number): AvatarLook {
+  return Math.abs(rot - Math.PI) < 0.2 ? "unconscious" : Math.abs(rot - Math.PI / 2) < 0.2 ? "exhausted" : "ready";
+}
