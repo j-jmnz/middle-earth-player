@@ -44,6 +44,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     sounds: { steps: [sounds], about: "packs the cut sound effects into assets/sounds (--from <folder> cuts them first from unpacked Darkest Dungeon II banks; --check reads when each packed file is heard)" },
     music: { steps: [music], about: "packs the music loops into assets/music (--from <folder> cuts them first from the tracks of the score; --longer <factor> finds longer loops first)" },
     "share-assets": { steps: [{ script: "build/share-assets.ts" }], about: "writes the glyph advances of the share card's four typefaces (src/campaign/feats/share/advances.generated.ts) and the bot's badge imports (discord/card-badges.generated.ts)" },
+    avatars: { steps: [{ script: "build/pack-avatars.ts" }], about: "cuts the four avatar frames from a 2 x 2 sheet (--from <sheet.png>), packs them into assets/images/avatars and writes their openings to src/ui/art/avatar-frames.ts; without --from it measures the packed masters again" },
     "feats-baked": { steps: [{ script: "build/pack-feats.ts" }], about: "writes the bone-edged and grey pictures of the feats into assets/images/feats/edge and grey, and the map src/screens/feats/files.generated.ts" },
     capture: { steps: [{ script: "showcase/capture.ts" }], about: "takes the README showcase's captures on the iOS simulators (--app <App.app>, macOS)" },
     showcase: { steps: [{ script: "showcase/build.ts" }], about: "turns the captures into the README's images, GIFs and contact sheet" },
