@@ -1,6 +1,7 @@
 // What a tap does to the row of attachments the Avatars look opens over a host (layout/avatar-fan.ts, docs/plans/avatar-table-view.md, Attachments, shadow cards and
-// tokens): the first tap on an avatar that holds a card the moment asks about opens the row, a tap on a card of the row picks it as any card is picked, a second tap on
-// the avatar closes the row, and a tap on any other card closes it and goes on. Pure, so the hook (use-table-choice.ts) and a test read the same rule.
+// tokens): the first tap on an avatar that holds a card the moment asks about opens the row (with the host as its first disc when the moment asks about the host too),
+// a tap on a card of the row picks it as any card is picked, a second tap on the avatar closes the row (a host the moment asks about is picked then, as the first disc
+// is), and a tap on any other card closes it and goes on. Pure, so the hook (use-table-choice.ts) and a test read the same rule.
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
 
@@ -22,9 +23,9 @@ export type FanTap = "open" | "close" | "drop" | "go";
  * look draws as a diamond (so it is on the table while its host is).
  */
 export function fanTap(game: ScenarioState, asked: ReadonlySet<string>, cardId: string, shown: string | null, attached: (cardId: string) => boolean): FanTap {
-  if (shown === cardId) return "close";
+  if (shown === cardId) return asked.has(cardId) ? "go" : "close";
   const host = game.cards[cardId];
-  if (host && !asked.has(cardId) && host.attachments.some((id) => asked.has(id) && attached(id))) return "open";
+  if (host && host.attachments.some((id) => asked.has(id) && attached(id))) return "open";
   if (shown != null && game.cards[shown]?.attachments.includes(cardId) !== true) return "drop";
   return "go";
 }

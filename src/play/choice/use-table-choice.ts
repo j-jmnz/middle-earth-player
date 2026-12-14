@@ -43,7 +43,7 @@ import { attachedOnAvatar, fanTap } from "../canvas/avatars/avatar-fan-tap.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState, TableStore } from "../store/store.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
-import type { ReaderSeed, TableHighlight } from "../canvas/table-canvas-types.ts";
+import type { FanOpen, ReaderSeed, TableHighlight } from "../canvas/table-canvas-types.ts";
 import type { DockExtra } from "./dock/buttons.tsx";
 import { cavesLead } from "../words/scenarios/glittering-caves/lead.ts";
 import { commitLimitWords, dropOnto, keptAside, openedChoice } from "./commit-limit.ts";
@@ -93,7 +93,7 @@ export type TableChoice = {
   // A tap on the canvas that hits nothing: closes an open row of attachments, and folds an open tray as `foldOutside` does.
   onEmptyTap: () => void;
   // The Avatars look: the host whose attachments are open as a row over it, because the moment asks about one of them; null for none (use-table-choice.ts, onTap).
-  fan: string | null;
+  fan: FanOpen | null;
   onTile: (id: string) => void;
   // A screen reader's increment or decrement action on a share row: one share more or less (tray-logic.ts, stepChoice).
   onStep: (id: string, delta: 1 | -1) => void;
@@ -412,7 +412,10 @@ export function useTableChoice({
     [pick, touchReader],
   );
   const tapOnTable = useStable(onTap);
-  const fan = avatarAttached && fanned?.key === sheet.key ? fanned.host : null;
+  const fanHost = avatarAttached && fanned?.key === sheet.key ? fanned.host : null;
+  // The row's first disc is the host itself when the moment asks about it too.
+  const fanSelf = fanHost != null && tappable(sheet).has(fanHost);
+  const fan = useMemo(() => (fanHost != null ? { host: fanHost, self: fanSelf } : null), [fanHost, fanSelf]);
   const emptyTap = useCallback(() => {
     setFanned(null);
     foldOutside();

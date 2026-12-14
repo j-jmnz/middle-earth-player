@@ -33,6 +33,7 @@ import { areaWordsOf } from "../words/area-words.ts";
 import { NO_DRAG, NO_HIGHLIGHT, NO_TARGETS } from "../store/peek.ts";
 import { actingSeat, lookedOf, shownSeat, stacksUnder } from "../store/selectors.ts";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
+import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
 import { ReaderTable } from "./reader-table.tsx";
 import { useReaderMode } from "../../ui/screen-reader.ts";
 import { usePictureHold } from "../../ui/showcase/use-picture-hold.ts";
@@ -48,7 +49,7 @@ import { useAvatarFonts } from "./avatars/avatar-fonts.native.ts";
 import { useAvatarImages } from "./avatars/avatar-tints.native.ts";
 import { avatarPictureBox, discPictureBox } from "./avatars/avatar-geometry.ts";
 import { FanLayer } from "./avatars/avatar-fan.native.tsx";
-import { fanSlots, fannedOf } from "../layout/avatar-fan.ts";
+import { fanHostOf, fanSlots, fannedOf } from "../layout/avatar-fan.ts";
 import { asCard } from "./avatars/avatar-ghost.ts";
 import { useAvatarOf, useAvatarsOn } from "./avatars/use-avatar-of.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
@@ -70,8 +71,10 @@ const NO_BEAT: ReadonlySet<string> = new Set();
 const NO_SLOTS: readonly CardSlot[] = [];
 
 // What a fan disc's ring needs of its card: from the host's attachments (a face-down shadow card is none of them and wears the plain ring).
-function heldOf(list: readonly { id: string; encounter: boolean; sphere: string | null }[] | undefined, id: string): { encounter: boolean; sphere: string | null } {
-  const held = list?.find((candidate) => candidate.id === id);
+function heldOf(host: AvatarStats | null, hostId: string, id: string): { encounter: boolean; sphere: string | null } {
+  // The host's own disc (the row's first when the moment asks about it): its own sphere, danger for an encounter card.
+  if (id === hostId) return { encounter: host?.kind === "enemy" || host?.kind === "location", sphere: host?.sphere ?? null };
+  const held = host?.attachments.find((candidate) => candidate.id === id);
   return { encounter: held?.encounter ?? false, sphere: held?.sphere ?? null };
 }
 
@@ -133,10 +136,11 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   );
   // The row of attachments a tap on an avatar opened, over the avatar: in the list a tap finds, and in none that moves (the motions, the pops and the spotlight read the table's own).
   const fanned = useMemo(() => {
-    const host = fan ? layout.slots.find((slot) => slot.id === fan && slot.frame != null) : undefined;
-    const entry = fan ? Object.values(views).flatMap((view) => view.entries).find((candidate) => candidate.card.id === fan) : undefined;
-    return host && entry ? fanSlots(host, fannedOf(entry), width, s) : NO_SLOTS;
-  }, [fan, layout, views, width, s]);
+    const host = fan ? layout.slots.find((slot) => slot.id === fan.host && slot.frame != null) : undefined;
+    const entry = fan ? fanHostOf(Object.values(views).flatMap((view) => view.entries), fan.host, (id) => game.cards[id]) : undefined;
+    // The host is the row's first disc when the moment asks about it too.
+    return host && entry && fan ? fanSlots(host, [...(fan.self ? [entry.card] : []), ...fannedOf(entry)], width, s) : NO_SLOTS;
+  }, [fan, layout, views, width, s, game]);
   const reachable = useMemo(() => (fanned.length === 0 ? layout : { ...layout, slots: [...layout.slots, ...fanned] }), [layout, fanned]);
   // The rows' feet go up to the screen, which counts how many the command column's empty top covers (column-reach.ts). They do not move with the reach.
   const feet = rowFeet(layout);
@@ -285,7 +289,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           ))}
           {layout.slots.filter((slot) => slot.zone !== "hand" && slot.frame == null).map(piece)}
           {avatarOf ? <AvatarLayer slots={layout.slots.filter((slot) => slot.frame != null)} ctx={ctx} stats={(id) => avatars(game, id)} assets={assets} card={layout.card} /> : null}
-          {assets && fanned.length > 0 ? <FanLayer slots={fanned} held={(id) => heldOf(avatars(game, fan ?? "")?.attachments, id)} ctx={ctx} backs={backs} fonts={assets.fonts} nameOf={nameOf} /> : null}
+          {assets && fanned.length > 0 ? <FanLayer slots={fanned} held={(id) => heldOf(avatars(game, fan?.host ?? ""), fan?.host ?? "", id)} ctx={ctx} backs={backs} fonts={assets.fonts} nameOf={nameOf} /> : null}
           <HandScrub slots={layout.slots.filter((slot) => slot.zone === "hand")} scrub={scrub} width={drawnWidth} height={height} t={t} piece={piece} />
           <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} ringOf={(code) => sphereRing(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
           {attackerSlot ? <AttackerMark rect={slotBounds(attackerSlot)} t={t} s={s} /> : null}

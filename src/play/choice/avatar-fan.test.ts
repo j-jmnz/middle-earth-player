@@ -5,7 +5,7 @@ import { updateCard } from "../../rules/core/state.ts";
 import { moveCard } from "../../rules/core/zones.ts";
 import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { avatarStats } from "../cards/avatar/avatar-stats.ts";
-import { fanSlots, fannedOf } from "../layout/avatar-fan.ts";
+import { fanHostOf, fanSlots, fannedOf } from "../layout/avatar-fan.ts";
 import { hitSlot, hitBounds } from "../layout/hits.ts";
 import { tableLayout, type LayoutViews, type PileViews } from "../layout/layout.ts";
 import { footingOf } from "../canvas/avatars/use-avatar-of.ts";
@@ -26,7 +26,7 @@ const SCENARIO = "passage-through-mirkwood";
 const STEWARD = "01026";
 const names = { card: (id: string) => id, line: () => null };
 
-const PLAYER_CARDS = [STEWARD, "02002", "02051", "02026", "01034"];
+const PLAYER_CARDS = [STEWARD, "01012", "02002", "02051", "02026", "01034"];
 
 function scene(extra: Parameters<typeof tableFromLayout>[1] = {}) {
   const made = tableFromLayout(SCENARIO, { phase: "Planning", attached: [{ code: STEWARD, to: "dh1" }], hand: [], ...extra }, { extra: PLAYER_CARDS });
@@ -84,6 +84,56 @@ describe("a moment that asks about an attachment, in the Avatars look", () => {
     const made = scene();
     const attached = () => true;
     expect(fanTap(made.state, new Set(), made.host, null, attached)).toBe("go");
+  });
+});
+
+describe("a moment that asks about the host and its attachment too", () => {
+  // Planning window: Beravor (01012) holds Steward of Gondor (01026); both are Actions the moment offers.
+  const BERAVOR = "01012";
+  function both() {
+    const made = scene({ heroes: [{ code: BERAVOR, seat: 0 }], deckOf: ["01034", "01034", "01034"], attached: [{ code: STEWARD, to: BERAVOR }] });
+    return { ...made, host: idOf(made.state, BERAVOR) };
+  }
+
+  it("opens the row with the host as its first disc, above the host, and both are picked from it", () => {
+    const made = both();
+    const asked = tappable(made.sheet);
+    expect(asked.has(made.host)).toBe(true);
+    expect(asked.has(made.steward)).toBe(true);
+    const attached = (id: string): boolean => attachedOnAvatar(made.state, made.ctx, id);
+    expect(fanTap(made.state, asked, made.host, null, attached)).toBe("open");
+    // The host's own disc, or a tap on the host itself, picks the host while the row is open; the attachment's disc picks it.
+    expect(fanTap(made.state, asked, made.host, made.host, attached)).toBe("go");
+    expect(fanTap(made.state, asked, made.steward, made.host, attached)).toBe("go");
+    const { views, layout } = laid(made);
+    const entry = fanHostOf(Object.values(views).flatMap((view) => view.entries), made.host, (id) => made.state.cards[id]);
+    const hostSlot = layout.slots.find((slot) => slot.id === made.host)!;
+    const row = fanSlots(hostSlot, [entry!.card, ...fannedOf(entry!)], layout.width, 1);
+    expect(row.map((slot) => slot.id)).toEqual([made.host, made.steward]);
+    for (const slot of row) {
+      expect(hitBounds(slot).w).toBeGreaterThanOrEqual(44);
+      expect(slot.y + slot.h).toBeLessThanOrEqual(hostSlot.y);
+    }
+    // Every disc is found by a tap on its middle and the host itself stays tappable under the row.
+    const reachable = [...layout.slots, ...row];
+    for (const slot of row) expect(reachable[hitSlot(reachable, slot.x + slot.w / 2, slot.y + slot.h / 2)]).toBe(slot);
+    const mid = reachable[hitSlot(reachable, hostSlot.x + hostSlot.w / 2, hostSlot.y + hostSlot.h / 2)];
+    expect(mid?.id).toBe(made.host);
+    expect(mid?.underRow).toBeUndefined();
+  });
+});
+
+describe("the attachments of a character that fights an enemy", () => {
+  it("are reached through the enemy's paired characters", () => {
+    const made = scene();
+    const enemy = { ...made.state.cards[made.host]!, id: "enemy" };
+    const fighter = made.state.cards[made.host]!;
+    const entries = [{ card: enemy, attached: [], paired: [fighter], fight: "defense" as const }];
+    const found = fanHostOf(entries, made.host, (id) => made.state.cards[id]);
+    expect(found?.card.id).toBe(made.host);
+    expect(found?.attached.map((card) => card.id)).toEqual([made.steward]);
+    expect(fannedOf(found!).map((card) => card.id)).toEqual([made.steward]);
+    expect(fanHostOf(entries, "nobody", (id) => made.state.cards[id])).toBeUndefined();
   });
 });
 
