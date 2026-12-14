@@ -1,11 +1,11 @@
 // Sending the finished games of a signed-out player who shares them (docs/architecture.md, Statistics): the waiting reports are the rows of `run_reports` (data/run-reports.ts); a flush builds their rows, sends them in
-// batches and marks the runs the server took. It runs when the app leaves the foreground and when it opens, at most once in `REPORT_INTERVAL_MS`. A signed-in device sends none and drops its waiting rows (its online
+// batches and marks the runs the server took (a run that gives no row, or whose row the server refuses, is marked dropped and kept, so the next launch does not queue it again). It runs when the app leaves the foreground and when it opens, at most once in `REPORT_INTERVAL_MS`. A signed-in device sends none and drops its waiting rows (its online
 // save carries the games), and so does a device whose switch is off. A failed request leaves the rows waiting; nothing is shown, and no tap waits for any of it.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { MAX_BATCH } from "../../../stats/limits.ts";
 import type { Sha256 } from "../../../stats/run-hash.ts";
-import { dropOrphans, dropReports, dropWaiting, markAccepted, reportSources, waitingRuns } from "../data/run-reports";
+import { dropOrphans, dropWaiting, markAccepted, markDropped, reportSources, waitingRuns } from "../data/run-reports";
 import { postReport, type SendResult } from "./api";
 import { buildReports } from "./rows";
 import type { StatsRecord } from "./record";
@@ -48,13 +48,13 @@ export async function flushReports<TRun>(user: UserDb<TRun>, io: FlushIo): Promi
       const now = io.now();
       const sources = reportSources(user, ids);
       const built = await buildReports(ids, sources.runs, sources.feats, now, io.sha256);
-      dropReports(user, built.never);
+      markDropped(user, built.never, now);
       if (built.rows.length === 0) continue;
       const result = await send(built.rows.map((entry) => entry.row));
       // A batch the server refuses whole will never pass (a row the app's list lacks): its runs are not queued again.
       if (result === "failed") return "failed";
       if (result === "ok") markAccepted(user, built.rows.map((entry) => entry.runId), now);
-      else dropReports(user, built.rows.map((entry) => entry.runId));
+      else markDropped(user, built.rows.map((entry) => entry.runId), now);
     }
     return "sent";
   } catch {

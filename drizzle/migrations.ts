@@ -16,6 +16,7 @@ import m0013 from "./0013_run_facts.sql";
 import m0014 from "./0014_feats.sql";
 import m0015 from "./0015_run_reports.sql";
 import m0016 from "./0016_run_report_key.sql";
+import m0017 from "./0017_run_report_marks.sql";
 
 export default {
   journal,
@@ -37,5 +38,6 @@ export default {
     m0014,
     m0015,
     m0016,
+    m0017,
   },
 };

@@ -107,6 +107,25 @@ describe("the Ingest entrypoint", () => {
     expect(kit.db.rows<{ rounds: number; verified: number }>("SELECT rounds, verified FROM games")).toEqual([{ rounds: 7, verified: 1 }]);
   });
 
+  it("replaces a held row with a later one of the same key and trust: a game taken back by Undo and finished again keeps its last result", async () => {
+    const kit = makeKit();
+    const first1 = await gameRow("run-1", { result: "lost", lossCause: "threat", rounds: 5, feats: [first(FEAT_IDS)], enemiesDestroyed: { [first(ENEMY_NAMES)]: 2 } });
+    const last = { ...first1, result: "won" as const, lossCause: null, rounds: 11, feats: [first(FEAT_IDS, 1)], enemiesDestroyed: { [first(ENEMY_NAMES, 1)]: 4 } };
+    for (const [path, rows] of [["unverified", [first1, last]], ["verified", [first1, last]]] as const) {
+      const fresh = makeKit();
+      const outcomes = [];
+      for (const one of rows) outcomes.push(path === "verified" ? await new Ingest({}, fresh.env).ingest([one]) : (await send(fresh.env, "POST", "/report", { json: { rows: [one] } })).json);
+      expect(outcomes).toEqual([{ stored: 1, replaced: 0, ignored: 0, rejected: 0 }, { stored: 0, replaced: 1, ignored: 0, rejected: 0 }]);
+      expect(games(fresh)).toEqual([{ run: first1.run, verified: path === "verified" ? 1 : 0 }]);
+      expect(fresh.db.rows<{ rounds: number; result: string }>("SELECT rounds, result FROM games")).toEqual([{ rounds: 11, result: "won" }]);
+      expect(fresh.db.rows<{ id: string }>("SELECT id FROM game_feats")).toEqual([{ id: first(FEAT_IDS, 1) }]);
+      expect(fresh.db.rows<{ name: string; count: number }>("SELECT name, count FROM game_enemies")).toEqual([{ name: first(ENEMY_NAMES, 1), count: 4 }]);
+    }
+    // The row sent again, unchanged, writes nothing.
+    expect(await new Ingest({}, kit.env).ingest([last, last])).toMatchObject({ stored: 1, ignored: 1 });
+    expect(await new Ingest({}, kit.env).ingest([last])).toEqual({ stored: 0, replaced: 0, ignored: 1, rejected: 0 });
+  });
+
   it("runs every row through the same check and refuses a call over the cap", async () => {
     const kit = makeKit();
     expect(await new Ingest({}, kit.env).ingest([await gameRow("a", { scenarioId: "nope" }), await gameRow("b")])).toEqual({ stored: 1, replaced: 0, ignored: 0, rejected: 1 });

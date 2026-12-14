@@ -1,7 +1,7 @@
 // The queue of games a signed-out player's device reports (docs/architecture.md, Statistics; src/screens/stats/queue.ts sends them): the table `run_reports` of user.db, one row for each run whose report waits
-// (`acceptedAt` null) or was accepted (the time). This file is the data side and holds no network and no rule about who may report: the stats module tells it with `wantReports` whether a run written now
+// (`acceptedAt` and `droppedAt` null), was accepted (the time) or will never be sent (`droppedAt`). This file is the data side and holds no network and no rule about who may report: the stats module tells it with `wantReports` whether a run written now
 // is queued (reports on, signed out, the server live), so the run's writer imports nothing from the stats module. A run that was back-filled has no setup and gives no row, so it is never queued.
-import { and, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { feats, runReports, runs } from "./user-schema";
@@ -30,9 +30,12 @@ export function queueHeldRuns<TRun>(user: UserDb<TRun>): number {
   return fresh.length;
 }
 
+/** The rows still to be decided: waiting, neither accepted nor dropped. */
+const pending = and(isNull(runReports.acceptedAt), isNull(runReports.droppedAt));
+
 /** The runs whose report waits, oldest first. */
 export function waitingRuns<TRun>(user: UserDb<TRun>): string[] {
-  return user.select({ id: runReports.runId }).from(runReports).where(isNull(runReports.acceptedAt)).orderBy(sql`rowid`).all().map((row) => row.id);
+  return user.select({ id: runReports.runId }).from(runReports).where(pending).orderBy(sql`rowid`).all().map((row) => row.id);
 }
 
 /** The columns of the runs a report is built from, and the earned feats' ids and runs, for these run ids. */
@@ -70,24 +73,36 @@ export function markAccepted<TRun>(user: UserDb<TRun>, ids: readonly string[], a
   if (ids.length > 0) user.update(runReports).set({ acceptedAt: at }).where(inArray(runReports.runId, [...ids])).run();
 }
 
-/** Removes these rows: runs that give no row, or whose rows the server refuses, are not asked again. */
-export function dropReports<TRun>(user: UserDb<TRun>, ids: readonly string[]): void {
-  if (ids.length > 0) user.delete(runReports).where(inArray(runReports.runId, [...ids])).run();
+/** Marks these runs' reports dropped at `at`: runs that give no row, or whose rows the server refuses, are not asked again (the row stays, so the next launch does not queue them). An accepted row is left as it is. */
+export function markDropped<TRun>(user: UserDb<TRun>, ids: readonly string[], at: number): void {
+  if (ids.length > 0) user.update(runReports).set({ droppedAt: at }).where(and(inArray(runReports.runId, [...ids]), isNull(runReports.acceptedAt))).run();
 }
 
-/** Drops every waiting report (reports turned off, or a player signed in): the accepted rows stay, so turning reports on again sends no game twice. */
+/** Drops every waiting report (reports turned off, or a player signed in): the accepted and the dropped rows stay, so turning reports on again sends no game twice and asks for no game that never passed. A row that keeps a taken-back run's key stays too. */
 export function dropWaiting<TRun>(user: UserDb<TRun>): void {
-  user.delete(runReports).where(isNull(runReports.acceptedAt)).run();
+  user.delete(runReports).where(and(pending, isNull(runReports.reportKey))).run();
 }
 
-/** Drops the waiting report of one run (an Undo took the run back). An accepted one stays: the server holds that game and cannot give it back, and the game that finishes again is not sent twice. */
-export function dropRunReport<TRun>(user: UserDb<TRun>, runId: string): void {
-  user.delete(runReports).where(and(eq(runReports.runId, runId), isNull(runReports.acceptedAt))).run();
+/**
+ * An Undo took the run back: its report row goes, whether it waited or was accepted, so the game that finishes again is queued again. The server may hold the first result under the run's report key (a signed-out report, or
+ * an online save uploaded since), so the key is kept in the row and the run written again under the same id takes it back (`takeReportKey`): the server then replaces the first result with the last one, and counts the game once.
+ */
+export function releaseRunReport<TRun>(user: UserDb<TRun>, runId: string, reportKey: string | null): void {
+  if (reportKey === null) user.delete(runReports).where(eq(runReports.runId, runId)).run();
+  else user.insert(runReports).values({ runId, acceptedAt: null, droppedAt: null, reportKey }).onConflictDoUpdate({ target: runReports.runId, set: { acceptedAt: null, droppedAt: null, reportKey } }).run();
 }
 
-/** Drops the rows of runs the device no longer holds (a restore replaced them). */
+/** The report key an Undo kept for a run id, handed back to the run written again under it (the row then waits to be sent as a new report); null when there is none. */
+export function takeReportKey<TRun>(user: UserDb<TRun>, runId: string): string | null {
+  const row = user.select({ key: runReports.reportKey }).from(runReports).where(and(eq(runReports.runId, runId), isNotNull(runReports.reportKey))).get();
+  if (!row?.key) return null;
+  user.update(runReports).set({ reportKey: null, acceptedAt: null, droppedAt: null }).where(eq(runReports.runId, runId)).run();
+  return row.key;
+}
+
+/** Drops the rows of runs the device no longer holds (a restore replaced them). A row that keeps a taken-back run's key stays: the run is gone on purpose. */
 export function dropOrphans<TRun>(user: UserDb<TRun>): void {
   const held = user.select({ id: runs.id }).from(runs).all().map((row) => row.id);
-  if (held.length === 0) user.delete(runReports).run();
-  else user.delete(runReports).where(notInArray(runReports.runId, held)).run();
+  if (held.length === 0) user.delete(runReports).where(isNull(runReports.reportKey)).run();
+  else user.delete(runReports).where(and(notInArray(runReports.runId, held), isNull(runReports.reportKey))).run();
 }

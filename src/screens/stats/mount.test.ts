@@ -141,8 +141,8 @@ describe("while live", () => {
     await vi.advanceTimersByTimeAsync(10);
     at += REPORT_INTERVAL_MS;
     source.emit("background");
-    await vi.advanceTimersByTimeAsync(10);
-    expect(report).toHaveBeenCalledTimes(1);
+    // The row's hash is a real digest (crypto.subtle), which no fake timer advances: wait for the send.
+    await vi.waitFor(() => expect(report).toHaveBeenCalledTimes(1));
     stop();
   });
 

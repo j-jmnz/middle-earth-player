@@ -1,5 +1,6 @@
 // Sending a signed-out player's games (queue.ts, rows.ts, data/run-reports.ts): the waiting rows, the rows built from user.db, the flush's outcomes, and that a run gives the same row here as on the account server's path.
 import Database from "better-sqlite3";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -10,8 +11,8 @@ import { MAX_BATCH } from "../../../stats/limits";
 import { readRow } from "../../../stats/report-schema";
 import { runHash } from "../../../stats/run-hash";
 import { dropWaiting, queueHeldRuns, queueRunReport, wantReports, waitingRuns } from "../data/run-reports";
-import { deleteRun } from "../data/run-store";
-import { runReports } from "../data/user-schema";
+import { deleteRun, listRunRows, writeRun } from "../data/run-store";
+import { runReports, runs } from "../data/user-schema";
 import { flushDue, flushReports, type FlushIo } from "./queue";
 import { EMPTY_RECORD } from "./record";
 import { REPORT_INTERVAL_MS, REPORT_SETTLE_MS } from "./timing";
@@ -56,16 +57,41 @@ describe("queueing a run", () => {
     expect(waitingRuns(user)).toEqual(["a", "d"]);
   });
 
-  it("drops the waiting report of a run an Undo takes back, and keeps an accepted one", async () => {
+  it("releases the report of a run an Undo takes back, waiting or accepted, and queues the game again under the same key when it finishes again", async () => {
     const { user } = open([run("a"), run("b")]);
     queueHeldRuns(user);
+    const first = io();
+    await flushReports(user, first);
+    const [a, b] = (first.sent[0] ?? []) as Record<string, unknown>[];
+    expect(a?.["run"]).not.toBe(b?.["run"]);
+    // "a" was accepted; the Undo takes it back and the row keeps its key, not a waiting report of the run.
+    const record = listRunRows(user).find((one) => one.id === "a");
+    deleteRun(user, "a");
+    expect(user.select().from(runReports).all().find((row) => row.runId === "a")).toMatchObject({ acceptedAt: null, droppedAt: null, reportKey: reportKeyOf("a") });
     await flushReports(user, io());
+    expect(queueHeldRuns(user)).toBe(0);
+    // The game finishes again under the same id: it takes its key back and waits as a new report.
+    writeRun(user, record!);
+    expect(user.select({ key: runs.reportKey }).from(runs).where(eq(runs.id, "a")).get()?.key).toBe(reportKeyOf("a"));
+    expect(waitingRuns(user)).toEqual(["a"]);
+    wantReports(true);
+    queueRunReport(user, "a", false);
+    const again = io();
+    await flushReports(user, again);
+    expect(again.sent).toHaveLength(1);
+    expect((again.sent[0] as Record<string, unknown>[])[0]?.["run"]).toBe(a?.["run"]);
+  });
+
+  it("releases a run that was never sent the same way, and a run that never had a report leaves no row to send", async () => {
+    const { user } = open([run("a")]);
+    queueHeldRuns(user);
+    deleteRun(user, "a");
+    expect(user.select().from(runReports).all()).toHaveLength(1);
     wantReports(true);
     queueRunReport(user, "c", false);
     deleteRun(user, "c");
-    deleteRun(user, "a");
-    expect(user.select().from(runReports).all().map((row) => row.runId)).toEqual(["a", "b"]);
-    expect(waitingRuns(user)).toEqual([]);
+    // "c" is not a run the device holds: it has no key, so nothing is kept.
+    expect(user.select().from(runReports).all().map((row) => row.runId)).toEqual(["a"]);
   });
 
   it("drops the waiting rows when asked, and leaves the accepted ones", async () => {
@@ -150,7 +176,13 @@ describe("the flush", () => {
     const one = io();
     await flushReports(user, one);
     expect(one.sent[0]).toHaveLength(1);
-    expect(user.select().from(runReports).all().map((row) => row.runId)).toEqual(["b"]);
+    // The run that gives no row stays marked dropped, so the next launch does not queue it again.
+    const rows = user.select().from(runReports).all();
+    expect(rows.filter((row) => row.droppedAt !== null).map((row) => row.runId).sort()).toEqual(["a", "c"]);
+    expect(rows.filter((row) => row.acceptedAt !== null).map((row) => row.runId)).toEqual(["b"]);
+    expect(waitingRuns(user)).toEqual([]);
+    expect(queueHeldRuns(user)).toBe(0);
+    expect(await flushReports(user, io())).toBe("empty");
   });
 
   it("leaves the games waiting when the request fails, and drops them when the server refuses the batch", async () => {
@@ -160,6 +192,9 @@ describe("the flush", () => {
     expect(waitingRuns(user)).toEqual(["a"]);
     await flushReports(user, io({ send: async () => "refused" }));
     expect(waitingRuns(user)).toEqual([]);
+    // A refused game is marked and kept: it is not queued again.
+    expect(queueHeldRuns(user)).toBe(0);
+    expect(user.select().from(runReports).all()).toMatchObject([{ runId: "a", acceptedAt: null }]);
   });
 
   it("sends nothing and empties the queue with the switch off, or signed in", async () => {

@@ -151,11 +151,15 @@ export const feats = sqliteTable("feats", {
   runId: text("run_id"),
 });
 
-// The games a signed-out player's device reports to the stats server (src/screens/stats/queue.ts, docs/architecture.md, Statistics): one row for each run whose report is waiting (`acceptedAt` null) or was accepted (the time). It holds
-// a run id and a time and nothing else. A run that an Undo takes back leaves it (`deleteRun`), and turning reports off deletes the waiting rows. No foreign key: a restore can drop a run and leave its row, which the next flush removes.
+// The games a signed-out player's device reports to the stats server (src/screens/stats/queue.ts, docs/architecture.md, Statistics): one row for each run whose report is waiting (`acceptedAt` and `droppedAt` null), was accepted
+// (the time) or will never be sent (`droppedAt`: the run gives no row, or the server refused it; the row stays so the run is not queued again at the next launch). It holds a run id and times, and for a run an Undo took back
+// that report key (`reportKey`), kept so the game that finishes again under the same run id is the same row on the server (run-reports.ts). Turning reports off deletes the waiting rows. No foreign key: a restore can drop
+// a run and leave its row, which the next flush removes.
 export const runReports = sqliteTable("run_reports", {
   runId: text("run_id").primaryKey(),
   acceptedAt: integer("accepted_at"),
+  droppedAt: integer("dropped_at"),
+  reportKey: text("report_key"),
 });
 
 export const meta = sqliteTable(

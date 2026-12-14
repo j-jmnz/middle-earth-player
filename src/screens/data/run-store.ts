@@ -9,7 +9,7 @@ import { parseStandaloneLoadout, parseStandaloneResult } from "../../campaign/st
 import { forgetFeatNews } from "./feat-news";
 import { flushRuns } from "./pending-runs";
 import { newReportKey } from "./report-key";
-import { dropRunReport } from "./run-reports";
+import { releaseRunReport, takeReportKey } from "./run-reports";
 import { feats, runs, saves, settings, standaloneGames } from "./user-schema";
 
 // user.db `runs`: written when a scenario ends, read by History. The rules stay in src/campaign/runs.ts.
@@ -26,18 +26,18 @@ function reportKeyOrNull(): string | null {
   }
 }
 
-/** Writes the run once, with a random report key made now. A run is never rewritten: a second write with the same id changes nothing. */
+/** Writes the run once, with a random report key made now, or the key an Undo kept for the same run id (the game that finishes again is the same report). A run is never rewritten: a second write with the same id changes nothing. */
 export function writeRun<TRun>(user: UserDb<TRun>, run: RunRecord): void {
-  user.insert(runs).values({ ...run, reportKey: reportKeyOrNull() }).onConflictDoNothing().run();
+  user.insert(runs).values({ ...run, reportKey: takeReportKey(user, run.id) ?? reportKeyOrNull() }).onConflictDoNothing().run();
 }
 
-/** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. The feats whose row names the run go with it (a feat of no run stays), and so does its queued report (run-reports.ts). */
+/** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. The feats whose row names the run go with it (a feat of no run stays). Its report row is released (run-reports.ts): the game that finishes again is queued again, under the same key. */
 export function deleteRun<TRun>(user: UserDb<TRun>, id: string): void {
   user.transaction((tx) => {
+    const key = tx.select({ key: runs.reportKey }).from(runs).where(eq(runs.id, id)).get()?.key ?? null;
     tx.delete(feats).where(eq(feats.runId, id)).run();
     tx.delete(runs).where(eq(runs.id, id)).run();
-    // The run's waiting report goes with it (an accepted one stays: the server holds that game).
-    dropRunReport(tx, id);
+    releaseRunReport(tx, id, key);
   });
   forgetFeatNews(id);
 }
