@@ -1,14 +1,21 @@
 // The profile: what a device's own runs say about the player (docs/plans/anonymous-statistics.md, 1. The profile). A pure fold over
 // run rows, with no request and nothing stored. It reads only the columns of `ProfileRun`; a field a back-filled run could not
 // know is null and is left out of the figure it would feed, never counted as 0. Wins and rate are the run's stored result.
-import type { RunRecord } from "../runs.ts";
+import { endingsOf, type Endings } from "./endings.ts";
+import { paceOf, type Pace } from "./pace.ts";
+import { pairsOf, type PairFigures } from "./pairs.ts";
+import { playFiguresOf, type PlayFigures } from "./play-figures.ts";
+import { progressOf, type BoxList, type BoxProgress } from "./progress.ts";
+import { bump, finite, readRun, whenOf, type ProfileRun } from "./run.ts";
+import { setupFiguresOf, type SetupFigures } from "./setup-figures.ts";
+import { tally, type Tally } from "./tally.ts";
 
-export type ProfileRun = Pick<RunRecord, "id" | "scenarioId" | "result" | "seatCount" | "heroes" | "rounds" | "score" | "startedAt" | "endedAt" | "activeMs">;
+export type { ProfileRun } from "./run.ts";
+export type { Tally } from "./tally.ts";
 
 /** The sphere of a hero code, or null when the catalog does not know it. */
 export type SphereOf = (code: string) => string | null;
 
-export type Tally = { games: number; wins: number; rate: number | null };
 export type ScenarioFigures = Tally & { scenarioId: string; averageRounds: number | null; activeMs: number | null; bestScore: number | null };
 export type HeroFigures = Tally & { code: string; sphere: string | null };
 export type SphereFigures = Tally & { sphere: string };
@@ -24,39 +31,39 @@ export type Profile = {
   bySeatCount: SeatFigures[];
   lineups: LineupFigures[];
   byMonth: MonthFigures[];
+  endings: Endings;
+  setup: SetupFigures;
+  /** Null when no run's play facts read. */
+  play: PlayFigures | null;
+  pace: Pace;
+  progress: BoxProgress[];
+  pairs: PairFigures[];
 };
 
 /** How many line-ups the profile keeps. */
 export const LINEUP_LIMIT = 5;
 
-function tally(games: number, wins: number): Tally {
-  return { games, wins, rate: games === 0 ? null : wins / games };
-}
-
 type Count = { games: number; wins: number };
-const bump = (map: Map<string, Count>, key: string, won: boolean): void => {
-  const count = map.get(key) ?? { games: 0, wins: 0 };
-  map.set(key, { games: count.games + 1, wins: count.wins + (won ? 1 : 0) });
-};
 const mostPlayed = (a: { games: number }, b: { games: number }): number => b.games - a.games;
-const finite = (value: number | null | undefined): value is number => typeof value === "number" && Number.isFinite(value);
 
 /** "2026-03" in UTC, or null for a run with no time. */
 export function monthOf(run: Pick<ProfileRun, "startedAt" | "endedAt">): string | null {
-  const when = run.endedAt ?? run.startedAt;
-  return finite(when) ? new Date(when).toISOString().slice(0, 7) : null;
+  const when = whenOf(run);
+  return when == null ? null : new Date(when).toISOString().slice(0, 7);
 }
 
 /** A hero list as a stable key: the codes sorted, so the same three heroes dealt in another order are one line-up. */
 const lineupKey = (heroes: readonly string[]): string => [...heroes].sort().join("|");
 
-export function profileOf(runs: readonly ProfileRun[], sphereOf: SphereOf = () => null): Profile {
+/** `boxes` is each box's playable scenarios from the catalog (the screen passes them; progress is left empty with none). */
+export function profileOf(runs: readonly ProfileRun[], sphereOf: SphereOf = () => null, boxes: readonly BoxList[] = []): Profile {
   const scenarios = new Map<string, { count: Count; rounds: number[]; activeMs: number | null; best: number | null }>();
   const heroes = new Map<string, Count>();
   const spheres = new Map<string, Count>();
   const seats = new Map<string, Count>();
   const lineups = new Map<string, Count & { heroes: string[] }>();
   const months = new Map<string, number>();
+  const read = runs.map(readRun);
   let wins = 0;
   let activeMs = 0;
 
@@ -120,5 +127,11 @@ export function profileOf(runs: readonly ProfileRun[], sphereOf: SphereOf = () =
       .sort((a, b) => mostPlayed(a, b) || a.heroes.join("|").localeCompare(b.heroes.join("|")))
       .slice(0, LINEUP_LIMIT),
     byMonth: [...months].map(([month, games]) => ({ month, games })).sort((a, b) => a.month.localeCompare(b.month)),
+    endings: endingsOf(read),
+    setup: setupFiguresOf(read),
+    play: playFiguresOf(read),
+    pace: paceOf(read),
+    progress: progressOf(read, boxes),
+    pairs: pairsOf(read),
   };
 }

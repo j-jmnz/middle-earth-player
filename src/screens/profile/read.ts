@@ -1,4 +1,4 @@
-// What the Profile reads from user.db: only the columns the fold reads (campaign/profile/profile.ts), never the setup or play JSON.
+// What the Profile reads from user.db: only the columns the fold reads (campaign/profile/profile.ts), the setup and play JSON only to hand them to the fold, which reads them once.
 // The rows are cached on the run ids and the catalog version, so a new run, an Undo that takes one back or a new catalog never returns a
 // stale figure, and a second visit with the same runs does not read them again.
 import { asc, sql } from "drizzle-orm";
@@ -38,6 +38,10 @@ function readRows<TRun>(user: UserDb<TRun>): ProfileRun[] {
       startedAt: runs.startedAt,
       endedAt: runs.endedAt,
       activeMs: runs.activeMs,
+      lossCause: runs.lossCause,
+      threats: runs.threats,
+      setup: runs.setup,
+      play: runs.play,
     })
     .from(runs)
     .orderBy(asc(sql`rowid`))

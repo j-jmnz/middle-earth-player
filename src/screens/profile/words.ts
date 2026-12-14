@@ -2,6 +2,8 @@
 // left out of its line, never shown as 0.
 import { plural } from "../history/words";
 import type { Tally } from "../../campaign/profile/profile";
+import type { CauseFigures } from "../../campaign/profile/endings";
+import type { Streak } from "../../campaign/profile/pace";
 
 /** "59%", or null with no game. */
 export function rateWords(rate: number | null): string | null {
@@ -33,3 +35,63 @@ export function heroLine(sphereName: string | null, games: number): string {
 }
 
 export const PROFILE_EMPTY = "No game yet. Finish a scenario and your figures start here.";
+
+/** "3 × Threat reached the elimination level, 1 × Doom", at most `limit` causes. */
+export function causeLine(causes: readonly CauseFigures[], limit = 3): string {
+  const shown = causes.slice(0, limit).map((one) => `${one.games} × ${one.cause}`);
+  return causes.length > limit ? `${shown.join(", ")} and ${causes.length - limit} more` : shown.join(", ");
+}
+
+
+/** "38", the average threat to the whole number. */
+export const threatWords = (threat: number): string => String(Math.round(threat));
+
+/** "On average over 20 games" under the average threat. */
+export const threatLine = (games: number): string => `The highest seat's threat, on average over ${plural(games, "game")}`;
+
+/** "5 rounds · 24 Oct 2026", each part left out when unknown. */
+export function escapeLine(rounds: number | null, endedAt: number | null): string | null {
+  const parts = [rounds == null ? null : plural(rounds, "round"), endedAt == null ? null : new Date(endedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })].filter((part) => part != null);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
+/** "12 games" under a difficulty, a mode card or a deck kind. */
+export const gamesLine = (games: number): string => plural(games, "game");
+
+/** "From 41 of 64 games", or null when every game has its facts. */
+export function sourceWords(games: number, of: number): string | null {
+  return games < of ? `From ${games} of ${of} games` : null;
+}
+
+/** "Combat 31, Quest 3": a list of counts in order, at most `limit`. */
+export function countsLine(entries: readonly { name: string; count: number }[], limit = 4): string {
+  return entries.slice(0, limit).map((entry) => `${entry.name} ${entry.count}`).join(", ");
+}
+
+/** "1.5": heroes lost for each game, one decimal. */
+export const perGameWords = (value: number): string => (Number.isInteger(value) ? String(value) : value.toFixed(1));
+
+/** "3 wins in a row" or "1 loss in a row": the current streak. */
+export function streakWords(streak: Streak): string {
+  const noun = streak.result === "won" ? (streak.games === 1 ? "win" : "wins") : streak.games === 1 ? "loss" : "losses";
+  return `${streak.games} ${noun}`;
+}
+
+/** "3.2" a week, or "12" from ten up. */
+export const weeklyWords = (perWeek: number): string => (perWeek >= 10 ? String(Math.round(perWeek)) : (Math.round(perWeek * 10) / 10).toString());
+
+/** "5 of 9" for a box's quests won. */
+export const progressWords = (won: number, total: number): string => `${won} of ${total}`;
+
+/** "Not won yet: A, B and 2 more" or "Every quest won", at most `limit` names. */
+export function unwonLine(names: readonly string[], limit = 3): string {
+  if (names.length === 0) return "Every quest won";
+  const shown = names.slice(0, limit).join(", ");
+  return `Not won yet: ${names.length > limit ? `${shown} and ${names.length - limit} more` : shown}`;
+}
+
+/** "Aragorn and Gimli". */
+export const pairWords = (a: string, b: string): string => `${a} and ${b}`;
+
+/** "1 loss", "3 losses". */
+export const lossWords = (games: number): string => `${games} ${games === 1 ? "loss" : "losses"}`;

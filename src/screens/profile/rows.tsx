@@ -50,3 +50,20 @@ export function RateRow({ testID, title, rate, rateWords, line, said, leading }:
     </View>
   );
 }
+
+/** A row with no bar: a title, a figure at the end in the accent and an optional line under it (a count, a streak, a record). `said` is the whole row for a screen reader. */
+export function FactRow({ testID, title, figure, line, said }: { testID: string; title: string; figure: string; line?: string | null; said: string }) {
+  const t = useTableTokens();
+  const s = useUiScale();
+  return (
+    <View testID={testID} accessible accessibilityLabel={said} className="mb-1.5 min-h-14 justify-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 14 * s, ...rowSurface(false, t) }}>
+      <View className="flex-row items-center gap-3">
+        <Text numberOfLines={2} className="flex-1 font-display text-heading text-bone">
+          {title}
+        </Text>
+        <Text className="font-display text-heading text-accentHigh">{figure}</Text>
+      </View>
+      {line ? <Text className="mt-0.5 text-label text-muted">{line}</Text> : null}
+    </View>
+  );
+}

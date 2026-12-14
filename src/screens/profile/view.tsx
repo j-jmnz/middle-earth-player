@@ -6,7 +6,8 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 
 import { profileOf, type Profile } from "../../campaign/profile/profile";
-import { scenarioName } from "../data/campaign-data";
+import { isPlayable } from "../../campaign/playable";
+import { BOXES, scenarioName } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { listFeats } from "../data/feat-store";
 import { deckFaces } from "../deck/store";
@@ -18,6 +19,11 @@ import { SPHERE_TINT } from "../../ui/icon-map";
 import { plural } from "../history/words";
 import { Portrait, RateRow } from "./rows";
 import { readProfileRuns } from "./read";
+import { EndingsSections } from "./sections/endings";
+import { PaceSection } from "./sections/pace";
+import { PlaySection } from "./sections/play";
+import { PairsSection, ProgressSection } from "./sections/progress";
+import { SetupSection } from "./sections/setup";
 import { heroLine, playedWords, PROFILE_EMPTY, questLine, rateWords } from "./words";
 
 // How many heroes the list shows.
@@ -38,7 +44,8 @@ export function ProfileView() {
       return afterPaint(() => {
         const rows = readProfileRuns(user);
         const faces = deckFaces(catalog, rows.flatMap((run) => run.heroes.flat()));
-        const profile = profileOf(rows, (code) => faces.get(code)?.sphereCode ?? null);
+        const boxes = BOXES.map((box) => ({ id: box.id, name: box.name, scenarios: box.scenarios.filter(isPlayable) }));
+        const profile = profileOf(rows, (code) => faces.get(code)?.sphereCode ?? null, boxes);
         setShown({ profile, faces, feats: listFeats(user).length });
       });
     }, [catalog, user]),
@@ -123,6 +130,12 @@ export function ProfileView() {
                     {heroesBlock}
                   </>
                 )}
+                <EndingsSections endings={shown.profile.endings} wide={wide} />
+                <SetupSection setup={shown.profile.setup} wide={wide} />
+                {shown.profile.play ? <PlaySection play={shown.profile.play} wide={wide} /> : null}
+                <PaceSection pace={shown.profile.pace} wide={wide} />
+                <ProgressSection progress={shown.profile.progress} wide={wide} />
+                <PairsSection pairs={shown.profile.pairs} nameOf={(code) => shown.faces.get(code)?.name ?? code} wide={wide} />
                 {shown.feats > 0 ? (
                   <View className="mt-2">
                     <ListRow testID="profile-feats" label="Feats" detail={`${plural(shown.feats, "feat")} earned`} onPress={() => router.push("/feats")} />

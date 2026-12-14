@@ -12,6 +12,10 @@ const run = (over: Partial<ProfileRun> & { id: string }): ProfileRun => ({
   startedAt: null,
   endedAt: Date.UTC(2026, 2, 5),
   activeMs: 3_600_000,
+  lossCause: null,
+  threats: null,
+  setup: null,
+  play: null,
   ...over,
 });
 const sphereOf = (code: string) => ({ a: "spirit", b: "spirit", c: "lore", d: "tactics" })[code] ?? null;

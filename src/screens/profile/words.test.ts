@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { heroLine, playedWords, questLine, rateWords, totalsLine } from "./words";
+import { lossWords, causeLine, countsLine, escapeLine, pairWords, perGameWords, progressWords, sourceWords, streakWords, unwonLine, weeklyWords, heroLine, playedWords, questLine, rateWords, totalsLine } from "./words";
 
 describe("profile words", () => {
   it("words the rate", () => {
@@ -22,5 +22,31 @@ describe("profile words", () => {
     expect(questLine(1, null)).toBe("1 game");
     expect(heroLine("Spirit", 27)).toBe("Spirit · 27 games");
     expect(heroLine(null, 1)).toBe("1 game");
+  });
+
+  it("words the endings", () => {
+    expect(lossWords(1)).toBe("1 loss");
+    expect(lossWords(3)).toBe("3 losses");
+    expect(causeLine([{ cause: "A", games: 3 }, { cause: "B", games: 1 }])).toBe("3 × A, 1 × B");
+    expect(causeLine([1, 2, 3, 4, 5].map((games) => ({ cause: `c${games}`, games })))).toBe("1 × c1, 2 × c2, 3 × c3 and 2 more");
+    expect(escapeLine(5, Date.UTC(2026, 9, 24))).toBe("5 rounds · 24 Oct 2026");
+    expect(escapeLine(null, null)).toBeNull();
+  });
+  it("says where the play facts come from only when they are partial", () => {
+    expect(sourceWords(41, 64)).toBe("From 41 of 64 games");
+    expect(sourceWords(64, 64)).toBeNull();
+    expect(countsLine([{ name: "Combat", count: 31 }, { name: "Quest", count: 3 }])).toBe("Combat 31, Quest 3");
+    expect(perGameWords(1.5)).toBe("1.5");
+    expect(perGameWords(2)).toBe("2");
+  });
+  it("words the pace, the progress and the pairs", () => {
+    expect(streakWords({ result: "won", games: 3 })).toBe("3 wins");
+    expect(streakWords({ result: "lost", games: 1 })).toBe("1 loss");
+    expect(weeklyWords(3.24)).toBe("3.2");
+    expect(weeklyWords(12.4)).toBe("12");
+    expect(progressWords(5, 9)).toBe("5 of 9");
+    expect(unwonLine([])).toBe("Every quest won");
+    expect(unwonLine(["A", "B", "C", "D", "E"])).toBe("Not won yet: A, B, C and 2 more");
+    expect(pairWords("Aragorn", "Gimli")).toBe("Aragorn and Gimli");
   });
 });
