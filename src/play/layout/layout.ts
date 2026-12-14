@@ -163,7 +163,7 @@ export type LayoutOptions = {
   // The UI scale (ui-scale.ts, user request, 2026-10-28): the gutter, the gaps, the peeks, the hand's strip, the combat marks' room and the
   // card's cap and floor are Medium's sizes times it. The 44 pt hit target is a floor (`touch`). Default 1.
   scale?: number;
-  // The Avatars look (docs/plans/avatar-table-view.md): the footing of each card that is an avatar. Absent: the Cards look, whose rules this leaves as they are.
+  // The Avatars look (docs/design-system-table.md, Avatars): the footing of each card that is an avatar. Absent: the Cards look, whose rules this leaves as they are.
   avatars?: AvatarOf;
 };
 

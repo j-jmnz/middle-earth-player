@@ -1,4 +1,4 @@
-// The faces an avatar draws with (docs/plans/avatar-table-view.md, The piece): the strip's numbers in two sizes, the badges' numbers and the name
+// The faces an avatar draws with (docs/design-system-table.md, Avatars): the strip's numbers in two sizes, the badges' numbers and the name
 // of a card with no picture, all Barlow Semi Condensed Bold, shared with the table's other faces (table-assets.native.ts). The system face
 // stands in for the moment a file takes to load. Sizes are Medium's times the UI scale `s`, which the canvas root passes in.
 import { matchFont, type SkFont } from "@shopify/react-native-skia";

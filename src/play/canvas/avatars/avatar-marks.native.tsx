@@ -1,4 +1,4 @@
-// The marks an avatar wears over its frame (docs/plans/avatar-table-view.md, The piece): the stat strip, the badges, the sphere mark and the
+// The marks an avatar wears over its frame (docs/design-system-table.md, Avatars): the stat strip, the badges, the sphere mark and the
 // attachment diamonds. Each is a pill of the strip's ground with the game's own icons: vector glyphs drawn as Skia paths (parsed once, `glyphOf`) and
 // the token pictures as images. Positions come from avatar-geometry.ts; nothing here reads the game.
 import { Circle, Group, Image, Path, RadialGradient, RoundedRect, Text, vec } from "@shopify/react-native-skia";

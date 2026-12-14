@@ -1,4 +1,4 @@
-// Where each part of an avatar stands inside its frame box, in points (docs/plans/avatar-table-view.md, The piece). Pure, so a test holds the
+// Where each part of an avatar stands inside its frame box, in points (docs/design-system-table.md, Avatars). Pure, so a test holds the
 // numbers and the Skia file (avatar-piece.native.tsx) only draws them. Every size is Medium's times `s`, the UI scale; the frame box comes
 // from the layout and has the aspect of its master (`frameAspect`), so each part is a fraction of the box or a size in points.
 import { AVATAR_FRAMES, type AvatarKind } from "../../../ui/art/avatar-frames.ts";
@@ -6,7 +6,7 @@ import { PORTRAIT_FOCUS, PORTRAIT_REGIONS, portraitSource, type Focus, type Sour
 import type { Region } from "../../../ui/art/crop.ts";
 import type { Rect } from "../../layout/layout.ts";
 
-/** The stat strip's two sizes (docs/plans/avatar-table-view.md, The piece), in points at Medium. */
+/** The stat strip's two sizes (docs/design-system-table.md, Avatars), in points at Medium. */
 export type StripSize = "full" | "small";
 export const STRIP = {
   full: { height: 14, number: 9.5, icon: 8.5, gap: 4, pad: 5, inner: 1.5 },
@@ -104,7 +104,7 @@ export function badgeWidth(iconSize: number, textWidth: number, s: number): numb
 }
 
 /**
- * Where the badges stand, from the portrait box (docs/plans/avatar-table-view.md, The piece): each is anchored to a point of the opening's circle, so that it touches the
+ * Where the badges stand, from the portrait box (docs/design-system-table.md, Avatars): each is anchored to a point of the opening's circle, so that it touches the
  * frame's band, not the box's empty corner. The sphere is at the circle's upper left, the hit points at its upper right and the foot badge at its left, a little under the middle (clear of the strip). An arch's
  * top is a half circle on its width; its foot badge keeps the box's lower left corner. Each value is a pill's top left corner.
  */

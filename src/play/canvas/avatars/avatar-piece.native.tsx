@@ -1,4 +1,4 @@
-// One avatar as the table canvas draws it (docs/plans/avatar-table-view.md, The piece), from back to front: the gold glow, the portrait clipped to the
+// One avatar as the table canvas draws it (docs/design-system-table.md, Avatars), from back to front: the gold glow, the portrait clipped to the
 // frame's opening, the frame in the theme's tint, the marks of the open moment, the badges and the stat strip. The layout gives the frame's box; every part
 // is placed from it (avatar-geometry.ts). Exhausted and unconscious pieces do not turn: the portrait goes grey and dim (upside down when unconscious), the
 // frame loses most of its colour and the marks fade a step. Memoized on its props (avatar-same.ts): a render of the canvas draws again only the avatars that changed.

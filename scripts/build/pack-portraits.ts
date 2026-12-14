@@ -1,4 +1,4 @@
-// Writes contact sheets of the cropped portraits the Avatars look draws (docs/plans/avatar-table-view.md, The crop), to .agent/portraits
+// Writes contact sheets of the cropped portraits the Avatars look draws (docs/design-system-table.md, Avatars), to .agent/portraits
 // (not committed): each cell holds the card's square and arch crop, the card with the region and the cut outlined, and a label with its
 // code, type and picture source. An agent reads the sheets for a text box, a border or a cut face, then fixes the region in
 // src/ui/art/portrait.ts or adds an override in src/ui/art/portrait-focus.ts.

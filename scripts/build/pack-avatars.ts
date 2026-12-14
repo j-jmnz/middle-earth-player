@@ -1,4 +1,4 @@
-// The four avatar frames (docs/plans/avatar-table-view.md, The frames and their tints): a 2 x 2 sheet of pale mist and metal on black
+// The four avatar frames (docs/design-system-table.md, Avatars): a 2 x 2 sheet of pale mist and metal on black
 // (hero, ally, enemy, location; generated with Higgsfield) is cut into four masters in which brightness became opacity and the colour is
 // white, so a theme's tint decides the hue (src/play/canvas/avatars/avatar-tints.native.ts). Each master is trimmed to its mist and packed at 256 px on
 // the long side into assets/images/avatars/<kind>.png. The script also measures each master's opening and strip anchor and writes them to

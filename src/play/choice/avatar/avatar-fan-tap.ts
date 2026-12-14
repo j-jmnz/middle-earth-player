@@ -1,5 +1,4 @@
-// What a tap does to the row of attachments the Avatars look opens over a host (layout/avatar-fan.ts, docs/plans/avatar-table-view.md, Attachments, shadow cards and
-// tokens): the first tap on an avatar that holds a card the moment asks about opens the row (with the host as its first disc when the moment asks about the host too),
+// What a tap does to the row of attachments the Avatars look opens over a host (layout/avatar-fan.ts, docs/design-system-table.md, Avatars): the first tap on an avatar that holds a card the moment asks about opens the row (with the host as its first disc when the moment asks about the host too),
 // a tap on a card of the row picks it as any card is picked, a second tap on the avatar closes the row (a host the moment asks about is picked then, as the first disc
 // is), and a tap on any other card closes it and goes on. Pure, so the hook (use-table-choice.ts) and a test read the same rule.
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";

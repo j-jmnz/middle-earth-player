@@ -1,5 +1,4 @@
-// An avatar never turns, so its exhaust and ready are a fade that keeps the turn's motion, sound and clock (docs/plans/avatar-table-view.md, Attachments, shadow cards and
-// tokens; docs/design-system-table.md, Sound): the layout marks the avatar `faded`, motion.ts gives its change a quarter turn that is not drawn as one, and the cue is the card's.
+// An avatar never turns, so its exhaust and ready are a fade that keeps the turn's motion, sound and clock (docs/design-system-table.md, Avatars; docs/design-system-table.md, Sound): the layout marks the avatar `faded`, motion.ts gives its change a quarter turn that is not drawn as one, and the cue is the card's.
 import { describe, expect, it } from "vitest";
 
 import type { CardSlot, TableLayout } from "../layout/layout.ts";

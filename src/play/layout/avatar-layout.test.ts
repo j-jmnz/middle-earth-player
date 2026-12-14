@@ -11,7 +11,7 @@ import { tableLayout, type LayoutViews } from "./layout.ts";
 import { MIN_TARGET } from "./slots.ts";
 import { touch } from "../../ui/ui-scale.ts";
 
-// Rules: none of the rules engine's; the Avatars look's layout (docs/plans/avatar-table-view.md, The layout; docs/design-system-table.md, Spacing and the play area's rows).
+// Rules: none of the rules engine's; the Avatars look's layout (docs/design-system-table.md, Avatars; docs/design-system-table.md, Spacing and the play area's rows).
 // A piece's footprint is its frame's box, never narrower than its strip; a hero's frame is 1.15 times an ally's; a crowded row wraps, takes the small strip, shrinks to the tap floor, then folds.
 // Set UPDATE_AVATAR_BASELINE=1 to write the baseline again after a deliberate change to the rules.
 

@@ -1,4 +1,4 @@
-// The four avatar frames' geometry (docs/plans/avatar-table-view.md, The frames and their tints): each master in assets/images/avatars is a
+// The four avatar frames' geometry (docs/design-system-table.md, Avatars): each master in assets/images/avatars is a
 // white mist-and-band picture that a theme tint colours (src/play/canvas/avatars/avatar-tints.native.ts). Every number is a fraction of the packed master
 // (its width for x and w, its height for y and h), measured from the file by `pnpm assets avatars` (scripts/build/pack-avatars.ts), which
 // writes the table at the end of this file; avatar-frames.test.ts fails when a master changes and its record does not.

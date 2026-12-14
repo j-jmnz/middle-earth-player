@@ -1,4 +1,4 @@
-// Where an avatar row's groups stand (docs/plans/avatar-table-view.md, The layout): the groups of the staging row and the engagement area in the
+// Where an avatar row's groups stand (docs/design-system-table.md, Avatars): the groups of the staging row and the engagement area in the
 // Avatars look, with the pieces side by side where the Cards look overlaps them (a guard over its objective, the characters fighting an enemy), since
 // a frame's mist is never drawn over another. Called by row-place.ts beside the Cards rules, which it leaves alone.
 import type { ZoneEntry } from "../store/selectors.ts";

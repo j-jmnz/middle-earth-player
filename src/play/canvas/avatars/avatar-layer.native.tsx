@@ -1,4 +1,4 @@
-// Every avatar of the table, drawn over the cards (docs/plans/avatar-table-view.md, The layout; docs/design-system-table.md, Canvas): the tinted frames and the fonts
+// Every avatar of the table, drawn over the cards (docs/design-system-table.md, Avatars; docs/design-system-table.md, Canvas): the tinted frames and the fonts
 // come from the table that loaded them, so the Cards look never mounts this and never loads a frame. Each avatar is moved by its card's motion as a card is, from and to its frame's box.
 import type { SkImage } from "@shopify/react-native-skia";
 

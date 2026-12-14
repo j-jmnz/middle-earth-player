@@ -1,4 +1,4 @@
-// Where a card's portrait is cut from its picture, for the Avatars look (docs/plans/avatar-table-view.md, The crop). A portrait is a
+// Where a card's portrait is cut from its picture, for the Avatars look (docs/design-system-table.md, Avatars). A portrait is a
 // region of the printed layout (the same on every card of a type), scaled until it covers the avatar's opening and centred on a
 // focus point inside the region. Pure, so a test reads it and `pnpm assets portraits` draws the same rectangle the table does.
 import type { Region } from "./crop.ts";

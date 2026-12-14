@@ -1,4 +1,4 @@
-// The Avatars look's footprints (docs/plans/avatar-table-view.md, Decisions and The layout; docs/design-system-table.md, Spacing and the play area's rows).
+// The Avatars look's footprints (docs/design-system-table.md, Avatars; docs/design-system-table.md, Spacing and the play area's rows).
 // In Avatars a card with an `AvatarStats` is an avatar: its footprint is its frame's box, the same ready and exhausted (an avatar never turns), and is never
 // narrower than the stat strip it shows. A hero's frame is 1.15 times an ally's. A crowded row takes these steps in order, each only when the one before is
 // not enough: wrap to a second row (the play area), take the small strip, shrink to the tap floor, fold (staging and the engagement area). Heroes keep the

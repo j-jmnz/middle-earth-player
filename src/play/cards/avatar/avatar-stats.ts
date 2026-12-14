@@ -1,6 +1,6 @@
 // Rules: rr.modifiers, rr.exhausted, hob.unconscious-characters, rr.attachment-cards (data/rules/entries.json).
 //
-// What an avatar on the table shows for a card in play (docs/plans/avatar-table-view.md, The piece): the frame it takes, its
+// What an avatar on the table shows for a card in play (docs/design-system-table.md, Avatars): the frame it takes, its
 // portrait, its sphere, each stat with the printed value and the current one, and the marks the badges draw (hit points,
 // resources, progress, engagement cost, the attachments). A pure read of the state, worked out once per state object; the
 // numbers are the engine's (modifiedStat, as cardEffects reads them), nothing here adds one up. The table slot stays geometry.

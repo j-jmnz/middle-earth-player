@@ -1,4 +1,4 @@
-// The play area in the Avatars look (docs/plans/avatar-table-view.md, The layout; docs/design-system-table.md, Spacing and the play area's rows): heroes first with a wider
+// The play area in the Avatars look (docs/design-system-table.md, Avatars; docs/design-system-table.md, Spacing and the play area's rows): heroes first with a wider
 // gap after the last one, then the allies and the rest, each avatar's footprint its frame's box and never narrower than its strip. A crowded area takes these steps in order, each
 // only when the one before is not enough: wrap to more rows (as many as the band is tall for), take the small strip, shrink to the tap floor, close the gap between the rows to a
 // hair, then overlap in one row, the last step the Cards look's play area has too (it has no fold stack). The heroes never overlap each other, and an allied piece that a

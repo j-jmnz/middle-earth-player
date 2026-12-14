@@ -18,7 +18,7 @@ import { dockFor, tappable, type TapContext } from "../table-choice.ts";
 import { windowSheet } from "../bar-sheets.ts";
 
 // Rules: rr.attachment-cards, rr.shadow-effects (data/rules/entries.json). The Avatars look draws an attachment as a diamond on its host and a face-down shadow card as
-// a disc on its enemy (docs/plans/avatar-table-view.md, Attachments, shadow cards and tokens). A moment that asks about an attachment is answered in two taps:
+// a disc on its enemy (docs/design-system-table.md, Avatars). A moment that asks about an attachment is answered in two taps:
 // the first on the host opens its attachments as a row over it, the second on one of them picks it, through the same pick a card of the table gets.
 // Scene: Passage Through Mirkwood in the Planning phase, Steward of Gondor (01026, an Action) on the first hero, a Forest Spider (01096) engaged.
 

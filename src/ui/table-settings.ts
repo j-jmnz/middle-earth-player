@@ -62,7 +62,7 @@ export type TableSettings = {
   theme: ThemeOption;
   // How sharp the table's and the hand's card pictures are kept: High at the phone's pixel ratio, Low at half of it (table-pictures.ts, pictureRatio).
   cardQuality: CardQualityOption;
-  // How the table draws the cards in play: as cards, or as avatars (docs/plans/avatar-table-view.md). The layout and the canvas read it (layout.ts, table-canvas.native.tsx); Cards is the default.
+  // How the table draws the cards in play: as cards, or as avatars (docs/design-system-table.md, Avatars). The layout and the canvas read it (layout.ts, table-canvas.native.tsx); Cards is the default.
   tableLook: TableLookOption;
   // How a mouse opens the full card of a card on the table, web and desktop only: On click (the click and the right click, as always) or also On hover, after a quarter of a second at rest (play/canvas/web/alt-look-events.ts).
   fullCardWith: FullCardOption;

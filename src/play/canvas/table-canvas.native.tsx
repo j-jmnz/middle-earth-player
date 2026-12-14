@@ -128,7 +128,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   // What a row's fold must keep on the table: the cards the open moment asks about, the picked ones, a card being dragged and the cards the last move's line rings (row-fold.ts).
   // The moment's own cards (`marked.keep`) count while the tray is open or the table peeks, when nothing glows.
   const keep = useMemo(() => new Set([...marked.keep, ...targetIds, ...beating, ...(selected ? [selected] : [])]), [marked, targetIds, beating, selected]);
-  // The Avatars look (docs/plans/avatar-table-view.md): the layout sizes each card that is an avatar as its frame; the Cards look passes nothing.
+  // The Avatars look (docs/design-system-table.md, Avatars): the layout sizes each card that is an avatar as its frame; the Cards look passes nothing.
   const avatarOf = useAvatarOf(store, avatars);
   const layout = useMemo(
     () => tableLayout(width, height, views, piles, { raised, deckTop, deckShown, attacker, preview: fight, bottomInset, scale: s, keep, look: strip, lookLeavesStaging: discovered.length > 0, stacks, column, reach: reach ?? 0, ...(avatarOf ? { avatars: avatarOf } : {}) }),

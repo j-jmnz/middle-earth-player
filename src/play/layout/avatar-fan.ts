@@ -1,4 +1,4 @@
-// The attachments of an avatar as a row of avatars over their host (docs/plans/avatar-table-view.md, Attachments, shadow cards and tokens): a tap on a host that holds
+// The attachments of an avatar as a row of avatars over their host (docs/design-system-table.md, Avatars): a tap on a host that holds
 // a card the open moment asks about opens it, and a tap on one of the cards picks it. Each is a disc, a slot of `underRow` with a full 44 pt tap target, in the
 // table's own list so a tap finds it (hits.ts). The row is laid out over the host's box after the table, so no card of the table moves for it. Pure.
 import type { CardInstance } from "../../rules/core/state.ts";

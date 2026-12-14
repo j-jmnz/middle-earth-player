@@ -1,4 +1,4 @@
-// What the avatar frames are tinted with (docs/design-system.md, Avatar tints; docs/plans/avatar-table-view.md, The frames and their tints):
+// What the avatar frames are tinted with (docs/design-system.md, Avatar tints; docs/design-system-table.md, Avatars):
 // which master each tinted image is drawn from, its colour in the theme's tokens, and the two colour filters that make it. Pure, so a test
 // can hold them; avatar-tints.native.ts draws the images.
 import type { AvatarKind } from "../../../ui/art/avatar-frames.ts";

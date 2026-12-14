@@ -1,4 +1,4 @@
-// The Avatars look as the layout takes it (docs/plans/avatar-table-view.md, The layout): undefined in the Cards look, else the footing of each card that is an
+// The Avatars look as the layout takes it (docs/design-system-table.md, Avatars): undefined in the Cards look, else the footing of each card that is an
 // avatar. Read from the table's settings and, only in Avatars, the game: the Cards look subscribes to nothing it did not before.
 import { useMemo } from "react";
 import { useStore } from "zustand";

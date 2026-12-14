@@ -88,7 +88,7 @@ const peeksOf = (card: CardInstance): number => (heldStrip(card) ? HELD_STRIP : 
 
 /**
  * Whether the Avatars look draws a card under its host as a mark on the avatar, not a peek: an attachment is a diamond on the host's frame and a face-down
- * shadow card a disc at its lower left (docs/plans/avatar-table-view.md, Attachments, shadow cards and tokens). A held character, a loot card and every
+ * shadow card a disc at its lower left (docs/design-system-table.md, Avatars). A held character, a loot card and every
  * other card a host holds stay peeks.
  */
 export function drawnOnAvatar(host: CardInstance, card: CardInstance): boolean {
