@@ -8,6 +8,7 @@ Not built. Sections 1 to 7 are run by `orchestrator` in order. The engine, the g
 
 - **Every card in play is an avatar** (user instruction, 2026-12-13): heroes, allies, enemies, locations and objectives, in the play area, the staging area, the engagement area and the active location's place.
 - **The frames are generated with Higgsfield** (user instruction, 2026-12-13), and **each theme tints them** (user instruction, 2026-12-13).
+- **The frames are a thin worn band with mist round it** (user decision, 2026-12-14, from mock-ups on a render of the game in the three themes).
 - **A card with an action has a gold glow; an exhausted card is grey and dim** (user instruction, 2026-12-13). Both are exceptions to `docs/design-system.md` (Direction), which gives glows the sphere's colour and replaces the framed card. The exceptions hold in the Avatars look only.
 - **A hero and an ally must read as different pieces** (user instruction, 2026-12-13).
 - The rest are the agent's recommendations of 2026-12-13:
@@ -22,7 +23,7 @@ Not built. Sections 1 to 7 are run by `orchestrator` in order. The engine, the g
 
 An avatar is drawn by the table canvas, as a card is (`docs/design-system-table.md`, Canvas). From back to front:
 
-1. The glow, when the open moment asks about the card: a blurred gold disc behind the frame and a thin bright edge inside the opening. The same data lights it as lights a card today (`highlightOf`, `isTappable`).
+1. The glow, when the open moment asks about the card: a blurred gold disc behind the frame, wider than the frame's mist so that the two do not read as one, and a thin bright edge inside the opening. The same data lights it as lights a card today (`highlightOf`, `isTappable`).
 2. The portrait, clipped to the frame's opening.
 3. The frame, in the theme's tint.
 4. The stat strip, drawn by the canvas over the frame's lower edge, never painted into the frame: at a phone's size a plate in the image is about 8 pt high, too small for a number. A character shows willpower, attack and defense. An enemy shows threat, attack and defense. A location shows threat and quest points. A number an effect changed is in the good or the danger colour, from the values `cardEffects` already reads.
@@ -45,12 +46,12 @@ Four things differ, so that the difference shows in greyscale, on a small screen
 
 | | Hero | Ally |
 | --- | --- | --- |
-| Outline | A round ring with a crest at the top (three leaves that rise above the ring) and a wide foot under it | A plain round ring, thinner, with no crest and a small foot |
+| Outline | A thin worn band with a small peak at the top, in bright mist that curls round it | A thinner plain band with almost no mist |
 | Size | 1.15 times an ally | The base size |
 | Tint | The theme's bright metal | The theme's dull metal |
 | Badges | The resource badge is always shown, at 0 too | No resource badge |
 
-Heroes stand first in the play area with a wider gap after the last one, in the order the Cards look gives them. An enemy's frame is a ring with spikes and a location's is an arch, so no encounter card can pass for a player card.
+Heroes stand first in the play area with a wider gap after the last one, in the order the Cards look gives them. An enemy's frame is a band with thorns in torn smoke and a location's is a band arch with mist along its base, so no encounter card can pass for a player card.
 
 ## The crop
 
@@ -67,9 +68,9 @@ A card picture is the scan of a printed card (`docs/design-system.md`, Card art)
 
 Four masters: hero, ally, enemy, location.
 
-- **Generation.** Each is generated with Higgsfield as a front view on a flat key colour, in a neutral grey metal or stone with strong light and shade and no colour of its own, so that a tint decides the hue. A script cuts the key colour to transparency, trims the margin and packs the master at 256 px. The masters are committed under `assets/images/avatars/`, and the prompt of each is in the commit body. They are original designs.
+- **Generation.** Each is generated with Higgsfield as a front view in grey-white on black, with no colour of its own, so that a tint decides the hue. A script takes each pixel's brightness as its opacity, which keeps the mist's soft edge, trims the margin and packs the master at 256 px. The masters are committed under `assets/images/avatars/`, and the prompt of each is in the commit body. They are original designs.
 - **Geometry.** `src/ui/art/avatar-frames.ts` records each master's opening (centre, size, round or arch) and its strip anchor as fractions, measured from the packed file. A test fails when a master changes and its record does not.
-- **Tint.** `src/ui/tokens.ts` gains one colour for each kind in each theme (Dark, Light, Mordor): `avatarHero`, `avatarAlly`, `avatarEnemy`, `avatarLocation`, `avatarObjective`, and `avatarGlow` for the gold. On a theme change the canvas draws each master once through a colour filter that keeps the master's light and shade and takes the token's hue, and keeps the four tinted images. It does not tint on every frame. A tinted image is released only after no drawn state uses it (`.claude/rules/code-standards.md`, Rendering the table and screens).
+- **Tint.** `src/ui/tokens.ts` gains one colour for each kind in each theme (Dark, Light, Mordor): `avatarHero`, `avatarAlly`, `avatarEnemy`, `avatarLocation`, `avatarObjective`, and `avatarGlow` for the gold. On a theme change the canvas draws each master once in the token's colour, with its brightest parts lifted toward white on Dark and Mordor, and keeps the four tinted images. On Light the ground is pale, so the tokens are dark and the mist reads as ink. It does not tint on every frame. A tinted image is released only after no drawn state uses it (`.claude/rules/code-standards.md`, Rendering the table and screens).
 - **Reading the tints.** In every theme the enemy tint is the warmest and darkest, the hero tint the brightest. The gold glow must stand clear of the hero tint and of Mordor's fire accent, so `designer` sets the tokens with `pnpm browser shot` in the three themes, and `ux` reviews them.
 - **Credit.** The About page credits the frames as it credits the feat pictures (`docs/design-system-feats.md`, Credit line).
 
