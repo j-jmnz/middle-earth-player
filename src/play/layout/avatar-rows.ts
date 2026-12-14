@@ -8,7 +8,7 @@ import { isExhausted, type CardInstance } from "../../rules/core/state.ts";
 import { frameAspect, type AvatarKind } from "../../ui/art/avatar-frames.ts";
 import { FRAME_SPAN, markScale, STRIP, stripPlan, type StripSize } from "../canvas/avatars/avatar-geometry.ts";
 import type { ZoneEntry } from "../store/selectors.ts";
-import type { CardSlot, Rect } from "./layout.ts";
+import type { CardSlot, Rect, TableLayout } from "./layout.ts";
 import { MIN_TARGET } from "./slots.ts";
 import type { PortraitSizeOption } from "../../ui/table-settings.ts";
 import { touch } from "../../ui/ui-scale.ts";
@@ -147,4 +147,18 @@ export function pieceRect(piece: Piece, left: number, top: number, rowH: number)
 export function avatarSlot(slot: CardSlot, piece: Piece): CardSlot {
   const { unconscious, ...rest } = slot;
   return { ...rest, exhausted: false, frame: piece.kind, stripSize: piece.strip, ...(unconscious === true ? { faded: "unconscious" as const } : slot.exhausted ? { faded: "exhausted" as const } : {}) };
+}
+
+// Portrait size keeps its order on every table: the frames with Large are never smaller than with Medium, and with Small never larger. A larger starting unit takes taller bands,
+// which can leave the crowded rows less room, so the steps shrink the frames further; a table where that happens (or where a frame folds or appears) is laid out as Medium's.
+export function keepsOrder(layout: TableLayout, medium: TableLayout, factor: number): boolean {
+  const framed = (from: TableLayout) => new Map(from.slots.filter((slot) => slot.frame != null && slot.kind === "card").map((slot) => [`${slot.zone}:${slot.id}`, slot.w]));
+  const have = framed(layout);
+  const base = framed(medium);
+  if (have.size !== base.size) return false;
+  for (const [key, w] of base) {
+    const got = have.get(key);
+    if (got == null || (factor > 1 ? got < w : got > w)) return false;
+  }
+  return true;
 }

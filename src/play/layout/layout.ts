@@ -20,7 +20,7 @@ import { touch } from "../../ui/ui-scale.ts";
 import type { AvatarKind } from "../../ui/art/avatar-frames.ts";
 import { FRAME_SPAN, markScale, type StripSize } from "../canvas/avatars/avatar-geometry.ts";
 import { avatarPlayPlan, placeAvatarPlay } from "./avatar-play.ts";
-import { avatarSlot, bandHeights, holdsCard, pieceOf, stripWidth, unitOf, type AvatarOf, type AvatarSpec } from "./avatar-rows.ts";
+import { avatarSlot, bandHeights, holdsCard, keepsOrder, pieceOf, stripWidth, unitOf, type AvatarOf, type AvatarSpec } from "./avatar-rows.ts";
 
 export { MIN_TARGET } from "./slots.ts";
 export { PLAY_FLOOR, SHIP_GAP } from "./play-area.ts";
@@ -273,20 +273,6 @@ function withPreview(views: LayoutViews, preview: NonNullable<LayoutOptions["pre
   if (fighters.length === 0) return views;
   const engaged = views.engaged.entries.map((entry) => (entry.card.id === preview.enemyId && entry.paired.length === 0 ? { ...entry, paired: fighters, fight: preview.kind } : entry));
   return { ...views, play: { ...views.play, entries: views.play.entries.filter((entry) => !moving.has(entry.card.id)) }, engaged: { ...views.engaged, entries: engaged } };
-}
-
-// Portrait size keeps its order on every table: the frames with Large are never smaller than with Medium, and with Small never larger. A larger starting unit takes taller bands,
-// which can leave the crowded rows less room, so the steps shrink the frames further; a table where that happens (or where a frame folds or appears) is laid out as Medium's.
-function keepsOrder(layout: TableLayout, medium: TableLayout, factor: number): boolean {
-  const framed = (from: TableLayout) => new Map(from.slots.filter((slot) => slot.frame != null && slot.kind === "card").map((slot) => [`${slot.zone}:${slot.id}`, slot.w]));
-  const have = framed(layout);
-  const base = framed(medium);
-  if (have.size !== base.size) return false;
-  for (const [key, w] of base) {
-    const got = have.get(key);
-    if (got == null || (factor > 1 ? got < w : got > w)) return false;
-  }
-  return true;
 }
 
 /**
