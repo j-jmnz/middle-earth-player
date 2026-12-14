@@ -86,7 +86,7 @@ describe("the settings search on the web", () => {
     vi.unstubAllGlobals();
   });
 
-  it("draws Full card with a mouse, and finds it by hover", () => {
+  it("draws Show the full card, and finds it by hover", () => {
     expect(web.rowsFor(["tableLook", "fullCard"], COMPUTER)).toEqual(["tableLook", "fullCard"]);
     expect(searchSettings("hover", COMPUTER).some((hit) => hit.kind === "setting" && hit.id === "fullCard")).toBe(true);
   });

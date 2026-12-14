@@ -69,7 +69,7 @@ describe("the categories", () => {
   it("say what each is set to now", () => {
     expect(categorySummary("sound", DEFAULT_SETTINGS, PHONE)).toBe("Effects 80% · Music 50%");
     expect(categorySummary("sound", { ...DEFAULT_SETTINGS, music: false }, { ...PHONE, sounds: false })).toBe("Music off");
-    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium text · Carved titles · Cards");
+    expect(categorySummary("look", DEFAULT_SETTINGS, PHONE)).toBe("Ringwraith · Medium text · Carved titles · Full cards");
     expect(categorySummary("motion", DEFAULT_SETTINGS, PHONE)).toBe("Normal speed · Replays on · Vibration on");
     expect(categorySummary("motion", DEFAULT_SETTINGS, COMPUTER)).toBe("Normal speed · Replays on");
     expect(categorySummary("motion", { ...DEFAULT_SETTINGS, animationSpeed: "quick", revealSpeed: "slow", revealWait: "tap" }, COMPUTER)).toBe("Quick speed · Slow reveals · Reveals wait · Replays on");
@@ -113,7 +113,7 @@ describe("the table's panel", () => {
     expect(title({ ...PHONE, sounds: false, music: false })).toBe("Feedback");
   });
 
-  it("draws Full card with a mouse where there is a mouse, and Table look everywhere", () => {
+  it("draws Show the full card where there is a mouse, and Cards in play everywhere", () => {
     const display = (platform: SettingsPlatform) => panelGroupsFor(platform, false).find((group) => group.id === "display")?.rows;
     expect(display(PHONE)).toEqual(["scale", "tableLook", "quality", "fog"]);
     expect(homeOf("tableLook")).toBe("look");

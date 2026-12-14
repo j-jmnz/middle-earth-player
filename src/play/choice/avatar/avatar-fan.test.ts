@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { legalIntents } from "../../rules/engine/reduce.ts";
-import { updateCard } from "../../rules/core/state.ts";
-import { moveCard } from "../../rules/core/zones.ts";
-import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
-import { avatarStats } from "../cards/avatar/avatar-stats.ts";
-import { fanHostOf, fanSlots, fannedOf } from "../layout/avatar-fan.ts";
-import { hitSlot, hitBounds } from "../layout/hits.ts";
-import { tableLayout, type LayoutViews, type PileViews } from "../layout/layout.ts";
-import { footingOf } from "../canvas/avatars/use-avatar-of.ts";
-import { PILES, TABLE_ZONES, onTableFor, pileSelector, secondPilesOf, zoneSelector } from "../store/selectors.ts";
-import { zoneFactsOf } from "../store/zone-facts.ts";
-import { attachedOnAvatar, fanTap } from "../canvas/avatars/avatar-fan-tap.ts";
-import { sheetFor } from "./sheets.ts";
-import { pickResult } from "./pick-route.ts";
-import { dockFor, tappable, type TapContext } from "./table-choice.ts";
-import { windowSheet } from "./bar-sheets.ts";
+import { legalIntents } from "../../../rules/engine/reduce.ts";
+import { updateCard } from "../../../rules/core/state.ts";
+import { moveCard } from "../../../rules/core/zones.ts";
+import { idOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { avatarStats } from "../../cards/avatar/avatar-stats.ts";
+import { fanHostOf, fanSlots, fannedOf } from "../../layout/avatar-fan.ts";
+import { hitSlot, hitBounds } from "../../layout/hits.ts";
+import { tableLayout, type LayoutViews, type PileViews } from "../../layout/layout.ts";
+import { footingOf } from "../../canvas/avatars/use-avatar-of.ts";
+import { PILES, TABLE_ZONES, onTableFor, pileSelector, secondPilesOf, zoneSelector } from "../../store/selectors.ts";
+import { zoneFactsOf } from "../../store/zone-facts.ts";
+import { attachedOnAvatar, fanTap } from "./avatar-fan-tap.ts";
+import { sheetFor } from "../sheets.ts";
+import { pickResult } from "../pick-route.ts";
+import { dockFor, tappable, type TapContext } from "../table-choice.ts";
+import { windowSheet } from "../bar-sheets.ts";
 
 // Rules: rr.attachment-cards, rr.shadow-effects (data/rules/entries.json). The Avatars look draws an attachment as a diamond on its host and a face-down shadow card as
 // a disc on its enemy (docs/plans/avatar-table-view.md, Attachments, shadow cards and tokens). A moment that asks about an attachment is answered in two taps:

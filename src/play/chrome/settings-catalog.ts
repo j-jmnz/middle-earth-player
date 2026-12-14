@@ -42,7 +42,7 @@ export type SettingId =
 
 export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "storage" | "about";
 
-// What a platform draws: the web and the desktop have a mouse (Full card with a mouse); the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
+// What a platform draws: the web and the desktop have a mouse (Show the full card); the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
 // files, the web app (settings-platform.ts).
 export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: string; accounts?: boolean; mouse?: boolean };
@@ -58,8 +58,8 @@ export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
   contrast: "Strong outlines",
   titleFace: "Title font",
   quality: "Card picture quality",
-  tableLook: "Table look",
-  fullCard: "Full card with a mouse",
+  tableLook: "Cards in play",
+  fullCard: "Show the full card",
   fog: "Moving background",
   speed: "Animation speed",
   revealSpeed: "Encounter reveal speed",
@@ -128,8 +128,8 @@ export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
   contrast: "contrast outline border see visibility",
   titleFace: "title face title style font typeface letters readable dyslexia",
   quality: "card pictures graphics resolution memory sharp blurry lag slow stutter",
-  tableLook: "avatars cards portraits frames table view look display stats picture",
-  fullCard: "mouse hover press click large card preview enlarge zoom pointer desktop",
+  tableLook: "portraits avatars full cards frames table view look display stats picture",
+  fullCard: "mouse hover click press large full card preview enlarge zoom pointer desktop",
   fog: "background animation fog mist embers moving lag stutter",
   speed: "animation fast faster quick slow slower",
   revealSpeed: "encounter deck reveal revealed staging card animation fast faster quick slow slower read",

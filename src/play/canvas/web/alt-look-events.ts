@@ -1,6 +1,6 @@
 // The Alt look's page events on the web and the desktop (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts binds them after the hand's own, so the
 // hand has answered a move when the look reads it): while Alt (Option) is held and the pointer is over a card a right click would open, the card is set in `altLookStore` and
-// the small layer draws it large across the middle of the table from the pointer; releasing Alt puts it back. With Full card with a mouse set to On hover (`hover`) the same layer
+// the small layer draws it large across the middle of the table from the pointer; releasing Alt puts it back. With Show the full card set to On hover (`hover`) the same layer
 // shows the card the pointer has rested on for `HOVER_MS`, with no key, and puts it back when the pointer leaves it; moving to another card waits again. A plain function, as bindHandEvents is. It sends no intent, takes
 // no focus, never prevents a pointer event (a press acts as usual) and keeps no state of the table's: the held Alt, the last pointer point and whether a press ended the look
 // live in `AltLookState`, which the hook keeps across a rebind. It ends at once on Alt's keyup, another modifier going down with Alt, the window's blur, the page hiding, the
@@ -39,7 +39,7 @@ export type AltLookEvents = {
   index: () => number;
   live: () => boolean;
   touch: Ref<TouchMark>;
-  // The Keyboard shortcuts setting, and whether Full card with a mouse is On hover.
+  // The Keyboard shortcuts setting, and whether Show the full card is On hover.
   shortcuts: () => boolean;
   hover: () => boolean;
   state: AltLookState;

@@ -17,6 +17,11 @@ export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: true, tableList: P
 // Show the table as a list's detail, which names the phone's screen reader.
 export const TABLE_LIST_DETAIL = TABLE_LIST_LINE;
 
+/** Whether single-key shortcuts are on: the phone has none (the web and the desktop read their own store, settings-platform.canvaskit.ts). */
+export function useShortcutsOn(): boolean {
+  return false;
+}
+
 /** A detail line as this platform says it: the phone keeps its battery clauses. */
 export function platformLine(line: string): string {
   return line;

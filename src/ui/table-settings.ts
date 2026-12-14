@@ -64,7 +64,7 @@ export type TableSettings = {
   cardQuality: CardQualityOption;
   // How the table draws the cards in play: as cards, or as avatars (docs/plans/avatar-table-view.md). The layout and the canvas read it (layout.ts, table-canvas.native.tsx); Cards is the default.
   tableLook: TableLookOption;
-  // How a mouse opens the full card of a card on the table, web and desktop only: On a press (the click and the right click, as always) or also On hover, after a quarter of a second at rest (play/canvas/web/alt-look-events.ts).
+  // How a mouse opens the full card of a card on the table, web and desktop only: On click (the click and the right click, as always) or also On hover, after a quarter of a second at rest (play/canvas/web/alt-look-events.ts).
   fullCardWith: FullCardOption;
   // Whether the fog behind every screen drifts. Off holds it still (src/screens/art/backdrop-drift.ts).
   fogDrift: boolean;

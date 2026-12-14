@@ -376,7 +376,7 @@ describe("sameAltLook", () => {
   });
 });
 
-describe("Full card with a mouse set to On hover", () => {
+describe("Show the full card set to On hover", () => {
   it("shows a card after the pointer has rested on it for a quarter of a second, with no key, and puts it back when the pointer leaves", () => {
     const h = rig();
     h.flags.hover = true;
