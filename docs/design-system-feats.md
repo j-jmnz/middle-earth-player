@@ -142,10 +142,6 @@ Words, not pictures, name a feat: the picture inside a cell or a row is hidden.
 - The Feats earned group heading is a header; the group is announced once, by the polite live region, as "Feats earned: The Three Hunters, Together We Strike" when it is added; the haptic is not an announcement. The toast is only the live region (`docs/design-system.md`, Screen reader: nothing said twice).
 - A printed row is a checkbox with its name and text, its state (checked) and, for a hand-ticked line, the hint "You tick this one by hand".
 
-## Credit line
-
-The pictures are made by a machine, and Settings, About says so. The Cards, data and type block (`app-settings-credits`) ends with two more label-type sentences (`app-settings-credits-feats`): "The pictures for feats and achievements were made by a machine with Higgsfield (GPT Image 2.6)." The portrait frames of the table are credited by the sentence after it (`app-settings-credits-avatars`): "The portrait frames on the table were made by a machine with Higgsfield (GPT Image 2.6)."
-
 ## Picture file size
 
 The only size check on a web export is the per-file limit of 25 MiB (`ASSET_FILE_LIMIT`, `scripts/webapp/site.ts`, tested by `scripts/webapp/site.test.ts`). The files in `assets/images/feats/` (one for each feat in `src/campaign/feats/catalogue.ts`, and the seals) are small (384 × 384, 8-bit palette, the largest about 55 KB), and none is flagged, so no smaller file is made and a cell, a tile and a list row use the same file. The bone-edged folder (`edge/`) holds one more of each, a little larger since the canvas is wider, and the grey folder (`grey/`) one more for each feat, not the seals, at half the width, for a cell not earned; a row, the sheet and the enlarged badge dim the plain file.

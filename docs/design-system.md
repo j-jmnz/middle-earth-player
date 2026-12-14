@@ -96,7 +96,7 @@ The Avatars look draws each card in a frame (`assets/images/avatars/`: hero, all
 | `avatarObjective` | `#B79CDB` | `#3A2A5C` | `#8FBDB6` |
 | `avatarGlow` | `#EDBE45` | `#F0A30A` | `#FFD23F` |
 
-The canvas tints each master once when the masters have loaded and when the theme's tints change (`useAvatarImages`, `src/play/canvas/avatars/avatar-tints.native.ts`): a master is drawn into a 256 px surface in its colour, and on Dark and Mordor (`depth` "dark") a second pass lifts the brightest mist toward white, up to 60%. A frame is then an ordinary image draw, with no filter. A replaced image is disposed only after the canvas has the new set. The pictures are credited on the About page (`docs/design-system-feats.md`, Credit line).
+The canvas tints each master once when the masters have loaded and when the theme's tints change (`useAvatarImages`, `src/play/canvas/avatars/avatar-tints.native.ts`): a master is drawn into a 256 px surface in its colour, and on Dark and Mordor (`depth` "dark") a second pass lifts the brightest mist toward white, up to 60%. A frame is then an ordinary image draw, with no filter. A replaced image is disposed only after the canvas has the new set.
 
 ## Surfaces
 
