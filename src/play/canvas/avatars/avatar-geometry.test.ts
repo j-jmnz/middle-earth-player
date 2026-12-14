@@ -1,0 +1,129 @@
+// Where an avatar's parts stand (avatar-geometry.ts): the opening and portrait box in the frame's box, the crop that fills the portrait box, the picture
+// box the table decodes, the strip's cells, the badge and diamond spots and the faded-state matrices.
+import { describe, expect, it } from "vitest";
+
+import { AVATAR_FRAMES, AVATAR_KINDS, frameAspect } from "../../../ui/art/avatar-frames.ts";
+import { portraitOf } from "../../../ui/art/portrait.ts";
+import { artBoxOf, avatarPictureBox, badgeSpots, badgeWidth, diamondCentre, diamondsShown, glowOf, greyMatrix, marksOpacity, openingOf, portraitPlacement, stripCentre, stripPlan, STRIP } from "./avatar-geometry.ts";
+
+const box = (kind: (typeof AVATAR_KINDS)[number], w: number) => ({ x: 10, y: 20, w, h: w / frameAspect(kind) });
+
+describe("the opening and the portrait box", () => {
+  it.each(AVATAR_KINDS)("the %s opening is the master's record scaled to the box, and the portrait box grows it on every side", (kind) => {
+    const b = box(kind, 50);
+    const o = openingOf(kind, b);
+    const rec = AVATAR_FRAMES[kind].opening;
+    expect(o.w).toBeCloseTo(rec.w * b.w);
+    expect(o.x + o.w / 2).toBeCloseTo(b.x + rec.cx * b.w);
+    expect(o.y + o.h / 2).toBeCloseTo(b.y + rec.cy * b.h);
+    const art = artBoxOf(kind, b);
+    expect(art.x).toBeLessThan(o.x);
+    expect(art.x + art.w).toBeGreaterThan(o.x + o.w);
+    expect(art.y).toBeLessThan(o.y);
+    expect(art.y + art.h).toBeGreaterThan(o.y + o.h);
+  });
+
+  it("the strip hangs from the master's anchor", () => {
+    const b = box("hero", 60);
+    const at = stripCentre("hero", b);
+    expect(at.x).toBeCloseTo(b.x + AVATAR_FRAMES.hero.strip.x * b.w);
+    expect(at.y).toBeCloseTo(b.y + AVATAR_FRAMES.hero.strip.y * b.h);
+  });
+});
+
+describe("the portrait", () => {
+  const cases = [
+    ["hero", "hero"],
+    ["ally", "ally"],
+    ["enemy", "enemy"],
+    ["location", "location"],
+    ["hero", "objective"],
+    ["hero", "ship-objective"],
+  ] as const;
+  it.each(cases)("a %s frame's portrait box lies inside the picture drawn from a %s card", (kind, type) => {
+    const portrait = portraitOf("x", type);
+    if (!portrait) throw new Error("no portrait");
+    const art = artBoxOf(kind, box(kind, 50));
+    // A picture of any size and shape: the packed 853 x 1200 one and the ship objective's 719 x 1020.
+    for (const picture of [{ width: 853, height: 1200 }, { width: 719, height: 1020 }]) {
+      const placed = portraitPlacement(art, picture, portrait.region, portrait.focus);
+      expect(placed.x).toBeLessThanOrEqual(art.x + 1e-6);
+      expect(placed.y).toBeLessThanOrEqual(art.y + 1e-6);
+      expect(placed.x + placed.w).toBeGreaterThanOrEqual(art.x + art.w - 1e-6);
+      expect(placed.y + placed.h).toBeGreaterThanOrEqual(art.y + art.h - 1e-6);
+      expect(placed.w / placed.h).toBeCloseTo(picture.width / picture.height);
+    }
+  });
+
+  it("the table decodes the picture at the crop's scale: the box's width over the region's, or more when the region's height decides the crop", () => {
+    const portrait = portraitOf("x", "hero");
+    if (!portrait) throw new Error("no portrait");
+    const b = box("hero", 57);
+    const decoded = avatarPictureBox("hero", b, portrait.region, portrait.focus);
+    expect(decoded.w / decoded.h).toBeCloseTo(853 / 1200);
+    expect(decoded.w).toBeGreaterThanOrEqual(artBoxOf("hero", { x: 0, y: 0, w: b.w, h: b.h }).w / portrait.region.w - 1e-6);
+    expect(decoded.w).toBeLessThan(75);
+  });
+});
+
+describe("the strip and the badges", () => {
+  it("lays each cell out left to right with the size's gap and padding", () => {
+    const plan = stripPlan("full", [5, 5, 5], 1);
+    const m = STRIP.full;
+    expect(plan.height).toBe(14);
+    expect(plan.cells[0]?.icon).toBe(m.pad);
+    expect(plan.cells[0]?.text).toBe(m.pad + m.icon + m.inner);
+    expect(plan.cells[1]?.icon).toBe(m.pad + m.icon + m.inner + 5 + m.gap);
+    expect(plan.width).toBe(2 * m.pad + 3 * (m.icon + m.inner + 5) + 2 * m.gap);
+  });
+
+  it("the small strip is narrower for the same numbers, and scales with the UI scale", () => {
+    const widths = [6, 6, 6];
+    expect(stripPlan("small", widths, 1).width).toBeLessThan(stripPlan("full", widths, 1).width);
+    expect(stripPlan("full", [0], 2).height).toBe(28);
+  });
+
+  it("puts the sphere at the top left, hit points at the top right and the foot badge at the lower left of the portrait box", () => {
+    const art = artBoxOf("hero", box("hero", 57));
+    const spot = badgeSpots(art, 1);
+    expect(spot.sphere.x).toBeLessThan(art.x);
+    expect(spot.hitPoints.x).toBeGreaterThan(art.x + art.w / 2);
+    expect(spot.foot.y).toBeGreaterThan(art.y);
+    expect(spot.foot.y + 14).toBeLessThan(art.y + art.h);
+    expect(spot.foot.x).toBeLessThan(art.x);
+    expect(badgeWidth(8, 6, 1)).toBe(2 + 8 + 1.5 + 6 + 3);
+  });
+
+  it("stacks the diamonds up the lower right and counts what is past three", () => {
+    const art = artBoxOf("ally", box("ally", 50));
+    expect(diamondCentre(art, 1, 1).y).toBeLessThan(diamondCentre(art, 0, 1).y);
+    expect(diamondCentre(art, 0, 1).x).toBeGreaterThan(art.x + art.w - 3);
+    expect(diamondsShown(2)).toEqual({ shown: 2, more: 0 });
+    expect(diamondsShown(5)).toEqual({ shown: 3, more: 2 });
+  });
+});
+
+describe("the glow and the faded states", () => {
+  it("the glow stands clear of the frame and of the portrait box on every side", () => {
+    const b = box("ally", 50);
+    const art = artBoxOf("ally", b);
+    const g = glowOf(b, art, 1);
+    expect(g.cx - g.rx).toBeLessThanOrEqual(Math.min(b.x - 5, art.x - 9) + 1e-9);
+    expect(g.cx + g.rx).toBeGreaterThanOrEqual(Math.max(b.x + b.w + 5, art.x + art.w + 9) - 1e-9);
+    expect(g.cy - g.ry).toBeLessThanOrEqual(b.y - 5);
+  });
+
+  it("a grey matrix with no colour kept gives every channel the same luminance", () => {
+    const m = greyMatrix(0, 0.5, 1);
+    expect(m.slice(0, 3)).toEqual(m.slice(5, 8));
+    expect(m.slice(0, 3)).toEqual(m.slice(10, 13));
+    expect(m[18]).toBe(1);
+    expect(greyMatrix(1, 1, 1)).toEqual([1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]);
+  });
+
+  it("fades the marks a step in a faded state and as much as a card's under a pick's veil", () => {
+    expect(marksOpacity(false, false)).toBe(1);
+    expect(marksOpacity(true, false)).toBeLessThan(1);
+    expect(marksOpacity(false, true)).toBe(0.55);
+  });
+});

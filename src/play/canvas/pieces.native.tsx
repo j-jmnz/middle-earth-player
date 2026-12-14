@@ -53,7 +53,7 @@ export function BadgeIcon({ name, x, y, size, color, images }: { name: IconName;
 // SVG string is parsed again each time; a parsed path is just drawn. A glyph the parser refuses stays a string (Path takes either).
 const GLYPHS = new Map<IconName, SkPath>();
 
-function glyphOf(name: IconName, d: string): SkPath | string {
+export function glyphOf(name: IconName, d: string): SkPath | string {
   const held = GLYPHS.get(name);
   if (held) return held;
   const made = Skia.Path.MakeFromSVGString(d);

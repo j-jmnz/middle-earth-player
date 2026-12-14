@@ -1,0 +1,133 @@
+// One avatar as the table canvas draws it (docs/plans/avatar-table-view.md, The piece), from back to front: the gold glow, the portrait clipped to the
+// frame's opening, the frame in the theme's tint, the marks of the open moment, the badges and the stat strip. The layout gives the frame's box; every part
+// is placed from it (avatar-geometry.ts). Exhausted and unconscious pieces do not turn: the portrait goes grey and dim (upside down when unconscious), the
+// frame loses most of its colour and the marks fade a step. Memoized on its props: a render of the canvas draws again only the avatars that changed.
+import { BlendColor, ColorMatrix, Circle, Group, Image, Path, RadialGradient, Rect as SkRect, Text, vec, type SkImage } from "@shopify/react-native-skia";
+import { memo } from "react";
+
+import { AVATAR_FRAMES } from "../../../ui/art/avatar-frames.ts";
+import { withAlphaHex, type TableTokens } from "../../../ui/tokens.ts";
+import type { AvatarStats } from "../../cards/avatar/avatar-stats.ts";
+import type { Rect } from "../../layout/layout.ts";
+import { fit, wrapName } from "../wrap.ts";
+import { PICTURE_SAMPLING, type TokenImages } from "../pieces.native.tsx";
+import { masterOf } from "./avatar-tint.ts";
+import type { AvatarImages } from "./avatar-tints.native.ts";
+import { artBoxOf, FRAME_FADED, glowOf, marksOpacity, openingOf, PORTRAIT_FADED, portraitPlacement, stripCentre, type StripSize } from "./avatar-geometry.ts";
+import type { AvatarFonts } from "./avatar-fonts.native.ts";
+import { openingPath } from "./avatar-opening.native.ts";
+import { Marks, Strip } from "./avatar-marks.native.tsx";
+
+export type AvatarPieceProps = {
+  /** The frame's box, from the layout: the aspect of the master (`frameAspect`) of `stats.master`'s kind. */
+  box: Rect;
+  stats: AvatarStats;
+  /** The card's picture decoded at `avatarPictureBox`, or null while it loads or when the card has none (then its name is drawn). */
+  image: SkImage | null;
+  name: string;
+  /** The theme's tinted frames (`useAvatarImages`); the canvas draws no avatar until it has them. */
+  frames: AvatarImages;
+  /** The strip's size, chosen for a whole row by the layout; a hero is always full. */
+  strip: StripSize;
+  /** The open moment asks about the card (`isTappable`), has picked it `picked` times, or asks about others and veils this one. */
+  tappable: boolean;
+  picked: number;
+  dimmed: boolean;
+  /** The banner's line names this card. */
+  beat: boolean;
+  fonts: AvatarFonts;
+  tokens: TokenImages;
+  t: TableTokens;
+  s: number;
+};
+
+// A gold disc behind the frame, wider than the mist so that the two do not read as one: opaque to a little over half its radius, then fading out.
+function GlowDisc({ box, art, t, s }: { box: Rect; art: Rect; t: TableTokens; s: number }) {
+  const g = glowOf(box, art, s);
+  return (
+    <Group transform={[{ translateX: g.cx }, { translateY: g.cy }, { scaleY: g.ry / g.rx }]}>
+      <Circle cx={0} cy={0} r={g.rx}>
+        <RadialGradient c={vec(0, 0)} r={g.rx} colors={[t.avatarGlow, t.avatarGlow, withAlphaHex(t.avatarGlow, 0.6), withAlphaHex(t.avatarGlow, 0)]} positions={[0, 0.55, 0.75, 1]} />
+      </Circle>
+    </Group>
+  );
+}
+
+// A card with no picture: its name on raised night, as a card draws it.
+function NameInOpening({ art, name, fonts, t, s }: { art: Rect; name: string; fonts: AvatarFonts; t: TableTokens; s: number }) {
+  const width = art.w * 0.9;
+  const lines = wrapName(name, width, (text) => fonts.name.getTextWidth(text), 3).map((line) => fit(line, width, (text) => fonts.name.getTextWidth(text), true));
+  const step = 10 * s;
+  const top = art.y + art.h / 2 - ((lines.length - 1) * step) / 2;
+  return (
+    <Group>
+      <SkRect x={art.x} y={art.y} width={art.w} height={art.h} color={t.raised} />
+      {lines.map((line, i) => (
+        <Text key={i} x={art.x + art.w / 2 - fonts.name.getTextWidth(line) / 2} y={top + i * step + 3 * s} text={line} font={fonts.name} color={t.bone} />
+      ))}
+    </Group>
+  );
+}
+
+function Piece(p: AvatarPieceProps) {
+  const { box, stats, image, frames, t, s } = p;
+  const kind = masterOf(stats.master);
+  const shape = AVATAR_FRAMES[kind].opening.shape;
+  const opening = openingOf(kind, box);
+  const art = artBoxOf(kind, box);
+  const faded = stats.exhausted || stats.unconscious;
+  const glows = p.tappable || p.picked > 0;
+  const clip = openingPath(shape, art.w, art.h);
+  const edge = openingPath(shape, opening.w, opening.h);
+  const portrait = stats.portrait;
+  const placed = image && portrait ? portraitPlacement(art, { width: image.width(), height: image.height() }, portrait.region, portrait.focus) : null;
+  const centre = { x: art.x + art.w / 2, y: art.y + art.h / 2 };
+  const strip = stripCentre(kind, box);
+  const veil = withAlphaHex(t.night, 0.45);
+  const frame = frames[stats.master];
+  return (
+    <Group>
+      {glows ? <GlowDisc box={box} art={art} t={t} s={s} /> : null}
+      <Group transform={[{ translateX: art.x }, { translateY: art.y }]}>
+        <Group clip={clip}>
+          <Group transform={[{ translateX: -art.x }, { translateY: -art.y }]}>
+            {placed && image ? (
+              <Group transform={stats.unconscious ? [{ translateX: centre.x }, { translateY: centre.y }, { rotate: Math.PI }, { translateX: -centre.x }, { translateY: -centre.y }] : []}>
+                <Image image={image} x={placed.x} y={placed.y} width={placed.w} height={placed.h} fit="fill" sampling={PICTURE_SAMPLING}>
+                  {faded ? <ColorMatrix matrix={PORTRAIT_FADED} /> : null}
+                </Image>
+              </Group>
+            ) : (
+              <NameInOpening art={art} name={p.name} fonts={p.fonts} t={t} s={s} />
+            )}
+          </Group>
+        </Group>
+      </Group>
+      <Image image={frame} x={box.x} y={box.y} width={box.w} height={box.h} fit="fill" sampling={PICTURE_SAMPLING}>
+        {faded ? <ColorMatrix matrix={FRAME_FADED} /> : null}
+      </Image>
+      <Group transform={[{ translateX: opening.x }, { translateY: opening.y }]}>
+        {glows ? <Path path={edge} color={t.flash} style="stroke" strokeWidth={1.5 * s} /> : null}
+        {p.picked > 0 ? <Path path={edge} color={t.accent} style="stroke" strokeWidth={2.5 * s} /> : null}
+        {p.beat ? <Path path={edge} color={t.bone} style="stroke" strokeWidth={2 * s} /> : null}
+      </Group>
+      {p.dimmed ? (
+        <Group>
+          <Image image={frame} x={box.x} y={box.y} width={box.w} height={box.h} fit="fill" sampling={PICTURE_SAMPLING}>
+            <BlendColor color={veil} mode="srcIn" />
+          </Image>
+          <Group transform={[{ translateX: art.x }, { translateY: art.y }]}>
+            <Path path={clip} color={veil} />
+          </Group>
+        </Group>
+      ) : null}
+      <Group opacity={marksOpacity(faded, p.dimmed)}>
+        <Marks stats={stats} art={art} fonts={p.fonts} tokens={p.tokens} t={t} s={s} />
+        <Strip stats={stats} size={p.strip} cx={strip.x} cy={strip.y} fonts={p.fonts} tokens={p.tokens} t={t} s={s} />
+      </Group>
+    </Group>
+  );
+}
+
+/** One avatar; drawn again only when one of its props changes. The caller gives it a key (`avatar:<card id>`). */
+export const AvatarPiece = memo(Piece);
