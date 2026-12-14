@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest";
 
 import type { CardSlot } from "../layout/layout.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
+import { avatarPictureBox } from "./avatars/avatar-geometry.ts";
+import { frameBox, unitOf } from "../layout/avatar-rows.ts";
+import { PORTRAIT_FOCUS, PORTRAIT_REGIONS } from "../../ui/art/portrait.ts";
 import { boxesKey, coverPixels, HAND_PICTURE_SCALE, pictureBoxes, pictureBytes, pictureRatio, pixelBoxes, redecode, SLACK } from "./table-pictures.ts";
 
 const slot = (id: string, code: string, zone: CardSlot["zone"], w: number, h: number, extra: Partial<CardSlot> = {}): CardSlot => ({
@@ -125,5 +128,42 @@ describe("a full table's pictures", () => {
     const low = pictureBytes(boxes, SCAN, pictureRatio(3, "low"));
     expect(low / 2 ** 20).toBeLessThan(4.5);
     expect(low).toBeLessThanOrEqual(high * 0.27);
+  });
+});
+
+describe("a full table's pictures in the Avatars look", () => {
+  // The same 40 codes, the 32 on the table as avatars: 3 heroes, 9 allies, 11 enemies and 9 locations, each frame at the table's unit (layout/avatar-rows.ts) and each picture decoded whole at the crop's scale.
+  const KINDS = [...Array.from({ length: 3 }, () => "hero" as const), ...Array.from({ length: 9 }, () => "ally" as const), ...Array.from({ length: 11 }, () => "enemy" as const), ...Array.from({ length: 9 }, () => "location" as const)];
+  function avatars(cardW: number, scale: number) {
+    const unit = unitOf(cardW, scale);
+    const hand = Array.from({ length: 8 }, (_, i) => slot(`h${i}`, `H${i}`, "hand", cardW, Math.round(cardW * 1.4)));
+    const table = KINDS.map((kind, i) => {
+      const box = frameBox(kind, unit);
+      return slot(`t${i}`, `T${i}`, "play", box.w, box.h, { frame: kind });
+    });
+    const boxes = pictureBoxes([...hand, ...table], { w: cardW, h: Math.round(cardW * 1.4) }, (one) => (one.frame ? avatarPictureBox(one.frame, one, PORTRAIT_REGIONS[one.frame], PORTRAIT_FOCUS[one.frame]) : null));
+    return { boxes, table };
+  }
+
+  it("decodes each picture at the crop's scale: the whole picture, larger than the frame's box and as wide as the portrait needs", () => {
+    const { boxes, table } = avatars(54, 1);
+    const hero = boxes.get("T0");
+    // The picture is decoded about 63 x 88 pt for a hero frame of 57 pt, which is more than a 54 pt card of today (the plan's 42 pt estimate was low).
+    expect(hero?.w).toBeGreaterThan(table[0]?.w ?? 0);
+    expect(hero?.w).toBeGreaterThan(54);
+    expect((hero?.h ?? 0) / (hero?.w ?? 1)).toBeCloseTo(1200 / 853, 1);
+  });
+
+  it("weighs about as much as the Cards look: both under 16 MB on a 3x phone (the commit records the two numbers: the plan's claim that Avatars holds less is not true)", () => {
+    const cards = pictureBytes(pictureBoxes(Array.from({ length: 40 }, (_, i) => slot(`c${i}`, `C${i}`, i < 8 ? "hand" : "play", 54, 76)), { w: 54, h: 76 }), SCAN, 3);
+    const { boxes } = avatars(54, 1);
+    const avatar = pictureBytes(boxes, SCAN, 3);
+    expect(cards / 2 ** 20).toBeLessThan(16);
+    expect(avatar / 2 ** 20).toBeLessThan(16);
+  });
+
+  it("stays under 36 MB on a 2x 12.9-inch tablet", () => {
+    const { boxes } = avatars(120, 1.15);
+    expect(pictureBytes(boxes, SCAN, 2) / 2 ** 20).toBeLessThan(36);
   });
 });

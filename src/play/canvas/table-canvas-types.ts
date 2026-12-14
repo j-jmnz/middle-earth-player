@@ -2,6 +2,7 @@ import type { PrintedCard } from "../../rules/core/printed.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import type { BeatStore } from "../store/beat-store.ts";
 import type { SlotNumbers } from "../cards/card-effects.ts";
+import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
 import type { OptionMark, Sheet } from "../choice/sheet-types.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
 import type { Reach, RowFeet } from "../layout/column-reach.ts";
@@ -63,6 +64,8 @@ export type TableCanvasProps = {
   success: (code: string) => number;
   // The engine's numbers on a card, read from the state the canvas is handed (so a render never reads the store) and the seat drawn.
   info: (game: ScenarioState, seat: number, cardId: string) => SlotInfo;
+  // A card's numbers as an avatar (cards/avatar/avatar-stats.ts), read from the state the canvas is handed; null for a card that is no avatar. The Avatars look reads it.
+  avatars: (game: ScenarioState, cardId: string) => AvatarStats | null;
   highlight: TableHighlight;
   readerSeed?: ReaderSeed | null;
   // The cards the banner's current line names (the shadow card, the card damaged), ringed while the banner is at that line. The canvas

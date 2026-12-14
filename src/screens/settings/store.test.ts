@@ -144,6 +144,16 @@ describe("parseSettings explain timing words", () => {
   });
 });
 
+describe("parseSettings table look", () => {
+  it("defaults a missing, wrong-typed or unknown value to Cards, and keeps Avatars", () => {
+    expect(parseSettings({}).tableLook).toBe("cards");
+    expect(parseSettings({ tableLook: "portraits" }).tableLook).toBe("cards");
+    expect(parseSettings({ tableLook: 1 }).tableLook).toBe("cards");
+    expect(parseSettings({ tableLook: "avatars" }).tableLook).toBe("avatars");
+    expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, tableLook: "avatars" }))).tableLook).toBe("avatars");
+  });
+});
+
 describe("parseSettings table as a list and confirm time", () => {
   it("defaults a missing, wrong-typed or unknown value", () => {
     expect(parseSettings({}).tableAsList).toBe("system");

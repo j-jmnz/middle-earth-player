@@ -64,3 +64,13 @@ export const CROWDED_SCALES = [0.875, 1, 1.15] as const;
 export function slotRows(slots: readonly { id: string; zone: string; kind: string; x: number; y: number; w: number; h: number }[]): string[] {
   return slots.map((slot) => [slot.id, slot.zone, slot.kind, ...[slot.x, slot.y, slot.w, slot.h].map((value) => Math.round(value * 100) / 100)].join(" "));
 }
+
+/** What the Avatars look makes of the crowded table's cards: its first three play cards are heroes, the rest of the play area and the guard allies, the location and the enemies stand as their frames, and the quest stage and the hand stay cards. */
+export const crowdedAvatarOf = (card: CardInstance): { kind: "hero" | "ally" | "enemy" | "location"; stats: number } | null => {
+  const id = card.id;
+  if (/^p[0-2]$/.test(id)) return { kind: "hero", stats: 3 };
+  if (/^p/.test(id) || id === "g") return { kind: "ally", stats: 3 };
+  if (id === "l") return { kind: "location", stats: 2 };
+  if (/^[stoe]/.test(id)) return { kind: "enemy", stats: 3 };
+  return null;
+};

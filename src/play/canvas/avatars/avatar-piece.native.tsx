@@ -1,7 +1,7 @@
 // One avatar as the table canvas draws it (docs/plans/avatar-table-view.md, The piece), from back to front: the gold glow, the portrait clipped to the
 // frame's opening, the frame in the theme's tint, the marks of the open moment, the badges and the stat strip. The layout gives the frame's box; every part
 // is placed from it (avatar-geometry.ts). Exhausted and unconscious pieces do not turn: the portrait goes grey and dim (upside down when unconscious), the
-// frame loses most of its colour and the marks fade a step. Memoized on its props: a render of the canvas draws again only the avatars that changed.
+// frame loses most of its colour and the marks fade a step. Memoized on its props (avatar-same.ts): a render of the canvas draws again only the avatars that changed.
 import { BlendColor, ColorMatrix, Circle, Group, Image, Path, RadialGradient, Rect as SkRect, Text, vec, type SkImage } from "@shopify/react-native-skia";
 import { memo } from "react";
 
@@ -17,6 +17,7 @@ import { artBoxOf, FRAME_FADED, glowOf, marksOpacity, openingOf, PORTRAIT_FADED,
 import type { AvatarFonts } from "./avatar-fonts.native.ts";
 import { openingPath } from "./avatar-opening.native.ts";
 import { Marks, Strip } from "./avatar-marks.native.tsx";
+import { sameAvatar } from "./avatar-same.ts";
 
 export type AvatarPieceProps = {
   /** The frame's box, from the layout: the aspect of the master (`frameAspect`) of `stats.master`'s kind. */
@@ -130,4 +131,4 @@ function Piece(p: AvatarPieceProps) {
 }
 
 /** One avatar; drawn again only when one of its props changes. The caller gives it a key (`avatar:<card id>`). */
-export const AvatarPiece = memo(Piece);
+export const AvatarPiece = memo(Piece, sameAvatar);

@@ -43,6 +43,12 @@ import { usePlainTitles } from "../../ui/display-prefs.ts";
 import { useTableImages } from "./table-images.native.ts";
 import { pictureBoxes, pictureRatio } from "./table-pictures.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
+import { AvatarLayer, type AvatarAssets } from "./avatars/avatar-layer.native.tsx";
+import { useAvatarFonts } from "./avatars/avatar-fonts.native.ts";
+import { useAvatarImages } from "./avatars/avatar-tints.native.ts";
+import { avatarPictureBox } from "./avatars/avatar-geometry.ts";
+import { asCard } from "./avatars/avatar-ghost.ts";
+import { useAvatarOf, useAvatarsOn } from "./avatars/use-avatar-of.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
 import { showPlace, type RevealHit } from "../motion/reveal.ts";
 import { CAPTION_H, Visiting } from "../motion/reveal-visit.native.tsx";
@@ -65,7 +71,7 @@ function ZoneWord({ rect, text, font, t, s, foot }: { rect: Rect; text: string; 
   return <Text x={rect.x + 6 * s} y={Math.max(rect.y, foot ?? rect.y) + 16 * s} text={text} font={font} color={t.faint} />;
 }
 
-function Table({ store, width, height, column, reach, onRowFeet, picture, pictureRevision, nameOf, sphereOf, inactive, facts, success, info, highlight: marked, beats, raised, fight, bottomInset, stageArea, handoff, look, onTap, onEmptyTap, onPreview, onDrop }: TableCanvasProps) {
+function Table({ assets, store, width, height, column, reach, onRowFeet, avatars, picture, pictureRevision, nameOf, sphereOf, inactive, facts, success, info, highlight: marked, beats, raised, fight, bottomInset, stageArea, handoff, look, onTap, onEmptyTap, onPreview, onDrop }: TableCanvasProps & { assets: AvatarAssets | null }) {
   // The UI scale, read once here and handed down with the tokens: to the layout, the fonts, every piece and the spotlight (user request, 2026-10-28).
   const s = useUiScale();
   const contrast = look?.contrast ?? false;
@@ -110,9 +116,11 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   // What a row's fold must keep on the table: the cards the open moment asks about, the picked ones, a card being dragged and the cards the last move's line rings (row-fold.ts).
   // The moment's own cards (`marked.keep`) count while the tray is open or the table peeks, when nothing glows.
   const keep = useMemo(() => new Set([...marked.keep, ...targetIds, ...beating, ...(selected ? [selected] : [])]), [marked, targetIds, beating, selected]);
+  // The Avatars look (docs/plans/avatar-table-view.md): the layout sizes each card that is an avatar as its frame; the Cards look passes nothing.
+  const avatarOf = useAvatarOf(store, (now, id) => avatars(now, id));
   const layout = useMemo(
-    () => tableLayout(width, height, views, piles, { raised, deckTop, deckShown, attacker, preview: fight, bottomInset, scale: s, keep, look: strip, lookLeavesStaging: discovered.length > 0, stacks, column, reach: reach ?? 0 }),
-    [width, height, views, piles, raised, deckTop, deckShown, attacker, fight, bottomInset, s, keep, strip, discovered, stacks, column, reach],
+    () => tableLayout(width, height, views, piles, { raised, deckTop, deckShown, attacker, preview: fight, bottomInset, scale: s, keep, look: strip, lookLeavesStaging: discovered.length > 0, stacks, column, reach: reach ?? 0, ...(avatarOf ? { avatars: avatarOf } : {}) }),
+    [width, height, views, piles, raised, deckTop, deckShown, attacker, fight, bottomInset, s, keep, strip, discovered, stacks, column, reach, avatarOf],
   );
   // The rows' feet go up to the screen, which counts how many the command column's empty top covers (column-reach.ts). They do not move with the reach.
   const feet = rowFeet(layout);
@@ -140,7 +148,17 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
 
   // Each face-up code at the largest size it is drawn: a hand card at the scrub's lifted size (table-pictures.ts).
   // A revealed card shown large is decoded at that size (motion/reveal.ts).
-  const boxes = useMemo(() => pictureBoxes([...layout.slots, ...moves.ghosts.map((ghost) => ghost.slot), ...moves.visits.map((visit) => ({ ...visit.slot, w: visit.slot.w * visit.show.scale, h: visit.slot.h * visit.show.scale }))], layout.card), [layout, moves]);
+  // A card that leaves the table or is revealed is a card, drawn at the centre of its avatar's box (avatars/avatar-ghost.ts); an avatar's picture is decoded whole, at the crop's scale.
+  const ghosts = useMemo(() => moves.ghosts.map((ghost) => (ghost.slot.frame ? { ...ghost, slot: asCard(ghost.slot, layout.card) } : ghost)), [moves, layout.card]);
+  const visits = useMemo(() => moves.visits.map((visit) => (visit.slot.frame ? { ...visit, slot: asCard(visit.slot, layout.card) } : visit)), [moves, layout.card]);
+  const boxes = useMemo(
+    () =>
+      pictureBoxes([...layout.slots, ...ghosts.map((ghost) => ghost.slot), ...visits.map((visit) => ({ ...visit.slot, w: visit.slot.w * visit.show.scale, h: visit.slot.h * visit.show.scale }))], layout.card, (slot) => {
+        const portrait = slot.frame ? avatars(game, slot.id)?.portrait : null;
+        return slot.frame && portrait ? avatarPictureBox(slot.frame, slot, portrait.region, portrait.focus) : null;
+      }),
+    [layout, ghosts, visits, avatars, game],
+  );
   const quality = useStore(tableSettings, (state) => state.settings.cardQuality);
   const images = useTableImages(boxes, picture, pictureRevision, pictureRatio(PixelRatio.get(), quality));
   // The showcase build waits while a face-up card with a picture is still drawn as its name (ui/showcase/picture-loads.ts).
@@ -198,7 +216,7 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
   }, [moves, game, nameOf, fonts, layout.width, s]);
   // A card that waits for a tap has its Continue beside it, 12 pt right of its edge as drawn large, level with its middle (motion/reveal-continue.tsx),
   // and is read with its name and its line. It stays out of the command column: where the right side has no room for it, it goes on the card's left (its width is about CONTINUE_W pt).
-  const waitingVisit = step.waiting ? moves.visits[step.waiting.index] : undefined;
+  const waitingVisit = step.waiting ? visits[step.waiting.index] : undefined;
   const drawn = waitingVisit ? { w: waitingVisit.slot.w * waitingVisit.show.scale, h: waitingVisit.slot.h * waitingVisit.show.scale } : { w: 0, h: 0 };
   const besideRight = shownAt.x + drawn.w / 2 + 12 * s;
   const continueW = CONTINUE_W * s;
@@ -243,16 +261,17 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
           {targetZones.map((rect, index) => (
             <RoundedRect key={`z${index}`} x={rect.x - 4 * s} y={rect.y - 4 * s} width={rect.w + 8 * s} height={rect.h + 8 * s} r={RADIUS * s * 2} color={t.accent} style="stroke" strokeWidth={1.5 * s} />
           ))}
-          {moves.ghosts.map((ghost) => (
+          {ghosts.map((ghost) => (
             <Leaving key={`ghost:${ghost.slot.id}:${moves.at}`} ghost={ghost} clock={clock}>
               {drawBody(bodyProps(ghost.slot, ctx), ghost.slot, false)}
             </Leaving>
           ))}
-          {layout.slots.filter((slot) => slot.zone !== "hand").map(piece)}
+          {layout.slots.filter((slot) => slot.zone !== "hand" && slot.frame == null).map(piece)}
+          {avatarOf ? <AvatarLayer slots={layout.slots.filter((slot) => slot.frame != null)} ctx={ctx} stats={(id) => avatars(game, id)} assets={assets} /> : null}
           <HandScrub slots={layout.slots.filter((slot) => slot.zone === "hand")} scrub={scrub} width={drawnWidth} height={height} t={t} piece={piece} />
           <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} ringOf={(code) => sphereRing(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
           {attackerSlot ? <AttackerMark rect={slotBounds(attackerSlot)} t={t} s={s} /> : null}
-          {moves.visits.map((visit, index) => (
+          {visits.map((visit, index) => (
             <Visiting key={`visit:${visit.slot.id}:${moves.at}`} visit={visit} clock={clock} width={drawnWidth} height={height} caption={visit.pace.tap ? "" : (captions[index] ?? "")} at={captionAt} font={fonts.label} t={t} s={s} back={drawBody(bodyProps(visit.slot, ctx), { ...visit.slot, zone: "staging", faceDown: true }, false)}>
               {drawBody(bodyProps(visit.slot, ctx), visit.slot, false)}
             </Visiting>
@@ -275,12 +294,13 @@ function Table({ store, width, height, column, reach, onRowFeet, picture, pictur
 
 // Until the screen has measured the command column and its dock (`reach` null) the table is not laid out: this only tells the screen the rows' feet, which
 // do not depend on the reach, so the first table that is drawn, folded and answered is the one the reach decides, and a resumed game opens as the same moment reached in play.
-function RowFeetProbe({ store, width, height, column, onRowFeet, facts, bottomInset }: TableCanvasProps) {
+function RowFeetProbe({ store, width, height, column, onRowFeet, facts, bottomInset, avatars }: TableCanvasProps) {
   const s = useUiScale();
+  const avatarOf = useAvatarOf(store, (now, id) => avatars(now, id));
   const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat));
   const { views, piles } = useViews(store, seat, facts);
   const stacks = useStore(store, stacksUnder);
-  const feet = rowFeet(tableLayout(width, height, views, piles, { bottomInset, scale: s, stacks, column }));
+  const feet = rowFeet(tableLayout(width, height, views, piles, { bottomInset, scale: s, stacks, column, ...(avatarOf ? { avatars: avatarOf } : {}) }));
   useLayoutEffect(() => {
     onRowFeet?.({ staging: feet.staging, engaged: feet.engaged });
   }, [onRowFeet, feet.staging, feet.engaged]);
@@ -298,7 +318,22 @@ function TableOrProbe(props: TableCanvasProps) {
       </>
     );
   }
-  return props.reach === null ? <RowFeetProbe {...props} /> : <Table {...props} />;
+  return props.reach === null ? <RowFeetProbe {...props} /> : <Looked {...props} />;
+}
+
+// The Avatars look loads its tinted frames and fonts here, outside the canvas, and only while it is on: the Cards look mounts none of it, and a change of look swaps the one table for the other at once.
+function AvatarTable(props: TableCanvasProps) {
+  const t = useTableTokens();
+  const s = useUiScale();
+  const frames = useAvatarImages(t);
+  const fonts = useAvatarFonts(s);
+  const assets = useMemo(() => (frames ? { frames, fonts } : null), [frames, fonts]);
+  return <Table {...props} assets={assets} />;
+}
+
+function Looked(props: TableCanvasProps) {
+  const avatars = useAvatarsOn();
+  return avatars ? <AvatarTable {...props} /> : <Table {...props} assets={null} />;
 }
 
 // Drawn again only when its props change: the screen keeps them stable while their contents are the same.

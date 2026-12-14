@@ -23,11 +23,11 @@ export function shownBounds(slot: CardSlot): Rect {
   return slot.coveredFrom != null ? { ...wide, h: Math.max(0, Math.min(wide.h, slot.coveredFrom - wide.y)) } : wide;
 }
 
-/** The rectangle a tap or a drag finds a slot in: its bounds, grown to 44 pt for a pile drawn smaller than that. */
+/** The rectangle a tap or a drag finds a slot in: its bounds, grown to 44 pt for a pile or an avatar drawn smaller than that. */
 export function hitBounds(slot: CardSlot): Rect {
   "worklet";
   const bounds = slotBounds(slot);
-  if (slot.kind !== "pile" || (bounds.w >= MIN_TARGET && bounds.h >= MIN_TARGET)) return bounds;
+  if ((slot.kind !== "pile" && slot.frame == null) || (bounds.w >= MIN_TARGET && bounds.h >= MIN_TARGET)) return bounds;
   const w = Math.max(bounds.w, MIN_TARGET);
   const h = Math.max(bounds.h, MIN_TARGET);
   return { x: bounds.x - (w - bounds.w) / 2, y: bounds.y - (h - bounds.h) / 2, w, h };

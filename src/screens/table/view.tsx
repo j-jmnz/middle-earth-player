@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStore } from "zustand";
 
 import { createBeats } from "../../play/store/beat-store";
-import { slotNumbers } from "../../play/cards/card-effects";
+import { useCanvasReads } from "./use-canvas-reads";
 import { CardPreview } from "../../play/cards/card-preview";
 import { standInText } from "../../play/cards/dungeon-preview";
 import { causeKey, type LogNames } from "../../play/store/log";
@@ -22,7 +22,6 @@ import { dialTicksSelector, threatSelector } from "../../play/store/selectors";
 import { effectById, type ReduceContext, type TableStore } from "../../play/store/store";
 import { createHandoff } from "../../play/spotlight/handoff";
 import { PicturedCanvas, PicturedSpotlight } from "./pictured";
-import type { TableCanvasProps } from "../../play/canvas/table-canvas-types";
 import { TableDock } from "../../play/choice/dock/table-dock";
 import { TableLayers } from "../../play/chrome/table-layers";
 import { openReading, type Reading } from "../../play/chrome/reading";
@@ -150,7 +149,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   // Names, spheres, pictures and not-applied marks by picture key (card-lookups.ts).
   const { nameOf, sphereOf, lostIsland, ownSide, pictureOf, names, inactive } = useCardLookups(session, store);
   // Read from the state the canvas holds and the seat it draws, never from the store in a render.
-  const info = useCallback<TableCanvasProps["info"]>((now, seat, cardId) => slotNumbers(now, ctx, cardId, seat), [ctx]);
+  const { info, avatars } = useCanvasReads(ctx);
   const rail = useMemo(() => railFor(game), [game]);
   // The rail opens the Pauses panel, and so do S, the Pauses button and the menu's row through the panel's store (use-pauses-bridge.ts); the rail's S (a pause lies ahead) is read apart.
   const pausesOpen = reading?.kind === "pauses";
@@ -367,7 +366,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
                 inactive={inactive}
                 facts={facts}
                 success={success}
-                info={info}
+                info={info} avatars={avatars}
                 highlight={choice.highlight} readerSeed={choice.readerSeed}
                 beats={beats}
                 raised={choice.raised}
