@@ -50,6 +50,7 @@ jobs:
       desktop_signed: ${{ steps.signing.outputs.desktop }}
       webapp_cloudflare: ${{ steps.signing.outputs.webapp }}
       accounts_live: ${{ steps.live.outputs.live }}
+      stats_live: ${{ steps.live.outputs.stats }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,6 +66,10 @@ jobs:
           live=false
           if grep -qx 'export const ACCOUNT_SERVER_LIVE = true;' src/screens/account/host.ts; then live=true; fi
           echo "live=$live" >> "$GITHUB_OUTPUT"
+          # The same for the stats server (src/screens/stats/host.ts): the account server's job deploys the stats Worker first.
+          stats=false
+          if grep -qx 'export const STATS_SERVER_LIVE = true;' src/screens/stats/host.ts; then stats=true; fi
+          echo "stats=$stats" >> "$GITHUB_OUTPUT"
       - name: Plan the version and notes
         id: plan
         env:
@@ -774,6 +779,7 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       TAG: ${{ needs.plan.outputs.tag }}
       LIVE: ${{ needs.plan.outputs.accounts_live }}
+      STATS_LIVE: ${{ needs.plan.outputs.stats_live }}
     steps:
       # The settings come first, so a release with no account token waits for no checkout and no install.
       - id: settings
@@ -800,6 +806,21 @@ jobs:
         run: |
           git fetch --tags --force --quiet origin
           pnpm --silent webapp gate --tag "$TAG" --subject "The account server"
+      # The stats Worker comes first: the account server binds its `Ingest` class, and a binding to a Worker that does not exist fails the deploy. While its ids in stats/wrangler.toml are placeholders and the app's switch
+      # is off the step skips with a notice, and `pnpm accounts deploy` then leaves the `STATS` binding out. It has no secret of its own: it deploys with the account server's token and runs under the same gate.
+      - name: Deploy the stats Worker
+        if: ${{ steps.settings.outputs.ready == 'true' && (inputs.dry_run || steps.gate.outputs.deploy == 'true') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ACCOUNTS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_TARGET: ${{ inputs.dry_run && 'test' || 'live' }}
+        run: |
+          target=test
+          if [ "$DEPLOY_TARGET" = live ]; then target=production; fi
+          # A placeholder skips the deploy only while the app's switch is off: with it on the release needs the server.
+          flags=--skip-unfilled
+          if [ "$STATS_LIVE" = true ] && [ "$target" = production ]; then flags=; fi
+          pnpm stats deploy --target "$target" $flags
       - name: Deploy the account server
         if: ${{ steps.settings.outputs.ready == 'true' && (inputs.dry_run || steps.gate.outputs.deploy == 'true') }}
         env:

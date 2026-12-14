@@ -29,6 +29,7 @@
     "desktop/out",
     "webapp/build",
     "webapp/.wrangler",
-    "accounts/.wrangler"
+    "accounts/.wrangler",
+    "stats/.wrangler"
   ]
 }

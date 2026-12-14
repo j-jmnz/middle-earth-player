@@ -270,9 +270,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 95, scenarios: ["breaking-of-the-fellowship"], note: "Frodo's Choice brings back the Ring-bearer that The Company Divided removed from the game: it enters play ready under the control of the player who revealed Frodo's Choice, with its attachments and Frodo's Choice attached." },
   { version: 96, scenarios: ["we-must-away-ere-break-of-day"], note: "Dawn Take You All removes only the Troll enemies and Sack cards in play: a Troll you defeated stays in the victory display and counts for your score." },
   { version: 96, scenarios: ["the-scouring-of-the-shire"], note: "The Battle of Bywater removes only the Shirriff enemies in play and in the encounter deck: a Shirriff in the victory display stays there." },
+  { version: 97, scenarios: "all", note: "Bill the Pony costs 2 less when you control any Sam Gamgee, the Spirit ally too, also when Messenger of the King makes him a hero." },
 ];
 
-export const ENGINE_VERSION = 96;
+export const ENGINE_VERSION = 97;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

@@ -68,8 +68,8 @@ function DiscShadow({ cx, cy, r, t, s }: { cx: number; cy: number; r: number; t:
 }
 
 /**
- * The victory pile's gold coin at its top right corner: the Victory points its cards score, in ink on the theme's coin gold. On Light the
- * ink ring is drawn whole, so the coin keeps an edge on the light felt.
+ * The victory pile's gold coin at its top right corner: the Victory points its cards score, in dark ink (onCoin) on the theme's coin gold. On Light the
+ * ring is drawn whole, so the coin keeps an edge on the light felt.
  */
 function PointsCoin({ slot, fonts, t, s }: { slot: CardSlot; fonts: Fonts; t: TableTokens; s: number }) {
   const { cx, cy, r } = cornerDisc(slot, s);
@@ -78,8 +78,8 @@ function PointsCoin({ slot, fonts, t, s }: { slot: CardSlot; fonts: Fonts; t: Ta
     <Group>
       <DiscShadow cx={cx} cy={cy} r={r} t={t} s={s} />
       <Circle cx={cx} cy={cy} r={r} color={t.coin} />
-      <Circle cx={cx} cy={cy} r={r - 0.5 * s} color={t.ink} style="stroke" strokeWidth={(t.depth === "light" ? 1 : 0.75) * s} opacity={t.depth === "light" ? 1 : 0.35} />
-      <Text x={cx - fonts.small.getTextWidth(text) / 2} y={cy + 3.5 * s} text={text} font={fonts.small} color={t.ink} />
+      <Circle cx={cx} cy={cy} r={r - 0.5 * s} color={t.onCoin} style="stroke" strokeWidth={(t.depth === "light" ? 1 : 0.75) * s} opacity={t.depth === "light" ? 1 : 0.35} />
+      <Text x={cx - fonts.small.getTextWidth(text) / 2} y={cy + 3.5 * s} text={text} font={fonts.small} color={t.onCoin} />
     </Group>
   );
 }

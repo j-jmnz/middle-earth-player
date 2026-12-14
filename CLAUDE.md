@@ -50,8 +50,8 @@ Scripts are grouped as `pnpm <group> <command> [args]` (`test`, `data`, `effects
 
 ## Skills
 
-`avoid-ai-writing` (`.claude/skills/avoid-ai-writing`) audits and rewrites prose for machine-written tells. Run it in `docs` context on a doc change, a pull request title and body, or anything else a person reads (the release notes are built from commit subjects). It never touches code, data or quoted card and rules text.
+`avoid-ai-writing` (`.claude/skills/avoid-ai-writing`) audits prose for machine-written tells. Run it in `docs` context on a doc change, a pull request's title and body or anything else a person reads (release notes come from commit subjects), and in detect mode on each new or changed string a player reads in the app, before its commit (user instruction, 2026-12-14). It never edits code, data or quoted card and rules text.
 
 ## Cloud sessions
 
-`.claude/hooks/session-start.sh` installs dependencies. A cloud session has no phone or simulator, and phone and tablet checks are not tracked (`.claude/rules/code-standards.md`, Checking a change).
+`.claude/hooks/session-start.sh` installs dependencies.

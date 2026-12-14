@@ -1,5 +1,5 @@
 // The focus ring is a graphic the player must see (WCAG 1.4.11, 3:1; 2.4.7): accentHigh on the night, raised and dock grounds, ink on paper and
-// parchment, in both themes (docs/design-system-table.md, Screen reader). Paper is the same in both themes, where accentHigh on it is about 1:1.
+// parchment, in every theme (docs/design-system-table.md, Screen reader). Paper is parchment on Light, where accentHigh on it is about 1:1, and a dark sheet on Dark and Mordor.
 import { describe, expect, it } from "vitest";
 
 import { luminance } from "./colour-math.ts";
@@ -28,8 +28,8 @@ describe("the focus ring's contrast", () => {
     });
   }
 
-  it("would not be seen in accentHigh on paper in Dark", () => {
+  it("would not be seen in accentHigh on a card face in Dark", () => {
     const t = tableTokensByTheme.dark;
-    expect(contrast(t.accentHigh, t.paper)).toBeLessThan(3);
+    expect(contrast(t.accentHigh, t.cardPaper)).toBeLessThan(3);
   });
 });

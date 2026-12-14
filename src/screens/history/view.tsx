@@ -12,7 +12,7 @@ import type { RunKind, RunRecord } from "../../campaign/runs";
 import { isOpenStatus, standaloneStatus, unsettledOutcome, type ListedStandalone } from "../../campaign/standalone";
 import { scenarioName } from "../data/campaign-data";
 import { archiveSave, deleteSave, restoreSave } from "../data/campaign-store";
-import { BodyText, NavBar, PillButton, Screen, Section, Segmented } from "../kit/chrome";
+import { BodyText, ListRow, NavBar, PillButton, Screen, Section, Segmented } from "../kit/chrome";
 import { deckFaces } from "../deck/store";
 import { heroFace } from "../art/hero-tile";
 import { useDatabases } from "../data/databases";
@@ -42,6 +42,7 @@ import type { GameFields } from "../../campaign/feats/share/card-fields";
 import { runGameCard } from "../feats/share/share-cards";
 import { ShareSheet } from "../feats/share/share-sheet";
 import { fanMadeShown } from "../data/fan-made";
+import { totalsLine } from "../profile/words";
 
 const KINDS = ["Campaign", "Standalone"] as const;
 type KindWord = (typeof KINDS)[number];
@@ -335,6 +336,17 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
           ListHeaderComponent={
             <View className="pb-1 pt-1">
               <Segmented options={KINDS} value={kindWord} onChange={chooseKind} testIDPrefix="history" accessibilityLabel="Show" stretch />
+              {library.totals.games > 0 ? (
+                <View className="mt-3">
+                  <ListRow
+                    testID="history-profile"
+                    label="Profile"
+                    detail={totalsLine({ ...library.totals, rate: library.totals.wins / library.totals.games })}
+                    accessibilityHint="Opens your profile"
+                    onPress={go("/profile")}
+                  />
+                </View>
+              ) : null}
               {missing ? (
                 <BodyText tone="muted" className="mt-3" testID="history-reveal-missing">
                   {REVEAL_MISSING}

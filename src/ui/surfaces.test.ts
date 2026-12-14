@@ -49,7 +49,7 @@ describe("the seat under a feat's picture", () => {
   it("is a flat fill on every theme: parchment under a dark picture, a dark seat under a pale one", () => {
     for (const t of [tableTokens, lightTableTokens, mordorTableTokens]) {
       expect(featSeatSurface(true, t)).toEqual({ backgroundColor: t.paperPressed });
-      expect(featSeatSurface(false, t)).toEqual({ backgroundColor: t === lightTableTokens ? tableTokens.dusk : t.dusk });
+      expect(featSeatSurface(false, t)).toEqual({ backgroundColor: t === lightTableTokens ? tableTokens.paperEdge : t.dusk });
     }
   });
 });

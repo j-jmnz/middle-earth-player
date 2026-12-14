@@ -1,4 +1,4 @@
-// What the desktop app may reach and open (desktop/policy.ts): the bundle, the RingsDB deck import, the update check and the account server's API, the project's own pages and the sign-in address in the system browser, nothing else.
+// What the desktop app may reach and open (desktop/policy.ts): the bundle, the RingsDB deck import, the update check, the account server's API and the stats server's three calls, the project's own pages and the sign-in address in the system browser, nothing else.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -11,7 +11,7 @@ import { PICTURES_PATH as APP_PICTURES_PATH } from "../src/screens/images/offici
 import { isPictureName as appIsPictureName, OFFICIAL_PATH as APP_OFFICIAL_PATH, OFFICIAL_SITE as APP_OFFICIAL_SITE, officialUrl as appOfficialUrl } from "../src/screens/images/official/files.ts";
 import { postLink } from "../src/campaign/feats/share/post.ts";
 import { INVITE_URL } from "../src/screens/feats/share/discord-words.ts";
-import { ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, DISCORD_INVITE, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isPictureName, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS } from "./policy.ts";
+import { ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, DISCORD_INVITE, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isPictureName, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS, STATS_API_PATHS, STATS_SITE } from "./policy.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = "app://middle-earth-player";
@@ -90,6 +90,39 @@ describe("allowRequest", () => {
       "https://evilaccount.ringsplayer.app/save",
       "https://ringsplayer.app/save",
       "https://account.ringsplayer.app@evil.test/save",
+    ];
+    for (const url of refused) expect(allowRequest(url, false), url).toBe(false);
+  });
+
+  // The stats server (docs/architecture.md, Statistics): the host and the routes are read from the client module's source, since desktop/ imports nothing from src/.
+  it("lets the stats server's three calls through, on their exact paths", () => {
+    expect(readFileSync(path.join(ROOT, "src/screens/stats/host.ts"), "utf8")).toContain(`"${STATS_SITE}"`);
+    const routes = [...readFileSync(path.join(ROOT, "src/screens/stats/api.ts"), "utf8").matchAll(/route: [`"](\/[a-z/]+)/g)].map((match) => match[1]);
+    // The client calls the signal, the report and the totals: each is allowed, and each allowed path is called.
+    for (const route of routes) expect(STATS_API_PATHS, route ?? "").toContain(route);
+    for (const route of STATS_API_PATHS) expect(routes, route).toContain(route);
+    expect([...STATS_API_PATHS]).toEqual(["/signal", "/report", "/totals"]);
+    for (const route of STATS_API_PATHS) expect(allowRequest(`${STATS_SITE}${route}`, false), route).toBe(true);
+  });
+
+  it("refuses every other path and host near the stats server", () => {
+    const refused = [
+      `${STATS_SITE}/`,
+      `${STATS_SITE}/signal/`,
+      `${STATS_SITE}/Signal`,
+      `${STATS_SITE}/totals?x=1`,
+      `${STATS_SITE}/report#x`,
+      `${STATS_SITE}/ingest`,
+      `${STATS_SITE}/signal/x`,
+      "http://stats.ringsplayer.app/signal",
+      "https://user@stats.ringsplayer.app/signal",
+      "https://user:pw@stats.ringsplayer.app/signal",
+      "https://stats.ringsplayer.app:8443/signal",
+      "https://www.stats.ringsplayer.app/signal",
+      "https://stats.ringsplayer.app.evil.test/signal",
+      "https://evilstats.ringsplayer.app/signal",
+      "https://ringsplayer.app/signal",
+      "https://stats.ringsplayer.app@evil.test/signal",
     ];
     for (const url of refused) expect(allowRequest(url, false), url).toBe(false);
   });

@@ -3,12 +3,13 @@
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import type { SettingsPlatform } from "../../play/chrome/settings-catalog";
 import { ACCOUNT_SERVER_LIVE } from "../account/host";
+import { STATS_SERVER_LIVE } from "../stats/host";
 import { fanMadeDownloads } from "../images/fan-made/available";
 import { FAN_MADE_TITLE } from "../images/fan-made/words";
 import { officialDownloads } from "../images/official/available";
 import { OFFICIAL_TITLE } from "../images/official/words";
 
-const ACCOUNTS_PLATFORM: SettingsPlatform = { ...SETTINGS_PLATFORM, accounts: ACCOUNT_SERVER_LIVE };
+const ACCOUNTS_PLATFORM: SettingsPlatform = { ...SETTINGS_PLATFORM, accounts: ACCOUNT_SERVER_LIVE, statistics: STATS_SERVER_LIVE };
 
 /** The Storage row's title on the first page: the official pictures' where the build downloads them, else the fan-made pictures'. */
 export const STORAGE_TITLE = officialDownloads() ? OFFICIAL_TITLE : FAN_MADE_TITLE;

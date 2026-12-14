@@ -12,6 +12,7 @@ import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { begin, buildTable, idsOf, send, type Scene, type Table } from "../../../test/harness/scene.ts";
 
 const SAM = "141002";
+const SAM_ALLY = "12035";
 const MERRY = "141003";
 const PIPPIN = "141004";
 const BILL = "141006";
@@ -27,7 +28,9 @@ const EOWYN = "01007";
 let base: Awaited<ReturnType<typeof starterBase>>;
 
 beforeAll(async () => {
-  base = await starterBase();
+  const starter = await starterBase();
+  // The Spirit ally Sam Gamgee is no starter card: Bill the Pony's test plays beside it.
+  base = { ...starter, cards: new Map([...starter.cards, ...(await loadPrinted([SAM_ALLY]))]) };
 });
 
 function table(scene: Scene): Table {
@@ -220,6 +223,21 @@ describe("Bill the Pony (141006)", () => {
     expect(stat(onTable, idsOf(cheap, PIPPIN), "hitPoints")).toBe((cheap.ctx.cards.get(PIPPIN)?.health ?? 0) + 1);
     // Bill is a Pony, not a Hobbit.
     expect(stat(onTable, bill, "hitPoints")).toBe(cheap.ctx.cards.get(BILL)?.health ?? 0);
+  });
+
+  // "If you control Sam Gamgee" names a title: the Spirit ally Sam Gamgee counts, in play as an ally or made a hero by
+  // Messenger of the King (22134:B:1, an ally the contract makes a hero stands with the heroes). Issue #583.
+  it.each([
+    ["an ally", { allies: [{ code: SAM_ALLY, seat: 0 }], heroes: [{ code: "01014", seat: 0 }] }],
+    ["a hero by Messenger of the King", { heroes: [{ code: SAM_ALLY, seat: 0 }, { code: "01014", seat: 0 }] }],
+  ] as const)("costs 2 less with the ally Sam Gamgee as %s (141006:A:1)", (_as, scene) => {
+    const tab = table({ ...scene, hand: [{ code: BILL, seat: 0 }] });
+    const faramir = idsOf(tab, "01014");
+    const printedCost = tab.ctx.cards.get(BILL)?.cost ?? 0;
+    const paid = give(tab, faramir, printedCost);
+    const play = (amount: number) => ({ type: "PlayCard" as const, cardId: idsOf(tab, BILL), payments: [{ heroId: faramir, amount }] });
+    expect(refusal(paid.state, play(printedCost - 2), paid.ctx)).toBeNull();
+    expect(refusal(paid.state, play(printedCost), paid.ctx)).toBe("Overpay");
   });
 });
 

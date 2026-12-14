@@ -26,6 +26,8 @@ const ENTRY: Readonly<Record<string, readonly string[]>> = {
   "src/screens/routes/_layout.tsx": ["src/screens/account/auto-mount"],
   "src/screens/settings/platform.ts": ["src/screens/account/host"],
   "src/screens/feats/share/discord-post.tsx": ["src/screens/account/feat-post-use"],
+  // The statistics module asks whether a session is stored (a signed-in player's games come from the online save), through the token and its end alone.
+  "src/screens/stats/signed-in.ts": ["src/screens/account/token-store"],
 };
 
 /** The files that may write the account server's address: the host constant, the desktop shell's request policy and server headers, the web app's site headers, the deploy script, and this test. */

@@ -49,6 +49,19 @@ export interface BotService {
   removeMany(posts: BotMessage[]): Promise<{ failed: number }>;
 }
 
+/** What the stats Worker's `Ingest` answers for a batch of rows (stats/ingest.ts, `IngestOutcome`; accounts/stats-binding.test.ts holds the two equal). */
+export interface StatsOutcome {
+  stored: number;
+  replaced: number;
+  ignored: number;
+  rejected: number;
+}
+
+/** The stats Worker's RPC entrypoint (stats/ingest.ts, `Ingest`), bound by name in wrangler.toml. It checks every row and stores it verified under the hash of its run's random report key. */
+export interface StatsService {
+  ingest(rows: Record<string, unknown>[]): Promise<StatsOutcome>;
+}
+
 export interface Env {
   /** The D1 database (`accounts`, `identities`, `sessions`, `saves` and the short-lived tables of migrations/). */
   DB: D1Db;
@@ -56,6 +69,8 @@ export interface Env {
   SAVES: R2Bucket;
   /** The service binding to the bot's Worker (`BOT`, wrangler.toml). Unset, a post is refused as unavailable. */
   BOT?: BotService;
+  /** The service binding to the stats Worker (`STATS`, wrangler.toml). Unset, an upload's games are not read (accounts/save-games.ts). */
+  STATS?: StatsService;
   /** The origin of the web app: where `return=web` goes back to, and the one browser origin the CORS list adds to the desktop's. */
   WEB_ORIGIN: string;
   GOOGLE_CLIENT_ID: string;

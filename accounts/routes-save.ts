@@ -1,6 +1,7 @@
 // The online save: `GET /save` (its facts), `PUT /save` (replace it), `GET /save/file` and `GET /save/previous` (the file and the safety copy). Each call needs a session.
 import { limited, signedIn, type SignedIn } from "./auth.ts";
 import { MAX_SAVE_BYTES } from "./limits.ts";
+import { shareGames } from "./save-games.ts";
 import { declaredLength, fail, json, readCapped } from "./http.ts";
 import { startsAsSqlite } from "./sqlite.ts";
 import { putSave, readFacts, readFile, type UploadMeta } from "./store-saves.ts";
@@ -48,6 +49,8 @@ export const putFile = signedIn(async (call) => {
   const result = await putSave(call.env, call.session.accountId, bytes, query.meta, query.base, false, call.now);
   if (!result.ok && result.gone) return fail(401, "unauthorized", "Sign in again: the account was deleted");
   if (!result.ok) return fail(409, "conflict", "The online save is at another revision: ask the player which to keep", { save: result.current });
+  // The answer is decided: the games of the file stored are read after it goes (save-games.ts), and nothing of that work reaches it.
+  call.after(shareGames(call.env, bytes));
   return json({ save: result.save });
 });
 

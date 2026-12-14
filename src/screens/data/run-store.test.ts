@@ -82,8 +82,30 @@ describe("run store", () => {
       for (const statement of migrations.migrations[key].split("--> statement-breakpoint")) if (statement.trim()) sqlite.exec(statement.trim());
     }
     sqlite.exec("INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes, rounds) VALUES ('r', 'campaign', 's', 'b', 'x', 'won', 1, '[[\"1\"]]', 7)");
-    for (const statement of migrations.migrations.m0013.split("--> statement-breakpoint")) sqlite.exec(statement.trim());
+    for (const entry of migrations.journal.entries.slice(13)) {
+      const key = `m${entry.idx.toString().padStart(4, "0")}` as keyof typeof migrations.migrations;
+      for (const statement of migrations.migrations[key].split("--> statement-breakpoint")) if (statement.trim()) sqlite.exec(statement.trim());
+    }
     expect(listRuns(drizzle(sqlite))).toMatchObject([{ id: "r", result: "won", rounds: 7, heroes: [["1"]], setup: null, play: null }]);
+    // The migration gives a run written before it a random report key of its own.
+    sqlite.exec("INSERT INTO runs (id, kind, ref_id, box, scenario_id, result, seat_count, heroes) VALUES ('r2', 'campaign', 's', 'b', 'x', 'won', 1, '[[\"1\"]]')");
+    sqlite.exec("UPDATE runs SET report_key = lower(hex(randomblob(16)))");
+    const keys = sqlite.prepare("SELECT report_key AS k FROM runs").all() as { k: string }[];
+    expect(keys.every((row) => /^[0-9a-f]{32}$/.test(row.k))).toBe(true);
+    expect(new Set(keys.map((row) => row.k)).size).toBe(2);
+  });
+
+  it("gives each run a random report key that its id does not make, and keeps the first one when the run is written twice", () => {
+    const user = openUser();
+    writeRun(user, run({ id: "a" }));
+    writeRun(user, run({ id: "b" }));
+    const key = (id: string) => (user.all(sql`SELECT report_key AS k FROM runs WHERE id = ${id}`) as { k: string }[])[0]?.k ?? "";
+    const first = key("a");
+    expect([key("a"), key("b")].every((one) => /^[0-9a-f]{32}$/.test(one))).toBe(true);
+    expect(key("a")).not.toBe(key("b"));
+    writeRun(user, run({ id: "a" }));
+    expect(key("a")).toBe(first);
+    expect(listRuns(user).every((one) => !("reportKey" in one))).toBe(true);
   });
 
   it("keeps a run when its save or game is deleted", () => {

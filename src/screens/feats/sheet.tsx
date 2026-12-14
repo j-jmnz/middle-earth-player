@@ -12,8 +12,10 @@ import { useReaderMode } from "../../ui/screen-reader";
 import { focusNode, SETTLE_MS } from "../../ui/use-reader-focus";
 import { useSizeClass } from "../../ui/use-size-class";
 import { PaperSheet, PrimaryButton, TextButton } from "../kit/chrome";
+import { Eyebrow } from "../kit/chrome-text";
 import { usePalette } from "../kit/palette-hook";
 import { SheetModal } from "../kit/sheet-modal";
+import { useTotals } from "../stats/totals";
 import { backCloses, type Place } from "./enlarge-model";
 import { EnlargedBadge } from "./enlarged";
 import { FeatPicture } from "./picture";
@@ -21,7 +23,7 @@ import { RemovePost } from "./share/discord-post";
 import { ShareButton } from "./share/share-button";
 import { SharePanel } from "./share/share-panel";
 import type { SheetModel } from "./sheet-model";
-import { ENLARGE_HINT, ENLARGE_LABEL, isCounted, progressWords, sheetEyebrow, sheetTitleLabel } from "./words";
+import { ENLARGE_HINT, ENLARGE_LABEL, isCounted, progressWords, RARE_OVERLINE, rarityOf, sheetEyebrow, sheetTitleLabel } from "./words";
 
 // The sheet's height as a share of the window's, so Done is on screen whatever the window.
 const SHEET_SHARE = 0.9;
@@ -63,6 +65,9 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
   // A sheet floats in the middle of a medium or expanded window, so its picture keeps 24 pt off the sheet's top edge.
   const floating = size !== "compact";
   const { feat } = model;
+  // How rare the feat is, once the Profile has got the totals onto the device (stats/totals.ts); no request is made here.
+  const { totals } = useTotals();
+  const rarity = rarityOf(totals?.all.feats.find((one) => one.id === feat.id)?.games ?? 0, totals?.all.games ?? 0);
   const stacked = fontScale >= 1.5 || s >= 1.3;
   const night = useTheme() !== "light";
   // The badge shown large: where the badge stood (null while it is not), and the large badge's own close, which Back and the escape gesture call first.
@@ -124,6 +129,12 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
             <Text testID="feat-sheet-condition" className={`text-center text-body ${night ? "text-muted" : "text-inkMuted"}`}>
               {feat.description}
             </Text>
+            {rarity ? (
+              <View testID="feat-rarity" className="mt-3 items-center" accessible accessibilityLabel={rarity.rare ? `${RARE_OVERLINE}. ${rarity.line}` : rarity.line}>
+                {rarity.rare ? <Eyebrow tone={night ? "moon" : "inkLabel"}>{RARE_OVERLINE}</Eyebrow> : null}
+                <Text className={`text-center text-label ${night ? "text-bone" : "text-ink"}`}>{rarity.line}</Text>
+              </View>
+            ) : null}
             {isCounted(model.progress) ? (
               <View testID="feat-sheet-progress" className="mt-4" accessible accessibilityLabel={progressWords(feat, model.progress)}>
                 <PaperBar value={model.progress.have} max={model.progress.need} night={night} />

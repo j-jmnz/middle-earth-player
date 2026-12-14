@@ -135,7 +135,8 @@ describe("what the Discord post and /feats read", () => {
   it("lists an account's feats with their dates and gives the time of the last upload", async () => {
     const accountId = kit.db.rows<{ account_id: string }>("SELECT account_id FROM sessions")[0]?.account_id ?? "";
     expect(await lastUpload(kit.db, accountId)).toBeNull();
-    vi.useFakeTimers();
+    // Only the clock is faked: the upload's after-work waits on a timer (save-games.ts).
+    vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(Date.now()));
     const first = Date.now();
     await post([{ id: B, earnedAt: DAY + 10 }, { id: A, earnedAt: DAY }]);

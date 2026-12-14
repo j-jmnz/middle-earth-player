@@ -11,6 +11,7 @@ import { Text } from "../../ui/text";
 import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
+import { useTheme } from "../../ui/theme";
 import { BodyText, Chevron } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
 import { FeatPicture } from "./picture";
@@ -108,10 +109,11 @@ function Lines({ rows, canShare, onTick, onShare }: { rows: readonly PrintedRow[
 /** The seal and the words at the head of a sheet. */
 function SheetHead({ sheet }: { sheet: PrintedSheet }) {
   const s = useUiScale();
+  const light = useTheme() === "light";
   const { list } = sheet;
   return (
     <>
-      <FeatPicture id={list.seal} tier="kindred" size={76} seated />
+      <FeatPicture id={list.seal} tier="kindred" size={76} seated={light} />
       <View className="min-w-0 flex-1">
         <Text className="text-label text-inkLabel" style={{ textTransform: "uppercase", letterSpacing: 1 * s }}>
           {LIST_EYEBROW}

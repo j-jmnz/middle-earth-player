@@ -120,8 +120,8 @@ Every official saga, campaign and cycle is playable, on Easy and Normal, and on 
 
 <table>
   <tr>
-    <td width="33%" valign="top"><strong>No tracking, no account needed</strong><br>No ads, no analytics, no crash reports. An account is optional, and only for the online save.</td>
-    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck, to check once a day for a new version (Settings turns that off) and, if you sign in, for your online save. The web app asks its own site for its files and checks nothing else.</td>
+    <td width="33%" valign="top"><strong>No tracking, no account needed</strong><br>No ads, no crash reports, no identifier. The app says &ldquo;in use&rdquo; once a day, with no identifier (Settings turns it off), and shares finished games only if you say yes. An account is optional, and only for the online save.</td>
+    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck, to check once a day for a new version (Settings turns that off), to tell the project it is in use (Settings, Community turns that off) and, if you sign in, for your online save. The web app asks its own site for its files and checks nothing else.</td>
     <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device. Settings backs them up to a file and restores them. If you want them on another device, you can sign in on Settings, Saves to keep one online copy, and delete it there. On Android the app asks for two permissions, <code>INTERNET</code> and <code>VIBRATE</code>; on iOS and desktop, none.</td>
   </tr>
 </table>

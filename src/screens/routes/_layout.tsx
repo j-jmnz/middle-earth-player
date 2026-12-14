@@ -29,6 +29,7 @@ import { PicturesReady } from "../../ui/showcase/pictures-ready";
 import { SplashGlow } from "../kit/splash-glow";
 import { startUpdateChecks } from "../update/check";
 import { startAutoUpload } from "../account/auto-mount";
+import { startStats } from "../stats/mount";
 import { notePlayer } from "../../ui/fog/use-player-idle";
 import { setTableMusic, startMusic } from "../../ui/sound/music";
 import { SCREEN_SOUNDS } from "../../ui/sound/slots";
@@ -194,6 +195,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (!databases) return;
     return startAutoUpload(databases.user);
+  }, [databases]);
+
+  // The count signal and the reports of finished games (src/screens/stats/mount.ts): nothing exists while the stats server is not live or in a development build.
+  useEffect(() => {
+    if (!databases) return;
+    return startStats(databases.user);
   }, [databases]);
 
   // The audio of other apps is stopped, on a phone and when the setting says so, once the stored settings are read (src/ui/sound/other-apps.ts).
