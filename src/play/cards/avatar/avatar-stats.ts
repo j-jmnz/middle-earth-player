@@ -11,6 +11,7 @@ import { engagementCostOf, questPointsOf, questStatOf } from "../../../rules/que
 import { committedInStaging } from "../../../rules/families/pelargir/committed.ts";
 import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { inPlay, type ScenarioState } from "../../../rules/core/state.ts";
+import { shadowCards } from "../../../rules/core/zones.ts";
 import { portraitOf, type Portrait } from "../../../ui/art/portrait.ts";
 
 /** The kind of piece a card in play is. */
@@ -51,6 +52,8 @@ export type AvatarStats = {
   /** The active location (either one). */
   active: boolean;
   attachments: readonly AvatarAttachment[];
+  /** The face-down shadow cards dealt to the card: the disc at its lower left counts them. */
+  shadows: number;
 };
 
 const AVATARS: StateMemo<Map<string, AvatarStats | null>> = new WeakMap();
@@ -132,6 +135,7 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
     exhausted: card.exhausted && card.unconscious !== true,
     unconscious: card.unconscious === true,
     active: card.zone === "activeLocation" || card.zone === "secondActiveLocation",
+    shadows: shadowCards(card).filter((id) => game.cards[id]?.face === "down").length,
     attachments: card.attachments.flatMap((id) => {
       const held = game.cards[id];
       if (!held) return [];

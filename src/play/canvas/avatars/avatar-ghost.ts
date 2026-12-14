@@ -4,8 +4,9 @@ import type { CardSlot } from "../../layout/layout.ts";
 
 /** `slot` with no frame, as a card of the table's size centred on the slot's box. */
 export function asCard(slot: CardSlot, card: { w: number; h: number }): CardSlot {
-  const { frame, stripSize, ...rest } = slot;
+  const { frame, stripSize, faded, ...rest } = slot;
   void frame;
   void stripSize;
+  void faded;
   return { ...rest, x: slot.x + (slot.w - card.w) / 2, y: slot.y + (slot.h - card.h) / 2, w: card.w, h: card.h };
 }

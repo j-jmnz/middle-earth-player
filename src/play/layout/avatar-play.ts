@@ -29,7 +29,7 @@ function widthsOf(entries: readonly ZoneEntry[], row: AvatarRow, m: Metrics): nu
 // How deep a row is: its tallest piece and the attachments peeking out under it.
 function depthOf(rowEntries: readonly ZoneEntry[], row: AvatarRow, m: Metrics): number {
   const tallest = Math.max(0, ...rowEntries.map((entry) => measure(row, entry.card, isExhausted(entry.card)).h));
-  return tallest + m.peek * deepestUnder(rowEntries);
+  return tallest + m.peek * deepestUnder(rowEntries, row.of);
 }
 
 function heightOf(rows: readonly (readonly ZoneEntry[])[], row: AvatarRow, m: Metrics): number {
@@ -62,7 +62,7 @@ export function placeAvatarPlay(plan: AvatarPlan, area: Rect, out: CardSlot[], m
       const here = measure(plan.row, entry.card, isExhausted(entry.card));
       const left = xs[at] ?? area.x;
       const rect = here.piece ? pieceRect(here.piece, left, y, tallest) : cardRect(entry.card, left, y, plan.row.card);
-      placeUnder(entry, "play", rect, out, [], m.peek);
+      placeUnder(entry, "play", rect, out, [], m.peek, here.piece != null);
       // A committed character stands a step higher, sent toward the quest.
       const lift = entry.card.committed ? -m.peek / 2 : 0;
       const slot = slotOf(entry.card, "play", "card", { ...rect, y: rect.y + lift });

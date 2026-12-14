@@ -10,7 +10,7 @@ import { withAlphaHex, type TableTokens } from "../../../ui/tokens.ts";
 import type { AvatarStats } from "../../cards/avatar/avatar-stats.ts";
 import type { Rect } from "../../layout/layout.ts";
 import { fit, wrapName } from "../wrap.ts";
-import { PICTURE_SAMPLING, type TokenImages } from "../pieces.native.tsx";
+import { PICTURE_SAMPLING, type BackImages, type TokenImages } from "../pieces.native.tsx";
 import { masterOf } from "./avatar-tint.ts";
 import type { AvatarImages } from "./avatar-tints.native.ts";
 import { artBoxOf, FRAME_FADED, glowOf, marksOpacity, openingOf, PORTRAIT_FADED, portraitPlacement, stripCentre, type StripSize } from "./avatar-geometry.ts";
@@ -36,8 +36,13 @@ export type AvatarPieceProps = {
   dimmed: boolean;
   /** The banner's line names this card. */
   beat: boolean;
+  /** The ids of its attachments the open moment asks about, comma-joined: their diamonds glow. */
+  asked: string;
+  /** The look of a fade's start: whether the avatar is drawn faded, in place of what its stats say (avatar-layer.native.tsx, Before). */
+  fadedAs: boolean | null;
   fonts: AvatarFonts;
   tokens: TokenImages;
+  backs: BackImages;
   t: TableTokens;
   s: number;
 };
@@ -76,7 +81,8 @@ function Piece(p: AvatarPieceProps) {
   const shape = AVATAR_FRAMES[kind].opening.shape;
   const opening = openingOf(kind, box);
   const art = artBoxOf(kind, box);
-  const faded = stats.exhausted || stats.unconscious;
+  const faded = p.fadedAs ?? (stats.exhausted || stats.unconscious);
+  const asked = new Set(p.asked === "" ? [] : p.asked.split(","));
   const glows = p.tappable || p.picked > 0;
   const clip = openingPath(shape, art.w, art.h);
   const edge = openingPath(shape, opening.w, opening.h);
@@ -93,7 +99,7 @@ function Piece(p: AvatarPieceProps) {
         <Group clip={clip}>
           <Group transform={[{ translateX: -art.x }, { translateY: -art.y }]}>
             {placed && image ? (
-              <Group transform={stats.unconscious ? [{ translateX: centre.x }, { translateY: centre.y }, { rotate: Math.PI }, { translateX: -centre.x }, { translateY: -centre.y }] : []}>
+              <Group transform={stats.unconscious && p.fadedAs !== false ? [{ translateX: centre.x }, { translateY: centre.y }, { rotate: Math.PI }, { translateX: -centre.x }, { translateY: -centre.y }] : []}>
                 <Image image={image} x={placed.x} y={placed.y} width={placed.w} height={placed.h} fit="fill" sampling={PICTURE_SAMPLING}>
                   {faded ? <ColorMatrix matrix={PORTRAIT_FADED} /> : null}
                 </Image>
@@ -123,7 +129,7 @@ function Piece(p: AvatarPieceProps) {
         </Group>
       ) : null}
       <Group opacity={marksOpacity(faded, p.dimmed)}>
-        <Marks stats={stats} art={art} fonts={p.fonts} tokens={p.tokens} t={t} s={s} />
+        <Marks stats={stats} art={art} strip={{ size: p.strip, at: strip }} asked={asked} fonts={p.fonts} tokens={p.tokens} backs={p.backs} t={t} s={s} />
         <Strip stats={stats} size={p.strip} cx={strip.x} cy={strip.y} fonts={p.fonts} tokens={p.tokens} t={t} s={s} />
       </Group>
     </Group>

@@ -405,13 +405,15 @@ export function inspectTargets(game: ScenarioState, cardId: string): readonly st
  * Whether a card is drawn whole on the table the seat sees, a full target for a tap: in staging, the active location or the
  * quest (the seat's own once stages are separate); in the seat's hand, heroes, play area or engagement area; fighting one of its enemies; or the top of its deck when
  * the rules let it be played from there. A card `folded` into a row's stack (row-fold.ts) is not. An attachment or a shadow card only peeks out under its host, so a choice among
- * them is made on a panel's tiles instead.
+ * them is made on a panel's tiles instead, unless the Avatars look draws the attachment as a diamond (`avatarAttached`) that opens a row of them over its host.
  */
-export function onTableFor(game: ScenarioState, seat: number, folded?: ReadonlySet<string>): (cardId: string) => boolean {
+export function onTableFor(game: ScenarioState, seat: number, folded?: ReadonlySet<string>, avatarAttached?: (cardId: string) => boolean): (cardId: string) => boolean {
   const fighting = fightingIds(game, seat);
-  return (cardId) => {
+  const onTable = (cardId: string): boolean => {
     const card = game.cards[cardId];
     if (!card) return false;
+    // In the Avatars look an attachment is a diamond on its host and opens in a row over it (layout/avatar-fan.ts): it is on the table when its host is.
+    if (card.host != null && avatarAttached?.(cardId) === true) return onTable(card.host);
     // A card folded into a row's stack is not drawn whole (row-fold.ts): a pick that reaches it opens as the choice tray.
     if (folded?.has(cardId)) return false;
     if (fighting.has(cardId)) return true;
@@ -441,6 +443,7 @@ export function onTableFor(game: ScenarioState, seat: number, folded?: ReadonlyS
         return false;
     }
   };
+  return onTable;
 }
 
 const LOOKED = new WeakMap<object, readonly CardInstance[]>();

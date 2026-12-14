@@ -67,6 +67,8 @@ export type TableCanvasProps = {
   // A card's numbers as an avatar (cards/avatar/avatar-stats.ts), read from the state the canvas is handed; null for a card that is no avatar. The Avatars look reads it.
   avatars: (game: ScenarioState, cardId: string) => AvatarStats | null;
   highlight: TableHighlight;
+  // The host whose attachments are open as a row over it (the Avatars look, layout/avatar-fan.ts); null for none.
+  fan?: string | null;
   readerSeed?: ReaderSeed | null;
   // The cards the banner's current line names (the shadow card, the card damaged), ringed while the banner is at that line. The canvas
   // reads them itself, so a beat draws it and not the screen above it (beat-store.ts).

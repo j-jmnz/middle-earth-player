@@ -337,7 +337,7 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
  * the midpoint. The card turns (exhausted, the hand's fan) with its `frame` (the halo, edge, veil and beat ring, in
  * card-marks.native.tsx); `overlay` (tokens, effects, the check ring) moves with it but stays upright.
  */
-export function Moving({ slot, motion, clock, children, back, frame, overlay }: { slot: CardSlot; motion: Motion; clock: Clock; children: ReactNode; back?: ReactNode; frame?: ReactNode; overlay?: ReactNode }) {
+export function Moving({ slot, motion, clock, children, back, frame, overlay, before }: { slot: CardSlot; motion: Motion; clock: Clock; children: ReactNode; back?: ReactNode; frame?: ReactNode; overlay?: ReactNode; before?: ReactNode }) {
   if (still(motion)) {
     const { cx, cy } = cardFrame(slot);
     return (
@@ -355,19 +355,25 @@ export function Moving({ slot, motion, clock, children, back, frame, overlay }: 
   // its start, so the card showed for a frame or two at another place of the table (the start of its last move). A new mount works its
   // first pose out of the new motion during the render.
   return (
-    <Live key={clock.at} slot={slot} motion={motion} clock={clock} back={back} frame={frame} overlay={overlay}>
+    <Live key={clock.at} slot={slot} motion={motion} clock={clock} back={back} frame={frame} overlay={overlay} before={before}>
       {children}
     </Live>
   );
 }
 
-function Live({ slot, motion, clock, children, back, frame, overlay }: { slot: CardSlot; motion: Motion; clock: Clock; children: ReactNode; back?: ReactNode; frame?: ReactNode; overlay?: ReactNode }) {
+function Live({ slot, motion, clock, children, back, frame, overlay, before }: { slot: CardSlot; motion: Motion; clock: Clock; children: ReactNode; back?: ReactNode; frame?: ReactNode; overlay?: ReactNode; before?: ReactNode }) {
   const { cx, cy } = cardFrame(slot);
   const origin = vec(cx, cy);
   const { progress, epoch, at, k, span } = clock;
   const pose = useDerivedValue(() => poseAt(motion, clockMs(epoch.get(), at, progress.get(), span), k), [motion, at, k, span]);
   const transform = useDerivedValue(() => [{ translateX: pose.get().dx }, { translateY: pose.get().dy }, { scale: pose.get().scale }]);
-  const turn = useDerivedValue(() => [{ rotate: pose.get().rot }, { scaleX: pose.get().flipX }]);
+  // An avatar never turns: the quarter turn of its motion is the progress of the fade from `before`, the look it had, to its look now (avatars/avatar-layer.native.tsx).
+  const avatar = slot.frame != null;
+  const turn = useDerivedValue(() => (avatar ? [{ scaleX: pose.get().flipX }] : [{ rotate: pose.get().rot }, { scaleX: pose.get().flipX }]));
+  const fade = useDerivedValue(() => {
+    const span = motion.toRot - motion.fromRot;
+    return span === 0 ? 1 : Math.min(1, Math.max(0, (pose.get().rot - motion.fromRot) / span));
+  }, [motion]);
   const opacity = useDerivedValue(() => pose.get().opacity);
   const faceOpacity = useDerivedValue(() => (pose.get().back ? 0 : 1));
   const backOpacity = useDerivedValue(() => (pose.get().back ? 1 : 0));
@@ -376,9 +382,11 @@ function Live({ slot, motion, clock, children, back, frame, overlay }: { slot: C
       <Group transform={turn} origin={origin}>
         {back ? (
           <>
-            <Group opacity={faceOpacity}>{children}</Group>
+            <Group opacity={faceOpacity}>{before ? <Fading before={before} fade={fade}>{children}</Fading> : children}</Group>
             <Group opacity={backOpacity}>{back}</Group>
           </>
+        ) : before ? (
+          <Fading before={before} fade={fade}>{children}</Fading>
         ) : (
           children
         )}
@@ -387,6 +395,16 @@ function Live({ slot, motion, clock, children, back, frame, overlay }: { slot: C
       {/* What is written on the face (tokens, effect pills) shows with the face. */}
       {back ? <Group opacity={faceOpacity}>{overlay}</Group> : overlay}
     </Group>
+  );
+}
+
+// The look an avatar had under the look it has now, which fades in over it.
+function Fading({ before, fade, children }: { before: ReactNode; fade: SharedValue<number>; children: ReactNode }) {
+  return (
+    <>
+      {before}
+      <Group opacity={fade}>{children}</Group>
+    </>
   );
 }
 

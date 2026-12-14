@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { AVATAR_FRAMES, AVATAR_KINDS, frameAspect } from "../../../ui/art/avatar-frames.ts";
 import { portraitOf } from "../../../ui/art/portrait.ts";
-import { artBoxOf, avatarPictureBox, badgeSpots, badgeWidth, diamondCentre, diamondsShown, glowOf, greyMatrix, marksOpacity, openingOf, portraitPlacement, stripCentre, stripPlan, STRIP } from "./avatar-geometry.ts";
+import { artBoxOf, avatarPictureBox, badgeSpots, badgeWidth, diamondPlan, hitPointsRoom, shadowDisc, stripRoom, glowOf, greyMatrix, marksOpacity, openingOf, portraitPlacement, stripCentre, stripPlan, STRIP } from "./avatar-geometry.ts";
 
 const box = (kind: (typeof AVATAR_KINDS)[number], w: number) => ({ x: 10, y: 20, w, h: w / frameAspect(kind) });
 
@@ -94,12 +94,40 @@ describe("the strip and the badges", () => {
     expect(badgeWidth(8, 6, 1)).toBe(2 + 8 + 1.5 + 6 + 3);
   });
 
-  it("stacks the diamonds up the lower right and counts what is past three", () => {
+  it("stacks the diamonds up the lower right of the arc, each clear of the hit points badge and the strip, and counts what is past three or does not fit", () => {
+    for (const kind of AVATAR_KINDS) {
+      for (const s of [0.85, 1, 1.3]) {
+        const b = box(kind, 57 * s);
+        const art = artBoxOf(kind, b);
+        const avoid = [hitPointsRoom(art, 2 * 5.7 * s, s), stripRoom(stripCentre(kind, b), "full", [5.7 * s, 5.7 * s, 5.7 * s], s)];
+        const plan = diamondPlan(art, 5, avoid, s);
+        expect(plan.spots.length).toBeLessThanOrEqual(3);
+        expect(plan.more).toBe(5 - plan.spots.length);
+        expect(plan.spots.length).toBeGreaterThan(0);
+        plan.spots.forEach((spot, i) => {
+          if (i > 0) expect(spot.y).toBeLessThan((plan.spots[i - 1] ?? spot).y);
+          for (const room of avoid) {
+            const dx = Math.max(room.x - spot.x, 0, spot.x - (room.x + room.w));
+            const dy = Math.max(room.y - spot.y, 0, spot.y - (room.y + room.h));
+            expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(7.2 * s);
+          }
+        });
+      }
+    }
     const art = artBoxOf("ally", box("ally", 50));
-    expect(diamondCentre(art, 1, 1).y).toBeLessThan(diamondCentre(art, 0, 1).y);
-    expect(diamondCentre(art, 0, 1).x).toBeGreaterThan(art.x + art.w - 3);
-    expect(diamondsShown(2)).toEqual({ shown: 2, more: 0 });
-    expect(diamondsShown(5)).toEqual({ shown: 3, more: 2 });
+    expect(diamondPlan(art, 2, [], 1)).toMatchObject({ more: 0 });
+    expect(diamondPlan(art, 2, [], 1).spots).toHaveLength(2);
+    expect(diamondPlan(art, 5, [], 1)).toMatchObject({ more: 2 });
+    expect(diamondPlan(art, 0, [], 1).spots).toHaveLength(0);
+  });
+
+  it("puts the shadow disc at the lower left, above the foot badge when it has one", () => {
+    const art = artBoxOf("enemy", box("enemy", 50));
+    const plain = shadowDisc(art, false, 1);
+    const raised = shadowDisc(art, true, 1);
+    expect(plain.x).toBeLessThan(art.x + art.w / 2);
+    expect(raised.y).toBeLessThan(plain.y);
+    expect(raised.y + raised.r).toBeLessThan(badgeSpots(art, 1).foot.y);
   });
 });
 

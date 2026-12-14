@@ -1,15 +1,15 @@
 // The marks an avatar wears over its frame (docs/plans/avatar-table-view.md, The piece): the stat strip, the badges, the sphere mark and the
 // attachment diamonds. Each is a pill of the strip's ground with the game's own icons: vector glyphs drawn as Skia paths (parsed once, `glyphOf`) and
 // the token pictures as images. Positions come from avatar-geometry.ts; nothing here reads the game.
-import { Group, Image, Path, RoundedRect, Text } from "@shopify/react-native-skia";
+import { Circle, Group, Image, Path, RadialGradient, RoundedRect, Text, vec } from "@shopify/react-native-skia";
 
 import { ICONS } from "../../../ui/icons/generated.ts";
 import { SPHERE_TINT, sphereIcon, type IconName } from "../../../ui/icon-map.ts";
 import { withAlphaHex, type TableTokens } from "../../../ui/tokens.ts";
 import type { AvatarStat, AvatarStats } from "../../cards/avatar/avatar-stats.ts";
 import type { Rect } from "../../layout/layout.ts";
-import { glyphOf, type TokenImages } from "../pieces.native.tsx";
-import { BADGE, STRIP, badgeSpots, badgeWidth, diamondCentre, diamondsShown, stripPlan, type StripSize } from "./avatar-geometry.ts";
+import { glyphOf, type BackImages, type TokenImages } from "../pieces.native.tsx";
+import { BADGE, STRIP, badgeSpots, badgeWidth, diamondPlan, hitPointsRoom, shadowDisc, stripPlan, stripRoom, type StripSize } from "./avatar-geometry.ts";
 import type { AvatarFonts } from "./avatar-fonts.native.ts";
 
 type Look = { t: TableTokens; s: number };
@@ -122,42 +122,67 @@ function SphereMark({ x, y, sphere, t, s }: { x: number; y: number; sphere: stri
   );
 }
 
-/** One attachment: a square turned 45 degrees on the lower right arc, the attachment icon in its sphere's colour (danger when it is an encounter card). */
-function Diamond({ cx, cy, colour, t, s }: { cx: number; cy: number; colour: string; t: TableTokens; s: number }) {
+/** One attachment: a square turned 45 degrees on the lower right arc, the attachment icon in its sphere's colour (danger when it is an encounter card). `glow`: the open moment asks about it. */
+function Diamond({ cx, cy, colour, glow, t, s }: { cx: number; cy: number; colour: string; glow: boolean; t: TableTokens; s: number }) {
   const side = 12 * 0.86 * s;
   const icon = 8 * 0.86 * s;
+  const reach = 13 * s;
   return (
     <Group>
+      {glow ? (
+        <Circle cx={cx} cy={cy} r={reach}>
+          <RadialGradient c={vec(cx, cy)} r={reach} colors={[t.avatarGlow, t.avatarGlow, withAlphaHex(t.avatarGlow, 0)]} positions={[0, 0.5, 1]} />
+        </Circle>
+      ) : null}
       <Group transform={[{ translateX: cx }, { translateY: cy }, { rotate: Math.PI / 4 }]}>
         <RoundedRect x={-side / 2} y={-side / 2} width={side} height={side} r={3 * 0.86 * s} color={groundOf(t)} />
-        <RoundedRect x={-side / 2} y={-side / 2} width={side} height={side} r={3 * 0.86 * s} color={edgeOf(t)} style="stroke" strokeWidth={0.5 * s} />
+        <RoundedRect x={-side / 2} y={-side / 2} width={side} height={side} r={3 * 0.86 * s} color={glow ? t.flash : edgeOf(t)} style="stroke" strokeWidth={(glow ? 1.25 : 0.5) * s} />
       </Group>
       <Glyph name="attachment" x={cx - icon / 2} y={cy - icon / 2} size={icon} color={colour} />
     </Group>
   );
 }
 
+/** The disc of the face-down shadow cards dealt to an enemy: an encounter card's back with their count. */
+function ShadowDisc({ at, count, backs, fonts, t, s }: { at: { x: number; y: number; r: number }; count: number; backs: BackImages; fonts: AvatarFonts; t: TableTokens; s: number }) {
+  const text = String(count);
+  return (
+    <Group>
+      <Circle cx={at.x} cy={at.y} r={at.r} color={t.night} />
+      {backs.encounter ? (
+        <Group clip={{ rect: { x: at.x - at.r, y: at.y - at.r, width: 2 * at.r, height: 2 * at.r }, rx: at.r, ry: at.r }}>
+          <Image image={backs.encounter} x={at.x - at.r} y={at.y - at.r} width={2 * at.r} height={2 * at.r} fit="cover" />
+          <Circle cx={at.x} cy={at.y} r={at.r} color={withAlphaHex(t.night, 0.5)} />
+        </Group>
+      ) : null}
+      <Circle cx={at.x} cy={at.y} r={at.r} color={t.threat} style="stroke" strokeWidth={1 * s} />
+      <Text x={at.x - fonts.badge.getTextWidth(text) / 2} y={baseline(at.y, fonts.badge.getSize())} text={text} font={fonts.badge} color={t.bone} />
+    </Group>
+  );
+}
+
 /**
- * Everything over the frame but the strip: the sphere mark, the hit points, the resource, progress and engagement badges and the attachment
- * diamonds. `art` is the portrait box.
+ * Everything over the frame but the strip: the sphere mark, the hit points, the resource, progress and engagement badges, the attachment
+ * diamonds and the shadow disc. `art` is the portrait box, `strip` the strip's size and centre, `asked` the attachments the open moment asks about.
  */
-export function Marks({ stats, art, fonts, tokens, t, s }: { stats: AvatarStats; art: Rect; fonts: AvatarFonts; tokens: TokenImages; t: TableTokens; s: number } & Look) {
+export function Marks({ stats, art, strip, asked, fonts, tokens, backs, t, s }: { stats: AvatarStats; art: Rect; strip: { size: StripSize; at: { x: number; y: number } }; asked: ReadonlySet<string>; fonts: AvatarFonts; tokens: TokenImages; backs: BackImages } & Look) {
   const spot = badgeSpots(art, s);
   const hp = stats.hitPoints;
   const hurt = hp !== null && hp.damage > 0;
-  const { shown, more } = diamondsShown(stats.attachments.length);
   const foot = stats.resources !== null ? { text: String(stats.resources), picture: tokens.resource } : stats.engagementCost ? { text: String(stats.engagementCost.current), picture: tokens.engagementCost } : stats.progress !== null ? { text: String(stats.progress), picture: tokens.progress } : null;
-  const moreAt = diamondCentre(art, shown, s);
+  const plan = diamondPlan(art, stats.attachments.length, [hitPointsRoom(art, fonts.badge.getTextWidth(String(hp?.left ?? 0)), s), stripRoom(strip.at, strip.size, stats.stats.map((stat) => (strip.size === "full" ? fonts.strip : fonts.stripSmall).getTextWidth(String(stat.current))), s)], s);
   return (
     <Group>
       {stats.sphere ? <SphereMark x={spot.sphere.x} y={spot.sphere.y} sphere={stats.sphere} t={t} s={s} /> : null}
       {hp ? <Badge x={spot.hitPoints.x} y={spot.hitPoints.y} text={String(hp.left)} glyph="hitPoints" glyphColor={hurt ? t.onThreatPill : t.threat} {...(hurt ? { fill: t.threat, ink: t.onThreatPill } : {})} fonts={fonts} t={t} s={s} /> : null}
       {foot && foot.picture ? <Badge x={spot.foot.x} y={spot.foot.y} text={foot.text} picture={foot.picture} fonts={fonts} t={t} s={s} /> : null}
-      {stats.attachments.slice(0, shown).map((held, i) => {
-        const at = diamondCentre(art, i, s);
-        return <Diamond key={held.id} cx={at.x} cy={at.y} colour={held.encounter ? t.danger : sphereColour(held.sphere, t)} t={t} s={s} />;
+      {stats.shadows > 0 ? <ShadowDisc at={shadowDisc(art, foot != null, s)} count={stats.shadows} backs={backs} fonts={fonts} t={t} s={s} /> : null}
+      {plan.spots.map((at, i) => {
+        const held = stats.attachments[i];
+        if (!held) return null;
+        return <Diamond key={held.id} cx={at.x} cy={at.y} colour={held.encounter ? t.danger : sphereColour(held.sphere, t)} glow={asked.has(held.id)} t={t} s={s} />;
       })}
-      {more > 0 ? <Text x={moreAt.x - 4 * s} y={baseline(moreAt.y, fonts.badge.getSize())} text={`+${more}`} font={fonts.badge} color={t.bone} /> : null}
+      {plan.more > 0 ? <Text x={plan.moreAt.x - 4 * s} y={baseline(plan.moreAt.y, fonts.badge.getSize())} text={`+${plan.more}`} font={fonts.badge} color={stats.attachments.slice(plan.spots.length).some((held) => asked.has(held.id)) ? t.avatarGlow : t.bone} /> : null}
     </Group>
   );
 }

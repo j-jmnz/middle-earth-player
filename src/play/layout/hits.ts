@@ -23,11 +23,11 @@ export function shownBounds(slot: CardSlot): Rect {
   return slot.coveredFrom != null ? { ...wide, h: Math.max(0, Math.min(wide.h, slot.coveredFrom - wide.y)) } : wide;
 }
 
-/** The rectangle a tap or a drag finds a slot in: its bounds, grown to 44 pt for a pile or an avatar drawn smaller than that. */
+/** The rectangle a tap or a drag finds a slot in: its bounds, grown to 44 pt for a pile, an avatar or an avatar's attachment drawn smaller than that. */
 export function hitBounds(slot: CardSlot): Rect {
   "worklet";
   const bounds = slotBounds(slot);
-  if ((slot.kind !== "pile" && slot.frame == null) || (bounds.w >= MIN_TARGET && bounds.h >= MIN_TARGET)) return bounds;
+  if ((slot.kind !== "pile" && slot.frame == null && slot.underRow !== true) || (bounds.w >= MIN_TARGET && bounds.h >= MIN_TARGET)) return bounds;
   const w = Math.max(bounds.w, MIN_TARGET);
   const h = Math.max(bounds.h, MIN_TARGET);
   return { x: bounds.x - (w - bounds.w) / 2, y: bounds.y - (h - bounds.h) / 2, w, h };
@@ -55,7 +55,7 @@ function hitBand(slots: readonly CardSlot[], x: number, y: number): number {
   "worklet";
   for (let index = slots.length - 1; index >= 0; index -= 1) {
     const slot = slots[index];
-    if (slot && slot.kind === "attachment" && !slot.faceDown && contains(bandBounds(slot), x, y)) return index;
+    if (slot && slot.kind === "attachment" && slot.underRow !== true && !slot.faceDown && contains(bandBounds(slot), x, y)) return index;
   }
   return -1;
 }

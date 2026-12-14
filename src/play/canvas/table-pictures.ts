@@ -22,7 +22,7 @@ export function pictureBoxes(slots: readonly CardSlot[], card?: Box, avatarBox?:
     const hand = slot.zone === "hand";
     const grow = hand ? HAND_PICTURE_SCALE : 1;
     // An avatar decodes its picture at the crop's scale: the whole picture, of which the portrait is a region (avatars/avatar-geometry.ts, avatarPictureBox).
-    const portrait = slot.frame != null && avatarBox ? avatarBox(slot) : null;
+    const portrait = (slot.frame != null || slot.underRow === true) && avatarBox ? avatarBox(slot) : null;
     const w = portrait ? portrait.w : hand && card ? Math.max(slot.w, card.w) : slot.w;
     const h = portrait ? portrait.h : hand && card ? Math.max(slot.h, card.h) : slot.h;
     // The victory pile's fanned cards are drawn at the pile's size.

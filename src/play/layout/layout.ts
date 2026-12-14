@@ -53,6 +53,10 @@ export type CardSlot = Rect & {
   // An avatar (the Avatars look): the master its frame is drawn from and the strip its row takes. The slot's rectangle is the frame's box and it never turns (`exhausted` is false).
   frame?: AvatarKind;
   stripSize?: StripSize;
+  // An avatar that is exhausted or unconscious: it never turns, so its motion carries the change as a turn that is not drawn as one (motion.ts, turnOf), and its exhaust and ready sound follows it.
+  faded?: true;
+  // One of the attachments of an avatar, in the row its tap opens over the host (avatar-fan.ts): a disc with a 44 pt tap target, in no band of an attachment's.
+  underRow?: true;
   // An attachment's tap band (`bandBounds`): the peek it was laid out with and the lowest y the band may reach, the top of the hand (hits.ts).
   bandPeek?: number;
   bandFloor?: number;
@@ -306,10 +310,10 @@ export function tableLayout(
 
   // Rows, top to bottom, laid out at their minimum gaps first. The band is as deep as its deepest stack: an enemy with two
   // face-down shadow cards peeks out two steps under it.
-  const engagedH = rowEngaged + peek * Math.max(1, deepestUnder(views.engaged.entries));
+  const engagedH = rowEngaged + peek * Math.max(1, deepestUnder(views.engaged.entries, look ?? undefined));
   const oneRow = rowPlay + 2 * peek;
   // The peek of a staging card with cards under it (a grappled enemy: one peek and its count) hangs below the card by a peek, deeper than the gap: the engagement row starts under it.
-  const stagingDrop = Math.max(gap, peek * (options.stacks ? stackedDepth(views.staging.entries) : heldDepth(views.staging.entries)));
+  const stagingDrop = Math.max(gap, peek * (options.stacks ? stackedDepth(views.staging.entries, look ?? undefined) : heldDepth(views.staging.entries)));
   const shown = Math.max(m.handMin, Math.round(card.h * HAND_SHOW));
   const restY = height - bottom - shown;
   // The room under the play area's one row, down to a gap above the hand: the play area's extra rows take it first, and the gaps
@@ -384,8 +388,8 @@ export function tableLayout(
     const shown = footing ? pieceOf(footing, { strip: stripWidth("full", footing.stats, scale) <= rect.w ? "full" : "small", unit: fitUnit }, scale) : null;
     const box = shown ? shown.box : null;
     const place: Rect = box ? { x: rect.x + (rect.w - box.w) / 2, y: rect.y + Math.max(0, (rowEngaged - box.h) / 2), w: box.w, h: box.h } : rect;
-    if (options.stacks) placeCounted(entry, id, place, slots, peek);
-    else placeUnder(entry, id, place, slots, [], peek);
+    if (options.stacks) placeCounted(entry, id, place, slots, peek, false, shown != null);
+    else placeUnder(entry, id, place, slots, [], peek, shown != null);
     const slot = slotOf(entry.card, id, "card", place);
     slots.push(shown ? avatarSlot(slot, shown) : slot);
   }
@@ -452,7 +456,7 @@ export function tableLayout(
     zones,
     piles: pileRects,
     folds,
-    stagingFoot: stagingY + rowStaging + peek * (options.stacks ? stackedDepth(views.staging.entries) : deepestUnder(views.staging.entries)),
+    stagingFoot: stagingY + rowStaging + peek * (options.stacks ? stackedDepth(views.staging.entries, look ?? undefined) : deepestUnder(views.staging.entries, look ?? undefined)),
     // An attachment's tap band stops at the hand's top (hits.ts, bandBounds): the strip under a front-row hero lies just above the hand, and the hand strip scrubs.
     slots: slots.map((slot) => (slot.kind === "attachment" ? { ...slot, bandPeek: peek * (slot.strip ?? 1), bandFloor: hand.y } : slot)),
     marks,

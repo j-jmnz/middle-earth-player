@@ -14,7 +14,7 @@ import type { CardSlot, Rect, TableLayout } from "../layout/layout.ts";
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
 import type { PileId } from "../store/selectors.ts";
 import { clamp01, ease, length } from "./curves.ts";
-import { slotRotation, still, type Ghost, type Motion } from "./motion.ts";
+import { turnOf as slotTurn, still, type Ghost, type Motion } from "./motion.ts";
 
 /**
  * One card an intent revealed: where it was, the steps its reveal ran before the next card's (or its own end) and the cards those name.
@@ -163,7 +163,7 @@ export function revealPlan(between: { motions: ReadonlyMap<string, Motion>; ghos
     const pile = stands ? null : (folded ?? pileOf(next, reveal.after.cards[reveal.cardId]?.zone ?? null));
     const code = reveal.after.cards[reveal.cardId]?.code ?? reveal.before.cards[reveal.cardId]?.code ?? "";
     const slot: CardSlot = stands ? { ...stands, kind: "card", exhausted: false, tilt: 0 } : cardAt(next, pile ?? deck, reveal.cardId, code);
-    if (stands) motions.set(stands.id, { dx: 0, dy: 0, scale: 1, fromRot: slotRotation(stands), toRot: slotRotation(stands), fromOpacity: 1, flip: false, delay: start + placedAt, arc: 0, land: "appear" });
+    if (stands) motions.set(stands.id, { dx: 0, dy: 0, scale: 1, fromRot: slotTurn(stands), toRot: slotTurn(stands), fromOpacity: 1, flip: false, delay: start + placedAt, arc: 0, land: "appear" });
     const from = offsetTo(slot, centre(deck), deck.w / Math.max(1, slot.w));
     const show = offsetTo(slot, place, place.h / Math.max(1, slot.w, slot.h));
     return { slot, from, show, start, end: stands ? "place" : pile ? "pile" : "fade", reveal, index, count: shown.length, pace };

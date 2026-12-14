@@ -376,7 +376,8 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
                 handoff={handoff}
                 look={look}
                 onTap={choice.onTap}
-                onEmptyTap={choice.foldOutside}
+                onEmptyTap={choice.onEmptyTap}
+                fan={choice.fan}
                 onPreview={onPreview}
                 onDrop={choice.onDrop}
               />

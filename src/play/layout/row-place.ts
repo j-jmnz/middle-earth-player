@@ -67,8 +67,8 @@ export function placeRow(placed: readonly ZoneEntry[], zone: ZoneId, area: Rect,
     group.forEach((entry, at) => {
       const piece = avatar ? measure(avatar, entry.card, isExhausted(entry.card)).piece : null;
       const rect = piece && avatar ? pieceRect(piece, left + (offsets?.[at] ?? 0), area.y, avatar.rowH) : cardRect(entry.card, left + (offsets ? (offsets[at] ?? 0) : at * step), area.y, size);
-      if (zone === "staging" && folding?.stacks) placeStaging(entry, rect, out, m);
-      else placeUnder(entry, zone, rect, out, [], m.peek);
+      if (zone === "staging" && folding?.stacks) placeStaging(entry, rect, out, m, piece != null);
+      else placeUnder(entry, zone, rect, out, [], m.peek, piece != null);
       // A committed character stands a step higher, sent toward the quest.
       const lift = entry.card.committed ? -m.peek / 2 : 0;
       // An objective its guard lies over shows its name, pills and tokens in the part the guard leaves uncovered (`shown`, shownBounds); avatars stand side by side and cover nothing.
@@ -109,7 +109,7 @@ export function placeEngaged(entries: readonly ZoneEntry[], area: Rect, size: { 
     const piece = avatar ? measure(avatar, entry.card, isExhausted(entry.card)).piece : null;
     const rect = piece && avatar ? pieceRect(piece, x, area.y, avatar.rowH) : cardRect(entry.card, x, area.y, size);
     const faceUp: CardInstance[] = [];
-    placeUnder(entry, "engaged", rect, out, faceUp, m.peek);
+    placeUnder(entry, "engaged", rect, out, faceUp, m.peek, piece != null);
     const slot = slotOf(entry.card, "engaged", "card", rect);
     out.push(piece ? avatarSlot(slot, piece) : slot);
     let at = x + (avatar ? measure(avatar, entry.card, isExhausted(entry.card)).w : footprint(entry.card, size)) + m.gap / 2;

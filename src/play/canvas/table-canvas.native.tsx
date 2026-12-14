@@ -46,7 +46,9 @@ import { tableSettings } from "../../ui/table-settings.ts";
 import { AvatarLayer, type AvatarAssets } from "./avatars/avatar-layer.native.tsx";
 import { useAvatarFonts } from "./avatars/avatar-fonts.native.ts";
 import { useAvatarImages } from "./avatars/avatar-tints.native.ts";
-import { avatarPictureBox } from "./avatars/avatar-geometry.ts";
+import { avatarPictureBox, discPictureBox } from "./avatars/avatar-geometry.ts";
+import { FanLayer } from "./avatars/avatar-fan.native.tsx";
+import { fanSlots, fannedOf } from "../layout/avatar-fan.ts";
 import { asCard } from "./avatars/avatar-ghost.ts";
 import { useAvatarOf, useAvatarsOn } from "./avatars/use-avatar-of.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
@@ -65,13 +67,20 @@ const NO_CARDS: readonly CardInstance[] = [];
 
 // No card is ringed by the last move's line while the table peeks.
 const NO_BEAT: ReadonlySet<string> = new Set();
+const NO_SLOTS: readonly CardSlot[] = [];
+
+// What a fan disc's ring needs of its card: from the host's attachments (a face-down shadow card is none of them and wears the plain ring).
+function heldOf(list: readonly { id: string; encounter: boolean; sphere: string | null }[] | undefined, id: string): { encounter: boolean; sphere: string | null } {
+  const held = list?.find((candidate) => candidate.id === id);
+  return { encounter: held?.encounter ?? false, sphere: held?.sphere ?? null };
+}
 
 // A faint word in an empty zone, so the player knows what the space is for. `foot`: the y a card above the zone reaches into it (the staging row's peeks over an empty engagement row); the word stands under it.
 function ZoneWord({ rect, text, font, t, s, foot }: { rect: Rect; text: string; font: SkFont; t: TableTokens; s: number; foot?: number }) {
   return <Text x={rect.x + 6 * s} y={Math.max(rect.y, foot ?? rect.y) + 16 * s} text={text} font={font} color={t.faint} />;
 }
 
-function Table({ assets, store, width, height, column, reach, onRowFeet, avatars, picture, pictureRevision, nameOf, sphereOf, inactive, facts, success, info, highlight: marked, beats, raised, fight, bottomInset, stageArea, handoff, look, onTap, onEmptyTap, onPreview, onDrop }: TableCanvasProps & { assets: AvatarAssets | null }) {
+function Table({ assets, store, width, height, column, reach, onRowFeet, avatars, fan, picture, pictureRevision, nameOf, sphereOf, inactive, facts, success, info, highlight: marked, beats, raised, fight, bottomInset, stageArea, handoff, look, onTap, onEmptyTap, onPreview, onDrop }: TableCanvasProps & { assets: AvatarAssets | null }) {
   // The UI scale, read once here and handed down with the tokens: to the layout, the fonts, every piece and the spotlight (user request, 2026-10-28).
   const s = useUiScale();
   const contrast = look?.contrast ?? false;
@@ -122,6 +131,13 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
     () => tableLayout(width, height, views, piles, { raised, deckTop, deckShown, attacker, preview: fight, bottomInset, scale: s, keep, look: strip, lookLeavesStaging: discovered.length > 0, stacks, column, reach: reach ?? 0, ...(avatarOf ? { avatars: avatarOf } : {}) }),
     [width, height, views, piles, raised, deckTop, deckShown, attacker, fight, bottomInset, s, keep, strip, discovered, stacks, column, reach, avatarOf],
   );
+  // The row of attachments a tap on an avatar opened, over the avatar: in the list a tap finds, and in none that moves (the motions, the pops and the spotlight read the table's own).
+  const fanned = useMemo(() => {
+    const host = fan ? layout.slots.find((slot) => slot.id === fan && slot.frame != null) : undefined;
+    const entry = fan ? Object.values(views).flatMap((view) => view.entries).find((candidate) => candidate.card.id === fan) : undefined;
+    return host && entry ? fanSlots(host, fannedOf(entry), width, s) : NO_SLOTS;
+  }, [fan, layout, views, width, s]);
+  const reachable = useMemo(() => (fanned.length === 0 ? layout : { ...layout, slots: [...layout.slots, ...fanned] }), [layout, fanned]);
   // The rows' feet go up to the screen, which counts how many the command column's empty top covers (column-reach.ts). They do not move with the reach.
   const feet = rowFeet(layout);
   useLayoutEffect(() => {
@@ -153,11 +169,12 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const visits = useMemo(() => moves.visits.map((visit) => (visit.slot.frame ? { ...visit, slot: asCard(visit.slot, layout.card) } : visit)), [moves, layout.card]);
   const boxes = useMemo(
     () =>
-      pictureBoxes([...layout.slots, ...ghosts.map((ghost) => ghost.slot), ...visits.map((visit) => ({ ...visit.slot, w: visit.slot.w * visit.show.scale, h: visit.slot.h * visit.show.scale }))], layout.card, (slot) => {
+      pictureBoxes([...layout.slots, ...fanned, ...ghosts.map((ghost) => ghost.slot), ...visits.map((visit) => ({ ...visit.slot, w: visit.slot.w * visit.show.scale, h: visit.slot.h * visit.show.scale }))], layout.card, (slot) => {
+        if (slot.underRow) return discPictureBox(slot.w);
         const portrait = slot.frame ? avatars(game, slot.id)?.portrait : null;
         return slot.frame && portrait ? avatarPictureBox(slot.frame, slot, portrait.region, portrait.focus) : null;
       }),
-    [layout, ghosts, visits, avatars, game],
+    [layout, fanned, ghosts, visits, avatars, game],
   );
   const quality = useStore(tableSettings, (state) => state.settings.cardQuality);
   const images = useTableImages(boxes, picture, pictureRevision, pictureRatio(PixelRatio.get(), quality));
@@ -187,7 +204,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   // The revealed card that waits for a tap, as drawn large (set below, once its place is known).
   const revealed = useSharedValue<RevealHit | null>(null);
   // The drag, the tap, the press and the hand scrub (hand-gestures.native.ts).
-  const { gesture, liftTransform, scrub } = useTableGestures({ layout, canvas: { width, height, bottom: bottomInset }, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed });
+  const { gesture, liftTransform, scrub } = useTableGestures({ layout: reachable, canvas: { width, height, bottom: bottomInset }, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed });
   // The lifted copy: the selected card's, or the copy of one let go on a target on its way home, while the card still stands where it was let go from.
   const homing = letGo ? (layout.slots.find((slot) => slot.id === letGo.cardId && slot.kind === "card" && slot.x === letGo.from.x && slot.y === letGo.from.y) ?? null) : null;
   const lifted = (selected ? (layout.slots.find((slot) => slot.id === selected && slot.kind === "card") ?? null) : null) ?? homing;
@@ -267,7 +284,8 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
             </Leaving>
           ))}
           {layout.slots.filter((slot) => slot.zone !== "hand" && slot.frame == null).map(piece)}
-          {avatarOf ? <AvatarLayer slots={layout.slots.filter((slot) => slot.frame != null)} ctx={ctx} stats={(id) => avatars(game, id)} assets={assets} /> : null}
+          {avatarOf ? <AvatarLayer slots={layout.slots.filter((slot) => slot.frame != null)} ctx={ctx} stats={(id) => avatars(game, id)} assets={assets} card={layout.card} /> : null}
+          {assets && fanned.length > 0 ? <FanLayer slots={fanned} held={(id) => heldOf(avatars(game, fan ?? "")?.attachments, id)} ctx={ctx} backs={backs} fonts={assets.fonts} nameOf={nameOf} /> : null}
           <HandScrub slots={layout.slots.filter((slot) => slot.zone === "hand")} scrub={scrub} width={drawnWidth} height={height} t={t} piece={piece} />
           <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} ringOf={(code) => sphereRing(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
           {attackerSlot ? <AttackerMark rect={slotBounds(attackerSlot)} t={t} s={s} /> : null}
