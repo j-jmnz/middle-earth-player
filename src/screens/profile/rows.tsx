@@ -28,12 +28,12 @@ export function Portrait({ code, imagesrc, tint }: { code: string; imagesrc: str
   );
 }
 
-/** One row. `rate` is 0 to 1, or null with no game (no figure, an empty bar). `said` is the whole row for a screen reader. */
-export function RateRow({ testID, title, rate, rateWords, line, said, leading }: { testID: string; title: string; rate: number | null; rateWords: string | null; line: string; said: string; leading?: ReactNode }) {
+/** One row. `rate` is 0 to 1, or null with no game (no figure, an empty bar). `said` is the whole row for a screen reader. `all` (after Compare with all players) puts a mark at everyone's rate on the bar and its line at the row's foot (`allTestID`); the line joins `said`. */
+export function RateRow({ testID, title, rate, rateWords, line, said, leading, all, allTestID }: { testID: string; title: string; rate: number | null; rateWords: string | null; line: string; said: string; leading?: ReactNode; all?: { rate: number | null; line: string }; allTestID?: string }) {
   const t = useTableTokens();
   const s = useUiScale();
   return (
-    <View testID={testID} accessible accessibilityLabel={said} className="mb-1.5 min-h-14 flex-row items-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 14 * s, ...rowSurface(false, t) }}>
+    <View testID={testID} accessible accessibilityLabel={all ? `${said}, ${all.line}` : said} className="mb-1.5 min-h-14 flex-row items-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 14 * s, ...rowSurface(false, t) }}>
       {leading ? <View className="mr-3">{leading}</View> : null}
       <View className="flex-1">
         <View className="flex-row items-center gap-3">
@@ -43,9 +43,14 @@ export function RateRow({ testID, title, rate, rateWords, line, said, leading }:
           {rateWords ? <Text className="font-display text-heading text-accentHigh">{rateWords}</Text> : null}
         </View>
         <View className="my-1.5">
-          <ProgressBar value={rate ?? 0} max={1} />
+          <ProgressBar value={rate ?? 0} max={1} marker={all?.rate ?? null} />
         </View>
         <Text className="text-label text-muted">{line}</Text>
+        {all ? (
+          <Text testID={allTestID} className="mt-0.5 text-label text-muted">
+            {all.line}
+          </Text>
+        ) : null}
       </View>
     </View>
   );

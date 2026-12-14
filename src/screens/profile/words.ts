@@ -47,7 +47,7 @@ export function causeLine(causes: readonly CauseFigures[], limit = 3): string {
 export const threatWords = (threat: number): string => String(Math.round(threat));
 
 /** "On average over 20 games" under the average threat. */
-export const threatLine = (games: number): string => `The highest seat's threat, on average over ${plural(games, "game")}`;
+export const threatLine = (games: number): string => `Highest seat's threat, averaged over ${plural(games, "game")}`;
 
 /** "5 rounds · 24 Oct 2026", each part left out when unknown. */
 export function escapeLine(rounds: number | null, endedAt: number | null): string | null {
@@ -95,3 +95,21 @@ export const pairWords = (a: string, b: string): string => `${a} and ${b}`;
 
 /** "1 loss", "3 losses". */
 export const lossWords = (games: number): string => `${games} ${games === 1 ? "loss" : "losses"}`;
+
+export const COMPARE_BUTTON = "Compare with all players";
+export const COMPARE_NOTE = "Gets the community totals. Nothing about you is sent.";
+export const COMPARE_HIDE = "Hide";
+export const COMPARE_FAILED = "Could not load the totals.";
+export const COMPARE_RETRY = "Try again";
+export const COMPARE_LOADING = "Loading the totals";
+/** What a quest or a hero reads when the totals hold fewer games than their floor, or none for it. */
+export const TOO_FEW = "Too few shared games";
+
+/** "All players 71%": the line under a row, and the words a screen reader hears for the mark. */
+export const allPlayersWords = (rate: number): string => `All players ${Math.round(rate * 100)}%`;
+
+/** "The mark on each bar shows all players: 1,204 shared games, as of 14 Dec 2026." (the day is the UTC day the server made them.) The mark's colour is the theme's text colour, so the line does not name one. */
+export function compareNote(madeAt: number, games: number): string {
+  const day = new Date(madeAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return `The mark on each bar shows all players: ${games.toLocaleString("en-GB")} shared ${games === 1 ? "game" : "games"}, as of ${day}.`;
+}

@@ -14,12 +14,12 @@ function safely<T>(run: () => T, otherwise: T): T {
 /** The part of `Storage` the place uses, so a test passes a plain object. */
 export type StorageLike = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 
-/** The record kept in `storage`. A storage that throws (a browser that blocks it) reads as empty and keeps nothing: the choices hold for this launch only. */
-export function storagePlace(storage: () => StorageLike | null): RecordPlace {
+/** The record kept in `storage` under `key` (the statistics record's own key unless a file keeps another document, totals-place.ts). A storage that throws (a browser that blocks it) reads as empty and keeps nothing: the choices hold for this launch only. */
+export function storagePlace(storage: () => StorageLike | null, key: string = KEY): RecordPlace {
   return {
-    get: async () => safely(() => storage()?.getItem(KEY) ?? null, null),
+    get: async () => safely(() => storage()?.getItem(key) ?? null, null),
     set: async (value) => {
-      safely(() => storage()?.setItem(KEY, value), undefined);
+      safely(() => storage()?.setItem(key, value), undefined);
     },
   };
 }

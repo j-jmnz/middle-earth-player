@@ -1,6 +1,6 @@
 // The Profile (docs/design-system.md, Profile): what this device's runs say about the player, worked out here with no request.
 // Four tiles, then Quests and Heroes you play most as rows with a bar of the player's win rate; on a wide screen the two lists
-// stand side by side. The runs are read and folded after the first paint (profile/read.ts caches the rows).
+// stand side by side; Compare with all players (when the stats server is live) puts everyone's rate beside each. The runs are read and folded after the first paint (profile/read.ts caches the rows).
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
@@ -17,6 +17,9 @@ import { goBack } from "../nav/go-back";
 import { useSizeClass } from "../../ui/use-size-class";
 import { SPHERE_TINT } from "../../ui/icon-map";
 import { plural } from "../history/words";
+import { loadTotals, totalsLive, useTotals } from "../stats/totals";
+import { CompareSection } from "./compare-section";
+import { heroFigure, questFigure } from "./compare";
 import { Portrait, RateRow } from "./rows";
 import { readProfileRuns } from "./read";
 import { EndingsSections } from "./sections/endings";
@@ -38,6 +41,15 @@ export function ProfileView() {
   const wide = size !== "compact";
   // Null until the first paint is done and the runs are folded.
   const [shown, setShown] = useState<Shown | null>(null);
+  // Compare with all players: nothing is asked until the tap (stats/totals.ts). `comparing` is whether the marks are shown.
+  const [comparing, setComparing] = useState(false);
+  const { totals, status } = useTotals();
+  const compare = totalsLive();
+  const everyone = comparing ? totals : null;
+  const compareNow = () => {
+    setComparing(true);
+    void loadTotals();
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -72,6 +84,7 @@ export function ProfileView() {
       rateWords={rateWords(quest.rate)}
       line={questLine(quest.games, quest.averageRounds)}
       said={`${scenarioName(quest.scenarioId)}, ${rateWords(quest.rate) ?? "no"} won, ${questLine(quest.games, quest.averageRounds)}`}
+      {...(everyone ? { all: questFigure(everyone, quest.scenarioId), allTestID: `profile-all-${quest.scenarioId}` } : {})}
     />
   ));
   const heroes = shown?.profile.byHero.slice(0, HERO_LIMIT).map((hero) => {
@@ -88,6 +101,7 @@ export function ProfileView() {
         rateWords={rateWords(hero.rate)}
         line={line}
         said={`${name}, ${rateWords(hero.rate) ?? "no"} won, ${line}`}
+        {...(everyone ? { all: heroFigure(everyone, hero.code), allTestID: `profile-all-${hero.code}` } : {})}
         leading={<Portrait code={hero.code} imagesrc={face?.imagesrc ?? null} tint={sphere ? (SPHERE_TINT[sphere] ?? "faint") : "faint"} />}
       />
     );
@@ -130,6 +144,7 @@ export function ProfileView() {
                     {heroesBlock}
                   </>
                 )}
+                {compare ? <CompareSection open={comparing} status={status} made={everyone ? { at: everyone.madeAt, games: everyone.all.games } : null} onCompare={compareNow} onHide={() => setComparing(false)} /> : null}
                 <EndingsSections endings={shown.profile.endings} wide={wide} />
                 <SetupSection setup={shown.profile.setup} wide={wide} />
                 {shown.profile.play ? <PlaySection play={shown.profile.play} wide={wide} /> : null}

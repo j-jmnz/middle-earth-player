@@ -9,7 +9,7 @@ import { ROOT, tracked } from "./tracked.ts";
 
 const MODULE = "src/screens/stats/";
 
-/** The files outside the module that may import one module file each: the app's root starts it, the update frame hosts the sheet, the Settings pages draw the Community page and its line, Settings' platform reads whether the server is live, and the policy test reads the intervals. */
+/** The files outside the module that may import one module file each: the app's root starts it, the update frame hosts the sheet, the Settings pages draw the Community page and its line, Settings' platform reads whether the server is live, the Profile and the feat's sheet read the community totals, and the policy test reads the intervals. */
 const ENTRY: Readonly<Record<string, readonly string[]>> = {
   "src/screens/routes/_layout.tsx": ["src/screens/stats/mount"],
   "src/screens/update/ribbon.tsx": ["src/screens/stats/sheet-host"],
@@ -20,6 +20,9 @@ const ENTRY: Readonly<Record<string, readonly string[]>> = {
   "src/screens/settings/platform.ts": ["src/screens/stats/host"],
   // The policy test reads the intervals the policy states from the module's one file of plain numbers.
   "scripts/checks/privacy-policy.test.ts": ["src/screens/stats/timing"],
+  // The Profile asks for the totals on a tap and the feat's sheet reads the copy it left (stats/totals.ts).
+  "src/screens/profile/view.tsx": ["src/screens/stats/totals"],
+  "src/screens/feats/sheet.tsx": ["src/screens/stats/totals"],
 };
 
 /** The files that may write the stats server's address: the host constant, the desktop shell's request policy and server headers, the web app's site headers, the stats scripts, and this test. */

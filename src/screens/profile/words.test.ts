@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { lossWords, causeLine, countsLine, escapeLine, pairWords, perGameWords, progressWords, sourceWords, streakWords, unwonLine, weeklyWords, heroLine, playedWords, questLine, rateWords, totalsLine } from "./words";
+import { allPlayersWords, compareNote, TOO_FEW, lossWords, causeLine, countsLine, escapeLine, pairWords, perGameWords, progressWords, sourceWords, streakWords, unwonLine, weeklyWords, heroLine, playedWords, questLine, rateWords, totalsLine } from "./words";
 
 describe("profile words", () => {
   it("words the rate", () => {
@@ -48,5 +48,11 @@ describe("profile words", () => {
     expect(unwonLine([])).toBe("Every quest won");
     expect(unwonLine(["A", "B", "C", "D", "E"])).toBe("Not won yet: A, B, C and 2 more");
     expect(pairWords("Aragorn", "Gimli")).toBe("Aragorn and Gimli");
+  });
+  it("words everyone's figures beside the player's", () => {
+    expect(allPlayersWords(0.714)).toBe("All players 71%");
+    expect(TOO_FEW).toBe("Too few shared games");
+    expect(compareNote(Date.UTC(2026, 11, 14, 3), 1204)).toBe("The mark on each bar shows all players: 1,204 shared games, as of 14 Dec 2026.");
+    expect(compareNote(Date.UTC(2026, 11, 14), 1)).toContain("1 shared game, as of");
   });
 });

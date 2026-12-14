@@ -98,9 +98,9 @@ describe("allowRequest", () => {
   it("lets the stats server's three calls through, on their exact paths", () => {
     expect(readFileSync(path.join(ROOT, "src/screens/stats/host.ts"), "utf8")).toContain(`"${STATS_SITE}"`);
     const routes = [...readFileSync(path.join(ROOT, "src/screens/stats/api.ts"), "utf8").matchAll(/route: [`"](\/[a-z/]+)/g)].map((match) => match[1]);
-    // The client calls the signal and the report; the totals' call is the Profile's, which the shell allows ahead of it.
-    expect(routes.length).toBeGreaterThanOrEqual(2);
+    // The client calls the signal, the report and the totals: each is allowed, and each allowed path is called.
     for (const route of routes) expect(STATS_API_PATHS, route ?? "").toContain(route);
+    for (const route of STATS_API_PATHS) expect(routes, route).toContain(route);
     expect([...STATS_API_PATHS]).toEqual(["/signal", "/report", "/totals"]);
     for (const route of STATS_API_PATHS) expect(allowRequest(`${STATS_SITE}${route}`, false), route).toBe(true);
   });

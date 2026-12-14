@@ -143,13 +143,22 @@ export function StepDiamond({ state, size }: { state: "done" | "current" | "ahea
   );
 }
 
-/** A count against a goal as a thin bar (47 of 50 cards). The words beside it say the numbers. */
-export function ProgressBar({ value, max, tone = "accent" }: { value: number; max: number; tone?: "accent" | "danger" }) {
+/** A count against a goal as a thin bar (47 of 50 cards). The words beside it say the numbers. `marker` (0 to 1) draws a tick across the bar at another figure, such as everyone's rate; the words beside the bar say it too. */
+export function ProgressBar({ value, max, tone = "accent", marker }: { value: number; max: number; tone?: "accent" | "danger"; marker?: number | null }) {
   const palette = usePalette();
   const share = max <= 0 ? 0 : Math.max(0, Math.min(1, value / max));
-  return (
+  const bar = (
     <View className="overflow-hidden rounded-control" style={{ height: 3, backgroundColor: withAlphaHex(palette.bone, 0.08) }} importantForAccessibility="no-hide-descendants">
       <View className="rounded-control" style={{ height: 3, width: `${Math.round(share * 100)}%`, backgroundColor: tone === "accent" ? palette.accent : palette.danger }} />
+    </View>
+  );
+  if (marker == null) return bar;
+  // A mark at another figure (0 to 1): a short tick in the text colour that stands out of the bar above and below it. It is drawn only; the row that holds the bar says its figure in words.
+  const at = Math.max(0, Math.min(1, marker));
+  return (
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      {bar}
+      <View testID="progress-marker" pointerEvents="none" style={{ position: "absolute", top: -3, left: `${at * 100}%`, marginLeft: -1, width: 2, height: 9, borderRadius: 1, backgroundColor: palette.bone }} />
     </View>
   );
 }
