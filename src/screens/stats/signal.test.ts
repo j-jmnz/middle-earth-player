@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 
 import { EMPTY_RECORD, type StatsRecord } from "./record";
-import { flagsFor, sendSignal, signalMayGo, utcDay, type SignalIo } from "./signal";
+import { dayOf } from "../../../stats/period.ts";
+import { flagsFor, sendSignal, signalMayGo, type SignalIo } from "./signal";
 
 const at = (day: string, time = "10:00:00"): number => Date.parse(`${day}T${time}Z`);
 
@@ -22,13 +23,17 @@ describe("flagsFor", () => {
     expect(flagsFor("2026-12-31", at("2027-01-01"))).toEqual({ firstToday: true, firstThisWeek: false, firstThisMonth: true, firstEver: false });
   });
 
-  it("keeps the flags nested: a first of a longer period is a first of each shorter one", () => {
-    for (const [last, now] of [["2026-11-30", "2026-12-01"], ["2026-12-06", "2026-12-07"], ["2026-12-14", "2026-12-15"], [null, "2026-12-15"]] as const) {
+  it("keeps the flags consistent: a first of a week or month is a first of the day, a first ever of its month", () => {
+    for (const [last, now] of [["2026-11-30", "2026-12-01"], ["2026-12-06", "2026-12-07"], ["2026-12-14", "2026-12-15"], ["2026-12-31", "2027-01-01"], [null, "2026-12-15"]] as const) {
       const flags = flagsFor(last, at(now));
       expect(!flags.firstEver || flags.firstThisMonth).toBe(true);
-      expect(!flags.firstThisMonth || flags.firstThisWeek || last?.slice(0, 7) !== now.slice(0, 7)).toBe(true);
+      expect(!flags.firstThisMonth || flags.firstToday).toBe(true);
       expect(!flags.firstThisWeek || flags.firstToday).toBe(true);
     }
+  });
+
+  it("does not make a first of the month a first of the week: 2027-01-01 is in the ISO week of 2026-12-31", () => {
+    expect(flagsFor("2026-12-31", at("2027-01-01"))).toEqual({ firstToday: true, firstThisWeek: false, firstThisMonth: true, firstEver: false });
   });
 });
 
@@ -75,7 +80,7 @@ describe("sendSignal", () => {
   });
 
   it("sends at most once a day", async () => {
-    const { io, sent } = setup({ ...EMPTY_RECORD, shown: true, lastDay: utcDay(at("2026-12-14", "00:00:01")) }, false);
+    const { io, sent } = setup({ ...EMPTY_RECORD, shown: true, lastDay: dayOf(at("2026-12-14", "00:00:01")) }, false);
     expect(await sendSignal(io)).toBe("today");
     expect(sent).toEqual([]);
   });

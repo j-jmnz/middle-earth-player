@@ -1,19 +1,16 @@
 // The count signal (docs/architecture.md, Statistics; docs/plans/anonymous-statistics.md, What a count signal holds): at most once a day, by the device's UTC date, four flags worked out from the last day the device
 // remembers it sent one, the kind of app and its version, and nothing else. A signed-out device never sends before the first-open sheet was shown, unless it sent while signed in earlier. A request that does not
 // pass leaves the record as it was, so the next launch tries again.
-import { weekOf } from "../../../stats/period.ts";
+import { dayOf, weekOf } from "../../../stats/period.ts";
 import { postSignal, type SendResult, type SignalBody } from "./api";
 import type { StatsRecord } from "./record";
 
 /** What a run did, for the tests; the app reads none of it. */
 export type SignalOutcome = "off" | "waiting" | "today" | "sent" | "failed";
 
-/** The UTC date of `ms`, `YYYY-MM-DD`. */
-export const utcDay = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
-
 /** The flags for `now` given the last day a signal went: a first of the day, the ISO week (the server's rule, stats/period.ts), the month, and ever. A device that never sent is a first of all four. */
 export function flagsFor(lastDay: string | null, now: number): Pick<SignalBody, "firstToday" | "firstThisWeek" | "firstThisMonth" | "firstEver"> {
-  const today = utcDay(now);
+  const today = dayOf(now);
   if (lastDay === null) return { firstToday: true, firstThisWeek: true, firstThisMonth: true, firstEver: true };
   return { firstToday: lastDay !== today, firstThisWeek: weekOf(Date.parse(lastDay)) !== weekOf(now), firstThisMonth: lastDay.slice(0, 7) !== today.slice(0, 7), firstEver: false };
 }
@@ -39,7 +36,7 @@ export async function sendSignal(io: SignalIo): Promise<SignalOutcome> {
   if (!record.signal) return "off";
   if (!signalMayGo(record, await io.signedIn())) return "waiting";
   const now = io.now();
-  const today = utcDay(now);
+  const today = dayOf(now);
   if (record.lastDay === today) return "today";
   const body: SignalBody = { ...flagsFor(record.lastDay, now), client: io.client, version: io.version };
   const result = await (io.send ?? postSignal)(body);

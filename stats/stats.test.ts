@@ -1,11 +1,12 @@
 // The stats server's routes, the row check and the Ingest entrypoint (docs/architecture.md, Statistics).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Ingest } from "./ingest.ts";
 import { ENEMY_NAMES, FEAT_IDS, HERO_CODES, SCENARIO_IDS } from "./ids.generated.ts";
 import { MAX_BATCH } from "./limits.ts";
 import { dayOf, readRow } from "./report-schema.ts";
 import { weekOf } from "./routes-signal.ts";
+import { flagsFor } from "../src/screens/stats/signal";
 import { first, gameRow, makeKit, send, WEB_ORIGIN } from "./test-kit.ts";
 import worker from "./worker.ts";
 
@@ -139,6 +140,21 @@ describe("POST /signal", () => {
     expect(counters(kit).find((row) => row.period === "month")?.slot).toBe(dayOf(now).slice(0, 7));
     expect(counters(kit).find((row) => row.period === "week")?.slot).toBe(weekOf(now));
     expect(counters(kit).some((row) => row.period === "month" && row.app === "web")).toBe(false);
+  });
+
+  it("takes the flags of the app for the day a month starts inside a week: last signal 2026-12-31, today 2027-01-01", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(Date.UTC(2027, 0, 1, 12));
+    try {
+      const kit = makeKit();
+      const flags = flagsFor("2026-12-31", Date.now());
+      expect(flags).toEqual({ firstToday: true, firstThisWeek: false, firstThisMonth: true, firstEver: false });
+      expect((await send(kit.env, "POST", "/signal", { json: { ...flags, client: "web", version: "1.2.3" } })).status).toBe(200);
+      expect(counters(kit).map((row) => `${row.period}/${row.slot}`)).toEqual(["day/2027-01-01", "month/2027-01"]);
+      expect((await send(kit.env, "POST", "/signal", { json: { ...signal, firstToday: false, firstThisMonth: true } })).status).toBe(400);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("counts a second signal of the same kind into the same row, never a row for a device", async () => {

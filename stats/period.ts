@@ -3,6 +3,9 @@
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** `YYYY-MM-DD` of the UTC day of `ms`: the one place the app and the server cut a time into days. */
+export const dayOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+
 /** The ISO week of a UTC day as `YYYY-Www`: weeks begin on a Monday and belong to the year of their Thursday. */
 export function weekOf(now: number): string {
   const at = new Date(now);

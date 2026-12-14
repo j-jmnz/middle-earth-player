@@ -4,13 +4,13 @@
 import { z } from "zod";
 
 import { DIFFICULTIES, ENEMY_NAMES, FEAT_IDS, HERO_CODES, LOSS_CAUSES, MODE_CARDS, SCENARIO_IDS } from "./ids.generated.ts";
+import { dayOf } from "./period.ts";
 import { EARLIEST_DAY, MAX_ENEMY_COUNT, MAX_ENEMY_KINDS, MAX_ENGINE_VERSION, MAX_HEROES_DESTROYED, MAX_MINUTES, MAX_ROUNDS, MAX_ROW_FEATS, MAX_SEAT_HEROES, MAX_SEATS, MAX_THREAT, MINUTES_STEP, SCORE_RANGE } from "./limits.ts";
 
 const known = (list: ReadonlySet<string>) => z.string().refine((id) => list.has(id), "not a known id");
 const count = (max: number) => z.number().int().min(0).max(max);
 
-/** `YYYY-MM-DD` of the UTC day of `ms`. */
-export const dayOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+export { dayOf };
 
 /** A real calendar day as `YYYY-MM-DD`. */
 const calendarDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((day) => !Number.isNaN(Date.parse(day)) && dayOf(Date.parse(day)) === day, "not a day");

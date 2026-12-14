@@ -2,6 +2,7 @@
 // from the columns it reads) and the app builds the rows of a signed-out player's finished games with it (src/screens/stats/rows.ts, from `user.db`), so the same run gives the same row on either path. The
 // input is what a `runs` row holds once its JSON columns are parsed; nothing here reads a database. This file imports no Worker module and nothing from src/: `src/` may import it.
 import { DIFFICULTIES, ENEMY_NAMES, FEAT_IDS, MODE_CARDS } from "./ids.generated.ts";
+import { dayOf } from "./period.ts";
 import { lossCauseOf } from "./loss-cause.ts";
 import { MAX_ENEMY_COUNT, MAX_ENEMY_KINDS, MAX_HEROES_DESTROYED, MAX_MINUTES, MINUTES_STEP } from "./limits.ts";
 
@@ -124,7 +125,7 @@ export function buildRow(run: RunFields, feats: readonly string[]): BuiltRow | n
       score: typeof score === "number" ? score : null,
       threats,
       minutes: minutes !== null && minutes >= 0 && minutes <= MAX_MINUTES ? minutes : null,
-      day: new Date(endedAt).toISOString().slice(0, 10),
+      day: dayOf(endedAt),
       engineVersion: typeof engineVersion === "number" ? engineVersion : null,
       ...playOf(run.play),
       feats: [...feats],
