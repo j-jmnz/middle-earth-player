@@ -7,7 +7,7 @@ import path from "node:path";
 import { vi } from "vitest";
 
 import { base64url, sha256url } from "./encode.ts";
-import type { BotMessage, BotPostOutcome, BotRemoveOutcome, BotService, BotShare, D1Db, D1Statement, Env, R2Bucket } from "./env.ts";
+import type { BotMessage, BotPostOutcome, BotRemoveOutcome, BotService, BotShare, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";
 import worker from "./worker.ts";
 
 const MIGRATIONS = readdirSync(path.join(import.meta.dirname, "migrations")).sort().map((name) => readFileSync(path.join(import.meta.dirname, "migrations", name), "utf8"));
@@ -141,21 +141,42 @@ export class FakeBot implements BotService {
   }
 }
 
+/** The stats Worker's binding, answered in memory: it records each batch of rows it was handed and answers every row as stored. `down` makes every call throw. */
+export class FakeStats implements StatsService {
+  /** Each call's rows, in order. */
+  calls: Record<string, unknown>[][] = [];
+  down = false;
+
+  async ingest(rows: Record<string, unknown>[]): Promise<StatsOutcome> {
+    if (this.down) throw new Error("the stats Worker is down");
+    this.calls.push(rows);
+    return { stored: rows.length, replaced: 0, ignored: 0, rejected: 0 };
+  }
+
+  /** Every row handed over, in order. */
+  get rows(): Record<string, unknown>[] {
+    return this.calls.flat();
+  }
+}
+
 export interface Kit {
   env: Env;
   db: FakeD1;
   bucket: FakeR2;
   bot: FakeBot;
+  stats: FakeStats;
 }
 
 export function makeKit(overrides: Partial<Env> = {}): Kit {
   const db = new FakeD1();
   const bucket = new FakeR2();
   const bot = new FakeBot();
+  const stats = new FakeStats();
   const env: Env = {
     DB: db,
     SAVES: bucket,
     BOT: bot,
+    STATS: stats,
     WEB_ORIGIN,
     GOOGLE_CLIENT_ID: "google-app",
     DISCORD_CLIENT_ID: "discord-app",
@@ -164,7 +185,7 @@ export function makeKit(overrides: Partial<Env> = {}): Kit {
     GRANT_KEY: "a long test key for the grants",
     ...overrides,
   };
-  return { env, db, bucket, bot };
+  return { env, db, bucket, bot, stats };
 }
 
 /** What a stub provider says about a code: the id it gives the player and the text the label shows. */

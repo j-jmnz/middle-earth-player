@@ -6,6 +6,7 @@ import path from "node:path";
 import type { D1Db, D1Statement, Env } from "./env.ts";
 import { ENEMY_NAMES, FEAT_IDS, HERO_CODES, SCENARIO_IDS } from "./ids.generated.ts";
 import type { GameRow } from "./report-schema.ts";
+import { runHash } from "./run-hash.ts";
 import worker from "./worker.ts";
 
 const MIGRATIONS = readdirSync(path.join(import.meta.dirname, "migrations")).sort().map((name) => readFileSync(path.join(import.meta.dirname, "migrations", name), "utf8"));
@@ -89,11 +90,7 @@ export function makeKit(): Kit {
 
 export const first = (ids: ReadonlySet<string>, at = 0): string => [...ids][at] ?? "";
 
-/** The hash of a run id, as the app makes it. */
-export async function runHash(id: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
+export { runHash };
 
 /** A row that passes the check, with `over` changed. `run` is a hash of `id`. */
 export async function gameRow(id: string, over: Partial<GameRow> = {}): Promise<GameRow> {

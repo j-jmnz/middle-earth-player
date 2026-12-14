@@ -48,3 +48,6 @@ export const MAX_FEATS_BODY = 128 * 1024;
 export const MAX_PRINTED_ROWS = 500;
 /** The earliest date a feat row may carry (1 January 2020): an earlier one is moved to it. A later one than the server's clock is moved back to the clock, as the save's time of change is. */
 export const FEAT_EPOCH = Date.UTC(2020, 0, 1);
+
+/** The most game rows one upload hands to the stats Worker (accounts/save-games.ts): the newest games, so an upload makes a bounded number of service calls (`MAX_BATCH` rows each). A player's real save holds a few hundred. */
+export const MAX_STATS_ROWS = 2000;

@@ -34,7 +34,7 @@ describe("the bot's RPC", () => {
     expect(production).toContain("[[env.production.services]]");
     expect(block).toMatch(/binding = "BOT"\s+service = "middle-earth-issues"\s+entrypoint = "FeatPoster"/);
     // The test target posts to no server: a binding there would reach the production bot.
-    expect(targetPart(toml, "test")).not.toMatch(/\[\[services\]\]|binding = "BOT"/);
+    expect(targetPart(toml, "test")).not.toMatch(/binding = "BOT"/);
   });
 
   it("gives the bot's Worker the CPU the card needs and the bundled files", () => {
