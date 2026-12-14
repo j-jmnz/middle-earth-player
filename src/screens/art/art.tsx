@@ -16,7 +16,7 @@ import { withAlphaHex } from "../../ui/tokens";
 import { FogVeil, LightVeil } from "./backdrop";
 import { rgbOf } from "../../ui/fog/fog";
 import { heroVeil } from "./backdrop-scenes";
-import { cropFrame, PLAYER_CARD_ASPECT, QUEST_CARD_ASPECT, SCENE, sceneBand, WHOLE, type Region } from "./crop";
+import { cropFrame, PLAYER_CARD_ASPECT, QUEST_CARD_ASPECT, SCENE, sceneBand, WHOLE, type Region } from "../../ui/art/crop";
 import { scenarioOf } from "../data/campaign-data";
 import { SceneCanvas } from "./scene-canvas";
 import { cssMask, filterMatrix, sceneMask, type MaskRamp } from "./scene-mask";

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { CroppedArt } from "./art";
-import { COVER, PAINTING, type Region } from "./crop";
+import { COVER, PAINTING, type Region } from "../../ui/art/crop";
 import { Chevron, FanMadeMark, markedSphere, RingMark, sphereWord, SphereMark, usePressedNight } from "../kit/chrome";
 import { shortToShow } from "../deck/status";
 import { FAN_MADE } from "../data/fan-made";

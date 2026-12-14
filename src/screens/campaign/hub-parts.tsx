@@ -11,7 +11,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { withSound } from "../../ui/sound/sound";
 import { SceneArt } from "../art/art";
-import { COVER } from "../art/crop";
+import { COVER } from "../../ui/art/crop";
 import { Chevron, Eyebrow, RingMark, useTitleShadow } from "../kit/chrome";
 import { FoldSection } from "../kit/fold-section";
 import { HeroTile, type HeroFace } from "../art/hero-tile";

@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { cardCorner } from "../../ui/card-corner";
 import { useUiScale } from "../../ui/ui-scale";
 import { CroppedArt } from "../art/art";
-import { PAINTING } from "../art/crop";
+import { PAINTING } from "../../ui/art/crop";
 import type { HeroFace } from "../art/hero-tile";
 import { RowCardImage } from "../images/picture";
 import { shownCardImage } from "../images/policy";

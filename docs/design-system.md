@@ -221,7 +221,7 @@ While a later release is offered (`docs/architecture.md`, Update check), a ribbo
 
 ## Components
 
-Shared pieces live in `src/screens/kit/chrome.tsx`, which re-exports them from `chrome-buttons.tsx` (its `PrimaryButton`, `SecondaryButton` and `TextButton` are `src/ui/buttons.tsx`, which the table's dock and panels draw too), `chrome-frame.tsx`, `chrome-marks.tsx`, `chrome-panes.tsx`, `chrome-text.tsx` and `tab-bar.tsx`. Import from `chrome.tsx`. The art is in `src/screens/art/art.tsx` (crops in `art/crop.ts`). They take icons, surfaces, tokens and `Text` from `src/ui`, and read `src/play` only for the sheet's paper (`sheet-paper`) and a picture's type.
+Shared pieces live in `src/screens/kit/chrome.tsx`, which re-exports them from `chrome-buttons.tsx` (its `PrimaryButton`, `SecondaryButton` and `TextButton` are `src/ui/buttons.tsx`, which the table's dock and panels draw too), `chrome-frame.tsx`, `chrome-marks.tsx`, `chrome-panes.tsx`, `chrome-text.tsx` and `tab-bar.tsx`. Import from `chrome.tsx`. The art is in `src/screens/art/art.tsx` (crops in `src/ui/art/crop.ts`). They take icons, surfaces, tokens and `Text` from `src/ui`, and read `src/play` only for the sheet's paper (`sheet-paper`) and a picture's type.
 
 | Piece | What the player sees |
 | --- | --- |
@@ -301,7 +301,7 @@ Tinting: a one-colour vector takes a token (bone, muted, faint or the accent on 
 
 ## Card art
 
-A player card's bundled picture is its illustration everywhere it appears; a quest card's bundled picture is the picture of a scenario. Every crop is a region of the printed layout, the same on every card of its kind (`src/screens/art/crop.ts`, `cropFrame`, tested): the picture is drawn at the size that makes the region cover the box, centred on the region, never leaving a gap at an edge.
+A player card's bundled picture is its illustration everywhere it appears; a quest card's bundled picture is the picture of a scenario. Every crop is a region of the printed layout, the same on every card of its kind (`src/ui/art/crop.ts`, `cropFrame`, tested): the picture is drawn at the size that makes the region cover the box, centred on the region, never leaving a gap at an edge.
 
 | Region | Of | Use |
 | --- | --- | --- |

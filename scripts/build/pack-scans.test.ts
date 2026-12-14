@@ -10,7 +10,7 @@ import { sha256 } from "../data/sources/fetch.ts";
 import { createLog } from "../log.ts";
 import { bundledRows, isBundled } from "./pack-origin.ts";
 import { MAX_SIDE, bleedCut, packScans, sceneOf, shrinkToMaxSide } from "./pack-scans.ts";
-import { SCENE_PICTURE } from "../../src/screens/art/crop.ts";
+import { SCENE_PICTURE } from "../../src/ui/art/crop.ts";
 import sharp from "sharp";
 
 const roots: string[] = [];
