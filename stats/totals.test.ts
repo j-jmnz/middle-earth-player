@@ -33,7 +33,9 @@ describe("GET /totals", () => {
     await new Ingest({}, kit.env).ingest(rows);
     const below = await totalsOf(kit);
     expect(below.all.games).toBe(FLOOR - 1);
-    for (const list of [below.all.scenarios, below.all.heroes, below.all.lineups, below.all.byMonth, below.all.bySeats, below.all.difficulties, below.all.decks, below.all.feats]) expect(list).toEqual([]);
+    for (const list of [below.all.scenarios, below.all.heroes, below.all.lineups, below.all.byMonth, below.all.bySeats, below.all.difficulties, below.all.decks]) expect(list).toEqual([]);
+    // A feat's count is under no floor: it points to no hero, quest or line-up.
+    expect(below.all.feats).toEqual([{ id: first(FEAT_IDS), games: FLOOR - 1 }]);
     await new Ingest({}, kit.env).ingest([await gameRow("a-last", { rounds: 6, result: "won" })]);
     const at = await totalsOf(kit);
     expect(at.floor).toBe(FLOOR);

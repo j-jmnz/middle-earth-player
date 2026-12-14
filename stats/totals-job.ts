@@ -1,5 +1,5 @@
 // The daily job (wrangler.toml, `triggers`): reads the games, works out the figures `GET /totals` answers and writes the one `totals` row (docs/plans/anonymous-statistics.md, 2. The stats Worker). The figures
-// come twice, for every game and for the verified games alone. A cell under FLOOR games is left out, so no figure describes a handful of games. The document holds no device or account count (`pnpm stats counts`).
+// come twice, for every game and for the verified games alone. A cell under FLOOR games is left out, so no figure describes a handful of games; the feat and printed-achievement counts are the one exception, since a count of games alone points to no hero, quest or line-up. The document holds no device or account count (`pnpm stats counts`).
 import type { D1Db } from "./env.ts";
 import { FLOOR, TOP } from "./limits.ts";
 import { addTo, percentile, sizeOf, spreadOf } from "./quartiles.ts";
@@ -90,7 +90,8 @@ async function sliceOf(db: D1Db, verifiedOnly: boolean): Promise<Slice> {
   const difficultyTotals = await all(`SELECT difficulty AS d, COUNT(*) AS games, SUM(${WON}) AS wins FROM games WHERE ${where} GROUP BY 1 ${under} ORDER BY 1`);
   const modeRows = await all(`SELECT COALESCE(mode_card, 'none') AS m, COUNT(*) AS games, SUM(${WON}) AS wins FROM games WHERE ${where} GROUP BY 1 ${under} ORDER BY 1`);
   const deckRows = await all(`SELECT decks AS d, COUNT(*) AS games, SUM(${WON}) AS wins FROM games WHERE ${where} AND decks <> 'unknown' GROUP BY 1 ${under} ORDER BY 1`);
-  const featRows = await all(`SELECT f.id AS id, COUNT(*) AS games FROM game_feats f JOIN games g ON g.run = f.run WHERE ${joined} GROUP BY 1 ${under} ORDER BY games DESC, id`);
+  const featRows = await all(`SELECT f.id AS id, COUNT(*) AS games FROM game_feats f JOIN games g ON g.run = f.run WHERE ${joined} GROUP BY 1 ORDER BY games DESC, id`);
+  // No floor on a feat: how many games earned it names no player, hero, quest or line-up (docs/architecture.md, Statistics).
 
   return {
     ...total,
