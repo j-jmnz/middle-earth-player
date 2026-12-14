@@ -186,15 +186,16 @@ export const CATEGORIES: readonly Category[] = [
   { id: "about", title: "About", rows: ["checkUpdates", "debugTools"], words: "version update privacy support credits licence license restore defaults reset" },
 ];
 
-export type PanelGroup = { id: "pace" | "sound" | "help" | "display"; title: string; rows: readonly SettingId[] };
+export type PanelGroup = { id: "display" | "pace" | "help" | "sound" | "performance"; title: string; rows: readonly SettingId[] };
 
 // The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
 // result the table shows at once. The rest is one tap away in All settings; the table's own rail and Pauses panel hold the pauses.
 export const PANEL_GROUPS: readonly PanelGroup[] = [
+  { id: "display", title: "Display", rows: ["tableLook", "portraitSize", "scale", "fullCard"] },
   { id: "pace", title: "Pace", rows: ["speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"] },
-  { id: "sound", title: "Sound and feedback", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
   { id: "help", title: "Help", rows: ["guide", "timingTips", "always"] },
-  { id: "display", title: "Display and performance", rows: ["scale", "tableLook", "portraitSize", "fullCard", "quality", "fog"] },
+  { id: "sound", title: "Sound and feedback", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
+  { id: "performance", title: "Performance", rows: ["quality", "fog"] },
 ];
 
 /**

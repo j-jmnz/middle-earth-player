@@ -93,10 +93,11 @@ describe("the settings search on the web", () => {
 
   it("groups the table's panel with its own rowsFor", () => {
     expect(web.panelGroupsFor({ ...COMPUTER, music: true }, false).map((group) => [group.id, ...group.rows])).toEqual([
+      ["display", "tableLook", "portraitSize", "scale", "fullCard"],
       ["pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
-      ["sound", "music", "musicVolume"],
       ["help", "guide", "timingTips"],
-      ["display", "scale", "tableLook", "portraitSize", "fullCard", "quality", "fog"],
+      ["sound", "music", "musicVolume"],
+      ["performance", "quality", "fog"],
     ]);
     // The web draws no Vibration row, so the group is headed Sound.
     expect(web.panelGroupsFor({ ...COMPUTER, music: true }, false).find((group) => group.id === "sound")?.title).toBe("Sound");

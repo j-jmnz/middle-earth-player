@@ -79,12 +79,13 @@ describe("the categories", () => {
 });
 
 describe("the table's panel", () => {
-  it("keeps the settings a player changes during a game, in four groups", () => {
+  it("keeps the settings a player changes during a game, in five groups, Display first", () => {
     expect(PANEL_GROUPS.map((group) => [group.title, ...group.rows])).toEqual([
+      ["Display", "tableLook", "portraitSize", "scale", "fullCard"],
       ["Pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
-      ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
       ["Help", "guide", "timingTips", "always"],
-      ["Display and performance", "scale", "tableLook", "portraitSize", "fullCard", "quality", "fog"],
+      ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
+      ["Performance", "quality", "fog"],
     ]);
     expect(PANEL_ROWS).toEqual(PANEL_GROUPS.flatMap((group) => group.rows));
     expect(PANEL_ROWS).not.toContain("stops");
@@ -98,8 +99,8 @@ describe("the table's panel", () => {
 
   it("shows no heading for a group none of whose rows the platform draws", () => {
     // A computer with neither the sounds nor the music packed, which never vibrates: Sound and feedback has no row.
-    expect(panelGroupsFor(COMPUTER, false).map((group) => group.id)).toEqual(["pace", "help", "display"]);
-    expect(panelGroupsFor(PHONE, false).map((group) => group.id)).toEqual(["pace", "sound", "help", "display"]);
+    expect(panelGroupsFor(COMPUTER, false).map((group) => group.id)).toEqual(["display", "pace", "help", "performance"]);
+    expect(panelGroupsFor(PHONE, false).map((group) => group.id)).toEqual(["display", "pace", "help", "sound", "performance"]);
     expect(panelGroupsFor(PHONE, true, () => [])).toEqual([]);
   });
 
@@ -115,7 +116,8 @@ describe("the table's panel", () => {
 
   it("draws Show the full card where there is a mouse, and Cards in play everywhere", () => {
     const display = (platform: SettingsPlatform) => panelGroupsFor(platform, false).find((group) => group.id === "display")?.rows;
-    expect(display(PHONE)).toEqual(["scale", "tableLook", "portraitSize", "quality", "fog"]);
+    expect(display(PHONE)).toEqual(["tableLook", "portraitSize", "scale"]);
+    expect(display({ ...COMPUTER, mouse: true })).toEqual(["tableLook", "portraitSize", "scale", "fullCard"]);
     expect(homeOf("tableLook")).toBe("look");
     expect(homeOf("fullCard")).toBe("look");
     expect(rowsFor(["tableLook", "fullCard"], PHONE)).toEqual(["tableLook"]);
