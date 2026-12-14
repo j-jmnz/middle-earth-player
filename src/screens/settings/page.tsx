@@ -13,6 +13,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import { AboutPage } from "./about";
 import { FanMadeStoragePage } from "./fan-made-storage";
 import { ScrollToEnd } from "./saves-scroll";
+import { StatisticsPage } from "../stats/settings-page";
 
 export function CategoryPage({
   id,
@@ -32,6 +33,7 @@ export function CategoryPage({
   const s = useUiScale();
   const category = categoryOf(id);
   if (id === "storage") return <FanMadeStoragePage />;
+  if (id === "statistics") return <StatisticsPage />;
   if (id === "about") return <AboutPage settings={settings} onChange={onChange} scrollRef={scrollRef} />;
   return (
     <View testID={`app-settings-page-${id}`} style={{ gap: 4 * s }}>

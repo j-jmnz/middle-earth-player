@@ -14,6 +14,7 @@ import m0011 from "./0011_deck_side.sql";
 import m0012 from "./0012_deck_favourite.sql";
 import m0013 from "./0013_run_facts.sql";
 import m0014 from "./0014_feats.sql";
+import m0015 from "./0015_run_reports.sql";
 
 export default {
   journal,
@@ -33,5 +34,6 @@ export default {
     m0012,
     m0013,
     m0014,
+    m0015,
   },
 };

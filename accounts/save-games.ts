@@ -6,21 +6,14 @@
 import type { Env } from "./env.ts";
 import { MAX_STATS_ROWS } from "./limits.ts";
 import { Database, type Value } from "./sqlite-read.ts";
-import { DIFFICULTIES, ENEMY_NAMES, FEAT_IDS, MODE_CARDS } from "../stats/ids.generated.ts";
-import { lossCauseOf } from "../stats/loss-cause.ts";
-import { MAX_BATCH, MAX_ENEMY_COUNT, MAX_ENEMY_KINDS, MAX_HEROES_DESTROYED, MAX_MINUTES, MINUTES_STEP } from "../stats/limits.ts";
+import { buildRow, featsByRun, type BuiltRow } from "../stats/game-row.ts";
+import { MAX_BATCH } from "../stats/limits.ts";
 import { runHash } from "../stats/run-hash.ts";
 
 /** The columns of `runs` that are read, and the only ones. */
 export const RUN_COLUMNS = ["id", "kind", "scenario_id", "result", "loss_cause", "heroes", "rounds", "threats", "score", "ended_at", "active_ms", "engine_version", "backfilled", "setup", "play"] as const;
 /** The columns of `feats` that are read, and the only ones: a feat's id and the run that earned it. */
 export const FEAT_COLUMNS = ["id", "run_id"] as const;
-
-const PRINTED_PREFIX = "printed:";
-const MINUTE = 60_000;
-
-const isCount = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0;
-const isList = (value: unknown): value is unknown[] => Array.isArray(value);
 
 function json(value: Value): unknown {
   if (typeof value !== "string") return null;
@@ -31,113 +24,27 @@ function json(value: Value): unknown {
   }
 }
 
-/** The feat or printed achievement a `feats` row's id names: a printed achievement's key is `printed:<id>`, with `@<save id>` after it when the achievement belongs to one campaign, and the save id never leaves. */
-function featOf(id: string): string {
-  if (!id.startsWith(PRINTED_PREFIX)) return id;
-  const rest = id.slice(PRINTED_PREFIX.length);
-  const at = rest.indexOf("@");
-  return at < 0 ? rest : rest.slice(0, at);
+/** The game row of one `runs` row (id not yet hashed), or null for a run that was back-filled, has no `setup`, or lacks a field a row needs: the shared builder (stats/game-row.ts) reads the parsed columns. */
+function rowOf(values: Value[], feats: ReadonlyMap<string, string[]>): BuiltRow | null {
+  const [id, kind, scenarioId, result, lossCause, heroes, rounds, threats, score, endedAt, activeMs, engineVersion, backfilled, setup, play] = values;
+  return buildRow(
+    { id, kind, scenarioId, result, lossCause, heroes: json(heroes ?? null), rounds, threats: json(threats ?? null), score, endedAt, activeMs, engineVersion, backfilled: backfilled !== 0, setup: json(setup ?? null), play: json(play ?? null) },
+    typeof id === "string" ? (feats.get(id) ?? []) : [],
+  );
 }
 
-interface Setup {
-  difficulty: string;
-  modeCard: string | null;
-  prebuilt: (boolean | null)[];
-}
-
-function setupOf(value: unknown): Setup | null {
-  if (typeof value !== "object" || value === null) return null;
-  const { difficulty, modeCard, seats } = value as Record<string, unknown>;
-  if (typeof difficulty !== "string" || !(DIFFICULTIES as readonly string[]).includes(difficulty)) return null;
-  if (modeCard !== null && !(typeof modeCard === "string" && (MODE_CARDS as readonly string[]).includes(modeCard))) return null;
-  if (!isList(seats)) return null;
-  const prebuilt: (boolean | null)[] = [];
-  for (const seat of seats) {
-    const flag = typeof seat === "object" && seat !== null ? (seat as Record<string, unknown>)["prebuilt"] : undefined;
-    if (flag !== null && typeof flag !== "boolean") return null;
-    prebuilt.push(flag);
-  }
-  return { difficulty, modeCard, prebuilt };
-}
-
-/** The two figures of a run's `play` facts a row keeps: how many heroes the game destroyed, and how many times each enemy did, by printed name from the app's own list. Both are absent for a run with no readable facts. */
-function playOf(value: unknown): { heroesDestroyed?: number; enemiesDestroyed?: Record<string, number> } {
-  if (typeof value !== "object" || value === null) return {};
-  const { version, heroesDestroyed, destroyedAt } = value as Record<string, unknown>;
-  if (version !== 1 && version !== 2 && version !== 3) return {};
-  if (!isCount(heroesDestroyed)) return {};
-  const out: { heroesDestroyed?: number; enemiesDestroyed?: Record<string, number> } = {};
-  if (heroesDestroyed <= MAX_HEROES_DESTROYED) out.heroesDestroyed = heroesDestroyed;
-  if (typeof destroyedAt === "object" && destroyedAt !== null && !isList(destroyedAt)) {
-    const counts: Record<string, number> = {};
-    for (const [name, rounds] of Object.entries(destroyedAt)) {
-      if (ENEMY_NAMES.has(name) && isList(rounds) && rounds.length > 0) counts[name] = Math.min(rounds.length, MAX_ENEMY_COUNT);
-    }
-    if (Object.keys(counts).length <= MAX_ENEMY_KINDS) out.enemiesDestroyed = counts;
-  }
-  return out;
-}
-
-interface Built {
-  endedAt: number;
-  id: string;
-  row: Record<string, unknown>;
-}
-
-/** The game row of one `runs` row (id not yet hashed), or null for a run that was back-filled, has no `setup`, or lacks a field a row needs. */
-function rowOf(values: Value[], feats: ReadonlyMap<string, string[]>): Built | null {
-  const [id, kind, scenarioId, result, lossCause, heroes, rounds, threats, score, endedAt, activeMs, engineVersion, backfilled, setupValue, playValue] = values;
-  if (typeof id !== "string" || backfilled !== 0) return null;
-  const setup = setupOf(json(setupValue ?? null));
-  if (!setup) return null;
-  if ((kind !== "campaign" && kind !== "standalone") || typeof scenarioId !== "string" || (result !== "won" && result !== "lost")) return null;
-  const seats = json(heroes ?? null);
-  const ends = json(threats ?? null);
-  if (!isList(seats) || !isList(ends) || !isCount(rounds) || typeof endedAt !== "number" || !Number.isFinite(endedAt)) return null;
-  const minutes = typeof activeMs === "number" ? Math.round(activeMs / MINUTE / MINUTES_STEP) * MINUTES_STEP : null;
-  return {
-    id,
-    endedAt,
-    row: {
-      scenarioId,
-      kind,
-      difficulty: setup.difficulty,
-      modeCard: setup.modeCard,
-      heroes: seats,
-      prebuilt: setup.prebuilt,
-      result,
-      lossCause: typeof lossCause === "string" && lossCause !== "" ? lossCauseOf(lossCause) : null,
-      rounds,
-      score: typeof score === "number" ? score : null,
-      threats: ends,
-      minutes: minutes !== null && minutes >= 0 && minutes <= MAX_MINUTES ? minutes : null,
-      day: new Date(endedAt).toISOString().slice(0, 10),
-      engineVersion: typeof engineVersion === "number" ? engineVersion : null,
-      ...playOf(json(playValue ?? null)),
-      feats: feats.get(id) ?? [],
-    },
-  };
-}
-
-/** The feats each run earned: the feat ids of the app's own lists (a campaign log's feat, which no game earns, and any other id is left out), once each. */
+/** The feats each run earned (stats/game-row.ts, `featsByRun`). */
 function featsOf(database: Database): Map<string, string[]> {
-  const byRun = new Map<string, string[]>();
-  database.read("feats", FEAT_COLUMNS, ([id, runId]) => {
-    if (typeof id !== "string" || typeof runId !== "string") return;
-    const feat = featOf(id);
-    if (!FEAT_IDS.has(feat)) return;
-    const list = byRun.get(runId) ?? [];
-    if (!list.includes(feat)) list.push(feat);
-    byRun.set(runId, list);
-  });
-  return byRun;
+  const rows: [Value, Value][] = [];
+  database.read("feats", FEAT_COLUMNS, ([id, runId]) => rows.push([id ?? null, runId ?? null]));
+  return featsByRun(rows);
 }
 
 /** The rows of the finished games of a backup file, newest first, at most `MAX_STATS_ROWS`, each keyed by the hash of its run's id. A file with no `runs` table gives none; a file that cannot be read throws. */
 export async function gameRows(bytes: Uint8Array): Promise<Record<string, unknown>[]> {
   const database = new Database(bytes);
   const feats = featsOf(database);
-  const built: Built[] = [];
+  const built: BuiltRow[] = [];
   database.read("runs", RUN_COLUMNS, (values) => {
     const one = rowOf(values, feats);
     if (one) built.push(one);

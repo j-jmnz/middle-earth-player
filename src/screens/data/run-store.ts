@@ -8,6 +8,7 @@ import { parseLog, parseSeatCount } from "../../campaign/save";
 import { parseStandaloneLoadout, parseStandaloneResult } from "../../campaign/standalone";
 import { forgetFeatNews } from "./feat-news";
 import { flushRuns } from "./pending-runs";
+import { dropRunReport } from "./run-reports";
 import { feats, runs, saves, settings, standaloneGames } from "./user-schema";
 
 // user.db `runs`: written when a scenario ends, read by History. The rules stay in src/campaign/runs.ts.
@@ -20,11 +21,13 @@ export function writeRun<TRun>(user: UserDb<TRun>, run: RunRecord): void {
   user.insert(runs).values(run).onConflictDoNothing().run();
 }
 
-/** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. The feats whose row names the run go with it (a feat of no run stays). */
+/** Takes a run back: an Undo that leaves the lost game the run was written for. A run that is not there is left alone. The feats whose row names the run go with it (a feat of no run stays), and so does its queued report (run-reports.ts). */
 export function deleteRun<TRun>(user: UserDb<TRun>, id: string): void {
   user.transaction((tx) => {
     tx.delete(feats).where(eq(feats.runId, id)).run();
     tx.delete(runs).where(eq(runs.id, id)).run();
+    // The run's waiting report goes with it (an accepted one stays: the server holds that game).
+    dropRunReport(tx, id);
   });
   forgetFeatNews(id);
 }

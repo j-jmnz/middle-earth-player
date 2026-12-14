@@ -1,5 +1,5 @@
 // What the desktop app may reach and open (docs/architecture.md, Desktop, Policy: the only requests that leave the computer are the RingsDB deck import, the
-// once-a-day update check, the pictures the player downloads and, once a player signed in, the account server). Pure, so
+// once-a-day update check, the pictures the player downloads and, once a player signed in, the account server, and the stats server's count signal, game report and totals). Pure, so
 // desktop/policy.test.ts runs it; desktop/main.ts applies it to the session, to navigation, to new windows and to permission requests.
 import { APP_HOST, APP_SCHEME } from "./identity.ts";
 
@@ -54,6 +54,18 @@ export function isAccountSignInUrl(url: URL): boolean {
 }
 
 /**
+ * The stats server (src/screens/stats/host.ts and api.ts, which policy.test.ts holds equal): the three calls the app makes, each by method-free path: the count signal, a report of finished games and the totals. A request
+ * to the host is allowed only on one of these exact paths, over https with no port and no credentials.
+ */
+export const STATS_SITE = "https://stats.ringsplayer.app";
+export const STATS_API_PATHS: readonly string[] = ["/signal", "/report", "/totals"];
+
+/** Whether `url` is one call of the stats server: its host, an exact path of `STATS_API_PATHS`, no port, credentials, query or fragment. */
+export function isStatsApiUrl(url: URL): boolean {
+  return url.protocol === "https:" && url.hostname === new URL(STATS_SITE).hostname && url.port === "" && url.username === "" && url.password === "" && url.search === "" && url.hash === "" && STATS_API_PATHS.includes(url.pathname);
+}
+
+/**
  * The official pictures' address in a build that downloads them (src/screens/images/official/files.ts, `OFFICIAL_SITE` and `OFFICIAL_PATH`, which policy.test.ts holds equal): the site's permanent origin, the
  * folder of its packed pictures and one file name, `<key>.<md5>.<jpg|png>`. The main process asks it for a listed picture (desktop/fan-made.ts, `officialAddress`); no other path of the site is permitted.
  */
@@ -102,7 +114,7 @@ function isApp(url: URL): boolean {
   return url.protocol === `${APP_SCHEME}:` && url.host === APP_HOST && url.username === "" && url.password === "";
 }
 
-/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made or official picture's address, a call of the account server's API, and in development the Metro server. */
+/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made or official picture's address, a call of the account server's API, one of the stats server's three, and in development the Metro server. */
 export function allowRequest(url: string, dev: boolean): boolean {
   const parsed = parse(url);
   if (parsed === null) return false;
@@ -110,7 +122,7 @@ export function allowRequest(url: string, dev: boolean): boolean {
   if (isApp(parsed)) return true;
   if (dev && (parsed.origin === DEV_ORIGIN || parsed.origin === DEV_ORIGIN.replace("http:", "ws:"))) return true;
   if (parsed.protocol !== "https:" || parsed.username !== "" || parsed.password !== "") return false;
-  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed) || isOfficialUrl(parsed) || isAccountApiUrl(parsed);
+  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed) || isOfficialUrl(parsed) || isAccountApiUrl(parsed) || isStatsApiUrl(parsed);
 }
 
 /** Whether the window may navigate to a URL: only within the app's origin (and the dev server in development). */

@@ -38,12 +38,12 @@ export type SettingId =
   | "feats"
   | "featsProgress";
 
-export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "storage" | "about";
+export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "storage" | "statistics" | "about";
 
 // What a platform draws: the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
 // files, the web app (settings-platform.ts).
-export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: string; accounts?: boolean };
+export type SettingsPlatform = { haptics: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: string; accounts?: boolean; statistics?: boolean };
 
 // The words that find the Saves page for its Online save group. They are searched only where the platform says the account server is live (`accounts`, set by screens/settings/platform.ts),
 // so a player finds no trace of accounts before it is.
@@ -171,6 +171,7 @@ export const CATEGORIES: readonly Category[] = [
   { id: "performance", title: "Performance", note: PERFORMANCE_LINE, rows: ["quality", "fog"], words: "battery speed slow lag stutter hot" },
   { id: "saves", title: "Saves", rows: [], words: "backup back up restore export import file" },
   { id: "storage", title: "Storage", rows: [], words: "pictures download offline storage music booklets space" },
+  { id: "statistics", title: "Statistics", words: "statistics privacy analytics count share players games signal community", rows: [] },
   { id: "about", title: "About", rows: ["checkUpdates", "debugTools"], words: "version update privacy support credits licence license restore defaults reset" },
 ];
 
@@ -221,9 +222,9 @@ export function shown(id: SettingId, platform: SettingsPlatform): boolean {
   return true;
 }
 
-/** The categories the platform shows: Saves only where the app backs up its own saves, Storage only where it downloads its files, Sound only in a bundle with sounds or music. */
+/** The categories the platform shows: Saves only where the app backs up its own saves, Storage only where it downloads its files, Sound only in a bundle with sounds or music, Statistics only once the stats server is live (`statistics`, screens/settings/platform.ts). */
 export function categoriesFor(platform: SettingsPlatform): readonly Category[] {
-  return CATEGORIES.filter((each) => (each.id !== "saves" || platform.saves) && (each.id !== "storage" || platform.storage) && (each.id !== "sound" || platform.sounds || platform.music));
+  return CATEGORIES.filter((each) => (each.id !== "saves" || platform.saves) && (each.id !== "storage" || platform.storage) && (each.id !== "sound" || platform.sounds || platform.music) && (each.id !== "statistics" || platform.statistics === true));
 }
 
 /** The rows of a category, or of the panel, that the platform draws. */
@@ -278,6 +279,8 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
       return "Back up and restore";
     case "storage":
       return platform.storageSummary ?? "Card pictures, music and booklets";
+    case "statistics":
+      return "Count of players and shared games";
     case "about":
       return "Version, updates, credits";
   }

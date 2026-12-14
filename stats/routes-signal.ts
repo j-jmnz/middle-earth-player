@@ -4,23 +4,14 @@
 import type { Env } from "./env.ts";
 import { fail, json, readJson } from "./http.ts";
 import { MAX_SIGNAL_BYTES } from "./limits.ts";
+import { weekOf } from "./period.ts";
 import { countStatement, type SignalPeriod } from "./store.ts";
+
+export { weekOf };
 
 export const CLIENTS = ["phone", "web", "desktop"] as const;
 /** The app's own version: three numbers. */
 const VERSION = /^\d{1,2}\.\d{1,3}\.\d{1,3}$/;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** The ISO week of a UTC day as `YYYY-Www`: weeks begin on a Monday and belong to the year of their Thursday. */
-export function weekOf(now: number): string {
-  const at = new Date(now);
-  const thursday = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
-  thursday.setUTCDate(thursday.getUTCDate() - ((thursday.getUTCDay() + 6) % 7) + 3);
-  const year = thursday.getUTCFullYear();
-  const week = Math.floor((thursday.getTime() - Date.UTC(year, 0, 1)) / DAY_MS / 7) + 1;
-  return `${year}-W${String(week).padStart(2, "0")}`;
-}
 
 /** The slot of each period for the server's clock. */
 export function slotsOf(now: number): Record<SignalPeriod, string> {
