@@ -9,6 +9,8 @@ Not built. Sections 1 to 7 are run by `orchestrator` in order. The engine, the g
 - **Every card in play is an avatar** (user instruction, 2026-12-13): heroes, allies, enemies, locations and objectives, in the play area, the staging area, the engagement area and the active location's place.
 - **The frames are generated with Higgsfield** (user instruction, 2026-12-13), and **each theme tints them** (user instruction, 2026-12-13).
 - **The frames are a thin worn band with mist round it** (user decision, 2026-12-14, from mock-ups on a render of the game in the three themes).
+- **The marks on an avatar are the game's own icons** (user decision, 2026-12-14, from a mock-up of a crowded table in the three themes): the stat icons, the sphere icons and the token pictures in `assets/icons/`. An attachment is a diamond, so that it cannot pass for the sphere mark.
+- **A crowded row on a phone takes a smaller stat strip** (user decision, 2026-12-14). Twelve allies fit in two rows of a phone in landscape only with it.
 - **A card with an action has a gold glow; an exhausted card is grey and dim** (user instruction, 2026-12-13). Both are exceptions to `docs/design-system.md` (Direction), which gives glows the sphere's colour and replaces the framed card. The exceptions hold in the Avatars look only.
 - **A hero and an ally must read as different pieces** (user instruction, 2026-12-13).
 - The rest are the agent's recommendations of 2026-12-13:
@@ -26,8 +28,17 @@ An avatar is drawn by the table canvas, as a card is (`docs/design-system-table.
 1. The glow, when the open moment asks about the card: a blurred gold disc behind the frame, wider than the frame's mist so that the two do not read as one, and a thin bright edge inside the opening. The same data lights it as lights a card today (`highlightOf`, `isTappable`).
 2. The portrait, clipped to the frame's opening.
 3. The frame, in the theme's tint.
-4. The stat strip, drawn by the canvas over the frame's lower edge, never painted into the frame: at a phone's size a plate in the image is about 8 pt high, too small for a number. A character shows willpower, attack and defense. An enemy shows threat, attack and defense. A location shows threat and quest points. A number an effect changed is in the good or the danger colour, from the values `cardEffects` already reads.
-5. Badges: hit points left at the top right (danger fill when the card has damage), the sphere's gem at the top left, resources on a hero or progress on a location at the lower left.
+4. The stat strip, drawn by the canvas over the frame's lower edge, never painted into the frame: at a phone's size a plate in the image is about 8 pt high, too small for a number. Each number has the game's icon before it (`assets/icons/`, built into `src/ui/icons/generated.ts`, as the card detail screen uses them): willpower, attack and defense on a character; threat, attack and defense on an enemy; threat and the quest points token on a location. The icons take the strip's ink at a lower opacity, so the number reads first. A number an effect changed is in the good or the danger colour, from the values `cardEffects` already reads. The strip has two sizes, both measured on the mock-up at 844 by 390 pt:
+
+   | | Full strip | Small strip |
+   | --- | --- | --- |
+   | Height | 14 pt | 14 pt |
+   | Numbers | 9.5 pt, bold, tabular | 8.5 pt, bold, tabular |
+   | Icons | 8.5 pt | 7.5 pt |
+   | Gap between stats | 4 pt | 2 pt |
+
+   The layout chooses the size for a whole row (section 5), so two pieces of one row never differ.
+5. Badges, each a pill of the strip's ground: hit points left at the top right with the game's hit points icon (danger fill when the card has damage), the sphere at the top left as the game's sphere icon in its sphere token colour, resources on a hero at the lower left with the resource token picture, progress on a location under its opening with the progress token picture, and an enemy's engagement cost at the lower left with the engagement token picture while it is in the staging area.
 
 States:
 
@@ -50,6 +61,7 @@ Four things differ, so that the difference shows in greyscale, on a small screen
 | Size | 1.15 times an ally | The base size |
 | Tint | The theme's bright metal | The theme's dull metal |
 | Badges | The resource badge is always shown, at 0 too | No resource badge |
+| Strip | Always the full strip | The small strip in a crowded row |
 
 Heroes stand first in the play area with a wider gap after the last one, in the order the Cards look gives them. An enemy's frame is a band with thorns in torn smoke and a location's is a band arch with mist along its base, so no encounter card can pass for a player card.
 
@@ -76,9 +88,9 @@ Four masters: hero, ally, enemy, location.
 
 ## Attachments, shadow cards and tokens
 
-- **Attachments.** Each attachment is a small disc on the lower right arc of its host's frame, in its sphere's colour, or the danger colour for an encounter card. Three are shown, then "+n". A disc is not a tap target. When the open moment asks about an attachment, or an attachment has an action, its disc takes the glow and a tap on the host opens its attachments as a row of avatars over the host, each a full tap target. The full card of the host lists them, as the preview does now.
+- **Attachments.** Each attachment is a small diamond on the lower right arc of its host's frame, stacked upward: a pill-coloured square turned 45 degrees with the game's attachment icon in its sphere's token colour, or the danger colour for an encounter card. The diamond's shape keeps it apart from the round sphere mark. Three are shown, then "+n". A diamond is not a tap target. When the open moment asks about an attachment, or an attachment has an action, its diamond takes the glow and a tap on the host opens its attachments as a row of avatars over the host, each a full tap target. The full card of the host lists them, as the preview does now.
 - **Shadow cards.** A face-down shadow card is a card-back disc at the enemy's lower left with its count. A face-up one stays a card beside the enemy.
-- **Tokens.** Damage is in the hit point badge. Resources and progress are badges. No token image is drawn on an avatar.
+- **Tokens.** Damage is in the hit point badge. Resources and progress are badges with the token picture and the count. No token pile is drawn on an avatar.
 - **Combat marks and motion.** A mark between an enemy and a character keeps its place rule, from the avatars' boxes. A card that enters or leaves play moves as it does now, from and to its avatar's box.
 
 ## The sections
@@ -97,11 +109,11 @@ Add `avatarStats` beside `cardEffects` (`src/play/cards`): for a card in play, i
 
 ### 4. The piece
 
-Draw the avatar in new files beside `table-piece.native.tsx` (`pieces.native.tsx` is near the file-size limit): portrait, frame, strip, badges, glow, the grey state. Exit: `src/play/compiler.test.ts` is at zero bailouts, and a scratch scene shows each state.
+Draw the avatar in new files beside `table-piece.native.tsx` (`pieces.native.tsx` is near the file-size limit): portrait, frame, strip in its two sizes, badges with the game's icons, attachment diamonds, glow, the grey state. The SVG icons are drawn as Skia paths and the token pictures as images, each loaded once. Exit: `src/play/compiler.test.ts` is at zero bailouts, and a scratch scene shows each state.
 
 ### 5. The layout
 
-`tableLayout` takes the look. In Avatars, a piece's footprint is its frame's box, the same ready and exhausted; a hero's is 1.15 times an ally's; rows wrap, then shrink to the tap floor, then fold as the last step. The rules are in new files beside `play-area.ts` and `row-place.ts`. The Cards rules, their tests and the crowded-table baseline do not change. Exit: an Avatars baseline for the crowded Fellowship and Mirkwood tables, with every piece at full size.
+`tableLayout` takes the look. In Avatars, a piece's footprint is its frame's box, the same ready and exhausted, and is never narrower than its strip; a hero's is 1.15 times an ally's. A crowded row takes these steps in order, each only when the one before is not enough: wrap to a second row, take the small strip, shrink to the tap floor, fold as the last step. Heroes keep the full strip. The rules are in new files beside `play-area.ts` and `row-place.ts`. The Cards rules, their tests and the crowded-table baseline do not change. Exit: an Avatars baseline for the crowded Fellowship and Mirkwood tables, with every piece at full size, and a test that 3 heroes and 12 allies fit a phone in landscape (844 by 390 pt) with the small strip, no piece shrunk and no fold.
 
 ### 6. Attachments, shadows, marks and motion
 
