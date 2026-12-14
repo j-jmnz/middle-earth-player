@@ -11,7 +11,7 @@ import { Text } from "../../ui/text.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import type { TableStore } from "../store/store.ts";
-import { HINT_LATER, HINT_TEXT, HINT_TRY, laterChange, mayOffer, opensNow, tryChange } from "./portraits-hint.ts";
+import { gameKey, HINT_LATER, HINT_TEXT, HINT_TRY, laterChange, mayOffer, opensNow, tryChange } from "./portraits-hint.ts";
 
 // The card's widest, in points at Medium: two lines of words on a phone.
 const WIDEST = 380;
@@ -21,9 +21,10 @@ export function PortraitsNotice({ store, quiet, top, left, width }: { store: Tab
   const s = useUiScale();
   const crowded = useStore(store, (state) => state.crowded);
   const phase = useStore(store, (state) => state.portraitsHint);
+  const key = useStore(store, (state) => gameKey(state.game));
   const record = useStore(tableSettings, (state) => state.settings.portraitsHint);
   const look = useStore(tableSettings, (state) => state.settings.tableLook);
-  const offer = mayOffer(record, look);
+  const offer = mayOffer(record, look, key);
   const opens = opensNow({ offer, crowded, shown: phase !== "idle", quiet });
   // The notice opens once in a game, and a look that is no longer Full cards ends it.
   useEffect(() => {
@@ -46,7 +47,7 @@ export function PortraitsNotice({ store, quiet, top, left, width }: { store: Tab
         {HINT_TEXT}
       </Text>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 8 * s }}>
-        <TextButton testID="portraits-later" label={HINT_LATER} tone="muted" small onPress={() => answer(laterChange(record))} />
+        <TextButton testID="portraits-later" label={HINT_LATER} tone="muted" small onPress={() => answer(laterChange(record, key))} />
         <PrimaryButton testID="portraits-try" label={HINT_TRY} compact onPress={() => answer(tryChange(record))} />
       </View>
     </View>

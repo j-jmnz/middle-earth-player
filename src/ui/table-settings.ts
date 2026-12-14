@@ -67,7 +67,7 @@ export type TableSettings = {
   // How large the portraits are on the table, with the Portraits look: Small, Medium or Large. It scales the frames' starting size; a crowded table still takes them down to what fits (play/layout/avatar-rows.ts, portraitFactor).
   portraitSize: PortraitSizeOption;
   // The table's notice that suggests Portraits on a crowded table in the Full cards look (play/chrome/portraits-hint.ts): how many games the player answered Not now, and whether they tried Portraits from it. Never asked again after either ends it.
-  portraitsHint: { notNow: number; tried: boolean };
+  portraitsHint: { notNow: number; tried: boolean; answeredIn: string };
   // How a mouse opens the full card of a card on the table, web and desktop only: On click (the click and the right click, as always) or also On hover, after a quarter of a second at rest (play/canvas/web/alt-look-events.ts).
   fullCardWith: FullCardOption;
   // Whether the fog behind every screen drifts. Off holds it still (src/screens/art/backdrop-drift.ts).
@@ -130,13 +130,13 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
 
-// The notice's record read back: a count that is a whole number from 0 up, and a flag.
+// The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
   const value = input != null && typeof input === "object" ? (input as Record<string, unknown>) : {};
   const count = value.notNow;
-  return { notNow: typeof count === "number" && Number.isInteger(count) && count >= 0 ? count : 0, tried: value.tried === true };
+  return { notNow: typeof count === "number" && Number.isInteger(count) && count >= 0 ? count : 0, tried: value.tried === true, answeredIn: typeof value.answeredIn === "string" ? value.answeredIn : "" };
 }
 
 /** Settings read back from storage: unknown keys dropped, missing ones defaulted, wrong types replaced. */

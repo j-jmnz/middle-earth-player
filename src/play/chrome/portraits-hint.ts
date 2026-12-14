@@ -12,14 +12,20 @@ export const NOT_NOW_LIMIT = 3;
 
 export type HintRecord = TableSettings["portraitsHint"];
 
-/** Whether the notice may still be offered: in the Full cards look, not after Try Portraits, and not after Not now in three games. */
-export function mayOffer(record: HintRecord, look: TableLookOption): boolean {
-  return look === "cards" && !record.tried && record.notNow < NOT_NOW_LIMIT;
+/** The key of a game, the same through a relaunch and an Undo (the scenario and the seed its deal drew) and different for a new deal, a restart or another scenario. */
+export function gameKey(game: { scenarioId: string; seed: number }): string {
+  return `${game.scenarioId}:${game.seed}`;
 }
 
-/** The record after the player answers Not now in a game. */
-export function notNow(record: HintRecord): HintRecord {
-  return { ...record, notNow: record.notNow + 1 };
+/** Whether the notice may still be offered in the game `key`: in the Full cards look, not after Try Portraits, not after Not now in three games and not after Not now in this game. */
+export function mayOffer(record: HintRecord, look: TableLookOption, key: string): boolean {
+  return look === "cards" && !record.tried && record.notNow < NOT_NOW_LIMIT && record.answeredIn !== key;
+}
+
+/** The record after the player answers Not now in the game `key`: the game counts once, and its key is the last answered. */
+export function notNow(record: HintRecord, key: string): HintRecord {
+  if (record.answeredIn === key) return record;
+  return { ...record, notNow: record.notNow + 1, answeredIn: key };
 }
 
 /** The record after the player taps Try Portraits: never offered again. */
@@ -38,6 +44,6 @@ export function tryChange(record: HintRecord): Pick<TableSettings, "tableLook" |
 }
 
 /** What Not now changes: one more game answered, the look stays. */
-export function laterChange(record: HintRecord): Pick<TableSettings, "portraitsHint"> {
-  return { portraitsHint: notNow(record) };
+export function laterChange(record: HintRecord, key: string): Pick<TableSettings, "portraitsHint"> {
+  return { portraitsHint: notNow(record, key) };
 }
