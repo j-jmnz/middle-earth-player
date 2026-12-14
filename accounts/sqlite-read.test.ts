@@ -92,6 +92,33 @@ describe("the reader", () => {
     expect(() => new Reader(loop).read("runs", ["id"], () => undefined)).toThrow(NotReadable);
   });
 
+  it("throws NotReadable, never a RangeError, for a count or pointer that reads past the end of the file", () => {
+    const good = buildUserDb({ runs: [run("one")], pageSize: 512 });
+    // The schema page claims 65535 cells: its pointers run off the page and the file.
+    const many = good.slice(0, 1024);
+    new DataView(many.buffer).setUint16(100 + 3, 0xffff);
+    expect(() => new Reader(many).table("runs")).toThrow(NotReadable);
+    // A page whose child pointer lies in the last bytes of the file.
+    const cut = good.slice(0, 512);
+    expect(() => new Reader(cut).table("runs")).not.toThrow(RangeError);
+    const view = new DataView(cut.buffer);
+    cut[100] = 0x05;
+    view.setUint16(100 + 3, 1);
+    view.setUint16(100 + 12, 510);
+    expect(() => new Reader(cut).table("runs")).toThrow(NotReadable);
+  });
+
+  it("reads no more rows than the file can hold at the least row size the caller names", () => {
+    const bytes = buildUserDb({ runs: Array.from({ length: 300 }, (_, at) => run(`run-${at}`)), pageSize: 4096 });
+    const all: Value[][] = [];
+    expect(new Reader(bytes).read("runs", ["id"], (values) => all.push(values), 32)).toBe(true);
+    expect(all).toHaveLength(300);
+    // The same file read as if every row took 4000 bytes: it holds far more rows than that allows.
+    const some: Value[][] = [];
+    expect(() => new Reader(bytes).read("runs", ["id"], (values) => some.push(values), 4000)).toThrow(NotReadable);
+    expect(some.length).toBeLessThanOrEqual(Math.floor(bytes.length / 4000));
+  });
+
   it("is not fooled by garbage after the header", () => {
     const good = buildUserDb({ runs: [run("one")] });
     const noise = good.slice();

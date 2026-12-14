@@ -1,6 +1,7 @@
 // A read-only reader of the SQLite file format, small enough to read one table of a backup file where it lies (docs/architecture.md, Accounts, The online save). It walks the table's b-tree over the request's
 // own bytes: nothing is copied but one record at a time, so reading a file of MAX_SAVE_BYTES holds no second copy of it. It reads the schema's own table (to find a table's root page and its column names),
-// the pages of that one table and its overflow pages, and nothing else; it runs no SQL, loads no code and opens no file. It reads a table b-tree of a rowid table in a UTF-8 database, which is every table of
+// the pages of that one table and its overflow pages, and nothing else; it runs no SQL, loads no code and opens no file. A walk visits each page once and reads at most as many cells as the file can hold at a minimum size
+// (`MIN_CELL_BYTES`, or the larger minimum a caller names for its own table), so a crafted file cannot make it build more rows than its size allows. It reads a table b-tree of a rowid table in a UTF-8 database, which is every table of
 // the app's `user.db` (an INTEGER PRIMARY KEY column, stored as the rowid, would read as null: the tables read here have text keys). A file that is not what it says throws `NotReadable`, or is read as no table.
 // The format: https://www.sqlite.org/fileformat2.html (the database header, b-tree pages, cell formats, payload overflow, record format).
 
@@ -14,6 +15,8 @@ const HEADER_BYTES = 100;
 const MAX_DEPTH = 24;
 const INTERIOR_TABLE = 0x05;
 const LEAF_TABLE = 0x0d;
+/** The least bytes a table cell takes in a file: a 2-byte cell pointer, the payload size, the row id and a record of a header byte and one serial type. */
+export const MIN_CELL_BYTES = 6;
 
 class Pages {
   readonly bytes: Uint8Array;
@@ -24,6 +27,9 @@ class Pages {
   readonly count: number;
   /** The pages visited in one walk: a walk that needs more than the file has is in a loop. */
   visited = 0;
+  /** The cells read in one walk, and the most a walk may read. */
+  cells = 0;
+  maxCells = 0;
 
   constructor(bytes: Uint8Array) {
     if (bytes.length < HEADER_BYTES) throw new NotReadable("shorter than a header");
@@ -38,6 +44,29 @@ class Pages {
     if (this.view.getUint32(56) !== 1) throw new NotReadable("text encoding");
     this.count = Math.floor(bytes.length / this.size);
     if (this.count < 1) throw new NotReadable("no pages");
+  }
+
+  /** Starts a walk: no page and no cell visited yet, and at most one cell for each `minCell` bytes of the file. */
+  begin(minCell: number): void {
+    this.visited = 0;
+    this.cells = 0;
+    this.maxCells = Math.floor(this.bytes.length / Math.max(minCell, MIN_CELL_BYTES));
+  }
+
+  cell(): void {
+    this.cells += 1;
+    if (this.cells > this.maxCells) throw new NotReadable("more rows than the file can hold");
+  }
+
+  /** A big-endian 16-bit or 32-bit number at `at`, or a throw for one that is not wholly in the file. */
+  u16(at: number): number {
+    if (at < 0 || at + 2 > this.bytes.length) throw new NotReadable("read past the end of the file");
+    return this.view.getUint16(at);
+  }
+
+  u32(at: number): number {
+    if (at < 0 || at + 4 > this.bytes.length) throw new NotReadable("read past the end of the file");
+    return this.view.getUint32(at);
   }
 
   /** The offset of page `number` (counted from 1), or a throw for a page the file does not hold. */
@@ -68,27 +97,31 @@ function varint(bytes: Uint8Array, at: number): [value: number, length: number] 
 
 /** The whole payload of a cell: the part on the page and, when it did not fit, the overflow pages' parts. */
 function payloadOf(pages: Pages, cell: number, size: number): Uint8Array {
-  const { bytes, view, usable } = pages;
+  const { bytes, usable } = pages;
   const [, sizeLength] = varint(bytes, cell);
   const [, rowLength] = varint(bytes, cell + sizeLength);
   const body = cell + sizeLength + rowLength;
   const maxLocal = usable - 35;
-  if (size <= maxLocal) return bytes.subarray(body, body + size);
+  if (size <= maxLocal) {
+    if (body + size > bytes.length) throw new NotReadable("payload past the end of the file");
+    return bytes.subarray(body, body + size);
+  }
   const minLocal = Math.floor(((usable - 12) * 32) / 255) - 23;
   const spill = minLocal + ((size - minLocal) % (usable - 4));
   const local = spill <= maxLocal ? spill : minLocal;
   if (size > bytes.length) throw new NotReadable("payload larger than the file");
+  if (body + local > bytes.length) throw new NotReadable("payload past the end of the file");
   const whole = new Uint8Array(size);
   whole.set(bytes.subarray(body, body + local));
   let filled = local;
-  let next = view.getUint32(body + local);
+  let next = pages.u32(body + local);
   while (filled < size) {
     pages.visit();
     const page = pages.start(next);
     const take = Math.min(size - filled, usable - 4);
     whole.set(bytes.subarray(page + 4, page + 4 + take), filled);
     filled += take;
-    next = view.getUint32(page);
+    next = pages.u32(page);
   }
   return whole;
 }
@@ -157,25 +190,26 @@ function readRecord(record: Uint8Array, wanted: readonly number[]): Value[] {
 
 /** Calls `visit` with the payload of each row of the table b-tree at `root`, in row id order. */
 function walk(pages: Pages, root: number, visit: (payload: Uint8Array) => void): void {
-  const { bytes, view } = pages;
+  const { bytes } = pages;
   const descend = (number: number, depth: number): void => {
     if (depth > MAX_DEPTH) throw new NotReadable("b-tree depth");
     pages.visit();
     const page = pages.start(number);
     const head = page + (number === 1 ? HEADER_BYTES : 0);
     const type = bytes[head];
-    const cells = view.getUint16(head + 3);
+    const cells = pages.u16(head + 3);
     if (type === INTERIOR_TABLE) {
       for (let cell = 0; cell < cells; cell += 1) {
-        const pointer = view.getUint16(head + 12 + cell * 2);
+        const pointer = pages.u16(head + 12 + cell * 2);
         if (pointer >= pages.size) throw new NotReadable("cell pointer");
-        descend(view.getUint32(page + pointer), depth + 1);
+        descend(pages.u32(page + pointer), depth + 1);
       }
-      descend(view.getUint32(head + 8), depth + 1);
+      descend(pages.u32(head + 8), depth + 1);
     } else if (type === LEAF_TABLE) {
       for (let cell = 0; cell < cells; cell += 1) {
-        const pointer = view.getUint16(head + 8 + cell * 2);
+        const pointer = pages.u16(head + 8 + cell * 2);
         if (pointer >= pages.size) throw new NotReadable("cell pointer");
+        pages.cell();
         const [size] = varint(bytes, page + pointer);
         visit(payloadOf(pages, page + pointer, size));
       }
@@ -234,7 +268,7 @@ export class Database {
 
   /** The root page and the column names of a table, or null when the file has no such table. Reads the schema's own table only. */
   table(name: string): TableFacts | null {
-    this.pages.visited = 0;
+    this.pages.begin(MIN_CELL_BYTES);
     let found: TableFacts | null = null;
     walk(this.pages, 1, (payload) => {
       const [type, , tableName, root, sql] = readRecord(payload, [0, 1, 2, 3, 4]);
@@ -246,14 +280,14 @@ export class Database {
 
   /**
    * Calls `visit` with the values of `columns` for each row of `table`, in row id order. A column the table does not have reads as null (a save from before the column was added). Returns false, and visits nothing,
-   * when the file has no such table.
+   * when the file has no such table. `minRowBytes` is the least a row of this table takes in a file; the walk throws `NotReadable` when the file holds more rows than its size allows at that size.
    */
-  read(table: string, columns: readonly string[], visit: (values: Value[]) => void): boolean {
+  read(table: string, columns: readonly string[], visit: (values: Value[]) => void, minRowBytes: number = MIN_CELL_BYTES): boolean {
     const facts = this.table(table);
     if (!facts) return false;
     const wanted = columns.map((column) => facts.columns.indexOf(column));
     const present = wanted.filter((at) => at >= 0);
-    this.pages.visited = 0;
+    this.pages.begin(minRowBytes);
     walk(this.pages, facts.root, (payload) => {
       const read = readRecord(payload, present);
       let next = 0;

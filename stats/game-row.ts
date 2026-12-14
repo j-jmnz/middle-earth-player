@@ -43,17 +43,20 @@ export function featOf(id: string): string {
   return at < 0 ? rest : rest.slice(0, at);
 }
 
-/** The feats each run earned, from the `feats` rows (id, run id) in any order: the ids of the app's own lists (a campaign log's feat, which no game earns, and any other id is left out), once each. */
+/** Adds the feat a `feats` row names (id, run id) to `byRun`: only the ids of the app's own lists (a campaign log's feat, which no game earns, and any other id is left out), once for each run. */
+export function addFeat(byRun: Map<string, string[]>, id: unknown, runId: unknown): void {
+  if (typeof id !== "string" || typeof runId !== "string") return;
+  const feat = featOf(id);
+  if (!FEAT_IDS.has(feat)) return;
+  const list = byRun.get(runId) ?? [];
+  if (!list.includes(feat)) list.push(feat);
+  byRun.set(runId, list);
+}
+
+/** The feats each run earned, from the `feats` rows (id, run id) in any order. */
 export function featsByRun(rows: Iterable<readonly [unknown, unknown]>): Map<string, string[]> {
   const byRun = new Map<string, string[]>();
-  for (const [id, runId] of rows) {
-    if (typeof id !== "string" || typeof runId !== "string") continue;
-    const feat = featOf(id);
-    if (!FEAT_IDS.has(feat)) continue;
-    const list = byRun.get(runId) ?? [];
-    if (!list.includes(feat)) list.push(feat);
-    byRun.set(runId, list);
-  }
+  for (const [id, runId] of rows) addFeat(byRun, id, runId);
   return byRun;
 }
 

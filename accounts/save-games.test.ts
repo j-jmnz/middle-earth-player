@@ -14,7 +14,7 @@ import { gameRowSchema } from "../stats/report-schema.ts";
 import { makeKit as makeStatsKit } from "../stats/test-kit.ts";
 import type { StatsService } from "./env.ts";
 import { MAX_STATS_ROWS } from "./limits.ts";
-import { FEAT_COLUMNS, RUN_COLUMNS, shareGames } from "./save-games.ts";
+import { FEAT_COLUMNS, gameRows, RUN_COLUMNS, shareGames } from "./save-games.ts";
 import { makeKit, signIn, stubProviders, upload, type Kit } from "./test-kit.ts";
 import { buildUserDb, reportKeyOf, type RunInput } from "./user-db-kit.ts";
 
@@ -156,6 +156,18 @@ describe("the rows of an uploaded save", () => {
     expect(Object.keys(row("q") ?? {})).not.toContain("enemiesDestroyed");
     // Facts of a version the reader does not know are read as none.
     expect(Object.keys(row("r") ?? {})).not.toContain("heroesDestroyed");
+  });
+
+  it("keeps only the newest MAX_STATS_ROWS games as it reads, whatever order the table holds them in", async () => {
+    const total = MAX_STATS_ROWS * 2 + 50;
+    // The table holds the games in the order a crafted file likes: the newest first, so a reader that kept the first ones read would keep the wrong ones.
+    const runs = Array.from({ length: total }, (_, at) => run(`n-${at}`, { endedAt: Date.UTC(2026, 0, 1) + (total - at) * 60_000 }));
+    const rows = await gameRows(buildUserDb({ runs }));
+    expect(rows).toHaveLength(MAX_STATS_ROWS);
+    expect(rows.map((row) => row["run"])).toEqual(runs.slice(0, MAX_STATS_ROWS).map((one) => sha256(one.id)));
+    const oldest = [...runs].reverse();
+    const back = await gameRows(buildUserDb({ runs: oldest }));
+    expect(back.map((row) => row["run"])).toEqual(rows.map((row) => row["run"]));
   });
 
   it("holds nothing of the account, the save or the player: every row has the same fields and the stats Worker takes each one", async () => {
