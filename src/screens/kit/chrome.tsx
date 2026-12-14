@@ -3,6 +3,8 @@
 export * from "./chrome-buttons";
 export * from "./chrome-frame";
 export * from "./chrome-marks";
+export * from "./notice-sheet";
+export type { NoticeAnswer, NoticePart } from "./notice-parts";
 export * from "./chrome-panes";
 export * from "./chrome-text";
 export * from "./chrome-tiles";

@@ -12,7 +12,7 @@ export function ringStyleOf(color: string, s: number): ViewStyle {
 }
 
 
-/** The ring's colour: accentHigh on the night and the raised surfaces, ink on paper and parchment (Paper is the same in both themes, where accentHigh on it is about 1:1). */
+/** The ring's colour: accentHigh on the night and the raised surfaces, ink on a sheet (paper is parchment on Light, where accentHigh on it is about 1:1, and a dark sheet on Dark and Mordor, where ink is bone). */
 export function ringColorOf(t: TableTokens, onPaper: boolean): string {
   return onPaper ? t.ink : t.accentHigh;
 }

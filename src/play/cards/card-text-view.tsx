@@ -11,7 +11,7 @@ import { Text } from "../../ui/text.tsx";
 
 const TONES = {
   night: { text: "text-bone", flavor: "text-muted", icon: "bone" },
-  paper: { text: "text-ink", flavor: "text-inkMuted", icon: "ink" },
+  paper: { text: "text-cardInk", flavor: "text-cardInkMuted", icon: "cardInk" },
 } as const satisfies Record<string, { text: string; flavor: string; icon: TableToken }>;
 
 

@@ -47,7 +47,7 @@ export type PreviewCard = {
   // muted line under it (how a stage with no quest points is won).
   title?: string;
   detail?: string;
-  // The scan, or null while it is not on the phone: the name and text are shown on paper instead.
+  // The scan, or null while it is not on the phone: the name and text are shown on a card face instead.
   source: PictureSource | null;
   // Quest cards are printed sideways.
   landscape?: boolean;
@@ -78,7 +78,7 @@ export type PreviewCard = {
   keywords?: readonly PreviewKeyword[];
 };
 
-// The card's picture, or (while it is not on the phone) its name and text on paper. The quest advance screen draws its stage with it.
+// The card's picture, or (while it is not on the phone) its name and text on a card face (cardPaper, the printed card's own colour, in every theme). The quest advance screen draws its stage with it.
 // `imageKey`: the picture's own key when two cards of one code are shown in turn (a quest card's sides A and B); its code otherwise.
 export function PreviewPicture({ card, width, height, imageKey }: { card: PreviewCard; width: number; height: number; imageKey?: string }) {
   const key = imageKey ?? card.code;
@@ -100,7 +100,7 @@ export function PreviewPicture({ card, width, height, imageKey }: { card: Previe
     <CardImage source={card.source} recyclingKey={key} accessibilityLabel={card.name} width={width} height={height} />
   ) : (
     <ScrollView className="flex-1 px-5 py-6">
-      <Text accessibilityRole="header" className="mb-4 text-center font-display text-title text-ink">
+      <Text accessibilityRole="header" className="mb-4 text-center font-display text-title text-cardInk">
         {card.name}
       </Text>
       <CardTextView text={card.text} tone="paper" />
@@ -250,7 +250,7 @@ export function CardPreview({
         accessibilityHint={count > 1 ? "Adjust to show the other cards with it" : undefined}
         accessibilityActions={count > 1 ? [{ name: "increment" }, { name: "decrement" }] : undefined}
         onAccessibilityAction={(event) => step(event.nativeEvent.actionName === "increment" ? 1 : -1)}
-        style={[{ width: size.width, height: size.height, borderRadius: shown.source ? 0 : cardCorner(size.width, size.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.paper }, cardStyle]}
+        style={[{ width: size.width, height: size.height, borderRadius: shown.source ? 0 : cardCorner(size.width, size.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.cardPaper }, cardStyle]}
       >
         <PreviewPicture card={shown} width={size.width} height={size.height} imageKey={`${shown.code}:${at}`} />
       </Animated.View>

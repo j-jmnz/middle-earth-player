@@ -21,11 +21,13 @@ const PAIRS: readonly (readonly [text: Token, ground: Token])[] = [
   ["faint", "pressed"], ["moon", "pressed"], ["accent", "pressed"], ["bone", "pressed"], ["muted", "pressed"],
   ["moon", "night"], ["ok", "night"],
   ["ink", "paper"], ["inkMuted", "paper"], ["inkLabel", "paper"],
+  ["ink", "paperPressed"], ["inkMuted", "paperPressed"],
+  ["cardInk", "cardPaper"], ["cardInkMuted", "cardPaper"],
   ["onThreat", "threat"],
 ];
 
 // Graphics and large marks need 3:1 (WCAG 1.4.11): the dashed slots, path segments and frames drawn in accentLine.
-const GRAPHIC_PAIRS: readonly (readonly [Token, Token])[] = [["accentLine", "night"], ["accentLine", "raised"]];
+const GRAPHIC_PAIRS: readonly (readonly [Token, Token])[] = [["accentLine", "night"], ["accentLine", "raised"], ["inkLine", "paper"]];
 
 // A fill the chrome lays over the ground at some opacity (surfaces.ts): the colour it composites to over `ground`.
 function over(fill: string, alpha: number, ground: string): string {
@@ -37,10 +39,9 @@ function over(fill: string, alpha: number, ground: string): string {
   return `#${[16, 8, 0].map((shift) => mix(shift).toString(16).padStart(2, "0")).join("")}`;
 }
 
-// Two Dark pairs are under 4.5 and held at their real values (rounded down): faint on pressed, 4.35:1 (faint sits on the pressed fill
-// only for the moment of a press), and onThreat on threat, 3.10:1, the handoff's #FBD9CC on #D35537, used only for the large dial
+// One Dark pair is under 4.5 and held at its real value (rounded down): onThreat on threat, 3.10:1, the handoff's #FBD9CC on #D35537, used only for the large dial
 // numerals, which need 3:1. Rivendell meets 4.5 on every pair.
-const DARK_EXCEPTIONS: Readonly<Record<string, number>> = { "faint on pressed": 4.3, "onThreat on threat": 3.1 };
+const DARK_EXCEPTIONS: Readonly<Record<string, number>> = { "onThreat on threat": 3.1 };
 
 describe("palette contrast", () => {
   for (const theme of ["dark", "light", "mordor"] as const) {
@@ -62,6 +63,16 @@ describe("palette contrast", () => {
           expect(contrast(palettes[theme][mark], palettes[theme][ground])).toBeGreaterThanOrEqual(3);
         });
       }
+    });
+  }
+});
+
+// The words on a sheet's secondary button (the notice sheet's answers): ink at TONAL_ALPHA over the paper, in every theme (user instruction, 2026-12-14).
+describe("sheet buttons", () => {
+  for (const theme of ["dark", "light", "mordor"] as const) {
+    const palette = palettes[theme];
+    it(`${theme}: ink on the ink wash over paper is at least 4.5:1`, () => {
+      expect(contrast(palette.ink, over(palette.ink, TONAL_ALPHA, palette.paper))).toBeGreaterThanOrEqual(4.5);
     });
   }
 });
