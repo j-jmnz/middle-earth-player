@@ -93,7 +93,7 @@ describe("the settings search on the web", () => {
 
   it("groups the table's panel with its own rowsFor", () => {
     expect(web.panelGroupsFor({ ...COMPUTER, music: true }, false).map((group) => [group.id, ...group.rows])).toEqual([
-      ["display", "tableLook", "portraitSize", "scale", "fullCard"],
+      ["display", "tableLook", "portraitSize", "scale", "sphereTally", "fullCard"],
       ["pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["help", "guide", "timingTips"],
       ["sound", "music", "musicVolume"],

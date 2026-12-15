@@ -81,6 +81,8 @@ export type TableSettings = {
   titleFace: TitleFaceOption;
   // Keyword help: the table's card preview also draws a chip for each timing word the card's text opens a line with (When Revealed, Shadow, Forced, ...).
   timingTips: boolean;
+  // Sphere totals: a row above the player deck with each sphere's glyph and the resources on that seat's cards of that sphere (user request, 2026-12-15).
+  sphereTally: boolean;
   // Check for updates: once a day the app asks GitHub for its latest release and offers a later one (src/ui/update/offer.ts). On by default (user decision, 2026-11-17).
   checkUpdates: boolean;
   // Bug report tools: the table menu gains Copy game state, which copies the whole game, hidden cards included, as text for a bug report
@@ -130,7 +132,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -182,6 +184,7 @@ export function parseSettings(raw: unknown): TableSettings {
     confirmTime: CONFIRM_TIME_OPTIONS.find((option) => option === value.confirmTime) ?? DEFAULT_SETTINGS.confirmTime,
     titleFace: TITLE_FACE_OPTIONS.find((option) => option === value.titleFace) ?? DEFAULT_SETTINGS.titleFace,
     timingTips: flag(value.timingTips, DEFAULT_SETTINGS.timingTips),
+    sphereTally: flag(value.sphereTally, DEFAULT_SETTINGS.sphereTally),
     checkUpdates: flag(value.checkUpdates, DEFAULT_SETTINGS.checkUpdates),
     debugTools: flag(value.debugTools, DEFAULT_SETTINGS.debugTools),
     feats: FEATS_OPTIONS.find((option) => option === value.feats) ?? DEFAULT_SETTINGS.feats,

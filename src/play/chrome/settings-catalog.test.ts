@@ -81,7 +81,7 @@ describe("the categories", () => {
 describe("the table's panel", () => {
   it("keeps the settings a player changes during a game, in five groups, Display first", () => {
     expect(PANEL_GROUPS.map((group) => [group.title, ...group.rows])).toEqual([
-      ["Display", "tableLook", "portraitSize", "scale", "fullCard"],
+      ["Display", "tableLook", "portraitSize", "scale", "sphereTally", "fullCard"],
       ["Pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["Help", "guide", "timingTips", "always"],
       ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
@@ -116,8 +116,8 @@ describe("the table's panel", () => {
 
   it("draws Show the full card where there is a mouse, and Cards in play everywhere", () => {
     const display = (platform: SettingsPlatform) => panelGroupsFor(platform, false).find((group) => group.id === "display")?.rows;
-    expect(display(PHONE)).toEqual(["tableLook", "portraitSize", "scale"]);
-    expect(display({ ...COMPUTER, mouse: true })).toEqual(["tableLook", "portraitSize", "scale", "fullCard"]);
+    expect(display(PHONE)).toEqual(["tableLook", "portraitSize", "scale", "sphereTally"]);
+    expect(display({ ...COMPUTER, mouse: true })).toEqual(["tableLook", "portraitSize", "scale", "sphereTally", "fullCard"]);
     expect(homeOf("tableLook")).toBe("look");
     expect(homeOf("fullCard")).toBe("look");
     expect(rowsFor(["tableLook", "fullCard"], PHONE)).toEqual(["tableLook"]);

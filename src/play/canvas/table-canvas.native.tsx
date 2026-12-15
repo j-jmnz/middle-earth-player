@@ -38,6 +38,8 @@ import { ReaderTable } from "./reader-table.tsx";
 import { useReaderMode } from "../../ui/screen-reader.ts";
 import { usePictureHold } from "../../ui/showcase/use-picture-hold.ts";
 import { resourceMark, stripText, useViews } from "./table-canvas-views.ts";
+import { sphereTotals, TALLY_H, tallyBox } from "./sphere-tally.ts";
+import { SphereTally } from "./sphere-tally.native.tsx";
 import { useBackImages, useTokenImages } from "./table-assets.native.ts";
 import { useTableFonts } from "./table-fonts.native.ts";
 import { usePlainTitles } from "../../ui/display-prefs.ts";
@@ -148,6 +150,9 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   useLayoutEffect(() => {
     onRowFeet?.({ staging: feet.staging, engaged: feet.engaged });
   }, [onRowFeet, feet.staging, feet.engaged]);
+  // Sphere totals over the shown seat's deck and discard pile, while the setting is on and the play row leaves room above them (sphere-tally.ts).
+  const tallyAt = look?.sphereTally ? tallyBox(layout.piles.deck, layout.piles.discard, layout.zones.play.y, s) : null;
+  const tally = tallyAt ? { box: tallyAt, entries: sphereTotals(layout.slots, sphereOf) } : null;
   // The canvas draws under the command column too.
   const drawnWidth = width + (column ?? 0);
   // The cards the rows folded away are told to the table's pick (a folded card is not on the table) and to the row list (row-fold.ts).
@@ -294,6 +299,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           {layout.slots.filter((slot) => slot.zone !== "hand" && slot.frame == null).map(piece)}
           {avatarOf ? <AvatarLayer slots={layout.slots.filter((slot) => slot.frame != null)} ctx={ctx} stats={(id) => avatars(game, id)} assets={assets} card={layout.card} /> : null}
           {assets && fanned.length > 0 ? <FanLayer slots={fanned} held={(id) => heldOf(avatars(game, fan?.host ?? ""), fan?.host ?? "", id)} ctx={ctx} backs={backs} fonts={assets.fonts} nameOf={nameOf} /> : null}
+          {tally ? <SphereTally box={tally.box} entries={tally.entries} font={tally.box.h < TALLY_H * s ? fonts.small : fonts.badge} t={t} s={s} /> : null}
           <HandScrub slots={layout.slots.filter((slot) => slot.zone === "hand")} scrub={scrub} width={drawnWidth} height={height} t={t} piece={piece} />
           <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} sphereMarkOf={(code) => resourceMark(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
           {attackerSlot ? <AttackerMark rect={slotBounds(attackerSlot)} t={t} s={s} /> : null}

@@ -242,3 +242,12 @@ describe("the feats settings", () => {
     expect(readTableSettings(user, PHONE)).toMatchObject({ feats: "off", featsProgress: true });
   });
 });
+
+describe("parseSettings sphere totals", () => {
+  it("defaults to off, replaces a wrong type and round-trips on", () => {
+    expect(DEFAULT_SETTINGS.sphereTally).toBe(false);
+    expect(parseSettings({}).sphereTally).toBe(false);
+    expect(parseSettings({ sphereTally: 1 }).sphereTally).toBe(false);
+    expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, sphereTally: true }))).sphereTally).toBe(true);
+  });
+});

@@ -86,8 +86,8 @@ export type TableCanvasProps = {
   stageArea: StageArea;
   // Where the canvas publishes the spotlight's plan and clock for the full-screen layer (spotlight/handoff.ts); the screen creates it once.
   handoff: SpotlightHandoff;
-  // Readability (table-settings.ts): larger cards, and effect marks and token counts with strong outlines.
-  look?: { contrast: boolean };
+  // Readability (table-settings.ts): effect marks and token counts with strong outlines, and Sphere totals over the deck.
+  look?: { contrast: boolean; sphereTally?: boolean };
   // A tap on a card, or on a pile ("pile:discard"). The screen decides what it does; a tap never sends an intent.
   onTap: (cardId: string) => void;
   // A tap that hits no card or pile: the screen folds an open tray for it, as for the top of the command column.

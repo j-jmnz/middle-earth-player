@@ -61,6 +61,7 @@ export const MUSIC_OFF_LINE = "Not used while Music is off.";
 export const STOP_OTHER_AUDIO_LINE = "When on, your music or podcast stops as the game opens. When off, it keeps playing under the game's sounds.";
 export const GUIDE_LINE = "A short hint the first two times you reach each step of a round.";
 export const STOPS_LINE = "The game pauses where you can play a card. Pick the steps on the table's side rail.";
+export const SPHERE_TALLY_LINE = "Shows each sphere's symbol and its total resources above your deck.";
 export const TIMING_TIPS_LINE = "Adds a label to words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.";
 export const CASUAL_DECKS_LINE = "Lets you play a deck of 30 or more cards. The rules ask for 50.";
 export const DEBUG_LABEL = "Bug report tools";

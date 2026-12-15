@@ -1,7 +1,7 @@
 // How Settings is laid out (docs/design-system.md, Settings; user decision, 2026-11-21): the settings by id, the categories that hold
 // them, the groups of rows the table's settings panel keeps, the search over names, details and the words players use, and the quick presets
 // that change several settings at once. Pure, so a test reads it; the rows themselves are drawn by setting-row.tsx.
-import { FULL_CARD_LINE, PORTRAIT_SIZE_LINE, TABLE_LOOK_LINE, TABLE_LOOK_WORDS, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, DEBUG_LABEL, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE } from "./settings-words.ts";
+import { FULL_CARD_LINE, PORTRAIT_SIZE_LINE, TABLE_LOOK_LINE, TABLE_LOOK_WORDS, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, SPHERE_TALLY_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, DEBUG_LABEL, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { CHECK_LABEL, CHECK_LINE } from "../../ui/update/offer.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
@@ -10,6 +10,7 @@ export type SettingId =
   | "theme"
   | "scale"
   | "contrast"
+  | "sphereTally"
   | "titleFace"
   | "quality"
   | "tableLook"
@@ -57,6 +58,7 @@ export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
   theme: "Theme",
   scale: "Text and button size",
   contrast: "Strong outlines",
+  sphereTally: "Sphere totals",
   titleFace: "Title font",
   quality: "Card picture quality",
   tableLook: "Cards in play",
@@ -93,6 +95,7 @@ const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
   theme: THEME_LINE,
   scale: SCALE_LINE,
   contrast: CONTRAST_LINE,
+  sphereTally: SPHERE_TALLY_LINE,
   titleFace: TITLE_FACE_LINE,
   quality: QUALITY_LINE,
   tableLook: TABLE_LOOK_LINE,
@@ -129,6 +132,7 @@ export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
   theme: "dark light mordor red fire night mode colour color appearance",
   scale: "ui scale interface text size font big bigger larger small zoom",
   contrast: "contrast outline border see visibility",
+  sphereTally: "sphere spheres resources resource tokens total totals colour color blind colorblind colourblind symbol icon leadership tactics spirit lore",
   titleFace: "title face title style font typeface letters readable dyslexia",
   quality: "card pictures graphics resolution memory sharp blurry lag slow stutter",
   tableLook: "portraits avatars full cards frames table view look display stats picture",
@@ -175,11 +179,11 @@ export const ACCESSIBILITY_LINE = "Settings for seeing, tapping and motion. Some
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly Category[] = [
-  { id: "look", title: "Appearance", rows: ["theme", "scale", "titleFace", "contrast", "tableLook", "portraitSize", "fullCard"], words: "look display" },
+  { id: "look", title: "Appearance", rows: ["theme", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"], words: "look display" },
   { id: "motion", title: "Animation and feedback", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"], words: "motion feel" },
   { id: "sound", title: "Sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "menuShuffle", "stopOtherAudio"], words: "audio volume" },
   { id: "playing", title: "Gameplay", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "casualDecks", "always", "feats", "featsProgress"], words: "playing game table play" },
-  { id: "accessibility", title: "Accessibility", note: ACCESSIBILITY_LINE, rows: ["tableList", "scale", "contrast", "reduceMotion", "confirmTime"], words: "a11y access" },
+  { id: "accessibility", title: "Accessibility", note: ACCESSIBILITY_LINE, rows: ["tableList", "scale", "contrast", "sphereTally", "reduceMotion", "confirmTime"], words: "a11y access" },
   { id: "performance", title: "Performance", note: PERFORMANCE_LINE, rows: ["quality", "fog"], words: "battery speed slow lag stutter hot" },
   { id: "saves", title: "Saves", rows: [], words: "backup back up restore export import file" },
   { id: "storage", title: "Storage", rows: [], words: "pictures download offline storage music booklets space" },
@@ -192,7 +196,7 @@ export type PanelGroup = { id: "display" | "pace" | "help" | "sound" | "performa
 // The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
 // result the table shows at once. The rest is one tap away in All settings; the table's own rail and Pauses panel hold the pauses.
 export const PANEL_GROUPS: readonly PanelGroup[] = [
-  { id: "display", title: "Display", rows: ["tableLook", "portraitSize", "scale", "fullCard"] },
+  { id: "display", title: "Display", rows: ["tableLook", "portraitSize", "scale", "sphereTally", "fullCard"] },
   { id: "pace", title: "Pace", rows: ["speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"] },
   { id: "help", title: "Help", rows: ["guide", "timingTips", "always"] },
   { id: "sound", title: "Sound and feedback", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
