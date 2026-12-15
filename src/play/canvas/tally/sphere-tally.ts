@@ -1,8 +1,8 @@
 // Sphere totals (a setting, off by default; user request, 2026-12-15): a row above the shown seat's deck and discard pile with each
 // sphere's glyph and the resources on that seat's cards of that sphere, so a player sees what each sphere can pay without telling the
 // tokens' ring colours apart (docs/design-system-table.md, Sphere totals). Pure, so a test reads it; sphere-tally.native.tsx draws it.
-import { SPHERE_ORDER, sphereIcon, type IconName } from "../../ui/icon-map.ts";
-import type { CardSlot, Rect } from "../layout/layout.ts";
+import { SPHERE_ORDER, sphereIcon, type IconName } from "../../../ui/icon-map.ts";
+import type { CardSlot, Rect } from "../../layout/layout.ts";
 
 export type TallyEntry = { sphere: string; glyph: IconName; resources: number };
 

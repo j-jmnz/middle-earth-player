@@ -3,10 +3,10 @@
 // colour only adds to it (docs/design-system-table.md, Sphere totals).
 import { Group, RoundedRect, Text, vec, type SkFont } from "@shopify/react-native-skia";
 
-import type { Rect } from "../layout/layout.ts";
-import type { TableTokens } from "../../ui/tokens.ts";
-import { CanvasIcon, stripOf } from "./pieces.native.tsx";
-import { sphereRing } from "./table-canvas-views.ts";
+import type { Rect } from "../../layout/layout.ts";
+import type { TableTokens } from "../../../ui/tokens.ts";
+import { CanvasIcon, stripOf } from "../pieces.native.tsx";
+import { sphereRing } from "../table-canvas-views.ts";
 import { tallyRow, type TallyEntry } from "./sphere-tally.ts";
 
 // At Medium: the room between a glyph and its number, between two spheres, and at each end of the strip.

@@ -1,7 +1,7 @@
 // Sphere totals: which resources it sums and where it stands (sphere-tally.ts).
 import { describe, expect, it } from "vitest";
 
-import type { CardSlot } from "../layout/layout.ts";
+import type { CardSlot } from "../../layout/layout.ts";
 import { sphereTotals, tallyBox, tallyRow } from "./sphere-tally.ts";
 
 const slot = (code: string, resources: number, more: Partial<CardSlot> = {}): CardSlot => ({ id: code, code, zone: "play", kind: "card", faceDown: false, resources, damage: 0, progress: 0, exhausted: false, x: 0, y: 0, w: 60, h: 84, ...more }) as unknown as CardSlot;
