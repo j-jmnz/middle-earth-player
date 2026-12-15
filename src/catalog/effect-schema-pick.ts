@@ -63,7 +63,7 @@ export const pickSchema = z.strictObject({
   heroSphere: z.literal(true).optional(),
   // A card of any of these spheres ("a Leadership or Lore character"), its printed sphere.
   spheres: z.array(sphereSchema).min(1).optional(),
-  // A hero with this printed resource icon ("each hero you control with a printed Spirit resource icon").
+  // A card with this printed resource icon ("each hero you control with a printed Spirit resource icon"): its printed sphere, also on an ally that gained the hero card type (ruling 3.208).
   printedIcon: sphereSchema.optional(),
   // `loot`: the loot cards of the chooser's that guard a location, under it (The Burglar's Turn, 22024).
   // `encounterDiscard`: the encounter discard pile, the card discarded last first ("the opposing team chooses a card in the encounter discard pile", 51116:A:1, docs/scenarios/standalone-scenarios/the-woodland-realm.md, The Woodland Realm, reading 3).

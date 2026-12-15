@@ -6,6 +6,7 @@
 // live in `AltLookState`, which the hook keeps across a rebind. It ends at once on Alt's keyup, another modifier going down with Alt, the window's blur, the page hiding, the
 // pointer leaving the canvas for the window or for what covers it, a press of any button, a right click, a spotlight (`live`) and the shortcuts being off; a touch never
 // opens it. A pointer on no card (the gap between two) keeps the last card for `GAP_MS` before it goes. After a press it waits for a pointer move or a new Alt.
+// On hover skips the hand's cards, which the hand lifts itself.
 import { liftedRect } from "../hand-hover.ts";
 import type { Spread } from "../hand-scrub.ts";
 import { slotBounds } from "../../layout/hits.ts";
@@ -101,6 +102,8 @@ export function bindAltLookEvents(d: AltLookEvents): () => void {
     const box = target.getBoundingClientRect();
     const spread = aimed.current;
     const { risen, slot: under, target: card } = underPointer(spread, layout.slots, where.x, where.y, d.open(), d.index());
+    // On hover leaves the hand's cards alone: the hand already rises and lifts the card under the pointer, so a second, full card would show it twice. Alt still shows one.
+    if (hover && (risen >= 0 || under?.zone === "hand")) return show(null);
     const shown = altLookTarget(card, layout.slots);
     const cell = risen >= 0 ? spread.slots[risen] : under ? slotBounds(under) : undefined;
     if (!shown || !cell) return alt ? bridge() : show(null);

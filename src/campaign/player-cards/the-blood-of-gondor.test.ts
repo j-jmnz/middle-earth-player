@@ -38,6 +38,10 @@ const GUIDE = "01044";
 const TRACKER = "01045";
 const SNOWBOURN = "01016";
 const SNARE = "01069";
+// The Spirit ally Prince Imrahil: a hero while there is a hero in his controller's discard pile.
+const IMRAHIL = "145005";
+// Sword-thain: attached ally gains the hero card type.
+const THAIN = "10149";
 // Stand-ins: a Spirit event and a Lore event for the deck, an attachment with no sphere.
 const SPIRIT_CARD = "spirit-card";
 const LORE_CARD = "lore-card";
@@ -50,7 +54,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const codes = [CALDARA, SQUIRE, GUTHLAF, EMERY, ANBORN, STAKES, ARAGORN, THEODRED, GIMLI, EOWYN, ELEANOR, DUNHERE, DENETHOR, TOOK, GUIDE, TRACKER, SNOWBOURN, SNARE];
+  const codes = [CALDARA, SQUIRE, GUTHLAF, EMERY, ANBORN, STAKES, ARAGORN, THEODRED, GIMLI, EOWYN, ELEANOR, DUNHERE, DENETHOR, TOOK, GUIDE, TRACKER, SNOWBOURN, SNARE, IMRAHIL, THAIN];
   const cards = new Map([...starter.cards, ...(await loadPrinted(codes))]);
   cards.set(SPIRIT_CARD, definePrinted({ code: SPIRIT_CARD, name: "Spirit Card", type: "event", sphere: "spirit", cost: 9 }));
   cards.set(LORE_CARD, definePrinted({ code: LORE_CARD, name: "Lore Card", type: "event", sphere: "lore", cost: 9 }));
@@ -92,6 +96,32 @@ describe("Caldara (06107:A:1)", () => {
     expect(run.state.window?.kind).not.toBe("choose");
     expect(run.state.cards[guide]?.zone).toBe("play");
     expect([took, tracker].map((id) => run.state.cards[id]?.zone)).toEqual(["discard", "discard"]);
+  });
+
+  // The cost comes first: once Caldara is in the discard pile the Spirit ally Prince Imrahil is a hero (145005:A:1), and his printed Spirit icon
+  // counts beside Éowyn's and Eleanor's, so three allies come into play (ruling 3.208).
+  it("06107:A:1 Caldara: Prince Imrahil, made a hero by her discard, is counted", () => {
+    const start = table(EFFECTS, { heroes: [{ code: CALDARA, seat: 0 }, { code: EOWYN, seat: 0 }, { code: ELEANOR, seat: 0 }], allies: [{ code: IMRAHIL, seat: 0 }] });
+    const { tab, ids: [took = "", guide = "", tracker = ""] } = discarded(start, [[TOOK, 0], [GUIDE, 0], [TRACKER, 0], [SNOWBOURN, 0]]);
+    let run = send(begin(tab.state), { type: "Trigger", cardId: idsOf(tab, CALDARA), effectId: "06107:action:1" }, tab.ctx);
+    expect(run.state.cards[idsOf(tab, IMRAHIL)]?.zone).toBe("heroes");
+    run = send(run, { type: "Choose", optionId: took }, tab.ctx);
+    run = send(run, { type: "Choose", optionId: guide }, tab.ctx);
+    // The last Spirit ally is the only card left to pick, so it comes into play with no question.
+    expect([took, guide, tracker].map((id) => run.state.cards[id]?.zone)).toEqual(["play", "play", "play"]);
+  });
+
+  // The rest of ruling 3.208: "or even 4 if you make a unique spirit ally a hero with Sword-thain first". Emery, a unique Spirit ally under Sword-thain
+  // (10149:A:2), is a hero too, so four allies come into play.
+  it("06107:A:1 Caldara: a unique Spirit ally made a hero by Sword-thain is counted too", () => {
+    // Aragorn (Leadership, not counted) pays for Sword-thain.
+    const start = table(EFFECTS, { heroes: [{ code: CALDARA, seat: 0 }, { code: EOWYN, seat: 0 }, { code: ELEANOR, seat: 0 }, { code: ARAGORN, seat: 0 }], allies: [{ code: IMRAHIL, seat: 0 }, { code: EMERY, seat: 0 }], hand: [{ code: THAIN, seat: 0 }] });
+    const { tab, ids } = discarded(start, [[TOOK, 0], [GUIDE, 0], [TRACKER, 0], [TOOK, 0]]);
+    let run = play(begin(tab.state), tab, idsOf(tab, THAIN), idsOf(tab, EMERY));
+    run = send(run, { type: "Trigger", cardId: idsOf(tab, CALDARA), effectId: "06107:action:1" }, tab.ctx);
+    expect([IMRAHIL, EMERY].map((code) => run.state.cards[idsOf(tab, code)]?.zone)).toEqual(["heroes", "heroes"]);
+    for (const id of ids.slice(0, 3)) run = send(run, { type: "Choose", optionId: id }, tab.ctx);
+    expect(ids.map((id) => run.state.cards[id]?.zone)).toEqual(["play", "play", "play", "play"]);
   });
 
   // No other hero with a printed Spirit icon: the Action would put nothing into play, so it is not offered and Caldara stays

@@ -22,5 +22,11 @@
   "sha256": "1c3bbd4bb3963c2e53df28a8c76e9ad0f7a75c26914f0bf452f0d1d5966810fe",
   "status": "agrees",
   "test": "src/campaign/player-cards/the-fate-of-wilderland-events.test.ts"
+ },
+ {
+  "id": "3.208",
+  "sha256": "ab111ad3d9ccdb7791e1f9379d4a53835b9f4b72076ad14f8b7096576937ccfa",
+  "status": "agrees",
+  "test": "src/campaign/player-cards/the-blood-of-gondor.test.ts"
  }
 ]
