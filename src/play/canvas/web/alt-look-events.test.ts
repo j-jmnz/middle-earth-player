@@ -435,6 +435,29 @@ describe("Show the full card set to On hover", () => {
     h.unbind();
   });
 
+  it("shows nothing over a card of the hand, resting or risen, which the hand lifts itself, while Alt still shows it", () => {
+    const h = rig();
+    h.flags.hover = true;
+    const resting = restingPoints(layout, hand[2] as CardSlot)[0] as { x: number; y: number };
+    fire("pointermove", h.at(resting.x, resting.y));
+    vi.advanceTimersByTime(HOVER_MS * 2);
+    expect(h.now()).toBeNull();
+    h.flags.open = true;
+    h.flags.index = 1;
+    const lifted = h.aimed.current.slots[1] as { x: number; w: number };
+    const y = layout.zones.hand.y + 4;
+    fire("pointermove", h.at(lifted.x + Math.min(lifted.w, 20) / 2, y));
+    vi.advanceTimersByTime(HOVER_MS * 2);
+    expect(h.now()).toBeNull();
+    fire("pointermove", h.at(lifted.x + Math.min(lifted.w, 20) / 2, y, { altKey: true }));
+    expect(h.now()?.id).toBe(h.aimed.current.ids[1]);
+    // Back on a table card, On hover shows it again.
+    fire("pointermove", h.at(onHero1.x, onHero1.y));
+    vi.advanceTimersByTime(HOVER_MS);
+    expect(h.now()?.id).toBe("hero1");
+    h.unbind();
+  });
+
   it("works with the keyboard shortcuts off, which turn the Alt look off", () => {
     const h = rig();
     h.flags.hover = true;
