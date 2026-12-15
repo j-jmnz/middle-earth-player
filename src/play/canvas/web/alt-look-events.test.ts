@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { anchorSpread, restingStrip } from "./hand-anchor.ts";
+import { underPointer } from "./hand-pointer.ts";
 import { bindAltLookEvents, boundsOf, endAltLook, GAP_MS, HOVER_MS, newAltLookState, type AltLookEvents } from "./alt-look-events.ts";
 import { sameAltLook, type AltLookRequest } from "./alt-look-store.ts";
 import { spreadLayout, type Spread } from "../hand-scrub.ts";
@@ -444,12 +445,18 @@ describe("Show the full card set to On hover", () => {
     expect(h.now()).toBeNull();
     h.flags.open = true;
     h.flags.index = 1;
-    const lifted = h.aimed.current.slots[1] as { x: number; w: number };
-    const y = layout.zones.hand.y + 4;
-    fire("pointermove", h.at(lifted.x + Math.min(lifted.w, 20) / 2, y));
+    // A point where the risen card is under the pointer and no resting hand slot is, so the risen card alone is what On hover skips.
+    const cells = Array.from({ length: 60 * 60 }, (_, at) => ({ x: (at % 60) * (layout.width / 60), y: Math.floor(at / 60) * (layout.height / 60) }));
+    const point = cells.find((cell) => {
+      const under = underPointer(h.aimed.current, layout.slots, cell.x, cell.y, true, 1);
+      return under.risen === 1 && under.slot?.zone !== "hand";
+    });
+    expect(point).toBeDefined();
+    const { x, y } = point ?? { x: 0, y: 0 };
+    fire("pointermove", h.at(x, y));
     vi.advanceTimersByTime(HOVER_MS * 2);
     expect(h.now()).toBeNull();
-    fire("pointermove", h.at(lifted.x + Math.min(lifted.w, 20) / 2, y, { altKey: true }));
+    fire("pointermove", h.at(x, y, { altKey: true }));
     expect(h.now()?.id).toBe(h.aimed.current.ids[1]);
     // Back on a table card, On hover shows it again.
     fire("pointermove", h.at(onHero1.x, onHero1.y));

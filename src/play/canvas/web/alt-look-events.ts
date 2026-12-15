@@ -1,11 +1,12 @@
 // The Alt look's page events on the web and the desktop (docs/design-system-table.md, Pointer and keys; hand-gestures.canvaskit.ts binds them after the hand's own, so the
 // hand has answered a move when the look reads it): while Alt (Option) is held and the pointer is over a card a right click would open, the card is set in `altLookStore` and
 // the small layer draws it large across the middle of the table from the pointer; releasing Alt puts it back. With Show the full card set to On hover (`hover`) the same layer
-// shows the card the pointer has rested on for `HOVER_MS`, with no key, and puts it back when the pointer leaves it; moving to another card waits again. On hover skips the hand's cards, which the hand lifts itself. A plain function, as bindHandEvents is. It sends no intent, takes
+// shows the card the pointer has rested on for `HOVER_MS`, with no key, and puts it back when the pointer leaves it; moving to another card waits again. A plain function, as bindHandEvents is. It sends no intent, takes
 // no focus, never prevents a pointer event (a press acts as usual) and keeps no state of the table's: the held Alt, the last pointer point and whether a press ended the look
 // live in `AltLookState`, which the hook keeps across a rebind. It ends at once on Alt's keyup, another modifier going down with Alt, the window's blur, the page hiding, the
 // pointer leaving the canvas for the window or for what covers it, a press of any button, a right click, a spotlight (`live`) and the shortcuts being off; a touch never
 // opens it. A pointer on no card (the gap between two) keeps the last card for `GAP_MS` before it goes. After a press it waits for a pointer move or a new Alt.
+// On hover skips the hand's cards, which the hand lifts itself.
 import { liftedRect } from "../hand-hover.ts";
 import type { Spread } from "../hand-scrub.ts";
 import { slotBounds } from "../../layout/hits.ts";
@@ -102,7 +103,7 @@ export function bindAltLookEvents(d: AltLookEvents): () => void {
     const spread = aimed.current;
     const { risen, slot: under, target: card } = underPointer(spread, layout.slots, where.x, where.y, d.open(), d.index());
     // On hover leaves the hand's cards alone: the hand already rises and lifts the card under the pointer, so a second, full card would show it twice. Alt still shows one.
-    if (hover && (risen >= 0 || (under?.zone === "hand" && under.kind === "card"))) return show(null);
+    if (hover && (risen >= 0 || under?.zone === "hand")) return show(null);
     const shown = altLookTarget(card, layout.slots);
     const cell = risen >= 0 ? spread.slots[risen] : under ? slotBounds(under) : undefined;
     if (!shown || !cell) return alt ? bridge() : show(null);
