@@ -21,12 +21,31 @@ export function damageReach(s = 1): number {
   return -spot.cx + (TOKEN / 2) * s;
 }
 
+// A sphere token at Medium (pieces.native.tsx, `TokenArt`): the disc's radius and its centre's offset down and left of the token's centre,
+// the glyph's size, how far up and right of the disc's centre the count pill stands, the pill's height, least width and side padding.
+const DISC_R = 6.5;
+const DISC_SHIFT = 2;
+const GLYPH = 8;
+const PILL_SHIFT = 6.3;
+const PILL_H = 10;
+const PILL_MIN = 10;
+const PILL_PAD = 2.5;
+
 /**
- * The x a resource count is centred on when the token wears its sphere glyph (pieces.native.tsx, `TokenArt`): `shift` right of the token's
- * centre `cx`, so it clears the glyph, but never past the token's own room, `TOKEN` + 1 from the card's left edge (`width` the count's text
- * width, `stroke` its outline's width, at the scale `s`). That room is what the foot pills and the covered band keep clear (badge-room.ts),
- * so a two-digit count never runs under a Willpower or combat pill.
+ * Where a sphere token's parts stand (docs/design-system-table.md, Tokens and effects): a flat disc a little down and left of the token's
+ * centre (`cx`, `cy`), the glyph centred on it, and the count's pill on the disc's upper-right rim, `width` its text's width. The pill
+ * never runs past the token's own room, `TOKEN` + 1 from the card's left edge and `TOKEN` + 2 from its foot, which the effect pills and
+ * the foot pills keep clear (badge-room.ts): a wide count slides left over the disc instead.
  */
-export function glyphCountX(cx: number, width: number, stroke: number, shift: number, s = 1): number {
-  return Math.min(cx + shift * s, cx + (TOKEN / 2) * s - width / 2 - stroke / 2);
+export function sphereTokenParts(cx: number, cy: number, width: number, s = 1): { disc: { cx: number; cy: number; r: number }; glyph: { x: number; y: number; size: number }; pill: { x: number; y: number; w: number; h: number } } {
+  const disc = { cx: cx - DISC_SHIFT * s, cy: cy + DISC_SHIFT * s, r: DISC_R * s };
+  const size = GLYPH * s;
+  const w = Math.max(PILL_MIN * s, width + 2 * PILL_PAD * s);
+  const h = PILL_H * s;
+  // The room's right edge and top, from the token's centre (tokenSpot: the centre stands TOKEN / 2 + 1 in from the edge and the foot).
+  const right = cx + (TOKEN / 2) * s;
+  const top = cy - (TOKEN / 2 + 1) * s;
+  const pcx = Math.min(disc.cx + PILL_SHIFT * s, right - w / 2);
+  const pcy = Math.max(disc.cy - PILL_SHIFT * s, top + h / 2);
+  return { disc, glyph: { x: disc.cx - size / 2, y: disc.cy - size / 2, size }, pill: { x: pcx - w / 2, y: pcy - h / 2, w, h } };
 }

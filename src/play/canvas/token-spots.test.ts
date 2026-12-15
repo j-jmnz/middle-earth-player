@@ -1,24 +1,41 @@
-// Where a resource count stands beside its token's sphere glyph (token-spots.ts, glyphCountX).
+// Where a sphere token's disc, glyph and count pill stand (token-spots.ts, sphereTokenParts), and which cards wear one (resourceMark).
 import { describe, expect, it } from "vitest";
 
-import { glyphCountX, tokenSpot, TOKEN } from "./token-spots.ts";
+import { sphereTokenParts, tokenSpot, TOKEN } from "./token-spots.ts";
 import { resourceMark } from "./table-canvas-views.ts";
 
-describe("glyphCountX", () => {
-  const { cx } = tokenSpot({ x: 0, y: 0, w: 60, h: 84 }, "resources");
+describe("sphereTokenParts", () => {
+  // A card 60 pt wide and 84 tall at the origin: the token's room is the 19 pt from the left edge and the 20 pt from the foot.
+  const room = (s: number) => ({ right: (TOKEN + 1) * s, top: 84 * s - (TOKEN + 2) * s });
+  const at = (s: number) => tokenSpot({ x: 0, y: 0, w: 60 * s, h: 84 * s }, "resources", s);
 
-  it("moves a one-digit count right of the glyph", () => {
-    expect(glyphCountX(cx, 7, 3, 5)).toBe(cx + 4);
+  it("puts the glyph on the disc, and the pill on the disc's upper right, inside the token's room", () => {
+    const { cx, cy } = at(1);
+    const { disc, glyph, pill } = sphereTokenParts(cx, cy, 6);
+    expect(glyph.x + glyph.size / 2).toBe(disc.cx);
+    expect(glyph.y + glyph.size / 2).toBe(disc.cy);
+    expect(pill.x + pill.w / 2).toBeGreaterThan(disc.cx);
+    expect(pill.y + pill.h / 2).toBeLessThan(disc.cy);
+    expect(pill.x + pill.w).toBeLessThanOrEqual(room(1).right);
+    expect(pill.y).toBeGreaterThanOrEqual(room(1).top);
+    expect(disc.cx - disc.r).toBeGreaterThan(0);
+    expect(disc.cy + disc.r).toBeLessThan(84);
   });
 
-  it("keeps a two-digit count inside the token's own room, which the foot pills keep clear", () => {
-    const x = glyphCountX(cx, 15, 4.5, 5);
-    expect(x + 15 / 2 + 4.5 / 2).toBeLessThanOrEqual(TOKEN + 1);
+  it("slides a two-digit count's wider pill left, so it still ends inside the room", () => {
+    const { cx, cy } = at(1);
+    const one = sphereTokenParts(cx, cy, 6).pill;
+    const two = sphereTokenParts(cx, cy, 13).pill;
+    expect(two.w).toBeGreaterThan(one.w);
+    expect(two.x).toBeLessThan(one.x);
+    expect(two.x + two.w).toBeLessThanOrEqual(room(1).right);
   });
 
   it("scales with the UI scale", () => {
-    const big = tokenSpot({ x: 0, y: 0, w: 90, h: 126 }, "resources", 1.5);
-    expect(glyphCountX(big.cx, 15 * 1.5, 3 * 1.5, 5, 1.5) + (15 * 1.5) / 2 + (3 * 1.5) / 2).toBeCloseTo((TOKEN + 1) * 1.5);
+    const { cx, cy } = at(1.5);
+    const { pill } = sphereTokenParts(cx, cy, 13 * 1.5, 1.5);
+    expect(pill.x + pill.w).toBeLessThanOrEqual(room(1.5).right + 1e-9);
+    expect(pill.y).toBeGreaterThanOrEqual(room(1.5).top - 1e-9);
   });
 });
 

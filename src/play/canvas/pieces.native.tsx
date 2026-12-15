@@ -13,7 +13,7 @@ import { ICONS } from "../../ui/icons/generated.ts";
 import { PEEK, type CardSlot, type Rect } from "../layout/layout.ts";
 import { progressInStrip as progressInStripOf, type ResourceMark, stripCenterX, stripText } from "./table-canvas-views.ts";
 import { badgeLayout, badgeShown, type CoveredBand, type FootBox, footChipPlan, footPillSpan, lonePick, loneRow, NAME_LINE, pillFits } from "./badge-room.ts";
-import { glyphCountX, TOKEN, tokenSpot } from "./token-spots.ts";
+import { sphereTokenParts, TOKEN, tokenSpot } from "./token-spots.ts";
 import { stripCountBox } from "./under-mark.ts";
 import { placeholderName } from "./placeholder-name.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
@@ -256,38 +256,35 @@ export function Tokens({ slot, rect, images, fonts, t, s, sphere = null, contras
 }
 
 /**
- * One token at its centre (cx, cy): the art (or a disc in `fallback` while it decodes) and its count. A resource token on a card with a sphere (a hero, an ally) also
- * says its sphere (`sphere`; rr.resource-match): a ring in the sphere's colour and, so the sphere never rests on colour alone, the
- * sphere's glyph in pale ink on a dark disc in the token's upper left, with the count moved to its lower right, inside the token's own room (`glyphCountX`) (docs/design-system-table.md, Tokens and
- * effects). Shared by the table's tokens and their pop (motion/token-fx.native.tsx).
+ * One token at its centre (cx, cy): the art (or a disc in `fallback` while it decodes) and its count. A resource token on a card with a
+ * sphere (a hero, an ally) says its sphere by shape, not colour alone (`sphere`; rr.resource-match; user request, 2026-12-15): in place
+ * of the art, a flat dark disc ringed in the sphere's colour with the sphere's glyph in pale ink, and the count in a small pill on the
+ * disc's upper-right rim, all inside the token's own room (`sphereTokenParts`; docs/design-system-table.md, Tokens and effects). Shared
+ * by the table's tokens and their pop (motion/token-fx.native.tsx).
  */
 export function TokenArt({ image, fallback, cx, cy, value, sphere, fonts, t, s, contrast }: { image: SkImage | null; fallback: string; cx: number; cy: number; value: number; sphere: ResourceMark | null; fonts: Fonts; t: TableTokens; s: number; contrast: boolean }) {
   const size = TOKEN * s;
-  const glyph = COIN_GLYPH * s;
-  const gx = cx - COIN_GLYPH_SHIFT * s;
-  const gy = cy - COIN_GLYPH_SHIFT * s;
   const text = String(value);
-  const font = contrast ? fonts.badge : fonts.numbers;
-  // The outline Outlined draws under the digits (3 pt, 4.5 with Strong outlines).
-  const countX = sphere ? glyphCountX(cx, font.getTextWidth(text), (contrast ? 4.5 : 3) * s, COIN_COUNT_SHIFT, s) : cx;
+  if (sphere) {
+    const { disc, glyph, pill } = sphereTokenParts(cx, cy, fonts.small.getTextWidth(text), s);
+    return (
+      <Group>
+        <Circle cx={disc.cx} cy={disc.cy} r={disc.r} color={t.resourceDisc} />
+        {sphere.ring ? <Circle cx={disc.cx} cy={disc.cy} r={disc.r + 0.25 * s} color={sphere.ring} style="stroke" strokeWidth={1.5 * s} /> : null}
+        <CanvasIcon name={sphere.glyph} x={glyph.x} y={glyph.y} size={glyph.size} color={t.onResource} />
+        <RoundedRect x={pill.x} y={pill.y} width={pill.w} height={pill.h} r={pill.h / 2} color={t.resourceDisc} />
+        <RoundedRect x={pill.x} y={pill.y} width={pill.w} height={pill.h} r={pill.h / 2} color={contrast ? t.onResource : withAlphaHex(t.onResource, 0.55)} style="stroke" strokeWidth={(contrast ? 1.25 : 0.75) * s} />
+        <Text x={pill.x + (pill.w - fonts.small.getTextWidth(text)) / 2} y={pill.y + pill.h / 2 + 3.8 * s} text={text} font={fonts.small} color={t.onResource} />
+      </Group>
+    );
+  }
   return (
     <Group>
       {image ? <Image image={image} x={cx - size / 2} y={cy - size / 2} width={size} height={size} fit="contain" /> : <Circle cx={cx} cy={cy} r={size / 2} color={fallback} />}
-      {sphere?.ring ? <Circle cx={cx} cy={cy} r={size / 2 + 0.5 * s} color={sphere.ring} style="stroke" strokeWidth={1.75 * s} /> : null}
-      {sphere ? <Circle cx={gx} cy={gy} r={COIN_DISC * s} color={t.onCoin} /> : null}
-      {sphere ? <CanvasIcon name={sphere.glyph} x={gx - glyph / 2} y={gy - glyph / 2} size={glyph} color={t.onResource} /> : null}
-      <Outlined x={countX} y={sphere ? cy + 8.5 * s : cy + 4 * s} text={text} font={font} t={t} s={s} heavy={contrast} />
+      <Outlined x={cx} y={cy + 4 * s} text={text} font={contrast ? fonts.badge : fonts.numbers} t={t} s={s} heavy={contrast} />
     </Group>
   );
 }
-
-// The sphere glyph on a hero's resource token (dark glass in a silver rim), at Medium: a dark disc over the glass's highlight, so the
-// glyph's shape stands out whatever the art does, the glyph's size, how far up and left of the token's centre the two stand, and how
-// far right the count stands so it does not cover them.
-const COIN_DISC = 6;
-const COIN_GLYPH = 8.5;
-const COIN_GLYPH_SHIFT = 2.5;
-const COIN_COUNT_SHIFT = 5;
 
 /**
  * The effects on a card, stacked down its left edge under the top: each changed number as its icon and the change ("+2"),

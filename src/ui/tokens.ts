@@ -69,7 +69,9 @@ export const tableTokens = {
   coin: "#C9A961",
   // Not a palette key: the ink of the Victory number on the coin, the same dark brown in every theme (ink is bone on a dark sheet).
   onCoin: "#221E17",
-  // Not a palette key: the sphere glyph on a hero's resource token, on a disc of onCoin: the same pale ink in every theme, since the token is dark glass in every theme.
+  // Not palette keys: a sphere resource token's flat disc and count pill, and the ink of its glyph and count (canvas/pieces.native.tsx, TokenArt):
+  // the same dark disc and pale ink in every theme, so the token reads alike on the dark and the light felt.
+  resourceDisc: "#14171A",
   onResource: "#EEF2EC",
   // Not a palette key: the text on a red pill (the engagement cost, the Lose at 0 pill, an attack number, a danger stage pill): bone on the red fill is 3.6:1 on Dark, so Dark reads night on it (5.0:1) and Light the pale onThreat (5.0:1).
   onThreatPill: DARK_NIGHT,
@@ -153,6 +155,7 @@ const lightTableTokens: TableTokens = {
   coin: "#B8964E",
   onCoin: "#221E17",
   onResource: "#EEF2EC",
+  resourceDisc: "#14171A",
   onThreatPill: LIGHT_ON_THREAT,
   ash: "#3A3634",
   ember: "#5A1E14",
@@ -218,6 +221,7 @@ const mordorTableTokens: TableTokens = {
   coin: "#EBD3A6",
   onCoin: "#1F140F",
   onResource: "#EEF2EC",
+  resourceDisc: "#14171A",
   onThreatPill: "#FFE1DA",
   ash: "#42302B",
   ember: "#6E1E10",
