@@ -142,7 +142,8 @@ describe("the Setup choice and the first quest stage", () => {
   });
 
   it("143072:A:1 advancing to stage 2A leaves the decks alone and skips stage 1B's When Revealed", () => {
-    // A Tactics ally in the hand matches a hero's sphere, so stage 1B's When Revealed (143072:B:1) would put it into play: bypassed, it stays in the hand.
+    // A Tactics ally in the hand matches a hero's sphere, so stage 1B's When Revealed (143072:B:1) would put it into play. Bypassed, its frame is gone from the
+    // stack as soon as the choice is made, before the reveals stage 2A makes (they wait for answers this test does not give).
     const cards = new Map(ctxOf().cards);
     cards.set("t-tactics", definePrinted({ code: "t-tactics", name: "t-tactics", type: "ally", sphere: "tactics", cost: 1, willpower: 1, attack: 1, defense: 1, health: 2 }));
     const ctx = { ...ctxOf(), cards };
@@ -153,10 +154,9 @@ describe("the Setup choice and the first quest stage", () => {
     const options = legalIntents(start, ctx);
     const chose = expectOk(reduce(start, options[1] as never, ctx)).state;
     expect(chose.stack.some((frame) => frame.frame === "whenRevealed" && chose.cards[frame.cardId ?? ""]?.code === "143072")).toBe(false);
-    const done = finish({ state: chose, steps: [] }, ctx).state;
-    expect(copies(done, 0)).toBe(0);
-    expect(done.cards[done.questStage ?? ""]?.code).toBe("143073");
-    expect(done.cards[spawned.id]?.zone).toBe("hand");
+    expect(copies(chose, 0)).toBe(0);
+    expect(chose.cards[chose.questStage ?? ""]?.code).toBe("143073");
+    expect(chose.cards[spawned.id]?.zone).toBe("hand");
   });
 
   it("143072:B:1 each player puts an ally of a hero's sphere from their hand into play, and no other ally", () => {
