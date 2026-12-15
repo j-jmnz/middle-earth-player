@@ -79,6 +79,9 @@ export function advanceToStage(state: ScenarioState, code: string, ctx: ReduceCo
   if (currentId && state.cards[currentId]) {
     next = releaseAttachments(bypassed ? next : noteHostDefeated(next, currentId), currentId, ctx.cards, steps);
     next = moveCard(next, currentId, { zone: "setAside" });
+    // A bypassed stage's side B is never played: its When Revealed effects that wait unstarted on the stack are dropped ("advance to stage 2A (bypassing stage 1B)", 143072:A:1,
+    // whose side B's When Revealed the Setup pushed under the Setup's choice, families/quest/setup.ts).
+    if (bypassed) next = { ...next, stack: next.stack.filter((frame) => !(frame.frame === "whenRevealed" && frame.cardId === currentId && frame.step === 0)) };
   }
   // The seat controls its own stage once stages are separate: the Forced effects and Responses of a stage are about its own seat (mec109.multiple-staging-areas).
   next = updateCard(moveCard(next, nextId, { zone: "questStage" }), nextId, { face: "B", ...(fromAside ? { progress: 0, resources: 0, damage: 0 } : {}), ...(state.viewSeat != null ? { controller: state.viewSeat } : {}) });

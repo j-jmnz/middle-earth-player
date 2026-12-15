@@ -239,7 +239,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
           who: "firstPlayer",
           options: [
             { id: "counsels", instructions: [{ verb: "ShuffleCopyIntoEachDeck", code: POISONED_COUNSELS }] },
-            { id: "bypass", instructions: [{ verb: "AdvanceToStage", code: STAGE_2 }] },
+            { id: "bypass", instructions: [{ verb: "AdvanceToStage", code: STAGE_2, bypassed: true }] },
           ],
         },
       ],
