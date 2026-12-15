@@ -37,7 +37,7 @@ import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
 import { ReaderTable } from "./reader-table.tsx";
 import { useReaderMode } from "../../ui/screen-reader.ts";
 import { usePictureHold } from "../../ui/showcase/use-picture-hold.ts";
-import { sphereRing, stripText, useViews } from "./table-canvas-views.ts";
+import { resourceMark, stripText, useViews } from "./table-canvas-views.ts";
 import { useBackImages, useTokenImages } from "./table-assets.native.ts";
 import { useTableFonts } from "./table-fonts.native.ts";
 import { usePlainTitles } from "../../ui/display-prefs.ts";
@@ -295,7 +295,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           {avatarOf ? <AvatarLayer slots={layout.slots.filter((slot) => slot.frame != null)} ctx={ctx} stats={(id) => avatars(game, id)} assets={assets} card={layout.card} /> : null}
           {assets && fanned.length > 0 ? <FanLayer slots={fanned} held={(id) => heldOf(avatars(game, fan?.host ?? ""), fan?.host ?? "", id)} ctx={ctx} backs={backs} fonts={assets.fonts} nameOf={nameOf} /> : null}
           <HandScrub slots={layout.slots.filter((slot) => slot.zone === "hand")} scrub={scrub} width={drawnWidth} height={height} t={t} piece={piece} />
-          <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} ringOf={(code) => sphereRing(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
+          <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} sphereMarkOf={(code) => resourceMark(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
           {attackerSlot ? <AttackerMark rect={slotBounds(attackerSlot)} t={t} s={s} /> : null}
           {visits.map((visit, index) => (
             <Visiting key={`visit:${visit.slot.id}:${moves.at}`} visit={visit} clock={clock} width={drawnWidth} height={height} caption={visit.pace.tap ? "" : (captions[index] ?? "")} at={captionAt} font={fonts.label} t={t} s={s} back={drawBody(bodyProps(visit.slot, ctx), { ...visit.slot, zone: "staging", faceDown: true }, false)}>

@@ -4,7 +4,7 @@
 import { useMemo } from "react";
 import { useStore } from "zustand";
 
-import { SPHERE_TINT } from "../../ui/icon-map.ts";
+import { SPHERE_TINT, sphereIcon, type IconName } from "../../ui/icon-map.ts";
 import type { CardSlot, LayoutViews, PileViews } from "../layout/layout.ts";
 import { PILES, TABLE_ZONES, pileSelector, secondPilesOf, victoryPileSelector, zoneSelector, type BasePileId, type PileView, type ZoneFacts, type ZoneId } from "../store/selectors.ts";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
@@ -68,6 +68,14 @@ export function useViews(store: TableCanvasProps["store"], seat: number, facts: 
 export function sphereRing(sphere: string | null, t: TableTokens = tableTokens): string | null {
   const tint = sphere ? SPHERE_TINT[sphere] : undefined;
   return tint && tint !== "faint" ? t[tint] : null;
+}
+
+/** What a hero's resource token says of its sphere: the ring's colour (null for neutral) and the sphere's glyph, drawn on the coin so the sphere does not rest on colour alone. Null for a card with no sphere icon (a location's time counters). */
+export type ResourceMark = { ring: string | null; glyph: IconName };
+
+export function resourceMark(sphere: string | null, t: TableTokens = tableTokens): ResourceMark | null {
+  const glyph = sphereIcon(sphere);
+  return glyph ? { ring: sphereRing(sphere, t), glyph } : null;
 }
 
 /** A card whose progress is past its quest points says the count in its strip and wears no progress token (stripText). */

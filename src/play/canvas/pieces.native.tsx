@@ -11,7 +11,7 @@ import { MUST_COMMIT_WORD } from "../cards/flags/card-flags.ts";
 import { SPHERE_TINT, type IconName } from "../../ui/icon-map.ts";
 import { ICONS } from "../../ui/icons/generated.ts";
 import { PEEK, type CardSlot, type Rect } from "../layout/layout.ts";
-import { progressInStrip as progressInStripOf, stripCenterX, stripText } from "./table-canvas-views.ts";
+import { progressInStrip as progressInStripOf, type ResourceMark, stripCenterX, stripText } from "./table-canvas-views.ts";
 import { badgeLayout, badgeShown, type CoveredBand, type FootBox, footChipPlan, footPillSpan, lonePick, loneRow, NAME_LINE, pillFits } from "./badge-room.ts";
 import { TOKEN, tokenSpot } from "./token-spots.ts";
 import { stripCountBox } from "./under-mark.ts";
@@ -241,29 +241,49 @@ export function BandName({ slot, name, clear, fonts, t, s }: { slot: CardSlot; n
  * The token art on a card, each with its count: resources bottom left, damage top right, progress bottom right. `rect` is
  * the card's rectangle on screen, so the tokens of an exhausted card stay upright in its sideways footprint.
  */
-export function Tokens({ slot, rect, images, fonts, t, s, ring = null, contrast = false, progressInStrip = false, resourcesHidden = false }: { slot: CardSlot; rect: Rect; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; ring?: string | null; contrast?: boolean; progressInStrip?: boolean; resourcesHidden?: boolean }) {
-  const size = TOKEN * s;
-  const items: { image: SkImage | null; value: number; cx: number; cy: number; fallback: string; ring: string | null }[] = [];
-  if (slot.resources > 0 && !resourcesHidden) items.push({ image: images.resource, value: slot.resources, ...tokenSpot(rect, "resources", s), fallback: t.accent, ring });
-  if (slot.damage > 0) items.push({ image: images.damage, value: slot.damage, ...tokenSpot(rect, "damage", s), fallback: t.threat, ring: null });
-  if (slot.progress > 0 && !progressInStrip) items.push({ image: images.progress, value: slot.progress, ...tokenSpot(rect, "progress", s), fallback: t.bone, ring: null });
+export function Tokens({ slot, rect, images, fonts, t, s, sphere = null, contrast = false, progressInStrip = false, resourcesHidden = false }: { slot: CardSlot; rect: Rect; images: TokenImages; fonts: Fonts; t: TableTokens; s: number; sphere?: ResourceMark | null; contrast?: boolean; progressInStrip?: boolean; resourcesHidden?: boolean }) {
+  const items: { image: SkImage | null; value: number; cx: number; cy: number; fallback: string; sphere: ResourceMark | null }[] = [];
+  if (slot.resources > 0 && !resourcesHidden) items.push({ image: images.resource, value: slot.resources, ...tokenSpot(rect, "resources", s), fallback: t.accent, sphere });
+  if (slot.damage > 0) items.push({ image: images.damage, value: slot.damage, ...tokenSpot(rect, "damage", s), fallback: t.threat, sphere: null });
+  if (slot.progress > 0 && !progressInStrip) items.push({ image: images.progress, value: slot.progress, ...tokenSpot(rect, "progress", s), fallback: t.bone, sphere: null });
   return (
     <Group>
       {items.map((item, index) => (
-        <Group key={index}>
-          {item.image ? (
-            <Image image={item.image} x={item.cx - size / 2} y={item.cy - size / 2} width={size} height={size} fit="contain" />
-          ) : (
-            <Circle cx={item.cx} cy={item.cy} r={size / 2} color={item.fallback} />
-          )}
-          {/* A hero's resources pay for its own sphere: the token is ringed in that sphere's colour. */}
-          {item.ring ? <Circle cx={item.cx} cy={item.cy} r={size / 2 + 0.5 * s} color={item.ring} style="stroke" strokeWidth={1.75 * s} /> : null}
-          <Outlined x={item.cx} y={item.cy + 4 * s} text={String(item.value)} font={contrast ? fonts.badge : fonts.numbers} t={t} s={s} heavy={contrast} />
-        </Group>
+        <TokenArt key={index} image={item.image} fallback={item.fallback} cx={item.cx} cy={item.cy} value={item.value} sphere={item.sphere} fonts={fonts} t={t} s={s} contrast={contrast} />
       ))}
     </Group>
   );
 }
+
+/**
+ * One token at its centre (cx, cy): the art (or a disc in `fallback` while it decodes) and its count. A hero's resource token also
+ * says its sphere (`sphere`; rr.resource-match): a ring in the sphere's colour and, so the sphere never rests on colour alone, the
+ * sphere's glyph in pale ink on a dark disc in the token's upper left, with the count moved to its lower right (docs/design-system-table.md, Tokens and
+ * effects). Shared by the table's tokens and their pop (motion/token-fx.native.tsx).
+ */
+export function TokenArt({ image, fallback, cx, cy, value, sphere, fonts, t, s, contrast }: { image: SkImage | null; fallback: string; cx: number; cy: number; value: number; sphere: ResourceMark | null; fonts: Fonts; t: TableTokens; s: number; contrast: boolean }) {
+  const size = TOKEN * s;
+  const glyph = COIN_GLYPH * s;
+  const gx = cx - COIN_GLYPH_SHIFT * s;
+  const gy = cy - COIN_GLYPH_SHIFT * s;
+  return (
+    <Group>
+      {image ? <Image image={image} x={cx - size / 2} y={cy - size / 2} width={size} height={size} fit="contain" /> : <Circle cx={cx} cy={cy} r={size / 2} color={fallback} />}
+      {sphere?.ring ? <Circle cx={cx} cy={cy} r={size / 2 + 0.5 * s} color={sphere.ring} style="stroke" strokeWidth={1.75 * s} /> : null}
+      {sphere ? <Circle cx={gx} cy={gy} r={COIN_DISC * s} color={t.onCoin} /> : null}
+      {sphere ? <CanvasIcon name={sphere.glyph} x={gx - glyph / 2} y={gy - glyph / 2} size={glyph} color={t.onResource} /> : null}
+      <Outlined x={sphere ? cx + COIN_COUNT_SHIFT * s : cx} y={sphere ? cy + 8.5 * s : cy + 4 * s} text={String(value)} font={contrast ? fonts.badge : fonts.numbers} t={t} s={s} heavy={contrast} />
+    </Group>
+  );
+}
+
+// The sphere glyph on a hero's resource token (dark glass in a silver rim), at Medium: a dark disc over the glass's highlight, so the
+// glyph's shape stands out whatever the art does, the glyph's size, how far up and left of the token's centre the two stand, and how
+// far right the count stands so it does not cover them.
+const COIN_DISC = 6;
+const COIN_GLYPH = 8.5;
+const COIN_GLYPH_SHIFT = 2.5;
+const COIN_COUNT_SHIFT = 5;
 
 /**
  * The effects on a card, stacked down its left edge under the top: each changed number as its icon and the change ("+2"),
