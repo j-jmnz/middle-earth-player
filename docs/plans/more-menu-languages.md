@@ -2,24 +2,28 @@
 
 The menus, settings, sheets and spoken labels gain four languages beside English and Italian: Deutsch, Español, Français and Português (user instruction, 2026-12-15). Card names, card text, card pictures, the engine's rule windows and game sentences stay English, as they do in Italian (`docs/architecture.md`, Menu words).
 
-Part A (sections 1 to 3) moves the words table from TypeScript functions to ICU messages in catalogue files, with no change a player sees. Part B (sections 4 to 8) writes the four languages. Part C (section 9) is the guards and docs. `orchestrator` runs them in order. This plan needs the Italian menus on `main` first.
+Part A (sections 1 to 3) moves the words table from TypeScript functions to Lingui and ICU messages in `.po` catalogues, with no change a player sees. Part B (sections 4 to 8) writes the four languages. Part C (section 9) is the guards and docs. `orchestrator` runs them in order. This plan needs the Italian menus on `main` first.
 
 ## Decisions
 
 - **Menus only** (user instruction, 2026-12-15). No card pictures and no card text in the new languages.
 - **The agent translates** (user instruction, 2026-12-15). No outside translator or translation service. Each language's game terms come from that language's printed edition, researched online as `.claude/rules/authority.md` (Open points) says, never from memory.
 - **The editions**: German (Heidelberger Spieleverlag), Spanish (Edge Entertainment, Spain), French (Edge Entertainment, France) and Portuguese as printed in Brazil (Galápagos Jogos), so the language is `pt-BR`. Section 4 confirms each publisher from its sources before the glossary is written.
-- **ICU messages, compiled at build time.** Each word is an ICU MessageFormat string (`{n, plural, one {# card} other {# cards}}`). A build step compiles every catalogue into plain TypeScript functions, so the app ships no message parser and no runtime library, and the phone bundle grows only by the words. Plural rules come from CLDR through `make-plural` at build time, so nothing depends on `Intl.PluralRules` in Hermes.
-- **No i18n library.** Lingui and i18next find strings by extracting them from source or by string keys at run time. This app already has a typed key table, and its call sites stay as they are: `useWords()` in a render, `wordsNow()` at event time. Section 1 compares Lingui's compile step against the in-repo compiler on bundle size and React Compiler bailouts, and records the result in its commit body. Lingui is used only if it wins on both.
+- **Lingui, with ICU messages compiled at build time** (user instruction, 2026-12-15). Each word is an ICU MessageFormat string (`{n, plural, one {# card} other {# cards}}`) in a `.po` catalogue. `lingui compile` turns the catalogues into JavaScript at build time, so the app ships `@lingui/core` and no message parser. Translation tools (Crowdin, Weblate) read `.po` directly, if they are ever used.
+- **Explicit ids, not extraction.** The message id is today's key (`deckCards`). English is the source catalogue, written by hand, not extracted from source by `lingui extract`, because the menu words already live in one table and not beside each component.
+- **A typed table in front of Lingui.** Call sites stay as they are: `useWords()` in a render, `wordsNow()` at event time, and `w.key({ n })`. A generated file (`src/ui/words/generated/words.ts`) gives each id its type from the English message: a string, or a function of its named values. Each function calls `i18n._(id, values)` on the language's own `I18n` instance. Lingui does not check that a translation uses the same values as English, so a test does (section 9).
 - **Named values.** A message names its values (`{seat}`, `{name}`), so a translator can put them in any order. Call sites move once from `w.key(a, b)` to `w.key({ a, b })`.
 - **The default stays English**, and the app does not guess the language from the device, as the Italian plan decided. Open for the user.
 
-## 1. The catalogues and the compiler
+## 1. Lingui and the typed table
 
-- One catalogue per language and area: `src/ui/words/messages/<lang>/<area>.json`, with each key mapped to an ICU string. English is the source: its catalogue says which keys exist and which values each one takes.
-- `pnpm words build` compiles the catalogues into `src/ui/words/generated/<lang>.ts` (`plural`, `select`, `selectordinal` and `#`, with `make-plural` rules for each language) and writes the `Words` type from English. `pnpm data build` and `pnpm data check` run it, so CI fails on a stale file. The generated files are committed, like `src/effects/generated`.
-- A key that holds no value compiles to a string. A key that holds values compiles to a function that takes one object of named values. `WordsOf` stays: a language with a missing key, an extra key or a value name English lacks fails the build, not only typecheck.
-- Section 1 adds no language and changes no screen. It ends with the compiler, its tests (every ICU form, a broken brace, an unknown value, the plural forms of each of the six languages) and the Lingui comparison.
+- Add `@lingui/core`, `@lingui/cli` and `lingui.config.ts`: the locales `en`, `it`, `de`, `es`, `fr` and `pt-BR`, the source locale `en`, one catalogue per language and area (`src/ui/words/messages/<lang>/<area>.po`), and compiled output in TypeScript. The React bindings (`@lingui/react`) and the macros are not needed, because no component calls Lingui directly.
+- `pnpm words build` runs `lingui compile --strict` (a missing translation fails it) and writes the typed table from the English catalogue. `pnpm data build` and `pnpm data check` run it, so CI fails on a stale file. The compiled and generated files are committed, like `src/effects/generated`.
+- One `I18n` instance per language, made once, each with its compiled messages loaded and activated. Each language's table is one object that never changes, so `useWords()` stays a stable selector and the React Compiler check stays at zero bailouts.
+- **Plurals on the phone.** Lingui chooses a plural form with `Intl.PluralRules`. Check it in the Hermes engine of the app's React Native version on Android and iOS, with a test on the Android emulator build or a source that names that version. If it is missing, load `@formatjs/intl-pluralrules/polyfill-force` with the data of the six locales only, before the first word is read. Record what was found in the commit body.
+- Measure the phone bundle before and after (`pnpm test phone-bundle`) and put both numbers in the commit body.
+- In the typed table, a key that holds no value is a string and a key that holds values is a function of one object of named values. A language with a missing key fails `lingui compile --strict`; an extra key or a value name English lacks fails the section 9 test.
+- Section 1 adds no language and changes no screen. It ends with Lingui set up, the typed table and its tests (every ICU form, a broken brace, an unknown value, the plural forms of each of the six languages).
 
 ## 2. English and Italian into catalogues
 
@@ -59,7 +63,7 @@ As section 5.
 ## 9. Guards and docs
 
 - `scripts/checks/menu-words.test.ts` stays and reads the same folders. A new test fails when a catalogue misses a key, has a key English lacks, names a value English does not pass, or fails to parse.
-- `docs/architecture.md`, Menu words: the catalogues, the compiler, named values and the glossaries. `.claude/rules/code-standards.md` keeps its one line. `docs/design-system.md` gets the Language list row. `docs/brief.md`, Product, names the six languages.
+- `docs/architecture.md`, Menu words: Lingui, the `.po` catalogues, the typed table, named values and the glossaries. The About page's licence list names the new packages, if that list names packages. `.claude/rules/code-standards.md` keeps its one line. `docs/design-system.md` gets the Language list row. `docs/brief.md`, Product, names the six languages.
 - `PRIVACY.md` does not change: no new request and no new stored data beyond the setting's value.
 
 ## Not in this plan
