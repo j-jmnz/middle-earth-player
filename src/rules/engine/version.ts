@@ -271,9 +271,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 96, scenarios: ["we-must-away-ere-break-of-day"], note: "Dawn Take You All removes only the Troll enemies and Sack cards in play: a Troll you defeated stays in the victory display and counts for your score." },
   { version: 96, scenarios: ["the-scouring-of-the-shire"], note: "The Battle of Bywater removes only the Shirriff enemies in play and in the encounter deck: a Shirriff in the victory display stays there." },
   { version: 97, scenarios: "all", note: "Bill the Pony costs 2 less when you control any Sam Gamgee, the Spirit ally too, also when Messenger of the King makes him a hero." },
+  { version: 98, scenarios: "all", note: "Caldara and the other cards that count heroes with a printed resource icon count an ally that has become a hero, like the Spirit ally Prince Imrahil once Caldara is in the discard pile." },
 ];
 
-export const ENGINE_VERSION = 97;
+export const ENGINE_VERSION = 98;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

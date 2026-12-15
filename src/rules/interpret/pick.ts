@@ -243,7 +243,9 @@ export function matchesPick(state: ScenarioState, id: string, plain: PickSpec, a
   const spheres = spec.sphere || spec.spheres || spec.nonNeutral || spec.exceptSphere ? spheresOf(state, id, printed.sphere, ctx) : [];
   if (spec.sphere && !spheres.includes(spec.sphere)) return false;
   if (spec.spheres && !spheres.some((sphere) => spec.spheres?.includes(sphere))) return false;
-  if (spec.printedIcon && !(printed.type === "hero" && printed.sphere != null && shownSphere(state, id, printed.sphere, ctx) === spec.printedIcon)) return false;
+  // The icon is the one printed on the card, whatever its printed card type: an ally that has gained the hero card type (Prince Imrahil, 145005:A:1) counts with its printed
+  // sphere once it is a hero, which `type` checks (ruling 3.208 on Caldara, 06107:A:1).
+  if (spec.printedIcon && !(printed.sphere != null && shownSphere(state, id, printed.sphere, ctx) === spec.printedIcon)) return false;
   if (spec.nonNeutral && !spheres.some((sphere) => sphere !== "neutral")) return false;
   if (spec.exceptSphere && spheres.some((sphere) => [spec.exceptSphere].flat().includes(sphere))) return false;
   if (spec.cardType && printed.type !== spec.cardType) return false;
