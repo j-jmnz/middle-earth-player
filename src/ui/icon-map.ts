@@ -15,6 +15,9 @@ const SPHERES: Readonly<Record<string, IconName>> = {
   neutral: "neutral",
 };
 
+/** The spheres in the game's order: the core set's four, then the others. The deck list's chips and the table's Sphere totals list them so. */
+export const SPHERE_ORDER: readonly string[] = Object.keys(SPHERES);
+
 // Player card types that print a type icon. Encounter types (enemy, location, treachery, objective, quest) do not, and
 // stay words.
 const TYPES: Readonly<Record<string, IconName>> = {

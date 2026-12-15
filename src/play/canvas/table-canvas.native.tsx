@@ -151,7 +151,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
     onRowFeet?.({ staging: feet.staging, engaged: feet.engaged });
   }, [onRowFeet, feet.staging, feet.engaged]);
   // Sphere totals over the shown seat's deck and discard pile, while the setting is on and the play row leaves room above them (sphere-tally.ts).
-  const tallyAt = look?.sphereTally ? tallyBox(layout.piles.deck, layout.piles.discard, layout.zones.play.y, s) : null;
+  const tallyAt = look?.sphereTally ? tallyBox(layout.piles.deck, layout.piles.discard, layout.zones.play.y, s, (piles.deck.attached?.length ?? 0) > 0) : null;
   const tally = tallyAt ? { box: tallyAt, entries: sphereTotals(layout.slots, sphereOf) } : null;
   // The canvas draws under the command column too.
   const drawnWidth = width + (column ?? 0);

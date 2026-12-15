@@ -70,7 +70,7 @@ export function sphereRing(sphere: string | null, t: TableTokens = tableTokens):
   return tint && tint !== "faint" ? t[tint] : null;
 }
 
-/** What a hero's resource token says of its sphere: the ring's colour (null for neutral) and the sphere's glyph, drawn on the coin so the sphere does not rest on colour alone. Null for a card with no sphere icon (a location's time counters). */
+/** What the resource token of a card with a sphere (a hero, an ally) says of it: the ring's colour (null for neutral) and the sphere's glyph, drawn on the coin so the sphere does not rest on colour alone. Null for a card with no sphere icon (a location's time counters). */
 export type ResourceMark = { ring: string | null; glyph: IconName };
 
 export function resourceMark(sphere: string | null, t: TableTokens = tableTokens): ResourceMark | null {

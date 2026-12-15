@@ -20,3 +20,13 @@ export function damageReach(s = 1): number {
   const spot = tokenSpot({ x: 0, y: 0, w: 0, h: 0 }, "damage", s);
   return -spot.cx + (TOKEN / 2) * s;
 }
+
+/**
+ * The x a resource count is centred on when the token wears its sphere glyph (pieces.native.tsx, `TokenArt`): `shift` right of the token's
+ * centre `cx`, so it clears the glyph, but never past the token's own room, `TOKEN` + 1 from the card's left edge (`width` the count's text
+ * width, `stroke` its outline's width, at the scale `s`). That room is what the foot pills and the covered band keep clear (badge-room.ts),
+ * so a two-digit count never runs under a Willpower or combat pill.
+ */
+export function glyphCountX(cx: number, width: number, stroke: number, shift: number, s = 1): number {
+  return Math.min(cx + shift * s, cx + (TOKEN / 2) * s - width / 2 - stroke / 2);
+}
