@@ -1,8 +1,8 @@
 name: webapp-check
 
-# The web app's own check, started by hand on any branch: it does what the release's `webapp` job does up to its smoke (pack the
-# assets, build the export, run `pnpm webapp smoke`) and nothing else, so a fix for one browser is tried in minutes and not in a
-# whole release dry run. It deploys nothing, makes no tag and holds no deploy secret. docs/releasing.md (Web app) says what it
+# The web app's own check, started by hand on any branch: it builds the web app as the release's `webapp` job does, then runs the smoke the release does not (pack the
+# assets, build the export, run `pnpm webapp smoke`), and nothing else, so a fix for one browser is tried in minutes.
+# It deploys nothing, makes no tag and holds no deploy secret. docs/releasing.md (Web app) says what it
 # reads and where its output is. Start it with
 #   gh workflow run webapp-check.yml --ref <branch> -f browser=webkit
 # or the API's workflow dispatch (POST /repos/{owner}/{repo}/actions/workflows/webapp-check.yml/dispatches).
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       browser:
-        description: "The engine to check: all runs Chromium and WebKit side by side, as the release does"
+        description: "The engine to check: all runs Chromium and WebKit side by side"
         type: choice
         options: [all, chromium, webkit]
         default: all
@@ -24,7 +24,7 @@ on:
         type: boolean
         default: false
       stand_in_audio:
-        description: "Bundle a tone for each sound and music file the asset pack lacks, as the release does (a branch has no mirror secrets)"
+        description: "Bundle a tone for each sound and music file the asset pack lacks (a branch has no mirror secrets)"
         type: boolean
         default: true
 
@@ -78,7 +78,7 @@ jobs:
           if [ "$BROWSER" = all ]; then engines="chromium webkit"; else engines="$BROWSER"; fi
           pnpm exec playwright install $engines
           if [ "$BROWSER" != webkit ]; then .github/scripts/linux-browser-deps.sh "$(node -e 'console.log(require("playwright").chromium.executablePath())')"; fi
-      # The release's web app jobs run this same action: the packages from a cache, a time limit and a retry.
+      # WebKit's system libraries: the packages from a cache, a time limit and a retry.
       - if: ${{ inputs.browser != 'chromium' }}
         name: Install WebKit's libraries
         timeout-minutes: 15

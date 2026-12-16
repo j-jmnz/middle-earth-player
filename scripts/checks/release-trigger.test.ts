@@ -203,7 +203,7 @@ describe("release.yml desktop jobs", () => {
   // The runner image has Chrome's libraries and xvfb; playwright install-deps then only adds fonts, for minutes.
   it("installs the Linux browser libraries only when they are missing", () => {
     const checks = jobs(path.join(GITHUB, "test.yml"));
-    for (const [name, body] of [["desktop", all.get("desktop")], ["desktop-smoke", checks.get("desktop-smoke")], ["a11y-web", checks.get("a11y-web")]] as const) {
+    for (const [name, body] of [["desktop-smoke", checks.get("desktop-smoke")], ["a11y-web", checks.get("a11y-web")]] as const) {
       expect(body, name).toContain(".github/scripts/linux-browser-deps.sh");
       expect(body, name).not.toMatch(/playwright install-deps|--with-deps/);
     }
@@ -217,19 +217,19 @@ describe("release.yml desktop jobs", () => {
     }
   });
 
-  it("checks the installers, launches the packed app and keeps every OS's files for the release", () => {
+  // The release runs no smoke check (user instruction, 2026-12-16).
+  it("checks the installers, launches nothing and keeps every OS's files for the release", () => {
     const desktop = all.get("desktop") ?? "";
     expect(desktop).toContain("pnpm desktop pack --skip-build");
     expect(desktop).toContain("pnpm --silent desktop stage");
-    expect(desktop).toContain("pnpm desktop smoke --app");
-    expect(desktop).toContain("--require-bundle");
+    expect(desktop).not.toContain("desktop smoke");
     expect(desktop).toContain("name: desktop-${{ matrix.os }}");
     const publish = all.get("publish") ?? "";
     for (const glob of ["*-win-x64.*", "*-mac-universal.*", "*-linux-x64.*"]) expect(publish).toContain(glob);
   });
 });
 
-// The web app's jobs (docs/releasing.md, Web app): built and checked beside the other builds, deployed to the public site only after a real release was made, and never in what
+// The web app's jobs (docs/releasing.md, Web app): built beside the other builds, deployed to the public site only after a real release was made, and never in what
 // holds back the APK and the IPA.
 describe("release.yml web app jobs", () => {
   const all = jobs(path.join(GITHUB, "release.yml"));
@@ -245,30 +245,23 @@ describe("release.yml web app jobs", () => {
     expect(all.get("cleanup")).toContain("needs.webapp.outputs.caches");
   });
 
-  it("builds one export, checks that export in Chromium and WebKit at the same time, and deploys the checked bytes", () => {
-    // One export: no seeded copy, no seed flag, and the smoke's default folder is the one the artifact holds.
+  // The release runs no smoke check (user instruction, 2026-12-16): no browser, no stand-in audio, and the deploy job builds nothing.
+  it("builds one export with the real audio, checks it in no browser, and deploys those bytes", () => {
     for (const gone of ["--e2e", "web-e2e", "--require-seed"]) expect(webapp, gone).not.toContain(gone);
     expect(webapp.match(/pnpm --silent webapp build/g)).toHaveLength(1);
-    expect(webapp).toContain("pnpm --silent webapp build --skip-assets --stand-in-audio\n");
-    expect(webapp).toContain("pnpm webapp smoke --browser all\n");
-    expect(webapp).not.toMatch(/webapp smoke[^\n]*--dir/);
-    expect(webapp).toContain("pnpm exec playwright install chromium webkit");
-    // The two browsers are one step (`--browser all` runs them side by side), never two steps one after the other.
-    expect(webapp.match(/pnpm webapp smoke/g)).toHaveLength(2);
+    expect(webapp).toContain("pnpm --silent webapp build --skip-assets\n");
     expect(webapp).toMatch(/path: webapp\/build\/web\/\n/);
-    // The stand-in audio is for the check only: the deploy job builds nothing and the deploy command refuses an export that holds one.
-    expect(deploy).not.toContain("stand-in");
+    for (const body of [webapp, deploy]) {
+      for (const gone of ["smoke", "stand-in", "playwright install", "webkit-libraries"]) expect(body, gone).not.toContain(gone);
+    }
     expect(deploy).not.toContain("webapp build");
   });
 
   // The Ubuntu mirror once gave WebKit's 176 MB of packages at a few kB a second, and the deploy job ran its whole hour (.github/scripts/webkit-libraries.sh).
-  it("installs WebKit's libraries from a cache of their packages, under a time limit, in each job that runs WebKit", () => {
+  it("installs WebKit's libraries from a cache of their packages, under a time limit, in the job that runs WebKit", () => {
     const check = readFileSync(path.join(GITHUB, "webapp-check.yml"), "utf8");
-    for (const [name, body] of [["webapp", webapp], ["webapp-deploy", deploy], ["webapp-check", check]] as const) {
-      expect(body, name).toMatch(/timeout-minutes: \d+\n\s+uses: \.\/\.github\/actions\/webkit-libraries\n/);
-      expect(body, name).not.toMatch(/playwright install-deps|--with-deps/);
-    }
-    expect(webapp).toMatch(/caches: .*\$\{\{ steps\.webkit\.outputs\.key \}\}/);
+    expect(check).toMatch(/timeout-minutes: \d+\n\s+uses: \.\/\.github\/actions\/webkit-libraries\n/);
+    expect(check).not.toMatch(/playwright install-deps|--with-deps/);
     const action = readFileSync(path.join(ROOT, ".github", "actions", "webkit-libraries", "action.yml"), "utf8");
     expect(action).toContain(".github/scripts/webkit-libraries.sh /var/cache/webkit-libraries");
     expect(action.match(/path: \/var\/cache\/webkit-libraries\/\*\.deb/g)).toHaveLength(2);
@@ -278,13 +271,7 @@ describe("release.yml web app jobs", () => {
     expect(readFileSync(path.join(ROOT, ".github", "scripts", "prune-caches.sh"), "utf8")).toContain(" webkit-libraries-\n");
   });
 
-  it("loads each deployed site in both browsers at once: the test site on a dry run and the public site after its deploy", () => {
-    expect(webapp).toContain('pnpm webapp smoke --url "$SITE" --browser all');
-    expect(deploy).toContain("pnpm webapp smoke --url https://ringsplayer.app --browser all");
-    for (const body of [webapp, deploy]) expect(body).not.toMatch(/webapp smoke[^\n]*--browser (chromium|webkit)/);
-  });
-
-  it("holds the release for the web app's build, smoke and deploy, and no other build waits for it (user instruction, 2026-12-10)", () => {
+  it("holds the release for the web app's build and deploy, and no other build waits for it (user instruction, 2026-12-10)", () => {
     const publish = all.get("publish") ?? "";
     const cond = /^\s*if: (.*)$/m.exec(publish)?.[1] ?? "";
     expect(cond).toContain("needs.webapp.result == 'success'");
@@ -297,7 +284,7 @@ describe("release.yml web app jobs", () => {
     for (const job of ["android", "ios", "desktop"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*webapp/);
   });
 
-  it("deploys the public site before the release, after the builds publish needs and the checked web app, and only the build that was checked", () => {
+  it("deploys the public site before the release, after the builds publish needs and the web app, and only the build the webapp job made", () => {
     expect(deploy).toMatch(/needs: \[plan, checks, assets, android, ios, web, desktop, webapp, accounts\]/);
     expect(deploy).not.toMatch(/needs:[^\n]*\bpublish\b/);
     const cond = /^\s*if: (.*)$/m.exec(deploy)?.[1] ?? "";
@@ -330,7 +317,7 @@ describe("release.yml web app jobs", () => {
     expect(deploy).toMatch(/id: gate[\s\S]*pnpm --silent webapp gate --tag "\$TAG"/);
     // Every step after the gate waits for its answer; the job's output carries it to publish.
     const steps = deploy.slice(deploy.indexOf("id: gate")).split("\n      - ").slice(1);
-    for (const part of ["Install the browsers", "actions/download-artifact", "Deploy to the public site", "Check the public site in Chromium and WebKit"]) {
+    for (const part of ["actions/download-artifact", "Deploy to the public site"]) {
       const step = steps.find((text) => text.includes(part)) ?? "";
       expect(step, part).toContain("steps.gate.outputs.deploy == 'true'");
     }
@@ -415,7 +402,7 @@ describe("workflow secrets", () => {
   });
 });
 
-// The web app check (docs/releasing.md, Web app): the release's `webapp` job up to its smoke, started by hand on any branch. It deploys nothing and holds no deploy secret, and it follows the same
+// The web app check (docs/releasing.md, Web app): the release's `webapp` build and then the smoke the release does not run, started by hand on any branch. It deploys nothing and holds no deploy secret, and it follows the same
 // rule as every workflow for the asset mirror's secrets (the `workflow secrets` test above names the environment).
 describe("webapp-check.yml", () => {
   const file = path.join(GITHUB, "webapp-check.yml");
@@ -442,7 +429,7 @@ describe("webapp-check.yml", () => {
     }
   });
 
-  it("does what the release's webapp job does up to its smoke, from the packed assets of its own run", () => {
+  it("builds as the release's webapp job does and runs the smoke, from the packed assets of its own run", () => {
     expect(body).toContain("uses: ./.github/actions/pack-assets");
     expect(body).toContain("uses: ./.github/actions/metro-cache");
     expect(body).not.toMatch(/wait-for-artifact|download-artifact|pnpm install/);
