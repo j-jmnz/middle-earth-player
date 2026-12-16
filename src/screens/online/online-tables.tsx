@@ -1,5 +1,6 @@
 // The Scenarios tab's Online tables section (docs/brief.md, Screens; docs/design-system.md, Online play): its heading, the player's own tables (the account server's list joined with the games this device holds: the other player's
 // name, Your turn or Waiting for) and the Join with a link control. A tap on a table opens it. Shown only where online play is live; the list asks the server when the section shows and the player is signed in.
+// The section folds like a box of the tab (`folded`, `onFold`: the tab's saved folds); folded, its header says how many tables there are and, in the danger tone, how many wait for the player.
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
@@ -10,14 +11,15 @@ import type { TableRow } from "../account/answers";
 import { useDatabases } from "../data/databases";
 import { scenarioName } from "../data/campaign-data";
 import { listOnlineGames, type OnlineGameRow } from "../data/online-games";
-import { Label, ListRow, PrimaryButton, SearchField, Section } from "../kit/chrome";
+import { Label, ListRow, PrimaryButton, SearchField } from "../kit/chrome";
+import { FoldSection } from "../kit/fold-section";
 import { RemindRow } from "./remind/row";
 import { tableRows } from "./table-list";
 import { useOnlineAccount } from "./use-account";
-import { ONLINE_TABLES_TITLE, JOIN_BAD, LIST_FAILED, NO_TABLES, openTableHint, JOIN_BUTTON, JOIN_LABEL, JOIN_PLACEHOLDER, JOIN_TITLE } from "./words";
+import { ONLINE_TABLES_TITLE, onlineTablesSummary, JOIN_BAD, LIST_FAILED, NO_TABLES, openTableHint, JOIN_BUTTON, JOIN_LABEL, JOIN_PLACEHOLDER, JOIN_TITLE } from "./words";
 import { PUBLIC_HINT, PUBLIC_TITLE } from "./public/words";
 
-export function OnlineTables() {
+export function OnlineTables({ folded, onFold }: { folded: boolean; onFold?: (folded: boolean) => void }) {
   const router = useRouter();
   const { user } = useDatabases();
   const { io, state } = useOnlineAccount();
@@ -39,6 +41,7 @@ export function OnlineTables() {
     };
   }, [io, signedIn, user]);
   const rows = useMemo(() => tableRows(listed.rooms, listed.games), [listed]);
+  const yourTurn = rows.filter((row) => row.mine).length;
   const [text, setText] = useState("");
   const [bad, setBad] = useState(false);
 
@@ -51,56 +54,57 @@ export function OnlineTables() {
   }
   return (
     <View testID="online-tables">
-      <Section title={ONLINE_TABLES_TITLE} />
-      {rows.length === 0 ? (
-        <Label tone={signedIn && asked === "failed" ? "danger" : "muted"} testID="online-tables-empty" className="mb-1">
-          {signedIn && asked === "failed" ? LIST_FAILED : NO_TABLES}
+      <FoldSection id="online-tables" title={ONLINE_TABLES_TITLE} folded={folded} {...(onFold ? { onFold } : {})} summary={onlineTablesSummary(rows.length, yourTurn)} attention={yourTurn > 0}>
+        {rows.length === 0 ? (
+          <Label tone={signedIn && asked === "failed" ? "danger" : "muted"} testID="online-tables-empty" className="mb-1">
+            {signedIn && asked === "failed" ? LIST_FAILED : NO_TABLES}
+          </Label>
+        ) : null}
+        {signedIn && asked === "failed" && rows.length > 0 ? (
+          <Label tone="danger" testID="online-tables-failed" className="mb-1">
+            {LIST_FAILED}
+          </Label>
+        ) : null}
+        {rows.map((row) =>
+          row.waiting && signedIn && row.other !== null ? (
+            <RemindRow key={row.code} row={row} name={row.other} io={io} />
+          ) : (
+            <ListRow
+              key={row.code}
+              testID={`online-table-${row.code}`}
+              label={scenarioName(row.scenarioId)}
+              detail={row.detail}
+              accessibilityHint={openTableHint(scenarioName(row.scenarioId))}
+              leading={row.mine ? <View testID={`online-table-turn-${row.code}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-2.5 rounded-full bg-accent" /> : undefined}
+              onPress={() => router.push({ pathname: "/online/[code]", params: { code: row.code } })}
+            />
+          ),
+        )}
+        <ListRow testID="online-public-tables" label={PUBLIC_TITLE} accessibilityHint={PUBLIC_HINT} onPress={() => router.push("/online/public")} />
+        <Label tone="muted" className="mb-2 mt-3">
+          {JOIN_TITLE}
         </Label>
-      ) : null}
-      {signedIn && asked === "failed" && rows.length > 0 ? (
-        <Label tone="danger" testID="online-tables-failed" className="mb-1">
-          {LIST_FAILED}
-        </Label>
-      ) : null}
-      {rows.map((row) =>
-        row.waiting && signedIn && row.other !== null ? (
-          <RemindRow key={row.code} row={row} name={row.other} io={io} />
-        ) : (
-          <ListRow
-            key={row.code}
-            testID={`online-table-${row.code}`}
-            label={scenarioName(row.scenarioId)}
-            detail={row.detail}
-            accessibilityHint={openTableHint(scenarioName(row.scenarioId))}
-            leading={row.mine ? <View testID={`online-table-turn-${row.code}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-2.5 rounded-full bg-accent" /> : undefined}
-            onPress={() => router.push({ pathname: "/online/[code]", params: { code: row.code } })}
+        <View className="flex-row items-center gap-3">
+          <SearchField
+            testID="online-join-field"
+            value={text}
+            onChangeText={(next) => {
+              setText(next);
+              setBad(false);
+            }}
+            onSubmit={join}
+            placeholder={JOIN_PLACEHOLDER}
+            accessibilityLabel={JOIN_LABEL}
+            search={false}
           />
-        ),
-      )}
-      <ListRow testID="online-public-tables" label={PUBLIC_TITLE} accessibilityHint={PUBLIC_HINT} onPress={() => router.push("/online/public")} />
-      <Label tone="muted" className="mb-2 mt-3">
-        {JOIN_TITLE}
-      </Label>
-      <View className="flex-row items-center gap-3">
-        <SearchField
-          testID="online-join-field"
-          value={text}
-          onChangeText={(next) => {
-            setText(next);
-            setBad(false);
-          }}
-          onSubmit={join}
-          placeholder={JOIN_PLACEHOLDER}
-          accessibilityLabel={JOIN_LABEL}
-          search={false}
-        />
-        <PrimaryButton testID="online-join" label={JOIN_BUTTON} disabled={text.trim() === ""} onPress={join} compact />
-      </View>
-      {bad ? (
-        <Label tone="danger" testID="online-join-bad" className="mt-2">
-          {JOIN_BAD}
-        </Label>
-      ) : null}
+          <PrimaryButton testID="online-join" label={JOIN_BUTTON} disabled={text.trim() === ""} onPress={join} compact />
+        </View>
+        {bad ? (
+          <Label tone="danger" testID="online-join-bad" className="mt-2">
+            {JOIN_BAD}
+          </Label>
+        ) : null}
+      </FoldSection>
     </View>
   );
 }

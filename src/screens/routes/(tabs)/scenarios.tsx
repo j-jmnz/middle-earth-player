@@ -207,7 +207,7 @@ export default function Scenarios() {
   const renderItem = (item: HubItem, lead: boolean) => {
     switch (item.type) {
       case "online":
-        return <OnlineTables />;
+        return <OnlineTables {...fold("online-tables")} />;
       case "search":
         return (
           // On a tablet the field keeps the hero's measure.
