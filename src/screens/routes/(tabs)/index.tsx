@@ -20,7 +20,7 @@ import { NextStop } from "../../campaign/save-panels";
 import { CatalogGrid, CatalogTile, LockedTiles, OtherRuns, RunHero, RunRow } from "../../campaign/hub-parts";
 import { HubPage } from "../../campaign/hub-page";
 import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
-import { showToast } from "../../kit/toast";
+import { actWithUndo } from "../../history/put-away";
 import { splitRuns } from "../../campaign/hub-runs";
 import { nextStepHref, pathHref } from "../../campaign/scenario-links";
 import { useSizeClass } from "../../../ui/use-size-class";
@@ -65,10 +65,14 @@ export default function CampaignList() {
     router.setParams({ start: undefined });
   }, [router]);
 
+  const refresh = useCallback(() => {
+    const listed = listSaves(user);
+    setSaves((held) => keepSame(held, listed));
+  }, [user]);
+
   useFocusEffect(
     useCallback(() => {
-      const listed = listSaves(user);
-      setSaves((held) => keepSame(held, listed));
+      refresh();
       if (startParam === "1") {
         scrollPending.current = true;
         if (startAt.current > 0) scrollToNew();
@@ -77,28 +81,16 @@ export default function CampaignList() {
         scrollPending.current = false;
         closeMenu();
       };
-    }, [user, startParam, scrollToNew, closeMenu]),
+    }, [refresh, startParam, scrollToNew, closeMenu]),
   );
 
   function openPath(save: { id: string }): void {
     router.push(pathHref(save.id));
   }
 
-  function refresh(): void {
-    const listed = listSaves(user);
-    setSaves((held) => keepSame(held, listed));
-  }
-
   // Archive acts at once and can be taken back from the toast, as in History; the playthrough waits there, under Archived.
   function archive(save: ListedSave, name: string): void {
-    archiveSave(user, save.id);
-    refresh();
-    showToast(`Archived ${name}`, {
-      undo: () => {
-        restoreSave(user, save.id);
-        refresh();
-      },
-    });
+    actWithUndo(`Archived ${name}`, () => archiveSave(user, save.id), () => restoreSave(user, save.id), refresh);
   }
 
   const heroLine = hero ? lineOf(hero) : null;
@@ -130,7 +122,7 @@ export default function CampaignList() {
               accessibilityLabel={describe(line)}
               accessibilityHint="Opens the campaign"
               more={{
-                label: `More for ${line.name}`,
+                label: `More for ${describe(line)}`,
                 expanded: menu.open?.id === save.id,
                 onOpen: (anchor) =>
                   menu.show({

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef, type RefOb
 import { BackHandler, Pressable, StyleSheet, View } from "react-native";
 
 import { useFocusRing } from "../../ui/focus-ring";
-import { PopoverFrame, PopoverRow, POPOVER_PAD, type PopoverRowItem, type PressableRef } from "../../ui/popover-frame";
+import { PopoverFrame, PopoverRow, POPOVER_PAD, POPOVER_ROW, type PopoverRowItem, type PressableRef } from "../../ui/popover-frame";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { usePalette } from "../kit/palette-hook";
 import { placeOf, type Frame } from "./run-menu-place";
@@ -14,20 +14,22 @@ import { placeOf, type Frame } from "./run-menu-place";
 export type { Frame };
 
 const WIDTH = 220;
-// A popover row's height (popover-frame.tsx), to tell whether the menu fits under its button.
-const ROW = 48;
 export type RunMenuItem = PopoverRowItem & { onPress: () => void };
 // The open menu: the run it is for, its rows and the button's frame in the window.
 type Open = { id: string; items: readonly RunMenuItem[]; anchor: Frame };
 
-export type RunMenuState = { open: Open | null; show: (open: Open) => void; close: () => void };
+// `shown` is the last menu opened, kept after it closes so the frame fades out where it stood, with its rows.
+export type RunMenuState = { open: Open | null; shown: Open | null; show: (open: Open) => void; close: () => void };
 
 /** Which run's menu is open, if any. */
 export function useRunMenu(): RunMenuState {
   const [open, setOpen] = useState<Open | null>(null);
+  // Dropping the place with `open` made the closing frame jump to the layer's corner, empty, as the dock's popover once did (dock/more.tsx).
+  const [shown, setShown] = useState<Open | null>(null);
+  if (open && open !== shown) setShown(open);
   // `close` is stable, so a focus effect and Android Back can depend on it.
   const close = useCallback(() => setOpen(null), []);
-  return { open, show: setOpen, close };
+  return { open, shown: open ?? shown, show: setOpen, close };
 }
 
 /** Three dots in a row, drawn as views, in the faint ink of a row's chevron. */
@@ -72,7 +74,7 @@ export function RunMoreButton({ testID, label, expanded, onOpen }: { testID: str
 
 /**
  * The layer over the hub's page that holds the open menu. It fills the page and lets every touch through until a menu opens; its own
- * window frame, read on layout, turns the button's frame into the popover's place. `ids` names the layer, the scrim and the popover.
+ * window frame, read on layout, turns the button's frame into the popover's place. `idPrefix` starts the ids of the layer, the scrim and the popover.
  */
 export function RunMenu({ menu, idPrefix }: { menu: RunMenuState; idPrefix: string }) {
   const s = useUiScale();
@@ -91,8 +93,9 @@ export function RunMenu({ menu, idPrefix }: { menu: RunMenuState; idPrefix: stri
     return () => subscription.remove();
   }, [isOpen, close]);
   // The menu's height: its rows and the frame's padding, for the choice between under and over the button.
-  const height = (open?.items.length ?? 0) * touch(s, ROW) + 2 * POPOVER_PAD * s;
-  const place = open && frame ? placeOf(open.anchor, frame, height) : { top: 0, right: 0 };
+  const shown = menu.shown;
+  const height = (shown?.items.length ?? 0) * touch(s, POPOVER_ROW) + 2 * POPOVER_PAD * s;
+  const place = shown && frame ? placeOf(shown.anchor, frame, height) : { top: 0, right: 0 };
   return (
     <View ref={layer} pointerEvents="box-none" style={StyleSheet.absoluteFill} onLayout={() => measure(layer, setFrame)}>
       <PopoverFrame
@@ -105,7 +108,7 @@ export function RunMenu({ menu, idPrefix }: { menu: RunMenuState; idPrefix: stri
         focusRef={first}
         onClose={close}
       >
-        {(open?.items ?? []).map((item, index) => (
+        {(shown?.items ?? []).map((item, index) => (
           <PopoverRow
             key={item.testID}
             item={item}

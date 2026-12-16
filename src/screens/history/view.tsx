@@ -23,6 +23,7 @@ import { deleteGameSentence, gameDestination, gameWords, saveWords, type CardSta
 import { libraryItems, type FoldedSection, type LibraryItem, type OpenSection } from "./list";
 import { EMPTY_LIBRARY, readLibrary, type Library, type LibrarySave } from "./read";
 import { CardActions, HistoryCard } from "./rows";
+import { actWithUndo } from "./put-away";
 import { emptyWords, REVEAL_MISSING } from "./words";
 import { usePalette } from "../kit/palette-hook";
 import { useListGutter } from "../nav/list-gutter";
@@ -161,18 +162,10 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
 
   // Archive and Restore act at once and can be taken back from the toast; Delete cannot, so it is asked first.
   function putAway(entry: Managed, archived: boolean): void {
-    if (archived) entry.restore();
-    else entry.archive();
     // The Archived fold opens, so the card is seen landing there and Restore is in reach.
     if (!archived) folds.setFolded(foldId("archived"), false, true);
-    refresh();
-    showToast(`${archived ? "Restored" : "Archived"} ${entry.name}`, {
-      undo: () => {
-        if (archived) entry.archive();
-        else entry.restore();
-        refresh();
-      },
-    });
+    if (archived) actWithUndo(`Restored ${entry.name}`, entry.restore, entry.archive, refresh);
+    else actWithUndo(`Archived ${entry.name}`, entry.archive, entry.restore, refresh);
   }
   function remove(entry: Managed): void {
     entry.remove();

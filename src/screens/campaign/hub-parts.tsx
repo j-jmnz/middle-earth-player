@@ -88,8 +88,8 @@ export function RunHero({ title, detail, seats, testID }: { title: string; detai
 }
 
 /**
- * Another open run: one 62 pt row that opens it, with the first seat's three heroes (`HeroTrio`), its title and a line under it, then a
- * chevron, or with `more` the More button that opens its menu (run-menu.tsx).
+ * Another open run: one 62 pt row that opens it, with the first seat's three heroes (`HeroTrio`), its title and a line under it, then the
+ * More button that opens its menu (run-menu.tsx).
  */
 export function RunRow({
   testID,
@@ -107,37 +107,13 @@ export function RunRow({
   heroes: readonly HeroFace[];
   accessibilityLabel: string;
   accessibilityHint?: string;
-  // The More button in place of the chevron (run-menu.tsx): its spoken label, whether its menu is open, and what opens it.
-  more?: { label: string; expanded: boolean; onOpen: (anchor: Frame) => void };
+  // The More button (run-menu.tsx): its spoken label, whether its menu is open, and what opens it.
+  more: { label: string; expanded: boolean; onOpen: (anchor: Frame) => void };
   onPress: () => void;
 }) {
-  const palette = usePalette();
   const t = useTableTokens();
   const { s } = useSizeClass();
-  const words = (
-    <>
-      <HeroTrio heroes={heroes} />
-      <View className="min-w-0 flex-1">
-        <Text className="font-display text-heading text-bone" numberOfLines={1}>
-          {title}
-        </Text>
-        <Text className="text-label text-muted" numberOfLines={1}>{line}</Text>
-      </View>
-    </>
-  );
-  if (!more) {
-    return (
-      <Pressable testID={testID} collapsable={false} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityHint={accessibilityHint} onPress={withSound(onPress, "ui.confirm")}>
-        {({ pressed }) => (
-          <View className="flex-row items-center gap-3 rounded-item px-3" style={{ minHeight: 62 * s, ...rowSurface(pressed, t) }}>
-            {words}
-            <Chevron direction="right" color={palette.faint} size={8} />
-          </View>
-        )}
-      </Pressable>
-    );
-  }
-  // With More the row's press is a layer under its words and the button sits beside them, never inside the row's button
+  // The row's press is a layer under its words and the More button sits beside them, never inside the row's button
   // (docs/design-system.md, Components, List row), as `SplitListRow` does.
   return (
     <View className="flex-row items-center overflow-hidden rounded-item" style={{ minHeight: 62 * s, paddingLeft: 12 * s, paddingRight: 2 * s }}>
@@ -153,7 +129,13 @@ export function RunRow({
         {({ pressed }) => <View style={{ flex: 1, ...rowSurface(pressed, t) }} />}
       </Pressable>
       <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="min-w-0 flex-1 flex-row items-center gap-3">
-        {words}
+        <HeroTrio heroes={heroes} />
+        <View className="min-w-0 flex-1">
+          <Text className="font-display text-heading text-bone" numberOfLines={1}>
+            {title}
+          </Text>
+          <Text className="text-label text-muted" numberOfLines={1}>{line}</Text>
+        </View>
       </View>
       <RunMoreButton testID={`${testID}-more`} label={more.label} expanded={more.expanded} onOpen={more.onOpen} />
     </View>

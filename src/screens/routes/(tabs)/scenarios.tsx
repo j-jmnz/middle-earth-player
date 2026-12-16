@@ -22,7 +22,7 @@ import { CatalogTile, LockedTiles, OtherRuns, PrimaryPlate, RunHero, RunRow } fr
 import { boxFoldId, hubItems, searchHub, type HubEntry, type HubItem } from "../../campaign/hub-items";
 import { HubListPage } from "../../campaign/hub-page";
 import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
-import { showToast } from "../../kit/toast";
+import { actWithUndo } from "../../history/put-away";
 import { comingLater, splitRuns } from "../../campaign/hub-runs";
 import { usePalette } from "../../kit/palette-hook";
 import { seatWord } from "../../data/seats";
@@ -58,29 +58,21 @@ export default function Scenarios() {
   const picked = scenariosSource.useValue();
   const source = sourced ? picked : "Official";
 
-  useFocusEffect(
-    useCallback(() => {
-      const listed = listStandalone(user);
-      setGames((held) => keepSame(held, listed));
-      return closeMenu;
-    }, [user, closeMenu]),
-  );
-
-  function refresh(): void {
+  const refresh = useCallback(() => {
     const listed = listStandalone(user);
     setGames((held) => keepSame(held, listed));
-  }
+  }, [user]);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+      return closeMenu;
+    }, [refresh, closeMenu]),
+  );
 
   // Archive acts at once and can be taken back from the toast, as in History; the game waits there, under Archived.
   function archive(game: ListedStandalone): void {
-    archiveStandalone(user, game.id);
-    refresh();
-    showToast(`Archived ${scenarioName(game.scenarioId)}`, {
-      undo: () => {
-        restoreStandalone(user, game.id);
-        refresh();
-      },
-    });
+    actWithUndo(`Archived ${scenarioName(game.scenarioId)}`, () => archiveStandalone(user, game.id), () => restoreStandalone(user, game.id), refresh);
   }
 
   function brief(scenarioId: string): void {
@@ -123,7 +115,7 @@ export default function Scenarios() {
             heroes={(seatsOf(game)[0] ?? []).map((code) => heroFace(faces, code))}
             accessibilityLabel={`Resume ${spoken(game)}`}
             more={{
-              label: `More for ${scenarioName(game.scenarioId)}`,
+              label: `More for ${spoken(game)}`,
               expanded: menu.open?.id === game.id,
               onOpen: (anchor) =>
                 menu.show({

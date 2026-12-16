@@ -24,6 +24,8 @@ import { withSound } from "./sound/sound.ts";
 export type PressableRef = ComponentRef<typeof Pressable>;
 // Medium's sizes; the popover draws them times the UI scale (ui-scale.ts), its rows never under 44 pt.
 const ROW = 48;
+// A row's height at Medium, for a caller that places a popover by its height (run-menu.tsx).
+export const POPOVER_ROW = ROW;
 const FROM_SCALE = 0.96;
 // The frame's inner padding: rows sit this far inside its edge, so their pressed fill is a rounded plate of its own.
 export const POPOVER_PAD = 6;
