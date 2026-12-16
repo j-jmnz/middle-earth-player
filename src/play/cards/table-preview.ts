@@ -46,6 +46,9 @@ import { isTimeLocation } from "../words/scenarios/ring-maker/crown-table.ts";
 import { GUARDIANS } from "../readouts/ring-maker/trials.ts";
 import { stageTimePreviewWords, timeDialWarms } from "../words/scenarios/ring-maker/fords-table.ts";
 import { clueRole } from "../readouts/eorl/aldburg.ts";
+import { costsOf } from "../../catalog/costs.ts";
+import { effectsOfCard } from "../../rules/families/misc/text.ts";
+import type { ReadyState } from "./preview-words.ts";
 
 // A card code as the preview draws it: its name, its picture (or null) by picture key (picture-key.ts: side B of a revealed quest
 // stage), whether it is printed sideways, its text, and the lines of it the app does not apply.
@@ -112,6 +115,16 @@ export function tokenLines(card: Pick<CardInstance, "damage" | "progress" | "res
     ...(isExhausted(card) ? ["Exhausted"] : []),
     ...(card.committed ? ["Committed"] : []),
   ];
+}
+
+/**
+ * Whether the card stands ready or exhausted, for the row or chip that lists it (related-rows.tsx): "exhausted" whenever it is, and
+ * "ready" only on a card a record of its own exhausts as its cost (Steward of Gondor's Action), so a card that never turns shows no
+ * tag (user request, 2026-12-16).
+ */
+export function readyState(game: ScenarioState, ctx: ReduceContext, card: CardInstance): ReadyState | null {
+  if (isExhausted(card)) return "exhausted";
+  return effectsOfCard(game, ctx, card).some((effect) => costsOf(effect).some((cost) => cost.kind === "exhaustSelf")) ? "ready" : null;
 }
 
 // An earlier stage as the quest stage's preview lists it: "Stage 1B" over its name, on its B side, the side it was played on. Its number
@@ -203,14 +216,17 @@ export function previewCards(
     // A Battleground location's preview line says its damage against its limit, and an enemy of stage 3 its progress against its hit points, so the token line does not say them a second time.
     const tokens = tokenLines(removalLimit(game, id) > 0 ? { ...card, damage: 0 } : enemyProgress(game, ctx, id) ? { ...card, progress: 0 } : card, flagged(game, id, "progressRedirect") ? BLIZZARD_LIMIT : undefined, villagerUnit(game, card) ?? timeUnit(card.code) ?? "resource", damageUnit(game, card) ?? undefined);
     const keywords = previewKeywords(game, ctx, id, described.text, options.ruleDoc ?? null);
+    // The instance, so the preview can offer the card's Action (card-preview.tsx, `usable`), and whether it stands ready or exhausted.
+    const state = readyState(game, ctx, card);
+    const at = { id, ...(state ? { state } : {}) };
     const sides = contractSides(printedOf(ctx.cards, card.code).type, described.text);
     if (sides) {
       const other = card.face === "B" ? "A" : "B";
       const back = describe(card.code, pictureKey({ code: card.code, face: other }));
-      const up: PreviewCard = { code: card.code, ...described, text: sides[card.face === "B" ? "B" : "A"], ...(tokens.length > 0 ? { tokens } : {}), effects, role: role ?? `Side ${card.face === "B" ? "B" : "A"}`, ...(note ? { note } : {}) };
+      const up: PreviewCard = { code: card.code, ...at, ...described, text: sides[card.face === "B" ? "B" : "A"], ...(tokens.length > 0 ? { tokens } : {}), effects, role: role ?? `Side ${card.face === "B" ? "B" : "A"}`, ...(note ? { note } : {}) };
       return [up, { code: card.code, ...back, text: sides[other], effects: [], role: `Side ${other}` }];
     }
-    return [{ code: card.code, ...described, ...(keywords.length > 0 ? { keywords } : {}), ...(tokens.length > 0 ? { tokens } : {}), ...(detail ? { detail } : {}), ...questTitle(game, ctx, id, described.name, line), ...turned, ...steps, effects, ...(lostIsland ? { lostIsland } : {}), ...(stormHidden(game, card) ? { sealed: true } : {}), ...(role ? { role } : {}), ...(note ? { note } : {}), ...(refusal && note === refusal ? { noteTitle: "Cannot be chosen now" } : {}), ...(clock && note === clock ? { noteTitle: "End of the round" } : {}) }];
+    return [{ code: card.code, ...at, ...described, ...(keywords.length > 0 ? { keywords } : {}), ...(tokens.length > 0 ? { tokens } : {}), ...(detail ? { detail } : {}), ...questTitle(game, ctx, id, described.name, line), ...turned, ...steps, effects, ...(lostIsland ? { lostIsland } : {}), ...(stormHidden(game, card) ? { sealed: true } : {}), ...(role ? { role } : {}), ...(note ? { note } : {}), ...(refusal && note === refusal ? { noteTitle: "Cannot be chosen now" } : {}), ...(clock && note === clock ? { noteTitle: "End of the round" } : {}) }];
   });
   // The pressed card's place among the cards: each id before it gave none, one, or two (a contract's two sides).
   const pressed = Math.max(0, ids.indexOf(cardId));

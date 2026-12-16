@@ -9,7 +9,8 @@ import { buildTable, FRODO, idsOf, sceneCards } from "../../../test/harness/scen
 
 import { ledgerLine } from "./ledger.ts";
 import { seaFixture } from "../dream-chaser/sea-fixture.ts";
-import { previewCards, questTitle, tokenLines } from "./table-preview.ts";
+import { previewCards, questTitle, readyState, tokenLines } from "./table-preview.ts";
+import type { ReduceContext } from "../../rules/engine/reduce.ts";
 
 let base: Awaited<ReturnType<typeof sceneCards>>;
 
@@ -174,5 +175,35 @@ describe("a card code that is not on the table", () => {
   it("previews nothing for an id that is neither a card on the table nor a printed card", () => {
     const table = buildTable(base, { stage: "141022" });
     expect(previewCards(table.state, table.ctx, "no-such-card", describeCode, (id) => id).cards).toEqual([]);
+  });
+});
+
+// Each attachment in the preview says whether it stands ready or exhausted (user request, 2026-12-16): Exhausted whenever it is, Ready only
+// on a card whose own record exhausts it as its cost, and nothing on a card that never turns.
+describe("the ready state of the cards in a preview", () => {
+  const withCards = () => {
+    const cards = new Map(base.cards);
+    cards.set("steward", definePrinted({ code: "steward", name: "Steward", type: "attachment", cost: 2 }));
+    return { ...base, cards };
+  };
+  const effects = [{ id: "steward:action:1", cardCode: "steward", lines: [], timing: "action", cost: { kind: "exhaustSelf" }, instructions: [{ verb: "AddResources", amount: 2 }] }] as unknown as ReduceContext["effects"];
+  const scene = () => buildTable(withCards(), { heroes: [{ code: FRODO, seat: 0 }], ring: "none", attached: [{ code: "steward", host: FRODO }, { code: "plain", host: FRODO }], effects });
+
+  it("is Ready on a card that exhausts as its cost, Exhausted once it has, and none on a card that never exhausts", () => {
+    const table = scene();
+    const steward = idsOf(table, "steward");
+    expect(readyState(table.state, table.ctx, table.state.cards[steward]!)).toBe("ready");
+    expect(readyState(table.state, table.ctx, table.state.cards[idsOf(table, "plain")]!)).toBeNull();
+    const tired = updateCard(table.state, steward, { exhausted: true });
+    expect(readyState(tired, table.ctx, tired.cards[steward]!)).toBe("exhausted");
+  });
+
+  it("goes with each attached card in the hero's preview, with the card's id", () => {
+    const table = scene();
+    const steward = idsOf(table, "steward");
+    const tired = updateCard(table.state, idsOf(table, "plain"), { exhausted: true });
+    const shown = previewCards(tired, table.ctx, idsOf(table, FRODO), describeCode, (id) => id);
+    expect(shown.cards.map((card) => [card.code, card.state ?? null])).toEqual([[FRODO, null], ["steward", "ready"], ["plain", "exhausted"]]);
+    expect(shown.cards[1]?.id).toBe(steward);
   });
 });

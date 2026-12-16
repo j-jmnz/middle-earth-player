@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chipLabel, listHeading, previewValue, rowName } from "./preview-words.ts";
+import { chipLabel, listHeading, previewValue, rowName, stateWord } from "./preview-words.ts";
 
 const earlier = { name: "Three is Company", title: "Stage 1B", detail: "Three is Company", role: "Earlier stage" };
 const side = { name: "Flight to the Ford", role: "Attachment" };
@@ -28,5 +28,12 @@ describe("the preview's words", () => {
     expect(chipLabel(earlier)).toBe("Stage 1B, Three is Company, Earlier stage");
     expect(chipLabel(side)).toBe("Flight to the Ford, Attachment");
     expect(chipLabel({ name: "Frodo" })).toBe("Frodo");
+  });
+
+  it("says whether an attachment is ready or exhausted, and nothing for one that never exhausts", () => {
+    expect(stateWord({ name: "Steward of Gondor", state: "ready" })).toBe("Ready");
+    expect(stateWord({ name: "Unexpected Courage", state: "exhausted" })).toBe("Exhausted");
+    expect(stateWord({ name: "Celebrían's Stone" })).toBeNull();
+    expect(chipLabel({ name: "Unexpected Courage", role: "Attachment", state: "exhausted" })).toBe("Unexpected Courage, Attachment, Exhausted");
   });
 });

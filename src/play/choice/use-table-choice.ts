@@ -46,6 +46,7 @@ import type { LayoutOptions } from "../layout/layout.ts";
 import type { FanOpen, ReaderSeed, TableHighlight } from "../canvas/table-canvas-types.ts";
 import type { DockExtra } from "./dock/buttons.tsx";
 import { cavesLead } from "../words/scenarios/glittering-caves/lead.ts";
+import { usableIds } from "./preview-use.ts";
 import { commitLimitWords, dropOnto, keptAside, openedChoice } from "./commit-limit.ts";
 import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
 
@@ -90,6 +91,8 @@ export type TableChoice = {
   // neither. It is also the first of `extras`.
   undo: DockExtra | null;
   onTap: (cardId: string) => void;
+  // The cards the card preview offers Use for, and the Use itself: the same pick as a tap on the glowing card (preview-use.ts).
+  usable: ReadonlySet<string>; onUse: (cardId: string) => boolean;
   // A tap on the canvas that hits nothing: closes an open row of attachments, and folds an open tray as `foldOutside` does.
   onEmptyTap: () => void;
   // The Avatars look: the host whose attachments are open as a row over it, because the moment asks about one of them; null for none (use-table-choice.ts, onTap).
@@ -483,6 +486,7 @@ export function useTableChoice({
     stayFocus: stayFocus,
     undo: undoButton,
     onTap: tapOnTable,
+    usable: usableIds(sheet, peeking), onUse: pick,
     onEmptyTap: emptyTap,
     fan,
     onTile,

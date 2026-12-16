@@ -1,6 +1,14 @@
 // The words the card preview says for the cards shown with a card (card-preview.tsx; docs/design-system-table.md, Cards). Pure, so a test reads them.
 
-type Said = { name: string; title?: string; detail?: string; role?: string };
+type Said = { name: string; title?: string; detail?: string; role?: string; state?: ReadyState };
+
+/** Whether a card shown with another stands ready or exhausted (table-preview.ts, readyState). */
+export type ReadyState = "ready" | "exhausted";
+
+/** The tag a row or chip of the preview shows for that state: "Ready" or "Exhausted", or null for a card that never exhausts. */
+export function stateWord(card: Said): string | null {
+  return card.state === "exhausted" ? "Exhausted" : card.state === "ready" ? "Ready" : null;
+}
 
 /** The role of a quest stage defeated before the one shown (table-preview.ts). */
 export const EARLIER_STAGE = "Earlier stage";
@@ -27,8 +35,8 @@ export function listHeading(cards: readonly Said[], at: number): string {
   return at === 0 ? "With it" : "The card and what is with it";
 }
 
-/** A chip of the strip under an upright card: the name and role, an earlier stage with its place ("Stage 1B, Three is Company, Earlier stage"). */
+/** A chip of the strip under an upright card: the name, role and state ("Steward of Gondor, Attachment, Ready"), an earlier stage with its place ("Stage 1B, Three is Company, Earlier stage"). */
 export function chipLabel(card: Said): string {
   if (isStage(card.role) && card.title) return `${card.title}, ${card.name}, ${card.role}`;
-  return card.role ? `${card.name}, ${card.role}` : card.name;
+  return [card.name, card.role, stateWord(card)].filter((part) => part != null && part !== "").join(", ");
 }

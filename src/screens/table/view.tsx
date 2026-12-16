@@ -473,7 +473,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           card={shown}
           related={previewed.cards.filter((_, index) => index !== previewed.start)}
           onClose={() => setPreview(null)}
-          ownsBack={false}
+          ownsBack={false} usable={choice.usable} onUse={choice.onUse}
           closeRef={previewClose}
           onDetails={(code) => router.push({ pathname: "/card/[code]", params: { code } })}
           rule={ruleTip}
