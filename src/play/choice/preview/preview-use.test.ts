@@ -2,9 +2,9 @@
 // the table peeks at the other seat (preview-use.ts; user request, 2026-12-16).
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { buildTable, sceneCards } from "../../../test/harness/scene.ts";
+import { buildTable, sceneCards } from "../../../../test/harness/scene.ts";
 import { actionSheetOf, usableIds } from "./preview-use.ts";
-import type { Sheet, TriggerOption } from "./sheet-types.ts";
+import type { Sheet, TriggerOption } from "../sheet-types.ts";
 
 const option = (cardId: string) => ({ id: `${cardId}:action:1`, label: cardId, effectId: `${cardId}:action:1`, cardId, timing: "Action", text: null, pay: null }) as unknown as TriggerOption;
 const window = { kind: "window", key: "w", step: "Planning", title: "Action window", note: null, commit: null, plays: ["hand-card"], triggers: [option("steward")], pass: "Pass", passNote: null, armed: null } as Sheet;

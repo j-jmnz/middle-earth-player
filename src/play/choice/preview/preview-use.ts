@@ -2,9 +2,9 @@
 // or that the Actions list holds while it is open, and what a Use does. In an action window it opens the card's own Action sheet, as a tap
 // on a glowing card that is only usable does: never the commit or the play a tap on the same card would start first (table-choice.ts, tap).
 // In the Actions list it picks the card's row as a tap does. The cost and the confirm stay in the dock (user request, 2026-12-16).
-import type { ScenarioState } from "../../rules/engine/reduce.ts";
-import { cardTriggerSheet } from "./bar-sheets.ts";
-import type { Sheet, SheetNames } from "./sheet-types.ts";
+import type { ScenarioState } from "../../../rules/engine/reduce.ts";
+import { cardTriggerSheet } from "../bar-sheets.ts";
+import type { Sheet, SheetNames } from "../sheet-types.ts";
 
 const NONE: ReadonlySet<string> = new Set();
 

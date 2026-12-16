@@ -46,7 +46,7 @@ import type { LayoutOptions } from "../layout/layout.ts";
 import type { FanOpen, ReaderSeed, TableHighlight } from "../canvas/table-canvas-types.ts";
 import type { DockExtra } from "./dock/buttons.tsx";
 import { cavesLead } from "../words/scenarios/glittering-caves/lead.ts";
-import { usePreviewUse, type PreviewUse } from "./use-preview-use.ts";
+import { usePreviewUse, type PreviewUse } from "./preview/use-preview-use.ts";
 import { commitLimitWords, dropOnto, keptAside, openedChoice } from "./commit-limit.ts";
 import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
 

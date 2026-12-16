@@ -137,7 +137,7 @@ export function CardPreview({
   // What the keyword chips quote: the span's words for a rule id. With none, no chips are drawn (the pool and deck lists' previews).
   rule?: (id: string) => RuleTip | null;
   onOpenRule?: (id: string) => void;
-  // The table's cards with an Action to use now (choice/preview-use.ts), and the Use: the preview closes, then the table picks the card
+  // The table's cards with an Action to use now (choice/preview/preview-use.ts), and the Use: the preview closes, then the table picks the card
   // as a tap on it does, so the cost and the confirm stay in the dock (user request, 2026-12-16).
   usable?: ReadonlySet<string>;
   onUse?: (id: string) => unknown;

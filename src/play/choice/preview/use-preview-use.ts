@@ -1,9 +1,9 @@
 // The table's Use for the card preview (preview-use.ts says what it offers and opens): kept out of preview-use.ts so its pure parts load in a
 // test without the sound module.
-import type { ScenarioState } from "../../rules/engine/reduce.ts";
-import { playSound } from "../../ui/sound/sound.ts";
+import type { ScenarioState } from "../../../rules/engine/reduce.ts";
+import { playSound } from "../../../ui/sound/sound.ts";
 import { actionSheetOf, usableIds, type PreviewUse } from "./preview-use.ts";
-import type { Sheet, SheetNames } from "./sheet-types.ts";
+import type { Sheet, SheetNames } from "../sheet-types.ts";
 
 export type { PreviewUse };
 
