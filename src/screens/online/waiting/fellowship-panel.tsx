@@ -12,7 +12,7 @@ function Row({ label, value, tone, testID }: { label: string; value: string; ton
   const palette = usePalette();
   const color = tone === "danger" ? palette.danger : tone === "ok" ? palette.ok : palette.bone;
   return (
-    <View className="flex-row items-baseline justify-between gap-3">
+    <View className="flex-row items-center justify-between gap-3">
       <Label tone="muted">{label}</Label>
       <Text testID={testID} numberOfLines={2} className="min-w-0 shrink text-right font-display text-body" style={{ color }}>
         {value}
