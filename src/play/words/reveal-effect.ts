@@ -1,20 +1,20 @@
 // What a revealed card's own When Revealed says and does, for its line under it and the panel beside a card that waits for a tap (docs/design-system-table.md,
 // Motion, Reveal; store/reveal-words.ts, motion/reveal-panel.tsx): the printed paragraphs that start "When Revealed", the lasting effects its records add in
 // the preview's words (cards/card-effects.ts), and whether its records change nothing a step does not tell. Pure: the screen hands over the context and the text.
-import type { Effect, Instruction } from "../../catalog/boundary.ts";
+import type { Effect, Instruction, ModifierUntil } from "../../catalog/boundary.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
 import { effectsOf } from "../../rules/windows/listen.ts";
 
-import { STAT_WORD, UNTIL, type BadgeStat } from "../cards/card-effects.ts";
+import { STAT_WORD, type BadgeStat } from "../cards/card-effects.ts";
+import { statChangeOf } from "./instruction.ts";
+import { UNTIL } from "./until.ts";
 
 /**
  * A revealed card's When Revealed: `text`, its printed paragraphs (null for a card with none); `lasting`, each lasting effect its records add ("+1 Threat to
- * each enemy and location in staging until the end of the phase"); `quiet`, true when every change its records can make is a step the log tells, so a reveal
+ * each enemy and location in the staging area until the end of the phase"); `quiet`, true when every change its records can make is a step the log tells, so a reveal
  * whose steps tell nothing changed nothing.
  */
 export type RevealFacts = { text: string | null; lasting: readonly string[]; quiet: boolean };
-
-export const NO_FACTS: RevealFacts = { text: null, lasting: [], quiet: false };
 
 /** The printed paragraphs of a card's text that start "When Revealed", or null. */
 export function whenRevealedText(text: string | null): string | null {
@@ -26,37 +26,22 @@ export function whenRevealedText(text: string | null): string | null {
 const TOLD = new Set(["RaiseThreat", "DamageEach", "DamageCard"]);
 const HOLDS = new Set(["ForEachPlayer", "Each"]);
 
-// The holders a ModifyStat names by its target, in words.
-const TARGETS: Readonly<Record<string, string>> = {
-  self: "itself",
-  stagingCards: "each enemy and location in staging",
-  stagingLocations: "each location in staging",
-  questingCharacters: "each questing character",
-  enemies: "each enemy",
-  heroes: "each hero",
-  characters: "each character",
-  allies: "each ally",
-};
-const PICK_KEYS = new Set(["type", "control", "stagingOnly", "committed"]);
+// The keys of a ModifyStat its words say; one with any other (a condition, a Trait, a count, a flag) is not said.
 const KNOWN_KEYS = new Set(["verb", "stat", "amount", "until", "target", "holders"]);
 
-type Modify = { stat: BadgeStat; amount: number; until: keyof typeof UNTIL; who: string };
+type Modify = { stat: BadgeStat; amount: string; until: ModifierUntil; who: string };
 
-// A ModifyStat whose number, holders and length can all be said plainly; null for any other (a condition, a Trait, a count, a flag).
+// A ModifyStat whose number, holders and length can all be said plainly, in an instruction's words (words/instruction.ts, statChangeOf); null for any other.
 function modifyOf(instruction: Instruction): Modify | null {
   if (instruction.verb !== "ModifyStat") return null;
-  if (Object.keys(instruction).some((key) => !KNOWN_KEYS.has(key))) return null;
-  if (typeof instruction.amount !== "number" || !(instruction.stat in STAT_WORD)) return null;
-  const holders = instruction.holders as Record<string, unknown> | undefined;
-  let who: string | null = null;
-  if (holders) {
-    if (Object.keys(holders).some((key) => !PICK_KEYS.has(key)) || (holders.control ?? "any") !== "any" || typeof holders.type !== "string") return null;
-    who = `each ${holders.committed === true ? "committed " : ""}${holders.type}${holders.stagingOnly === true ? " in staging" : ""}`;
-  } else who = TARGETS[instruction.target ?? "self"] ?? null;
-  return who == null ? null : { stat: instruction.stat as BadgeStat, amount: instruction.amount, until: instruction.until, who };
+  if (Object.keys(instruction).some((key) => !KNOWN_KEYS.has(key)) || !(instruction.stat in STAT_WORD)) return null;
+  const change = statChangeOf(instruction);
+  // "it" is a card reference these words cannot name.
+  if (change.who == null || change.who === "it" || change.amount == null) return null;
+  return { stat: instruction.stat as BadgeStat, amount: change.amount, until: instruction.until, who: change.who };
 }
 
-// "+1 Threat to each enemy and location in staging until the end of the phase": two holders with the same change are said once ("each enemy and location").
+// "+1 Threat to each enemy and location in the staging area until the end of the phase": two holders with the same change are said once ("each enemy and location").
 function lastingWords(modifies: readonly Modify[]): string[] {
   const out: { key: string; who: string[]; modify: Modify }[] = [];
   for (const modify of modifies) {
@@ -67,13 +52,13 @@ function lastingWords(modifies: readonly Modify[]): string[] {
   }
   return out.map(({ who, modify }) => {
     const joined = who.length === 2 && who.every((part) => part.startsWith("each ")) ? joinEach(who[0] ?? "", who[1] ?? "") : who.join(" and ");
-    return `${modify.amount >= 0 ? "+" : ""}${modify.amount} ${STAT_WORD[modify.stat]} to ${joined} ${UNTIL[modify.until]}`;
+    return `${modify.amount} ${STAT_WORD[modify.stat]} to ${joined} ${UNTIL[modify.until]}`;
   });
 }
 
-// "each enemy in staging" and "each location in staging" as "each enemy and location in staging".
+// "each enemy in the staging area" and "each location in the staging area" as "each enemy and location in the staging area".
 function joinEach(a: string, b: string): string {
-  const tail = " in staging";
+  const tail = " in the staging area";
   if (a.endsWith(tail) && b.endsWith(tail)) return `${a.slice(0, -tail.length)} and ${b.slice("each ".length)}`;
   return `${a} and ${b}`;
 }

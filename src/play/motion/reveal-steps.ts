@@ -3,7 +3,7 @@
 // stop, and after the last card to their ends. A touch on the table never moves the run on: while a card is still on its way it brings it
 // to its stop at once, and while a card waits it does nothing here (a touch on that card opens its preview, hand-gestures.native.ts).
 // The card clock and the token clock run in step, so a token pop that waits for a card waits for the tap too. The run's steps are pure
-// (motion/reveal.ts, StepRun); this hook runs the clocks for them. card-motion.native.tsx starts a run here in place of its one timing, or
+// (motion/reveal-run.ts, StepRun); this hook runs the clocks for them. card-motion.native.tsx starts a run here in place of its one timing, or
 // from where its clock is when the player asks to hold each card (Hold each card). Stop holding releases the run: it moves on now, and each
 // later card holds for its delay at its stop and moves on by itself; a touch then ends the run, as it ends one that moves on by itself.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -11,7 +11,7 @@ import { cancelAnimation, ReduceMotion, useSharedValue, withDelay, withTiming, t
 import { scheduleOnRN } from "react-native-worklets";
 
 import { easingOf } from "../../ui/motion-run.ts";
-import { arriveAt, jumpLeg, nextLeg, startRun, type RevealWait, type StepRun } from "./reveal.ts";
+import { arriveAt, jumpLeg, nextLeg, startRun, type RevealWait, type StepRun } from "./reveal-run.ts";
 
 /** What runs a run that waits for taps. Its identity stays the same for the table's life, so an effect that lists it does not run again. */
 export type RevealRun = {

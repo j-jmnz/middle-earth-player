@@ -21,6 +21,7 @@ import { ILL_TIDINGS_MARK } from "../words/scenarios/ring-maker/fords-table.ts";
 import { ringMakerHeldMark } from "./ring-maker/held-mark.ts";
 import { heldInHand } from "../../rules/families/ring-maker/hand.ts";
 import { lootDeckWords, lootGuardWords } from "../words/loot.ts";
+import { UNTIL } from "../words/until.ts";
 import { steedsMark } from "../readouts/eorl/steeds.ts";
 import { gapMark } from "../readouts/eorl/gap.ts";
 import { lootChip, lootMark as erelasLootMark } from "../readouts/eorl/erelas.ts";
@@ -186,18 +187,6 @@ function effectsOnCard(game: ScenarioState, ctx: ReduceContext, cardId: string):
 // The effects that end on their own with a phase, a round or an attack.
 const TEMPORARY: ReadonlySet<ModifierUntil> = new Set(["endOfPhase", "endOfRound", "endOfCombat", "endOfQuestPhase", "endOfAttack"]);
 
-/** How long a lasting effect lasts, in the preview's words; a revealed card's line says them too (store/reveal-effect.ts). */
-export const UNTIL: Readonly<Record<ModifierUntil, string>> = {
-  endOfPhase: "until the end of the phase",
-  endOfRound: "until the end of the round",
-  endOfCombat: "until the end of the combat phase",
-  endOfQuestPhase: "until the end of the quest phase",
-  endOfAttack: "until the end of the attack",
-  whileSourceInPlay: "while it is in play",
-  whileSourceActive: "while it is the active location",
-  whileSourceInVictory: "while it is in the victory display",
-  endOfGame: "for the rest of the game",
-};
 
 const NUMBER_WORD: Partial<Record<ModifierStat, string>> = { ...STAT_WORD };
 

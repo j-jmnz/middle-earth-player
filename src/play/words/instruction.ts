@@ -12,6 +12,7 @@ import { southWords } from "./scenarios/south.ts";
 import { moriaWords } from "./scenarios/moria.ts";
 import { burdenWords } from "./scenarios/burden.ts";
 import { article, capital, cardTypeNoun, filterNoun } from "./list.ts";
+import { untilTail } from "./until.ts";
 import { miscWords } from "./misc.ts";
 import { playWords } from "./play.ts";
 import { dungeonWords } from "./scenarios/dungeon.ts";
@@ -122,6 +123,28 @@ function refWords(ref: string | undefined): string {
     default:
       return "it";
   }
+}
+
+/** A stat change's parts in words, shared by an instruction's words and a revealed card's line (words/reveal-effect.ts): who gets it ("each enemy in the
+ * staging area", "this card"; null when its holders' filter holds a key these words do not say), the signed number (null for one the engine reads), the stat. */
+export type StatChange = { who: string | null; amount: string | null; stat: string };
+
+type ModifyStat = Extract<Instruction, { verb: "ModifyStat" }>;
+
+// The cards a group target names (effect-schema-stats.ts, target), in words; any other target is a card reference.
+const GROUP_WORDS: Readonly<Record<string, string>> = {
+  stagingCards: "each enemy and location in the staging area",
+  stagingLocations: "each location in the staging area",
+  questingCharacters: "each questing character",
+};
+
+/** The parts of a ModifyStat in words. */
+export function statChangeOf(instruction: ModifyStat): StatChange {
+  const stat = STAT_WORDS[instruction.stat] ?? instruction.stat;
+  const amount = typeof instruction.amount === "number" ? (instruction.amount >= 0 ? `+${instruction.amount}` : `${instruction.amount}`) : null;
+  const target = instruction.target === "picked" || instruction.target == null ? undefined : instruction.target;
+  const who = instruction.holders ? (instruction.holders.uncharted === true ? "each Lost Island in the staging area" : holdersWords(instruction.holders)) : (GROUP_WORDS[target ?? ""] ?? refWords(target));
+  return { who, amount, stat };
 }
 
 // The card a discount waits for, from its filter: "Lore ally" ("the next Lore card of that type", 05016:A:1), else "matching card".
@@ -239,19 +262,16 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
       // A resource icon held as a flag (Narvi's Belt): "the attached card gains a Leadership icon until the end of the phase".
       const icon = /^(leadership|lore|tactics|spirit)Icon$/.exec(instruction.stat)?.[1];
       if (icon) {
-        const until = instruction.until === "endOfPhase" ? " until the end of the phase" : instruction.until === "endOfRound" ? " until the end of the round" : "";
-        return `${refWords(instruction.target === "picked" || instruction.target == null ? undefined : instruction.target)} gains a ${capital(icon)} icon${until}`;
+        return `${refWords(instruction.target === "picked" || instruction.target == null ? undefined : instruction.target)} gains a ${capital(icon)} icon${untilTail(instruction.until)}`;
       }
       // A table flag with words of its own ("skip the planning phase"), shared with the quest advance screen (table-flags.ts).
       const flagged = FLAG_PHRASES[instruction.stat];
       if (flagged) return flagged;
       const flag = cavesFlagWords(instruction);
       if (flag) return flag;
-      const stat = STAT_WORDS[instruction.stat] ?? instruction.stat;
-      const amount = typeof instruction.amount === "number" ? (instruction.amount >= 0 ? `+${instruction.amount}` : `${instruction.amount}`) : "+X";
-      const until = instruction.until === "endOfPhase" ? " until the end of the phase" : instruction.until === "endOfRound" ? " until the end of the round" : "";
-      const who = instruction.holders ? (instruction.holders.uncharted === true ? "each Lost Island in the staging area" : (holdersWords(instruction.holders) ?? "each matching card")) : refWords(instruction.target === "picked" || instruction.target == null ? undefined : instruction.target);
-      return `${who === "it" ? "it gets" : `${who} gets`} ${amount} ${stat}${until}`;
+      const change = statChangeOf(instruction);
+      const who = change.who ?? "each matching card";
+      return `${who === "it" ? "it gets" : `${who} gets`} ${change.amount ?? "+X"} ${change.stat}${untilTail(instruction.until)}`;
     }
     case "Heal":
       return instruction.all ? `heal all damage on ${refWords(instruction.target)}` : `heal ${amountWords(instruction.amount)} damage on ${refWords(instruction.target)}`;

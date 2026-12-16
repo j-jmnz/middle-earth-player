@@ -57,7 +57,7 @@ import { useAvatarOf, useAvatarsOn, usePortraitFactor } from "./avatars/use-avat
 import { TokenFx } from "../motion/token-fx.native.tsx";
 import { showPlace, type RevealHit } from "../motion/reveal.ts";
 import { CAPTION_H, Visiting } from "../motion/reveal-visit.native.tsx";
-import { HOLD_W, PANEL_LEAST, PANEL_W, RevealHoldEach, RevealPanel } from "../motion/reveal-continue.tsx";
+import { HOLD_W, PANEL_LEAST, PANEL_W, RevealHoldEach, RevealPanel } from "../motion/reveal-panel.tsx";
 import { asideOf } from "../motion/reveal-aside.ts";
 import { revealCaption, revealLines } from "../store/reveal-words.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
@@ -236,7 +236,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const lift = lifted ? bodyProps(lifted, ctx) : null;
   const piece = (slot: CardSlot) => <TablePiece key={`${slot.kind}:${slot.id}`} {...pieceProps(slot, ctx)} />;
   // Each revealed card's line, under the place it is shown at: which card of the tap's reveals it is and what it did, its own steps or its When Revealed's
-  // (store/reveal-words.ts, store/reveal-effect.ts). A card that waits for a tap shows none: its panel says what it did.
+  // (store/reveal-words.ts, words/reveal-effect.ts). A card that waits for a tap shows none: its panel says what it did.
   const shownAt = showPlace(layout);
   // The line stays clear of the hand, which the player may need while the cards have their turns.
   const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - (CAPTION_H + 4) * s) };
@@ -249,7 +249,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
     return moves.visits.map((visit, index) => revealCaption(visit.index, visit.count, lines[index] ?? [], fits));
   }, [moves, lines, fonts, layout.width, s]);
   // A card that waits for a tap has its panel beside it (its When Revealed, what it did, Continue and Stop holding), and a run that moves on by itself its
-  // Hold each card button there, 12 pt beside the card as drawn large and out of the command column (motion/reveal-aside.ts, motion/reveal-continue.tsx).
+  // Hold each card button there, 12 pt beside the card as drawn large and out of the command column (motion/reveal-aside.ts, motion/reveal-panel.tsx).
   const waitingVisit = step.waiting ? visits[step.waiting.index] : undefined;
   const asideVisit = waitingVisit ?? visits[0];
   const drawn = waitingVisit ? { w: waitingVisit.slot.w * waitingVisit.show.scale, h: waitingVisit.slot.h * waitingVisit.show.scale } : { w: 0, h: 0 };

@@ -1,4 +1,4 @@
-// The table's Continue for a revealed card that waits for a tap (motion/reveal-continue.tsx), for the keys on the web and the desktop: while a card waits,
+// The table's Continue for a revealed card that waits for a tap (motion/reveal-panel.tsx), for the keys on the web and the desktop: while a card waits,
 // Space presses Continue, not the dock's primary, and the dock wears no key labels (screens/table/use-table-back.canvaskit.ts; dock/web/dock-slots.ts, coverDocks).
 // The canvas sets the press while a card waits and clears it after.
 import { createStore } from "zustand/vanilla";

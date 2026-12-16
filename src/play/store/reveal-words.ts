@@ -4,12 +4,12 @@ import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 
 import { momentOf } from "./outcome.ts";
-import type { RevealFacts } from "./reveal-effect.ts";
+import type { RevealFacts } from "../words/reveal-effect.ts";
 
 /** The line of a card whose When Revealed still waits for the player's answer after the intent: the dock, at the right, asks it. */
 export const RESOLVING = "Resolving: answer on the right";
 
-/** The line of a card whose When Revealed ran and whose records change nothing a step does not tell (store/reveal-effect.ts, quiet). */
+/** The line of a card whose When Revealed ran and whose records change nothing a step does not tell (words/reveal-effect.ts, quiet). */
 export const CHANGED_NOTHING = "Its effect changed nothing";
 
 /** What the line reads of a reveal (motion/reveal.ts, Reveal): the card, the state before the intent that revealed it, the state that intent left and its own steps. */

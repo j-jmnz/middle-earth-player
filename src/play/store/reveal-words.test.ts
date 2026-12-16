@@ -45,7 +45,7 @@ describe("revealLines with the card's When Revealed", () => {
     { kind: "pop", frame: "whenRevealed", cardId: wolf, peril: false },
   ];
   const discarded = updateCard(state, wolf, { zone: "encounterDiscard" });
-  const lasting = { text: null, lasting: ["+1 Threat to each enemy in staging until the end of the phase"], quiet: false };
+  const lasting = { text: null, lasting: ["+1 Threat to each enemy in the staging area until the end of the phase"], quiet: false };
 
   it("says that an effect that ran and whose every change is told changed nothing, then where the card went", () => {
     expect(revealLines({ cardId: wolf, before: state, after: discarded, steps: ran }, card, { text: null, lasting: [], quiet: true })).toEqual([CHANGED_NOTHING, "Discarded"]);

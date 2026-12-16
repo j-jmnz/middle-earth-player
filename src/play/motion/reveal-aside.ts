@@ -1,4 +1,4 @@
-// Where the views beside a revealed card shown large stand (docs/design-system-table.md, Motion, Reveal; motion/reveal-continue.tsx): the panel of a card
+// Where the views beside a revealed card shown large stand (docs/design-system-table.md, Motion, Reveal; motion/reveal-panel.tsx): the panel of a card
 // that waits for a tap (its When Revealed, what it did, Continue and Stop holding) and the Hold each card button of a run that moves on by itself. They
 // stand 12 pt beside the card as drawn large, on its right, or on its left when the right leaves less room than they need, and never over the command
 // column (the canvas's `width` stops before it). Vertically they keep to the band above the hand, centred on it. Pure, so a test reads it.

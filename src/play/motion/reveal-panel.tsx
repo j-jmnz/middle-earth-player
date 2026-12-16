@@ -13,7 +13,7 @@ import { Text } from "../../ui/text.tsx";
 import { touchSlop, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import type { Aside } from "./reveal-aside.ts";
-import type { RevealWait } from "./reveal.ts";
+import type { RevealWait } from "./reveal-run.ts";
 
 /** The width the panel takes where the room allows, and the narrowest it reads well at, in Medium's points. */
 export const PANEL_W = 300;

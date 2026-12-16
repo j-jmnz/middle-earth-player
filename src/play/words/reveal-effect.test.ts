@@ -12,7 +12,7 @@ const recordsOf = (records: readonly Effect[], code: string) => records.filter((
 
 describe("whenRevealedText", () => {
   it("keeps the paragraphs that start When Revealed, and is null for a card with none", () => {
-    expect(whenRevealedText("When Revealed: Each player raises his threat by 1.\\nShadow: Raise your threat by 3.".replace("\\n", "\n"))).toBe("When Revealed: Each player raises his threat by 1.");
+    expect(whenRevealedText("When Revealed: Each player raises his threat by 1.\nShadow: Raise your threat by 3.")).toBe("When Revealed: Each player raises his threat by 1.");
     expect(whenRevealedText("Setup: Each player reveals 1 card.")).toBeNull();
     expect(whenRevealedText(null)).toBeNull();
   });
@@ -21,7 +21,7 @@ describe("whenRevealedText", () => {
 describe("factsOf", () => {
   it("says a lasting effect plainly, two holders of the same change once (Driven by Shadow, 01092:A:1)", () => {
     const facts = factsOf(recordsOf(MIRKWOOD, "01092"), "When Revealed: Each enemy and each location currently in the staging area gets +1 Threat until the end of the phase.");
-    expect(facts.lasting).toEqual(["+1 Threat to each enemy and location in staging until the end of the phase"]);
+    expect(facts.lasting).toEqual(["+1 Threat to each enemy and location in the staging area until the end of the phase"]);
     expect(facts.quiet).toBe(false);
     expect(facts.text).toMatch(/^When Revealed: Each enemy/);
   });

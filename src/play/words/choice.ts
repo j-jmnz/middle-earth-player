@@ -41,6 +41,7 @@ import { keepBranchWords } from "./keep-or-discard.ts";
 import { fellSummerBranchWords } from "./alep/fell-summer-choices.ts";
 import { objectiveBranchWords, towerBranchWords } from "./alep/player-objectives.ts";
 import { isenBranchWords } from "./scenarios/blood-in-the-isen/choose.ts";
+import { untilTail } from "./until.ts";
 
 export type ChoiceNames = {
   // A card instance by id.
@@ -230,9 +231,8 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
     case "AttachSetAside":
       return { verb: "Attach", prompt: `Choose ${one} to carry ${names.code(next.code)}.` };
     case "ModifyStat": {
-      const until = next.until === "endOfPhase" ? " until the end of the phase" : next.until === "endOfRound" ? " until the end of the round" : "";
       const down = typeof next.amount === "number" && next.amount < 0;
-      return { verb: down ? "Weaken" : "Boost", prompt: `Choose ${one} to ${down ? "weaken" : "boost"}${until}.` };
+      return { verb: down ? "Weaken" : "Boost", prompt: `Choose ${one} to ${down ? "weaken" : "boost"}${untilTail(next.until)}.` };
     }
     case "DamageCard":
     case "DamageCardThenSetX": {

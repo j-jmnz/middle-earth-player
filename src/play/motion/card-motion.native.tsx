@@ -25,7 +25,8 @@ import { clockMs, ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./p
 import { kindMoves, motionKind } from "./kind.ts";
 import { UpdateLog } from "./update-log.ts";
 import { motionsBetween, movesNothing, slotRotation, still, turnedFrom, type Ghost, type Motion } from "./motion.ts";
-import { clockScale, holdStops, revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type RevealWait, type Visit } from "./reveal.ts";
+import { clockScale, revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type Visit } from "./reveal.ts";
+import { holdStops, type RevealWait } from "./reveal-run.ts";
 import { useRevealSteps } from "./reveal-steps.ts";
 import { setRevealNext } from "./reveal-wait-store.ts";
 import { setRevealVeil } from "./reveal-veil.ts";
