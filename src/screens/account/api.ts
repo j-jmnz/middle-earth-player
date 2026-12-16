@@ -4,7 +4,7 @@
 import type { PostOutcome, PostRequest } from "../../campaign/feats/share/post.ts";
 import { BanNoticeSchema, type BanNotice } from "../../campaign/online/protocol";
 import { parseBlocks, parsePreview, parsePublicList, type BlockedPlayer, type PublicList, type TablePreview } from "./answers-lobby";
-import { parseFileHeaders, parseGrant, parseJoined, parseLink, parsePostAnswer, parsePosts, parseProfile, parseTables, parseTicket, parseWho, type Grant, type Profile, type TableRow, type Ticket } from "./answers";
+import { parseFileHeaders, parseGrant, parseJoined, parseLink, parsePostAnswer, parsePosts, parseProfile, parseResolved, parseTables, parseTicket, parseWho, type Grant, type Profile, type TableRow, type Ticket } from "./answers";
 import type { FeatRow, PrintedTick } from "../data/feat-merge";
 import { asRecord, parseFeatRows, parseSaveField, type SaveFacts } from "./facts";
 import { accountOrigin } from "./host";
@@ -284,6 +284,12 @@ export type TicketFor = { purpose: "open" } | { purpose: "join"; room: string } 
  * daily or wrong-code limit. The ticket goes in the socket's query and the session token stays in the header of this call.
  */
 export const askTicket = (io: AccountIo, request: TicketFor): Promise<ApiResult<Ticket>> => run(io, { method: "POST", route: "/rooms/ticket", signedIn: true, json: request }, readJson(parseTicket));
+
+/**
+ * `POST /rooms/resolve`: the long code of the open table a short code names (any letter case, with or without the separator). `not_found` is a code no open table holds and counts as a wrong code; `rate_limited` (with
+ * `retryAfter`) is the wrong-code limit. The answer is only the code: the app then asks a join ticket for it.
+ */
+export const resolveShortCode = (io: AccountIo, code: string): Promise<ApiResult<string>> => run(io, { method: "POST", route: "/rooms/resolve", signedIn: true, json: { code } }, readJson(parseResolved));
 
 /** `GET /rooms`: the tables the player sits at that are not closed, newest first. */
 export const listRooms = (io: AccountIo): Promise<ApiResult<TableRow[]>> => run(io, { method: "GET", route: "/rooms", signedIn: true }, readJson(parseTables));

@@ -18,7 +18,7 @@ import { getPreview, getPublic } from "./routes-lobby.ts";
 import { getProfile, putName } from "./routes-profile.ts";
 import { getRemind, postRemind, putRemind } from "./routes-remind.ts";
 import { moderate } from "./routes-moderate.ts";
-import { askTicket, getRooms } from "./routes-rooms.ts";
+import { askTicket, getRooms, resolveShortCode } from "./routes-rooms.ts";
 import { getFacts, getFile, getPrevious, putFile } from "./routes-save.ts";
 import { createFromGrant, makeLink, signOut, whoAmI } from "./routes-session.ts";
 import { callback, proceed, signIn } from "./routes-signin.ts";
@@ -55,6 +55,7 @@ const API: Record<string, Partial<Record<string, Handler>>> = {
   "/rooms/preview": { GET: getPreview },
   "/blocks": { GET: getBlocks, POST: postBlock, DELETE: deleteBlock },
   "/rooms/ticket": { POST: askTicket },
+  "/rooms/resolve": { POST: resolveShortCode },
 };
 
 // The routes a browser is sent to, not called from a page: a top-level navigation has no CORS origin to check. `/continue` is the confirm page's own form, which posts from this origin.

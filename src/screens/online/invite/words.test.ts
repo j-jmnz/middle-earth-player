@@ -1,7 +1,7 @@
 // The words of the invite section and the card a pasted link shows: one sentence with the host, the scenario and the difficulty, then the link.
 import { describe, expect, it } from "vitest";
 
-import { INVITE_CARD_TEXT, INVITE_CARD_TITLE, inviteMessage, inviteSentence, satBody, satTitle } from "./words";
+import { CODE_NOTE, INVITE_CARD_TEXT, INVITE_CARD_TITLE, JOIN_TITLE, inviteMessage, inviteSentence, satBody, satTitle } from "./words";
 
 describe("the invite's message", () => {
   it("is one sentence with the host, the scenario and the difficulty, then the link on its own line", () => {
@@ -21,5 +21,11 @@ describe("the sat-down notice's words", () => {
   it("names the player and the scenario", () => {
     expect(satTitle("Sam")).toBe("Sam sat down");
     expect(satBody("Sam", "Passage Through Mirkwood")).toBe("Sam sat down at your Passage Through Mirkwood table.");
+  });
+});
+
+describe("the table code's words", () => {
+  it("name the control the other player types the code in by its own title", () => {
+    expect(CODE_NOTE).toContain(JOIN_TITLE);
   });
 });

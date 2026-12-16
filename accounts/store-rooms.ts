@@ -3,6 +3,7 @@
 import type { D1Db } from "./env.ts";
 import { MAX_OPEN_ROOMS, ROOM_ROW_MS } from "./limits.ts";
 import { isRoomCode } from "./room-code.ts";
+import { makeShortCode } from "./short-code.ts";
 import { accountOfPublicId, PUBLIC_ID } from "./store-profiles.ts";
 
 export const ROOM_STATES = ["open", "full", "playing", "closed"] as const;
@@ -60,6 +61,21 @@ export async function hostedOpen(db: D1Db, accountId: string): Promise<number> {
   return row?.total ?? 0;
 }
 
+/** How many codes a write draws when another open room holds each. There are 24^6 codes and a few open rooms, so a second clash in a row does not happen. */
+const SHORT_CODE_TRIES = 8;
+
+function roomStatements(db: D1Db, row: RoomWrite, accounts: string[], shortCode: string | null, now: number) {
+  return [
+    db
+      .prepare(
+        "INSERT INTO rooms (code, state, is_public, scenario_id, difficulty, host_connected, heroes, threat, open_hands, spectators, engine, announce, short_code, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (code) DO UPDATE SET state = excluded.state, is_public = excluded.is_public, scenario_id = excluded.scenario_id, difficulty = excluded.difficulty, host_connected = excluded.host_connected, heroes = excluded.heroes, threat = excluded.threat, open_hands = excluded.open_hands, spectators = excluded.spectators, engine = excluded.engine, announce = excluded.announce, short_code = excluded.short_code, updated_at = excluded.updated_at",
+      )
+      .bind(row.code, row.state, row.isPublic ? 1 : 0, row.scenarioId, row.difficulty, row.hostConnected ? 1 : 0, JSON.stringify(row.heroes), row.threat, row.options.openHands ? 1 : 0, row.options.spectators ? 1 : 0, row.engine, row.announce ? 1 : 0, shortCode, now, now),
+    db.prepare("DELETE FROM room_seats WHERE room_code = ?").bind(row.code),
+    ...accounts.map((accountId, seat) => db.prepare("INSERT INTO room_seats (room_code, seat, account_id) VALUES (?, ?, ?)").bind(row.code, seat, accountId)),
+  ];
+}
+
 /**
  * Writes a room: creates it or replaces its row and its seats in one batch. The first write of a room (not a closed one) is refused when the host is at `MAX_OPEN_ROOMS`, so a burst of tickets cannot open more.
  * The host of a room does not change: a later write whose first seat is another player is refused. A public id that no account holds is refused.
@@ -72,22 +88,26 @@ export async function writeRoom(db: D1Db, row: RoomWrite, now: number): Promise<
     accounts.push(accountId);
   }
   const host = accounts[0] ?? "";
-  const existing = await db.prepare("SELECT 1 AS found FROM rooms WHERE code = ?").bind(row.code).first<{ found: number }>();
+  const existing = await db.prepare("SELECT short_code FROM rooms WHERE code = ?").bind(row.code).first<{ short_code: string | null }>();
   if (existing) {
     const first = await db.prepare("SELECT account_id FROM room_seats WHERE room_code = ? AND seat = 0").bind(row.code).first<{ account_id: string }>();
     if (row.state !== "closed" && first?.account_id !== host) return { ok: false, reason: "host_changed" };
   } else if (row.state !== "closed" && (await hostedOpen(db, host)) >= MAX_OPEN_ROOMS) {
     return { ok: false, reason: "too_many_rooms" };
   }
-  await db.batch([
-    db
-      .prepare(
-        "INSERT INTO rooms (code, state, is_public, scenario_id, difficulty, host_connected, heroes, threat, open_hands, spectators, engine, announce, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (code) DO UPDATE SET state = excluded.state, is_public = excluded.is_public, scenario_id = excluded.scenario_id, difficulty = excluded.difficulty, host_connected = excluded.host_connected, heroes = excluded.heroes, threat = excluded.threat, open_hands = excluded.open_hands, spectators = excluded.spectators, engine = excluded.engine, announce = excluded.announce, updated_at = excluded.updated_at",
-      )
-      .bind(row.code, row.state, row.isPublic ? 1 : 0, row.scenarioId, row.difficulty, row.hostConnected ? 1 : 0, JSON.stringify(row.heroes), row.threat, row.options.openHands ? 1 : 0, row.options.spectators ? 1 : 0, row.engine, row.announce ? 1 : 0, now, now),
-    db.prepare("DELETE FROM room_seats WHERE room_code = ?").bind(row.code),
-    ...accounts.map((accountId, seat) => db.prepare("INSERT INTO room_seats (room_code, seat, account_id) VALUES (?, ?, ?)").bind(row.code, seat, accountId)),
-  ]);
+  // The short code lives while the room is open: the row keeps the one it has, an open row without one gets a new code, and any other state clears it (migrations/0013_short_codes.sql).
+  let shortCode: string | null = row.state === "open" ? (existing?.short_code ?? makeShortCode()) : null;
+  const made = row.state === "open" && !existing?.short_code;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await db.batch(roomStatements(db, row, accounts, shortCode, now));
+      break;
+    } catch (error) {
+      // A code another open room holds: draw another. Any other failure, and a run of clashes, is the caller's.
+      if (!made || attempt >= SHORT_CODE_TRIES || !String((error as { message?: unknown } | null)?.message).includes("short_code")) throw error;
+      shortCode = makeShortCode();
+    }
+  }
   return { ok: true };
 }
 
@@ -116,6 +136,8 @@ export interface Table {
   /** The seat the account holds. */
   mySeat: number;
   other: TableSeat | null;
+  /** The short code of a table the account hosts while it is open (one seat held), else null. */
+  shortCode: string | null;
 }
 
 interface TableRow {
@@ -127,6 +149,7 @@ interface TableRow {
   host_connected: number;
   updated_at: number;
   my_seat: number;
+  short_code: string | null;
 }
 
 /** The most tables a list holds: a player hosts five and sits as a guest in a few more. */
@@ -136,7 +159,7 @@ const MAX_TABLES = 50;
 export async function listTables(db: D1Db, accountId: string): Promise<Table[]> {
   const rooms = await db
     .prepare(
-      "SELECT rooms.code, rooms.state, rooms.is_public, rooms.scenario_id, rooms.difficulty, rooms.host_connected, rooms.updated_at, mine.seat AS my_seat FROM room_seats AS mine JOIN rooms ON rooms.code = mine.room_code WHERE mine.account_id = ? AND rooms.state <> 'closed' ORDER BY rooms.updated_at DESC, rooms.code LIMIT ?",
+      "SELECT rooms.code, rooms.state, rooms.is_public, rooms.scenario_id, rooms.difficulty, rooms.host_connected, rooms.updated_at, rooms.short_code, mine.seat AS my_seat FROM room_seats AS mine JOIN rooms ON rooms.code = mine.room_code WHERE mine.account_id = ? AND rooms.state <> 'closed' ORDER BY rooms.updated_at DESC, rooms.code LIMIT ?",
     )
     .bind(accountId, MAX_TABLES)
     .all<TableRow>();
@@ -157,6 +180,7 @@ export async function listTables(db: D1Db, accountId: string): Promise<Table[]> 
     updatedAt: room.updated_at,
     mySeat: room.my_seat,
     other: seatOf.get(room.code) ?? null,
+    shortCode: room.my_seat === 0 ? room.short_code : null,
   }));
 }
 
@@ -179,4 +203,10 @@ export async function watchFacts(db: D1Db, code: string, accountId: string): Pro
 export async function heldBoth(db: D1Db, code: string): Promise<boolean> {
   const row = await db.prepare("SELECT COUNT(*) AS total FROM room_seats WHERE room_code = ?").bind(code).first<{ total: number }>();
   return (row?.total ?? 0) >= 2;
+}
+
+/** The long code of the open room that holds this short code, or null. A room that is full, playing or closed holds none. */
+export async function roomOfShortCode(db: D1Db, shortCode: string): Promise<string | null> {
+  const row = await db.prepare("SELECT code FROM rooms WHERE short_code = ? AND state = 'open'").bind(shortCode).first<{ code: string }>();
+  return row?.code ?? null;
 }

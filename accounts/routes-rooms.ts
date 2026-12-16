@@ -3,12 +3,13 @@
 import { limited, signedIn } from "./auth.ts";
 import { fail, json, readObject } from "./http.ts";
 import { MAX_OPEN_ROOMS, RATES } from "./limits.ts";
-import { readCount } from "./rates.ts";
+import { countRequest, readCount } from "./rates.ts";
 import { isRoomCode } from "./room-code.ts";
 import { readProfile } from "./store-profiles.ts";
 import { blockedAround, blockedFrom } from "./store-blocks.ts";
 import { activeBan } from "./store-chat.ts";
-import { heldBoth, hostedOpen, listTables, watchFacts } from "./store-rooms.ts";
+import { heldBoth, hostedOpen, listTables, roomOfShortCode, watchFacts } from "./store-rooms.ts";
+import { readShortCode } from "./short-code.ts";
 import { createTicket } from "./store-tickets.ts";
 
 /**
@@ -55,7 +56,33 @@ export const askTicket = signedIn(async (call) => {
   return json(await createTicket(env.DB, session.accountId, purpose, typeof room === "string" ? room : null, now));
 });
 
-/** The tables the player sits at that are not closed: `{ rooms: [{ code, state, isPublic, scenarioId, difficulty, hostConnected, updatedAt, mySeat, other: { seat, publicId, displayName } | null }] }`. */
+/**
+ * Body `{ code }`: a table's short code in any letter case, with or without a separator. The answer is `{ room }`, the long code of the open table that holds it, which the app then asks a join ticket for (so a block, a full table
+ * and every other check stay where they are). A short code is guessable, so a code no open table holds counts as a wrong room code against the player's limit (`RATES.wrongCode`, the count a wrong long code feeds), and a player at the
+ * limit is refused before any lookup: `rate_limited` (429, `Retry-After`). `not_found` (404) is the answer for a code no open table holds: a full, started or closed table is the same as no table. Needs a sign-in.
+ */
+export const resolveShortCode = signedIn(async (call) => {
+  const refused = await limited(call, "ticket");
+  if (refused) return refused;
+  const { env, session, now } = call;
+  const body = await readObject(call.request);
+  const code = readShortCode(body?.["code"]);
+  if (code === null) return fail(400, "bad_request", "code is a table's short code");
+  const wrong = await readCount(env.DB, session.accountId, "wrongCode", now);
+  if (!wrong.ok) {
+    const response = fail(429, "rate_limited", `At most ${RATES.wrongCode.max} wrong room codes in each window: try again later`);
+    response.headers.set("retry-after", String(wrong.retryAfter));
+    return response;
+  }
+  const room = await roomOfShortCode(env.DB, code);
+  if (room === null) {
+    await countRequest(env.DB, session.accountId, "wrongCode", now);
+    return fail(404, "not_found", "No table has that code");
+  }
+  return json({ room });
+});
+
+/** The tables the player sits at that are not closed: `{ rooms: [{ code, state, isPublic, scenarioId, difficulty, hostConnected, updatedAt, mySeat, other: { seat, publicId, displayName } | null, shortCode }] }`. `shortCode` is the table's short code while the player hosts it and it is open, else null. */
 export const getRooms = signedIn(async (call) => {
   const refused = await limited(call, "rooms");
   if (refused) return refused;

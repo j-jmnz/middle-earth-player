@@ -1,6 +1,7 @@
 // The account server's answers read into types (accounts/routes-session.ts, routes-account.ts). Every answer is checked here and nowhere else: one that is not what the server
 // documents is `null`, and the caller turns it into a refusal.
 import { postLink, type PostOutcome, type PostWhy } from "../../campaign/feats/share/post.ts";
+import { isShortCode } from "../../campaign/online/protocol/short-code.ts";
 import { asRecord, isProvider, parseProviders, parseSaveField, type Provider, type SaveFacts } from "./facts";
 
 export type Grant =
@@ -132,6 +133,12 @@ export function parseTicket(body: unknown): Ticket | null {
   return ticket !== null && ticket.length <= 200 && expiresAt !== null ? { ticket, expiresAt } : null;
 }
 
+/** `POST /rooms/resolve`: the long code of the open table a short code names. */
+export function parseResolved(body: unknown): string | null {
+  const room = asRecord(body)?.["room"];
+  return typeof room === "string" && ROOM_CODE.test(room) ? room : null;
+}
+
 export type TableState = "open" | "full" | "playing" | "closed";
 
 /** One table of `GET /rooms`: where the player sits, the state the room server wrote, and the other seat's public id and name. */
@@ -145,6 +152,8 @@ export type TableRow = {
   updatedAt: number;
   mySeat: 0 | 1;
   other: { seat: 0 | 1; publicId: string; displayName: string | null } | null;
+  /** The table's short code while the player hosts it and it is open (a seat free), else null. */
+  shortCode: string | null;
 };
 
 const seatOf = (value: unknown): 0 | 1 | null => (value === 0 || value === 1 ? value : null);
@@ -168,7 +177,8 @@ function parseTable(value: unknown): TableRow | null {
     if (seat === null || typeof publicId !== "string" || !PUBLIC_ID.test(publicId) || (displayName !== null && typeof displayName !== "string")) return null;
     other = { seat, publicId, displayName };
   }
-  return { code, state, isPublic, scenarioId, difficulty, hostConnected, updatedAt, mySeat, other };
+  const shortCode = isShortCode(row["shortCode"]) ? row["shortCode"] : null;
+  return { code, state, isPublic, scenarioId, difficulty, hostConnected, updatedAt, mySeat, other, shortCode };
 }
 
 /** The answer of `GET /rooms`: the tables the player sits at that are not closed, newest first. */

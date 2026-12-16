@@ -1,7 +1,7 @@
 // The profile and room calls (api.ts) over the module's own fake fetch: what each sends, what it reads and each refusal the server documents (accounts/routes-profile.ts, routes-rooms.ts).
 import { describe, expect, it } from "vitest";
 
-import { askTicket, listRooms, putName, readProfile } from "./api";
+import { askTicket, listRooms, putName, readProfile, resolveShortCode } from "./api";
 import { ACCOUNT_HOST } from "./host";
 import { reply, signedInIo, testIo } from "./test-io";
 
@@ -99,5 +99,30 @@ describe("the list of tables", () => {
     const io = await signedInIo({ fetch: async () => reply(401, { error: "unauthorized", message: "m" }) });
     expect(await listRooms(io)).toEqual({ ok: false, refusal: { reason: "unauthorized" } });
     expect((await io.tokens.read()).token).toBeNull();
+  });
+});
+
+describe("the short code", () => {
+  it("reads the short code of a table the player hosts and null for a missing or a bad one", async () => {
+    const row = { code: CODE, state: "open", isPublic: false, scenarioId: "a-knife-in-the-dark", difficulty: null, hostConnected: true, updatedAt: 1, mySeat: 0, other: null };
+    const io = await signedInIo({ fetch: async () => reply(200, { rooms: [{ ...row, shortCode: "K7M2QD" }, row, { ...row, shortCode: "k7m20d" }] }) });
+    const result = await listRooms(io);
+    expect(result.ok && result.value.map((table) => table.shortCode)).toEqual(["K7M2QD", null, null]);
+  });
+
+  it("asks the account server for the long code of a short code and reads only a code back", async () => {
+    const calls: { url: string; body: string }[] = [];
+    const io = await signedInIo({ fetch: async (url, init) => (calls.push({ url, body: String(init?.body) }), reply(200, { room: CODE })) });
+    expect(await resolveShortCode(io, "K7M2QD")).toEqual({ ok: true, value: CODE });
+    expect(calls).toEqual([{ url: `${ACCOUNT_HOST}/rooms/resolve`, body: JSON.stringify({ code: "K7M2QD" }) }]);
+    const bad = await signedInIo({ fetch: async () => reply(200, { room: "short" }) });
+    expect(await resolveShortCode(bad, "K7M2QD")).toEqual({ ok: false, refusal: { reason: "bad_answer" } });
+  });
+
+  it("tells a wrong code from the limit", async () => {
+    const missing = await signedInIo({ fetch: async () => reply(404, { error: "not_found", message: "m" }) });
+    expect(await resolveShortCode(missing, "K7M2QD")).toEqual({ ok: false, refusal: { reason: "not_found" } });
+    const limited = await signedInIo({ fetch: async () => reply(429, { error: "rate_limited", message: "m" }, { "retry-after": "120" }) });
+    expect(await resolveShortCode(limited, "K7M2QD")).toEqual({ ok: false, refusal: { reason: "rate_limited", retryAfter: 120 } });
   });
 });

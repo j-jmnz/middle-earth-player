@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { TableRow } from "../../account/answers";
 import { SAT_POLL_MS, startSatWatch, type SatWatchDeps } from "./watch";
 
-const open: TableRow = { code: "a".repeat(22), state: "open", isPublic: false, scenarioId: "passage-through-mirkwood", difficulty: "Normal", hostConnected: true, updatedAt: 1, mySeat: 0, other: null };
+const open: TableRow = { code: "a".repeat(22), state: "open", isPublic: false, scenarioId: "passage-through-mirkwood", difficulty: "Normal", hostConnected: true, updatedAt: 1, mySeat: 0, other: null, shortCode: null };
 const filled: TableRow = { ...open, state: "full", other: { seat: 1, publicId: "p".repeat(22), displayName: "Sam" } };
 
 function kit(over: Partial<SatWatchDeps> = {}) {

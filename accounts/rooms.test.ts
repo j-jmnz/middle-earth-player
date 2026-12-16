@@ -223,7 +223,7 @@ describe("RoomDesk.writeRoom and GET /rooms", () => {
     expect(await desk.writeRoom(room(host, 1, { isPublic: true }))).toEqual({ ok: true });
     const list = await send(kit.env, "GET", "/rooms", { token: host.token });
     expect(list.status).toBe(200);
-    expect(list.at("rooms")).toEqual([{ code: code(1), state: "open", isPublic: true, scenarioId: "a-knife-in-the-dark", difficulty: "standard", hostConnected: true, updatedAt: expect.any(Number), mySeat: 0, other: null }]);
+    expect(list.at("rooms")).toEqual([{ code: code(1), state: "open", isPublic: true, scenarioId: "a-knife-in-the-dark", difficulty: "standard", hostConnected: true, updatedAt: expect.any(Number), mySeat: 0, other: null, shortCode: expect.stringMatching(/^[2-9A-Z]{6}$/) }]);
   });
 
   it("lists a table to both seats, each with the other seat's public id and display name, and never an account id", async () => {
@@ -273,7 +273,7 @@ describe("RoomDesk.writeRoom and GET /rooms", () => {
   });
 
   it("holds nothing but what the lobby shows", async () => {
-    expect(rows("SELECT name FROM pragma_table_info('rooms')").map((column) => column["name"]).sort()).toEqual(["announce", "code", "created_at", "difficulty", "engine", "heroes", "host_connected", "is_public", "open_hands", "post_channel_id", "post_message_id", "post_state", "scenario_id", "spectators", "state", "threat", "updated_at"]);
+    expect(rows("SELECT name FROM pragma_table_info('rooms')").map((column) => column["name"]).sort()).toEqual(["announce", "code", "created_at", "difficulty", "engine", "heroes", "host_connected", "is_public", "open_hands", "post_channel_id", "post_message_id", "post_state", "scenario_id", "short_code", "spectators", "state", "threat", "updated_at"]);
     expect(rows("SELECT name FROM pragma_table_info('room_seats')").map((column) => column["name"]).sort()).toEqual(["account_id", "room_code", "seat"]);
   });
 

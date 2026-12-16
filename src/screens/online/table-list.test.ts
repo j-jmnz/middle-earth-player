@@ -5,7 +5,7 @@ import type { TableRow } from "../account/answers";
 import type { OnlineGameRow } from "../data/online-games";
 import { tableRows } from "./table-list";
 
-const room = (over: Partial<TableRow>): TableRow => ({ code: "A".repeat(22), state: "playing", isPublic: false, scenarioId: "a-shadow-of-the-past", difficulty: null, hostConnected: true, updatedAt: 10, mySeat: 0, other: { seat: 1, publicId: "B".repeat(22), displayName: "Frodo" }, ...over });
+const room = (over: Partial<TableRow>): TableRow => ({ code: "A".repeat(22), state: "playing", isPublic: false, scenarioId: "a-shadow-of-the-past", difficulty: null, hostConnected: true, updatedAt: 10, mySeat: 0, other: { seat: 1, publicId: "B".repeat(22), displayName: "Frodo" }, shortCode: null, ...over });
 const game = (over: Partial<OnlineGameRow>): OnlineGameRow => ({ roomCode: "A".repeat(22), scenarioId: "a-shadow-of-the-past", seat: 0, other: { publicId: "B".repeat(22), displayName: "Frodo" }, state: "playing", turn: null, updatedAt: 5, ...over });
 
 describe("the Online tables rows", () => {

@@ -1,11 +1,10 @@
 // The Scenarios tab's Online tables section (docs/brief.md, Screens; docs/design-system.md, Online play): its heading, the player's own tables (the account server's list joined with the games this device holds: the other player's
-// name, Your turn or Waiting for) and the Join with a link control. A tap on a table opens it. Shown only where online play is live; the list asks the server when the section shows and the player is signed in.
+// name, Your turn or Waiting for) and the Join with a code control. A tap on a table opens it. Shown only where online play is live; the list asks the server when the section shows and the player is signed in.
 // The section folds like a box of the tab (`folded`, `onFold`: the tab's saved folds); folded, its header says how many tables there are and, in the danger tone, how many wait for the player.
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 
-import { codeOfInvite } from "../../campaign/online";
 import { listRooms } from "../account/api";
 import type { TableRow } from "../account/answers";
 import { useDatabases } from "../data/databases";
@@ -16,7 +15,9 @@ import { FoldSection } from "../kit/fold-section";
 import { RemindRow } from "./remind/row";
 import { tableRows } from "./table-list";
 import { useOnlineAccount } from "./use-account";
-import { ONLINE_TABLES_TITLE, onlineTablesSummary, JOIN_BAD, LIST_FAILED, NO_TABLES, openTableHint, JOIN_BUTTON, JOIN_LABEL, JOIN_PLACEHOLDER, JOIN_TITLE } from "./words";
+import { joinWith } from "./invite/join-code";
+import { JOIN_BUTTON, JOIN_LABEL, JOIN_PLACEHOLDER, JOIN_TITLE } from "./invite/words";
+import { ONLINE_TABLES_TITLE, onlineTablesSummary, LIST_FAILED, NO_TABLES, openTableHint } from "./words";
 import { PUBLIC_HINT, PUBLIC_TITLE } from "./public/words";
 
 export function OnlineTables({ folded, onFold }: { folded: boolean; onFold?: (folded: boolean) => void }) {
@@ -43,14 +44,19 @@ export function OnlineTables({ folded, onFold }: { folded: boolean; onFold?: (fo
   const rows = useMemo(() => tableRows(listed.rooms, listed.games), [listed]);
   const yourTurn = rows.filter((row) => row.mine).length;
   const [text, setText] = useState("");
-  const [bad, setBad] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
 
   function join(): void {
-    const code = codeOfInvite(text);
-    if (code === null) return setBad(true);
-    setBad(false);
-    setText("");
-    router.push({ pathname: "/online/[code]", params: { code } });
+    if (asking) return;
+    setAsking(true);
+    void joinWith(text, signedIn, io).then((outcome) => {
+      setAsking(false);
+      if (outcome.kind === "say") return setSaid(outcome.line);
+      setSaid(null);
+      setText("");
+      router.push({ pathname: "/online/[code]", params: { code: outcome.code } });
+    });
   }
   return (
     <View testID="online-tables">
@@ -90,18 +96,18 @@ export function OnlineTables({ folded, onFold }: { folded: boolean; onFold?: (fo
             value={text}
             onChangeText={(next) => {
               setText(next);
-              setBad(false);
+              setSaid(null);
             }}
             onSubmit={join}
             placeholder={JOIN_PLACEHOLDER}
             accessibilityLabel={JOIN_LABEL}
             search={false}
           />
-          <PrimaryButton testID="online-join" label={JOIN_BUTTON} disabled={text.trim() === ""} onPress={join} compact />
+          <PrimaryButton testID="online-join" label={JOIN_BUTTON} disabled={text.trim() === "" || asking} onPress={join} compact />
         </View>
-        {bad ? (
+        {said !== null ? (
           <Label tone="danger" testID="online-join-bad" className="mt-2">
-            {JOIN_BAD}
+            {said}
           </Label>
         ) : null}
       </FoldSection>

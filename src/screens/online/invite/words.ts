@@ -28,3 +28,17 @@ export const SAT_PLAYER = "A player";
 export const GO_TO_WAITING_ROOM = "Go to the waiting room";
 export const SAT_NOT_NOW = "Not now";
 export const SAT_DENIED = "This browser does not show notifications. The notice shows in the app only.";
+
+export const JOIN_TITLE = "Join with a code";
+export const JOIN_PLACEHOLDER = "Code or invite link";
+export const JOIN_LABEL = "Table code or invite link";
+export const JOIN_BUTTON = "Join";
+export const JOIN_BAD = "That is not a table code or an invite link. Type the six characters, or paste the whole link.";
+export const JOIN_NO_TABLE = "No open table has that code. Check it and try again.";
+export const JOIN_SIGN_IN = "Sign in to join with a code. An invite link asks you to sign in when it opens.";
+export const JOIN_FAILED = "The code could not be checked. Try again.";
+/** The wrong-code limit's line: how long the player waits before the next try, in whole minutes. */
+export const joinLimited = (seconds: number): string => {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  return `Too many wrong codes. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+};

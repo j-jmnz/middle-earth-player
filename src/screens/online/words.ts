@@ -171,11 +171,6 @@ export const onlineTablesSummary = (tables: number, yourTurn: number): string =>
   const count = tables === 0 ? "No tables" : tables === 1 ? "1 table" : `${tables} tables`;
   return yourTurn > 0 ? `${count} \u00B7 Your turn at ${yourTurn}` : count;
 };
-export const JOIN_TITLE = "Join with a link";
-export const JOIN_PLACEHOLDER = "Invite link or code";
-export const JOIN_LABEL = "Invite link or code";
-export const JOIN_BUTTON = "Join";
-export const JOIN_BAD = "That is not an invite link. Paste the whole link, or the code at its end.";
 
 // --- A player's name ---
 export const PLAYER_SHEET_LINE = "A player at an online table.";
