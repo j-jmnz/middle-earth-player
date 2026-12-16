@@ -103,5 +103,7 @@ describe("142001:A:1 Frodo Baggins, a hero: after he exhausts to defend", () => 
     const declared = send(toDefense, { type: "DeclareDefender", defenderId: frodo }, built.ctx);
     const answered = send(declared, { type: "Trigger", cardId: frodo, effectId: "142001:response:1", payments: [{ heroId: frodo, amount: 1 }] }, built.ctx);
     expect(answered.cards[built.ids["144063"]!]?.exhausted).toBe(true);
+    // "each player raises his threat by 2".
+    expect(answered.seats[0]?.threat).toBe((declared.seats[0]?.threat ?? 0) + 2);
   });
 });
