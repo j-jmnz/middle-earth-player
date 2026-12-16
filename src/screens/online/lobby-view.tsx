@@ -24,6 +24,9 @@ import { goBack } from "../nav/go-back";
 import { LobbyChatRow } from "./chat/lobby-row";
 import { InvitePanel, type InviteFacts } from "./invite-panel";
 import { INVITE_HOST_FALLBACK } from "./invite/words";
+import { setLookingAt } from "./sat-down/looking";
+import { clearSeatNoticeFor } from "./sat-down/notice";
+import { SatDownSwitch } from "./sat-down/switch";
 import { LobbyBar, TableControls } from "./lobby-bar";
 import { chosenDeck, rememberDeck } from "./chosen";
 import { DeckSheet } from "./deck-sheet";
@@ -72,6 +75,12 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const sendKey = deck ? JSON.stringify(deck) : null;
 
   // The deck goes to the room when it is picked or changed. The room keeps what it holds when the same deck comes again, so showing the screen again sends nothing new.
+  // The sat-down watcher does not tell about the waiting room that is on screen (sat-down/decide.ts); a notice that led here goes.
+  useEffect(() => {
+    setLookingAt(code);
+    clearSeatNoticeFor(code);
+    return () => setLookingAt(null);
+  }, [code]);
   const send = useEffectEvent(() => {
     if (!deck || !world || seat === null) return;
     rememberDeck(code, deckId, host ? ringBearer : null);
@@ -171,6 +180,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
         </>
       ) : null}
       {host && lobby.seats[1] !== null ? <InvitePanel code={code} facts={invite} /> : null}
+      {host && lobby.seats[1] === null ? <SatDownSwitch /> : null}
       {reading && theirs && theirDeck ? <DeckSheet name={theirs.name} heroes={theirDeck.heroes} deck={theirDeck.deck} count={theirDeck.count} onClose={() => setReading(false)} /> : null}
       <TableControls store={store} host={host} guestName={lobby.seats[1]?.name ?? null} hasGuest={lobby.seats[1] !== null} seated={seat !== null} />
     </BriefingScreen>

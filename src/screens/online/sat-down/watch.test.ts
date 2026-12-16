@@ -1,0 +1,96 @@
+// The watcher's loop: when it asks, what it raises and how it stops.
+import { describe, expect, it, vi } from "vitest";
+
+import type { TableRow } from "../../account/answers";
+import { SAT_POLL_MS, startSatWatch, type SatWatchDeps } from "./watch";
+
+const open: TableRow = { code: "a".repeat(22), state: "open", isPublic: false, scenarioId: "passage-through-mirkwood", difficulty: "Normal", hostConnected: true, updatedAt: 1, mySeat: 0, other: null };
+const filled: TableRow = { ...open, state: "full", other: { seat: 1, publicId: "p".repeat(22), displayName: "Sam" } };
+
+function kit(over: Partial<SatWatchDeps> = {}) {
+  const timers: { run: () => void; ms: number; live: boolean }[] = [];
+  let foreground: () => void = () => undefined;
+  let rooms: TableRow[] | null = [open];
+  const raise = vi.fn();
+  const list = vi.fn(async () => rooms);
+  const deps: SatWatchDeps = {
+    waiting: () => [open.code],
+    list,
+    looking: () => null,
+    raise,
+    onForeground: (listener) => ((foreground = listener), () => (foreground = () => undefined)),
+    later: (run, ms) => {
+      const timer = { run, ms, live: true };
+      timers.push(timer);
+      return () => (timer.live = false);
+    },
+    ...over,
+  };
+  return { deps, raise, list, timers, set: (next: TableRow[] | null) => (rooms = next), front: () => foreground(), fire: () => timers.filter((timer) => timer.live).at(-1)?.run() };
+}
+
+const settle = async (): Promise<void> => {
+  for (let index = 0; index < 5; index += 1) await Promise.resolve();
+};
+
+describe("the sat-down watcher", () => {
+  it("asks at once, again after the poll time, and raises once when the free seat holds a player", async () => {
+    const k = kit();
+    const stop = startSatWatch(k.deps);
+    await settle();
+    expect(k.list).toHaveBeenCalledTimes(1);
+    expect(k.timers.at(-1)?.ms).toBe(SAT_POLL_MS);
+    k.set([filled]);
+    k.fire();
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(1);
+    expect(k.raise).toHaveBeenCalledWith({ code: open.code, scenarioId: open.scenarioId, name: "Sam" });
+    k.fire();
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("asks nothing while no table waits or the player looks at the only waiting room", async () => {
+    const none = kit({ waiting: () => [] });
+    startSatWatch(none.deps);
+    await settle();
+    expect(none.list).not.toHaveBeenCalled();
+    const looking = kit({ looking: () => open.code });
+    startSatWatch(looking.deps);
+    await settle();
+    expect(looking.list).not.toHaveBeenCalled();
+  });
+
+  it("tells nothing for a table the player opened the waiting room of while the ask was on its way", async () => {
+    let at: string | null = null;
+    const k = kit({ looking: () => at });
+    startSatWatch(k.deps);
+    await settle();
+    k.set([filled]);
+    at = open.code;
+    k.deps.list = vi.fn(async () => [filled]);
+    k.fire();
+    await settle();
+    expect(k.raise).not.toHaveBeenCalled();
+  });
+
+  it("asks when the app comes to the front, keeps going after a failed ask and stops cleanly", async () => {
+    const k = kit();
+    const stop = startSatWatch(k.deps);
+    await settle();
+    k.set(null);
+    k.front();
+    await settle();
+    expect(k.list).toHaveBeenCalledTimes(2);
+    k.set([filled]);
+    k.front();
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(1);
+    stop();
+    expect(k.timers.every((timer) => !timer.live)).toBe(true);
+    k.front();
+    await settle();
+    expect(k.list).toHaveBeenCalledTimes(3);
+  });
+});

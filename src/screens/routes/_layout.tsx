@@ -31,6 +31,7 @@ import { SplashGlow } from "../kit/splash-glow";
 import { startUpdateChecks } from "../update/check";
 import { startInstaller } from "../update/installer";
 import { UpdateReturn } from "../update/return-mount";
+import { SatDownHost } from "../online/sat-down/host";
 import { startAutoUpload } from "../account/auto-mount";
 import { startStats } from "../stats/mount";
 import { notePlayer } from "../../ui/fog/use-player-idle";
@@ -310,6 +311,7 @@ export default function RootLayout() {
                 </UpdateFrame>
                 <UpdateReturn />
                 <PicturesReady />
+                <SatDownHost />
               </DatabaseProvider>
             </DatabaseBoundary>
           ) : null}

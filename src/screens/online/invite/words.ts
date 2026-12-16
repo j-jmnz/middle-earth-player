@@ -24,6 +24,7 @@ export const SAT_SWITCH = "Tell me when a player sits down";
 export const SAT_SWITCH_NOTE = "If I leave this screen.";
 export const satTitle = (name: string): string => `${name} sat down`;
 export const satBody = (name: string, scenario: string): string => `${name} sat down at your ${scenario} table.`;
+export const SAT_PLAYER = "A player";
 export const GO_TO_WAITING_ROOM = "Go to the waiting room";
 export const SAT_NOT_NOW = "Not now";
 export const SAT_DENIED = "This browser does not show notifications. The notice shows in the app only.";
