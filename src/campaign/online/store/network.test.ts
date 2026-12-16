@@ -163,11 +163,16 @@ describe("the other seat's time away", () => {
   it("stamps the time a seat left when the room gives none, keeps the room's own, and clears it when the seat is back", async () => {
     const r = rig();
     await r.joined();
-    await r.advance(90_000);
+    // The room answers each ping (a silent socket is let go, link.ts, `SILENT_MS`).
+    for (let waited = 0; waited < 90_000; waited += 15_000) {
+      await r.advance(15_000);
+      r.sockets[0]?.onmessage?.("pong");
+    }
     r.sockets[0]?.onmessage?.(JSON.stringify({ type: "presence", seats: [{ seat: 0, connected: false }, { seat: 1, connected: true }], spectators: 0 }));
     expect(r.store.getSnapshot().presence[0]).toMatchObject({ connected: false, awaySince: 90_000 });
     // A second message with the seat still away does not move the time.
     await r.advance(30_000);
+    r.sockets[0]?.onmessage?.("pong");
     r.sockets[0]?.onmessage?.(JSON.stringify({ type: "presence", seats: [{ seat: 0, connected: false }, { seat: 1, connected: true }], spectators: 1 }));
     expect(r.store.getSnapshot().presence[0]).toMatchObject({ connected: false, awaySince: 90_000 });
     r.sockets[0]?.onmessage?.(JSON.stringify({ type: "presence", seats: [{ seat: 0, connected: true }, { seat: 1, connected: true }], spectators: 1 }));
