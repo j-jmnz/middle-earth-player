@@ -1,4 +1,4 @@
-// The contact address gate (contact.ts): it stops a real release while online play is on and the address is the placeholder, and nothing else.
+// The contact address warning (contact.ts): it names a problem while online play is on and the address is the placeholder, and nothing else.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -12,18 +12,18 @@ const off = "export const ONLINE_PLAY_LIVE = false;\n";
 const address = (value: string): string => `export const CONTACT_ADDRESS = "${value}";\n`;
 
 describe("contactProblem", () => {
-  it("stops a release while online play is on and the address is the placeholder, and names the file and the duties doc", () => {
+  it("names a problem while online play is on and the address is the placeholder, with the file and the duties doc", () => {
     const problem = contactProblem(on, address(PLACEHOLDER_ADDRESS));
     expect(problem).toContain("src/screens/account/contact.ts");
     expect(problem).toContain("docs/online-chat-duties.md");
   });
 
-  it("stops on an empty value, a value that is no address and a constant it cannot read", () => {
+  it("names a problem for an empty value, a value that is no address and a constant it cannot read", () => {
     for (const bad of ["", "write to us", "name@invalid"]) expect(contactProblem(on, address(bad)), bad).not.toBeNull();
     expect(contactProblem(on, "export const CONTACT_ADDRESS = process.env.X;\n")).not.toBeNull();
   });
 
-  it("lets a release go with a real address, and any address while online play is off", () => {
+  it("names none for a real address, and for any address while online play is off", () => {
     expect(contactProblem(on, address("owner@ringsplayer.app"))).toBeNull();
     expect(contactProblem(off, address(PLACEHOLDER_ADDRESS))).toBeNull();
   });

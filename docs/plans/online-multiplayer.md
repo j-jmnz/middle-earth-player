@@ -340,7 +340,7 @@ Built (`docs/architecture.md`, Room server, Seats in play; Online session, Seats
 Online play is on as a beta (user instruction, 2026-12-16). What stays open:
 
 - **The legal question.** Whether the owner must name a legal representative in the EU and the UK, and the Ofcom assessments (`docs/online-chat-duties.md`, What the owner must do).
-- **The contact address.** `CONTACT_ADDRESS` holds a placeholder; a real release refuses it.
+- **The contact address.** `CONTACT_ADDRESS` holds a placeholder; a release warns about it and goes on.
 - **The update keys.** Updates for installed apps stay off until the owner sets the keys (`docs/releasing.md`, Updates for installed apps); a table that needs a newer version shows the new-install sheet meanwhile.
 - **The owner's setup before the first release with online play**, in order, are in `docs/releasing.md` (Room server).
 

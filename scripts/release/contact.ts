@@ -1,5 +1,5 @@
-// The contact address gate of a real release (docs/online-chat-duties.md, What the owner must do; docs/releasing.md, Room server): while online play is switched on, a release that goes out
-// must carry the owner's real address, since the ban sentence and the report confirmation show it. A dry run and a pull request's checks are not stopped.
+// The contact address warning of a release (docs/online-chat-duties.md, What the owner must do; docs/releasing.md, Room server): while online play is switched on, a release should carry
+// the owner's real address, since the ban sentence and the report confirmation show it. The plan warns while the placeholder stands and stops nothing (user decision, 2026-12-16).
 
 /** The placeholder `src/screens/account/contact.ts` holds until the owner writes the real address. */
 export const PLACEHOLDER_ADDRESS = "contact@example.invalid";
@@ -12,7 +12,7 @@ export function addressIn(contactSource: string): string | null {
 /** Whether `src/screens/account/host.ts` switches online play on. */
 export const onlineLiveIn = (hostSource: string): boolean => /^export const ONLINE_PLAY_LIVE = true;$/m.test(hostSource);
 
-/** What stops a real release: online play is on and the contact address is the placeholder (or not a plain constant, or not an address). Null when nothing does. */
+/** What the plan warns about: online play is on and the contact address is the placeholder (or not a plain constant, or not an address). Null when nothing does. */
 export function contactProblem(hostSource: string, contactSource: string): string | null {
   if (!onlineLiveIn(hostSource)) return null;
   const address = addressIn(contactSource);

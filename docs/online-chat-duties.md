@@ -6,7 +6,7 @@ The service is: a free, fan-made app with one owner, sign-in with Google or Disc
 
 ## Result of the stop gate
 
-No duty needs staff, a paid audit, continuous monitoring or a paid service. Each one is paperwork or an answer one person can give, with one open question: whether the owner must name a legal representative (Legal representative, below). That question depends on where the owner lives and cannot be settled from the repository. The build ships online play as a beta with this question open (user instruction, 2026-12-16); the owner answers it as soon as it can be, and a real release stops only for the contact address (`scripts/release/contact.ts`).
+No duty needs staff, a paid audit, continuous monitoring or a paid service. Each one is paperwork or an answer one person can give, with one open question: whether the owner must name a legal representative (Legal representative, below). That question depends on where the owner lives and cannot be settled from the repository. The build ships online play as a beta with this question open (user instruction, 2026-12-16); the owner answers it as soon as it can be, and a release only warns while the contact address is the placeholder (`scripts/release/contact.ts`).
 
 ## Which laws reach the service
 
@@ -60,7 +60,7 @@ A spectator joins a public table without a human decision, up to eight. If a spe
 
 ## What the owner must do
 
-Each item is marked **Built** when the code does its part, and **Owner** when it is the owner's own task. Items marked Built still need the owner to fill a contact address (`CONTACT_ADDRESS` in `src/screens/account/contact.ts`: a real release stops while it is the placeholder) and keep the answers.
+Each item is marked **Built** when the code does its part, and **Owner** when it is the owner's own task. Items marked Built still need the owner to fill a contact address (`CONTACT_ADDRESS` in `src/screens/account/contact.ts`: a release warns while it is the placeholder) and keep the answers.
 
 1. **A contact address** for users and authorities (DSA Articles 11 and 12; UK complaints). **Owner**: write the address in `src/screens/account/contact.ts` (`CONTACT_ADDRESS`), in `PRIVACY.md` and on the project's site. The build holds a placeholder and shows it in the rules, in the report confirmation and in the ban sentence. It also lists the languages the owner answers in.
 2. **Terms and chat rules in plain language** (DSA Article 14; UK terms). **Built**: the rules sheet a player accepts before the first message, and the same text in `PRIVACY.md`. **Owner**: read it, and publish it where the contact address is.
