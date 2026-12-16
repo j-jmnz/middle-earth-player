@@ -171,7 +171,7 @@ describe("Leave, Remove and Close table", () => {
     h.say(bob, { type: "deck", deck: DECK_B });
     h.say(alice, { type: "ready", ready: true });
     h.say(bob, { type: "ready", ready: true });
-    h.say(alice, { type: "deal" });
+    h.deal();
     h.say(bob, { type: "leave" });
     h.say(alice, { type: "remove" });
     h.say(alice, { type: "closeTable" });

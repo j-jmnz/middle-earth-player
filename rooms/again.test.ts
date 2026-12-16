@@ -16,7 +16,7 @@ function dealt() {
   h.say(bob, { type: "deck", deck: DECK_B });
   h.say(alice, { type: "ready", ready: true });
   h.say(bob, { type: "ready", ready: true });
-  h.say(alice, { type: "deal" });
+  h.deal();
   return { h, alice, bob };
 }
 

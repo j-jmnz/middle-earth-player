@@ -7,6 +7,9 @@ const DAY = 24 * HOUR;
 /** The protocol version a client names in its first message. A room that does not know it refuses, and says which side must update (`refused`, `update`). */
 export const PROTOCOL_VERSION = 1;
 
+/** How long the room counts, from the moment both seats are ready, before it deals (docs/architecture.md, Room server, The pure room). */
+export const DEAL_COUNT_MS = 3000;
+
 /** A rate limit: at most `max` messages of one kind from one account in each `windowMs`. */
 export interface Rate {
   max: number;

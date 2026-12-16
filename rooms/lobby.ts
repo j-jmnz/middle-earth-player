@@ -1,5 +1,6 @@
-// The waiting room: a seat's deck, its Ready mark and the host's deal, and the seats' ways out (docs/architecture.md, Room server, The pure room). A changed deck clears both Ready marks. The room never reads a deck.
+// The waiting room: a seat's deck, its Ready mark (both ready start the count to the deal: count.ts), and the seats' ways out (docs/architecture.md, Room server, The pure room). A changed deck clears both Ready marks. The room never reads a deck.
 import { MAX_DECK_BYTES, type ClientMessage, type CloseReason } from "../src/campaign/online/protocol/index.ts";
+import { withCount } from "./count.ts";
 import { dropSocket } from "./join.ts";
 import { destroy } from "./lifetime.ts";
 import { refuse, result, type Ctx } from "./out.ts";
@@ -9,7 +10,7 @@ import { allSockets, jsonBytes, liveSockets, presenceMessage, roomMessage, send,
 type DeckMessage = Extract<ClientMessage, { type: "deck" }>;
 type ReadyMessage = Extract<ClientMessage, { type: "ready" }>;
 
-export function onDeck({ room, head, socket, conn }: Ctx, message: DeckMessage): Result {
+export function onDeck({ room, head, socket, conn, now }: Ctx, message: DeckMessage): Result {
   if (conn.seat === null) return refuse(room, socket, "spectator");
   if (head.phase !== "lobby") return refuse(room, socket, "started");
   if (jsonBytes(message.deck) > MAX_DECK_BYTES) return refuse(room, socket, "too_big");
@@ -19,37 +20,25 @@ export function onDeck({ room, head, socket, conn }: Ctx, message: DeckMessage):
   const face = sent && !head.options.openHands && sent.cards ? { heroes: sent.heroes, threat: sent.threat, shared: sent.shared } : sent;
   if (JSON.stringify(room.decks[seat]) === JSON.stringify(message.deck) && JSON.stringify(head.seats[seat]?.face ?? null) === JSON.stringify(face)) return result(room);
   const decks = seat === 0 ? ([message.deck, room.decks[1]] as const) : ([room.decks[0], message.deck] as const);
-  const next = { ...room, decks, head: { ...head, seats: head.seats.map((record, at) => ({ ...record, ready: false, face: at === seat ? face : record.face })) } };
-  return result(next, [{ type: "store", ops: [{ op: "deck", seat, deck: message.deck }] }], send(allSockets(next), roomMessage(next, next.head)));
+  const next = withCount({ ...room, decks, head: { ...head, seats: head.seats.map((record, at) => ({ ...record, ready: false, face: at === seat ? face : record.face })) } }, now);
+  return result(next, [{ type: "store", ops: [{ op: "deck", seat, deck: message.deck }] }], send(allSockets(next), roomMessage(next, next.head ?? head)));
 }
 
-export function onReady({ room, head, socket, conn }: Ctx, message: ReadyMessage): Result {
+export function onReady({ room, head, socket, conn, now }: Ctx, message: ReadyMessage): Result {
   if (conn.seat === null) return refuse(room, socket, "spectator");
   if (head.phase !== "lobby") return refuse(room, socket, "started");
   const seat = conn.seat;
   if (message.ready && room.decks[seat] === null) return refuse(room, socket, "no_deck");
   if (head.seats[seat]?.ready === message.ready) return result(room);
-  const next = { ...room, head: { ...head, seats: head.seats.map((record, at) => (at === seat ? { ...record, ready: message.ready } : record)) } };
-  return result(next, send(allSockets(next), roomMessage(next, next.head)));
-}
-
-/** The host deals when both seats have a deck and are ready: every connection gets the decks and the seed. */
-export function onDeal({ room, head, socket, conn, now }: Ctx): Result {
-  if (conn.seat !== 0) return refuse(room, socket, conn.seat === null ? "spectator" : "not_host");
-  if (head.phase !== "lobby") return refuse(room, socket, "started");
-  const [first, second] = room.decks;
-  if (head.seats.length < 2 || first === null || second === null) return refuse(room, socket, "no_deck");
-  if (!head.seats.every((record) => record.ready)) return refuse(room, socket, "not_both_ready");
-  const dealt = { ...head, phase: "playing" as const, lastMove: now, hostAwaySince: null };
-  const next = { ...room, head: dealt };
-  return result(next, send(allSockets(next), roomMessage(next, dealt)), send(allSockets(next), { type: "dealt", deal: { decks: [first, second], seed: head.seed } }));
+  const next = withCount({ ...room, head: { ...head, seats: head.seats.map((record, at) => (at === seat ? { ...record, ready: message.ready } : record)) } }, now);
+  return result(next, send(allSockets(next), roomMessage(next, next.head ?? head)));
 }
 
 // The guest's seat is free: its record and deck are gone, the host's Ready mark is cleared (the table is not whole), and every socket of the guest's account is closed with `reason`.
-function freeGuestSeat({ room, head }: Ctx, reason: CloseReason): Result {
+function freeGuestSeat({ room, head, now }: Ctx, reason: CloseReason): Result {
   const guest = head.seats[1];
   if (!guest) return result(room);
-  let state: RoomState = withHead(room, { seats: head.seats.slice(0, 1).map((record) => ({ ...record, ready: false })) });
+  let state: RoomState = withCount(withHead(room, { seats: head.seats.slice(0, 1).map((record) => ({ ...record, ready: false })) }), now);
   state = { ...state, decks: [state.decks[0], null] };
   const effects: Effect[] = [{ type: "store", ops: [{ op: "deck", seat: 1, deck: null }] }];
   for (const [other, connection] of liveSockets(room)) {

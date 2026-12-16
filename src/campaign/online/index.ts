@@ -6,3 +6,4 @@ export * from "./invite.ts";
 export * from "./lobby.ts";
 export * from "./config.ts";
 export * from "./hand-over.ts";
+export * from "./fellowship.ts";

@@ -65,7 +65,6 @@ describe("a watch ticket", () => {
 const ACTS: readonly ClientMessage[] = [
   { type: "deck", deck: {} },
   { type: "ready", ready: true },
-  { type: "deal" },
   { type: "leave" },
   { type: "remove" },
   { type: "closeTable" },

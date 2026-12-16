@@ -1,6 +1,7 @@
 // How long a room lives (docs/architecture.md, Room server, The pure room): a waiting room closes 30 minutes after its host's last connection ended, and any room is deleted 30 days after its last move,
 // with its row on the account server. One alarm serves both: it is set for the nearest deadline and, when it rings early, set again.
 import { PENDING_SOCKET_MS, ROOM_LIFETIME_MS, WAITING_ROOM_MS, type CloseReason } from "../src/campaign/online/protocol/index.ts";
+import { bothReady, dealNow } from "./count.ts";
 import { dropSocket } from "./join.ts";
 import { result } from "./out.ts";
 import { EMPTY_ROOM, type Effect, type Result, type RoomState } from "./types.ts";
@@ -40,7 +41,9 @@ export function nextDeadline(room: RoomState): number | null {
   const pending = pendingDeadline(room);
   if (!head || head.phase === "opening") return pending;
   const expiry = head.lastMove + ROOM_LIFETIME_MS;
-  const roomDeadline = head.phase === "lobby" && head.hostAwaySince !== null ? Math.min(expiry, head.hostAwaySince + WAITING_ROOM_MS) : expiry;
+  const closing = head.phase === "lobby" && head.hostAwaySince !== null ? Math.min(expiry, head.hostAwaySince + WAITING_ROOM_MS) : expiry;
+  // The count to the deal (rooms/count.ts) is a deadline of the waiting room too.
+  const roomDeadline = head.phase === "lobby" && head.dealAt != null ? Math.min(closing, head.dealAt) : closing;
   return pending === null ? roomDeadline : Math.min(roomDeadline, pending);
 }
 
@@ -76,5 +79,10 @@ export function onAlarm(room: RoomState, now: number): Result {
   if (!head || head.phase === "opening") return stale;
   if (head.phase === "lobby" && head.hostAwaySince !== null && !seatConnected(room, 0) && now >= head.hostAwaySince + WAITING_ROOM_MS) return destroy(stale.room, "closed");
   if (now >= head.lastMove + ROOM_LIFETIME_MS) return destroy(stale.room, "expired");
+  // The count ran out with both seats still ready: deal. A stamp left with a seat not ready (the room clears it with the mark) is dropped.
+  if (head.phase === "lobby" && head.dealAt != null && now >= head.dealAt && bothReady(stale.room)) {
+    const dealt = dealNow(stale.room, now);
+    return { room: dealt.room, effects: [...stale.effects, ...dealt.effects] };
+  }
   return stale;
 }

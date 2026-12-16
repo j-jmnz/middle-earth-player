@@ -22,7 +22,6 @@ export const RefusalSchema = z.enum([
   "log_full",
   "no_deck",
   "not_host",
-  "not_both_ready",
   "unknown_entry",
   "not_allowed",
   "no_proposal",
@@ -74,6 +73,8 @@ export const RoomViewSchema = z.strictObject({
   proposal: z.strictObject({ n: z.int().min(1), seat: SeatSchema, what: ProposalWhatSchema }).nullable(),
   /** The code of the waiting room a seat opened for a new game with the same players, once one did (the `again` message). */
   next: RoomCodeSchema.optional(),
+  /** The time the room deals at (its clock, in milliseconds), set while both seats are ready and cleared when one stops it; absent otherwise. A device counts the seconds from the moment it first sees the value (rooms/count.ts). */
+  dealAt: z.int().min(0).optional(),
   /** The seat that was given up to the other player (`giveSeat`), once one was. The room takes no entry while it is set. */
   given: SeatSchema.optional(),
 });

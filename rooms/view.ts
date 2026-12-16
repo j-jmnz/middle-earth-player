@@ -49,6 +49,7 @@ export function viewOf(room: RoomState, head: Head): RoomView {
     proposal: head.proposal,
     ...(head.next ? { next: head.next } : {}),
     ...(head.given !== undefined ? { given: head.given } : {}),
+    ...(head.dealAt != null ? { dealAt: head.dealAt } : {}),
   };
 }
 

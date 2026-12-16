@@ -31,7 +31,7 @@ function randomMessage(random: () => number, h: Harness): ClientMessage | string
     case 2:
       return { type: "ready", ready: random() < 0.8 };
     case 3:
-      return { type: "deal" };
+      return { type: "ready", ready: true };
     case 4:
       return { type: "resume", last: random() < 0.7 ? last : int(last + 3), digest: random() < 0.5 ? null : int(10) };
     case 5:
@@ -83,7 +83,7 @@ export function playRandom(seed: number, steps: number, afterStep: (h: Harness) 
     h.say(bob, { type: "deck", deck: DECK_A });
     h.say(alice, { type: "ready", ready: true });
     h.say(bob, { type: "ready", ready: true });
-    h.say(alice, { type: "deal" });
+    h.deal();
     h.say(alice, { type: "resume", last: 0, digest: null });
     h.say(bob, { type: "resume", last: 0, digest: null });
   }

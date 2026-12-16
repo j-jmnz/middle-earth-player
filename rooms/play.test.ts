@@ -1,5 +1,5 @@
 // The waiting room and the game's log: deck and Ready, the deal, intents, automatic answers, resume in pages, Undo, proposals, options and the room's lifetime (docs/architecture.md, Room server).
-import { MAX_LOG_ENTRIES, PAGE_ENTRIES, ROOM_LIFETIME_MS } from "../src/campaign/online/protocol/index.ts";
+import { DEAL_COUNT_MS, MAX_LOG_ENTRIES, PAGE_ENTRIES, ROOM_LIFETIME_MS } from "../src/campaign/online/protocol/index.ts";
 import { describe, expect, it } from "vitest";
 
 import { CODE, DECK_A, DECK_B, Harness, SEED, SPEC, startedGame, T0 } from "./test-kit.ts";
@@ -14,15 +14,14 @@ function lobby(spec = SPEC) {
 }
 
 describe("the waiting room", () => {
-  it("clears both Ready marks when a deck changes and deals only when both are ready", () => {
+  it("clears both Ready marks when a deck changes and deals only when both are ready, after the count", () => {
     const { h, alice, bob } = lobby();
     h.say(alice, { type: "ready", ready: true });
     expect(h.refusals(alice)).toEqual(["no_deck"]);
     h.say(alice, { type: "deck", deck: DECK_A });
     h.say(bob, { type: "deck", deck: DECK_B });
     h.say(alice, { type: "ready", ready: true });
-    h.say(alice, { type: "deal" });
-    expect(h.refusals(alice)).toEqual(["no_deck", "not_both_ready"]);
+    expect(h.room.head?.dealAt).toBeUndefined();
     h.say(bob, { type: "ready", ready: true });
     expect(h.last(alice, "room")?.room.seats.map((seat) => seat.ready)).toEqual([true, true]);
     h.say(bob, { type: "deck", deck: { heroes: ["b2"] } });
@@ -30,9 +29,7 @@ describe("the waiting room", () => {
     h.say(bob, { type: "deck", deck: { heroes: ["b2"] } });
     h.say(alice, { type: "ready", ready: true });
     h.say(bob, { type: "ready", ready: true });
-    h.say(bob, { type: "deal" });
-    expect(h.refusals(bob)).toEqual(["not_host"]);
-    h.say(alice, { type: "deal" });
+    h.deal();
     expect(h.last(bob, "dealt")?.deal).toEqual({ decks: [DECK_A, { heroes: ["b2"] }], seed: SEED });
     expect(h.last(alice, "dealt")?.deal.seed).toBe(SEED);
     expect(h.rows.at(-1)?.state).toBe("playing");
@@ -247,7 +244,7 @@ describe("lifetime", () => {
     const { h, alice, bob } = startedGame();
     h.say(alice, { type: "intent", base: 0, id: "a1", intent: {} });
     const moved = h.now;
-    expect(h.alarm).toBe(T0 + ROOM_LIFETIME_MS);
+    expect(h.alarm).toBe(T0 + DEAL_COUNT_MS + ROOM_LIFETIME_MS);
     h.advance(ROOM_LIFETIME_MS - 1000);
     h.feed({ type: "alarm" });
     expect(h.room.head).not.toBeNull();

@@ -73,6 +73,8 @@ export interface Head {
   reported?: readonly string[];
   /** The code of the waiting room a seat opened for a new game with the same players (the `again` message). */
   next?: string;
+  /** When the room deals, while both seats are ready (rooms/count.ts). Absent when no count runs, and in a head stored before the count. */
+  dealAt?: number | null;
   /** The seat that was given up to the other player (rooms/seats.ts). While it is set the room takes no entry, and the giver cannot connect again. */
   given?: Seat;
   /** The seats that went on alone from a stopped table, each from its own device (rooms/seats.ts). When both did, the room closes. */

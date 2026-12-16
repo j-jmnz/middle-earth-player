@@ -224,6 +224,14 @@ export class Harness {
     this.now += ms;
   }
 
+  /** The count to the deal runs out: the clock moves to the stamp and the alarm rings. */
+  deal(): void {
+    const at = this.room.head?.dealAt;
+    if (at == null) throw new Error("no count runs");
+    this.now = Math.max(this.now, at);
+    this.feed({ type: "alarm" });
+  }
+
   /** Every message of a type a client received, newest last. */
   got<T extends ServerMessage["type"]>(client: Client, type: T): Extract<ServerMessage, { type: T }>[] {
     return client.inbox.filter((message): message is Extract<ServerMessage, { type: T }> => message.type === type);
@@ -264,7 +272,7 @@ export function startedGame(options: { spec?: OpenSpec; spectator?: boolean } = 
   h.say(bob, { type: "deck", deck: DECK_B });
   h.say(alice, { type: "ready", ready: true });
   h.say(bob, { type: "ready", ready: true });
-  h.say(alice, { type: "deal" });
+  h.deal();
   h.say(alice, { type: "resume", last: 0, digest: null });
   h.say(bob, { type: "resume", last: 0, digest: null });
   return { h, alice, bob };

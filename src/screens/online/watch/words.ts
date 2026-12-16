@@ -5,7 +5,7 @@ export const spectatorCount = (count: number): string => `${count} ${count === 1
 export const WATCH_NOTE = "You watch this table. You cannot make a move.";
 export const STOP_WATCHING = "Stop watching";
 export const viewArea = (name: string): string => `View ${name}'s area`;
-export const WATCH_LOBBY_LINE = "You watch this table. It starts when the host deals.";
+export const WATCH_LOBBY_LINE = "You watch this table. It starts when both players are ready.";
 export const spectatorsRow = (count: number, on: boolean): string => `Spectators \u00B7 ${count > 0 ? count : on ? "On" : "Off"}`;
 export const SPECTATORS_SHEET_TITLE = "Spectators";
 export const SPECTATORS_SHEET_BODY = "These players watch the table. A spectator sees a hand only when Open hands is on.";

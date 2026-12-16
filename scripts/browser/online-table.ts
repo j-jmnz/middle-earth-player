@@ -1,5 +1,5 @@
 // `pnpm browser run scripts/browser/online-table.ts --base http://127.0.0.1:8099 --net --out <dir>`: plays an online table between two browsers against the local servers
-// (docs/development.md, Playing a table live): a host opens a table from the briefing, a guest joins by the link, both pick decks and Ready, the host deals, both play rounds,
+// (docs/development.md, Playing a table live): a host opens a table from the briefing, a guest joins by the link, both pick decks and Ready, the room deals, both play rounds,
 // one page reloads into the table, the Scenarios tab lists the table, one player goes away, the host asks to resign and the guest agrees, and both result screens open.
 import type { App } from "./app.ts";
 import { barOf, dockOf, has, passGate, SHORT, startTable, step } from "./online-live.ts";

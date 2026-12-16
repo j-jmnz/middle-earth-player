@@ -52,6 +52,8 @@ export function SeatPicker({
   onPick,
   onRingBearer,
   nameOf,
+  startChanging = false,
+  onClose,
 }: {
   index: number;
   seatCount: number;
@@ -69,12 +71,15 @@ export function SeatPicker({
   onPick: (deckId: string) => void;
   onRingBearer: (code: string | null) => void;
   nameOf: (code: string) => string;
+  // The online waiting room opens the list at once (`startChanging`) and takes it away again when a deck is picked or kept (`onClose`).
+  startChanging?: boolean;
+  onClose?: () => void;
 }) {
   const s = useUiScale();
   const router = useRouter();
   const openCard = useContext(OpenCardContext);
   const view = useDeckListView();
-  const [changing, setChanging] = useState(false);
+  const [changing, setChanging] = useState(startChanging);
   // Expanded, the deck list is in the briefing's right pane: from 600 pt wide the covers go two to a row (briefing/layout.ts).
   const { size } = useSizeClass();
   const [listWidth, setListWidth] = useState(0);
@@ -120,9 +125,15 @@ export function SeatPicker({
   // A Ring-bearer the deck brings itself is one of the candidates (a Fellowship hero with the Ring-bearer trait).
   const carries = (code: string) => candidates.some((candidate) => candidate.code === code);
 
+  function keep(): void {
+    setChanging(false);
+    onClose?.();
+  }
+
   function choose(deckId: string): void {
     onPick(deckId);
     setChanging(false);
+    onClose?.();
   }
 
   return (
@@ -140,7 +151,7 @@ export function SeatPicker({
       <View testID={`seat-body-${index}`} style={folded ? { display: "none" } : undefined} accessibilityElementsHidden={folded} importantForAccessibility={folded ? "no-hide-descendants" : "auto"}>
         {pickedDeck && changing ? (
           <View className="items-end">
-            <TextButton label="Done" testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={`Keep ${pickedDeck.name}`} onPress={() => setChanging(false)} />
+            <TextButton label="Done" testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={`Keep ${pickedDeck.name}`} onPress={keep} />
           </View>
         ) : null}
         {seeded === "pending" ? (

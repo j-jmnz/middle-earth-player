@@ -29,18 +29,20 @@ describe("two faces together", () => {
 });
 
 describe("the waiting room", () => {
-  it("holds Deal until a second player sits, both have a deck and both are ready", () => {
-    expect(lobbyOf(room([{}]), 0, nameOf)).toMatchObject({ canDeal: false, wait: "seat", seats: [{ you: true }, null] });
+  it("waits until a second player sits, both have a deck and both are ready, then shows the room's deal time", () => {
+    expect(lobbyOf(room([{}]), 0, nameOf)).toMatchObject({ dealAt: null, wait: "seat", seats: [{ you: true }, null] });
     expect(lobbyOf(room([{}, {}]), 0, nameOf).wait).toBe("decks");
     const decks = [{ hasDeck: true, face: face(["a"]) }, { hasDeck: true, face: face(["b"]) }];
     expect(lobbyOf(room(decks), 0, nameOf).wait).toBe("ready");
     const ready = decks.map((seat) => ({ ...seat, ready: true }));
-    expect(lobbyOf(room(ready), 0, nameOf)).toMatchObject({ canDeal: true, wait: null });
+    expect(lobbyOf(room(ready), 0, nameOf)).toMatchObject({ dealAt: null, wait: null });
+    expect(lobbyOf({ ...room(ready), dealAt: 5000 }, 1, nameOf)).toMatchObject({ dealAt: 5000, wait: null });
+    expect(lobbyOf({ ...room(decks), dealAt: 5000 }, 1, nameOf).dealAt).toBeNull();
   });
 
-  it("lets only the host deal, and a seat mark Ready only with a deck that fits the other's", () => {
+  it("lets a seat mark Ready only with a deck that fits the other's", () => {
     const decks = [{ hasDeck: true, ready: true, face: face(["a"]) }, { hasDeck: true, ready: true, face: face(["b"]) }];
-    expect(lobbyOf(room(decks), 1, nameOf)).toMatchObject({ canDeal: false, canReady: true, mine: 1 });
+    expect(lobbyOf(room(decks), 1, nameOf)).toMatchObject({ canReady: true, mine: 1 });
     expect(lobbyOf(room([{}, {}]), 0, nameOf).canReady).toBe(false);
     const clash = [{ hasDeck: true, face: face(["a"]) }, { hasDeck: true, face: face(["c"]) }];
     const held = lobbyOf(room(clash), 1, nameOf);
@@ -50,7 +52,7 @@ describe("the waiting room", () => {
   });
 
   it("gives a spectator no seat of its own", () => {
-    expect(lobbyOf(room([{}, {}]), null, nameOf)).toMatchObject({ mine: null, canReady: false, canDeal: false });
+    expect(lobbyOf(room([{}, {}]), null, nameOf)).toMatchObject({ mine: null, canReady: false });
   });
 });
 

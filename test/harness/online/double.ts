@@ -270,7 +270,7 @@ export class Net {
     return peer;
   }
 
-  /** Both players join, send a deck, are ready and the host deals. */
+  /** Both players join, send a deck, are ready and the room deals when its count runs out. */
   start(): void {
     for (const peer of this.peers) this.connect(peer);
     this.settle();
@@ -279,7 +279,8 @@ export class Net {
     this.say(bob, { type: "deck", deck: DECK_B });
     this.say(alice, { type: "ready", ready: true });
     this.say(bob, { type: "ready", ready: true });
-    this.say(alice, { type: "deal" });
+    this.h.deal();
+    this.collect();
     this.settle();
   }
 

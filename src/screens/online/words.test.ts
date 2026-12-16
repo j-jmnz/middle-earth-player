@@ -1,7 +1,7 @@
 // The table's one quiet line (docs/architecture.md, The table and the result): each status names the connection, the other player and the newer-stamp case in its own words.
 import { describe, expect, it } from "vitest";
 
-import { endedWords, lobbyLine, onlineTablesSummary, resignAsked, statusLine, statusMismatch, updateTableLine, waitingUpdateLine } from "./words";
+import { endedWords, onlineTablesSummary, resignAsked, statusLine, statusMismatch, updateTableLine, waitingUpdateLine } from "./words";
 import { giveSeatButton, givenTitle, leaveSheetBody } from "./seat/words";
 
 const NOW = Date.UTC(2026, 11, 16, 12, 0);
@@ -53,22 +53,6 @@ describe("statusLine", () => {
 
   it("words the resign proposal with the asker's name", () => {
     expect(resignAsked("Aragorn")).toBe("Aragorn asks to resign. If you agree, the game ends as a loss.");
-  });
-});
-
-const seat = (name: string, over: { hasDeck?: boolean; ready?: boolean } = {}) => ({ name, hasDeck: true, ready: false, ...over });
-
-describe("lobbyLine", () => {
-  it("tells the host what holds the table back, and the guest what to do and who deals", () => {
-    const base = { problem: "No Aragorn twice.", seats: [seat("Anna"), seat("Bo")] as const };
-    // The free seat tile says it, so the bar adds nothing.
-    expect(lobbyLine({ ...base, mine: 0, wait: "seat", seats: [seat("Anna"), null] })).toBeNull();
-    expect(lobbyLine({ ...base, mine: 0, wait: "ready" })).toBe("Both players need to be ready.");
-    expect(lobbyLine({ ...base, mine: 0, wait: "cards" })).toBe("No Aragorn twice.");
-    expect(lobbyLine({ ...base, mine: 1, wait: "decks", seats: [seat("Anna"), seat("Bo", { hasDeck: false })] })).toBe("Pick a deck, then tap I'm ready.");
-    expect(lobbyLine({ ...base, mine: 1, wait: "ready", seats: [seat("Anna"), seat("Bo", { ready: true })] })).toBe("Waiting for Anna to be ready.");
-    expect(lobbyLine({ ...base, mine: 1, wait: null, seats: [seat("Anna", { ready: true }), seat("Bo", { ready: true })] })).toBe("Waiting for Anna to deal.");
-    expect(lobbyLine({ ...base, mine: null, wait: "ready" })).toBeNull();
   });
 });
 

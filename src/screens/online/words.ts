@@ -89,27 +89,9 @@ export const NOT_READY_MARK = "Not ready yet";
 export const NO_DECK_MARK = "No deck yet";
 export const DECK_TITLE = "Your deck";
 export const READY_BUTTON = "I'm ready";
-export const UNREADY_BUTTON = "Cancel ready";
+export const UNREADY_BUTTON = "Wait, not ready";
 export const READY_NOTE = "A new deck clears both Ready marks.";
-export const DEAL_BUTTON = "Deal";
 
-/** The one line above the waiting room's buttons: what holds the table back, said to the seat that reads it (null: nothing, or a spectator). `own` is this seat's line, `problem` the sentence that names a card the decks cannot share. */
-export function lobbyLine(lobby: { wait: "seat" | "decks" | "cards" | "ready" | null; mine: 0 | 1 | null; problem: string | null; seats: readonly [{ name: string; hasDeck: boolean; ready: boolean } | null, { name: string; hasDeck: boolean; ready: boolean } | null] }): string | null {
-  const host = lobby.seats[0];
-  const own = lobby.mine === null ? null : lobby.seats[lobby.mine];
-  if (lobby.mine === null || !own) return null;
-  if (lobby.mine === 0) {
-    // The free seat says it already.
-    if (lobby.wait === "seat") return null;
-    if (lobby.wait === "decks") return "Both players need a deck.";
-    if (lobby.wait === "cards") return lobby.problem;
-    return lobby.wait === "ready" ? "Both players need to be ready." : null;
-  }
-  if (!own.hasDeck || !own.ready) return "Pick a deck, then tap I'm ready.";
-  if (lobby.wait === "cards") return lobby.problem;
-  if (host && !host.ready) return `Waiting for ${host.name} to be ready.`;
-  return `Waiting for ${host?.name ?? "the host"} to deal.`;
-}
 export const LEAVE_BUTTON = "Leave table";
 export const CLOSE_BUTTON = "Close table";
 export const CLOSE_TITLE = "Close this table?";

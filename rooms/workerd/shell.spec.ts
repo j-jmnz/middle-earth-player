@@ -68,6 +68,8 @@ class Peer {
   }
 }
 
+const stubOf = (code: string) => env.ROOM.get(env.ROOM.idFromName(code));
+
 let counter = 0;
 const ticket = (purpose: "open" | "join", name: string, delay = 0, code = ""): string => `${purpose}:${name}:${delay}:${code}:${(counter += 1)}`;
 
@@ -79,6 +81,17 @@ async function opened(): Promise<{ alice: Peer; code: string }> {
 
 const join = (name: string, code: string, delay = 0): Promise<Peer> => Peer.connect(`/room/${code}?ticket=${encodeURIComponent(ticket("join", name, delay, code))}`);
 
+/** Moves the stored deal time into the past, so the alarm that rings next deals (the count itself is the test "deals when the count runs out"). */
+async function bringCountForward(code: string): Promise<void> {
+  await runInDurableObject(stubOf(code), (_, state) => {
+    const row = state.storage.sql.exec("SELECT value FROM meta WHERE key = 'head'").toArray()[0];
+    const head = JSON.parse(String(row?.["value"])) as { dealAt?: number };
+    state.storage.sql.exec("UPDATE meta SET value = ? WHERE key = 'head'", JSON.stringify({ ...head, dealAt: Date.now() - 1 }));
+  });
+  await evictDurableObject(stubOf(code), { webSockets: "hibernate" });
+  expect(await runDurableObjectAlarm(stubOf(code))).toBe(true);
+}
+
 async function dealt(): Promise<{ alice: Peer; bob: Peer; code: string }> {
   const { alice, code } = await opened();
   const bob = await join("bob", code);
@@ -88,7 +101,7 @@ async function dealt(): Promise<{ alice: Peer; bob: Peer; code: string }> {
   alice.say({ type: "ready", ready: true });
   bob.say({ type: "ready", ready: true });
   await new Promise((resolve) => setTimeout(resolve, 50));
-  alice.say({ type: "deal" });
+  await bringCountForward(code);
   await alice.until("dealt");
   await bob.until("dealt");
   alice.say({ type: "resume", last: 0, digest: null });
@@ -98,7 +111,6 @@ async function dealt(): Promise<{ alice: Peer; bob: Peer; code: string }> {
   return { alice, bob, code };
 }
 
-const stubOf = (code: string) => env.ROOM.get(env.ROOM.idFromName(code));
 
 describe("the Worker's routes", () => {
   it("answers a request that is not an upgrade, another origin, a bad ticket and an unknown path", async () => {
@@ -198,6 +210,24 @@ describe("sleep", () => {
 });
 
 describe("the alarm", () => {
+  it("deals when the count runs out, and not before, with the stamp in the room's picture", async () => {
+    const { alice, code } = await opened();
+    const bob = await join("bob", code);
+    await bob.until("joined");
+    alice.say({ type: "deck", deck: { heroes: ["a"] } });
+    bob.say({ type: "deck", deck: { heroes: ["b"] } });
+    alice.say({ type: "ready", ready: true });
+    bob.say({ type: "ready", ready: true });
+    for (let wait = 0; wait < 100 && !alice.messages.some((message) => message.type === "room" && message.room.dealAt !== undefined); wait += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+    const stamped = alice.messages.find((message) => message.type === "room" && message.room.dealAt !== undefined);
+    expect(stamped).toBeDefined();
+    expect(alice.messages.some((message) => message.type === "dealt")).toBe(false);
+    // The real alarm rings at the stamp (three seconds).
+    for (let wait = 0; wait < 500 && !alice.messages.some((message) => message.type === "dealt"); wait += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(alice.messages.some((message) => message.type === "dealt")).toBe(true);
+    expect(bob.messages.some((message) => message.type === "dealt")).toBe(true);
+  });
+
   it("deletes a room 30 days after its last move, with its stored data and its row", async () => {
     const { alice, bob, code } = await dealt();
     alice.say({ type: "intent", base: 0, id: "a1", intent: {} });

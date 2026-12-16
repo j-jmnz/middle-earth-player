@@ -1,11 +1,11 @@
-// The waiting room while the room is in its lobby (docs/design-system.md, Online play; docs/brief.md, Screens): the scenario's banner, the two seats, the deck picker of this player's own seat, the invite link and the bar that
-// holds Ready (and the host's Deal). The room decides everything the table shows: this view sends the player's deck, Ready, Deal, Leave, Remove and Close as intents and draws the room's answer (`lobbyOf`). No rule runs here.
+// The waiting room while the room is in its lobby (docs/design-system.md, Online play; docs/brief.md, Screens): the scenario's banner, the two seats side by side, the fellowship panel, this player's deck as one row with its picker, the invite
+// and the bar that holds Ready. The room decides everything the table shows, the deal included (it counts three seconds once both seats are ready): this view sends the player's deck, Ready, Leave, Remove and Close as intents and draws the room's answer (`lobbyOf`). No rule runs here.
 import { useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 
 import { scenarioFacts, type BriefingSeat } from "../../campaign/briefing";
-import { codesOfFace, difficultyOfRoom, faceOf, jsonOf, lobbyOf, onlineDeckOf, type OnlineStore } from "../../campaign/online";
+import { codesOfFace, difficultyOfRoom, faceOf, fellowshipOf, jsonOf, lobbyOf, onlineDeckOf, type OnlineStore } from "../../campaign/online";
 import type { RoomView, Seat } from "../../campaign/online/protocol";
 import type { Difficulty } from "../../catalog/scenario-data";
 import { standaloneBriefing } from "../../campaign/standalone";
@@ -20,6 +20,9 @@ import { useDatabases } from "../data/databases";
 import { seatMinimum, useCasualDecks } from "../deck/minimum";
 import { deckFaces } from "../deck/store";
 import { Label, Section } from "../kit/chrome";
+import { notAppliedWords } from "../../play/cards/not-applied";
+import { notAppliedCards } from "../deck/status";
+import { useUiScale } from "../../ui/ui-scale";
 import { goBack } from "../nav/go-back";
 import { LobbyChatRow } from "./chat/lobby-row";
 import { InvitePanel, type InviteFacts } from "./invite-panel";
@@ -34,6 +37,11 @@ import { deckRows } from "./deck-view";
 import { SeatTile } from "./seat-tile";
 import { DECK_TITLE, DROPPED_LINE, OPEN_HANDS_LOBBY_LINE, READY_NOTE, SPECTATE_POST_LOBBY_LINE } from "./words";
 import { WATCH_LOBBY_LINE } from "./watch/words";
+import { useDealSeconds } from "./waiting/count";
+import { DeckRow } from "./waiting/deck-row";
+import { FellowshipPanel } from "./waiting/fellowship-panel";
+import { stackSeats } from "./waiting/layout";
+import { deckLine } from "./waiting/words";
 
 const NO_FACES = new Map();
 
@@ -51,6 +59,9 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const [deckId, setDeckId] = useState<string | null>(remembered?.deckId ?? null);
   const [ringBearer, setRingBearer] = useState<string | null>(remembered?.ringBearer ?? null);
   const [reading, setReading] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const { width, fontScale } = useWindowDimensions();
+  const uiScale = useUiScale();
   const openHands = room.options.openHands;
   const posted = room.isPublic && room.announce === true && room.options.spectators;
   const host = seat === 0;
@@ -58,11 +69,9 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
 
   const saved = decks.savedDecks.find((deck) => deck.id === deckId);
   const mine: BriefingSeat = useMemo(() => ({ deckId: saved?.id ?? null, heroes: saved?.heroes ?? [], deck: expand(saved?.cards), side: expand(saved?.side), ...seatMinimum(saved, casual) }), [saved, casual]);
-  const other = room.seats.find((item) => item.seat !== seat)?.face ?? null;
-  const own = room.seats.find((item) => item.seat === seat)?.face ?? null;
 
-  // The world holds every card a name or a check can need: the Ring-bearers, this player's decks, and the heroes and one-player cards of the faces at the table.
-  const codeKey = [...new Set([...decks.candidates.map((card) => card.code), ...decks.savedDecks.flatMap((deck) => deck.heroes), ...mine.deck, ...(mine.side ?? []), ...(other ? codesOfFace(other) : []), ...(own ? codesOfFace(own) : [])])].sort().join("\0");
+  // The world holds every card a name, a check or the fellowship panel can need: the Ring-bearers, this player's decks, and the heroes, one-player cards and (with Open hands on) listed cards of the faces at the table.
+  const codeKey = [...new Set([...decks.candidates.map((card) => card.code), ...decks.savedDecks.flatMap((deck) => deck.heroes), ...mine.deck, ...(mine.side ?? []), ...room.seats.flatMap((item) => (item.face ? codesOfFace(item.face) : []))])].sort().join("\0");
   const world = useMemo(() => (campaign && scenario ? loadWorld(catalog, campaign, scenario, EFFECTS, codeKey === "" ? [] : codeKey.split("\0")) : null), [catalog, campaign, scenario, codeKey]);
 
   const check = useMemo(() => {
@@ -96,6 +105,15 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const faces = useMemo(() => (heroCodes.length === 0 ? NO_FACES : deckFaces(catalog, heroCodes)), [catalog, heroCodes]);
   const heroesOf = (index: 0 | 1) => (lobby.seats[index]?.face?.heroes ?? []).map((item) => heroFace(faces, item, nameOf(item)));
 
+  const seconds = useDealSeconds(lobby.dealAt);
+  const bothFaces = lobby.seats[0]?.face && lobby.seats[1]?.face ? ([lobby.seats[0].face, lobby.seats[1].face] as const) : null;
+  const fellowship = bothFaces && world ? fellowshipOf(bothFaces, (item) => world.cards.get(item)) : null;
+  // The picker shows while no deck is picked, while the saga's Ring-bearer is not chosen (the host's seat) and while the player changes the deck.
+  const needsSlot = host && (check?.needsRingBearer ?? false) && ringBearer === null;
+  const rowShown = saved !== undefined && !changing && !needsSlot && world !== null;
+  const spheres = world && saved ? [...new Set(mine.heroes.flatMap((item) => world.cards.get(item)?.sphere ?? []))] : [];
+  const stacked = stackSeats(width, fontScale, uiScale);
+
   const frame = {
     testID: "online-table",
     scenarioId: room.scenarioId,
@@ -116,7 +134,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
     <BriefingScreen
       {...frame}
       banner={facts && world ? <ScenarioBanner facts={facts} eyebrow={`Waiting room · Scenario ${facts.number}`} scenarioId={world.scenario.id} /> : null}
-      bar={<LobbyBar store={store} lobby={lobby} ready={mineLine?.ready ?? false} dropped={dropped} />}
+      bar={<LobbyBar store={store} lobby={lobby} ready={mineLine?.ready ?? false} dropped={dropped} seconds={seconds} />}
     >
       {dropped ? (
         <Label tone="danger" testID="online-dropped" className="mt-4">
@@ -124,7 +142,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
         </Label>
       ) : null}
       <Section title="Table" className="mt-4" />
-      <View className="gap-2" testID="online-seats">
+      <View className={stacked ? "gap-2" : "flex-row gap-2"} testID="online-seats">
         <SeatTile line={lobby.seats[0]} index={0} heroes={heroesOf(0)} {...(theirs && theirDeck && theirs.seat === 0 ? { onShowDeck: () => setReading(true) } : {})} />
         <SeatTile line={lobby.seats[1]} index={1} heroes={heroesOf(1)} {...(theirs && theirDeck && theirs.seat === 1 ? { onShowDeck: () => setReading(true) } : {})} />
       </View>
@@ -140,6 +158,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
         </Label>
       ) : null}
       {host && lobby.seats[1] === null ? <InvitePanel code={code} facts={invite} /> : null}
+      {fellowship ? <FellowshipPanel facts={fellowship} /> : null}
       {seat === null ? (
         <Label tone="muted" testID="online-watch-line" className="mt-2">
           {WATCH_LOBBY_LINE}
@@ -158,20 +177,35 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
       {seat !== null && world && campaign ? (
         <>
           <Section title={DECK_TITLE} className="mt-5" />
-          <SeatPicker
-            index={0}
-            seatCount={1}
-            decks={decks}
-            picked={deckId}
-            heroes={mine.heroes}
-            fallen={[]}
-            needsRingBearer={host && (check?.needsRingBearer ?? false)}
-            saga={campaign.saga}
-            ringBearer={ringBearer}
-            onPick={setDeckId}
-            onRingBearer={setRingBearer}
-            nameOf={nameOf}
-          />
+          {rowShown && saved ? (
+            <>
+              <DeckRow name={saved.name} line={deckLine(spheres, mine.deck.length)} onChange={() => setChanging(true)} />
+              {notAppliedCards(saved, decks.inactive).length > 0 ? (
+                <Label tone="muted" testID="online-not-applied" className="mt-2">
+                  {`Not applied in this deck: ${notAppliedCards(saved, decks.inactive)
+                    .map((card) => `${nameOf(card.code)}: ${notAppliedWords(card.code, decks.typeOf(card.code)).toLowerCase()}`)
+                    .join(" \u00B7 ")}`}
+                </Label>
+              ) : null}
+            </>
+          ) : (
+            <SeatPicker
+              index={0}
+              seatCount={1}
+              decks={decks}
+              picked={deckId}
+              heroes={mine.heroes}
+              fallen={[]}
+              needsRingBearer={host && (check?.needsRingBearer ?? false)}
+              saga={campaign.saga}
+              ringBearer={ringBearer}
+              onPick={setDeckId}
+              onRingBearer={setRingBearer}
+              nameOf={nameOf}
+              startChanging={changing}
+              onClose={() => setChanging(false)}
+            />
+          )}
           {problems.map((problem, index) => (
             <Label key={`${index}-${problem.message}`} tone="danger" testID={`online-deck-problem-${index}`} className="mt-2">
               {problem.message}

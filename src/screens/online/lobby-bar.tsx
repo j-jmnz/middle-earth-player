@@ -1,15 +1,16 @@
-// The waiting room's controls (docs/design-system.md, Online play): the bar with Ready and the host's Deal, and under the content the table's own: the host's Remove and Close table, a guest's Leave table. Each sends one intent to
+// The waiting room's controls (docs/design-system.md, Online play): the bar with I'm ready or Wait, not ready and the line that says what the table waits for, and under the content the table's own: the host's Remove and Close table, a guest's Leave table. Each sends one intent to
 // the store; the room answers with the new picture, or a refusal the store keeps (`notice`).
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { useWindowDimensions, View } from "react-native";
+import { View } from "react-native";
 
 import type { Lobby, OnlineStore } from "../../campaign/online";
 import { useDatabases } from "../data/databases";
 import { Label, NoticeSheet, PrimaryButton, SecondaryButton, TextButton } from "../kit/chrome";
+import { lobbyLine } from "./waiting/words";
 import { finishTable } from "./table";
 import { roomOf, useStoreValue } from "./use-store-value";
-import { CLOSE_BODY, CLOSE_BUTTON, CLOSE_CONFIRM, CLOSE_KEEP, CLOSE_TITLE, DEAL_BUTTON, LEAVE_ASK, LEAVE_BUTTON, READY_BUTTON, UNREADY_BUTTON, lobbyLine, removeAsk, removeLabel } from "./words";
+import { CLOSE_BODY, CLOSE_BUTTON, CLOSE_CONFIRM, CLOSE_KEEP, CLOSE_TITLE, LEAVE_ASK, LEAVE_BUTTON, READY_BUTTON, UNREADY_BUTTON, removeAsk, removeLabel } from "./words";
 import { STOP_WATCHING } from "./watch/words";
 
 /** Sends the intent that ends this player's place and, once the room's answer closes the socket, deletes the copy and stops the store. The screen leaves at once. */
@@ -25,25 +26,16 @@ function endPlace(store: OnlineStore, user: Parameters<typeof finishTable>[0], c
 
 const noticeOf = (snapshot: { notice: string | null }) => snapshot.notice;
 
-/** The foot of the screen: the line that says what holds the table back, I'm ready or Cancel ready, and for the host Deal (secondary until both seats are ready). The buttons wait while the connection is down. */
-export function LobbyBar({ store, lobby, ready, dropped }: { store: OnlineStore; lobby: Lobby; ready: boolean; dropped: boolean }) {
+/** The foot of the screen: the line that says what the table waits for (while the room counts, that it deals in N seconds), and I'm ready or Wait, not ready, which stops the count. The button waits while the connection is down. */
+export function LobbyBar({ store, lobby, ready, dropped, seconds }: { store: OnlineStore; lobby: Lobby; ready: boolean; dropped: boolean; seconds: number | null }) {
   const notice = useStoreValue(store, noticeOf);
-  const { width, height } = useWindowDimensions();
   const seated = lobby.mine !== null;
-  const host = lobby.mine === 0;
-  const line = lobbyLine(lobby);
+  const line = lobbyLine(lobby, seconds);
   const readyButton = ready ? (
     <SecondaryButton testID="online-unready" label={UNREADY_BUTTON} tone="bone" disabled={dropped} onPress={() => store.dispatch({ type: "ready", ready: false })} />
   ) : (
     <PrimaryButton testID="online-ready" label={READY_BUTTON} disabled={dropped || !lobby.canReady} onPress={() => store.dispatch({ type: "ready", ready: true })} />
   );
-  const dealButton = lobby.canDeal ? (
-    <PrimaryButton testID="online-deal" label={DEAL_BUTTON} disabled={dropped} onPress={() => store.dispatch({ type: "deal" })} />
-  ) : (
-    <SecondaryButton testID="online-deal" label={DEAL_BUTTON} tone="bone" disabled onPress={() => undefined} />
-  );
-  // On a wide screen the two buttons share a row.
-  const row = width > height && seated && host;
   return (
     <View className="gap-2">
       {notice ? (
@@ -56,10 +48,7 @@ export function LobbyBar({ store, lobby, ready, dropped }: { store: OnlineStore;
           {line}
         </Label>
       ) : null}
-      <View className={row ? "flex-row gap-3" : "gap-2"}>
-        {seated ? <View className={row ? "flex-1" : undefined}>{readyButton}</View> : null}
-        {host ? <View className={row ? "flex-1" : undefined}>{dealButton}</View> : null}
-      </View>
+      {seated ? readyButton : null}
     </View>
   );
 }

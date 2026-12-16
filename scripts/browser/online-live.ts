@@ -125,7 +125,7 @@ function spoiled(text: string): string {
   }
 }
 
-/** The host opens a table from the briefing, the guest joins by the link, both pick a deck and are ready, the host deals. `shots` names the pictures of the briefing and the waiting rooms. */
+/** The host opens a table from the briefing, the guest joins by the link, both pick a deck and are ready, the room counts down and deals. `shots` names the pictures of the briefing and the waiting rooms. */
 export async function startTable(app: App, say: (line: string) => void, names: readonly [string, string], options: TableOptions = {}): Promise<Table> {
   const shots = options.shots ?? true;
   const [host, guest] = seedLocalPlayers(names, Date.now(), options.discord ?? []) as [Player, Player];
@@ -195,7 +195,8 @@ export async function startTable(app: App, say: (line: string) => void, names: r
   await app.tap(hostPage, "online-ready");
   if (shots) await app.shot(guestPage, "02-guest-lobby");
   await options.stage?.("guest-lobby", guestPage);
-  await app.tap(hostPage, "online-deal");
+  // Both players are ready: the room counts three seconds and deals (no Deal button). Both lobbies go when the table opens.
+  await Promise.all([hostPage, guestPage].map((page) => page.waitForSelector('[data-testid="online-ready"], [data-testid="online-unready"]', { state: "detached", timeout: 20000 })));
 
   await hostPage.setViewportSize({ width: 844, height: 390 });
   await guestPage.setViewportSize({ width: 844, height: 390 });

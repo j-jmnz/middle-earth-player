@@ -1,4 +1,4 @@
-// The waiting room's picture, from the room's view (docs/architecture.md, Online session; docs/brief.md, Screens). Who sits where, what each seat shows, whether this player may mark Ready, and whether the host may deal, with the
+// The waiting room's picture, from the room's view (docs/architecture.md, Online session; docs/brief.md, Screens). Who sits where, what each seat shows, whether this player may mark Ready, and when the room deals, with the
 // one sentence that says why not. Pure: the screen draws what this returns and sends the moves the room allows.
 import type { Face, RoomView, Seat } from "./protocol/index.ts";
 
@@ -25,9 +25,9 @@ export type Lobby = {
   problem: string | null;
   /** This player may mark Ready (a deck is chosen and the two decks fit together). */
   canReady: boolean;
-  /** The host may deal now. */
-  canDeal: boolean;
-  /** Why the host's Deal is held, or null when it can go: no second player, a seat without a deck, two decks that cannot be played together (`problem` names the card), or a seat not Ready. The screen words it. */
+  /** The room's deal time while it counts (both seats are Ready), or null. The screen shows the seconds left (`screens/online/waiting/count.ts`). */
+  dealAt: number | null;
+  /** Why the room does not count: no second player, a seat without a deck, two decks that cannot be played together (`problem` names the card), or a seat not Ready; null while it counts. The screen words it. */
   wait: "seat" | "decks" | "cards" | "ready" | null;
 };
 
@@ -45,5 +45,5 @@ export function lobbyOf(room: RoomView, seat: Seat | null, nameOf: (code: string
   const canReady = own !== null && own.hasDeck && problem === null;
   const bothReady = first?.ready === true && second?.ready === true;
   const wait = second === null ? "seat" : !first?.hasDeck || !second.hasDeck ? "decks" : problem !== null ? "cards" : bothReady ? null : "ready";
-  return { seats: [first, second], mine: seat, problem, canReady, canDeal: seat === 0 && wait === null, wait };
+  return { seats: [first, second], mine: seat, problem, canReady, dealAt: wait === null ? (room.dealAt ?? null) : null, wait };
 }
