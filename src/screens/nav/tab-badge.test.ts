@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { badgeText } from "./tab-badge";
+import { badgeText } from "./tab-badge-text";
 
 describe("badgeText", () => {
   it("shows the count up to nine and 9+ past it", () => {

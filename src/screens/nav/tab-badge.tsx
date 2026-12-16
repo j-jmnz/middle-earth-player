@@ -2,12 +2,10 @@
 // The tab's own label says the count to a screen reader (`tabBarAccessibilityLabel`), so the disc is hidden from it with the icon. Shared by the dock, the rail and the compact rail.
 import { View } from "react-native";
 
+import { badgeText } from "./tab-badge-text";
 import { usePalette } from "../kit/palette-hook";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
-
-/** "9+" past nine, so the disc stays round. */
-export const badgeText = (count: number): string => (count > 9 ? "9+" : String(count));
 
 export function TabBadge({ count }: { count: number }) {
   const palette = usePalette();
