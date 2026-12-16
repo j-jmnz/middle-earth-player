@@ -6,8 +6,8 @@ import { loadAssets } from "./assets-lazy.ts";
 import type { Env } from "./env.ts";
 import { postFeat, removePost, removePosts, type Existing, type PostInput, type PostOutcome, type RemoveOutcome } from "./feat-post.ts";
 
-import { postSpectate, type SpectateInput, type SpectateOutcome } from "./spectate-post.ts";
-import { postTable, type TableInput, type TableOutcome } from "./table-post.ts";
+import { editSpectate, postSpectate, type SpectateEdit, type SpectateInput, type SpectateOutcome } from "./spectate-post.ts";
+import { editTable, postTable, type EditOutcome, type TableEdit, type TableInput, type TableOutcome } from "./table-post.ts";
 import { remind, type RemindInput, type RemindOutcome } from "./remind.ts";
 import { postModReport, type ModOutcome, type ModReport } from "./mod-post.ts";
 import { postReport, type ReportInput, type ReportOutcome } from "./report-post.ts";
@@ -33,14 +33,24 @@ export class FeatPoster extends WorkerEntrypoint<Env> {
     return postModReport(this.env, input);
   }
 
-  /** Posts an open public table to the tables channel. The post is deleted with `remove` when the table fills, starts or closes. */
+  /** Posts an open public table to the tables channel. The post is never deleted for a table: `editTable` moves it to the table's state. */
   postTable(input: TableInput): Promise<TableOutcome> {
     return postTable(this.env, input);
   }
 
-  /** Posts a game that spectators can watch to the spectate channel. The post is deleted with `remove` when the game ends or the table closes. */
+  /** Posts a game that spectators can watch to the spectate channel. The post is never deleted for a game: `editSpectate` moves it to the game's state. */
   postSpectate(input: SpectateInput): Promise<SpectateOutcome> {
     return postSpectate(this.env, input);
+  }
+
+  /** Edits a table's post to a state (full, started, over, closed, or open again); the Join button is off once the seat cannot be taken. */
+  editTable(input: TableEdit): Promise<EditOutcome> {
+    return editTable(this.env, input);
+  }
+
+  /** Edits a game's post in the spectate channel to a state; the Watch button is off once the game is not in play. */
+  editSpectate(input: SpectateEdit): Promise<EditOutcome> {
+    return editSpectate(this.env, input);
   }
 
   /** Sends one reminder as a direct message to a player (Remind on Discord). */

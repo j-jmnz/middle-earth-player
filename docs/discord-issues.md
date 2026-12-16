@@ -191,14 +191,14 @@ This step turns on Feat posts.
 1. Make a text channel for the posts, for example `#feats`. In **Edit Channel → Permissions** give the bot's role **View Channel**, **Send Messages**, **Embed Links** and **Attach Files** there, and no one else **Send Messages** if only the bot should post.
 2. Right-click the channel and select **Copy Channel ID** (Developer Mode is on), then in the `discord` folder run `npx wrangler secret put FEATS_CHANNEL_ID` and paste the ID. Until it is set, the bot refuses every post and the app says the channel is not set up.
 
-   Public tables use a second channel: copy its ID the same way and run `npx wrangler secret put TABLES_CHANNEL_ID`. The bot needs View Channel, Send Messages and Embed Links there. Until it is set, no table is posted and nothing else changes.
+   Public tables use a second channel: copy its ID the same way and run `npx wrangler secret put TABLES_CHANNEL_ID`. The bot needs View Channel, Send Messages and Embed Links there. Until it is set, no table is posted and nothing else changes. The post is edited to the table's last state ("This table is full.", "The game started.", "The game is over.", "This table is closed.") and never deleted for a table (user instruction, 2026-12-16); the Join button goes once the seat cannot be taken. The bot edits its own message with the permissions above. A player's account deletion and a moderator's name reset delete the posts that carry the player's name.
 
    The game of a public table that has Spectators and Announce on is posted in a third channel, so spectators find it: see Set the spectate channel.
 3. `GUILD_ID` must be set as well (Deploy the Worker): the membership check reads that server.
 
 ### Set the spectate channel
 
-This step posts a game that others can watch (docs/architecture.md, Accounts, Public tables). When the game of a public table with Spectators and Announce on Discord starts, the bot posts it with a Watch button, and it deletes the post when the game ends or the table closes.
+This step posts a game that others can watch (docs/architecture.md, Accounts, Public tables). When the game of a public table with Spectators and Announce on Discord starts, the bot posts it with a Watch button, and it edits the post to "The game is over." or "This table is closed." when watching ends, with no Watch button. It never deletes the post for a game or a table (user instruction, 2026-12-16); only a player's account deletion and a moderator's name reset do. A post that Discord no longer has is logged and left.
 
 1. Make a text channel, for example `#spectate`. In **Edit Channel → Permissions** give the bot's role **View Channel**, **Send Messages** and **Embed Links** there.
 2. Copy the channel ID (**Copy Channel ID**) and run `npx wrangler secret put SPECTATE_CHANNEL_ID` in the `discord` folder. Until it is set, no game is posted and nothing else changes.

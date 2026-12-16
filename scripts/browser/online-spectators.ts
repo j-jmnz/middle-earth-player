@@ -43,7 +43,7 @@ async function lightTheme(app: App, context: BrowserContext): Promise<void> {
   await settings.close();
 }
 
-type KeptPost = { post: { scenarioId: string; names: string[]; link: string }; messageId: string; removed: boolean };
+type KeptPost = { post: { scenarioId: string; names: string[]; link: string }; messageId: string; states: string[]; removed: boolean };
 
 /** The spectate posts the bot double holds, or null when no double runs on the port. */
 async function spectatePosts(say: (line: string) => void): Promise<KeptPost[] | null> {
@@ -199,7 +199,7 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   say(`by the link: mark ${await has(page, "online-watching-mark")} | line "${await textOf(page, "online-table-line")}"`);
   await app.shot(page, "12-removed-by-link");
 
-  // The players turn Spectators off with both OKs: the bot double marks the post removed while the game goes on.
+  // The players turn Spectators off with both OKs: the bot double records the post edited to its closed state while the game goes on.
   if (!(await has(hostPage, "online-spectators-sheet"))) {
     await app.tap(hostPage, "table-menu");
     await app.tap(hostPage, "spectators-open");
@@ -211,9 +211,9 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   await hostPage.waitForTimeout(3000);
   await hostPage.locator('[data-testid="online-spectators-close"]').click({ timeout: 3000 }).catch(() => undefined);
   const off = await spectatePosts(say);
-  if (off) say(`spectate post removed when Spectators went off: ${off.at(-1)?.removed === true}`);
+  if (off) say(`spectate post edited when Spectators went off: ${JSON.stringify(off.at(-1)?.states)} (never deleted: removed ${off.at(-1)?.removed === true})`);
 
-  // The players end the game by resigning: the host asks and the guest agrees (a second tap), and the bot double marks the post removed.
+  // The players end the game by resigning: the host asks and the guest agrees (a second tap), and the bot double records the post edited to the game's end.
   await app.tap(hostPage, "table-menu");
   await app.tap(hostPage, "resign-open");
   await app.tap(hostPage, "online-resign-sheet-confirm");
@@ -222,7 +222,7 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   await app.tap(guestPage, "online-resign-agree");
   await hostPage.waitForTimeout(3000);
   const after = await spectatePosts(say);
-  if (before && after) say(`spectate post: ${before.length} kept at the deal, last one ${JSON.stringify(before.at(-1)?.post)} | removed after the game ended: ${after.at(-1)?.removed === true} | no second post: ${after.length === before.length} (the double keeps the posts of every run)`);
+  if (before && after) say(`spectate post: ${before.length} kept at the deal, last one ${JSON.stringify(before.at(-1)?.post)} | states after the game ended: ${JSON.stringify(after.at(-1)?.states)} | no second post: ${after.length === before.length} (the double keeps the posts of every run)`);
 
   say(`problems host ${JSON.stringify(app.problems(hostPage))} guest ${JSON.stringify(app.problems(guestPage))} spectator ${JSON.stringify(app.problems(page))}`);
   await third.close();

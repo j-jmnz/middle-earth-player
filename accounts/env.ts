@@ -66,6 +66,24 @@ export interface BotRemind {
   link: string;
   at?: RemindAt;
 }
+/** What the bot answers to an edit of a post: `gone` is a message Discord no longer has (discord/table-post.ts, `EditOutcome`: scripts/accounts/bot-contract.test.ts holds them equal). */
+export type BotEditOutcome = { ok: true } | { ok: false; reason: "gone" | "unknown-id" | "unavailable"; message: string };
+/** The state a table post shows (discord/table-post.ts, `TableState`), and the edit of one (`TableEdit`). */
+export type BotTableState = "open" | "full" | "started" | "over" | "closed";
+export interface BotTableEdit {
+  channelId: string;
+  messageId: string;
+  state: BotTableState;
+  table: BotTable;
+}
+/** The state a post for watchers shows (discord/spectate-post.ts, `SpectateState`), and the edit of one (`SpectateEdit`). */
+export type BotSpectateState = "playing" | "over" | "closed";
+export interface BotSpectateEdit {
+  channelId: string;
+  messageId: string;
+  state: BotSpectateState;
+  game: BotSpectate;
+}
 export type BotRemindOutcome = { ok: true } | { ok: false; reason: "unknown-id" | "dms-closed" | "unavailable"; message: string };
 export type BotReportOutcome = { ok: true } | { ok: false; reason: "not-configured" | "unavailable"; message: string };
 /** What the bot posts for a chat report: the report's id, the two players, the table's code cut to eight characters, the reason, the reporter's note and the lines (the picked ones marked) with the time of each (discord/mod-post.ts, `ModReport`: scripts/accounts/bot-contract.test.ts holds them equal). */
@@ -87,10 +105,14 @@ export interface BotService {
   remove(post: BotMessage): Promise<BotRemoveOutcome>;
   /** Deletes each message and says how many it could not. */
   removeMany(posts: BotMessage[]): Promise<{ failed: number }>;
-  /** Posts an open public table to the tables channel; `remove` takes the post back. */
+  /** Posts an open public table to the tables channel; `editTable` moves it on and `remove` deletes it only for an account's deletion. */
   postTable(input: BotTable): Promise<BotTableOutcome>;
-  /** Posts a game that spectators can watch to the spectate channel; `remove` takes the post back. */
+  /** Posts a game that spectators can watch to the spectate channel; `editSpectate` moves it on. */
   postSpectate(input: BotSpectate): Promise<BotSpectateOutcome>;
+  /** Edits a table's post to a state; the post is never deleted for a table (user instruction, 2026-12-16). */
+  editTable(input: BotTableEdit): Promise<BotEditOutcome>;
+  /** Edits a game's post for watchers to a state. */
+  editSpectate(input: BotSpectateEdit): Promise<BotEditOutcome>;
   /** Sends one direct message to a player: who waits at which table, and the link. */
   remind(input: BotRemind): Promise<BotRemindOutcome>;
   /** Posts a fault report (text and the JSON file) to the reports channel. */

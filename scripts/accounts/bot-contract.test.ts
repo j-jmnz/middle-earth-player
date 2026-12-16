@@ -4,13 +4,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import type { BotChatReport, BotChatReportOutcome, BotRemind, BotRemindOutcome, BotMessage, BotPostOutcome, BotTable, BotTableOutcome, BotRemoveOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome } from "../../accounts/env.ts";
+import type { BotEditOutcome, BotSpectateEdit, BotTableEdit, BotChatReport, BotChatReportOutcome, BotRemind, BotRemindOutcome, BotMessage, BotPostOutcome, BotTable, BotTableOutcome, BotRemoveOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome } from "../../accounts/env.ts";
 import type { PostRequest } from "../../discord/feat-card.ts";
 import type { Existing, PostInput, PostOutcome, RemoveOutcome } from "../../discord/feat-post.ts";
 import type { ModOutcome, ModReport } from "../../discord/mod-post.ts";
 import type { RemindInput, RemindOutcome } from "../../discord/remind.ts";
-import type { SpectateInput, SpectateOutcome } from "../../discord/spectate-post.ts";
-import type { TableInput, TableOutcome } from "../../discord/table-post.ts";
+import type { SpectateEdit, SpectateInput, SpectateOutcome } from "../../discord/spectate-post.ts";
+import type { EditOutcome, TableEdit, TableInput, TableOutcome } from "../../discord/table-post.ts";
 import type { FeatPoster } from "../../discord/rpc.ts";
 import { targetPart } from "./config.ts";
 
@@ -27,6 +27,9 @@ describe("the bot's RPC", () => {
     expectTypeOf<BotTableOutcome>().toEqualTypeOf<TableOutcome>();
     expectTypeOf<BotSpectate>().toEqualTypeOf<SpectateInput>();
     expectTypeOf<BotSpectateOutcome>().toEqualTypeOf<SpectateOutcome>();
+    expectTypeOf<BotTableEdit>().toEqualTypeOf<TableEdit>();
+    expectTypeOf<BotSpectateEdit>().toEqualTypeOf<SpectateEdit>();
+    expectTypeOf<BotEditOutcome>().toEqualTypeOf<EditOutcome>();
     expectTypeOf<BotRemind>().toEqualTypeOf<RemindInput>();
     expectTypeOf<BotRemindOutcome>().toEqualTypeOf<RemindOutcome>();
     expectTypeOf<BotChatReport>().toEqualTypeOf<ModReport>();
@@ -35,6 +38,8 @@ describe("the bot's RPC", () => {
     expectTypeOf<FeatPoster["remind"]>().toEqualTypeOf<BotService["remind"]>();
     expectTypeOf<FeatPoster["postTable"]>().toEqualTypeOf<BotService["postTable"]>();
     expectTypeOf<FeatPoster["postSpectate"]>().toEqualTypeOf<BotService["postSpectate"]>();
+    expectTypeOf<FeatPoster["editTable"]>().toEqualTypeOf<BotService["editTable"]>();
+    expectTypeOf<FeatPoster["editSpectate"]>().toEqualTypeOf<BotService["editSpectate"]>();
     expectTypeOf<FeatPoster["post"]>().toEqualTypeOf<BotService["post"]>();
     expectTypeOf<FeatPoster["remove"]>().toEqualTypeOf<BotService["remove"]>();
     expectTypeOf<FeatPoster["removeMany"]>().toEqualTypeOf<BotService["removeMany"]>();

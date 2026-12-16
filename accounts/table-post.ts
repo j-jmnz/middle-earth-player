@@ -1,38 +1,76 @@
-// The Discord post of an open public table (docs/architecture.md, Accounts, Public tables). The room server writes a room's row through `RoomDesk`; when the row is a public table that the host chose to announce and it
-// waits for a player, the bot posts it in `#tables` with the invite link, and when the table fills, starts or closes the post is deleted. A table is posted once (`rooms.post_state`: 0 not yet, 1 standing, 2 done; 3 and 4 are the game's spectate post, spectate-post.ts), so a
-// table that frees a seat again makes no second post. The post holds the scenario, difficulty, the host's display name, whether Spectators is on and the link; the bot words it. No call is made while the bot or its
-// channel is not configured, and a failed call is not an error of the row's write: the table is listed either way.
-import type { Env } from "./env.ts";
+// The Discord post of a public table (docs/architecture.md, Accounts, Public tables). The room server writes a room's row through `RoomDesk`; when the row is a public table that the host chose to announce and it
+// waits for a player, the bot posts it in `#tables` with the invite link. The post is never deleted for a table (user instruction, 2026-12-16): the bot edits it to the table's last state (full, started, over, closed;
+// an open table that frees its seat is edited back to open) and its Join button goes when the seat cannot be taken. A table is posted once (`rooms.post_state`: 0 not yet, 1 the post may change, 2 its last state is
+// written; `post_view` is the state it shows), so a table that frees a seat again makes no second post. The game's post for watchers is the same machine on its own columns (spectate-post.ts, `SLOTS`). A post's ids
+// stay in the row while the row stays, so the account's deletion can still take down a post that carries its display name (PRIVACY.md); that deletion (`retirePostsOf`) is the one delete of a table's post. No call is made
+// while the bot or its channel is not configured, and a failed call is not an error of the row's write: the table is listed either way.
+import type { BotEditOutcome, BotTable, BotTableState, Env } from "./env.ts";
 import { inviteLink } from "./invite-link.ts";
 import { ROOM_ROW_MS } from "./limits.ts";
-import { purgeRooms, type RoomWrite } from "./store-rooms.ts";
+import { purgeRooms } from "./store-rooms.ts";
 
-interface PostRow {
+/** `post_state` / `spectate_state`: not yet posted, the post may change, its last state is written. */
+export const POST_NONE = 0;
+export const POST_STANDING = 1;
+export const POST_DONE = 2;
+
+/** The columns of one post of a table: the table's own, and the game's for watchers. */
+export interface Slot {
+  state: string;
+  channel: string;
+  message: string;
+  view: string;
+}
+export const TABLE_SLOT: Slot = { state: "post_state", channel: "post_channel_id", message: "post_message_id", view: "post_view" };
+export const SPECTATE_SLOT: Slot = { state: "spectate_state", channel: "spectate_channel_id", message: "spectate_message_id", view: "spectate_view" };
+
+/** The table as D1 holds it now, not as the write that started this work saw it: writes run their posts side by side, so an older write's decision would be stale. */
+export interface RoomPost {
+  code: string;
+  state: string;
+  is_public: number;
+  announce: number;
+  host_connected: number;
+  spectators: number;
+  scenario_id: string;
+  difficulty: string | null;
+  host_name: string | null;
+  guest_name: string | null;
   post_state: number;
   post_channel_id: string | null;
   post_message_id: string | null;
-  host_name: string | null;
+  post_view: string | null;
+  spectate_state: number;
+  spectate_channel_id: string | null;
+  spectate_message_id: string | null;
+  spectate_view: string | null;
 }
 
-const read = (env: Env, code: string): Promise<PostRow | null> =>
+export const readPost = (env: Env, code: string): Promise<RoomPost | null> =>
   env.DB.prepare(
-    "SELECT rooms.post_state, rooms.post_channel_id, rooms.post_message_id, profiles.display_name AS host_name FROM rooms LEFT JOIN room_seats ON room_seats.room_code = rooms.code AND room_seats.seat = 0 LEFT JOIN profiles ON profiles.account_id = room_seats.account_id WHERE rooms.code = ?",
+    "SELECT rooms.code, rooms.state, rooms.is_public, rooms.announce, rooms.host_connected, rooms.spectators, rooms.scenario_id, rooms.difficulty, rooms.post_state, rooms.post_channel_id, rooms.post_message_id, rooms.post_view, rooms.spectate_state, rooms.spectate_channel_id, rooms.spectate_message_id, rooms.spectate_view, host.display_name AS host_name, guest.display_name AS guest_name FROM rooms LEFT JOIN room_seats AS host_seat ON host_seat.room_code = rooms.code AND host_seat.seat = 0 LEFT JOIN profiles AS host ON host.account_id = host_seat.account_id LEFT JOIN room_seats AS guest_seat ON guest_seat.room_code = rooms.code AND guest_seat.seat = 1 LEFT JOIN profiles AS guest ON guest.account_id = guest_seat.account_id WHERE rooms.code = ?",
   )
     .bind(code)
-    .first<PostRow>();
+    .first<RoomPost>();
 
-/** `rooms.post_state` of the table post: not yet posted, standing, done. The game's spectate post uses 3 and 4 (spectate-post.ts). */
-export const TABLE_NONE = 0;
-export const TABLE_STANDING = 1;
-export const TABLE_DONE = 2;
+/** The ids and state of one post in a room's read. */
+export function slotOf(room: RoomPost, slot: Slot): { state: number; channelId: string | null; messageId: string | null; view: string | null } {
+  const columns = room as unknown as Record<string, number | string | null>;
+  return { state: Number(columns[slot.state]), channelId: columns[slot.channel] as string | null, messageId: columns[slot.message] as string | null, view: columns[slot.view] as string | null };
+}
 
-/** Moves `post_state` from one of the values to another and says whether this call moved it: two writes at once make one post. */
-export async function claimPost(env: Env, code: string, from: number[], to: number): Promise<boolean> {
-  const done = await env.DB.prepare(`UPDATE rooms SET post_state = ? WHERE code = ? AND post_state IN (${from.join(", ")})`).bind(to, code).run();
+/** Moves a slot's state from one of the values to another and says whether this call moved it: two writes at once make one post. */
+export async function claimSlot(env: Env, code: string, slot: Slot, from: number[], to: number): Promise<boolean> {
+  const done = await env.DB.prepare(`UPDATE rooms SET ${slot.state} = ? WHERE code = ? AND ${slot.state} IN (${from.join(", ")})`).bind(to, code).run();
   return done.meta.changes > 0;
 }
 
-/** Asks the bot to delete a message and says whether it is gone (or never was): false when the bot or Discord failed, so the caller keeps the post to try again. */
+/** Drops the ids of a post and marks its last state written: the message is deleted or is gone, so no edit follows. */
+export async function closeSlot(env: Env, code: string, slot: Slot, messageId: string | null): Promise<void> {
+  await env.DB.prepare(`UPDATE rooms SET ${slot.state} = ${POST_DONE}, ${slot.channel} = NULL, ${slot.message} = NULL WHERE code = ? AND ${slot.message} IS ?`).bind(code, messageId).run();
+}
+
+/** Asks the bot to delete a message and says whether it is gone (or never was). Only the account's deletion and a moderator's name reset call it. */
 export async function takePost(env: Env, channelId: string | null, messageId: string | null): Promise<boolean> {
   if (channelId === null || messageId === null) return true;
   if (!env.BOT) return false;
@@ -40,60 +78,94 @@ export async function takePost(env: Env, channelId: string | null, messageId: st
   return answer?.ok === true;
 }
 
-/** Clears the ids of one message only: a later post of the same row keeps its own. */
-export async function clearPost(env: Env, code: string, messageId: string | null): Promise<void> {
-  if (messageId !== null) await env.DB.prepare("UPDATE rooms SET post_channel_id = NULL, post_message_id = NULL WHERE code = ? AND post_message_id = ?").bind(code, messageId).run();
-}
-
-/** Moves a standing post to its done state and deletes the message. A failed delete gives the claim back with the ids kept, so a later write, the purge or the account's deletion tries again. */
-export async function retirePost(env: Env, code: string, standing: number, done: number, channelId: string | null, messageId: string | null): Promise<void> {
-  if (!(await claimPost(env, code, [standing], done))) return;
-  if (await takePost(env, channelId, messageId)) await clearPost(env, code, messageId);
-  else await claimPost(env, code, [done], standing);
-}
-
-/** After a row was written: posts the table when it newly waits for a player, and deletes the post when it no longer does. */
-export async function syncPost(env: Env, row: RoomWrite): Promise<void> {
-  if (!env.BOT || !row.isPublic || !row.announce) return;
-  const post = await read(env, row.code);
-  if (!post) return;
-  if (row.state === "open" && row.hostConnected && post.post_state === TABLE_NONE && post.host_name !== null) {
-    if (!(await claimPost(env, row.code, [TABLE_NONE], TABLE_STANDING))) return;
-    const answer = await env.BOT.postTable({ scenarioId: row.scenarioId, difficulty: row.difficulty, hostName: post.host_name, spectators: row.options.spectators, link: inviteLink(env.WEB_ORIGIN, row.code) }).catch(() => null);
-    if (answer?.ok) {
-      // The table may have filled or closed while the post was made (a second write moved the state on with no ids to delete): the post is then deleted at once.
-      const kept = await env.DB.prepare("UPDATE rooms SET post_channel_id = ?, post_message_id = ? WHERE code = ? AND post_state = 1").bind(answer.channelId, answer.messageId, row.code).run();
-      if (kept.meta.changes === 0) await takePost(env, answer.channelId, answer.messageId);
-      return;
-    }
-    // A bot with no channel is off for good; a failed call tries again at the table's next write.
-    await claimPost(env, row.code, [TABLE_STANDING], answer && answer.reason === "not-configured" ? TABLE_DONE : TABLE_NONE);
+/** Edits a standing post from one view to another and keeps the row in step. The view moves first (two writes at once make one edit); a failed edit gives it back, so the next write tries again. A message Discord no longer has is logged and the post is done. */
+export async function showView(env: Env, code: string, slot: Slot, post: { channelId: string; messageId: string }, from: string | null, to: string, final: boolean, send: () => Promise<BotEditOutcome>): Promise<void> {
+  const moved = await env.DB.prepare(`UPDATE rooms SET ${slot.view} = ? WHERE code = ? AND ${slot.state} = ${POST_STANDING} AND ${slot.view} IS ?`).bind(to, code, from).run();
+  if (moved.meta.changes === 0) return;
+  const answer = await send().catch(() => null);
+  if (answer?.ok) {
+    if (final) await env.DB.prepare(`UPDATE rooms SET ${slot.state} = ${POST_DONE} WHERE code = ? AND ${slot.state} = ${POST_STANDING}`).bind(code).run();
     return;
   }
-  if (row.state !== "open" && post.post_state === TABLE_STANDING) await retirePost(env, row.code, TABLE_STANDING, TABLE_DONE, post.post_channel_id, post.post_message_id);
+  if (answer && (answer.reason === "gone" || answer.reason === "unknown-id")) {
+    console.error(`The post of table ${code.slice(0, 8)} cannot be edited (${answer.reason}): ${answer.message}`);
+    await closeSlot(env, code, slot, post.messageId);
+    return;
+  }
+  await env.DB.prepare(`UPDATE rooms SET ${slot.view} = ? WHERE code = ? AND ${slot.view} = ?`).bind(from, code, to).run();
 }
 
-/** Before a room's row is deleted: deletes the table's post, or the game's, if one stands. */
-export async function dropPost(env: Env, code: string): Promise<void> {
-  const post = await read(env, code);
-  if (post?.post_state === TABLE_STANDING || post?.post_state === 3) await takePost(env, post.post_channel_id, post.post_message_id);
+export const TABLE_FINAL = ["over", "closed"];
+
+/** The state a table post shows for a table as D1 holds it now: its last one when the row is closed, the table's own otherwise. */
+export function tableView(room: RoomPost, announced: boolean, shown: string | null): string {
+  if (!announced) return "closed";
+  if (room.state === "closed") return shown === "started" ? "over" : "closed";
+  if (room.state === "playing") return "started";
+  return room.state === "full" ? "full" : "open";
 }
 
-/** Deletes the standing posts of the rooms a query names (a room row that goes without `dropPost`). */
-async function dropStanding(env: Env, query: string, ...binds: (string | number)[]): Promise<void> {
-  const standing = await env.DB.prepare(query).bind(...binds).all<{ post_channel_id: string | null; post_message_id: string | null }>();
-  for (const post of standing.results) await takePost(env, post.post_channel_id, post.post_message_id);
+/** What the bot needs to edit or post a table: null while the host's name is not known. */
+export function tableInput(env: Env, room: RoomPost): BotTable | null {
+  if (room.host_name === null) return null;
+  return { scenarioId: room.scenario_id, difficulty: room.difficulty, hostName: room.host_name, spectators: room.spectators === 1, link: inviteLink(env.WEB_ORIGIN, room.code) };
 }
 
 /**
- * Takes down the posts that name an account: the table post of a table it hosts and the game's post of any table it holds a seat in (the account is deleted, or a moderator reset its name). The tables stay, so each post
- * is moved to its done state; a post that cannot be deleted keeps its ids and state for the next try.
+ * Brings the table's post to the table as D1 holds it now: posts a table that newly waits for a player, and edits a post that stands to the state the table is in. A state that cannot come after another (a game
+ * started, then the seat frees) is not written. Run after each write and after a post was made (the table may have changed while the bot answered).
  */
-export async function retirePostsOf(env: Env, accountId: string): Promise<void> {
-  const hosted = await env.DB.prepare("SELECT rooms.code AS code, post_channel_id, post_message_id FROM rooms JOIN room_seats ON room_seats.room_code = rooms.code AND room_seats.seat = 0 WHERE rooms.post_state = 1 AND room_seats.account_id = ?").bind(accountId).all<RetiredRow>();
-  for (const post of hosted.results) await retirePost(env, post.code, TABLE_STANDING, TABLE_DONE, post.post_channel_id, post.post_message_id);
-  const played = await env.DB.prepare("SELECT rooms.code AS code, post_channel_id, post_message_id FROM rooms WHERE post_state = 3 AND EXISTS (SELECT 1 FROM room_seats WHERE room_code = rooms.code AND account_id = ?)").bind(accountId).all<RetiredRow>();
-  for (const post of played.results) await retirePost(env, post.code, 3, 4, post.post_channel_id, post.post_message_id);
+export async function reconcileTable(env: Env, code: string): Promise<void> {
+  if (!env.BOT) return;
+  const room = await readPost(env, code);
+  if (!room) return;
+  const announced = room.is_public === 1 && room.announce === 1;
+  const post = slotOf(room, TABLE_SLOT);
+  const input = tableInput(env, room);
+  if (post.state === POST_NONE) {
+    if (!announced || room.state !== "open" || room.host_connected !== 1 || !input) return;
+    if (!(await claimSlot(env, code, TABLE_SLOT, [POST_NONE], POST_STANDING))) return;
+    await env.DB.prepare("UPDATE rooms SET post_view = 'open' WHERE code = ? AND post_state = 1").bind(code).run();
+    const answer = await env.BOT.postTable(input).catch(() => null);
+    if (answer?.ok) {
+      const kept = await env.DB.prepare("UPDATE rooms SET post_channel_id = ?, post_message_id = ? WHERE code = ? AND post_state = 1").bind(answer.channelId, answer.messageId, code).run();
+      // The post was made for a table that has no standing post any more (a second write ended it, or the account was deleted): the message is edited to a closed table at once and never tracked.
+      if (kept.meta.changes === 0) await env.BOT.editTable({ channelId: answer.channelId, messageId: answer.messageId, state: "closed", table: input }).catch(() => undefined);
+      else await reconcileTable(env, code);
+      return;
+    }
+    // A bot with no channel is off for good; a failed call tries again at the table's next write.
+    await env.DB.prepare("UPDATE rooms SET post_state = ?, post_view = NULL WHERE code = ? AND post_state = 1").bind(answer && answer.reason === "not-configured" ? POST_DONE : POST_NONE, code).run();
+    return;
+  }
+  if (post.state !== POST_STANDING || post.channelId === null || post.messageId === null || !input || post.view === null) return;
+  const to = tableView(room, announced, post.view);
+  if (to === post.view || (post.view === "started" && (to === "open" || to === "full"))) return;
+  const target = { channelId: post.channelId, messageId: post.messageId };
+  await showView(env, code, TABLE_SLOT, target, post.view, to, TABLE_FINAL.includes(to), () => env.BOT!.editTable({ ...target, state: to as BotTableState, table: input }));
+}
+
+/** The last edit of a post whose room row goes now (the room is closed for good, or its row ran out): the table's post and the game's say how the table ended. Best effort; the ids go with the row. */
+export async function finishPosts(env: Env, code: string): Promise<void> {
+  if (!env.BOT) return;
+  const room = await readPost(env, code);
+  if (!room) return;
+  const post = slotOf(room, TABLE_SLOT);
+  const input = tableInput(env, room);
+  if (post.state === POST_STANDING && post.channelId && post.messageId && input) {
+    const state = post.view === "started" ? "over" : "closed";
+    await env.BOT.editTable({ channelId: post.channelId, messageId: post.messageId, state, table: input }).catch(() => undefined);
+  }
+  const game = slotOf(room, SPECTATE_SLOT);
+  const names = room.host_name && room.guest_name ? ([room.host_name, room.guest_name] as [string, string]) : null;
+  if (game.state === POST_STANDING && game.channelId && game.messageId && names) {
+    await env.BOT.editSpectate({ channelId: game.channelId, messageId: game.messageId, state: "over", game: { scenarioId: room.scenario_id, difficulty: room.difficulty, names, link: inviteLink(env.WEB_ORIGIN, room.code) } }).catch(() => undefined);
+  }
+}
+
+/** Before a room's row is deleted: edits the table's post, and the game's, to their last state. */
+export async function dropPost(env: Env, code: string): Promise<void> {
+  await finishPosts(env, code);
 }
 
 interface RetiredRow {
@@ -102,8 +174,20 @@ interface RetiredRow {
   post_message_id: string | null;
 }
 
-/** The daily purge's: deletes the posts of the rooms whose rows `purgeRooms` removes, then removes them. */
+/**
+ * Takes down the posts that name an account: the table post of a table it hosts and the game's post of any table it holds a seat in (the account is deleted, or a moderator reset its name). This is the one delete of a
+ * table's post. The tables stay, so each post is moved to its done state with its ids dropped; a post that cannot be deleted keeps its ids and state for the next try. A post whose table row is gone cannot be found.
+ */
+export async function retirePostsOf(env: Env, accountId: string): Promise<void> {
+  const hosted = await env.DB.prepare("SELECT rooms.code AS code, post_channel_id, post_message_id FROM rooms JOIN room_seats ON room_seats.room_code = rooms.code AND room_seats.seat = 0 WHERE rooms.post_message_id IS NOT NULL AND room_seats.account_id = ?").bind(accountId).all<RetiredRow>();
+  for (const post of hosted.results) if (await takePost(env, post.post_channel_id, post.post_message_id)) await closeSlot(env, post.code, TABLE_SLOT, post.post_message_id);
+  const played = await env.DB.prepare("SELECT rooms.code AS code, spectate_channel_id AS post_channel_id, spectate_message_id AS post_message_id FROM rooms WHERE spectate_message_id IS NOT NULL AND EXISTS (SELECT 1 FROM room_seats WHERE room_code = rooms.code AND account_id = ?)").bind(accountId).all<RetiredRow>();
+  for (const post of played.results) if (await takePost(env, post.post_channel_id, post.post_message_id)) await closeSlot(env, post.code, SPECTATE_SLOT, post.post_message_id);
+}
+
+/** The daily purge's: the last edit of the posts of the rooms whose rows `purgeRooms` removes, then removes them. */
 export async function purgeRoomsWithPosts(env: Env, now: number): Promise<void> {
-  await dropStanding(env, "SELECT post_channel_id, post_message_id FROM rooms WHERE post_state IN (1, 3) AND updated_at <= ?", now - ROOM_ROW_MS).catch(() => undefined);
+  const stale = await env.DB.prepare("SELECT code FROM rooms WHERE (post_state = 1 OR spectate_state = 1) AND updated_at <= ?").bind(now - ROOM_ROW_MS).all<{ code: string }>().catch(() => null);
+  for (const room of stale?.results ?? []) await finishPosts(env, room.code).catch(() => undefined);
   await purgeRooms(env.DB, now);
 }

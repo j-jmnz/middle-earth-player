@@ -101,6 +101,15 @@ Not built. Mock-ups 9A and 9B.
 - **Play again with choices.** The result's Play again opens a sheet: the next scenario of the box (when the app can play it), the same scenario, and the same scenario on the next harder difficulty; and a switch Keep the same decks, which seats both players with their decks so the waiting room needs only Ready. The other player's result says which was chosen on Join the new table.
 - **Thanks.** The result has "Thank <name>" with three one-tap choices (Good partner, Good plans, Patient teacher). The other player reads it on their result or, later, as a line on the row of that finished table. Nothing is counted, shown to a third player or kept after the room is deleted, and no bad mark exists.
 
+## 10. The Discord post of a table
+
+Built (user instruction, 2026-12-16: "When a table is no longer available, don't delete the discord message, only update it"). `docs/architecture.md`, Accounts, Public tables, says how.
+
+- **Edited, never deleted.** The bot edits the post of a public table to the table's last state when it fills, starts, ends, closes, is closed by its host, turns private or expires: "This table is full.", "The game started.", "The game is over.", "This table is closed.". The post keeps the scenario, the difficulty and the host's display name. A table that frees its seat is edited back to open. The Join button is on only while the seat can be taken.
+- **The post for watchers** (Spectators on) is its own message in the spectate channel. It keeps its Watch button only while the game is in play, then says "The game is over." or "This table is closed.".
+- **The one delete** is the account's: when a player deletes the account, or a moderator resets a display name, the server deletes the posts that carry that name, as `PRIVACY.md` says. A post's ids stay in the table's row after its last edit, so this delete can find it; the row's deletion drops them, and a finished post of a table whose row is gone stays until a moderator of the server deletes it.
+- **A post that Discord no longer has** is logged and left. The bot does nothing more for it.
+
 ## Not in this plan
 
 - Planned tables with a start time (mock-up 8C) and a list of players from the last tables (9C).

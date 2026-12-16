@@ -273,7 +273,7 @@ describe("RoomDesk.writeRoom and GET /rooms", () => {
   });
 
   it("holds nothing but what the lobby shows", async () => {
-    expect(rows("SELECT name FROM pragma_table_info('rooms')").map((column) => column["name"]).sort()).toEqual(["announce", "code", "created_at", "difficulty", "engine", "heroes", "host_connected", "is_public", "open_hands", "post_channel_id", "post_message_id", "post_state", "scenario_id", "short_code", "spectators", "state", "threat", "updated_at"]);
+    expect(rows("SELECT name FROM pragma_table_info('rooms')").map((column) => column["name"]).sort()).toEqual(["announce", "code", "created_at", "difficulty", "engine", "heroes", "host_connected", "is_public", "open_hands", "post_channel_id", "post_message_id", "post_state", "post_view", "scenario_id", "short_code", "spectate_channel_id", "spectate_message_id", "spectate_state", "spectate_view", "spectators", "state", "threat", "updated_at"]);
     expect(rows("SELECT name FROM pragma_table_info('room_seats')").map((column) => column["name"]).sort()).toEqual(["account_id", "room_code", "seat"]);
   });
 

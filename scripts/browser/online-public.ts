@@ -143,6 +143,9 @@ export default async function (app: App, log?: { notice: (line: string) => void 
     say(`mark: ${await blocker.locator('[data-testid^="public-row-mark-"]').first().innerText(SHORT).catch(() => "none")}`);
     await app.shot(blocker, "15-just-filled");
   }
+  // The bot double kept the table's post: edited to Full when the second player sat, never deleted (user instruction, 2026-12-16).
+  const kept = (await (await fetch("http://localhost:8789/?tables")).json().catch(() => [])) as { post: { hostName: string }; states: string[]; removed: boolean }[];
+  say(`table post: ${JSON.stringify(kept.at(-1) ?? null)}`);
   await third.close();
   await second.close();
   say(`problems ${JSON.stringify(app.problems(hostPage))}`);

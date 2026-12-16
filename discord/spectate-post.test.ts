@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Env } from "./env.ts";
-import { postSpectate, spectateMessage } from "./spectate-post.ts";
+import { editSpectate, postSpectate, spectateMessage } from "./spectate-post.ts";
 
 const env: Env = { DISCORD_PUBLIC_KEY: "k", DISCORD_APPLICATION_ID: "1", DISCORD_BOT_TOKEN: "bot-token", GITHUB_TOKEN: "g", GITHUB_WEBHOOK_SECRET: "w", GITHUB_REPO: "o/r", GUILD_ID: "guild", SPECTATE_CHANNEL_ID: "spectate" };
 const input = { scenarioId: "a-journey-to-rhosgobel", difficulty: "Normal", names: ["Bree-Anna", "Gimli"] as [string, string], link: "https://ringsplayer.app/online/abc" };
@@ -19,7 +19,7 @@ function capture(): { url: string; body: string }[] {
 
 describe("spectateMessage", () => {
   it("words the post with the scenario, the two names and the difficulty", () => {
-    expect(spectateMessage("Journey Along the Anduin", input)).toEqual({ title: "Watch: Journey Along the Anduin", description: "Bree-Anna and Gimli play. Normal difficulty.", footer: "The post is removed when the game ends." });
+    expect(spectateMessage("Journey Along the Anduin", input)).toEqual({ title: "Watch: Journey Along the Anduin", description: "Bree-Anna and Gimli play. Normal difficulty.", footer: "This post shows the game's last state." });
     expect(spectateMessage("S", { ...input, difficulty: null }).description).toBe("Bree-Anna and Gimli play.");
   });
 });
@@ -67,5 +67,35 @@ describe("postSpectate", () => {
     vi.stubGlobal("fetch", async () => new Response("no", { status: 500 }));
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     expect(await postSpectate(env, input)).toMatchObject({ ok: false, reason: "unavailable" });
+  });
+});
+
+describe("editSpectate", () => {
+  const edit = { channelId: "spectate", messageId: "1234567890123456", state: "over" as const, game: input };
+  it("takes the Watch button off an ended game, says its state in words and mentions nobody", async () => {
+    const fetched = capture();
+    expect(await editSpectate(env, edit)).toEqual({ ok: true });
+    expect(fetched[0]?.url).toContain("/channels/spectate/messages/1234567890123456");
+    const payload = JSON.parse(fetched[0]?.body ?? "{}");
+    expect(payload.components).toEqual([]);
+    expect(payload.allowed_mentions).toEqual({ parse: [] });
+    expect(payload.embeds[0].description).toBe("Bree-Anna and Gimli played. Normal difficulty. The game is over.");
+    await editSpectate(env, { ...edit, state: "closed" });
+    expect(JSON.parse(fetched[1]?.body ?? "{}").embeds[0].description).toContain("This table is closed.");
+  });
+  it("keeps the Watch button while the game is in play", async () => {
+    const fetched = capture();
+    await editSpectate(env, { ...edit, state: "playing" });
+    expect(JSON.parse(fetched[0]?.body ?? "{}").components[0].components[0]).toMatchObject({ label: "Watch", url: input.link });
+  });
+  it("answers gone for a message Discord no longer has, and refuses a channel or an id it does not know", async () => {
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 404 }));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await editSpectate(env, edit)).toMatchObject({ ok: false, reason: "gone" });
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    expect(await editSpectate(env, { ...edit, channelId: "other" })).toMatchObject({ ok: false, reason: "unknown-id" });
+    expect(await editSpectate(env, { ...edit, game: { ...input, names: ["<@1>", "Gimli"] } })).toMatchObject({ ok: false, reason: "unknown-id" });
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

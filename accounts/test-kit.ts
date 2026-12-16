@@ -7,7 +7,7 @@ import path from "node:path";
 import { vi } from "vitest";
 
 import { base64url, sha256url } from "./encode.ts";
-import type { BotChatReport, BotChatReportOutcome, BotMessage, BotPostOutcome, BotRemind, BotRemindOutcome, BotRemoveOutcome, BotReportOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome, BotTable, BotTableOutcome, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";
+import type { BotChatReport, BotEditOutcome, BotSpectateEdit, BotTableEdit, BotChatReportOutcome, BotMessage, BotPostOutcome, BotRemind, BotRemindOutcome, BotRemoveOutcome, BotReportOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome, BotTable, BotTableOutcome, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";
 import worker from "./worker.ts";
 
 const MIGRATIONS = readdirSync(path.join(import.meta.dirname, "migrations")).sort().map((name) => readFileSync(path.join(import.meta.dirname, "migrations", name), "utf8"));
@@ -146,6 +146,25 @@ export class FakeBot implements BotService {
     this.tables.push(input);
     await this.duringTable?.();
     return this.tableAnswer ?? { ok: true, channelId: "tables", messageId: `table-${this.tables.length}` };
+  }
+
+  /** Each edit of a table post handed to the bot, and the next outcome: edited by default. */
+  tableEdits: BotTableEdit[] = [];
+  editAnswer: BotEditOutcome = { ok: true };
+
+  async editTable(input: BotTableEdit): Promise<BotEditOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.tableEdits.push(input);
+    return this.editAnswer;
+  }
+
+  /** Each edit of a post for watchers handed to the bot. */
+  spectateEdits: BotSpectateEdit[] = [];
+
+  async editSpectate(input: BotSpectateEdit): Promise<BotEditOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.spectateEdits.push(input);
+    return this.editAnswer;
   }
 
   /** Each game handed to the bot for the spectate channel, and the next outcome: a post in `spectate` by default. */
