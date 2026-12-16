@@ -7,7 +7,7 @@ import { SCENARIO_NAMES } from "./share-names.generated.ts";
 export type TableInput = { scenarioId: string; difficulty: string | null; hostName: string; spectators: boolean; link: string };
 export type TableOutcome = { ok: true; channelId: string; messageId: string } | { ok: false; reason: "not-configured" | "unknown-id" | "unavailable"; message: string };
 
-const LINK = /^https?:\/\/[A-Za-z0-9.-]+(?::\d+)?\/[A-Za-z0-9\-._~/%?=&#]{1,200}$/;
+export const LINK = /^https?:\/\/[A-Za-z0-9.-]+(?::\d+)?\/[A-Za-z0-9\-._~/%?=&#]{1,200}$/;
 export const POST_NOTE = "The post is removed when the table fills or closes.";
 export const JOIN_LABEL = "Join the table";
 
@@ -29,11 +29,16 @@ export async function postTable(env: Env, input: TableInput): Promise<TableOutco
     components: [{ type: 1, components: [{ type: 2, style: 5, label: JOIN_LABEL, url: input.link }] }],
     allowed_mentions: { parse: [] },
   };
+  return postEmbed(env, channel, payload, "the table post");
+}
+
+/** Posts a payload to a channel and answers with its message, or why not. */
+export async function postEmbed(env: Env, channel: string, payload: unknown, what: string): Promise<TableOutcome> {
   try {
-    const response = await checkDiscord(await discordFetch(env, "POST", `/channels/${channel}/messages`, { body: JSON.stringify(payload), headers: { "content-type": "application/json" } }), "the table post");
+    const response = await checkDiscord(await discordFetch(env, "POST", `/channels/${channel}/messages`, { body: JSON.stringify(payload), headers: { "content-type": "application/json" } }), what);
     return { ok: true, channelId: channel, messageId: ((await response.json()) as { id: string }).id };
   } catch (error) {
-    console.error("Posting the table failed", error);
+    console.error(`Posting ${what} failed`, error);
     return { ok: false, reason: "unavailable", message: error instanceof Error ? error.message : "The post failed" };
   }
 }

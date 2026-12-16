@@ -21,15 +21,35 @@ const read = (env: Env, code: string): Promise<PostRow | null> =>
     .bind(code)
     .first<PostRow>();
 
-/** Moves `post_state` from one value to another and says whether this call moved it: two writes at once make one post. */
-async function claim(env: Env, code: string, from: number, to: number): Promise<boolean> {
-  const done = await env.DB.prepare("UPDATE rooms SET post_state = ? WHERE code = ? AND post_state = ?").bind(to, code, from).run();
+/** `rooms.post_state` of the table post: not yet posted, standing, done. The game's spectate post uses 3 and 4 (spectate-post.ts). */
+export const TABLE_NONE = 0;
+export const TABLE_STANDING = 1;
+export const TABLE_DONE = 2;
+
+/** Moves `post_state` from one of the values to another and says whether this call moved it: two writes at once make one post. */
+export async function claimPost(env: Env, code: string, from: number[], to: number): Promise<boolean> {
+  const done = await env.DB.prepare(`UPDATE rooms SET post_state = ? WHERE code = ? AND post_state IN (${from.join(", ")})`).bind(to, code).run();
   return done.meta.changes > 0;
 }
 
-async function take(env: Env, channelId: string | null, messageId: string | null): Promise<void> {
-  if (!env.BOT || channelId === null || messageId === null) return;
-  await env.BOT.remove({ channelId, messageId }).catch(() => undefined);
+/** Asks the bot to delete a message and says whether it is gone (or never was): false when the bot or Discord failed, so the caller keeps the post to try again. */
+export async function takePost(env: Env, channelId: string | null, messageId: string | null): Promise<boolean> {
+  if (channelId === null || messageId === null) return true;
+  if (!env.BOT) return false;
+  const answer = await env.BOT.remove({ channelId, messageId }).catch(() => null);
+  return answer?.ok === true;
+}
+
+/** Clears the ids of one message only: a later post of the same row keeps its own. */
+export async function clearPost(env: Env, code: string, messageId: string | null): Promise<void> {
+  if (messageId !== null) await env.DB.prepare("UPDATE rooms SET post_channel_id = NULL, post_message_id = NULL WHERE code = ? AND post_message_id = ?").bind(code, messageId).run();
+}
+
+/** Moves a standing post to its done state and deletes the message. A failed delete gives the claim back with the ids kept, so a later write, the purge or the account's deletion tries again. */
+export async function retirePost(env: Env, code: string, standing: number, done: number, channelId: string | null, messageId: string | null): Promise<void> {
+  if (!(await claimPost(env, code, [standing], done))) return;
+  if (await takePost(env, channelId, messageId)) await clearPost(env, code, messageId);
+  else await claimPost(env, code, [done], standing);
 }
 
 /** After a row was written: posts the table when it newly waits for a player, and deletes the post when it no longer does. */
@@ -37,45 +57,49 @@ export async function syncPost(env: Env, row: RoomWrite): Promise<void> {
   if (!env.BOT || !row.isPublic || !row.announce) return;
   const post = await read(env, row.code);
   if (!post) return;
-  if (row.state === "open" && row.hostConnected && post.post_state === 0 && post.host_name !== null) {
-    if (!(await claim(env, row.code, 0, 1))) return;
+  if (row.state === "open" && row.hostConnected && post.post_state === TABLE_NONE && post.host_name !== null) {
+    if (!(await claimPost(env, row.code, [TABLE_NONE], TABLE_STANDING))) return;
     const answer = await env.BOT.postTable({ scenarioId: row.scenarioId, difficulty: row.difficulty, hostName: post.host_name, spectators: row.options.spectators, link: inviteLink(env.WEB_ORIGIN, row.code) }).catch(() => null);
     if (answer?.ok) {
       // The table may have filled or closed while the post was made (a second write moved the state on with no ids to delete): the post is then deleted at once.
       const kept = await env.DB.prepare("UPDATE rooms SET post_channel_id = ?, post_message_id = ? WHERE code = ? AND post_state = 1").bind(answer.channelId, answer.messageId, row.code).run();
-      if (kept.meta.changes === 0) await take(env, answer.channelId, answer.messageId);
+      if (kept.meta.changes === 0) await takePost(env, answer.channelId, answer.messageId);
       return;
     }
     // A bot with no channel is off for good; a failed call tries again at the table's next write.
-    await claim(env, row.code, 1, answer && answer.reason === "not-configured" ? 2 : 0);
+    await claimPost(env, row.code, [TABLE_STANDING], answer && answer.reason === "not-configured" ? TABLE_DONE : TABLE_NONE);
     return;
   }
-  if (row.state !== "open" && post.post_state === 1 && (await claim(env, row.code, 1, 2))) {
-    await take(env, post.post_channel_id, post.post_message_id);
-    await env.DB.prepare("UPDATE rooms SET post_channel_id = NULL, post_message_id = NULL WHERE code = ?").bind(row.code).run();
-  }
+  if (row.state !== "open" && post.post_state === TABLE_STANDING) await retirePost(env, row.code, TABLE_STANDING, TABLE_DONE, post.post_channel_id, post.post_message_id);
 }
 
-/** Before a room's row is deleted: deletes the table's post if one stands. */
+/** Before a room's row is deleted: deletes the table's post, or the game's, if one stands. */
 export async function dropPost(env: Env, code: string): Promise<void> {
   const post = await read(env, code);
-  if (post?.post_state === 1 || post?.post_state === 3) await take(env, post.post_channel_id, post.post_message_id);
+  if (post?.post_state === TABLE_STANDING || post?.post_state === 3) await takePost(env, post.post_channel_id, post.post_message_id);
 }
 
 /** Deletes the standing posts of the rooms a query names (a room row that goes without `dropPost`). */
 async function dropStanding(env: Env, query: string, ...binds: (string | number)[]): Promise<void> {
   const standing = await env.DB.prepare(query).bind(...binds).all<{ post_channel_id: string | null; post_message_id: string | null }>();
-  for (const post of standing.results) await take(env, post.post_channel_id, post.post_message_id).catch(() => undefined);
+  for (const post of standing.results) await takePost(env, post.post_channel_id, post.post_message_id);
 }
 
-/** Before an account is deleted: deletes the posts of the tables that go with it (the rooms where all its seats are its own). */
-export function dropPostsOfAccount(env: Env, accountId: string): Promise<void> {
-  return dropStanding(
-    env,
-    "SELECT post_channel_id, post_message_id FROM rooms WHERE post_state IN (1, 3) AND EXISTS (SELECT 1 FROM room_seats WHERE room_code = rooms.code AND account_id = ?) AND NOT EXISTS (SELECT 1 FROM room_seats WHERE room_code = rooms.code AND account_id <> ?)",
-    accountId,
-    accountId,
-  );
+/**
+ * Takes down the posts that name an account: the table post of a table it hosts and the game's post of any table it holds a seat in (the account is deleted, or a moderator reset its name). The tables stay, so each post
+ * is moved to its done state; a post that cannot be deleted keeps its ids and state for the next try.
+ */
+export async function retirePostsOf(env: Env, accountId: string): Promise<void> {
+  const hosted = await env.DB.prepare("SELECT rooms.code AS code, post_channel_id, post_message_id FROM rooms JOIN room_seats ON room_seats.room_code = rooms.code AND room_seats.seat = 0 WHERE rooms.post_state = 1 AND room_seats.account_id = ?").bind(accountId).all<RetiredRow>();
+  for (const post of hosted.results) await retirePost(env, post.code, TABLE_STANDING, TABLE_DONE, post.post_channel_id, post.post_message_id);
+  const played = await env.DB.prepare("SELECT rooms.code AS code, post_channel_id, post_message_id FROM rooms WHERE post_state = 3 AND EXISTS (SELECT 1 FROM room_seats WHERE room_code = rooms.code AND account_id = ?)").bind(accountId).all<RetiredRow>();
+  for (const post of played.results) await retirePost(env, post.code, 3, 4, post.post_channel_id, post.post_message_id);
+}
+
+interface RetiredRow {
+  code: string;
+  post_channel_id: string | null;
+  post_message_id: string | null;
 }
 
 /** The daily purge's: deletes the posts of the rooms whose rows `purgeRooms` removes, then removes them. */

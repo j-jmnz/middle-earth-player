@@ -41,6 +41,9 @@ describe("the face of a seat", () => {
     const bea = quiet.client("bea");
     quiet.connect(bea, { open: { ...SPEC, isPublic: false, announce: true } });
     expect(quiet.rows.at(-1)).toMatchObject({ isPublic: false, announce: false });
+    // The room's picture tells both seats that the table is announced, so the waiting room can say the game is posted.
+    expect(h.last(alice, "room")?.room.announce).toBe(true);
+    expect(quiet.last(bea, "room")?.room.announce).toBeUndefined();
   });
 
   it("is refused when it is not a face", () => {

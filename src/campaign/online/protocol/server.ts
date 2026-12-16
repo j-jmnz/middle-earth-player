@@ -59,6 +59,8 @@ export const RoomViewSchema = z.strictObject({
   scenarioId: ScenarioIdSchema,
   difficulty: DifficultySchema,
   isPublic: z.boolean(),
+  /** True when the host chose Announce on Discord for this public table; absent otherwise. */
+  announce: z.boolean().optional(),
   options: OptionsSchema,
   seats: z.array(SeatViewSchema).min(1).max(2),
   spectators: z.int().min(0),

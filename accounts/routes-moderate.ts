@@ -6,6 +6,7 @@ import { fail, json, readObject } from "./http.ts";
 import { sameKey } from "./routes-bot.ts";
 import { addBan, closeReport, liftBans } from "./store-chat.ts";
 import { PUBLIC_ID, resetName } from "./store-profiles.ts";
+import { retirePostsOf } from "./table-post.ts";
 
 const DAY = 24 * 60 * 60 * 1000;
 /** The longest a ban with an end runs, in days. A longer one is a ban with no end. */
@@ -27,7 +28,13 @@ export async function moderate(call: Call): Promise<Response> {
     return json({ ok: await closeReport(db, reportId) });
   }
   if (typeof publicId !== "string" || !PUBLIC_ID.test(publicId)) return fail(400, "bad_request", "Send { publicId } as a public id");
-  if (action === "resetName") return (await resetName(db, publicId)) ? json({ ok: true }) : fail(404, "not_found", "No such player");
+  if (action === "resetName") {
+    if (!(await resetName(db, publicId))) return fail(404, "not_found", "No such player");
+    // The posts that hold the old name (the player's open table, the game it plays) are deleted.
+    const owner = await db.prepare("SELECT account_id FROM profiles WHERE public_id = ?").bind(publicId).first<{ account_id: string }>();
+    if (owner) await retirePostsOf(call.env, owner.account_id).catch(() => undefined);
+    return json({ ok: true });
+  }
   const key = call.env.BAN_KEY;
   if (!key) return fail(503, "unavailable", "Bans are not set up");
   const scope = body?.["scope"];

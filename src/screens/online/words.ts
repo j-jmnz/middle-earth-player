@@ -18,7 +18,7 @@ export const PUBLIC_LINE = "A public table shows in the list of public tables. A
 /** What a public table makes visible: the host reads it where they choose Public. */
 export const PUBLIC_SEEN_LINE = "Signed-in players see your display name, your heroes and the scenario.";
 export const ANNOUNCE_LABEL = "Announce on Discord";
-export const ANNOUNCE_HELP = "The bot posts this table, with your display name, in #tables until it fills. With Spectators on, it also posts the game for watchers.";
+export const ANNOUNCE_HELP = "The bot posts this table, with your display name, in #tables until it fills. With Spectators on, it also posts the game for watchers, with both display names.";
 export const OPEN_PUBLIC_NOTE = "The table shows in the list when you open it.";
 export const OPEN_HANDS_LABEL = "Open hands";
 export const OPEN_HANDS_HELP = "Each player can read the other's deck and hand.";
@@ -207,6 +207,8 @@ export const RESIGN_KEEP = "Keep playing";
 // --- Open hands ---
 /** The waiting room's line for both players while the table has Open hands on. */
 export const OPEN_HANDS_LOBBY_LINE = "Open hands is on at this table. Each player can read the other's deck and hand.";
+/** The waiting room's line for both players while the game will be posted on Discord for watchers. */
+export const SPECTATE_POST_LOBBY_LINE = "This game is posted on Discord for watchers, with both display names.";
 export const READ_DECK = "Read deck";
 export const READ_DECK_CLOSE = "Close";
 export const deckSheetTitle = (name: string): string => `${name}'s deck`;

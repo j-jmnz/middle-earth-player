@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RoomDesk } from "./room-desk.ts";
+import { purgeRoomsWithPosts } from "./table-post.ts";
 import { FakeBot, makeKit, send, signIn, stubProviders, type Kit } from "./test-kit.ts";
 
 let kit: Kit;
@@ -66,6 +67,24 @@ describe("the post of a game to watch", () => {
     expect(bot.spectates).toHaveLength(1);
   });
 
+  it("deletes the post when Spectators or Announce goes off or the table turns private, and posts no second time when it goes on again", async () => {
+    await write({});
+    await write({ options: { openHands: false, spectators: false } });
+    expect(bot.removed).toEqual([{ channelId: "spectate", messageId: "spectate-1" }]);
+    expect(kit.db.rows("SELECT post_state, post_channel_id, post_message_id FROM rooms")).toEqual([{ post_state: 4, post_channel_id: null, post_message_id: null }]);
+    await write({});
+    await write({ options: { openHands: false, spectators: false } });
+    expect(bot.spectates).toHaveLength(1);
+    expect(bot.removed).toHaveLength(1);
+    for (const [index, off] of [{ announce: false }, { isPublic: false }].entries()) {
+      const code = `Q${index}${"0".repeat(19)}1`;
+      await write({ code });
+      await write({ code, ...off });
+    }
+    expect(bot.spectates).toHaveLength(3);
+    expect(bot.removed.filter((post) => post.channelId === "spectate")).toHaveLength(3);
+  });
+
   it("deletes the post when the row of the table is deleted, and a new table is posted by the same rule", async () => {
     await write({});
     await desk.deleteRoom(CODE);
@@ -114,5 +133,68 @@ describe("the post of a game to watch", () => {
     bot.down = true;
     expect(await write({})).toEqual({ ok: true });
     expect(kit.db.rows("SELECT state FROM rooms")).toEqual([{ state: "playing" }]);
+  });
+});
+
+describe("the post of a game to watch when the table changes under it", () => {
+  const spectate = () => bot.removed.filter((post) => post.channelId === "spectate");
+  const row = () => kit.db.rows("SELECT state, post_state, post_message_id FROM rooms");
+
+  it("is deleted when a player's account is deleted, with the other seat kept", async () => {
+    await write({});
+    const { token } = await signIn(kit.env, "google", "g-2");
+    expect((await send(kit.env, "DELETE", "/account", { token })).status).toBe(204);
+    expect(spectate()).toEqual([{ channelId: "spectate", messageId: "spectate-1" }]);
+    expect(row()).toEqual([{ state: "playing", post_state: 4, post_message_id: null }]);
+  });
+
+  it("is deleted when a moderator resets a player's name", async () => {
+    await write({ state: "open", seats: [host] });
+    await write({});
+    const key = "moderation-key";
+    kit.env.MODERATION_KEY = key;
+    const reset = await send(kit.env, "POST", "/bot/moderate", { json: { action: "resetName", publicId: guest }, headers: { authorization: `Bearer ${key}` } });
+    expect(reset.status).toBe(200);
+    expect(spectate()).toHaveLength(1);
+  });
+
+  it("is deleted by the daily purge of a table nothing wrote for a month", async () => {
+    await write({});
+    kit.db.sqlite.exec("UPDATE rooms SET updated_at = 1");
+    await purgeRoomsWithPosts(kit.env, Date.now());
+    expect(spectate()).toHaveLength(1);
+    expect(kit.db.rows("SELECT code FROM rooms")).toEqual([]);
+  });
+
+  it("is kept when the delete fails, and deleted by the next write", async () => {
+    await write({});
+    bot.failRemove = true;
+    await write({ state: "closed" });
+    expect(row()).toEqual([{ state: "closed", post_state: 3, post_message_id: "spectate-1" }]);
+    bot.failRemove = false;
+    await write({ state: "closed" });
+    expect(spectate()).toHaveLength(1);
+    expect(row()).toEqual([{ state: "closed", post_state: 4, post_message_id: null }]);
+  });
+
+  it("keeps the game's post when a slower write of the table's own post ends after the game started", async () => {
+    await write({ state: "open", seats: [host] });
+    let release!: () => void;
+    const gate = new Promise<void>((done) => (release = done));
+    const original = bot.remove.bind(bot);
+    bot.remove = async (post) => {
+      if (post.channelId === "tables") await gate;
+      return original(post);
+    };
+    const full = pending.length;
+    await desk.writeRoom({ code: CODE, state: "full", isPublic: true, announce: true, seats: [host, guest], scenarioId: "a-journey-along-the-anduin", difficulty: "Normal", hostConnected: true, heroes: [], threat: null, options: { openHands: false, spectators: true }, engine: 27 });
+    await new Promise((done) => setTimeout(done, 20));
+    await desk.writeRoom({ code: CODE, state: "playing", isPublic: true, announce: true, seats: [host, guest], scenarioId: "a-journey-along-the-anduin", difficulty: "Normal", hostConnected: true, heroes: [], threat: null, options: { openHands: false, spectators: true }, engine: 27 });
+    await pending.at(-1);
+    expect(row()).toEqual([{ state: "playing", post_state: 3, post_message_id: "spectate-1" }]);
+    release();
+    await Promise.all(pending.slice(full));
+    expect(row()).toEqual([{ state: "playing", post_state: 3, post_message_id: "spectate-1" }]);
+    expect(spectate()).toEqual([]);
   });
 });

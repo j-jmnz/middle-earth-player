@@ -28,7 +28,7 @@ import { chosenDeck, rememberDeck } from "./chosen";
 import { DeckSheet } from "./deck-sheet";
 import { deckRows } from "./deck-view";
 import { SeatTile } from "./seat-tile";
-import { DECK_TITLE, DROPPED_LINE, OPEN_HANDS_LOBBY_LINE, READY_NOTE } from "./words";
+import { DECK_TITLE, DROPPED_LINE, OPEN_HANDS_LOBBY_LINE, READY_NOTE, SPECTATE_POST_LOBBY_LINE } from "./words";
 import { WATCH_LOBBY_LINE } from "./watch/words";
 
 const NO_FACES = new Map();
@@ -48,6 +48,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const [ringBearer, setRingBearer] = useState<string | null>(remembered?.ringBearer ?? null);
   const [reading, setReading] = useState(false);
   const openHands = room.options.openHands;
+  const posted = room.isPublic && room.announce === true && room.options.spectators;
   const host = seat === 0;
   const difficulty: Difficulty = difficultyOfRoom(room.difficulty);
 
@@ -120,6 +121,11 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
       {openHands ? (
         <Label tone="muted" testID="online-open-hands-line" className="mt-2">
           {OPEN_HANDS_LOBBY_LINE}
+        </Label>
+      ) : null}
+      {posted ? (
+        <Label tone="muted" testID="online-spectate-post-line" className="mt-2">
+          {SPECTATE_POST_LOBBY_LINE}
         </Label>
       ) : null}
       {host && lobby.seats[1] === null ? <InvitePanel code={code} /> : null}

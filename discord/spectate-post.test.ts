@@ -55,7 +55,8 @@ describe("postSpectate", () => {
     expect(await postSpectate({ ...env, SPECTATE_CHANNEL_ID: undefined }, input)).toMatchObject({ ok: false, reason: "not-configured" });
     expect(await postSpectate(env, { ...input, scenarioId: "nope" })).toMatchObject({ ok: false, reason: "unknown-id" });
     expect(await postSpectate(env, { ...input, names: ["", "Gimli"] })).toMatchObject({ ok: false, reason: "unknown-id" });
-    expect(await postSpectate(env, { ...input, names: ["x".repeat(41), "Gimli"] })).toMatchObject({ ok: false, reason: "unknown-id" });
+    expect(await postSpectate(env, { ...input, names: ["x".repeat(21), "Gimli"] })).toMatchObject({ ok: false, reason: "unknown-id" });
+    expect(await postSpectate(env, { ...input, names: ["[Watch](https://evil.example)", "Gimli"] })).toMatchObject({ ok: false, reason: "unknown-id" });
     expect(await postSpectate(env, { ...input, names: ["A\nB", "Gimli"] })).toMatchObject({ ok: false, reason: "unknown-id" });
     expect(await postSpectate(env, { ...input, names: ["A"] as unknown as [string, string] })).toMatchObject({ ok: false, reason: "unknown-id" });
     expect(await postSpectate(env, { ...input, difficulty: "<b>" })).toMatchObject({ ok: false, reason: "unknown-id" });

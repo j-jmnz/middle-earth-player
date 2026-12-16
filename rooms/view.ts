@@ -37,6 +37,7 @@ export function viewOf(room: RoomState, head: Head): RoomView {
     scenarioId: head.scenarioId,
     difficulty: head.difficulty,
     isPublic: head.isPublic,
+    ...(head.isPublic && head.announce === true ? { announce: true } : {}),
     options: head.options,
     seats: head.seats.map((record, at) => ({ seat: at as Seat, publicId: record.publicId, displayName: record.displayName, ready: record.ready, hasDeck: room.decks[at] !== null, face: record.face, connected: seatConnected(room, at as Seat), ...(record.awaySince != null ? { awaySince: record.awaySince } : {}) })),
     spectators: spectatorCount(room),

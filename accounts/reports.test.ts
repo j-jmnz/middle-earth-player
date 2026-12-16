@@ -13,7 +13,7 @@ const report = { version: 1, scenarioId: "the-thing-in-the-depths", difficulty: 
 
 beforeEach(async () => {
   kit = makeKit();
-  desk = new RoomDesk({}, kit.env);
+  desk = new RoomDesk({ waitUntil: () => undefined } as never, kit.env);
   stubProviders({ "g-1": { provider: "google", id: "google-sub-1", label: "frodo@shire.example" } });
   const { token } = await signIn(kit.env, "google", "g-1");
   publicId = String((await send(kit.env, "GET", "/profile", { token })).at("publicId"));
@@ -64,7 +64,7 @@ describe("RoomDesk.reportFault", () => {
     expect(await desk.reportFault(publicId, report)).toEqual({ ok: false, reason: "unavailable" });
   });
   it("is not configured with no bot binding", async () => {
-    const bare = new RoomDesk({}, { ...kit.env, BOT: undefined });
+    const bare = new RoomDesk({ waitUntil: () => undefined } as never, { ...kit.env, BOT: undefined });
     expect(await bare.reportFault(publicId, report)).toEqual({ ok: false, reason: "not_configured" });
   });
 });

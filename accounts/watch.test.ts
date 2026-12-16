@@ -9,7 +9,7 @@ let kit: Kit;
 let desk: RoomDesk;
 beforeEach(() => {
   kit = makeKit();
-  desk = new RoomDesk({}, kit.env);
+  desk = new RoomDesk({ waitUntil: () => undefined } as never, kit.env);
   stubProviders({
     "g-1": { provider: "google", id: "google-sub-1", label: "a@x.example" },
     "g-2": { provider: "google", id: "google-sub-2", label: "b@x.example" },

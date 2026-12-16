@@ -24,7 +24,7 @@ export interface Env {
   FEATS_CHANNEL_ID?: string;
   /** The channel (`#tables`) the bot posts open public tables in; unset, a table is not posted. */
   TABLES_CHANNEL_ID?: string;
-  /** The channel the bot posts the games that spectators can watch in; unset, a game is not posted (docs/discord-issues.md, Spectate channel). */
+  /** The channel the bot posts the games that spectators can watch in; unset, a game is not posted (docs/discord-issues.md, Set the spectate channel). */
   SPECTATE_CHANNEL_ID?: string;
   /** A role that post mentions; unset, it pings no one. */
   SPECTATE_ROLE_ID?: string;

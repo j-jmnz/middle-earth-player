@@ -2,25 +2,30 @@
 // game of a public table with Spectators and Announce on starts, with the scenario id, difficulty, the two players' display names and the table's link; this file words the post from its own lists: an embed with the
 // game, one line that says when the post goes, and a link button Watch. With `SPECTATE_ROLE_ID` set the post's content mentions that role and only that role may be pinged; without it every mention is off. Unset
 // `SPECTATE_CHANNEL_ID`, nothing is posted. The post is deleted with `removePost` (feat-post.ts) when the game ends or the table closes.
-import { checkDiscord, discordFetch, type Env } from "./env.ts";
+import type { Env } from "./env.ts";
 import { SCENARIO_NAMES } from "./share-names.generated.ts";
+import { LINK, postEmbed } from "./table-post.ts";
 
 export type SpectateInput = { scenarioId: string; difficulty: string | null; names: [string, string]; link: string };
 export type SpectateOutcome = { ok: true; channelId: string; messageId: string } | { ok: false; reason: "not-configured" | "unknown-id" | "unavailable"; message: string };
 
-const LINK = /^https?:\/\/[A-Za-z0-9.-]+(?::\d+)?\/[A-Za-z0-9\-._~/%?=&#]{1,200}$/;
 const ROLE = /^\d{1,25}$/;
 const DIFFICULTY = /^[A-Za-z0-9 _-]{1,24}$/;
-const NAME_MAX = 40;
+// The shape of a display name the account server accepts (accounts/name-rules.ts): letters and digits, inside the name a space, a hyphen and an apostrophe, at most 20 characters.
+const NAME_MAX = 20;
+const NAME = /^[\p{L}\p{Nd}][\p{L}\p{Nd} '-]*$/u;
 export const SPECTATE_NOTE = "The post is removed when the game ends.";
 export const WATCH_LABEL = "Watch";
 
-const validName = (name: unknown): name is string => typeof name === "string" && name.length > 0 && [...name].length <= NAME_MAX && !/\p{C}/u.test(name);
+const validName = (name: unknown): name is string => typeof name === "string" && name.length > 0 && [...name].length <= NAME_MAX && NAME.test(name);
+
+/** A name with the characters Discord reads as markdown made plain, so a name is never a link or a style. */
+const escapeMarkdown = (text: string): string => text.replace(/[\\*_~`|[\]()<>#:@]/g, "\\$&");
 
 /** The message of a game: the embed's title and text. Plain, so a test reads it. */
 export function spectateMessage(scenarioName: string, input: SpectateInput): { title: string; description: string; footer: string } {
   const level = input.difficulty ? ` ${input.difficulty} difficulty.` : "";
-  return { title: `Watch: ${scenarioName}`, description: `${input.names[0]} and ${input.names[1]} play.${level}`, footer: SPECTATE_NOTE };
+  return { title: `Watch: ${scenarioName}`, description: `${escapeMarkdown(input.names[0])} and ${escapeMarkdown(input.names[1])} play.${level}`, footer: SPECTATE_NOTE };
 }
 
 export async function postSpectate(env: Env, input: SpectateInput): Promise<SpectateOutcome> {
@@ -40,11 +45,5 @@ export async function postSpectate(env: Env, input: SpectateInput): Promise<Spec
     components: [{ type: 1, components: [{ type: 2, style: 5, label: WATCH_LABEL, url: input.link }] }],
     allowed_mentions: role ? { roles: [role] } : { parse: [] },
   };
-  try {
-    const response = await checkDiscord(await discordFetch(env, "POST", `/channels/${channel}/messages`, { body: JSON.stringify(payload), headers: { "content-type": "application/json" } }), "the spectate post");
-    return { ok: true, channelId: channel, messageId: ((await response.json()) as { id: string }).id };
-  } catch (error) {
-    console.error("Posting the spectate post failed", error);
-    return { ok: false, reason: "unavailable", message: error instanceof Error ? error.message : "The post failed" };
-  }
+  return postEmbed(env, channel, payload, "the spectate post");
 }

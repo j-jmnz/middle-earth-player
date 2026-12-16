@@ -57,7 +57,18 @@ async function spectatePosts(say: (line: string) => void): Promise<KeptPost[] | 
 
 export default async function (app: App, log?: { notice: (line: string) => void }): Promise<void> {
   const say = (line: string): void => (log ? log.notice(line) : console.log(line));
-  const table = await startTable(app, say, ["Aragorn", "Gimli"], { shots: false, host: "dark", spectators: true, public: true, announce: true });
+  const table = await startTable(app, say, ["Aragorn", "Gimli"], {
+    shots: false,
+    host: "dark",
+    spectators: true,
+    public: true,
+    announce: true,
+    stage: async (stage, page) => {
+      if (stage !== "guest-lobby") return;
+      say(`guest waiting room: "${await textOf(page, "online-spectate-post-line")}"`);
+      await app.shot(page, "00-guest-lobby-posted");
+    },
+  });
   const { hostPage, guestPage } = table;
   await settle(table);
   // The local bot double (docs/development.md, Playing a table live) keeps the spectate post of the dealt game; without it the run says so and goes on.
@@ -125,7 +136,7 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   const dark = await fourth.newPage();
   dark.on("dialog", (dialog) => void dialog.accept());
   await dark.goto(new URL("/online/public", app.base).toString());
-  await dark.locator('[data-testid="pictures-ask-play"]').click({ timeout: 1500 }).catch(() => undefined);
+  await dark.locator('[data-testid="pictures-ask-play"]').click({ timeout: 6000 }).catch(() => undefined);
   await dark.waitForSelector('[data-testid^="public-row-watch-"]', WAIT);
   await dark.locator('[data-testid^="public-row-watch-"]').first().click({ timeout: 4000 });
   await dark.setViewportSize({ width: 844, height: 390 });
@@ -188,6 +199,20 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   say(`by the link: mark ${await has(page, "online-watching-mark")} | line "${await textOf(page, "online-table-line")}"`);
   await app.shot(page, "12-removed-by-link");
 
+  // The players turn Spectators off with both OKs: the bot double marks the post removed while the game goes on.
+  if (!(await has(hostPage, "online-spectators-sheet"))) {
+    await app.tap(hostPage, "table-menu");
+    await app.tap(hostPage, "spectators-open");
+  }
+  await hostPage.waitForSelector('[data-testid="online-spectators-sheet"]', WAIT);
+  await app.tap(hostPage, "online-spectators-switch");
+  await guestPage.waitForSelector('[data-testid="online-spectators-agree"]', WAIT);
+  await app.tap(guestPage, "online-spectators-agree");
+  await hostPage.waitForTimeout(3000);
+  await hostPage.locator('[data-testid="online-spectators-close"]').click({ timeout: 3000 }).catch(() => undefined);
+  const off = await spectatePosts(say);
+  if (off) say(`spectate post removed when Spectators went off: ${off.at(-1)?.removed === true}`);
+
   // The players end the game by resigning: the host asks and the guest agrees (a second tap), and the bot double marks the post removed.
   await app.tap(hostPage, "table-menu");
   await app.tap(hostPage, "resign-open");
@@ -197,7 +222,7 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   await app.tap(guestPage, "online-resign-agree");
   await hostPage.waitForTimeout(3000);
   const after = await spectatePosts(say);
-  if (before && after) say(`spectate post: ${before.length} kept at the deal, last one ${JSON.stringify(before.at(-1)?.post)} | removed after the game ended: ${after.at(-1)?.removed === true}`);
+  if (before && after) say(`spectate post: ${before.length} kept at the deal, last one ${JSON.stringify(before.at(-1)?.post)} | removed after the game ended: ${after.at(-1)?.removed === true} | no second post: ${after.length === before.length} (the double keeps the posts of every run)`);
 
   say(`problems host ${JSON.stringify(app.problems(hostPage))} guest ${JSON.stringify(app.problems(guestPage))} spectator ${JSON.stringify(app.problems(page))}`);
   await third.close();
