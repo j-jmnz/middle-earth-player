@@ -1,9 +1,10 @@
 // The foot badge of an avatar (docs/design-system-table.md, Avatars): the one number under the portrait's left edge, and what it shows while a
 // payment takes resources from the hero. Pure, so a test can hold it; avatar-marks.native.tsx draws it.
 import type { AvatarStats } from "../../cards/avatar/avatar-stats.ts";
+import type { TableHighlight } from "../table-canvas-types.ts";
 
-/** The share a pick gives a card: resources paid from it, or archery damage put on it (`TableHighlight["share"]`). */
-export type PickShare = "pay" | "damage" | null;
+/** The share a pick gives a card: resources paid from it, or archery damage put on it. */
+export type PickShare = TableHighlight["share"];
 
 /**
  * The foot badge: a hero's resources, else an enemy's engagement cost, else a location's progress. `was` is the pool before a payment

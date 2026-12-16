@@ -54,6 +54,9 @@ export type AvatarPieceProps = {
 };
 
 // A gold disc behind the frame, wider than the mist so that the two do not read as one: opaque to a little over half its radius, then fading out.
+// How far above the portrait's centre the pick disc stands, as a share of the portrait's height.
+const PICK_DISC_LIFT = 0.14;
+
 function GlowDisc({ box, art, t, s }: { box: Rect; art: Rect; t: TableTokens; s: number }) {
   const g = glowOf(box, art, s);
   return (
@@ -100,7 +103,10 @@ function Piece(p: AvatarPieceProps) {
   const grow = markScale(box.w / FRAME_SPAN[kind], s) / s;
   const mid = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
   const small: Rect = { x: mid.x + (box.x - mid.x) / grow, y: mid.y + (box.y - mid.y) / grow, w: box.w / grow, h: box.h / grow };
+  const markGrow = [{ translateX: mid.x }, { translateY: mid.y }, { scale: grow }, { translateX: -mid.x }, { translateY: -mid.y }];
   const markArt = artBoxOf(kind, small);
+  // The pick disc stands a little above the portrait's centre, clear of the resource badge, which grows toward the centre while a payment counts down.
+  const discAt: Rect = { ...markArt, y: markArt.y - PICK_DISC_LIFT * markArt.h };
   const strip = stripCentre(kind, small);
   const veil = withAlphaHex(t.night, 0.45);
   const frame = frames[stats.master];
@@ -146,18 +152,18 @@ function Piece(p: AvatarPieceProps) {
           </Group>
         </Group>
       ) : null}
+      {/* The share a pick gives the card, drawn under the marks so the badges stay whole, and on a covered avatar too: an overlapped ally can be picked for archery damage. */}
+      <Group transform={markGrow}>
+        <PickRing rect={discAt} picked={p.picked} share={p.share} dimmed={p.dimmed} fonts={p.fonts} t={t} s={s} />
+      </Group>
       {p.bare ? null : (
         <Group opacity={marksOpacity(faded, p.dimmed)}>
-          <Group transform={[{ translateX: mid.x }, { translateY: mid.y }, { scale: grow }, { translateX: -mid.x }, { translateY: -mid.y }]}>
+          <Group transform={markGrow}>
             <Marks stats={stats} art={markArt} shape={shape} strip={{ size: p.strip, at: strip }} asked={asked} picked={p.picked} share={p.share} fonts={p.fonts} tokens={p.tokens} backs={p.backs} t={t} s={s} />
             <Strip stats={stats} size={p.strip} cx={strip.x} cy={strip.y} fonts={p.fonts} tokens={p.tokens} t={t} s={s} />
           </Group>
         </Group>
       )}
-      {/* The share a pick gives the card, at the portrait's centre and drawn even on a covered avatar: the row fold keeps a picked card in view. */}
-      <Group transform={[{ translateX: mid.x }, { translateY: mid.y }, { scale: grow }, { translateX: -mid.x }, { translateY: -mid.y }]}>
-        <PickRing rect={markArt} picked={p.picked} share={p.share} dimmed={p.dimmed} fonts={p.fonts} t={t} s={s} />
-      </Group>
     </Group>
   );
 }
