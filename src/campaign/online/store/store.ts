@@ -3,7 +3,7 @@
 // nothing it holds changed. No React here, and every outside thing (the socket, the copy's table, the clocks, the app's foreground) is given. Pure TypeScript: `src/screens/online/` wires it.
 import type { ScenarioState } from "../../../rules/engine/reduce.ts";
 import type { ArmedKind, RoomView, Seat, Spot, ViewSignal, Watcher } from "../protocol/index.ts";
-import { canAct, canHandOver, canSendSeat, canUndo, createLink, faultReport, reportTooLarge, statusOf, whyNot, type FaultReport, type Input, type Link, type OpenSocket, type Session, type Status, type StoredCopy } from "../session/index.ts";
+import { canAct, canHandOver, canSendSeat, canUndo, createLink, decisionCue, faultReport, reportTooLarge, statusOf, whyNot, type FaultReport, type Input, type DecisionCue, type Link, type Move, type OpenSocket, type Session, type Status, type StoredCopy } from "../session/index.ts";
 
 import { createScheduler, type Scheduler } from "./scheduler.ts";
 import { createChat, type ChatStore } from "./chat.ts";
@@ -78,6 +78,8 @@ export interface OnlineStore {
   getSnapshot(): OnlineSnapshot;
   /** Calls `listener` with each table the session shows and the moves that came from the room with it, before the snapshot's listeners run. Returns the way to stop. */
   moves(listener: ShowListener): () => void;
+  /** Calls `listener` once each time a decision comes to the player (`decisionCue`), after the snapshot's listeners ran, so a screen reads the table that asks. Returns the way to stop. */
+  cues(listener: (cue: DecisionCue) => void): () => void;
   /** A selector's own external store, for `useSyncExternalStore(select(f).subscribe, select(f).getSnapshot)`; the same selector function gives the same object. */
   select<T>(pick: (snapshot: OnlineSnapshot) => T): { subscribe: (listener: () => void) => () => void; getSnapshot: () => T };
   /** The player's moves and answers, as the session takes them. */
@@ -132,6 +134,10 @@ export function createOnlineStore(deps: StoreDeps): OnlineStore {
   let away = false;
   let blocked: string | null = null;
   const showListeners = new Set<ShowListener>();
+  const cueListeners = new Set<(cue: DecisionCue) => void>();
+  // The session the last step left and the moves that step brought, for the decision cue.
+  let seen: Session = deps.session;
+  let brought: Move[] = [];
   const timing = { now: deps.now ?? Date.now, setTimer: scheduler.setTimer };
   const board = createBoard(timing);
   const chat = createChat({ seat: () => link.session.seat, send: (message) => link.send(message), setTimer: scheduler.setTimer, off: deps.chatOff });
@@ -176,6 +182,7 @@ export function createOnlineStore(deps: StoreDeps): OnlineStore {
       if (effect.type === "save") deps.saveCopy(effect.copy);
       else if (effect.type === "notice") notice = effect.text;
       else {
+        brought.push(...effect.moves);
         deps.onShow?.(effect.state, effect.moves);
         for (const listener of [...showListeners]) listener(effect.state, effect.moves);
       }
@@ -191,10 +198,15 @@ export function createOnlineStore(deps: StoreDeps): OnlineStore {
       board.tableMoved();
     }
     if (!session.up) board.clear();
+    const cue = decisionCue(seen, session, brought);
+    seen = session;
+    brought = [];
     const next = read(session, snapshot);
-    if (next === snapshot) return;
-    snapshot = next;
-    for (const listener of [...listeners]) listener();
+    if (next !== snapshot) {
+      snapshot = next;
+      for (const listener of [...listeners]) listener();
+    }
+    if (cue) for (const listener of [...cueListeners]) listener(cue);
   }
 
   let snapshot: OnlineSnapshot = read(link.session, null);
@@ -209,6 +221,10 @@ export function createOnlineStore(deps: StoreDeps): OnlineStore {
     moves(listener) {
       showListeners.add(listener);
       return () => void showListeners.delete(listener);
+    },
+    cues(listener) {
+      cueListeners.add(listener);
+      return () => void cueListeners.delete(listener);
     },
     select<T>(pick: (snapshot: OnlineSnapshot) => T) {
       const held = selectors.get(pick);

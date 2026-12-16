@@ -49,3 +49,8 @@ export function tickToken(): void {
 export function tickImpact(): void {
   quietly(() => (android ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Long_Press) : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)));
 }
+
+/** A decision came to the player at an online table: one tick, a little firmer than an armed button's. */
+export function tickDecision(): void {
+  quietly(() => (android ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Confirm) : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)));
+}

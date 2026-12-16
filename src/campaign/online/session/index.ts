@@ -2,6 +2,7 @@
 export { onlineStep, openSession } from "./step.ts";
 export { createLink, reconnectDelay, RECONNECT_LATER_MS, TICK_MS, type Link, type LinkDeps, type LinkSocket, type OpenSocket } from "./link.ts";
 export { canAct, canUndo, continued, gameOver, seatOf, setFrom, statusOf, turnOf, type Status, type UpdateNeeds } from "./view.ts";
+export { decisionCue, type DecisionCue } from "./cue.ts";
 export { whyNot } from "./moves.ts";
 export { canHandOver, canSendSeat, seatOffer, type SeatOffer } from "./seats.ts";
 export { faultReport, reportTooLarge, type FaultReport } from "./report.ts";

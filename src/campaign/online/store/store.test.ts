@@ -461,6 +461,32 @@ describe("live signals", () => {
     expect(r.store.board.getSnapshot().points[0]?.at).toBe("c:i2");
   });
 
+  it("fires the decision cue once when the other player's live move brings the decision, and never on open", async () => {
+    const { r, n, next } = await dealt();
+    const cues: unknown[] = [];
+    r.store.cues((cue) => cues.push(cue));
+    // The open and the resume that brought the game were no cue; a duplicate of an entry already held is none either.
+    said(r.sockets[0], { type: "entry", entry: r.store.session.entries[0] });
+    expect(cues).toEqual([]);
+    said(r.sockets[0], { type: "entry", entry: next });
+    expect(cues).toEqual([{ n: n + 1, by: 0, intent: { type: "Pass" } }]);
+    said(r.sockets[0], { type: "entry", entry: next });
+    expect(cues).toHaveLength(1);
+  });
+
+  it("gives no decision cue for a move that comes with the resume after a drop", async () => {
+    const { r, n, next } = await dealt();
+    const cues: unknown[] = [];
+    r.store.cues((cue) => cues.push(cue));
+    r.sockets[0]?.onclose?.();
+    await r.advance(60_000);
+    r.sockets[1]?.onopen?.();
+    said(r.sockets[1], { type: "joined", you: { role: "seat", seat: 1, publicId: "B".repeat(22) }, room: roomView({ phase: "playing", last: n + 1 }), deal: r.store.session.deal });
+    said(r.sockets[1], { type: "entries", from: n + 1, entries: [next], last: true });
+    expect(r.store.session.applied).toBe(n + 1);
+    expect(cues).toEqual([]);
+  });
+
   it("does not change the snapshot, so nothing that reads it renders for a signal", async () => {
     const { r, n } = await dealt();
     const before = r.store.getSnapshot();

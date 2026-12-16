@@ -9,6 +9,29 @@ const PHONE: SettingsPlatform = { haptics: true, tableList: true, saves: true, s
 const COMPUTER: SettingsPlatform = { haptics: false, tableList: true, saves: true, storage: false, computer: true, sounds: false, music: false };
 const ids = (query: string, platform = PHONE) => searchSettings(query, platform).map((hit) => `${hit.kind}:${hit.id}`);
 
+describe("the decision cue's rows (Settings, Online play)", () => {
+  const rows = CATEGORIES.find((each) => each.id === "online")?.rows ?? [];
+  const cue: SettingId[] = ["decisionSound", "decisionHaptic", "decisionNotify"];
+
+  it("are the last rows of Online play, and the cue is on at first except the notification", () => {
+    expect(rows.slice(-3)).toEqual(cue);
+    expect(DEFAULT_SETTINGS).toMatchObject({ decisionSound: true, decisionHaptic: true, decisionNotify: false });
+  });
+
+  it("draws the haptic row where a phone vibrates and the notification row only where the platform has notifications", () => {
+    expect(rowsFor(cue, PHONE)).toEqual(["decisionSound", "decisionHaptic"]);
+    expect(rowsFor(cue, COMPUTER)).toEqual([]);
+    expect(rowsFor(cue, { ...COMPUTER, notices: true })).toEqual(["decisionNotify"]);
+    expect(rowsFor(cue, { ...PHONE, notices: true })).toEqual(cue);
+  });
+
+  it("are found by the words a player would type", () => {
+    const online: SettingsPlatform = { ...PHONE, onlinePlay: true, notices: true };
+    expect(ids("notification", online)).toContain("setting:decisionNotify");
+    expect(ids("my decision", online)).toEqual(expect.arrayContaining(["setting:decisionSound", "setting:decisionHaptic"]));
+  });
+});
+
 describe("the categories", () => {
   it("hold every setting, each with one home outside Accessibility but Show the table as a list", () => {
     const all = Object.keys(SETTING_TITLES) as SettingId[];

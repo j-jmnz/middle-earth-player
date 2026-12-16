@@ -104,6 +104,10 @@ export type TableSettings = {
   markColor: MarkColorOption;
   // While the player looks at the other player's area at an online table, the view stays there through every move (user request, 2026-12-16); on, it goes back to the player's own area when their decision comes.
   peekReturn: boolean;
+  // The cue when a decision comes to the player at an online table (docs/architecture.md, Online session, The decision cue): one sound, one haptic tick, and a system notification while the window is hidden (web and desktop only; off at first, and turning it on asks the browser's permission).
+  decisionSound: boolean;
+  decisionHaptic: boolean;
+  decisionNotify: boolean;
 };
 
 export const UI_SCALE_OPTIONS = ["small", "medium", "large", "xlarge"] as const;
@@ -144,7 +148,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -207,6 +211,9 @@ export function parseSettings(raw: unknown): TableSettings {
     marksShown: flag(value.marksShown, DEFAULT_SETTINGS.marksShown),
     markColor: MARK_COLOR_OPTIONS.find((option) => option === value.markColor) ?? DEFAULT_SETTINGS.markColor,
     peekReturn: flag(value.peekReturn, DEFAULT_SETTINGS.peekReturn),
+    decisionSound: flag(value.decisionSound, DEFAULT_SETTINGS.decisionSound),
+    decisionHaptic: flag(value.decisionHaptic, DEFAULT_SETTINGS.decisionHaptic),
+    decisionNotify: flag(value.decisionNotify, DEFAULT_SETTINGS.decisionNotify),
   };
 }
 

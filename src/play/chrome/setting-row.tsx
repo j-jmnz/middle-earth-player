@@ -8,10 +8,11 @@ import type { ReactNode } from "react";
 import { TextButton } from "../../ui/buttons.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { FULL_CARD_ALT_LINE, FULL_CARD_LINE, FULL_CARD_WORDS, TABLE_LOOK_LINE, TABLE_LOOK_WORDS, PORTRAIT_SIZE_LINE, PORTRAIT_SIZE_WORDS, REVEAL_SPEED_LINE, REVEAL_SPEED_STILL_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_PROGRESS_OFF_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, MUSIC_OFF_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, SPHERE_TALLY_LINE, CHAT_LINE, CHAT_PREVIEW_LINE, MARKS_LINE, MARK_COLOR_LINE, MARK_COLOR_WORDS, PEEK_RETURN_LINE, type AlwaysRow } from "./settings-words.ts";
+import { FULL_CARD_ALT_LINE, FULL_CARD_LINE, FULL_CARD_WORDS, TABLE_LOOK_LINE, TABLE_LOOK_WORDS, PORTRAIT_SIZE_LINE, PORTRAIT_SIZE_WORDS, REVEAL_SPEED_LINE, REVEAL_SPEED_STILL_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_PROGRESS_OFF_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, MUSIC_OFF_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, SPHERE_TALLY_LINE, CHAT_LINE, CHAT_PREVIEW_LINE, MARKS_LINE, MARK_COLOR_LINE, MARK_COLOR_WORDS, PEEK_RETURN_LINE, DECISION_SOUND_LINE, DECISION_HAPTIC_LINE, type AlwaysRow } from "./settings-words.ts";
 import { drawnFor, SETTING_TITLES, type SettingId } from "./settings-catalog.ts";
 import { platformLine, TABLE_LIST_DETAIL, useShortcutsOn } from "./settings-platform.ts";
 import { CHECK_LINE } from "../../ui/update/offer.ts";
+import { DecisionNotifyRow } from "./notify-row.tsx";
 import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
@@ -175,6 +176,12 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
       return <ChoiceRow title={title} detail={line(MARK_COLOR_LINE)} id={tid("mark-color")} options={MARK_COLOR_OPTIONS} words={MARK_COLOR_WORDS} value={settings.markColor} onChange={(markColor) => onChange({ markColor })} dim={!settings.marksShown} />;
     case "peekReturn":
       return <SettingSwitch roomy label={title} detail={line(PEEK_RETURN_LINE)} hint={PEEK_RETURN_LINE} value={settings.peekReturn} onChange={(peekReturn) => onChange({ peekReturn })} testID={tid("peek-return")} />;
+    case "decisionSound":
+      return <SettingSwitch roomy label={title} detail={line(DECISION_SOUND_LINE)} hint={DECISION_SOUND_LINE} value={settings.decisionSound} onChange={(decisionSound) => onChange({ decisionSound })} testID={tid("decision-sound")} />;
+    case "decisionHaptic":
+      return <SettingSwitch roomy label={title} detail={line(DECISION_HAPTIC_LINE)} hint={DECISION_HAPTIC_LINE} value={settings.decisionHaptic} onChange={(decisionHaptic) => onChange({ decisionHaptic })} testID={tid("decision-haptic")} />;
+    case "decisionNotify":
+      return <DecisionNotifyRow title={title} on={settings.decisionNotify} onChange={(decisionNotify) => onChange({ decisionNotify })} testID={tid("decision-notify")} bare={bare === true} />;
     case "always":
       return (
         <SettingChoice title={title} detail={line(always.length > 0 ? ALWAYS_LINE : ALWAYS_EMPTY_LINE)} testID={tid("always")}>
