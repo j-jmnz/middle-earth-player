@@ -86,6 +86,25 @@ export function clockScale(k: number, stillScale: number, visits: readonly Visit
   return visits.some((visit) => visit.pace.still) ? stillScale : 0;
 }
 
+/**
+ * Whether a state's revealed cards can no longer be drawn: reduced motion came on while cards planned to move had their turns, so the clock's
+ * scale (`clockScale`) is 0 and their copies would stand at opacity 0. The run then ends at once and releases what waits for it.
+ */
+export function revealCut(kc: number, visits: readonly Visit[]): boolean {
+  return kc === 0 && visits.length > 0;
+}
+
+/** Whether a revealed card is shown or holds large `now` ms after the state was drawn: not on its way from its deck before that, nor to its place after. */
+export function holdingAt(visits: readonly Visit[], now: number, k: number): boolean {
+  "worklet";
+  for (const visit of visits) {
+    const t = now - visit.start * k;
+    const r = k * visit.pace.stretch;
+    if (t >= length(MOTION.revealShow, r) && t < length(MOTION.revealShow, r) + holdOf(visit.pace) * r) return true;
+  }
+  return false;
+}
+
 /** One card's turn, unscaled: the show, the hold, the way to its place and the beat before the next card. */
 export const REVEAL_TURN = MOTION.revealShow.ms + MOTION.revealHold.ms + MOTION.revealPlace.ms + MOTION.revealGap.ms;
 

@@ -1,7 +1,7 @@
 // The steps of a run that waits for taps: its legs, its stops and a touch (reveal-run.ts).
 import { describe, expect, it } from "vitest";
 
-import { arriveAt, jumpLeg, legOf, nextLeg, startRun } from "./reveal-run.ts";
+import { arriveAt, jumpLeg, legOf, nextLeg, startRun, touchOf } from "./reveal-run.ts";
 
 describe("legOf", () => {
   it("runs the card clock and the token clock in step to a stop", () => {
@@ -56,5 +56,20 @@ describe("a run that waits for taps", () => {
     const two = one && arriveAt(nextLeg(one).run, 2).run;
     if (!two) throw new Error("waits");
     expect(jumpLeg(nextLeg(two).run)).toMatchObject({ run: null, wait: null, leg: legOf(1280, null, 2000, 2400) });
+  });
+});
+
+describe("a touch on the table", () => {
+  const begun = startRun(7, [380, 1280], 2000, 2400);
+
+  it("brings a card on its way to its stop, leaves one that waits, and ends a released run at once", () => {
+    const moving = nextLeg(begun).run;
+    expect(touchOf(moving, false)).toBe("jump");
+    const waits = arriveAt(moving, moving.leg).run;
+    if (!waits) throw new Error("waits");
+    expect(touchOf(waits, false)).toBe("none");
+    // Released (Stop holding): moving or holding at a stop, it ends as a run that moves on by itself does.
+    expect(touchOf(moving, true)).toBe("finish");
+    expect(touchOf(waits, true)).toBe("finish");
   });
 });

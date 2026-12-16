@@ -9,8 +9,8 @@ import type { CardSlot, Rect, SlotZone, TableLayout } from "../layout/layout.ts"
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
 import { motionsBetween, still } from "./motion.ts";
 import { ghostEnd, ghostPoseAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
-import { AUTO_PACE, clockScale, onRevealed, REVEAL_TURN, revealPace, revealPlan, revealsOf, showPlace, veilAt, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
-import { arriveAt, holdStops, legOf, nextLeg, startRun } from "./reveal-run.ts";
+import { AUTO_PACE, clockScale, holdingAt, onRevealed, REVEAL_TURN, revealCut, revealPace, revealPlan, revealsOf, showPlace, veilAt, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
+import { arriveAt, captionOf, holdStops, legOf, nextLeg, releaseHolds, startRun } from "./reveal-run.ts";
 
 const CARD = { w: 50, h: 70 };
 const piles = {
@@ -373,5 +373,44 @@ describe("holding a run that moves on by itself (Hold each card)", () => {
     expect(arriveAt(later.run, later.run.leg).wait).toEqual({ at: 3, index: 1, count: 2 });
     // Past the last stop the run only runs on to its end.
     expect(arriveAt(nextLeg(startRun(3, stops, 5000, 5000, 4900)).run, 1)).toEqual({ run: null, wait: null, stale: false });
+  });
+
+  it("offers Hold each card only while a card is shown or holds large, not on its way from its deck or to its place, nor between cards", () => {
+    expect(holdingAt(plan.visits, MOTION.revealShow.ms / 2, 1)).toBe(false);
+    expect(holdingAt(plan.visits, MOTION.revealShow.ms, 1)).toBe(true);
+    expect(holdingAt(plan.visits, HOLD_END - 1, 1)).toBe(true);
+    expect(holdingAt(plan.visits, HOLD_END + 1, 1)).toBe(false);
+    expect(holdingAt(plan.visits, PLACE_END + 1, 1)).toBe(false);
+    expect(holdingAt(plan.visits, REVEAL_TURN + HOLD_END - 1, 1)).toBe(true);
+    // At half the motion scale every beat is half as long.
+    expect(holdingAt(plan.visits, HOLD_END / 2 - 1, 0.5)).toBe(true);
+    expect(holdingAt([], 0, 1)).toBe(false);
+  });
+
+  it("lets a released run's cards hold as a run that moves on by itself does: a held card goes on at once, a card that waited holds for revealHold", () => {
+    expect(releaseHolds(plan.visits, 1)).toEqual([0, 0]);
+    const tapped = revealPlan(motionsBetween(prev, next, () => null), prev, next, revealsOf(before, after, steps), revealPace(1, 1, true));
+    expect(releaseHolds(tapped.visits, 1)).toEqual([MOTION.revealHold.ms, MOTION.revealHold.ms]);
+    // At the Encounter reveal speed's stretch and the clock's scale.
+    const slow = revealPlan(motionsBetween(prev, next, () => null), prev, next, revealsOf(before, after, steps), revealPace(1, 2, true));
+    expect(releaseHolds(slow.visits, 0.5)).toEqual([MOTION.revealHold.ms * 2 * 0.5, MOTION.revealHold.ms * 2 * 0.5]);
+  });
+
+  it("shows the line under a card of a run planned to wait only once Stop holding released the run, and never while the card waits", () => {
+    const tapped = revealPlan(motionsBetween(prev, next, () => null), prev, next, revealsOf(before, after, steps), revealPace(1, 1, true));
+    const [held] = plan.visits;
+    const [waits] = tapped.visits;
+    if (!held || !waits) throw new Error("visits");
+    expect(captionOf("Discarded", held, 0, null, false)).toBe("Discarded");
+    expect(captionOf("Discarded", held, 0, { at: 3, index: 0, count: 2 }, false)).toBe("");
+    expect(captionOf("Discarded", held, 1, { at: 3, index: 0, count: 2 }, false)).toBe("Discarded");
+    expect(captionOf("Discarded", waits, 0, null, false)).toBe("");
+    expect(captionOf("Discarded", waits, 0, null, true)).toBe("Discarded");
+  });
+
+  it("ends the run when reduced motion comes on while cards planned to move have their turns", () => {
+    expect(revealCut(0, plan.visits)).toBe(true);
+    expect(revealCut(1, plan.visits)).toBe(false);
+    expect(revealCut(0, [])).toBe(false);
   });
 });

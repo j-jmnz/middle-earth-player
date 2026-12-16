@@ -20,14 +20,13 @@ import { playSound, primeSounds } from "../../ui/sound/sound.ts";
 import type { CardSlot, TableLayout } from "../layout/layout.ts";
 import { easingOf, useMotionScale, useRevealScale, useStillRevealScale } from "../../ui/motion-run.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
-import { MOTION } from "../../ui/motion-tokens.ts";
 import { clockMs, ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
 import { kindMoves, motionKind } from "./kind.ts";
 import { UpdateLog } from "./update-log.ts";
 import { motionsBetween, movesNothing, slotRotation, still, turnedFrom, type Ghost, type Motion } from "./motion.ts";
-import { clockScale, revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type Visit } from "./reveal.ts";
-import { holdStops, type RevealWait } from "./reveal-run.ts";
-import { useRevealSteps } from "./reveal-steps.ts";
+import { clockScale, revealCut, revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type Visit } from "./reveal.ts";
+import type { RevealWait } from "./reveal-run.ts";
+import { useRevealHolds, useRevealSteps } from "./reveal-steps.ts";
 import { setRevealNext } from "./reveal-wait-store.ts";
 import { setRevealVeil } from "./reveal-veil.ts";
 import type { TableStore } from "../store/store.ts";
@@ -200,7 +199,7 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   const shownAll = useCallback(
     (at?: number) => {
       if (at != null && showingFor.current !== at) return;
-        showingFor.current = null;
+      showingFor.current = null;
       store.getState().setRevealing(false);
     },
     [store],
@@ -290,6 +289,18 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
     // A table that leaves (the screen is hidden, the canvas unmounts) or a new state ends the run.
     return end;
   }, [moves, held, progress, fxProgress, epoch, log, store, shownAll, steps]);
+  // Reduced motion came on while cards planned to move had their turns: nothing can draw them, so the run ends now and what waits for it goes on.
+  const cut = revealCut(kc, moves.visits);
+  const cutAt = moves.at;
+  useLayoutEffect(() => {
+    if (!cut) return;
+    steps.stop(cutAt);
+    cancelAnimation(progress);
+    cancelAnimation(fxProgress);
+    progress.set(1);
+    fxProgress.set(1);
+    shownAll(cutAt);
+  }, [cut, cutAt, steps, progress, fxProgress, shownAll]);
   // An intent that revealed cards and brought no new layout has nothing to show: its wait ends here, after the effect above had its say.
   const momentSeq = useStore(store, (state) => state.moment?.seq ?? 0);
   useLayoutEffect(() => {
@@ -340,19 +351,9 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
     setRevealNext(waits ? next : null);
     return () => setRevealNext(null);
   }, [waits, next]);
-  // Hold each card: the run that moves on by itself becomes one that waits, from where its clock is (motion/reveal.ts, holdStops).
-  const visitsNow = moves.visits;
-  const holdEach = useCallback(() => {
-    tableSettings.getState().update({ revealWait: "tap" });
-    if (showingFor.current !== moves.at || held) return;
-    steps.start(moves.at, holdStops(visitsNow).map((stop) => stop * kc), scaled, fxScaled, shownAll, progress.get() * scaled);
-  }, [steps, moves.at, held, visitsNow, kc, scaled, fxScaled, shownAll, progress]);
-  // Stop holding: the run moves on now; a card of a run planned to wait holds as one that moves on by itself does.
-  const stopHolding = useCallback(() => {
-    tableSettings.getState().update({ revealWait: "auto" });
-    steps.release(visitsNow.map((visit) => (visit.pace.tap ? MOTION.revealHold.ms * visit.pace.stretch * kc : 0)));
-  }, [steps, visitsNow, kc]);
-  const holdable = revealing && !held && visitsNow.length > 0 && !visitsNow.some((visit) => visit.pace.tap) && stepAt !== moves.at;
+  // Hold each card and Stop holding (reveal-steps.ts, useRevealHolds).
+  const holdRun = { at: moves.at, visits: moves.visits, k: kc, scaled, fxScaled, progress, epoch, done: shownAll, holdable: revealing && !held && moves.visits.length > 0 && !moves.visits.some((visit) => visit.pace.tap) && stepAt !== moves.at };
+  const { holdEach, stopHolding, holdable } = useRevealHolds(steps, holdRun);
   const step = useMemo(() => ({ waiting: shownWait, next, holdable, holdEach, stopHolding, released }), [shownWait, next, holdable, holdEach, stopHolding, released]);
   return { moves, clock, fxClock, k, hurry, step };
 }

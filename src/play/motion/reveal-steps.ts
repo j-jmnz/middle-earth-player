@@ -7,11 +7,14 @@
 // from where its clock is when the player asks to hold each card (Hold each card). Stop holding releases the run: it moves on now, and each
 // later card holds for its delay at its stop and moves on by itself; a touch then ends the run, as it ends one that moves on by itself.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { cancelAnimation, ReduceMotion, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
+import { cancelAnimation, ReduceMotion, useAnimatedReaction, useSharedValue, withDelay, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { easingOf } from "../../ui/motion-run.ts";
-import { arriveAt, jumpLeg, nextLeg, startRun, type RevealWait, type StepRun } from "./reveal-run.ts";
+import { tableSettings } from "../../ui/table-settings.ts";
+import { clockMs } from "./pose.ts";
+import { holdingAt, type Visit } from "./reveal.ts";
+import { arriveAt, holdStops, jumpLeg, nextLeg, releaseHolds, startRun, touchOf, type RevealWait, type StepRun } from "./reveal-run.ts";
 
 /** What runs a run that waits for taps. Its identity stays the same for the table's life, so an effect that lists it does not run again. */
 export type RevealRun = {
@@ -163,8 +166,9 @@ export function useRevealSteps(progress: SharedValue<number>, fxProgress: Shared
   const hurry = useCallback((): boolean => {
     const now = run.current;
     if (!now) return false;
-    if (delays.current) finish(now);
-    else if (!now.paused) step();
+    const touch = touchOf(now, delays.current != null);
+    if (touch === "finish") finish(now);
+    else if (touch === "jump") step();
     return true;
   }, [step, finish]);
 
@@ -196,4 +200,39 @@ export function useRevealSteps(progress: SharedValue<number>, fxProgress: Shared
 
   const runner = useMemo(() => ({ start, release, step, hurry, stop, stepping, cardJump, fxJump }), [start, release, step, hurry, stop, stepping, cardJump, fxJump]);
   return { run: runner, waiting, active, released };
+}
+
+/**
+ * The state a run belongs to and what Hold each card and Stop holding read of it: its revealed cards, its clocks (`progress` and `epoch`,
+ * card-motion.native.tsx, Clock) and their scaled lengths, the clock's scale `k`, and `done`, called once the last card is in its place.
+ * `holdable`: a run that moves on by itself shows its cards now and none waits for a tap.
+ */
+export type HoldRun = { at: number; visits: readonly Visit[]; k: number; scaled: number; fxScaled: number; progress: SharedValue<number>; epoch: SharedValue<number>; done: (at: number) => void; holdable: boolean };
+
+/**
+ * Hold each card and Stop holding (docs/design-system-table.md, Motion, Reveal). `holdEach` sets After each reveal to Wait for a tap and holds
+ * the run at the end of the hold of the card shown now (holdStops); `stopHolding` sets it to Move on and releases the run (releaseHolds).
+ * `holdable`: Hold each card is offered, only while a card is shown or holds large (holdingAt), not on its way to its place or between cards.
+ */
+export function useRevealHolds(steps: RevealRun, hold: HoldRun): { holdEach: () => void; stopHolding: () => void; holdable: boolean } {
+  const { at, visits, k, scaled, fxScaled, progress, epoch, done } = hold;
+  const [shown, setShown] = useState(false);
+  const span = Math.max(1, scaled);
+  useAnimatedReaction(
+    () => visits.length > 0 && holdingAt(visits, clockMs(epoch.get(), at, progress.get(), span), k),
+    (now, was) => {
+      if (now !== was) scheduleOnRN(setShown, now);
+    },
+    [visits, at, span, k],
+  );
+  const holdEach = useCallback(() => {
+    tableSettings.getState().update({ revealWait: "tap" });
+    if (!hold.holdable) return;
+    steps.start(at, holdStops(visits).map((stop) => stop * k), scaled, fxScaled, done, progress.get() * scaled);
+  }, [steps, hold.holdable, at, visits, k, scaled, fxScaled, done, progress]);
+  const stopHolding = useCallback(() => {
+    tableSettings.getState().update({ revealWait: "auto" });
+    steps.release(releaseHolds(visits, k));
+  }, [steps, visits, k]);
+  return { holdEach, stopHolding, holdable: hold.holdable && shown };
 }
