@@ -14,6 +14,7 @@ import { NameSheet } from "../sheets";
 import { useOnlineAccount } from "../use-account";
 import { dayLabel } from "../when";
 import { BLOCKED_TITLE, BLOCKS_FAILED, DISPLAY_NAME_ROW, NAME_CHANGE, NO_BLOCKS, NO_NAME_YET, REMIND_NOT_LOADED, SETTINGS_RETRY, SETTINGS_SIGN_IN, SETTINGS_SIGN_IN_BUTTON, UNBLOCK, UNBLOCK_FAILED, blockedOn, unblockHint } from "./words";
+import { TellOpenSwitch } from "../tell/switch";
 import { REMIND_SETTING, REMIND_SETTING_DETAIL, REMIND_SETTING_FAILED, REMIND_SETTING_NO_DISCORD } from "../remind/words";
 
 type Asked = "asking" | "done";
@@ -124,6 +125,7 @@ export function OnlineSettingsPage({ rows }: { rows: ReactNode }) {
           ) : null}
         </>
       ) : null}
+      <TellOpenSwitch testID="app-settings-online-tell-open" />
       <Section title={BLOCKED_TITLE} />
       {lost.blocks ? (
         <Label tone="danger" testID="app-settings-online-failed">

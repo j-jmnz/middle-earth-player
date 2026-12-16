@@ -324,6 +324,12 @@ export const readRemind = (io: AccountIo): Promise<ApiResult<RemindSetting>> => 
 /** `PUT /profile/remind`: turns the switch on or off. */
 export const putRemind = (io: AccountIo, on: boolean): Promise<ApiResult<RemindSetting>> => run(io, { method: "PUT", route: "/profile/remind", signedIn: true, json: { on } }, readRemindSetting);
 
+/** `GET /profile/tell`: the switch "Tell me on Discord when a public table opens" and whether the account has a Discord sign-in (the same answer as the reminder's setting). */
+export const readTellOpen = (io: AccountIo): Promise<ApiResult<RemindSetting>> => run(io, { method: "GET", route: "/profile/tell", signedIn: true }, readRemindSetting);
+
+/** `PUT /profile/tell`: turns the switch on or off. */
+export const putTellOpen = (io: AccountIo, on: boolean): Promise<ApiResult<RemindSetting>> => run(io, { method: "PUT", route: "/profile/tell", signedIn: true, json: { on } }, readRemindSetting);
+
 /**
  * `POST /rooms/remind`: has the bot send the other seat of the table one direct message. Only a player's tap calls it. The value is the time the next reminder to this player is allowed. Refused with `forbidden` (no seat, or no other player),
  * `cannot_remind` (the other player turned reminders off or a block stands: one answer for both), `no_discord`, `remind_too_soon` (with `nextAt`), `dms_closed` (the limit is not used), `unavailable` and `rate_limited`.

@@ -19,6 +19,10 @@ export const LINK_MS = 5 * MINUTE;
 /** How long the player has to answer which online save to keep after a link met an identity with an account. */
 export const JOIN_MS = 15 * MINUTE;
 /** How long a session lasts. A session is not extended: the player signs in again after it. */
+/** Tell me on Discord (accounts/store-tell.ts): the messages one player gets in a day, and the most players one table's opening tells (the oldest told first, so a few tables spread the messages and none makes an unbounded run of bot calls). */
+export const TELL_PER_DAY = 3;
+export const TELL_CAP = 25;
+export const TELL_DAY_MS = DAY;
 export const SESSION_MS = 90 * DAY;
 
 /** A request rate limit: at most `max` requests of one kind for one account in each `windowMs`. No address is stored. */

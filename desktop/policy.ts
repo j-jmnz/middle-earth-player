@@ -51,7 +51,7 @@ export function isFanMadeUrl(url: URL): boolean {
  * host is allowed only on one of these exact paths, over https with no port and no credentials. The sign-in itself is not a request of the window: it opens in the system browser (`allowExternal`).
  */
 export const ACCOUNT_SITE = "https://account.ringsplayer.app";
-export const ACCOUNT_API_PATHS: readonly string[] = ["/session", "/session/link", "/account/join", "/account", "/save", "/save/file", "/save/previous", "/feats", "/feats/post", "/feats/posts", "/profile", "/profile/name", "/profile/remind", "/rooms/remind", "/rooms/ticket", "/rooms/resolve", "/rooms", "/rooms/public", "/rooms/preview", "/blocks"];
+export const ACCOUNT_API_PATHS: readonly string[] = ["/session", "/session/link", "/account/join", "/account", "/save", "/save/file", "/save/previous", "/feats", "/feats/post", "/feats/posts", "/profile", "/profile/name", "/profile/remind", "/profile/tell", "/rooms/remind", "/rooms/ticket", "/rooms/resolve", "/rooms", "/rooms/public", "/rooms/preview", "/blocks"];
 const SIGN_IN_PATH = /^\/sign-in\/(google|discord)$/;
 // The desktop signs in with `return=poll`, whose page shows a code to type: the app sends no `place`, so the query allows none.
 const SIGN_IN_QUERY_KEYS: readonly string[] = ["challenge", "return", "link"];

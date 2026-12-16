@@ -27,6 +27,7 @@ import { useOnlineAccount } from "../use-account";
 import { watchRoom } from "../table";
 import { useClaimReturn } from "../use-return";
 import { finishInviteReturn } from "../return";
+import { TellOpenSwitch } from "../tell/switch";
 import { usePublicList } from "./use-list";
 import { YourTables } from "./your-tables";
 import { CLEAR_ALL, EMPTY_BODY, EMPTY_NOTE, EMPTY_TITLE, FILTERS_KEPT, NO_MATCH_TITLE, OPEN_LIKE_THIS, OPEN_PUBLIC, PUBLIC_BETA, PUBLIC_FAILED, PUBLIC_RETRY, PUBLIC_TITLE, SIGN_IN_FOR_PUBLIC, TAB_ALL, TAB_JOIN, TAB_PLAY, YOUR_TABLES, filtersButton, inPlayHead, matchLine, noMatchBody, removeFilterHint } from "./words";
@@ -160,6 +161,7 @@ export function PublicTablesScreen() {
         <View className="gap-2 rounded-container p-4" style={rowSurface(false, t)}>
           <Text className="font-display text-title text-bone">{EMPTY_TITLE}</Text>
           <BodyText tone="muted">{EMPTY_BODY}</BodyText>
+          <TellOpenSwitch testID="public-tell-open" />
           <PrimaryButton testID="public-empty-open" label={OPEN_PUBLIC} onPress={() => open(false)} />
         </View>
         {filters.tab === "join" && playing.length > 0 ? (

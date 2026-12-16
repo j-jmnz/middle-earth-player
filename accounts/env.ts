@@ -85,6 +85,15 @@ export interface BotSpectateEdit {
   game: BotSpectate;
 }
 export type BotRemindOutcome = { ok: true } | { ok: false; reason: "unknown-id" | "dms-closed" | "unavailable"; message: string };
+/** What the bot needs to tell one player a public table opened: the player's Discord id, the scenario, the difficulty, the host's display name and the invite link (discord/tell-open.ts, `TellOpenInput`: scripts/accounts/bot-contract.test.ts holds them equal). */
+export interface BotTellOpen {
+  discordId: string;
+  scenarioId: string;
+  difficulty: string | null;
+  hostName: string;
+  link: string;
+}
+export type BotTellOpenOutcome = { ok: true } | { ok: false; reason: "unknown-id" | "dms-closed" | "unavailable"; message: string };
 export type BotReportOutcome = { ok: true } | { ok: false; reason: "not-configured" | "unavailable"; message: string };
 /** What the bot posts for a chat report: the report's id, the two players, the table's code cut to eight characters, the reason, the reporter's note and the lines (the picked ones marked) with the time of each (discord/mod-post.ts, `ModReport`: scripts/accounts/bot-contract.test.ts holds them equal). */
 export interface BotChatReport {
@@ -115,6 +124,8 @@ export interface BotService {
   editSpectate(input: BotSpectateEdit): Promise<BotEditOutcome>;
   /** Sends one direct message to a player: who waits at which table, and the link. */
   remind(input: BotRemind): Promise<BotRemindOutcome>;
+  /** Sends one direct message to a player who asked to be told when a public table opens. */
+  tellOpen(input: BotTellOpen): Promise<BotTellOpenOutcome>;
   /** Posts a fault report (text and the JSON file) to the reports channel. */
   postReport(input: { summary: string; json: string }): Promise<BotReportOutcome>;
   /** Posts a chat report to the moderators' channel, with the buttons that act on it. */

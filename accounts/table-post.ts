@@ -8,6 +8,7 @@ import type { BotEditOutcome, BotTable, BotTableState, Env } from "./env.ts";
 import { inviteLink } from "./invite-link.ts";
 import { ROOM_ROW_MS } from "./limits.ts";
 import { purgeRooms } from "./store-rooms.ts";
+import { tellOpened } from "./table-tell.ts";
 
 /** `post_state` / `spectate_state`: not yet posted, the post may change, its last state is written. */
 export const POST_NONE = 0;
@@ -132,6 +133,9 @@ export async function reconcileTable(env: Env, code: string): Promise<void> {
       // The post was made for a table that has no standing post any more (a second write ended it, or the account was deleted): the message is edited to a closed table at once and never tracked.
       if (kept.meta.changes === 0) await env.BOT.editTable({ channelId: answer.channelId, messageId: answer.messageId, state: "closed", table: input }).catch(() => undefined);
       else await reconcileTable(env, code);
+      // The table was posted once: the players who asked to be told get their one message now (table-tell.ts).
+      // A table that filled or closed while the post was made is not told about.
+      if ((await readPost(env, code))?.post_view === "open") await tellOpened(env, { code, scenarioId: room.scenario_id, difficulty: room.difficulty, hostName: input.hostName }, Date.now());
       return;
     }
     // A bot with no channel is off for good; a failed call tries again at the table's next write.

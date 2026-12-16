@@ -9,6 +9,7 @@ import { postFeat, removePost, removePosts, type Existing, type PostInput, type 
 import { editSpectate, postSpectate, type SpectateEdit, type SpectateInput, type SpectateOutcome } from "./spectate-post.ts";
 import { editTable, postTable, type EditOutcome, type TableEdit, type TableInput, type TableOutcome } from "./table-post.ts";
 import { remind, type RemindInput, type RemindOutcome } from "./remind.ts";
+import { tellOpen, type TellOpenInput, type TellOpenOutcome } from "./tell-open.ts";
 import { postModReport, type ModOutcome, type ModReport } from "./mod-post.ts";
 import { postReport, type ReportInput, type ReportOutcome } from "./report-post.ts";
 
@@ -56,6 +57,11 @@ export class FeatPoster extends WorkerEntrypoint<Env> {
   /** Sends one reminder as a direct message to a player (Remind on Discord). */
   remind(input: RemindInput): Promise<RemindOutcome> {
     return remind(this.env, input);
+  }
+
+  /** Sends one direct message to a player who asked to be told when a public table opens (Tell me on Discord). */
+  tellOpen(input: TellOpenInput): Promise<TellOpenOutcome> {
+    return tellOpen(this.env, input);
   }
 
   /** Deletes each of the posts (an account that is deleted or joined into another) and says how many it could not. */

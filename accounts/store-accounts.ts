@@ -96,6 +96,7 @@ export function accountRows(db: D1Db, accountId: string): D1Statement[] {
     db.prepare("DELETE FROM blocks WHERE blocker_id = ? OR blocked_id = ?").bind(accountId, accountId),
     // The account's own reminder rows; a row of a table the delete leaves with no seat goes with the table (below).
     db.prepare("DELETE FROM reminders WHERE sender_id = ?").bind(accountId),
+    db.prepare("DELETE FROM open_tells WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM room_seats WHERE account_id = ?").bind(accountId),
     db.prepare("DELETE FROM rooms WHERE NOT EXISTS (SELECT 1 FROM room_seats WHERE room_seats.room_code = rooms.code)"),
     db.prepare("DELETE FROM reminders WHERE room_code NOT IN (SELECT code FROM rooms)"),

@@ -17,6 +17,7 @@ import { deleteBlock, getBlocks, postBlock } from "./routes-blocks.ts";
 import { getPreview, getPublic } from "./routes-lobby.ts";
 import { getProfile, putName } from "./routes-profile.ts";
 import { getRemind, postRemind, putRemind } from "./routes-remind.ts";
+import { getTell, putTell } from "./routes-tell.ts";
 import { moderate } from "./routes-moderate.ts";
 import { askTicket, getRooms, resolveShortCode } from "./routes-rooms.ts";
 import { getFacts, getFile, getPrevious, putFile } from "./routes-save.ts";
@@ -25,6 +26,7 @@ import { callback, proceed, signIn } from "./routes-signin.ts";
 import { purgeChat } from "./store-chat.ts";
 import { purgePending } from "./store-pending.ts";
 import { purgeReminders } from "./store-reminders.ts";
+import { purgeTells } from "./store-tell.ts";
 import { purgeRoomsWithPosts } from "./table-post.ts";
 import { purgeSafetyCopies } from "./store-saves.ts";
 
@@ -49,6 +51,7 @@ const API: Record<string, Partial<Record<string, Handler>>> = {
   "/profile": { GET: getProfile },
   "/profile/name": { PUT: putName },
   "/profile/remind": { GET: getRemind, PUT: putRemind },
+  "/profile/tell": { GET: getTell, PUT: putTell },
   "/rooms/remind": { POST: postRemind },
   "/rooms": { GET: getRooms },
   "/rooms/public": { GET: getPublic },
@@ -111,6 +114,6 @@ export default {
   /** The daily run (wrangler.toml, `triggers`): deletes what expired, so no row or file outlives its time. */
   async scheduled(_event: unknown, env: Env, context: Context): Promise<void> {
     const now = Date.now();
-    context.waitUntil(Promise.all([purgePending(env.DB, now), purgeRates(env.DB, now), purgeRoomsWithPosts(env, now), purgeReminders(env.DB, now), purgeChat(env.DB, now), purgeSafetyCopies(env, now)]));
+    context.waitUntil(Promise.all([purgePending(env.DB, now), purgeRates(env.DB, now), purgeRoomsWithPosts(env, now), purgeReminders(env.DB, now), purgeTells(env.DB, now), purgeChat(env.DB, now), purgeSafetyCopies(env, now)]));
   },
 };

@@ -57,6 +57,7 @@ A spectator joins a public table without a human decision, up to eight. If a spe
 - A report: the reporter's public id, the reported player's public id, the table's code, a reason from a list, the optional text of the reporter (at most 300 characters), the reported message and up to 20 messages before it. The room takes them from its own buffer. The account server keeps the report for 180 days and posts it to the owner's private Discord channel. The reported player is not told who reported.
 - A ban: a keyed hash of the provider and the provider's id, its scope (chat or online play), the end time or no end, a reason from a list with a short text, the time and the moderator. It is kept while it lasts and 12 months after, so the owner can answer a complaint and a banned person who signs up again is refused. A permanent ban is kept until the owner lifts it.
 - Rules accepted: the time a player accepted the chat rules, on the account, until the account is deleted.
+- The bot's direct messages (a reminder, and the message about an opened public table, Tell me on Discord): fixed words of the bot with a scenario, a difficulty, a display name and a link. They carry no chat and no free text of a player, so they add no duty to those above. The account server keeps no words of them, only the limit rows (a sender, a table and a time, deleted after the limit's time), and a player who did not turn the matching switch on gets none.
 
 ## What the owner must do
 

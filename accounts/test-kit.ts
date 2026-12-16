@@ -7,7 +7,7 @@ import path from "node:path";
 import { vi } from "vitest";
 
 import { base64url, sha256url } from "./encode.ts";
-import type { BotChatReport, BotEditOutcome, BotSpectateEdit, BotTableEdit, BotChatReportOutcome, BotMessage, BotPostOutcome, BotRemind, BotRemindOutcome, BotRemoveOutcome, BotReportOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome, BotTable, BotTableOutcome, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";
+import type { BotChatReport, BotEditOutcome, BotSpectateEdit, BotTableEdit, BotTellOpen, BotTellOpenOutcome, BotChatReportOutcome, BotMessage, BotPostOutcome, BotRemind, BotRemindOutcome, BotRemoveOutcome, BotReportOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome, BotTable, BotTableOutcome, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";
 import worker from "./worker.ts";
 
 const MIGRATIONS = readdirSync(path.join(import.meta.dirname, "migrations")).sort().map((name) => readFileSync(path.join(import.meta.dirname, "migrations", name), "utf8"));
@@ -205,6 +205,16 @@ export class FakeBot implements BotService {
     if (this.down) throw new Error("the bot is down");
     this.reminders.push(input);
     return this.remindAnswer;
+  }
+
+  /** Each table message handed to the bot, and the outcome for a player's Discord id: sent by default. */
+  tells: BotTellOpen[] = [];
+  tellAnswer: (discordId: string) => BotTellOpenOutcome = () => ({ ok: true });
+
+  async tellOpen(input: BotTellOpen): Promise<BotTellOpenOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.tells.push(input);
+    return this.tellAnswer(input.discordId);
   }
 
   async removeMany(posts: BotMessage[]): Promise<{ failed: number }> {
