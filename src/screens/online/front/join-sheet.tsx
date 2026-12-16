@@ -1,5 +1,5 @@
 // Join with a code as a sheet (docs/design-system.md, Online play, The front door): the field for a table code or an invite link and Join. A link or the long code opens the table at once; a short code asks the account server (`invite/join-code.ts`).
-// The refusal reads under the field. It was the Online tables fold's control; the testIDs are the same.
+// The refusal reads under the field.
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";

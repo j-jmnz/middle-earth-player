@@ -12,7 +12,13 @@ export function dropSocket(room: RoomState, socket: string, reason: CloseReason)
   return result(forget(withConnection(room, socket, null), socket), sendTo(socket, { type: "refused", reason }), [{ type: "close", socket, reason }]);
 }
 
-export function connect(room: RoomState, socket: string, ticket: string, code: string, seed: number | null, now: number, counts = false, phrases = false): Result {
+/** What a client asked for on its address (`counts=1`, `phrases=1`; rooms/audience.ts): an old client asks for neither. */
+export interface Asks {
+  counts: boolean;
+  phrases: boolean;
+}
+
+export function connect(room: RoomState, socket: string, ticket: string, code: string, seed: number | null, now: number, { counts, phrases }: Asks = { counts: false, phrases: false }): Result {
   const waiting = Object.values(room.connections).filter((other) => other.stage !== "live").length;
   if (waiting >= MAX_PENDING_SOCKETS) return dropSocket(room, socket, "timeout");
   const connection: Connection = { stage: "new", ticket, code, seed, since: now, ...(counts ? { counts: true } : {}), ...(phrases ? { phrases: true } : {}) };
@@ -40,7 +46,7 @@ export function onTicket(room: RoomState, socket: string, answer: Redeemed, now:
     return result(dropped.room, dropped.effects, head ? [] : [{ type: "wrongCode", publicId: answer.publicId }]);
   }
   if (answer.room !== head.code) return refuseTicket(room, socket);
-  return place(room, head, socket, answer, answer.purpose === "watch", now, asked.counts === true, asked.phrases === true);
+  return place(room, head, socket, answer, answer.purpose === "watch", now, { counts: asked.counts === true, phrases: asked.phrases === true });
 }
 
 function openRoom(room: RoomState, socket: string, asked: Extract<Connection, { stage: "asked" }>, answer: Extract<Redeemed, { ok: true }>, now: number): Result {
@@ -92,7 +98,7 @@ function joinedFor(room: RoomState, socket: string, connection: LiveConnection, 
 }
 
 /** Gives a joining account its place by the seat list as it is now. A second connection of one account takes over the first. */
-function place(room: RoomState, head: Head, socket: string, answer: Extract<Redeemed, { ok: true }>, watchOnly: boolean, now: number, counts: boolean, phrases: boolean): Result {
+function place(room: RoomState, head: Head, socket: string, answer: Extract<Redeemed, { ok: true }>, watchOnly: boolean, now: number, { counts, phrases }: Asks): Result {
   const known = head.seats.findIndex((record) => record.publicId === answer.publicId);
   // A player who gave the seat away does not sit down again: the seat is the other player's to take.
   if (known >= 0 && head.given === known) return dropSocket(room, socket, "gave");
@@ -129,7 +135,7 @@ function place(room: RoomState, head: Head, socket: string, answer: Extract<Rede
   if (!placed) return result(state, effects);
   // A seat that sat down and a spectator who came change the picture the seats read (the seat list, the list of spectators); a seat that came back changes only who is connected.
   // A seat that came back with another reading of phrases than the seat list holds changes the picture too (`RoomView.talk`).
-  const structural = known < 0 || (known >= 0 && (head.seats[known]?.phrases === true) !== phrases);
+  const structural = known < 0 || (head.seats[known]?.phrases === true) !== phrases;
   return result(
     state,
     effects,

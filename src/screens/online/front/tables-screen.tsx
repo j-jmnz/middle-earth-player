@@ -1,4 +1,4 @@
-// All tables, `/online/tables` (docs/design-system.md, Online play, The front door): the player's own tables, the rows the Online tables fold had. A pushed screen like Public tables, so the Scenarios tab stays one list. The rows are
+// All tables, `/online/tables` (docs/design-system.md, Online play, The front door): the player's own tables. A pushed screen like Public tables, so the Scenarios tab stays one list. The rows are
 // `table-list.ts`'s: the state and the other player, the recap line, the accent dot while the table asks the player, and Remind on Discord at the end of a table that waits for the other player (a tap on it never opens the table).
 import { useRouter } from "expo-router";
 import { View } from "react-native";

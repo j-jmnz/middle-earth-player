@@ -2,12 +2,13 @@
 // host's display name, whether Spectators is on and the invite link, and this file words the post from its own lists: an embed with the table, one line that says when the post goes, and a link button that opens the invite link.
 // Every mention is turned off, so a display name pings no one. Unset `TABLES_CHANNEL_ID`, nothing is posted. The post is never deleted for a table: `editTable` edits it to the table's last state (full, started, over, closed) and takes the Join button off once the seat cannot be taken (user instruction, 2026-12-16); only an account's deletion deletes it (`removePost`, feat-post.ts).
 import { checkDiscord, discordFetch, type Env } from "./env.ts";
+import { LINK } from "./direct.ts";
 import { SCENARIO_NAMES } from "./share-names.generated.ts";
 
 export type TableInput = { scenarioId: string; difficulty: string | null; hostName: string; spectators: boolean; link: string };
 export type TableOutcome = { ok: true; channelId: string; messageId: string } | { ok: false; reason: "not-configured" | "unknown-id" | "unavailable"; message: string };
 
-export const LINK = /^https?:\/\/[A-Za-z0-9.-]+(?::\d+)?\/[A-Za-z0-9\-._~/%?=&#]{1,200}$/;
+export { LINK };
 export const POST_NOTE = "This post shows the table's last state.";
 export const JOIN_LABEL = "Join the table";
 

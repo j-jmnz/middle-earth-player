@@ -1,5 +1,5 @@
 // The Play online card at the head of the Scenarios tab (docs/design-system.md, Online play, The front door; docs/plans/online-ux.md, 1): the table that waits for the player with Go to the table, All tables with the count, and Open a table,
-// Join with a code and Public tables. It replaces the Online tables fold. Shown only where online play is live. A signed-out player sees the same actions: each asks for the sign-in where it needs one, as the briefing and the invite do.
+// Join with a code and Public tables. Shown only where online play is live. A signed-out player sees the same actions: each asks for the sign-in where it needs one, as the briefing and the invite do.
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
