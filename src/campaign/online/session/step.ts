@@ -68,7 +68,7 @@ function route(s: Session, input: Input, now: number): Draft {
     case "option":
       return onOption(s, input.option, input.value, now);
     case "again":
-      return onAgain(s, input.code);
+      return onAgain(s, input.code, input.pick);
     case "continue":
       return onContinue(s);
     case "report":

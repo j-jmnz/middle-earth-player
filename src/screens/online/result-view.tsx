@@ -1,6 +1,7 @@
 // The result of an online game, for both players (docs/architecture.md, Online session, The screens; docs/brief.md, Screens): Victory with the score or Defeat with the reason, the game's details, the feats the game earned, and
-// Done and Play again. The result asks for nothing and is final when the player leaves it: the run, with the seat that was this device's, is written then (`recordOnlineRun`) and the table's copy is deleted. Play again opens a
-// new waiting room with the same scenario, difficulty and deck and tells the room its code; the other player's result then offers Join. Undo is not offered: the room holds the log.
+// Done and Play again, and, in a room that reads it, the Thank row. The result asks for nothing and is final when the player leaves it: the run, with the seat that was this device's, is written then (`recordOnlineRun`) and the table's
+// copy is deleted. Play again opens a sheet of choices (the next scenario, the same one, the same one harder; Keep the same decks), opens a new waiting room with the choice and tells the room its code and the choice; the other
+// player's result then names the choice and offers Join. A room that does not read the choice gets today's Play again: the same scenario, difficulty and deck. Undo is not offered: the room holds the log.
 import { useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
@@ -21,6 +22,12 @@ import { onlineRunId, onlineRunOf, recordOnlineRun, type OnlineRunInput } from "
 import { goBack } from "../nav/go-back";
 import { outcomeLines } from "../history/standalone-words";
 import { usePlayFacts } from "../session/use-play-facts";
+import { againChoicesOf } from "./after/choices";
+import { PlayAgainSheet, type AgainPick } from "./after/play-again-sheet";
+import { ThanksRow } from "./after/thanks-row";
+import { useBlocked } from "./after/use-blocked";
+import { againChosen } from "./after/words";
+import { carryDeck, chosenDeck } from "./chosen";
 import { startHosting } from "./host-run";
 import { PlayerName } from "./player-name";
 import { nonceOf } from "./open-table";
@@ -40,6 +47,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
   const seat = useStoreValue(store, seatOfSnapshot);
   const [said, setSaid] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const dealt = shown ? dealtOf(store) : null;
   const result = useMemo(() => (shown && dealt ? standaloneResultOf(dealt.world, shown) : null), [shown, dealt]);
   const opened = openedOf(store, catalog, shown);
@@ -48,6 +56,10 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
   const over = shown !== null && dealt !== null && result !== null;
   const other = room?.seats.find((one) => one.seat !== seat);
   const offered = room?.next ?? null;
+  // A room that sent `after` reads the choice of Play again and the thanks; an older room is given Play again as it was.
+  const reads = room?.after !== undefined;
+  const blocked = useBlocked(io, other?.publicId);
+  const choices = useMemo(() => (dealt ? againChoicesOf(room?.scenarioId ?? dealt.world.scenario.id, dealt.difficulty) : []), [dealt, room?.scenarioId]);
   const settled = useRef(false);
 
   // The run of this game as this device writes it, built when asked (never in a render).
@@ -85,21 +97,29 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
   };
   const join = (): void => {
     if (offered === null) return;
+    // The deck this device picked for this table goes to the new one when the player who opened it chose Keep the same decks.
+    if (room?.after?.pick?.keep === true) carryDeck(code, offered);
     settle();
     router.replace({ pathname: "/online/[code]", params: { code: offered } });
   };
-  async function again(): Promise<void> {
+  // Opens the new waiting room with the same options as this table (private or public, Open hands, Spectators; a public table is not announced on Discord again: it is for these two players). With Keep the same decks the deck this
+  // device picked goes with it and the waiting room sends it once the scenario's check passed; with it off, or when the device does not know the deck, the room starts with none (the same game keeps the dealt deck, as before).
+  async function again(pick: AgainPick): Promise<void> {
     if (opening || !dealt || seat === null || !room) return;
     const deck = parseOnlineDeck(store.session.deal?.decks[seat]);
     if (!deck) return setSaid(AGAIN_FAILED);
     setSaid(null);
+    setSheet(false);
     setOpening(true);
-    const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty: dealt.difficulty, openSpec: openSpecOf(room.scenarioId, dealt.difficulty, room.options) });
-    const hosting = startHosting({ user, io, config, deck, face: faceOf(dealt.world, 0, deck, room.options.openHands), deckId: null });
+    const held = pick.keep ? chosenDeck(code) : null;
+    const same = pick.scenarioId === room.scenarioId && pick.difficulty === dealt.difficulty;
+    const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty: pick.difficulty, openSpec: openSpecOf(pick.scenarioId, pick.difficulty, room.options, room.isPublic) });
+    const sendNow = !reads || (pick.keep && held?.deckId == null && same);
+    const hosting = startHosting({ user, io, config, deck, face: faceOf(dealt.world, 0, deck, room.options.openHands), deckId: held?.deckId ?? null, send: sendNow, kept: held?.deckId != null });
     const done = hosting ? await hosting.done : null;
     setOpening(false);
     if (done?.kind !== "opened") return setSaid(AGAIN_FAILED);
-    store.dispatch({ type: "again", code: done.code });
+    store.dispatch({ type: "again", code: done.code, pick });
     settle();
     router.replace({ pathname: "/online/[code]", params: { code: done.code } });
   }
@@ -159,6 +179,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
             <GameReportView report={report} tiles={won} />
           </View>
         ) : null}
+        {reads && seat !== null && other && !blocked ? <ThanksRow name={other.displayName} sent={room?.after?.thanks[seat] ?? null} received={room?.after?.thanks[seat === 0 ? 1 : 0] ?? null} onThank={(say) => void store.thank(say)} /> : null}
       </ScreenScroll>
       <ActionBar>
         {offered !== null && other ? (
@@ -167,6 +188,11 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
               <PlayerName name={other.displayName} publicId={other.publicId} testID="online-again-name" className="text-label text-muted" />
               <Label>{againOffered(other.displayName).slice(other.displayName.length)}</Label>
             </View>
+            {room?.after?.pick ? (
+              <Label className="text-center" testID="online-again-chosen">
+                {againChosen(scenarioName(room.after.pick.scenarioId), room.after.pick.difficulty ?? "Normal", room.after.pick.keep)}
+              </Label>
+            ) : null}
             <PrimaryButton label={JOIN_AGAIN} testID="online-again-join" onPress={join} />
             <View className="items-center">
               <TextButton label={RESULT_DONE} testID="online-result-done" tone="bone" onPress={leave} />
@@ -176,7 +202,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
           <>
             <PrimaryButton label={RESULT_DONE} testID="online-result-done" onPress={leave} />
             <View className="mt-1 items-center">
-              <TextButton label={PLAY_AGAIN} testID="online-result-again" tone="accent" disabled={opening} onPress={() => void again()} />
+              <TextButton label={PLAY_AGAIN} testID="online-result-again" tone="accent" disabled={opening} onPress={() => (reads ? setSheet(true) : void again({ scenarioId: room?.scenarioId ?? dealt.world.scenario.id, difficulty: dealt.difficulty, keep: true }))} />
             </View>
           </>
         )}
@@ -187,6 +213,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
           </Label>
         ) : null}
       </ActionBar>
+      {other ? <PlayAgainSheet open={sheet} name={other.displayName} choices={choices} busy={opening} onClose={() => setSheet(false)} onPlay={(pick) => void again(pick)} /> : null}
     </Screen>
   );
 }

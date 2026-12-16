@@ -2,7 +2,7 @@
 // of `onlineStep` that are not the link's own (`show`, `save`, `notice`; the link applies `send`, `close` and `work`), and exposes the pieces a screen reads as fields of a snapshot that keeps its identity while
 // nothing it holds changed. No React here, and every outside thing (the socket, the copy's table, the clocks, the app's foreground) is given. Pure TypeScript: `src/screens/online/` wires it.
 import type { ScenarioState } from "../../../rules/engine/reduce.ts";
-import type { ArmedKind, CardPhrase, RoomView, Seat, Spot, ViewSignal, Watcher } from "../protocol/index.ts";
+import type { ArmedKind, CardPhrase, RoomView, Seat, Spot, Thanks, ViewSignal, Watcher } from "../protocol/index.ts";
 import { canAct, canHandOver, canSendSeat, canUndo, createLink, decisionCue, faultReport, reportTooLarge, statusOf, whyNot, type FaultReport, type Input, type DecisionCue, type Link, type Move, type OpenSocket, type Session, type Status, type StoredCopy } from "../session/index.ts";
 
 import { createScheduler, type Scheduler } from "./scheduler.ts";
@@ -118,6 +118,8 @@ export interface OnlineStore {
   pointSpot(on: Spot): boolean;
   /** Say a fixed phrase on a card for the other seats; false when the last Point or phrase was too near. */
   phrase(place: string, say: CardPhrase): boolean;
+  /** Thank the other seat for the game (`protocol/after.ts`); false when the room does not read thanks (it sent no `RoomView.after`), this device holds no seat, or the socket is down. The room keeps one a game for a seat. */
+  thank(say: Thanks): boolean;
   /** This seat armed a two-tap dock button (what it does), or the button went (null). */
   arm(what: ArmedKind | null): void;
   readonly session: Session;
@@ -305,6 +307,7 @@ export function createOnlineStore(deps: StoreDeps): OnlineStore {
     point: (place) => sender.point(place),
     pointSpot: (on) => sender.spot(on),
     phrase: (place, say) => link.session.room?.talk !== undefined && sender.phrase(place, say),
+    thank: (say) => link.session.seat !== null && link.session.room?.after !== undefined && link.send({ type: "thank", say }),
     arm: (what) => sender.arm(what),
     report: () => faultReport(link.session),
     reportTooLarge: () => reportTooLarge(link.session),

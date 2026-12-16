@@ -17,7 +17,7 @@ const STATES: readonly string[] = ["lobby", "playing", "over", "stopped"];
 export type OtherPlayer = { publicId: string; displayName: string } | null;
 
 /** `turn` is whose decision the table waited for when the row was last written: the player's own, the other's, or null when it is not known. `recap` is the list's one line of facts as `recapJson` wrote it (screens/online/recap.ts), or null for a copy with none. */
-export type OnlineGameRow = { roomCode: string; scenarioId: string; seat: 0 | 1; other: OtherPlayer; state: OnlineState; turn: "mine" | "theirs" | null; recap: string | null; updatedAt: number };
+export type OnlineGameRow = { roomCode: string; scenarioId: string; seat: 0 | 1; other: OtherPlayer; state: OnlineState; turn: "mine" | "theirs" | null; recap: string | null; /** The thanks the other player gave after the game (its id), or null. */ thanked: string | null; updatedAt: number };
 export type StoredOnlineGame = OnlineGameRow & { copy: StoredCopy };
 
 // What the screens that show the stored games (the Scenarios tab's count and card) wait for: one number that goes up with every write, so a screen reads the rows again only when a row changed. The rows are the truth; this is only the signal.
@@ -39,7 +39,7 @@ const stateOf = (value: string): OnlineState => (STATES.includes(value) ? (value
 
 function rowOf(row: Omit<typeof onlineGames.$inferSelect, "copy" | "prepared" | "shownN">): OnlineGameRow {
   const other = row.otherPublicId !== null && row.otherName !== null ? { publicId: row.otherPublicId, displayName: row.otherName } : null;
-  return { roomCode: row.roomCode, scenarioId: row.scenarioId, seat: row.mySeat === 1 ? 1 : 0, other, state: stateOf(row.state), turn: row.myTurn === 1 ? "mine" : row.myTurn === 0 ? "theirs" : null, recap: row.recap, updatedAt: row.updatedAt };
+  return { roomCode: row.roomCode, scenarioId: row.scenarioId, seat: row.mySeat === 1 ? 1 : 0, other, state: stateOf(row.state), turn: row.myTurn === 1 ? "mine" : row.myTurn === 0 ? "theirs" : null, recap: row.recap, thanked: row.thanked, updatedAt: row.updatedAt };
 }
 
 const turnColumn = (turn: OnlineGameRow["turn"]): 0 | 1 | null => (turn === "mine" ? 1 : turn === "theirs" ? 0 : null);
@@ -58,6 +58,12 @@ export function setOnlineState<TRun>(user: UserDb<TRun>, roomCode: string, state
   // A game that is over or stopped has no question to answer: its prepared answer goes with it.
   const set = state === "over" || state === "stopped" ? { ...turned, prepared: null } : turned;
   user.update(onlineGames).set(set).where(eq(onlineGames.roomCode, roomCode)).run();
+  changed();
+}
+
+/** Keeps the thanks the other player gave (its id). Nothing is written for a room with no row. */
+export function writeOnlineThanked<TRun>(user: UserDb<TRun>, roomCode: string, thanked: string): void {
+  user.update(onlineGames).set({ thanked }).where(eq(onlineGames.roomCode, roomCode)).run();
   changed();
 }
 
@@ -95,7 +101,7 @@ export function readOnlineGame<TRun>(user: UserDb<TRun>, roomCode: string): Stor
 
 /** The games, the newest first, without their copies (a list reads columns, never the log). */
 export function listOnlineGames<TRun>(user: UserDb<TRun>): OnlineGameRow[] {
-  const columns = { roomCode: onlineGames.roomCode, scenarioId: onlineGames.scenarioId, mySeat: onlineGames.mySeat, otherPublicId: onlineGames.otherPublicId, otherName: onlineGames.otherName, state: onlineGames.state, myTurn: onlineGames.myTurn, recap: onlineGames.recap, updatedAt: onlineGames.updatedAt };
+  const columns = { roomCode: onlineGames.roomCode, scenarioId: onlineGames.scenarioId, mySeat: onlineGames.mySeat, otherPublicId: onlineGames.otherPublicId, otherName: onlineGames.otherName, state: onlineGames.state, myTurn: onlineGames.myTurn, recap: onlineGames.recap, thanked: onlineGames.thanked, updatedAt: onlineGames.updatedAt };
   return user.select(columns).from(onlineGames).orderBy(desc(onlineGames.updatedAt)).all().map(rowOf);
 }
 

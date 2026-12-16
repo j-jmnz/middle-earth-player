@@ -60,10 +60,10 @@ const joined = {
   deal: null,
 };
 
-async function host(ticket: Response | null = null) {
+async function host(ticket: Response | null = null, more: { send?: boolean; kept?: boolean } = {}) {
   const io = await signedInIo({ fetch: async () => ticket ?? reply(200, { ticket: "t-1", expiresAt: 1 }) });
   const config = onlineConfig({ worldFor: () => null, nonce: "h", openSpec: spec });
-  return startHosting({ user: openUser(), io, config, deck, face, deckId: "deck-1", live: true, socket: FakeWebSocket, host: "wss://rooms.test" })!;
+  return startHosting({ user: openUser(), io, config, deck, face, deckId: "deck-1", ...more, live: true, socket: FakeWebSocket, host: "wss://rooms.test" })!;
 }
 
 describe("startHosting", () => {
@@ -80,7 +80,18 @@ describe("startHosting", () => {
     expect(storeOf(CODE)).not.toBeNull();
     expect(socket.sent.map((text) => JSON.parse(text).type)).toEqual(["hello", "deck"]);
     expect(JSON.parse(socket.sent[1] ?? "{}")).toMatchObject({ deck, face });
-    expect(chosenDeck(CODE)).toEqual({ deckId: "deck-1", ringBearer: null });
+    expect(chosenDeck(CODE)).toEqual({ deckId: "deck-1", ringBearer: null, kept: false });
+  });
+
+  it("leaves the deck to the waiting room for Play again with Keep the same decks, and marks it kept", async () => {
+    const hosting = await host(null, { send: false, kept: true });
+    await settle();
+    const socket = FakeWebSocket.made[0]!;
+    socket.onopen?.();
+    socket.onmessage?.({ data: JSON.stringify(joined) });
+    expect(await hosting.done).toEqual({ kind: "opened", code: CODE });
+    expect(socket.sent.map((text) => JSON.parse(text).type)).toEqual(["hello"]);
+    expect(chosenDeck(CODE)).toEqual({ deckId: "deck-1", ringBearer: null, kept: true });
   });
 
   it("ends with the reason when the ticket is refused for good, and leaves no table", async () => {

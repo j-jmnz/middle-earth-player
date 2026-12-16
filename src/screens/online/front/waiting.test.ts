@@ -4,8 +4,8 @@ import type { OnlineGameRow } from "../../data/online-games";
 import type { TableListRow } from "../table-list";
 import { doorOf, waitingCount } from "./waiting";
 
-const game = (over: Partial<OnlineGameRow>): OnlineGameRow => ({ roomCode: "r1", scenarioId: "s", seat: 0, other: null, state: "playing", turn: "mine", recap: null, updatedAt: 1, ...over });
-const row = (over: Partial<TableListRow>): TableListRow => ({ code: "a", scenarioId: "s", other: null, line: "Your turn", detail: "Your turn", mine: true, waiting: false, recap: null, at: null, updatedAt: 1, ...over });
+const game = (over: Partial<OnlineGameRow>): OnlineGameRow => ({ roomCode: "r1", scenarioId: "s", seat: 0, other: null, state: "playing", turn: "mine", recap: null, thanked: null, updatedAt: 1, ...over });
+const row = (over: Partial<TableListRow>): TableListRow => ({ code: "a", scenarioId: "s", other: null, line: "Your turn", detail: "Your turn", mine: true, waiting: false, recap: null, thanks: null, at: null, updatedAt: 1, ...over });
 
 describe("waitingCount", () => {
   it("counts the games in play that ask the player", () => {

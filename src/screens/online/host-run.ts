@@ -29,6 +29,9 @@ export type HostArgs = {
   face: Face;
   /** The saved deck the player picked, so the waiting room shows it picked. */
   deckId: string | null;
+  /** Whether the room is sent the deck now (default). Play again with Keep the same decks leaves it to the waiting room, which sends it after the new scenario's check, and `kept` says so. */
+  send?: boolean;
+  kept?: boolean;
   /** Seams for the tests. */
   live?: boolean;
   socket?: SocketConstructor;
@@ -56,8 +59,8 @@ export function startHosting(args: HostArgs): Hosting | null {
         finished = true;
         unsubscribe();
         const code = snapshot.room.code;
-        rememberDeck(code, args.deckId, args.deck.ringBearer);
-        store.dispatch({ type: "deck", deck: jsonOf(args.deck), face: args.face });
+        rememberDeck(code, args.deckId, args.deck.ringBearer, args.kept === true);
+        if (args.send !== false) store.dispatch({ type: "deck", deck: jsonOf(args.deck), face: args.face });
         rekeyStore(HOST_KEY, code);
         resolve({ kind: "opened", code });
       }

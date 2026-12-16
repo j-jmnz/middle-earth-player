@@ -96,6 +96,8 @@ export const onlineGames = sqliteTable("online_games", {
   shownN: integer("shown_n"),
   // The table's recap for the Online tables list (screens/online/recap.ts, `recapJson`): the other player's last move and what the table asks, as words, written with each copy. Null for a copy with none.
   recap: text("recap"),
+  // The thanks the other player gave after the game, as its id (protocol/after.ts): kept so the finished table's row can say it. Null for none, and for a row from before it existed.
+  thanked: text("thanked"),
   updatedAt: integer("updated_at").notNull(),
 });
 

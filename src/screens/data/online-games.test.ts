@@ -7,7 +7,7 @@ import migrations from "../../../drizzle/migrations";
 import { onlineKit, type Kit } from "../../../test/harness/online/kit";
 import type { StoredCopy } from "../../campaign/online/session/copy";
 import { copyJson, parseStoredCopy } from "../../campaign/online/session/copy-json";
-import { deleteOnlineGame, listOnlineGames, onlineGamesVersion, readOnlineGame, readOnlinePrepared, readOnlineShown, setOnlineState, subscribeOnlineGames, writeOnlineGame, writeOnlinePrepared, writeOnlineShown } from "./online-games";
+import { deleteOnlineGame, listOnlineGames, onlineGamesVersion, readOnlineGame, readOnlinePrepared, readOnlineShown, setOnlineState, subscribeOnlineGames, writeOnlineGame, writeOnlinePrepared, writeOnlineShown, writeOnlineThanked } from "./online-games";
 import { onlineGames } from "./user-schema";
 
 function openUser() {
@@ -51,7 +51,7 @@ describe("online_games", () => {
     const { db } = openUser();
     writeOnlineGame(db, copy, info, 100);
     const read = readOnlineGame(db, copy.room);
-    expect(read).toEqual({ roomCode: copy.room, scenarioId: "a-shadow-of-the-past", seat: copy.seat, other: info.other, state: "playing", turn: null, recap: null, updatedAt: 100, copy });
+    expect(read).toEqual({ roomCode: copy.room, scenarioId: "a-shadow-of-the-past", seat: copy.seat, other: info.other, state: "playing", turn: null, recap: null, thanked: null, updatedAt: 100, copy });
     expect(readOnlineGame(db, "nothing")).toBeNull();
   });
 
@@ -156,6 +156,21 @@ describe("the prepared answer in the row", () => {
     writeOnlinePrepared(db, copy.room, "x");
     deleteOnlineGame(db, copy.room);
     expect(readOnlinePrepared(db, copy.room)).toBeNull();
+  });
+});
+
+describe("the thanks in the row", () => {
+  it("is kept through the next write of the copy, listed with no copy, and none for a row with no thanks", () => {
+    const { db } = openUser();
+    writeOnlineGame(db, copy, info, 100);
+    expect(listOnlineGames(db)[0]?.thanked).toBeNull();
+    writeOnlineThanked(db, copy.room, "goodPlans");
+    writeOnlineGame(db, copy, info, 200);
+    expect(listOnlineGames(db)[0]?.thanked).toBe("goodPlans");
+    expect(readOnlineGame(db, copy.room)?.thanked).toBe("goodPlans");
+    // A room with no row writes nothing.
+    writeOnlineThanked(db, "x".repeat(22), "goodPlans");
+    expect(listOnlineGames(db)).toHaveLength(1);
   });
 });
 

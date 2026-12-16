@@ -7,7 +7,7 @@ import { recapJson } from "./recap";
 import { rowDetail, tableRows } from "./table-list";
 
 const room = (over: Partial<TableRow>): TableRow => ({ code: "A".repeat(22), state: "playing", isPublic: false, scenarioId: "a-shadow-of-the-past", difficulty: null, hostConnected: true, updatedAt: 10, mySeat: 0, other: { seat: 1, publicId: "B".repeat(22), displayName: "Frodo" }, shortCode: null, ...over });
-const game = (over: Partial<OnlineGameRow>): OnlineGameRow => ({ roomCode: "A".repeat(22), scenarioId: "a-shadow-of-the-past", seat: 0, other: { publicId: "B".repeat(22), displayName: "Frodo" }, state: "playing", turn: null, recap: null, updatedAt: 5, ...over });
+const game = (over: Partial<OnlineGameRow>): OnlineGameRow => ({ roomCode: "A".repeat(22), scenarioId: "a-shadow-of-the-past", seat: 0, other: { publicId: "B".repeat(22), displayName: "Frodo" }, state: "playing", turn: null, recap: null, thanked: null, updatedAt: 5, ...over });
 
 describe("the Online tables rows", () => {
   it("says Your turn when the device's row says the table waits for the player, else Waiting for the other player's name", () => {
@@ -68,5 +68,14 @@ describe("the recap under a row's state", () => {
     expect(row ? rowDetail(row, "Sent not long ago") : null).toBe("Your turn · Frodo · Sent not long ago\nFrodo: Engaged Forest Spider. Choose a defender");
     const plain = tableRows([room({})], [game({ turn: "mine" })])[0];
     expect(plain ? rowDetail(plain) : null).toBe("Your turn · Frodo");
+  });
+
+  it("says the thanks the other player gave on the row of a finished table, and on no other row", () => {
+    const over = tableRows([room({ state: "closed" })], [game({ state: "over", thanked: "goodPartner" })])[0];
+    expect(over?.thanks).toBe("Frodo thanks you: Good partner.");
+    expect(over ? rowDetail(over) : null).toBe("Finished · Frodo\nFrodo thanks you: Good partner.");
+    expect(tableRows([room({})], [game({ thanked: "goodPartner" })])[0]?.thanks).toBeNull();
+    expect(tableRows([room({ state: "closed" })], [game({ state: "over", thanked: "badPartner" })])[0]?.thanks).toBeNull();
+    expect(tableRows([room({ state: "closed" })], [game({ state: "over" })])[0]?.thanks).toBeNull();
   });
 });

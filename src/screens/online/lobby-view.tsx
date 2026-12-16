@@ -58,6 +58,8 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const remembered = chosenDeck(code);
   const [deckId, setDeckId] = useState<string | null>(remembered?.deckId ?? null);
   const [ringBearer, setRingBearer] = useState<string | null>(remembered?.ringBearer ?? null);
+  // A deck kept from the last table (Play again, Keep the same decks) stands until the player picks another; one that the new scenario or difficulty refuses is not shown or sent, and the picker shows as usual.
+  const [kept, setKept] = useState(remembered?.kept === true);
   const [reading, setReading] = useState(false);
   const [changing, setChanging] = useState(false);
   const { width, fontScale } = useWindowDimensions();
@@ -67,19 +69,21 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const host = seat === 0;
   const difficulty: Difficulty = difficultyOfRoom(room.difficulty);
 
-  const saved = decks.savedDecks.find((deck) => deck.id === deckId);
-  const mine: BriefingSeat = useMemo(() => ({ deckId: saved?.id ?? null, heroes: saved?.heroes ?? [], deck: expand(saved?.cards), side: expand(saved?.side), ...seatMinimum(saved, casual) }), [saved, casual]);
+  const savedRaw = decks.savedDecks.find((deck) => deck.id === deckId);
+  const mine: BriefingSeat = useMemo(() => ({ deckId: savedRaw?.id ?? null, heroes: savedRaw?.heroes ?? [], deck: expand(savedRaw?.cards), side: expand(savedRaw?.side), ...seatMinimum(savedRaw, casual) }), [savedRaw, casual]);
 
   // The world holds every card a name, a check or the fellowship panel can need: the Ring-bearers, this player's decks, and the heroes, one-player cards and (with Open hands on) listed cards of the faces at the table.
   const codeKey = [...new Set([...decks.candidates.map((card) => card.code), ...decks.savedDecks.flatMap((deck) => deck.heroes), ...mine.deck, ...(mine.side ?? []), ...room.seats.flatMap((item) => (item.face ? codesOfFace(item.face) : []))])].sort().join("\0");
   const world = useMemo(() => (campaign && scenario ? loadWorld(catalog, campaign, scenario, EFFECTS, codeKey === "" ? [] : codeKey.split("\0")) : null), [catalog, campaign, scenario, codeKey]);
 
   const check = useMemo(() => {
-    if (!world || !saved) return null;
+    if (!world || !savedRaw) return null;
     // The saga's Ring-bearer slot belongs to the host's seat; the other seat has none.
     return standaloneBriefing({ world, seatCount: 1, seats: [mine], ringBearer: host ? ringBearer : null, difficulty: difficulty });
-  }, [world, saved, mine, host, ringBearer, difficulty]);
+  }, [world, savedRaw, mine, host, ringBearer, difficulty]);
   const problems = (check?.problems ?? []).filter((problem) => host || problem.rule !== "A Ring-bearer is required");
+  const refused = kept && check !== null && problems.length > 0;
+  const saved = refused ? undefined : savedRaw;
   const deck = world && saved && seat !== null && problems.length === 0 ? onlineDeckOf(mine, host ? ringBearer : null) : null;
   const sendKey = deck ? JSON.stringify(deck) : null;
 
@@ -205,8 +209,14 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
               needsRingBearer={host && (check?.needsRingBearer ?? false)}
               saga={campaign.saga}
               ringBearer={ringBearer}
-              onPick={setDeckId}
-              onRingBearer={setRingBearer}
+              onPick={(id) => {
+                setKept(false);
+                setDeckId(id);
+              }}
+              onRingBearer={(id) => {
+                setKept(false);
+                setRingBearer(id);
+              }}
               nameOf={nameOf}
               startChanging={changing}
               onClose={() => setChanging(false)}

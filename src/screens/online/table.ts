@@ -3,10 +3,11 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { closeStore, createOnlineStore, gameOver, holdStore, openSession, statusOf, turnOf, type OnlineStore, type Session, type SessionConfig } from "../../campaign/online";
+import type { Thanks } from "../../campaign/online/protocol";
 import type { Refusal, TicketFor } from "../account/api";
 import { onlinePlayLive } from "../account/host";
 import type { AccountIo } from "../account/io";
-import { deleteOnlineGame, readOnlineGame, readOnlinePrepared, setOnlineState, writeOnlineGame, writeOnlinePrepared, type OnlineState, type OtherPlayer } from "../data/online-games";
+import { deleteOnlineGame, readOnlineGame, readOnlinePrepared, setOnlineState, writeOnlineGame, writeOnlinePrepared, writeOnlineThanked, type OnlineState, type OtherPlayer } from "../data/online-games";
 import { banBlock } from "./chat/words";
 import { followAppState, followNetwork } from "./lifecycle";
 import { recapJson, recapOf } from "./recap";
@@ -44,6 +45,9 @@ function otherOf(session: Session): OtherPlayer {
   const other = session.room?.seats.find((seat) => seat.seat !== session.seat);
   return other ? { publicId: other.publicId, displayName: other.displayName } : null;
 }
+
+/** The thanks the other player gave after the game, as the room's picture holds it (it is cut for a seat that hides the giver), or null. */
+export const thanksToMe = (session: Session): Thanks | null => (session.seat === null ? null : (session.room?.after?.thanks[session.seat === 0 ? 1 : 0] ?? null));
 
 /** The rooms this app run watches as a spectator (the public list's Watch): their tickets are for watching, so a table with a free seat never gives one. A table joined by its link is not in it: the room places that player. */
 const watched = new Set<string>();
@@ -109,6 +113,7 @@ function makeStore(args: TableArgs): OnlineStore {
   // The row's state follows the table: over and stopped are written when they come, though no entry came with them.
   let last: OnlineState = stateOf(opened.session);
   let left = false;
+  let thanked: Thanks | null = null;
   store.subscribe(() => {
     // The room ended this player's place (left, gave the seat, removed, the table ended, the game handed over): a prepared answer is for a seat that is no longer at the table, so none is kept.
     const gone = store.getSnapshot().status.kind === "ended";
@@ -118,6 +123,11 @@ function makeStore(args: TableArgs): OnlineStore {
       if (room !== null) writeOnlinePrepared(args.user, room, null);
     }
     left = gone;
+    // The thanks the other player gave is kept in the table's row, so the list can say it after this screen is gone.
+    const thanks = thanksToMe(store.session);
+    const room = store.session.room?.code;
+    if (thanks !== null && thanks !== thanked && room && !watched.has(room)) writeOnlineThanked(args.user, room, thanks);
+    thanked = thanks;
     const now = stateOf(store.session);
     if (now === last) return;
     last = now;
