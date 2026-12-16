@@ -1,8 +1,10 @@
 // Rules: rr.encounter-deck, rr.search, rr.effects, rr.then, rr.active-location, rr.step-3-3, rr.resources, rr.doomed-x,
-// rr.lasting-effects (data/rules/entries.json).
+// rr.lasting-effects, wor.guarded-x (data/rules/entries.json).
 // The encounter family's verbs that look at, search and move the encounter deck, run through the real records of the cards
 // that use them (src/effects/authored/families/encounter.ts).
 import { describe, expect, it } from "vitest";
+
+import type { Effect } from "../../../catalog/boundary.ts";
 
 import { RECORDS as ATTACHMENT_RECORDS } from "../../../effects/authored/families/attachments.ts";
 import { RECORDS } from "../../../effects/authored/families/encounter.ts";
@@ -337,6 +339,20 @@ describe("Vilya (04137:A:2)", () => {
     const withCard = put(held.state, "helper", "deck");
     const done = resolveChoices(send(withCard.state, { type: "Trigger", cardId: ring, effectId: "04137:action:1" }, dialCtx), dialCtx, ["play"]);
     expect(done.seats[0].deck).toEqual([withCard.id, top]);
+  });
+
+  // A card with Guarded (enemy) put into play is guarded first, as when it is played from the hand (wor.guarded-x).
+  const GUARDED: Effect = { id: "guarded-gem:constant:1", cardCode: "guarded-gem", lines: ["guarded-gem:A:1"], timing: "constant", instructions: [{ verb: "Guarded", types: ["enemy"] }] };
+  const guardedCtx = encounterCtx([...RECORDS, GUARDED]);
+
+  it("guards a card with Guarded (X): the enemy found in the encounter deck guards it in the staging area", () => {
+    const { state, top, ring } = vilya("guarded-gem");
+    const built = deck(state, ["mist", "orc", "marsh"]);
+    const done = resolveChoices(send(built.state, { type: "Trigger", cardId: ring, effectId: "04137:action:1" }, guardedCtx), guardedCtx, ["play"]);
+    const guard = done.cards[top]?.host ?? "";
+    expect(done.cards[top]?.zone).toBe("setAside");
+    expect(done.cards[guard]).toMatchObject({ code: "orc", zone: "staging" });
+    expect(done.stack).toHaveLength(0);
   });
 
   it("moves a card it cannot play to the bottom of the deck", () => {
