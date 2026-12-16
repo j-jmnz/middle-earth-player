@@ -74,7 +74,8 @@ export function DeckSheet({ name, heroes, deck, count, onClose }: { name: string
   const night = useNight();
   const { height } = useWindowDimensions();
   const { catalog } = useDatabases();
-  const preview = useListPreview();
+  // No Details: it would push the card screen and leave the waiting room.
+  const preview = useListPreview({ details: false });
   // Each card's picture address, read once for the sheet in one query.
   const [pictures] = useState(() => {
     const codes = [...heroes, ...deck].map((row) => row.code);

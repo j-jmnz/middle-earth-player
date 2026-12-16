@@ -169,10 +169,10 @@ export const threatLine = (threat: number | null): string => (threat === null ? 
 
 // --- Join with a link ---
 export const ONLINE_TABLES_TITLE = "Online tables";
-/** The folded Online tables header's words: how many tables, and how many wait for the player ("2 tables · 1 your turn"). */
+/** The folded Online tables header's words: how many tables, and how many wait for the player ("2 tables · Your turn at 1"). */
 export const onlineTablesSummary = (tables: number, yourTurn: number): string => {
   const count = tables === 0 ? "No tables" : tables === 1 ? "1 table" : `${tables} tables`;
-  return yourTurn > 0 ? `${count} \u00B7 ${yourTurn} your turn` : count;
+  return yourTurn > 0 ? `${count} \u00B7 Your turn at ${yourTurn}` : count;
 };
 export const JOIN_TITLE = "Join with a link";
 export const JOIN_PLACEHOLDER = "Invite link or code";
