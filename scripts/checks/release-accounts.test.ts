@@ -96,6 +96,16 @@ describe("release.yml account server jobs", () => {
     expect(cond).toContain("(needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success')");
   });
 
+  it("holds the public site back the same way: webapp-deploy waits for the account jobs with publish's condition, so a build with online play on never reaches ringsplayer.app without the servers", () => {
+    const deploy = all.get("webapp-deploy") ?? "";
+    expect(/^\s*needs: (.*)$/m.exec(deploy)?.[1]).toContain("accounts");
+    const cond = /^\s*if: (.*)$/m.exec(deploy)?.[1] ?? "";
+    expect(cond).toContain("!inputs.dry_run");
+    expect(cond).toContain("needs.plan.outputs.webapp_cloudflare == 'true'");
+    expect(cond).toContain("needs.accounts.result != 'failure'");
+    expect(cond).toContain("(needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success')");
+  });
+
   it("changes nothing in how the signing jobs run: no phone build or desktop build waits for it", () => {
     for (const job of ["android", "ios", "desktop", "assets", "checks"]) expect(all.get(job) ?? "", job).not.toMatch(/needs:[^\n]*accounts/);
   });

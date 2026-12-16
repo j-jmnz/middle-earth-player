@@ -43,7 +43,7 @@ The room server (`rooms/`, a Cloudflare Worker at `rooms.ringsplayer.app`, one D
 - **One door.** The Worker takes only a GET that upgrades to a WebSocket, and a browser's `Origin` must be one of the app's (`rooms/origins.ts`). The ticket is single use and 60 seconds old at most; the room asks the account server to redeem it, and the Worker checks nothing about the player.
 - **Every message is checked.** A message passes its Zod schema and a size limit before the room reads it, and the room's limits are constants in `src/campaign/online/protocol/limits.ts`. A seat or a spectator can never act as another seat.
 - **Bounded storage.** What a table stores has a bound (the log, 100 chat lines, the repair copy), and the table and its row on the account server are deleted at most 30 days after its last move.
-- **A ban holds.** The account server refuses a ticket to a banned account. A ban placed during a game reaches the room because the room asks the account server again at most once a minute when a seat sends a move or a chat line (`rooms/chat.ts`); the account server does not call the room.
+- **A ban holds.** The account server refuses a ticket to a banned account. A ban placed during a game reaches the room because the room asks the account server again at most every `CHAT_CHECK_MS` (`rooms/chat.ts`) when a seat sends a move or a chat line; the account server does not call the room.
 - **No request log.** Workers Logs are off (`rooms/wrangler.toml`).
 - **Who deploys it.** Only the release workflow, after the account server, with the same token (`docs/releasing.md`, Room server).
 

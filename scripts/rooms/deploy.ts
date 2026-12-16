@@ -9,6 +9,7 @@ import path from "node:path";
 import { flagValue } from "../args.ts";
 import { pnpmCommand } from "../desktop/shell.ts";
 import { runScript, type Log } from "../log.ts";
+import { waitForAnswer } from "../wait-for-answer.ts";
 import { deployArgs, wranglerCommand } from "../webapp/wrangler.ts";
 import { answersAsServer, productionHost } from "./config.ts";
 
@@ -18,13 +19,9 @@ const ROOMS = path.resolve(import.meta.dirname, "..", "..", "rooms");
 async function checkProduction(log: Log): Promise<void> {
   const host = productionHost(readFileSync(path.join(ROOMS, "wrangler.toml"), "utf8"));
   if (!host) throw new Error("rooms/wrangler.toml names no production host");
-  let status = 0;
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    status = await fetch(`https://${host}/`, { signal: AbortSignal.timeout(20_000) }).then((answer) => answer.status, () => 0);
-    if (answersAsServer(status)) return log.notice(`https://${host}/ answers 426 with no upgrade: the server is up`);
-    await new Promise((resolve) => setTimeout(resolve, 15_000));
-  }
-  throw new Error(`https://${host}/ answered ${status || "nothing"} after the deploy, not 426: the room server is not up`);
+  const { ok, status } = await waitForAnswer(`https://${host}/`, answersAsServer);
+  if (!ok) throw new Error(`https://${host}/ answered ${status || "nothing"} after the deploy, not 426: the room server is not up`);
+  log.notice(`https://${host}/ answers 426 with no upgrade: the server is up`);
 }
 
 async function main(log: Log): Promise<void> {

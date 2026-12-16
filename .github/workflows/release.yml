@@ -697,10 +697,11 @@ jobs:
   # highest released version (`pnpm webapp gate`, which counts the planned tag as released), so a patch from a release branch or a rerun of an older release never puts an older build on it. It deploys the
   # export the `webapp` job built and checked (an artifact: a rebuild takes longer than the download, and would deploy bytes nobody checked), puts the files over the asset limit in the production bucket,
   # runs wrangler deploy --env production and loads https://ringsplayer.app in both browsers. `publish` waits for it and never runs after a failed or cancelled deploy; a deploy the gate skipped is a
-  # successful job whose `deployed` output is `false`, and `publish` then puts a line above the notes that says the web app was not updated.
+  # successful job whose `deployed` output is `false`, and `publish` then puts a line above the notes that says the web app was not updated. It also waits for `accounts`, with the condition `publish` holds, so a build
+  # with online play on never reaches the public site while the account server or the room server failed to deploy (or, with the switch on, did not deploy).
   webapp-deploy:
-    needs: [plan, checks, assets, android, ios, web, desktop, webapp]
-    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.outputs.webapp_cloudflare == 'true' && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.web.result == 'success' && needs.desktop.result == 'success' && needs.webapp.result == 'success' }}
+    needs: [plan, checks, assets, android, ios, web, desktop, webapp, accounts]
+    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.outputs.webapp_cloudflare == 'true' && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.web.result == 'success' && needs.desktop.result == 'success' && needs.webapp.result == 'success' && needs.accounts.result != 'failure' && (needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success') }}
     runs-on: ubuntu-latest
     environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 60

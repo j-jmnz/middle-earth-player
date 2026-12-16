@@ -298,7 +298,7 @@ describe("release.yml web app jobs", () => {
   });
 
   it("deploys the public site before the release, after the builds publish needs and the checked web app, and only the build that was checked", () => {
-    expect(deploy).toMatch(/needs: \[plan, checks, assets, android, ios, web, desktop, webapp\]/);
+    expect(deploy).toMatch(/needs: \[plan, checks, assets, android, ios, web, desktop, webapp, accounts\]/);
     expect(deploy).not.toMatch(/needs:[^\n]*\bpublish\b/);
     const cond = /^\s*if: (.*)$/m.exec(deploy)?.[1] ?? "";
     for (const part of ["!cancelled()", "!inputs.dry_run", "needs.plan.outputs.webapp_cloudflare == 'true'", "needs.webapp.result == 'success'"]) expect(cond, part).toContain(part);

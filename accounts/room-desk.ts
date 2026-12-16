@@ -130,7 +130,7 @@ export class RoomDesk extends WorkerEntrypoint<Env> {
     return { ok: true };
   }
 
-  /** The ban of the player that runs now, of either scope, or null: the room asks it at most once a minute for a seat that chats. */
+  /** The ban of the player that runs now, of either scope, or null: the room asks it at most every `CHAT_CHECK_MS` (rooms/chat.ts) for a seat that chats. */
   async chatStatus(publicId: string): Promise<{ ban: BanNotice | null }> {
     const accountId = typeof publicId === "string" ? await accountOfPublicId(this.env.DB, publicId) : null;
     return { ban: accountId ? await activeBan(this.env.DB, this.env.BAN_KEY, accountId, Date.now()) : null };

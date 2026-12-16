@@ -44,7 +44,7 @@ export function chatLogFor(room: RoomState, head: Head, seat: Seat, socket: stri
 }
 
 /**
- * A seat's move asks the account server for the seat's ban when the last check is a minute old, so a play ban holds within about a minute for a player who only plays and never writes chat (the answer
+ * A seat's move asks the account server for the seat's ban when the last check is `CHAT_CHECK_MS` old, so a play ban holds within that time for a player who only plays and never writes chat (the answer
  * is `onChatBan`). A spectator is never asked. The answer of a move is left as it is: the check is one more effect.
  */
 export function banChecked({ room, head, conn, now }: Ctx, out: Result): Result {

@@ -18,7 +18,7 @@ import { rowSurface } from "../../../ui/surfaces";
 import { Text } from "../../../ui/text";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { FiltersSheet } from "./filters-sheet";
-import { chipsOf, clearedFilters, drawnRows, inTabOf, needsUpdate, readFilters, type Filters, type StateTab } from "./list";
+import { chipsOf, clearedFilters, drawnRows, failedWithNoList, inTabOf, needsUpdate, readFilters, type Filters, type StateTab } from "./list";
 import { PublicDetail } from "./detail";
 import { UpdateNeededSheet } from "../../update/needed-sheet";
 import { PublicRow, type RowFacts } from "./row";
@@ -29,7 +29,7 @@ import { useClaimReturn } from "../use-return";
 import { finishInviteReturn } from "../return";
 import { usePublicList } from "./use-list";
 import { YourTables } from "./your-tables";
-import { CLEAR_ALL, EMPTY_BODY, EMPTY_NOTE, EMPTY_TITLE, FILTERS_KEPT, NO_MATCH_TITLE, OPEN_LIKE_THIS, OPEN_PUBLIC, PUBLIC_BETA, PUBLIC_FAILED, PUBLIC_TITLE, SIGN_IN_FOR_PUBLIC, TAB_ALL, TAB_JOIN, TAB_PLAY, YOUR_TABLES, filtersButton, inPlayHead, matchLine, noMatchBody, removeFilterHint } from "./words";
+import { CLEAR_ALL, EMPTY_BODY, EMPTY_NOTE, EMPTY_TITLE, FILTERS_KEPT, NO_MATCH_TITLE, OPEN_LIKE_THIS, OPEN_PUBLIC, PUBLIC_BETA, PUBLIC_FAILED, PUBLIC_RETRY, PUBLIC_TITLE, SIGN_IN_FOR_PUBLIC, TAB_ALL, TAB_JOIN, TAB_PLAY, YOUR_TABLES, filtersButton, inPlayHead, matchLine, noMatchBody, removeFilterHint } from "./words";
 import { SIGN_IN_BUTTON } from "../words";
 
 const KEY = "online-lobby-filters";
@@ -75,7 +75,8 @@ export function PublicTablesScreen() {
   const chips = chipsOf(filters, scenarioName);
   const scenarios = useMemo(() => [...new Set(tables.map((table) => table.scenarioId))].map((id) => ({ id, name: scenarioName(id) })), [tables]);
   // The empty state holds its own Open a public table, so the bar does not repeat it.
-  const emptyList = signedIn && list.status !== "signed-out" && list.status !== "loading" && inTab.length === 0 && chips.length === 0;
+  const failedEmpty = signedIn && failedWithNoList(list.status, list.rows);
+  const emptyList = failedEmpty || (signedIn && list.status !== "signed-out" && list.status !== "loading" && inTab.length === 0 && chips.length === 0);
   const detail = rows.find((row) => row.table.code === selected)?.table ?? rows[0]?.table ?? null;
 
   const change = (next: Filters): void => {
@@ -136,12 +137,16 @@ export function PublicTablesScreen() {
     );
   } else if (list.status === "loading") {
     body = <View testID="public-loading" />;
-  } else if (list.status === "failed" && rows.length === 0) {
-    // The servers do not answer: say so, never "no table waits". The list asks again on its own beat (poll.ts).
+  } else if (failedWithNoList(list.status, list.rows)) {
+    // The servers do not answer: say so, never "no table waits". The list asks again on its own beat (poll.ts), and Try again asks at once.
     body = (
-      <Label tone="danger" testID="public-failed" className="mt-4">
-        {PUBLIC_FAILED}
-      </Label>
+      <View className="mt-4 gap-3" testID="public-failed-body">
+        <Label tone="danger" testID="public-failed">
+          {PUBLIC_FAILED}
+        </Label>
+        <PrimaryButton testID="public-retry" label={PUBLIC_RETRY} onPress={list.refresh} />
+        <SecondaryButton testID="public-failed-open" label={OPEN_PUBLIC} onPress={() => open(false)} />
+      </View>
     );
   } else if (inTab.length === 0 && chips.length === 0) {
     const playing = tables.filter((table) => table.state === "playing");

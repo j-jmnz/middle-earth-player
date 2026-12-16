@@ -222,7 +222,7 @@ Built (`docs/architecture.md`, Accounts, Online tables); the release workflow de
 
 ## 7. Room server
 
-Built (`docs/architecture.md`, Room server); the Node and workerd tests are green, the release workflow deploys the Worker after the account server, and the app uses it while `ONLINE_PLAY_LIVE` is true. Left: the account server's call to `RoomHost.closeAccount`, which is not made and not needed for the launch (a ban holds through the room's own check once a minute; `docs/development.md`, The room server on Cloudflare, The reverse binding). A new Worker, `rooms/`, with one Durable Object class for a room.
+Built (`docs/architecture.md`, Room server); the Node and workerd tests are green, the release workflow deploys the Worker after the account server, and the app uses it while `ONLINE_PLAY_LIVE` is true. Left: the account server's call to `RoomHost.closeAccount`, which is not made and not needed for the launch (a ban holds through the room's own check, every `CHAT_CHECK_MS` in `rooms/chat.ts`; `docs/development.md`, The room server on Cloudflare, The reverse binding). A new Worker, `rooms/`, with one Durable Object class for a room.
 
 - **A pure room.** The room's logic is one function in the engine's style: a room state and a message in, a new room state and a list of effects out (store, send, close a socket, set the alarm, ask the account server). The Durable Object class is a shell that applies the effects, and stores before it sends. An answer from the account server comes back as a message.
 - **Protocol folder.** One leaf folder holds the Zod schema of every message and the protocol version. The app and the Worker both import it, under a lint zone as `discord/` has. It holds no engine code, and an intent is opaque JSON to it. The wire format is JSON.
@@ -295,7 +295,7 @@ Built (`docs/architecture.md`, Chat relay, Chat reports and bans, Chat in the ap
 
 Open:
 - **The owner's tasks** (`docs/online-chat-duties.md`, What the owner must do): the contact address (`src/screens/account/contact.ts` holds a placeholder), whether a legal representative is needed in the EU and the UK (depends on where the owner lives), the Ofcom risk assessment and children's access assessment, `MODERATION_KEY`, `BAN_KEY`, `MODERATION_CHANNEL_ID` and the bot's new commands. The chat is on with online play (`ONLINE_PLAY_LIVE`); a real release stops while the contact address is the placeholder (`scripts/release/contact.ts`), and `docs/releasing.md`, Room server, lists the owner's steps in order.
-- **A ban during a game** holds within about a minute: the room asks the account server. A push needs the account server to bind the room server, which two Workers that each need the other deployed first forbid on a new account; the pull check is the design.
+- **A ban during a game** holds within `CHAT_CHECK_MS` (`rooms/chat.ts`): the room asks the account server. A push needs the account server to bind the room server, which two Workers that each need the other deployed first forbid on a new account; the pull check is the design.
 - **The report's note** is in the protocol (200 characters) and the Discord post, and the app has no field for it.
 - **Reports are read by one person**: a report waits for the owner. A second moderator means a role on `/ban` (`docs/discord-issues.md`, Choose who can use it).
 
@@ -339,7 +339,6 @@ Built (`docs/architecture.md`, Room server, Seats in play; Online session, Seats
 
 Online play is on as a beta (user instruction, 2026-12-16). What stays open:
 
-- **Real-device checks.** No phone or tablet ran an online table; the web build against local servers (`docs/development.md`, Playing a table live) and the tests did.
 - **The legal question.** Whether the owner must name a legal representative in the EU and the UK, and the Ofcom assessments (`docs/online-chat-duties.md`, What the owner must do).
 - **The contact address.** `CONTACT_ADDRESS` holds a placeholder; a real release refuses it.
 - **The update keys.** Updates for installed apps stay off until the owner sets the keys (`docs/releasing.md`, Updates for installed apps); a table that needs a newer version shows the new-install sheet meanwhile.

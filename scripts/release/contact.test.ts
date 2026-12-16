@@ -30,7 +30,7 @@ describe("contactProblem", () => {
 });
 
 describe("the sources it reads", () => {
-  it("are plain constants in the committed files, and the placeholder is the one the app holds", () => {
+  it("are plain constants in the committed files: the switch reads as true and the contact file holds an address that parses", () => {
     const host = readFileSync(path.join(ROOT, "src/screens/account/host.ts"), "utf8");
     const contact = readFileSync(path.join(ROOT, "src/screens/account/contact.ts"), "utf8");
     expect(onlineLiveIn(host)).toBe(true);
