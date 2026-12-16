@@ -21,12 +21,14 @@ import { FanMadePictures } from "../../campaign/fan-made-pictures";
 import { CatalogTile, LockedTiles, OtherRuns, PrimaryPlate, RunHero, RunRow } from "../../campaign/hub-parts";
 import { boxFoldId, hubItems, searchHub, type HubEntry, type HubItem } from "../../campaign/hub-items";
 import { HubListPage } from "../../campaign/hub-page";
+import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
+import { showToast } from "../../kit/toast";
 import { comingLater, splitRuns } from "../../campaign/hub-runs";
 import { usePalette } from "../../kit/palette-hook";
 import { seatWord } from "../../data/seats";
 import { gameCaption, statusWord } from "../../history/standalone-words";
 import { plural } from "../../history/words";
-import { listStandalone } from "../../data/standalone-store";
+import { archiveStandalone, listStandalone, restoreStandalone } from "../../data/standalone-store";
 import { STALE_STEP } from "../../session/stale-words";
 import { announce } from "../../../ui/announce";
 import { useUiScale } from "../../../ui/ui-scale";
@@ -45,6 +47,8 @@ export default function Scenarios() {
   const { catalog, user } = useDatabases();
   const [games, setGames] = useState<ListedStandalone[]>([]);
   const folds = useFolds();
+  const menu = useRunMenu();
+  const closeMenu = menu.close;
   const fold = (id: string, defaultFolded = false) => ({ folded: folds.folded(id, defaultFolded), onFold: (next: boolean) => folds.setFolded(id, next, defaultFolded) });
   // The field shows each keystroke at once; the list catches up when React has time.
   const [search, setSearch] = useState("");
@@ -58,8 +62,26 @@ export default function Scenarios() {
     useCallback(() => {
       const listed = listStandalone(user);
       setGames((held) => keepSame(held, listed));
-    }, [user]),
+      return closeMenu;
+    }, [user, closeMenu]),
   );
+
+  function refresh(): void {
+    const listed = listStandalone(user);
+    setGames((held) => keepSame(held, listed));
+  }
+
+  // Archive acts at once and can be taken back from the toast, as in History; the game waits there, under Archived.
+  function archive(game: ListedStandalone): void {
+    archiveStandalone(user, game.id);
+    refresh();
+    showToast(`Archived ${scenarioName(game.scenarioId)}`, {
+      undo: () => {
+        restoreStandalone(user, game.id);
+        refresh();
+      },
+    });
+  }
 
   function brief(scenarioId: string): void {
     router.push({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId } });
@@ -100,6 +122,16 @@ export default function Scenarios() {
             line={[seatWord(game.seatCount), game.loadout?.difficulty, standaloneStatus(game) === "needsChoice" ? STALE_STEP : "On the table"].filter((part) => part != null).join(" · ")}
             heroes={(seatsOf(game)[0] ?? []).map((code) => heroFace(faces, code))}
             accessibilityLabel={`Resume ${spoken(game)}`}
+            more={{
+              label: `More for ${scenarioName(game.scenarioId)}`,
+              expanded: menu.open?.id === game.id,
+              onOpen: (anchor) =>
+                menu.show({
+                  id: game.id,
+                  anchor,
+                  items: runMenuItems(`other-game-${game.id}`, spoken(game), { label: "Resume", onPress: () => resume(game) }, { label: "Archive game", onPress: () => archive(game) }),
+                }),
+            }}
             onPress={() => resume(game)}
           />
         ))}
@@ -268,6 +300,7 @@ export default function Scenarios() {
       listTestID="standalone-scenarios"
       listRef={list}
       fill={found.searching}
+      overlay={<RunMenu menu={menu} idPrefix="other-games" />}
       title="Scenarios"
       actions={
         <>

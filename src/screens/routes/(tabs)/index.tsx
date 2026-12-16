@@ -11,7 +11,7 @@ import { campaignListQueries, lockedCampaignTiles, scenarioWords, startableRows 
 import { campaignOf, hasFanMadeCampaign, publisherOfCampaign } from "../../data/campaign-data";
 import { fanMadeShown } from "../../data/fan-made";
 import { campaignsSource } from "../../data/source-view";
-import { listSaves, type ListedSave } from "../../data/campaign-store";
+import { archiveSave, listSaves, restoreSave, type ListedSave } from "../../data/campaign-store";
 import { keepSame } from "../../data/keep-same";
 import { useDatabases } from "../../data/databases";
 import { usePalette } from "../../kit/palette-hook";
@@ -19,6 +19,8 @@ import { describe, nextSummary, partyCodes, partySeats, saveLine, type SaveLine 
 import { NextStop } from "../../campaign/save-panels";
 import { CatalogGrid, CatalogTile, LockedTiles, OtherRuns, RunHero, RunRow } from "../../campaign/hub-parts";
 import { HubPage } from "../../campaign/hub-page";
+import { RunMenu, runMenuItems, useRunMenu } from "../../campaign/run-menu";
+import { showToast } from "../../kit/toast";
 import { splitRuns } from "../../campaign/hub-runs";
 import { nextStepHref, pathHref } from "../../campaign/scenario-links";
 import { useSizeClass } from "../../../ui/use-size-class";
@@ -37,6 +39,8 @@ export default function CampaignList() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const startAt = useRef(0);
   const scrollPending = useRef(false);
+  const menu = useRunMenu();
+  const closeMenu = menu.close;
   // The Official / Fan-made control, only while a fan-made campaign exists and the app offers it (fanMadeShown); a cycle (Oaths of the Rohirrim) waits on the Scenarios tab.
   const sourced = fanMadeShown() && hasFanMadeCampaign();
   const picked = campaignsSource.useValue();
@@ -71,12 +75,30 @@ export default function CampaignList() {
       }
       return () => {
         scrollPending.current = false;
+        closeMenu();
       };
-    }, [user, startParam, scrollToNew]),
+    }, [user, startParam, scrollToNew, closeMenu]),
   );
 
   function openPath(save: { id: string }): void {
     router.push(pathHref(save.id));
+  }
+
+  function refresh(): void {
+    const listed = listSaves(user);
+    setSaves((held) => keepSame(held, listed));
+  }
+
+  // Archive acts at once and can be taken back from the toast, as in History; the playthrough waits there, under Archived.
+  function archive(save: ListedSave, name: string): void {
+    archiveSave(user, save.id);
+    refresh();
+    showToast(`Archived ${name}`, {
+      undo: () => {
+        restoreSave(user, save.id);
+        refresh();
+      },
+    });
   }
 
   const heroLine = hero ? lineOf(hero) : null;
@@ -107,6 +129,16 @@ export default function CampaignList() {
               heroes={fellowshipOf(save)[0] ?? []}
               accessibilityLabel={describe(line)}
               accessibilityHint="Opens the campaign"
+              more={{
+                label: `More for ${line.name}`,
+                expanded: menu.open?.id === save.id,
+                onOpen: (anchor) =>
+                  menu.show({
+                    id: save.id,
+                    anchor,
+                    items: runMenuItems(`save-${save.id}`, describe(line), { label: "Open campaign", onPress: () => openPath(save) }, { label: "Archive journey", onPress: () => archive(save, line.name) }),
+                  }),
+              }}
               onPress={() => openPath(save)}
             />
           );
@@ -185,6 +217,7 @@ export default function CampaignList() {
       catalog={newBlock}
       coming={coming}
       scrollRef={scroll}
+      overlay={<RunMenu menu={menu} idPrefix="other-journeys" />}
       onCatalogLayout={(y) => {
         startAt.current = y;
         if (scrollPending.current) scrollToNew();
