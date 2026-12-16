@@ -1,12 +1,12 @@
 # Online chat: the owner's legal duties
 
-This document is research, not legal advice. It reads the public texts that apply to a small free app that carries messages between two players. A point marked "Uncertain" needs a lawyer or the regulator's own answer. Read on 2026-12-15; the laws and the regulators' guidance change, so check the sources again before online play goes live (`ONLINE_PLAY_LIVE`).
+This document is research, not legal advice. It reads the public texts that apply to a small free app that carries messages between two players. A point marked "Uncertain" needs a lawyer or the regulator's own answer. Read on 2026-12-15; the laws and the regulators' guidance change, so check the sources again, since online play is on as a beta (`ONLINE_PLAY_LIVE`, user instruction, 2026-12-16).
 
 The service is: a free, fan-made app with one owner, sign-in with Google or Discord, no store listing, and players mostly in the EU, the UK and the US. Chat is free text between the two seats of one table, from the waiting room to the result (`docs/plans/online-multiplayer.md`, section 11). It has no lobby chat and no direct messages. Spectators neither read nor write it (Spectators and the scope of the duties, below). A table's last messages are kept in the room for a reconnect and for a report.
 
 ## Result of the stop gate
 
-No duty needs staff, a paid audit, continuous monitoring or a paid service. Each one is paperwork or an answer one person can give, with one open question: whether the owner must name a legal representative (Legal representative, below). That question depends on where the owner lives and cannot be settled from the repository. Nothing in the build goes live until the owner has answered it, because `ONLINE_PLAY_LIVE` is off.
+No duty needs staff, a paid audit, continuous monitoring or a paid service. Each one is paperwork or an answer one person can give, with one open question: whether the owner must name a legal representative (Legal representative, below). That question depends on where the owner lives and cannot be settled from the repository. The build ships online play as a beta with this question open (user instruction, 2026-12-16); the owner answers it as soon as it can be, and a real release stops only for the contact address (`scripts/release/contact.ts`).
 
 ## Which laws reach the service
 
@@ -60,7 +60,7 @@ A spectator joins a public table without a human decision, up to eight. If a spe
 
 ## What the owner must do
 
-Each item is marked **Built** when the code does its part, and **Owner** when it is the owner's own task. Items marked Built still need the owner to fill a contact address and keep the answers.
+Each item is marked **Built** when the code does its part, and **Owner** when it is the owner's own task. Items marked Built still need the owner to fill a contact address (`CONTACT_ADDRESS` in `src/screens/account/contact.ts`: a real release stops while it is the placeholder) and keep the answers.
 
 1. **A contact address** for users and authorities (DSA Articles 11 and 12; UK complaints). **Owner**: write the address in `src/screens/account/contact.ts` (`CONTACT_ADDRESS`), in `PRIVACY.md` and on the project's site. The build holds a placeholder and shows it in the rules, in the report confirmation and in the ban sentence. It also lists the languages the owner answers in.
 2. **Terms and chat rules in plain language** (DSA Article 14; UK terms). **Built**: the rules sheet a player accepts before the first message, and the same text in `PRIVACY.md`. **Owner**: read it, and publish it where the contact address is.
@@ -73,6 +73,6 @@ Each item is marked **Built** when the code does its part, and **Owner** when it
 9. **A named person who answers for online safety** (Ofcom's small-service measures). **Owner**: the owner.
 10. **A report to NCMEC** when a report shows apparent child sexual abuse material, enticement or sex trafficking of a minor (18 U.S.C. 2258A), and **an alert to the police** when a report shows a threat to life or safety (DSA Article 18). **Owner**. The build keeps the report for 180 days, which covers the first steps; the owner keeps a filed report's contents for one year.
 11. **Remove a chatting player under 13** when told of the age (COPPA). **Owner**: ban the account from online play and delete its reports and messages on request.
-12. **The legal representative question** (DSA Article 13, GDPR Article 27). **Owner**: ask a lawyer where the owner lives and whether the service counts as offered in the EU. A representative would be a paid service, so the answer decides whether launch is possible. The build is off until then.
+12. **The legal representative question** (DSA Article 13, GDPR Article 27). **Owner**: ask a lawyer where the owner lives and whether the service counts as offered in the EU. A representative would be a paid service, so the answer decides whether the beta can stay on. It is open at launch.
 13. **Data protection**. **Built**: bounded storage, deletion with the table, 180-day reports, deletion of an account's reports and chat rules record, `PRIVACY.md`. **Owner**: write the balancing note for Article 6(1)(f), and answer access and erasure requests.
-14. **Check the sources again** before launch, and when a feature that changes who reads the chat is planned. **Owner**.
+14. **Check the sources again** now that the beta is on, and when a feature that changes who reads the chat is planned. **Owner**.

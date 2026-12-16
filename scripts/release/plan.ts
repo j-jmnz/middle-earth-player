@@ -8,6 +8,7 @@ import { ENGINE_CHANGES, ENGINE_VERSION } from "../../src/rules/engine/version.t
 import { WEBAPP_ORIGIN } from "../../webapp/identity.ts";
 import { flagValue as flag, flagValues } from "../args.ts";
 import { runScript, type Log } from "../log.ts";
+import { contactProblem } from "./contact.ts";
 import { renderNotes } from "./notes.ts";
 import { fileSha256 } from "./sha256.ts";
 import { reachedScenarios, type GoldenChecks } from "./reach.ts";
@@ -25,7 +26,7 @@ import { BUMP_REQUESTS, branchProblem, nextVersion, parseCommit, parseTag, tagOf
 //   --desktop <file>       adds a desktop installer's name and SHA-256; repeat it for each of the three OSes' files
 //   --webapp               adds the web app's address (webapp/identity.ts) to the notes: the publish job passes it when the Cloudflare secrets are set, since the web app deploys before the release
 //   --windows-signed       says the Windows installer is signed (the plan job's desktop_signed), so the notes do not warn of SmartScreen
-//   --dry-run              a branch other than main or release/vX.Y only warns, so the pipeline can be tried from any branch
+//   --dry-run              a branch other than main or release/vX.Y, or the placeholder contact address while online play is on, only warns, so the pipeline can be tried from any branch
 //   --github-output        writes tag, version and previous_tag to $GITHUB_OUTPUT and the notes to $GITHUB_STEP_SUMMARY
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -118,6 +119,10 @@ function plannedTag(args: string[], request: BumpRequest, branch: string, log: L
   const problem = branchProblem(branch, next);
   if (problem && args.includes("--dry-run")) log.warn(`${problem}; a dry run goes on`);
   else if (problem) throw new Error(problem);
+  // Online play carries the owner's contact address: a real release does not go out with the placeholder (contact.ts); a dry run only warns.
+  const contact = contactProblem(readFileSync(path.join(ROOT, "src/screens/account/host.ts"), "utf8"), readFileSync(path.join(ROOT, "src/screens/account/contact.ts"), "utf8"));
+  if (contact && args.includes("--dry-run")) log.warn(`${contact}; a dry run goes on`);
+  else if (contact) throw new Error(contact);
   if (tryGit(["rev-parse", "--verify", "--quiet", `refs/tags/${tag}`])) throw new Error(`${tag} already exists`);
   const headTags = git(["tag", "--points-at", "HEAD", "--list", RELEASE_TAGS]);
   if (headTags !== "") throw new Error(`HEAD is already released as ${headTags.split("\n").join(", ")}`);

@@ -18,9 +18,9 @@ export const ROOM_HOST = "wss://rooms.ringsplayer.app";
 
 /**
  * Whether the room server exists. While it is false nothing of online play shows or runs: no Online choice, no waiting room, no Online tables section, no socket, no ticket request and no write of a stored copy.
- * The change that deploys the room server to production sets it to true, after `ACCOUNT_SERVER_LIVE` (a table needs an account).
+ * It is true now: the release workflow deploys the room server (docs/releasing.md, Room server), and a release fails while it is true and that deploy fails: neither the web app's deploy nor the release runs then (`webapp-deploy` and `publish` wait for `accounts`).
  */
-export const ONLINE_PLAY_LIVE = false;
+export const ONLINE_PLAY_LIVE = true;
 
 /** Whether online play counts as live: `seam` (a test's) when given, else the constant while accounts are live too. The one gate every online entry point reads. */
 export const onlinePlayLive = (seam?: boolean): boolean => seam ?? (devOnline() || (ONLINE_PLAY_LIVE && ACCOUNT_SERVER_LIVE));

@@ -86,6 +86,9 @@ export function visibleTables(tables: readonly PublicTable[], filters: Filters, 
 }
 
 /** A row on screen: the table as the server last said it, and when it dropped out of the answer (null while it is in it). */
+/** The list did not load and holds nothing from an earlier ask: the screen says so and offers Try again. Rows that the filters hide are not this case (the filters' own empty state shows, with the failed line above the list). */
+export const failedWithNoList = (status: "loading" | "ready" | "failed" | "signed-out", loaded: readonly ShownRow[]): boolean => status === "failed" && loaded.length === 0;
+
 export type ShownRow = { table: PublicTable; goneAt: number | null };
 
 /** How long a table that left the list stays on screen, marked, so a row does not vanish under a finger. */

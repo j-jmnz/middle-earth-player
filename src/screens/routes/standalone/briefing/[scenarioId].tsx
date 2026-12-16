@@ -16,7 +16,7 @@ import { useBriefingDecks } from "../../../briefing/briefing-decks";
 import { SeatPicker } from "../../../briefing/seat-picker";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaign-data";
-import { BodyText, Section, Segmented } from "../../../kit/chrome";
+import { BodyText, Chip, Section, Segmented } from "../../../kit/chrome";
 import { useDatabases } from "../../../data/databases";
 import { dealSeed } from "../../../nav/e2e";
 import { goBack } from "../../../nav/go-back";
@@ -24,7 +24,7 @@ import { routeCode } from "../../../nav/route-code";
 import { SEAT_WORDS, seatCountOf, seatWord } from "../../../data/seats";
 import { onlinePlayLive } from "../../../online/gate";
 import { OnlineBar, OnlineReturn, TableOptionsSection, type TableOptions } from "../../../online/open-table";
-import { ONLINE_WORD } from "../../../online/words";
+import { BETA_ONLINE, ONLINE_WORD } from "../../../online/words";
 import type { BriefingChoices } from "../../../online/choices";
 import { newStandaloneId, readStandalone, writeStandaloneDealt } from "../../../data/standalone-store";
 
@@ -152,7 +152,7 @@ export default function StandaloneBriefing() {
       }
       aside={<EncounterDetails facts={facts} codes={codes} />}
     >
-      <Section title="Players" className="mt-4" />
+      <Section title="Players" className="mt-4" right={live ? <Chip testID="online-beta" label={BETA_ONLINE} tone="accent" /> : undefined} />
       {live ? (
         <>
           <Segmented

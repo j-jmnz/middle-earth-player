@@ -119,7 +119,7 @@ describe("the opener", () => {
 
   it("does nothing while online play is not live: no ticket request and no socket", async () => {
     const io = await signedInIo({ fetch: async () => reply(200, { ticket: "t", expiresAt: 1 }) });
-    const open = webSocketOpener({ io, request: () => ({ purpose: "open" }), socket: FakeWebSocket });
+    const open = webSocketOpener({ io, request: () => ({ purpose: "open" }), socket: FakeWebSocket, live: false });
     await expect(open()).rejects.toThrow();
     expect(FakeWebSocket.made).toEqual([]);
   });

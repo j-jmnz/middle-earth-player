@@ -11,6 +11,7 @@ import path from "node:path";
 import { flagValue } from "../args.ts";
 import { pnpmCommand } from "../desktop/shell.ts";
 import { runScript, type Log } from "../log.ts";
+import { waitForAnswer } from "../wait-for-answer.ts";
 import { deployArgs, wranglerCommand } from "../webapp/wrangler.ts";
 import { answersAsServer, copiedFromTest, migrateArgs, productionHost, unfilled } from "./config.ts";
 
@@ -25,13 +26,9 @@ function wrangler(args: readonly string[], env: NodeJS.ProcessEnv): number | nul
 async function checkProduction(toml: string, log: Log): Promise<void> {
   const host = productionHost(toml);
   if (!host) throw new Error("stats/wrangler.toml names no production host");
-  let status = 0;
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    status = await fetch(`https://${host}/totals`, { signal: AbortSignal.timeout(20_000) }).then((answer) => answer.status, () => 0);
-    if (answersAsServer(status)) return log.notice(`https://${host}/totals answers ${status}: the server is up`);
-    await new Promise((resolve) => setTimeout(resolve, 15_000));
-  }
-  throw new Error(`https://${host}/totals answered ${status || "nothing"} after the deploy: the stats server is not up`);
+  const { ok, status } = await waitForAnswer(`https://${host}/totals`, answersAsServer);
+  if (!ok) throw new Error(`https://${host}/totals answered ${status || "nothing"} after the deploy: the stats server is not up`);
+  log.notice(`https://${host}/totals answers ${status}: the server is up`);
 }
 
 async function main(log: Log): Promise<void> {

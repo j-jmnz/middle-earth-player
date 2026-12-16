@@ -11,14 +11,14 @@ import { deckFaces, listDecks } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
 import { boxOf, scenarioName } from "../../data/campaign-data";
 import { readRow, writeRow } from "../../data/settings-row";
-import { ActionBar, BodyText, Label, NavBar, PrimaryButton, ScreenScroll, ScreenTitle, SecondaryButton, TwoPane, Screen, Section, TextButton, ToggleChip } from "../../kit/chrome";
+import { ActionBar, BodyText, Chip, Label, NavBar, PrimaryButton, ScreenScroll, ScreenTitle, SecondaryButton, TwoPane, Screen, Section, TextButton, ToggleChip } from "../../kit/chrome";
 import { goBack } from "../../nav/go-back";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { rowSurface } from "../../../ui/surfaces";
 import { Text } from "../../../ui/text";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { FiltersSheet } from "./filters-sheet";
-import { chipsOf, clearedFilters, drawnRows, inTabOf, needsUpdate, readFilters, type Filters, type StateTab } from "./list";
+import { chipsOf, clearedFilters, drawnRows, failedWithNoList, inTabOf, needsUpdate, readFilters, type Filters, type StateTab } from "./list";
 import { PublicDetail } from "./detail";
 import { UpdateNeededSheet } from "../../update/needed-sheet";
 import { PublicRow, type RowFacts } from "./row";
@@ -29,7 +29,7 @@ import { useClaimReturn } from "../use-return";
 import { finishInviteReturn } from "../return";
 import { usePublicList } from "./use-list";
 import { YourTables } from "./your-tables";
-import { CLEAR_ALL, EMPTY_BODY, EMPTY_NOTE, EMPTY_TITLE, FILTERS_KEPT, NO_MATCH_TITLE, OPEN_LIKE_THIS, OPEN_PUBLIC, PUBLIC_FAILED, PUBLIC_TITLE, SIGN_IN_FOR_PUBLIC, TAB_ALL, TAB_JOIN, TAB_PLAY, YOUR_TABLES, filtersButton, inPlayHead, matchLine, noMatchBody, removeFilterHint } from "./words";
+import { CLEAR_ALL, EMPTY_BODY, EMPTY_NOTE, EMPTY_TITLE, FILTERS_KEPT, NO_MATCH_TITLE, OPEN_LIKE_THIS, OPEN_PUBLIC, PUBLIC_BETA, PUBLIC_FAILED, PUBLIC_RETRY, PUBLIC_TITLE, SIGN_IN_FOR_PUBLIC, TAB_ALL, TAB_JOIN, TAB_PLAY, YOUR_TABLES, filtersButton, inPlayHead, matchLine, noMatchBody, removeFilterHint } from "./words";
 import { SIGN_IN_BUTTON } from "../words";
 
 const KEY = "online-lobby-filters";
@@ -75,7 +75,8 @@ export function PublicTablesScreen() {
   const chips = chipsOf(filters, scenarioName);
   const scenarios = useMemo(() => [...new Set(tables.map((table) => table.scenarioId))].map((id) => ({ id, name: scenarioName(id) })), [tables]);
   // The empty state holds its own Open a public table, so the bar does not repeat it.
-  const emptyList = signedIn && list.status !== "signed-out" && list.status !== "loading" && inTab.length === 0 && chips.length === 0;
+  const failedEmpty = signedIn && failedWithNoList(list.status, list.rows);
+  const emptyList = failedEmpty || (signedIn && list.status !== "signed-out" && list.status !== "loading" && inTab.length === 0 && chips.length === 0);
   const detail = rows.find((row) => row.table.code === selected)?.table ?? rows[0]?.table ?? null;
 
   const change = (next: Filters): void => {
@@ -100,7 +101,10 @@ export function PublicTablesScreen() {
   const head = (
     <View>
       <View className="mt-2 flex-row items-start justify-between gap-3">
-        <ScreenTitle>{PUBLIC_TITLE}</ScreenTitle>
+        <View className="flex-1 flex-row flex-wrap items-center gap-3">
+          <ScreenTitle>{PUBLIC_TITLE}</ScreenTitle>
+          <Chip testID="public-beta" label={PUBLIC_BETA} tone="accent" />
+        </View>
         {wide && !emptyList ? <SecondaryButton testID="public-open" label={OPEN_PUBLIC} onPress={() => open(false)} /> : null}
       </View>
       <View className="mt-4 flex-row flex-wrap gap-2">
@@ -133,6 +137,17 @@ export function PublicTablesScreen() {
     );
   } else if (list.status === "loading") {
     body = <View testID="public-loading" />;
+  } else if (failedWithNoList(list.status, list.rows)) {
+    // The servers do not answer: say so, never "no table waits". The list asks again on its own beat (poll.ts), and Try again asks at once.
+    body = (
+      <View className="mt-4 gap-3" testID="public-failed-body">
+        <Label tone="danger" testID="public-failed">
+          {PUBLIC_FAILED}
+        </Label>
+        <PrimaryButton testID="public-retry" label={PUBLIC_RETRY} onPress={list.refresh} />
+        <SecondaryButton testID="public-failed-open" label={OPEN_PUBLIC} onPress={() => open(false)} />
+      </View>
+    );
   } else if (inTab.length === 0 && chips.length === 0) {
     const playing = tables.filter((table) => table.state === "playing");
     body = (

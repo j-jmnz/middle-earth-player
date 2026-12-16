@@ -217,7 +217,7 @@ This step turns on chat reports and bans (`docs/architecture.md`, Chat reports a
 3. In the `accounts` folder run `npx wrangler secret put BAN_KEY --env production` with another long random key. It hashes a banned sign-in. Keep it: with a new key every ban is lost. The account server refuses a ban with no `BAN_KEY`.
 4. Run **Register the commands** again, so `/ban`, `/unban` and `/reset-name` show.
 
-`POST /bot/moderate` answers 401 for a wrong key and 503 while `MODERATION_KEY` is not set. Replace `CONTACT_ADDRESS` in `src/screens/account/contact.ts` with your address before the chat goes live (`docs/online-chat-duties.md`).
+`POST /bot/moderate` answers 401 for a wrong key and 503 while `MODERATION_KEY` is not set. Replace `CONTACT_ADDRESS` in `src/screens/account/contact.ts` with your address: a real release stops while it is the placeholder (`docs/online-chat-duties.md`).
 
 ### Connect `/feats` to the account server
 

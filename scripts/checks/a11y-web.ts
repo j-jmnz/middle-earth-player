@@ -24,7 +24,7 @@ import { runScript, type Log } from "../log.ts";
 // TalkBack read the names as written. Axe counts only the rows in view, and the counts are those of a phone's screen at its first interface size,
 // Small (src/screens/settings/default-scale.ts), which shows more rows than Medium did.
 const OPEN: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  "label-content-name-mismatch": { Campaigns: 2, Scenarios: 7, History: 1, Decks: 2 },
+  "label-content-name-mismatch": { Campaigns: 2, Scenarios: 4, History: 1, Decks: 2 },
 };
 
 // Only these fail the run; minor and moderate findings are listed.

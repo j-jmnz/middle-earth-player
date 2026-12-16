@@ -298,7 +298,7 @@ describe("release.yml web app jobs", () => {
   });
 
   it("deploys the public site before the release, after the builds publish needs and the checked web app, and only the build that was checked", () => {
-    expect(deploy).toMatch(/needs: \[plan, checks, assets, android, ios, web, desktop, webapp\]/);
+    expect(deploy).toMatch(/needs: \[plan, checks, assets, android, ios, web, desktop, webapp, accounts\]/);
     expect(deploy).not.toMatch(/needs:[^\n]*\bpublish\b/);
     const cond = /^\s*if: (.*)$/m.exec(deploy)?.[1] ?? "";
     for (const part of ["!cancelled()", "!inputs.dry_run", "needs.plan.outputs.webapp_cloudflare == 'true'", "needs.webapp.result == 'success'"]) expect(cond, part).toContain(part);
@@ -317,10 +317,10 @@ describe("release.yml web app jobs", () => {
         expect(code, `${path.basename(file)} ${name}`).not.toMatch(/--target production|--env production|target=production|ringsplayer\.app/);
       }
     }
-    // The account server goes to production only from the branch of a real release: the dry-run input picks the test target, and the one production assignment of each of its two deploys (the stats Worker and the account server) sits under the test that names `live`.
+    // The account server goes to production only from the branch of a real release: the dry-run input picks the test target, and the one production assignment of each of its three deploys (the stats Worker, the account server and the room server) sits under the test that names `live`.
     const accounts = jobs(path.join(GITHUB, "release.yml")).get("accounts") ?? "";
     expect(accounts).toMatch(/if \[ "\$DEPLOY_TARGET" = live \]; then target=production; fi/);
-    expect(accounts.match(/target=production/g)).toHaveLength(2);
+    expect(accounts.match(/target=production/g)).toHaveLength(3);
     expect(webapp).toContain("pnpm webapp deploy --target test");
     expect(webapp).toMatch(/name: Deploy to the test site\n\s+if: \$\{\{ inputs\.dry_run && needs\.plan\.outputs\.webapp_cloudflare == 'true' \}\}/);
   });

@@ -113,10 +113,10 @@ describe("the return", () => {
   it("does nothing while online play is not live: no choice kept, no browser opened, no sign-in finished", async () => {
     const keeper = choicesKeeper(() => null);
     const io = testIo();
-    expect(await signInFromBriefing(io, "google", SCENARIO, choices, keeper)).toBeNull();
-    expect(await signInFromInvite(io, "google", CODE)).toBeNull();
-    expect(await finishBriefingReturn(io, "x", SCENARIO, keeper)).toEqual({ say: null, choices: null });
-    expect(await finishInviteReturn(io, "x")).toBeNull();
+    expect(await signInFromBriefing(io, "google", SCENARIO, choices, keeper, false)).toBeNull();
+    expect(await signInFromInvite(io, "google", CODE, false)).toBeNull();
+    expect(await finishBriefingReturn(io, "x", SCENARIO, keeper, false)).toEqual({ say: null, choices: null });
+    expect(await finishInviteReturn(io, "x", false)).toBeNull();
     expect(io.opened).toEqual([]);
     expect(keeper.peek(SCENARIO)).toBeNull();
     expect(kinds).toContain("web");

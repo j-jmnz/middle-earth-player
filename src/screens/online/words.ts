@@ -10,6 +10,8 @@ import { LEAVE_SHEET_TITLE, LEAVE_STAY } from "./seat/words";
 
 // --- The briefing ---
 export const ONLINE_WORD = "Online";
+/** The mark beside the briefing's Players title while online play is a beta. */
+export const BETA_ONLINE = "Online beta";
 export const TABLE_TITLE = "Table";
 export const PRIVATE_LINE = "A private table. Only a player who has the link can join.";
 export const PRIVATE_WORD = "Private";

@@ -1,6 +1,6 @@
 # Plan: online multiplayer
 
-Two players play one standalone scenario from two devices, each on one seat of the two-seat engine. A small server puts their intents in order; each device runs the reducer. Nothing is built. The app today is for one human and has no server in the play loop (`docs/brief.md`, Product and Non-goals; `docs/architecture.md`, Processes), so section 1 changes those lines before any code.
+Two players play one standalone scenario from two devices, each on one seat of the two-seat engine. A small server puts their intents in order; each device runs the reducer. It is built and ships as a beta: `ONLINE_PLAY_LIVE` is true, the release workflow deploys the room server and a real release fails while that deploy fails (`docs/releasing.md`, Room server). What stays open is under Open after the launch, at the end of this plan.
 
 Sections 1 to 9 are built, except what section 9 lists as not built. The user approved every other section on 2026-12-15 (Decisions, Approved on 2026-12-15). They are built in this order: the invite links of section 9, then sections 15, 13, 10, 14, 12, 11 and 5. Each adds one thing.
 
@@ -208,7 +208,7 @@ Built. The behaviour is in `docs/architecture.md`, Updates for installed apps, a
 
 ## 6. Account server: name, public id and the room's routes
 
-Built (`docs/architecture.md`, Accounts, Online tables); the test target is not deployed. A table needs a name for each player; a profile will need an id.
+Built (`docs/architecture.md`, Accounts, Online tables); the release workflow deploys the account server and the room server (`docs/releasing.md`). A table needs a name for each player; a profile will need an id.
 
 - **Display name.** The player picks it at the first online action and can change it, within the rule of Decisions. The server stores it and deletes it with the account.
 - **Public player id.** A random id for each account, which is neither the account id nor the provider's id. Every message that names a player carries it with the display name.
@@ -222,7 +222,7 @@ Built (`docs/architecture.md`, Accounts, Online tables); the test target is not 
 
 ## 7. Room server
 
-Built (`docs/architecture.md`, Room server); the Node and workerd tests are green, the Worker is not deployed, and the app uses it only behind `ONLINE_PLAY_LIVE`, which is off. Left: the deploy, the account server's call to `RoomHost.closeAccount` (not made; it needs a lookup of a player's rooms by public id) and the desktop app's `connect-src` and policy (`desktop/`). A new Worker, `rooms/`, with one Durable Object class for a room.
+Built (`docs/architecture.md`, Room server); the Node and workerd tests are green, the release workflow deploys the Worker after the account server, and the app uses it while `ONLINE_PLAY_LIVE` is true. Left: the account server's call to `RoomHost.closeAccount`, which is not made and not needed for the launch (a ban holds through the room's own check, every `CHAT_CHECK_MS` in `rooms/chat.ts`; `docs/development.md`, The room server on Cloudflare, The reverse binding). A new Worker, `rooms/`, with one Durable Object class for a room.
 
 - **A pure room.** The room's logic is one function in the engine's style: a room state and a message in, a new room state and a list of effects out (store, send, close a socket, set the alarm, ask the account server). The Durable Object class is a shell that applies the effects, and stores before it sends. An answer from the account server comes back as a message.
 - **Protocol folder.** One leaf folder holds the Zod schema of every message and the protocol version. The app and the Worker both import it, under a lint zone as `discord/` has. It holds no engine code, and an intent is opaque JSON to it. The wire format is JSON.
@@ -268,7 +268,7 @@ Exit: a test plays two sessions against a room double through a refused move, a 
 
 ## 9. A private table, from briefing to result
 
-The first step two people can play, on every platform. The plumbing is built and off (the store, the socket opener, the table's copy in `user.db`, the account client's calls, the sign-in's return place, the desktop policy and the fault report route); the briefing's Online choice, the sign-in and display-name sheets, the waiting room (private tables only), Join with a link, the table screen, the Online tables list, the result and the invite links (the Android app link, the invite page of a phone's browser with Open in the app by the scheme) are built; public tables are not. The invite page shows only what the link holds, since the room server gives nothing without a ticket; the app link is verified once the release fingerprint is set as `ANDROID_CERT_SHA256` (`docs/releasing.md`, Web app).
+The first step two people can play, on every platform. The plumbing is built and on (the store, the socket opener, the table's copy in `user.db`, the account client's calls, the sign-in's return place, the desktop policy and the fault report route); the briefing's Online choice, the sign-in and display-name sheets, the waiting room (private tables only), Join with a link, the table screen, the Online tables list, the result and the invite links (the Android app link, the invite page of a phone's browser with Open in the app by the scheme) are built; public tables are not. The invite page shows only what the link holds, since the room server gives nothing without a ticket; the app link is verified once the release fingerprint is set as `ANDROID_CERT_SHA256` (`docs/releasing.md`, Web app).
 
 - **Briefing.** The standalone briefing's seat choice gains Online beside True solo and Two-handed (`docs/brief.md`, Screens). With Online the host picks the difficulty, one deck, public or private and the table options, then Open table.
 - **Sign-in sheet.** A signed-out player gets it here, then returns to the briefing with every choice kept. The first time, the display name.
@@ -280,22 +280,22 @@ The first step two people can play, on every platform. The plumbing is built and
 - **Table.** The player's own seat and hand. The other seat's dial opens that play area, as the peek does in two-handed play, and never the hand. For each window kind the dock has a line for the other player's decision, with the name ("Waiting for <name> to choose a defender"). The dials read "You" and the other player's name. Resign is a request in the dock: the other player keeps playing or agrees, and the asker can withdraw.
 - **Scenarios tab.** An Online tables section at the head, read from the account server's table of rooms: the games in progress, each with its state and the other player's name, and an accent mark when it is the player's turn.
 - **Result.** The outcome screen for both. Play again opens a new waiting room with the same players. Each player's device writes a run with the seat that was theirs, judged for feats as a two-handed run. A feat check that reads what a player chose reads the seat that was theirs (`RunSetup.own`): `notPrebuilt` (the seat's deck), `heroesOnlySphere`, `oneSphere`, `heroesOnlyTrait`, `heroesNamed` and `sharedTrait` (the seat's heroes), the counts of decks and heroes, the earlier relations `otherHeroes` and `sameHeroesNormalAndNightmare`, and the profile's hero, sphere, pair and deck figures. A check that reads how the game went reads the game: finished, won, difficulty, firstOfCampaign, rounds, `threatEach`, `threatAny`, `noCharacterLost`, `noHeroLost`, `heroesLeft`, `committed`, `fact`, `coveredEveryPlayer`, `endTrait` and the destroy counts (`docs/architecture.md`, Run facts). An online run keeps no deck id, so a feat that counts saved decks counts none from it. A repaired game has no play facts, as a rebased game has none (`docs/architecture.md`, Run facts).
-- **Not built in this section.** Public tables (section 10), the Open hands and Spectators options, Block and chat, and a `pnpm desktop smoke` check that joins a table (the shell refuses every host but the app's own while online play is off in published builds, so the check needs the dev override and a policy allowance for the local servers).
+- **Not built in this section.** Public tables (section 10), the Open hands and Spectators options, Block and chat, and a `pnpm desktop smoke` check that joins a table (the check needs the dev override and a policy allowance for the local servers).
 - **A name is one control.** Wherever another player's name shows, a tap opens a sheet. Sections 10 and 11 put Block and Report on it. The profile task replaces it.
 
 `docs/brief.md` (Screens), `docs/architecture.md` and `docs/design-system.md` describe the new screens. Exit: two browsers play a scenario to its result through `pnpm browser run scripts/browser/online-table.ts` (`docs/development.md`, Playing a table live), and `ux` has reviewed the screens. `pnpm desktop smoke` does not join a table yet.
 
 ## 10. Lobby and public tables
 
-Built (design A of Approved on 2026-12-15): `docs/architecture.md`, Accounts, Public tables, says how. Open: a deployed run (the account server, the room server and the bot need their Cloudflare and Discord credentials; `TABLES_CHANNEL_ID` in `docs/discord-issues.md`; the post of a game to watch in `SPECTATE_CHANNEL_ID`, below), and the later features that share the screens: Watch for a table in play needs section 13's spectator seat, the Discord reminder switch in Settings needs section 14, and the chat and Report on the name sheet need section 11.
+Built (design A of Approved on 2026-12-15): `docs/architecture.md`, Accounts, Public tables, says how. Open: a deployed run (the owner's Cloudflare and Discord credentials; `TABLES_CHANNEL_ID` in `docs/discord-issues.md`; the post of a game to watch in `SPECTATE_CHANNEL_ID`, below), and the later features that share the screens: Watch for a table in play needs section 13's spectator seat, the Discord reminder switch in Settings needs section 14, and the chat and Report on the name sheet need section 11.
 
 ## 11. Chat and moderation
 
 Built (`docs/architecture.md`, Chat relay, Chat reports and bans, Chat in the app; `docs/online-chat-duties.md` holds the duties and what the owner does; `docs/discord-issues.md`, Chat reports and bans). The chat is at the table and in the waiting room. A spectator neither reads nor writes it (the picture's default was read-only; the duties doc says why). Nobody is told of a block, a mute or a report.
 
 Open:
-- **The owner's tasks** (`docs/online-chat-duties.md`, What the owner must do): the contact address (`src/screens/account/contact.ts` holds a placeholder), whether a legal representative is needed in the EU and the UK (depends on where the owner lives), the Ofcom risk assessment and children's access assessment, `MODERATION_KEY`, `BAN_KEY`, `MODERATION_CHANNEL_ID` and the bot's new commands. The chat stays off with online play (`ONLINE_PLAY_LIVE`) until these are done.
-- **A ban during a game** holds within about a minute: the room asks the account server. A push needs the account server to bind the room server, which the deploy order forbids today.
+- **The owner's tasks** (`docs/online-chat-duties.md`, What the owner must do): the contact address (`src/screens/account/contact.ts` holds a placeholder), whether a legal representative is needed in the EU and the UK (depends on where the owner lives), the Ofcom risk assessment and children's access assessment, `MODERATION_KEY`, `BAN_KEY`, `MODERATION_CHANNEL_ID` and the bot's new commands. The chat is on with online play (`ONLINE_PLAY_LIVE`); a real release stops while the contact address is the placeholder (`scripts/release/contact.ts`), and `docs/releasing.md`, Room server, lists the owner's steps in order.
+- **A ban during a game** holds within `CHAT_CHECK_MS` (`rooms/chat.ts`): the room asks the account server. A push needs the account server to bind the room server, which two Workers that each need the other deployed first forbid on a new account; the pull check is the design.
 - **The report's note** is in the protocol (200 characters) and the Discord post, and the app has no field for it.
 - **Reports are read by one person**: a report waits for the owner. A second moderator means a role on `/ban` (`docs/discord-issues.md`, Choose who can use it).
 
@@ -334,6 +334,15 @@ Built (`docs/architecture.md`, Room server, Seats in play; Online session, Seats
 - A third account never takes a seat: the other player takes it (Decisions: the player who leaves gives the seat to the other, who goes on two-handed on one device).
 - A device writes the standalone game before it asks for the seat and deletes it when the room refuses, so only a power loss between that write and the tap leaves a game the room still holds (a second copy that the player may delete).
 - Exit: the room and the session test a given, a taken and an alone seat. The run of a handed-over game is read with no `own` seat, as a local two-handed game's is. No test plays one on to its result on one device.
+
+## Open after the launch
+
+Online play is on as a beta (user instruction, 2026-12-16). What stays open:
+
+- **The legal question.** Whether the owner must name a legal representative in the EU and the UK, and the Ofcom assessments (`docs/online-chat-duties.md`, What the owner must do).
+- **The contact address.** `CONTACT_ADDRESS` holds a placeholder; a real release refuses it.
+- **The update keys.** Updates for installed apps stay off until the owner sets the keys (`docs/releasing.md`, Updates for installed apps); a table that needs a newer version shows the new-install sheet meanwhile.
+- **The owner's setup before the first release with online play**, in order, are in `docs/releasing.md` (Room server).
 
 ## Not in this plan
 

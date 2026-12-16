@@ -1,11 +1,11 @@
 # The room server's Worker (docs/architecture.md, Room server; docs/development.md, The room server on Cloudflare). Deploy with pnpm rooms deploy --target test|production, which runs wrangler deploy from this
-# folder. Only the release workflow deploys the public server (docs/releasing.md); no workflow deploys this Worker yet. The app does not connect to it yet.
+# folder. Only the release workflow deploys the public server: the account server's job deploys this Worker after the account server (docs/releasing.md, Room server).
 #
 # Bindings: ROOM, the Durable Object class of one room (SQLite storage, so the migration names it in new_sqlite_classes); DESK, the service binding to the account server's `RoomDesk` entrypoint (accounts/room-desk.ts),
 # which redeems a ticket and keeps the table of rooms; ANALYTICS, Workers Analytics Engine, where the room counts rooms opened, differences, void numbers, refused intents and repairs as numbers with no id
 # (rooms/counts.ts). A binding is not inherited by an environment, so each target names its own. No secret: the account server is reached by a service binding, and nothing here is a key.
-# Deploy the account server before this one: a binding to a Worker that does not exist fails the deploy. The account server does not bind this Worker yet (it would call `RoomHost.closeAccount` on a sign-out or a
-# ban, rooms/rpc.ts): that binding goes in accounts/wrangler.toml once this Worker is deployed to the target, and it needs the lookup of a player's rooms by public id in the account server's table of rooms.
+# Deploy the account server before this one: a binding to a Worker that does not exist fails the deploy. The account server does not bind this Worker, so two Workers never bind each other: a ban placed during a game
+# reaches the room because the room asks the account server (rooms/chat.ts, `CHAT_CHECK_MS`), and `RoomHost.closeAccount` (rooms/rpc.ts) stays unused until a lookup of a player's rooms by public id exists.
 name = "middle-earth-rooms"
 main = "worker.ts"
 compatibility_date = "2025-09-01"

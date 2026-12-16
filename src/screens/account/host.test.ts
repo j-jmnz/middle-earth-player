@@ -1,4 +1,4 @@
-// The live flag's gate (host.ts): a seam for the tests, the constant otherwise, and the constant is false in the committed tree until the server exists.
+// The live flag's gate (host.ts): a seam for the tests, the constant otherwise, and both constants are true in the committed tree.
 import { describe, expect, it } from "vitest";
 
 import { ACCOUNT_SERVER_LIVE, accountLive } from "./host";
@@ -12,11 +12,11 @@ describe("accountLive", () => {
 });
 
 describe("onlinePlayLive", () => {
-  it("takes the seam when one is given, and is off in the committed tree", async () => {
+  it("takes the seam when one is given, and is on in the committed tree", async () => {
     const { ONLINE_PLAY_LIVE, onlinePlayLive } = await import("./host");
     expect(onlinePlayLive(true)).toBe(true);
     expect(onlinePlayLive(false)).toBe(false);
-    expect(ONLINE_PLAY_LIVE).toBe(false);
-    expect(onlinePlayLive()).toBe(false);
+    expect(ONLINE_PLAY_LIVE).toBe(true);
+    expect(onlinePlayLive()).toBe(true);
   });
 });

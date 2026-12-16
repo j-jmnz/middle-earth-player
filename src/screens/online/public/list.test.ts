@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { PublicTable } from "../../account/answers-lobby";
-import { chipsOf, clearedFilters, DEFAULT_FILTERS, drawnRows, GONE_MS, mergeRows, needsUpdate, readFilters, sortedRows, visibleTables, waitLabel, type Context, type Filters } from "./list";
+import { chipsOf, clearedFilters, DEFAULT_FILTERS, drawnRows, failedWithNoList, GONE_MS, mergeRows, needsUpdate, readFilters, sortedRows, visibleTables, waitLabel, type Context, type Filters } from "./list";
 
 const table = (code: string, over: Partial<PublicTable> = {}): PublicTable => ({
   code: code.padEnd(22, "A"), state: "open", scenarioId: "a-journey-along-the-anduin", difficulty: "Normal", host: { publicId: "H".repeat(22), displayName: "Bree-Anna" }, guest: null,
@@ -89,5 +89,20 @@ describe("waitLabel", () => {
     expect(waitLabel(0, 4 * 60_000 + 5000)).toBe("waits 4 min");
     expect(waitLabel(0, 125 * 60_000)).toBe("waits 2 h");
     expect(waitLabel(0, 49 * 3600_000)).toBe("waits 2 d");
+  });
+});
+
+describe("the did-not-load state", () => {
+  const loaded = [{ table: table("a"), goneAt: null }];
+  it("shows when the ask failed and no row was ever loaded", () => {
+    expect(failedWithNoList("failed", [])).toBe(true);
+  });
+  it("does not show when rows were loaded, even if the filters hide every one of them", () => {
+    const hidden = drawnRows(loaded, filters({ scenario: "x" }), context);
+    expect(hidden).toEqual([]);
+    expect(failedWithNoList("failed", loaded)).toBe(false);
+  });
+  it("does not show for another status", () => {
+    for (const status of ["loading", "ready", "signed-out"] as const) expect(failedWithNoList(status, [])).toBe(false);
   });
 });

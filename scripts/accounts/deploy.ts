@@ -14,6 +14,7 @@ import path from "node:path";
 import { flagValue } from "../args.ts";
 import { pnpmCommand } from "../desktop/shell.ts";
 import { runScript, type Log } from "../log.ts";
+import { waitForAnswer } from "../wait-for-answer.ts";
 import { deployArgs, wranglerCommand } from "../webapp/wrangler.ts";
 import { answersAsServer, copiedFromTest, migrateArgs, missingSecrets, productionHost, unfilled, withoutStatsBinding } from "./config.ts";
 
@@ -42,13 +43,9 @@ async function checkProduction(toml: string, env: NodeJS.ProcessEnv, log: Log): 
   if (absent.length > 0) throw new Error(`the production Worker lacks the secrets ${absent.join(", ")} (wrangler secret put <name> --env production; docs/development.md, The account server on Cloudflare)`);
   const host = productionHost(toml);
   if (!host) throw new Error("accounts/wrangler.toml names no production host");
-  let status = 0;
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    status = await fetch(`https://${host}/session`, { signal: AbortSignal.timeout(20_000) }).then((answer) => answer.status, () => 0);
-    if (answersAsServer(status)) return log.notice(`https://${host}/session answers 401 with no token: the server is up`);
-    await new Promise((resolve) => setTimeout(resolve, 15_000));
-  }
-  throw new Error(`https://${host}/session answered ${status || "nothing"} after the deploy, not 401: the account server is not up`);
+  const { ok, status } = await waitForAnswer(`https://${host}/session`, answersAsServer);
+  if (!ok) throw new Error(`https://${host}/session answered ${status || "nothing"} after the deploy, not 401: the account server is not up`);
+  log.notice(`https://${host}/session answers 401 with no token: the server is up`);
 }
 
 async function main(log: Log): Promise<void> {

@@ -51,6 +51,7 @@ jobs:
       webapp_cloudflare: ${{ steps.signing.outputs.webapp }}
       accounts_live: ${{ steps.live.outputs.live }}
       stats_live: ${{ steps.live.outputs.stats }}
+      rooms_live: ${{ steps.live.outputs.rooms }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,6 +71,10 @@ jobs:
           stats=false
           if grep -qx 'export const STATS_SERVER_LIVE = true;' src/screens/stats/host.ts; then stats=true; fi
           echo "stats=$stats" >> "$GITHUB_OUTPUT"
+          # And for online play (src/screens/account/host.ts): the account server's job deploys the room server after the account server, and a release that ships online play needs it up.
+          rooms=false
+          if grep -qx 'export const ONLINE_PLAY_LIVE = true;' src/screens/account/host.ts; then rooms=true; fi
+          echo "rooms=$rooms" >> "$GITHUB_OUTPUT"
       - name: Plan the version and notes
         id: plan
         env:
@@ -692,10 +697,11 @@ jobs:
   # highest released version (`pnpm webapp gate`, which counts the planned tag as released), so a patch from a release branch or a rerun of an older release never puts an older build on it. It deploys the
   # export the `webapp` job built and checked (an artifact: a rebuild takes longer than the download, and would deploy bytes nobody checked), puts the files over the asset limit in the production bucket,
   # runs wrangler deploy --env production and loads https://ringsplayer.app in both browsers. `publish` waits for it and never runs after a failed or cancelled deploy; a deploy the gate skipped is a
-  # successful job whose `deployed` output is `false`, and `publish` then puts a line above the notes that says the web app was not updated.
+  # successful job whose `deployed` output is `false`, and `publish` then puts a line above the notes that says the web app was not updated. It also waits for `accounts`, with the condition `publish` holds, so a build
+  # with online play on never reaches the public site while the account server or the room server failed to deploy (or, with the switch on, did not deploy).
   webapp-deploy:
-    needs: [plan, checks, assets, android, ios, web, desktop, webapp]
-    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.outputs.webapp_cloudflare == 'true' && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.web.result == 'success' && needs.desktop.result == 'success' && needs.webapp.result == 'success' }}
+    needs: [plan, checks, assets, android, ios, web, desktop, webapp, accounts]
+    if: ${{ !cancelled() && !inputs.dry_run && needs.plan.outputs.webapp_cloudflare == 'true' && needs.plan.result == 'success' && needs.checks.result == 'success' && needs.assets.result == 'success' && needs.android.result == 'success' && needs.ios.result == 'success' && needs.web.result == 'success' && needs.desktop.result == 'success' && needs.webapp.result == 'success' && needs.accounts.result != 'failure' && (needs.plan.outputs.accounts_live != 'true' || needs.accounts.result == 'success') }}
     runs-on: ubuntu-latest
     environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 60
@@ -840,6 +846,20 @@ jobs:
           flags=--skip-unfilled
           if [ "$LIVE" = true ] && [ "$target" = production ]; then flags=; fi
           pnpm accounts deploy --target "$target" $flags
+      # The room server comes after the account server: it binds the account server's `RoomDesk` class, and a binding to a Worker that does not exist fails the deploy. It has no secret and no placeholder, and it deploys
+      # with the account server's token under the same gate. After a production deploy the script checks the host answers as the room server. While the app's online switch is on a failure here fails the job, so `publish`
+      # does not run; while it is off the step may fail without holding the release.
+      - name: Deploy the room server
+        if: ${{ steps.settings.outputs.ready == 'true' && (inputs.dry_run || steps.gate.outputs.deploy == 'true') }}
+        continue-on-error: ${{ needs.plan.outputs.rooms_live != 'true' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.ACCOUNTS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_TARGET: ${{ inputs.dry_run && 'test' || 'live' }}
+        run: |
+          target=test
+          if [ "$DEPLOY_TARGET" = live ]; then target=production; fi
+          pnpm rooms deploy --target "$target"
 
   # Deletes the cache entries this run's keys replaced, on this run's branch only, once both builds have saved theirs; a
   # dry run tidies its own branch (docs/releasing.md, Caches).
