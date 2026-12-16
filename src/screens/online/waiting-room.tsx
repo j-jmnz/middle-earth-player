@@ -2,11 +2,12 @@
 // lobby it shows the waiting room (lobby-view.tsx); a refused ticket opens the sheet that fixes it (sign in, a display name); a place that ended says why. Once the room has dealt (or a stored copy holds the game) the waiting room's route goes to the table's, which turns to landscape, and the table's route shows the table (table-view.tsx).
 import { useRouter } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 
 import { onlineConfig, type OnlineStore, type UpdateNeeds } from "../../campaign/online";
 import { useDatabases } from "../data/databases";
 import { ActionBar, BodyText, NavBar, PrimaryButton, Screen, ScreenScroll } from "../kit/chrome";
+import { RingLoader } from "../kit/ring-loader";
 import { Text } from "../../ui/text";
 import { goBack } from "../nav/go-back";
 import { ChatLayer, ChatProvider } from "./chat/host";
@@ -28,7 +29,8 @@ import { CANNOT_JOIN_TITLE, SCENARIOS_BUTTON, statusLine, blockedWords, CONNECTI
 import { worldForCatalog } from "./world-for";
 
 // A screen that says one thing and leaves the way out at the foot, in thumb reach: the title (when the player was turned away), the line in the reading column, and the action bar (the home button, or the screen's own action).
-function Frame({ children, onBack, action, title, home }: { children: string; onBack?: () => void; action?: ReactNode; title?: string; home?: boolean }) {
+// `loading`: the screen waits for the room (connecting, the deal on its way), so the ring loader pulses over the line.
+function Frame({ children, onBack, action, title, home, loading }: { children: string; onBack?: () => void; action?: ReactNode; title?: string; home?: boolean; loading?: boolean }) {
   const router = useRouter();
   return (
     <Screen testID="online-table">
@@ -39,7 +41,12 @@ function Frame({ children, onBack, action, title, home }: { children: string; on
             {title}
           </Text>
         ) : null}
-        <ContactText className="mt-4" testID="online-table-line">
+        {loading ? (
+          <View className="mt-10 mb-2">
+            <RingLoader testID="online-table-loading" />
+          </View>
+        ) : null}
+        <ContactText className={loading ? "mt-4 text-center" : "mt-4"} testID="online-table-line">
           {children}
         </ContactText>
       </ScreenScroll>
@@ -139,7 +146,7 @@ function Room({ store, code, at }: { store: OnlineStore; code: string; at: "lobb
   if (dealt && at === "result") return <OnlineResult store={store} code={code} />;
   if (status.kind === "update") return <UpdateNeededFrame needs={status.needs} code={code} />;
   if (status.kind === "stopped") return <Frame>{statusLine(status, null, true) ?? TABLE_STARTING}</Frame>;
-  if (room === null) return <Frame>{status.kind === "disconnected" ? DROPPED_LINE : CONNECTING_LINE}</Frame>;
+  if (room === null) return <Frame loading={status.kind !== "disconnected"}>{status.kind === "disconnected" ? DROPPED_LINE : CONNECTING_LINE}</Frame>;
   if (room.phase !== "lobby" || status.kind !== "lobby") {
     // Dropped in the lobby: the screen stays and says so. Dealt or over: the table's route is next.
     return room.phase === "lobby" ? (
@@ -148,7 +155,7 @@ function Room({ store, code, at }: { store: OnlineStore; code: string; at: "lobb
         <ChatLayer />
       </>
     ) : (
-      <Frame>{TABLE_STARTING}</Frame>
+      <Frame loading>{TABLE_STARTING}</Frame>
     );
   }
   return (

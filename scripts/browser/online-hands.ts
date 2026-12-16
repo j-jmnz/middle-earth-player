@@ -53,10 +53,10 @@ async function on(app: App, say: (line: string) => void): Promise<void> {
     openHands: true,
     stage: async (stage, page) => {
       if (stage !== "guest-lobby") return;
-      await page.waitForSelector('[data-testid="online-seat-0-read-deck"]', WAIT).catch(() => say("no Read deck button"));
+      await page.waitForSelector('[data-testid="online-seat-0-show-deck"]', WAIT).catch(() => say("no Show deck button"));
       say(`guest waiting room: ${await textOf(page, "online-open-hands-line")}`);
       await app.shot(page, "waiting-room-guest");
-      await app.tap(page, "online-seat-0-read-deck");
+      await app.tap(page, "online-seat-0-show-deck");
       await page.waitForSelector('[data-testid="online-deck-sheet"]', WAIT);
       await page.waitForTimeout(500);
       await app.shot(page, "waiting-room-guest-deck");

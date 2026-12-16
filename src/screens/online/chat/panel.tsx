@@ -1,4 +1,4 @@
-// The table chat panel (docs/design-system.md, Online play, Table chat): a panel at the right of the table, over the command column, with the other player's lines and the player's own, a field, Send and a note. A long press (or the
+// The table chat panel (docs/design-system.md, Online play, Table chat): a panel at the right of the table, over the command column, with the other player's lines and the player's own, each under its sender and its time, a field, Send and a note. A long press (or the
 // screen reader's Report action) on a line of the other player opens the Report sheet with it picked. The panel holds its own subscriptions, so a line re-renders it and nothing else, and it lies over the canvas without a new scene.
 import { useEffect, useRef, type ComponentRef } from "react";
 import { BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
@@ -11,8 +11,9 @@ import { CloseButton } from "../../../ui/buttons";
 import { Text, TextInput } from "../../../ui/text";
 import { touch, useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
+import { timeOfDay } from "../when";
 import { banOf, linesOf, mutedOf, offOf, openOf, useChat } from "./use-chat";
-import { banSentence, CHAT_CLOSE, CHAT_EMPTY, CHAT_NOTE, CHAT_OFF, CHAT_PLACEHOLDER, CHAT_SEND, CHAT_TITLE, CHAT_YOU, messageHint, MUTE, MUTE_TABLE, UNMUTE, REPORT_ACTION, UNMUTE_TABLE } from "./words";
+import { banSentence, CHAT_CLOSE, CHAT_EMPTY, CHAT_NOTE, CHAT_OFF, CHAT_PLACEHOLDER, CHAT_SEND, CHAT_TITLE, CHAT_YOU, messageHint, MUTE, MUTE_TABLE, UNMUTE, REPORT_ACTION, sentAt, UNMUTE_TABLE } from "./words";
 
 /** The panel's width: a third of the window, at least 260 and at most 380 points; the whole window on a narrow one (a portrait phone). The right inset is added. */
 export const panelWidth = (window: number, s: number): number => (window < 560 ? window : Math.min(380 * s, Math.max(260 * s, Math.round(window / 3))));
@@ -20,8 +21,10 @@ export const panelWidth = (window: number, s: number): number => (window < 560 ?
 function Bubble({ line, mine, name, onReport }: { line: ChatLine; mine: boolean; name: string; onReport: (id: number) => void }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const time = timeOfDay(line.at);
+  // The bubble is as wide as its text, up to 88% of the panel: the cap stands on the outer view, which the panel's column sizes, so a short line never wraps.
   const body = (
-    <View style={{ maxWidth: "88%", borderRadius: 14 * s, paddingHorizontal: 12 * s, paddingVertical: 8 * s, backgroundColor: t.raised }}>
+    <View style={{ borderRadius: 14 * s, paddingHorizontal: 12 * s, paddingVertical: 8 * s, backgroundColor: t.raised }}>
       <Text selectable className="text-body" style={{ color: t.bone }}>
         {line.text}
       </Text>
@@ -31,11 +34,14 @@ function Bubble({ line, mine, name, onReport }: { line: ChatLine; mine: boolean;
     <View testID={`chat-line-${line.id}`} style={{ alignItems: mine ? "flex-end" : "flex-start", gap: 2 * s }}>
       <Text className="text-label" style={{ color: t.muted }}>
         {mine ? CHAT_YOU : name}
+        <Text testID={`chat-line-${line.id}-time`} className="text-label" style={{ color: t.faint }}>
+          {` \u00B7 ${time}`}
+        </Text>
       </Text>
       {mine ? (
-        body
+        <View style={{ maxWidth: "88%" }}>{body}</View>
       ) : (
-        <Pressable accessibilityLabel={`${messageHint(name)} ${line.text}`} accessibilityActions={[{ name: "report", label: REPORT_ACTION }]} onAccessibilityAction={() => onReport(line.id)} onLongPress={() => onReport(line.id)} delayLongPress={450} style={{ maxWidth: "100%" }}>
+        <Pressable accessibilityLabel={`${messageHint(name)} ${sentAt(time)} ${line.text}`} accessibilityActions={[{ name: "report", label: REPORT_ACTION }]} onAccessibilityAction={() => onReport(line.id)} onLongPress={() => onReport(line.id)} delayLongPress={450} style={{ maxWidth: "88%" }}>
           {body}
         </Pressable>
       )}

@@ -36,6 +36,7 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { announce } from "../../../ui/announce";
 import { useReduceMotion } from "../../../ui/motion-run";
+import { RingLoader } from "../../kit/ring-loader";
 
 type Row =
   | { kind: "deck"; key: string; deck: SavedDeck; starter: boolean }
@@ -371,9 +372,9 @@ export default function Decks() {
     <Screen testID="decks" scene="calm">
       {header}
       {seed === "pending" ? (
-        <BodyText tone="muted" className="mt-6">
-          Loading
-        </BodyText>
+        <View className="mt-10">
+          <RingLoader label="Loading the decks" />
+        </View>
       ) : (
         <View
           className="min-h-0 flex-1"

@@ -32,6 +32,7 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { seatWord } from "../../data/seats";
 import { Text, TextInput } from "../../../ui/text";
+import { RingLoader } from "../../kit/ring-loader";
 
 // A rule between the log's rows: a faint line of the ink, as on the printed sheet.
 const RULE = 0.28;
@@ -114,7 +115,7 @@ export default function Log() {
     setEdited(null);
   }
   const back = <NavBar onBack={() => { saveNotes(); goBack(router, save ? { pathname: "/path/[saveId]", params: { saveId: save.id } } : "/"); }} backTestID="log-back" backLabel="Path" right={save ? <IconButton icon="lore" label="Open the booklet" testID="booklet-open" onPress={() => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId) })} /> : undefined} />;
-  if (!loaded) return <Screen testID="log" scene="ember">{back}<BodyText tone="muted">Loading</BodyText></Screen>;
+  if (!loaded) return <Screen testID="log" scene="ember">{back}<View className="mt-10"><RingLoader /></View></Screen>;
   const campaign = save ? campaignOf(save.campaignId) : null;
   if (!save || !campaign) {
     return (

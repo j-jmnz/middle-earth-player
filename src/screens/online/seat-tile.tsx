@@ -10,10 +10,10 @@ import { rowSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { PlayerName } from "./player-name";
-import { FREE_SEAT, HOST_MARK, READ_DECK, YOU_MARK, readDeckHint, seatState, threatLine } from "./words";
+import { FREE_SEAT, HOST_MARK, SHOW_DECK, YOU_MARK, showDeckHint, seatState, threatLine } from "./words";
 
-/** `onReadDeck` is given for the other player's seat at an Open hands table once their deck is in: a button that opens the deck sheet. */
-export function SeatTile({ line, index, heroes, onReadDeck }: { line: SeatLine | null; index: 0 | 1; heroes: readonly HeroFace[]; onReadDeck?: () => void }) {
+/** `onShowDeck` is given for the other player's seat at an Open hands table once their deck is in: a button that opens the deck sheet. */
+export function SeatTile({ line, index, heroes, onShowDeck }: { line: SeatLine | null; index: 0 | 1; heroes: readonly HeroFace[]; onShowDeck?: () => void }) {
   const t = useTableTokens();
   if (line === null) {
     return (
@@ -38,9 +38,9 @@ export function SeatTile({ line, index, heroes, onReadDeck }: { line: SeatLine |
         )}
         <Label tone="muted">{marks}</Label>
         {line.face ? <Label tone="muted">{threatLine(line.face.threat)}</Label> : null}
-        {onReadDeck ? (
+        {onShowDeck ? (
           <View className="items-start">
-            <TextButton testID={`online-seat-${index}-read-deck`} label={READ_DECK} accessibilityHint={readDeckHint(line.name)} tone="accent" onPress={onReadDeck} />
+            <TextButton testID={`online-seat-${index}-show-deck`} label={SHOW_DECK} accessibilityHint={showDeckHint(line.name)} tone="accent" onPress={onShowDeck} />
           </View>
         ) : null}
       </View>

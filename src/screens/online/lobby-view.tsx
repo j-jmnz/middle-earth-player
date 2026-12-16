@@ -114,8 +114,8 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
       ) : null}
       <Section title="Table" className="mt-4" />
       <View className="gap-2" testID="online-seats">
-        <SeatTile line={lobby.seats[0]} index={0} heroes={heroesOf(0)} {...(theirs && theirDeck && theirs.seat === 0 ? { onReadDeck: () => setReading(true) } : {})} />
-        <SeatTile line={lobby.seats[1]} index={1} heroes={heroesOf(1)} {...(theirs && theirDeck && theirs.seat === 1 ? { onReadDeck: () => setReading(true) } : {})} />
+        <SeatTile line={lobby.seats[0]} index={0} heroes={heroesOf(0)} {...(theirs && theirDeck && theirs.seat === 0 ? { onShowDeck: () => setReading(true) } : {})} />
+        <SeatTile line={lobby.seats[1]} index={1} heroes={heroesOf(1)} {...(theirs && theirDeck && theirs.seat === 1 ? { onShowDeck: () => setReading(true) } : {})} />
       </View>
       <LobbyChatRow ready={seat !== null && lobby.seats[1] !== null} />
       {openHands ? (

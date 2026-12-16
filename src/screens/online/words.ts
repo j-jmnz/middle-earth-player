@@ -211,13 +211,15 @@ export const RESIGN_KEEP = "Keep playing";
 export const OPEN_HANDS_LOBBY_LINE = "Open hands is on at this table. Each player can read the other's deck and hand.";
 /** The waiting room's line for both players while the game will be posted on Discord for watchers. */
 export const SPECTATE_POST_LOBBY_LINE = "This game is posted on Discord for watchers, with both display names.";
-export const READ_DECK = "Read deck";
-export const READ_DECK_CLOSE = "Close";
+export const SHOW_DECK = "Show deck";
+export const SHOW_DECK_CLOSE = "Close";
 export const deckSheetTitle = (name: string): string => `${name}'s deck`;
 export const OPEN_HANDS_SHEET_LINE = "Open hands is on at this table. Each player can read the other's deck.";
 export const heroesTitle = (count: number): string => `Heroes \u00B7 ${count}`;
 export const deckTitle = (count: number): string => `Deck \u00B7 ${count} ${count === 1 ? "card" : "cards"}`;
-export const readDeckHint = (name: string): string => `Read the deck of ${name}`;
+export const showDeckHint = (name: string): string => `Shows the deck of ${name}`;
+/** A card of the deck sheet's grid to a screen reader: its name, its line and its copies. */
+export const deckCardLabel = (name: string, line: string, copies: number): string => [name, line, copies > 1 ? `${copies} copies` : ""].filter((part) => part !== "").join(", ");
 /** The table's quiet mark while hands are open. */
 export const HANDS_OPEN_MARK = "Open hands";
 export const handsAsked = (name: string): string => `${name} asks to turn on Open hands.`;

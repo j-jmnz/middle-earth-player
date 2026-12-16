@@ -31,6 +31,7 @@ import { usePublicList } from "./use-list";
 import { YourTables } from "./your-tables";
 import { CLEAR_ALL, EMPTY_BODY, EMPTY_NOTE, EMPTY_TITLE, FILTERS_KEPT, NO_MATCH_TITLE, OPEN_LIKE_THIS, OPEN_PUBLIC, PUBLIC_BETA, PUBLIC_FAILED, PUBLIC_RETRY, PUBLIC_TITLE, SIGN_IN_FOR_PUBLIC, TAB_ALL, TAB_JOIN, TAB_PLAY, YOUR_TABLES, filtersButton, inPlayHead, matchLine, noMatchBody, removeFilterHint } from "./words";
 import { SIGN_IN_BUTTON } from "../words";
+import { RingLoader } from "../../kit/ring-loader";
 
 const KEY = "online-lobby-filters";
 const TABS: readonly { id: StateTab; label: string }[] = [
@@ -136,7 +137,11 @@ export function PublicTablesScreen() {
       </View>
     );
   } else if (list.status === "loading") {
-    body = <View testID="public-loading" />;
+    body = (
+      <View testID="public-loading" className="mt-8">
+        <RingLoader label="Loading the open tables" />
+      </View>
+    );
   } else if (failedWithNoList(list.status, list.rows)) {
     // The servers do not answer: say so, never "no table waits". The list asks again on its own beat (poll.ts), and Try again asks at once.
     body = (

@@ -1,34 +1,71 @@
-// The other player's deck in the waiting room (docs/design-system.md, Online play): a paper sheet titled with their name, the Open hands line, the heroes and the deck's cards with their copies, and Close. It sits on the same frame
-// as the player's name sheet. Shown only while the table has Open hands on and the other seat has sent its deck.
-import { useWindowDimensions, View } from "react-native";
+// The other player's deck in the waiting room (docs/design-system.md, Online play): a paper sheet titled with their name, the Open hands line, the heroes and the deck's cards as pictures in a grid, each with its name and its
+// copies, and Close. A tap on a card opens the card large over the sheet (the lists' preview, pool/list-preview.tsx). It sits on the same frame as the player's name sheet. Shown only while the table has Open hands on and the other
+// seat has sent its deck.
+import { inArray } from "drizzle-orm";
+import { useState } from "react";
+import { Pressable, useWindowDimensions, View } from "react-native";
 
+import { cards } from "../../catalog/schema";
 import { Chip, PaperSheet, TextButton } from "../kit/chrome";
 import { SheetModal } from "../kit/sheet-modal";
-import { rowSurface } from "../../ui/surfaces";
+import { useDatabases } from "../data/databases";
+import { RowCardImage } from "../images/picture";
+import { shownCardImage } from "../images/policy";
+import { remotePictureUrl } from "../images/remote";
+import { scanAssets } from "../images/scan-map";
+import { useCachedImage } from "../images/store";
+import { useListPreview } from "../pool/list-preview";
+import { cardCorner } from "../../ui/card-corner";
 import { Text } from "../../ui/text";
-import { useTableTokens } from "../../ui/use-table-tokens";
+import { useUiScale } from "../../ui/ui-scale";
 import type { DeckRow } from "./deck-view";
 import { useNight } from "./sheets";
-import { OPEN_HANDS_SHEET_LINE, READ_DECK_CLOSE, deckSheetTitle, deckTitle, heroesTitle } from "./words";
+import { OPEN_HANDS_SHEET_LINE, SHOW_DECK_CLOSE, deckCardLabel, deckSheetTitle, deckTitle, heroesTitle } from "./words";
 
-// The sheet's share of the window's height: the header and the lists scroll and Close stays in view.
+// The sheet's share of the window's height: the header and the grid scroll and Close stays in view.
 const SHEET_SHARE = 0.86;
+// A card tile's picture: a card's shape (63 by 88 mm) at this width.
+const TILE_WIDTH = 84;
+const TILE_HEIGHT = Math.round((TILE_WIDTH * 88) / 63);
 
-function Row({ row, night, testID }: { row: DeckRow; night: boolean; testID: string }) {
-  const t = useTableTokens();
+type Picture = { uri: string } | number;
+
+function Tile({ row, imagesrc, night, testID, onOpen }: { row: DeckRow; imagesrc: string | null; night: boolean; testID: string; onOpen: (code: string, name: string, source: Picture | null) => void }) {
+  const s = useUiScale();
+  const cached = useCachedImage(row.code);
+  const { source } = shownCardImage({ cached, imagesrc, bundled: scanAssets[row.code] ?? null });
+  const remote = !source && imagesrc ? remotePictureUrl(imagesrc) : null;
+  const picture: Picture | null = source ?? (remote ? { uri: remote } : null);
+  const width = TILE_WIDTH * s;
+  const height = TILE_HEIGHT * s;
   return (
-    <View testID={testID} className="min-h-[56px] flex-row items-center gap-3 rounded-item px-3 py-2" style={rowSurface(false, t)}>
-      <View className="min-w-0 flex-1">
-        <Text numberOfLines={1} className={`font-display text-heading ${night ? "text-bone" : "text-ink"}`}>
-          {row.name}
-        </Text>
-        {row.line ? (
-          <Text numberOfLines={1} className={`text-label ${night ? "text-muted" : "text-inkMuted"}`}>
-            {row.line}
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={deckCardLabel(row.name, row.line, row.copies)} accessibilityHint="Shows the card large" onPress={() => onOpen(row.code, row.name, picture)} style={{ width }}>
+      {({ pressed }) => (
+        <>
+          <View className="overflow-hidden bg-raised" style={{ width, height, borderRadius: cardCorner(width, height), opacity: pressed ? 0.8 : 1 }}>
+            {picture ? <RowCardImage code={row.code} source={picture} width={width} height={height} /> : null}
+            {row.copies > 1 ? (
+              <View pointerEvents="none" style={{ position: "absolute", right: 4 * s, bottom: 4 * s }}>
+                <Chip onArt label={`×${row.copies}`} testID={`${testID}-copies`} />
+              </View>
+            ) : null}
+          </View>
+          <Text numberOfLines={2} className={`mt-1 text-label ${night ? "text-bone" : "text-ink"}`}>
+            {row.name}
           </Text>
-        ) : null}
-      </View>
-      {row.copies > 1 ? <Chip label={`×${row.copies}`} testID={`${testID}-copies`} /> : null}
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+function Grid({ rows, pictures, night, prefix, onOpen }: { rows: readonly DeckRow[]; pictures: ReadonlyMap<string, string | null>; night: boolean; prefix: string; onOpen: (code: string, name: string, source: Picture | null) => void }) {
+  const s = useUiScale();
+  return (
+    <View className="flex-row flex-wrap" style={{ columnGap: 10 * s, rowGap: 12 * s }}>
+      {rows.map((row) => (
+        <Tile key={row.code} row={row} imagesrc={pictures.get(row.code) ?? null} night={night} testID={`${prefix}-${row.code}`} onOpen={onOpen} />
+      ))}
     </View>
   );
 }
@@ -36,8 +73,16 @@ function Row({ row, night, testID }: { row: DeckRow; night: boolean; testID: str
 export function DeckSheet({ name, heroes, deck, count, onClose }: { name: string; heroes: readonly DeckRow[]; deck: readonly DeckRow[]; count: number; onClose: () => void }) {
   const night = useNight();
   const { height } = useWindowDimensions();
+  const { catalog } = useDatabases();
+  const preview = useListPreview();
+  // Each card's picture address, read once for the sheet in one query.
+  const [pictures] = useState(() => {
+    const codes = [...heroes, ...deck].map((row) => row.code);
+    const found = codes.length === 0 ? [] : catalog.select({ code: cards.code, imagesrc: cards.imagesrc }).from(cards).where(inArray(cards.code, codes)).all();
+    return new Map(found.map((row) => [row.code, row.imagesrc]));
+  });
   return (
-    <SheetModal visible onRequestClose={onClose} scrimLabel={READ_DECK_CLOSE}>
+    <SheetModal visible onRequestClose={onClose} scrimLabel={SHOW_DECK_CLOSE} overlay={preview.overlay}>
       <View testID="online-deck-sheet" collapsable={false}>
         <PaperSheet
           title={deckSheetTitle(name)}
@@ -45,7 +90,7 @@ export function DeckSheet({ name, heroes, deck, count, onClose }: { name: string
           maxHeight={height * SHEET_SHARE}
           footer={
             <View className="mt-3 items-center">
-              <TextButton testID="online-deck-sheet-close" label={READ_DECK_CLOSE} tone={night ? "accent" : "ink"} onPress={onClose} />
+              <TextButton testID="online-deck-sheet-close" label={SHOW_DECK_CLOSE} tone={night ? "accent" : "ink"} onPress={onClose} />
             </View>
           }
         >
@@ -53,19 +98,11 @@ export function DeckSheet({ name, heroes, deck, count, onClose }: { name: string
           <Text accessibilityRole="header" className={`mt-4 mb-2 font-display text-heading ${night ? "text-accent" : "text-inkLabel"}`}>
             {heroesTitle(heroes.length)}
           </Text>
-          <View className="gap-2">
-            {heroes.map((row) => (
-              <Row key={row.code} row={row} night={night} testID={`online-deck-hero-${row.code}`} />
-            ))}
-          </View>
+          <Grid rows={heroes} pictures={pictures} night={night} prefix="online-deck-hero" onOpen={preview.open} />
           <Text accessibilityRole="header" className={`mt-4 mb-2 font-display text-heading ${night ? "text-accent" : "text-inkLabel"}`}>
             {deckTitle(count)}
           </Text>
-          <View className="gap-2">
-            {deck.map((row) => (
-              <Row key={row.code} row={row} night={night} testID={`online-deck-card-${row.code}`} />
-            ))}
-          </View>
+          <Grid rows={deck} pictures={pictures} night={night} prefix="online-deck-card" onOpen={preview.open} />
         </PaperSheet>
       </View>
     </SheetModal>

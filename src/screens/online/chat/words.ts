@@ -19,6 +19,12 @@ export const CHAT_DOWN = "The table is not connected. Your message did not go.";
 export const CHAT_OFF = "Chat is off on this device. You can turn it on in Settings, under Online play.";
 export const messageHint = (name: string): string => `Message from ${name}. Long press to report it.`;
 export const REPORT_ACTION = "Report this message";
+/** When a message was sent, to a screen reader: "Sent at 14:02." */
+export const sentAt = (time: string): string => `Sent at ${time}.`;
+/** The count on the Chat pill's badge: up to 9, then "9+". */
+/** The words beside the waiting room's badge. */
+export const unreadWords = (unread: number): string => (unread === 1 ? "1 new message" : `${unread} new messages`);
+export const unreadBadge = (unread: number): string => (unread > 9 ? "9+" : String(unread));
 
 export const RULES_TITLE = "Before your first message";
 export const RULES_LINES = [

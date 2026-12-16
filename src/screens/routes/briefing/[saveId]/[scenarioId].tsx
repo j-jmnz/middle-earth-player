@@ -29,6 +29,7 @@ import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { heroFace } from "../../../art/hero-tile";
 import { routeCode } from "../../../nav/route-code";
 import { useSave } from "../../../data/use-save";
+import { RingLoader } from "../../../kit/ring-loader";
 
 // Runs a deal and returns what went wrong, or null. The try/catch lives here because the React Compiler cannot compile one in a component.
 function attempt(run: () => string | null): string | null {
@@ -129,9 +130,9 @@ export default function Briefing() {
   if (!loaded) {
     return (
       <BriefingScreen {...frame} banner={null}>
-        <BodyText tone="muted" className="mt-4">
-          Loading
-        </BodyText>
+        <View className="mt-10">
+          <RingLoader />
+        </View>
       </BriefingScreen>
     );
   }

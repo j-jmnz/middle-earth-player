@@ -27,6 +27,7 @@ import { COVER_GAP, coverColumns, coverWidth } from "./layout";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
+import { RingLoader } from "../kit/ring-loader";
 
 const COVER_HEIGHT = 112;
 
@@ -143,7 +144,7 @@ export function SeatPicker({
           </View>
         ) : null}
         {seeded === "pending" ? (
-          <BodyText tone="muted">Loading</BodyText>
+          <RingLoader size={40} label="Loading the decks" />
         ) : savedDecks.length === 0 ? (
           <View className="gap-2">
             <BodyText tone={seeded === "missing" ? "danger" : "muted"} testID="briefing-no-deck">

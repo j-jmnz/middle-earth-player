@@ -1,4 +1,4 @@
-// The Chat pill beside the table's menu button and the one-line preview of a new message (docs/design-system.md, Online play, Table chat). The pill carries a dot while lines wait unread; the preview stands at the top of the
+// The Chat pill beside the table's menu button and the one-line preview of a new message (docs/design-system.md, Online play, Table chat). The pill carries a badge with the count of new messages while lines wait unread (9+ past nine), at its top right corner, with the pill's word lit in the blue; the preview stands at the top of the
 // command column for a few seconds and opens the panel when tapped. Neither reads the table: a line wakes these two and nothing else, and they are views over the canvas, so a line records no Skia scene.
 import { Pressable, View } from "react-native";
 
@@ -10,21 +10,39 @@ import { Text } from "../../../ui/text";
 import { touch, useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { mutedOf, previewOf, unreadOf, useChat } from "./use-chat";
-import { CHAT_PILL, CHAT_PILL_MUTED, chatPillHint } from "./words";
+import { CHAT_PILL, CHAT_PILL_MUTED, chatPillHint, unreadBadge } from "./words";
+
+/** The count of new messages on the blue, ringed in the night so it reads over the table and the glass: the Chat pill's corner and the waiting room's Chat button. */
+export function UnreadBadge({ unread, testID }: { unread: number; testID: string }) {
+  const t = useTableTokens();
+  const s = useUiScale();
+  return (
+    <View testID={testID} style={{ minWidth: 20 * s, height: 20 * s, borderRadius: 10 * s, paddingHorizontal: 5 * s, alignItems: "center", justifyContent: "center", backgroundColor: t.spiritInk, borderWidth: 2 * s, borderColor: t.night }}>
+      <Text testID={`${testID}-count`} className="font-semibold" style={{ color: t.night, fontSize: 12 * s, lineHeight: 14 * s }}>
+        {unreadBadge(unread)}
+      </Text>
+    </View>
+  );
+}
 
 export function ChatPill({ chat }: { chat: ChatStore }) {
   const t = useTableTokens();
   const s = useUiScale();
   const unread = useChat(chat, unreadOf);
   const muted = useChat(chat, mutedOf);
+  const lit = unread > 0 && !muted;
   return (
     <Pressable testID="chat-pill" collapsable={false} accessibilityRole="button" accessibilityLabel={chatPillHint(unread, muted)} onPress={() => chat.open()}>
       {({ pressed }) => (
         <View style={{ width: PILL_WIDTH * s, height: touch(s, 44), borderRadius: CONTROL_RADIUS, alignItems: "center", justifyContent: "center", ...glassSurface(pressed, t) }}>
-          <Text className="text-label" style={{ color: t.bone }}>
+          <Text className={lit ? "text-label font-semibold" : "text-label"} style={{ color: lit ? t.spiritInk : t.bone }}>
             {muted ? CHAT_PILL_MUTED : CHAT_PILL}
           </Text>
-          {unread > 0 && !muted ? <View testID="chat-pill-dot" style={{ position: "absolute", top: 6 * s, right: 8 * s, width: 10 * s, height: 10 * s, borderRadius: 5 * s, backgroundColor: t.spirit }} /> : null}
+          {lit ? (
+            <View pointerEvents="none" style={{ position: "absolute", top: -6 * s, right: -6 * s }}>
+              <UnreadBadge unread={unread} testID="chat-pill-dot" />
+            </View>
+          ) : null}
         </View>
       )}
     </Pressable>
