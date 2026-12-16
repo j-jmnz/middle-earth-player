@@ -173,7 +173,12 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   }
 
   // Play again opens a new waiting room for the host and offers the guest a Join.
+  // Both results hold the Thank row; the host thanks the guest, and Play again opens its sheet of choices before the table opens.
+  await app.tap(hostPage, "online-thanks-goodPartner");
   await app.tap(hostPage, "online-result-again");
+  await hostPage.waitForSelector('[data-testid="online-again-sheet"]', { timeout: 10000 });
+  await app.shot(hostPage, "13a-host-again-sheet");
+  await app.tap(hostPage, "online-again-play");
   await hostPage.waitForSelector('[data-testid="online-invite-link"]', { timeout: 30000 });
   await back.waitForSelector('[data-testid="online-again-join"]', { timeout: 30000 });
   await app.shot(back, "14-guest-again-offered");

@@ -174,12 +174,12 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
         {lines}
         <GameShare runId={runId} pending={pendingRun} />
         <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={() => router.push("/history")} />
+        {reads && seat !== null && other && !blocked ? <ThanksRow name={other.displayName} sent={room?.after?.thanks[seat] ?? null} received={room?.after?.thanks[seat === 0 ? 1 : 0] ?? null} onThank={(say) => void store.thank(say)} /> : null}
         {report ? (
           <View className="mt-8">
             <GameReportView report={report} tiles={won} />
           </View>
         ) : null}
-        {reads && seat !== null && other && !blocked ? <ThanksRow name={other.displayName} sent={room?.after?.thanks[seat] ?? null} received={room?.after?.thanks[seat === 0 ? 1 : 0] ?? null} onThank={(say) => void store.thank(say)} /> : null}
       </ScreenScroll>
       <ActionBar>
         {offered !== null && other ? (
