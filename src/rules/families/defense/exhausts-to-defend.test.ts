@@ -75,18 +75,33 @@ describe("06062:A:1 Small Target, an event: after a Hobbit hero you control exha
   });
 });
 
+// Frodo's table with a copy of The One Ring: each saga box prints its own (142091 in his box, 144063 in the box of Shelob's Lair), and the line names the card, not a copy.
+const frodoTable = (ring: string): Table =>
+  table({
+    cards: [hero("guard"), hero("142001", { sphere: "fellowship" }), definePrinted({ code: ring, name: "The One Ring", type: "objective" }), orc(), mist()],
+    effects: [...recordsOf(EFFECTS, "142001"), ADD_EXHAUSTED],
+    heroes: [{ code: "guard" }, { code: "142001" }],
+    allies: [{ code: ring }],
+    enemies: [{ code: "orc" }],
+    encounter: ["mist"],
+  });
+
 describe("142001:A:1 Frodo Baggins, a hero: after he exhausts to defend", () => {
   it("142001:A:1 is open when he exhausts to defend and not when an effect adds him exhausted", () => {
-    const built = table({
-      cards: [hero("guard"), hero("142001", { sphere: "fellowship" }), definePrinted({ code: "142091", name: "The One Ring", type: "objective" }), orc(), mist()],
-      effects: [...recordsOf(EFFECTS, "142001"), ADD_EXHAUSTED],
-      heroes: [{ code: "guard" }, { code: "142001" }],
-      allies: [{ code: "142091" }],
-      enemies: [{ code: "orc" }],
-      encounter: ["mist"],
-    });
+    const built = frodoTable("142091");
     const s = scene(built, built.ids["142001"]!, triggerOffered(built.ctx, built.ids["142001"]!, "142001:response:1"));
     expect(defended(s, "declared")).toBe(true);
     expect(defended(s, "added")).toBe(false);
+  });
+
+  it("142001:A:1 is open with the copy of The One Ring another saga box deals, and exhausts that copy", () => {
+    const built = frodoTable("144063");
+    const frodo = built.ids["142001"]!;
+    const s = scene(built, frodo, triggerOffered(built.ctx, frodo, "142001:response:1"));
+    expect(defended(s, "declared")).toBe(true);
+    const toDefense = until(built.state, built.ctx, (current) => current.window?.kind === "defense");
+    const declared = send(toDefense, { type: "DeclareDefender", defenderId: frodo }, built.ctx);
+    const answered = send(declared, { type: "Trigger", cardId: frodo, effectId: "142001:response:1", payments: [{ heroId: frodo, amount: 1 }] }, built.ctx);
+    expect(answered.cards[built.ids["144063"]!]?.exhausted).toBe(true);
   });
 });

@@ -273,9 +273,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 97, scenarios: "all", note: "Bill the Pony costs 2 less when you control any Sam Gamgee, the Spirit ally too, also when Messenger of the King makes him a hero." },
   { version: 98, scenarios: "all", note: "Caldara and the other cards that count heroes with a printed resource icon count an ally that has become a hero, like the Spirit ally Prince Imrahil once Caldara is in the discard pile." },
   { version: 99, scenarios: ["helms-deep"], note: "When the players choose to advance to stage 2A at the Setup of Helm's Deep, stage 1B is bypassed: its When Revealed no longer puts an ally from each player's hand into play." },
+  { version: 100, scenarios: "all", note: "The Fellowship hero Frodo Baggins can use his Response after he exhausts to defend with any copy of The One Ring, also the copy of another saga box, as in Shelob's Lair." },
 ];
 
-export const ENGINE_VERSION = 99;
+export const ENGINE_VERSION = 100;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
