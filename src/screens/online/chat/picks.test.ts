@@ -15,6 +15,13 @@ describe("reportable", () => {
   });
 });
 
+describe("reportable and a phrase", () => {
+  it("never lists a fixed phrase, which is no text a player wrote", () => {
+    const mixed = [{ id: 1, seat: 1 as const, at: 1, text: "hello" }, { id: 2, seat: 1 as const, at: 2, say: "wait" as const }, { id: 3, seat: 1 as const, at: 3, text: "again" }];
+    expect(reportable(mixed, 0).map((line) => line.id)).toEqual([1, 3]);
+  });
+});
+
 describe("toggled", () => {
   it("picks and unpicks a line and refuses a sixth", () => {
     let picked: readonly number[] = [];

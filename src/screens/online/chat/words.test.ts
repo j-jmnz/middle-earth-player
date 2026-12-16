@@ -58,3 +58,17 @@ describe("the unread count", () => {
     expect(unreadWords(3)).toBe("3 new messages");
   });
 });
+
+describe("the fixed phrases and the free text switch", () => {
+  it("say the plan's words, and a phrase line reads as its words", async () => {
+    const { CHAT_PHRASE_WORDS, lineWords, phrasesOlder, phraseHint, FREE_TEXT, freeWaiting, freeAsked } = await import("./words");
+    expect(Object.values(CHAT_PHRASE_WORDS)).toEqual(["Good plan", "Wait", "I keep one to defend", "Your call", "Well played", "Thanks"]);
+    expect(lineWords({ id: 1, seat: 0, at: 1, say: "wait" })).toBe("Wait");
+    expect(lineWords({ id: 2, seat: 0, at: 1, text: "Hello" })).toBe("Hello");
+    expect(phraseHint("Gimli", "Wait")).toBe("Gimli said: Wait");
+    expect(phrasesOlder("Gimli")).toBe("Gimli's app is out of date, so it cannot show phrases.");
+    expect(FREE_TEXT).toBe("Free text at this table");
+    expect(freeWaiting("Gimli")).toContain("Gimli");
+    expect(freeAsked("Gimli")).toContain("Gimli");
+  });
+});

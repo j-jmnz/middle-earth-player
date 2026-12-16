@@ -1,6 +1,6 @@
 // The room's SQLite tables and what a `store` effect means in them (docs/architecture.md, Room server, Storage). One function writes the ops of an effect, one reads the whole state back after a sleep.
 // Everything that must survive a sleep is here: the head (seats, options, stamp, proposal, repair, times), the decks, the log with its checks, the digests that wait, and the game's current start.
-import { CHAT_BUFFER, type ChatMessage, type Entry, type Json } from "../src/campaign/online/protocol/index.ts";
+import { CHAT_BUFFER, type ChatEntry, ChatPhraseSchema, isPhrase, type Entry, type Json } from "../src/campaign/online/protocol/index.ts";
 import type { SqlStorage } from "./env.ts";
 import type { Digest, Head, RoomState, SeatDigests, StoreOp } from "./types.ts";
 
@@ -50,7 +50,7 @@ export function applyOps(sql: SqlStorage, ops: StoreOp[]): void {
         sql.exec("DELETE FROM digests WHERE n <= ?", op.through);
         break;
       case "chat":
-        sql.exec("INSERT OR REPLACE INTO chat (id, seat, at, text) VALUES (?, ?, ?, ?)", op.message.id, op.message.seat, op.message.at, op.message.text);
+        sql.exec("INSERT OR REPLACE INTO chat (id, seat, at, text) VALUES (?, ?, ?, ?)", op.message.id, op.message.seat, op.message.at, isPhrase(op.message) ? `${PHRASE_MARK}${op.message.say}` : op.message.text);
         sql.exec("DELETE FROM chat WHERE id <= ?", op.message.id - CHAT_BUFFER);
         break;
       case "wipe":
@@ -58,6 +58,14 @@ export function applyOps(sql: SqlStorage, ops: StoreOp[]): void {
         break;
     }
   }
+}
+
+/** A stored fixed phrase is its id after this mark in the chat table's text column: the room's cleaned text never holds a control character (`cleanChat`), so no line a player wrote can read as a phrase, and the table needs no new column. */
+export const PHRASE_MARK = "\u0001";
+
+function lineOf(id: number, seat: 0 | 1, at: number, text: string): ChatEntry {
+  const say = text.startsWith(PHRASE_MARK) ? ChatPhraseSchema.safeParse(text.slice(PHRASE_MARK.length)) : null;
+  return say?.success === true ? { id, seat, at, say: say.data } : { id, seat, at, text };
 }
 
 const parse = <T>(text: string | number | null | undefined): T => JSON.parse(String(text)) as T;
@@ -79,7 +87,7 @@ export function loadStored(sql: SqlStorage): Pick<RoomState, "head" | "decks" | 
     decks,
     log: sql.exec("SELECT entry FROM log ORDER BY n").toArray().map((row) => parse<Entry>(row["entry"])),
     base: base === undefined ? null : parse<{ n: number; state: Json }>(base),
-    chat: sql.exec("SELECT id, seat, at, text FROM chat ORDER BY id").toArray().map((row): ChatMessage => ({ id: Number(row["id"]), seat: Number(row["seat"]) === 0 ? 0 : 1, at: Number(row["at"]), text: String(row["text"]) })),
+    chat: sql.exec("SELECT id, seat, at, text FROM chat ORDER BY id").toArray().map((row): ChatEntry => lineOf(Number(row["id"]), Number(row["seat"]) === 0 ? 0 : 1, Number(row["at"]), String(row["text"]))),
     pending,
   };
 }

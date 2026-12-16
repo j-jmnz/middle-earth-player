@@ -4,10 +4,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useStore } from "zustand";
 
 import type { ChatStore, OnlineStore, Presence } from "../../../campaign/online";
+import type { ChatPhrase } from "../../../campaign/online/protocol";
 import { tableSettings } from "../../../ui/table-settings";
 import { useOnlineAccount } from "../use-account";
-import { presenceOfSnapshot, seatOfSnapshot, useStoreValue, watchingOf } from "../use-store-value";
+import { presenceOfSnapshot, roomOf, seatOfSnapshot, useStoreValue, watchingOf } from "../use-store-value";
 import { ChatPanel } from "./panel";
+import { talkOf, type Talk } from "./talk";
 import { ChatPreview } from "./pill";
 import { ReportSheet } from "./report-sheet";
 import { RulesSheet } from "./rules-sheet";
@@ -25,6 +27,12 @@ export type ChatKit = {
   setDraft: (text: string) => void;
   send: () => void;
   problem: string | null;
+  /** What the table says without typing (the room's `talk`), or null for a room that does not read phrases and for a spectator. */
+  talk: Talk | null;
+  /** Says a fixed phrase: no rules sheet, no report, and a chat ban does not stop it. */
+  say: (say: ChatPhrase) => void;
+  /** Turns Free text at this table on or off. */
+  setFree: (on: boolean) => void;
   /** The Chat pill, the preview and the panel show: not for a spectator, and not while chat is off on this device. */
   visible: boolean;
 };
@@ -44,6 +52,7 @@ export function ChatProvider({ store, children }: { store: OnlineStore; children
   const seat = useStoreValue(store, seatOfSnapshot);
   const watching = useStoreValue(store, watchingOf);
   const presence = useStoreValue(store, presenceOfSnapshot);
+  const room = useStoreValue(store, roomOf);
   const chatOff = useStore(tableSettings, (state) => state.settings.chatOff);
   const [reporting, setReporting] = useState<readonly number[] | null>(null);
   const [rules, setRules] = useState(false);
@@ -64,7 +73,7 @@ export function ChatProvider({ store, children }: { store: OnlineStore; children
     } else if (result === "rules") setRules(true);
     else if (result === "down") setProblem(CHAT_DOWN);
   }
-  const kit: ChatKit | null = watching ? null : { chat, seat, other, report: (ids) => setReporting(ids ?? []), draft, setDraft, send: () => send(draft), problem, visible: !chatOff };
+  const kit: ChatKit | null = watching ? null : { chat, seat, other, report: (ids) => setReporting(ids ?? []), draft, setDraft, send: () => send(draft), problem, talk: talkOf(room, seat), say: (say) => void chat.phrase(say), setFree: (on) => void chat.setFree(on), visible: !chatOff };
   function accept(): void {
     chat.accept();
     setRules(false);
@@ -87,7 +96,7 @@ export function ChatLayer() {
   const name = kit.other?.name ?? "";
   return (
     <>
-      <ChatPanel chat={kit.chat} seat={kit.seat} otherName={name} text={kit.draft} onText={kit.setDraft} onSend={kit.send} onReport={(id) => kit.report([id])} problem={kit.problem} />
+      <ChatPanel chat={kit.chat} seat={kit.seat} otherName={name} text={kit.draft} onText={kit.setDraft} onSend={kit.send} onReport={(id) => kit.report([id])} problem={kit.problem} talk={kit.talk} onPhrase={kit.say} onFree={kit.setFree} />
     </>
   );
 }

@@ -111,3 +111,54 @@ describe("sending", () => {
     expect(down.chat.report({ about: "abcdefghij", ids: [], reason: "abuse" })).toBe(false);
   });
 });
+
+describe("fixed phrases", () => {
+  it("sends the id with no rules sheet, and a chat ban does not stop it", () => {
+    const { chat, sent } = made();
+    expect(chat.getSnapshot().accepted).toBe(false);
+    expect(chat.phrase("goodPlan")).toBe("sent");
+    chat.receive({ type: "chatState", chat: { accepted: true, ban: { scope: "chat", reason: "spam", text: "", until: 5 } } });
+    expect(chat.send("hi")).toBe("banned");
+    expect(chat.phrase("wait")).toBe("sent");
+    expect(sent).toEqual([{ type: "phrase", say: "goodPlan" }, { type: "phrase", say: "wait" }]);
+  });
+
+  it("says down with the socket closed, and off while Table chat is off on the device", () => {
+    const down = made(0, false);
+    expect(down.chat.phrase("thanks")).toBe("down");
+    const { chat, sent } = made();
+    chat.setOff(true);
+    expect(chat.phrase("thanks")).toBe("off");
+    expect(sent).toHaveLength(0);
+  });
+
+  it("sends nothing to a room that does not read phrases, and says down", () => {
+    const sent: ClientMessage[] = [];
+    const chat = createChat({ seat: () => 0, send: (message) => (sent.push(message), true), setTimer: () => () => undefined, talk: () => false });
+    expect(chat.phrase("thanks")).toBe("down");
+    expect(chat.setFree(true)).toBe(false);
+    expect(sent).toEqual([]);
+  });
+
+  it("sends the Free text switch as a message", () => {
+    const { chat, sent } = made();
+    expect(chat.setFree(true)).toBe(true);
+    expect(sent).toEqual([{ type: "freeText", on: true }]);
+  });
+
+  it("counts a phrase of the other seat as a line: unread, a preview, and an id", () => {
+    const { chat } = made();
+    chat.receive({ type: "chat", message: { id: 1, seat: 1, at: 1_001, say: "yourCall" } });
+    expect(chat.getSnapshot().unread).toBe(1);
+    expect(chat.getSnapshot().preview).toEqual({ id: 1, seat: 1, at: 1_001, say: "yourCall" });
+  });
+
+  it("keeps the phrases of the table's log, and mute hides their dot as it hides a message's", () => {
+    const { chat } = made();
+    chat.setMuted(true);
+    chat.receive({ type: "chatLog", messages: [{ id: 1, seat: 1, at: 5, text: "hi" }, { id: 2, seat: 1, at: 6, say: "wait" }] });
+    chat.receive({ type: "chat", message: { id: 3, seat: 1, at: 7, say: "thanks" } });
+    expect(chat.getSnapshot().lines).toHaveLength(3);
+    expect(chat.getSnapshot()).toMatchObject({ unread: 0, preview: null });
+  });
+});

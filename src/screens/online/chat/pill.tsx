@@ -10,7 +10,7 @@ import { Text } from "../../../ui/text";
 import { touch, useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { mutedOf, previewOf, unreadOf, useChat } from "./use-chat";
-import { CHAT_PILL, CHAT_PILL_MUTED, chatPillHint, unreadBadge } from "./words";
+import { CHAT_PILL, CHAT_PILL_MUTED, chatPillHint, lineWords, unreadBadge } from "./words";
 
 /** The count of new messages on the blue, ringed in the night so it reads over the table and the glass: the Chat pill's corner and the waiting room's Chat button. */
 export function UnreadBadge({ unread, testID }: { unread: number; testID: string }) {
@@ -57,12 +57,12 @@ export function ChatPreview({ chat, name }: { chat: ChatStore; name: string }) {
   if (!line) return null;
   return (
     <View pointerEvents="box-none" style={{ marginBottom: 6 * s }}>
-      <Pressable testID="chat-preview" accessibilityRole="button" accessibilityLabel={`${name}: ${line.text}`} accessibilityLiveRegion="polite" onPress={() => chat.open()} style={{ borderRadius: 12 * s, paddingHorizontal: 12 * s, paddingVertical: 8 * s, backgroundColor: t.dusk }}>
+      <Pressable testID="chat-preview" accessibilityRole="button" accessibilityLabel={`${name}: ${lineWords(line)}`} accessibilityLiveRegion="polite" onPress={() => chat.open()} style={{ borderRadius: 12 * s, paddingHorizontal: 12 * s, paddingVertical: 8 * s, backgroundColor: t.dusk }}>
         <Text numberOfLines={1} className="text-label" style={{ color: t.muted }}>
           <Text className="text-label font-semibold" style={{ color: t.spiritInk }}>
             {`${name} `}
           </Text>
-          {line.text}
+          {lineWords(line)}
         </Text>
       </Pressable>
     </View>

@@ -41,7 +41,13 @@ export function onResume({ room, head, socket, conn }: Ctx, message: ResumeMessa
 export function onSignal({ room, head, socket, conn, now }: Ctx, message: SignalMessage): Result {
   if (conn.seat === null) return refuse(room, socket, "spectator");
   if (head.phase !== "playing") return refuse(room, socket, "not_started");
-  const point = message.data.k === "p" || message.data.k === "s" ? spend(room, socket, "point", now) : { room, ok: true };
+  const point = message.data.k === "p" || message.data.k === "s" || message.data.k === "t" ? spend(room, socket, "point", now) : { room, ok: true };
   if (!point.ok) return unchanged(point.room);
-  return result(point.room, send(allSockets(room, socket), { type: "signal", from: conn.seat, n: message.n, data: scrubSignal(message.data, head.options.openHands) }));
+  // A phrase on a card goes only to a client that reads phrases (an older client's strict schema would refuse it), and not to a seat that hides this seat's chat.
+  const from = conn.seat;
+  const to = message.data.k === "t" ? allSockets(room, socket).filter((id) => {
+    const other = room.connections[id];
+    return other?.stage === "live" && other.phrases === true && !(other.seat !== null && head.seats[other.seat]?.chat?.hides === true);
+  }) : allSockets(room, socket);
+  return result(point.room, send(to, { type: "signal", from, n: message.n, data: scrubSignal(message.data, head.options.openHands) }));
 }

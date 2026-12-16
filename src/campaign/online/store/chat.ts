@@ -1,12 +1,13 @@
 // The table chat in the store (docs/architecture.md, Online session, Chat in the app): the lines of one table, the seat's rules and ban state, what the panel and the preview show, and what the seat sends. Apart from the session and
 // the snapshot: a line re-renders what reads the chat and nothing else, so the table's canvas records no scene for it. A line is never part of the game, the log or the copy kept on the device. The room is the truth for
 // every limit (clean text, rate, ban, blocked seat); this store cleans the text the same way so the panel shows what the room keeps. No React.
-import { CHAT_BUFFER, cleanChat, type BanNotice, type ChatMessage, type ChatReport, type ClientMessage, type Seat, type ServerMessage } from "../protocol/index.ts";
+import { CHAT_BUFFER, cleanChat, type BanNotice, type ChatEntry, type ChatPhrase, type ChatReport, type ClientMessage, type Seat, type ServerMessage } from "../protocol/index.ts";
 
 /** How long the one-line preview of a new message stays while the panel is closed. */
 export const CHAT_PREVIEW_MS = 6_000;
 
-export type ChatLine = ChatMessage;
+/** A line of the panel: a message, or a fixed phrase (`isPhrase`). */
+export type ChatLine = ChatEntry;
 
 /** What the chat panel, the Chat pill and the preview read. A field that did not change keeps its identity. */
 export interface ChatSnapshot {
@@ -29,6 +30,8 @@ export interface ChatSnapshot {
 }
 
 export type ChatSend = "sent" | "empty" | "rules" | "banned" | "down" | "off";
+/** What saying a fixed phrase did: it needs no rules and no free-text switch, and a chat ban does not stop it. */
+export type PhraseSend = "sent" | "down" | "off";
 
 export interface ChatStore {
   subscribe(listener: () => void): () => void;
@@ -37,6 +40,10 @@ export interface ChatStore {
   receive(message: ServerMessage): void;
   /** Sends a line. "rules" means the rules sheet is not accepted yet: nothing went, and the screen shows the sheet. */
   send(text: string): ChatSend;
+  /** Sends a fixed phrase as its id (`protocol/phrases.ts`). It is no user text: no rules sheet, no report, and a chat ban does not stop it. */
+  phrase(say: ChatPhrase): PhraseSend;
+  /** Turns this seat's Free text at this table on or off (a public table's field opens when both seats are on); false when the socket is not open. */
+  setFree(on: boolean): boolean;
   /** The player accepts the rules sheet. */
   accept(): void;
   /** Sends a report of the other seat; false when the socket is not open. */
@@ -55,6 +62,8 @@ export interface ChatDeps {
   seat: () => Seat | null;
   send: (message: ClientMessage) => boolean;
   setTimer: (ms: number, run: () => void) => () => void;
+  /** Whether the room reads fixed phrases (it sent `RoomView.talk`); an older room refuses them, so none is sent. Default: it does. */
+  talk?: () => boolean;
   /** Whether Chat is off on this device when the store starts. */
   off?: boolean;
 }
@@ -122,6 +131,11 @@ export function createChat(deps: ChatDeps): ChatStore {
       if (snapshot.ban) return "banned";
       return deps.send({ type: "chat", text: clean }) ? "sent" : "down";
     },
+    phrase(say) {
+      if (snapshot.off) return "off";
+      return deps.talk?.() !== false && deps.send({ type: "phrase", say }) ? "sent" : "down";
+    },
+    setFree: (on) => deps.talk?.() !== false && deps.send({ type: "freeText", on }),
     accept() {
       if (deps.send({ type: "chatAccept" })) set({ accepted: true });
     },

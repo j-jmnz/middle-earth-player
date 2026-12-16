@@ -25,3 +25,11 @@ describe("what a screen reader hears of a mark", () => {
     expect(heardOf(ring("point", 0), names, 0, title)).toEqual([]);
   });
 });
+
+describe("what a screen reader hears of a phrase", () => {
+  it("names the sender, the card and the phrase's words", () => {
+    const said = (seat: 0 | 1): Mark => ({ kind: "ring", key: `${seat}:ring:i1`, seat, rect: box, label: "Gimli: I need help here", box, point: 1, card: "i1", why: "point", say: "needHelp" });
+    expect(heardOf(said(1), names, 0, title)).toEqual([{ key: "1:ring:i1", text: "Gimli says on Black Rider: I need help here" }]);
+    expect(heardOf(said(0), names, 0, title)).toEqual([]);
+  });
+});

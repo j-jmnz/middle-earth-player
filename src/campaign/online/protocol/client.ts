@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { DigestItemsSchema, FaceSchema, FaultReportSchema, JsonSchema, MessageIdSchema, OpenSpecSchema, OptionNameSchema, PublicIdSchema, RoomCodeSchema, StampSchema } from "./common.ts";
 import { ChatReportSchema, ChatTextSchema } from "./chat.ts";
+import { ChatPhraseSchema } from "./phrases.ts";
 import { MAX_BATCH_ITEMS } from "./limits.ts";
 import { SignalDataSchema } from "./signals.ts";
 
@@ -57,6 +58,10 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("signal"), n: z.int().min(0), data: SignalDataSchema }),
   /** A line of table chat (`chat.ts`): the room cleans, rates and stores it, and passes it to the other seat. A seat with no accepted rules or a chat ban is refused. */
   z.strictObject({ type: z.literal("chat"), text: ChatTextSchema }),
+  /** A fixed phrase in the chat (`phrases.ts`): an id, never text. It needs no accepted rules and is not stopped by a chat ban; it has the chat's rate. Only a room that sent `RoomView.talk` reads it. */
+  z.strictObject({ type: z.literal("phrase"), say: ChatPhraseSchema }),
+  /** The seat turns Free text at this table on or off (a public table's field opens when both seats are on). Only a room that sent `RoomView.talk` reads it. */
+  z.strictObject({ type: z.literal("freeText"), on: z.boolean() }),
   /** The seat accepts the chat rules (the account server keeps the time). */
   z.strictObject({ type: z.literal("chatAccept") }),
   /** The seat does not want the chat of `publicId`: the room stops passing it. Sent when the player blocks the other seat at the table. */

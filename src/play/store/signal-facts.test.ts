@@ -28,3 +28,17 @@ describe("the card menu's rows", () => {
     expect(menuRowsOf(game, ctx, 0, "a", true, { kind: "commit", cardIds: ["a"], round: 1 })).toEqual(["view", "point", "defend", "uncommit", "clear"]);
   });
 });
+
+describe("the fixed phrases in the card menu", () => {
+  it("offers none while the room does not read them, so the table is as it was", () => {
+    expect(menuRowsOf(game, ctx, 0, "e", true, null, false)).toEqual(["view", "point"]);
+  });
+  it("offers four on an enemy and two on any other card, between View and Point", () => {
+    expect(menuRowsOf(game, ctx, 0, "e", false, null, true)).toEqual(["view", "takeEnemy", "canDefend", "needHelp", "leaveIt", "point"]);
+    expect(menuRowsOf(game, ctx, 0, "b", false, null, true)).toEqual(["view", "needHelp", "leaveIt", "point"]);
+  });
+  it("offers none to a spectator, and keeps the prepared rows after Point", () => {
+    expect(menuRowsOf(game, ctx, null, "e", false, null, true)).toEqual(["view", "point"]);
+    expect(menuRowsOf(game, ctx, 0, "a", true, null, true)).toEqual(["view", "needHelp", "leaveIt", "point", "defend", "commit"]);
+  });
+});

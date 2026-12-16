@@ -1,5 +1,6 @@
 // The words of table chat (docs/design-system.md, Online play; docs/online-chat-duties.md): the panel, the Chat pill, the rules sheet, the Report sheet and the ban sentence. Every string a player reads is here.
-import type { BanNotice, ReportReason } from "../../../campaign/online/protocol";
+import type { BanNotice, ChatEntry, ChatPhrase, ReportReason } from "../../../campaign/online/protocol";
+import { isPhrase } from "../../../campaign/online/protocol";
 
 import { CONTACT_ADDRESS } from "../../account/contact";
 import { dayLabel } from "../when";
@@ -60,6 +61,30 @@ export const REPORT_LIMIT = "You sent many reports. Try again later.";
 
 export const nameSheetReport = (name: string): string => `Report ${name}`;
 export const nameSheetReportNote = "A report goes to the moderators with this name and the table's messages that you pick.";
+
+/** The words of each fixed phrase of the chat (`protocol/phrases.ts`): the room holds the id, the app says the words. A phrase is no text a player wrote, so it is not reported and needs no rules. */
+export const CHAT_PHRASE_WORDS: Readonly<Record<ChatPhrase, string>> = {
+  goodPlan: "Good plan",
+  wait: "Wait",
+  keepOneToDefend: "I keep one to defend",
+  yourCall: "Your call",
+  wellPlayed: "Well played",
+  thanks: "Thanks",
+};
+export const PHRASES_GROUP = "Phrases";
+/** The words of a line: a phrase's words, or the message's text. */
+export const lineWords = (line: ChatEntry): string => (isPhrase(line) ? CHAT_PHRASE_WORDS[line.say] : line.text);
+/** What a screen reader hears for a phrase of the other player. */
+export const phraseHint = (name: string, words: string): string => `${name} said: ${words}`;
+/** The note when the other player's app cannot show phrases. */
+export const phrasesOlder = (name: string): string => `${name}'s app is out of date, so it cannot show phrases.`;
+
+/** The switch at a public table (docs/online-chat-duties.md, Fixed phrases): the field stays off until both players turn it on, and either can turn it off at once. */
+export const FREE_TEXT = "Free text at this table";
+export const FREE_OFF = "Free text is off at a public table until both players turn it on.";
+export const freeWaiting = (name: string): string => `You turned free text on. It opens when ${name} turns it on.`;
+export const freeAsked = (name: string): string => `${name} turned free text on. Turn it on to write.`;
+export const FREE_ON = "Free text is on. Either player can turn it off at once.";
 
 export const MUTE = "Mute";
 export const UNMUTE = "Unmute";

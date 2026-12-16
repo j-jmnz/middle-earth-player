@@ -1,11 +1,12 @@
 // Table chat in the room (docs/architecture.md, Room server, Chat relay; docs/online-chat-duties.md): a seat's line is cleaned, rated, stored in the table's bounded buffer and passed to the two seats, never to a
 // spectator. A seat that did not accept the rules or is banned is refused; a seat that blocked the other hides its lines and is not told by anything the other sees. A report is read from this buffer, not from
-// the reporter's client. Pure.
-import { CHAT_BUFFER, CHAT_REPEAT_MS, REPORT_CONTEXT, cleanChat, type BanNotice, type ChatMessage, type ChatState, type ClientMessage, type Seat } from "../src/campaign/online/protocol/index.ts";
+// the reporter's client. A fixed phrase (`protocol/phrases.ts`) is a line of the same buffer with an id for its text: it is sent to a seat whose app reads phrases only, needs no accepted rules, is not stopped by a chat
+// ban, is never in a report and is not free text, so a public table's Free text switch does not hold it. Pure.
+import { CHAT_BUFFER, CHAT_REPEAT_MS, REPORT_CONTEXT, cleanChat, isPhrase, type BanNotice, type ChatMessage, type ChatState, type ClientMessage, type PhraseLine, type Seat } from "../src/campaign/online/protocol/index.ts";
 import { refuse, result, unchanged, type Ctx } from "./out.ts";
 import type { ChatReportOut, Effect, Head, RedeemedChat, Result, RoomState, SeatChat } from "./types.ts";
 import { dropSocket } from "./join.ts";
-import { otherOf, send, sendTo, socketsWhere, withHead } from "./view.ts";
+import { otherOf, roomMessage, send, sendTo, socketsWhere, withHead } from "./view.ts";
 
 /** How long a seat's ban is trusted before the room asks the account server again, so a ban placed while the seat is connected holds within this time (the account server cannot call the room: rooms/wrangler.toml). */
 export const CHAT_CHECK_MS = 60_000;
@@ -36,11 +37,21 @@ function withSeatChat(room: RoomState, seat: Seat, change: Partial<SeatChat>): R
   return withHead(room, { seats: head.seats.map((other, at) => (at === seat ? { ...other, chat } : other)) });
 }
 
-/** The lines a seat reads at its join or its return: the buffer, without the other seat's lines when it hides them. Nothing is sent for an empty buffer. */
+/**
+ * Whether a seat may send free text now (`freeText`). A private table has no rule. A public table's field is open when both seats are seated and each turned Free text on; a seat whose app does not read phrases cannot turn it
+ * on, so it counts as on (its own app has the field as it always had, and the other seat's switch is the one that decides what that seat reads).
+ */
+export function freeAllowed(head: Head): boolean {
+  if (!head.isPublic) return true;
+  return head.seats.length === 2 && head.seats.every((record) => record.phrases !== true || record.free === true);
+}
+
+/** The lines a seat reads at its join or its return: the buffer, without the other seat's lines when it hides them, and without the phrases when its app does not read them. Nothing is sent for an empty buffer. */
 export function chatLogFor(room: RoomState, head: Head, seat: Seat, socket: string): Effect[] {
   const hides = head.seats[seat]?.chat?.hides === true;
-  const messages = hides ? room.chat.filter((line) => line.seat === seat) : room.chat;
-  return messages.length === 0 ? [] : sendTo(socket, { type: "chatLog", messages: [...messages] });
+  const reads = head.seats[seat]?.phrases === true;
+  const messages = room.chat.filter((line) => (!hides || line.seat === seat) && (reads || !isPhrase(line)));
+  return messages.length === 0 ? [] : sendTo(socket, { type: "chatLog", messages });
 }
 
 /**
@@ -59,13 +70,14 @@ export function onChat({ room, head, socket, conn, now }: Ctx, message: Msg<"cha
   if (conn.seat === null) return refuse(room, socket, "spectator");
   const seat = conn.seat;
   const chat = head.seats[seat]?.chat;
+  if (!freeAllowed(head)) return refuse(room, socket, "not_allowed");
   if (!chat?.accepted) return refuse(room, socket, "chat_rules");
   const ban = activeBan(chat.ban, now);
   if (ban) return result(room, sendTo(socket, { type: "refused", reason: "chat_banned" }), sendTo(socket, { type: "chatState", chat: { accepted: true, ban } }));
   const text = cleanChat(message.text);
   if (text === "") return refuse(room, socket, "bad_message");
   const last = room.chat.at(-1);
-  if (last && last.seat === seat && last.text === text && now - last.at < CHAT_REPEAT_MS) return unchanged(room);
+  if (last && last.seat === seat && !isPhrase(last) && last.text === text && now - last.at < CHAT_REPEAT_MS) return unchanged(room);
   const line: ChatMessage = { id: (head.chatSeq ?? 0) + 1, seat, at: now, text };
   const due = now - chat.checkedAt >= CHAT_CHECK_MS;
   const marked = withSeatChat({ ...room, chat: [...room.chat, line].slice(-CHAT_BUFFER) }, seat, due ? { checkedAt: now } : {});
@@ -74,6 +86,34 @@ export function onChat({ room, head, socket, conn, now }: Ctx, message: Msg<"cha
   const hidden = head.seats[other]?.chat?.hides === true;
   const to = [...seatSockets(state, seat), ...(hidden ? [] : seatSockets(state, other))];
   return result(state, [{ type: "store", ops: [{ op: "chat", message: line }] }], send(to, { type: "chat", message: line }), due ? [{ type: "chatCheck", publicId: conn.publicId }] : []);
+}
+
+/** A fixed phrase in the chat: stored and sent as an id, to the seat's own sockets and to the other seat's if it reads phrases and does not hide this seat. */
+export function onPhrase({ room, head, socket, conn, now }: Ctx, message: Msg<"phrase">): Result {
+  if (conn.seat === null) return refuse(room, socket, "spectator");
+  const seat = conn.seat;
+  const last = room.chat.at(-1);
+  if (last && last.seat === seat && isPhrase(last) && last.say === message.say && now - last.at < CHAT_REPEAT_MS) return unchanged(room);
+  const line: PhraseLine = { id: (head.chatSeq ?? 0) + 1, seat, at: now, say: message.say };
+  const state = withHead({ ...room, chat: [...room.chat, line].slice(-CHAT_BUFFER) }, { chatSeq: line.id });
+  const other = otherOf(seat);
+  const hidden = head.seats[other]?.chat?.hides === true;
+  const to = [...seatSockets(state, seat), ...(hidden ? [] : seatSockets(state, other))].filter((id) => {
+    const connection = state.connections[id];
+    return connection?.stage === "live" && connection.phrases === true;
+  });
+  return result(state, [{ type: "store", ops: [{ op: "chat", message: line }] }], send(to, { type: "chat", message: line }));
+}
+
+/** A seat turns Free text at this table on or off. The picture of the room carries it to both seats, so the field opens or closes on both at once. */
+export function onFreeText({ room, head, socket, conn }: Ctx, message: Msg<"freeText">): Result {
+  if (conn.seat === null) return refuse(room, socket, "spectator");
+  const seat = conn.seat;
+  if (head.seats[seat]?.free === message.on || (head.seats[seat]?.free === undefined && !message.on)) return unchanged(room);
+  const seats = head.seats.map((record, at) => (at === seat ? { ...record, free: message.on } : record));
+  const next = withHead(room, { seats });
+  const changed = next.head;
+  return changed ? result(next, send(socketsWhere(next, () => true), roomMessage(next, changed))) : unchanged(room);
 }
 
 /** A seat accepts the chat rules; the account server keeps the time. */
@@ -102,12 +142,14 @@ export function onChatReport({ room, head, socket, conn }: Ctx, message: Msg<"ch
   const reporter = head.seats[seat];
   if (!reported || !reporter || reported.publicId !== message.report.about) return refuse(room, socket, "bad_message");
   const picks = [...new Set(message.report.ids)].sort((a, b) => a - b);
-  const picked = picks.map((id) => room.chat.find((line) => line.id === id && line.seat === otherOf(seat)));
+  // A report names lines a player wrote: a fixed phrase is never one of them (it is not text, and the picker does not list it).
+  const texts = room.chat.filter((line): line is ChatMessage => !isPhrase(line));
+  const picked = picks.map((id) => texts.find((line) => line.id === id && line.seat === otherOf(seat)));
   if (picked.some((line) => line === undefined)) return refuse(room, socket, "bad_message");
-  const first = room.chat.findIndex((line) => line.id === picks[0]);
-  const context = picks.length === 0 ? [] : room.chat.slice(Math.max(0, first - REPORT_CONTEXT), first).filter((line) => !picks.includes(line.id));
+  const first = texts.findIndex((line) => line.id === picks[0]);
+  const context = picks.length === 0 ? [] : texts.slice(Math.max(0, first - REPORT_CONTEXT), first).filter((line) => !picks.includes(line.id));
   const nameOf = (at: Seat): string => head.seats[at]?.displayName ?? "";
-  const lines = [...context.map((line) => ({ line, picked: false })), ...room.chat.filter((line) => picks.includes(line.id)).map((line) => ({ line, picked: true }))].sort((a, b) => a.line.id - b.line.id);
+  const lines = [...context.map((line) => ({ line, picked: false })), ...texts.filter((line) => picks.includes(line.id)).map((line) => ({ line, picked: true }))].sort((a, b) => a.line.id - b.line.id);
   const report: ChatReportOut = {
     room: head.code,
     reporter: { publicId: reporter.publicId, displayName: reporter.displayName },

@@ -51,8 +51,8 @@ async function rig(fetchBody: (n: number) => Response, request = () => ({ purpos
 
 describe("the address", () => {
   it("opens a room on /open and joins one on /room/<code>, with the ticket in the query", () => {
-    expect(socketUrl({ purpose: "open" }, "t 1/x", "wss://rooms.test")).toBe("wss://rooms.test/open?ticket=t%201%2Fx&counts=1");
-    expect(socketUrl({ purpose: "join", room: CODE }, "t1", "wss://rooms.test")).toBe(`wss://rooms.test/room/${CODE}?ticket=t1&counts=1`);
+    expect(socketUrl({ purpose: "open" }, "t 1/x", "wss://rooms.test")).toBe("wss://rooms.test/open?ticket=t%201%2Fx&counts=1&phrases=1");
+    expect(socketUrl({ purpose: "join", room: CODE }, "t1", "wss://rooms.test")).toBe(`wss://rooms.test/room/${CODE}?ticket=t1&counts=1&phrases=1`);
   });
 });
 
@@ -61,7 +61,7 @@ describe("the opener", () => {
     const r = await rig((n) => reply(200, { ticket: `ticket-${n}`, expiresAt: 1 }));
     await r.open();
     await r.open();
-    expect(FakeWebSocket.made.map((socket) => socket.url)).toEqual(["wss://rooms.test/open?ticket=ticket-1&counts=1", "wss://rooms.test/open?ticket=ticket-2&counts=1"]);
+    expect(FakeWebSocket.made.map((socket) => socket.url)).toEqual(["wss://rooms.test/open?ticket=ticket-1&counts=1&phrases=1", "wss://rooms.test/open?ticket=ticket-2&counts=1&phrases=1"]);
     expect(r.calls).toEqual([
       { url: `${ACCOUNT_HOST}/rooms/ticket`, auth: "Bearer tok" },
       { url: `${ACCOUNT_HOST}/rooms/ticket`, auth: "Bearer tok" },
@@ -78,7 +78,7 @@ describe("the opener", () => {
     joined = true;
     await open();
     expect(bodies).toEqual([{ purpose: "open" }, { purpose: "join", room: CODE }]);
-    expect(FakeWebSocket.made[1]?.url).toBe(`wss://rooms.test/room/${CODE}?ticket=t&counts=1`);
+    expect(FakeWebSocket.made[1]?.url).toBe(`wss://rooms.test/room/${CODE}?ticket=t&counts=1&phrases=1`);
   });
 
   it("hands the link a socket that passes text, ignores a binary frame and closes once", async () => {

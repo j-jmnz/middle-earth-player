@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 import { DifficultySchema, EntrySchema, FaceSchema, JsonSchema, MessageIdSchema, OptionsSchema, ProposalWhatSchema, PublicIdSchema, RoomCodeSchema, ScenarioIdSchema, SeatSchema, StampSchema } from "./common.ts";
-import { CHAT_BUFFER, ChatMessageSchema, ChatStateSchema } from "./chat.ts";
+import { CHAT_BUFFER, ChatEntrySchema, ChatStateSchema } from "./chat.ts";
 import { CLOSE_CODES, MAX_SPECTATORS } from "./limits.ts";
 import { SignalDataSchema } from "./signals.ts";
 
@@ -78,6 +78,8 @@ export const RoomViewSchema = z.strictObject({
   dealAt: z.int().min(0).optional(),
   /** The seat that was given up to the other player (`giveSeat`), once one was. The room takes no entry while it is set. */
   given: SeatSchema.optional(),
+  /** What the table says without typing (`phrases.ts`): present only in a picture for a client that asked with `phrases=1`, and then always, so its presence says the room reads phrases. `reads` and `free` are by seat: whether the seat's app reads phrases (a seat with an older app does not), and whether the seat turned Free text on. */
+  talk: z.strictObject({ reads: z.array(z.boolean()).max(2), free: z.array(z.boolean()).max(2) }).optional(),
 });
 export type RoomView = z.infer<typeof RoomViewSchema>;
 
@@ -124,9 +126,9 @@ export const ServerMessageSchema = z.discriminatedUnion("type", [
   /** Both seats replayed the log on this newer stamp with every check matching: it is the room's stamp now. */
   z.strictObject({ type: z.literal("stamp"), stamp: StampSchema }),
   /** A line of chat, to both seats (the sender gets its own back, with its id). A seat that hides the sender's chat gets nothing and is not told. */
-  z.strictObject({ type: z.literal("chat"), message: ChatMessageSchema }),
+  z.strictObject({ type: z.literal("chat"), message: ChatEntrySchema }),
   /** The table's recent chat, to a seat that joined or came back: at most `CHAT_BUFFER` lines, the other seat's hidden for a seat that hides it. */
-  z.strictObject({ type: z.literal("chatLog"), messages: z.array(ChatMessageSchema).max(CHAT_BUFFER) }),
+  z.strictObject({ type: z.literal("chatLog"), messages: z.array(ChatEntrySchema).max(CHAT_BUFFER) }),
   /** The chat state of the seat: its rules accepted, and its ban (a refused line names the ban here). */
   z.strictObject({ type: z.literal("chatState"), chat: ChatStateSchema }),
   /** The room took the sender's report of the other seat. */

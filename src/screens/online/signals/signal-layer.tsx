@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import { useStore } from "zustand";
 
-import type { OnlineStore } from "../../../campaign/online";
+import type { OnlineSnapshot, OnlineStore } from "../../../campaign/online";
 import { slotsOf, subscribeSlots } from "../../../play/store/slot-reads";
 import { placesOf, subscribePlaces } from "../../../play/store/spot-reads";
 import { publishReaderActions } from "../../../play/store/reader-actions";
@@ -28,7 +28,11 @@ import { SignalMarks, type OwnMark } from "./signal-marks";
 import { useAnnounced } from "./use-announced";
 import { useEcho } from "./use-echo";
 import { tableSettings } from "../../../ui/table-settings";
+import { useStoreValue } from "../use-store-value";
 import type { Mark } from "./marks-of";
+
+/** Whether the room reads fixed phrases (it sent `RoomView.talk`): a module-level selector, so the layer wakes only when that changes. */
+const readsPhrasesOf = (snapshot: OnlineSnapshot): boolean => snapshot.room?.talk !== undefined;
 
 export type LayerFrame = { top: number; width: number; height: number };
 
@@ -74,6 +78,10 @@ export function SignalLayer({ store, table, ctx, frame, seat, prepared, openHand
   const watching = useStore(table, (state) => state.watching);
   const size = { width: frame.width, height: frame.height };
   const { echo, note, sent, refused } = useEcho();
+  // Fixed phrases (docs/design-system-table.md, Live signals): offered while the room reads them (`RoomView.talk`), and neither sent nor read while Table chat is off on this device.
+  const roomReads = useStoreValue(store, readsPhrasesOf);
+  const chatOff = useStore(tableSettings, (state) => state.settings.chatOff);
+  const phrases = roomReads && !chatOff;
   const line = note ?? prepared.line;
   // The prepared line stands at the canvas's foot; a chip keeps out of its room while it shows.
   const reserved = line ? [{ x: 0, y: frame.height - 42 * s, w: frame.width, h: 42 * s }] : [];
@@ -88,7 +96,7 @@ export function SignalLayer({ store, table, ctx, frame, seat, prepared, openHand
   });
   // Off in Settings (Other player's marks): none of the other player's marks is placed, drawn or said; the player's own prepared mark and lines stay.
   const marksShown = useStore(tableSettings, (state) => state.settings.marksShown);
-  const marks = marksShown ? marksOf(board, ctxOf, placer) : NO_MARKS;
+  const marks = marksShown ? marksOf(board, ctxOf, placer).filter((mark) => phrases || mark.kind !== "ring" || mark.say === undefined) : NO_MARKS;
 
   // A Point, a card the other player reads and a dropped prepared answer are said to a screen reader; a plain look is not.
   const heard = marks.flatMap((mark) => heardOf(mark, names, seat, (id) => nameOfCard(game, ctx, id)));
@@ -124,7 +132,7 @@ export function SignalLayer({ store, table, ctx, frame, seat, prepared, openHand
   }, [seat, table]);
 
   const slot = menu === null ? undefined : slots.find((one) => one.id === menu);
-  const rows = menu === null ? [] : menuRowsOf(game, ctx, seat, menu, watching, held);
+  const rows = menu === null ? [] : menuRowsOf(game, ctx, seat, menu, watching, held, phrases);
   const acts = { store, table, holder: prepared.holder, held, round: game.round, sent, refused };
   const onRow = (row: MenuRow) => {
     onMenuClose();
@@ -135,9 +143,9 @@ export function SignalLayer({ store, table, ctx, frame, seat, prepared, openHand
   // A screen reader's custom actions (layer-actions.ts): the card menu's rows on a card of the table, and Point at a zone's heading or a pile.
   useEffect(() => {
     if (seat === null) return;
-    publishReaderActions(table, readerActions({ store, table, holder: prepared.holder, held, round: game.round, sent, refused }, game, ctx, seat, watching, names));
+    publishReaderActions(table, readerActions({ store, table, holder: prepared.holder, held, round: game.round, sent, refused }, game, ctx, seat, watching, names, phrases));
     return () => publishReaderActions(table, null);
-  }, [table, store, seat, game, ctx, watching, held, names, prepared.holder, sent, refused]);
+  }, [table, store, seat, game, ctx, watching, held, names, prepared.holder, sent, refused, phrases]);
 
   const onPlaceRow = (row: MenuRow) => {
     const now = spotMenu;

@@ -7,6 +7,8 @@
 // A spot is a place on the table that is not a card (Point at a place): a name from a closed list, never a coordinate, so a signal cannot name a point the table does not have. A seat's own places carry the seat.
 import { z } from "zod";
 
+import { CardPhraseSchema } from "./phrases.ts";
+
 /** A card on the table, a card in a hand, or a card in a hand named by its instance (Open hands only). */
 export const PlaceSchema = z.string().regex(/^(?:h|[hc]:[A-Za-z0-9_-]{1,12})$/);
 export type Place = z.infer<typeof PlaceSchema>;
@@ -45,7 +47,11 @@ export type ArmedKind = z.infer<typeof ArmedKindSchema>;
 export const ArmedSignalSchema = z.strictObject({ k: z.literal("a"), what: ArmedKindSchema.nullable() });
 export type ArmedSignal = z.infer<typeof ArmedSignalSchema>;
 
-export const SignalDataSchema = z.discriminatedUnion("k", [ViewSignalSchema, PointSignalSchema, SpotSignalSchema, ArmedSignalSchema]);
+/** A fixed phrase on a card (`phrases.ts`): the card and the phrase's id, never text. It shows as Point does, with the words of the id, and has the Point rate. Only a client that asked with `phrases=1` is sent one. */
+export const PhraseSignalSchema = z.strictObject({ k: z.literal("t"), at: PlaceSchema, say: CardPhraseSchema });
+export type PhraseSignal = z.infer<typeof PhraseSignalSchema>;
+
+export const SignalDataSchema = z.discriminatedUnion("k", [ViewSignalSchema, PointSignalSchema, SpotSignalSchema, ArmedSignalSchema, PhraseSignalSchema]);
 export type SignalData = z.infer<typeof SignalDataSchema>;
 
 /** The place of a card of the table. */
@@ -64,6 +70,7 @@ const hidden = (place: Place): Place => (place.startsWith("h") ? "h" : place);
 export function scrubSignal(data: SignalData, openHands: boolean): SignalData {
   if (openHands) return data;
   if (data.k === "p") return { k: "p", at: hidden(data.at) };
+  if (data.k === "t") return { k: "t", at: hidden(data.at), say: data.say };
   if (data.k === "s" || data.k === "a") return data;
   return { k: "v", l: data.l === null ? null : hidden(data.l), p: data.p === null ? null : hidden(data.p), o: data.o === null ? null : hidden(data.o), d: data.d === null ? null : { ...data.d, at: hidden(data.d.at) } };
 }

@@ -7,7 +7,7 @@ export function rateKindOf(type: ClientMessageType): RateKind {
   if (type === "intent" || type === "answers") return "intent";
   if (type === "digest" || type === "repairDigest") return "digest";
   if (type === "signal") return "signal";
-  if (type === "chat") return "chat";
+  if (type === "chat" || type === "phrase") return "chat";
   if (type === "chatReport") return "chatReport";
   return "control";
 }

@@ -2,6 +2,7 @@
 // screen has no rules import, so the reads live here. Rules: rr.step-3-2, rr.step-6-4-1 (data/rules/entries.json).
 import { printedOf } from "../../rules/core/printed.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
+import { CARD_PHRASE_IDS, ENEMY_PHRASE_IDS, type CardPhrase } from "../words/online/signals.ts";
 import type { Prepared } from "./prepared.ts";
 
 export const typeOfCard = (game: ScenarioState, ctx: ReduceContext, cardId: string): string | null => {
@@ -14,8 +15,8 @@ export const nameOfCard = (game: ScenarioState, ctx: ReduceContext, cardId: stri
   return card ? printedOf(ctx.cards, card.code).name : cardId;
 };
 
-/** The rows of the card menu. `view` and `point` are on every card of the table; the others prepare an answer, on a character of this player's own. */
-export type CardRow = "view" | "point" | "defend" | "commit" | "uncommit" | "clear";
+/** The rows of the card menu. `view` and `point` are on every card of the table, and so are the fixed phrases (`CardPhrase`: two on an enemy only) while the room reads them; the others prepare an answer, on a character of this player's own. */
+export type CardRow = "view" | "point" | "defend" | "commit" | "uncommit" | "clear" | CardPhrase;
 /** The rows of a menu on a place: Point at it, and Open the pile for a pile. */
 export type MenuRow = CardRow | "pointPlace" | "openPile";
 
@@ -27,12 +28,20 @@ function ownCharacter(game: ScenarioState, ctx: ReduceContext, seat: number, car
   return type === "hero" || type === "ally";
 }
 
+/** The phrases offered on a card: two on an enemy, two on any card; none to a spectator or while the room does not read phrases. */
+function phraseRowsOf(game: ScenarioState, ctx: ReduceContext, seat: number | null, cardId: string, phrases: boolean): readonly CardPhrase[] {
+  const card = game.cards[cardId];
+  if (!phrases || seat === null || !card) return [];
+  const enemy = printedOf(ctx.cards, card.code).type === "enemy";
+  return CARD_PHRASE_IDS.filter((phrase) => enemy || !ENEMY_PHRASE_IDS.includes(phrase));
+}
+
 /**
  * The rows for a long press on `cardId`. While the other player decides (`waiting`) a character of this player's own can be prepared: to defend the next attack or to commit to the quest (taken out again when it is in the
  * prepared commit), and a held answer can be cleared. A spectator, and a player whose turn it is, are offered the two rows only.
  */
-export function menuRowsOf(game: ScenarioState, ctx: ReduceContext, seat: number | null, cardId: string, waiting: boolean, prepared: Prepared | null): readonly CardRow[] {
-  const rows: CardRow[] = ["view", "point"];
+export function menuRowsOf(game: ScenarioState, ctx: ReduceContext, seat: number | null, cardId: string, waiting: boolean, prepared: Prepared | null, phrases = false): readonly CardRow[] {
+  const rows: CardRow[] = ["view", ...phraseRowsOf(game, ctx, seat, cardId, phrases), "point"];
   if (seat === null || !waiting || !ownCharacter(game, ctx, seat, cardId)) return rows;
   rows.push("defend");
   rows.push(prepared?.kind === "commit" && prepared.cardIds.includes(cardId) ? "uncommit" : "commit");

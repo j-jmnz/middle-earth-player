@@ -201,3 +201,29 @@ describe("this player's own Point", () => {
     expect(marksOf(board({}), ctx({ me: null, echo: { at: "c:i1", count: 1 } }))).toEqual([]);
   });
 });
+
+describe("a phrase on a card", () => {
+  const said = { at: "c:i1", count: 1, say: "canDefend" as const };
+
+  it("rings the card as a Point does, with the sender's name and the phrase's words, and keeps the phrase on the mark", () => {
+    const [mark] = marksOf(board({}, { 1: said }), ctx());
+    expect(mark).toMatchObject({ kind: "ring", label: "Gimli: I can defend this", point: 1, why: "point", say: "canDefend", card: "i1" });
+  });
+
+  it("keeps its chip off the cards and the words a Point's chip keeps off", () => {
+    const words = [{ x: 0, y: 90, w: 140, h: 18 }];
+    const [mark] = marksOf(board({}, { 1: said }), ctx({ words }));
+    expect(meets(targetOf(boxOf(mark)), words[0] as Rect)).toBe(false);
+    for (const one of slots.filter((each) => each.zone !== "hand" && each.id !== "i1")) expect(meets(targetOf(boxOf(mark)), one)).toBe(false);
+  });
+
+  it("shows this player their own as a chip that says You, for the echo's moment", () => {
+    const [mark] = marksOf(board({}), ctx({ echo: { at: "c:i1", count: 1, say: "takeEnemy" } }));
+    expect(mark).toMatchObject({ kind: "ring", label: "You: I take this enemy", seat: 0 });
+  });
+
+  it("is shown to a spectator for both seats, and a phrase on a card this table does not draw shows nothing", () => {
+    expect(marksOf(board({}, { 0: { at: "c:i2", count: 1, say: "needHelp" }, 1: said }), ctx({ me: null })).map((mark) => (mark as { label: string }).label)).toEqual(["Aragorn: I need help here", "Gimli: I can defend this"]);
+    expect(marksOf(board({}, { 1: { at: "c:gone", count: 1, say: "needHelp" } }), ctx())).toEqual([]);
+  });
+});

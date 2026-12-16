@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { PublicIdSchema, SeatSchema } from "./common.ts";
+import { ChatPhraseSchema } from "./phrases.ts";
 
 /** The most characters of one message, after the room cleaned it. */
 export const MAX_CHAT_CHARS = 280;
@@ -36,6 +37,16 @@ export type BanNotice = z.infer<typeof BanNoticeSchema>;
 /** One stored message. `id` counts up from 1 in a table and never repeats; `at` is the room's clock in milliseconds. */
 export const ChatMessageSchema = z.strictObject({ id: z.int().min(1), seat: SeatSchema, at: z.int().min(0), text: z.string().min(1).max(MAX_CHAT_CHARS) });
 export type ChatMessage = z.infer<typeof ChatMessageSchema>;
+
+/** One stored fixed phrase (`phrases.ts`): a line of the chat with an id in place of text. Only a client that asked with `phrases=1` is sent one, in `chat` and in `chatLog`. */
+export const PhraseLineSchema = z.strictObject({ id: z.int().min(1), seat: SeatSchema, at: z.int().min(0), say: ChatPhraseSchema });
+export type PhraseLine = z.infer<typeof PhraseLineSchema>;
+
+/** A line of the table's chat as the panel shows it: a message, or a fixed phrase. */
+export const ChatEntrySchema = z.union([ChatMessageSchema, PhraseLineSchema]);
+export type ChatEntry = z.infer<typeof ChatEntrySchema>;
+/** A line is a fixed phrase, not text a player wrote. */
+export const isPhrase = (line: ChatEntry): line is PhraseLine => "say" in line;
 
 /** What the room says about the chat to a seat at its join: whether it accepted the rules, and its ban if one runs. */
 export const ChatStateSchema = z.strictObject({ accepted: z.boolean(), ban: BanNoticeSchema.nullable() });

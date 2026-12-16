@@ -5,15 +5,17 @@ import { BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, use
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { ChatLine, ChatStore } from "../../../campaign/online";
-import { MAX_CHAT_CHARS } from "../../../campaign/online/protocol";
+import { isPhrase, MAX_CHAT_CHARS, type ChatPhrase } from "../../../campaign/online/protocol";
 import { PrimaryButton, TextButton } from "../../kit/chrome";
 import { CloseButton } from "../../../ui/buttons";
 import { Text, TextInput } from "../../../ui/text";
 import { touch, useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { timeOfDay } from "../when";
+import { FreeTextSwitch, PhraseRow, PhrasesOlder } from "./phrases";
+import type { Talk } from "./talk";
 import { banOf, linesOf, mutedOf, offOf, openOf, useChat } from "./use-chat";
-import { banSentence, CHAT_CLOSE, CHAT_EMPTY, CHAT_NOTE, CHAT_OFF, CHAT_PLACEHOLDER, CHAT_SEND, CHAT_TITLE, CHAT_YOU, messageHint, MUTE, MUTE_TABLE, UNMUTE, REPORT_ACTION, sentAt, UNMUTE_TABLE } from "./words";
+import { banSentence, CHAT_CLOSE, CHAT_EMPTY, CHAT_NOTE, CHAT_OFF, CHAT_PLACEHOLDER, CHAT_SEND, CHAT_TITLE, CHAT_YOU, messageHint, MUTE, MUTE_TABLE, UNMUTE, REPORT_ACTION, sentAt, UNMUTE_TABLE, lineWords, phraseHint } from "./words";
 
 /** The panel's width: a third of the window, at least 260 and at most 380 points; the whole window on a narrow one (a portrait phone). The right inset is added. */
 export const panelWidth = (window: number, s: number): number => (window < 560 ? window : Math.min(380 * s, Math.max(260 * s, Math.round(window / 3))));
@@ -26,10 +28,24 @@ function Bubble({ line, mine, name, onReport }: { line: ChatLine; mine: boolean;
   const body = (
     <View style={{ borderRadius: 14 * s, paddingHorizontal: 12 * s, paddingVertical: 8 * s, backgroundColor: t.raised }}>
       <Text selectable className="text-body" style={{ color: t.bone }}>
-        {line.text}
+        {lineWords(line)}
       </Text>
     </View>
   );
+  // A fixed phrase is no text a player wrote: it has no report, so no long press and no Report action.
+  if (isPhrase(line)) {
+    return (
+      <View testID={`chat-line-${line.id}`} accessible accessibilityLabel={mine ? `${CHAT_YOU}: ${lineWords(line)}` : phraseHint(name, lineWords(line))} style={{ alignItems: mine ? "flex-end" : "flex-start", gap: 2 * s }}>
+        <Text className="text-label" style={{ color: t.muted }}>
+          {mine ? CHAT_YOU : name}
+          <Text testID={`chat-line-${line.id}-time`} className="text-label" style={{ color: t.faint }}>
+            {` \u00B7 ${time}`}
+          </Text>
+        </Text>
+        <View style={{ maxWidth: "88%" }}>{body}</View>
+      </View>
+    );
+  }
   return (
     <View testID={`chat-line-${line.id}`} style={{ alignItems: mine ? "flex-end" : "flex-start", gap: 2 * s }}>
       <Text className="text-label" style={{ color: t.muted }}>
@@ -41,7 +57,7 @@ function Bubble({ line, mine, name, onReport }: { line: ChatLine; mine: boolean;
       {mine ? (
         <View style={{ maxWidth: "88%" }}>{body}</View>
       ) : (
-        <Pressable accessibilityLabel={`${messageHint(name)} ${sentAt(time)} ${line.text}`} accessibilityActions={[{ name: "report", label: REPORT_ACTION }]} onAccessibilityAction={() => onReport(line.id)} onLongPress={() => onReport(line.id)} delayLongPress={450} style={{ maxWidth: "88%" }}>
+        <Pressable accessibilityLabel={`${messageHint(name)} ${sentAt(time)} ${lineWords(line)}`} accessibilityActions={[{ name: "report", label: REPORT_ACTION }]} onAccessibilityAction={() => onReport(line.id)} onLongPress={() => onReport(line.id)} delayLongPress={450} style={{ maxWidth: "88%" }}>
           {body}
         </Pressable>
       )}
@@ -49,7 +65,7 @@ function Bubble({ line, mine, name, onReport }: { line: ChatLine; mine: boolean;
   );
 }
 
-export function ChatPanel({ chat, seat, otherName, text, onText, onSend, onReport, problem }: { chat: ChatStore; seat: number | null; otherName: string; text: string; onText: (text: string) => void; onSend: () => void; onReport: (id: number) => void; problem: string | null }) {
+export function ChatPanel({ chat, seat, otherName, text, onText, onSend, onReport, problem, talk, onPhrase, onFree }: { chat: ChatStore; seat: number | null; otherName: string; text: string; onText: (text: string) => void; onSend: () => void; onReport: (id: number) => void; problem: string | null; talk: Talk | null; onPhrase: (say: ChatPhrase) => void; onFree: (on: boolean) => void }) {
   const t = useTableTokens();
   const s = useUiScale();
   const window = useWindowDimensions();
@@ -94,6 +110,8 @@ export function ChatPanel({ chat, seat, otherName, text, onText, onSend, onRepor
             <Bubble key={line.id} line={line} mine={line.seat === seat} name={otherName} onReport={onReport} />
           ))}
         </ScrollView>
+        {talk && !off ? <PhraseRow onSay={onPhrase} enabled={talk.otherReads} /> : null}
+        {talk && !off && !talk.otherReads ? <PhrasesOlder name={otherName} /> : null}
         {ban ? (
           <Text testID="chat-banned" accessibilityLiveRegion="polite" className="text-label text-danger">
             {banSentence(ban)}
@@ -106,12 +124,16 @@ export function ChatPanel({ chat, seat, otherName, text, onText, onSend, onRepor
               </Text>
             ) : null}
             <View className="flex-row items-center" style={{ gap: 10 * s }}>
-              <TextInput testID="chat-input" value={text} onChangeText={onText} onSubmitEditing={onSend} placeholder={CHAT_PLACEHOLDER} placeholderTextColor={t.faint} accessibilityLabel={CHAT_PLACEHOLDER} maxLength={MAX_CHAT_CHARS} returnKeyType="send" blurOnSubmit={false} style={{ flex: 1, minHeight: touch(s, 48), borderRadius: 24 * s, paddingHorizontal: 18 * s, backgroundColor: t.raised, color: t.bone }} />
-              <PrimaryButton testID="chat-send" label={CHAT_SEND} compact surface="night" disabled={text.trim() === ""} onPress={onSend} />
+              <TextInput testID="chat-input" editable={talk?.field !== false} value={text} onChangeText={onText} onSubmitEditing={onSend} placeholder={CHAT_PLACEHOLDER} placeholderTextColor={t.faint} accessibilityLabel={CHAT_PLACEHOLDER} maxLength={MAX_CHAT_CHARS} returnKeyType="send" blurOnSubmit={false} style={{ flex: 1, minHeight: touch(s, 48), borderRadius: 24 * s, paddingHorizontal: 18 * s, backgroundColor: t.raised, color: t.bone, opacity: talk?.field === false ? 0.55 : 1 }} />
+              <PrimaryButton testID="chat-send" label={CHAT_SEND} compact surface="night" disabled={text.trim() === "" || talk?.field === false} onPress={onSend} />
             </View>
-            <Text className="mt-1 text-label" style={{ color: t.faint }}>
-              {CHAT_NOTE}
-            </Text>
+            {talk?.isPublic ? (
+              <FreeTextSwitch talk={talk} name={otherName} onChange={onFree} />
+            ) : (
+              <Text className="mt-1 text-label" style={{ color: t.faint }}>
+                {CHAT_NOTE}
+              </Text>
+            )}
           </>
         )}
       </View>

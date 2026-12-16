@@ -293,3 +293,39 @@ describe("the sender's place Point and armed button", () => {
   });
 });
 
+describe("a phrase on a card", () => {
+  it("takes a Point's place: one mark for the seat, counted and expired like a Point, with its phrase", () => {
+    const c = clock();
+    const board = createBoard(c);
+    board.receive(1, 0, { k: "p", at: "c:i2" }, 0);
+    board.receive(1, 0, { k: "t", at: "c:i3", say: "needHelp" }, 0);
+    expect(board.getSnapshot().points[1]).toEqual({ at: "c:i3", count: 2, say: "needHelp" });
+    board.receive(1, 0, { k: "p", at: "c:i4" }, 0);
+    expect(board.getSnapshot().points[1]).toEqual({ at: "c:i4", count: 3 });
+    board.receive(1, 0, { k: "t", at: "c:i3", say: "leaveIt" }, 0);
+    c.advance(POINT_TTL_MS);
+    expect(board.getSnapshot().points[1]).toBeUndefined();
+  });
+
+  it("drops a phrase made on another log number, and a tap dismisses it", () => {
+    const board = createBoard(clock());
+    board.receive(1, 3, { k: "t", at: "c:i3", say: "takeEnemy" }, 4);
+    expect(board.getSnapshot().points).toEqual({});
+    board.receive(1, 4, { k: "t", at: "c:i3", say: "takeEnemy" }, 4);
+    board.dismiss(1);
+    expect(board.getSnapshot().points).toEqual({});
+  });
+
+  it("is sent on the Point rate, shared with a Point and a Point at a place", () => {
+    const c = clock();
+    const sent: SignalData[] = [];
+    const sender = createSender(c, (data) => sent.push(data));
+    expect(sender.phrase("c:i3", "canDefend")).toBe(true);
+    expect(sender.point("c:i3")).toBe(false);
+    c.advance(POINT_EVERY_MS);
+    expect(sender.spot("staging")).toBe(true);
+    expect(sent).toEqual([{ k: "t", at: "c:i3", say: "canDefend" }, { k: "s", on: "staging" }]);
+    sender.pause();
+    expect(sender.phrase("c:i3", "leaveIt")).toBe(false);
+  });
+});

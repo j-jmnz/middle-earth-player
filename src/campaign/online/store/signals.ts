@@ -2,7 +2,7 @@
 // were made on another log number than the one this client has applied, cleared when the table moves on, and expired when no update comes. `createSignalSender` sends what this seat shows: on change only, at most
 // once every `SIGNAL_EVERY_MS` with the newest value last (a trailing edge), nothing while paused. Neither is part of the session or the snapshot: a signal re-renders what reads the board and nothing else.
 // A signal is a hint: a lost one, a late one or one dropped here changes no game.
-import { EMPTY_VIEW, isEmptyView, type ArmedKind, type Seat, type SignalData, type Spot, type ViewSignal } from "../protocol/index.ts";
+import { EMPTY_VIEW, isEmptyView, type ArmedKind, type CardPhrase, type Seat, type SignalData, type Spot, type ViewSignal } from "../protocol/index.ts";
 
 /** The gap between two views this seat sends: about ten a second at most. */
 export const SIGNAL_EVERY_MS = 100;
@@ -19,6 +19,8 @@ export interface PointMark {
   at: string;
   /** A number that grows with each Point of the seat, so a mark drawn again on the same card starts its flash again. */
   count: number;
+  /** The fixed phrase the seat said on the card (a phrase takes a Point's place: one mark for a seat, the newest, until its time or a tap). Absent for a Point. */
+  say?: CardPhrase;
 }
 
 /** What the other seats show now, by seat. A value that did not change keeps its identity. */
@@ -122,11 +124,11 @@ export function createBoard({ now, setTimer }: Timing): Board {
           seen.armed[from] = now();
           publish(marks.armed[from] === data.what ? marks : { ...marks, armed: { ...marks.armed, [from]: data.what } });
         }
-      } else if (data.k === "p" || data.k === "s") {
-        const at = data.k === "p" ? data.at : data.on;
+      } else if (data.k === "p" || data.k === "s" || data.k === "t") {
+        const at = data.k === "p" || data.k === "t" ? data.at : data.on;
         counts[from] = (counts[from] ?? 0) + 1;
         seen.points[from] = now();
-        publish({ ...marks, points: { ...marks.points, [from]: { at, count: counts[from] ?? 1 } } });
+        publish({ ...marks, points: { ...marks.points, [from]: { at, count: counts[from] ?? 1, ...(data.k === "t" ? { say: data.say } : {}) } } });
       } else if (isEmptyView(data)) {
         delete seen.views[from];
         const { [from]: _gone, ...rest } = marks.views;
@@ -170,6 +172,8 @@ export interface Sender {
   point(at: string): boolean;
   /** Point at a place of the table that is not a card, on the same rate as a Point at a card. */
   spot(on: Spot): boolean;
+  /** Say a fixed phrase on a card, on the same rate as Point. */
+  phrase(at: string, say: CardPhrase): boolean;
   /** This seat armed a two-tap dock button (`what`), or disarmed, acted or timed out (null). Sent when it differs from the last one sent. */
   arm(what: ArmedKind | null): void;
   /** The app is hidden or the socket is down: nothing is sent and what is waiting goes, and the next `show` sends again whatever it was. */
@@ -244,6 +248,7 @@ export function createSender({ now, setTimer }: Timing, send: (data: SignalData)
     },
     point: (at) => pointWith({ k: "p", at }),
     spot: (on) => pointWith({ k: "s", on }),
+    phrase: (at, say) => pointWith({ k: "t", at, say }),
     arm(what) {
       if (paused || what === armedSent) return;
       armedSent = what;

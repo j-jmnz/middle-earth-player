@@ -63,8 +63,27 @@ export const PREPARE_COMMIT_OFF = "Do not commit this character";
 export const holdHint = (computer: boolean): string => `${computer ? "Right-click or hold" : "Hold"} a card, pile, area or threat dial to point at it. ${computer ? "Right-click or hold" : "Hold"} your own character to prepare an answer.`;
 export const PREPARE_CLEAR = "Clear the prepared answer";
 
+/** The fixed phrases on a card, as the online protocol lists them (`CARD_PHRASES`, src/campaign/online/protocol/phrases.ts; src/screens/online/signals/phrases-match.test.ts holds the lists equal), and the two of an enemy only. */
+export const CARD_PHRASE_IDS = ["takeEnemy", "canDefend", "needHelp", "leaveIt"] as const;
+export type CardPhrase = (typeof CARD_PHRASE_IDS)[number];
+export const ENEMY_PHRASE_IDS: readonly CardPhrase[] = ["takeEnemy", "canDefend"];
+
+/** The words of each fixed phrase on a card: the room holds the id, the app says the words. The card menu's row and the chip on the card say the same words. */
+export const CARD_PHRASE_WORDS: Readonly<Record<CardPhrase, string>> = {
+  takeEnemy: "I take this enemy",
+  canDefend: "I can defend this",
+  needHelp: "I need help here",
+  leaveIt: "Leave this one",
+};
+/** The chip of a phrase the other player said on a card: "Sam: I can defend this". */
+export const phraseMark = (name: string, say: CardPhrase): string => `${name}: ${CARD_PHRASE_WORDS[say]}`;
+/** The chip of this player's own phrase, for the moment it shows on their table. */
+export const youSay = (say: CardPhrase): string => `You: ${CARD_PHRASE_WORDS[say]}`;
+/** What a screen reader hears when the other player says a phrase on a card. */
+export const saysAtCard = (name: string, say: CardPhrase, title: string): string => `${name} says on ${title}: ${CARD_PHRASE_WORDS[say]}`;
+
 /** The words of each row of the card menu; a screen reader's actions on a card use the same words. */
-export const ROW_WORDS = { view: VIEW_CARD, point: POINT_AT_CARD, defend: PREPARE_DEFEND, commit: PREPARE_COMMIT, uncommit: PREPARE_COMMIT_OFF, clear: PREPARE_CLEAR, openPile: OPEN_PILE } as const;
+export const ROW_WORDS = { view: VIEW_CARD, point: POINT_AT_CARD, defend: PREPARE_DEFEND, commit: PREPARE_COMMIT, uncommit: PREPARE_COMMIT_OFF, clear: PREPARE_CLEAR, openPile: OPEN_PILE, ...CARD_PHRASE_WORDS } as const;
 
 /** The mark on the card a prepared answer names. */
 export const PREPARED_MARK = "Prepared";

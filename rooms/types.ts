@@ -1,6 +1,6 @@
 // The room's state, inputs and effects (docs/architecture.md, Room server, The pure room). `step` (step.ts) takes a state and an input and returns a new state and a list of effects; the Durable Object
 // (shell.ts) applies them. Nothing here is changed after it is built: a step makes new objects, as the engine's reducer does.
-import type { BanNotice, Base, ChatMessage, ChatReport, CloseReason, Deal, Entry, Face, FaultReportMessage, Json, OpenSpec, Options, ProposalWhat, Seat, ServerMessage, Stamp, StopReason } from "../src/campaign/online/protocol/index.ts";
+import type { BanNotice, Base, ChatEntry, ChatReport, CloseReason, Deal, Entry, Face, FaultReportMessage, Json, OpenSpec, Options, ProposalWhat, Seat, ServerMessage, Stamp, StopReason } from "../src/campaign/online/protocol/index.ts";
 
 /** One digest a seat reported for a number. */
 export type Digest = { online: string; table: number } | { refused: true };
@@ -21,6 +21,10 @@ export interface SeatRecord {
   awaySince?: number | null;
   /** This seat's chat (rooms/chat.ts): its rules accepted, its ban, whether it hides the other seat's lines, and when the account server last confirmed the ban. Absent in a record stored before chat. */
   chat?: SeatChat;
+  /** Whether this seat's last connection read the fixed phrases (`phrases=1`). Absent for a seat that never connected with it: an older app. */
+  phrases?: boolean;
+  /** Whether this seat turned Free text at this table on (`freeText`). A public table's field opens when both seats are on; a seat that does not read phrases cannot turn it on and counts as on (rooms/chat.ts, `freeAllowed`). */
+  free?: boolean;
 }
 
 export interface SeatChat {
@@ -87,9 +91,9 @@ export interface Head {
 
 /** A connection (a socket). It is also the socket's attachment: it survives a sleep, and holds no more than a seat and a public id once the ticket was answered. */
 export type Connection =
-  | { stage: "new"; ticket: string; code: string; seed: number | null; since: number; counts?: boolean }
-  | { stage: "asked"; code: string; seed: number | null; open: OpenSpec | null; since: number; counts?: boolean }
-  | { stage: "live"; publicId: string; seat: Seat | null; synced: boolean; /** The client reads `RoomView.dealAt` (it asked with `counts=1`); an older client gets a picture without it. */ counts?: boolean; /** A spectator's display name, for the list the seats read; a seat's is in the seat list. */ name?: string };
+  | { stage: "new"; ticket: string; code: string; seed: number | null; since: number; counts?: boolean; phrases?: boolean }
+  | { stage: "asked"; code: string; seed: number | null; open: OpenSpec | null; since: number; counts?: boolean; phrases?: boolean }
+  | { stage: "live"; publicId: string; seat: Seat | null; synced: boolean; /** The client reads `RoomView.dealAt` (it asked with `counts=1`); an older client gets a picture without it. */ counts?: boolean; /** The client reads the fixed phrases and `RoomView.talk` (it asked with `phrases=1`); an older client is sent none of them. */ phrases?: boolean; /** A spectator's display name, for the list the seats read; a seat's is in the seat list. */ name?: string };
 export type LiveConnection = Extract<Connection, { stage: "live" }>;
 
 /** The messages of one kind that one socket sent in the current window. */
@@ -105,7 +109,7 @@ export interface RoomState {
   /** The decks by seat as JSON, null until the seat sent one. Stored in a table of their own. */
   decks: readonly [Json | null, Json | null];
   /** The table's recent chat lines, the newest `CHAT_BUFFER` (rooms/chat.ts). Stored in a table of its own, and deleted with the room. */
-  chat: readonly ChatMessage[];
+  chat: readonly ChatEntry[];
   /** Numbers are dense from 1: the entry with number n is `log[n - 1]`. */
   log: readonly Entry[];
   /** The game's current start when a repair took a state copy. */
@@ -135,7 +139,7 @@ export type ReportOutcome = { ok: true } | { ok: false; reason: "unknown_player"
 
 export type RoomInput =
   /** A socket was accepted. The Worker checked the `Origin`. `seed` is set only on a request that opens a room. */
-  | { type: "connect"; socket: string; ticket: string; code: string; seed: number | null; /** The client asked with `counts=1` (it reads `RoomView.dealAt`). */ counts?: boolean }
+  | { type: "connect"; socket: string; ticket: string; code: string; seed: number | null; /** The client asked with `counts=1` (it reads `RoomView.dealAt`). */ counts?: boolean; /** The client asked with `phrases=1` (it reads the fixed phrases and `RoomView.talk`). */ phrases?: boolean }
   /** A text message of a socket, unread. */
   | { type: "message"; socket: string; text: string }
   /** The account server's answer to the ticket of `socket`. */
@@ -182,7 +186,7 @@ export type StoreOp =
   | { op: "dropDigests"; through: number }
   | { op: "base"; base: Base }
   /** One chat line; the table keeps the newest `CHAT_BUFFER`. */
-  | { op: "chat"; message: ChatMessage }
+  | { op: "chat"; message: ChatEntry }
   | { op: "wipe" };
 
 export type Effect =

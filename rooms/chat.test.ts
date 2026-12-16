@@ -21,7 +21,8 @@ function chatting(options: { watched?: boolean } = {}) {
   if (options.watched) h.connect(watcher, { watch: true });
   return { h, alice, bob, watcher };
 }
-const texts = (h: Harness, client: Client) => h.got(client, "chat").map((message) => message.message.text);
+const textOf = (line: { text: string } | { say: string } | undefined): string | undefined => (line === undefined ? undefined : "text" in line ? line.text : line.say);
+const texts = (h: Harness, client: Client) => h.got(client, "chat").map((message) => ("text" in message.message ? message.message.text : message.message.say));
 
 describe("the rules", () => {
   it("refuse a line before the seat accepted them, and accepting tells the account server and the seat", () => {
@@ -128,7 +129,7 @@ describe("the buffer", () => {
     h.reconnect(bob);
     const log = h.last(bob, "chatLog")?.messages ?? [];
     expect(log).toHaveLength(CHAT_BUFFER);
-    expect(log.at(-1)?.text).toBe(`line ${CHAT_BUFFER + 10}`);
+    expect(textOf(log.at(-1))).toBe(`line ${CHAT_BUFFER + 10}`);
   });
 
   it("is deleted with the table", () => {
@@ -155,7 +156,7 @@ describe("a block", () => {
     expect(texts(h, alice)).toEqual(["hello", "hi"]);
     expect(h.refusals(alice)).toEqual([]);
     h.reconnect(bob);
-    expect(h.last(bob, "chatLog")?.messages.map((message) => message.text)).toEqual(["hi"]);
+    expect(h.last(bob, "chatLog")?.messages.map((message) => textOf(message))).toEqual(["hi"]);
   });
 
   it("made at the table hides the lines from then on, and only for the other seat's public id", () => {

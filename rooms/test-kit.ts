@@ -1,6 +1,6 @@
 // What the room's tests share: a harness that feeds `step` inputs and collects its effects, a stand-in for the account server, a model of the storage that proves the store effects hold everything that must survive
 // a sleep, and clients that read their messages. Not part of the Worker. The harness freezes every state it holds, so a step that changes one in place throws.
-import { CHAT_BUFFER, ClientMessageSchema, PROTOCOL_VERSION, ServerMessageSchema, type BanNotice, type ChatMessage, type CloseReason, type ClientMessage, type Entry, type Json, type OpenSpec, type ServerMessage } from "../src/campaign/online/protocol/index.ts";
+import { CHAT_BUFFER, ClientMessageSchema, PROTOCOL_VERSION, ServerMessageSchema, type BanNotice, type ChatEntry, type CloseReason, type ClientMessage, type Entry, type Json, type OpenSpec, type ServerMessage } from "../src/campaign/online/protocol/index.ts";
 import { EMPTY_ROOM, step } from "./step.ts";
 import type { ChatReportOut, Connection, Digest, Effect, Head, Redeemed, RedeemedChat, Result, RoomInput, RoomRow, RoomState, SeatDigests, StoreOp, WriteOutcome } from "./types.ts";
 
@@ -22,7 +22,7 @@ export class StorageModel {
   entries = new Map<number, Entry>();
   digests = new Map<string, Digest>();
   base: { n: number; state: Json } | null = null;
-  chat: ChatMessage[] = [];
+  chat: ChatEntry[] = [];
 
   apply(ops: StoreOp[]): void {
     for (const op of ops) {
@@ -69,6 +69,8 @@ export interface Client {
   socket: string;
   inbox: ServerMessage[];
   closed: CloseReason | null;
+  /** Whether the client's last connection read the fixed phrases; a return keeps it. */
+  phrases?: boolean;
 }
 
 export class Harness {
@@ -190,14 +192,15 @@ export class Harness {
     return ticket;
   }
 
-  /** A new socket of `client` is accepted and its first message sent. `open` makes it an open request. `counts: false` is a client built before the count (it asked without `counts=1`). */
-  connect(client: Client, options: { open?: OpenSpec; ticket?: string; code?: string; protocol?: number; watch?: boolean; counts?: boolean } = {}): string {
+  /** A new socket of `client` is accepted and its first message sent. `open` makes it an open request. `counts: false` is a client built before the count (it asked without `counts=1`); `phrases: true` is a client that reads the fixed phrases (it asked with `phrases=1`). */
+  connect(client: Client, options: { open?: OpenSpec; ticket?: string; code?: string; protocol?: number; watch?: boolean; counts?: boolean; phrases?: boolean } = {}): string {
     this.socketCount += 1;
     const socket = `s${this.socketCount}`;
     client.socket = socket;
     client.closed = null;
+    client.phrases = options.phrases === true;
     const ticket = options.ticket ?? this.ticketFor(client, options.open ? "open" : options.watch ? "watch" : "join", options.code ?? CODE);
-    this.feed({ type: "connect", socket, ticket, code: options.code ?? CODE, seed: options.open ? SEED : null, counts: options.counts !== false });
+    this.feed({ type: "connect", socket, ticket, code: options.code ?? CODE, seed: options.open ? SEED : null, counts: options.counts !== false, phrases: options.phrases === true });
     this.say(client, { type: "hello", protocol: options.protocol ?? PROTOCOL_VERSION, ...(options.open ? { open: options.open } : {}) });
     return socket;
   }
@@ -217,7 +220,7 @@ export class Harness {
   reconnect(client: Client): void {
     this.feed({ type: "closed", socket: client.socket });
     client.inbox.length = 0;
-    this.connect(client);
+    this.connect(client, { phrases: client.phrases === true });
   }
 
   advance(ms: number): void {
@@ -262,12 +265,12 @@ export const DECK_A: Json = { heroes: ["a"] };
 export const DECK_B: Json = { heroes: ["b"] };
 
 /** Alice opens, Bob joins, both send a deck and are ready, Alice deals; both resumed from 0. Returns the clients. */
-export function startedGame(options: { spec?: OpenSpec; spectator?: boolean } = {}): { h: Harness; alice: Client; bob: Client } {
+export function startedGame(options: { spec?: OpenSpec; spectator?: boolean; phrases?: readonly [boolean, boolean] } = {}): { h: Harness; alice: Client; bob: Client } {
   const h = new Harness();
   const alice = h.client("alice");
   const bob = h.client("bob");
-  h.connect(alice, { open: options.spec ?? SPEC });
-  h.connect(bob);
+  h.connect(alice, { open: options.spec ?? SPEC, phrases: options.phrases?.[0] === true });
+  h.connect(bob, { phrases: options.phrases?.[1] === true });
   h.say(alice, { type: "deck", deck: DECK_A });
   h.say(bob, { type: "deck", deck: DECK_B });
   h.say(alice, { type: "ready", ready: true });

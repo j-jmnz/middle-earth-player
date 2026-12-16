@@ -20,6 +20,10 @@ const ITEMS: Readonly<Record<Exclude<MenuRow, "pointPlace">, PopoverRowItem>> = 
   uncommit: { testID: "card-menu-uncommit", label: ROW_WORDS.uncommit },
   openPile: { testID: "card-menu-open-pile", label: ROW_WORDS.openPile },
   clear: { testID: "card-menu-clear", label: ROW_WORDS.clear, tone: "accent" },
+  takeEnemy: { testID: "card-menu-say-takeEnemy", label: ROW_WORDS.takeEnemy },
+  canDefend: { testID: "card-menu-say-canDefend", label: ROW_WORDS.canDefend },
+  needHelp: { testID: "card-menu-say-needHelp", label: ROW_WORDS.needHelp },
+  leaveIt: { testID: "card-menu-say-leaveIt", label: ROW_WORDS.leaveIt },
 };
 
 export function CardMenu({ rect, rows, pointLabel, frame, onRow, onClose }: { rect: Rect | null; rows: readonly MenuRow[]; pointLabel?: string; frame: { width: number; height: number }; onRow: (row: MenuRow) => void; onClose: () => void }) {
