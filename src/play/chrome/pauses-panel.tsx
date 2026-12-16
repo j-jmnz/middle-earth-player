@@ -7,10 +7,9 @@
 // A tap on a phase's name shows that phase's steps in words under it, from the turn reference (play/phases/carousel.ts): the round's reference, read one phase at a time.
 // Where the frame is too short for the rows one under the other (a phone, which plays in landscape, or a low window) the frame is wide and the phases flow in lines, so the
 // round shows without scrolling, and an opened phase stands alone with its words.
-// Under the phases, above the legend (at its right where the phases flow), one row turns Hold each encounter card on or off: the After each reveal
-// setting, Wait for a tap or Move on.
+// Under the phases, above the legend (at its right where the phases flow), one row turns Hold each card on or off (reveal-wait-row.tsx).
 // It reads the game only while open: the round, the phase, the step the game is at, and an opened phase's steps.
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useStore } from "zustand";
 
@@ -19,7 +18,7 @@ import { LockMark, PauseMark } from "../../ui/pauses/marks.tsx";
 import { SectionHeading } from "../../ui/section-heading.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { playSound } from "../../ui/sound/sound.ts";
-import { rowSurface, selectedRingOf, selectedWash } from "../../ui/surfaces.ts";
+import { rowSurface, selectedWash } from "../../ui/surfaces.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
@@ -30,7 +29,9 @@ import { phaseWords } from "../phases/carousel.ts";
 import { PAUSE_ROWS, stepNow, stepSaid, type PauseRow, type PauseStep } from "../phases/pause-rows.ts";
 import { pausesAt, PRESET_NOTES, PRESET_WORDS, presetChange, presetOf, stepChange, STOP_PRESETS, type PresetChoice } from "../phases/stop-presets.ts";
 import type { TableStore } from "../store/store.ts";
+import { onFill, RoundMark, spaceTaps } from "./pause-mark.tsx";
 import { CLOSE_CLEAR, PanelClose } from "./reading-panels.tsx";
+import { RevealWaitRow } from "./reveal-wait-row.tsx";
 import { usePanelFocus } from "./use-panel-focus.ts";
 
 // Where the frame is short the panel is this wide at most (table-layers.tsx), so the phases flow three lines deep.
@@ -39,9 +40,8 @@ export const PAUSES_FLOW_MAX = 800;
 export const PAUSES_COLUMN_MIN = 740;
 // The least width of the rows' layout: the phase's name and Combat's six steps on one line.
 export const PAUSES_COLUMN_WIDTH = 410;
-// The column of the phases' names, and a step's mark inside its 44 pt target.
+// The column of the phases' names.
 const NAME = 92;
-const MARK = 34;
 const LEGEND = ["Pauses", "Passes", "Always asks"] as const;
 
 const choose = (preset: PresetChoice) => {
@@ -53,18 +53,6 @@ const tapStep = (id: string) => {
   update(stepChange(settings, id));
 };
 
-// The fill of a step that pauses: a switch's lit track.
-function onFill(t: ReturnType<typeof useTableTokens>) {
-  return { backgroundColor: t.accent, backgroundImage: `linear-gradient(180deg, ${t.depth === "light" ? t.primaryTop : t.accentHigh} 0%, ${t.accentDeep} 100%)` };
-}
-
-// Space turns a step as Enter does: a switch on the web presses on Enter only.
-function spaceTaps(event: { nativeEvent: { key: string }; preventDefault: () => void }, id: string): void {
-  if (event.nativeEvent.key !== " ") return;
-  event.preventDefault();
-  tapStep(id);
-}
-
 // What a screen reader hears for each preset: its word, then its one-line result.
 const PRESET_SAID = Object.fromEntries(STOP_PRESETS.map((preset) => [preset, `${PRESET_WORDS[preset]}. ${PRESET_NOTES[preset]}`])) as Record<(typeof STOP_PRESETS)[number], string>;
 
@@ -74,15 +62,7 @@ function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; paus
   const s = useUiScale();
   const ring = useFocusRing();
   const on = step.locked || pauses;
-  // A pause wears the settings' own highlight, the lit silver of a switch that is on (setting-switch.tsx), never the dock's gold; a locked step is the quieter silver line.
-  const fill = step.locked ? { backgroundColor: t.accentLine } : pauses ? onFill(t) : { backgroundColor: "transparent" };
-  const mark = (
-    <View
-      style={{ width: MARK * s, height: MARK * s, borderRadius: (MARK / 2) * s, alignItems: "center", justifyContent: "center", ...fill, borderWidth: on ? 0 : 2 * s, borderColor: t.muted, ...(now ? { boxShadow: selectedRingOf(t, 2) } : {}), ...ring.style }}
-    >
-      {step.locked ? <LockMark color={t.bone} /> : pauses ? <PauseMark color={t.onAccent} /> : null}
-    </View>
-  );
+  const mark = <RoundMark lit={pauses} locked={step.locked} now={now} focus={ring.style} />;
   const box = { width: touch(s, 44), height: touch(s, 44), alignItems: "center", justifyContent: "center" } as const;
   const said = `${stepSaid(row, step)}${now ? ". Now" : ""}`;
   return (
@@ -92,7 +72,7 @@ function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; paus
           {mark}
         </View>
       ) : (
-        <Pressable {...ring.props} testID={`stops-switch-${step.id}`} collapsable={false} accessibilityRole="switch" accessibilityLabel={said} accessibilityState={{ checked: pauses }} aria-checked={pauses} onPress={() => tapStep(step.id)} onKeyDown={(event) => spaceTaps(event, step.id)} style={box}>
+        <Pressable {...ring.props} testID={`stops-switch-${step.id}`} collapsable={false} accessibilityRole="switch" accessibilityLabel={said} accessibilityState={{ checked: pauses }} aria-checked={pauses} onPress={() => tapStep(step.id)} onKeyDown={(event) => spaceTaps(event, () => tapStep(step.id))} style={box}>
           {mark}
         </Pressable>
       )}
@@ -100,48 +80,6 @@ function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; paus
         {step.short}
       </Text>
     </View>
-  );
-}
-
-// After each reveal (table-settings.ts, revealWait) as one row of the panel, under the round: a step's round mark, lit with two bars while each revealed encounter
-// card waits for Continue, a hollow ring while the run moves on by itself. The same setting as the Settings row (docs/design-system-table.md, Motion, Reveal).
-const tapRevealWait = () => {
-  playSound("ui.select");
-  const { settings, update } = tableSettings.getState();
-  update({ revealWait: settings.revealWait === "tap" ? "auto" : "tap" });
-};
-
-function RevealWaitRow({ flow }: { flow: boolean }) {
-  const t = useTableTokens();
-  const s = useUiScale();
-  const ring = useFocusRing();
-  const holds = useStore(tableSettings, (state) => state.settings.revealWait === "tap");
-  const mark = { width: MARK * s, height: MARK * s, borderRadius: (MARK / 2) * s, alignItems: "center", justifyContent: "center", ...(holds ? onFill(t) : { backgroundColor: "transparent", borderWidth: 2 * s, borderColor: t.muted }), ...ring.style } as const;
-  return (
-    <Pressable
-      {...ring.props}
-      testID="stops-reveal-wait"
-      accessibilityRole="switch"
-      accessibilityLabel="Hold each encounter card"
-      accessibilityHint="Each revealed encounter card waits for Continue"
-      accessibilityState={{ checked: holds }}
-      aria-checked={holds}
-      onPress={tapRevealWait}
-      onKeyDown={(event) => {
-        if (event.nativeEvent.key !== " ") return;
-        event.preventDefault();
-        tapRevealWait();
-      }}
-      className="flex-row items-center rounded-item"
-      style={{ ...(flow ? {} : rowSurface(false, t)), marginTop: flow ? 0 : 4 * s, paddingLeft: 10 * s, paddingRight: 4 * s, minHeight: touch(s, 44), gap: flow ? 4 * s : 10 * s }}
-    >
-      <Text className="text-body font-semibold" numberOfLines={1} style={{ ...(flow ? {} : { flex: 1 }), color: holds ? t.bone : t.muted }}>
-        Hold each encounter card
-      </Text>
-      <View style={{ width: touch(s, 44), height: touch(s, 44), alignItems: "center", justifyContent: "center" }}>
-        <View style={mark}>{holds ? <PauseMark color={t.onAccent} /> : null}</View>
-      </View>
-    </Pressable>
   );
 }
 
@@ -200,7 +138,7 @@ function Chevron({ open, color }: { open: boolean; color: string }) {
 }
 
 // One phase: its name, which opens its steps in words, and its steps as marks. `flow`: the phase is as wide as its steps need, so several stand in a line.
-function Phase({ row, now, here, open, flow, onOpen, children }: { row: PauseRow; now: string | null; here: boolean; open: boolean; flow: boolean; onOpen: () => void; children?: React.ReactNode }) {
+function Phase({ row, now, here, open, flow, onOpen, children }: { row: PauseRow; now: string | null; here: boolean; open: boolean; flow: boolean; onOpen: () => void; children?: ReactNode }) {
   const t = useTableTokens();
   const s = useUiScale();
   const ring = useFocusRing();

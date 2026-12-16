@@ -80,9 +80,10 @@ describe("revealCaption", () => {
     expect(revealCaption(1, 2, lines, upTo(80))).toBe("2 of 2 · 1 damage on Aragorn · 1 damage on Éowyn · +2 more");
   });
 
-  it("falls to one sentence when two do not fit, and cuts that one when it does not", () => {
+  it("falls to one sentence when two do not fit, and cuts that one when it does not, still counting the rest", () => {
     expect(revealCaption(1, 2, lines, upTo(40))).toBe("2 of 2 · 1 damage on Aragorn · +3 more");
-    expect(revealCaption(1, 2, lines, upTo(20))).toBe("2 of 2 · 1 damage o…");
-    expect(revealCaption(1, 2, lines, upTo(20)).length).toBeLessThanOrEqual(20);
+    expect(revealCaption(1, 2, lines, upTo(30))).toBe("2 of 2 · 1 damage o… · +3 more");
+    expect(revealCaption(1, 2, lines, upTo(30)).length).toBeLessThanOrEqual(30);
+    expect(revealCaption(0, 1, ["Added to the staging area"], upTo(12))).toBe("Added to th…");
   });
 });

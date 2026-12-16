@@ -117,8 +117,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   const [menuOpen, setMenuOpen] = useState(false);
   // The card preview closes with its own animation; the Back layers call it through this (back.ts).
   const previewClose = useRef<(() => void) | null>(null);
-  // The one reading layer over the table (reading.ts): a dial's threat panel, the Pauses panel (the rail), the table settings,
-  // the log (the menu's rows), a discard pile's list. Opening one replaces the last.
+  // The one reading layer over the table (reading.ts): a dial's threat panel, the Pauses panel (the rail), the table settings, the log (the menu's rows), a discard pile's list. Opening one replaces the last.
   const [reading, setReading] = useState<Reading | null>(null);
   // The screen y of the top of the dock's content: the tap layer that folds the choice's rows covers the column above it.
   const [anchor, setAnchor] = useState<number | null>(null);
@@ -362,7 +361,8 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
                 picture={pictureOf}
                 nameOf={nameOf}
                 sphereOf={sphereOf}
-                inactive={inactive} revealFacts={revealFacts}
+                inactive={inactive}
+                revealFacts={revealFacts}
                 facts={facts}
                 success={success}
                 info={info}

@@ -246,8 +246,11 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
     return moves.visits.map((visit) => revealLines(visit.reveal, card, revealFacts?.(visit.slot.code) ?? null));
   }, [moves, game, nameOf, revealFacts]);
   const captions = useMemo(() => {
-    const fits = (text: string) => fonts.label.getTextWidth(text) <= layout.width * 0.9 - 24 * s;
-    return moves.visits.map((visit, index) => revealCaption(visit.index, visit.count, lines[index] ?? [], fits));
+    // The pill is at most the card's width as drawn large plus 40 pt on each side, so it reads as the card's (its 12 pt padding inside).
+    return moves.visits.map((visit, index) => {
+      const most = Math.min(layout.width * 0.9, visit.slot.w * visit.show.scale + 80 * s) - 24 * s;
+      return revealCaption(visit.index, visit.count, lines[index] ?? [], (text) => fonts.label.getTextWidth(text) <= most);
+    });
   }, [moves, lines, fonts, layout.width, s]);
   // A card that waits for a tap has its panel beside it (its When Revealed, what it did, Continue and Stop holding), and a run that moves on by itself its
   // Hold each card button there, 12 pt beside the card as drawn large and out of the command column (motion/reveal-aside.ts, motion/reveal-panel.tsx).

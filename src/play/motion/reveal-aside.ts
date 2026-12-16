@@ -21,3 +21,8 @@ export function asideOf(card: { x: number; w: number }, width: number, handTop: 
   const w = Math.min(want, room);
   return { x: onRight ? rightX : card.x - card.w / 2 - gap - w, width: w, top: edge, bottom: Math.max(edge * 2, handTop - edge) };
 }
+
+/** How much lower the Stop holding line stands so its top hit slop (`slop`) does not reach over the `gap` above it into the Continue. */
+export function stopHoldingClear(slop: number, gap: number): number {
+  return Math.max(0, slop - gap);
+}

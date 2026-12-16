@@ -6,11 +6,11 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 import { momentOf } from "./outcome.ts";
 import type { RevealFacts } from "../words/reveal-effect.ts";
 
-/** The line of a card whose When Revealed still waits for the player's answer after the intent: the dock, at the right, asks it. */
-export const RESOLVING = "Resolving: answer on the right";
+/** The line of a card whose When Revealed still waits for the player's answer after the intent: the dock or a sheet asks it. */
+export const RESOLVING = "Resolving: answer the question shown";
 
 /** The line of a card whose When Revealed ran and whose records change nothing a step does not tell (words/reveal-effect.ts, quiet). */
-export const CHANGED_NOTHING = "Its effect changed nothing";
+export const CHANGED_NOTHING = "Resolved, no change";
 
 /** What the line reads of a reveal (motion/reveal.ts, Reveal): the card, the state before the intent that revealed it, the state that intent left and its own steps. */
 export type Revealed = { cardId: string; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[] };
@@ -68,7 +68,7 @@ export function revealLines(reveal: Revealed, card: (cardId: string) => string, 
 
 /**
  * The line as drawn: "1 of 2 · " when the tap revealed more than one card, then as many of its sentences as `fits` allows (two at most),
- * and "+n more" for the rest. With no room for even the first sentence it is cut with an ellipsis.
+ * and "+n more" for the rest. With no room for even the first sentence it is cut with an ellipsis, and "+n more" still follows it.
  */
 export function revealCaption(index: number, count: number, lines: readonly string[], fits: (text: string) => boolean): string {
   const lead = count > 1 ? `${index + 1} of ${count} · ` : "";
@@ -79,7 +79,8 @@ export function revealCaption(index: number, count: number, lines: readonly stri
     const text = `${lead}${shown.join(" · ")}${rest > 0 ? ` · +${rest} more` : ""}`;
     if (fits(text)) return text;
   }
+  const more = lines.length > 1 ? ` · +${lines.length - 1} more` : "";
   let text = `${lead}${lines[0] ?? ""}`;
-  while (text.length > lead.length + 1 && !fits(`${text}…`)) text = text.slice(0, -1);
-  return `${text.trimEnd()}…`;
+  while (text.length > lead.length + 1 && !fits(`${text}…${more}`)) text = text.slice(0, -1);
+  return `${text.trimEnd()}…${more}`;
 }

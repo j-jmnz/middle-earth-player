@@ -1,7 +1,9 @@
 // Where the views beside a revealed card stand (docs/design-system-table.md, Motion, Reveal).
 import { describe, expect, it } from "vitest";
 
-import { asideOf } from "./reveal-aside.ts";
+import { touchSlop } from "../../ui/ui-scale.ts";
+
+import { asideOf, stopHoldingClear } from "./reveal-aside.ts";
 
 describe("asideOf", () => {
   it("stands 12 pt right of the card, as wide as it wants where the room allows, in the band above the hand", () => {
@@ -20,5 +22,14 @@ describe("asideOf", () => {
     const aside = asideOf({ x: 500, w: 200 }, 700, 600, 300, 180, 1);
     expect(aside.x + aside.width).toBe(388);
     expect(aside.width).toBe(300);
+  });
+});
+
+describe("stopHoldingClear", () => {
+  it("lowers the Stop holding line at Small, where its 44 pt hit slop would reach the Continue, and not at Medium", () => {
+    // Small (0.875): a 28 pt line needs 8 pt of slop on each side, 1 pt more than the 7 pt gap.
+    const small = 0.875;
+    expect(stopHoldingClear(touchSlop(small, 32 * small), 8 * small)).toBeCloseTo(1);
+    expect(stopHoldingClear(touchSlop(1, 32), 8)).toBe(0);
   });
 });

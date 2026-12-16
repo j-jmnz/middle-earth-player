@@ -49,7 +49,9 @@ export const FOG_MORDOR_LINE = "Embers rising in the background. Turn it off to 
 export const FOG_REDUCED_LINE = "Reduce motion already stops the moving background.";
 export const SPEED_LINE = "How fast cards, attacks and effects move. Quick also skips the phase titles.";
 export const REVEAL_SPEED_LINE = "How fast a revealed encounter card moves to the centre, and how long it stays.";
-export const REVEAL_WAIT_LINE = "Move on shows the next card by itself. Wait for a tap holds each card until you tap Continue.";
+export const REVEAL_WAIT_LINE = "Wait for a tap is Hold each card: each encounter card waits until you tap Continue. Move on shows the next card by itself.";
+// The name of Wait for a tap where the table offers it: the button beside a revealed card and the Pauses panel's row (docs/design-system-table.md, Motion, Reveal).
+export const HOLD_EACH_WORDS = "Hold each card";
 export const REVEAL_SPEED_STILL_LINE = "With Reduce motion on, the card does not move. This sets how long it stays.";
 export const REDUCE_MOTION_LINE = "Cuts most animation, the moving background and attack replays. Auto follows your device.";
 export const SPOTLIGHT_LINE = "A short replay of each attack that deals or blocks damage. Tap to skip it.";
