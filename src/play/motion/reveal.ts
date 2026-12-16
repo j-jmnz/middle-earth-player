@@ -86,25 +86,6 @@ export function clockScale(k: number, stillScale: number, visits: readonly Visit
   return visits.some((visit) => visit.pace.still) ? stillScale : 0;
 }
 
-/**
- * Whether a state's revealed cards can no longer be drawn: reduced motion came on while cards planned to move had their turns, so the clock's
- * scale (`clockScale`) is 0 and their copies would stand at opacity 0. The run then ends at once and releases what waits for it.
- */
-export function revealCut(kc: number, visits: readonly Visit[]): boolean {
-  return kc === 0 && visits.length > 0;
-}
-
-/** Whether a revealed card is shown or holds large `now` ms after the state was drawn: not on its way from its deck before that, nor to its place after. */
-export function holdingAt(visits: readonly Visit[], now: number, k: number): boolean {
-  "worklet";
-  for (const visit of visits) {
-    const t = now - visit.start * k;
-    const r = k * visit.pace.stretch;
-    if (t >= length(MOTION.revealShow, r) && t < length(MOTION.revealShow, r) + holdOf(visit.pace) * r) return true;
-  }
-  return false;
-}
-
 /** One card's turn, unscaled: the show, the hold, the way to its place and the beat before the next card. */
 export const REVEAL_TURN = MOTION.revealShow.ms + MOTION.revealHold.ms + MOTION.revealPlace.ms + MOTION.revealGap.ms;
 
@@ -257,6 +238,26 @@ export function visitPoseAt(visit: Visit, now: number, k: number): VisitPose {
   const scale = visit.from.scale + (visit.show.scale - visit.from.scale) * a;
   const out = visit.end === "place" ? 1 : fades ? 1 - b : 1 - clamp01((b - 0.6) / 0.4);
   return { dx: x + (toX - x) * b, dy: y + (toY - y) * b, scale: scale + (toScale - scale) * b, opacity: (0.4 + 0.6 * a) * out, flipX: Math.abs(Math.cos(Math.PI * u)), back: u < 0.5, veil: a * (1 - b) };
+}
+
+/**
+ * Whether a state's revealed cards can no longer be drawn: reduced motion came on while cards planned to move had their turns, so the clock's
+ * scale (`clockScale`) is 0 and their copies would stand at opacity 0. The run then ends at once and releases what waits for it.
+ */
+export function revealCut(kc: number, visits: readonly Visit[]): boolean {
+  return kc === 0 && visits.length > 0;
+}
+
+// A worklet captures the functions it calls where it is defined, so this one stands below holdOf and length.
+/** Whether a revealed card is shown or holds large `now` ms after the state was drawn: not on its way from its deck before that, nor to its place after. */
+export function holdingAt(visits: readonly Visit[], now: number, k: number): boolean {
+  "worklet";
+  for (const visit of visits) {
+    const t = now - visit.start * k;
+    const r = k * visit.pace.stretch;
+    if (t >= length(MOTION.revealShow, r) && t < length(MOTION.revealShow, r) + holdOf(visit.pace) * r) return true;
+  }
+  return false;
 }
 
 /** How dark the veil over the table and its header is `now` ms after the state was drawn: the strongest of the visits'. A card that waits for a tap stands over a darker veil (motion-tokens.ts, revealWaitVeil). */
