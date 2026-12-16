@@ -1,4 +1,4 @@
-// The scenario picker behind Open a table (docs/design-system.md, Online play, The front door; docs/plans/online-ux.md, 1): the scenarios the Scenarios tab lists, under their boxes in the tab's order, with the tab's own search
+// The scenario picker behind Open a table (docs/design-system.md, Online play, The front door): the scenarios the Scenarios tab lists, under their boxes in the tab's order, with the tab's own search
 // (`searchHub`). A tap closes the sheet and opens that scenario's briefing with Online chosen (`table=private`; a public table is the briefing's own Table choice). The tab's rows open the briefing as before.
 import { useRouter } from "expo-router";
 import { useState } from "react";

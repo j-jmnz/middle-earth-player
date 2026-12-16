@@ -1,4 +1,4 @@
-// Which tables wait for the player's decision (docs/plans/online-ux.md, 1): pure, so the card, the list and the Scenarios tab's count agree. A table waits when its game is in play and the stored copy says the table asks the player.
+// Which tables wait for the player's decision (docs/design-system.md, Online play, The front door): pure, so the card, the list and the Scenarios tab's count agree. A table waits when its game is in play and the stored copy says the table asks the player.
 import type { OnlineGameRow } from "../../data/online-games";
 import type { TableListRow } from "../table-list";
 

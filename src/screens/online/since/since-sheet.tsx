@@ -1,4 +1,4 @@
-// Since your last move (docs/design-system.md, Online play, Since your last move; docs/plans/online-ux.md, 6): a paper sheet over the table that lists what the other player did while the player was away, in the table's own
+// Since your last move (docs/design-system.md, Online play, Since your last move): a paper sheet over the table that lists what the other player did while the player was away, in the table's own
 // words, oldest first, then one line that says what the table asks now. Show the table closes it. The sheet draws nothing the table does not say: the lines are the cue's wording and the ask is the dock's title.
 import { View } from "react-native";
 

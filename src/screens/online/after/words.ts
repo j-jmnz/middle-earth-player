@@ -1,4 +1,4 @@
-// The words of what the result offers after an online game (docs/design-system.md, Online play, After the game; docs/plans/online-ux.md, 9): the choices of Play again, the line that tells the other player what was chosen, and the
+// The words of what the result offers after an online game (docs/design-system.md, Online play, After the game): the choices of Play again, the line that tells the other player what was chosen, and the
 // thanks. The room holds the ids of a thanks only (`protocol/after.ts`); every word is here.
 import type { Thanks } from "../../../campaign/online/protocol";
 

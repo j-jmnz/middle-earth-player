@@ -1,4 +1,4 @@
-// Where the table stands, for the Discord reminder's body (docs/architecture.md, Accounts, Reminders; docs/plans/online-ux.md, 6). The servers run no rules and so cannot say the round or the phase; the app that sends the reminder
+// Where the table stands, for the Discord reminder's body (docs/architecture.md, Accounts, Reminders). The servers run no rules and so cannot say the round or the phase; the app that sends the reminder
 // does, as a whole round and one word of a fixed list, never free text. The account server checks it strictly and the bot prints only its own words (accounts/remind-at.ts, discord/remind.ts:
 // scripts/accounts/remind-at-contract.test.ts holds the lists equal). Pure.
 import type { ScenarioState } from "../../../play/store/store";

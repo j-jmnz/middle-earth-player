@@ -1,4 +1,4 @@
-// What a player missed at an online table (docs/architecture.md, Online session, Since your last move; docs/plans/online-ux.md, 6). Pure: it reads the room's log and says which moves of the other player came after the last
+// What a player missed at an online table (docs/architecture.md, Online session, Since your last move). Pure: it reads the room's log and says which moves of the other player came after the last
 // entry this device showed. The sheet words them (`src/screens/online/since/`); nothing here knows a word. A seat's Undo takes its move back, so a taken move is not listed.
 import { parseIntent } from "../../../rules/core/intent-schema.ts";
 import type { PlayerIntent } from "../../../rules/engine/reduce.ts";

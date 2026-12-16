@@ -1,4 +1,4 @@
-// The words of the Play online card, the list behind it and the two sheets it opens (docs/design-system.md, Online play, The front door; docs/plans/online-ux.md, 1). Plain strings and functions, so a test reads each one.
+// The words of the Play online card, the list behind it and the two sheets it opens (docs/design-system.md, Online play, The front door). Plain strings and functions, so a test reads each one.
 
 export const FRONT_TITLE = "Play online";
 export const GO_TO_TABLE = "Go to the table";

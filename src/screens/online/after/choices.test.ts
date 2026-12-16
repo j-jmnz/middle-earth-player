@@ -1,4 +1,4 @@
-// The choices of Play again (docs/plans/online-ux.md, 9): the next scenario only when the app plays it, the same scenario always, the harder difficulty not at the hardest or where the scenario has no Nightmare deck.
+// The choices of Play again (docs/architecture.md, After the game): the next scenario only when the app plays it, the same scenario always, the harder difficulty not at the hardest or where the scenario has no Nightmare deck.
 import { describe, expect, it } from "vitest";
 
 import { againChoices, againChoicesOf, harderThan } from "./choices";

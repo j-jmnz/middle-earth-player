@@ -1,4 +1,4 @@
-// The cue that a decision came to the player (docs/architecture.md, Online session, The decision cue; docs/plans/online-ux.md, 4). Pure: it reads two sessions of one table and the moves that came between them.
+// The cue that a decision came to the player (docs/architecture.md, Online session, The decision cue). Pure: it reads two sessions of one table and the moves that came between them.
 // The cue is one event, never a state. It fires when the seat the engine asks changes from the other player's to this player's because of a move of the other player that arrived live. It never fires
 // - on a table that is not live (connecting, catching up after a drop, repairing, stopped, over), before or after the move: a replay and a first open are never a cue;
 // - for a move of this player's own, an Undo, or a table that asks this player again;

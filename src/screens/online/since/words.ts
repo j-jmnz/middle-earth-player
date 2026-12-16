@@ -1,4 +1,4 @@
-// The words of Since your last move (docs/design-system.md, Online play, Since your last move; docs/plans/online-ux.md, 6). The lines of the moves are the table's own words (`decision/words.ts`, `moveWordsOf`); only the sheet's own
+// The words of Since your last move (docs/design-system.md, Online play, Since your last move). The lines of the moves are the table's own words (`decision/words.ts`, `moveWordsOf`); only the sheet's own
 // text is written here. Plain strings and functions, so a test reads each one.
 export const SINCE_TITLE = "Since your last move";
 export const SINCE_SHOW = "Show the table";

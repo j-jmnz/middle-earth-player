@@ -1,4 +1,4 @@
-// The recap of an Online tables row (docs/architecture.md, Online session, The recap; docs/plans/online-ux.md, 6): the other player's last move in the table's words and what the table asks of the player, kept in the device's row of
+// The recap of an Online tables row (docs/architecture.md, Online session, The recap): the other player's last move in the table's words and what the table asks of the player, kept in the device's row of
 // the game each time its copy is written, so the list reads one small column and replays nothing. It is a cache of facts, not of the log: a row with none shows what it showed before. The reminder's round and phase
 // (`remind/at.ts`) are kept with it, for the row's Remind on Discord. Pure.
 import { lastOtherMove, gameOver, turnOf, type Session } from "../../campaign/online";

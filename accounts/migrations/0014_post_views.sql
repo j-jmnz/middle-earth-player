@@ -1,4 +1,4 @@
--- A public table's Discord post is edited to its last state and never deleted for a table that fills, starts, ends, closes or expires (docs/plans/online-ux.md, 10. The Discord post of a table). `post_view` is the state the
+-- A public table's Discord post is edited to its last state and never deleted for a table that fills, starts, ends, closes or expires (docs/architecture.md, Accounts, Tables on Discord). `post_view` is the state the
 -- table post shows now (open, full, started, over or closed); `post_state` stays 0 not posted, 1 the post may change again, 2 its last state is written. The game's post for watchers had shared the table post's id columns;
 -- both posts now stand at once, so the watchers' post has its own state, ids and view (`spectate_state`: 0, 1, 2 as above; `spectate_view`: playing, over or closed). An id stays while the table's row stays, so the
 -- account's deletion can still take down a post that carries its display name (PRIVACY.md).

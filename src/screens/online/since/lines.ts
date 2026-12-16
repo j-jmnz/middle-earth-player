@@ -1,4 +1,4 @@
-// The lines of Since your last move (docs/plans/online-ux.md, 6): the other player's missed moves in the table's words, oldest first, at most `MOST_LINES`; the older ones are counted so the sheet can fold them into one line. A move
+// The lines of Since your last move (docs/design-system.md, Online play, Since your last move): the other player's missed moves in the table's words, oldest first, at most `MOST_LINES`; the older ones are counted so the sheet can fold them into one line. A move
 // the table has no words for (an automatic answer, an intent that reads as "Your last choice") is left out, as the cue's line leaves it out. Pure.
 import type { OtherMove } from "../../../campaign/online";
 import type { PlayerIntent } from "../../../play/store/store";

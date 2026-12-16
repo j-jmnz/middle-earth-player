@@ -25,14 +25,15 @@ Open work that users filed is tracked as GitHub issues. Read the one for your ta
 - More undo opportunity: #165.
 
 ## Standing decisions
-- Online play (`docs/plans/online-multiplayer.md`): on as a beta, pull request #608; open: the owner's contact address, the legal question, the update keys, the first release's setup. A relay orders a room's intents and runs no rule; hidden cards are not protected; only the asked seat moves; the room's log is the truth; every platform plays from the first step (user decision, 2026-12-13). Section 5 waits for the `expo-updates` check (user instruction, 2026-12-15).
-- Four online points wait for the user (`docs/plans/online-multiplayer.md`, For the user to decide).
+- Online play (`docs/plans/online-multiplayer.md`): on as a beta; four points wait for the user; open: the owner's contact address, the legal question, the update keys, the first release's setup. A relay orders a room's intents and runs no rule; hidden cards are not protected; only the asked seat moves; the room's log is the truth; every platform plays from the first step (user decision, 2026-12-13). Section 5 waits for the `expo-updates` check (user instruction, 2026-12-15).
+- A gone table's Discord post is updated, never deleted (user, 2026-12-16; `docs/architecture.md`, Tables on Discord).
+- A new room field or message needs a capability word (`docs/architecture.md`, Protocol).
 - Statistics: the profile is worked out on the device; the server reads the games of an online save; a signed-out device sends a daily count signal (on, with a switch) and shares games only after Share my games; signed-in players see no sheet; no public page (user, 2026-12-14; `docs/architecture.md`, Statistics).
 - An account exists for the online save and for the copy of the earned feats, and sign-in is on Settings, Saves and the places online play needs one (user, 2026-12-08; user review, 2026-12-10; `docs/brief.md`, Product). A linked Discord sign-in lets the player post a feat to the project's server on a tap; the server keeps one row for each post (user review, 2026-12-10; `docs/discord-issues.md`, Feat posts). The group stays hidden until `ACCOUNT_SERVER_LIVE` is true (`docs/releasing.md`, Account server).
 - On Dark, a feat's picture has no seat: a thin bone edge follows its broken outline, on a dark sheet; Light keeps the seat and the parchment sheet (user, 2026-12-10; `docs/design-system-feats.md`, The picture and its seat).
 - The lists for each campaign are open in `docs/plans/achievements-and-feats.md`.
 - A scenario has a `-lost` save fixture and no `-won` one; no agent searches for a won game, and `--won` and `--search` run only when the user asks (user, 2026-11-22; `docs/architecture.md`, Tests).
-- Sources are online; no physical card or box check (user, 2026-10-24). The nine MEC109 cards rest on the older printing's scans.
+- The nine MEC109 cards use the older printing's scans.
 - Every Rules Reference action window opens; Responses are offered as soon as their trigger resolves; deckbuilding follows the Rules Reference (one to three heroes, no sphere match on save) (user, 2026-10-25).
 - An event with no record cannot be played (`rr.triggered-ability`) (user, 2026-10-26).
 - Every deck-legal player card is automated (user, 2026-10-26), Messenger of the King included; RingsDB's `(MotK)` hero stand-ins (`MotKA`) stay out of the pool and import as their ally (user, 2026-11-16).

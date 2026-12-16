@@ -84,7 +84,7 @@ Numbers and rules the agent proposed. The user agreed the 4 KB intent, the log l
 - **An absent player.** After seven days with no connection from a seat, the other player can take it (section 15).
 - **Update host.** The project serves the phone and desktop updates from its own bucket, and signs them. Expo's service is faster to start with and is a third party in `PRIVACY.md`.
 - **Block and a link.** A player who blocked someone can still follow a link to that player's table: the link is a private way in, and a block hides lists and refuses the blocked player's join (agent recommendation, no source settles it). A refused join says "This table is full", so the blocked player is not told.
-- **A public table's Discord post.** A table is posted once, when it opens with Announce on. The post is edited to the table's last state (full, started, over, closed or expired) and is never deleted for a table; a table that frees a seat again is not posted again, and its post says open again (user instruction, 2026-12-16; `docs/plans/online-ux.md`, 10. The Discord post of a table). The one delete is the account's deletion.
+- **A public table's Discord post.** A table is posted once, when it opens with Announce on. The post is edited to the table's last state (full, started, over, closed or expired) and is never deleted for a table; a table that frees a seat again is not posted again, and its post says open again (user instruction, 2026-12-16; `docs/architecture.md`, Accounts, Tables on Discord). The one delete is the account's deletion.
 - **A display name.** 3 to 20 characters, unique when case and look-alike characters are folded, changed at most once in seven days.
 
 ## What the plan rests on
