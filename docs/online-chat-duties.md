@@ -57,6 +57,10 @@ A fixed phrase is an id from a closed list (`src/campaign/online/protocol/phrase
 
 At a PUBLIC table the free-text field is off until both players turn **Free text at this table** on in the chat panel (the room keeps the switch for each seat), and either can turn it off at once. The room refuses a line of text while one of them is off, so the rule holds whatever an app does. A seat of an app built before phrases cannot turn the switch on and counts as on, so the other player's switch decides what that player reads; a player who turns it on has chosen to read that stranger's text. At a PRIVATE table the field is open as before. The switch keeps strangers from sending text to each other by default, which is where the duties above weigh most; the rules sheet, Report, Block and the ban sentence still hold for every line of free text.
 
+## Thanks after a game
+
+A thanks is an id from a closed list of three (`src/campaign/online/protocol/after.ts`: Good partner, Good plans, Patient teacher). The words are the app's own and the room holds the id only. No player writes it, so it is not user text and adds no duty of its own: it has no report, needs no acceptance of the rules sheet, and is no moderation case. A seat gives one for a game, to the other seat only; a spectator gives and reads none; a seat that blocked the other gives none, and a seat that blocked the giver reads none and the giver is not told. Nothing is counted, no profile holds it and no bad mark exists. The room keeps it until it deletes the table, at most 30 days after its last move.
+
 ## What the build keeps and for how long
 
 - Messages: plain text, at most 280 characters, no link made tappable, no picture. The room holds the last 100 lines of a table in its storage (a fixed phrase is a line with an id and no text), so a player who reconnects sees them, and a report has its context. The buffer goes with the table, at the latest 30 days after the table's last move. The messages are never in the game log, in a digest or on the account server, until a report.

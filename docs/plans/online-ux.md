@@ -97,7 +97,7 @@ Built. Mock-ups 5A and 5B. `docs/architecture.md` (Room server, Phrases), `docs/
 
 ## 9. After the game
 
-Not built. Mock-ups 9A and 9B.
+Built (`docs/architecture.md`, After the game). Mock-ups 9A and 9B.
 
 - **Play again with choices.** The result's Play again opens a sheet: the next scenario of the box (when the app can play it), the same scenario, and the same scenario on the next harder difficulty; and a switch Keep the same decks, which seats both players with their decks so the waiting room needs only Ready. The other player's result says which was chosen on Join the new table.
 - **Thanks.** The result has "Thank <name>" with three one-tap choices (Good partner, Good plans, Patient teacher). The other player reads it on their result or, later, as a line on the row of that finished table. Nothing is counted, shown to a third player or kept after the room is deleted, and no bad mark exists.
