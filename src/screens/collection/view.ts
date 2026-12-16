@@ -113,10 +113,12 @@ export function collectionTally(ownedCards: number, cards: number): string {
  * The deck editor's note on the cards outside the collection, by title, in deck order: "3 cards are not in your collection: Bow of the
  * Galadhrim, Elven Light and A Light in the Dark." Past five titles the rest are counted. Null when every card is owned.
  */
-export function notOwnedNote(names: readonly string[]): string | null {
+export function notOwnedNote(names: readonly string[], collection: string | null = null): string | null {
   const titles = [...new Set(names)];
   if (titles.length === 0) return null;
-  const head = titles.length === 1 ? "1 card is not in your collection" : `${titles.length} cards are not in your collection`;
+  // `collection`: the name of the collection the deck reads, while the player keeps several; "your collection" while there is one.
+  const where = collection == null ? "your collection" : collection;
+  const head = titles.length === 1 ? `1 card is not in ${where}` : `${titles.length} cards are not in ${where}`;
   const shown = titles.length > 5 ? [...titles.slice(0, 5), `${titles.length - 5} more`] : titles;
   const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`;
   return `${head}: ${list}.`;

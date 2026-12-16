@@ -16,8 +16,8 @@ import { keepSame } from "../../data/keep-same";
 import { COVER_GAP, deckListFiltered, deckListGroups, deckListHasFanMade, deckListLayout, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
 import { DeckListBar } from "../../deck/list-bar";
 import { DeckActions, type Asking } from "../../deck/deck-actions";
-import { decksInList, listOfDeck } from "../../deck/deck-lists";
-import { deckListsStore, placeNewDeck, useDeckLists, useOpenDeckList } from "../../deck/deck-lists-store";
+import { listOfDeck } from "../../deck/deck-lists";
+import { deckListsStore, placeNewDeck, useOpenListDecks } from "../../deck/deck-lists-store";
 import { DeckListChips } from "../../deck/list-chips";
 import { DeckListsSheet } from "../../deck/lists-sheet";
 import { MoveToListSheet } from "../../deck/move-to-list";
@@ -83,10 +83,7 @@ export default function Decks() {
   const [editingLists, setEditingLists] = useState(false);
   const [listing, setListing] = useState<SavedDeck | null>(null);
   // The open deck list narrows the decks before the filter does (docs/brief.md, Deckbuilding); every deck while none is open.
-  const lists = useDeckLists();
-  const openList = useOpenDeckList();
-  const savedIds = useMemo(() => new Set(saved.map((deck) => deck.id)), [saved]);
-  const listed = useMemo(() => decksInList(saved, { lists, open: openList }, openList), [saved, lists, openList]);
+  const { listed, savedIds, open: openList } = useOpenListDecks(saved);
   // The deck a star tap just moved: once the list re-reads, it scrolls to the deck's new row, so its star stays in view.
   const follow = useRef<string | null>(null);
   const reduced = useReduceMotion();
@@ -121,13 +118,13 @@ export default function Decks() {
   const traits = useMemo(() => deckListTraits(listed, faces), [listed, faces]);
   const fanMade = useMemo(() => deckListHasFanMade(listed, faces), [listed, faces]);
   const shown = useMemo(() => filterDecks(listed, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [listed, filter, faces, readiness, inactive]);
-  const rows = useMemo(() => listRows(shown, listed.length, seed, listed !== saved), [shown, listed, saved, seed]);
+  const rows = useMemo(() => listRows(shown, listed.length, seed, openList != null), [shown, listed, openList, seed]);
   // The decks can be dragged into a new order while the whole list shows; a filtered list or a deck list is only part of it. A deck moves among
   // the decks of its group: the favourites, or the others.
   const ids = useMemo(() => shown.map((deck) => deck.id), [shown]);
   const groups = useMemo(() => shown.map((deck) => (deck.favourite ? 0 : 1)), [shown]);
   const deckRows = useMemo(() => rows.flatMap((row, at) => (row.kind === "deck" ? [at] : [])), [rows]);
-  const draggable = !deckListFiltered(filter) && listed === saved && shown.length > 1;
+  const draggable = !deckListFiltered(filter) && openList == null && shown.length > 1;
   const listRef = useRef<FlashListRef<Row>>(null);
   const reorder = useDeckReorder({
     ids,
@@ -335,7 +332,7 @@ export default function Decks() {
   }
 
   // The Favourites chip is on and no deck is starred: the empty line teaches the star.
-  const noFavourites = filter.favourites && !saved.some((deck) => deck.favourite);
+  const noFavourites = filter.favourites && !listed.some((deck) => deck.favourite);
   const filters =
     saved.length > 0 ? (
       <>

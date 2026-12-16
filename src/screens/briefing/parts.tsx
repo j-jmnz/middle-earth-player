@@ -49,7 +49,6 @@ export function expand(cards: readonly { code: string; count: number }[] | undef
   return (cards ?? []).flatMap((card) => Array.from({ length: card.count }, () => card.code));
 }
 
-export { useBriefingDecks, type BriefingDecks } from "./briefing-decks";
 
 /** Opens a card large over the briefing (a hero, a Ring-bearer candidate): the briefing screen owns the preview, a seat picker inside it asks by code. */
 export const OpenCardContext = createContext<(code: string) => void>(() => {});

@@ -6,8 +6,7 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
 import { cards, packs } from "../../catalog/schema";
 import { deckListHasFanMade, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
-import { decksInList } from "../deck/deck-lists";
-import { useDeckLists, useOpenDeckList } from "../deck/deck-lists-store";
+import { useOpenListDecks } from "../deck/deck-lists-store";
 import { deckMinimum, useCasualDecks } from "../deck/minimum";
 import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status";
 import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
@@ -27,6 +26,8 @@ export type BriefingDecks = {
   // The decks of the open deck list (every saved deck while none is open), their ids for the list chips' counts, the one filter over every
   // seat's list, and the decks it keeps of the open list.
   inList: readonly SavedDeck[];
+  // The open list's id, or null: an empty list then says so, not "No decks match".
+  openList: string | null;
   savedIds: ReadonlySet<string>;
   filter: DeckListFilter;
   setFilter: (next: DeckListFilter) => void;
@@ -86,10 +87,7 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[])
   const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual))])), [savedDecks, faces, saga, casual]);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
   // The picker opens on the deck list the player had open last (docs/brief.md, Deckbuilding).
-  const lists = useDeckLists();
-  const openList = useOpenDeckList();
-  const inList = useMemo(() => decksInList(savedDecks, { lists, open: openList }, openList), [savedDecks, lists, openList]);
-  const savedIds = useMemo(() => new Set(savedDecks.map((deck) => deck.id)), [savedDecks]);
+  const { listed: inList, savedIds, open: openList } = useOpenListDecks(savedDecks);
   const spheres = useMemo(() => deckListSpheres(inList, faces), [inList, faces]);
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
   const threats = useMemo(() => deckListThreats(inList, faces), [inList, faces]);
@@ -97,5 +95,5 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[])
   const fanMade = useMemo(() => deckListHasFanMade(inList, faces), [inList, faces]);
   const shown = useMemo(() => filterDecks(inList, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [inList, filter, faces, readiness, inactive]);
   const typeOf = useCallback((code: string) => faces.get(code)?.typeCode ?? null, [faces]);
-  return { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf };
+  return { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf };
 }

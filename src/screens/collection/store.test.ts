@@ -7,8 +7,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import migrations from "../../../drizzle/migrations";
 import { DEFAULT_SETTINGS, restoreDefaults, tableSettings } from "../../ui/table-settings";
 import { bindTableSettings } from "../settings/store";
-import { parseCollections } from "../../catalog/collections";
-import { bindCollection, collectionStore, readCollection, readCollections, readFanMadeOn } from "./store";
+import { parseCollection, parseFanMadeOn } from "../../catalog/collection";
+import { collectionOf, parseCollections } from "../../catalog/collections";
+import { bindCollection, collectionStore, readCollections } from "./store";
 
 // react-native does not load in Node. The settings store reads the screen from it for a profile with no stored interface size (settings/device-scale.ts):
 // a computer's here, as in store.canvaskit.test.ts, so every file of a worker gives the same one.
@@ -23,6 +24,16 @@ function openUser() {
   return { sqlite, user: drizzle(sqlite) };
 }
 
+// The active collection in the store.
+const active = () => collectionOf(collectionStore.getState(), null);
+
+// The saved row's top level: what a build from before named collections reads.
+function savedTop(user: ReturnType<typeof openUser>["user"]) {
+  const value = (user.$client.prepare("select value from settings where key = 'collection'").get() as { value: string } | undefined)?.value;
+  const row: unknown = value ? JSON.parse(value) : null;
+  return { notOwned: parseCollection(row), fanMadeOn: parseFanMadeOn(row) };
+}
+
 afterEach(() => {
   collectionStore.getState().hydrate(parseCollections(null));
   collectionStore.getState().setPackPublishers(new Map());
@@ -34,11 +45,11 @@ describe("collection in user.db", () => {
     const { user } = openUser();
     const warnings: string[] = [];
     const stop = bindCollection(user, (message) => warnings.push(message));
-    expect(collectionStore.getState().notOwned).toEqual([]);
+    expect(active().notOwned).toEqual([]);
     collectionStore.getState().switchPacks(["WoE", "TLR"], false);
-    expect(readCollection(user)).toEqual(["TLR", "WoE"]);
+    expect(savedTop(user).notOwned).toEqual(["TLR", "WoE"]);
     collectionStore.getState().switchPacks(["TLR"], true);
-    expect(readCollection(user)).toEqual(["WoE"]);
+    expect(savedTop(user).notOwned).toEqual(["WoE"]);
     stop();
     expect(warnings).toEqual([]);
   });
@@ -47,7 +58,7 @@ describe("collection in user.db", () => {
     const { sqlite, user } = openUser();
     sqlite.exec(`INSERT INTO settings (key, value) VALUES ('collection', '{"notOwned":["Core"]}')`);
     const stop = bindCollection(user, () => {});
-    expect(collectionStore.getState().notOwned).toEqual(["Core"]);
+    expect(active().notOwned).toEqual(["Core"]);
     stop();
   });
 
@@ -56,9 +67,9 @@ describe("collection in user.db", () => {
     sqlite.exec(`INSERT INTO settings (key, value) VALUES ('collection', 'not json')`);
     const warnings: string[] = [];
     const stop = bindCollection(user, (message) => warnings.push(message));
-    expect(collectionStore.getState().notOwned).toEqual([]);
+    expect(active().notOwned).toEqual([]);
     collectionStore.getState().switchPacks(["Core"], false);
-    expect(readCollection(user)).toEqual(["Core"]);
+    expect(savedTop(user).notOwned).toEqual(["Core"]);
     stop();
     expect(warnings).toHaveLength(1);
   });
@@ -67,7 +78,7 @@ describe("collection in user.db", () => {
   it("keeps the fan-made packs that are on beside the official packs that are off, and tells which publishers have a set on", () => {
     const { sqlite, user } = openUser();
     const stop = bindCollection(user, () => {}, new Map([["CoE", "alep"]]));
-    expect(collectionStore.getState().fanMadeOn).toEqual([]);
+    expect(active().fanMadeOn).toEqual([]);
     expect(collectionStore.getState().publishersOn.size).toBe(0);
     collectionStore.getState().switchPacks(["Core"], false);
     expect(sqlite.prepare("select value from settings where key = 'collection'").get()).toEqual({
@@ -75,8 +86,8 @@ describe("collection in user.db", () => {
     });
     const before = collectionStore.getState().publishersOn;
     collectionStore.getState().switchFanMade(["CoE"], true);
-    expect(readFanMadeOn(user)).toEqual(["CoE"]);
-    expect(readCollection(user)).toEqual(["Core"]);
+    expect(savedTop(user).fanMadeOn).toEqual(["CoE"]);
+    expect(savedTop(user).notOwned).toEqual(["Core"]);
     expect([...collectionStore.getState().publishersOn]).toEqual(["alep"]);
     collectionStore.getState().switchFanMade(["CoE"], false);
     expect(collectionStore.getState().publishersOn).toBe(before);
@@ -90,7 +101,7 @@ describe("collection in user.db", () => {
     const { sqlite, user } = openUser();
     sqlite.exec(`INSERT INTO settings (key, value) VALUES ('collection', '{"notOwned":[],"fanMadeOn":["CoE"]}')`);
     const stop = bindCollection(user, () => {}, new Map([["CoE", "alep"]]));
-    expect(collectionStore.getState().fanMadeOn).toEqual(["CoE"]);
+    expect(active().fanMadeOn).toEqual(["CoE"]);
     expect([...collectionStore.getState().publishersOn]).toEqual(["alep"]);
     stop();
   });
@@ -101,7 +112,7 @@ describe("collection in user.db", () => {
     const stopSettings = bindTableSettings(user, () => {});
     collectionStore.getState().switchPacks(["Core"], false);
     tableSettings.getState().update(restoreDefaults(tableSettings.getState().settings));
-    expect(readCollection(user)).toEqual(["Core"]);
+    expect(savedTop(user).notOwned).toEqual(["Core"]);
     stopSettings();
     stopCollection();
   });
@@ -114,8 +125,8 @@ describe("collection in user.db", () => {
     // A new collection starts with what the screen gives it and becomes active; the pool reads it, the first keeps its switches.
     collectionStore.getState().add("c2", "Progression", ["Core", "HfG"]);
     collectionStore.getState().switchPacks(["Core"], true);
-    expect(collectionStore.getState().notOwned).toEqual(["HfG"]);
-    expect(readCollection(user)).toEqual(["HfG"]);
+    expect(active().notOwned).toEqual(["HfG"]);
+    expect(savedTop(user).notOwned).toEqual(["HfG"]);
     expect(readCollections(user)).toEqual({
       active: "c2",
       collections: [
@@ -124,15 +135,37 @@ describe("collection in user.db", () => {
       ],
     });
     collectionStore.getState().choose("main");
-    expect(collectionStore.getState().notOwned).toEqual(["Core"]);
-    expect(readCollection(user)).toEqual(["Core"]);
+    expect(active().notOwned).toEqual(["Core"]);
+    expect(savedTop(user).notOwned).toEqual(["Core"]);
     collectionStore.getState().rename("c2", "One core set");
     // Removing the active one makes the first one left active; the last one is kept.
     collectionStore.getState().remove("main");
     expect(collectionStore.getState().active).toBe("c2");
-    expect(collectionStore.getState().notOwned).toEqual(["HfG"]);
+    expect(active().notOwned).toEqual(["HfG"]);
     collectionStore.getState().remove("c2");
     expect(readCollections(user).collections.map((item) => item.name)).toEqual(["One core set"]);
+    stop();
+  });
+
+  it("switches All, None and the fan-made sets of the active collection only", () => {
+    const { user } = openUser();
+    const stop = bindCollection(user, () => {}, new Map([["CoE", "alep"]]));
+    collectionStore.getState().add("c2", "Progression", []);
+    collectionStore.getState().ownNone(["Core", "HfG"]);
+    collectionStore.getState().switchFanMade(["CoE"], true);
+    const first = () => collectionOf(collectionStore.getState(), "main");
+    expect(first()).toEqual({ id: "main", name: "My collection", notOwned: [], fanMadeOn: [] });
+    expect(collectionOf(collectionStore.getState(), "c2")).toMatchObject({ notOwned: ["Core", "HfG"], fanMadeOn: ["CoE"] });
+    expect([...collectionStore.getState().publishersOn]).toEqual(["alep"]);
+    // A deck list reads its own collection while another one is active.
+    collectionStore.getState().choose("main");
+    expect(collectionOf(collectionStore.getState(), "c2").fanMadeOn).toEqual(["CoE"]);
+    expect(collectionStore.getState().publishersOn.size).toBe(0);
+    collectionStore.getState().choose("c2");
+    collectionStore.getState().ownAll();
+    expect(active().notOwned).toEqual([]);
+    expect(first().notOwned).toEqual([]);
+    expect(savedTop(user).fanMadeOn).toEqual(["CoE"]);
     stop();
   });
 });

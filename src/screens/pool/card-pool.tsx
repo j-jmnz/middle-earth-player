@@ -124,7 +124,8 @@ export function CardPoolBody({
   // Fan-made cards (docs/brief.md, Fan-made content; pool/source.ts): the Source filter offers them where the build holds some and the app offers them (fanMadeShown). Browsing lists a set
   // that is off as "Set off"; the deck builder lists only the cards of a set that is on in the Collection.
   // The collection the pool reads: the open deck's (its list's, docs/brief.md, Deckbuilding) while adding, the active one while browsing.
-  const deckCollection = useDeckCollection(useDeckDraft((current) => current.id));
+  const draftId = useDeckDraft((current) => current.id);
+  const deckCollection = useDeckCollection(draftId);
   const collection = adding ? deckCollection : null;
   const sources = usePoolSources(pool, adding, collection);
   const { sourced, fanOn, start } = sources;

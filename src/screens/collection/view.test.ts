@@ -73,6 +73,7 @@ describe("Collection words", () => {
     expect(notOwnedNote(["Elven Light", "Elven Light"])).toBe("1 card is not in your collection: Elven Light.");
     expect(notOwnedNote(["Bow of the Galadhrim", "Elven Light", "A Light in the Dark"])).toBe("3 cards are not in your collection: Bow of the Galadhrim, Elven Light and A Light in the Dark.");
     expect(notOwnedNote(["A", "B", "C", "D", "E", "F", "G"])).toBe("7 cards are not in your collection: A, B, C, D, E and 2 more.");
+    expect(notOwnedNote(["Elven Light"], "Progression")).toBe("1 card is not in Progression: Elven Light.");
   });
 });
 

@@ -44,17 +44,17 @@ export function listOfDeck(state: DeckLists, deck: string): DeckList | null {
   return state.lists.find((item) => item.decks.includes(deck)) ?? null;
 }
 
-/** The decks the open list holds, in the order given; every deck while no list is open (or the open one is gone). */
-export function decksInList<T extends { id: string }>(decks: readonly T[], state: DeckLists, list: string | null): readonly T[] {
-  const found = list == null ? undefined : state.lists.find((item) => item.id === list);
+/** The decks the list holds, in the order given; every deck for null or a list that is gone. */
+export function decksInList<T extends { id: string }>(decks: readonly T[], lists: readonly DeckList[], list: string | null): readonly T[] {
+  const found = list == null ? undefined : lists.find((item) => item.id === list);
   if (!found) return decks;
   const held = new Set(found.decks);
   return decks.filter((deck) => held.has(deck.id));
 }
 
-/** A new list at the end, opened: `collection` is the collection its decks read, or null for the active one. */
-export function addDeckList(state: DeckLists, id: string, name: string, collection: string | null): DeckLists {
-  return { lists: [...state.lists, { id, name, collection, decks: [] }], open: id };
+/** A new list at the end, opened when `open` says so: `collection` is the collection its decks read, or null for the active one. */
+export function addDeckList(state: DeckLists, id: string, name: string, collection: string | null, open: boolean): DeckLists {
+  return { lists: [...state.lists, { id, name, collection, decks: [] }], open: open ? id : state.open };
 }
 
 function changeList(state: DeckLists, id: string, change: (item: DeckList) => DeckList): DeckLists {
@@ -67,6 +67,12 @@ export function renameDeckList(state: DeckLists, id: string, name: string): Deck
 
 export function setListCollection(state: DeckLists, id: string, collection: string | null): DeckLists {
   return changeList(state, id, (item) => ({ ...item, collection }));
+}
+
+/** The lists with a deleted collection's name taken off: they read the active one, as the sheet's Active collection chip says. */
+export function forgetCollection(state: DeckLists, collection: string): DeckLists {
+  if (!state.lists.some((item) => item.collection === collection)) return state;
+  return { ...state, lists: state.lists.map((item) => (item.collection === collection ? { ...item, collection: null } : item)) };
 }
 
 /** The lists without this one: its decks are in no list, and the deck list shows every deck when it was open. */

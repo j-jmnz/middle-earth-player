@@ -10,13 +10,14 @@ import { SheetModal } from "../kit/sheet-modal";
 import { showToast } from "../kit/toast";
 import { filterSheetAnimation } from "../pool/filter";
 import { PaperChip } from "../pool/sheet-parts";
+import { listOfDeck } from "./deck-lists";
 import { deckListsStore, useDeckLists } from "./deck-lists-store";
 
 export function MoveToListSheet({ deck, onDismiss }: { deck: { id: string; name: string } | null; onDismiss: () => void }) {
   const reduceMotion = useReduceMotion();
   const { height } = useWindowDimensions();
   const lists = useDeckLists();
-  const current = deck ? (lists.find((list) => list.decks.includes(deck.id))?.id ?? null) : null;
+  const current = deck ? (listOfDeck({ lists, open: null }, deck.id)?.id ?? null) : null;
   function move(list: string | null, name: string | null): void {
     if (!deck) return;
     deckListsStore.getState().move(deck.id, list);
@@ -26,11 +27,8 @@ export function MoveToListSheet({ deck, onDismiss }: { deck: { id: string; name:
   function add(name: string): void {
     if (!deck) return;
     const id = newId("list");
-    const store = deckListsStore.getState();
-    // A new list opens itself (addDeckList); the deck list stays where the player was.
-    const open = store.open;
-    store.add(id, name, null);
-    store.setOpen(open);
+    // Not opened: the deck list stays where the player was.
+    deckListsStore.getState().add(id, name, null, false);
     move(id, name);
   }
   return (

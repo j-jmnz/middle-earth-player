@@ -6,12 +6,14 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 
-import { collectionOf } from "../../catalog/collections";
+import { collectionOf, type Collections } from "../../catalog/collections";
 import { collectionStore } from "../collection/store";
 import { settings, type StoredJson } from "../data/user-schema";
 import {
   addDeckList,
   deckListsRow,
+  decksInList,
+  forgetCollection,
   listOfDeck,
   moveDeckToList,
   NO_DECK_LISTS,
@@ -31,7 +33,9 @@ const DECK_LISTS_KEY = "deck-lists";
 
 type DeckListsState = DeckLists & {
   hydrate: (saved: DeckLists) => void;
-  add: (id: string, name: string, collection: string | null) => void;
+  // A new list opens itself unless `open` is false (Move to list keeps the deck list where it was).
+  add: (id: string, name: string, collection: string | null, open?: boolean) => void;
+  forgetCollection: (collection: string) => void;
   rename: (id: string, name: string) => void;
   setCollection: (id: string, collection: string | null) => void;
   remove: (id: string) => void;
@@ -44,7 +48,8 @@ export const deckListsStore = createStore<DeckListsState>()((set, get) => {
   return {
     ...NO_DECK_LISTS,
     hydrate: (saved) => set(saved),
-    add: (id, name, collection) => set(addDeckList(now(), id, name, collection)),
+    add: (id, name, collection, open) => set(addDeckList(now(), id, name, collection, open ?? true)),
+    forgetCollection: (collection) => set(forgetCollection(now(), collection)),
     rename: (id, name) => set(renameDeckList(now(), id, name)),
     setCollection: (id, collection) => set(setListCollection(now(), id, collection)),
     remove: (id) => set(removeDeckList(now(), id)),
@@ -73,9 +78,27 @@ function deckListOf(state: DeckLists, deck: string): DeckList | null {
  * The id of the collection a deck's cards are read against (docs/brief.md, Deckbuilding): its list's collection, or the active one for a deck
  * in no list, in a list that names none or in one whose collection was deleted.
  */
+export function deckCollectionId(lists: DeckLists, collections: Collections, deck: string): string {
+  return collectionOf(collections, deckListOf(lists, deck)?.collection ?? null).id;
+}
+
+/** deckCollectionId, subscribed: a string, so it changes only when the deck's collection does. */
 export function useDeckCollection(deck: string): string {
   const named = useStore(deckListsStore, (state) => deckListOf(state, deck)?.collection ?? null);
   return useStore(collectionStore, (state) => collectionOf(state, named).id);
+}
+
+/**
+ * The saved decks of the open deck list (every deck while none is open), the ids of every saved deck for the list chips' counts, and the
+ * open list's id. The Decks tab and the briefing's deck picker read the decks through it.
+ */
+export function useOpenListDecks<T extends { id: string }>(saved: readonly T[]): { listed: readonly T[]; savedIds: ReadonlySet<string>; open: string | null } {
+  const lists = useDeckLists();
+  const open = useOpenDeckList();
+  // The React Compiler keeps both while their inputs are the same objects.
+  const listed = decksInList(saved, lists, open);
+  const savedIds = new Set(saved.map((deck) => deck.id));
+  return { listed, savedIds, open };
 }
 
 /** A deck saved for the first time, or made by Import or Duplicate, goes into the list: the open one, or the one given (a duplicate's source's). */

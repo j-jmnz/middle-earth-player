@@ -8,7 +8,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 
-import { parseCollection, parseFanMadeOn, switchFanMade, switchPacks } from "../../catalog/collection";
+import { switchFanMade, switchPacks } from "../../catalog/collection";
 import {
   addCollection,
   changeActive,
@@ -32,10 +32,6 @@ type CollectionState = {
   // Every collection in the player's order, and the active one's id. An unchanged collection keeps its object, so a selector can hold it.
   collections: readonly SavedCollection[];
   active: string;
-  // The active collection's sorted pack codes, the same arrays it holds; a new array on every change.
-  notOwned: readonly string[];
-  // The active collection's fan-made packs switched on, sorted; a new array on every change. A fan-made set starts off.
-  fanMadeOn: readonly string[];
   // The publisher of each fan-made pack the catalog holds (`bind` sets it), and the publishers with a set on in the active collection: the same Set until it changes.
   packPublishers: ReadonlyMap<string, string>;
   publishersOn: ReadonlySet<string>;
@@ -45,7 +41,7 @@ type CollectionState = {
   switchPacks: (packs: readonly string[], owned: boolean) => void;
   ownAll: () => void;
   ownNone: (every: readonly string[]) => void;
-  // The named collections: each change but a rename moves the active one's lists into notOwned and fanMadeOn.
+  // The named collections. Every switch above changes the active one only (changeActive).
   choose: (id: string) => void;
   add: (id: string, name: string, notOwned: readonly string[]) => void;
   rename: (id: string, name: string) => void;
@@ -64,19 +60,17 @@ export const collectionStore = createStore<CollectionState>()((set, get) => {
   function apply(next: Collections): Partial<CollectionState> {
     const active = collectionOf(next, null);
     const { packPublishers, publishersOn } = get();
-    return { collections: next.collections, active: next.active, notOwned: active.notOwned, fanMadeOn: active.fanMadeOn, publishersOn: publishersOf(active.fanMadeOn, packPublishers, publishersOn) };
+    return { collections: next.collections, active: next.active, publishersOn: publishersOf(active.fanMadeOn, packPublishers, publishersOn) };
   }
   const now = (): Collections => ({ active: get().active, collections: get().collections });
   const first = parseCollections(null);
   return {
     collections: first.collections,
     active: first.active,
-    notOwned: [],
-    fanMadeOn: [],
     packPublishers: new Map(),
     publishersOn: NO_PUBLISHERS,
     hydrate: (saved) => set(apply(saved)),
-    setPackPublishers: (packPublishers) => set({ packPublishers, publishersOn: publishersOf(get().fanMadeOn, packPublishers, get().publishersOn) }),
+    setPackPublishers: (packPublishers) => set({ packPublishers, publishersOn: publishersOf(collectionOf(get(), null).fanMadeOn, packPublishers, get().publishersOn) }),
     switchFanMade: (packs, on) => set(apply(changeActive(now(), (item) => ({ ...item, fanMadeOn: switchFanMade(item.fanMadeOn, packs, on) })))),
     switchPacks: (packs, owned) => set(apply(changeActive(now(), (item) => ({ ...item, notOwned: switchPacks(item.notOwned, packs, owned) })))),
     ownAll: () => set(apply(changeActive(now(), (item) => ({ ...item, notOwned: [] })))),
@@ -108,21 +102,10 @@ export function useActiveCollection(): SavedCollection {
   return useStore(collectionStore, (state) => collectionOf(state, null));
 }
 
-export function readCollection<TRun>(user: Db<TRun>): string[] {
-  const row = user.select({ value: settings.value }).from(settings).where(eq(settings.key, COLLECTION_KEY)).get();
-  return parseCollection(row?.value ?? null);
-}
-
 /** Every collection the saved row holds, and the active one. */
 export function readCollections<TRun>(user: Db<TRun>): Collections {
   const row = user.select({ value: settings.value }).from(settings).where(eq(settings.key, COLLECTION_KEY)).get();
   return parseCollections(row?.value ?? null);
-}
-
-/** The fan-made packs the saved row keeps switched on. */
-export function readFanMadeOn<TRun>(user: Db<TRun>): string[] {
-  const row = user.select({ value: settings.value }).from(settings).where(eq(settings.key, COLLECTION_KEY)).get();
-  return parseFanMadeOn(row?.value ?? null);
 }
 
 export function writeCollections<TRun>(user: Db<TRun>, saved: Collections): void {

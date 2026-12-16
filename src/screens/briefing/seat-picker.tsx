@@ -6,13 +6,15 @@ import { View, type LayoutChangeEvent } from "react-native";
 
 import { swappedHeroes } from "../../campaign/heroes/hero-swaps";
 import { notAppliedWords } from "../../play/cards/not-applied";
-import { OpenCardContext, type BriefingDecks } from "./parts";
+import type { BriefingDecks } from "./briefing-decks";
+import { OpenCardContext } from "./parts";
 import { BodyText, Label, Section, TextButton } from "../kit/chrome";
 import { editSavedDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
 import { FoldHeader, FoldSection, useFolds } from "../kit/fold-section";
 import { DeckListBar } from "../deck/list-bar";
 import { DeckListChips } from "../deck/list-chips";
+import { deckListsStore } from "../deck/deck-lists-store";
 import { CasualHint } from "../deck/casual-hint";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../deck/minimum";
 import { deckCountLine, deckNote, deckReadiness, deckShortLine, deckSizeLine, notAppliedCards } from "../deck/status";
@@ -75,7 +77,7 @@ export function SeatPicker({
   // Expanded, the deck list is in the briefing's right pane: from 600 pt wide the covers go two to a row (briefing/layout.ts).
   const { size } = useSizeClass();
   const [listWidth, setListWidth] = useState(0);
-  const { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf } = briefingDecks;
+  const { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf } = briefingDecks;
   const kept = savedDecks.find((deck) => deck.id === picked);
   const pickedDeck = kept ?? null;
   const listed = kept && !shown.includes(kept) ? [kept, ...shown] : shown;
@@ -213,7 +215,17 @@ export function SeatPicker({
                   </View>
                 );
               })}
-              {listed.length === 0 ? (
+              {listed.length === 0 && openList != null && inList.length === 0 ? (
+                // An open deck list with no deck: no filter hides anything, so the way out is every deck.
+                <View className="items-start">
+                  <BodyText tone="muted" testID={`briefing-list-empty-${index}`}>
+                    No decks in this list.
+                  </BodyText>
+                  <View className="-mx-3">
+                    <TextButton testID={`briefing-all-decks-${index}`} label="Show all decks" tone="accent" onPress={() => deckListsStore.getState().setOpen(null)} />
+                  </View>
+                </View>
+              ) : listed.length === 0 ? (
                 <View className="items-start">
                   <BodyText tone="muted" testID={`briefing-no-match-${index}`}>
                     No decks match.

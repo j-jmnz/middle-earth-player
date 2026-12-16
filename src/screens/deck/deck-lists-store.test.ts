@@ -5,10 +5,11 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { afterEach, describe, expect, it } from "vitest";
 
 import migrations from "../../../drizzle/migrations";
-import { collectionOf, parseCollections } from "../../catalog/collections";
+import { parseCollections } from "../../catalog/collections";
 import { collectionStore } from "../collection/store";
 import { NO_DECK_LISTS, listOfDeck } from "./deck-lists";
-import { bindDeckLists, deckListsStore, placeNewDeck, readDeckLists } from "./deck-lists-store";
+import { bindDeckLists, deckCollectionId, deckListsStore, placeNewDeck, readDeckLists } from "./deck-lists-store";
+import { NEW_DECK_ID } from "./draft";
 
 function openUser() {
   const sqlite = new Database(":memory:");
@@ -46,9 +47,13 @@ describe("deck lists in user.db", () => {
     collectionStore.getState().choose("main");
     deckListsStore.getState().add("l1", "Progression", "c2");
     deckListsStore.getState().move("deck-a", "l1");
-    const deckCollection = (deck: string) => collectionOf(collectionStore.getState(), listOfDeck(deckListsStore.getState(), deck)?.collection ?? null).id;
+    const deckCollection = (deck: string) => deckCollectionId(deckListsStore.getState(), collectionStore.getState(), deck);
     expect(deckCollection("deck-a")).toBe("c2");
     expect(deckCollection("deck-b")).toBe("main");
+    // A deck not saved yet reads the open list's collection; with no list open, the active one.
+    expect(deckCollection(NEW_DECK_ID)).toBe("c2");
+    deckListsStore.getState().setOpen(null);
+    expect(deckCollection(NEW_DECK_ID)).toBe("main");
     collectionStore.getState().remove("c2");
     expect(deckCollection("deck-a")).toBe("main");
   });
