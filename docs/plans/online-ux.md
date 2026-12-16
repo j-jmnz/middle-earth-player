@@ -67,7 +67,7 @@ Built: the seat tiles, the room's count to the deal (`RoomView.dealAt`, `rooms/c
 
 ## 6. Coming back to a game
 
-Not built. Mock-ups 6A and 6C.
+Built, with two deviations: the sheet lists the other player's moves only (no "Table" lines of the table's own events) and has no "Play the moves again". The sheet (`online/since/`), the list's recap (`online/recap.ts`) and the Discord reminder's round and phase (`at`, passed by the sender's app, since the servers run no rules) are built. Mock-ups 6A and 6C.
 
 - **Since your last move.** When a table opens and the room's log holds entries after the last one this device showed, a sheet over the table lists them in words (at most eight lines; older ones fold into "and N earlier moves"), then what the table asks of the player now. Show the table closes it. The lines are the table's own words for a move (the last move's line), so no new wording of a card exists. The sheet does not show for moves the player watched live.
 - **The recap in the list.** A row of the Online tables list adds one line: the other player's last move and what is asked, from the stored copy of the game, with no replay on the list screen. The Discord reminder's body adds what the table asks of the player, when the room knows it without the rules: the round and the phase.

@@ -7,7 +7,7 @@ import { parseRecap, recapJson, recapLine, recapOf, type RecapFacts } from "./re
 
 // A table as far as the recap reads one: the round, the phase, the asked seat and its window, and whether the game has ended.
 type Game = NonNullable<Session["confirmed"]>;
-const base = { seatCount: 2, round: 0, phase: "Setup", lost: false, stageCleared: false, activeSeat: 0, window: null, cards: {} } as unknown as Game;
+const base = { seatCount: 2, round: 0, phase: "Setup", lost: false, stageCleared: false, activeSeat: 0, window: null, seats: [{}, {}], cards: {} } as unknown as Game;
 const asked = { ...base, round: 3, phase: "Combat", activeSeat: 1, window: { kind: "defense", enemyId: "e", seat: 1 } } as unknown as Game;
 const session = (game: Game, seat: 0 | 1): Session => ({ confirmed: game, seat, config: { ctx: { cards: new Map() } } }) as unknown as Session;
 const pass = (n: number, seat: 0 | 1, intent: unknown = { type: "Pass" }): Entry => ({ n, seat, id: `m${n}`, kind: "intent", intent: intent as never });

@@ -42,6 +42,8 @@ import { trailWidth } from "./watch/marks-width";
 import { TurnMark } from "./decision/turn-mark";
 import { turnMarkWidth } from "./decision/turn-mark-width";
 import { useDecisionCue } from "./decision/use-decision-cue";
+import { SinceSheet } from "./since/since-sheet";
+import { useSince } from "./since/use-since";
 import { BANNER_ROOM, ConnectionBanner } from "./connection/banner";
 import { useConnectionPhase } from "./connection/use-connection";
 import { NOT_SENT } from "./connection/words";
@@ -133,6 +135,7 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   const otherAway = otherSeat !== undefined && !otherSeat.connected;
   const markWidth = spectating ? 0 : turnMarkWidth(TURN_YOU, other, otherAway);
   const s = useUiScale();
+  const since = useSince({ store, table, ctx: opened.ctx, user, code, spectating });
   const cue = useDecisionCue({ store, table, ctx: opened.ctx, scenario: scenarioName(scenarioId), watching });
   const barWidth = trailWidth(spectating, spectatorCount, chat?.visible === true, markWidth);
   const online: OnlineBits = {
@@ -166,6 +169,7 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
     banner: connection === "down" ? (top) => <ConnectionBanner store={store} top={top} /> : undefined,
     bannerRoom: BANNER_ROOM,
     offline: connection === "down" && !spectating ? NOT_SENT : null,
+    since: (ask) => <SinceSheet since={since.since} ask={ask} onClose={since.close} />,
     overlay: <OnlineOverlay store={store} handsOpen={openHands && !peeking} peeking={peeking} code={code} cue={cue} deciding={watching && !spectating ? line : null} back={connection === "back"} room={connection === "down" ? BANNER_ROOM * s : 0} />,
     hands: (row) => (row === "spectators" ? setListOpen(true) : store.dispatch({ type: "option", option: "openHands", value: !openHands })),
   };
