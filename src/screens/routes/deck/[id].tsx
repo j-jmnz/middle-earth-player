@@ -35,6 +35,7 @@ import { unownedCodes, unownedFanMade } from "../../../catalog/collection";
 import { fanMadeShown, SET_OFF } from "../../data/fan-made";
 import { collectionPacks } from "../../collection/sets";
 import { useFanMadePacksOn, useNotOwned } from "../../collection/store";
+import { placeNewDeck, useDeckCollection } from "../../deck/deck-lists-store";
 import { notOwnedNote, NOT_OWNED } from "../../collection/view";
 import { poolOf } from "../../pool/cache";
 
@@ -108,8 +109,10 @@ export default function DeckEditor() {
   const faces = useMemo(() => deckFaces(catalog, codeKey.length === 0 ? [] : codeKey.split("\0")), [catalog, codeKey]);
   const lookup = useCallback<TitleLookup>((code) => faces.get(code), [faces]);
   // The deck's cards outside the player's collection: named in the head, "Not owned" on each. A note only: the deck stays ready.
-  const notOwnedList = useNotOwned();
-  const fanOnList = useFanMadePacksOn();
+  // Read against the deck's collection: its list's, or the active one (docs/brief.md, Deckbuilding).
+  const collection = useDeckCollection(draft.id);
+  const notOwnedList = useNotOwned(collection);
+  const fanOnList = useFanMadePacksOn(collection);
   const unowned = useMemo(() => {
     const pool = poolOf(catalog);
     const codes = codeKey.length === 0 ? [] : codeKey.split("\0");
@@ -179,6 +182,8 @@ export default function DeckEditor() {
     const others = listDecks(user).filter((deck) => deck.id !== current.id).map((deck) => deck.name);
     const name = savedDeckName(current.name, others);
     const savedId = writeDeck(user, { id: current.id === NEW_DECK_ID ? null : current.id, name, heroes: current.heroes, cards: current.cards, side: current.side });
+    // A new deck goes into the list the deck list has open, whose collection the editor already read.
+    if (current.id === NEW_DECK_ID) placeNewDeck(savedId);
     markDraftSaved(savedId, name);
     showToast(`Saved ${name}`, { carry: true });
   }

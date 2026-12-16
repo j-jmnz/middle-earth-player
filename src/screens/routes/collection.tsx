@@ -7,6 +7,7 @@ import { setOwnership, unownedCodes } from "../../catalog/collection";
 import { publisherName, setName, NOT_OFFICIAL_LINE } from "../data/fan-made";
 import { collectionSource } from "../data/source-view";
 import { BodyText, NavBar, Screen, ScreenTitle, Section, SourceControl, TextButton } from "../kit/chrome";
+import { CollectionChooser } from "../collection/chooser";
 import { FanMadePointer } from "../collection/fan-made-pointer";
 import { OwnedRow } from "../collection/owned-row";
 import { collectionPacks, collectionSets } from "../collection/sets";
@@ -51,6 +52,7 @@ export default function Collection() {
   const fanRows = useMemo(() => fanMadeRows(fanMade.packs, fanMade.rows, { publisherName, setName, notOfficial: NOT_OFFICIAL_LINE }), [fanMade]);
   const rows = fan ? fanRows : officialRows;
   const every = useMemo(() => rows.flatMap((row) => (row.kind === "set" ? row.entry.codes : [])), [rows]);
+  const officialEvery = useMemo(() => officialRows.flatMap((row) => (row.kind === "set" ? row.entry.codes : [])), [officialRows]);
   // Fan-made packs count as "not owned" while off, so one row draws and switches as an official one does.
   const fanOn = useMemo(() => new Set(fanOnList), [fanOnList]);
   const fanOff = useMemo(() => new Set(fanMade.packs.filter((pack) => !fanOn.has(pack.code)).map((pack) => pack.code)), [fanMade, fanOn]);
@@ -112,6 +114,7 @@ export default function Collection() {
       <BodyText tone="muted" className="mt-1">
         {fan ? "Turn on the fan-made sets you play to add them to the deck builder and picture downloads." : "Turn on what you own, and the card pool and deck builder show only those cards."}
       </BodyText>
+      <CollectionChooser every={officialEvery} />
       {sourced ? (
         <View className="mt-3">
           <SourceControl value={fan ? "Fan-made" : "Official"} onChange={(next) => collectionSource.set(next)} testIDPrefix="collection-source" />

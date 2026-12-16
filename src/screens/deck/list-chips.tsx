@@ -1,0 +1,25 @@
+// The deck lists as a row of chips over the deck list's search (docs/design-system.md, Decks): All decks, then each list with how many
+// decks it holds. The Decks tab ends the row with Lists, which opens the sheet that makes and changes them (lists-sheet.tsx); the briefing's
+// picker shows the row only while the player has a list. A tap opens the list on both screens: it is saved, so each opens where the player was.
+import { ScrollView } from "react-native";
+
+import { ToggleChip } from "../kit/chrome";
+import { deckListsStore, useDeckLists, useOpenDeckList } from "./deck-lists-store";
+
+export function DeckListChips({ saved, onEdit, testIDPrefix }: { saved: ReadonlySet<string>; onEdit?: () => void; testIDPrefix: string }) {
+  const lists = useDeckLists();
+  const open = useOpenDeckList();
+  if (lists.length === 0 && !onEdit) return null;
+  const choose = (list: string | null) => deckListsStore.getState().setOpen(list);
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-2 grow-0" contentContainerClassName="gap-1.5 px-6" accessibilityRole="radiogroup" accessibilityLabel="Deck list">
+      <ToggleChip testID={`${testIDPrefix}-list-all`} label="All decks" selected={open == null} onPress={() => choose(null)} />
+      {lists.map((list) => {
+        // A deck the list names that is gone (deleted, or on another device's save) is not counted.
+        const count = list.decks.filter((deck) => saved.has(deck)).length;
+        return <ToggleChip key={list.id} testID={`${testIDPrefix}-list-${list.id}`} label={`${list.name} · ${count}`} accessibilityLabel={`${list.name}, ${count === 1 ? "1 deck" : `${count} decks`}`} selected={open === list.id} onPress={() => choose(list.id)} />;
+      })}
+      {onEdit ? <ToggleChip testID={`${testIDPrefix}-lists`} label={lists.length === 0 ? "+ New list" : "Lists"} accessibilityLabel={lists.length === 0 ? "Make a deck list" : "Change deck lists"} onPress={onEdit} /> : null}
+    </ScrollView>
+  );
+}

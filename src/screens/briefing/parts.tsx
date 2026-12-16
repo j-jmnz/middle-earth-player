@@ -1,16 +1,14 @@
 // What the campaign briefing and the standalone briefing share: the screen's frame (the scenario's scene under a floating Back and
-// Booklet), the saved decks and the Ring-bearer candidates, the scenario's details (stages, difficulty, sets, special rules) and the
+// Booklet), the saved decks and the Ring-bearer candidates (briefing-decks.ts), the scenario's details (stages, difficulty, sets, special rules) and the
 // pinned Deal bar. One seat's fellowship is seat-picker.tsx.
-import { and, eq, like } from "drizzle-orm";
-import { useFocusEffect, useRouter } from "expo-router";
-import { createContext, useCallback, useDeferredValue, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRouter } from "expo-router";
+import { createContext, useDeferredValue, useMemo, useState, type ReactNode } from "react";
 import { ScrollView, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Problem, ScenarioFacts } from "../../campaign/briefing";
 import { MODE_CARDS, MODE_CARD_NAME, modeXp, type ModeCard } from "../../campaign/xp";
 import { EFFECTS } from "../../effects";
-import { cards, packs } from "../../catalog/schema";
 import { DIFFICULTIES, type Difficulty } from "../../catalog/scenario-data";
 import { GroundedScene } from "../art/art";
 import { dealSentence, problemWords } from "./words";
@@ -24,20 +22,15 @@ import { fanMadeShown } from "../data/fan-made";
 import { FanMadeNote } from "./fan-made-note";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
 import { BRIEFING_SCENE_RANGE } from "./layout";
-import { deckListHasFanMade, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, type DeckListFilter } from "../deck/list";
-import { deckMinimum, useCasualDecks } from "../deck/minimum";
-import { deckReadiness, type DeckFace, type DeckReadiness } from "../deck/status";
-import { deckFaces, listDecks, notAppliedIn, type SavedDeck } from "../deck/store";
 import { useDatabases } from "../data/databases";
 import { usePalette } from "../kit/palette-hook";
-import { starterSeedReason, starterSeedStatus, subscribeStarterSeed, type StarterSeed } from "../deck/starter-decks";
 import { capWidth } from "../../ui/size-class";
 import { useTheme } from "../../ui/theme";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { useTopInset } from "../nav/use-top-inset";
 
-export type { SavedDeck };
+export type { SavedDeck } from "../deck/store";
 
 // What each difficulty changes (ltp.easy-mode, easy-mode.easy-mode, and the Nightmare setup card), in the briefing under the switch.
 const DIFFICULTY_NOTES: Readonly<Record<Difficulty, string>> = {
@@ -56,83 +49,7 @@ export function expand(cards: readonly { code: string; count: number }[] | undef
   return (cards ?? []).flatMap((card) => Array.from({ length: card.count }, () => card.code));
 }
 
-export type BriefingDecks = {
-  savedDecks: SavedDeck[];
-  seeded: StarterSeed;
-  seedReason: string | null;
-  // Fellowship-sphere heroes with the Ring-bearer trait, for the slot. Every saga box prints its own Frodo Baggins, so
-  // each is named with the pack it came in.
-  candidates: { code: string; name: string; packName: string | null }[];
-  faces: ReadonlyMap<string, DeckFace>;
-  // Whether each deck is ready to play (rr.deckbuilding): a deck saves before it is, and is not offered until it is.
-  readiness: ReadonlyMap<string, DeckReadiness>;
-  // The one filter over every seat's list, and the decks it keeps.
-  filter: DeckListFilter;
-  setFilter: (next: DeckListFilter) => void;
-  spheres: { code: string; name: string }[];
-  threats: number[];
-  traits: string[];
-  shown: SavedDeck[];
-  // A saved deck holds a fan-made card: the list's bar then offers Official only and With fan-made.
-  fanMade: boolean;
-  // The codes whose printed text the app does not apply (src/play/cards/not-applied.ts), and each card's type for its loss words.
-  inactive: ReadonlySet<string>;
-  typeOf: (code: string) => string | null;
-};
-
-/**
- * The saved decks in the Decks tab's order (read again on focus, so a deck finished through Open in Decks comes back
- * ready, and once the starter decks are inserted), the Ring-bearer candidates, the hero faces, readiness and the filter.
- */
-// `extraHeroes`: heroes outside every saved deck whose faces the seats show (a campaign's hero swaps, src/campaign/heroes/hero-swaps.ts).
-export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[]): BriefingDecks {
-  const { catalog, user } = useDatabases();
-  // The starter decks are inserted just after launch; read the list again when that finishes.
-  const seeded = useSyncExternalStore(subscribeStarterSeed, starterSeedStatus, () => "pending" as const);
-  const seedReason = useSyncExternalStore(subscribeStarterSeed, starterSeedReason, () => null);
-  const [savedDecks, setSavedDecks] = useState<SavedDeck[]>([]);
-  useFocusEffect(
-    useCallback(() => {
-      setSavedDecks(seeded === "pending" ? [] : listDecks(user));
-    }, [seeded, user]),
-  );
-  // The Ring-bearer candidates belong to a saga campaign; outside one the briefing has no such slot.
-  const candidates = useMemo(
-    () =>
-      !saga
-        ? []
-        : catalog
-        .select({ code: cards.code, name: cards.name, packName: packs.name })
-        .from(cards)
-        .leftJoin(packs, eq(packs.code, cards.packCode))
-        .where(and(eq(cards.typeCode, "hero"), eq(cards.sphereCode, "fellowship"), like(cards.traits, "%Ring-bearer%")))
-        .orderBy(cards.code)
-        .all(),
-    [catalog, saga],
-  );
-  // One string, so a new array of the same heroes keeps the faces.
-  const extraKey = (extraHeroes ?? []).join(",");
-  const faces = useMemo(
-    () =>
-      deckFaces(catalog, [
-        ...candidates.map((card) => card.code),
-        ...(extraKey === "" ? [] : extraKey.split(",")),
-        ...savedDecks.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)]),
-      ]),
-    [catalog, candidates, savedDecks, extraKey],
-  );
-  const casual = useCasualDecks();
-  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual))])), [savedDecks, faces, saga, casual]);
-  const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
-  const spheres = useMemo(() => deckListSpheres(savedDecks, faces), [savedDecks, faces]);
-  const inactive = useMemo(() => notAppliedIn(faces), [faces]);
-  const threats = useMemo(() => deckListThreats(savedDecks, faces), [savedDecks, faces]);
-  const traits = useMemo(() => deckListTraits(savedDecks, faces), [savedDecks, faces]);
-  const fanMade = useMemo(() => deckListHasFanMade(savedDecks, faces), [savedDecks, faces]);
-  const shown = useMemo(() => filterDecks(savedDecks, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [savedDecks, filter, faces, readiness, inactive]);
-  const typeOf = useCallback((code: string) => faces.get(code)?.typeCode ?? null, [faces]);
-  return { savedDecks, seeded, seedReason, candidates, faces, readiness, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf };
-}
+export { useBriefingDecks, type BriefingDecks } from "./briefing-decks";
 
 /** Opens a card large over the briefing (a hero, a Ring-bearer candidate): the briefing screen owns the preview, a seat picker inside it asks by code. */
 export const OpenCardContext = createContext<(code: string) => void>(() => {});

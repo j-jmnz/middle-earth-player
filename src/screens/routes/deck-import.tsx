@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { formatDeckRefusal } from "../../catalog/deck-save";
 import { BodyText, ListRow, NavBar, PrimaryButton, Screen, ScreenTitle, SearchField, Section, SphereMark, markedSphere, type MarkedSphere } from "../kit/chrome";
+import { placeNewDeck } from "../deck/deck-lists-store";
 import { startNewDeck } from "../deck/draft";
 import { savedDeckName } from "../deck/status";
 import { listDecks, readDeck, writeDeck } from "../deck/store";
@@ -167,6 +168,8 @@ export default function DeckImportScreen() {
     const name = savedDeckName(built.name, listDecks(user).map((deck) => deck.name));
     const id = writeDeck(user, { id: null, name, heroes: built.heroes, cards: built.cards, side: built.side });
     if (!readDeck(user, id)) return;
+    // Into the list the deck list has open, as a deck built there.
+    placeNewDeck(id);
     opening.current = true;
     // Back on the deck list, which reads the new deck on focus; the toast names what was dropped.
     const dropped = droppedSentence(names, unnamed);

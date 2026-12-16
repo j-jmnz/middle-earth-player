@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import migrations from "../../../drizzle/migrations";
 import { DEFAULT_SETTINGS, restoreDefaults, tableSettings } from "../../ui/table-settings";
 import { bindTableSettings } from "../settings/store";
-import { bindCollection, collectionStore, readCollection, readFanMadeOn } from "./store";
+import { parseCollections } from "../../catalog/collections";
+import { bindCollection, collectionStore, readCollection, readCollections, readFanMadeOn } from "./store";
 
 // react-native does not load in Node. The settings store reads the screen from it for a profile with no stored interface size (settings/device-scale.ts):
 // a computer's here, as in store.canvaskit.test.ts, so every file of a worker gives the same one.
@@ -23,7 +24,7 @@ function openUser() {
 }
 
 afterEach(() => {
-  collectionStore.getState().hydrate([], []);
+  collectionStore.getState().hydrate(parseCollections(null));
   collectionStore.getState().setPackPublishers(new Map());
   tableSettings.getState().hydrate(DEFAULT_SETTINGS);
 });
@@ -62,14 +63,16 @@ describe("collection in user.db", () => {
     expect(warnings).toHaveLength(1);
   });
 
-  // A fan-made set starts off, so the row keeps the packs switched on; a row with none keeps the shape every older save has.
+  // A fan-made set starts off, so the row keeps the packs switched on; a row with none keeps the top-level shape every older build reads.
   it("keeps the fan-made packs that are on beside the official packs that are off, and tells which publishers have a set on", () => {
     const { sqlite, user } = openUser();
     const stop = bindCollection(user, () => {}, new Map([["CoE", "alep"]]));
     expect(collectionStore.getState().fanMadeOn).toEqual([]);
     expect(collectionStore.getState().publishersOn.size).toBe(0);
     collectionStore.getState().switchPacks(["Core"], false);
-    expect(sqlite.prepare("select value from settings where key = 'collection'").get()).toEqual({ value: '{"notOwned":["Core"]}' });
+    expect(sqlite.prepare("select value from settings where key = 'collection'").get()).toEqual({
+      value: '{"notOwned":["Core"],"active":"main","collections":[{"id":"main","name":"My collection","notOwned":["Core"],"fanMadeOn":[]}]}',
+    });
     const before = collectionStore.getState().publishersOn;
     collectionStore.getState().switchFanMade(["CoE"], true);
     expect(readFanMadeOn(user)).toEqual(["CoE"]);
@@ -77,7 +80,9 @@ describe("collection in user.db", () => {
     expect([...collectionStore.getState().publishersOn]).toEqual(["alep"]);
     collectionStore.getState().switchFanMade(["CoE"], false);
     expect(collectionStore.getState().publishersOn).toBe(before);
-    expect(sqlite.prepare("select value from settings where key = 'collection'").get()).toEqual({ value: '{"notOwned":["Core"]}' });
+    expect(sqlite.prepare("select value from settings where key = 'collection'").get()).toEqual({
+      value: '{"notOwned":["Core"],"active":"main","collections":[{"id":"main","name":"My collection","notOwned":["Core"],"fanMadeOn":[]}]}',
+    });
     stop();
   });
 
@@ -99,5 +104,35 @@ describe("collection in user.db", () => {
     expect(readCollection(user)).toEqual(["Core"]);
     stopSettings();
     stopCollection();
+  });
+
+  it("reads an older row as one collection and keeps the active one's switches at the top level", () => {
+    const { sqlite, user } = openUser();
+    sqlite.exec(`INSERT INTO settings (key, value) VALUES ('collection', '{"notOwned":["Core"]}')`);
+    const stop = bindCollection(user, () => {});
+    expect(collectionStore.getState().collections).toEqual([{ id: "main", name: "My collection", notOwned: ["Core"], fanMadeOn: [] }]);
+    // A new collection starts with what the screen gives it and becomes active; the pool reads it, the first keeps its switches.
+    collectionStore.getState().add("c2", "Progression", ["Core", "HfG"]);
+    collectionStore.getState().switchPacks(["Core"], true);
+    expect(collectionStore.getState().notOwned).toEqual(["HfG"]);
+    expect(readCollection(user)).toEqual(["HfG"]);
+    expect(readCollections(user)).toEqual({
+      active: "c2",
+      collections: [
+        { id: "main", name: "My collection", notOwned: ["Core"], fanMadeOn: [] },
+        { id: "c2", name: "Progression", notOwned: ["HfG"], fanMadeOn: [] },
+      ],
+    });
+    collectionStore.getState().choose("main");
+    expect(collectionStore.getState().notOwned).toEqual(["Core"]);
+    expect(readCollection(user)).toEqual(["Core"]);
+    collectionStore.getState().rename("c2", "One core set");
+    // Removing the active one makes the first one left active; the last one is kept.
+    collectionStore.getState().remove("main");
+    expect(collectionStore.getState().active).toBe("c2");
+    expect(collectionStore.getState().notOwned).toEqual(["HfG"]);
+    collectionStore.getState().remove("c2");
+    expect(readCollections(user).collections.map((item) => item.name)).toEqual(["One core set"]);
+    stop();
   });
 });

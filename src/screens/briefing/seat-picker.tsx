@@ -12,6 +12,7 @@ import { editSavedDeck } from "../deck/draft";
 import { emptyDeckListFilter, useDeckListView } from "../deck/list";
 import { FoldHeader, FoldSection, useFolds } from "../kit/fold-section";
 import { DeckListBar } from "../deck/list-bar";
+import { DeckListChips } from "../deck/list-chips";
 import { CasualHint } from "../deck/casual-hint";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../deck/minimum";
 import { deckCountLine, deckNote, deckReadiness, deckShortLine, deckSizeLine, notAppliedCards } from "../deck/status";
@@ -74,7 +75,7 @@ export function SeatPicker({
   // Expanded, the deck list is in the briefing's right pane: from 600 pt wide the covers go two to a row (briefing/layout.ts).
   const { size } = useSizeClass();
   const [listWidth, setListWidth] = useState(0);
-  const { savedDecks, seeded, seedReason, candidates, faces, readiness, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf } = briefingDecks;
+  const { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf } = briefingDecks;
   const kept = savedDecks.find((deck) => deck.id === picked);
   const pickedDeck = kept ?? null;
   const listed = kept && !shown.includes(kept) ? [kept, ...shown] : shown;
@@ -157,7 +158,8 @@ export function SeatPicker({
           <FoldSection id={decksFoldId} title="Decks" folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit="deck">
             {pickedDeck ? <Label>Pick another deck for this seat.</Label> : null}
 
-            <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={savedDecks.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
+            <DeckListChips saved={savedIds} testIDPrefix={`briefing-decks-${index}`} />
+            <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={inList.length} fanMade={fanMade} testIDPrefix={`briefing-decks-${index}`} />
             <View
               className={wide ? "mt-3 flex-row flex-wrap" : "mt-3"}
               style={wide ? { columnGap: COVER_GAP * s } : undefined}

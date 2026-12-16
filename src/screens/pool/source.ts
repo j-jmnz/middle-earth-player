@@ -19,8 +19,9 @@ export type PoolSources = {
   start: PoolSource;
 };
 
-export function usePoolSources(pool: PoolData, adding: boolean): PoolSources {
-  const fanOnList = useFanMadePacksOn();
+/** `collection`: the id of the collection whose fan-made sets are on (the open deck's while adding), or null for the active one. */
+export function usePoolSources(pool: PoolData, adding: boolean, collection: string | null): PoolSources {
+  const fanOnList = useFanMadePacksOn(collection);
   const fanOn = useMemo(() => new Set(fanOnList), [fanOnList]);
   const sourced = fanMadeOffered(pool);
   const fanRows = useMemo(() => (adding ? pool.fanMade.rows.filter((row) => printedIn(row).some((code) => fanOn.has(code))) : pool.fanMade.rows), [adding, pool, fanOn]);

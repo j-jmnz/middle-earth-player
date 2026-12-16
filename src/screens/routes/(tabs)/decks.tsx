@@ -15,6 +15,12 @@ import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
 import { COVER_GAP, deckListFiltered, deckListGroups, deckListHasFanMade, deckListLayout, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
 import { DeckListBar } from "../../deck/list-bar";
+import { DeckActions, type Asking } from "../../deck/deck-actions";
+import { decksInList, listOfDeck } from "../../deck/deck-lists";
+import { deckListsStore, placeNewDeck, useDeckLists, useOpenDeckList } from "../../deck/deck-lists-store";
+import { DeckListChips } from "../../deck/list-chips";
+import { DeckListsSheet } from "../../deck/lists-sheet";
+import { MoveToListSheet } from "../../deck/move-to-list";
 import { groupBounds, groupMoveChoices, moveItem } from "../../deck/order";
 import { DeckCell, LiftedRowProvider, ReorderItem, useDeckReorder } from "../../deck/reorder";
 import { DeckCover, DeckRow, heroFace, type HeroFace } from "../../art/hero-tile";
@@ -26,7 +32,6 @@ import {
 } from "../../deck/starter-decks";
 import { showToast } from "../../kit/toast";
 import { ToastView } from "../../kit/toast-view";
-import { AskInPlace } from "../../kit/ask-in-place";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { announce } from "../../../ui/announce";
@@ -36,6 +41,7 @@ type Row =
   | { kind: "deck"; key: string; deck: SavedDeck; starter: boolean }
   | { kind: "heading"; key: string; title: string }
   | { kind: "empty"; key: string }
+  | { kind: "list-empty"; key: string }
   | { kind: "no-match"; key: string }
   | { kind: "starter-missing"; key: string };
 
@@ -51,76 +57,14 @@ function useSeedReason(): string | null {
 }
 
 // One list in the player's order, the favourites first (listDecks), with a heading over each group (deckListGroups); the starters
-// are ordinary rows.
-function listRows(shown: readonly SavedDeck[], total: number, seed: StarterSeed): Row[] {
+// are ordinary rows. `listOpen`: a deck list is open, so an empty one says how to fill it.
+function listRows(shown: readonly SavedDeck[], total: number, seed: StarterSeed, listOpen: boolean): Row[] {
   const rows: Row[] = [];
   if (seed === "missing") rows.push({ kind: "starter-missing", key: "starter-missing" });
-  if (total === 0) rows.push({ kind: "empty", key: "empty" });
+  if (total === 0) rows.push(listOpen ? { kind: "list-empty", key: "list-empty" } : { kind: "empty", key: "empty" });
   else if (shown.length === 0) rows.push({ kind: "no-match", key: "no-match" });
   for (const item of deckListGroups(shown)) rows.push(item.kind === "heading" ? item : { kind: "deck", key: item.deck.id, deck: item.deck, starter: isStarterDeck(item.deck.id) });
   return rows;
-}
-
-// What waits on a second tap in Manage: a delete, or putting a starter back to its printed list.
-type Asking = { id: string; action: "delete" | "reset" } | null;
-
-function DeckActions({
-  deck,
-  starter,
-  asking,
-  onAsk,
-  onCancel,
-  canMove,
-  onMove,
-  onDuplicate,
-  onCopy,
-  onDelete,
-  onReset,
-}: {
-  deck: SavedDeck;
-  starter: boolean;
-  asking: Asking;
-  onAsk: (action: "delete" | "reset") => void;
-  onCancel: () => void;
-  // Move up / Move down for a deck that can be reordered (WCAG 2.5.7: the drag has a single-pointer way); undefined when reorder is off.
-  canMove?: { up: boolean; down: boolean };
-  onMove?: (direction: "up" | "down") => void;
-  onDuplicate: () => void;
-  onCopy: () => void;
-  onDelete: () => void;
-  onReset: () => void;
-}) {
-  if (asking?.id === deck.id) {
-    const reset = asking.action === "reset";
-    return (
-      <AskInPlace
-        testID={`deck-confirm-${deck.id}`}
-        className="px-3 py-2"
-        sentence={reset ? `Reset ${deck.name} to the printed list? You'll lose your changes.` : `Delete ${deck.name} for good? Playthroughs that used it keep their cards.`}
-        confirm={{
-          label: reset ? "Reset" : "Delete for good",
-          testID: `deck-confirm-yes-${deck.id}`,
-          accessibilityLabel: reset ? `Reset ${deck.name} to the printed list` : `Delete ${deck.name}, for good`,
-          onPress: reset ? onReset : onDelete,
-        }}
-        keep={{ testID: `deck-confirm-no-${deck.id}`, accessibilityLabel: `Keep ${deck.name}`, onPress: onCancel }}
-      />
-    );
-  }
-  return (
-    <View className="flex-row flex-wrap">
-      <TextButton label="Duplicate" testID={`deck-duplicate-${deck.id}`} tone="accent" accessibilityLabel={`Duplicate ${deck.name}`} onPress={onDuplicate} />
-      <TextButton label="Copy text" testID={`deck-copy-${deck.id}`} tone="accent" accessibilityLabel={`Copy ${deck.name} as text for RingsDB`} onPress={onCopy} />
-      {starter ? (
-        <TextButton label="Reset" testID={`deck-reset-${deck.id}`} accessibilityLabel={`Reset ${deck.name} to the printed list`} onPress={() => onAsk("reset")} />
-      ) : (
-        <TextButton label="Delete" testID={`deck-delete-${deck.id}`} tone="danger" accessibilityLabel={`Delete ${deck.name}`} onPress={() => onAsk("delete")} />
-      )}
-      {/* Fixed slots: the first deck's Move up and the last deck's Move down are drawn disabled, so a repeat tap never lands on the other move. */}
-      {onMove && canMove ? <TextButton label="Move up" testID={`deck-move-up-${deck.id}`} accessibilityLabel={`Move ${deck.name} up`} disabled={!canMove.up} onPress={() => onMove("up")} /> : null}
-      {onMove && canMove ? <TextButton label="Move down" testID={`deck-move-down-${deck.id}`} accessibilityLabel={`Move ${deck.name} down`} disabled={!canMove.down} onPress={() => onMove("down")} /> : null}
-    </View>
-  );
 }
 
 export default function Decks() {
@@ -135,6 +79,14 @@ export default function Decks() {
   const [managing, setManaging] = useState(false);
   const [asking, setAsking] = useState<Asking>(null);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
+  // The Deck lists sheet, and the deck whose Move to list sheet is open.
+  const [editingLists, setEditingLists] = useState(false);
+  const [listing, setListing] = useState<SavedDeck | null>(null);
+  // The open deck list narrows the decks before the filter does (docs/brief.md, Deckbuilding); every deck while none is open.
+  const lists = useDeckLists();
+  const openList = useOpenDeckList();
+  const savedIds = useMemo(() => new Set(saved.map((deck) => deck.id)), [saved]);
+  const listed = useMemo(() => decksInList(saved, { lists, open: openList }, openList), [saved, lists, openList]);
   // The deck a star tap just moved: once the list re-reads, it scrolls to the deck's new row, so its star stays in view.
   const follow = useRef<string | null>(null);
   const reduced = useReduceMotion();
@@ -164,18 +116,18 @@ export default function Decks() {
   const readiness = useMemo(() => new Map(saved.map((deck) => [deck.id, deckReadiness(deck, faces, true, deckMinimum(deck, casual))])), [saved, faces, casual]);
   // The cards whose text the app does not apply: each deck says how many it holds (docs/brief.md, Three layers).
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
-  const spheres = useMemo(() => deckListSpheres(saved, faces), [saved, faces]);
-  const threats = useMemo(() => deckListThreats(saved, faces), [saved, faces]);
-  const traits = useMemo(() => deckListTraits(saved, faces), [saved, faces]);
-  const fanMade = useMemo(() => deckListHasFanMade(saved, faces), [saved, faces]);
-  const shown = useMemo(() => filterDecks(saved, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [saved, filter, faces, readiness, inactive]);
-  const rows = useMemo(() => listRows(shown, saved.length, seed), [shown, saved.length, seed]);
-  // The decks can be dragged into a new order while the whole list shows; a filtered list is only part of it. A deck moves among
+  const spheres = useMemo(() => deckListSpheres(listed, faces), [listed, faces]);
+  const threats = useMemo(() => deckListThreats(listed, faces), [listed, faces]);
+  const traits = useMemo(() => deckListTraits(listed, faces), [listed, faces]);
+  const fanMade = useMemo(() => deckListHasFanMade(listed, faces), [listed, faces]);
+  const shown = useMemo(() => filterDecks(listed, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [listed, filter, faces, readiness, inactive]);
+  const rows = useMemo(() => listRows(shown, listed.length, seed, listed !== saved), [shown, listed, saved, seed]);
+  // The decks can be dragged into a new order while the whole list shows; a filtered list or a deck list is only part of it. A deck moves among
   // the decks of its group: the favourites, or the others.
   const ids = useMemo(() => shown.map((deck) => deck.id), [shown]);
   const groups = useMemo(() => shown.map((deck) => (deck.favourite ? 0 : 1)), [shown]);
   const deckRows = useMemo(() => rows.flatMap((row, at) => (row.kind === "deck" ? [at] : [])), [rows]);
-  const draggable = !deckListFiltered(filter) && shown.length > 1;
+  const draggable = !deckListFiltered(filter) && listed === saved && shown.length > 1;
   const listRef = useRef<FlashListRef<Row>>(null);
   const reorder = useDeckReorder({
     ids,
@@ -241,8 +193,11 @@ export default function Decks() {
     const copy = duplicateDeck(user, deck.id, copyDeckName(deck.name, saved.map((item) => item.name)));
     refresh();
     if (!copy) return;
+    // The copy goes into the source's deck list.
+    placeNewDeck(copy.id, listOfDeck(deckListsStore.getState(), deck.id)?.id ?? null);
     showToast(`Made ${copy.name}`, {
       undo: () => {
+        deckListsStore.getState().move(copy.id, null);
         deleteDeck(user, copy.id);
         refresh();
       },
@@ -256,6 +211,7 @@ export default function Decks() {
   }
 
   function remove(deck: SavedDeck): void {
+    deckListsStore.getState().move(deck.id, null);
     deleteDeck(user, deck.id);
     refresh();
     showToast(`Deleted ${deck.name}`);
@@ -277,6 +233,13 @@ export default function Decks() {
       return (
         <BodyText testID="decks-empty" tone="muted" className="mt-4">
           No decks yet. Tap + to build one, or Import one from RingsDB or a pre-built list.
+        </BodyText>
+      );
+    }
+    if (item.kind === "list-empty") {
+      return (
+        <BodyText testID="decks-list-empty" tone="muted" className="mt-4">
+          No decks in this list yet. Tap + to build one here, or use Manage, Move to list.
         </BodyText>
       );
     }
@@ -343,6 +306,7 @@ export default function Decks() {
         onMove={summary.onMove}
         onDuplicate={() => duplicate(deck)}
         onCopy={() => void copyDeck(deck)}
+        onList={() => setListing(deck)}
         onDelete={() => remove(deck)}
         onReset={() => reset(deck)}
       />
@@ -373,7 +337,12 @@ export default function Decks() {
   // The Favourites chip is on and no deck is starred: the empty line teaches the star.
   const noFavourites = filter.favourites && !saved.some((deck) => deck.favourite);
   const filters =
-    saved.length > 0 ? <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={saved.length} fanMade={fanMade} /> : null;
+    saved.length > 0 ? (
+      <>
+        <DeckListChips saved={savedIds} onEdit={() => setEditingLists(true)} testIDPrefix="decks" />
+        <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={listed.length} fanMade={fanMade} />
+      </>
+    ) : null;
 
   // The title with the list's own actions beside it: Import and Manage (glass capsules) and New deck (+, a round glass button), so the decks start high.
   const header = (
@@ -447,6 +416,8 @@ export default function Decks() {
           ) : null}
         </View>
       )}
+      <DeckListsSheet open={editingLists} onDismiss={() => setEditingLists(false)} />
+      <MoveToListSheet deck={listing} onDismiss={() => setListing(null)} />
       <ToastView />
     </Screen>
   );

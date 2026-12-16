@@ -14,6 +14,7 @@ import { DatabaseBoundary, DatabaseError } from "../data/database-error";
 import { DatabaseProvider } from "../data/databases";
 import { bindTableSettings, readTableSettings } from "../settings/store";
 import { bindCollection } from "../collection/store";
+import { bindDeckLists } from "../deck/deck-lists-store";
 import { startFanMade } from "../images/fan-made/session";
 import { startOfficial } from "../images/official/session";
 import { fanMadePackPublishers } from "../pool/cache";
@@ -183,6 +184,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (!databases) return;
     return bindCollection(databases.user, (message) => console.warn(message), fanMadePackPublishers(databases.catalog));
+  }, [databases]);
+
+  // The player's deck lists (the named groups of decks, and the one open): loaded once, every change written back.
+  useEffect(() => {
+    if (!databases) return;
+    return bindDeckLists(databases.user, (message) => console.warn(message));
   }, [databases]);
 
   // The update check (src/screens/update/check.ts): the stored offer at once, then a request only when one is due, a few seconds after opening.
