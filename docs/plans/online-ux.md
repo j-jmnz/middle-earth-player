@@ -90,10 +90,10 @@ Built, except the phrase "One minute". Mock-ups 8B and 8A. `docs/design-system.m
 
 ## 5. Talk without typing
 
-Not built. Mock-ups 5A and 5B.
+Built. Mock-ups 5A and 5B. `docs/architecture.md` (Room server, Phrases), `docs/design-system.md` (Online play, Fixed phrases and free text) and `docs/online-chat-duties.md` (Fixed phrases and free text at a public table) say how.
 
-- **Phrases on a card.** The card menu that holds Point adds four fixed phrases: "I take this enemy" and "I can defend this" on an enemy, "I need help here" and "Leave this one" on any card. A phrase is a live signal with the phrase's id, never text: the other player reads it on the card as a spirit blue chip for as long as a Point shows. The limits of a live signal hold.
-- **Phrases first in chat.** The chat panel shows a row of fixed phrases above the field ("Good plan", "Wait", "I keep one to defend", "Your call", "Well played", "Thanks"). A phrase is sent as its id and is not a message that can be reported. At a public table the field is off until both players turn free text on from the panel; at a private table it is as it is today. A phrase needs no acceptance of the chat rules.
+- **Phrases on a card.** The card menu that holds Point adds four fixed phrases: "I take this enemy" and "I can defend this" on an enemy, "I need help here" and "Leave this one" on any card. A phrase is a live signal with the phrase's id, never text: the other player reads it on the card as a chip in the mark colour (spirit blue unless Settings changes it) with the sender's name for as long as a Point shows, and the sender sees their own for a moment. The limits of a live signal hold, on the Point rate.
+- **Phrases first in chat.** The chat panel shows a row of fixed phrases above the field ("Good plan", "Wait", "I keep one to defend", "Your call", "Well played", "Thanks"). A phrase is sent as its id and is not a message that can be reported. At a public table the field is off until both players turn free text on from the panel; at a private table it is as it is today. A phrase needs no acceptance of the chat rules and a chat ban does not stop it. A client of v1.20.2 reads none of it (its schema is strict), so the room sends phrases, the new signal and `RoomView.talk` only to a client that asked with `phrases=1`; a seat of an older app counts as on for free text, since it cannot turn the switch on.
 
 ## 9. After the game
 

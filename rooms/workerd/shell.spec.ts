@@ -228,6 +228,31 @@ describe("a client built before the count", () => {
   });
 });
 
+describe("the fixed phrases", () => {
+  const withPhrases = async (name: string, code: string): Promise<Peer> => Peer.connect(`/room/${code}?ticket=${encodeURIComponent(ticket("join", name, 0, code))}&counts=1&phrases=1`);
+
+  it("pass `phrases=1` through the Worker, are stored as ids and come back after a sleep, and an older client is sent none", async () => {
+    const alice = await Peer.connect(`/open?ticket=${encodeURIComponent(ticket("open", "alice"))}&counts=1&phrases=1`, { type: "hello", protocol: PROTOCOL_VERSION, open: SPEC });
+    const code = (await alice.until("joined")).room.code;
+    const bob = await withPhrases("bob", code);
+    expect((await bob.until("joined")).room.talk).toEqual({ reads: [true, true], free: [false, false] });
+    alice.say({ type: "phrase", say: "goodPlan" });
+    expect((await bob.until("chat")).message).toMatchObject({ seat: 0, say: "goodPlan" });
+    await evictDurableObject(stubOf(code), { webSockets: "hibernate" });
+    const back = await withPhrases("bob", code);
+    await back.until("joined");
+    expect((await back.until("chatLog")).messages).toEqual([expect.objectContaining({ id: 1, say: "goodPlan" })]);
+    // The seat's reading changes when it returns with an older app: the other seat's picture says so, and the old app is sent no phrase.
+    const old = await join("bob", code);
+    expect((await old.until("joined")).room).not.toHaveProperty("talk");
+    for (let wait = 0; wait < 100 && !alice.messages.some((message) => message.type === "room" && message.room.talk?.reads[1] === false); wait += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(alice.messages.some((message) => message.type === "room" && message.room.talk?.reads[1] === false)).toBe(true);
+    alice.say({ type: "phrase", say: "thanks" });
+    await alice.until("chat");
+    expect(JSON.stringify(old.messages)).not.toContain('"say"');
+  });
+});
+
 describe("the alarm", () => {
   it("deals when the count runs out, and not before, with the stamp in the room's picture", async () => {
     const { alice, code } = await opened();
