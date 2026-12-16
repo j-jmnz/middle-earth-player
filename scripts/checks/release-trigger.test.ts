@@ -85,9 +85,10 @@ describe("release.yml desktop jobs", () => {
   // The desktop legs install and fetch Electron while the web job exports, and wait for web-dist only before they pack.
   it("starts the desktop legs beside the web export and waits for it before the download", () => {
     const desktop = all.get("desktop") ?? "";
-    const wait = desktop.indexOf(".github/scripts/wait-for-artifact.sh web-dist web");
+    const wait = desktop.indexOf('.github/scripts/wait-for-artifact.sh "$WEB_ARTIFACT" web');
     expect(wait).toBeGreaterThan(desktop.indexOf("uses: ./.github/actions/install"));
-    expect(wait).toBeLessThan(desktop.indexOf("name: web-dist"));
+    expect(wait).toBeLessThan(desktop.indexOf("name: ${{ env.WEB_ARTIFACT }}"));
+    expect(desktop).toContain("WEB_ARTIFACT: ${{ matrix.variant == 'full' && 'full-web-dist' || 'web-dist' }}");
     expect(desktop).toContain("actions: read");
   });
 
@@ -223,9 +224,47 @@ describe("release.yml desktop jobs", () => {
     expect(desktop).toContain("pnpm desktop pack --skip-build");
     expect(desktop).toContain("pnpm --silent desktop stage");
     expect(desktop).not.toContain("desktop smoke");
-    expect(desktop).toContain("name: desktop-${{ matrix.os }}");
+    expect(desktop).toContain("name: ${{ matrix.variant == 'full' && 'full-' || '' }}desktop-${{ matrix.os }}");
     const publish = all.get("publish") ?? "";
     for (const glob of ["*-win-x64.*", "*-mac-universal.*", "*-linux-x64.*"]) expect(publish).toContain(glob);
+  });
+});
+
+// The full builds (docs/releasing.md, Full builds): only when the run asks for them, beside the usual builds, which do not change, and on a pre-release of their own that no
+// update path reads.
+describe("release.yml full builds", () => {
+  const text = readFileSync(path.join(GITHUB, "release.yml"), "utf8");
+  const all = jobs(path.join(GITHUB, "release.yml"));
+  const legs = `variant: \${{ fromJSON(inputs.full_pictures && '["lean","full"]' || '["lean"]') }}`;
+
+  it("is an input that is off by default", () => {
+    expect(text).toMatch(/ {6}full_pictures:\n.*\n {8}type: boolean\n {8}default: false\n/);
+  });
+
+  it("adds a full leg to each phone and desktop build only when asked, and thins only the usual one", () => {
+    for (const name of ["android", "ios", "desktop"]) {
+      const job = all.get(name) ?? "";
+      expect(job, name).toContain(legs);
+      expect(job, name).toContain("PICTURES: ${{ matrix.variant == 'full' && 'full' || '' }}");
+    }
+    for (const name of ["android", "ios"]) {
+      expect(all.get(name), name).toMatch(/- if: matrix\.variant == 'lean'\n\s+name: Leave the downloaded pictures out of the bundle\n\s+run: pnpm --silent assets thin/);
+      expect(all.get(name), name).toContain(`name: \${{ matrix.variant == 'full' && 'full-${name}' || '${name}' }}`);
+    }
+    const web = all.get("web") ?? "";
+    expect(web.indexOf("name: full-web-dist")).toBeGreaterThan(web.indexOf("name: web-dist"));
+    expect(web).toMatch(/- if: inputs\.full_pictures\n\s+uses: actions\/upload-artifact@\S+ # \S+\n\s+with:\n\s+name: full-web-dist/);
+  });
+
+  it("keeps the full files off the release and its update paths", () => {
+    // The usual release takes desktop-*, android and ios only; a full artifact starts with full-.
+    expect(all.get("publish")).toContain("pattern: desktop-*");
+    expect(all.get("add-desktop")).toContain("pattern: desktop-*");
+    expect(all.get("updates")).not.toContain("full");
+    const full = all.get("publish-full") ?? "";
+    expect(full).toContain("inputs.full_pictures && needs.publish.result == 'success'");
+    expect(full).toContain("!inputs.dry_run");
+    expect(full).toMatch(/gh release create "full-\$TAG" [^\n]*\n.*--prerelease --latest=false/);
   });
 });
 

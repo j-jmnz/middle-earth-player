@@ -8,6 +8,7 @@ import { registerAppScheme, serveApp } from "./app-protocol.ts";
 import { createFanMadeStore, officialAddress, type FetchLike } from "./fan-made.ts";
 import { APP_NAME, APP_URL, CHANNEL_UPDATE_APPLY, CHANNEL_UPDATE_CHANGED, CHANNEL_UPDATE_CHECK, CHANNEL_UPDATE_STATE, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
 import { installMenu } from "./menu.ts";
+import { FULL_PICTURES } from "./pictures.ts";
 import { activeRoot, createUpdater } from "./updates.ts";
 import { UPDATE_PUBLIC_KEY } from "./update-key.ts";
 import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, isSha256 } from "./policy.ts";
@@ -26,7 +27,9 @@ registerAppScheme();
 const installedRoot = app.isPackaged ? path.join(process.resourcesPath, "web") : (process.env["MIDDLE_EARTH_PLAYER_WEB_ROOT"] ?? path.join(__dirname, "..", "web"));
 // A downloaded update the player applied (desktop/updates.ts) is served in the installer's place, and only a whole one later than this app; the installer's export is the fallback.
 const updateDir = path.join(app.getPath("userData"), "update");
-const webRoot = !dev && UPDATE_PUBLIC_KEY !== "" ? (activeRoot(updateDir, app.getVersion(), UPDATE_PUBLIC_KEY) ?? installedRoot) : installedRoot;
+// A full installer (desktop/pictures.ts) takes no update and always serves its own export, so an update a lean install applied before is never served in its place.
+const updateKey = dev || FULL_PICTURES ? "" : UPDATE_PUBLIC_KEY;
+const webRoot = updateKey !== "" ? (activeRoot(updateDir, app.getVersion(), updateKey) ?? installedRoot) : installedRoot;
 
 let window: BrowserWindow | null = null;
 
@@ -34,7 +37,7 @@ let window: BrowserWindow | null = null;
 const updater = createUpdater({
   dir: updateDir,
   running: app.getVersion(),
-  publicKey: dev ? "" : UPDATE_PUBLIC_KEY,
+  publicKey: updateKey,
   fetch: async (url, signal) => {
     const response = await net.fetch(url, { signal });
     return { status: response.status, bytes: async () => new Uint8Array(await response.arrayBuffer()) };

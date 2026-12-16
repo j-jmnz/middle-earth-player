@@ -40,6 +40,13 @@ describe("app.config.js", () => {
     expect(on.updates).toMatchObject({ enabled: true, url: "https://updates.example/manifest", checkAutomatically: "NEVER", codeSigningCertificate: "./updates/certificate.pem" });
   });
 
+  it("keeps updates off in a full build, and refuses another pictures value", () => {
+    const env = { UPDATES_URL: "https://updates.example/manifest", PICTURES: "full" };
+    expect(appConfig.withUpdates({ name: "x" }, env, () => true)).toEqual({ name: "x", updates: { enabled: false } });
+    expect(appConfig.withUpdates({ name: "x" }, { ...env, PICTURES: "" }, () => true)).toMatchObject({ updates: { enabled: true } });
+    expect(() => appConfig.withUpdates({}, { ...env, PICTURES: "lean" }, () => true)).toThrow(/PICTURES/);
+  });
+
   it("refuses an address that is not https, and an address with no certificate", () => {
     expect(() => appConfig.withUpdates({}, { UPDATES_URL: "http://updates.example" }, () => true)).toThrow(/https/);
     expect(() => appConfig.withUpdates({}, { UPDATES_URL: "https://updates.example" }, () => false)).toThrow(/certificate/);

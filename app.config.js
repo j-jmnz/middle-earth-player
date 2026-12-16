@@ -30,9 +30,12 @@ function stamp(config, version) {
 // `checkAutomatically` is NEVER: the app asks at launch itself, while Check for updates is on (src/screens/update/installer.ts).
 const CERTIFICATE = "./updates/certificate.pem";
 
+// A full build (PICTURES=full, the release workflow's full_pictures option: docs/releasing.md, Full builds) bundles every picture and takes no update: an update is lean and would leave
+// its pictures out, so a full install is updated by installing the next full build.
 function withUpdates(config, env, exists) {
   const url = env.UPDATES_URL;
-  if (!url) return { ...config, updates: { enabled: false } };
+  if (env.PICTURES !== undefined && env.PICTURES !== "" && env.PICTURES !== "full") throw new Error(`PICTURES must be "full" or unset, not "${env.PICTURES}"`);
+  if (!url || env.PICTURES === "full") return { ...config, updates: { enabled: false } };
   if (!/^https:\/\/[^/\s]+(\/\S*)?$/.test(url)) throw new Error(`UPDATES_URL must be an https address, not "${url}"`);
   if (!exists(CERTIFICATE)) throw new Error(`UPDATES_URL is set but ${CERTIFICATE} is missing: updates must be signed (docs/releasing.md)`);
   return {

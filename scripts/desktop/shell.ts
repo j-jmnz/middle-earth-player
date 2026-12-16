@@ -42,8 +42,15 @@ export function appPackage(version: string): Record<string, unknown> {
   };
 }
 
+/** What esbuild puts in place of the shell's build-time names: `__DESKTOP_PICTURES__` (desktop/pictures.ts) is "full" when PICTURES=full, else "lean". */
+export function shellDefines(pictures: string | undefined): Record<string, string> {
+  if (pictures !== undefined && pictures !== "" && pictures !== "full") throw new Error(`PICTURES must be "full" or unset, not "${pictures}"`);
+  return { __DESKTOP_PICTURES__: JSON.stringify(pictures === "full" ? "full" : "lean") };
+}
+
 /** Bundles the main process and the preload into desktop/build/app. */
 export async function bundleShell(log: Log, version: string): Promise<void> {
+  const define = shellDefines(process.env["PICTURES"]);
   rmSync(APP_DIR, { recursive: true, force: true });
   mkdirSync(APP_DIR, { recursive: true });
   await log.stepAsync("esbuild desktop/main.ts and preload.ts", async () => {
@@ -55,6 +62,7 @@ export async function bundleShell(log: Log, version: string): Promise<void> {
       format: "cjs",
       target: "node22",
       external: ["electron"],
+      define,
       minify: false,
       sourcemap: false,
       logLevel: "warning",
