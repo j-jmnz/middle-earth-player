@@ -57,7 +57,8 @@ import { useAvatarOf, useAvatarsOn, usePortraitFactor } from "./avatars/use-avat
 import { TokenFx } from "../motion/token-fx.native.tsx";
 import { showPlace, type RevealHit } from "../motion/reveal.ts";
 import { CAPTION_H, Visiting } from "../motion/reveal-visit.native.tsx";
-import { CONTINUE_W, RevealContinue } from "../motion/reveal-continue.tsx";
+import { HOLD_W, PANEL_LEAST, PANEL_W, RevealHoldEach, RevealPanel } from "../motion/reveal-continue.tsx";
+import { asideOf } from "../motion/reveal-aside.ts";
 import { revealCaption, revealLines } from "../store/reveal-words.ts";
 import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
@@ -85,7 +86,7 @@ function ZoneWord({ rect, text, font, t, s, foot }: { rect: Rect; text: string; 
   return <Text x={rect.x + 6 * s} y={Math.max(rect.y, foot ?? rect.y) + 16 * s} text={text} font={font} color={t.faint} />;
 }
 
-function Table({ assets, store, width, height, column, reach, onRowFeet, avatars, fan, picture, pictureRevision, nameOf, sphereOf, inactive, facts, success, info, highlight: marked, beats, raised, fight, bottomInset, stageArea, handoff, look, onTap, onEmptyTap, onPreview, onDrop }: TableCanvasProps & { assets: AvatarAssets | null }) {
+function Table({ assets, store, width, height, column, reach, onRowFeet, avatars, fan, picture, pictureRevision, nameOf, sphereOf, inactive, revealFacts, facts, success, info, highlight: marked, beats, raised, fight, bottomInset, stageArea, handoff, look, onTap, onEmptyTap, onPreview, onDrop }: TableCanvasProps & { assets: AvatarAssets | null }) {
   // The UI scale, read once here and handed down with the tokens: to the layout, the fonts, every piece and the spotlight (user request, 2026-10-28).
   const s = useUiScale();
   const contrast = look?.contrast ?? false;
@@ -234,25 +235,27 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   // The lifted copy draws the same picture, name and sphere as its card on the table.
   const lift = lifted ? bodyProps(lifted, ctx) : null;
   const piece = (slot: CardSlot) => <TablePiece key={`${slot.kind}:${slot.id}`} {...pieceProps(slot, ctx)} />;
-  // Each revealed card's line, under the place it is shown at: which card of the tap's reveals it is and what it did (store/reveal-words.ts).
-  // A card that waits for a tap shows none: the player opens its preview to read it, and its Continue reads the line to a screen reader.
+  // Each revealed card's line, under the place it is shown at: which card of the tap's reveals it is and what it did, its own steps or its When Revealed's
+  // (store/reveal-words.ts, store/reveal-effect.ts). A card that waits for a tap shows none: its panel says what it did.
   const shownAt = showPlace(layout);
   // The line stays clear of the hand, which the player may need while the cards have their turns.
   const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - (CAPTION_H + 4) * s) };
-  const captions = useMemo(() => {
+  const lines = useMemo(() => {
     const card = (cardId: string) => nameOf(game.cards[cardId]?.code ?? "");
+    return moves.visits.map((visit) => revealLines(visit.reveal, card, revealFacts?.(visit.slot.code) ?? null));
+  }, [moves, game, nameOf, revealFacts]);
+  const captions = useMemo(() => {
     const fits = (text: string) => fonts.label.getTextWidth(text) <= layout.width * 0.9 - 24 * s;
-    return moves.visits.map((visit) => revealCaption(visit.index, visit.count, revealLines(visit.reveal, card), fits));
-  }, [moves, game, nameOf, fonts, layout.width, s]);
-  // A card that waits for a tap has its Continue beside it, 12 pt right of its edge as drawn large, level with its middle (motion/reveal-continue.tsx),
-  // and is read with its name and its line. It stays out of the command column: where the right side has no room for it, it goes on the card's left (its width is about CONTINUE_W pt).
+    return moves.visits.map((visit, index) => revealCaption(visit.index, visit.count, lines[index] ?? [], fits));
+  }, [moves, lines, fonts, layout.width, s]);
+  // A card that waits for a tap has its panel beside it (its When Revealed, what it did, Continue and Stop holding), and a run that moves on by itself its
+  // Hold each card button there, 12 pt beside the card as drawn large and out of the command column (motion/reveal-aside.ts, motion/reveal-continue.tsx).
   const waitingVisit = step.waiting ? visits[step.waiting.index] : undefined;
+  const asideVisit = waitingVisit ?? visits[0];
   const drawn = waitingVisit ? { w: waitingVisit.slot.w * waitingVisit.show.scale, h: waitingVisit.slot.h * waitingVisit.show.scale } : { w: 0, h: 0 };
-  const besideRight = shownAt.x + drawn.w / 2 + 12 * s;
-  const continueW = CONTINUE_W * s;
-  const continueX = besideRight + continueW <= width - 8 * s ? besideRight : Math.max(8 * s, shownAt.x - drawn.w / 2 - 12 * s - continueW);
-  const continueAt = { x: continueX, middle: shownAt.y };
-  const waitingLine = waitingVisit ? [nameOf(game.cards[waitingVisit.reveal.cardId]?.code ?? ""), captions[waitingVisit.index] ?? ""].filter(Boolean).join(". ") : "";
+  const asideW = asideVisit ? asideVisit.slot.w * asideVisit.show.scale : 0;
+  const asideFor = (want: number, least: number) => asideOf({ x: shownAt.x, w: asideW }, width, layout.zones.hand.y, want * s, least * s, s);
+  const waitingWords = waitingVisit ? { name: nameOf(waitingVisit.slot.code), text: revealFacts?.(waitingVisit.slot.code).text ?? null, result: (lines[waitingVisit.index] ?? []).join(" · ") } : null;
   // A touch on the card that waits opens its preview (hand-gestures.native.ts); set before the frame is drawn, so the first touch on it finds it.
   const waitingId = waitingVisit?.reveal.cardId ?? null;
   const hitX = shownAt.x - drawn.w / 2;
@@ -304,7 +307,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           <TokenFx fx={moves.fx} layout={layout} clock={fxClock} images={tokens} fonts={fonts} t={t} s={s} sphereMarkOf={(code) => resourceMark(sphereOf(code), t)} stripOf={(slot) => stripText(slot, info(game, seat, slot.id).questPoints, slot.zone === "questStage" ? owner : null, info(game, seat, slot.id).stageLoses)} contrast={contrast} />
           {attackerSlot ? <AttackerMark rect={slotBounds(attackerSlot)} t={t} s={s} /> : null}
           {visits.map((visit, index) => (
-            <Visiting key={`visit:${visit.slot.id}:${moves.at}`} visit={visit} clock={clock} width={drawnWidth} height={height} caption={visit.pace.tap ? "" : (captions[index] ?? "")} at={captionAt} font={fonts.label} t={t} s={s} back={drawBody(bodyProps(visit.slot, ctx), { ...visit.slot, zone: "staging", faceDown: true }, false)}>
+            <Visiting key={`visit:${visit.slot.id}:${moves.at}`} visit={visit} clock={clock} width={drawnWidth} height={height} caption={(visit.pace.tap && !step.released) || step.waiting?.index === index ? "" : (captions[index] ?? "")} at={captionAt} font={fonts.label} t={t} s={s} back={drawBody(bodyProps(visit.slot, ctx), { ...visit.slot, zone: "staging", faceDown: true }, false)}>
               {drawBody(bodyProps(visit.slot, ctx), visit.slot, false)}
             </Visiting>
           ))}
@@ -319,7 +322,8 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           ) : null}
         </Canvas>
       </GestureDetector>
-      {step.waiting ? <RevealContinue wait={step.waiting} line={waitingLine} x={continueAt.x} middle={continueAt.middle} onPress={step.next} /> : null}
+      {step.waiting && waitingWords ? <RevealPanel wait={step.waiting} words={waitingWords} aside={asideFor(PANEL_W, PANEL_LEAST)} onContinue={step.next} onStopHolding={step.stopHolding} /> : null}
+      {step.holdable ? <RevealHoldEach aside={asideFor(HOLD_W, HOLD_W)} onPress={step.holdEach} /> : null}
     </>
   );
 }

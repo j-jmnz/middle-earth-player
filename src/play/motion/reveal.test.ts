@@ -9,7 +9,7 @@ import type { CardSlot, Rect, SlotZone, TableLayout } from "../layout/layout.ts"
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
 import { motionsBetween, still } from "./motion.ts";
 import { ghostEnd, ghostPoseAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
-import { arriveAt, AUTO_PACE, clockScale, jumpLeg, legOf, nextLeg, onRevealed, REVEAL_TURN, revealPace, revealPlan, revealsOf, showPlace, startRun, veilAt, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
+import { arriveAt, AUTO_PACE, clockScale, holdStops, jumpLeg, legOf, nextLeg, onRevealed, REVEAL_TURN, revealPace, revealPlan, revealsOf, showPlace, startRun, veilAt, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
 
 const CARD = { w: 50, h: 70 };
 const piles = {
@@ -407,5 +407,26 @@ describe("a run that waits for taps", () => {
     const two = one && arriveAt(nextLeg(one).run, 2).run;
     if (!two) throw new Error("waits");
     expect(jumpLeg(nextLeg(two).run)).toMatchObject({ run: null, wait: null, leg: legOf(1280, null, 2000, 2400) });
+  });
+});
+
+describe("holding a run that moves on by itself (Hold each card)", () => {
+  const prev = layout([]);
+  const next = layout([slot("spider", "staging", at(130, 10))]);
+  const plan = revealPlan(motionsBetween(prev, next, () => null), prev, next, revealsOf(before, after, steps));
+
+  it("stops each card at the end of its hold", () => {
+    expect(holdStops(plan.visits)).toEqual([HOLD_END, REVEAL_TURN + HOLD_END]);
+  });
+
+  it("starts from where the clocks are, at the card shown now or, once it is on its way, at the next one", () => {
+    const stops = holdStops(plan.visits);
+    const held = nextLeg(startRun(3, stops, 5000, 5000, 900));
+    expect(held.leg).toEqual(legOf(900, HOLD_END, 5000, 5000));
+    expect(arriveAt(held.run, held.run.leg).wait).toEqual({ at: 3, index: 0, count: 2 });
+    const later = nextLeg(startRun(3, stops, 5000, 5000, HOLD_END + 50));
+    expect(arriveAt(later.run, later.run.leg).wait).toEqual({ at: 3, index: 1, count: 2 });
+    // Past the last stop the run only runs on to its end.
+    expect(arriveAt(nextLeg(startRun(3, stops, 5000, 5000, 4900)).run, 1)).toEqual({ run: null, wait: null, stale: false });
   });
 });

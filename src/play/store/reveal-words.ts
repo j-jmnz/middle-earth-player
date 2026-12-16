@@ -4,6 +4,13 @@ import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 
 import { momentOf } from "./outcome.ts";
+import type { RevealFacts } from "./reveal-effect.ts";
+
+/** The line of a card whose When Revealed still waits for the player's answer after the intent: the dock, at the right, asks it. */
+export const RESOLVING = "Resolving: answer on the right";
+
+/** The line of a card whose When Revealed ran and whose records change nothing a step does not tell (store/reveal-effect.ts, quiet). */
+export const CHANGED_NOTHING = "Its effect changed nothing";
 
 /** What the line reads of a reveal (motion/reveal.ts, Reveal): the card, the state before the intent that revealed it, the state that intent left and its own steps. */
 export type Revealed = { cardId: string; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[] };
@@ -34,10 +41,29 @@ function tellOwn(reveal: Revealed, card: (cardId: string) => string): string[] {
   return (momentOf(reveal.before, reveal.before, reveal.steps, { card })?.lines ?? []).map((line) => line.text);
 }
 
-/** What a revealed card did, one sentence a step: the telling of its own steps, or where it went when they have none. */
-export function revealLines(reveal: Revealed, card: (cardId: string) => string): string[] {
+// Whether the card's When Revealed resolved in the intent (its frame was pushed), and whether it still waits on the stack after it.
+function ran(reveal: Revealed): boolean {
+  return reveal.steps.some((step) => step.kind === "push" && step.frame === "whenRevealed" && step.cardId === reveal.cardId);
+}
+function resolving(reveal: Revealed): boolean {
+  return reveal.after.stack.some((frame) => frame.frame === "whenRevealed" && frame.cardId === reveal.cardId);
+}
+
+/**
+ * What a revealed card did, one sentence a step: the telling of its own steps; "Resolving" while its When Revealed waits for an answer; or, when the
+ * steps have no words, what its When Revealed records did (`facts`: a lasting effect it added, or that it changed nothing) and then where it went.
+ * A lasting effect is said when it holds after the intent, or when the phase or round moved on and it may have ended with it.
+ */
+export function revealLines(reveal: Revealed, card: (cardId: string) => string, facts?: RevealFacts | null): string[] {
   const lines = tellOwn(reveal, card);
-  return lines.length > 0 ? lines : [placeWords(reveal)];
+  if (resolving(reveal)) return [...lines, RESOLVING];
+  if (lines.length > 0) return lines;
+  const place = placeWords(reveal);
+  if (!facts || !ran(reveal)) return [place];
+  const holds = reveal.after.modifiers.some((modifier) => modifier.sourceId === reveal.cardId);
+  const moved = reveal.after.phase !== reveal.before.phase || reveal.after.round !== reveal.before.round;
+  if (facts.lasting.length > 0 && (holds || moved)) return [...facts.lasting, place];
+  return facts.quiet ? [CHANGED_NOTHING, place] : [place];
 }
 
 /**

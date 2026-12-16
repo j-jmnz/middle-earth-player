@@ -7,6 +7,7 @@ import type { OptionMark, Sheet } from "../choice/sheet-types.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
 import type { Reach, RowFeet } from "../layout/column-reach.ts";
 import type { SpotlightHandoff } from "../spotlight/handoff.ts";
+import type { RevealFacts } from "../store/reveal-effect.ts";
 import type { ZoneFacts } from "../store/selectors.ts";
 import type { StageArea } from "../spotlight/stage.ts";
 import type { TableStore } from "../store/store.ts";
@@ -61,6 +62,8 @@ export type TableCanvasProps = {
   sphereOf: (code: string) => string | null;
   // True for a card with a printed line the app does not apply (src/catalog/active-text.ts): the canvas marks it.
   inactive: (key: string) => boolean;
+  // What a revealed card's When Revealed says and does (store/reveal-effect.ts): its line under it and the panel beside a card that waits for a tap.
+  revealFacts?: (code: string) => RevealFacts;
   // What the zone selectors read of a card's printing: its type (the fold order of staging) and its place among the ships (a seat's ships stand first).
   facts: ZoneFacts;
   // The success symbols a card's ledger side prints, for the Sailing test's look (look-strip.ts); 0 for a card with none.

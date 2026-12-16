@@ -20,11 +20,12 @@ import { playSound, primeSounds } from "../../ui/sound/sound.ts";
 import type { CardSlot, TableLayout } from "../layout/layout.ts";
 import { easingOf, useMotionScale, useRevealScale, useStillRevealScale } from "../../ui/motion-run.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
+import { MOTION } from "../../ui/motion-tokens.ts";
 import { clockMs, ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
 import { kindMoves, motionKind } from "./kind.ts";
 import { UpdateLog } from "./update-log.ts";
 import { motionsBetween, movesNothing, slotRotation, still, turnedFrom, type Ghost, type Motion } from "./motion.ts";
-import { clockScale, revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type RevealWait, type Visit } from "./reveal.ts";
+import { clockScale, holdStops, revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type RevealWait, type Visit } from "./reveal.ts";
 import { useRevealSteps } from "./reveal-steps.ts";
 import { setRevealNext } from "./reveal-wait-store.ts";
 import { setRevealVeil } from "./reveal-veil.ts";
@@ -157,8 +158,13 @@ function useClockCues(progress: SharedValue<number>, span: number, times: readon
  */
 export type Hurry = { progress: SharedValue<number>; stepping: SharedValue<boolean>; clear: () => void };
 
-/** The revealed card that waits for a tap (reveal-steps.ts), and the tap that moves the run on: the table's Continue. */
-export type RevealStep = { waiting: RevealWait | null; next: () => void };
+/**
+ * The revealed card that waits for a tap (reveal-steps.ts), and the tap that moves the run on: the table's Continue. `holdable`: a run that moves on by
+ * itself shows its cards now, and `holdEach` (Hold each card) sets After each reveal to Wait for a tap and holds this run from its card shown now (or the
+ * next, once that one is on its way to its place). `stopHolding` (Stop holding) sets it to Move on and releases the run: it moves on now and by itself after.
+ * `released`: the run was released, so its cards show their line under them again.
+ */
+export type RevealStep = { waiting: RevealWait | null; next: () => void; holdable: boolean; holdEach: () => void; stopHolding: () => void; released: boolean };
 
 export function useCardMotion(store: TableStore, layout: TableLayout, seat: number, acting: number, letGo: LetGo | null = null): { moves: Moves; clock: Clock; fxClock: Clock; k: number; hurry: Hurry; step: RevealStep } {
   const k = useMotionScale();
@@ -183,7 +189,7 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   const progress = useSharedValue(1);
   const fxProgress = useSharedValue(1);
   const epoch = useSharedValue(0);
-  const { run: steps, waiting: tapWait } = useRevealSteps(progress, fxProgress);
+  const { run: steps, waiting: tapWait, active: stepAt, released } = useRevealSteps(progress, fxProgress);
   const scaled = Math.ceil(span * kc);
   const fxScaled = Math.ceil(track.fxSpan * kc);
   // The state whose revealed cards are being shown in turn (or wait for a spotlight to end), if any: what waits for them waits until this
@@ -333,7 +339,20 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
     setRevealNext(waits ? next : null);
     return () => setRevealNext(null);
   }, [waits, next]);
-  const step = useMemo(() => ({ waiting: shownWait, next }), [shownWait, next]);
+  // Hold each card: the run that moves on by itself becomes one that waits, from where its clock is (motion/reveal.ts, holdStops).
+  const visitsNow = moves.visits;
+  const holdEach = useCallback(() => {
+    tableSettings.getState().update({ revealWait: "tap" });
+    if (showingFor.current !== moves.at || held) return;
+    steps.start(moves.at, holdStops(visitsNow).map((stop) => stop * kc), scaled, fxScaled, shownAll, progress.get() * scaled);
+  }, [steps, moves.at, held, visitsNow, kc, scaled, fxScaled, shownAll, progress]);
+  // Stop holding: the run moves on now; a card of a run planned to wait holds as one that moves on by itself does.
+  const stopHolding = useCallback(() => {
+    tableSettings.getState().update({ revealWait: "auto" });
+    steps.release(visitsNow.map((visit) => (visit.pace.tap ? MOTION.revealHold.ms * visit.pace.stretch * kc : 0)));
+  }, [steps, visitsNow, kc]);
+  const holdable = revealing && !held && visitsNow.length > 0 && !visitsNow.some((visit) => visit.pace.tap) && stepAt !== moves.at;
+  const step = useMemo(() => ({ waiting: shownWait, next, holdable, holdEach, stopHolding, released }), [shownWait, next, holdable, holdEach, stopHolding, released]);
   return { moves, clock, fxClock, k, hurry, step };
 }
 

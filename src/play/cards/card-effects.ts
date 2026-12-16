@@ -186,7 +186,8 @@ function effectsOnCard(game: ScenarioState, ctx: ReduceContext, cardId: string):
 // The effects that end on their own with a phase, a round or an attack.
 const TEMPORARY: ReadonlySet<ModifierUntil> = new Set(["endOfPhase", "endOfRound", "endOfCombat", "endOfQuestPhase", "endOfAttack"]);
 
-const UNTIL: Readonly<Record<ModifierUntil, string>> = {
+/** How long a lasting effect lasts, in the preview's words; a revealed card's line says them too (store/reveal-effect.ts). */
+export const UNTIL: Readonly<Record<ModifierUntil, string>> = {
   endOfPhase: "until the end of the phase",
   endOfRound: "until the end of the round",
   endOfCombat: "until the end of the combat phase",

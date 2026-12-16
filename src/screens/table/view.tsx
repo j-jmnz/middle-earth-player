@@ -146,7 +146,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   useTablePictures(store, session, game, peek.shown);
 
   // Names, spheres, pictures and not-applied marks by picture key (card-lookups.ts).
-  const { nameOf, sphereOf, lostIsland, ownSide, pictureOf, names, inactive } = useCardLookups(session, store);
+  const { nameOf, sphereOf, lostIsland, ownSide, pictureOf, names, inactive, revealFacts } = useCardLookups(session, store);
   // Read from the state the canvas holds and the seat it draws, never from the store in a render.
   const { info, avatars } = useCanvasReads(ctx);
   const rail = useMemo(() => railFor(game), [game]);
@@ -362,7 +362,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
                 picture={pictureOf}
                 nameOf={nameOf}
                 sphereOf={sphereOf}
-                inactive={inactive}
+                inactive={inactive} revealFacts={revealFacts}
                 facts={facts}
                 success={success}
                 info={info}

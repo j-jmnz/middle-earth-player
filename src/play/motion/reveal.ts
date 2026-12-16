@@ -280,9 +280,18 @@ export type RevealWait = { at: number; index: number; count: number };
  */
 export type StepRun = { at: number; stops: readonly number[]; next: number; now: number; paused: boolean; leg: number; scaled: number; fxScaled: number };
 
-/** A run for the state `at`, before its first leg. */
-export function startRun(at: number, stops: readonly number[], scaled: number, fxScaled: number): StepRun {
-  return { at, stops, next: 0, now: 0, paused: true, leg: 0, scaled, fxScaled };
+/** A run for the state `at`, before its first leg, its clocks at `now` (0 for a run from the state's start): it goes on to the first stop not behind them. */
+export function startRun(at: number, stops: readonly number[], scaled: number, fxScaled: number, now = 0): StepRun {
+  const next = stops.findIndex((stop) => stop >= now);
+  return { at, stops, next: next < 0 ? stops.length : next, now, paused: true, leg: 0, scaled, fxScaled };
+}
+
+/**
+ * Where a run that moves on by itself stops once the player asks to hold each card (Hold each card), ms on the clock after the state was drawn, unscaled:
+ * each card at the end of its hold, at full size just before it leaves. A card already on its way to its place is not stopped (startRun skips it).
+ */
+export function holdStops(visits: readonly Visit[]): number[] {
+  return visits.map((visit) => visit.start + holdEnd(visit.pace));
 }
 
 /** The run's next leg: to the next stop, or after the last one to the clocks' ends. */
