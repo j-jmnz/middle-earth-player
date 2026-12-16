@@ -8,6 +8,7 @@ import type { HeroFace } from "../art/hero-tile";
 import { Chip, Label, TextButton } from "../kit/chrome";
 import { rowSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
+import { touch, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { PlayerName } from "./player-name";
 import { joinMarks } from "./waiting/words";
@@ -16,6 +17,7 @@ import { FREE_SEAT, HOST_MARK, SHOW_DECK, YOU_MARK, showDeckHint, seatState, thr
 /** `onShowDeck` is given for the other player's seat at an Open hands table once their deck is in: a button that opens the deck sheet. */
 export function SeatTile({ line, index, heroes, onShowDeck }: { line: SeatLine | null; index: 0 | 1; heroes: readonly HeroFace[]; onShowDeck?: () => void }) {
   const t = useTableTokens();
+  const s = useUiScale();
   if (line === null) {
     return (
       <View testID={`online-seat-${index}`} className="min-h-[64px] flex-1 justify-center rounded-item border border-dashed border-faint px-3 py-3">
@@ -31,9 +33,12 @@ export function SeatTile({ line, index, heroes, onShowDeck }: { line: SeatLine |
       <HeroTrio heroes={heroes} placeholder />
       <View className="min-w-0 gap-0.5">
         {line.you ? (
-          <Text numberOfLines={1} testID={`online-seat-${index}-name`} className="font-display text-heading text-bone">
-            {line.name}
-          </Text>
+          // As tall as the other player's name button (`PlayerName`, 44 pt), so the lines under it line up across the two tiles.
+          <View className="justify-center" style={{ minHeight: touch(s, 44) }}>
+            <Text numberOfLines={1} testID={`online-seat-${index}-name`} className="font-display text-heading text-bone">
+              {line.name}
+            </Text>
+          </View>
         ) : (
           <PlayerName name={line.name} publicId={line.publicId} testID={`online-seat-${index}-name`} />
         )}
