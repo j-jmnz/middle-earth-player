@@ -21,9 +21,9 @@ export const messageHint = (name: string): string => `Message from ${name}. Long
 export const REPORT_ACTION = "Report this message";
 /** When a message was sent, to a screen reader: "Sent at 14:02." */
 export const sentAt = (time: string): string => `Sent at ${time}.`;
-/** The count on the Chat pill's badge: up to 9, then "9+". */
 /** The words beside the waiting room's badge. */
 export const unreadWords = (unread: number): string => (unread === 1 ? "1 new message" : `${unread} new messages`);
+/** The count on the Chat pill's badge: up to 9, then "9+". */
 export const unreadBadge = (unread: number): string => (unread > 9 ? "9+" : String(unread));
 
 export const RULES_TITLE = "Before your first message";

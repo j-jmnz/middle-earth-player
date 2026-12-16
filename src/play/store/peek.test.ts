@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fixtureDefinition } from "../../rules/core/test-fixture.ts";
 import { blankScenario, withSeat } from "../../rules/core/state.ts";
 
-import { dialSpeech, dialTap, handHidden, NO_DRAG, NO_HIGHLIGHT, NO_TARGETS, peekSeat, peekWords, seatDial } from "./peek.ts";
+import { dialSpeech, dialTap, handHidden, keptPeek, NO_DRAG, NO_HIGHLIGHT, NO_TARGETS, peekSeat, peekWords, seatDial } from "./peek.ts";
 import { onScrubCancel, scrubMoved, scrubOpen } from "../canvas/scrub-open.ts";
 import { twoHanded } from "./seat-fixture.ts";
 import { createTableStore } from "./store.ts";
@@ -214,5 +214,29 @@ describe("a peek while a hand scrub is open", () => {
     peekTo(store, null);
     expect(cancel).toHaveBeenCalledTimes(1);
     expect(store.getState().viewedSeat).toBeNull();
+  });
+});
+
+// What a move that comes in does to the peek (docs/design-system-table.md, Peeking at the other seat): local play ends it, an online table keeps it.
+describe("keptPeek", () => {
+  const at = { online: true, spectating: false, viewed: 1, waited: true, waits: false, back: false };
+
+  it("ends the peek in local play", () => {
+    expect(keptPeek({ ...at, online: false })).toBeNull();
+  });
+
+  it("keeps the look through every move at an online table", () => {
+    expect(keptPeek(at)).toBe(1);
+    expect(keptPeek({ ...at, viewed: null })).toBeNull();
+  });
+
+  it("brings the player back only when the setting is on and the decision comes to them", () => {
+    expect(keptPeek({ ...at, back: true })).toBeNull();
+    expect(keptPeek({ ...at, back: true, waited: false })).toBe(1);
+    expect(keptPeek({ ...at, back: true, waits: true })).toBe(1);
+  });
+
+  it("keeps a spectator's look whatever the setting", () => {
+    expect(keptPeek({ ...at, spectating: true, back: true })).toBe(1);
   });
 });

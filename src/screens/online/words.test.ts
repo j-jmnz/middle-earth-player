@@ -1,7 +1,7 @@
 // The table's one quiet line (docs/architecture.md, The table and the result): each status names the connection, the other player and the newer-stamp case in its own words.
 import { describe, expect, it } from "vitest";
 
-import { endedWords, awayLine, lobbyLine, resignAsked, statusLine, statusMismatch, updateTableLine, waitingUpdateLine } from "./words";
+import { endedWords, awayLine, lobbyLine, onlineTablesSummary, resignAsked, statusLine, statusMismatch, updateTableLine, waitingUpdateLine } from "./words";
 import { giveSeatButton, givenTitle, leaveSheetBody } from "./seat/words";
 
 describe("statusLine", () => {
@@ -74,5 +74,17 @@ describe("the mismatch line", () => {
   it("says what Continue does, with the other player's name", () => {
     expect(statusLine({ kind: "mismatch" }, { name: "Gimli", connected: true }, true)).toBe(statusMismatch("Gimli"));
     expect(statusMismatch("Gimli")).toBe("Your app plays this game differently. Continue shows Gimli's game in place of yours.");
+  });
+});
+
+describe("onlineTablesSummary", () => {
+  it("counts the tables on the folded header", () => {
+    expect(onlineTablesSummary(0, 0)).toBe("No tables");
+    expect(onlineTablesSummary(1, 0)).toBe("1 table");
+    expect(onlineTablesSummary(3, 0)).toBe("3 tables");
+  });
+
+  it("adds how many tables wait on the player", () => {
+    expect(onlineTablesSummary(3, 2)).toBe("3 tables \u00B7 Your turn at 2");
   });
 });

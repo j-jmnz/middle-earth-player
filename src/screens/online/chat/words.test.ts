@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTACT_ADDRESS } from "../../account/contact";
 import { blockedWords } from "../words";
-import { banBlock, banSentence, bannedSentence, REPORT_REASONS, RULES_LINES } from "./words";
+import { banBlock, banSentence, bannedSentence, REPORT_REASONS, RULES_LINES, unreadBadge, unreadWords } from "./words";
 
 describe("banSentence", () => {
   it("names the scope, the end, the reason, the moderator's words and the contact", () => {
@@ -43,5 +43,18 @@ describe("a ban at the ticket", () => {
     expect(blockedWords(banBlock(ban))).toBe(banSentence(ban));
     expect(bannedSentence("no_name")).toBeNull();
     expect(blockedWords("banned")).toMatch(/You cannot play online/);
+  });
+});
+
+describe("the unread count", () => {
+  it("counts up to 9 on the badge, then shows 9+", () => {
+    expect(unreadBadge(1)).toBe("1");
+    expect(unreadBadge(9)).toBe("9");
+    expect(unreadBadge(10)).toBe("9+");
+  });
+
+  it("names one message and many", () => {
+    expect(unreadWords(1)).toBe("1 new message");
+    expect(unreadWords(3)).toBe("3 new messages");
   });
 });
