@@ -113,6 +113,21 @@ describe("an event an effect plays at no cost", () => {
   }
 });
 
+// A card played onto a threat dial, not onto a card (Favor of the Valar, 10124:A:1).
+const dialCard = card("dial-card", "attachment", "neutral", 2);
+const DIAL: Effect = { id: "dial-card:constant:1", cardCode: "dial-card", lines: ["dial-card:A:1"], timing: "constant", instructions: [{ verb: "PlayInto", into: "threatDial", limitPerPlayer: true }] };
+
+describe("an attachment an effect plays from the hand onto a threat dial", () => {
+  it("goes on the player's threat dial, attached to no card", () => {
+    const { state, ctx } = table([...FREE, DIAL], [...CARDS, freeFromHand, dialCard], [["lead"]]);
+    const dial = put(state, "dial-card", "hand");
+    const source = put(dial.state, "free-hand", "hand");
+    const after = expectOk(reduce(source.state, { type: "PlayCard", cardId: source.id, payments: [] }, ctx)).state;
+    expect(after.cards[dial.id]).toMatchObject({ zone: "play", controller: 0, host: null });
+    expect(after.seats[0].play).toContain(dial.id);
+  });
+});
+
 describe("additional costs", () => {
   it("Guardian of Rivendell needs 2 other cards to discard, chosen as it is played", () => {
     const { state, ids, ctx } = table(RECORDS, CARDS, [["lore"]]);

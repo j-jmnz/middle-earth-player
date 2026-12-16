@@ -4,6 +4,7 @@
 // that use them (src/effects/authored/families/encounter.ts).
 import { describe, expect, it } from "vitest";
 
+import { RECORDS as ATTACHMENT_RECORDS } from "../../../effects/authored/families/attachments.ts";
 import { RECORDS } from "../../../effects/authored/families/encounter.ts";
 
 import { modifiedStat } from "../../core/keywords.ts";
@@ -317,6 +318,25 @@ describe("Vilya (04137:A:2)", () => {
     expect(done.cards[top]?.zone).toBe("play");
     expect(done.cards[elrond]?.resources).toBe(5);
     expect(done.cards[elrond]?.exhausted).toBe(true);
+  });
+
+  // Favor of the Valar is played onto a threat dial, not onto a card (10124:A:1), and holds Limit 1 per player.
+  const dialCtx = encounterCtx([...RECORDS, ...ATTACHMENT_RECORDS.filter((effect) => effect.cardCode === "10124")]);
+
+  it("plays a card that attaches to a threat dial onto the player's dial", () => {
+    const { state, top, ring } = vilya("10124");
+    const done = resolveChoices(send(state, { type: "Trigger", cardId: ring, effectId: "04137:action:1" }, dialCtx), dialCtx, ["play"]);
+    expect(done.cards[top]).toMatchObject({ zone: "play", controller: 0, host: null });
+    expect(done.seats[0].play).toContain(top);
+    expect(done.seats[0].deck).not.toContain(top);
+  });
+
+  it("moves a threat dial card to the bottom of the deck when the dial already holds a copy", () => {
+    const { state, top, ring } = vilya("10124");
+    const held = put(state, "10124", "play");
+    const withCard = put(held.state, "helper", "deck");
+    const done = resolveChoices(send(withCard.state, { type: "Trigger", cardId: ring, effectId: "04137:action:1" }, dialCtx), dialCtx, ["play"]);
+    expect(done.seats[0].deck).toEqual([withCard.id, top]);
   });
 
   it("moves a card it cannot play to the bottom of the deck", () => {
