@@ -7,6 +7,8 @@
 // A tap on a phase's name shows that phase's steps in words under it, from the turn reference (play/phases/carousel.ts): the round's reference, read one phase at a time.
 // Where the frame is too short for the rows one under the other (a phone, which plays in landscape, or a low window) the frame is wide and the phases flow in lines, so the
 // round shows without scrolling, and an opened phase stands alone with its words.
+// Under the phases, above the legend (at its right where the phases flow), one row turns Hold each encounter card on or off: the After each reveal
+// setting, Wait for a tap or Move on.
 // It reads the game only while open: the round, the phase, the step the game is at, and an opened phase's steps.
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -98,6 +100,48 @@ function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; paus
         {step.short}
       </Text>
     </View>
+  );
+}
+
+// After each reveal (table-settings.ts, revealWait) as one row of the panel, under the round: a step's round mark, lit with two bars while each revealed encounter
+// card waits for Continue, a hollow ring while the run moves on by itself. The same setting as the Settings row (docs/design-system-table.md, Motion, Reveal).
+const tapRevealWait = () => {
+  playSound("ui.select");
+  const { settings, update } = tableSettings.getState();
+  update({ revealWait: settings.revealWait === "tap" ? "auto" : "tap" });
+};
+
+function RevealWaitRow({ flow }: { flow: boolean }) {
+  const t = useTableTokens();
+  const s = useUiScale();
+  const ring = useFocusRing();
+  const holds = useStore(tableSettings, (state) => state.settings.revealWait === "tap");
+  const mark = { width: MARK * s, height: MARK * s, borderRadius: (MARK / 2) * s, alignItems: "center", justifyContent: "center", ...(holds ? onFill(t) : { backgroundColor: "transparent", borderWidth: 2 * s, borderColor: t.muted }), ...ring.style } as const;
+  return (
+    <Pressable
+      {...ring.props}
+      testID="stops-reveal-wait"
+      accessibilityRole="switch"
+      accessibilityLabel="Hold each encounter card"
+      accessibilityHint="Each revealed encounter card waits for Continue"
+      accessibilityState={{ checked: holds }}
+      aria-checked={holds}
+      onPress={tapRevealWait}
+      onKeyDown={(event) => {
+        if (event.nativeEvent.key !== " ") return;
+        event.preventDefault();
+        tapRevealWait();
+      }}
+      className="flex-row items-center rounded-item"
+      style={{ ...(flow ? {} : rowSurface(false, t)), marginTop: flow ? 0 : 4 * s, paddingLeft: 10 * s, paddingRight: 4 * s, minHeight: touch(s, 44), gap: flow ? 4 * s : 10 * s }}
+    >
+      <Text className="text-body font-semibold" numberOfLines={1} style={{ ...(flow ? {} : { flex: 1 }), color: holds ? t.bone : t.muted }}>
+        Hold each encounter card
+      </Text>
+      <View style={{ width: touch(s, 44), height: touch(s, 44), alignItems: "center", justifyContent: "center" }}>
+        <View style={mark}>{holds ? <PauseMark color={t.onAccent} /> : null}</View>
+      </View>
+    </Pressable>
   );
 }
 
@@ -242,7 +286,18 @@ export function PausesPanel({ store, ctx, flow, height, onClose }: { store: Tabl
           ))}
         </View>
       </ScrollView>
-      <Legend />
+      {/* Where the phases flow (a phone), the row stands at the legend's right, so the round keeps its height. */}
+      {flow ? (
+        <View className="flex-row items-center justify-between">
+          <Legend />
+          <RevealWaitRow flow />
+        </View>
+      ) : (
+        <>
+          <RevealWaitRow flow={false} />
+          <Legend />
+        </>
+      )}
     </View>
   );
 }
