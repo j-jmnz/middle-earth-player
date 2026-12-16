@@ -1,0 +1,44 @@
+name: runner retry
+
+# Waits for a macOS or iOS runner for as long as it takes (user instruction, 2026-12-16): when a release or showcase run ends
+# with a job that GitHub cancelled because no hosted runner took it, this re-runs the run's failed jobs until every such job
+# got one (docs/releasing.md, Waiting for a runner). A real failure is never re-run. It also starts itself again, with
+# run_id, when one job's time is not enough.
+
+on:
+  workflow_run:
+    workflows: [release, showcase]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The id of the run to wait for and re-run"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# One watcher for each run.
+concurrency:
+  group: runner-retry-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  retry:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+      actions: write
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+      - name: Re-run the jobs that got no runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
+        run: .github/scripts/rerun-without-runner.sh "$RUN"
