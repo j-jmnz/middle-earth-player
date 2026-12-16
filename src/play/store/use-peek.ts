@@ -55,12 +55,14 @@ export function usePeek(store: TableStore): PeekView {
 }
 
 /**
- * Whether the table is peeking, for the tap that routes a card to its preview. A new sheet key (a sheet the player opened from the
- * table, or the moment's own) ends the peek; so does every new state, which the store does itself (store.ts, `viewedSeat`).
+ * Whether the table is peeking, for the tap that routes a card to its preview. In local play a new sheet key (a sheet the player opened from the
+ * table, or the moment's own) ends the peek; so does every new state, which the store does itself (store.ts, `viewedSeat`). An online table keeps the look until the player
+ * goes back (peek.ts, keptPeek).
  */
 export function usePeeking(store: TableStore, sheetKey: string): boolean {
   useEffect(() => {
-    if (!store.getState().spectating) peekTo(store, null);
+    const now = store.getState();
+    if (!now.spectating && now.mySeat == null) peekTo(store, null);
   }, [store, sheetKey]);
   // A table that waits for the other player answers nothing either: a tap on a card only previews it.
   return useStore(store, (state) => state.viewedSeat != null || state.watching);

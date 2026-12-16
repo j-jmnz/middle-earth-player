@@ -261,6 +261,8 @@ export function TableLayers({
   const heldDial = held?.kind === "dial" ? held.id : null;
   const gridDial = useStore(store, (state) => heldDial != null && gridDialIds(state.game, ctx, nameOf).has(heldDial));
   const settingsOpen = held?.kind === "settings";
+  // An online table's settings panel leads with the Online table group (chat, the other player's marks, the view of their area).
+  const online = useStore(store, (state) => state.mySeat != null || state.spectating);
   const pausesOpen = held?.kind === "pauses";
 
   // A pile's list (a discard pile, the victory display) and the set-aside cards' list stand on the banner's plain fill (user request, 2026-11-08); the settings panel and the
@@ -325,6 +327,7 @@ export function TableLayers({
             onChange={(change) => tableSettings.getState().update(change)}
             onAllSettings={onAllSettings}
             onClose={close}
+            online={online}
           />
         ) : null}
         {held?.kind === "pauses" ? <PausesPanel store={store} ctx={ctx} flow={pausesFlow} height={pausesFlow ? null : room - 18 * s} onClose={close} /> : null}

@@ -1,16 +1,14 @@
-// The Online play page of Settings (docs/design-system.md, Online play; docs/plans/online-multiplayer.md, 10): the display name with Change, and the players the account blocked, each with Unblock. The page asks the account server for
+// The Online play page of Settings (docs/design-system.md, Online play; docs/plans/online-multiplayer.md, 10): the online table's rows of this device (`rows`: Table chat, the preview, the other player's marks and their colour, the view of
+// their area), shown signed in or not, then the display name with Change, and the players the account blocked, each with Unblock. The page asks the account server for
 // the profile and the list when it shows, and draws only while a player is signed in; a signed-out player is told where to sign in. Nothing is sent before the page shows.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { useStore } from "zustand";
 
 import type { BlockedPlayer } from "../../account/answers-lobby";
 import { listBlocks, putRemind, readProfile, readRemind, unblockPlayer, type RemindSetting } from "../../account/api";
 import { BodyText, Label, Panel, PrimaryButton, SecondaryButton, SettingSwitch, Section, TextButton } from "../../kit/chrome";
-import { tableSettings } from "../../../ui/table-settings";
 import { useUiScale } from "../../../ui/ui-scale";
-import { SETTINGS_CHAT, SETTINGS_CHAT_DETAIL } from "../chat/words";
 import { listRetry, nameRow } from "./name-row";
 import { NameSheet } from "../sheets";
 import { useOnlineAccount } from "../use-account";
@@ -20,7 +18,11 @@ import { REMIND_SETTING, REMIND_SETTING_DETAIL, REMIND_SETTING_FAILED, REMIND_SE
 
 type Asked = "asking" | "done";
 
-export function OnlineSettingsPage() {
+/** The online table's own rows lead the page, so a player who is not signed in can set them too. */
+const TABLE_ROWS = "Online table";
+const ACCOUNT_ROWS = "Account";
+
+export function OnlineSettingsPage({ rows }: { rows: ReactNode }) {
   const s = useUiScale();
   const { io, state } = useOnlineAccount();
   const signedIn = state.kind === "signed-in";
@@ -36,7 +38,6 @@ export function OnlineSettingsPage() {
   const [sheet, setSheet] = useState(false);
   const [round, setRound] = useState(0);
   const [today] = useState(() => Date.now());
-  const chatOff = useStore(tableSettings, (state) => state.settings.chatOff);
 
   useEffect(() => {
     if (!signedIn) return;
@@ -76,6 +77,9 @@ export function OnlineSettingsPage() {
   if (!signedIn) {
     return (
       <View testID="app-settings-page-online" style={{ gap: 4 * s }}>
+        <Section title={TABLE_ROWS} />
+        {rows}
+        <Section title={ACCOUNT_ROWS} />
         <BodyText tone="muted" testID="app-settings-online-signed-out">
           {SETTINGS_SIGN_IN}
         </BodyText>
@@ -88,6 +92,8 @@ export function OnlineSettingsPage() {
   const row = nameRow(name, lost.name);
   return (
     <View testID="app-settings-page-online" style={{ gap: 4 * s }}>
+      <Section title={TABLE_ROWS} />
+      {rows}
       <Section title={DISPLAY_NAME_ROW} />
       <Panel className="flex-row items-center justify-between gap-3">
         <BodyText testID="app-settings-online-name" {...(row.danger ? { tone: "danger" as const } : {})}>
@@ -118,7 +124,6 @@ export function OnlineSettingsPage() {
           ) : null}
         </>
       ) : null}
-      <SettingSwitch roomy testID="app-settings-online-chat" label={SETTINGS_CHAT} detail={SETTINGS_CHAT_DETAIL} value={!chatOff} onChange={(on) => tableSettings.getState().update({ chatOff: !on })} />
       <Section title={BLOCKED_TITLE} />
       {lost.blocks ? (
         <Label tone="danger" testID="app-settings-online-failed">

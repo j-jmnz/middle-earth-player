@@ -27,6 +27,8 @@ import { createViewSource, type ViewSource } from "./send";
 import { SignalMarks, type OwnMark } from "./signal-marks";
 import { useAnnounced } from "./use-announced";
 import { useEcho } from "./use-echo";
+import { tableSettings } from "../../../ui/table-settings";
+import type { Mark } from "./marks-of";
 
 export type LayerFrame = { top: number; width: number; height: number };
 
@@ -58,6 +60,8 @@ const rectOf = (slot: Parameters<typeof slotBounds>[0]) => {
 /** The menu of a long press on empty ground or a pile: the place it is on, the pile there (if any) and the press point. */
 type PlaceMenu = { place: SpotRect; pile: string | null; at: { x: number; y: number } };
 
+const NO_MARKS: readonly Mark[] = [];
+
 export function SignalLayer({ store, table, ctx, frame, seat, prepared, openHands, open, menu, onMenuClose, view, tap }: SignalLayerProps) {
   const t = useTableTokens();
   const s = useUiScale();
@@ -82,7 +86,9 @@ export function SignalLayer({ store, table, ctx, frame, seat, prepared, openHand
     const rect = rectOf(one);
     return { key: `own:${one.id}`, rect, box: placer.near({ label: PREPARED_MARK, rect, prefer: "above" }) };
   });
-  const marks = marksOf(board, ctxOf, placer);
+  // Off in Settings (Other player's marks): none of the other player's marks is placed, drawn or said; the player's own prepared mark and lines stay.
+  const marksShown = useStore(tableSettings, (state) => state.settings.marksShown);
+  const marks = marksShown ? marksOf(board, ctxOf, placer) : NO_MARKS;
 
   // A Point, a card the other player reads and a dropped prepared answer are said to a screen reader; a plain look is not.
   const heard = marks.flatMap((mark) => heardOf(mark, names, seat, (id) => nameOfCard(game, ctx, id)));

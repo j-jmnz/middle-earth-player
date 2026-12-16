@@ -3,7 +3,7 @@
 import { Platform } from "react-native";
 
 import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
-import type { CardQualityOption, FeatsOption, FullCardOption, PortraitSizeOption, TableLookOption, ConfirmTimeOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
+import type { CardQualityOption, FeatsOption, FullCardOption, PortraitSizeOption, TableLookOption, ConfirmTimeOption, MarkColorOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 import type { ThemeName } from "../../ui/theme.ts";
 
@@ -22,6 +22,8 @@ export const FEATS_WORDS: Readonly<Record<FeatsOption, string>> = { on: "On", qu
 export const QUALITY_WORDS: Readonly<Record<CardQualityOption, string>> = { high: "High", low: "Low" };
 export const TABLE_LOOK_WORDS: Readonly<Record<TableLookOption, string>> = { cards: "Full cards", avatars: "Portraits" };
 export const PORTRAIT_SIZE_WORDS: Readonly<Record<PortraitSizeOption, string>> = { small: "Small", medium: "Medium", large: "Large" };
+// The colours of the other player's marks at an online table (screens/online/signals/mark-colors.ts).
+export const MARK_COLOR_WORDS: Readonly<Record<MarkColorOption, string>> = { blue: "Blue", green: "Green", gold: "Gold", red: "Red", purple: "Purple" };
 export const FULL_CARD_WORDS: Readonly<Record<FullCardOption, string>> = { press: "On click", hover: "On hover" };
 
 // Each row's detail states what the setting changes, in the player's words. The settings that make the game run smoother sit in the
@@ -65,6 +67,12 @@ export const GUIDE_LINE = "A short hint the first two times you reach each step 
 export const STOPS_LINE = "The game pauses where you can play a card. Pick the steps on the table's side rail.";
 export const SPHERE_TALLY_LINE = "Shows each sphere's symbol and its total resources above your deck.";
 export const TIMING_TIPS_LINE = "Adds a label to words such as Response, Shadow and Forced on an enlarged card. Tap a label to read its rule.";
+// The online table's rows (Settings, Online play, and the table's settings panel at an online table).
+export const CHAT_LINE = "Off hides the Chat pill and every message on this device. You can still report a player from their name.";
+export const CHAT_PREVIEW_LINE = "Shows the first line of a new message over the table for a few seconds. Off keeps only the count on the Chat pill.";
+export const MARKS_LINE = "Shows what the other player looks at, picks, moves and points at, with their name. Off hides these marks.";
+export const MARK_COLOR_LINE = "The colour of the other player's marks on your table.";
+export const PEEK_RETURN_LINE = "When you look at the other player's area, the view stays there until you go back. On, it goes back to your area when your decision comes.";
 export const CASUAL_DECKS_LINE = "Lets you play a deck of 30 or more cards. The rules ask for 50.";
 export const DEBUG_LABEL = "Bug report tools";
 export const DEBUG_LINE = "Adds Copy game state to the table menu, for pasting a game into a bug report. The copy shows hidden cards and the deck order.";

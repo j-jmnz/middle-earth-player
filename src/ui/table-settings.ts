@@ -96,6 +96,14 @@ export type TableSettings = {
   casualDecks: boolean;
   // Table chat is off on this device (Settings, Online play): no line of the other player is read, shown or kept, and the Chat pill is gone. Off by default means chat is on (docs/architecture.md, Online session, Chat in the app).
   chatOff: boolean;
+  // The one-line preview of a new chat message over the command column (screens/online/chat/pill.tsx). Off keeps the Chat pill's badge only. On by default.
+  chatPreview: boolean;
+  // The other player's live marks at an online table (docs/design-system-table.md, Live signals): the rings and name chips of what they look at, pick, move and point at, and the sign of an armed button. Off draws none of them. On by default.
+  marksShown: boolean;
+  // The colour of those marks: Blue (the default, the spirit blue), Green, Gold, Red or Purple (screens/online/signals/mark-colors.ts holds each theme's ring and chip).
+  markColor: MarkColorOption;
+  // While the player looks at the other player's area at an online table, the view stays there through every move (user request, 2026-12-16); on, it goes back to the player's own area when their decision comes.
+  peekReturn: boolean;
 };
 
 export const UI_SCALE_OPTIONS = ["small", "medium", "large", "xlarge"] as const;
@@ -116,6 +124,8 @@ export const REVEAL_WAIT_OPTIONS = ["auto", "tap"] as const;
 export type RevealWaitOption = (typeof REVEAL_WAIT_OPTIONS)[number];
 export const FEATS_OPTIONS = ["on", "quiet", "off"] as const;
 export type FeatsOption = (typeof FEATS_OPTIONS)[number];
+export const MARK_COLOR_OPTIONS = ["blue", "green", "gold", "red", "purple"] as const;
+export type MarkColorOption = (typeof MARK_COLOR_OPTIONS)[number];
 export const CARD_QUALITY_OPTIONS = ["high", "low"] as const;
 export type CardQualityOption = (typeof CARD_QUALITY_OPTIONS)[number];
 export const TABLE_LOOK_OPTIONS = ["cards", "avatars"] as const;
@@ -134,7 +144,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false, chatOff: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -193,6 +203,10 @@ export function parseSettings(raw: unknown): TableSettings {
     featsProgress: flag(value.featsProgress, DEFAULT_SETTINGS.featsProgress),
     casualDecks: flag(value.casualDecks, DEFAULT_SETTINGS.casualDecks),
     chatOff: flag(value.chatOff, DEFAULT_SETTINGS.chatOff),
+    chatPreview: flag(value.chatPreview, DEFAULT_SETTINGS.chatPreview),
+    marksShown: flag(value.marksShown, DEFAULT_SETTINGS.marksShown),
+    markColor: MARK_COLOR_OPTIONS.find((option) => option === value.markColor) ?? DEFAULT_SETTINGS.markColor,
+    peekReturn: flag(value.peekReturn, DEFAULT_SETTINGS.peekReturn),
   };
 }
 

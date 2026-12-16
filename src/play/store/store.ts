@@ -17,7 +17,7 @@ import { carryHidden, stampHidden, typeIn } from "../readouts/against-the-shadow
 import { stampCounted } from "./counted.ts";
 import { stampBack } from "../readouts/quest-reset.ts";
 import { finishedRoundSteps } from "./outcome.ts";
-import { peekSeat } from "./peek.ts";
+import { keptPeek, peekSeat } from "./peek.ts";
 import { draggableIds, dropTargets, type DropTarget } from "./selection.ts";
 import { endGate, leaveGate, nextGate, NO_SPOTLIGHT, type SpotlightGate } from "../spotlight/gate.ts";
 import { nextUndoable, type Undoable } from "./undo-history.ts";
@@ -130,6 +130,8 @@ export type OnlineSend = {
   /** Resign is a proposal: the room needs the other player's OK. */
   resign: () => string | null;
   undo: () => string | null;
+  /** Settings, Back to your area on your turn: read at each move, so a change applies at once. Off (or absent), a look at the other player's area stays through every move. */
+  peekReturn?: () => boolean;
 };
 
 // `after`: the state the moment made (the game right after the intent, or right after the undo), so the banner reads it even
@@ -269,8 +271,8 @@ export function createTableStore(input: TableInput): TableStore {
       const shows = undone != null || steps.length > 0 || crossed;
       set({
         ...showing(game),
-        // A spectator keeps the seat they look at through the moves: nothing of theirs ends the look.
-        viewedSeat: held.spectating ? held.viewedSeat : null,
+        // An online table keeps the area the player looks at through the moves (peek.ts, keptPeek); a local table goes back to the acting seat.
+        viewedSeat: keptPeek({ online: online != null, spectating: held.spectating, viewed: held.viewedSeat, waited: held.watching, waits: watching, back: online?.peekReturn?.() === true }),
         watching,
         seatNames: now.names,
         roundSteps: wasUndo ? held.roundSteps : nextRoundSteps(held.roundSteps, before, game, steps, ctx),

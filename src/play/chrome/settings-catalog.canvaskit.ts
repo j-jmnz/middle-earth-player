@@ -16,6 +16,7 @@ export {
   categorySummary,
   drawnFor,
   homeOf,
+  ONLINE_ROWS,
   PANEL_BARE_ROWS,
   PANEL_GROUPS,
   PANEL_ROWS,
@@ -35,8 +36,8 @@ export function rowsFor(rows: readonly SettingId[], platform: SettingsPlatform):
   return rows.filter((id) => shown(id, platform) && (id !== "checkUpdates" || releaseChecksOffered()) && (id !== "awake" || wakeLockOffered()));
 }
 
-export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean): PanelGroup[] {
-  return phonePanelGroupsFor(platform, hasAlways, rowsFor);
+export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, online = false): PanelGroup[] {
+  return phonePanelGroupsFor(platform, hasAlways, online, rowsFor);
 }
 
 export function searchSettings(query: string, platform: SettingsPlatform): SearchHit[] {

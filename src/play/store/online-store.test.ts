@@ -9,9 +9,9 @@ import { peekTo } from "./use-peek.ts";
 // The table of an online game (docs/architecture.md, Online session, The screens): the intents go to the room, the table follows the states the room's store gives back, and the player's seat stands where the acting seat does in local play.
 const { state, ctx } = twoHanded();
 
-function table(seat: number, send: OnlineSend["send"] = () => null) {
+function table(seat: number, send: OnlineSend["send"] = () => null, peekReturn = false) {
   const sent: string[] = [];
-  const online: OnlineSend = { seat, names: ["Frodo", "Sam"], send: (intent) => (sent.push(intent.type), send(intent)), resign: () => (sent.push("resign"), null), undo: () => (sent.push("undo"), null) };
+  const online: OnlineSend = { seat, names: ["Frodo", "Sam"], send: (intent) => (sent.push(intent.type), send(intent)), resign: () => (sent.push("resign"), null), undo: () => (sent.push("undo"), null), peekReturn: () => peekReturn };
   return { store: createTableStore({ ctx, game: state, online }), sent };
 }
 
@@ -73,6 +73,29 @@ describe("an online table", () => {
     expect(store.getState().viewedSeat).toBe(0);
     peekTo(store, null);
     expect(store.getState().viewedSeat).toBeNull();
+  });
+
+  it("keeps the look at the other player's area through their moves", () => {
+    const { store } = table(1);
+    peekTo(store, 0);
+    const after = expectOk(reduce(state, { type: "Pass" }, ctx)).state;
+    store.getState().adopt(after, { moves: [{ intent: { type: "Pass" }, steps: [] }], names: ["Frodo", "Sam"], undoable: null });
+    expect(store.getState().game).toBe(after);
+    expect(store.getState().viewedSeat).toBe(0);
+  });
+
+  it("goes back to the player's own area when their decision comes, with Back to your area on your turn on", () => {
+    const kept = table(1);
+    const back = table(1, () => null, true);
+    const after = { ...expectOk(reduce(state, { type: "Pass" }, ctx)).state, activeSeat: 1 };
+    for (const one of [kept, back]) {
+      peekTo(one.store, 0);
+      expect(one.store.getState().watching).toBe(true);
+      one.store.getState().adopt(after, { moves: [{ intent: { type: "Pass" }, steps: [] }], names: ["Frodo", "Sam"], undoable: null });
+      expect(one.store.getState().watching).toBe(false);
+    }
+    expect(kept.store.getState().viewedSeat).toBe(0);
+    expect(back.store.getState().viewedSeat).toBeNull();
   });
 
   it("sends Resign and Undo to the room as the room's own proposal and take-back", () => {

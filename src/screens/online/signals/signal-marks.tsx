@@ -1,8 +1,9 @@
 // The other player's marks and this player's prepared answer, drawn over the table's canvas (docs/design-system-table.md, Live signals). They are views over the canvas, not Skia drawing: the canvas records its whole
-// scene on every commit, and a signal arrives up to ten times a second, so a mark moves a few views and the canvas stays as it is. Blue (`spirit`) is the other player's; this player's own pick keeps its silver ring.
+// scene on every commit, and a signal arrives up to ten times a second, so a mark moves a few views and the canvas stays as it is. The other player's are in the colour Settings names (blue `spirit` unless changed: mark-colors.ts); this player's own pick keeps its silver ring.
 // The ring and the chip take no touch except a Point's chip, which a tap sends away. Reduced motion: a Point holds a steady glow, a ghost jumps to its point.
 import { useEffect } from "react";
 import { Pressable, View } from "react-native";
+import { useStore } from "zustand";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 
 import type { Rect } from "../../../play/layout/layout";
@@ -10,6 +11,9 @@ import { PREPARED_MARK } from "../../../play/words/online/signals";
 import { useMotionScale } from "../../../ui/motion-run";
 import { Text } from "../../../ui/text";
 import { useTableTokens } from "../../../ui/use-table-tokens";
+import { tableSettings } from "../../../ui/table-settings";
+import { useTheme } from "../../../ui/theme";
+import { markColors } from "./mark-colors";
 import { useUiScale } from "../../../ui/ui-scale";
 import { chipSize, TAP_H } from "./chip-place";
 import type { Mark } from "./marks-of";
@@ -95,6 +99,9 @@ function Ghost({ mark, color, fill, ink }: { mark: Extract<Mark, { kind: "ghost"
 
 export function SignalMarks({ marks, own, frame, onDismiss }: { marks: readonly Mark[]; own: readonly OwnMark[]; frame: { width: number; height: number }; onDismiss: (seat: 0 | 1) => void }) {
   const t = useTableTokens();
+  const theme = useTheme();
+  const option = useStore(tableSettings, (state) => state.settings.markColor);
+  const { ring, fill, ink } = markColors(t, option, theme === "light");
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 0, top: 0, width: frame.width, height: frame.height }}>
       {own.map((mark) => (
@@ -106,20 +113,20 @@ export function SignalMarks({ marks, own, frame, onDismiss }: { marks: readonly 
       {marks.map((mark) => {
         if (mark.kind === "ring") return (
           <View key={mark.key} pointerEvents="box-none" style={{ position: "absolute", left: 0, top: 0 }}>
-            <Ring id={mark.point !== null ? "signal-point-ring" : "signal-ring"} rect={mark.rect} color={t.spirit} beat={mark.point !== null} />
-            <Chip id={mark.point !== null ? "signal-point-chip" : "signal-chip"} label={mark.label} box={mark.box} fill={t.spiritInk} ink={t.night} onPress={mark.point !== null ? () => onDismiss(mark.seat) : undefined} />
+            <Ring id={mark.point !== null ? "signal-point-ring" : "signal-ring"} rect={mark.rect} color={ring} beat={mark.point !== null} />
+            <Chip id={mark.point !== null ? "signal-point-chip" : "signal-chip"} label={mark.label} box={mark.box} fill={fill} ink={ink} onPress={mark.point !== null ? () => onDismiss(mark.seat) : undefined} />
           </View>
         );
         if (mark.kind === "spot") return (
           <View key={mark.key} pointerEvents="box-none" style={{ position: "absolute", left: 0, top: 0 }}>
-            <Ring id="signal-spot-ring" rect={mark.rect} color={t.spirit} beat />
-            <Chip id="signal-spot-chip" label={mark.label} box={mark.box} fill={t.spiritInk} ink={t.night} onPress={() => onDismiss(mark.seat)} />
+            <Ring id="signal-spot-ring" rect={mark.rect} color={ring} beat />
+            <Chip id="signal-spot-chip" label={mark.label} box={mark.box} fill={fill} ink={ink} onPress={() => onDismiss(mark.seat)} />
           </View>
         );
         // The armed button: a small sign at the canvas's right edge, beside the dock where the button is, kept clear of the cards. It takes no touch.
-        if (mark.kind === "armed") return <Chip key={mark.key} id="signal-armed" label={mark.label} box={mark.box} fill={t.spiritInk} ink={t.night} />;
-        if (mark.kind === "ghost") return <Ghost key={mark.key} mark={mark} color={t.spirit} fill={t.spiritInk} ink={t.night} />;
-        return <Chip key={mark.key} id="signal-tag" label={mark.label} box={mark.box} fill={t.spiritInk} ink={t.night} />;
+        if (mark.kind === "armed") return <Chip key={mark.key} id="signal-armed" label={mark.label} box={mark.box} fill={fill} ink={ink} />;
+        if (mark.kind === "ghost") return <Ghost key={mark.key} mark={mark} color={ring} fill={fill} ink={ink} />;
+        return <Chip key={mark.key} id="signal-tag" label={mark.label} box={mark.box} fill={fill} ink={ink} />;
       })}
     </View>
   );

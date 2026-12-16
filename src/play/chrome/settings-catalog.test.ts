@@ -101,7 +101,9 @@ describe("the table's panel", () => {
     // A computer with neither the sounds nor the music packed, which never vibrates: Sound and feedback has no row.
     expect(panelGroupsFor(COMPUTER, false).map((group) => group.id)).toEqual(["display", "pace", "help", "performance"]);
     expect(panelGroupsFor(PHONE, false).map((group) => group.id)).toEqual(["display", "pace", "help", "sound", "performance"]);
-    expect(panelGroupsFor(PHONE, true, () => [])).toEqual([]);
+    // At an online table the Online table group comes first.
+    expect(panelGroupsFor(PHONE, false, true).map((group) => group.id)).toEqual(["online", "display", "pace", "help", "sound", "performance"]);
+    expect(panelGroupsFor(PHONE, true, false, () => [])).toEqual([]);
   });
 
   it("heads the sound group by what the platform draws under it", () => {

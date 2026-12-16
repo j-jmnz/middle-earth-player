@@ -6,6 +6,7 @@ import type { OnlineSessionConfig, OnlineSnapshot, OnlineStore, Presence } from 
 import { factsOf } from "../session/open-game";
 import type { OpenedTable } from "../table/view";
 import { createTableStore, type PlayerIntent, type ReduceContext, type TableStore } from "../../play/store/store";
+import { tableSettings } from "../../ui/table-settings";
 
 const held = new WeakMap<OnlineStore, TableStore>();
 
@@ -48,6 +49,7 @@ export function onlineTableStore(online: OnlineStore, ctx: ReduceContext): Table
       send: (intent) => answer(online, { type: "intent", intent }),
       resign: () => answer(online, { type: "resign" }),
       undo: () => answer(online, { type: "undo" }),
+      peekReturn: () => tableSettings.getState().settings.peekReturn,
     },
   });
   table.getState().setOpenHands(snapshot.openHands);

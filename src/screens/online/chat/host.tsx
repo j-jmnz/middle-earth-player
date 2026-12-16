@@ -92,9 +92,10 @@ export function ChatLayer() {
   );
 }
 
-/** The preview of a new line, for the head of the dock's words; null for a spectator or while chat is off on this device. */
+/** The preview of a new line, for the head of the dock's words; null for a spectator, while chat is off on this device or while New message preview is off (the pill's badge still counts). */
 export function ChatPreviewHere() {
   const kit = useChatKit();
-  if (!kit || !kit.visible) return null;
+  const previewOn = useStore(tableSettings, (state) => state.settings.chatPreview);
+  if (!kit || !kit.visible || !previewOn) return null;
   return <ChatPreview chat={kit.chat} name={kit.other?.name ?? ""} />;
 }

@@ -35,7 +35,7 @@ export function CategoryPage({
   const s = useUiScale();
   const category = categoryOf(id);
   if (id === "storage") return <FanMadeStoragePage />;
-  if (id === "online") return <OnlineSettingsPage />;
+  if (id === "online") return <OnlineSettingsPage rows={<SettingRows rows={rowsFor(category.rows, SETTINGS_PLATFORM)} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />} />;
   if (id === "community") return <StatisticsPage />;
   if (id === "updates") return <UpdatesPage settings={settings} onChange={onChange} />;
   if (id === "about") return <AboutPage settings={settings} onChange={onChange} scrollRef={scrollRef} />;

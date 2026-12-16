@@ -1,7 +1,7 @@
 // How Settings is laid out (docs/design-system.md, Settings; user decision, 2026-11-21): the settings by id, the categories that hold
 // them, the groups of rows the table's settings panel keeps, the search over names, details and the words players use, and the quick presets
 // that change several settings at once. Pure, so a test reads it; the rows themselves are drawn by setting-row.tsx.
-import { FULL_CARD_LINE, PORTRAIT_SIZE_LINE, TABLE_LOOK_LINE, TABLE_LOOK_WORDS, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, SPHERE_TALLY_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, DEBUG_LABEL, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE } from "./settings-words.ts";
+import { FULL_CARD_LINE, PORTRAIT_SIZE_LINE, TABLE_LOOK_LINE, TABLE_LOOK_WORDS, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, CONTRAST_LINE, CONFIRM_TIME_LINE, FOG_LINE, GUIDE_LINE, HAPTICS_LINE, PERFORMANCE_LINE, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TABLE_LIST_LINE, TABLE_LIST_WORDS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, SPHERE_TALLY_LINE, TITLE_FACE_LINE, TITLE_FACE_WORDS, ALWAYS_EMPTY_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, DEBUG_LABEL, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, CHAT_LINE, CHAT_PREVIEW_LINE, MARKS_LINE, MARK_COLOR_LINE, MARK_COLOR_WORDS, PEEK_RETURN_LINE } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { CHECK_LABEL, CHECK_LINE } from "../../ui/update/offer.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
@@ -40,7 +40,12 @@ export type SettingId =
   | "checkUpdates"
   | "debugTools"
   | "feats"
-  | "featsProgress";
+  | "featsProgress"
+  | "chat"
+  | "chatPreview"
+  | "marks"
+  | "markColor"
+  | "peekReturn";
 
 export type CategoryId = "look" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "storage" | "online" | "community" | "updates" | "about";
 
@@ -89,6 +94,11 @@ export const SETTING_TITLES: Readonly<Record<SettingId, string>> = {
   debugTools: DEBUG_LABEL,
   feats: "Feats",
   featsProgress: "Progress at the end of a game",
+  chat: "Table chat",
+  chatPreview: "New message preview",
+  marks: "Other player's marks",
+  markColor: "Colour of their marks",
+  peekReturn: "Back to your area on your turn",
 };
 
 const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
@@ -126,6 +136,11 @@ const SETTING_DETAILS: Readonly<Record<SettingId, string>> = {
   debugTools: DEBUG_LINE,
   feats: FEATS_LINE,
   featsProgress: FEATS_PROGRESS_LINE,
+  chat: CHAT_LINE,
+  chatPreview: CHAT_PREVIEW_LINE,
+  marks: MARKS_LINE,
+  markColor: MARK_COLOR_LINE,
+  peekReturn: PEEK_RETURN_LINE,
 };
 
 export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
@@ -163,6 +178,11 @@ export const SETTING_KEYWORDS: Readonly<Record<SettingId, string>> = {
   debugTools: "debug tools bug report developer copy game state",
   feats: "feats achievement achievements badge badges trophy trophies award earned",
   featsProgress: "feats achievement achievements badge progress counted end of a game line",
+  chat: "online chat messages talk text mute off",
+  chatPreview: "online chat message preview popup notification new line",
+  marks: "online signals indicators marks rings cursor pointer other player hover look point",
+  markColor: "online signals indicators marks rings colour color blue green gold red purple",
+  peekReturn: "online peek view other player area back return own turn decision follow jump",
 };
 
 export type Category = {
@@ -187,13 +207,17 @@ export const CATEGORIES: readonly Category[] = [
   { id: "performance", title: "Performance", note: PERFORMANCE_LINE, rows: ["quality", "fog"], words: "battery speed slow lag stutter hot" },
   { id: "saves", title: "Saves", rows: [], words: "backup back up restore export import file" },
   { id: "storage", title: "Storage", rows: [], words: "pictures download offline storage music booklets space" },
-  { id: "online", title: "Online play", words: "online play table name display block blocked players unblock account", rows: [] },
+  { id: "online", title: "Online play", words: "online play table name display block blocked players unblock account chat marks", rows: ["chat", "chatPreview", "marks", "markColor", "peekReturn"] },
   { id: "community", title: "Community", words: "community statistics privacy analytics count share players games signal community", rows: [] },
   { id: "updates", title: "Updates", rows: ["checkUpdates"], words: "version update updates new release check now restart download" },
   { id: "about", title: "About", rows: ["debugTools"], words: "version privacy support credits licence license restore defaults reset" },
 ];
 
-export type PanelGroup = { id: "display" | "pace" | "help" | "sound" | "performance"; title: string; rows: readonly SettingId[] };
+export type PanelGroup = { id: "online" | "display" | "pace" | "help" | "sound" | "performance"; title: string; rows: readonly SettingId[] };
+
+// The online table's rows: the panel draws them first at an online table only (panelGroupsFor), and Settings draws them on its Online play page.
+export const ONLINE_ROWS: readonly SettingId[] = ["chat", "chatPreview", "marks", "markColor", "peekReturn"];
+const ONLINE_GROUP: PanelGroup = { id: "online", title: "Online table", rows: ONLINE_ROWS };
 
 // The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
 // result the table shows at once. The rest is one tap away in All settings; the table's own rail and Pauses panel hold the pauses.
@@ -261,10 +285,10 @@ export function rowsFor(rows: readonly SettingId[], platform: SettingsPlatform):
 /**
  * The panel's groups as the platform draws them: Automatic Responses only while a Response is set to Always use (an empty list gives the
  * player nothing to do at the table; its Settings page still draws it), and no group whose rows are all left out; the sound group is headed by what is left of it. `draws` is the
- * platform's rowsFor (the web's leaves more out).
+ * platform's rowsFor (the web's leaves more out). At an online table (`online`) the Online table group comes first.
  */
-export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, draws: (rows: readonly SettingId[], platform: SettingsPlatform) => SettingId[] = rowsFor): PanelGroup[] {
-  return PANEL_GROUPS.map((group) => {
+export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, online = false, draws: (rows: readonly SettingId[], platform: SettingsPlatform) => SettingId[] = rowsFor): PanelGroup[] {
+  return (online ? [ONLINE_GROUP, ...PANEL_GROUPS] : PANEL_GROUPS).map((group) => {
     const rows = draws(group.rows, platform).filter((id) => id !== "always" || hasAlways);
     return { ...group, rows, title: group.id === "sound" ? soundTitle(rows) : group.title };
   }).filter((group) => group.rows.length > 0);
@@ -306,7 +330,7 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
     case "storage":
       return platform.storageSummary ?? "Card pictures, music and booklets";
     case "online":
-      return "Display name, chat, reminders, blocked players";
+      return `Chat ${onOff(!settings.chatOff)} · Marks ${settings.marksShown ? MARK_COLOR_WORDS[settings.markColor] : "off"} · Name, reminders, blocked players`;
     case "community":
       return "Player count and shared games";
     case "updates":

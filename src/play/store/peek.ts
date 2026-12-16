@@ -85,3 +85,13 @@ export const NO_DRAG: readonly string[] = [];
 
 /** The drop targets of a card being dragged while peeking: none. */
 export const NO_TARGETS: readonly never[] = [];
+
+/**
+ * The seat the table still looks at after a move came in (store.ts, `adopt`). Local play follows the decision, so a move ends the peek. At an online table the look stays through every move (user request, 2026-12-16):
+ * a spectator's always, a player's until they go back, or, with Back to your area on your turn on (`back`), until the decision comes to them (`waited` true before the move, `waits` false after it).
+ */
+export function keptPeek(at: { online: boolean; spectating: boolean; viewed: number | null; waited: boolean; waits: boolean; back: boolean }): number | null {
+  if (!at.online) return null;
+  if (at.spectating) return at.viewed;
+  return at.back && at.waited && !at.waits ? null : at.viewed;
+}

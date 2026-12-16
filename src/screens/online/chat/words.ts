@@ -61,8 +61,6 @@ export const REPORT_LIMIT = "You sent many reports. Try again later.";
 export const nameSheetReport = (name: string): string => `Report ${name}`;
 export const nameSheetReportNote = "A report goes to the moderators with this name and the table's messages that you pick.";
 
-export const SETTINGS_CHAT = "Table chat";
-export const SETTINGS_CHAT_DETAIL = "Off hides the Chat pill and every message on this device. You can still report a player from their name.";
 export const MUTE = "Mute";
 export const UNMUTE = "Unmute";
 export const MUTE_TABLE = "Mute chat at this table";
