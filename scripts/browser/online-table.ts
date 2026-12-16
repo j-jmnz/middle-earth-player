@@ -29,7 +29,8 @@ async function askAndKeepPlaying(hostPage: Page, guestPage: Page, app: App, say:
   const context = guestPage.context();
   await context.setOffline(true);
   await guestPage.waitForTimeout(6000);
-  say(`guest status offline: ${(await guestPage.locator('[data-testid="online-status"]').innerText(SHORT).catch(() => "none")).trim()}`);
+  // The banner above the top bar says the connection is lost (the status line stays empty for a dropped connection).
+  say(`guest status offline: ${(await guestPage.locator('[data-testid="online-connection-line"]').innerText(SHORT).catch(() => "none")).trim()}`);
   await app.shot(guestPage, "16-guest-connection-dropped");
   // The host's table says the guest is away, and the peek banner shares the band: the small phone is the tight case.
   await hostPage.setViewportSize({ width: 667, height: 375 });

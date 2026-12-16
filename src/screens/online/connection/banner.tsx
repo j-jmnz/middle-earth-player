@@ -9,7 +9,7 @@ import { touch, useUiScale } from "../../../ui/ui-scale";
 import { withAlphaHex } from "../../../ui/tokens";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { useStoreValue } from "../use-store-value";
-import { useSecond } from "./use-connection";
+import { useNow } from "./use-connection";
 import { retrySeconds } from "./view";
 import { TRY_NOW, bannerLine } from "./words";
 
@@ -22,7 +22,7 @@ export function ConnectionBanner({ store, top }: { store: OnlineStore; top: numb
   const t = useTableTokens();
   const s = useUiScale();
   const retryAt = useStoreValue(store, retryAtOf);
-  const now = useSecond();
+  const now = useNow(1_000);
   return (
     <View
       testID="online-connection-banner"

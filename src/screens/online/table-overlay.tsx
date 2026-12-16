@@ -9,7 +9,7 @@ import { TextButton } from "../kit/chrome";
 import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { UpdateNeededSheet } from "../update/needed-sheet";
-import { useMinute } from "./remind/use-minute";
+import { AWAY_TICK_MS, useNow } from "./connection/use-connection";
 import { BACK_LINE } from "./connection/words";
 import { useStoreValue } from "./use-store-value";
 import { HANDS_OPEN_MARK, REPORT_BUTTON, REPORT_SENT, REPORT_TOO_LARGE, STATUS_CONTINUE, UPDATE_BUTTON, statusLine } from "./words";
@@ -58,7 +58,7 @@ export function OnlineOverlay({ store, handsOpen, peeking, code, cue, deciding, 
   const notice = useStoreValue(store, noticeOf);
   const [report, setReport] = useState<"idle" | "sent" | "large">("idle");
   const [updating, setUpdating] = useState(false);
-  const now = useMinute();
+  const now = useNow(AWAY_TICK_MS);
   const other = presence.find((one) => one.seat !== seat) ?? null;
   const line = status.kind === "stopped" || status.kind === "disconnected" ? null : statusLine(status, other ? { name: other.displayName, connected: other.connected, awaySince: other.awaySince } : null, WEB, now);
   const sendReport = () => {

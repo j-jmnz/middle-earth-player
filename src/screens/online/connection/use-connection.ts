@@ -41,12 +41,15 @@ export function useConnectionPhase(store: OnlineStore): ConnectionPhase {
   return phase;
 }
 
-/** The time, read each second while the screen that asks is mounted: the banner's countdown (the banner is mounted only while the connection is down). */
-export function useSecond(): number {
+/** The time, read again every `every` ms while the screen that asks is mounted: the banner's countdown (each second; it is mounted only while the connection is down) and the time the other player has been away (each 15 seconds). */
+export function useNow(every: number): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    const timer = setInterval(() => setNow(Date.now()), every);
     return () => clearInterval(timer);
-  }, []);
+  }, [every]);
   return now;
 }
+
+/** How often the time away is read again, in ms. */
+export const AWAY_TICK_MS = 15_000;

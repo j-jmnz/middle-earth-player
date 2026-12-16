@@ -42,7 +42,7 @@ Built: the turn mark in the top bar, the decision cue (`session/cue.ts`, the sto
 
 ## 7. Connection and presence
 
-Not built. Mock-ups 7B and 7A.
+Built: the banner above the top bar with Try now and the countdown, the dimmed dock, the line when the connection is back, the browser's offline event that makes the banner prompt, and the presence dot, the quiet line and the dock note. The words of an away player stand in the quiet line, not in the turn mark. Mock-ups 7B and 7A.
 
 - **The player's own connection.** While the socket is down, a banner above the top bar says: no connection to the table, the game is saved, and that the app tries again, with Try now. It replaces the quiet line for the `connecting` after a drop and `disconnected` states only. The dock's sending buttons are dimmed with the line "Not sent while there is no connection." The player can still read cards and look at the table. When the connection is back, one line says so for a few seconds.
 - **The other player's presence.** The other player's name in the turn mark carries a state: here (no words), "away N min" after the seat's socket closed, and "away since <day>" past a day. While the player waits for an away player, the dock's note says that the seat is kept and the game goes on when they come back; Remind on Discord stays as it is.

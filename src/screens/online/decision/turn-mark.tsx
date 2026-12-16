@@ -10,7 +10,7 @@ import { touch, useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { PlayerSheet } from "../player-name";
 import { playerNameHint } from "../words";
-import { useMinute } from "../remind/use-minute";
+import { AWAY_TICK_MS, useNow } from "../connection/use-connection";
 import { awayShort, awaySpan, turnOtherAwayLabel } from "../connection/words";
 import { AWAY_DOT, segmentWidth } from "./turn-mark-width";
 import { TURN_YOU, turnOtherLabel, turnYouLabel } from "./words";
@@ -19,7 +19,7 @@ import { TURN_YOU, turnOtherLabel, turnYouLabel } from "./words";
 export function TurnMark({ other, publicId, lit, away, since }: { other: string; publicId?: string; lit: "you" | "other" | null; away?: boolean; since?: number | null }) {
   const t = useTableTokens();
   const s = useUiScale();
-  const now = useMinute();
+  const now = useNow(AWAY_TICK_MS);
   const state = away ? awayShort(awaySpan(since ?? null, now), now) : null;
   const [open, setOpen] = useState(false);
   const height = 28 * s;

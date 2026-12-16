@@ -53,6 +53,8 @@ import { preparedRequest } from "./signals/prepared-request";
 
 // Where a move cannot go for a reason the dock says, the words of the session that are not "waiting for the table" (a move is on its way) or "catching up".
 const PASSING = new Set(["Waiting for the table"]);
+// The session's words for a move refused with no connection (`whyNot`, session/moves.ts).
+const DISCONNECTED = "Disconnected";
 
 export function OnlineTable({ store, code }: { store: OnlineStore; code: string }) {
   const router = useRouter();
@@ -75,8 +77,10 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   const campaign = campaignOfScenario(scenarioId);
   const seat = useStoreValue(store, seatOfSnapshot);
   const other = seatNames.find((name, at) => at !== seat && name != null) ?? "the other player";
-  // The dock's one line: the other player's decision, or why no move can go now (not while a move of the player's own is on its way).
-  const stuck = !canAct && whyNot !== null && !PASSING.has(whyNot) ? whyNot : null;
+  // The player's own connection: the banner above the top bar while it is down, one line when it is back, and the dock's buttons dimmed while no move can go (the banner says why, so the dock does not).
+  const connection = useConnectionPhase(store);
+  // The dock's one line: the other player's decision, or why no move can go now (not while a move of the player's own is on its way, nor while the banner says the connection is down).
+  const stuck = !canAct && whyNot !== null && !PASSING.has(whyNot) && !(connection === "down" && whyNot === DISCONNECTED) ? whyNot : null;
   const line = dockLine({ game, watching, seatNames, stuck });
   const openHands = useStoreValue(store, openHandsOf);
   const peeking = useStore(table, (state) => state.viewedSeat != null);
@@ -127,8 +131,6 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   const otherSeat = presence.find((one) => one.seat !== seat);
   const otherAway = otherSeat !== undefined && !otherSeat.connected;
   const markWidth = spectating ? 0 : turnMarkWidth(TURN_YOU, other, otherAway);
-  // The player's own connection: the banner above the top bar while it is down, one line when it is back, and the dock's buttons dimmed while no move can go.
-  const connection = useConnectionPhase(store);
   const s = useUiScale();
   const cue = useDecisionCue({ store, table, ctx: opened.ctx, scenario: scenarioName(scenarioId), watching });
   const barWidth = trailWidth(spectating, spectatorCount, chat?.visible === true, markWidth);
