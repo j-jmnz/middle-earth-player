@@ -33,7 +33,7 @@ export interface SatWatchDeps {
 /** Starts the watch and returns its stop. It cancels its timer and its listener and ignores an answer that comes after. */
 export function startSatWatch(deps: SatWatchDeps): () => void {
   let free: ReadonlySet<string> = new Set();
-  // The tables already told: the device's own row says a table waits until the host opens it again, so it must not seed the free seats a second time.
+  // The tables already told, and so answered (Go or Not now): the device's own row says a table waits until the host opens it again, so it must not seed the free seats a second time. A table leaves the set when the list shows its seat free.
   const told = new Set<string>();
   // The tables the notice is off for (a private table while the player has made no choice), learned from the list: they are not asked about again until the app comes to the front.
   const quiet = new Set<string>();
@@ -78,10 +78,9 @@ export function startSatWatch(deps: SatWatchDeps): () => void {
     }
   }
 
-  // The app in front again, or the host in or out of a waiting room: what waits is looked at anew, and a table told before may fill again.
+  // The app in front again, or the host in or out of a waiting room: what waits is looked at anew. A table told before stays told (the notice was answered) until its seat shows free again; a table told is never told twice for one player.
   const again = (): void => {
     seeded = false;
-    told.clear();
     quiet.clear();
     void tick();
   };

@@ -2,8 +2,8 @@
 // Booklet), the saved decks and the Ring-bearer candidates (briefing-decks.ts), the scenario's details (stages, difficulty, sets, special rules) and the
 // pinned Deal bar. One seat's fellowship is seat-picker.tsx.
 import { useRouter } from "expo-router";
-import { createContext, useDeferredValue, useMemo, useState, type ReactNode } from "react";
-import { ScrollView, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { createContext, useDeferredValue, useMemo, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
+import { ScrollView, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Problem, ScenarioFacts } from "../../campaign/briefing";
@@ -52,6 +52,14 @@ export function expand(cards: readonly { code: string; count: number }[] | undef
 
 /** Opens a card large over the briefing (a hero, a Ring-bearer candidate): the briefing screen owns the preview, a seat picker inside it asks by code. */
 export const OpenCardContext = createContext<(code: string) => void>(() => {});
+
+type InstanceOf<R> = NonNullable<R> extends Ref<infer T> ? NonNullable<T> : never;
+type ScrollHandle = InstanceOf<ComponentProps<typeof ScrollView>["ref"]>;
+/** What a ref to a `View` holds. */
+export type ViewHandle = InstanceOf<ComponentProps<typeof View>["ref"]>;
+
+/** Scrolls the briefing's content so that a view of it shows whole at its foot (a panel that opens under a button): a screen's section asks, the frame holds the scroll. Nothing happens for a view that already shows. */
+export const RevealContext = createContext<(node: ViewHandle | null) => void>(() => {});
 
 /**
  * The briefing's frame. The scenario's scene runs to the screen's top edge (useTopInset clears a notch), with Back and Booklet floating over it so
@@ -127,6 +135,28 @@ export function BriefingScreen({
     const next = event.nativeEvent.contentOffset.y > threshold;
     if (next !== past) setShade({ expanded, past: next });
   };
+  // The content's scroll (the right pane when expanded): where it stands and how much of it shows, so a section can ask to be brought into view (`RevealContext`).
+  const scroller = useRef<ScrollHandle>(null);
+  const seen = useRef({ y: 0, height: 0 });
+  const noted = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    seen.current.y = event.nativeEvent.contentOffset.y;
+  };
+  const measured = (event: LayoutChangeEvent) => {
+    seen.current.height = event.nativeEvent.layout.height;
+  };
+  const reveal = (node: ViewHandle | null) => {
+    const scroll = scroller.current;
+    const inner = scroll?.getInnerViewRef();
+    if (!node || !scroll || !inner) return;
+    node.measureLayout(
+      inner,
+      (_x: number, y: number, _width: number, height: number) => {
+        const bottom = y + height + 16 * s;
+        if (bottom > seen.current.y + seen.current.height) scroll.scrollTo({ y: Math.max(0, bottom - seen.current.height), animated: true });
+      },
+      () => undefined,
+    );
+  };
   // Medium keeps the phone's order in a reading column under the full-width scene.
   const cap = capWidth(size, "readable", s);
   const column = cap == null || expanded ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: "center" } as const);
@@ -149,7 +179,8 @@ export function BriefingScreen({
   if (expanded) {
     const trailing = 24 * s + insets.right;
     return (
-      <OpenCardContext.Provider value={preview.openCode}>
+      <RevealContext.Provider value={reveal}>
+    <OpenCardContext.Provider value={preview.openCode}>
       <Screen testID={testID} scene="moon" bleed>
         <TwoPane
           kind="supporting"
@@ -166,7 +197,7 @@ export function BriefingScreen({
           }
           end={
             <>
-              <ScrollView className="min-h-0 flex-1" contentContainerStyle={{ paddingTop: top + 8 * s, paddingBottom: 24 * s, paddingRight: trailing }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <ScrollView ref={scroller} onLayout={measured} onScroll={noted} scrollEventThrottle={64} className="min-h-0 flex-1" contentContainerStyle={{ paddingTop: top + 8 * s, paddingBottom: 24 * s, paddingRight: trailing }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
                 <Column>
                   {children}
                   {setupCards}
@@ -185,13 +216,27 @@ export function BriefingScreen({
         {preview.overlay}
       </Screen>
       </OpenCardContext.Provider>
+    </RevealContext.Provider>
     );
   }
 
   return (
+    <RevealContext.Provider value={reveal}>
     <OpenCardContext.Provider value={preview.openCode}>
     <Screen testID={testID} scene="moon" bleed>
-      <ScrollView className="min-h-0 flex-1" contentContainerStyle={{ paddingBottom: 24 * s }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} scrollEventThrottle={64} onScroll={onScroll}>
+      <ScrollView
+        ref={scroller}
+        onLayout={measured}
+        className="min-h-0 flex-1"
+        contentContainerStyle={{ paddingBottom: 24 * s }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={64}
+        onScroll={(event) => {
+          onScroll(event);
+          noted(event);
+        }}
+      >
         {scene}
         <View style={side}>
           {column ? (
@@ -217,6 +262,7 @@ export function BriefingScreen({
       {preview.overlay}
     </Screen>
     </OpenCardContext.Provider>
+    </RevealContext.Provider>
   );
 }
 

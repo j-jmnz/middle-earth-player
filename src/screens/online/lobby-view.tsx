@@ -167,16 +167,11 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
           {SPECTATE_POST_LOBBY_LINE}
         </Label>
       ) : null}
-      {host && lobby.seats[1] === null ? <InvitePanel code={code} facts={invite} /> : null}
+      {host && lobby.seats[1] === null ? <InvitePanel code={code} facts={invite} taken={false} primary={mineLine?.ready === true} /> : null}
       {fellowship ? <FellowshipPanel facts={fellowship} /> : null}
       {seat === null ? (
         <Label tone="muted" testID="online-watch-line" className="mt-2">
           {WATCH_LOBBY_LINE}
-        </Label>
-      ) : null}
-      {seat !== null ? (
-        <Label tone="muted" testID="online-ready-note" className="mt-2">
-          {READY_NOTE}
         </Label>
       ) : null}
       {lobby.problem ? (
@@ -190,6 +185,9 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
           {rowShown && saved ? (
             <>
               <DeckRow name={saved.name} line={deckLine(spheres, mine.deck.length)} onChange={() => setChanging(true)} />
+              <Label tone="muted" testID="online-ready-note" className="mt-2">
+                {READY_NOTE}
+              </Label>
               {notAppliedCards(saved, decks.inactive).length > 0 ? (
                 <Label tone="muted" testID="online-not-applied" className="mt-2">
                   {`Not applied in this deck: ${notAppliedCards(saved, decks.inactive)
@@ -229,7 +227,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
           ))}
         </>
       ) : null}
-      {host && lobby.seats[1] !== null ? <InvitePanel code={code} facts={invite} /> : null}
+      {host && lobby.seats[1] !== null ? <InvitePanel code={code} facts={invite} taken primary={false} /> : null}
       {host && lobby.seats[1] === null ? <SatDownSwitch isPublic={room.isPublic} /> : null}
       {reading && theirs && theirDeck ? <DeckSheet name={theirs.name} heroes={theirDeck.heroes} deck={theirDeck.deck} count={theirDeck.count} onClose={() => setReading(false)} /> : null}
       <TableControls store={store} host={host} guestName={lobby.seats[1]?.name ?? null} hasGuest={lobby.seats[1] !== null} seated={seat !== null} />

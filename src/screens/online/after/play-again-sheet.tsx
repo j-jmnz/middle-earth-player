@@ -22,13 +22,14 @@ const buttonOf = (choice: AgainChoice): string => {
 
 export type AgainPick = { scenarioId: string; difficulty: Difficulty; keep: boolean };
 
-export function PlayAgainSheet({ open, name, choices, busy, onClose, onPlay }: { open: boolean; name: string; choices: readonly AgainChoice[]; busy: boolean; onClose: () => void; onPlay: (pick: AgainPick) => void }) {
+/** `lost`: the game was lost, so the same scenario stands first (a defeat is played again, not left behind). */
+export function PlayAgainSheet({ open, name, choices, busy, lost, onClose, onPlay }: { open: boolean; name: string; choices: readonly AgainChoice[]; busy: boolean; lost: boolean; onClose: () => void; onPlay: (pick: AgainPick) => void }) {
   const night = useNight();
   const s = useUiScale();
   const [picked, setPicked] = useState<AgainChoice["id"] | null>(null);
   const [keep, setKeep] = useState(true);
-  // The first choice stands until the player taps another: the next scenario when it is offered, else the same one.
-  const chosen = choices.find((choice) => choice.id === picked) ?? choices[0];
+  // One choice stands until the player taps another: after a defeat the same scenario; else the next scenario when it is offered, and the same one if not.
+  const chosen = choices.find((choice) => choice.id === picked) ?? (lost ? choices.find((choice) => choice.id === "same") : undefined) ?? choices[0];
   if (!chosen) return null;
   const footer = (
     <View className="gap-2">

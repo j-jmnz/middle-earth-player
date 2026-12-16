@@ -6,9 +6,9 @@ import { PrimaryButton } from "../../kit/chrome";
 import { Text } from "../../../ui/text";
 import { Sheet, useNight } from "../sheets";
 import type { SinceView } from "./decide";
-import { SINCE_SHOW, SINCE_SHOW_HINT, SINCE_TITLE, earlierMoves, sinceLabel } from "./words";
+import { SINCE_SHOW, SINCE_SHOW_HINT, SINCE_TITLE, earlierMoves, sinceAsk, sinceLabel } from "./words";
 
-export function SinceSheet({ since, ask, onClose }: { since: SinceView | null; ask: string; onClose: () => void }) {
+export function SinceSheet({ since, ask, mine, onClose }: { since: SinceView | null; ask: string; mine: boolean; onClose: () => void }) {
   const night = useNight();
   const muted = night ? "text-muted" : "text-inkMuted";
   const ink = night ? "text-bone" : "text-ink";
@@ -45,7 +45,7 @@ export function SinceSheet({ since, ask, onClose }: { since: SinceView | null; a
         ))}
       </View>
       <Text testID="online-since-ask" className={`mt-3 font-display text-heading ${ink}`}>
-        {ask}
+        {sinceAsk(ask, mine)}
       </Text>
     </Sheet>
   );

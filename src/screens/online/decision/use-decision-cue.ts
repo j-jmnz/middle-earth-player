@@ -15,8 +15,8 @@ import { OTHER_PLAYER, cueLine, moveWordsOf, noticeBody, tabTitle } from "./word
 /** How long the line stays at the top of the play area. */
 export const CUE_LINE_MS = 4000;
 
-/** The line to draw now, or null: it shows while the table still asks the player, never after they acted. */
-export function useDecisionCue({ store, table, ctx, scenario, watching }: { store: OnlineStore; table: TableStore; ctx: ReduceContext; scenario: string; watching: boolean }): string | null {
+/** The line to draw now, or null: it shows while the table still asks the player, never after they acted. While the connection is down (`down`) the line is held, its four seconds not yet running, and it shows when the connection is back. */
+export function useDecisionCue({ store, table, ctx, scenario, watching, down }: { store: OnlineStore; table: TableStore; ctx: ReduceContext; scenario: string; watching: boolean; down: boolean }): string | null {
   const [told, setTold] = useState<{ n: number; line: string } | null>(null);
   const [notice] = useState(createDecisionNotice);
   const fire = useEffectEvent((cue: DecisionCue) => {
@@ -41,9 +41,9 @@ export function useDecisionCue({ store, table, ctx, scenario, watching }: { stor
   }, [watching, notice]);
   const shown = told?.n;
   useEffect(() => {
-    if (shown === undefined) return;
+    if (shown === undefined || down) return;
     const timer = setTimeout(() => setTold(null), CUE_LINE_MS);
     return () => clearTimeout(timer);
-  }, [shown]);
-  return watching || told === null ? null : told.line;
+  }, [shown, down]);
+  return watching || down || told === null ? null : told.line;
 }

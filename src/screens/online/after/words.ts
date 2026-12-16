@@ -24,7 +24,7 @@ export const againChosen = (scenario: string, difficulty: string, keep: boolean)
 
 export const THANKS_WORDS: Readonly<Record<Thanks, string>> = { goodPartner: "Good partner", goodPlans: "Good plans", patientTeacher: "Patient teacher" };
 export const thankTitle = (name: string): string => `Thank ${name}`;
-export const thankNote = (name: string): string => `${name} sees your thanks. No player sees a bad mark.`;
+export const thankNote = (name: string): string => `Only ${name} sees your thanks.`;
 export const THANKS_GROUP = "Thanks";
 /** What the player sent: it stays and cannot be changed. */
 export const thankSent = (name: string, say: Thanks): string => `You thanked ${name}: ${THANKS_WORDS[say]}.`;

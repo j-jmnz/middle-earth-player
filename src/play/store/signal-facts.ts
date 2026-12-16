@@ -1,6 +1,7 @@
 // What the live signals need to know of a card (docs/design-system-table.md, Live signals): its printed type for the label of a drag, its name for a prepared answer, and which rows the card menu offers on it. A
 // screen has no rules import, so the reads live here. Rules: rr.step-3-2, rr.step-6-4-1 (data/rules/entries.json).
 import { printedOf } from "../../rules/core/printed.ts";
+import type { ZoneName } from "../../rules/core/state-types.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { CARD_PHRASE_IDS, ENEMY_PHRASE_IDS, type CardPhrase } from "../words/online/signals.ts";
 import type { Prepared } from "./prepared.ts";
@@ -15,7 +16,7 @@ export const nameOfCard = (game: ScenarioState, ctx: ReduceContext, cardId: stri
   return card ? printedOf(ctx.cards, card.code).name : cardId;
 };
 
-/** The rows of the card menu. `view` and `point` are on every card of the table, and so are the fixed phrases (`CardPhrase`: two on an enemy only) while the room reads them; the others prepare an answer, on a character of this player's own. */
+/** The rows of the card menu. `view` and `point` are on every card of the table, and the fixed phrases (`CardPhrase`: four on an enemy, two on a location or a treachery in play, none on the quest card) while the room reads them; the others prepare an answer, on a character of this player's own. */
 export type CardRow = "view" | "point" | "defend" | "commit" | "uncommit" | "clear" | CardPhrase;
 /** The rows of a menu on a place: Point at it, and Open the pile for a pile. */
 export type MenuRow = CardRow | "pointPlace" | "openPile";
@@ -28,12 +29,16 @@ function ownCharacter(game: ScenarioState, ctx: ReduceContext, seat: number, car
   return type === "hero" || type === "ally";
 }
 
-/** The phrases offered on a card: two on an enemy, two on any card; none to a spectator or while the room does not read phrases. */
+// The zones where an encounter card is on the table (the piles and the quest are not): the phrases "Leave this one" and "I need help here" are said of these.
+const ON_TABLE: ReadonlySet<ZoneName> = new Set<ZoneName>(["staging", "seatStaging", "engaged", "activeLocation", "secondActiveLocation", "play", "attached", "shadow"]);
+
+/** The phrases offered on a card: four on an enemy, two on a location or a treachery in play, none on any other card (the quest card, a hero, an ally); none to a spectator or while the room does not read phrases. */
 function phraseRowsOf(game: ScenarioState, ctx: ReduceContext, seat: number | null, cardId: string, phrases: boolean): readonly CardPhrase[] {
   const card = game.cards[cardId];
   if (!phrases || seat === null || !card) return [];
-  const enemy = printedOf(ctx.cards, card.code).type === "enemy";
-  return CARD_PHRASE_IDS.filter((phrase) => enemy || !ENEMY_PHRASE_IDS.includes(phrase));
+  const type = printedOf(ctx.cards, card.code).type;
+  if (type === "enemy") return CARD_PHRASE_IDS;
+  return (type === "location" || type === "treachery") && ON_TABLE.has(card.zone) ? CARD_PHRASE_IDS.filter((phrase) => !ENEMY_PHRASE_IDS.includes(phrase)) : [];
 }
 
 /**

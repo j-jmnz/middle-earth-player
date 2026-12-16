@@ -37,7 +37,8 @@ export function SeatTile({ line, index, heroes, onShowDeck }: { line: SeatLine |
         ) : (
           <PlayerName name={line.name} publicId={line.publicId} testID={`online-seat-${index}-name`} />
         )}
-        <Label tone="muted">{marks}</Label>
+        {/* The other player has no mark: a no-break space keeps the line's height, so Threat and the state line up with the tile beside it. */}
+        <Label tone="muted">{marks === "" ? "\u00A0" : marks}</Label>
         {line.face ? <Label tone="muted">{threatLine(line.face.threat)}</Label> : null}
       </View>
       <View className="mt-auto items-start">

@@ -1,6 +1,7 @@
 // The words of the waiting room's invite section, the table code and the sat-down notice (docs/design-system.md, Online play). Plain functions of their inputs, so a test reads each one.
 
 export const INVITE_TITLE = "Invite a player";
+export const LINK_TITLE = "Link and code";
 export const INVITE_HOST_FALLBACK = "A player";
 export const INVITE_NOTE = "Send this message. The link opens this waiting room.";
 export const SHARE_INVITE = "Share the invite";

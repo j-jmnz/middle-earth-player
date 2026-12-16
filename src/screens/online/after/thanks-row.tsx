@@ -36,7 +36,7 @@ export function ThanksRow({ name, sent, received, onThank }: { name: string; sen
         </Label>
       )}
       {received !== null ? (
-        <Label tone="muted" className="mt-2" testID="online-thanks-received">
+        <Label tone="bone" className="mt-2" testID="online-thanks-received">
           {thankedYou(name, received)}
         </Label>
       ) : null}

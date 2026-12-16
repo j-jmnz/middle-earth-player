@@ -12,7 +12,7 @@ describe("the thanks", () => {
 
   it("names the player the row thanks and says what was sent", () => {
     expect(thankTitle("Sam")).toBe("Thank Sam");
-    expect(thankNote("Sam")).toBe("Sam sees your thanks. No player sees a bad mark.");
+    expect(thankNote("Sam")).toBe("Only Sam sees your thanks.");
     expect(thankSent("Sam", "goodPartner")).toBe("You thanked Sam: Good partner.");
     expect(thankedYou("Sam", "patientTeacher")).toBe("Sam thanks you: Patient teacher.");
   });

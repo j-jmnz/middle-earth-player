@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 import { Text } from "../../../ui/text";
 import { useUiScale } from "../../../ui/ui-scale";
-import { PrimaryButton, TextButton } from "../../kit/chrome";
+import { PrimaryButton, SecondaryButton, TextButton } from "../../kit/chrome";
 import { GO_TO_WAITING_ROOM, SAT_NOT_NOW } from "../invite/words";
 import { dismissSeatNotice, type SeatNotice } from "./notice";
 
@@ -21,9 +21,14 @@ export function SeatNoticeBand({ notice, compact, top, left, right }: { notice: 
   };
   const buttons = (
     <>
-      <View className={compact ? undefined : "flex-1"}>
-        <PrimaryButton testID="online-sat-go" label={GO_TO_WAITING_ROOM} compact onPress={go} />
-      </View>
+      {compact ? (
+        // On a table the bar's own buttons are the primaries: the band's answer is a secondary.
+        <SecondaryButton testID="online-sat-go" label={GO_TO_WAITING_ROOM} onPress={go} />
+      ) : (
+        <View className="flex-1">
+          <PrimaryButton testID="online-sat-go" label={GO_TO_WAITING_ROOM} compact onPress={go} />
+        </View>
+      )}
       <TextButton testID="online-sat-dismiss" label={SAT_NOT_NOW} tone="accent" onPress={() => dismissSeatNotice(notice.id)} />
     </>
   );

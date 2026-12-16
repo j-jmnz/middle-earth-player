@@ -213,7 +213,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
           </Label>
         ) : null}
       </ActionBar>
-      {other ? <PlayAgainSheet open={sheet} name={other.displayName} choices={choices} busy={opening} onClose={() => setSheet(false)} onPlay={(pick) => void again(pick)} /> : null}
+      {other ? <PlayAgainSheet open={sheet} name={other.displayName} choices={choices} busy={opening} lost={!won} onClose={() => setSheet(false)} onPlay={(pick) => void again(pick)} /> : null}
     </Screen>
   );
 }

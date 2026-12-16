@@ -10,5 +10,8 @@ export const earlierMoves = (count: number): string => (count === 1 ? "and 1 ear
 /** The head over the title: where the table stands now. Null in the setup, which has no round. */
 export const sinceKicker = (round: number, phase: string): string | null => (round >= 1 ? `Round ${round} · ${phase}` : null);
 
+/** The last line: the dock's title, and "Your decision: " before it when the table asks the player (the other player's wait already says whose it is). */
+export const sinceAsk = (ask: string, mine: boolean): string => (mine ? `Your decision: ${ask}` : ask);
+
 /** What a screen reader hears for the sheet: the title and how many moves it lists. */
 export const sinceLabel = (count: number): string => (count === 1 ? `${SINCE_TITLE}, 1 move` : `${SINCE_TITLE}, ${count} moves`);

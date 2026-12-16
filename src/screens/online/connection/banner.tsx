@@ -13,12 +13,16 @@ import { useNow } from "./use-connection";
 import { retrySeconds } from "./view";
 import { TRY_NOW, bannerLine } from "./words";
 
-/** The band's height in points at Medium: two lines of label text and the Try now button. */
-export const BANNER_ROOM = 36;
+/** The band's least height in points at Medium: the Try now button's 44 pt target and 4 above and below. */
+export const BANNER_ROOM = 52;
+
+/** The band's height in points at Medium for the phone's text size (`fontScale`): two lines of label text (17 pt each) and 12 around them, never less than `BANNER_ROOM`. The UI scale multiplies it where it is used. */
+export const bannerRoomFor = (fontScale: number): number => Math.max(BANNER_ROOM, 34 * Math.max(1, fontScale) + 12);
 
 const retryAtOf = (snapshot: { retryAt: number | null }) => snapshot.retryAt;
 
-export function ConnectionBanner({ store, top }: { store: OnlineStore; top: number }) {
+/** `room`: the band's height in points at Medium (`bannerRoomFor`). */
+export function ConnectionBanner({ store, top, room }: { store: OnlineStore; top: number; room: number }) {
   const t = useTableTokens();
   const s = useUiScale();
   const retryAt = useStoreValue(store, retryAtOf);
@@ -29,14 +33,14 @@ export function ConnectionBanner({ store, top }: { store: OnlineStore; top: numb
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
       className="flex-row items-center"
-      style={{ position: "absolute", top: 0, left: 0, right: 0, paddingTop: top, height: top + BANNER_ROOM * s, paddingHorizontal: 12, gap: 8, backgroundColor: withAlphaHex(t.danger, 0.2) }}
+      style={{ position: "absolute", top: 0, left: 0, right: 0, paddingTop: top, height: top + room * s, paddingHorizontal: 12, gap: 8, backgroundColor: withAlphaHex(t.danger, 0.2) }}
     >
       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: t.danger }} />
       <Text testID="online-connection-line" numberOfLines={2} className="flex-1 text-label text-danger">
         {bannerLine(retrySeconds(retryAt, now))}
       </Text>
-      <View style={{ minHeight: touch(s, 36) }} className="justify-center">
-        <TextButton testID="online-try-now" label={TRY_NOW} tone="accent" small onPress={() => store.retryNow()} />
+      <View style={{ minHeight: touch(s, 44) }} className="justify-center">
+        <TextButton testID="online-try-now" label={TRY_NOW} tone="accent" onPress={() => store.retryNow()} />
       </View>
     </View>
   );

@@ -29,7 +29,7 @@ export interface SeatLook {
 
 /**
  * A table the player hosts whose second seat is free joins `free`; a table in `free` that now holds a player leaves it and is told, unless the player is looking at that waiting room (`looking`: the code of the waiting room
- * on screen while the app is in front, else null). A table the list no longer holds leaves `free` with no notice. A table the player does not host is never told.
+ * on screen while the app is in front, else null) or the game is dealt already (`playing`) or the table closed: nothing is left to go to. A table the list no longer holds leaves `free` with no notice. A table the player does not host is never told.
  */
 export function seatsTaken(free: ReadonlySet<string>, rooms: readonly SeatedRoom[], looking: string | null): SeatLook {
   const next = new Set<string>();
@@ -38,7 +38,7 @@ export function seatsTaken(free: ReadonlySet<string>, rooms: readonly SeatedRoom
     if (room.mySeat !== 0) continue;
     if (room.other === null && room.state === "open") {
       next.add(room.code);
-    } else if (free.has(room.code) && room.other !== null && room.code !== looking) {
+    } else if (free.has(room.code) && room.other !== null && room.state !== "playing" && room.state !== "closed" && room.code !== looking) {
       sat.push({ code: room.code, scenarioId: room.scenarioId, name: room.other.displayName, isPublic: room.isPublic });
     }
   }

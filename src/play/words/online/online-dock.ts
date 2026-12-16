@@ -30,7 +30,7 @@ export const OTHER_LINES: Readonly<Record<WindowKind, (name: string) => string>>
 /** What the table asks of the player at each kind of window, as a short line for the Online tables list (the dock's own title is the table's). Keyed like `OTHER_LINES`, so a new kind of window has one. */
 export const YOUR_LINES: Readonly<Record<WindowKind, string>> = {
   mulligan: "Choose an opening hand",
-  pass: "Finish your turn",
+  pass: "Finish your decisions",
   travel: "Choose whether to travel",
   optionalEngage: "Choose whether to engage an enemy",
   chooseEnemy: "Choose an enemy",

@@ -12,8 +12,8 @@ import { SetupPictures } from "../images/web/setup-pictures";
 import { campaignOf } from "../data/campaign-data";
 import { BriefingScreen as PhoneBriefingScreen } from "./parts.tsx";
 
-export { CampaignBanner, DealBar, DifficultyPicker, EncounterDetails, expand, ModePicker, OpenCardContext, ScenarioBanner } from "./parts.tsx";
-export type { SavedDeck } from "./parts.tsx";
+export { CampaignBanner, DealBar, DifficultyPicker, EncounterDetails, expand, ModePicker, OpenCardContext, RevealContext, ScenarioBanner } from "./parts.tsx";
+export type { SavedDeck, ViewHandle } from "./parts.tsx";
 
 type Props = ComponentProps<typeof PhoneBriefingScreen>;
 

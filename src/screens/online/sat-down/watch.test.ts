@@ -95,6 +95,24 @@ describe("the sat-down watcher", () => {
     expect(k.raise).toHaveBeenCalledTimes(2);
   });
 
+  it("does not tell again when the app comes back to the front with the seat still taken, and never for a table that is dealt", async () => {
+    const k = kit();
+    k.set([filled]);
+    startSatWatch(k.deps);
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(1);
+    k.front();
+    await settle();
+    k.front();
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(1);
+    const dealt = kit();
+    dealt.set([{ ...filled, state: "playing" }]);
+    startSatWatch(dealt.deps);
+    await settle();
+    expect(dealt.raise).not.toHaveBeenCalled();
+  });
+
   it("asks once to see which tables wait, then nothing while none waits or the player looks at the only one", async () => {
     const none = kit({ waiting: () => [] });
     none.set([]);

@@ -2,8 +2,8 @@
 // last deal, the table's store is `onlineTableStore`, and the dock says whose decision it is while the other player decides (`otherLine`). Nothing is written to a save: the online store keeps the copy. When the game ends
 // the table's own outcome sheet leads to the result.
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
-import { Platform } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Platform, useWindowDimensions } from "react-native";
 import { useStore } from "zustand";
 
 import type { TableStore } from "../../play/store/store";
@@ -26,6 +26,8 @@ import { useRemind } from "./remind/state";
 import { useSeatFlow } from "./seat/use-seat-flow";
 import { useOnlineAccount } from "./use-account";
 import { OnlineOverlay } from "./table-overlay";
+import { SEAT_BAND_ROOM } from "./sat-down/band";
+import { clearSeatNoticeFor, useSeatNotice } from "./sat-down/notice";
 import { onlineTableStore, openedOf } from "./table-store";
 import { canActOf, openHandsOf, presenceOfSnapshot, roomOf, seatOfSnapshot, shownOf, spectatorCountOf, spectatorsOnOf, useStoreValue, watchersOf, watchingOf, whyNotOf } from "./use-store-value";
 import { requestOf } from "./table-request";
@@ -36,6 +38,7 @@ import { slotsOf } from "../../play/store/slot-reads";
 import { holdHint, commitsWhat, defendsWhat } from "../../play/words/online/signals";
 import { nameOfCard } from "../../play/store/signal-facts";
 import { ChatLayer, ChatPreviewHere, useChatKit } from "./chat/host";
+import { openOf, useChat } from "./chat/use-chat";
 import { ChatPill } from "./chat/pill";
 import { SpectatorMarks } from "./watch/marks";
 import { trailWidth } from "./watch/marks-width";
@@ -44,7 +47,7 @@ import { turnMarkWidth } from "./decision/turn-mark-width";
 import { useDecisionCue } from "./decision/use-decision-cue";
 import { SinceSheet } from "./since/since-sheet";
 import { useSince } from "./since/use-since";
-import { BANNER_ROOM, ConnectionBanner } from "./connection/banner";
+import { bannerRoomFor, ConnectionBanner } from "./connection/banner";
 import { useConnectionPhase } from "./connection/use-connection";
 import { NOT_SENT } from "./connection/words";
 import { useUiScale } from "../../ui/ui-scale";
@@ -124,6 +127,8 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   // The card menu opened once at this table: the hint that tells of it is then no longer shown.
   const [taught, setTaught] = useState(false);
   const chat = useChatKit();
+  // The chat panel lies over the dock: only then the dock cannot say whose decision it is, so the quiet line under the bar does.
+  const chatOpen = useChat(store.chat, openOf);
   const held = watching && !spectating ? prepared.prepared : null;
   const prepareText = held === null ? null : held.kind === "defend" ? defendsWhat(nameOfCard(game, opened.ctx, held.cardId)) : commitsWhat(held.cardIds.map((id) => nameOfCard(game, opened.ctx, id)));
   const waitingHint: OnlineRequest | null = line !== null && watching && !spectating && !taught && asked === null && baseRequest === null && held === null ? { title: line, note: holdHint(Platform.OS === "web"), primary: null, secondary: [], answer: () => undefined } : null;
@@ -135,8 +140,17 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   const otherAway = otherSeat !== undefined && !otherSeat.connected;
   const markWidth = spectating ? 0 : turnMarkWidth(TURN_YOU, other, otherAway);
   const s = useUiScale();
+  // The sat-down band (sat-down/band.tsx) stands over this table's bar too, so the quiet lines sit below the connection banner and the band, as the bar does (table/view.tsx). A notice that leads to this table is answered by the table being open.
+  const seatNotice = useSeatNotice();
+  const noticeCode = seatNotice?.code ?? null;
+  useEffect(() => {
+    if (noticeCode === code) clearSeatNoticeFor(code);
+  }, [noticeCode, code]);
+  const { fontScale } = useWindowDimensions();
+  const bannerRoom = bannerRoomFor(fontScale);
+  const barRoom = ((connection === "down" ? bannerRoom : 0) + (seatNotice ? SEAT_BAND_ROOM : 0)) * s;
   const since = useSince({ store, table, ctx: opened.ctx, user, code, spectating });
-  const cue = useDecisionCue({ store, table, ctx: opened.ctx, scenario: scenarioName(scenarioId), watching });
+  const cue = useDecisionCue({ store, table, ctx: opened.ctx, scenario: scenarioName(scenarioId), watching, down: connection === "down" });
   const barWidth = trailWidth(spectating, spectatorCount, chat?.visible === true, markWidth);
   const online: OnlineBits = {
     line,
@@ -166,11 +180,11 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
     pillWidth: barWidth,
     above: <ChatPreviewHere />,
     dials: dialPoints(table, spectating),
-    banner: connection === "down" ? (top) => <ConnectionBanner store={store} top={top} /> : undefined,
-    bannerRoom: BANNER_ROOM,
+    banner: connection === "down" ? (top) => <ConnectionBanner store={store} top={top} room={bannerRoom} /> : undefined,
+    bannerRoom,
     offline: connection === "down" && !spectating ? NOT_SENT : null,
-    since: (ask) => <SinceSheet since={since.since} ask={ask} onClose={since.close} />,
-    overlay: <OnlineOverlay store={store} handsOpen={openHands && !peeking} peeking={peeking} code={code} cue={cue} deciding={watching && !spectating ? line : null} back={connection === "back"} room={connection === "down" ? BANNER_ROOM * s : 0} />,
+    since: (ask) => <SinceSheet since={since.since} ask={ask} mine={line === null} onClose={since.close} />,
+    overlay: <OnlineOverlay store={store} handsOpen={openHands && !peeking} peeking={peeking} code={code} cue={cue} deciding={watching && !spectating && chatOpen ? line : null} back={connection === "back"} room={barRoom} />,
     hands: (row) => (row === "spectators" ? setListOpen(true) : store.dispatch({ type: "option", option: "openHands", value: !openHands })),
   };
   return (
