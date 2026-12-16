@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { blankScenario } from "../../../rules/core/state.ts";
 import { fixtureDefinition } from "../../../rules/core/test-fixture.ts";
-import { OTHER_LINES, otherLine } from "./online-dock.ts";
+import { OTHER_LINES, YOUR_LINES, otherLine } from "./online-dock.ts";
 
 // The dock's line for the other player's decision (docs/brief.md, Screens): every window kind has one, and it names the player.
 describe("the dock's line for the other player's decision", () => {
@@ -12,6 +12,15 @@ describe("the dock's line for the other player's decision", () => {
     const kinds = [...source.matchAll(/kind: "([A-Za-z]+)"/g)].map((match) => match[1]).sort();
     expect(kinds.length).toBeGreaterThan(10);
     expect(Object.keys(OTHER_LINES).sort()).toEqual(kinds);
+  });
+
+  it("has a line of what the table asks of the player for each kind too, short and in the imperative", () => {
+    expect(Object.keys(YOUR_LINES).sort()).toEqual(Object.keys(OTHER_LINES).sort());
+    for (const line of Object.values(YOUR_LINES)) {
+      expect(line.length).toBeLessThan(50);
+      expect(line.endsWith(".")).toBe(false);
+    }
+    expect(YOUR_LINES.defense).toBe("Choose a defender");
   });
 
   it("names the player in every line, in short plain words", () => {

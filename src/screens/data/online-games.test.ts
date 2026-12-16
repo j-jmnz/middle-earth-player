@@ -7,7 +7,7 @@ import migrations from "../../../drizzle/migrations";
 import { onlineKit, type Kit } from "../../../test/harness/online/kit";
 import type { StoredCopy } from "../../campaign/online/session/copy";
 import { copyJson, parseStoredCopy } from "../../campaign/online/session/copy-json";
-import { deleteOnlineGame, listOnlineGames, readOnlineGame, readOnlinePrepared, setOnlineState, writeOnlineGame, writeOnlinePrepared } from "./online-games";
+import { deleteOnlineGame, listOnlineGames, readOnlineGame, readOnlinePrepared, readOnlineShown, setOnlineState, writeOnlineGame, writeOnlinePrepared, writeOnlineShown } from "./online-games";
 import { onlineGames } from "./user-schema";
 
 function openUser() {
@@ -51,7 +51,7 @@ describe("online_games", () => {
     const { db } = openUser();
     writeOnlineGame(db, copy, info, 100);
     const read = readOnlineGame(db, copy.room);
-    expect(read).toEqual({ roomCode: copy.room, scenarioId: "a-shadow-of-the-past", seat: copy.seat, other: info.other, state: "playing", turn: null, updatedAt: 100, copy });
+    expect(read).toEqual({ roomCode: copy.room, scenarioId: "a-shadow-of-the-past", seat: copy.seat, other: info.other, state: "playing", turn: null, recap: null, updatedAt: 100, copy });
     expect(readOnlineGame(db, "nothing")).toBeNull();
   });
 
@@ -156,5 +156,33 @@ describe("the prepared answer in the row", () => {
     writeOnlinePrepared(db, copy.room, "x");
     deleteOnlineGame(db, copy.room);
     expect(readOnlinePrepared(db, copy.room)).toBeNull();
+  });
+});
+
+describe("the last number shown and the recap in the row", () => {
+  it("has no number until the table keeps one, keeps it through a new write of the copy, and only moves it forward", () => {
+    const { db } = openUser();
+    writeOnlineShown(db, copy.room, 4);
+    expect(readOnlineShown(db, copy.room)).toBeNull();
+    writeOnlineGame(db, copy, info, 100);
+    expect(readOnlineShown(db, copy.room)).toBeNull();
+    writeOnlineShown(db, copy.room, 3);
+    writeOnlineGame(db, copy, info, 200);
+    expect(readOnlineShown(db, copy.room)).toBe(3);
+    writeOnlineShown(db, copy.room, 2);
+    expect(readOnlineShown(db, copy.room)).toBe(3);
+    writeOnlineShown(db, copy.room, 7);
+    expect(readOnlineShown(db, copy.room)).toBe(7);
+  });
+
+  it("writes the recap with each copy, lists it with no copy, and reads a row from before it as none", () => {
+    const { db, sqlite } = openUser();
+    writeOnlineGame(db, copy, { ...info, recap: '{"m":"Passed"}' }, 100);
+    expect(listOnlineGames(db)[0]?.recap).toBe('{"m":"Passed"}');
+    writeOnlineGame(db, copy, info, 200);
+    expect(listOnlineGames(db)[0]?.recap).toBeNull();
+    sqlite.prepare("UPDATE online_games SET recap = NULL, shown_n = NULL").run();
+    expect(readOnlineGame(db, copy.room)?.recap).toBeNull();
+    expect(readOnlineShown(db, copy.room)).toBeNull();
   });
 });

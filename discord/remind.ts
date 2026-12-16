@@ -5,7 +5,20 @@
 import { DiscordError, checkDiscord, discordFetch, type Env } from "./env.ts";
 import { SCENARIO_NAMES } from "./share-names.generated.ts";
 
-export type RemindInput = { discordId: string; scenarioId: string; senderName: string; link: string };
+/** The words of the phases a reminder may name, by the word the account server passes (accounts/remind-at.ts, `REMIND_PHASES`: scripts/accounts/remind-at-contract.test.ts holds the lists equal). The bot prints only these. */
+export const REMIND_PHASE_WORDS = {
+  beginning: "the start of the round",
+  resource: "the resource phase",
+  planning: "the planning phase",
+  quest: "the quest phase",
+  travel: "the travel phase",
+  encounter: "the encounter phase",
+  combat: "the combat phase",
+  refresh: "the refresh phase",
+  end: "the end of the round",
+} as const;
+export type RemindPhase = keyof typeof REMIND_PHASE_WORDS;
+export type RemindInput = { discordId: string; scenarioId: string; senderName: string; link: string; at?: { round: number; phase: RemindPhase } };
 export type RemindOutcome = { ok: true } | { ok: false; reason: "unknown-id" | "dms-closed" | "unavailable"; message: string };
 
 const SNOWFLAKE = /^\d{15,25}$/;
@@ -16,15 +29,22 @@ const CLOSED = 50007;
 export const REMIND_NOTE = "You get this message because Let players remind me on Discord is on in the app's Settings.";
 export const REMIND_LABEL = "Open the table";
 
+/** Where the table stands as one sentence, or null for a round or a phase the bot does not know: its own words for the phase, and the round as a number. */
+export function remindAtWords(at: RemindInput["at"]): string | null {
+  if (!at || !Number.isInteger(at.round) || at.round < 1 || at.round > 99 || !Object.prototype.hasOwnProperty.call(REMIND_PHASE_WORDS, at.phase)) return null;
+  return `It is round ${at.round}, ${REMIND_PHASE_WORDS[at.phase]}.`;
+}
+
 /** The message of a reminder. Plain, so a test reads it. */
-export function remindMessage(scenarioName: string, senderName: string): { title: string; description: string; footer: string } {
-  return { title: `${senderName} waits for you`, description: `Your table in ${scenarioName} waits for your decision.`, footer: REMIND_NOTE };
+export function remindMessage(scenarioName: string, senderName: string, at?: RemindInput["at"]): { title: string; description: string; footer: string } {
+  const where = remindAtWords(at);
+  return { title: `${senderName} waits for you`, description: `Your table in ${scenarioName} waits for your decision.${where === null ? "" : ` ${where}`}`, footer: REMIND_NOTE };
 }
 
 export async function remind(env: Env, input: RemindInput): Promise<RemindOutcome> {
   const scenario = Object.prototype.hasOwnProperty.call(SCENARIO_NAMES, input.scenarioId) ? SCENARIO_NAMES[input.scenarioId] : undefined;
   if (!scenario || !SNOWFLAKE.test(input.discordId) || !NAME.test(input.senderName) || !LINK.test(input.link)) return { ok: false, reason: "unknown-id", message: "The player, the scenario, the name or the link is not one the bot knows" };
-  const text = remindMessage(scenario[0], input.senderName);
+  const text = remindMessage(scenario[0], input.senderName, input.at);
   const json = { "content-type": "application/json" };
   try {
     const channel = (await (await checkDiscord(await discordFetch(env, "POST", "/users/@me/channels", { body: JSON.stringify({ recipient_id: input.discordId }), headers: json }), "the direct message channel")).json()) as { id?: string };

@@ -54,6 +54,31 @@ describe("a reminder", () => {
     expect((await remind(gimli)).status).toBe(200);
   });
 
+  it("passes the round and the phase the sender's app names to the bot, and sends none when the request names none", async () => {
+    const [anna, gimli] = [await player("d-1", "Aragorn"), await player("d-2", "Gimli")];
+    await table([anna, gimli]);
+    await allow(gimli);
+    expect((await send(kit.env, "POST", "/rooms/remind", { token: anna.token, json: { room: CODE, at: { round: 3, phase: "combat" } } })).status).toBe(200);
+    expect(kit.bot.reminders[0]).toEqual({ discordId: "1000000000000000002", scenarioId: "a-journey-to-rhosgobel", senderName: "Aragorn", link: `https://web.example/online/${CODE}`, at: { round: 3, phase: "combat" } });
+  });
+
+  it.each([
+    ["a null, a text, a list and an empty object", [null, "combat", [], {}]],
+    ["a missing key and an extra key", [{ round: 3 }, { phase: "combat" }, { round: 3, phase: "combat", text: "hi" }]],
+    ["a round that is not a whole number from 1 to 99", [{ round: 0, phase: "combat" }, { round: 100, phase: "combat" }, { round: 2.5, phase: "combat" }, { round: "3", phase: "combat" }]],
+    ["a phase that is not in the list", [{ round: 3, phase: "Combat" }, { round: 3, phase: "<@everyone>" }, { round: 3, phase: "setup" }, { round: 3, phase: "__proto__" }]],
+  ])("refuses an at with %s, sends the bot nothing and leaves the limit for a good request", async (_name, bad) => {
+    const [anna, gimli] = [await player("d-1", "Aragorn"), await player("d-2", "Gimli")];
+    await table([anna, gimli]);
+    await allow(gimli);
+    for (const at of bad) {
+      const answer = await send(kit.env, "POST", "/rooms/remind", { token: anna.token, json: { room: CODE, at } });
+      expect([answer.status, answer.at("error")], JSON.stringify(at)).toEqual([400, "bad_request"]);
+    }
+    expect(kit.bot.reminders).toHaveLength(0);
+    expect((await remind(anna)).status).toBe(200);
+  });
+
   it("allows one in ten minutes from a table, with the time of the next, and sends the bot nothing the second time", async () => {
     const [anna, gimli] = [await player("d-1", "Aragorn"), await player("d-2", "Gimli")];
     await table([anna, gimli]);

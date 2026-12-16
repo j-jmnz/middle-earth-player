@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Env } from "./env.ts";
-import { REMIND_LABEL, REMIND_NOTE, remind, remindMessage } from "./remind.ts";
+import { REMIND_LABEL, REMIND_NOTE, REMIND_PHASE_WORDS, remind, remindAtWords, remindMessage } from "./remind.ts";
 
 const env: Env = { DISCORD_PUBLIC_KEY: "k", DISCORD_APPLICATION_ID: "1", DISCORD_BOT_TOKEN: "bot-token", GITHUB_TOKEN: "g", GITHUB_WEBHOOK_SECRET: "w", GITHUB_REPO: "o/r", GUILD_ID: "guild" };
 const input = { discordId: "1000000000000000001", scenarioId: "a-journey-to-rhosgobel", senderName: "Aragorn", link: "https://ringsplayer.app/online/abc" };
@@ -11,6 +11,18 @@ afterEach(() => vi.unstubAllGlobals());
 describe("remindMessage", () => {
   it("words the message as the design shows it", () => {
     expect(remindMessage("A Shadow of the Past", "Aragorn")).toEqual({ title: "Aragorn waits for you", description: "Your table in A Shadow of the Past waits for your decision.", footer: REMIND_NOTE });
+  });
+});
+
+describe("where the table stands", () => {
+  it("adds the round and the bot's own words for the phase to the description", () => {
+    expect(remindMessage("A Shadow of the Past", "Aragorn", { round: 3, phase: "combat" }).description).toBe("Your table in A Shadow of the Past waits for your decision. It is round 3, the combat phase.");
+    expect(remindMessage("A Shadow of the Past", "Aragorn").description).toBe("Your table in A Shadow of the Past waits for your decision.");
+  });
+
+  it("has words for every phase and prints nothing for a round or a phase it does not know", () => {
+    for (const phase of Object.keys(REMIND_PHASE_WORDS)) expect(remindAtWords({ round: 1, phase: phase as keyof typeof REMIND_PHASE_WORDS })).toBe(`It is round 1, ${REMIND_PHASE_WORDS[phase as keyof typeof REMIND_PHASE_WORDS]}.`);
+    for (const at of [{ round: 0, phase: "combat" }, { round: 100, phase: "combat" }, { round: 1.5, phase: "combat" }, { round: 2, phase: "<@everyone>" }, { round: 2, phase: "toString" }, undefined]) expect(remindAtWords(at as never)).toBeNull();
   });
 });
 

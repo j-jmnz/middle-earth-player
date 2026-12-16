@@ -92,6 +92,10 @@ export const onlineGames = sqliteTable("online_games", {
   myTurn: integer("my_turn"),
   // The player's prepared answer for the next question (play/store/prepared.ts, `preparedJson`), kept so an app restart does not lose it; null for none. Cleared when the game ends or stops.
   prepared: text("prepared"),
+  // The last log number this device showed the player with the table in view (screens/online/since/): what "Since your last move" counts from. Null for a copy written before it existed, which counts as nothing missed.
+  shownN: integer("shown_n"),
+  // The table's recap for the Online tables list (screens/online/recap.ts, `recapJson`): the other player's last move and what the table asks, as words, written with each copy. Null for a copy with none.
+  recap: text("recap"),
   updatedAt: integer("updated_at").notNull(),
 });
 

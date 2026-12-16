@@ -21,6 +21,7 @@ import { LeaveSheet } from "./seat/leave-sheet";
 import { SpectatorsSheet } from "./watch/spectators-sheet";
 import { finishTable } from "./table";
 import { watchRequest } from "./watch/request";
+import { remindAtOf } from "./remind/at";
 import { useRemind } from "./remind/state";
 import { useSeatFlow } from "./seat/use-seat-flow";
 import { useOnlineAccount } from "./use-account";
@@ -88,7 +89,7 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   const spectating = useStoreValue(store, watchingOf);
   // Remind on Discord stands where the player waits for the other player's decision, never for a spectator; only a tap on it sends (remind/state.ts).
   const { io } = useOnlineAccount();
-  const remind = useRemind(code, io);
+  const remind = useRemind(code, io, remindAtOf(game));
   const flow = useSeatFlow(store, line, other, watching && !spectating ? remind : null);
   const watchers = useStoreValue(store, watchersOf);
   const spectatorCount = useStoreValue(store, spectatorCountOf);

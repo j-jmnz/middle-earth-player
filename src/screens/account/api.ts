@@ -7,6 +7,7 @@ import { parseBlocks, parsePreview, parsePublicList, type BlockedPlayer, type Pu
 import { parseFileHeaders, parseGrant, parseJoined, parseLink, parsePostAnswer, parsePosts, parseProfile, parseResolved, parseTables, parseTicket, parseWho, type Grant, type Profile, type TableRow, type Ticket } from "./answers";
 import type { FeatRow, PrintedTick } from "../data/feat-merge";
 import { asRecord, parseFeatRows, parseSaveField, type SaveFacts } from "./facts";
+import type { RemindAt } from "../online/remind/at";
 import { accountOrigin } from "./host";
 import type { AccountIo, AccountResponse } from "./io";
 import { forgetLivePosts } from "./live-posts";
@@ -327,8 +328,8 @@ export const putRemind = (io: AccountIo, on: boolean): Promise<ApiResult<RemindS
  * `POST /rooms/remind`: has the bot send the other seat of the table one direct message. Only a player's tap calls it. The value is the time the next reminder to this player is allowed. Refused with `forbidden` (no seat, or no other player),
  * `cannot_remind` (the other player turned reminders off or a block stands: one answer for both), `no_discord`, `remind_too_soon` (with `nextAt`), `dms_closed` (the limit is not used), `unavailable` and `rate_limited`.
  */
-export const remindPlayer = (io: AccountIo, room: string): Promise<ApiResult<number>> =>
-  run(io, { method: "POST", route: "/rooms/remind", signedIn: true, json: { room } }, readJson((body: unknown) => {
+export const remindPlayer = (io: AccountIo, room: string, at: RemindAt | null = null): Promise<ApiResult<number>> =>
+  run(io, { method: "POST", route: "/rooms/remind", signedIn: true, json: at === null ? { room } : { room, at } }, readJson((body: unknown) => {
     const next = asRecord(body)?.["nextAt"];
     return typeof next === "number" && Number.isFinite(next) ? next : null;
   }));

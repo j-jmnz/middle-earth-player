@@ -9,6 +9,7 @@ import type { AccountIo } from "../account/io";
 import { deleteOnlineGame, readOnlineGame, readOnlinePrepared, setOnlineState, writeOnlineGame, writeOnlinePrepared, type OnlineState, type OtherPlayer } from "../data/online-games";
 import { banBlock } from "./chat/words";
 import { followAppState, followNetwork } from "./lifecycle";
+import { recapJson, recapOf } from "./recap";
 import { holderOf, keepPreparedIn } from "./signals/prepared";
 import { webSocketOpener, type SocketConstructor } from "./socket";
 
@@ -89,7 +90,7 @@ function makeStore(args: TableArgs): OnlineStore {
       // A spectator's table is nobody's run: the session keeps no copy for it, and none is written here either.
       if (watched.has(copy.room)) return;
       const now = session();
-      writeOnlineGame(args.user, copy, { scenarioId: now.room?.scenarioId ?? "", other: otherOf(now), state: stateOf(now), turn: turnOf(now) });
+      writeOnlineGame(args.user, copy, { scenarioId: now.room?.scenarioId ?? "", other: otherOf(now), state: stateOf(now), turn: turnOf(now), recap: recapJson(recapOf(now, copy.entries)) });
     },
   });
   ref.store = store;

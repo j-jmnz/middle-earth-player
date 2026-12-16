@@ -51,6 +51,8 @@ export interface OnlineSnapshot {
   canSendSeat: boolean;
   /** When the link connects again after a lost socket (ms, the store's clock), or null while no try is waiting. */
   retryAt: number | null;
+  /** The last log number the session applied: what the device shows once the table is in view (`src/screens/online/since/`). */
+  applied: number;
 }
 
 export interface StoreDeps {
@@ -170,6 +172,7 @@ export function createOnlineStore(deps: StoreDeps): OnlineStore {
       canHandOver: canHandOver(session),
       canSendSeat: canSendSeat(session),
       retryAt: link.retryAt,
+      applied: session.applied,
     };
     const same = previous !== null && (Object.keys(next) as (keyof OnlineSnapshot)[]).every((key) => next[key] === previous[key]);
     return same ? previous : next;

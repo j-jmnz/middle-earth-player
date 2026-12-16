@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import type { TableRow } from "../account/answers";
 import type { OnlineGameRow } from "../data/online-games";
-import { tableRows } from "./table-list";
+import { recapJson } from "./recap";
+import { rowDetail, tableRows } from "./table-list";
 
 const room = (over: Partial<TableRow>): TableRow => ({ code: "A".repeat(22), state: "playing", isPublic: false, scenarioId: "a-shadow-of-the-past", difficulty: null, hostConnected: true, updatedAt: 10, mySeat: 0, other: { seat: 1, publicId: "B".repeat(22), displayName: "Frodo" }, shortCode: null, ...over });
-const game = (over: Partial<OnlineGameRow>): OnlineGameRow => ({ roomCode: "A".repeat(22), scenarioId: "a-shadow-of-the-past", seat: 0, other: { publicId: "B".repeat(22), displayName: "Frodo" }, state: "playing", turn: null, updatedAt: 5, ...over });
+const game = (over: Partial<OnlineGameRow>): OnlineGameRow => ({ roomCode: "A".repeat(22), scenarioId: "a-shadow-of-the-past", seat: 0, other: { publicId: "B".repeat(22), displayName: "Frodo" }, state: "playing", turn: null, recap: null, updatedAt: 5, ...over });
 
 describe("the Online tables rows", () => {
   it("says Your turn when the device's row says the table waits for the player, else Waiting for the other player's name", () => {
@@ -43,5 +44,29 @@ describe("the Online tables rows", () => {
   it("lists a game the device saw end as Finished while the server's table still plays", () => {
     expect(tableRows([room({})], [game({ state: "over", turn: "mine" })])[0]).toMatchObject({ line: "Finished", mine: false });
     expect(tableRows([room({})], [game({ state: "stopped" })])[0]).toMatchObject({ line: "Stopped" });
+  });
+});
+
+describe("the recap under a row's state", () => {
+  const facts = recapJson({ move: "Engaged Forest Spider", ask: "Choose a defender", at: { round: 3, phase: "combat" } });
+
+  it("adds the other player's last move and what the table asks, from the device's copy, and the round and phase a reminder names", () => {
+    expect(tableRows([room({})], [game({ turn: "mine", recap: facts })])[0]).toMatchObject({ recap: "Frodo: Engaged Forest Spider. Choose a defender", at: { round: 3, phase: "combat" } });
+  });
+
+  it("shows what it showed before for a row with no recap, a recap that does not read, a table never opened on this device and a table that is not in play", () => {
+    expect(tableRows([room({})], [game({})])[0]).toMatchObject({ recap: null, at: null });
+    expect(tableRows([room({})], [game({ recap: "{" })])[0]).toMatchObject({ recap: null, at: null });
+    expect(tableRows([room({})], [])[0]).toMatchObject({ recap: null, at: null });
+    expect(tableRows([room({})], [game({ state: "over", recap: facts })])[0]).toMatchObject({ recap: null, at: null });
+    expect(tableRows([room({ state: "full" })], [game({ recap: facts })])[0]).toMatchObject({ recap: null });
+  });
+
+  it("is a second line of the row's detail, after a note when the row has one", () => {
+    const row = tableRows([room({})], [game({ turn: "mine", recap: facts })])[0];
+    expect(row ? rowDetail(row) : null).toBe("Your turn · Frodo\nFrodo: Engaged Forest Spider. Choose a defender");
+    expect(row ? rowDetail(row, "Sent not long ago") : null).toBe("Your turn · Frodo · Sent not long ago\nFrodo: Engaged Forest Spider. Choose a defender");
+    const plain = tableRows([room({})], [game({ turn: "mine" })])[0];
+    expect(plain ? rowDetail(plain) : null).toBe("Your turn · Frodo");
   });
 });

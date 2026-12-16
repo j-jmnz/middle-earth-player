@@ -26,3 +26,4 @@ export const watchersOf = (snapshot: OnlineSnapshot) => snapshot.watchers;
 export const spectatorCountOf = (snapshot: OnlineSnapshot) => snapshot.spectators;
 export const watchingOf = (snapshot: OnlineSnapshot) => snapshot.watching;
 export const spectatorsOnOf = (snapshot: OnlineSnapshot) => snapshot.room?.options.spectators ?? false;
+export const appliedOf = (snapshot: OnlineSnapshot) => snapshot.applied;

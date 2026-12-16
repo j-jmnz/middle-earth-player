@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 
 import { remindPlayer } from "../../account/api";
 import type { AccountIo } from "../../account/io";
+import type { RemindAt } from "./at";
 import { stateAfter, type RemindState } from "./view";
 
 /** The most tables whose state is kept: a player sits at five hosted tables and a few as a guest. */
@@ -25,13 +26,13 @@ const subscribe = (listener: () => void): (() => void) => {
   return () => void listeners.delete(listener);
 };
 
-/** The state of a table's control, and `send`: asks the server for one reminder when the state lets a tap through. */
-export function useRemind(code: string, io: AccountIo): { state: RemindState; send: () => void } {
+/** The state of a table's control, and `send`: asks the server for one reminder when the state lets a tap through. `at` is the round and phase the message names (`at.ts`), or null for none. */
+export function useRemind(code: string, io: AccountIo, at: RemindAt | null): { state: RemindState; send: () => void } {
   const state = useSyncExternalStore(subscribe, () => states.get(code) ?? IDLE, () => IDLE);
   const send = (): void => {
     if (states.get(code)?.kind === "sending") return;
     put(code, { kind: "sending" });
-    void remindPlayer(io, code).then((answer) => put(code, stateAfter(answer)));
+    void remindPlayer(io, code, at).then((answer) => put(code, stateAfter(answer)));
   };
   return { state, send };
 }

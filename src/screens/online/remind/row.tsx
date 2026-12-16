@@ -8,13 +8,13 @@ import type { AccountIo } from "../../account/io";
 import { ListRow, TextButton } from "../../kit/chrome";
 import { remindView } from "./view";
 import { useRemind } from "./state";
-import type { TableListRow } from "../table-list";
+import { rowDetail, type TableListRow } from "../table-list";
 import { useMinute } from "./use-minute";
 import { openTableHint } from "../words";
 
 export function RemindRow({ row, name, io }: { row: TableListRow; name: string; io: AccountIo }) {
   const router = useRouter();
-  const { state, send } = useRemind(row.code, io);
+  const { state, send } = useRemind(row.code, io, row.at);
   const now = useMinute();
   const view = remindView(state, name, now);
   const extra = view.why ?? view.problem;
@@ -22,7 +22,7 @@ export function RemindRow({ row, name, io }: { row: TableListRow; name: string; 
     <ListRow
       testID={`online-table-${row.code}`}
       label={scenarioName(row.scenarioId)}
-      detail={extra === null ? row.detail : `${row.detail} \u00B7 ${extra}`}
+      detail={rowDetail(row, extra)}
       accessibilityHint={openTableHint(scenarioName(row.scenarioId))}
       trailing={
         <View testID={`online-remind-row-${row.code}`}>

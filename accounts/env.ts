@@ -1,5 +1,7 @@
 // The Worker's bindings, the secrets set with `wrangler secret put` and the variables in wrangler.toml (docs/development.md, The account server on Cloudflare), and the
 // part of D1 and R2 the Worker uses. The types are written here because no Workers types package is a dependency; a fake in test-kit.ts answers the same calls.
+import type { RemindAt } from "./remind-at.ts";
+
 export interface D1Statement {
   bind(...values: (string | number | null)[]): D1Statement;
   first<T>(): Promise<T | null>;
@@ -56,12 +58,13 @@ export interface BotSpectate {
   link: string;
 }
 export type BotSpectateOutcome = { ok: true; channelId: string; messageId: string } | { ok: false; reason: "not-configured" | "unknown-id" | "unavailable"; message: string };
-/** What the bot needs to send one reminder as a direct message: the Discord id of the player who gets it, the table's scenario, the name of the player who waits and the invite link (discord/remind.ts, `RemindInput`: scripts/accounts/bot-contract.test.ts holds them equal). */
+/** What the bot needs to send one reminder as a direct message: the Discord id of the player who gets it, the table's scenario, the name of the player who waits, the invite link and, when the sender's app said it, the round and the phase (discord/remind.ts, `RemindInput`: scripts/accounts/bot-contract.test.ts holds them equal). */
 export interface BotRemind {
   discordId: string;
   scenarioId: string;
   senderName: string;
   link: string;
+  at?: RemindAt;
 }
 export type BotRemindOutcome = { ok: true } | { ok: false; reason: "unknown-id" | "dms-closed" | "unavailable"; message: string };
 export type BotReportOutcome = { ok: true } | { ok: false; reason: "not-configured" | "unavailable"; message: string };

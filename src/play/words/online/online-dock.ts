@@ -27,6 +27,27 @@ export const OTHER_LINES: Readonly<Record<WindowKind, (name: string) => string>>
   resolution: (name) => `Waiting for ${name} to choose how the scenario ends`,
 };
 
+/** What the table asks of the player at each kind of window, as a short line for the Online tables list (the dock's own title is the table's). Keyed like `OTHER_LINES`, so a new kind of window has one. */
+export const YOUR_LINES: Readonly<Record<WindowKind, string>> = {
+  mulligan: "Choose an opening hand",
+  pass: "Finish your turn",
+  travel: "Choose whether to travel",
+  optionalEngage: "Choose whether to engage an enemy",
+  chooseEnemy: "Choose an enemy",
+  defense: "Choose a defender",
+  archery: "Assign the archery damage",
+  playerAttack: "Choose attackers",
+  hideCommit: "Choose characters to hide",
+  fortitudeCommit: "Choose characters for the fortitude test",
+  escapeCommit: "Choose characters for the escape test",
+  frameAction: "Take an action",
+  choose: "Make a choice",
+  cancelOffer: "Choose whether to cancel",
+  response: "Choose whether to respond",
+  look: "Look at a card",
+  resolution: "Choose how the scenario ends",
+};
+
 /** The line for the other player's decision at a state, or a plain waiting line when no window is open. */
 export function otherLine(game: ScenarioState, names: readonly string[]): string {
   const name = names[game.activeSeat] ?? `Player ${game.activeSeat + 1}`;

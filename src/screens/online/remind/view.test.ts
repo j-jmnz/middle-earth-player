@@ -102,6 +102,10 @@ describe("the call", () => {
     expect(await remindPlayer(io, "B".repeat(22))).toEqual({ ok: true, value: 99 });
     expect(seen[0]?.url).toBe(`${ACCOUNT_HOST}/rooms/remind`);
     expect(JSON.parse(String(seen[0]?.init["body"]))).toEqual({ room: "B".repeat(22) });
+    const named: { init: Record<string, unknown> }[] = [];
+    const placed = await signedInIo({ fetch: async (_url, init) => (named.push({ init }), reply(200, { sent: true, nextAt: 99 })) });
+    await remindPlayer(placed, "B".repeat(22), { round: 3, phase: "combat" });
+    expect(JSON.parse(String(named[0]?.init["body"]))).toEqual({ room: "B".repeat(22), at: { round: 3, phase: "combat" } });
     const soon = await signedInIo({ fetch: async () => reply(429, { error: "remind_too_soon", message: "m", nextAt: 7 }) });
     expect(await remindPlayer(soon, "B".repeat(22))).toEqual({ ok: false, refusal: { reason: "remind_too_soon", nextAt: 7 } });
     const cannot = await signedInIo({ fetch: async () => reply(409, { error: "cannot_remind", message: "m" }) });

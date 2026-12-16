@@ -13,7 +13,7 @@ import { listOnlineGames, type OnlineGameRow } from "../data/online-games";
 import { Label, ListRow, PrimaryButton, SearchField } from "../kit/chrome";
 import { FoldSection } from "../kit/fold-section";
 import { RemindRow } from "./remind/row";
-import { tableRows } from "./table-list";
+import { rowDetail, tableRows } from "./table-list";
 import { useOnlineAccount } from "./use-account";
 import { joinWith } from "./invite/join-code";
 import { JOIN_BUTTON, JOIN_LABEL, JOIN_PLACEHOLDER, JOIN_TITLE } from "./invite/words";
@@ -79,7 +79,7 @@ export function OnlineTables({ folded, onFold }: { folded: boolean; onFold?: (fo
               key={row.code}
               testID={`online-table-${row.code}`}
               label={scenarioName(row.scenarioId)}
-              detail={row.detail}
+              detail={rowDetail(row)}
               accessibilityHint={openTableHint(scenarioName(row.scenarioId))}
               leading={row.mine ? <View testID={`online-table-turn-${row.code}`} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="size-2.5 rounded-full bg-accent" /> : undefined}
               onPress={() => router.push({ pathname: "/online/[code]", params: { code: row.code } })}
