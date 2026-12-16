@@ -11,8 +11,7 @@ import { attackWords } from "./attack.ts";
 import { southWords } from "./scenarios/south.ts";
 import { moriaWords } from "./scenarios/moria.ts";
 import { burdenWords } from "./scenarios/burden.ts";
-import { article, capital, cardTypeNoun, filterNoun } from "./list.ts";
-import { untilTail } from "./until.ts";
+import { article, capital, cardTypeNoun, filterNoun, untilTail } from "./list.ts";
 import { miscWords } from "./misc.ts";
 import { playWords } from "./play.ts";
 import { dungeonWords } from "./scenarios/dungeon.ts";
@@ -125,7 +124,7 @@ function refWords(ref: string | undefined): string {
   }
 }
 
-/** A stat change's parts in words, shared by an instruction's words and a revealed card's line (words/reveal-effect.ts): who gets it ("each enemy in the
+/** A stat change's parts in words, shared by an instruction's words and a revealed card's line (store/reveal-words.ts): who gets it ("each enemy in the
  * staging area", "this card"; null when its holders' filter holds a key these words do not say), the signed number (null for one the engine reads), the stat. */
 export type StatChange = { who: string | null; amount: string | null; stat: string };
 

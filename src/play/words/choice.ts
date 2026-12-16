@@ -15,7 +15,7 @@ import { assignDamageWords } from "./scenarios/south.ts";
 import { moriaBranchWords, moriaPickWords } from "./scenarios/moria.ts";
 import { burdenBranchWords, burdenPickWords } from "./scenarios/burden.ts";
 import { amountWords, instructionWords, PICK_NOUNS } from "./instruction.ts";
-import { article, capital, cardTypeNoun, kindsOf } from "./list.ts";
+import { article, capital, cardTypeNoun, kindsOf, untilTail } from "./list.ts";
 import { miscPickWords } from "./misc.ts";
 import { eorlBranchWords, eorlPickSentence, eorlPickWords, eorlStayWords } from "./eorl.ts";
 import { playPickWords } from "./play.ts";
@@ -41,7 +41,6 @@ import { keepBranchWords } from "./keep-or-discard.ts";
 import { fellSummerBranchWords } from "./alep/fell-summer-choices.ts";
 import { objectiveBranchWords, towerBranchWords } from "./alep/player-objectives.ts";
 import { isenBranchWords } from "./scenarios/blood-in-the-isen/choose.ts";
-import { untilTail } from "./until.ts";
 
 export type ChoiceNames = {
   // A card instance by id.

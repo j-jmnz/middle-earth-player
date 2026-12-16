@@ -1,7 +1,7 @@
 // The line under a card's name in a card list (docs/design-system-table.md, Reading panels): its type and its sphere, "Event · Tactics", from its
 // printing. A side quest reads "Side quest"; an encounter card has no sphere ("Enemy"). Also the small word helpers the words files share: a capital,
-// plurals and a pick filter's card words. Pure.
-import type { PickSpec } from "../../catalog/boundary.ts";
+// plurals, a pick filter's card words and how long a lasting effect lasts (the card preview's, a revealed card's line, an instruction's and a prompt's). Pure.
+import type { ModifierUntil, PickSpec } from "../../catalog/boundary.ts";
 import type { PrintedCard } from "../../rules/core/printed.ts";
 
 /** The text with its first letter capitalized. */
@@ -126,4 +126,22 @@ export function article(noun: string): string {
 /** A printed card type as a noun in a sentence: "side quest" for a player side quest, else the type ("ally", "attachment"). */
 export function cardTypeNoun(cardType: string): string {
   return cardType === "player-side-quest" ? "side quest" : cardType;
+}
+
+/** How long a lasting effect lasts, in the preview's words. */
+export const UNTIL: Readonly<Record<ModifierUntil, string>> = {
+  endOfPhase: "until the end of the phase",
+  endOfRound: "until the end of the round",
+  endOfCombat: "until the end of the combat phase",
+  endOfQuestPhase: "until the end of the quest phase",
+  endOfAttack: "until the end of the attack",
+  whileSourceInPlay: "while it is in play",
+  whileSourceActive: "while it is the active location",
+  whileSourceInVictory: "while it is in the victory display",
+  endOfGame: "for the rest of the game",
+};
+
+/** " until the end of the phase" or " until the end of the round" after an instruction's words; nothing for any other length, which those words leave unsaid. */
+export function untilTail(until: ModifierUntil | undefined): string {
+  return until === "endOfPhase" || until === "endOfRound" ? ` ${UNTIL[until]}` : "";
 }

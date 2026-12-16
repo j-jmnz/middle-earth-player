@@ -21,7 +21,7 @@ import { ILL_TIDINGS_MARK } from "../words/scenarios/ring-maker/fords-table.ts";
 import { ringMakerHeldMark } from "./ring-maker/held-mark.ts";
 import { heldInHand } from "../../rules/families/ring-maker/hand.ts";
 import { lootDeckWords, lootGuardWords } from "../words/loot.ts";
-import { UNTIL } from "../words/until.ts";
+import { UNTIL } from "../words/list.ts";
 import { steedsMark } from "../readouts/eorl/steeds.ts";
 import { gapMark } from "../readouts/eorl/gap.ts";
 import { lootChip, lootMark as erelasLootMark } from "../readouts/eorl/erelas.ts";

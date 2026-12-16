@@ -1,11 +1,17 @@
 // The line under a revealed card (docs/design-system-table.md, Motion, Reveal): its own steps in the log's words, where it went
-// when they have none, and how much of it fits.
+// when they have none, how much of it fits, and what its When Revealed says and does: its printed paragraphs, its lasting effects
+// in words, and whether its records change only what a step tells.
 import { describe, expect, it } from "vitest";
 
+import type { Effect } from "../../catalog/boundary.ts";
+import { AUTHORED_EFFECTS as ANDUIN } from "../../effects/authored/journey-along-the-anduin.ts";
+import { AUTHORED_EFFECTS as MIRKWOOD } from "../../effects/authored/passage-through-mirkwood.ts";
 import type { EngineStep } from "../../rules/core/intents.ts";
 import { updateCard } from "../../rules/core/state.ts";
+import { buildTable, sceneCards } from "../../../test/harness/scene.ts";
 
-import { CHANGED_NOTHING, RESOLVING, revealCaption, revealLines } from "./reveal-words.ts";
+import { momentOf } from "./outcome.ts";
+import { CHANGED_NOTHING, factsOf, RESOLVING, revealCaption, revealLines, TOLD, whenRevealedText } from "./reveal-words.ts";
 import { twoHanded } from "./seat-fixture.ts";
 
 const { state, seats, staging } = twoHanded();
@@ -85,5 +91,52 @@ describe("revealCaption", () => {
     expect(revealCaption(1, 2, lines, upTo(30))).toBe("2 of 2 · 1 damage o… · +3 more");
     expect(revealCaption(1, 2, lines, upTo(30)).length).toBeLessThanOrEqual(30);
     expect(revealCaption(0, 1, ["Added to the staging area"], upTo(12))).toBe("Added to th…");
+  });
+});
+
+const recordsOf = (records: readonly Effect[], code: string) => records.filter((record) => record.cardCode === code);
+
+describe("whenRevealedText", () => {
+  it("keeps the paragraphs that start When Revealed, and is null for a card with none", () => {
+    expect(whenRevealedText("When Revealed: Each player raises his threat by 1.\nShadow: Raise your threat by 3.")).toBe("When Revealed: Each player raises his threat by 1.");
+    expect(whenRevealedText("Setup: Each player reveals 1 card.")).toBeNull();
+    expect(whenRevealedText(null)).toBeNull();
+  });
+});
+
+describe("factsOf", () => {
+  it("says a lasting effect plainly, two holders of the same change once (Driven by Shadow, 01092:A:1)", () => {
+    const facts = factsOf(recordsOf(MIRKWOOD, "01092"), "When Revealed: Each enemy and each location currently in the staging area gets +1 Threat until the end of the phase.");
+    expect(facts.lasting).toEqual(["+1 Threat to each enemy and location in the staging area until the end of the phase"]);
+    expect(facts.quiet).toBe(false);
+    expect(facts.text).toMatch(/^When Revealed: Each enemy/);
+  });
+
+  it("is quiet for a card whose every change is a step the log tells (Pursued by Shadow, 01117:A:1)", () => {
+    expect(factsOf(recordsOf(ANDUIN, "01117"), null)).toEqual({ text: null, lasting: [], quiet: true });
+  });
+
+  it("is not quiet for a card that asks or moves cards, and says nothing it cannot say plainly", () => {
+    // Dol Guldur Orcs asks the first player to choose a character (01089:A:1); Eyes of the Forest discards events from hands (01079:A:1).
+    expect(factsOf(recordsOf(MIRKWOOD, "01089"), null).quiet).toBe(false);
+    expect(factsOf(recordsOf(MIRKWOOD, "01079"), null)).toEqual({ text: null, lasting: [], quiet: false });
+    expect(factsOf([], null).quiet).toBe(false);
+  });
+});
+
+describe("TOLD", () => {
+  // A step of each kind a told verb makes, as the engine writes it.
+  const SAMPLES: Partial<Record<EngineStep["kind"], EngineStep>> = {
+    threat: { kind: "threat", seat: 0, amount: 1, cause: { rule: "rr.step-3-4" } },
+    damage: { kind: "damage", targetId: "hero", amount: 1, cause: { rule: "rr.damage" } },
+  };
+
+  it("names only steps the last move's words tell, so a quiet reveal's change is said there", async () => {
+    const table = buildTable(await sceneCards(), {});
+    for (const kind of new Set(Object.values(TOLD))) {
+      const step = SAMPLES[kind];
+      if (!step) throw new Error(`no sample step for ${kind}`);
+      expect(momentOf(table.state, table.state, [step], { card: (id) => id })?.lines.length ?? 0).toBeGreaterThan(0);
+    }
   });
 });

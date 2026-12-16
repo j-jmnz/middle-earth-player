@@ -237,7 +237,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const lift = lifted ? bodyProps(lifted, ctx) : null;
   const piece = (slot: CardSlot) => <TablePiece key={`${slot.kind}:${slot.id}`} {...pieceProps(slot, ctx)} />;
   // Each revealed card's line, under the place it is shown at: which card of the tap's reveals it is and what it did, its own steps or its When Revealed's
-  // (store/reveal-words.ts, words/reveal-effect.ts). A card that waits for a tap shows none: its panel says what it did.
+  // (store/reveal-words.ts). A card that waits for a tap shows none: its panel says what it did.
   const shownAt = showPlace(layout);
   // The line stays clear of the hand, which the player may need while the cards have their turns.
   const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - (CAPTION_H + 4) * s) };
