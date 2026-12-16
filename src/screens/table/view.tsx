@@ -12,14 +12,13 @@ import { createBeats } from "../../play/store/beat-store";
 import { useCanvasReads } from "./use-canvas-reads";
 import { CardPreview } from "../../play/cards/card-preview";
 import { standInText } from "../../play/cards/dungeon-preview";
-import { causeKey, type LogNames } from "../../play/store/log";
 import { dockPills, dockTextWidth, foldAids, titleRead } from "../../play/choice/dock/extras";
 import { ChoiceTray } from "../../play/choice/tray";
 import { isDense } from "../../play/choice/dock/budget";
 import { MorePopoverView, useMorePopover } from "../../play/choice/dock/more";
 import { railFor } from "../../play/phases/rail";
 import { dialTicksSelector, threatSelector } from "../../play/store/selectors";
-import { effectById, type ReduceContext, type TableStore } from "../../play/store/store";
+import type { ReduceContext, TableStore } from "../../play/store/store";
 import { createHandoff } from "../../play/spotlight/handoff";
 import { PicturedCanvas, PicturedSpotlight } from "./pictured";
 import { TableDock } from "../../play/choice/dock/table-dock";
@@ -54,7 +53,7 @@ import { useDefenseTokens } from "../../play/readouts/fortress";
 import { useScenarioDials, useSeatMarks } from "../../play/readouts/scenario-dials";
 import { campaignTokens, heldDials, nightmareCardId, usePursuitReadout, widgetReadouts } from "../../play/readouts/widgets";
 import { whyNotChosen } from "../../play/choice/why";
-import { ledgerLine, ruleTitle, sideText } from "../../play/cards/ledger";
+import { ledgerLine, sideText } from "../../play/cards/ledger";
 import { ruleTip, scenarioRuleDoc } from "../rules/glossary";
 import { notApplied } from "../../play/cards/not-applied";
 import { BodyText, NavBar, Screen } from "../kit/chrome";
@@ -66,6 +65,7 @@ import { useTableLayout } from "./use-table-layout";
 import { goBack } from "../nav/go-back";
 import { useTablePictures } from "./use-table-pictures";
 import { pictureAt, useCardLookups } from "./card-lookups";
+import { useLogNames } from "./use-log-names";
 import { useImageRevision } from "../images/store";
 import type { World } from "../../campaign/world";
 import type { CardFacts } from "../session/open-game";
@@ -154,21 +154,7 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
   const pausesOpen = reading?.kind === "pauses";
   usePausesBridge(pausesOpen, setReading);
   const stopAhead = useMemo(() => stopAheadOf(game, { stopsOn, stops }), [game, stopsOn, stops]);
-  const logNames: LogNames = useMemo(
-    () => ({
-      card: names.card,
-      code: nameOf,
-      // A cause on the Lost Island side of a double-sided location names a Lost Island, never the location.
-      effectCard: (effectId: string, lineId: string) => {
-        const code = effectById(ctx, effectId)?.cardCode;
-        return code ? causeKey(code, lineId, session.world.cards.get(code)?.keywords.uncharted === true) : null;
-      },
-      rule: ruleTitle,
-      line: ledgerLine,
-      typeOf: (cardId: string) => session.world.cards.get(game.cards[cardId]?.code ?? "")?.type ?? null,
-    }),
-    [names, nameOf, ctx, session, game],
-  );
+  const logNames = useLogNames(session, game, names, nameOf);
 
   // A menu row closes the menu and then acts (src/play/chrome/table-menu-items.ts).
   const onMenuRow = useCallback(
@@ -473,7 +459,9 @@ export function TableView({ session, store, clock, nav, intents }: { session: Op
           card={shown}
           related={previewed.cards.filter((_, index) => index !== previewed.start)}
           onClose={() => setPreview(null)}
-          ownsBack={false} usable={choice.usable} onUse={choice.onUse}
+          ownsBack={false}
+          usable={choice.usable}
+          onUse={choice.onUse}
           closeRef={previewClose}
           onDetails={(code) => router.push({ pathname: "/card/[code]", params: { code } })}
           rule={ruleTip}

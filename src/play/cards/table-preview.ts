@@ -119,8 +119,8 @@ export function tokenLines(card: Pick<CardInstance, "damage" | "progress" | "res
 
 /**
  * Whether the card stands ready or exhausted, for the row or chip that lists it (related-rows.tsx): "exhausted" whenever it is, and
- * "ready" only on a card a record of its own exhausts as its cost (Steward of Gondor's Action), so a card that never turns shows no
- * tag (user request, 2026-12-16).
+ * "ready" only on a card one of its records exhausts as its cost (Steward of Gondor's Action; a hero's lent records count, effectsOfCard),
+ * so a card that never turns shows no tag (user request, 2026-12-16).
  */
 export function readyState(game: ScenarioState, ctx: ReduceContext, card: CardInstance): ReadyState | null {
   if (isExhausted(card)) return "exhausted";

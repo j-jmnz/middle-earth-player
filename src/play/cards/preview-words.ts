@@ -40,3 +40,10 @@ export function chipLabel(card: Said): string {
   if (isStage(card.role) && card.title) return `${card.title}, ${card.name}, ${card.role}`;
   return [card.name, card.role, stateWord(card)].filter((part) => part != null && part !== "").join(", ");
 }
+
+/** What a row of the wide list says to a screen reader when its card has a state: its name, role and state ("Unexpected Courage, Attachment, Exhausted"); null without one, so the row's own words are its label. */
+export function rowLabel(card: Said): string | null {
+  const said = stateWord(card);
+  if (said == null) return null;
+  return [rowName(card), isStage(card.role) ? null : card.role, said].filter((part) => part != null && part !== "").join(", ");
+}

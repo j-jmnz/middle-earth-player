@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chipLabel, listHeading, previewValue, rowName, stateWord } from "./preview-words.ts";
+import { chipLabel, listHeading, previewValue, rowLabel, rowName, stateWord } from "./preview-words.ts";
 
 const earlier = { name: "Three is Company", title: "Stage 1B", detail: "Three is Company", role: "Earlier stage" };
 const side = { name: "Flight to the Ford", role: "Attachment" };
@@ -35,5 +35,7 @@ describe("the preview's words", () => {
     expect(stateWord({ name: "Unexpected Courage", state: "exhausted" })).toBe("Exhausted");
     expect(stateWord({ name: "Celebrían's Stone" })).toBeNull();
     expect(chipLabel({ name: "Unexpected Courage", role: "Attachment", state: "exhausted" })).toBe("Unexpected Courage, Attachment, Exhausted");
+    expect(rowLabel({ name: "Steward of Gondor", role: "Attachment", state: "ready" })).toBe("Steward of Gondor, Attachment, Ready");
+    expect(rowLabel({ name: "Celebrían's Stone", role: "Attachment" })).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
 // Each is one control that shows that card in the preview's place, and wears the focus ring while a keyboard holds focus (ui/focus-ring.ts).
 // Names keep one line at the phone's default text size and grow with larger text (capLines, ui/ui-scale.ts).
 // A card that can exhaust says whether it stands ready or exhausted, and an exhausted one's thumbnail goes dim, as an exhausted avatar's
-// portrait does, so both table looks read the same (user request, 2026-12-16). A row whose card has an Action to use now carries Use beside it.
+// portrait is dim, so both table looks read the same (user request, 2026-12-16). A row whose card has an Action to use now carries Use beside it.
 import { Image } from "expo-image";
 import { Pressable, useWindowDimensions, View } from "react-native";
 
@@ -14,7 +14,7 @@ import { capLines, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
-import { chipLabel, EARLIER_STAGE, rowName, stateWord, type ReadyState } from "./preview-words.ts";
+import { chipLabel, EARLIER_STAGE, rowLabel, rowName, stateWord, type ReadyState } from "./preview-words.ts";
 
 type Related = { code: string; name: string; title?: string; role?: string; state?: ReadyState; source: PictureSource | null };
 
@@ -56,9 +56,8 @@ export function RelatedRow({ item, index, selected, onPress, onUse }: Props & { 
   const s = useUiScale();
   const ring = useFocusRing();
   const cap = capLines(1, useWindowDimensions().fontScale);
-  const said = stateWord(item);
-  // With a state, the row says it after the name and role; without one the row's words are its label, as before.
-  const label = said ? [rowName(item), item.role === EARLIER_STAGE ? null : item.role, said].filter((part) => part != null && part !== "").join(", ") : undefined;
+  // With a state, the row says it after the name and role; without one the row's words are its label.
+  const label = rowLabel(item) ?? undefined;
   return (
     <View className="mt-1 flex-row items-center gap-2">
       {/* Use is a sibling of the row's control, never inside it: the web nests a button in a button otherwise. */}
