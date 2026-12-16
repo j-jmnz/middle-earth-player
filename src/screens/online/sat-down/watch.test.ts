@@ -18,6 +18,7 @@ function kit(over: Partial<SatWatchDeps> = {}) {
     waiting: () => [open.code],
     list,
     looking: () => null,
+    choice: () => true,
     raise,
     onLooking: (listener) => ((looked = listener), () => (looked = () => undefined)),
     onForeground: (listener) => ((foreground = listener), () => (foreground = () => undefined)),
@@ -141,5 +142,30 @@ describe("the sat-down watcher", () => {
     k.front();
     await settle();
     expect(k.list).toHaveBeenCalledTimes(3);
+  });
+
+  it("tells a public table and not a private one while the player has made no choice, and stops asking about the private one", async () => {
+    const publicOpen: TableRow = { ...open, code: "b".repeat(22), isPublic: true };
+    const publicFilled: TableRow = { ...publicOpen, state: "full", other: filled.other };
+    const k = kit({ choice: () => null, waiting: () => [open.code, publicOpen.code] });
+    k.set([open, publicOpen]);
+    startSatWatch(k.deps);
+    await settle();
+    k.set([filled, publicFilled]);
+    k.fire();
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(1);
+    expect(k.raise).toHaveBeenCalledWith({ code: publicOpen.code, scenarioId: open.scenarioId, name: "Sam" });
+  });
+
+  it("asks nothing more once only a private table waits and the player has made no choice", async () => {
+    const k = kit({ choice: () => null });
+    startSatWatch(k.deps);
+    await settle();
+    expect(k.list).toHaveBeenCalledTimes(1);
+    k.fire();
+    await settle();
+    expect(k.list).toHaveBeenCalledTimes(1);
+    expect(k.raise).not.toHaveBeenCalled();
   });
 });

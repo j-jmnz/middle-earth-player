@@ -1,10 +1,10 @@
 // The sat-down decision: a seat that was free now holds a player and the player is not looking at that waiting room.
 import { describe, expect, it } from "vitest";
 
-import { seatsTaken, shouldWatch, type SeatedRoom } from "./decide";
+import { satNoticeOn, seatsTaken, shouldWatch, type SeatedRoom } from "./decide";
 
-const open = (code: string): SeatedRoom => ({ code, scenarioId: "passage-through-mirkwood", mySeat: 0, state: "open", other: null });
-const filled = (code: string, name: string | null = "Sam"): SeatedRoom => ({ code, scenarioId: "passage-through-mirkwood", mySeat: 0, state: "full", other: { seat: 1, publicId: "p".repeat(22), displayName: name } });
+const open = (code: string): SeatedRoom => ({ code, scenarioId: "passage-through-mirkwood", mySeat: 0, state: "open", other: null, isPublic: false });
+const filled = (code: string, name: string | null = "Sam"): SeatedRoom => ({ code, scenarioId: "passage-through-mirkwood", mySeat: 0, state: "full", other: { seat: 1, publicId: "p".repeat(22), displayName: name }, isPublic: false });
 
 describe("seatsTaken", () => {
   it("remembers a table whose second seat is free and tells nothing", () => {
@@ -16,7 +16,7 @@ describe("seatsTaken", () => {
   it("tells once when a seat that was free holds a player", () => {
     const first = seatsTaken(new Set(), [open("a")], null);
     const second = seatsTaken(first.free, [filled("a")], null);
-    expect(second.sat).toEqual([{ code: "a", scenarioId: "passage-through-mirkwood", name: "Sam" }]);
+    expect(second.sat).toEqual([{ code: "a", scenarioId: "passage-through-mirkwood", name: "Sam", isPublic: false }]);
     expect(second.free.size).toBe(0);
     expect(seatsTaken(second.free, [filled("a")], null).sat).toEqual([]);
   });
@@ -61,5 +61,18 @@ describe("shouldWatch", () => {
   it("asks once to find out which tables wait, before any is known", () => {
     expect(shouldWatch({ ...base, seeded: false, known: [] })).toBe(true);
     expect(shouldWatch({ ...base, seeded: false, known: ["a"], looking: "a" })).toBe(true);
+  });
+});
+
+describe("satNoticeOn", () => {
+  it("is on for a public table and off for a private one until the player chooses", () => {
+    expect(satNoticeOn(null, true)).toBe(true);
+    expect(satNoticeOn(null, false)).toBe(false);
+  });
+  it("lets a stored choice hold for both kinds of table", () => {
+    expect(satNoticeOn(false, true)).toBe(false);
+    expect(satNoticeOn(true, false)).toBe(true);
+    expect(satNoticeOn(true, true)).toBe(true);
+    expect(satNoticeOn(false, false)).toBe(false);
   });
 });

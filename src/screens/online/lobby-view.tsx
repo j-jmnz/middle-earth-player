@@ -220,7 +220,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
         </>
       ) : null}
       {host && lobby.seats[1] !== null ? <InvitePanel code={code} facts={invite} /> : null}
-      {host && lobby.seats[1] === null ? <SatDownSwitch /> : null}
+      {host && lobby.seats[1] === null ? <SatDownSwitch isPublic={room.isPublic} /> : null}
       {reading && theirs && theirDeck ? <DeckSheet name={theirs.name} heroes={theirDeck.heroes} deck={theirDeck.deck} count={theirDeck.count} onClose={() => setReading(false)} /> : null}
       <TableControls store={store} host={host} guestName={lobby.seats[1]?.name ?? null} hasGuest={lobby.seats[1] !== null} seated={seat !== null} />
     </BriefingScreen>

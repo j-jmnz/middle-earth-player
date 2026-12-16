@@ -78,6 +78,8 @@ import { useDialSpots } from "./dial-boxes";
 import type { PlayClock } from "../session/play-clock";
 import { usePlayClock } from "../session/use-play-clock";
 import { useUiScale } from "../../ui/ui-scale";
+import { SEAT_BAND_ROOM, SeatNoticeBand } from "../online/sat-down/band";
+import { useSeatNotice } from "../online/sat-down/notice";
 
 /** Where the table's chrome leads: back to the screen the game belongs to, the outcome screen, and the booklet. */
 export type TableNav = {
@@ -235,9 +237,12 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   // The Nightmare setup card next to the quest deck, on Nightmare: the Eye in the top bar opens it.
   const nightmareId = useMemo(() => nightmareCardId(game), [game]);
   const questNumbers = choice.readout?.kind === "quest" && choice.readout.stats.length > 0;
+  // The sat-down notice (src/screens/online/sat-down) takes a band under the connection banner, so it covers no control of the bar.
+  const seatNotice = useSeatNotice();
+  const connectionRoom = online?.banner ? (online.bannerRoom ?? 0) * s : 0;
   // The plan of the command column's room, the reach of the top rows and the spotlight's screen (use-table-layout.ts).
   const { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, headMode, barTop, barBottom, stageArea, narrow, columnClear } = useTableLayout({
-    screen, insets, s, bannerRoom: online?.banner ? (online.bannerRoom ?? 0) * s : 0, canvasX: size?.x ?? 0, columnHeight, dockHeight, numbersRow, dockHasNumbers, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live,
+    screen, insets, s, bannerRoom: connectionRoom + (seatNotice ? SEAT_BAND_ROOM * s : 0), canvasX: size?.x ?? 0, columnHeight, dockHeight, numbersRow, dockHasNumbers, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live,
   });
   // The seat threat dials' places (an online table's), published again when the room above the canvas or the scale moves.
   const onDialBoxes = useDialSpots(online?.dials?.publish, peekRoom, s);
@@ -293,6 +298,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
           it to "no-hide-descendants" would add a native view and move the canvas into it, and the canvas would flash. */}
       <View className="flex-1" collapsable={false} importantForAccessibility={menuOpen || more.open || more.lines ? "no-hide-descendants" : "auto"} style={{ paddingTop: barTop, paddingLeft: insets.left, paddingRight: insets.right }}>
         {online?.banner?.(insets.top) ?? null}
+        {seatNotice ? <SeatNoticeBand notice={seatNotice} compact top={insets.top + connectionRoom} left={0} right={0} /> : null}
         <TableTopBar
           threats={threats}
           seatNames={seatNames}

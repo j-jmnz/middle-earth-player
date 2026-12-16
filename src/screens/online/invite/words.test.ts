@@ -1,7 +1,7 @@
 // The words of the invite section and the card a pasted link shows: one sentence with the host, the scenario and the difficulty, then the link.
 import { describe, expect, it } from "vitest";
 
-import { CODE_NOTE, INVITE_CARD_TEXT, INVITE_CARD_TITLE, JOIN_TITLE, inviteMessage, inviteSentence, satBody, satTitle } from "./words";
+import { CODE_NOTE, INVITE_CARD_TEXT, INVITE_CARD_TITLE, JOIN_TITLE, SAT_BACK_OFF, SAT_BACK_ON, inviteMessage, inviteSentence, satBody, satTitle } from "./words";
 
 describe("the invite's message", () => {
   it("is one sentence with the host, the scenario and the difficulty, then the link on its own line", () => {
@@ -21,6 +21,14 @@ describe("the sat-down notice's words", () => {
   it("names the player and the scenario", () => {
     expect(satTitle("Sam")).toBe("Sam sat down");
     expect(satBody("Sam", "Passage Through Mirkwood")).toBe("Sam sat down at your Passage Through Mirkwood table.");
+  });
+});
+
+describe("the line under the sat-down switch", () => {
+  it("says that Back leaves the table open, and whether the app tells the host", () => {
+    for (const line of [SAT_BACK_ON, SAT_BACK_OFF]) expect(line.startsWith("Back leaves the table open.")).toBe(true);
+    expect(SAT_BACK_ON).toContain("tells you when a player sits down");
+    expect(SAT_BACK_OFF).toContain("does not tell you");
   });
 });
 

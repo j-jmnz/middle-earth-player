@@ -31,6 +31,7 @@ import { SplashGlow } from "../kit/splash-glow";
 import { startUpdateChecks } from "../update/check";
 import { startInstaller } from "../update/installer";
 import { UpdateReturn } from "../update/return-mount";
+import { SatDownFrame } from "../online/sat-down/frame";
 import { SatDownHost } from "../online/sat-down/host";
 import { startAutoUpload } from "../account/auto-mount";
 import { startStats } from "../stats/mount";
@@ -288,6 +289,7 @@ export default function RootLayout() {
                     stack of screens does not keep rendering under the one on top. This is expo-router 58's freezeOnBlur, which it ignores. */}
                 {/* The update ribbon stands above the stack, on every screen but the table (src/screens/update/ribbon.tsx). */}
                 <UpdateFrame>
+                <SatDownFrame>
                 <Stack
                   activityEnabled
                   screenOptions={{
@@ -308,6 +310,7 @@ export default function RootLayout() {
                   <Stack.Screen name="glossary" options={{ orientation: "all" }} />
                   <Stack.Screen name="rule/[id]" options={{ orientation: "all" }} />
                 </Stack>
+                </SatDownFrame>
                 </UpdateFrame>
                 <UpdateReturn />
                 <PicturesReady />

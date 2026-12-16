@@ -1,8 +1,8 @@
-// The watcher of the sat-down notice (docs/architecture.md, Online session, The sat-down notice): while the switch is on, the player is signed in and a table of the device waits for a second player, it asks the account server for
+// The watcher of the sat-down notice (docs/architecture.md, Online session, The sat-down notice): while the notice is on (`satNoticeOn`), the player is signed in and a table of the device waits for a second player, it asks the account server for
 // the player's tables (the one read the Online tables list makes; `GET /rooms`) every `SAT_POLL_MS` and once when the app comes to the front, and raises the notice for each table whose free seat now holds a player. It keeps
 // no socket: the room's socket belongs to the waiting room's screen, and a screen that is left closes its store. Nothing is asked while no table waits, the app is behind or the player looks at the only waiting room.
 import type { TableRow } from "../../account/answers";
-import { seatsTaken, shouldWatch } from "./decide";
+import { satNoticeOn, seatsTaken, shouldWatch } from "./decide";
 
 /** How often the tables are asked for. About 120 asks an hour, inside the account server's 300 an hour for the list (accounts/limits.ts, `rooms`). */
 export const SAT_POLL_MS = 30_000;
@@ -15,6 +15,8 @@ export interface SatWatchDeps {
   list(): Promise<TableRow[] | null>;
   /** The code of the waiting room the player is looking at, or null (also while the app is behind). */
   looking(): string | null;
+  /** The player's stored choice of the notice (null until they chose): a table's default is on when it is public. */
+  choice(): boolean | null;
   /** Tells the player. */
   raise(sat: { code: string; scenarioId: string; name: string | null }): void;
   /** Calls `listener` when the app comes to the front. Returns the way to stop. */
@@ -30,6 +32,8 @@ export function startSatWatch(deps: SatWatchDeps): () => void {
   let free: ReadonlySet<string> = new Set();
   // The tables already told: the device's own row says a table waits until the host opens it again, so it must not seed the free seats a second time.
   const told = new Set<string>();
+  // The tables the notice is off for (a private table while the player has made no choice), learned from the list: they are not asked about again until the app comes to the front.
+  const quiet = new Set<string>();
   let stopped = false;
   let cancel: (() => void) | null = null;
   let asking = false;
@@ -44,7 +48,7 @@ export function startSatWatch(deps: SatWatchDeps): () => void {
     if (stopped || asking) return;
     schedule();
     const looking = deps.looking();
-    const waiting = deps.waiting().filter((code) => !told.has(code));
+    const waiting = deps.waiting().filter((code) => !told.has(code) && !quiet.has(code));
     if (!shouldWatch({ on: true, signedIn: true, seeded, known: [...free, ...waiting], looking })) return;
     asking = true;
     const rooms = await deps.list();
@@ -52,14 +56,16 @@ export function startSatWatch(deps: SatWatchDeps): () => void {
     if (stopped || rooms === null) return;
     seeded = true;
     // The seats the device knew free (its rows) count as free too. The looking is read again after the answer: the player may have opened the waiting room while the ask was on its way.
-    const look = seatsTaken(new Set([...free, ...waiting]), rooms, deps.looking());
+    const choice = deps.choice();
+    for (const room of rooms) if (!satNoticeOn(choice, room.isPublic)) quiet.add(room.code);
+    const look = seatsTaken(new Set([...free, ...waiting].filter((code) => !quiet.has(code))), rooms.filter((room) => !quiet.has(room.code)), deps.looking());
     free = look.free;
     for (const room of rooms) if (room.other === null) told.delete(room.code);
     for (const sat of look.sat) {
       told.add(sat.code);
       // The next look asks again, so a seat that frees after this one is seen.
       seeded = false;
-      deps.raise(sat);
+      deps.raise({ code: sat.code, scenarioId: sat.scenarioId, name: sat.name });
     }
   }
 
@@ -67,6 +73,7 @@ export function startSatWatch(deps: SatWatchDeps): () => void {
   const again = (): void => {
     seeded = false;
     told.clear();
+    quiet.clear();
     void tick();
   };
   const offFront = deps.onForeground(again);

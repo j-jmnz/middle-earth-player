@@ -108,8 +108,9 @@ export type TableSettings = {
   decisionSound: boolean;
   decisionHaptic: boolean;
   decisionNotify: boolean;
-  // Tell the host when a player sits down at a table whose waiting room they left (docs/architecture.md, Online session, The sat-down notice). The switch is in the waiting room, not in Settings; off at first.
-  satDownNotice: boolean;
+  // Tell the host when a player sits down at a table whose waiting room they left (docs/architecture.md, Online session, The sat-down notice). The switch is in the waiting room, not in Settings. null until the player
+  // chooses: the notice is then on for a public table and off for a private one (`satNoticeOn`, src/screens/online/sat-down/decide.ts); a choice holds for both.
+  satDownNotice: boolean | null;
 };
 
 export const UI_SCALE_OPTIONS = ["small", "medium", "large", "xlarge"] as const;
@@ -150,7 +151,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, satDownNotice: false };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, satDownNotice: null };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -216,7 +217,7 @@ export function parseSettings(raw: unknown): TableSettings {
     decisionSound: flag(value.decisionSound, DEFAULT_SETTINGS.decisionSound),
     decisionHaptic: flag(value.decisionHaptic, DEFAULT_SETTINGS.decisionHaptic),
     decisionNotify: flag(value.decisionNotify, DEFAULT_SETTINGS.decisionNotify),
-    satDownNotice: flag(value.satDownNotice, DEFAULT_SETTINGS.satDownNotice),
+    satDownNotice: typeof value.satDownNotice === "boolean" ? value.satDownNotice : null,
   };
 }
 

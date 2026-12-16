@@ -3,7 +3,7 @@
 import type { TableRow } from "../../account/answers";
 
 /** The part of a listed table the decision reads. */
-export type SeatedRoom = Pick<TableRow, "code" | "scenarioId" | "mySeat" | "state" | "other">;
+export type SeatedRoom = Pick<TableRow, "code" | "scenarioId" | "mySeat" | "state" | "other" | "isPublic">;
 
 /** A player who sat down at the host's table. */
 export interface SatDown {
@@ -11,7 +11,15 @@ export interface SatDown {
   scenarioId: string;
   /** The player's display name, or null when they have none yet. */
   name: string | null;
+  /** Whether the table is public: the default of the notice (`satNoticeOn`). */
+  isPublic: boolean;
 }
+
+/**
+ * Whether the sat-down notice is on for a table: the player's stored choice when they made one (it holds for every table), else on for a public table and off for a private one (user request, 2026-12-16). The
+ * stored choice is `satDownNotice` of the device's settings, null until the player turns the switch.
+ */
+export const satNoticeOn = (choice: boolean | null, isPublic: boolean): boolean => choice ?? isPublic;
 
 /** The codes of the host's tables whose second seat was free at the last look, with what to tell now. */
 export interface SeatLook {
@@ -31,14 +39,14 @@ export function seatsTaken(free: ReadonlySet<string>, rooms: readonly SeatedRoom
     if (room.other === null && room.state === "open") {
       next.add(room.code);
     } else if (free.has(room.code) && room.other !== null && room.code !== looking) {
-      sat.push({ code: room.code, scenarioId: room.scenarioId, name: room.other.displayName });
+      sat.push({ code: room.code, scenarioId: room.scenarioId, name: room.other.displayName, isPublic: room.isPublic });
     }
   }
   return { free: next, sat };
 }
 
 /**
- * Whether the app asks the account server for the tables now: the switch is on, the player is signed in, and either no look has seeded the free seats yet (the first look, and the first after the app comes to the front) or a table
+ * Whether the app asks the account server for the tables now: the switch is not off (`on`: the stored choice is not false), the player is signed in, and either no look has seeded the free seats yet (the first look, and the first after the app comes to the front) or a table
  * known to wait for a player is not the waiting room on screen. `known` is the free seats of the last look and the device's own waiting rows.
  */
 export function shouldWatch(args: { on: boolean; signedIn: boolean; seeded: boolean; known: readonly string[]; looking: string | null }): boolean {

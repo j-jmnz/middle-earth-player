@@ -25,6 +25,9 @@ export const SAT_SWITCH_NOTE = "If I leave this screen.";
 export const satTitle = (name: string): string => `${name} sat down`;
 export const satBody = (name: string, scenario: string): string => `${name} sat down at your ${scenario} table.`;
 export const SAT_PLAYER = "A player";
+/** The one muted line under the switch: Back leaves the table open, and whether the app tells the host. */
+export const SAT_BACK_ON = "Back leaves the table open. The app tells you when a player sits down.";
+export const SAT_BACK_OFF = "Back leaves the table open. The app does not tell you when a player sits down.";
 export const GO_TO_WAITING_ROOM = "Go to the waiting room";
 export const SAT_NOT_NOW = "Not now";
 export const SAT_DENIED = "This browser does not show notifications. The notice shows in the app only.";
