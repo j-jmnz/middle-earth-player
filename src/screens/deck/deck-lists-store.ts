@@ -6,7 +6,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 
-import { collectionOf, type Collections } from "../../catalog/collections";
+import { collectionOf, type Collections } from "../collection/collections";
 import { collectionStore } from "../collection/store";
 import { settings, type StoredJson } from "../data/user-schema";
 import {

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 
-import { newId } from "../../catalog/collections";
+import { newId } from "../collection/collections";
 import { Text } from "../../ui/text";
 import { withAlphaHex } from "../../ui/tokens";
 import { usePalette } from "../kit/palette-hook";

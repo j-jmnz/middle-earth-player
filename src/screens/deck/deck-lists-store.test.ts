@@ -5,7 +5,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { afterEach, describe, expect, it } from "vitest";
 
 import migrations from "../../../drizzle/migrations";
-import { parseCollections } from "../../catalog/collections";
+import { parseCollections } from "../collection/collections";
 import { collectionStore } from "../collection/store";
 import { NO_DECK_LISTS, listOfDeck } from "./deck-lists";
 import { bindDeckLists, deckCollectionId, deckListsStore, placeNewDeck, readDeckLists } from "./deck-lists-store";

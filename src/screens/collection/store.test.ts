@@ -8,7 +8,7 @@ import migrations from "../../../drizzle/migrations";
 import { DEFAULT_SETTINGS, restoreDefaults, tableSettings } from "../../ui/table-settings";
 import { bindTableSettings } from "../settings/store";
 import { parseCollection, parseFanMadeOn } from "../../catalog/collection";
-import { collectionOf, parseCollections } from "../../catalog/collections";
+import { collectionOf, parseCollections } from "./collections";
 import { bindCollection, collectionStore, readCollections } from "./store";
 
 // react-native does not load in Node. The settings store reads the screen from it for a profile with no stored interface size (settings/device-scale.ts):

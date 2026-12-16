@@ -1,4 +1,4 @@
-// user.db `settings`, key "collection": the player's named collections (src/catalog/collections.ts), each with the official packs switched off
+// user.db `settings`, key "collection": the player's named collections (src/screens/collection/collections.ts), each with the official packs switched off
 // and the fan-made packs switched on, and the active one. The row also keeps the active collection's two lists at its top level as
 // `{ notOwned: [...], fanMadeOn: [...] }` (src/catalog/collection.ts), the form every build before named collections reads. No row is one
 // collection with every official pack owned and every fan-made one off. Read once when the databases open and written on each change;
@@ -20,7 +20,7 @@ import {
   renameCollection,
   type Collections,
   type SavedCollection,
-} from "../../catalog/collections";
+} from "./collections";
 import { NO_PUBLISHERS } from "../data/fan-made";
 import { settings, type StoredJson } from "../data/user-schema";
 

@@ -3,7 +3,7 @@
 // its top level as well, so a build from before named collections, a restored backup or a synced device reads the one the player uses.
 import { z } from "zod";
 
-import { parseCollection, parseFanMadeOn } from "./collection";
+import { parseCollection, parseFanMadeOn } from "../../catalog/collection";
 
 export type SavedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[] };
 

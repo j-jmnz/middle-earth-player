@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
-import { cleanName, NAME_MAX } from "../../catalog/collections";
+import { cleanName, NAME_MAX } from "../collection/collections";
 import { withAlphaHex } from "../../ui/tokens";
 import { Text, TextInput } from "../../ui/text";
 import { SecondaryButton } from "./chrome";

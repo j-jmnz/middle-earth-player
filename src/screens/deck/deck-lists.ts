@@ -1,9 +1,9 @@
 // The player's deck lists (docs/brief.md, Deckbuilding): named groups of saved decks, like folders. A deck is in one list or in none, and a
-// list can name a collection (src/catalog/collections.ts) that the editor and the pool of its decks read in place of the active one. `open`
+// list can name a collection (src/screens/collection/collections.ts) that the editor and the pool of its decks read in place of the active one. `open`
 // is the list the deck list and the briefing's deck picker show; null shows every deck.
 import { z } from "zod";
 
-import { cleanName } from "../../catalog/collections";
+import { cleanName } from "../collection/collections";
 
 export type DeckList = { id: string; name: string; collection: string | null; decks: readonly string[] };
 

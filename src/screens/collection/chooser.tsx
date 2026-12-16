@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 
-import { newId } from "../../catalog/collections";
+import { newId } from "./collections";
 import { useReduceMotion } from "../../ui/motion-run";
 import { sunkSurface } from "../../ui/surfaces";
 import { Text } from "../../ui/text";

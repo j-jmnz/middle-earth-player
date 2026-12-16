@@ -1,8 +1,8 @@
-// The named collections' saved row (src/catalog/collections.ts): an older row is one collection, a bad row never hides a card, and the
+// The named collections' saved row (src/screens/collection/collections.ts): an older row is one collection, a bad row never hides a card, and the
 // active collection's switches stay at the top level for an older build.
 import { describe, expect, it } from "vitest";
 
-import { parseCollection } from "./collection";
+import { parseCollection } from "../../catalog/collection";
 import { addCollection, cleanName, collectionOf, collectionsRow, parseCollections, removeCollection } from "./collections";
 
 describe("named collections", () => {

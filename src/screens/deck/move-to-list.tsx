@@ -2,7 +2,7 @@
 // deck's own on. A tap moves the deck there, closes the sheet and says where it went; a new list's name makes the list and moves the deck into it.
 import { useWindowDimensions, ScrollView, View } from "react-native";
 
-import { newId } from "../../catalog/collections";
+import { newId } from "../collection/collections";
 import { useReduceMotion } from "../../ui/motion-run";
 import { PaperSheet, PrimaryButton } from "../kit/chrome";
 import { NameField } from "../kit/name-field";
