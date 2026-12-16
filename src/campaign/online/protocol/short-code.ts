@@ -1,8 +1,8 @@
 // A table's short code (docs/architecture.md, Online session, The short code): six characters from an alphabet with no look-alike pair, shown as two groups of three ("K7M · 2QD"), so a player can say it and type it. The
 // long room code stays the link's code and the room's identity; the account server keeps the short one beside the open room and resolves it (accounts/short-code.ts writes the same alphabet, for that server imports
-// nothing from `src/`; scripts/rooms/short-code-contract.test.ts holds the two equal). Pure.
+// nothing from `src/`; a contract test under scripts holds the two equal). Pure.
 
-/** The characters of a short code: digits and capitals with no 0/O, 1/I/L, 5/S, 8/B, 2/Z or U/V pair,. */
+/** The characters of a short code: digits and capitals with no 0/O, 1/I/L, 5/S, 8/B, 2/Z or U/V pair. */
 export const SHORT_CODE_ALPHABET = "234679ACDEFGHJKMNPQRTWXY";
 
 /** How many characters a short code has, and how many a group shows. */

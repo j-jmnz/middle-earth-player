@@ -50,11 +50,11 @@ Built: the banner above the top bar with Try now and the countdown, the dimmed d
 
 ## 2. The invite
 
-Not built. Mock-ups 2C and 2A.
+Built, with one deviation: the invite page's card is the same for every room ("You are invited to a table"), for the export is static and a per-room card needs a call from the web app's Worker on every page load (`docs/architecture.md`, Online session, The invite). The short code is made by the account server with the open room's row, not by the room server. Mock-ups 2C and 2A.
 
 - **A message ready to send.** The waiting room's invite section has Share the invite as its primary button, then Copy link and Show code. The shared text is one sentence with the host's name, the scenario and the difficulty, then the link. The invite page's HTML carries Open Graph tags (title, description) so the link shows a card where it is pasted; the tags are read from the room's public facts, the same that the invite page shows.
 - **A switch, "Tell me when a player sits down."** While it is on and the host is on another screen of the app, a notice in the app says that a player sat down, with Go to the waiting room. It uses the system notification of change 4 when the window is hidden and the player allowed it.
-- **A short code.** A room has a second code of six characters from an alphabet with no look-alike characters, shown as two groups of three. Join with a code takes it. The room server makes it, keeps it unique among open rooms and frees it when the seat is taken or the room closes; the account server's wrong-code limit covers it. The long code stays the link's code.
+- **A short code.** A room has a second code of six characters from an alphabet with no look-alike characters, shown as two groups of three. Join with a code takes it. The account server makes it with the open room's row, keeps it unique among open rooms and frees it when the seat is taken or the room closes; its wrong-code limit covers it. The long code stays the link's code.
 
 ## 3. The waiting room
 

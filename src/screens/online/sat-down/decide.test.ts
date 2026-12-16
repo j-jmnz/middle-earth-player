@@ -48,13 +48,18 @@ describe("seatsTaken", () => {
 });
 
 describe("shouldWatch", () => {
-  const base = { on: true, signedIn: true, waiting: ["a"], looking: null };
+  const base = { on: true, signedIn: true, seeded: true, known: ["a"], looking: null };
   it("asks only when the switch is on, the player is signed in and a waiting table is not on screen", () => {
     expect(shouldWatch(base)).toBe(true);
     expect(shouldWatch({ ...base, on: false })).toBe(false);
     expect(shouldWatch({ ...base, signedIn: false })).toBe(false);
-    expect(shouldWatch({ ...base, waiting: [] })).toBe(false);
+    expect(shouldWatch({ ...base, known: [] })).toBe(false);
     expect(shouldWatch({ ...base, looking: "a" })).toBe(false);
-    expect(shouldWatch({ ...base, waiting: ["a", "b"], looking: "a" })).toBe(true);
+    expect(shouldWatch({ ...base, known: ["a", "b"], looking: "a" })).toBe(true);
+  });
+
+  it("asks once to find out which tables wait, before any is known", () => {
+    expect(shouldWatch({ ...base, seeded: false, known: [] })).toBe(true);
+    expect(shouldWatch({ ...base, seeded: false, known: ["a"], looking: "a" })).toBe(true);
   });
 });

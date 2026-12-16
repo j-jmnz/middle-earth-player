@@ -37,7 +37,10 @@ export function seatsTaken(free: ReadonlySet<string>, rooms: readonly SeatedRoom
   return { free: next, sat };
 }
 
-/** Whether the app asks the account server for the tables now: the switch is on, the player is signed in, and a table of the device waits for a player that the player is not looking at. */
-export function shouldWatch(args: { on: boolean; signedIn: boolean; waiting: readonly string[]; looking: string | null }): boolean {
-  return args.on && args.signedIn && args.waiting.some((code) => code !== args.looking);
+/**
+ * Whether the app asks the account server for the tables now: the switch is on, the player is signed in, and either no look has seeded the free seats yet (the first look, and the first after the app comes to the front) or a table
+ * known to wait for a player is not the waiting room on screen. `known` is the free seats of the last look and the device's own waiting rows.
+ */
+export function shouldWatch(args: { on: boolean; signedIn: boolean; seeded: boolean; known: readonly string[]; looking: string | null }): boolean {
+  return args.on && args.signedIn && (!args.seeded || args.known.some((code) => code !== args.looking));
 }

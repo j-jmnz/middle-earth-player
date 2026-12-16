@@ -19,6 +19,8 @@ export interface SatWatchDeps {
   raise(sat: { code: string; scenarioId: string; name: string | null }): void;
   /** Calls `listener` when the app comes to the front. Returns the way to stop. */
   onForeground(listener: () => void): () => void;
+  /** Calls `listener` when the waiting room on screen changes. Returns the way to stop. */
+  onLooking(listener: () => void): () => void;
   /** A timer: calls `run` after `ms`, returns the way to cancel. */
   later(run: () => void, ms: number): () => void;
 }
@@ -26,9 +28,13 @@ export interface SatWatchDeps {
 /** Starts the watch and returns its stop. It cancels its timer and its listener and ignores an answer that comes after. */
 export function startSatWatch(deps: SatWatchDeps): () => void {
   let free: ReadonlySet<string> = new Set();
+  // The tables already told: the device's own row says a table waits until the host opens it again, so it must not seed the free seats a second time.
+  const told = new Set<string>();
   let stopped = false;
   let cancel: (() => void) | null = null;
   let asking = false;
+  // Whether a look has shown which tables wait; the app coming to the front asks again.
+  let seeded = false;
 
   const schedule = (): void => {
     cancel?.();
@@ -38,22 +44,38 @@ export function startSatWatch(deps: SatWatchDeps): () => void {
     if (stopped || asking) return;
     schedule();
     const looking = deps.looking();
-    if (!shouldWatch({ on: true, signedIn: true, waiting: deps.waiting(), looking })) return;
+    const waiting = deps.waiting().filter((code) => !told.has(code));
+    if (!shouldWatch({ on: true, signedIn: true, seeded, known: [...free, ...waiting], looking })) return;
     asking = true;
     const rooms = await deps.list();
     asking = false;
     if (stopped || rooms === null) return;
-    // Read again after the answer: the player may have opened the waiting room while the ask was on its way.
-    const look = seatsTaken(free, rooms, deps.looking());
+    seeded = true;
+    // The seats the device knew free (its rows) count as free too. The looking is read again after the answer: the player may have opened the waiting room while the ask was on its way.
+    const look = seatsTaken(new Set([...free, ...waiting]), rooms, deps.looking());
     free = look.free;
-    for (const sat of look.sat) deps.raise(sat);
+    for (const room of rooms) if (room.other === null) told.delete(room.code);
+    for (const sat of look.sat) {
+      told.add(sat.code);
+      // The next look asks again, so a seat that frees after this one is seen.
+      seeded = false;
+      deps.raise(sat);
+    }
   }
 
-  const off = deps.onForeground(() => void tick());
+  // The app in front again, or the host in or out of a waiting room: what waits is looked at anew, and a table told before may fill again.
+  const again = (): void => {
+    seeded = false;
+    told.clear();
+    void tick();
+  };
+  const offFront = deps.onForeground(again);
+  const offLooking = deps.onLooking(again);
   void tick();
   return () => {
     stopped = true;
     cancel?.();
-    off();
+    offFront();
+    offLooking();
   };
 }

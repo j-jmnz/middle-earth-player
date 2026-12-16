@@ -10,6 +10,7 @@ const filled: TableRow = { ...open, state: "full", other: { seat: 1, publicId: "
 function kit(over: Partial<SatWatchDeps> = {}) {
   const timers: { run: () => void; ms: number; live: boolean }[] = [];
   let foreground: () => void = () => undefined;
+  let looked: () => void = () => undefined;
   let rooms: TableRow[] | null = [open];
   const raise = vi.fn();
   const list = vi.fn(async () => rooms);
@@ -18,6 +19,7 @@ function kit(over: Partial<SatWatchDeps> = {}) {
     list,
     looking: () => null,
     raise,
+    onLooking: (listener) => ((looked = listener), () => (looked = () => undefined)),
     onForeground: (listener) => ((foreground = listener), () => (foreground = () => undefined)),
     later: (run, ms) => {
       const timer = { run, ms, live: true };
@@ -26,7 +28,7 @@ function kit(over: Partial<SatWatchDeps> = {}) {
     },
     ...over,
   };
-  return { deps, raise, list, timers, set: (next: TableRow[] | null) => (rooms = next), front: () => foreground(), fire: () => timers.filter((timer) => timer.live).at(-1)?.run() };
+  return { deps, raise, list, timers, set: (next: TableRow[] | null) => (rooms = next), front: () => foreground(), look: () => looked(), fire: () => timers.filter((timer) => timer.live).at(-1)?.run() };
 }
 
 const settle = async (): Promise<void> => {
@@ -51,15 +53,62 @@ describe("the sat-down watcher", () => {
     stop();
   });
 
-  it("asks nothing while no table waits or the player looks at the only waiting room", async () => {
+  it("tells a player who sat down before the first look, from the device's own row, and only once", async () => {
+    const k = kit();
+    k.set([filled]);
+    startSatWatch(k.deps);
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(1);
+    k.fire();
+    await settle();
+    k.fire();
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(1);
+    // The table frees again, the host looks at its waiting room and leaves it, and the next player is told.
+    k.set([open]);
+    k.look();
+    await settle();
+    k.set([filled]);
+    k.fire();
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks once to see which tables wait, then nothing while none waits or the player looks at the only one", async () => {
     const none = kit({ waiting: () => [] });
+    none.set([]);
     startSatWatch(none.deps);
     await settle();
-    expect(none.list).not.toHaveBeenCalled();
+    expect(none.list).toHaveBeenCalledTimes(1);
+    none.fire();
+    await settle();
+    expect(none.list).toHaveBeenCalledTimes(1);
     const looking = kit({ looking: () => open.code });
     startSatWatch(looking.deps);
     await settle();
-    expect(looking.list).not.toHaveBeenCalled();
+    expect(looking.list).toHaveBeenCalledTimes(1);
+    looking.fire();
+    await settle();
+    expect(looking.list).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells nothing for a player the host saw sit down in the waiting room, and tells the next one after the host left", async () => {
+    let at: string | null = open.code;
+    const k = kit({ waiting: () => [], looking: () => at });
+    startSatWatch(k.deps);
+    await settle();
+    k.set([filled]);
+    k.fire();
+    await settle();
+    expect(k.raise).not.toHaveBeenCalled();
+    at = null;
+    k.set([open]);
+    k.fire();
+    await settle();
+    k.set([filled]);
+    k.fire();
+    await settle();
+    expect(k.raise).toHaveBeenCalledTimes(1);
   });
 
   it("tells nothing for a table the player opened the waiting room of while the ask was on its way", async () => {

@@ -17,7 +17,7 @@ import { Text } from "../../../ui/text";
 import { tableSettings } from "../../../ui/table-settings";
 import { useOnlineAccount } from "../use-account";
 import { GO_TO_WAITING_ROOM, SAT_NOT_NOW, SAT_PLAYER, satBody, satTitle } from "../invite/words";
-import { lookingAt } from "./looking";
+import { lookingAt, onLookingChange } from "./looking";
 import { clearSeatNotice, dismissSeatNotice, raiseSeatNotice, useSeatNotice } from "./notice";
 import { startSatWatch, type SatWatchDeps } from "./watch";
 
@@ -41,6 +41,7 @@ function depsOf(user: UserDb, io: AccountIo): SatWatchDeps {
       });
       return () => subscription.remove();
     },
+    onLooking: onLookingChange,
     later: (run, ms) => {
       const timer = setTimeout(run, ms);
       return () => clearTimeout(timer);
