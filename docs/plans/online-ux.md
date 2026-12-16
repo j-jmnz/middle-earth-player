@@ -1,6 +1,6 @@
 # Plan: online play, the player's experience
 
-Online play is built and ships as a beta (`docs/plans/online-multiplayer.md`). This plan holds nine changes to what the player sees and does. No rule of play changes. Each change has three proposals, drawn as mock-ups on one canvas: https://claude.ai/artifact/AGEv28LLM4K5jGkLmZ9mo7. The user picks one proposal for each change; until then nothing here is built. The agent's recommendation is named in each section.
+Online play is built and ships as a beta (`docs/plans/online-multiplayer.md`). This plan holds nine changes to what the player sees and does. No rule of play changes. The user chose the design of each change from three proposals (user instruction, 2026-12-16). The mock-ups are on one canvas, named by the codes below (4B, 7A): https://claude.ai/artifact/AGEv28LLM4K5jGkLmZ9mo7. A mock-up shows the parts and their order; the design system decides every colour, size and component (`docs/design-system.md`, Online play).
 
 ## What the plan rests on
 
@@ -28,76 +28,81 @@ Not verified: no source was found for a ready check, for a rematch flow or for p
 
 ## The order
 
-The changes are built in this order: 4, 7, 2, 3, 6, 1, 8, 5, 9. The first two cost least and mend what a player meets in every game. Each change is one pull request with its screenshots.
+The changes are built in this order: 4, 7, 2, 3, 6, 1, 8, 5, 9, on one branch that lands as one pull request. Each change is one task: its code, its tests, its words in the feature's `words.ts`, its part of `docs/design-system.md` (Online play) and `docs/architecture.md` (Online session), and screenshots from the live scripts (`docs/development.md`, Playing a table live). A change that sends or stores something new updates `PRIVACY.md`. No rule of play, golden or `data/` file changes, and the local table is not changed.
 
-## 1. A front door
-
-- **1A, an Online tab.** A sixth tab holds the player's tables, Open a table, Join with a code and Public tables. The tab carries the count of tables that wait for the player.
-- **1B, a card on Scenarios.** One card at the top of the Scenarios tab says where the player's decision is wanted and holds the same four actions. The tab carries the count.
-- **1C, the fold with a mark.** The fold stays, opens by itself while a table waits for the player, and the tab carries the count.
-
-Recommended: 1B. The app has five tabs, and a sixth is tight on a phone. Each proposal adds Open a table outside a briefing: the player picks the scenario in the sheet.
-
-## 2. The invite
-
-- **2A, a short code.** Six characters that a player says on a call or types. It needs a second, short code on the room server beside the long one, with the wrong-code limit the account server has.
-- **2B, a QR code.** For two players in one room. The other player's camera opens the table.
-- **2C, a message ready to send.** The link shows a card (the host, the scenario, the difficulty) where it is pasted, and Share is the primary button. A switch tells the host when a player sits down.
-
-Recommended: 2C first, since it changes no server rule, then 2A.
-
-## 3. The waiting room
-
-- **3A, two seats and no Deal.** The seats sit side by side. When both players are ready the table deals after a short count that either player can stop.
-- **3B, three steps.** Invite, deck, ready: the page shows only the step the player is at.
-- **3C, the two decks as one fellowship.** A panel adds up the spheres, the starting threats and the unique cards both decks hold.
-
-Recommended: 3A with the panel of 3C under the seats.
+Kept exactly in every change: a player's move is never sent while the device is disconnected, no turn timer exists, a reminder is sent only by a player, and a blocked player is not told (`docs/plans/online-multiplayer.md`, Decisions).
 
 ## 4. Whose decision it is
 
-- **4A, a turn mark in the top bar.** Both names, the active one lit, and what that player decides.
-- **4B, a cue.** When the decision comes to the player: one sound, one haptic tick, a short line on the table that names the other player's last move, and the browser tab's title. Settings can turn each off.
-- **4C, the moves while you wait.** The dock lists the other player's last moves under the waiting line.
+Not built. Mock-ups 4B and 4A.
 
-Recommended: 4B and 4A together. No turn timer is added.
-
-## 5. Talk without typing
-
-- **5A, phrases on a card.** The card menu that holds Point gets four fixed phrases. The other player reads the phrase on the card.
-- **5B, phrases first in chat.** The chat panel offers fixed phrases; free text at a public table is off until both players turn it on.
-- **5C, a shared plan.** In the quest phase a bar adds the player's picks to what the other player plans.
-
-Recommended: 5A, then 5B. A fixed phrase is not free text, so the duties in `docs/online-chat-duties.md` do not grow.
-
-## 6. Coming back to a game
-
-- **6A, since your last move.** A sheet over the table lists the moves the player missed and what the table asks now.
-- **6B, the moves played fast.** The table plays the missed moves at speed, with Skip.
-- **6C, the recap in the list.** Each row of the Online tables list, and the Discord reminder, says what happened and what is asked.
-
-Recommended: 6A, with the line of 6C in the list.
+- **A turn mark in the top bar.** Both players' names in one capsule; the name of the seat the engine asks is lit, the player's own in the accent and the other player's in the spirit blue. Beside it, while the other player decides, one line says what that player decides (the dock's title for that window). The mark is a name sheet control for the other player's name.
+- **A cue when the decision comes to the player.** It fires once when the seat the engine asks changes to the player's seat after the other player's move, never for an automatic answer and never while the table catches up. It is: one sound, one haptic tick, a line at the top of the play area for a few seconds ("Your decision", then the other player's last move in words), and on the web the tab's title ("Your decision · <scenario>") until the player acts or the tab is in front. On the web and the desktop a system notification is shown only while the window is hidden and only after the player turned it on.
+- **Settings, Online play.** Three switches: Sound for my decision, Haptic for my decision, Notify me when the window is hidden (web and desktop only; turning it on asks the browser's permission).
 
 ## 7. Connection and presence
 
-- **7A, presence on the name.** The other player's name in the top bar says here, away for N minutes, or closed, and the dock says that the seat is kept.
-- **7B, a banner for the player's own connection.** It says that the game is saved, when the app tries again and what still works. A button that cannot send says why.
-- **7C, the state in the dock.** The dock holds the state, the last move that reached the table and Try now.
+Not built. Mock-ups 7B and 7A.
 
-Recommended: 7B for the player's own connection and 7A for the other player's.
+- **The player's own connection.** While the socket is down, a banner above the top bar says: no connection to the table, the game is saved, and that the app tries again, with Try now. It replaces the quiet line for the `connecting` after a drop and `disconnected` states only. The dock's sending buttons are dimmed with the line "Not sent while there is no connection." The player can still read cards and look at the table. When the connection is back, one line says so for a few seconds.
+- **The other player's presence.** The other player's name in the turn mark carries a state: here (no words), "away N min" after the seat's socket closed, and "away since <day>" past a day. While the player waits for an away player, the dock's note says that the seat is kept and the game goes on when they come back; Remind on Discord stays as it is.
+- The states `syncing`, `repairing`, `waiting`, `update`, `mismatch` and `stopped` keep their line and their controls.
+
+## 2. The invite
+
+Not built. Mock-ups 2C and 2A.
+
+- **A message ready to send.** The waiting room's invite section has Share the invite as its primary button, then Copy link and Show code. The shared text is one sentence with the host's name, the scenario and the difficulty, then the link. The invite page's HTML carries Open Graph tags (title, description) so the link shows a card where it is pasted; the tags are read from the room's public facts, the same that the invite page shows.
+- **A switch, "Tell me when a player sits down."** While it is on and the host is on another screen of the app, a notice in the app says that a player sat down, with Go to the waiting room. It uses the system notification of change 4 when the window is hidden and the player allowed it.
+- **A short code.** A room has a second code of six characters from an alphabet with no look-alike characters, shown as two groups of three. Join with a code takes it. The room server makes it, keeps it unique among open rooms and frees it when the seat is taken or the room closes; the account server's wrong-code limit covers it. The long code stays the link's code.
+
+## 3. The waiting room
+
+Not built. Mock-ups 3A and 3C.
+
+- **Two seats side by side**, each a tile: the hero trio, the name with its marks, the starting threat and the seat's state.
+- **No Deal button.** When both players are ready the room counts down three seconds and deals. Either player stops it with "Wait, not ready", which clears that player's Ready mark. The count is the room server's, so both devices show the same one.
+- **Your fellowship**, a panel under the seats once both seats hold a deck: the count of heroes of each sphere, the two starting threats, the heroes both decks hold (the danger line that exists) and the unique cards both decks hold, by name, with "Only one copy of each can be in play." The unique cards are read from the faces only while Open hands is on; without it the panel shows the heroes' facts alone.
+- The player's deck is one row with Change, which opens the picker; the invite section follows the seats while the second seat is free.
+
+## 6. Coming back to a game
+
+Not built. Mock-ups 6A and 6C.
+
+- **Since your last move.** When a table opens and the room's log holds entries after the last one this device showed, a sheet over the table lists them in words (at most eight lines; older ones fold into "and N earlier moves"), then what the table asks of the player now. Show the table closes it. The lines are the table's own words for a move (the last move's line), so no new wording of a card exists. The sheet does not show for moves the player watched live.
+- **The recap in the list.** A row of the Online tables list adds one line: the other player's last move and what is asked, from the stored copy of the game, with no replay on the list screen. The Discord reminder's body adds what the table asks of the player, when the room knows it without the rules: the round and the phase.
+
+## 1. A front door
+
+Not built. Mock-up 1B.
+
+- **A Play online card** at the top of the Scenarios tab replaces the Online tables fold. It holds: the table that waits for the player, with Go to the table; All tables with the count, which opens the list (the rows the fold has, with their recap and Remind); and Open a table, Join with a code and Public tables.
+- **Open a table** from the card opens a sheet to pick the scenario, then that scenario's briefing with Online chosen.
+- **The Scenarios tab carries a count** of the tables that wait for the player's decision.
 
 ## 8. When no table waits
 
-- **8A, tell me on Discord.** A switch on the empty list: the bot sends one message when a table opens, with a daily limit.
-- **8B, open a table and play meanwhile.** The host leaves the waiting room, plays a solo game, and a notice in the app says when a player sat down.
-- **8C, planned tables.** A table with a start time that players answer.
+Not built. Mock-ups 8B and 8A.
 
-Recommended: 8B, then 8A. 8C needs a decision from the user: it adds a kind of table that `docs/plans/online-multiplayer.md` does not have.
+- **Open a table and play meanwhile.** The waiting room's Back leaves the table open, as it does today. While a table of the player's waits with a free seat, any screen of the app shows a notice when a player sits down: the name, the scenario, Go to the waiting room, and a fixed phrase "One minute" that the other player reads in the waiting room. It is the notice of change 2 with the switch on by default for a public table.
+- **Tell me on Discord**, a switch on the empty state of Public tables and in Settings, Online play: the bot sends the player one message when a public table opens, at most three a day, never for a table of a player they blocked or who blocked them, only to an account signed in with Discord. The message has the scenario, the difficulty, the host's name and a link button. `PRIVACY.md` and `docs/online-chat-duties.md` are updated where they speak of the bot's messages.
+
+## 5. Talk without typing
+
+Not built. Mock-ups 5A and 5B.
+
+- **Phrases on a card.** The card menu that holds Point adds four fixed phrases: "I take this enemy" and "I can defend this" on an enemy, "I need help here" and "Leave this one" on any card. A phrase is a live signal with the phrase's id, never text: the other player reads it on the card as a spirit blue chip for as long as a Point shows. The limits of a live signal hold.
+- **Phrases first in chat.** The chat panel shows a row of fixed phrases above the field ("Good plan", "Wait", "I keep one to defend", "Your call", "Well played", "Thanks"). A phrase is sent as its id and is not a message that can be reported. At a public table the field is off until both players turn free text on from the panel; at a private table it is as it is today. A phrase needs no acceptance of the chat rules.
 
 ## 9. After the game
 
-- **9A, play again with choices.** The next scenario, the same one or a harder one, with the same decks or new ones. A line says that the other player wants to play again.
-- **9B, what each player did, and thanks.** A table of both players' parts in the game and one-tap thanks. No bad mark exists.
-- **9C, players from the last tables.** Open a table offers the players of the last tables, kept on the device.
+Not built. Mock-ups 9A and 9B.
 
-Recommended: 9A, then the thanks of 9B. 9C needs a decision from the user: friends are a non-goal of `docs/plans/online-multiplayer.md`, and a list of past players is near to it.
+- **Play again with choices.** The result's Play again opens a sheet: the next scenario of the box (when the app can play it), the same scenario, and the same scenario on the next harder difficulty; and a switch Keep the same decks, which seats both players with their decks so the waiting room needs only Ready. The other player's result says which was chosen on Join the new table.
+- **Thanks.** The result has "Thank <name>" with three one-tap choices (Good partner, Good plans, Patient teacher). The other player reads it on their result or, later, as a line on the row of that finished table. Nothing is counted, shown to a third player or kept after the room is deleted, and no bad mark exists.
+
+## Not in this plan
+
+- Planned tables with a start time (mock-up 8C) and a list of players from the last tables (9C).
+- An Online tab, a QR code, the three-step waiting room, the moves list in the dock, a shared quest plan, the fast replay and a per-player table of what each did (1A, 1C, 2B, 3B, 4C, 5C, 6B, 7C and the table of 9B).
+- Push notifications on a phone.
