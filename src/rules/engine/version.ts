@@ -273,10 +273,11 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 97, scenarios: "all", note: "Bill the Pony costs 2 less when you control any Sam Gamgee, the Spirit ally too, also when Messenger of the King makes him a hero." },
   { version: 98, scenarios: "all", note: "Caldara and the other cards that count heroes with a printed resource icon count an ally that has become a hero, like the Spirit ally Prince Imrahil once Caldara is in the discard pile." },
   { version: 99, scenarios: ["helms-deep"], note: "When the players choose to advance to stage 2A at the Setup of Helm's Deep, stage 1B is bypassed: its When Revealed no longer puts an ally from each player's hand into play." },
-  { version: 100, scenarios: "all", note: "A card that goes on a threat dial, in a play area or in the staging area, like Favor of the Valar, can be put into play with Vilya, played from the hand by another card, or put into play after it is rescued from capture: it no longer goes to the bottom of the deck or stays where it is. A card with Guarded that Vilya puts into play, or that another card plays from your hand, is guarded first, as when you play it yourself." },
+  { version: 100, scenarios: "all", note: "The Frodo Baggins hero who cancels an attack's damage can use his Response after he exhausts to defend: it exhausts whichever copy of The One Ring your game deals, in every saga scenario, not only the copy from his own box." },
+  { version: 101, scenarios: "all", note: "A card that goes on a threat dial, in a play area or in the staging area, like Favor of the Valar, can be put into play with Vilya, played from the hand by another card, or put into play after it is rescued from capture: it no longer goes to the bottom of the deck or stays where it is. A card with Guarded that Vilya puts into play, or that another card plays from your hand, is guarded first, as when you play it yourself." },
 ];
 
-export const ENGINE_VERSION = 100;
+export const ENGINE_VERSION = 101;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
