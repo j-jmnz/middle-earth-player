@@ -34,7 +34,7 @@ import { useTopInset } from "../../nav/use-top-inset";
 import { unownedCodes, unownedFanMade } from "../../../catalog/collection";
 import { fanMadeShown, SET_OFF } from "../../data/fan-made";
 import { collectionPacks } from "../../collection/sets";
-import { useFanMadePacksOn, useNotOwned } from "../../collection/store";
+import { collectionStore, useFanMadePacksOn, useNotOwned } from "../../collection/store";
 import { placeNewDeck, useDeckCollection } from "../../deck/deck-lists-store";
 import { notOwnedNote, NOT_OWNED } from "../../collection/view";
 import { poolOf } from "../../pool/cache";
@@ -274,7 +274,11 @@ export default function DeckEditor() {
       droppedNote={draft.droppedNote ?? null}
       starterNote={isStarterDeck(draft.id) ? STARTER_NOTE : null}
       notOwnedNote={notOwnedWords}
-      onEditCollection={() => router.push("/collection")}
+      // The Collection shows the collection this deck reads, made active, so a switch there changes what the editor marks.
+      onEditCollection={() => {
+        collectionStore.getState().choose(collection);
+        router.push("/collection");
+      }}
       casualHint={casualHelps}
       onShare={() => void sendDeck("share")}
       onCopy={() => void sendDeck("copy")}
