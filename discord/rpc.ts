@@ -6,6 +6,7 @@ import { loadAssets } from "./assets-lazy.ts";
 import type { Env } from "./env.ts";
 import { postFeat, removePost, removePosts, type Existing, type PostInput, type PostOutcome, type RemoveOutcome } from "./feat-post.ts";
 
+import { postSpectate, type SpectateInput, type SpectateOutcome } from "./spectate-post.ts";
 import { postTable, type TableInput, type TableOutcome } from "./table-post.ts";
 import { remind, type RemindInput, type RemindOutcome } from "./remind.ts";
 import { postModReport, type ModOutcome, type ModReport } from "./mod-post.ts";
@@ -35,6 +36,11 @@ export class FeatPoster extends WorkerEntrypoint<Env> {
   /** Posts an open public table to the tables channel. The post is deleted with `remove` when the table fills, starts or closes. */
   postTable(input: TableInput): Promise<TableOutcome> {
     return postTable(this.env, input);
+  }
+
+  /** Posts a game that spectators can watch to the spectate channel. The post is deleted with `remove` when the game ends or the table closes. */
+  postSpectate(input: SpectateInput): Promise<SpectateOutcome> {
+    return postSpectate(this.env, input);
   }
 
   /** Sends one reminder as a direct message to a player (Remind on Discord). */

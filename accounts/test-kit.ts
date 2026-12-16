@@ -7,7 +7,7 @@ import path from "node:path";
 import { vi } from "vitest";
 
 import { base64url, sha256url } from "./encode.ts";
-import type { BotChatReport, BotChatReportOutcome, BotMessage, BotPostOutcome, BotRemind, BotRemindOutcome, BotRemoveOutcome, BotReportOutcome, BotService, BotShare, BotTable, BotTableOutcome, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";
+import type { BotChatReport, BotChatReportOutcome, BotMessage, BotPostOutcome, BotRemind, BotRemindOutcome, BotRemoveOutcome, BotReportOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome, BotTable, BotTableOutcome, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";
 import worker from "./worker.ts";
 
 const MIGRATIONS = readdirSync(path.join(import.meta.dirname, "migrations")).sort().map((name) => readFileSync(path.join(import.meta.dirname, "migrations", name), "utf8"));
@@ -146,6 +146,16 @@ export class FakeBot implements BotService {
     this.tables.push(input);
     await this.duringTable?.();
     return this.tableAnswer ?? { ok: true, channelId: "tables", messageId: `table-${this.tables.length}` };
+  }
+
+  /** Each game handed to the bot for the spectate channel, and the next outcome: a post in `spectate` by default. */
+  spectates: BotSpectate[] = [];
+  spectateAnswer: BotSpectateOutcome | null = null;
+
+  async postSpectate(input: BotSpectate): Promise<BotSpectateOutcome> {
+    if (this.down) throw new Error("the bot is down");
+    this.spectates.push(input);
+    return this.spectateAnswer ?? { ok: true, channelId: "spectate", messageId: `spectate-${this.spectates.length}` };
   }
 
   /** Each report handed to the bot; `reportAnswer` decides the outcome. */

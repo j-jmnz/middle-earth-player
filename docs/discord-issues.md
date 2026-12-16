@@ -192,7 +192,17 @@ This step turns on Feat posts.
 2. Right-click the channel and select **Copy Channel ID** (Developer Mode is on), then in the `discord` folder run `npx wrangler secret put FEATS_CHANNEL_ID` and paste the ID. Until it is set, the bot refuses every post and the app says the channel is not set up.
 
    Public tables use a second channel: copy its ID the same way and run `npx wrangler secret put TABLES_CHANNEL_ID`. The bot needs View Channel, Send Messages and Embed Links there. Until it is set, no table is posted and nothing else changes.
+
+   The game of a public table that has Spectators and Announce on is posted in a third channel, so spectators find it: see Set the spectate channel.
 3. `GUILD_ID` must be set as well (Deploy the Worker): the membership check reads that server.
+
+### Set the spectate channel
+
+This step posts a game that others can watch (docs/architecture.md, Accounts, Public tables). When the game of a public table with Spectators and Announce on Discord starts, the bot posts it with a Watch button, and it deletes the post when the game ends or the table closes.
+
+1. Make a text channel, for example `#spectate`. In **Edit Channel → Permissions** give the bot's role **View Channel**, **Send Messages** and **Embed Links** there.
+2. Copy the channel ID (**Copy Channel ID**) and run `npx wrangler secret put SPECTATE_CHANNEL_ID` in the `discord` folder. Until it is set, no game is posted and nothing else changes.
+3. To ping a role with each post (optional), copy the role's ID (**Server Settings → Roles**, right-click the role, **Copy Role ID**) and run `npx wrangler secret put SPECTATE_ROLE_ID`. The role must be mentionable, or the bot must have **Mention @everyone, @here, and All Roles** in that channel. Without a role ID the post mentions nobody.
 
 ### Set the fault reports channel
 

@@ -287,7 +287,7 @@ The first step two people can play, on every platform. The plumbing is built and
 
 ## 10. Lobby and public tables
 
-Built (design A of Approved on 2026-12-15): `docs/architecture.md`, Accounts, Public tables, says how. Open: a deployed run (the account server, the room server and the bot need their Cloudflare and Discord credentials; `TABLES_CHANNEL_ID` in `docs/discord-issues.md`), and the later features that share the screens: Watch for a table in play needs section 13's spectator seat, the Discord reminder switch in Settings needs section 14, and the chat and Report on the name sheet need section 11.
+Built (design A of Approved on 2026-12-15): `docs/architecture.md`, Accounts, Public tables, says how. Open: a deployed run (the account server, the room server and the bot need their Cloudflare and Discord credentials; `TABLES_CHANNEL_ID` in `docs/discord-issues.md`; the post of a game to watch in `SPECTATE_CHANNEL_ID`, below), and the later features that share the screens: Watch for a table in play needs section 13's spectator seat, the Discord reminder switch in Settings needs section 14, and the chat and Report on the name sheet need section 11.
 
 ## 11. Chat and moderation
 
@@ -307,7 +307,7 @@ Built (`docs/architecture.md`, Room server, Online session; `docs/design-system-
 
 ## 13. Table options: Open hands and Spectators
 
-Open hands and Spectators are built (`docs/architecture.md`, Room server, Seats; Online session, The table and the result): both are options the host sets when the table opens, and a change in play needs the other player's OK in both directions (Open hands turned off applies at once). A spectator joins with a `watch` ticket (Watch on the public list) or the table's link when both seats are held, replays the log, sees a hand only while Open hands is on, and acts on nothing; a player removes a spectator, who cannot return, and turning Spectators off removes all. Still open:
+Open hands and Spectators are built (`docs/architecture.md`, Room server, Seats; Online session, The table and the result): both are options the host sets when the table opens, and a change in play needs the other player's OK in both directions (Open hands turned off applies at once). A spectator joins with a `watch` ticket (Watch on the public list) or the table's link when both seats are held, replays the log, sees a hand only while Open hands is on, and acts on nothing; a player removes a spectator, who cannot return, and turning Spectators off removes all. When the game of a public table with Spectators and Announce on starts, the bot posts it in the spectate channel (`SPECTATE_CHANNEL_ID`; `SPECTATE_ROLE_ID` adds a role mention) with the scenario, difficulty, both display names and a Watch button, and removes the post when the game ends or the table closes (`docs/architecture.md`, Accounts, Public tables). Still open:
 
 - **The lobby row** does not show the two options as a row; the waiting room says only that Open hands is on.
 - A spectator sees no table chat until section 11 is built; the room refuses a spectator's signal as it does the other acting messages.

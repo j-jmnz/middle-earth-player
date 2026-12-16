@@ -48,6 +48,14 @@ export interface BotTable {
   link: string;
 }
 export type BotTableOutcome = { ok: true; channelId: string; messageId: string } | { ok: false; reason: "not-configured" | "unknown-id" | "unavailable"; message: string };
+/** What the bot needs to post a game that spectators can watch: ids, the two players' display names and the table's link (discord/spectate-post.ts, `SpectateInput`: scripts/accounts/bot-contract.test.ts holds them equal). */
+export interface BotSpectate {
+  scenarioId: string;
+  difficulty: string | null;
+  names: [string, string];
+  link: string;
+}
+export type BotSpectateOutcome = { ok: true; channelId: string; messageId: string } | { ok: false; reason: "not-configured" | "unknown-id" | "unavailable"; message: string };
 /** What the bot needs to send one reminder as a direct message: the Discord id of the player who gets it, the table's scenario, the name of the player who waits and the invite link (discord/remind.ts, `RemindInput`: scripts/accounts/bot-contract.test.ts holds them equal). */
 export interface BotRemind {
   discordId: string;
@@ -78,6 +86,8 @@ export interface BotService {
   removeMany(posts: BotMessage[]): Promise<{ failed: number }>;
   /** Posts an open public table to the tables channel; `remove` takes the post back. */
   postTable(input: BotTable): Promise<BotTableOutcome>;
+  /** Posts a game that spectators can watch to the spectate channel; `remove` takes the post back. */
+  postSpectate(input: BotSpectate): Promise<BotSpectateOutcome>;
   /** Sends one direct message to a player: who waits at which table, and the link. */
   remind(input: BotRemind): Promise<BotRemindOutcome>;
   /** Posts a fault report (text and the JSON file) to the reports channel. */

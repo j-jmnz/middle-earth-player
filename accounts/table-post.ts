@@ -1,5 +1,5 @@
 // The Discord post of an open public table (docs/architecture.md, Accounts, Public tables). The room server writes a room's row through `RoomDesk`; when the row is a public table that the host chose to announce and it
-// waits for a player, the bot posts it in `#tables` with the invite link, and when the table fills, starts or closes the post is deleted. A table is posted once (`rooms.post_state`: 0 not yet, 1 standing, 2 done), so a
+// waits for a player, the bot posts it in `#tables` with the invite link, and when the table fills, starts or closes the post is deleted. A table is posted once (`rooms.post_state`: 0 not yet, 1 standing, 2 done; 3 and 4 are the game's spectate post, spectate-post.ts), so a
 // table that frees a seat again makes no second post. The post holds the scenario, difficulty, the host's display name, whether Spectators is on and the link; the bot words it. No call is made while the bot or its
 // channel is not configured, and a failed call is not an error of the row's write: the table is listed either way.
 import type { Env } from "./env.ts";
@@ -59,7 +59,7 @@ export async function syncPost(env: Env, row: RoomWrite): Promise<void> {
 /** Before a room's row is deleted: deletes the table's post if one stands. */
 export async function dropPost(env: Env, code: string): Promise<void> {
   const post = await read(env, code);
-  if (post?.post_state === 1) await take(env, post.post_channel_id, post.post_message_id);
+  if (post?.post_state === 1 || post?.post_state === 3) await take(env, post.post_channel_id, post.post_message_id);
 }
 
 /** Deletes the standing posts of the rooms a query names (a room row that goes without `dropPost`). */
@@ -72,7 +72,7 @@ async function dropStanding(env: Env, query: string, ...binds: (string | number)
 export function dropPostsOfAccount(env: Env, accountId: string): Promise<void> {
   return dropStanding(
     env,
-    "SELECT post_channel_id, post_message_id FROM rooms WHERE post_state = 1 AND EXISTS (SELECT 1 FROM room_seats WHERE room_code = rooms.code AND account_id = ?) AND NOT EXISTS (SELECT 1 FROM room_seats WHERE room_code = rooms.code AND account_id <> ?)",
+    "SELECT post_channel_id, post_message_id FROM rooms WHERE post_state IN (1, 3) AND EXISTS (SELECT 1 FROM room_seats WHERE room_code = rooms.code AND account_id = ?) AND NOT EXISTS (SELECT 1 FROM room_seats WHERE room_code = rooms.code AND account_id <> ?)",
     accountId,
     accountId,
   );
@@ -80,6 +80,6 @@ export function dropPostsOfAccount(env: Env, accountId: string): Promise<void> {
 
 /** The daily purge's: deletes the posts of the rooms whose rows `purgeRooms` removes, then removes them. */
 export async function purgeRoomsWithPosts(env: Env, now: number): Promise<void> {
-  await dropStanding(env, "SELECT post_channel_id, post_message_id FROM rooms WHERE post_state = 1 AND updated_at <= ?", now - ROOM_ROW_MS).catch(() => undefined);
+  await dropStanding(env, "SELECT post_channel_id, post_message_id FROM rooms WHERE post_state IN (1, 3) AND updated_at <= ?", now - ROOM_ROW_MS).catch(() => undefined);
   await purgeRooms(env.DB, now);
 }

@@ -43,11 +43,26 @@ async function lightTheme(app: App, context: BrowserContext): Promise<void> {
   await settings.close();
 }
 
+type KeptPost = { post: { scenarioId: string; names: string[]; link: string }; messageId: string; removed: boolean };
+
+/** The spectate posts the bot double holds, or null when no double runs on the port. */
+async function spectatePosts(say: (line: string) => void): Promise<KeptPost[] | null> {
+  try {
+    return (await (await fetch("http://localhost:8789/?spectates")).json()) as KeptPost[];
+  } catch {
+    say("no bot double on port 8789: the spectate post is not checked");
+    return null;
+  }
+}
+
 export default async function (app: App, log?: { notice: (line: string) => void }): Promise<void> {
   const say = (line: string): void => (log ? log.notice(line) : console.log(line));
-  const table = await startTable(app, say, ["Aragorn", "Gimli"], { shots: false, host: "dark", spectators: true, public: true });
+  const table = await startTable(app, say, ["Aragorn", "Gimli"], { shots: false, host: "dark", spectators: true, public: true, announce: true });
   const { hostPage, guestPage } = table;
   await settle(table);
+  // The local bot double (docs/development.md, Playing a table live) keeps the spectate post of the dealt game; without it the run says so and goes on.
+  await hostPage.waitForTimeout(1500);
+  const before = await spectatePosts(say);
   for (let i = 0; i < 2; i += 1) for (const page of [hostPage, guestPage]) await step(page, /^(Player \d|You) ·/.test(await dockOf(page)));
 
   // The third player lists the table in play and taps Watch.
@@ -172,6 +187,17 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   await page.waitForTimeout(3000);
   say(`by the link: mark ${await has(page, "online-watching-mark")} | line "${await textOf(page, "online-table-line")}"`);
   await app.shot(page, "12-removed-by-link");
+
+  // The players end the game by resigning: the host asks and the guest agrees (a second tap), and the bot double marks the post removed.
+  await app.tap(hostPage, "table-menu");
+  await app.tap(hostPage, "resign-open");
+  await app.tap(hostPage, "online-resign-sheet-confirm");
+  await guestPage.waitForSelector('[data-testid="online-resign-agree"]', WAIT);
+  await app.tap(guestPage, "online-resign-agree");
+  await app.tap(guestPage, "online-resign-agree");
+  await hostPage.waitForTimeout(3000);
+  const after = await spectatePosts(say);
+  if (before && after) say(`spectate post: ${before.length} kept at the deal, last one ${JSON.stringify(before.at(-1)?.post)} | removed after the game ended: ${after.at(-1)?.removed === true}`);
 
   say(`problems host ${JSON.stringify(app.problems(hostPage))} guest ${JSON.stringify(app.problems(guestPage))} spectator ${JSON.stringify(app.problems(page))}`);
   await third.close();
