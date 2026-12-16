@@ -1,14 +1,14 @@
 // The count before the deal (docs/architecture.md, Room server, The pure room): when both seats hold a deck and are ready the room stamps `head.dealAt`, `DEAL_COUNT_MS` ahead of its clock, and its alarm deals at that time.
-// Anything that clears a Ready mark (a changed deck, Wait, not ready, a seat that leaves) clears the stamp too, so the stamp is set only while both seats are ready.
+// Anything that clears a Ready mark (a changed deck, Wait, not ready, a seat that leaves) clears the stamp too, and so does the last socket of a seat closing, so the stamp is set only while both seats are ready and connected.
 import { DEAL_COUNT_MS } from "../src/campaign/online/protocol/index.ts";
 import { result } from "./out.ts";
 import type { Result, RoomState } from "./types.ts";
-import { allSockets, roomMessage, send } from "./view.ts";
+import { allSockets, roomMessage, seatConnected, send } from "./view.ts";
 
-/** Both seats hold a deck and are ready. */
+/** Both seats hold a deck, are ready and are connected: a seat that is not there cannot be dealt to, so its absence cancels the count and a return starts it again (rooms/step.ts, `finish`). */
 export function bothReady(room: RoomState): boolean {
   const head = room.head;
-  return !!head && head.phase === "lobby" && head.seats.length === 2 && head.seats.every((record) => record.ready) && room.decks[0] !== null && room.decks[1] !== null;
+  return !!head && head.phase === "lobby" && head.seats.length === 2 && head.seats.every((record) => record.ready) && room.decks[0] !== null && room.decks[1] !== null && seatConnected(room, 0) && seatConnected(room, 1);
 }
 
 /** The room with its count set (a new one `DEAL_COUNT_MS` from `now`, a running one kept) while both seats are ready, and cleared otherwise. */

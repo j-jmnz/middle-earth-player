@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { DEAL_COUNT_MS } from "../src/campaign/online/protocol/index.ts";
 import { CODE, DECK_A, DECK_B, Harness, SPEC, T0 } from "./test-kit.ts";
-import { nextDeadline } from "./lifetime.ts";
+import { nextDeadline, onAlarm } from "./lifetime.ts";
 
 function seated() {
   const h = new Harness();
@@ -87,6 +87,35 @@ describe("the count to the deal", () => {
       h.feed({ type: "alarm" });
       expect(h.room.head?.phase).toBe("lobby");
     }
+  });
+
+  it("is cancelled when a seat's last socket closes, the other seat is told, and a return starts it again", () => {
+    const { h, alice, bob } = seated();
+    h.say(alice, { type: "ready", ready: true });
+    h.say(bob, { type: "ready", ready: true });
+    h.feed({ type: "closed", socket: bob.socket });
+    expect(h.room.head?.dealAt).toBeUndefined();
+    expect(stampOf(h, alice)).toBeUndefined();
+    expect(h.last(alice, "room")?.room.seats.map((seat) => seat.connected)).toEqual([true, false]);
+    h.advance(DEAL_COUNT_MS);
+    h.feed({ type: "alarm" });
+    expect(h.room.head?.phase).toBe("lobby");
+    h.connect(bob);
+    expect(h.room.head?.dealAt).toBe(h.now + DEAL_COUNT_MS);
+    expect(stampOf(h, alice)).toBe(h.now + DEAL_COUNT_MS);
+  });
+
+  it("does not deal when the alarm rings with a seat away, and clears the stamp it kept", () => {
+    const { h, alice, bob } = seated();
+    h.say(alice, { type: "ready", ready: true });
+    h.say(bob, { type: "ready", ready: true });
+    const at = h.room.head?.dealAt ?? 0;
+    // A stamp that outlived the connection: the alarm itself clears it and deals nothing.
+    const gone = { ...h.room, connections: Object.fromEntries(Object.entries(h.room.connections).filter(([socket]) => socket !== bob.socket)) };
+    const rung = onAlarm(gone, at);
+    expect(rung.room.head?.phase).toBe("lobby");
+    expect(rung.room.head?.dealAt).toBeUndefined();
+    expect(rung.effects.some((effect) => effect.type === "send" && effect.message.type === "dealt")).toBe(false);
   });
 
   it("keeps the stamp when a repeated Ready arrives, and a repeated Ready changes nothing", () => {

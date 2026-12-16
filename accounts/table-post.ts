@@ -2,7 +2,7 @@
 // waits for a player, the bot posts it in `#tables` with the invite link. The post is never deleted for a table (user instruction, 2026-12-16): the bot edits it to the table's last state (full, started, over, closed;
 // an open table that frees its seat is edited back to open) and its Join button goes when the seat cannot be taken. A table is posted once (`rooms.post_state`: 0 not yet, 1 the post may change, 2 its last state is
 // written; `post_view` is the state it shows), so a table that frees a seat again makes no second post. The game's post for watchers is the same machine on its own columns (spectate-post.ts, `SLOTS`). A post's ids
-// stay in the row while the row stays, so the account's deletion can still take down a post that carries its display name (PRIVACY.md); that deletion (`retirePostsOf`) is the one delete of a table's post. No call is made
+// stay in the row while the row stays, so the account's deletion can still take down a post that carries its display name (PRIVACY.md); that deletion (`retirePostsOf`) is the one delete of a table's post, and a post just made for a row that is already gone (the account's deletion took it) is deleted too (`settleStray`). No call is made
 // while the bot or its channel is not configured, and a failed call is not an error of the row's write: the table is listed either way.
 import type { BotEditOutcome, BotTable, BotTableState, Env } from "./env.ts";
 import { inviteLink } from "./invite-link.ts";
@@ -79,6 +79,16 @@ export async function takePost(env: Env, channelId: string | null, messageId: st
   return answer?.ok === true;
 }
 
+/**
+ * A post that was made for a row with no standing post any more. When the row is gone (the account was deleted, or the room's row ran out), the post cannot be found again and may carry a deleted account's display name: it is
+ * deleted, the one permitted delete next to `retirePostsOf`. When the row stays (a second write ended the post), `edit` says how it ended. Nothing tracks the message either way.
+ */
+export async function settleStray(env: Env, code: string, post: { channelId: string; messageId: string }, edit: () => Promise<unknown>): Promise<void> {
+  const row = await env.DB.prepare("SELECT 1 AS present FROM rooms WHERE code = ?").bind(code).first<{ present: number }>();
+  if (row) await edit().catch(() => undefined);
+  else await takePost(env, post.channelId, post.messageId);
+}
+
 /** Edits a standing post from one view to another and keeps the row in step. The view moves first (two writes at once make one edit); a failed edit gives it back, so the next write tries again. A message Discord no longer has is logged and the post is done. */
 export async function showView(env: Env, code: string, slot: Slot, post: { channelId: string; messageId: string }, from: string | null, to: string, final: boolean, send: () => Promise<BotEditOutcome>): Promise<void> {
   const moved = await env.DB.prepare(`UPDATE rooms SET ${slot.view} = ? WHERE code = ? AND ${slot.state} = ${POST_STANDING} AND ${slot.view} IS ?`).bind(to, code, from).run();
@@ -130,8 +140,8 @@ export async function reconcileTable(env: Env, code: string): Promise<void> {
     const answer = await env.BOT.postTable(input).catch(() => null);
     if (answer?.ok) {
       const kept = await env.DB.prepare("UPDATE rooms SET post_channel_id = ?, post_message_id = ? WHERE code = ? AND post_state = 1").bind(answer.channelId, answer.messageId, code).run();
-      // The post was made for a table that has no standing post any more (a second write ended it, or the account was deleted): the message is edited to a closed table at once and never tracked.
-      if (kept.meta.changes === 0) await env.BOT.editTable({ channelId: answer.channelId, messageId: answer.messageId, state: "closed", table: input }).catch(() => undefined);
+      // The post was made for a table that has no standing post any more: with the row there it is edited to a closed table at once, with the row gone it is deleted (`settleStray`); it is never tracked.
+      if (kept.meta.changes === 0) await settleStray(env, code, answer, () => env.BOT!.editTable({ channelId: answer.channelId, messageId: answer.messageId, state: "closed", table: input }));
       else await reconcileTable(env, code);
       // The table was posted once: the players who asked to be told get their one message now (table-tell.ts).
       // A table that filled or closed while the post was made is not told about.

@@ -1,7 +1,7 @@
 // How long a room lives (docs/architecture.md, Room server, The pure room): a waiting room closes 30 minutes after its host's last connection ended, and any room is deleted 30 days after its last move,
 // with its row on the account server. One alarm serves both: it is set for the nearest deadline and, when it rings early, set again.
 import { PENDING_SOCKET_MS, ROOM_LIFETIME_MS, WAITING_ROOM_MS, type CloseReason } from "../src/campaign/online/protocol/index.ts";
-import { bothReady, dealNow } from "./count.ts";
+import { bothReady, dealNow, withCount } from "./count.ts";
 import { dropSocket } from "./join.ts";
 import { result } from "./out.ts";
 import { EMPTY_ROOM, type Effect, type Result, type RoomState } from "./types.ts";
@@ -79,8 +79,9 @@ export function onAlarm(room: RoomState, now: number): Result {
   if (!head || head.phase === "opening") return stale;
   if (head.phase === "lobby" && head.hostAwaySince !== null && !seatConnected(room, 0) && now >= head.hostAwaySince + WAITING_ROOM_MS) return destroy(stale.room, "closed");
   if (now >= head.lastMove + ROOM_LIFETIME_MS) return destroy(stale.room, "expired");
-  // The count ran out with both seats still ready: deal. A stamp left with a seat not ready (the room clears it with the mark) is dropped.
-  if (head.phase === "lobby" && head.dealAt != null && now >= head.dealAt && bothReady(stale.room)) {
+  // The count ran out with both seats still ready and connected: deal. A stamp left with a seat not ready or not connected is cleared, so the alarm does not ring for it again.
+  if (head.phase === "lobby" && head.dealAt != null && now >= head.dealAt) {
+    if (!bothReady(stale.room)) return { room: withCount(stale.room, now), effects: stale.effects };
     const dealt = dealNow(stale.room, now);
     return { room: dealt.room, effects: [...stale.effects, ...dealt.effects] };
   }

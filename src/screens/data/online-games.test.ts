@@ -7,7 +7,7 @@ import migrations from "../../../drizzle/migrations";
 import { onlineKit, type Kit } from "../../../test/harness/online/kit";
 import type { StoredCopy } from "../../campaign/online/session/copy";
 import { copyJson, parseStoredCopy } from "../../campaign/online/session/copy-json";
-import { deleteOnlineGame, listOnlineGames, onlineGamesVersion, readOnlineGame, readOnlinePrepared, readOnlineShown, setOnlineState, subscribeOnlineGames, writeOnlineGame, writeOnlinePrepared, writeOnlineShown, writeOnlineThanked } from "./online-games";
+import { deleteOnlineGame, listOnlineGames, onlineGamesVersion, onlineWaitingCount, readOnlineGame, readOnlinePrepared, readOnlineShown, setOnlineState, subscribeOnlineGames, writeOnlineGame, writeOnlinePrepared, writeOnlineShown, writeOnlineThanked } from "./online-games";
 import { onlineGames } from "./user-schema";
 
 function openUser() {
@@ -204,15 +204,20 @@ describe("the last number shown and the recap in the row", () => {
   it("tells the screens that read the rows after each write, a turn change and a delete, and stops after unsubscribe", () => {
     const { db } = openUser();
     let heard = 0;
-    const off = subscribeOnlineGames(() => (heard += 1));
     const before = onlineGamesVersion();
+    const off = subscribeOnlineGames(() => (heard += 1));
     writeOnlineGame(db, copy, { ...info, turn: "theirs" }, 100);
     setOnlineState(db, copy.room, "playing", undefined, "mine", 200);
     deleteOnlineGame(db, copy.room);
     expect(heard).toBe(3);
-    expect(onlineGamesVersion()).toBe(before + 3);
+    expect(onlineWaitingCount(db)).toBe(0);
+    writeOnlineGame(db, copy, { ...info, turn: "mine" }, 250);
+    expect(onlineWaitingCount(db)).toBe(1);
+    setOnlineState(db, copy.room, "over", undefined, "mine", 260);
+    expect(onlineWaitingCount(db)).toBe(0);
+    expect(onlineGamesVersion()).toBe(before + 5);
     off();
     writeOnlineGame(db, copy, info, 300);
-    expect(heard).toBe(3);
+    expect(heard).toBe(5);
   });
 });

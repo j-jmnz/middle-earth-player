@@ -175,6 +175,8 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   await app.tap(hostPage, "spectators-open");
   await hostPage.waitForSelector('[data-testid^="online-spectator-remove-"]', WAIT);
   await app.shot(hostPage, "09-players-list-with-remove");
+  // The control arms on the first tap and removes on the second.
+  await hostPage.locator('[data-testid^="online-spectator-remove-"]').first().click({ timeout: 4000 });
   await hostPage.locator('[data-testid^="online-spectator-remove-"]').first().click({ timeout: 4000 });
   await page.waitForSelector('[data-testid="online-table-line"]', WAIT).catch(() => say("the removed spectator saw no sentence"));
   say(`removed: "${await textOf(page, "online-table-line")}"`);

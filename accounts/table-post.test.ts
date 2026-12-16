@@ -162,6 +162,26 @@ describe("the post of an open table", () => {
     expect(kit.db.rows("SELECT code FROM rooms")).toEqual([]);
   });
 
+  it("deletes a post made for a row that is gone, and edits one made for a row that stays", async () => {
+    const host = await player("g-1", "Bree-Anna");
+    bot.duringTable = async () => {
+      bot.duringTable = null;
+      // The row goes while the bot makes the post (the account is deleted, the room's row ran out).
+      kit.db.sqlite.exec("DELETE FROM room_seats; DELETE FROM rooms;");
+    };
+    await write({ seats: [host] });
+    expect(bot.removed).toEqual([{ channelId: "tables", messageId: "table-1" }]);
+    expect(states()).toEqual([]);
+    const other = `X${"0".repeat(20)}1`;
+    bot.duringTable = async () => {
+      bot.duringTable = null;
+      kit.db.sqlite.exec(`UPDATE rooms SET post_state = 2 WHERE code = '${other}'`);
+    };
+    await write({ code: other, seats: [host] });
+    expect(bot.removed).toHaveLength(1);
+    expect(states()).toEqual(["closed"]);
+  });
+
   it("deletes the post, and only then, when the host's account is deleted", async () => {
     const host = await player("g-1", "Bree-Anna");
     await write({ seats: [host] });

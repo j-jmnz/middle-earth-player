@@ -158,6 +158,28 @@ describe("the post of a game to watch when the table changes under it", () => {
     expect(row()[0]).toMatchObject({ state: "playing", ...ids(2, "playing"), spectate_message_id: null });
   });
 
+  it("is deleted when it was made for a row that is gone, and edited when the row stays", async () => {
+    const made = bot.postSpectate.bind(bot);
+    bot.postSpectate = async (input) => {
+      bot.postSpectate = made;
+      kit.db.sqlite.exec("DELETE FROM room_seats; DELETE FROM rooms;");
+      return made(input);
+    };
+    await write({ state: "open", seats: [host] });
+    await write({});
+    expect(spectate()).toEqual([{ channelId: "spectate", messageId: "spectate-1" }]);
+    expect(states()).toEqual([]);
+    bot.postSpectate = async (input) => {
+      bot.postSpectate = made;
+      kit.db.sqlite.exec(`UPDATE rooms SET spectate_state = 2`);
+      return made(input);
+    };
+    await write({ state: "open", seats: [host] });
+    await write({});
+    expect(spectate()).toHaveLength(1);
+    expect(states()).toEqual(["closed"]);
+  });
+
   it("is deleted when a moderator resets a player's name", async () => {
     await write({ state: "open", seats: [host] });
     await write({});

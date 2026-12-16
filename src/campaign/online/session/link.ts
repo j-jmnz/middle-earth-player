@@ -28,6 +28,9 @@ export function reconnectDelay(attempt: number, random: () => number): number {
   return Math.round(range.min + random() * (range.max - range.min));
 }
 
+/** How long the socket may stay silent: the room answers every ping at once (its Hibernation auto-response, in every released room server), so a socket that has said nothing for two ping periods is dead and is let go like a lost one. */
+export const SILENT_MS = 2 * PING_EVERY_MS;
+
 /** How often the link feeds the session the time, for the waits it watches. */
 export const TICK_MS = 1_000;
 
@@ -94,6 +97,8 @@ export function createLink(deps: LinkDeps): Link {
   let cancelPing: (() => void) | null = null;
   let cancelTick: (() => void) | null = null;
   let cancelFrame: (() => void) | null = null;
+  // When the room last said anything (a pong or any frame); a silent socket is let go (`SILENT_MS`).
+  let heardAt = 0;
 
   function apply(effect: Effect): void {
     if (effect.type === "send") {
@@ -117,6 +122,13 @@ export function createLink(deps: LinkDeps): Link {
 
   function schedulePing(): void {
     cancelPing = deps.setTimer(PING_EVERY_MS, () => {
+      const silent = socket;
+      if (silent && live && deps.now() - heardAt >= SILENT_MS) {
+        // Nothing came back for two pings: the OS may not know the socket is dead for minutes. It goes into the retry path.
+        lost(silent);
+        silent.close();
+        return;
+      }
       if (socket && live) socket.send(PING_TEXT);
       schedulePing();
     });
@@ -171,11 +183,14 @@ export function createLink(deps: LinkDeps): Link {
           if (socket !== opened) return;
           live = true;
           attempt = 0;
+          heardAt = deps.now();
           schedulePing();
           feed({ type: "opened" });
         };
         opened.onmessage = (text) => {
-          if (socket !== opened || text === PONG_TEXT) return;
+          if (socket !== opened) return;
+          heardAt = deps.now();
+          if (text === PONG_TEXT) return;
           const parsed = readFrame(text);
           if (parsed.ok && parsed.message.type === "signal") return deps.onSignal?.(parsed.message, session.applied);
           if (parsed.ok && isChatOnly(parsed.message)) return deps.onChat?.(parsed.message);

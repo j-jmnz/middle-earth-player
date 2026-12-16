@@ -1,6 +1,6 @@
 // user.db `online_games` (docs/architecture.md, Online session, The stored copy): the copy of an online game's log, written when the room accepted an entry and read when the table opens. The room is the truth, so a row is a cache:
 // one that does not read is deleted and the table opens from the room. Written synchronously, as `writeStandaloneActive` is (`.claude/rules/code-standards.md`, Saving). The rules stay in `src/campaign/online/`.
-import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
+import { and, count, desc, eq, isNull, lt, or } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { copyJson, parseStoredCopy } from "../../campaign/online/session/copy-json";
@@ -20,10 +20,15 @@ export type OtherPlayer = { publicId: string; displayName: string } | null;
 export type OnlineGameRow = { roomCode: string; scenarioId: string; seat: 0 | 1; other: OtherPlayer; state: OnlineState; turn: "mine" | "theirs" | null; recap: string | null; /** The thanks the other player gave after the game (its id), or null. */ thanked: string | null; updatedAt: number };
 export type StoredOnlineGame = OnlineGameRow & { copy: StoredCopy };
 
-// What the screens that show the stored games (the Scenarios tab's count and card) wait for: one number that goes up with every write, so a screen reads the rows again only when a row changed. The rows are the truth; this is only the signal.
+// What the screens that show the stored games wait for: the listeners run after each write, and the Scenarios tab's count is kept here, worked out on the write, so a tab that shows it re-renders only when the count changes. The rows are the truth; the count is only the signal.
 let version = 0;
+let waiting = 0;
+let counted: object | null = null;
 const listeners = new Set<() => void>();
-const changed = (): void => {
+const countWaiting = <TRun>(user: UserDb<TRun>): number => user.select({ n: count() }).from(onlineGames).where(and(eq(onlineGames.state, "playing"), eq(onlineGames.myTurn, 1))).get()?.n ?? 0;
+const changed = <TRun>(user: UserDb<TRun>): void => {
+  waiting = countWaiting(user);
+  counted = user;
   version += 1;
   for (const listener of listeners) listener();
 };
@@ -32,8 +37,16 @@ export function subscribeOnlineGames(listener: () => void): () => void {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 }
-/** The count of writes so far; a change of it means the rows changed. */
+/** The count of writes so far; a screen that lists the rows reads them again when it changes. */
 export const onlineGamesVersion = (): number => version;
+/** How many stored games are in play and wait for the player (the number the Scenarios tab carries): read from the rows once for a database, then kept by each write. It is a number, so a snapshot of it changes only when the count does. */
+export function onlineWaitingCount<TRun>(user: UserDb<TRun>): number {
+  if (counted !== user) {
+    waiting = countWaiting(user);
+    counted = user;
+  }
+  return waiting;
+}
 
 const stateOf = (value: string): OnlineState => (STATES.includes(value) ? (value as OnlineState) : "stopped");
 
@@ -48,7 +61,7 @@ const turnColumn = (turn: OnlineGameRow["turn"]): 0 | 1 | null => (turn === "min
 export function writeOnlineGame<TRun>(user: UserDb<TRun>, copy: StoredCopy, info: { scenarioId: string; other: OtherPlayer; state: OnlineState; turn?: OnlineGameRow["turn"]; recap?: string | null }, now: number = Date.now()): void {
   const values = { scenarioId: info.scenarioId, mySeat: copy.seat, otherPublicId: info.other?.publicId ?? null, otherName: info.other?.displayName ?? null, copy: stored(copyJson(copy)), state: info.state, myTurn: turnColumn(info.turn ?? null), recap: info.recap ?? null, updatedAt: now };
   user.insert(onlineGames).values({ roomCode: copy.room, ...values }).onConflictDoUpdate({ target: onlineGames.roomCode, set: values }).run();
-  changed();
+  changed(user);
 }
 
 /** The state of a game's row, and the other player when it is known; the copy stays as it was. Nothing is written for a room with no row. */
@@ -58,13 +71,13 @@ export function setOnlineState<TRun>(user: UserDb<TRun>, roomCode: string, state
   // A game that is over or stopped has no question to answer: its prepared answer goes with it.
   const set = state === "over" || state === "stopped" ? { ...turned, prepared: null } : turned;
   user.update(onlineGames).set(set).where(eq(onlineGames.roomCode, roomCode)).run();
-  changed();
+  changed(user);
 }
 
 /** Keeps the thanks the other player gave (its id). Nothing is written for a room with no row. */
 export function writeOnlineThanked<TRun>(user: UserDb<TRun>, roomCode: string, thanked: string): void {
   user.update(onlineGames).set({ thanked }).where(eq(onlineGames.roomCode, roomCode)).run();
-  changed();
+  changed(user);
 }
 
 /** Keeps the player's prepared answer (as `preparedJson` writes it) in the row of a room, or null to clear it. Nothing is written for a room with no row. */
@@ -108,5 +121,5 @@ export function listOnlineGames<TRun>(user: UserDb<TRun>): OnlineGameRow[] {
 /** Deletes the game of a room: its run was written, or the room is gone. */
 export function deleteOnlineGame<TRun>(user: UserDb<TRun>, roomCode: string): void {
   user.delete(onlineGames).where(eq(onlineGames.roomCode, roomCode)).run();
-  changed();
+  changed(user);
 }

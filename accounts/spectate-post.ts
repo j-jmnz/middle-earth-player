@@ -7,7 +7,7 @@
 import type { BotSpectate, BotSpectateState, Env } from "./env.ts";
 import { inviteLink } from "./invite-link.ts";
 import type { RoomWrite } from "./store-rooms.ts";
-import { POST_DONE, POST_NONE, POST_STANDING, claimSlot, readPost, reconcileTable, showView, slotOf, SPECTATE_SLOT, type RoomPost } from "./table-post.ts";
+import { POST_DONE, POST_NONE, POST_STANDING, claimSlot, readPost, reconcileTable, settleStray, showView, slotOf, SPECTATE_SLOT, type RoomPost } from "./table-post.ts";
 
 /** The names of the two seats, the host's first, or null while a seat has no name. */
 const namesOf = (room: RoomPost): [string, string] | null => (room.host_name && room.guest_name ? [room.host_name, room.guest_name] : null);
@@ -36,8 +36,8 @@ export async function syncSpectate(env: Env, row: RoomWrite): Promise<void> {
     const answer = await env.BOT.postSpectate(game).catch(() => null);
     if (answer?.ok) {
       const kept = await env.DB.prepare("UPDATE rooms SET spectate_channel_id = ?, spectate_message_id = ? WHERE code = ? AND spectate_state = 1").bind(answer.channelId, answer.messageId, row.code).run();
-      // The post was made for a game that has no standing post any more: the message is edited to its end at once and never tracked.
-      if (kept.meta.changes === 0) await env.BOT.editSpectate({ channelId: answer.channelId, messageId: answer.messageId, state: "closed", game }).catch(() => undefined);
+      // The post was made for a game that has no standing post any more: with the row there it is edited to its end at once, with the row gone it is deleted (`settleStray`); it is never tracked.
+      if (kept.meta.changes === 0) await settleStray(env, row.code, answer, () => env.BOT!.editSpectate({ channelId: answer.channelId, messageId: answer.messageId, state: "closed", game }));
       else await syncSpectate(env, row);
       return;
     }

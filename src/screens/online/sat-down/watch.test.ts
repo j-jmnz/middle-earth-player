@@ -12,9 +12,11 @@ function kit(over: Partial<SatWatchDeps> = {}) {
   let foreground: () => void = () => undefined;
   let looked: () => void = () => undefined;
   let rooms: TableRow[] | null = [open];
+  let on = true;
   const raise = vi.fn();
   const list = vi.fn(async () => rooms);
   const deps: SatWatchDeps = {
+    active: () => on,
     waiting: () => [open.code],
     list,
     looking: () => null,
@@ -29,7 +31,7 @@ function kit(over: Partial<SatWatchDeps> = {}) {
     },
     ...over,
   };
-  return { deps, raise, list, timers, set: (next: TableRow[] | null) => (rooms = next), front: () => foreground(), look: () => looked(), fire: () => timers.filter((timer) => timer.live).at(-1)?.run() };
+  return { deps, raise, list, timers, active: (value: boolean) => (on = value), set: (next: TableRow[] | null) => (rooms = next), front: () => foreground(), look: () => looked(), fire: () => timers.filter((timer) => timer.live).at(-1)?.run() };
 }
 
 const settle = async (): Promise<void> => {
@@ -51,6 +53,24 @@ describe("the sat-down watcher", () => {
     k.fire();
     await settle();
     expect(k.raise).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it("asks nothing and schedules no tick while the app is behind, and looks again when it comes to the front", async () => {
+    const k = kit();
+    const stop = startSatWatch(k.deps);
+    await settle();
+    expect(k.list).toHaveBeenCalledTimes(1);
+    k.active(false);
+    k.fire();
+    await settle();
+    expect(k.list).toHaveBeenCalledTimes(1);
+    expect(k.timers.filter((timer) => timer.live)).toHaveLength(0);
+    k.active(true);
+    k.front();
+    await settle();
+    expect(k.list).toHaveBeenCalledTimes(2);
+    expect(k.timers.filter((timer) => timer.live)).toHaveLength(1);
     stop();
   });
 

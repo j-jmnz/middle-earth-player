@@ -1,6 +1,7 @@
 // The watcher of the sat-down notice (docs/architecture.md, Online session, The sat-down notice): while the notice is on (`satNoticeOn`), the player is signed in and a table of the device waits for a second player, it asks the account server for
 // the player's tables (the one read the Online tables list makes; `GET /rooms`) every `SAT_POLL_MS` and once when the app comes to the front, and raises the notice for each table whose free seat now holds a player. It keeps
-// no socket: the room's socket belongs to the waiting room's screen, and a screen that is left closes its store. Nothing is asked while no table waits, the app is behind or the player looks at the only waiting room.
+// no socket: the room's socket belongs to the waiting room's screen, and a screen that is left closes its store. Nothing is asked while no table waits, the app or the tab is not active (the timer stops and the next look
+// is the one when the app comes back) or the player looks at the only waiting room.
 import type { TableRow } from "../../account/answers";
 import { satNoticeOn, seatsTaken, shouldWatch } from "./decide";
 
@@ -13,6 +14,8 @@ export interface SatWatchDeps {
   waiting(): string[];
   /** The player's tables as the account server lists them, or null when the ask failed. */
   list(): Promise<TableRow[] | null>;
+  /** Whether the app (or the browser tab) is in front. While it is not, the timer stops and nothing is asked. */
+  active(): boolean;
   /** The code of the waiting room the player is looking at, or null (also while the app is behind). */
   looking(): string | null;
   /** The player's stored choice of the notice (null until they chose): a table's default is on when it is public. */
@@ -46,6 +49,12 @@ export function startSatWatch(deps: SatWatchDeps): () => void {
   };
   async function tick(): Promise<void> {
     if (stopped || asking) return;
+    // Behind or hidden: no ask and no next tick; coming to the front looks again (`again`).
+    if (!deps.active()) {
+      cancel?.();
+      cancel = null;
+      return;
+    }
     schedule();
     const looking = deps.looking();
     const waiting = deps.waiting().filter((code) => !told.has(code) && !quiet.has(code));

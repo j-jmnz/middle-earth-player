@@ -103,6 +103,25 @@ describe("the link", () => {
     expect(socket.sent.filter((text) => text === PING_TEXT)).toHaveLength(2);
   });
 
+  it("lets a silent socket go after two ping periods and connects again, while any answer keeps it", async () => {
+    const r = rig();
+    r.link.start();
+    await r.advance(0);
+    const first = r.sockets[0]!;
+    first.onopen?.();
+    await r.advance(PING_EVERY_MS);
+    first.onmessage?.(PONG_TEXT);
+    await r.advance(PING_EVERY_MS);
+    expect(first.closes).toBe(0);
+    // No pong after the second ping: the third period ends two ping periods after the last sound.
+    await r.advance(PING_EVERY_MS);
+    expect(first.closes).toBe(1);
+    expect(r.link.session.up).toBe(false);
+    expect(r.link.retryAt).not.toBeNull();
+    await r.advance(5000);
+    expect(r.sockets).toHaveLength(2);
+  });
+
   it("tells the session about a frame it cannot read, with a notice and a fault, and goes on", async () => {
     const r = rig();
     r.link.start();

@@ -26,6 +26,7 @@ function depsOf(user: UserDb, io: AccountIo): SatWatchDeps {
   return {
     waiting: () => waitingIn(listOnlineGames(user)),
     list: () => listRooms(io).then((answer) => (answer.ok ? answer.value : null)),
+    active: () => AppState.currentState === "active",
     looking: () => (AppState.currentState === "active" ? lookingAt() : null),
     choice: () => tableSettings.getState().settings.satDownNotice,
     raise: (sat) => {
