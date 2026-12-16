@@ -34,6 +34,7 @@ const CERTIFICATE = "./updates/certificate.pem";
 // its pictures out, so a full install is updated by installing the next full build.
 function withUpdates(config, env, exists) {
   const url = env.UPDATES_URL;
+  // scripts/desktop/shell.ts (shellDefines) takes the same values.
   if (env.PICTURES !== undefined && env.PICTURES !== "" && env.PICTURES !== "full") throw new Error(`PICTURES must be "full" or unset, not "${env.PICTURES}"`);
   if (!url || env.PICTURES === "full") return { ...config, updates: { enabled: false } };
   if (!/^https:\/\/[^/\s]+(\/\S*)?$/.test(url)) throw new Error(`UPDATES_URL must be an https address, not "${url}"`);

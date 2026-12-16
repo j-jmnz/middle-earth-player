@@ -183,11 +183,13 @@ The room server (`rooms/`, `docs/development.md`, The room server on Cloudflare)
 With `full_pictures` set, a run also makes the phone and desktop apps with every official picture bundled, beside the usual builds, which do not change. Each full build is one more leg of its job, from the same `assets` artifact:
 
 - `android` and `ios` add a `full` leg (`matrix.variant`) that skips `pnpm assets thin` and sets `PICTURES=full`; it uploads `middle-earth-player-full.apk` or `.ipa` as `full-android` or `full-ios`. `app.config.js` (`withUpdates`) turns updates off in such a build.
-- `web` keeps the pack's scan map and download list before it thins them, then, after it uploads `web-dist`, makes a second export with every picture and uploads it as `full-web-dist`.
-- `desktop` adds a `full` leg for each OS. It packs `full-web-dist` with `PICTURES=full`, which builds a shell that takes no update (`desktop/pictures.ts`), and stages `middle-earth-player-full-<os>-<arch>.<ext>` as `full-desktop-<os>`.
+- `web` adds a leg named `web-full` that skips `pnpm assets thin` and uploads its export as `full-web-dist`.
+- `desktop` adds a `full` leg for each OS. It waits for `full-web-dist` from `web-full`, packs it with `PICTURES=full`, which builds a shell that takes no update (`desktop/pictures.ts`), and stages `middle-earth-player-full-<os>-<arch>.<ext>` as `full-desktop-<os>`.
 - `publish` takes none of these: its `desktop-*` pattern does not match `full-desktop-*`. After it, `publish-full` makes a pre-release tagged `full-<tag>` at the same commit, titled `<tag> with every picture`, with the full files, their `.sha256` files and short notes. A pre-release is never Latest, so the README's buttons, Obtainium, the SideStore and AltStore source and the app's update check still find only the usual files. When `publish-full` fails, the release is out: re-run that job.
 
-A full install takes no over-the-air update: an update is lean and would leave its pictures out, and a run without `full_pictures` makes no full build to update to. The player updates it by installing the next full build, or the usual one, over it. A full leg holds the release like any other leg, and makes the run longer and the files larger: the full export is about as large as the web app's.
+Every full leg has `continue-on-error`, so a full leg that fails never holds the release: the job's result is its lean leg's, and `publish-full` fails on the missing files instead. A full build makes the run use more runners and its files are larger: the full export is about as large as the web app's.
+
+A full install takes no over-the-air update: an update is lean and would leave its pictures out, and a run without `full_pictures` makes no full build to update to. The player updates it by installing the next full build, or the usual one, over it. A full build older than the app a player has can open saves a newer version wrote, so the notes tell players to install only a full build at least as new as their app.
 
 ## Updates for installed apps
 

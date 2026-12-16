@@ -44,6 +44,7 @@ export function appPackage(version: string): Record<string, unknown> {
 
 /** What esbuild puts in place of the shell's build-time names: `__DESKTOP_PICTURES__` (desktop/pictures.ts) is "full" when PICTURES=full, else "lean". */
 export function shellDefines(pictures: string | undefined): Record<string, string> {
+  // app.config.js (withUpdates) takes the same values for the phone builds.
   if (pictures !== undefined && pictures !== "" && pictures !== "full") throw new Error(`PICTURES must be "full" or unset, not "${pictures}"`);
   return { __DESKTOP_PICTURES__: JSON.stringify(pictures === "full" ? "full" : "lean") };
 }

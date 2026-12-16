@@ -85,7 +85,7 @@ describe("release.yml desktop jobs", () => {
   // The desktop legs install and fetch Electron while the web job exports, and wait for web-dist only before they pack.
   it("starts the desktop legs beside the web export and waits for it before the download", () => {
     const desktop = all.get("desktop") ?? "";
-    const wait = desktop.indexOf('.github/scripts/wait-for-artifact.sh "$WEB_ARTIFACT" web');
+    const wait = desktop.indexOf('.github/scripts/wait-for-artifact.sh "$WEB_ARTIFACT" "$WEB_JOB"');
     expect(wait).toBeGreaterThan(desktop.indexOf("uses: ./.github/actions/install"));
     expect(wait).toBeLessThan(desktop.indexOf("name: ${{ env.WEB_ARTIFACT }}"));
     expect(desktop).toContain("WEB_ARTIFACT: ${{ matrix.variant == 'full' && 'full-web-dist' || 'web-dist' }}");
@@ -252,8 +252,15 @@ describe("release.yml full builds", () => {
       expect(all.get(name), name).toContain(`name: \${{ matrix.variant == 'full' && 'full-${name}' || '${name}' }}`);
     }
     const web = all.get("web") ?? "";
-    expect(web.indexOf("name: full-web-dist")).toBeGreaterThan(web.indexOf("name: web-dist"));
-    expect(web).toMatch(/- if: inputs\.full_pictures\n\s+uses: actions\/upload-artifact@\S+ # \S+\n\s+with:\n\s+name: full-web-dist/);
+    expect(web).toContain(legs);
+    expect(web).toContain("name: ${{ matrix.variant == 'full' && 'web-full' || 'web' }}");
+    expect(web).toMatch(/- if: matrix\.variant == 'lean'\n\s+name: Leave the downloaded pictures out of the bundle\n\s+run: pnpm --silent assets thin/);
+    expect(web).toContain("name: ${{ matrix.variant == 'full' && 'full-web-dist' || 'web-dist' }}");
+    expect(all.get("desktop")).toContain("WEB_JOB: ${{ matrix.variant == 'full' && 'web-full' || 'web' }}");
+  });
+
+  it("never lets a full leg hold the release", () => {
+    for (const name of ["android", "ios", "web", "desktop"]) expect(all.get(name), name).toContain("continue-on-error: ${{ matrix.variant == 'full' }}");
   });
 
   it("keeps the full files off the release and its update paths", () => {

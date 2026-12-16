@@ -175,6 +175,8 @@ jobs:
       fail-fast: false
       matrix:
         variant: ${{ fromJSON(inputs.full_pictures && '["lean","full"]' || '["lean"]') }}
+    # A full leg that fails never holds the release (docs/releasing.md, Full builds): the job's result is the lean leg's.
+    continue-on-error: ${{ matrix.variant == 'full' }}
     runs-on: ubuntu-latest
     environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 150
@@ -349,6 +351,7 @@ jobs:
       fail-fast: false
       matrix:
         variant: ${{ fromJSON(inputs.full_pictures && '["lean","full"]' || '["lean"]') }}
+    continue-on-error: ${{ matrix.variant == 'full' }}
     # The Xcode 27 image: an app built with an SDK older than iOS 27.1 runs letterboxed on a folding iPhone's inner screen,
     # in a compatibility window that also ignores the table's landscape lock. macos-latest has only Xcode 26.
     runs-on: xcode-27
@@ -462,8 +465,17 @@ jobs:
   # The web export every desktop installer carries, built once: it is the same on every OS (docs/releasing.md, Jobs). Like the native builds it starts
   # beside the assets job and waits for them; CanvasKit's wasm and pdf.js are copied from node_modules, so only the pictures, booklets, catalog, sounds and music come from the artifact.
   # Its Metro cache is under the runner's temp folder like the native builds' (.github/actions/metro-cache).
+  # With full_pictures, a second leg, web-full, makes the full desktop apps' export (docs/releasing.md, Full builds).
   web:
     needs: [plan]
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJSON(inputs.full_pictures && '["lean","full"]' || '["lean"]') }}
+    # The desktop legs wait for this job by name (wait-for-artifact.sh), so the lean leg keeps the name web.
+    name: ${{ matrix.variant == 'full' && 'web-full' || 'web' }}
+    # A full leg that fails never holds the release (Full builds): the job's result is the lean leg's.
+    continue-on-error: ${{ matrix.variant == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -476,8 +488,8 @@ jobs:
     outputs:
       caches: ${{ steps.install.outputs.key }} ${{ steps.metro.outputs.key }}
     steps:
-      # A second export with every picture (full_pictures) needs more room than the runner leaves free.
-      - if: inputs.full_pictures
+      # The export with every picture needs more room than the runner leaves free.
+      - if: matrix.variant == 'full'
         name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -494,13 +506,10 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
-      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build). The full export (full_pictures) is made from the
-      # scan map and the download list as the pack wrote them, so both are kept first.
-      - name: Leave the downloaded pictures out of the bundle
-        run: |
-          mkdir -p "$RUNNER_TEMP/whole"
-          cp src/screens/images/scan-map.ts src/screens/images/official/list.ts "$RUNNER_TEMP/whole/"
-          pnpm --silent assets thin
+      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build). The full export keeps them all.
+      - if: matrix.variant == 'lean'
+        name: Leave the downloaded pictures out of the bundle
+        run: pnpm --silent assets thin
       - name: Export the web build for the desktop
         run: |
           pnpm --silent assets canvaskit pdfjs
@@ -509,25 +518,7 @@ jobs:
       # include-hidden-files: the export has `_expo/.routes.json`, which the shell serves.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: web-dist
-          path: desktop/build/web/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
-      # The full desktop apps' export (docs/releasing.md, Full builds): every picture bundled, made after the usual one so the usual desktop legs never wait for it.
-      - if: inputs.full_pictures
-        name: Export the web build with every picture for the full desktop apps
-        run: |
-          cp "$RUNNER_TEMP/whole/scan-map.ts" src/screens/images/scan-map.ts
-          cp "$RUNNER_TEMP/whole/list.ts" src/screens/images/official/list.ts
-          rm -rf desktop/build/web
-          pnpm --silent desktop build --skip-assets
-          du -sh desktop/build/web
-      - if: inputs.full_pictures
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: full-web-dist
+          name: ${{ matrix.variant == 'full' && 'full-web-dist' || 'web-dist' }}
           path: desktop/build/web/
           include-hidden-files: true
           if-no-files-found: error
@@ -554,6 +545,7 @@ jobs:
           - { os: linux, runner: ubuntu-latest }
           - { os: macos, runner: macos-latest }
           - { os: windows, runner: windows-latest }
+    continue-on-error: ${{ matrix.variant == 'full' }}
     runs-on: ${{ matrix.runner }}
     environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 120
@@ -567,8 +559,9 @@ jobs:
       APP_VERSION: ${{ needs.plan.outputs.version }}
       # "full" makes a shell that takes no update (desktop/pictures.ts); empty, the usual one.
       PICTURES: ${{ matrix.variant == 'full' && 'full' || '' }}
-      # The export this leg packs: the full one is uploaded after the usual one.
+      # The export this leg packs, and the web leg that makes it.
       WEB_ARTIFACT: ${{ matrix.variant == 'full' && 'full-web-dist' || 'web-dist' }}
+      WEB_JOB: ${{ matrix.variant == 'full' && 'web-full' || 'web' }}
     steps:
       # Git for Windows checks text out with CRLF, which changes hashFiles('pnpm-lock.yaml'): the Windows cache keys would not
       # be the lockfile hash the cleanup job keeps, so their stale entries were never deleted.
@@ -604,7 +597,7 @@ jobs:
       - name: Wait for the web export
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-artifact.sh "$WEB_ARTIFACT" web 5400
+        run: .github/scripts/wait-for-artifact.sh "$WEB_ARTIFACT" "$WEB_JOB" 5400
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ${{ env.WEB_ARTIFACT }}
@@ -1010,6 +1003,7 @@ jobs:
             echo "The same app as [$TAG](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG), with every card picture in the installer. You do not download pictures after you install it. The files are larger."
             echo
             echo "- A full install does not update by itself. To update it, install the next full build. Not every release has a full build."
+            echo "- Install a full build only over an app of the same version or older. An older build can damage saves that a newer version wrote."
             echo "- Android: download \`middle-earth-player-full.apk\` and open it. It installs over the usual app and keeps your campaigns. Obtainium offers only the usual app."
             echo "- iPhone and iPad: install \`middle-earth-player-full.ipa\` with SideStore or AltStore. Their source offers the usual app as the next update."
             echo "- Windows, macOS and Linux: download the installer with \`-full-\` in its name."
@@ -1019,6 +1013,8 @@ jobs:
             echo '```'
             cat ./middle-earth-player-*.sha256
             echo '```'
+            echo
+            echo "Android signing certificate (SHA-256): \`$(cat certificate.sha256)\`"
             echo
             echo "</details>"
           } > "$RUNNER_TEMP/notes.md"
