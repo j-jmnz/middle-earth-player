@@ -75,21 +75,23 @@ export default async function (app: App, log?: { notice: (line: string) => void 
   } else say("the host never waited");
   say(`the host's tap added ${(await kept()).length - before} reminder(s)`);
 
-  // Gimli (guest) waits: the dock's button, then the Online tables row with its own button.
+  // Gimli (guest) waits: the dock's button, then the All tables list's row with its own button.
   if (!(await until(guestPage, [hostPage, guestPage]))) say("the guest never waited");
   say(`guest waits: dock "${await dockOf(guestPage)}"`);
   await app.shot(guestPage, "03-remind-dock-guest-light");
   await guestPage.goto(new URL("/scenarios", app.base).toString());
   await guestPage.locator('[data-testid="pictures-ask-play"]').click({ timeout: 1500 }).catch(() => undefined);
   await guestPage.setViewportSize({ width: 390, height: 844 });
+  // The Play online card's All tables opens the list (the card shows the button once a table exists).
+  await guestPage.locator('[data-testid="online-tables"]').click({ timeout: 20000 }).catch(() => say("no All tables button on the card"));
   await guestPage.waitForSelector('[data-testid^="online-remind-online"], [data-testid^="online-remind-"]', WAIT).catch(() => say("no Remind button on the row"));
   await guestPage.waitForTimeout(800);
   await app.shot(guestPage, "04-remind-row-light-phone");
-  say(`row: ${await textOf(guestPage, "online-tables")}`);
+  say(`row: ${await textOf(guestPage, "online-list-rows")}`);
   await guestPage.locator('[data-testid^="online-remind-"]:not([data-testid^="online-remind-row-"])').first().click({ timeout: 4000 });
   await guestPage.waitForTimeout(1500);
   await app.shot(guestPage, "05-remind-row-sent-light-phone");
-  say(`row after tap: ${await textOf(guestPage, "online-tables")}`);
+  say(`row after tap: ${await textOf(guestPage, "online-list-rows")}`);
   const held = (await kept()) as { discordId: string; scenarioId: string; senderName: string; link: string }[];
   say(`the guest's tap added ${held.length - before} reminder(s): ${JSON.stringify(held.at(-1))}`);
 

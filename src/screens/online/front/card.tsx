@@ -26,7 +26,7 @@ export function PlayOnlineCard({ boxes }: { boxes: readonly PickBox[] }) {
   const doorName = door ? scenarioName(door.scenarioId) : null;
   const first = rows.length === 0;
   const open = (
-    <TextButton testID="online-open" label={OPEN_TABLE} tone="bone" small accessibilityHint={OPEN_TABLE_HINT} onPress={() => setSheet("pick")} />
+    <TextButton testID="play-online-open" label={OPEN_TABLE} tone="bone" accessibilityHint={OPEN_TABLE_HINT} onPress={() => setSheet("pick")} />
   );
   return (
     <View style={{ paddingBottom: 6 * s }}>
@@ -51,16 +51,16 @@ export function PlayOnlineCard({ boxes }: { boxes: readonly PickBox[] }) {
         )}
         <View className="mt-4 flex-row flex-wrap items-center gap-3">
           {door && doorName ? (
-            <PrimaryButton testID="online-go" label={GO_TO_TABLE} compact accessibilityHint={goHint(doorName)} onPress={() => router.push({ pathname: "/online/[code]", params: { code: door.code } })} />
+            <PrimaryButton testID="play-online-go" label={GO_TO_TABLE} compact accessibilityHint={goHint(doorName)} onPress={() => router.push({ pathname: "/online/[code]", params: { code: door.code } })} />
           ) : first ? (
-            <PrimaryButton testID="online-open" label={OPEN_TABLE} compact accessibilityHint={OPEN_TABLE_HINT} onPress={() => setSheet("pick")} />
+            <PrimaryButton testID="play-online-open" label={OPEN_TABLE} compact accessibilityHint={OPEN_TABLE_HINT} onPress={() => setSheet("pick")} />
           ) : null}
           {first ? null : <SecondaryButton testID="online-tables" label={allTablesLabel(rows.length)} accessibilityLabel={allTablesSpoken(rows.length)} accessibilityHint={ALL_TABLES_HINT} onPress={() => router.push("/online/tables")} />}
         </View>
         <View className="-mx-3 mt-2 flex-row flex-wrap items-center">
           {first ? null : open}
-          <TextButton testID="online-join-open" label={JOIN_TITLE} tone="bone" small accessibilityHint={JOIN_HINT} onPress={() => setSheet("join")} />
-          <TextButton testID="online-public-tables" label={PUBLIC_TITLE} tone="bone" small accessibilityHint={PUBLIC_HINT} onPress={() => router.push("/online/public")} />
+          <TextButton testID="play-online-join" label={JOIN_TITLE} tone="bone" accessibilityHint={JOIN_HINT} onPress={() => setSheet("join")} />
+          <TextButton testID="online-public-tables" label={PUBLIC_TITLE} tone="bone" accessibilityHint={PUBLIC_HINT} onPress={() => router.push("/online/public")} />
         </View>
       </Panel>
       <ScenarioSheet visible={sheet === "pick"} boxes={boxes} onClose={() => setSheet(null)} />

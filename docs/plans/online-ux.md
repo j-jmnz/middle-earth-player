@@ -74,7 +74,7 @@ Built, with two deviations: the sheet lists the other player's moves only (no "T
 
 ## 1. A front door
 
-Not built. Mock-up 1B.
+Built, with two choices: Go to the table opens the table that has waited longest, and the tab's count reads the device's stored rows (no request), so it changes when a table's session writes a turn (`docs/design-system.md`, Online play, The front door; `docs/architecture.md`, Online session, The screens). All tables is a pushed screen, `online/tables`, as Public tables is. Mock-up 1B.
 
 - **A Play online card** at the top of the Scenarios tab replaces the Online tables fold. It holds: the table that waits for the player, with Go to the table; All tables with the count, which opens the list (the rows the fold has, with their recap and Remind); and Open a table, Join with a code and Public tables.
 - **Open a table** from the card opens a sheet to pick the scenario, then that scenario's briefing with Online chosen.

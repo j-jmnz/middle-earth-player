@@ -17,12 +17,12 @@ export function TablesScreen() {
   const { rows, signedIn, failed, io } = useTables();
   return (
     <Screen testID="online-tables-screen">
-      <NavBar backLabel={ALL_TABLES_BACK} backTestID="online-tables-back" onBack={() => goBack(router, "/scenarios")} />
-      <ScreenScroll testID="online-tables-scroll" bottom={24}>
+      <NavBar backLabel={ALL_TABLES_BACK} backTestID="online-list-back" onBack={() => goBack(router, "/scenarios")} />
+      <ScreenScroll testID="online-list-scroll" bottom={24}>
         <View className="mt-2">
           <ScreenTitle>{ALL_TABLES_TITLE}</ScreenTitle>
         </View>
-        <View testID="online-table-rows" className="mt-4">
+        <View testID="online-list-rows" className="mt-4">
           {rows.length === 0 ? (
             <Label tone={failed ? "danger" : "muted"} testID="online-tables-empty" className="mb-1">
               {failed ? LIST_FAILED : NO_TABLES}

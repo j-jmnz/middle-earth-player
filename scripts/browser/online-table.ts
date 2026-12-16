@@ -117,12 +117,16 @@ export default async function (app: App, log?: { notice: (line: string) => void 
     throw error;
   });
 
-  // The Scenarios tab lists the table with whose turn it is.
+  // The Scenarios tab's Play online card names the table that waits and counts the tables; All tables lists them with whose turn it is.
   await hostPage.goto(new URL("/scenarios", app.base).toString());
   await hostPage.waitForSelector('[data-testid="online-tables"]', { timeout: 40000 });
   await hostPage.waitForTimeout(2500);
-  say(`online tables: ${(await hostPage.locator('[data-testid="online-tables"]').innerText(SHORT).catch(() => "")).replace(/\s+/g, " ")}`);
+  say(`play online card: ${(await hostPage.locator('[data-testid="play-online"]').innerText(SHORT).catch(() => "")).replace(/\s+/g, " ")}`);
   await hostPage.setViewportSize({ width: 390, height: 844 });
+  await app.shot(hostPage, "09-host-scenarios-card");
+  await hostPage.locator('[data-testid="online-tables"]').click({ timeout: 4000 });
+  await hostPage.waitForSelector('[data-testid="online-list-rows"]', { timeout: 10000 });
+  say(`online tables: ${(await hostPage.locator('[data-testid="online-list-rows"]').innerText(SHORT).catch(() => "")).replace(/\s+/g, " ")}`);
   await app.shot(hostPage, "09-host-scenarios-list");
   await hostPage.setViewportSize({ width: 844, height: 390 });
   await hostPage.goto(new URL(new URL(link).pathname.replace("/online/", over ? "/online/result/" : "/online/table/"), app.base).toString());
