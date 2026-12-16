@@ -18,6 +18,8 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   /** A seat's deck (up to `MAX_DECK_BYTES` as JSON) and what it shows of it before the deal. A changed deck clears both Ready marks. */
   z.strictObject({ type: z.literal("deck"), deck: JsonSchema, face: FaceSchema.optional() }),
   z.strictObject({ type: z.literal("ready"), ready: z.boolean() }),
+  /** The host deals when both seats have a deck and are ready. A client built before the count sends it; the room still takes it (rooms/lobby.ts). */
+  z.strictObject({ type: z.literal("deal") }),
   /** The guest leaves the waiting room: the seat is free and the socket is closed with `left`. */
   z.strictObject({ type: z.literal("leave") }),
   /** The host removes the guest from the waiting room: the seat is free and the guest's socket is closed with `removed`. */

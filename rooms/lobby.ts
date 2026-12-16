@@ -1,6 +1,6 @@
 // The waiting room: a seat's deck, its Ready mark (both ready start the count to the deal: count.ts), and the seats' ways out (docs/architecture.md, Room server, The pure room). A changed deck clears both Ready marks. The room never reads a deck.
 import { MAX_DECK_BYTES, type ClientMessage, type CloseReason } from "../src/campaign/online/protocol/index.ts";
-import { withCount } from "./count.ts";
+import { bothReady, dealNow, withCount } from "./count.ts";
 import { dropSocket } from "./join.ts";
 import { destroy } from "./lifetime.ts";
 import { refuse, result, type Ctx } from "./out.ts";
@@ -32,6 +32,16 @@ export function onReady({ room, head, socket, conn, now }: Ctx, message: ReadyMe
   if (head.seats[seat]?.ready === message.ready) return result(room);
   const next = withCount({ ...room, head: { ...head, seats: head.seats.map((record, at) => (at === seat ? { ...record, ready: message.ready } : record)) } }, now);
   return result(next, send(allSockets(next), roomMessage(next, next.head ?? head)));
+}
+
+/** The host deals at once when both seats have a deck and are ready. A client built before the count sends it (its room view carries no count); a client that counts never needs to. */
+export function onDeal({ room, head, socket, conn, now }: Ctx): Result {
+  if (conn.seat !== 0) return refuse(room, socket, conn.seat === null ? "spectator" : "not_host");
+  if (head.phase !== "lobby") return refuse(room, socket, "started");
+  const [first, second] = room.decks;
+  if (head.seats.length < 2 || first === null || second === null) return refuse(room, socket, "no_deck");
+  if (!bothReady(room)) return refuse(room, socket, "not_both_ready");
+  return dealNow(room, now);
 }
 
 // The guest's seat is free: its record and deck are gone, the host's Ready mark is cleared (the table is not whole), and every socket of the guest's account is closed with `reason`.

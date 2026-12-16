@@ -22,6 +22,7 @@ export const RefusalSchema = z.enum([
   "log_full",
   "no_deck",
   "not_host",
+  "not_both_ready",
   "unknown_entry",
   "not_allowed",
   "no_proposal",

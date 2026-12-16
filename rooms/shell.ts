@@ -49,7 +49,7 @@ export class RoomObject extends DurableObject<Env> {
     const id = crypto.randomUUID();
     this.ctx.acceptWebSocket(pair[1]);
     this.sockets.set(id, pair[1]);
-    this.run({ type: "connect", socket: id, ticket, code, seed: seed === null ? null : Number(seed) });
+    this.run({ type: "connect", socket: id, ticket, code, seed: seed === null ? null : Number(seed), counts: request.headers.get("x-room-counts") === "1" });
     return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit);
   }
 

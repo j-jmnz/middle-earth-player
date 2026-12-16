@@ -82,6 +82,7 @@ function route(s: Session, input: Input, now: number): Draft {
       return onSeat(s, input.type);
     case "deck":
     case "ready":
+    case "deal":
     case "leave":
     case "remove":
     case "closeTable":

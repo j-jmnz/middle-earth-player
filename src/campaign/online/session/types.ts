@@ -165,9 +165,10 @@ export type Input =
   /** A seat removes a spectator by public id (the room tells the seats who watches). */
   | { type: "removeSpectator"; publicId: string }
   | { type: "option"; option: "openHands" | "spectators"; value: boolean }
-  /** The waiting room (before the deal; ignored once a game is dealt): a seat's deck and what it shows of it, its Ready mark and the seats' ways out. */
+  /** The waiting room (before the deal; ignored once a game is dealt): a seat's deck and what it shows of it, its Ready mark, the host's deal and the seats' ways out. */
   | { type: "deck"; deck: Json; face: Face }
   | { type: "ready"; ready: boolean }
+  | { type: "deal" }
   | { type: "leave" }
   | { type: "remove" }
   | { type: "closeTable" }

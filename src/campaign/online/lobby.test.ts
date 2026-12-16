@@ -40,6 +40,14 @@ describe("the waiting room", () => {
     expect(lobbyOf({ ...room(decks), dealAt: 5000 }, 1, nameOf).dealAt).toBeNull();
   });
 
+  it("asks the host to deal only in a room that sends no count (a room built before it)", () => {
+    const ready = [{ hasDeck: true, ready: true, face: face(["a"]) }, { hasDeck: true, ready: true, face: face(["b"]) }];
+    expect(lobbyOf(room(ready), 0, nameOf).hostDeals).toBe(true);
+    expect(lobbyOf({ ...room(ready), dealAt: 5000 }, 0, nameOf).hostDeals).toBe(false);
+    expect(lobbyOf(room(ready), 1, nameOf).hostDeals).toBe(false);
+    expect(lobbyOf(room(ready.map((seat) => ({ ...seat, ready: false }))), 0, nameOf).hostDeals).toBe(false);
+  });
+
   it("lets a seat mark Ready only with a deck that fits the other's", () => {
     const decks = [{ hasDeck: true, ready: true, face: face(["a"]) }, { hasDeck: true, ready: true, face: face(["b"]) }];
     expect(lobbyOf(room(decks), 1, nameOf)).toMatchObject({ canReady: true, mine: 1 });

@@ -13,6 +13,7 @@ const clientSamples: ClientMessage[] = [
   { type: "hello", protocol: PROTOCOL_VERSION, open: { scenarioId: "a-journey-to-rhosgobel", difficulty: "Normal", engineVersion: 27, isPublic: false, announce: false, options: { openHands: false, spectators: true } } },
   { type: "deck", deck: { heroes: ["x"] } },
   { type: "ready", ready: true },
+  { type: "deal" },
   { type: "resume", last: 0, digest: null },
   { type: "intent", base: 4, id: "i-1", intent: { type: "Pass" } },
   { type: "answers", base: 4, items: [{ id: "a-1", intent: { type: "Pass" } }] },

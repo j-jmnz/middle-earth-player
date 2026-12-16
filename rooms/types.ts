@@ -87,9 +87,9 @@ export interface Head {
 
 /** A connection (a socket). It is also the socket's attachment: it survives a sleep, and holds no more than a seat and a public id once the ticket was answered. */
 export type Connection =
-  | { stage: "new"; ticket: string; code: string; seed: number | null; since: number }
-  | { stage: "asked"; code: string; seed: number | null; open: OpenSpec | null; since: number }
-  | { stage: "live"; publicId: string; seat: Seat | null; synced: boolean; /** A spectator's display name, for the list the seats read; a seat's is in the seat list. */ name?: string };
+  | { stage: "new"; ticket: string; code: string; seed: number | null; since: number; counts?: boolean }
+  | { stage: "asked"; code: string; seed: number | null; open: OpenSpec | null; since: number; counts?: boolean }
+  | { stage: "live"; publicId: string; seat: Seat | null; synced: boolean; /** The client reads `RoomView.dealAt` (it asked with `counts=1`); an older client gets a picture without it. */ counts?: boolean; /** A spectator's display name, for the list the seats read; a seat's is in the seat list. */ name?: string };
 export type LiveConnection = Extract<Connection, { stage: "live" }>;
 
 /** The messages of one kind that one socket sent in the current window. */
@@ -135,7 +135,7 @@ export type ReportOutcome = { ok: true } | { ok: false; reason: "unknown_player"
 
 export type RoomInput =
   /** A socket was accepted. The Worker checked the `Origin`. `seed` is set only on a request that opens a room. */
-  | { type: "connect"; socket: string; ticket: string; code: string; seed: number | null }
+  | { type: "connect"; socket: string; ticket: string; code: string; seed: number | null; /** The client asked with `counts=1` (it reads `RoomView.dealAt`). */ counts?: boolean }
   /** A text message of a socket, unread. */
   | { type: "message"; socket: string; text: string }
   /** The account server's answer to the ticket of `socket`. */

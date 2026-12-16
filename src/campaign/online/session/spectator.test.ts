@@ -25,7 +25,7 @@ function table(): Net {
 }
 
 /** What a spectator's session may send: nothing that moves the table or vouches for it. */
-const MOVING = new Set(["intent", "answers", "digest", "report", "deck", "ready", "reply", "option", "resign", "takeSeat", "giveSeat"]);
+const MOVING = new Set(["intent", "answers", "digest", "report", "deck", "ready", "deal", "reply", "option", "resign", "takeSeat", "giveSeat"]);
 
 describe("a spectator's session", () => {
   it("replays the log to the same game as the players and has no seat", () => {

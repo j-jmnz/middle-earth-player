@@ -6,7 +6,7 @@ import { onDigest } from "./digests.ts";
 import { onAnswers, onIntent, onUndo } from "./entries.ts";
 import { askTicket, dropSocket } from "./join.ts";
 import { onAgain } from "./again.ts";
-import { onCloseTable, onDeck, onLeave, onReady, onRemove } from "./lobby.ts";
+import { onCloseTable, onDeal, onDeck, onLeave, onReady, onRemove } from "./lobby.ts";
 import { refuse, result, unchanged, type Ctx } from "./out.ts";
 import { onOption, onReply, onResign } from "./proposals.ts";
 import { forget, messageLimit, rateKindOf, spend } from "./rates.ts";
@@ -27,6 +27,8 @@ function handle(ctx: Ctx, message: ClientMessage): Result {
       return refuse(ctx.room, ctx.socket, "bad_message");
     case "deck":
       return onDeck(ctx, message);
+    case "deal":
+      return onDeal(ctx);
     case "ready":
       return onReady(ctx, message);
     case "leave":

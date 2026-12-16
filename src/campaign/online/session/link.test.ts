@@ -210,6 +210,17 @@ describe("the waiting room's inputs", () => {
     expect(JSON.parse(socket.sent[1] ?? "{}")).toMatchObject({ face });
   });
 
+  it("sends the host's deal to a room that has not dealt, for a room built before the count, and not once the table is dealt", async () => {
+    const r = rig();
+    r.link.start();
+    await r.advance(0);
+    const socket = r.sockets[0]!;
+    socket.onopen?.();
+    joined(socket);
+    r.link.dispatch({ type: "deal" });
+    expect(socket.sent.slice(1).map((text) => JSON.parse(text).type)).toEqual(["deal"]);
+  });
+
   it("does not connect again once the room ended the place", async () => {
     const r = rig();
     r.link.start();

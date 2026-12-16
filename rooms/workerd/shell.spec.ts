@@ -74,12 +74,12 @@ let counter = 0;
 const ticket = (purpose: "open" | "join", name: string, delay = 0, code = ""): string => `${purpose}:${name}:${delay}:${code}:${(counter += 1)}`;
 
 async function opened(): Promise<{ alice: Peer; code: string }> {
-  const alice = await Peer.connect(`/open?ticket=${encodeURIComponent(ticket("open", "alice"))}`, { type: "hello", protocol: PROTOCOL_VERSION, open: SPEC });
+  const alice = await Peer.connect(`/open?ticket=${encodeURIComponent(ticket("open", "alice"))}&counts=1`, { type: "hello", protocol: PROTOCOL_VERSION, open: SPEC });
   const joined = await alice.until("joined");
   return { alice, code: joined.room.code };
 }
 
-const join = (name: string, code: string, delay = 0): Promise<Peer> => Peer.connect(`/room/${code}?ticket=${encodeURIComponent(ticket("join", name, delay, code))}`);
+const join = (name: string, code: string, delay = 0): Promise<Peer> => Peer.connect(`/room/${code}?ticket=${encodeURIComponent(ticket("join", name, delay, code))}&counts=1`);
 
 /** Moves the stored deal time into the past, so the alarm that rings next deals (the count itself is the test "deals when the count runs out"). */
 async function bringCountForward(code: string): Promise<void> {
@@ -206,6 +206,25 @@ describe("sleep", () => {
     expect((await bob.until("refused")).reason).toBe("taken_over");
     expect((await bob.untilClosed()).code).toBe(4002);
     expect((await alice.until("presence")).seats).toHaveLength(2);
+  });
+});
+
+describe("a client built before the count", () => {
+  it("asks without counts=1: its room pictures hold no dealAt, and its host's deal is taken", async () => {
+    const { alice, code } = await opened();
+    const old = await Peer.connect(`/room/${code}?ticket=${encodeURIComponent(ticket("join", "old", 0, code))}`);
+    await old.until("joined");
+    alice.say({ type: "deck", deck: { heroes: ["a"] } });
+    old.say({ type: "deck", deck: { heroes: ["b"] } });
+    alice.say({ type: "ready", ready: true });
+    old.say({ type: "ready", ready: true });
+    for (let wait = 0; wait < 100 && !alice.messages.some((message) => message.type === "room" && message.room.dealAt !== undefined); wait += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(alice.messages.some((message) => message.type === "room" && message.room.dealAt !== undefined)).toBe(true);
+    expect(old.texts.length).toBeGreaterThan(0);
+    expect(JSON.stringify(old.messages)).not.toContain("dealAt");
+    alice.say({ type: "deal" });
+    await alice.until("dealt");
+    await old.until("dealt");
   });
 });
 

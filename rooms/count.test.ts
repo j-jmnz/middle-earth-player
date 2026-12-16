@@ -107,10 +107,68 @@ describe("the count to the deal", () => {
     expect(nextDeadline(h.room)).toBe(T0 + DEAL_COUNT_MS);
   });
 
-  it("refuses a deal message: the room deals by its own count", () => {
-    const { h, alice } = seated();
-    h.sayText(alice, JSON.stringify({ type: "deal" }));
-    expect(h.refusals(alice)).toHaveLength(1);
+});
+
+// A client built before the count (released as v1.20.x) asked without `counts=1`: its strict schema does not know `dealAt`, and its host taps Deal.
+describe("a client built before the count", () => {
+  function legacy() {
+    const h = new Harness();
+    const alice = h.client("alice");
+    const bob = h.client("bob");
+    h.connect(alice, { open: { ...SPEC, options: { openHands: false, spectators: true } }, counts: false });
+    h.connect(bob, { counts: false });
+    h.say(alice, { type: "deck", deck: DECK_A });
+    h.say(bob, { type: "deck", deck: DECK_B });
+    return { h, alice, bob };
+  }
+
+  it("never gets dealAt in a room picture, in joined or in room, while a client that counts does", () => {
+    const { h, alice, bob } = legacy();
+    const carol = h.client("carol");
+    h.say(alice, { type: "ready", ready: true });
+    h.say(bob, { type: "ready", ready: true });
+    expect(h.room.head?.dealAt).toBe(T0 + DEAL_COUNT_MS);
+    for (const who of [alice, bob]) {
+      expect(JSON.stringify(h.inbox(who))).not.toContain("dealAt");
+      expect(h.last(who, "room")?.room.seats.map((seat) => seat.ready)).toEqual([true, true]);
+    }
+    h.connect(carol, { watch: true, counts: true });
+    expect(h.last(carol, "joined")?.room.dealAt).toBe(T0 + DEAL_COUNT_MS);
+    const dave = h.client("dave");
+    h.connect(dave, { watch: true, counts: false });
+    expect(JSON.stringify(h.inbox(dave))).not.toContain("dealAt");
+  });
+
+  it("deals at once when its host sends deal with both seats ready, and refuses before", () => {
+    const { h, alice, bob } = legacy();
+    h.say(alice, { type: "deal" });
+    h.say(alice, { type: "ready", ready: true });
+    h.say(alice, { type: "deal" });
+    expect(h.refusals(alice)).toEqual(["not_both_ready", "not_both_ready"]);
+    h.say(bob, { type: "ready", ready: true });
+    h.say(bob, { type: "deal" });
+    expect(h.refusals(bob)).toEqual(["not_host"]);
+    h.say(alice, { type: "deal" });
+    expect(h.room.head?.phase).toBe("playing");
+    expect(h.room.head?.dealAt).toBeUndefined();
+    expect(h.last(bob, "dealt")?.deal).toEqual({ decks: [DECK_A, DECK_B], seed: 12345 });
+  });
+
+  it("is dealt by the count too when its host does not tap Deal", () => {
+    const { h, alice, bob } = legacy();
+    h.say(alice, { type: "ready", ready: true });
+    h.say(bob, { type: "ready", ready: true });
+    h.deal();
+    expect(h.room.head?.phase).toBe("playing");
+    expect(h.last(alice, "dealt")).toBeDefined();
+  });
+
+  it("refuses deal with no deck", () => {
+    const h = new Harness();
+    const alice = h.client("alice");
+    h.connect(alice, { open: SPEC });
+    h.say(alice, { type: "deal" });
+    expect(h.refusals(alice)).toEqual(["no_deck"]);
     expect(CODE).toBeTruthy();
   });
 });

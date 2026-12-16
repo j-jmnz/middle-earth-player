@@ -105,6 +105,12 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const faces = useMemo(() => (heroCodes.length === 0 ? NO_FACES : deckFaces(catalog, heroCodes)), [catalog, heroCodes]);
   const heroesOf = (index: 0 | 1) => (lobby.seats[index]?.face?.heroes ?? []).map((item) => heroFace(faces, item, nameOf(item)));
 
+  // A room built before the count waits for the host's deal: the host's client sends it once both seats are Ready and the room's picture holds no count.
+  const deal = useEffectEvent(() => store.dispatch({ type: "deal" }));
+  const hostDeals = lobby.hostDeals;
+  useEffect(() => {
+    if (hostDeals) deal();
+  }, [hostDeals]);
   const seconds = useDealSeconds(lobby.dealAt);
   const bothFaces = lobby.seats[0]?.face && lobby.seats[1]?.face ? ([lobby.seats[0].face, lobby.seats[1].face] as const) : null;
   const fellowship = bothFaces && world ? fellowshipOf(bothFaces, (item) => world.cards.get(item)) : null;

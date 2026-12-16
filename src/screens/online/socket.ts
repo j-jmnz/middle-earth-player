@@ -23,7 +23,8 @@ export type SocketConstructor = new (url: string) => SocketLike;
 /** The address a ticket opens: `/open` for a host's first socket, `/room/<code>` for any other (`rooms/worker.ts`). */
 export function socketUrl(request: TicketFor, ticket: string, host: string = roomOrigin()): string {
   const path = request.purpose === "open" ? "/open" : `/room/${encodeURIComponent(request.room)}`;
-  return `${host}${path}?ticket=${encodeURIComponent(ticket)}`;
+  // `counts=1` says this client reads the room's count to the deal; a room built before it ignores the word.
+  return `${host}${path}?ticket=${encodeURIComponent(ticket)}&counts=1`;
 }
 
 export type SocketOptions = {

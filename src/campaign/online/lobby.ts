@@ -27,6 +27,8 @@ export type Lobby = {
   canReady: boolean;
   /** The room's deal time while it counts (both seats are Ready), or null. The screen shows the seconds left (`screens/online/waiting/count.ts`). */
   dealAt: number | null;
+  /** This player is the host and the room counts nothing although both seats are Ready: a room built before the count, which waits for the host's deal. The host's client then sends it. */
+  hostDeals: boolean;
   /** Why the room does not count: no second player, a seat without a deck, two decks that cannot be played together (`problem` names the card), or a seat not Ready; null while it counts. The screen words it. */
   wait: "seat" | "decks" | "cards" | "ready" | null;
 };
@@ -45,5 +47,5 @@ export function lobbyOf(room: RoomView, seat: Seat | null, nameOf: (code: string
   const canReady = own !== null && own.hasDeck && problem === null;
   const bothReady = first?.ready === true && second?.ready === true;
   const wait = second === null ? "seat" : !first?.hasDeck || !second.hasDeck ? "decks" : problem !== null ? "cards" : bothReady ? null : "ready";
-  return { seats: [first, second], mine: seat, problem, canReady, dealAt: wait === null ? (room.dealAt ?? null) : null, wait };
+  return { seats: [first, second], mine: seat, problem, canReady, dealAt: wait === null ? (room.dealAt ?? null) : null, hostDeals: seat === 0 && wait === null && room.dealAt === undefined, wait };
 }
