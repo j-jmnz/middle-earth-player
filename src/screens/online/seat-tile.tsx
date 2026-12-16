@@ -40,7 +40,7 @@ export function SeatTile({ line, index, heroes, onShowDeck }: { line: SeatLine |
         <Label tone="muted">{marks}</Label>
         {line.face ? <Label tone="muted">{threatLine(line.face.threat)}</Label> : null}
       </View>
-      <View className="items-start">
+      <View className="mt-auto items-start">
         <Chip label={seatState(line)} tone={line.ready ? "ok" : "neutral"} testID={`online-seat-${index}-state`} />
       </View>
       {onShowDeck ? (

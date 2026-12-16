@@ -58,7 +58,7 @@ Built, with one deviation: the invite page's card is the same for every room ("Y
 
 ## 3. The waiting room
 
-Not built. Mock-ups 3A and 3C.
+Built: the seat tiles, the room's count to the deal (`RoomView.dealAt`, `rooms/count.ts`), Your fellowship (`fellowshipOf`) and the deck row. Mock-ups 3A and 3C.
 
 - **Two seats side by side**, each a tile: the hero trio, the name with its marks, the starting threat and the seat's state.
 - **No Deal button.** When both players are ready the room counts down three seconds and deals. Either player stops it with "Wait, not ready", which clears that player's Ready mark. The count is the room server's, so both devices show the same one.
