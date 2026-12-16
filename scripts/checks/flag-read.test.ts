@@ -35,11 +35,26 @@ export function flagConditionsOf(value: unknown, into = new Set<string>()): Set<
   return into;
 }
 
-/** The declared flags that neither a string literal of the code nor a `flag` condition of a record names. */
+/** Whether a source's text can hold a literal that names one of `flags`: a word of the file is one, or a flag that is not one word is in its text. */
+function mayName(source: string, flags: ReadonlySet<string>): boolean {
+  for (const word of source.match(/[A-Za-z_$][\w$]*/g) ?? []) if (flags.has(word)) return true;
+  for (const flag of flags) if (!/^[A-Za-z_$][\w$]*$/.test(flag) && source.includes(flag)) return true;
+  return false;
+}
+
+/**
+ * The declared flags that neither a string literal of the code nor a `flag` condition of a record names. A source is parsed only when it may name a flag still unread
+ * (`mayName`): a literal that names a flag holds its text, so the parse, the slow part, stays on the files that can.
+ */
 export function unreadFlags(flags: readonly string[], sources: readonly string[], records: readonly unknown[]): string[] {
-  const named = new Set<string>(sources.flatMap((source) => [...literalsOf(source)]));
   const conditioned = flagConditionsOf(records);
-  return [...new Set(flags)].filter((flag) => !named.has(flag) && !conditioned.has(flag)).sort();
+  const unread = new Set([...new Set(flags)].filter((flag) => !conditioned.has(flag)));
+  for (const source of sources) {
+    if (unread.size === 0) break;
+    if (!mayName(source, unread)) continue;
+    for (const literal of literalsOf(source)) unread.delete(literal);
+  }
+  return [...unread].sort();
 }
 
 describe("unreadFlags", () => {
@@ -47,6 +62,11 @@ describe("unreadFlags", () => {
 
   it("fails a flag a record sets and only a comment or a rule id names", () => {
     expect(unreadFlags(["marker", "vom"], ["// marker is read here, see vom.race-keyword\nconst x = 1;"], [record])).toEqual(["marker", "vom"]);
+  });
+
+  it("reads a flag that is not one word", () => {
+    expect(unreadFlags(["a-b"], ['const x = "a-b";'], [])).toEqual([]);
+    expect(unreadFlags(["a-b"], ["// a-b"], [])).toEqual(["a-b"]);
   });
 
   it("passes a flag a string literal names, or a record reads with a flag condition in any key order", () => {
