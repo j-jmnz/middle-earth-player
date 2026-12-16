@@ -193,7 +193,7 @@ export const RECORDS: readonly Effect[] = [
   {"id":"145001:constant:2","cardCode":"145001","lines":["145001:A:1"],"timing":"constant","instructions":[{"verb":"ControlledBy","who":"firstPlayer","card":"self"}]},
   {"id":"145001:triggered:1","cardCode":"145001","lines":["145001:A:1"],"timing":"triggered","trigger":"leftPlay","subject":"self","instructions":[{"verb":"LoseGame"}]},
   {"id":"146002:constant:1","cardCode":"146002","lines":["146002:A:1"],"timing":"constant","instructions":[{"verb":"ControlledBy","who":"firstPlayer","card":"self"}]},
-  // 142001 Frodo Baggins: exhaust The One Ring and spend a Fellowship resource when he defends; the attack deals no damage. The ring is found by its name, as each saga box deals its own copy (142091, 144063 in Shelob's Lair).
+  // 142001 Frodo Baggins: exhaust The One Ring and spend a Fellowship resource when he defends; the attack deals no damage. The ring is found by its name: each saga box deals its own copy (141085, 142091, 144063, 146065), and a deck can bring 21001.
   {"id":"142001:response:1","cardCode":"142001","lines":["142001:A:1"],"timing":"response","trigger":"declaredDefender","subject":"self","cost":{"kind":"resources","amount":1,"sphere":"fellowship"},"condition":{"kind":"all","conditions":[{"kind":"exhaustedToDefend"},{"kind":"exhaustedNamed","name":"The One Ring","is":false}]},"instructions":[
     {"verb":"Exhaust","target":{"kind":"byName","name":"The One Ring"}},{"verb":"ModifyStat","stat":"dealsNoDamage","amount":1,"until":"endOfPhase","target":"other"},{"verb":"RaiseThreat","amount":2,"who":"eachSeat"}]},
   // 144013 Speak Your Promise!: the Ring-bearer readies; the enemy's Attack and Defense drop by the Ring-bearer's Willpower above its Threat.
