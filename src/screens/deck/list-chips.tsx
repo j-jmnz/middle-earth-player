@@ -14,12 +14,12 @@ export function DeckListChips({ saved, onEdit, testIDPrefix }: { saved: Readonly
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="-mx-6 mt-2 grow-0" contentContainerClassName="gap-1.5 px-6" accessibilityRole="radiogroup" accessibilityLabel="Deck list">
       {/* Lists leads the row, so it never scrolls out of reach behind a long list of lists. */}
-      {onEdit ? <ToggleChip testID={`${testIDPrefix}-lists`} label={lists.length === 0 ? "+ New list" : "Lists"} accessibilityLabel={lists.length === 0 ? "Make a deck list" : "Change deck lists"} onPress={onEdit} /> : null}
+      {onEdit ? <ToggleChip testID={`${testIDPrefix}-lists`} label={lists.length === 0 ? "+ New list" : "Lists"} accessibilityLabel={lists.length === 0 ? "New list: make a deck list" : "Lists: change the deck lists"} onPress={onEdit} /> : null}
       <ToggleChip testID={`${testIDPrefix}-list-all`} label="All decks" selected={open == null} onPress={() => choose(null)} />
       {lists.map((list) => {
-        // A deck the list names that is gone (deleted, or on another device's save) is not counted.
+        // The spoken name holds the chip's words (WCAG 2.5.3) and says what the number counts. A deck the list names that is gone (deleted, or on another device's save) is not counted.
         const count = list.decks.filter((deck) => saved.has(deck)).length;
-        return <ToggleChip key={list.id} testID={`${testIDPrefix}-list-${list.id}`} label={`${list.name} · ${count}`} accessibilityLabel={`${list.name}, ${count === 1 ? "1 deck" : `${count} decks`}`} selected={open === list.id} onPress={() => choose(list.id)} />;
+        return <ToggleChip key={list.id} testID={`${testIDPrefix}-list-${list.id}`} label={`${list.name} · ${count}`} accessibilityLabel={`${list.name} · ${count === 1 ? "1 deck" : `${count} decks`}`} selected={open === list.id} onPress={() => choose(list.id)} />;
       })}
     </ScrollView>
   );
