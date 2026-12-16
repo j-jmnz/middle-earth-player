@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { TextButton } from "../../ui/buttons.tsx";
 import { Segmented } from "../../ui/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
-import { FULL_CARD_ALT_LINE, FULL_CARD_LINE, FULL_CARD_WORDS, TABLE_LOOK_LINE, TABLE_LOOK_WORDS, PORTRAIT_SIZE_LINE, PORTRAIT_SIZE_WORDS, REVEAL_REDUCED_LINE, REVEAL_SPEED_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_PROGRESS_OFF_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, MUSIC_OFF_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, SPHERE_TALLY_LINE, type AlwaysRow } from "./settings-words.ts";
+import { FULL_CARD_ALT_LINE, FULL_CARD_LINE, FULL_CARD_WORDS, TABLE_LOOK_LINE, TABLE_LOOK_WORDS, PORTRAIT_SIZE_LINE, PORTRAIT_SIZE_WORDS, REVEAL_SPEED_LINE, REVEAL_SPEED_STILL_LINE, REVEAL_WAIT_LINE, REVEAL_WAIT_WORDS, ALWAYS_EMPTY_LINE, ALWAYS_LINE, AWAKE_LINE, CASUAL_DECKS_LINE, CONFIRM_TIME_LINE, CONFIRM_TIME_WORDS, CONTRAST_LINE, DEBUG_LINE, FEATS_LINE, FEATS_PROGRESS_LINE, FEATS_PROGRESS_OFF_LINE, FEATS_WORDS, fogLine, GUIDE_LINE, HAPTICS_LINE, MUSIC_LINE, MENU_SHUFFLE_LINE, MUSIC_OFF_LINE, STOP_OTHER_AUDIO_LINE, SOUNDS_LINE, NONE_YET, QUALITY_LINE, QUALITY_WORDS, REDUCE_MOTION_LINE, REDUCE_MOTION_WORDS, SCALE_LINE, SCALE_WORDS, SPEED_LINE, SPEED_WORDS, SPOTLIGHT_LINE, STOPS_LINE, STRONG_OUTLINES_WORDS, TITLE_FACE_LINE, TITLE_FACE_WORDS, TABLE_LIST_WORDS, THEME_LABELS, THEME_LINE, THEME_WORDS, TIMING_TIPS_LINE, SPHERE_TALLY_LINE, type AlwaysRow } from "./settings-words.ts";
 import { drawnFor, SETTING_TITLES, type SettingId } from "./settings-catalog.ts";
 import { platformLine, TABLE_LIST_DETAIL, useShortcutsOn } from "./settings-platform.ts";
 import { CHECK_LINE } from "../../ui/update/offer.ts";
@@ -118,10 +118,10 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "speed":
       return <ChoiceRow title={title} detail={line(SPEED_LINE)} id={tid("speed")} options={SPEEDS} words={SPEED_WORDS} value={settings.animationSpeed} onChange={(animationSpeed) => onChange({ animationSpeed })} />;
     case "revealSpeed":
-      // Under reduced motion no reveal is shown large: the two reveal rows say so, dimmed, and still save.
-      return <ChoiceRow title={title} detail={reduced ? REVEAL_REDUCED_LINE : line(REVEAL_SPEED_LINE)} id={tid("reveal-speed")} options={SPEEDS} words={SPEED_WORDS} value={settings.revealSpeed} onChange={(revealSpeed) => onChange({ revealSpeed })} dim={reduced} />;
+      // Under reduced motion each revealed card is shown still: the speed then sets only how long it stays, and the row says so.
+      return <ChoiceRow title={title} detail={line(reduced ? REVEAL_SPEED_STILL_LINE : REVEAL_SPEED_LINE)} id={tid("reveal-speed")} options={SPEEDS} words={SPEED_WORDS} value={settings.revealSpeed} onChange={(revealSpeed) => onChange({ revealSpeed })} />;
     case "revealWait":
-      return <ChoiceRow title={title} detail={reduced ? REVEAL_REDUCED_LINE : line(REVEAL_WAIT_LINE)} id={tid("reveal-wait")} options={REVEAL_WAIT_OPTIONS} words={REVEAL_WAIT_WORDS} value={settings.revealWait} onChange={(revealWait) => onChange({ revealWait })} dim={reduced} />;
+      return <ChoiceRow title={title} detail={line(REVEAL_WAIT_LINE)} id={tid("reveal-wait")} options={REVEAL_WAIT_OPTIONS} words={REVEAL_WAIT_WORDS} value={settings.revealWait} onChange={(revealWait) => onChange({ revealWait })} />;
     case "reduceMotion":
       return <ChoiceRow title={title} detail={line(REDUCE_MOTION_LINE)} id={tid("reduce-motion")} options={REDUCE_MOTION_OPTIONS} words={REDUCE_MOTION_WORDS} value={settings.reduceMotion} onChange={(reduceMotion) => onChange({ reduceMotion })} />;
     case "spotlight":
@@ -137,7 +137,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "musicVolume":
       return <VolumeSlider label={title} value={settings.musicVolume} dim={!settings.music} onChange={(musicVolume) => onChange({ musicVolume })} testID={tid("music-volume")} />;
     case "menuShuffle": {
-      // With Music off the row is dimmed and says why, as the reveal rows do under Reduce motion.
+      // With Music off the row is dimmed and says why, as the fog's does under Reduce motion.
       const shuffleLine = settings.music ? MENU_SHUFFLE_LINE : MUSIC_OFF_LINE;
       return <SettingSwitch roomy label={title} detail={line(shuffleLine)} hint={shuffleLine} dim={!settings.music} value={settings.menuShuffle} onChange={(menuShuffle) => onChange({ menuShuffle })} testID={tid("menu-shuffle")} />;
     }

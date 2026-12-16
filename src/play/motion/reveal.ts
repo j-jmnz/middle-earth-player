@@ -63,16 +63,27 @@ export type Visit = { slot: CardSlot; from: Offset; show: Offset; start: number;
 /**
  * How a run of reveals is paced. The state's one clock runs at the Animation speed's scale `k`; the reveals have their own, the Encounter
  * reveal speed's `r`, so each length of a turn is stretched by `stretch` = r / k on that clock. `tap`: each card waits at full size for the
- * player's tap (reveal-steps.ts), so its turn has no timed hold.
+ * player's tap (reveal-steps.ts), so its turn has no timed hold. `still`: reduced motion: the card fades in where it is shown, holds and fades
+ * out there, with no flight, turn or glide; the clock then runs at the Encounter reveal speed's scale as if motion were on (`clockScale`).
  */
-export type RevealPace = { stretch: number; tap: boolean };
+export type RevealPace = { stretch: number; tap: boolean; still: boolean };
 
 /** A run at the Animation speed, moving on by itself. */
-export const AUTO_PACE: RevealPace = { stretch: 1, tap: false };
+export const AUTO_PACE: RevealPace = { stretch: 1, tap: false, still: false };
 
-/** The pace for the two motion scales and the After each reveal setting. A scale of 0 shows no reveal, so the stretch is then 1. */
+/** The pace for the two motion scales and the After each reveal setting. A motion scale of 0 (reduced motion) shows each card still, on a stretch of 1. */
 export function revealPace(k: number, r: number, tap: boolean): RevealPace {
-  return { stretch: k > 0 && r > 0 ? r / k : 1, tap };
+  if (k <= 0) return { stretch: 1, tap, still: true };
+  return { stretch: r > 0 ? r / k : 1, tap, still: false };
+}
+
+/**
+ * The scale the state's one clock runs at: the motion scale `k`, or under reduced motion (`k` 0) the Encounter reveal speed's scale with motion
+ * on (`stillScale`) while the state shows still cards, so their holds keep their length; 0 otherwise, which snaps the state.
+ */
+export function clockScale(k: number, stillScale: number, visits: readonly Visit[]): number {
+  if (k > 0) return k;
+  return visits.some((visit) => visit.pace.still) ? stillScale : 0;
 }
 
 /** One card's turn, unscaled: the show, the hold, the way to its place and the beat before the next card. */
@@ -207,6 +218,11 @@ export function visitPoseAt(visit: Visit, now: number, k: number): VisitPose {
   const hold = holdOf(visit.pace) * r;
   const place = length(MOTION.revealPlace, r);
   if (t < 0 || t >= show + hold + place) return { dx: visit.from.dx, dy: visit.from.dy, scale: visit.from.scale, opacity: 0, flipX: 1, back: true, veil: 0 };
+  // Reduced motion: the card stands where it is shown, face up, and only its opacity (and the veil's) changes.
+  if (visit.pace.still) {
+    const seen = clamp01(t / show) * (1 - clamp01((t - show - hold) / place));
+    return { dx: visit.show.dx, dy: visit.show.dy, scale: visit.show.scale, opacity: seen, flipX: 1, back: false, veil: seen };
+  }
   const a = ease(MOTION.revealShow.easing ?? "outCubic", t / show);
   const b = t <= show + hold ? 0 : ease(MOTION.revealPlace.easing ?? "inOutSine", (t - show - hold) / place);
   // It turns over around the midpoint of the way to the centre, as a reveal at table size does.
@@ -293,7 +309,7 @@ export function jumpLeg(run: StepRun): { run: StepRun | null; wait: RevealWait |
   return { run: reached.run, wait: reached.wait, leg };
 }
 
-/** Whether the table waits for the revealed cards to have their turns (motion/reveal-hold.ts): an intent revealed some, the canvas moves, and there is a canvas. */
-export function revealHolds(revealing: boolean, scale: number, readerTable: boolean): boolean {
-  return revealing && scale > 0 && !readerTable;
+/** Whether the table waits for the revealed cards to have their turns (motion/reveal-hold.ts): an intent revealed some and there is a canvas to show them, still under reduced motion. */
+export function revealHolds(revealing: boolean, readerTable: boolean): boolean {
+  return revealing && !readerTable;
 }

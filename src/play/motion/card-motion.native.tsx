@@ -8,7 +8,7 @@
 // copies, and its clocks start when the spotlight ends (or are set to the end when a tap skipped it).
 import { Group, vec } from "@shopify/react-native-skia";
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { cancelAnimation, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import { cancelAnimation, ReduceMotion, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { useStore } from "zustand";
 
@@ -18,13 +18,13 @@ import { cardFrame } from "../canvas/frame.ts";
 import { tickLand } from "../../ui/haptics.ts";
 import { playSound, primeSounds } from "../../ui/sound/sound.ts";
 import type { CardSlot, TableLayout } from "../layout/layout.ts";
-import { easingOf, useMotionScale, useRevealScale } from "../../ui/motion-run.ts";
+import { easingOf, useMotionScale, useRevealScale, useStillRevealScale } from "../../ui/motion-run.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { clockMs, ghostPoseAt, landAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
 import { kindMoves, motionKind } from "./kind.ts";
 import { UpdateLog } from "./update-log.ts";
 import { motionsBetween, movesNothing, slotRotation, still, turnedFrom, type Ghost, type Motion } from "./motion.ts";
-import { revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type RevealWait, type Visit } from "./reveal.ts";
+import { clockScale, revealPace, revealPlan, veilAt, visitsEnd, visitStops, type RevealPace, type RevealWait, type Visit } from "./reveal.ts";
 import { useRevealSteps } from "./reveal-steps.ts";
 import { setRevealNext } from "./reveal-wait-store.ts";
 import { setRevealVeil } from "./reveal-veil.ts";
@@ -99,8 +99,9 @@ function nextTrack(track: Track, layout: TableLayout, seat: number, acting: numb
   const animate = k > 0 && sameSize && kindMoves(kind);
   const diffed = animate ? motionsBetween(from, layout, zoneNow, { zoneWas: (cardId) => prevGame.cards[cardId]?.zone ?? null, grappledFrom: (cardId) => (prevGame.cards[cardId]?.zone === "grappled" ? (prevGame.cards[cardId]?.host ?? null) : null), turnedFrom: (cardId) => turnedFrom(prevGame, game, cardId) }) : motionsBetween(null, layout, zoneNow);
   // The cards the tap revealed are shown large, one after the other, and what each one's effect moved waits for it (motion/reveal.ts). A seat
-  // handoff, drawn at rest, still shows them: the staging area and the encounter deck are every seat's.
-  const reveals = k > 0 && sameSize && (animate || kind === "handoff") ? log.reveals() : [];
+  // handoff, drawn at rest, still shows them: the staging area and the encounter deck are every seat's. Under reduced motion (`k` 0) they are
+  // shown still (`pace.still`) and every other card snaps.
+  const reveals = sameSize && (kindMoves(kind) || kind === "handoff") ? log.reveals() : [];
   const between = revealPlan({ ...diffed, motions: fromLetGo(diffed.motions, animate ? letGo : null) }, from, layout, reveals, pace);
   // A token pops once its card has arrived; a card off the table shows none. The damage a spotlight's attacks placed pops in the
   // spotlight, at the end of its burst, so the state's own pop leaves out that much of the change (archery or an effect's damage on
@@ -120,8 +121,8 @@ function nextTrack(track: Track, layout: TableLayout, seat: number, acting: numb
     : [];
   // A state held for a spotlight that destroyed a target: the spotlight plays the kill and the death, so the shake makes no discard sound.
   const killed = held && clashes.some((clash) => clash.destroyed);
-  // Each revealed card turns over with the flip's sound as its turn begins.
-  const turns = between.visits.map((visit): SoundCue => ({ at: visit.start, slot: "card.flip" }));
+  // Each revealed card turns over with the flip's sound as its turn begins; a still card does not turn, so it makes no sound.
+  const turns = between.visits.filter((visit) => !visit.pace.still).map((visit): SoundCue => ({ at: visit.start, slot: "card.flip" }));
   const cues = [...(animate ? motionCues(between.motions, between.ghosts, layout.slots, new Set(from.slots.map((slot) => slot.id)), killed) : []), ...turns].sort((a, b) => a.at - b.at);
   const span = Math.max(animate ? motionSpan(between) : 0, visitsEnd(between.visits));
   return { layout, actingLayout: seat === acting ? layout : track.actingLayout, seat, acting, moves: { motions: between.motions, ghosts: between.ghosts, visits: between.visits, fx, at: track.moves.at + 1 }, span, fxSpan: animate ? fxSpan(fx) : 0, cues, pops: fxCues(fx) };
@@ -151,7 +152,8 @@ function useClockCues(progress: SharedValue<number>, span: number, times: readon
 
 /**
  * Works out the motion of each new layout once, during the render (React's pattern for state that follows a prop), and runs the
- * clock for it. With the scale at 0 (reduced motion), or when the canvas changed size, nothing moves and the clock is done.
+ * clock for it. With the scale at 0 (reduced motion), or when the canvas changed size, nothing moves and the clock is done, but for the
+ * revealed cards shown still under reduced motion, which the clock runs at the reveal speed (motion/reveal.ts, clockScale).
  */
 export type Hurry = { progress: SharedValue<number>; stepping: SharedValue<boolean>; clear: () => void };
 
@@ -175,12 +177,15 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   const revealing = useStore(store, (state) => state.revealing);
   if (track.layout !== layout) setTrack(nextTrack(track, layout, seat, acting, k, pace, held, game, clashes, log, revealing, letGo));
   const { moves, span } = track;
+  // The clock's scale: the motion scale, or under reduced motion the reveal speed's while the state shows still cards (motion/reveal.ts, clockScale).
+  // `k` stays the motion scale for what the hook hands on (the spotlight, the gestures).
+  const kc = clockScale(k, useStillRevealScale(), moves.visits);
   const progress = useSharedValue(1);
   const fxProgress = useSharedValue(1);
   const epoch = useSharedValue(0);
   const { run: steps, waiting: tapWait } = useRevealSteps(progress, fxProgress);
-  const scaled = Math.ceil(span * k);
-  const fxScaled = Math.ceil(track.fxSpan * k);
+  const scaled = Math.ceil(span * kc);
+  const fxScaled = Math.ceil(track.fxSpan * kc);
   // The state whose revealed cards are being shown in turn (or wait for a spotlight to end), if any: what waits for them waits until this
   // is cleared (store.ts, `revealing`; motion/reveal-hold.ts). `at` names the state a run belongs to, so the end of an earlier run never
   // clears the mark of the one that replaced it.
@@ -188,7 +193,7 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   const shownAll = useCallback(
     (at?: number) => {
       if (at != null && showingFor.current !== at) return;
-      showingFor.current = null;
+        showingFor.current = null;
       store.getState().setRevealing(false);
     },
     [store],
@@ -210,7 +215,7 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   // The state a spotlight is holding: its clocks wait at 0, so its cards stand where they were.
   const waiting = useRef<number | null>(null);
   // The clocks' lengths, read when a new state starts; a change of either alone does not start the effect.
-  const speed = useEffectEvent(() => ({ scaled, fxScaled, k }));
+  const speed = useEffectEvent(() => ({ scaled, fxScaled, k: kc }));
   // Once per new state: start its clock. A change of the speed setting alone does not
   // play the last state again. A state held for a spotlight starts when the spotlight ends; a skipped one lands at once.
   useLayoutEffect(() => {
@@ -268,8 +273,9 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
       showingFor.current = at;
       store.getState().setRevealing(true);
     }
+    // The clock is the app's own scale: Reanimated's reduced motion would end it at once, and a still reveal runs on it under reduced motion.
     progress.set(
-      withTiming(1, { duration: scaled, easing: easingOf("linear") }, (finished) => {
+      withTiming(1, { duration: scaled, easing: easingOf("linear"), reduceMotion: ReduceMotion.Never }, (finished) => {
         "worklet";
         if (finished && showing) scheduleOnRN(shownAll, at);
       }),
@@ -292,21 +298,21 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
   const landing = landAt(moves.motions);
   // Each sound of the state is loaded as the state is drawn, ahead of the moment its clock passes it (sound.ts, primeSounds).
   useEffect(() => primeSounds([...track.cues, ...track.pops].map((cue) => cue.slot)), [track.cues, track.pops]);
-  useClockCues(progress, scaled, scaled === 0 || landing == null ? NO_TIMES : [landing * k], tickLandAt, steps.cardJump);
-  useClockCues(progress, scaled, track.cues.map((cue) => cue.at * k), (index) => playCue(track.cues, index), steps.cardJump);
-  useClockCues(fxProgress, fxScaled, track.pops.map((cue) => cue.at * k), (index) => playCue(track.pops, index), steps.fxJump);
-  const clock = useMemo((): Clock => ({ progress, epoch, at: moves.at, k, span: Math.max(1, scaled) }), [progress, epoch, moves.at, k, scaled]);
+  useClockCues(progress, scaled, scaled === 0 || landing == null ? NO_TIMES : [landing * kc], tickLandAt, steps.cardJump);
+  useClockCues(progress, scaled, track.cues.map((cue) => cue.at * kc), (index) => playCue(track.cues, index), steps.cardJump);
+  useClockCues(fxProgress, fxScaled, track.pops.map((cue) => cue.at * kc), (index) => playCue(track.pops, index), steps.fxJump);
+  const clock = useMemo((): Clock => ({ progress, epoch, at: moves.at, k: kc, span: Math.max(1, scaled) }), [progress, epoch, moves.at, kc, scaled]);
   // The veil under the revealed cards, on the card clock, for the screen's header (reveal-veil.ts). Set while the table shows.
   const veil = useSharedValue(0);
   const visits = moves.visits;
   const veilSpan = Math.max(1, scaled);
   const veilAtState = moves.at;
   useAnimatedReaction(
-    () => (visits.length === 0 ? 0 : veilAt(visits, clockMs(epoch.get(), veilAtState, progress.get(), veilSpan), k)),
+    () => (visits.length === 0 ? 0 : veilAt(visits, clockMs(epoch.get(), veilAtState, progress.get(), veilSpan), kc)),
     (now, was) => {
       if (now !== was) veil.set(now);
     },
-    [visits, veilAtState, veilSpan, k],
+    [visits, veilAtState, veilSpan, kc],
   );
   useEffect(() => {
     setRevealVeil(veil);
@@ -315,7 +321,7 @@ export function useCardMotion(store: TableStore, layout: TableLayout, seat: numb
       setRevealVeil(null);
     };
   }, [veil]);
-  const fxClock = useMemo((): Clock => ({ progress: fxProgress, epoch, at: moves.at, k, span: Math.max(1, fxScaled) }), [fxProgress, epoch, moves.at, k, fxScaled]);
+  const fxClock = useMemo((): Clock => ({ progress: fxProgress, epoch, at: moves.at, k: kc, span: Math.max(1, fxScaled) }), [fxProgress, epoch, moves.at, kc, fxScaled]);
   const hurry = useMemo(() => ({ progress, stepping: steps.stepping, clear }), [progress, steps.stepping, clear]);
   const next = useCallback(() => {
     steps.step();

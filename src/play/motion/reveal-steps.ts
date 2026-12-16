@@ -5,7 +5,7 @@
 // The card clock and the token clock run in step, so a token pop that waits for a card waits for the tap too. The run's steps are pure
 // (motion/reveal.ts, StepRun); this hook runs the clocks for them. card-motion.native.tsx starts a run here in place of its one timing.
 import { useCallback, useMemo, useRef, useState } from "react";
-import { cancelAnimation, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
+import { cancelAnimation, ReduceMotion, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { easingOf } from "../../ui/motion-run.ts";
@@ -68,10 +68,11 @@ export function useRevealSteps(progress: SharedValue<number>, fxProgress: Shared
       setWaiting(null);
       const { at, leg: number } = moving;
       cancelAnimation(fxProgress);
-      fxProgress.set(withTiming(leg.fx, { duration: leg.fxMs, easing: easingOf("linear") }));
+      fxProgress.set(withTiming(leg.fx, { duration: leg.fxMs, easing: easingOf("linear"), reduceMotion: ReduceMotion.Never }));
       cancelAnimation(progress);
       progress.set(
-        withTiming(leg.card, { duration: leg.cardMs, easing: easingOf("linear") }, (finished) => {
+        // Never Reanimated's reduced motion, which would end the leg at once: a still reveal waits on this clock under reduced motion too.
+        withTiming(leg.card, { duration: leg.cardMs, easing: easingOf("linear"), reduceMotion: ReduceMotion.Never }, (finished) => {
           "worklet";
           if (finished) scheduleOnRN(arrived, at, number);
         }),

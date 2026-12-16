@@ -9,7 +9,7 @@ import type { CardSlot, Rect, SlotZone, TableLayout } from "../layout/layout.ts"
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
 import { motionsBetween, still } from "./motion.ts";
 import { ghostEnd, ghostPoseAt, motionEnd, motionSpan, poseAt } from "./pose.ts";
-import { arriveAt, AUTO_PACE, jumpLeg, legOf, nextLeg, onRevealed, REVEAL_TURN, revealPace, revealPlan, revealsOf, showPlace, startRun, veilAt, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
+import { arriveAt, AUTO_PACE, clockScale, jumpLeg, legOf, nextLeg, onRevealed, REVEAL_TURN, revealPace, revealPlan, revealsOf, showPlace, startRun, veilAt, visitPoseAt, visitsEnd, visitStops } from "./reveal.ts";
 
 const CARD = { w: 50, h: 70 };
 const piles = {
@@ -257,7 +257,7 @@ describe("a reveal's own pace", () => {
   it("runs at the Encounter reveal speed on a clock that runs at the Animation speed", () => {
     // Quick table motion, Slow reveals: each turn is 2.5 times as long on the clock, so 3.15 s once the clock's 0.6 scales it.
     const pace = revealPace(0.6, 1.5, false);
-    expect(pace).toEqual({ stretch: 2.5, tap: false });
+    expect(pace).toEqual({ stretch: 2.5, tap: false, still: false });
     const plan = revealPlan(between, prev, next, reveals, pace);
     const [reach, spider] = plan.visits;
     if (!reach || !spider) throw new Error("two visits");
@@ -269,9 +269,9 @@ describe("a reveal's own pace", () => {
     expect(plan.waitOf("stage")).toBeCloseTo((REVEAL_TURN + PLACE_END) * 2.5);
   });
 
-  it("is the Animation speed's when the two are the same, and shows nothing under reduced motion", () => {
+  it("is the Animation speed's when the two are the same, and still under reduced motion", () => {
     expect(revealPace(1.5, 1.5, false)).toEqual(AUTO_PACE);
-    expect(revealPace(0, 0, true)).toEqual({ stretch: 1, tap: true });
+    expect(revealPace(0, 0, true)).toEqual({ stretch: 1, tap: true, still: true });
   });
 
   it("has no timed hold when each card waits for a tap, and stops as each card stands at full size", () => {
@@ -287,6 +287,42 @@ describe("a reveal's own pace", () => {
     // What the first card's effect moved starts as the clock leaves its stop.
     expect(plan.waitOf("aragorn")).toBe(MOTION.revealShow.ms);
     expect(visitStops(revealPlan(between, prev, next, reveals).visits)).toEqual([]);
+  });
+});
+
+describe("a still reveal (reduced motion)", () => {
+  const prev = layout([]);
+  const next = layout([slot("spider", "staging", at(130, 10))]);
+  const reveals = revealsOf(before, after, steps);
+  const between = motionsBetween(null, next, () => null);
+  const still = revealPlan(between, prev, next, reveals, revealPace(0, 0, false));
+
+  it("shows each card in its turn, at the place it is shown, face up, and fades it in and out there", () => {
+    const [reach, spider] = still.visits;
+    if (!reach || !spider) throw new Error("two visits");
+    expect(spider.start).toBe(REVEAL_TURN);
+    const shown = { dx: reach.show.dx, dy: reach.show.dy, scale: reach.show.scale, flipX: 1, back: false };
+    // Fading in: already at the show place and size, never at its deck.
+    expect(visitPoseAt(reach, MOTION.revealShow.ms / 2, 1)).toMatchObject({ ...shown, opacity: 0.5, veil: 0.5 });
+    expect(visitPoseAt(reach, HOLD_END - 1, 1)).toMatchObject({ ...shown, opacity: 1, veil: 1 });
+    // Fading out where it stands: no glide to its slot.
+    expect(visitPoseAt(reach, HOLD_END + MOTION.revealPlace.ms / 2, 1)).toMatchObject({ ...shown, opacity: 0.5 });
+    expect(visitPoseAt(reach, PLACE_END, 1).opacity).toBe(0);
+  });
+
+  it("moves no other card, and plays its run on the clock at the reveal speed with motion on", () => {
+    for (const [id, motion] of still.motions) if (id !== "spider") expect(motion.dx === 0 && motion.dy === 0 && motion.flip === false).toBe(true);
+    expect(clockScale(0, 1.5, still.visits)).toBe(1.5);
+    expect(clockScale(0, 1.5, [])).toBe(0);
+    expect(clockScale(0.6, 1.5, still.visits)).toBe(0.6);
+  });
+
+  it("waits for a tap at full opacity when each card waits", () => {
+    const waiting = revealPlan(between, prev, next, reveals, revealPace(0, 0, true)).visits;
+    const [reach] = waiting;
+    if (!reach) throw new Error("a visit");
+    expect(visitStops(waiting)[0]).toBe(MOTION.revealShow.ms);
+    expect(visitPoseAt(reach, MOTION.revealShow.ms, 1)).toMatchObject({ opacity: 1, flipX: 1, back: false });
   });
 });
 
