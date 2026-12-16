@@ -1,4 +1,4 @@
-// The words of the decision cue and the turn mark (docs/design-system.md, Online play, The turn mark and the decision cue; docs/architecture.md, Online session, The decision cue). Plain functions of their inputs, so a test reads
+// The words of the decision cue and the turn mark (docs/design-system.md, Online play; docs/architecture.md, Online session, The decision cue). Plain functions of their inputs, so a test reads
 // each one. The words of the other player's move are the table's own (`src/play/store/intent-words.ts`); nothing here words a card.
 import type { PlayerIntent, ScenarioState } from "../../../play/store/store";
 import { intentWords } from "../../../play/store/intent-words";

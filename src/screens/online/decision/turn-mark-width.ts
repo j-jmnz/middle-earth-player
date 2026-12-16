@@ -1,4 +1,4 @@
-// The width the top bar keeps for the turn mark beside the menu button, in points at Medium (docs/design-system.md, Online play, The turn mark). A name's segment is counted from its words at label size (about 6.6 points a
+// The width the top bar keeps for the turn mark beside the menu button, in points at Medium (docs/design-system.md, Online play). A name's segment is counted from its words at label size (about 6.6 points a
 // letter) with 8 points of padding each side, held between a least and a most so a long name is cut with an ellipsis and a short one still reads as a button. Pure.
 const LETTER = 6.6;
 const PAD = 16;

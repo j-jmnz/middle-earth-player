@@ -34,7 +34,7 @@ function Line({ children, testID, danger }: { children: string; testID: string; 
   );
 }
 
-// The decision cue (docs/design-system.md, Online play, The decision cue): one line on the accent for a few seconds, over the quiet lines.
+// The decision cue (docs/design-system.md, Online play): one line on the accent for a few seconds, over the quiet lines.
 function CueLine({ children }: { children: string }) {
   const t = useTableTokens();
   return (

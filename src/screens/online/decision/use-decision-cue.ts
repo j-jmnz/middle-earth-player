@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import type { DecisionCue, OnlineStore } from "../../../campaign/online";
 import type { ReduceContext, TableStore } from "../../../play/store/store";
 import { nameOfCard } from "../../../play/store/signal-facts";
-import { createDecisionNotice } from "../../../ui/decision-notice";
+import { createDecisionNotice } from "../../../ui/notice/decision-notice";
 import { decisionFeedback } from "../../../ui/sound/feedback";
 import { tableSettings } from "../../../ui/table-settings";
 import { OTHER_PLAYER, cueLine, moveWordsOf, noticeBody, tabTitle } from "./words";

@@ -2,7 +2,7 @@
 // browser does not allow it. Drawn only where the platform has notifications (settings-catalog.ts, `shown`).
 import { useState } from "react";
 
-import { askNoticePermission } from "../../ui/decision-notice.ts";
+import { askNoticePermission } from "../../ui/notice/decision-notice.ts";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
 import { DECISION_NOTIFY_DENIED_LINE, DECISION_NOTIFY_LINE } from "./settings-words.ts";
 

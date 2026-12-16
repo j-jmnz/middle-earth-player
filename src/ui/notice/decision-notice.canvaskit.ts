@@ -1,4 +1,4 @@
-// The web's and the desktop's decision notice (src/ui/decision-notice-core.ts; metro.config.js serves this file in place of decision-notice.ts on the web platform only): the page's title and the Notification API.
+// The web's and the desktop's decision notice (src/ui/notice/decision-notice-core.ts; metro.config.js serves this file in place of decision-notice.ts on the web platform only): the page's title and the Notification API.
 // The permission is asked only when the player turns the switch on (Settings, Online play); a table never asks.
 import { createNoticeCore, type DecisionNotice, type NoticeHost, type NoticePermission } from "./decision-notice-core.ts";
 

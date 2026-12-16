@@ -34,7 +34,7 @@ Kept exactly in every change: a player's move is never sent while the device is 
 
 ## 4. Whose decision it is
 
-Not built. Mock-ups 4B and 4A.
+Built: the turn mark in the top bar, the decision cue (`session/cue.ts`, the store's `cues`) with its sound, haptic tick, line, tab title and web notification, and the three switches of Settings, Online play. The line that says what the other player decides stands under the bar, not beside the mark. Mock-ups 4B and 4A.
 
 - **A turn mark in the top bar.** Both players' names in one capsule; the name of the seat the engine asks is lit, the player's own in the accent and the other player's in the spirit blue. Beside it, while the other player decides, one line says what that player decides (the dock's title for that window). The mark is a name sheet control for the other player's name.
 - **A cue when the decision comes to the player.** It fires once when the seat the engine asks changes to the player's seat after the other player's move, never for an automatic answer and never while the table catches up. It is: one sound, one haptic tick, a line at the top of the play area for a few seconds ("Your decision", then the other player's last move in words), and on the web the tab's title ("Your decision · <scenario>") until the player acts or the tab is in front. On the web and the desktop a system notification is shown only while the window is hidden and only after the player turned it on.

@@ -1,4 +1,4 @@
-// The turn mark in the online table's top bar (docs/design-system.md, Online play, The turn mark): both players' names in one capsule beside the menu button, the name of the seat the engine asks lit, the player's own in the
+// The turn mark in the online table's top bar (docs/design-system.md, Online play): both players' names in one capsule beside the menu button, the name of the seat the engine asks lit, the player's own in the
 // accent and the other player's in the spirit blue. The other player's name is a control of its own: a tap opens the name sheet, as every name does (`PlayerName`). The mark draws no game state: it takes the names and whose
 // decision it is, and the bar leaves room for its width (`turnMarkWidth`).
 import { useState } from "react";

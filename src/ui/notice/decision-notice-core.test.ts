@@ -1,4 +1,4 @@
-// The tab title and the notification of a decision that came to the player (src/ui/decision-notice-core.ts): only while the window is hidden, the title back when it is in front or the player acted, one notification at a time and only with the permission.
+// The tab title and the notification of a decision that came to the player (src/ui/notice/decision-notice-core.ts): only while the window is hidden, the title back when it is in front or the player acted, one notification at a time and only with the permission.
 import { describe, expect, it } from "vitest";
 
 import { createNoticeCore, NOTICE_TAG, type NoticeHost, type NoticePermission } from "./decision-notice-core.ts";
