@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import { DifficultySchema, EntrySchema, FaceSchema, JsonSchema, MessageIdSchema, OptionsSchema, ProposalWhatSchema, PublicIdSchema, RoomCodeSchema, ScenarioIdSchema, SeatSchema, StampSchema } from "./common.ts";
+import { NextPickSchema, ThanksSchema } from "./after.ts";
 import { CHAT_BUFFER, ChatEntrySchema, ChatStateSchema } from "./chat.ts";
 import { CLOSE_CODES, MAX_SPECTATORS } from "./limits.ts";
 import { SignalDataSchema } from "./signals.ts";
@@ -80,6 +81,8 @@ export const RoomViewSchema = z.strictObject({
   given: SeatSchema.optional(),
   /** What the table says without typing (`phrases.ts`): present only in a picture for a client that asked with `phrases=1`, and then always, so its presence says the room reads phrases. `reads` and `free` are by seat: whether the seat's app reads phrases (a seat with an older app does not), and whether the seat turned Free text on. */
   talk: z.strictObject({ reads: z.array(z.boolean()).max(2), free: z.array(z.boolean()).max(2) }).optional(),
+  /** What the table says after the game (`after.ts`): present only in a picture for a client that asked with `phrases=1`, and then always, so its presence says the room reads `pick` and `thank`. `pick` is the choice of the seat that opened the next table. `thanks` is by the seat that gave it (null: none); a seat reads its own and the other's unless it hides the other, a spectator reads none. */
+  after: z.strictObject({ pick: NextPickSchema.optional(), thanks: z.array(ThanksSchema.nullable()).max(2) }).optional(),
 });
 export type RoomView = z.infer<typeof RoomViewSchema>;
 

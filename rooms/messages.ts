@@ -6,6 +6,7 @@ import { onDigest } from "./digests.ts";
 import { onAnswers, onIntent, onUndo } from "./entries.ts";
 import { askTicket, dropSocket } from "./join.ts";
 import { onAgain } from "./again.ts";
+import { onThank } from "./thanks.ts";
 import { onCloseTable, onDeal, onDeck, onLeave, onReady, onRemove } from "./lobby.ts";
 import { refuse, result, unchanged, type Ctx } from "./out.ts";
 import { onOption, onReply, onResign } from "./proposals.ts";
@@ -39,6 +40,8 @@ function handle(ctx: Ctx, message: ClientMessage): Result {
       return onCloseTable(ctx);
     case "again":
       return onAgain(ctx, message);
+    case "thank":
+      return onThank(ctx, message);
     case "removeSpectator":
       return onRemoveSpectator(ctx, message);
     case "giveSeat":

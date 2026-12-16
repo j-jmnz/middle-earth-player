@@ -50,6 +50,7 @@ export function viewOf(room: RoomState, head: Head): RoomView {
     ...(head.next ? { next: head.next } : {}),
     ...(head.given !== undefined ? { given: head.given } : {}),
     ...(head.dealAt != null ? { dealAt: head.dealAt } : {}),
+    after: { ...(head.pick ? { pick: head.pick } : {}), thanks: [head.thanks?.[0] ?? null, head.thanks?.[1] ?? null] },
     talk: { reads: head.seats.map((record) => record.phrases === true), free: head.seats.map((record) => record.free === true) },
   };
 }

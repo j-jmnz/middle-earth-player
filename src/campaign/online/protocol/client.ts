@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { DigestItemsSchema, FaceSchema, FaultReportSchema, JsonSchema, MessageIdSchema, OpenSpecSchema, OptionNameSchema, PublicIdSchema, RoomCodeSchema, StampSchema } from "./common.ts";
+import { NextPickSchema, ThanksSchema } from "./after.ts";
 import { ChatReportSchema, ChatTextSchema } from "./chat.ts";
 import { ChatPhraseSchema } from "./phrases.ts";
 import { MAX_BATCH_ITEMS } from "./limits.ts";
@@ -38,7 +39,9 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   /** On a stopped table a seat says it went on alone from its own device's state. When both seats did, the room closes. */
   z.strictObject({ type: z.literal("continueAlone") }),
   /** A table that was dealt names the code of the new waiting room its player opened for the same two players. The room tells both seats; the first code stands. */
-  z.strictObject({ type: z.literal("again"), code: RoomCodeSchema }),
+  z.strictObject({ type: z.literal("again"), code: RoomCodeSchema, /** What the seat chose for the new table; sent only to a room that sent `RoomView.after` (an older room's strict schema refuses it). */ pick: NextPickSchema.optional() }),
+  /** The seat thanks the other seat for the game (`after.ts`): an id, never text; one a game for a seat. Only a room that sent `RoomView.after` reads it. */
+  z.strictObject({ type: z.literal("thank"), say: ThanksSchema }),
   /** The client's last number and `tableDigest` there (null at 0 or when it holds none): the room answers with the entries after it, in pages, or `rewind`. */
   z.strictObject({ type: z.literal("resume"), last: z.int().min(0), digest: z.int().min(0).max(0xffffffff).nullable() }),
   z.strictObject({ type: z.literal("intent"), base: Base, id: MessageIdSchema, intent: JsonSchema }),

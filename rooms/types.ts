@@ -1,6 +1,6 @@
 // The room's state, inputs and effects (docs/architecture.md, Room server, The pure room). `step` (step.ts) takes a state and an input and returns a new state and a list of effects; the Durable Object
 // (shell.ts) applies them. Nothing here is changed after it is built: a step makes new objects, as the engine's reducer does.
-import type { BanNotice, Base, ChatEntry, ChatReport, CloseReason, Deal, Entry, Face, FaultReportMessage, Json, OpenSpec, Options, ProposalWhat, Seat, ServerMessage, Stamp, StopReason } from "../src/campaign/online/protocol/index.ts";
+import type { BanNotice, Base, NextPick, Thanks, ChatEntry, ChatReport, CloseReason, Deal, Entry, Face, FaultReportMessage, Json, OpenSpec, Options, ProposalWhat, Seat, ServerMessage, Stamp, StopReason } from "../src/campaign/online/protocol/index.ts";
 
 /** One digest a seat reported for a number. */
 export type Digest = { online: string; table: number } | { refused: true };
@@ -77,6 +77,10 @@ export interface Head {
   reported?: readonly string[];
   /** The code of the waiting room a seat opened for a new game with the same players (the `again` message). */
   next?: string;
+  /** What the seat that opened the new waiting room chose for it (the `again` message with a pick): kept with `next` for the other seat to read. Absent when the seat sent none (an older app). */
+  pick?: NextPick;
+  /** The thanks each seat gave the other after the game, by the giving seat (the `thank` message; rooms/thanks.ts). Stored with the room and deleted with it; absent until one is given. */
+  thanks?: readonly [Thanks | null, Thanks | null];
   /** When the room deals, while both seats are ready (rooms/count.ts). Absent when no count runs, and in a head stored before the count. */
   dealAt?: number | null;
   /** The seat that was given up to the other player (rooms/seats.ts). While it is set the room takes no entry, and the giver cannot connect again. */

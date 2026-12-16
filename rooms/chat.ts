@@ -131,7 +131,10 @@ export function onChatBlock({ room, head, socket, conn }: Ctx, message: Msg<"cha
   if (conn.seat === null) return refuse(room, socket, "spectator");
   if (head.seats[otherOf(conn.seat)]?.publicId !== message.publicId) return refuse(room, socket, "bad_message");
   if (head.seats[conn.seat]?.chat?.hides) return unchanged(room);
-  return result(withSeatChat(room, conn.seat, { hides: true }));
+  // The picture goes to the blocker's own sockets, so a thanks of the blocked seat that it read is cut at once (rooms/audience.ts); the other seat is sent nothing.
+  const next = withSeatChat(room, conn.seat, { hides: true });
+  const changed = next.head;
+  return result(next, changed ? send(seatSockets(next, conn.seat), roomMessage(next, changed)) : []);
 }
 
 /** A seat's report of the other seat. The lines are the room's own: the ones the reporter picked (the other seat's only) and up to `REPORT_CONTEXT` lines before the first of them. */
