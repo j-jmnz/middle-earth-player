@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, type Tabs } from "expo-router";
 
 import { GearMark } from "../kit/chrome-marks";
+import { TabBadge } from "./tab-badge";
 import { IconButton } from "../kit/chrome-buttons";
 import { useTitleShadow } from "../kit/chrome-text";
 import { usePalette } from "../kit/palette-hook";
@@ -62,6 +63,8 @@ export function tabItem(props: TabBarProps, route: TabBarProps["state"]["routes"
     focused,
     options,
     word: options.title ?? route.name,
+    // The count the tab carries (the Scenarios tab's tables that wait), 0 for none.
+    badge: typeof options.tabBarBadge === "number" && options.tabBarBadge > 0 ? options.tabBarBadge : 0,
     button: {
       testID: options.tabBarButtonTestID,
       collapsable: false,
@@ -114,7 +117,7 @@ function DockTabBar(props: TabBarProps) {
       }}
     >
       {state.routes.map((route, index) => {
-        const { focused, options, word, button } = tabItem(props, route, index);
+        const { focused, options, word, button, badge } = tabItem(props, route, index);
         return (
           <Pressable key={route.key} {...button} className="flex-1 items-center justify-center" style={{ minHeight: DOCK_HEIGHT * s, gap: 5 * s }}>
             {({ pressed }) => (
@@ -129,6 +132,7 @@ function DockTabBar(props: TabBarProps) {
                 {/* The icon in a fixed box, so each label sits on the same line; the label says the tab, the icon is not read. */}
                 <View className="items-center justify-center" style={{ height: DOCK_ICON * s }} importantForAccessibility="no-hide-descendants">
                   {options.tabBarIcon?.({ focused, color: focused ? palette.bone : palette.faint, size: DOCK_ICON * s })}
+                  {badge > 0 ? <TabBadge count={badge} /> : null}
                 </View>
                 <Text
                   className="font-display"
@@ -164,7 +168,7 @@ function RailTabBar(props: TabBarProps) {
   const label = (focused: boolean) => ({ fontSize: 12 * labelScale, lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint });
   const t = useTableTokens();
   const light = t.depth === "light";
-  const item = (key: string, focused: boolean, icon: ReactElement | undefined, word: string, button: object) => (
+  const item = (key: string, focused: boolean, icon: ReactElement | undefined, word: string, button: object, badge = 0) => (
     <Pressable key={key} {...button} className="items-center justify-center" style={{ minHeight: 72 * s, gap: 6 * s }}>
       {({ pressed }) => (
         <>
@@ -177,6 +181,7 @@ function RailTabBar(props: TabBarProps) {
           {pressed ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: withAlphaHex(palette.pressed, 0.5) }} /> : null}
           <View className="items-center justify-center" style={{ height: RAIL_ICON * s }} importantForAccessibility="no-hide-descendants">
             {icon}
+            {badge > 0 ? <TabBadge count={badge} /> : null}
           </View>
           {/* Kept: the rail's tab is a fixed-width slot, as the dock's tabs are. */}
           <Text className="font-display" style={label(focused)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
@@ -200,8 +205,8 @@ function RailTabBar(props: TabBarProps) {
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: Math.max(insets.top, 36 * s), paddingBottom: Math.max(insets.bottom, 24 * s) }} showsVerticalScrollIndicator={false}>
         {state.routes.map((route, index) => {
-          const { focused, options, word, button } = tabItem(props, route, index);
-          return item(route.key, focused, options.tabBarIcon?.({ focused, color: focused ? palette.bone : palette.faint, size: RAIL_ICON * s }) as ReactElement | undefined, word, button);
+          const { focused, options, word, button, badge } = tabItem(props, route, index);
+          return item(route.key, focused, options.tabBarIcon?.({ focused, color: focused ? palette.bone : palette.faint, size: RAIL_ICON * s }) as ReactElement | undefined, word, button, badge);
         })}
         <View className="mt-auto">
           {item("settings", false, <GearMark color={palette.faint} size={RAIL_ICON * s} />, "Settings", {

@@ -146,14 +146,6 @@ export function seatState(seat: { hasDeck: boolean; ready: boolean; connected: b
 
 export const threatLine = (threat: number | null): string => (threat === null ? "" : `Threat ${threat}`);
 
-// --- Join with a link ---
-export const ONLINE_TABLES_TITLE = "Online tables";
-/** The folded Online tables header's words: how many tables, and how many wait for the player ("2 tables · Your turn at 1"). */
-export const onlineTablesSummary = (tables: number, yourTurn: number): string => {
-  const count = tables === 0 ? "No tables" : tables === 1 ? "1 table" : `${tables} tables`;
-  return yourTurn > 0 ? `${count} \u00B7 Your turn at ${yourTurn}` : count;
-};
-
 // --- A player's name ---
 export const PLAYER_SHEET_LINE = "A player at an online table.";
 export const PLAYER_SHEET_CLOSE = "Close";

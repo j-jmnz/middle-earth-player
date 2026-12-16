@@ -11,7 +11,7 @@ import { scenariosSource } from "../../data/source-view";
 import { campaignListQueries } from "../../campaign/list";
 import { BodyText, Eyebrow, PillButton, PrimaryButton, SearchField, SourceControl, TextButton } from "../../kit/chrome";
 import { onlinePlayLive } from "../../online/gate";
-import { OnlineTables } from "../../online/online-tables";
+import { PlayOnlineCard } from "../../online/front/card";
 import { FeatsCapsule } from "../../feats/capsule";
 import { deckFaces } from "../../deck/store";
 import { useDatabases } from "../../data/databases";
@@ -207,7 +207,7 @@ export default function Scenarios() {
   const renderItem = (item: HubItem, lead: boolean) => {
     switch (item.type) {
       case "online":
-        return <OnlineTables {...fold("online-tables")} />;
+        return <PlayOnlineCard boxes={boxes} />;
       case "search":
         return (
           // On a tablet the field keeps the hero's measure.

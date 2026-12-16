@@ -41,9 +41,9 @@ export default function StandaloneBriefing() {
   const [chosenSeats, setSeatCount] = useState<1 | 2>(previous?.seatCount ?? 1);
   // Online (docs/brief.md, Screens): one local seat, the other is at another device. Offered only where online play is live.
   const live = onlinePlayLive();
-  // The public tables' Open a table links here with `table=public`: the Online choice with a public table.
+  // The public tables' Open a table links here with `table=public`: the Online choice with a public table. The Play online card's Open a table links with `table=private`: the Online choice with a private one.
   const wantsPublic = params.table === "public";
-  const [online, setOnline] = useState(live && wantsPublic);
+  const [online, setOnline] = useState(live && (wantsPublic || params.table === "private"));
   const [tableOptions, setTableOptions] = useState<TableOptions>({ openHands: false, spectators: false, isPublic: wantsPublic, announce: false });
   const seatCount = online ? 1 : chosenSeats;
   const [difficulty, setDifficulty] = useState<Difficulty>(from?.difficulty ?? "Normal");

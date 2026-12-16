@@ -10,7 +10,7 @@ import { holdsWords, looselyAnswers, searchWords } from "../kit/fold";
 export type HubEntry = { id: string; number: number };
 
 export type HubItem =
-  // The Online tables section (its heading and the Join with a link control), at the head where online play is live.
+  // The Play online card (online/front/card.tsx), at the head where online play is live.
   | { type: "online"; id: "scenarios-online" }
   | { type: "search"; id: "scenarios-search" }
   | { type: "source"; id: "scenarios-source" }

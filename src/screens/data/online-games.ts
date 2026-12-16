@@ -20,6 +20,21 @@ export type OtherPlayer = { publicId: string; displayName: string } | null;
 export type OnlineGameRow = { roomCode: string; scenarioId: string; seat: 0 | 1; other: OtherPlayer; state: OnlineState; turn: "mine" | "theirs" | null; recap: string | null; updatedAt: number };
 export type StoredOnlineGame = OnlineGameRow & { copy: StoredCopy };
 
+// What the screens that show the stored games (the Scenarios tab's count and card) wait for: one number that goes up with every write, so a screen reads the rows again only when a row changed. The rows are the truth; this is only the signal.
+let version = 0;
+const listeners = new Set<() => void>();
+const changed = (): void => {
+  version += 1;
+  for (const listener of listeners) listener();
+};
+/** For `useSyncExternalStore`: the listener runs after each write or delete of a stored game. Returns its unsubscribe. */
+export function subscribeOnlineGames(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+/** The count of writes so far; a change of it means the rows changed. */
+export const onlineGamesVersion = (): number => version;
+
 const stateOf = (value: string): OnlineState => (STATES.includes(value) ? (value as OnlineState) : "stopped");
 
 function rowOf(row: Omit<typeof onlineGames.$inferSelect, "copy" | "prepared" | "shownN">): OnlineGameRow {
@@ -33,6 +48,7 @@ const turnColumn = (turn: OnlineGameRow["turn"]): 0 | 1 | null => (turn === "min
 export function writeOnlineGame<TRun>(user: UserDb<TRun>, copy: StoredCopy, info: { scenarioId: string; other: OtherPlayer; state: OnlineState; turn?: OnlineGameRow["turn"]; recap?: string | null }, now: number = Date.now()): void {
   const values = { scenarioId: info.scenarioId, mySeat: copy.seat, otherPublicId: info.other?.publicId ?? null, otherName: info.other?.displayName ?? null, copy: stored(copyJson(copy)), state: info.state, myTurn: turnColumn(info.turn ?? null), recap: info.recap ?? null, updatedAt: now };
   user.insert(onlineGames).values({ roomCode: copy.room, ...values }).onConflictDoUpdate({ target: onlineGames.roomCode, set: values }).run();
+  changed();
 }
 
 /** The state of a game's row, and the other player when it is known; the copy stays as it was. Nothing is written for a room with no row. */
@@ -42,6 +58,7 @@ export function setOnlineState<TRun>(user: UserDb<TRun>, roomCode: string, state
   // A game that is over or stopped has no question to answer: its prepared answer goes with it.
   const set = state === "over" || state === "stopped" ? { ...turned, prepared: null } : turned;
   user.update(onlineGames).set(set).where(eq(onlineGames.roomCode, roomCode)).run();
+  changed();
 }
 
 /** Keeps the player's prepared answer (as `preparedJson` writes it) in the row of a room, or null to clear it. Nothing is written for a room with no row. */
@@ -85,4 +102,5 @@ export function listOnlineGames<TRun>(user: UserDb<TRun>): OnlineGameRow[] {
 /** Deletes the game of a room: its run was written, or the room is gone. */
 export function deleteOnlineGame<TRun>(user: UserDb<TRun>, roomCode: string): void {
   user.delete(onlineGames).where(eq(onlineGames.roomCode, roomCode)).run();
+  changed();
 }

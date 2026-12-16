@@ -117,7 +117,7 @@ export function SignInSheet({ visible, onClose, io, purpose, onSignedIn }: { vis
 }
 
 // A text field on the sheet's paper: the sheet's own ink, a faint wash, the label said to a screen reader.
-function PaperField({ value, onChange, label, placeholder, testID, onSubmit }: { value: string; onChange: (text: string) => void; label: string; placeholder: string; testID: string; onSubmit: () => void }) {
+export function PaperField({ value, onChange, label, placeholder, testID, onSubmit }: { value: string; onChange: (text: string) => void; label: string; placeholder: string; testID: string; onSubmit: () => void }) {
   const night = useNight();
   const palette = usePalette();
   return (

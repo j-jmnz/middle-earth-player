@@ -5,6 +5,9 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area
 import { AppTabBar, dockIcon } from "../../kit/chrome";
 import { usePalette } from "../../kit/palette-hook";
 import { markHubWarm } from "../../nav/tabs-warm";
+import { onlinePlayLive } from "../../online/gate";
+import { tabLabel } from "../../online/front/words";
+import { useWaitingCount } from "../../online/front/use-tables";
 import { useSizeClass } from "../../../ui/use-size-class";
 
 // The dock: the campaigns to play, a scenario played on its own, the decks to play them with, every card, and the rules to look up
@@ -26,6 +29,10 @@ export default function TabLayout() {
   const { rail } = useSizeClass();
   const insets = useSafeAreaInsets();
   const beside = useMemo(() => ({ ...insets, left: 0 }), [insets]);
+  // The Scenarios tab carries the tables that wait for the player's decision, from the stored rows (online/front/use-tables.ts); where online play is not live it carries none.
+  const live = onlinePlayLive();
+  const stored = useWaitingCount();
+  const waiting = live ? stored : 0;
   return (
     <Tabs
       // Every hub mounts at launch, behind the splash (lazy off; nav/tabs-warm.ts), and stays live when another has the focus: no React Activity here.
@@ -42,7 +49,7 @@ export default function TabLayout() {
       screenOptions={{ headerShown: false, lazy: false, sceneStyle: { backgroundColor: palette.night }, tabBarPosition: rail ? "left" : "bottom" }}
     >
       <Tabs.Screen name="index" options={{ tabBarIcon: dockIcon("oneRing"), title: "Campaigns", tabBarButtonTestID: "campaigns-tab" }} />
-      <Tabs.Screen name="scenarios" options={{ tabBarIcon: dockIcon("attack"), title: "Scenarios", tabBarButtonTestID: "scenarios-tab" }} />
+      <Tabs.Screen name="scenarios" options={{ tabBarIcon: dockIcon("attack"), title: "Scenarios", tabBarButtonTestID: "scenarios-tab", ...(waiting > 0 ? { tabBarBadge: waiting, tabBarAccessibilityLabel: tabLabel(waiting) } : undefined) }} />
       <Tabs.Screen name="decks" options={{ tabBarIcon: dockIcon("hero"), title: "Decks", tabBarButtonTestID: "decks-tab" }} />
       <Tabs.Screen name="cards" options={{ tabBarIcon: dockIcon("unique"), title: "Cards", tabBarButtonTestID: "cards-tab" }} />
       <Tabs.Screen name="rules" options={{ tabBarIcon: dockIcon("lore"), title: "Rules", tabBarButtonTestID: "rules-tab" }} />
