@@ -65,6 +65,6 @@ export interface Env {
   DESK: RoomDeskService;
   /** Absent in local tests; the room then counts nothing. */
   ANALYTICS?: AnalyticsDataset;
-  /** The browser origins of the app, comma separated. A request with no `Origin` (a phone) is allowed. */
+  /** The browser origins of the app, comma separated. A request with no `Origin`, or with the Worker's own (a phone app), is allowed. */
   ALLOWED_ORIGINS: string;
 }

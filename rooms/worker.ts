@@ -1,6 +1,6 @@
 // The room server's Worker (docs/architecture.md, Room server, The Worker): the one HTTP route of the room, an upgrade to a WebSocket. `GET /open` makes a room code and a seed from the runtime's random
 // numbers and sends the request to a new room; `GET /room/<code>` sends it to that room. Both carry the player's ticket in the query (a browser cannot set a header on a WebSocket) and, from a browser, an
-// `Origin` that must be one of the app's. The room's object checks the ticket with the account server; this Worker checks nothing about the player.
+// `Origin` that must be one of the app's (a phone app sends the Worker's own, or none). The room's object checks the ticket with the account server; this Worker checks nothing about the player.
 import { RoomCodeSchema } from "../src/campaign/online/protocol/index.ts";
 import type { Env } from "./env.ts";
 import { newRoomCode, newSeed } from "./ids.ts";
@@ -16,8 +16,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method !== "GET") return refuse(405);
     if (request.headers.get("upgrade") !== "websocket") return refuse(426);
-    if (!originAllowed(request.headers.get("origin"), env.ALLOWED_ORIGINS)) return refuse(403);
     const url = new URL(request.url);
+    // A phone app sends this Worker's own origin (rooms/origins.ts); the scheme is https whatever the request's was, as React Native writes it for a wss address.
+    if (!originAllowed(request.headers.get("origin"), env.ALLOWED_ORIGINS, `https://${url.host}`)) return refuse(403);
     const ticket = url.searchParams.get("ticket");
     if (ticket === null || ticket === "" || ticket.length > MAX_TICKET_CHARS) return refuse(400);
     const opening = url.pathname === "/open";
