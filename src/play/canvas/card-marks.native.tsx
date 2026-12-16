@@ -52,9 +52,9 @@ export function CardMarks({ slot, tappable, picked, dimmed, beat, t, s, veiled =
 
 /**
  * The ring at the center of a picked card, upright whatever the card's turn: the share a payment or archery gives it ("-1",
- * "+2" in a threat-red ring), or a check.
+ * "+2" in a threat-red ring), or a check. An avatar draws it at the centre of its portrait (avatar-piece.native.tsx).
  */
-export function PickRing({ rect, picked, share, dimmed, fonts, t, s }: { rect: Rect; picked: number; share: "pay" | "damage" | null; dimmed: boolean; fonts: Fonts; t: TableTokens; s: number }) {
+export function PickRing({ rect, picked, share, dimmed, fonts, t, s }: { rect: Rect; picked: number; share: "pay" | "damage" | null; dimmed: boolean; fonts: Pick<Fonts, "badge">; t: TableTokens; s: number }) {
   if (dimmed || picked === 0) return null;
   const cx = rect.x + rect.w / 2;
   const cy = rect.y + rect.h / 2;

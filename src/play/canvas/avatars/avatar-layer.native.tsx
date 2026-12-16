@@ -41,6 +41,7 @@ export function AvatarLayer({ slots, ctx, stats, assets, card }: { slots: readon
       strip: slot.stripSize ?? "full",
       tappable: isTappable(slot, ctx),
       picked: pickedCount(slot, ctx),
+      share: ctx.highlight.share,
       // A host that holds a card the moment asks about is asked about too: its diamond glows, so the frame is not veiled.
       dimmed: isDimmed(slot, ctx) && asked === "",
       beat: ctx.beating.has(slot.id),

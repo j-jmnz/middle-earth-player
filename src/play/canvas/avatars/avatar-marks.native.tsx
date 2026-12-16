@@ -1,7 +1,7 @@
 // The marks an avatar wears over its frame (docs/design-system-table.md, Avatars): the stat strip, the badges, the sphere mark and the
 // attachment diamonds. Each is a pill of the strip's ground with the game's own icons: vector glyphs drawn as Skia paths (parsed once, `glyphOf`) and
 // the token pictures as images. Positions come from avatar-geometry.ts; nothing here reads the game.
-import { Circle, Group, Image, Path, RadialGradient, RoundedRect, Text, vec } from "@shopify/react-native-skia";
+import { Circle, Group, Image, Line, Path, RadialGradient, RoundedRect, Text, vec } from "@shopify/react-native-skia";
 
 import { ICONS } from "../../../ui/icons/generated.ts";
 import { SPHERE_TINT, sphereIcon, type IconName } from "../../../ui/icon-map.ts";
@@ -11,6 +11,7 @@ import type { Rect } from "../../layout/layout.ts";
 import { glyphOf, type BackImages, type TokenImages } from "../pieces.native.tsx";
 import { BADGE, STRIP, badgeSpots, badgeWidth, diamondPlan, hitPointsRoom, shadowDisc, stripPlan, stripRoom, type StripSize } from "./avatar-geometry.ts";
 import type { AvatarFonts } from "./avatar-fonts.native.ts";
+import { footOf, type PickShare } from "./avatar-foot.ts";
 
 type Look = { t: TableTokens; s: number };
 
@@ -101,10 +102,14 @@ export function Strip({ stats, size, cx, cy, fonts, tokens, t, s }: { stats: Ava
   );
 }
 
-/** A pill with an icon (a glyph, or a token picture) and a number, its left edge at x and its top at y. */
-function Badge({ x, y, text, glyph, picture, glyphColor, fill, ink, fonts, t, s }: { x: number; y: number; text: string; glyph?: IconName; picture?: TokenImages[keyof TokenImages]; glyphColor?: string; fill?: string; ink?: string; fonts: AvatarFonts; t: TableTokens; s: number }) {
+/**
+ * A pill with an icon (a glyph, or a token picture) and a number, its left edge at x and its top at y. `was`: the number before a change the open
+ * moment would make (a payment), drawn struck through before the new one.
+ */
+function Badge({ x, y, text, was, glyph, picture, glyphColor, fill, ink, fonts, t, s }: { x: number; y: number; text: string; was?: string | null; glyph?: IconName; picture?: TokenImages[keyof TokenImages]; glyphColor?: string; fill?: string; ink?: string; fonts: AvatarFonts; t: TableTokens; s: number }) {
   const iconSize = (picture ? BADGE.token : BADGE.icon) * s;
-  const w = badgeWidth(iconSize / s, fonts.badge.getTextWidth(text), s);
+  const wasWidth = was ? fonts.badge.getTextWidth(was) + BADGE.inner * 2 * s : 0;
+  const w = badgeWidth(iconSize / s, wasWidth + fonts.badge.getTextWidth(text), s);
   const h = BADGE.height * s;
   const iconX = x + BADGE.padLeft * s;
   const mid = y + h / 2;
@@ -113,7 +118,13 @@ function Badge({ x, y, text, glyph, picture, glyphColor, fill, ink, fonts, t, s 
       <Pill x={x} y={y} w={w} h={h} t={t} s={s} {...(fill ? { color: fill } : {})} />
       {glyph ? <Glyph name={glyph} x={iconX} y={mid - iconSize / 2} size={iconSize} color={glyphColor ?? t.bone} /> : null}
       {picture ? <Image image={picture} x={iconX} y={mid - iconSize / 2} width={iconSize} height={iconSize} fit="contain" /> : null}
-      <Text x={iconX + iconSize + BADGE.inner * s} y={baseline(mid, fonts.badge.getSize())} text={text} font={fonts.badge} color={ink ?? t.bone} />
+      {was ? (
+        <Group>
+          <Text x={iconX + iconSize + BADGE.inner * s} y={baseline(mid, fonts.badge.getSize())} text={was} font={fonts.badge} color={withAlphaHex(ink ?? t.bone, 0.6)} />
+          <Line p1={vec(iconX + iconSize + 0.5 * BADGE.inner * s, mid)} p2={vec(iconX + iconSize + 1.5 * BADGE.inner * s + fonts.badge.getTextWidth(was), mid)} color={ink ?? t.bone} strokeWidth={1 * s} />
+        </Group>
+      ) : null}
+      <Text x={iconX + iconSize + BADGE.inner * s + wasWidth} y={baseline(mid, fonts.badge.getSize())} text={text} font={fonts.badge} color={ink ?? t.bone} />
     </Group>
   );
 }
@@ -175,20 +186,22 @@ function ShadowDisc({ at, count, backs, fonts, t, s }: { at: { x: number; y: num
 
 /**
  * Everything over the frame but the strip: the sphere mark, the hit points, the resource, progress and engagement badges, the attachment
- * diamonds and the shadow disc. `art` is the portrait box, `strip` the strip's size and centre, `asked` the attachments the open moment asks about.
+ * diamonds and the shadow disc. `art` is the portrait box, `strip` the strip's size and centre, `asked` the attachments the open moment asks about, `picked` and `share` the
+ * pick on the card: a hero picked to pay shows its pool counting down on an accent badge (avatar-foot.ts).
  */
-export function Marks({ stats, art, shape, strip, asked, fonts, tokens, backs, t, s }: { stats: AvatarStats; art: Rect; shape: "round" | "arch"; strip: { size: StripSize; at: { x: number; y: number } }; asked: ReadonlySet<string>; fonts: AvatarFonts; tokens: TokenImages; backs: BackImages } & Look) {
+export function Marks({ stats, art, shape, strip, asked, picked, share, fonts, tokens, backs, t, s }: { stats: AvatarStats; art: Rect; shape: "round" | "arch"; strip: { size: StripSize; at: { x: number; y: number } }; asked: ReadonlySet<string>; picked: number; share: PickShare; fonts: AvatarFonts; tokens: TokenImages; backs: BackImages } & Look) {
   const stripRect = stripRoom(strip.at, strip.size, stats.stats.map((stat) => (strip.size === "full" ? fonts.strip : fonts.stripSmall).getTextWidth(String(stat.current))), s);
   const spot = badgeSpots(art, s, shape, stripRect);
   const hp = stats.hitPoints;
   const hurt = hp !== null && hp.damage > 0;
-  const foot = stats.resources !== null ? { text: String(stats.resources), picture: tokens.resource } : stats.engagementCost ? { text: String(stats.engagementCost.current), picture: tokens.engagementCost } : stats.progress !== null ? { text: stats.questPointsTotal != null ? `${stats.progress}/${stats.questPointsTotal}` : String(stats.progress), picture: tokens.progress } : null;
+  const footing = footOf(stats, picked, share);
+  const foot = footing ? { ...footing, picture: tokens[footing.token] } : null;
   const plan = diamondPlan(art, stats.attachments.length, [hitPointsRoom(art, fonts.badge.getTextWidth(String(hp?.left ?? 0)), s, shape), stripRect], s);
   return (
     <Group>
       {stats.sphere ? <SphereMark x={spot.sphere.x} y={spot.sphere.y} sphere={stats.sphere} t={t} s={s} /> : null}
       {hp ? <Badge x={spot.hitPoints.x} y={spot.hitPoints.y} text={String(hp.left)} glyph="hitPoints" glyphColor={hurt ? t.onThreatPill : t.threat} {...(hurt ? { fill: t.threat, ink: t.onThreatPill } : {})} fonts={fonts} t={t} s={s} /> : null}
-      {foot && foot.picture ? <Badge x={spot.foot.x} y={spot.foot.y} text={foot.text} picture={foot.picture} fonts={fonts} t={t} s={s} /> : null}
+      {foot && foot.picture ? <Badge x={spot.foot.x} y={spot.foot.y} text={foot.text} was={foot.was} picture={foot.picture} {...(foot.was ? { fill: t.accent, ink: t.onAccent } : {})} fonts={fonts} t={t} s={s} /> : null}
       {stats.shadows > 0 ? <ShadowDisc at={shadowDisc(art, foot != null ? spot.foot : null, s, shape)} count={stats.shadows} backs={backs} fonts={fonts} t={t} s={s} /> : null}
       {plan.spots.map((at, i) => {
         const held = stats.attachments[i];

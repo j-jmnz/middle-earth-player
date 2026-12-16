@@ -4,7 +4,7 @@
 import type { AvatarPieceProps } from "./avatar-piece.native.tsx";
 
 // Every field of the props: adding one is a type error here until it is listed, so the comparison cannot fall behind the drawing.
-const FIELDS = Object.keys({ box: true, stats: true, image: true, name: true, frames: true, strip: true, tappable: true, picked: true, dimmed: true, beat: true, asked: true, was: true, bare: true, fonts: true, tokens: true, backs: true, t: true, s: true } satisfies Record<keyof AvatarPieceProps, true>) as (keyof AvatarPieceProps)[];
+const FIELDS = Object.keys({ box: true, stats: true, image: true, name: true, frames: true, strip: true, tappable: true, picked: true, share: true, dimmed: true, beat: true, asked: true, was: true, bare: true, fonts: true, tokens: true, backs: true, t: true, s: true } satisfies Record<keyof AvatarPieceProps, true>) as (keyof AvatarPieceProps)[];
 
 /** True when the two stat records hold the same numbers. */
 export function sameStats(a: AvatarPieceProps["stats"], b: AvatarPieceProps["stats"]): boolean {

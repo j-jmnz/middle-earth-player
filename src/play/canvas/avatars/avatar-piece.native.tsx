@@ -18,6 +18,8 @@ import type { AvatarFonts } from "./avatar-fonts.native.ts";
 import { openingPath } from "./avatar-opening.native.ts";
 import { Marks, Strip } from "./avatar-marks.native.tsx";
 import { sameAvatar } from "./avatar-same.ts";
+import type { PickShare } from "./avatar-foot.ts";
+import { PickRing } from "../card-marks.native.tsx";
 
 export type AvatarPieceProps = {
   /** The frame's box, from the layout: the aspect of the master (`frameAspect`) of `stats.master`'s kind. */
@@ -33,6 +35,8 @@ export type AvatarPieceProps = {
   /** The open moment asks about the card (`isTappable`), has picked it `picked` times, or asks about others and veils this one. */
   tappable: boolean;
   picked: number;
+  /** What a pick gives the card: resources paid from it or archery damage put on it, drawn as "-1" or "+1" on the portrait as on a card (`PickRing`). */
+  share: PickShare;
   dimmed: boolean;
   /** The banner's line names this card. */
   beat: boolean;
@@ -145,11 +149,15 @@ function Piece(p: AvatarPieceProps) {
       {p.bare ? null : (
         <Group opacity={marksOpacity(faded, p.dimmed)}>
           <Group transform={[{ translateX: mid.x }, { translateY: mid.y }, { scale: grow }, { translateX: -mid.x }, { translateY: -mid.y }]}>
-            <Marks stats={stats} art={markArt} shape={shape} strip={{ size: p.strip, at: strip }} asked={asked} fonts={p.fonts} tokens={p.tokens} backs={p.backs} t={t} s={s} />
+            <Marks stats={stats} art={markArt} shape={shape} strip={{ size: p.strip, at: strip }} asked={asked} picked={p.picked} share={p.share} fonts={p.fonts} tokens={p.tokens} backs={p.backs} t={t} s={s} />
             <Strip stats={stats} size={p.strip} cx={strip.x} cy={strip.y} fonts={p.fonts} tokens={p.tokens} t={t} s={s} />
           </Group>
         </Group>
       )}
+      {/* The share a pick gives the card, at the portrait's centre and drawn even on a covered avatar: the row fold keeps a picked card in view. */}
+      <Group transform={[{ translateX: mid.x }, { translateY: mid.y }, { scale: grow }, { translateX: -mid.x }, { translateY: -mid.y }]}>
+        <PickRing rect={markArt} picked={p.picked} share={p.share} dimmed={p.dimmed} fonts={p.fonts} t={t} s={s} />
+      </Group>
     </Group>
   );
 }
