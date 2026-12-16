@@ -237,7 +237,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   const questNumbers = choice.readout?.kind === "quest" && choice.readout.stats.length > 0;
   // The plan of the command column's room, the reach of the top rows and the spotlight's screen (use-table-layout.ts).
   const { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, headMode, barTop, barBottom, stageArea, narrow, columnClear } = useTableLayout({
-    screen, insets, s, canvasX: size?.x ?? 0, columnHeight, dockHeight, numbersRow, dockHasNumbers, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live,
+    screen, insets, s, bannerRoom: online?.banner ? (online.bannerRoom ?? 0) * s : 0, canvasX: size?.x ?? 0, columnHeight, dockHeight, numbersRow, dockHasNumbers, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live,
   });
   // The seat threat dials' places (an online table's), published again when the room above the canvas or the scale moves.
   const onDialBoxes = useDialSpots(online?.dials?.publish, peekRoom, s);
@@ -292,6 +292,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
       {/* Never flattened: with "auto" alone this view is layout-only and the renderer drops it, so the menu or a popover turning
           it to "no-hide-descendants" would add a native view and move the canvas into it, and the canvas would flash. */}
       <View className="flex-1" collapsable={false} importantForAccessibility={menuOpen || more.open || more.lines ? "no-hide-descendants" : "auto"} style={{ paddingTop: barTop, paddingLeft: insets.left, paddingRight: insets.right }}>
+        {online?.banner?.(insets.top) ?? null}
         <TableTopBar
           threats={threats}
           seatNames={seatNames}
@@ -375,7 +376,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
               picked={choice.picked} unavailable={choice.unavailable}
               readout={line ? null : dockReadout(choice.readout, meterShown)}
               refusal={request?.problem ?? refusal}
-              dock={request ? { primary: request.primary, why: request.why ?? null, secondary: request.secondary, single: false } : line ? NO_DOCK : choice.dock}
+              dock={request ? { primary: request.primary, why: request.why ?? null, secondary: request.secondary, single: false } : line ? NO_DOCK : online?.offline ? { ...choice.dock, why: online.offline, held: true } : choice.dock}
               onButton={request ? request.answer : choice.onButton}
               onArm={online?.arm}
               extras={pills.pills}

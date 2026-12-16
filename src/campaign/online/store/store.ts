@@ -49,6 +49,8 @@ export interface OnlineSnapshot {
   canHandOver: boolean;
   /** A seat message (take, give, end, go on alone) would go out now: the socket is joined (`canSendSeat`). */
   canSendSeat: boolean;
+  /** When the link connects again after a lost socket (ms, the store's clock), or null while no try is waiting. */
+  retryAt: number | null;
 }
 
 export interface StoreDeps {
@@ -92,6 +94,10 @@ export interface OnlineStore {
   background(): void;
   /** The app is back: connects again at once and resumes. */
   foreground(): void;
+  /** The platform says the network is gone (`up` false) or back (`up` true), before or after the socket noticed. Down: the socket is let go as a lost one. Up: a store that is down connects at once. Nothing happens while the store is stopped or the app is hidden. */
+  network(up: boolean): void;
+  /** Connect again now, whatever the wait (the banner's Try now). Nothing happens while the store is stopped or the app is hidden. */
+  retryNow(): void;
   /** A ticket was refused for a reason a new try will not change: the store stops connecting and says `reason`. A later `start` clears it. */
   block(reason: string): void;
   /** The fault report of the table, or null when there is none to report. It is built when asked, never held. */
@@ -163,6 +169,7 @@ export function createOnlineStore(deps: StoreDeps): OnlineStore {
       blocked,
       canHandOver: canHandOver(session),
       canSendSeat: canSendSeat(session),
+      retryAt: link.retryAt,
     };
     const same = previous !== null && (Object.keys(next) as (keyof OnlineSnapshot)[]).every((key) => next[key] === previous[key]);
     return same ? previous : next;
@@ -248,6 +255,16 @@ export function createOnlineStore(deps: StoreDeps): OnlineStore {
         publish(link.session);
       }
       link.start();
+    },
+    network(up) {
+      if (!running || away) return;
+      // A network that comes back wakes a link that is down, never a socket that is joined.
+      if (!up) link.drop();
+      else if (!link.session.up || !link.session.joined) link.wake();
+    },
+    retryNow() {
+      if (!running || away) return;
+      link.wake();
     },
     block(reason) {
       blocked = reason;

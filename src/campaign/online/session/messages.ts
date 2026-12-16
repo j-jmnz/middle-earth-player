@@ -29,12 +29,12 @@ function withRoom(s: Session, room: RoomView): Session {
 }
 
 /** Who is connected now: the room's `presence` message changes only the seats' `connected` marks and the spectator count of the room view the dock reads. */
-function withPresence(s: Session, message: Extract<ServerMessage, { type: "presence" }>): Session {
+function withPresence(s: Session, message: Extract<ServerMessage, { type: "presence" }>, now: number): Session {
   if (!s.room) return s;
   const seats = s.room.seats.map((seat) => {
     const connected = message.seats.find((item) => item.seat === seat.seat)?.connected ?? seat.connected;
-    // A seat that is back is not away any more; one that just left has no time from the room yet (`seatOffer` reads that as away less than a week).
-    return connected === seat.connected ? seat : { ...seat, connected, awaySince: connected ? null : (seat.awaySince ?? null) };
+    // A seat that is back is not away any more; one that just left has no time from the room yet, so it is away since this message (the room's own time comes with its next view).
+    return connected === seat.connected ? seat : { ...seat, connected, awaySince: connected ? null : (seat.awaySince ?? now) };
   });
   const same = seats.every((seat, index) => seat === s.room?.seats[index]) && message.spectators === s.room.spectators;
   return same ? s : { ...s, room: { ...s.room, seats, spectators: message.spectators } };
@@ -201,7 +201,7 @@ export function onServerMessage(s: Session, message: ServerMessage, now: number)
     case "refused":
       return onRefused(s, message, now);
     case "presence":
-      return draft(withPresence(s, message));
+      return draft(withPresence(s, message, now));
     case "signal":
     case "reported":
     // Chat lines stay out of the session (link.ts hands them to the chat store).

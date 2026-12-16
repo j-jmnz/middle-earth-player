@@ -4,6 +4,7 @@
 import type { NameFault, Reason, Refusal } from "../account/api";
 import { refusalText } from "../account/words";
 import { bannedSentence } from "./chat/words";
+import { awayLong, awaySpan } from "./connection/words";
 import { dayLabel } from "./when";
 import type { EndReason, Status } from "../../campaign/online";
 import { LEAVE_SHEET_TITLE, LEAVE_STAY } from "./seat/words";
@@ -233,13 +234,12 @@ export const handsWaiting = (name: string): string => `Waiting for ${name} to ag
 export const HANDS_AGREE = "Agree";
 export const HANDS_KEEP = "Keep hands closed";
 export const HANDS_WITHDRAW = "Withdraw";
-export const awayLine = (name: string): string => `${name} is away.`;
 export const waitingUpdateLine = (name: string | null): string => (name ? `Waiting for ${name} to update.` : "Waiting for the other player to update.");
 /** The line for a table that needs a newer stamp: the Update button beside it opens the update sheet (src/screens/update/needed-sheet.tsx). */
 export const updateTableLine = (web: boolean): string => (web ? "This table needs a newer version of this page." : "This table needs a newer version of the app.");
 
-/** What the table's one quiet line says about the connection, or null while the table is live and the other player is here. */
-export function statusLine(status: Status, other: { name: string; connected: boolean } | null, web: boolean): string | null {
+/** What the table's one quiet line says about the connection, or null while the table is live and the other player is here. `now` is the clock the away time is read against. */
+export function statusLine(status: Status, other: { name: string; connected: boolean; awaySince?: number | null } | null, web: boolean, now: number): string | null {
   switch (status.kind) {
     case "ended":
       return endedWords(status.reason);
@@ -260,7 +260,7 @@ export function statusLine(status: Status, other: { name: string; connected: boo
     case "stopped":
       return status.reason === "world" ? STATUS_STOPPED_WORLD : STATUS_STOPPED;
     case "live":
-      return other && !other.connected ? awayLine(other.name) : null;
+      return other && !other.connected ? awayLong(other.name, awaySpan(other.awaySince ?? null, now), now) : null;
     case "lobby":
     case "over":
     case "given":

@@ -252,6 +252,8 @@ export type Dock = {
   secondary: readonly DockButton[];
   // The moment has one answer: the primary sends it on one tap, and so does a tap on its card.
   single: boolean;
+  // Nothing can be sent now (an online table whose connection is down): every answer is drawn dimmed and a press does nothing, `why` says so.
+  held?: boolean;
   // The reason line above the buttons, at a step window while Pauses are on (use-table-choice.ts sets it).
   reason?: DockReason | null;
 };

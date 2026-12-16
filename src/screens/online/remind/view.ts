@@ -1,5 +1,6 @@
 // The Remind on Discord control (docs/plans/online-multiplayer.md, 14; docs/design-system.md, Online play): what a player sees where they wait for the other, from the state of their last tap. A reminder goes only on a tap: this file
 // words and decides, it sends nothing. The answers of the account server map to one state, and a refusal that hides a block or a switched-off setting reads as "cannot get reminders". Pure: the hook (remind/state.ts) sends.
+import { awayNote } from "../connection/words";
 import { dayLabel, timeOfDay } from "../when";
 import type { Refusal } from "../../account/api";
 import type { DockButton } from "../../../play/choice/table-choice";
@@ -75,9 +76,11 @@ export function remindView(state: RemindState, name: string, now: number): { lab
 }
 
 /** The dock's request where the player waits for the other: the waiting line as its title, the button, and a line under it. `press` runs on a tap of the live button. */
-export function remindRequest(title: string, name: string, state: RemindState, now: number, press: () => void): OnlineRequest {
+export function remindRequest(title: string, name: string, state: RemindState, now: number, press: () => void, away = false): OnlineRequest {
   const view = remindView(state, name, now);
-  return { title, primary: buttonOf(view.label), secondary: [], answer: () => (view.live ? press() : undefined), ...(view.why !== null ? { why: view.why } : {}), ...(view.note !== null ? { note: view.note } : {}), ...(view.problem !== null ? { problem: view.problem } : {}) };
+  // A player who is away: the note says the seat is kept and the game goes on when they come back, in place of the bot's note.
+  const note = away ? awayNote(name) : view.note;
+  return { title, primary: buttonOf(view.label), secondary: [], answer: () => (view.live ? press() : undefined), ...(view.why !== null ? { why: view.why } : {}), ...(note !== null ? { note } : {}), ...(view.problem !== null ? { problem: view.problem } : {}) };
 }
 
 /**

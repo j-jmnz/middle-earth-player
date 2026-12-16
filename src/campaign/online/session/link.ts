@@ -73,9 +73,13 @@ export interface Link {
   /** The app is back in the foreground: connect again now, whatever the wait, and resume. */
   wake(): void;
   dispatch(input: Input): void;
+  /** The network is gone (the platform said so before the socket noticed): the socket is let go at once as a lost one, and the link tries again after its delay. Nothing happens when no socket is up. */
+  drop(): void;
   /** Sends a message that is no part of the session (chat). False when the socket is not open: nothing is queued. */
   send(message: ClientMessage): boolean;
   readonly session: Session;
+  /** When the link will connect again (`now()` and the wait), or null when no try is waiting (one is under way, or the link is up or stopped). */
+  readonly retryAt: number | null;
 }
 
 export function createLink(deps: LinkDeps): Link {
@@ -86,6 +90,7 @@ export function createLink(deps: LinkDeps): Link {
   let attempt = 0;
   let connecting = false;
   let cancelRetry: (() => void) | null = null;
+  let retryAt: number | null = null;
   let cancelPing: (() => void) | null = null;
   let cancelTick: (() => void) | null = null;
   let cancelFrame: (() => void) | null = null;
@@ -126,10 +131,15 @@ export function createLink(deps: LinkDeps): Link {
 
   function retry(afterMs: number): void {
     cancelRetry?.();
+    retryAt = deps.now() + afterMs;
     cancelRetry = deps.setTimer(afterMs, () => {
       cancelRetry = null;
+      retryAt = null;
       connect();
+      deps.onSession(session);
     });
+    // The step that lost the socket was published before the wait was set: the screens read the wait from the next one.
+    deps.onSession(session);
   }
 
   function lost(from: LinkSocket): void {
@@ -200,6 +210,7 @@ export function createLink(deps: LinkDeps): Link {
       cancelTick?.();
       cancelFrame?.();
       cancelRetry = cancelPing = cancelTick = cancelFrame = null;
+      retryAt = null;
       const closing = socket;
       if (closing) lost(closing);
       closing?.close();
@@ -213,8 +224,16 @@ export function createLink(deps: LinkDeps): Link {
       }
       cancelRetry?.();
       cancelRetry = null;
+      retryAt = null;
       attempt = 0;
       connect();
+      deps.onSession(session);
+    },
+    drop() {
+      const old = socket;
+      if (stopped || !old) return;
+      lost(old);
+      old.close();
     },
     dispatch: feed,
     send(message) {
@@ -224,6 +243,9 @@ export function createLink(deps: LinkDeps): Link {
     },
     get session() {
       return session;
+    },
+    get retryAt() {
+      return retryAt;
     },
   };
 }

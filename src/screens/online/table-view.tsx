@@ -41,6 +41,10 @@ import { trailWidth } from "./watch/marks-width";
 import { TurnMark } from "./decision/turn-mark";
 import { turnMarkWidth } from "./decision/turn-mark-width";
 import { useDecisionCue } from "./decision/use-decision-cue";
+import { BANNER_ROOM, ConnectionBanner } from "./connection/banner";
+import { useConnectionPhase } from "./connection/use-connection";
+import { NOT_SENT } from "./connection/words";
+import { useUiScale } from "../../ui/ui-scale";
 import { TURN_YOU } from "./decision/words";
 import { dialPoints } from "./signals/dial-points";
 import { SignalLayer } from "./signals/signal-layer";
@@ -120,7 +124,12 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   // The turn mark: both names in one capsule, the asked seat lit (a spectator has none: the dials name both players). The other player's decision is also said as one quiet line under the bar.
   const presence = useStoreValue(store, presenceOfSnapshot);
   const lit = game.lost || game.stageCleared ? null : watching ? "other" : "you";
-  const markWidth = spectating ? 0 : turnMarkWidth(TURN_YOU, other);
+  const otherSeat = presence.find((one) => one.seat !== seat);
+  const otherAway = otherSeat !== undefined && !otherSeat.connected;
+  const markWidth = spectating ? 0 : turnMarkWidth(TURN_YOU, other, otherAway);
+  // The player's own connection: the banner above the top bar while it is down, one line when it is back, and the dock's buttons dimmed while no move can go.
+  const connection = useConnectionPhase(store);
+  const s = useUiScale();
   const cue = useDecisionCue({ store, table, ctx: opened.ctx, scenario: scenarioName(scenarioId), watching });
   const barWidth = trailWidth(spectating, spectatorCount, chat?.visible === true, markWidth);
   const online: OnlineBits = {
@@ -143,7 +152,7 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
     ),
     pill: barWidth > 0 ? (
       <>
-        {spectating ? null : <TurnMark other={other} publicId={presence.find((one) => one.seat !== seat)?.publicId} lit={lit} />}
+        {spectating ? null : <TurnMark other={other} publicId={otherSeat?.publicId} lit={lit} away={otherAway} since={otherSeat?.awaySince ?? null} />}
         <SpectatorMarks watching={spectating} spectators={spectatorCount} />
         {chat?.visible ? <ChatPill chat={chat.chat} /> : null}
       </>
@@ -151,7 +160,10 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
     pillWidth: barWidth,
     above: <ChatPreviewHere />,
     dials: dialPoints(table, spectating),
-    overlay: <OnlineOverlay store={store} handsOpen={openHands && !peeking} peeking={peeking} code={code} cue={cue} deciding={watching && !spectating ? line : null} />,
+    banner: connection === "down" ? (top) => <ConnectionBanner store={store} top={top} /> : undefined,
+    bannerRoom: BANNER_ROOM,
+    offline: connection === "down" && !spectating ? NOT_SENT : null,
+    overlay: <OnlineOverlay store={store} handsOpen={openHands && !peeking} peeking={peeking} code={code} cue={cue} deciding={watching && !spectating ? line : null} back={connection === "back"} room={connection === "down" ? BANNER_ROOM * s : 0} />,
     hands: (row) => (row === "spectators" ? setListOpen(true) : store.dispatch({ type: "option", option: "openHands", value: !openHands })),
   };
   return (

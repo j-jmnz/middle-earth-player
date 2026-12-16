@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { RAIL_FLOOR, SEAT_DIAL, barZones, chatTrail } from "../../../play/chrome/top-bar-layout";
 import { trailWidth } from "../watch/marks-width";
-import { segmentWidth, turnMarkWidth } from "./turn-mark-width";
+import { AWAY_DOT, segmentWidth, turnMarkWidth } from "./turn-mark-width";
 import { TURN_YOU } from "./words";
 
 const NAMES = ["Sam", "Gimli", "Aragorn son of Arathorn", "Ò".repeat(40), ""];
@@ -25,6 +25,16 @@ describe("the turn mark's width", () => {
     for (const name of NAMES) {
       const trail = trailWidth(false, 0, true, turnMarkWidth(TURN_YOU, name));
       const zones = barZones(bar, 2 * SEAT_DIAL + 10, 1, bar / 2, trail);
+      expect(zones.scroll, name).toBe(false);
+      expect(zones.rail, name).toBeGreaterThanOrEqual(RAIL_FLOOR);
+    }
+  });
+
+  it("adds the away dot and still leaves the rail its floor and the dials whole at 667 points, whatever the name", () => {
+    const bar = 667 - 2 * 8;
+    expect(turnMarkWidth(TURN_YOU, "Sam", true)).toBe(turnMarkWidth(TURN_YOU, "Sam") + AWAY_DOT);
+    for (const name of NAMES) {
+      const zones = barZones(bar, 2 * SEAT_DIAL + 10, 1, bar / 2, trailWidth(false, 0, true, turnMarkWidth(TURN_YOU, name, true)));
       expect(zones.scroll, name).toBe(false);
       expect(zones.rail, name).toBeGreaterThanOrEqual(RAIL_FLOOR);
     }

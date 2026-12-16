@@ -134,7 +134,7 @@ export function useSeatFlow(store: OnlineStore, line: string | null, other: stri
   } else if (offer?.kind === "absent" && line !== null && canHandOver) {
     const name = away?.displayName ?? other;
     request = confirming ? takeConfirmRequest(line, name, pressConfirm) : takeRequest(line, name, offer.days, pressTake, extra ?? undefined);
-  } else if (remind && line !== null && status.kind === "live" && room?.phase === "playing") request = remindRequest(line, other, remind.state, now, remind.send);
+  } else if (remind && line !== null && status.kind === "live" && room?.phase === "playing") request = remindRequest(line, other, remind.state, now, remind.send, away?.connected === false);
 
   const leave = () => (holds ? setSheetOpen(true) : goBack(router, "/scenarios"));
   return {

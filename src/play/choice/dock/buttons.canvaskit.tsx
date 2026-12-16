@@ -111,7 +111,7 @@ export function DockButtons({
   // A revealed card waits for its Continue: a tap on an answer sends nothing, so it never ends the run under the card (motion/reveal-wait-store.ts).
   const cardWaits = useStore(revealWaitStore, (state) => state.next != null);
   const press = (button: DockButton) => {
-    if (cardWaits || pausedFor(button, shownAt.current, Date.now())) return;
+    if (cardWaits || dock.held === true || pausedFor(button, shownAt.current, Date.now())) return;
     if (timer.current) clearTimeout(timer.current);
     if (button.arm && armed !== button.testID) {
       setArmed(button.testID);
@@ -216,7 +216,7 @@ export function DockButtons({
         <View className="flex-row flex-wrap items-center justify-center gap-2" style={{ marginTop: (dense ? 4 : 6) * s }}>
           {dock.secondary.map((button, index) => (
             <KeyHint key={button.testID} label={buttonKey(index)} here={keysHere} corner dense={dense}>
-              <SecondaryButton label={button.label} testID={button.testID} edged={button.reach === "run"} lit={button.reach === "run" && armed === button.testID} leading={button.reach === "run" && !dense ? skipMark : undefined} tight={dense} disabled={cardWaits} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
+              <SecondaryButton label={button.label} testID={button.testID} edged={button.reach === "run"} lit={button.reach === "run" && armed === button.testID} leading={button.reach === "run" && !dense ? skipMark : undefined} tight={dense} disabled={cardWaits || dock.held === true} accessibilityHint={button.arm ? HINT : undefined} onPress={() => press(button)} />
             </KeyHint>
           ))}
           {inline ? moreButton : null}

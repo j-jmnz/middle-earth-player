@@ -145,7 +145,7 @@ function Room({ store, code, at }: { store: OnlineStore; code: string; at: "lobb
   if (dealt && at === "table") return <OnlineTable store={store} code={code} />;
   if (dealt && at === "result") return <OnlineResult store={store} code={code} />;
   if (status.kind === "update") return <UpdateNeededFrame needs={status.needs} code={code} />;
-  if (status.kind === "stopped") return <Frame>{statusLine(status, null, true) ?? TABLE_STARTING}</Frame>;
+  if (status.kind === "stopped") return <Frame>{statusLine(status, null, true, 0) ?? TABLE_STARTING}</Frame>;
   if (room === null) return <Frame loading={status.kind !== "disconnected"}>{status.kind === "disconnected" ? DROPPED_LINE : CONNECTING_LINE}</Frame>;
   if (room.phase !== "lobby" || status.kind !== "lobby") {
     // Dropped in the lobby: the screen stays and says so. Dealt or over: the table's route is next.

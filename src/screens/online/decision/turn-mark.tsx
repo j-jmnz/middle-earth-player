@@ -10,13 +10,17 @@ import { touch, useUiScale } from "../../../ui/ui-scale";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { PlayerSheet } from "../player-name";
 import { playerNameHint } from "../words";
-import { segmentWidth } from "./turn-mark-width";
+import { useMinute } from "../remind/use-minute";
+import { awayShort, awaySpan, turnOtherAwayLabel } from "../connection/words";
+import { AWAY_DOT, segmentWidth } from "./turn-mark-width";
 import { TURN_YOU, turnOtherLabel, turnYouLabel } from "./words";
 
-/** `lit`: whose decision the table waits for (`you`, `other`, or none while the game is over). `publicId`: the other player's, for Block and Report on their sheet. */
-export function TurnMark({ other, publicId, lit }: { other: string; publicId?: string; lit: "you" | "other" | null }) {
+/** `lit`: whose decision the table waits for (`you`, `other`, or none while the game is over). `publicId`: the other player's, for Block and Report on their sheet. `away`: the other player's seat has no connection; `since` is when it closed, or null when no time is known (a dot before the name, and the state for a screen reader). */
+export function TurnMark({ other, publicId, lit, away, since }: { other: string; publicId?: string; lit: "you" | "other" | null; away?: boolean; since?: number | null }) {
   const t = useTableTokens();
   const s = useUiScale();
+  const now = useMinute();
+  const state = away ? awayShort(awaySpan(since ?? null, now), now) : null;
   const [open, setOpen] = useState(false);
   const height = 28 * s;
   const segment = { height, borderRadius: CONTROL_RADIUS, alignItems: "center" as const, justifyContent: "center" as const, paddingHorizontal: 8 * s };
@@ -31,14 +35,15 @@ export function TurnMark({ other, publicId, lit }: { other: string; publicId?: s
         <Pressable
           testID="online-turn-other"
           accessibilityRole="button"
-          accessibilityLabel={turnOtherLabel(other, lit === "other")}
+          accessibilityLabel={state === null ? turnOtherLabel(other, lit === "other") : turnOtherAwayLabel(other, lit === "other", state)}
           accessibilityState={{ selected: lit === "other" }}
           accessibilityHint={playerNameHint(other)}
           onPress={() => setOpen(true)}
           hitSlop={{ top: Math.max(0, (touch(s, 44) - height) / 2), bottom: Math.max(0, (touch(s, 44) - height) / 2) }}
-          style={{ ...segment, width: segmentWidth(other) * s, backgroundColor: lit === "other" ? t.spiritInk : "transparent" }}
+          style={{ ...segment, flexDirection: "row", width: (segmentWidth(other) + (away ? AWAY_DOT : 0)) * s, backgroundColor: lit === "other" ? t.spiritInk : "transparent" }}
         >
-          <Text numberOfLines={1} className="text-label font-semibold" style={{ color: lit === "other" ? t.night : t.muted }}>
+          {away ? <View testID="online-turn-away" style={{ width: 6 * s, height: 6 * s, borderRadius: 3 * s, marginRight: 4 * s, backgroundColor: lit === "other" ? t.night : t.fellowship }} /> : null}
+          <Text numberOfLines={1} className="shrink text-label font-semibold" style={{ color: lit === "other" ? t.night : t.muted }}>
             {other}
           </Text>
         </Pressable>

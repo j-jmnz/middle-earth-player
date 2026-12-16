@@ -21,6 +21,19 @@ describe("the state after the server's answer", () => {
   });
 });
 
+describe("the request while the other player is away", () => {
+  it("says the seat is kept in place of the bot's note, and keeps the button and its state", () => {
+    const here = remindRequest("Waiting for Sam", "Sam", { kind: "idle" }, NOON, () => undefined);
+    const away = remindRequest("Waiting for Sam", "Sam", { kind: "idle" }, NOON, () => undefined, true);
+    expect(here.note).toBe("The bot sends Sam one message with the table's link.");
+    expect(away.note).toBe("Sam is away. The seat is kept, and the game goes on when Sam comes back.");
+    expect(away.primary).toEqual(here.primary);
+    const sent = remindRequest("Waiting for Sam", "Sam", { kind: "sent", nextAt: NOON + 24 * HOUR }, NOON, () => undefined, true);
+    expect(sent.note).toBe(away.note);
+    expect(sent.why).toBeDefined();
+  });
+});
+
 describe("the words of each state", () => {
   it("offers the button with the note of the design, and sends on a tap", () => {
     expect(remindView({ kind: "idle" }, "Gimli", NOON)).toEqual({ label: "Remind on Discord", live: true, why: null, note: "The bot sends Gimli one message with the table's link.", problem: null });

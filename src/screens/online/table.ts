@@ -8,7 +8,7 @@ import { onlinePlayLive } from "../account/host";
 import type { AccountIo } from "../account/io";
 import { deleteOnlineGame, readOnlineGame, readOnlinePrepared, setOnlineState, writeOnlineGame, writeOnlinePrepared, type OnlineState, type OtherPlayer } from "../data/online-games";
 import { banBlock } from "./chat/words";
-import { followAppState } from "./lifecycle";
+import { followAppState, followNetwork } from "./lifecycle";
 import { holderOf, keepPreparedIn } from "./signals/prepared";
 import { webSocketOpener, type SocketConstructor } from "./socket";
 
@@ -124,6 +124,7 @@ function makeStore(args: TableArgs): OnlineStore {
     if (code && store.session.seat !== null && !watched.has(code) && (now === "over" || now === "stopped")) setOnlineState(args.user, code, now, otherOf(store.session));
   });
   followAppState();
+  followNetwork();
   return store;
 }
 

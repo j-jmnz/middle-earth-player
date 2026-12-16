@@ -9,6 +9,8 @@ import { TextButton } from "../kit/chrome";
 import { Text } from "../../ui/text";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { UpdateNeededSheet } from "../update/needed-sheet";
+import { useMinute } from "./remind/use-minute";
+import { BACK_LINE } from "./connection/words";
 import { useStoreValue } from "./use-store-value";
 import { HANDS_OPEN_MARK, REPORT_BUTTON, REPORT_SENT, REPORT_TOO_LARGE, STATUS_CONTINUE, UPDATE_BUTTON, statusLine } from "./words";
 
@@ -46,8 +48,8 @@ function CueLine({ children }: { children: string }) {
   );
 }
 
-/** `cue`: the line of a decision that just came to the player, or null. `deciding`: while the other player decides, the dock's title for that window; it stands under the turn mark's bar as one quiet line. `handsOpen`: the table's Open hands option is on and the table is not peeking (the peek's banner says it then): a quiet line says the hands are open when the connection has nothing to say. `peeking`: the peek's banner holds the top of the table, so the lines sit below it. */
-export function OnlineOverlay({ store, handsOpen, peeking, code, cue, deciding }: { store: OnlineStore; handsOpen: boolean; peeking: boolean; code: string; cue: string | null; deciding: string | null }) {
+/** `cue`: the line of a decision that just came to the player, or null. `deciding`: while the other player decides, the dock's title for that window; it stands under the turn mark's bar as one quiet line. `handsOpen`: the table's Open hands option is on and the table is not peeking (the peek's banner says it then): a quiet line says the hands are open when the connection has nothing to say. `peeking`: the peek's banner holds the top of the table, so the lines sit below it. `back`: the connection came back a moment ago, one line says so. `room`: the band the connection banner holds above the top bar while it shows (points), which the lines sit below. A dropped connection has no quiet line here: the banner says it. */
+export function OnlineOverlay({ store, handsOpen, peeking, code, cue, deciding, back, room }: { store: OnlineStore; handsOpen: boolean; peeking: boolean; code: string; cue: string | null; deciding: string | null; back: boolean; room: number }) {
   const insets = useSafeAreaInsets();
   const status = useStoreValue(store, statusOf);
   const seat = useStoreValue(store, seatOf);
@@ -56,21 +58,24 @@ export function OnlineOverlay({ store, handsOpen, peeking, code, cue, deciding }
   const notice = useStoreValue(store, noticeOf);
   const [report, setReport] = useState<"idle" | "sent" | "large">("idle");
   const [updating, setUpdating] = useState(false);
+  const now = useMinute();
   const other = presence.find((one) => one.seat !== seat) ?? null;
-  const line = status.kind === "stopped" ? null : statusLine(status, other ? { name: other.displayName, connected: other.connected } : null, WEB);
+  const line = status.kind === "stopped" || status.kind === "disconnected" ? null : statusLine(status, other ? { name: other.displayName, connected: other.connected, awaySince: other.awaySince } : null, WEB, now);
   const sendReport = () => {
     if (store.reportTooLarge()) return setReport("large");
     store.dispatch({ type: "report" });
     setReport("sent");
   };
   return (
-    <View pointerEvents="box-none" testID="online-overlay" style={{ position: "absolute", top: insets.top + (peeking ? 108 : 64), left: insets.left + 12, right: insets.right + 12, alignItems: "center", gap: 6 }}>
+    <View pointerEvents="box-none" testID="online-overlay" style={{ position: "absolute", top: insets.top + room + (peeking ? 108 : 64), left: insets.left + 12, right: insets.right + 12, alignItems: "center", gap: 6 }}>
       {cue ? <CueLine>{cue}</CueLine> : null}
       {deciding && !cue ? <Line testID="online-deciding">{deciding}</Line> : null}
       {line ? (
         <Line testID="online-status" danger={DANGER.has(status.kind)}>
           {line}
         </Line>
+      ) : back ? (
+        <Line testID="online-connection-back">{BACK_LINE}</Line>
       ) : notice ? (
         <Line testID="online-notice">{notice}</Line>
       ) : handsOpen ? (
