@@ -20,7 +20,7 @@ import { loadFanMade, loadSourcedFanMade } from "./fan-made-data.ts";
 import { offlineList } from "./offline-list.ts";
 import { removeStandIns, writeStandIns } from "./stand-in-audio.ts";
 import { writeServiceWorker } from "./worker-file.ts";
-import { ASSET_COUNT_LIMIT, assetLinks, ASSET_LINKS_FILE, assetsIgnore, dynamicPages, GROUND, headersFile, ICON_FILES, MANIFEST_FILE, manifestFile, oversize, TOUCH_ICON, withHomeScreenTags, withViewportFit } from "./site.ts";
+import { ASSET_COUNT_LIMIT, assetLinks, ASSET_LINKS_FILE, assetsIgnore, dynamicPages, GROUND, headersFile, ICON_FILES, INVITE_PAGE_FILE, MANIFEST_FILE, manifestFile, oversize, TOUCH_ICON, withHomeScreenTags, withInviteCard, withViewportFit } from "./site.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const WEB_DIR = path.join(ROOT, "webapp", "build", "web");
@@ -61,7 +61,8 @@ async function main(log: Log): Promise<void> {
     if (!file.path.endsWith(".html")) continue;
     const at = path.join(dir, file.path);
     const html = readFileSync(at, "utf8");
-    const tagged = withViewportFit(withHomeScreenTags(html));
+    const base = withViewportFit(withHomeScreenTags(html));
+    const tagged = file.path === INVITE_PAGE_FILE ? withInviteCard(base) : base;
     if (tagged !== html) writeFileSync(at, tagged);
   }
   writeFileSync(path.join(dir, MANIFEST_FILE), manifestFile());

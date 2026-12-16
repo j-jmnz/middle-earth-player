@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CSP } from "../../desktop/serve.ts";
 import { ACCOUNT_SITE, STATS_SITE } from "../../desktop/policy.ts";
 import { palette } from "../../src/screens/kit/palette.js";
-import { ANDROID_PACKAGE, ASSET_FILE_LIMIT, assetLinks, assetsIgnore, dynamicPages, headersFile, HEADER_RULE_LIMIT, ICON_FILES, manifest, oversize, pagePatterns, ROOMS_SITE, SITE_HEADERS, WEBAPP_CSP, withHomeScreenTags, withViewportFit } from "./site.ts";
+import { ANDROID_PACKAGE, ASSET_FILE_LIMIT, assetLinks, assetsIgnore, dynamicPages, headersFile, HEADER_RULE_LIMIT, ICON_FILES, manifest, oversize, pagePatterns, ROOMS_SITE, SITE_HEADERS, WEBAPP_CSP, withHomeScreenTags, withInviteCard, withViewportFit, INVITE_PAGE_FILE } from "./site.ts";
 import { headersFor, parseHeadersFile } from "./headers-file.ts";
 
 describe("what the web app adds to the export for Cloudflare", () => {
@@ -56,6 +56,17 @@ describe("what the web app adds to the export for Cloudflare", () => {
     expect(tagged).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png"/></head>');
     expect(withHomeScreenTags(tagged)).toBe(tagged);
     expect(withHomeScreenTags("no head")).toBe("no head");
+  });
+
+  it("gives the invite page the tags of a link card, once, and names no table", () => {
+    expect(INVITE_PAGE_FILE).toBe("online/[code].html");
+    const tagged = withInviteCard("<html><head><title>x</title></head><body></body></html>");
+    expect(tagged).toContain('<meta property="og:title" content="You are invited to a table"/>');
+    expect(tagged).toContain('<meta property="og:description" content="Open the link to join a game of Middle-Earth Player."/>');
+    expect(tagged).toContain('<meta name="twitter:card" content="summary"/>');
+    expect(tagged).not.toMatch(/online\/|code/i);
+    expect(withInviteCard(tagged)).toBe(tagged);
+    expect(withInviteCard("no head")).toBe("no head");
   });
 
   it("links the manifest and sets the theme colour in each page", () => {

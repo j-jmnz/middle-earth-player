@@ -15,14 +15,15 @@ import { heroFace } from "../art/hero-tile";
 import { useBriefingDecks } from "../briefing/briefing-decks";
 import { BriefingScreen, expand, ScenarioBanner } from "../briefing/parts";
 import { SeatPicker } from "../briefing/seat-picker";
-import { bookletOf, campaignOfScenario, scenarioOf } from "../data/campaign-data";
+import { bookletOf, campaignOfScenario, scenarioName, scenarioOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { seatMinimum, useCasualDecks } from "../deck/minimum";
 import { deckFaces } from "../deck/store";
 import { Label, Section } from "../kit/chrome";
 import { goBack } from "../nav/go-back";
 import { LobbyChatRow } from "./chat/lobby-row";
-import { InvitePanel } from "./invite-panel";
+import { InvitePanel, type InviteFacts } from "./invite-panel";
+import { INVITE_HOST_FALLBACK } from "./invite/words";
 import { LobbyBar, TableControls } from "./lobby-bar";
 import { chosenDeck, rememberDeck } from "./chosen";
 import { DeckSheet } from "./deck-sheet";
@@ -96,6 +97,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
     ...(booklet ? { onBooklet: () => router.push({ pathname: "/booklet/[id]", params: booklet }) } : {}),
   } as const;
   const facts = world ? scenarioFacts(world, difficulty, "standalone") : null;
+  const invite: InviteFacts = { hostName: lobby.seats[0]?.name ?? INVITE_HOST_FALLBACK, scenario: scenarioName(room.scenarioId), difficulty };
   const mineLine = seat === null ? null : lobby.seats[seat];
   // The other player's deck, readable while the table has Open hands on and their face lists it.
   const theirs = openHands && seat !== null ? (lobby.seats[seat === 0 ? 1 : 0] ?? null) : null;
@@ -128,7 +130,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
           {SPECTATE_POST_LOBBY_LINE}
         </Label>
       ) : null}
-      {host && lobby.seats[1] === null ? <InvitePanel code={code} /> : null}
+      {host && lobby.seats[1] === null ? <InvitePanel code={code} facts={invite} /> : null}
       {seat === null ? (
         <Label tone="muted" testID="online-watch-line" className="mt-2">
           {WATCH_LOBBY_LINE}
@@ -168,7 +170,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
           ))}
         </>
       ) : null}
-      {host && lobby.seats[1] !== null ? <InvitePanel code={code} /> : null}
+      {host && lobby.seats[1] !== null ? <InvitePanel code={code} facts={invite} /> : null}
       {reading && theirs && theirDeck ? <DeckSheet name={theirs.name} heroes={theirDeck.heroes} deck={theirDeck.deck} count={theirDeck.count} onClose={() => setReading(false)} /> : null}
       <TableControls store={store} host={host} guestName={lobby.seats[1]?.name ?? null} hasGuest={lobby.seats[1] !== null} seated={seat !== null} />
     </BriefingScreen>

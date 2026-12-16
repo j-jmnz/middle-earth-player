@@ -3,6 +3,7 @@
 import { contentSecurityPolicy } from "../../desktop/serve.ts";
 import { ACCOUNT_SITE, ROOMS_SITE, STATS_SITE } from "../../desktop/policy.ts";
 import { palette } from "../../src/screens/kit/palette.js";
+import { INVITE_CARD_TEXT, INVITE_CARD_TITLE } from "../../src/screens/online/invite/words.ts";
 import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import { PAGE_CACHE } from "../../webapp/routes.ts";
 import { ASSET_LINKS_FILE } from "../../webapp/sw/kinds.ts";
@@ -155,6 +156,32 @@ const HOME_SCREEN_TAGS = [
 export function withHomeScreenTags(html: string): string {
   if (html.includes("apple-mobile-web-app-capable") || !html.includes("</head>")) return html;
   return html.replace("</head>", `${HOME_SCREEN_TAGS}</head>`);
+}
+
+/** The export's file of the invite link's route (`/online/<code>`). */
+export const INVITE_PAGE_FILE = "online/[code].html";
+
+const escapeAttribute = (text: string): string => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+/**
+ * The invite page with the tags of the card a pasted link shows (Open Graph and Twitter): a title and a description. The export is static, so one page serves every room and the tags name no table: the account server's
+ * public read of a room is not asked on a page load (docs/architecture.md, Online session, The invite). A page that has them, or no head, is returned as it is.
+ */
+export function withInviteCard(html: string): string {
+  if (html.includes('property="og:title"') || !html.includes("</head>")) return html;
+  const title = escapeAttribute(INVITE_CARD_TITLE);
+  const text = escapeAttribute(INVITE_CARD_TEXT);
+  const tags = [
+    '<meta property="og:type" content="website"/>',
+    `<meta property="og:site_name" content="Middle-Earth Player"/>`,
+    `<meta property="og:title" content="${title}"/>`,
+    `<meta property="og:description" content="${text}"/>`,
+    '<meta name="twitter:card" content="summary"/>',
+    `<meta name="twitter:title" content="${title}"/>`,
+    `<meta name="twitter:description" content="${text}"/>`,
+    `<meta name="description" content="${text}"/>`,
+  ].join("");
+  return html.replace("</head>", `${tags}</head>`);
 }
 
 /**
