@@ -10,7 +10,7 @@ import type { TableStore } from "../../play/store/store";
 
 import type { OnlineStore } from "../../campaign/online";
 import { TableMusic } from "../../play/chrome/table-music";
-import { bookletOf, campaignOfScenario } from "../data/campaign-data";
+import { bookletOf, campaignOfScenario, scenarioName } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { goBack } from "../nav/go-back";
 import { createPlayClock } from "../session/play-clock";
@@ -26,7 +26,7 @@ import { useSeatFlow } from "./seat/use-seat-flow";
 import { useOnlineAccount } from "./use-account";
 import { OnlineOverlay } from "./table-overlay";
 import { onlineTableStore, openedOf } from "./table-store";
-import { canActOf, openHandsOf, roomOf, seatOfSnapshot, shownOf, spectatorCountOf, spectatorsOnOf, useStoreValue, watchersOf, watchingOf, whyNotOf } from "./use-store-value";
+import { canActOf, openHandsOf, presenceOfSnapshot, roomOf, seatOfSnapshot, shownOf, spectatorCountOf, spectatorsOnOf, useStoreValue, watchersOf, watchingOf, whyNotOf } from "./use-store-value";
 import { requestOf } from "./table-request";
 import { TABLE_BACK, resignWords } from "./words";
 import { spectatorsRow } from "./watch/words";
@@ -38,6 +38,10 @@ import { ChatLayer, ChatPreviewHere, useChatKit } from "./chat/host";
 import { ChatPill } from "./chat/pill";
 import { SpectatorMarks } from "./watch/marks";
 import { trailWidth } from "./watch/marks-width";
+import { TurnMark } from "./decision/turn-mark";
+import { turnMarkWidth } from "./decision/turn-mark-width";
+import { useDecisionCue } from "./decision/use-decision-cue";
+import { TURN_YOU } from "./decision/words";
 import { dialPoints } from "./signals/dial-points";
 import { SignalLayer } from "./signals/signal-layer";
 import { usePrepared } from "./signals/use-prepared";
@@ -113,7 +117,12 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   const prepareText = held === null ? null : held.kind === "defend" ? defendsWhat(nameOfCard(game, opened.ctx, held.cardId)) : commitsWhat(held.cardIds.map((id) => nameOfCard(game, opened.ctx, id)));
   const waitingHint: OnlineRequest | null = line !== null && watching && !spectating && !taught && asked === null && baseRequest === null && held === null ? { title: line, note: holdHint(Platform.OS === "web"), primary: null, secondary: [], answer: () => undefined } : null;
   const waiting = held !== null && prepareText !== null && asked === null ? preparedRequest({ title: line, what: prepareText, base: baseRequest, clear: () => prepared.holder.set(null, table.getState().moment?.seq ?? 0) }) : (baseRequest ?? waitingHint);
-  const barWidth = trailWidth(spectating, spectatorCount, chat?.visible === true);
+  // The turn mark: both names in one capsule, the asked seat lit (a spectator has none: the dials name both players). The other player's decision is also said as one quiet line under the bar.
+  const presence = useStoreValue(store, presenceOfSnapshot);
+  const lit = game.lost || game.stageCleared ? null : watching ? "other" : "you";
+  const markWidth = spectating ? 0 : turnMarkWidth(TURN_YOU, other);
+  const cue = useDecisionCue({ store, table, ctx: opened.ctx, scenario: scenarioName(scenarioId), watching });
+  const barWidth = trailWidth(spectating, spectatorCount, chat?.visible === true, markWidth);
   const online: OnlineBits = {
     line,
     resign: resignWords(other),
@@ -134,6 +143,7 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
     ),
     pill: barWidth > 0 ? (
       <>
+        {spectating ? null : <TurnMark other={other} publicId={presence.find((one) => one.seat !== seat)?.publicId} lit={lit} />}
         <SpectatorMarks watching={spectating} spectators={spectatorCount} />
         {chat?.visible ? <ChatPill chat={chat.chat} /> : null}
       </>
@@ -141,7 +151,7 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
     pillWidth: barWidth,
     above: <ChatPreviewHere />,
     dials: dialPoints(table, spectating),
-    overlay: <OnlineOverlay store={store} handsOpen={openHands && !peeking} peeking={peeking} code={code} />,
+    overlay: <OnlineOverlay store={store} handsOpen={openHands && !peeking} peeking={peeking} code={code} cue={cue} deciding={watching && !spectating ? line : null} />,
     hands: (row) => (row === "spectators" ? setListOpen(true) : store.dispatch({ type: "option", option: "openHands", value: !openHands })),
   };
   return (

@@ -1,0 +1,49 @@
+// The turn mark in the online table's top bar (docs/design-system.md, Online play, The turn mark): both players' names in one capsule beside the menu button, the name of the seat the engine asks lit, the player's own in the
+// accent and the other player's in the spirit blue. The other player's name is a control of its own: a tap opens the name sheet, as every name does (`PlayerName`). The mark draws no game state: it takes the names and whose
+// decision it is, and the bar leaves room for its width (`turnMarkWidth`).
+import { useState } from "react";
+import { Pressable, View } from "react-native";
+
+import { CONTROL_RADIUS } from "../../../ui/radius";
+import { Text } from "../../../ui/text";
+import { touch, useUiScale } from "../../../ui/ui-scale";
+import { useTableTokens } from "../../../ui/use-table-tokens";
+import { PlayerSheet } from "../player-name";
+import { playerNameHint } from "../words";
+import { segmentWidth } from "./turn-mark-width";
+import { TURN_YOU, turnOtherLabel, turnYouLabel } from "./words";
+
+/** `lit`: whose decision the table waits for (`you`, `other`, or none while the game is over). `publicId`: the other player's, for Block and Report on their sheet. */
+export function TurnMark({ other, publicId, lit }: { other: string; publicId?: string; lit: "you" | "other" | null }) {
+  const t = useTableTokens();
+  const s = useUiScale();
+  const [open, setOpen] = useState(false);
+  const height = 28 * s;
+  const segment = { height, borderRadius: CONTROL_RADIUS, alignItems: "center" as const, justifyContent: "center" as const, paddingHorizontal: 8 * s };
+  return (
+    <>
+      <View testID="online-turn-mark" className="flex-row items-center" style={{ padding: 2 * s, borderRadius: CONTROL_RADIUS, backgroundColor: t.dusk }}>
+        <View testID="online-turn-you" accessible accessibilityLabel={turnYouLabel(lit === "you")} style={{ ...segment, width: segmentWidth(TURN_YOU) * s, backgroundColor: lit === "you" ? t.accent : "transparent" }}>
+          <Text numberOfLines={1} className="text-label font-semibold" style={{ color: lit === "you" ? t.night : t.muted }}>
+            {TURN_YOU}
+          </Text>
+        </View>
+        <Pressable
+          testID="online-turn-other"
+          accessibilityRole="button"
+          accessibilityLabel={turnOtherLabel(other, lit === "other")}
+          accessibilityState={{ selected: lit === "other" }}
+          accessibilityHint={playerNameHint(other)}
+          onPress={() => setOpen(true)}
+          hitSlop={{ top: Math.max(0, (touch(s, 44) - height) / 2), bottom: Math.max(0, (touch(s, 44) - height) / 2) }}
+          style={{ ...segment, width: segmentWidth(other) * s, backgroundColor: lit === "other" ? t.spiritInk : "transparent" }}
+        >
+          <Text numberOfLines={1} className="text-label font-semibold" style={{ color: lit === "other" ? t.night : t.muted }}>
+            {other}
+          </Text>
+        </Pressable>
+      </View>
+      <PlayerSheet name={other} publicId={publicId} visible={open} onClose={() => setOpen(false)} testID="online-turn-other-sheet" />
+    </>
+  );
+}

@@ -28,7 +28,8 @@ export function PlayerName({ name, testID, className, publicId }: { name: string
   );
 }
 
-function PlayerSheet({ name, publicId, visible, onClose, testID }: { name: string; publicId: string | undefined; visible: boolean; onClose: () => void; testID: string }) {
+/** The sheet a name opens, for a control that draws the name its own way (the table's turn mark). */
+export function PlayerSheet({ name, publicId, visible, onClose, testID }: { name: string; publicId: string | undefined; visible: boolean; onClose: () => void; testID: string }) {
   const night = useNight();
   if (!visible) return null;
   return (

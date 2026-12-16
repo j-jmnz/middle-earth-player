@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { OnlineSnapshot, OnlineStore } from "../../campaign/online";
 import { TextButton } from "../kit/chrome";
 import { Text } from "../../ui/text";
+import { useTableTokens } from "../../ui/use-table-tokens";
 import { UpdateNeededSheet } from "../update/needed-sheet";
 import { useStoreValue } from "./use-store-value";
 import { HANDS_OPEN_MARK, REPORT_BUTTON, REPORT_SENT, REPORT_TOO_LARGE, STATUS_CONTINUE, UPDATE_BUTTON, statusLine } from "./words";
@@ -33,8 +34,20 @@ function Line({ children, testID, danger }: { children: string; testID: string; 
   );
 }
 
-/** `handsOpen`: the table's Open hands option is on and the table is not peeking (the peek's banner says it then): a quiet line says the hands are open when the connection has nothing to say. `peeking`: the peek's banner holds the top of the table, so the lines sit below it. */
-export function OnlineOverlay({ store, handsOpen, peeking, code }: { store: OnlineStore; handsOpen: boolean; peeking: boolean; code: string }) {
+// The decision cue (docs/design-system.md, Online play, The decision cue): one line on the accent for a few seconds, over the quiet lines.
+function CueLine({ children }: { children: string }) {
+  const t = useTableTokens();
+  return (
+    <View pointerEvents="none">
+      <Text testID="online-decision-cue" accessibilityLiveRegion="polite" numberOfLines={1} className="rounded-full px-4 py-1 text-center font-display text-label" style={{ backgroundColor: t.accent, color: t.night, overflow: "hidden" }}>
+        {children}
+      </Text>
+    </View>
+  );
+}
+
+/** `cue`: the line of a decision that just came to the player, or null. `deciding`: while the other player decides, the dock's title for that window; it stands under the turn mark's bar as one quiet line. `handsOpen`: the table's Open hands option is on and the table is not peeking (the peek's banner says it then): a quiet line says the hands are open when the connection has nothing to say. `peeking`: the peek's banner holds the top of the table, so the lines sit below it. */
+export function OnlineOverlay({ store, handsOpen, peeking, code, cue, deciding }: { store: OnlineStore; handsOpen: boolean; peeking: boolean; code: string; cue: string | null; deciding: string | null }) {
   const insets = useSafeAreaInsets();
   const status = useStoreValue(store, statusOf);
   const seat = useStoreValue(store, seatOf);
@@ -52,6 +65,8 @@ export function OnlineOverlay({ store, handsOpen, peeking, code }: { store: Onli
   };
   return (
     <View pointerEvents="box-none" testID="online-overlay" style={{ position: "absolute", top: insets.top + (peeking ? 108 : 64), left: insets.left + 12, right: insets.right + 12, alignItems: "center", gap: 6 }}>
+      {cue ? <CueLine>{cue}</CueLine> : null}
+      {deciding && !cue ? <Line testID="online-deciding">{deciding}</Line> : null}
       {line ? (
         <Line testID="online-status" danger={DANGER.has(status.kind)}>
           {line}

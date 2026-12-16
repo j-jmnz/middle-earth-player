@@ -17,8 +17,8 @@ export function marksWidth(watching: boolean, spectators: number): number {
   return words.length === 0 ? 0 : words.reduce((sum, word) => sum + markWidth(word), 0) + GAP * (words.length - 1);
 }
 
-/** The width of what stands beside the menu button: the marks and the Chat pill, each with the gap to its neighbour. `pill` is whether the Chat pill shows. */
-export function trailWidth(watching: boolean, spectators: number, pill: boolean): number {
+/** The width of what stands beside the menu button: the turn mark (`turn`, its own width, 0 for none), the spectators' marks and the Chat pill, each with the gap to its neighbour. `pill` is whether the Chat pill shows. */
+export function trailWidth(watching: boolean, spectators: number, pill: boolean, turn = 0): number {
   const marks = marksWidth(watching, spectators);
-  return (marks > 0 ? marks + TRAIL_GAP : 0) + (pill ? CHAT_PILL + TRAIL_GAP : 0);
+  return (turn > 0 ? turn + TRAIL_GAP : 0) + (marks > 0 ? marks + TRAIL_GAP : 0) + (pill ? CHAT_PILL + TRAIL_GAP : 0);
 }
