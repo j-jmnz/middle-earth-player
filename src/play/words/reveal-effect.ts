@@ -2,6 +2,7 @@
 // Motion, Reveal; store/reveal-words.ts, motion/reveal-panel.tsx): the printed paragraphs that start "When Revealed", the lasting effects its records add in
 // the preview's words (cards/card-effects.ts), and whether its records change nothing a step does not tell. Pure: the screen hands over the context and the text.
 import type { Effect, Instruction, ModifierUntil } from "../../catalog/boundary.ts";
+import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
 import { effectsOf } from "../../rules/windows/listen.ts";
 
@@ -22,8 +23,12 @@ export function whenRevealedText(text: string | null): string | null {
   return kept.length > 0 ? kept.join("\n") : null;
 }
 
-// The verbs whose every change is a step the log tells (threat raised, damage dealt), and those that only hold others.
-const TOLD = new Set(["RaiseThreat", "DamageEach", "DamageCard"]);
+/**
+ * The verbs whose every change is a step the log tells (a threat raised, damage dealt), with the kind of that step. The last move's words
+ * (store/outcome.ts, momentOf) tell each of those kinds; reveal-effect.test.ts holds the two in line.
+ */
+export const TOLD: Readonly<Record<string, EngineStep["kind"]>> = { RaiseThreat: "threat", DamageEach: "damage", DamageCard: "damage" };
+// The verbs that only hold others.
 const HOLDS = new Set(["ForEachPlayer", "Each"]);
 
 // The keys of a ModifyStat its words say; one with any other (a condition, a Trait, a count, a flag) is not said.
@@ -76,7 +81,7 @@ export function factsOf(records: readonly Effect[], text: string | null): Reveal
         quiet = false;
         continue;
       }
-      if (instruction.verb === "ModifyStat" || !(TOLD.has(instruction.verb) || HOLDS.has(instruction.verb))) quiet = false;
+      if (instruction.verb === "ModifyStat" || !(instruction.verb in TOLD || HOLDS.has(instruction.verb))) quiet = false;
       const inner = (instruction as { instructions?: readonly Instruction[] }).instructions;
       if (inner) walk(inner);
     }

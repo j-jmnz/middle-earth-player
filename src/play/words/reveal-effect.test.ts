@@ -3,10 +3,14 @@
 import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../catalog/boundary.ts";
+import type { EngineStep } from "../../rules/core/intents.ts";
 import { AUTHORED_EFFECTS as ANDUIN } from "../../effects/authored/journey-along-the-anduin.ts";
 import { AUTHORED_EFFECTS as MIRKWOOD } from "../../effects/authored/passage-through-mirkwood.ts";
 
-import { factsOf, whenRevealedText } from "./reveal-effect.ts";
+import { buildTable, sceneCards } from "../../../test/harness/scene.ts";
+import { momentOf } from "../store/outcome.ts";
+
+import { factsOf, TOLD, whenRevealedText } from "./reveal-effect.ts";
 
 const recordsOf = (records: readonly Effect[], code: string) => records.filter((record) => record.cardCode === code);
 
@@ -35,5 +39,22 @@ describe("factsOf", () => {
     expect(factsOf(recordsOf(MIRKWOOD, "01089"), null).quiet).toBe(false);
     expect(factsOf(recordsOf(MIRKWOOD, "01079"), null)).toEqual({ text: null, lasting: [], quiet: false });
     expect(factsOf([], null).quiet).toBe(false);
+  });
+});
+
+describe("TOLD", () => {
+  // A step of each kind a told verb makes, as the engine writes it.
+  const SAMPLES: Partial<Record<EngineStep["kind"], EngineStep>> = {
+    threat: { kind: "threat", seat: 0, amount: 1, cause: { rule: "rr.step-3-4" } },
+    damage: { kind: "damage", targetId: "hero", amount: 1, cause: { rule: "rr.damage" } },
+  };
+
+  it("names only steps the last move's words tell, so a quiet reveal's change is said there", async () => {
+    const table = buildTable(await sceneCards(), {});
+    for (const kind of new Set(Object.values(TOLD))) {
+      const step = SAMPLES[kind];
+      if (!step) throw new Error(`no sample step for ${kind}`);
+      expect(momentOf(table.state, table.state, [step], { card: (id) => id })?.lines.length ?? 0).toBeGreaterThan(0);
+    }
   });
 });
