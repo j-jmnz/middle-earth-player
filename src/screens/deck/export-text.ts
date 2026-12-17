@@ -2,6 +2,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { cards, packs } from "../../catalog/schema";
+import { DECK_SECTIONS } from "./deck-sections";
 import type { DeckContent } from "./status";
 
 // A deck as RingsDB's own text export writes it (Download, Text file; the name line gains "Deck: "), so the player can paste it
@@ -37,18 +38,6 @@ export function exportFaces<TRun>(catalog: Db<TRun>, codes: Iterable<string>): M
     .all();
   return new Map(rows.map((row) => [row.code, { name: row.name, typeCode: row.typeCode, packName: row.packName, packOrder: [row.cycle, row.position] as const, quantity: row.quantity }]));
 }
-
-// RingsDB's sections in its order, with their headings. The last four are written only when the deck holds one.
-const SECTIONS: readonly { type: string; title: string; always: boolean }[] = [
-  { type: "hero", title: "Heroes", always: true },
-  { type: "ally", title: "Allies", always: true },
-  { type: "attachment", title: "Attachments", always: true },
-  { type: "event", title: "Events", always: true },
-  { type: "player-side-quest", title: "Player Side Quests", always: false },
-  { type: "player-objective", title: "Player Objective", always: false },
-  { type: "contract", title: "Contract", always: false },
-  { type: "treasure", title: "Campaign", always: false },
-];
 
 type Slot = { code: string; count: number; face: ExportFace };
 
@@ -92,12 +81,13 @@ export function deckExportText(deck: DeckContent, faces: ReadonlyMap<string, Exp
   // "Deck: " before the name: RingsDB's import reads every line as a card, so a deck named after one ("Glorfindel") or with a
   // count in its name ("Dwarves 2x") would add a card; no card's name starts with "Deck: ".
   const out: string[] = [`Deck: ${deck.name.trim()}`, "", packsLine(main), "", ""];
-  for (const section of SECTIONS) {
+  // RingsDB's sections in its order (deck-sections.ts); one not `always` is written only when the deck holds a card of it.
+  for (const section of DECK_SECTIONS) {
     const slots = ofType(main, section.type);
     if (!section.always && slots.length === 0) continue;
     out.push(`${section.title} (${slots.length})`, "", ...slots.map(line), "");
   }
-  const sideLines = SECTIONS.flatMap((section) => ofType(side, section.type).map(line));
+  const sideLines = DECK_SECTIONS.flatMap((section) => ofType(side, section.type).map(line));
   if (sideLines.length > 0) out.push("Sideboard", "", ...sideLines, "");
   return `${out.join("\n").trimEnd()}\n`;
 }

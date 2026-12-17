@@ -1,4 +1,6 @@
 import octgnJson from "../../../data/decks/octgn.json";
+import { motkHeroCode } from "../groups/motk";
+import { DECK_SECTIONS } from "./deck-sections";
 import { NAME_MAX, readDecklistBody, type DecklistBody, type DecklistCounts } from "./import";
 
 // A deck from a file RingsDB lets the player download, read with no network (docs/brief.md, Deck import from a file): the OCTGN file
@@ -39,26 +41,9 @@ function key(text: string): string {
 }
 
 // The type a heading names: the text file's ("Heroes (3)", "Player Side Quests (1)") and the OCTGN file's sections ("Hero", "Side Quest").
-const HEADINGS: Readonly<Record<string, string>> = {
-  hero: "hero",
-  heroes: "hero",
-  ally: "ally",
-  allies: "ally",
-  attachment: "attachment",
-  attachments: "attachment",
-  event: "event",
-  events: "event",
-  "side quest": "player-side-quest",
-  "side quests": "player-side-quest",
-  "player side quest": "player-side-quest",
-  "player side quests": "player-side-quest",
-  "player objective": "player-objective",
-  "player objectives": "player-objective",
-  contract: "contract",
-  contracts: "contract",
-  campaign: "treasure",
-  treasure: "treasure",
-};
+const HEADINGS: ReadonlyMap<string, string> = new Map(
+  DECK_SECTIONS.flatMap((section) => [section.title, ...section.aliases].map((heading) => [key(heading), section.type] as const)),
+);
 
 type Section = { kind: "deck"; type: string | null } | { kind: "side" };
 
@@ -66,7 +51,7 @@ type Section = { kind: "deck"; type: string | null } | { kind: "side" };
 function sectionOf(heading: string): Section | null {
   const name = key(heading.replace(/\(\d+\)\s*$/, ""));
   if (name === "sideboard" || name === "side deck") return { kind: "side" };
-  const type = HEADINGS[name];
+  const type = HEADINGS.get(name);
   return type ? { kind: "deck", type } : null;
 }
 
@@ -100,8 +85,10 @@ class Collected {
   readonly side: DecklistCounts = {};
   readonly names = new Map<string, string>();
   readonly unknown: string[] = [];
+  lines = 0;
 
   add(card: FileCard | null, written: string, count: number, side: boolean): void {
+    this.lines += 1;
     if (!card) {
       if (!this.unknown.includes(written)) this.unknown.push(written);
       return;
@@ -112,7 +99,8 @@ class Collected {
   }
 
   deck(name: string): DeckFileResult {
-    if (Object.keys(this.slots).length === 0 && Object.keys(this.side).length === 0) return { refusal: this.unknown.length === 0 ? "empty" : "no-known-card" };
+    // A side deck alone is no deck, as in a JSON file with only `sideslots`.
+    if (Object.keys(this.slots).length === 0) return { refusal: this.unknown.length === 0 ? "empty" : "no-known-card" };
     const body: DecklistBody = { name: name.slice(0, NAME_MAX), heroes: {}, slots: this.slots, ...(Object.keys(this.side).length > 0 ? { side: this.side } : {}) };
     return { deck: { body, names: this.names, unknown: this.unknown } };
   }
@@ -130,9 +118,11 @@ function xmlText(text: string): string {
   return text
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole: string, entity: string) => {
-      if (entity.startsWith("#x") || entity.startsWith("#X")) return String.fromCodePoint(Number.parseInt(entity.slice(2), 16));
-      if (entity.startsWith("#")) return String.fromCodePoint(Number.parseInt(entity.slice(1), 10));
-      return XML_ENTITIES[entity.toLowerCase()] ?? whole;
+      if (!entity.startsWith("#")) return XML_ENTITIES[entity.toLowerCase()] ?? whole;
+      const hex = entity.startsWith("#x") || entity.startsWith("#X");
+      const point = Number.parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10);
+      // A number past the last code point is no character: the text stays as written.
+      return point <= 0x10ffff ? String.fromCodePoint(point) : whole;
     })
     .trim();
 }
@@ -140,6 +130,15 @@ function xmlText(text: string): string {
 function attribute(tag: string, name: string): string | null {
   const match = new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, "i").exec(tag);
   return match ? xmlText(match[2] ?? match[3] ?? "") : null;
+}
+
+// The card an OCTGN id names. A Messenger of the King hero shares its ally's id, and RingsDB writes its name with the tag ("(MotK) Halfast
+// Gamgee"), so the tag picks the hero (motkHeroCode).
+function octgnCard(id: string, written: string, byCode: ReadonlyMap<string, FileCard>): FileCard | undefined {
+  const code = OCTGN.get(id);
+  if (code === undefined) return undefined;
+  const hero = written.startsWith("(MotK)") ? byCode.get(motkHeroCode(code)) : undefined;
+  return hero ?? byCode.get(code);
 }
 
 // An OCTGN deck: `<section name="Hero">` blocks of `<card qty="1" id="<octgn id>">Name</card>`. The file names no deck, so its file name does.
@@ -152,9 +151,8 @@ function readOctgn(fileName: string, text: string, index: Index, byCode: Readonl
       if (!Number.isInteger(count) || count < 1) continue;
       const id = (attribute(card[1] ?? "", "id") ?? "").toLowerCase();
       const written = xmlText(card[2] ?? "");
-      const code = OCTGN.get(id);
       const type = heading?.kind === "deck" ? heading.type : null;
-      collected.add((code ? byCode.get(code) : undefined) ?? cardNamed(index, written, null, type), written || id, count, heading?.kind === "side");
+      collected.add(octgnCard(id, written, byCode) ?? cardNamed(index, written, null, type), written || id, count, heading?.kind === "side");
     }
   }
   return collected.deck(nameOfFile(fileName));
@@ -176,6 +174,11 @@ function readText(fileName: string, text: string, index: Index): DeckFileResult 
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (line === "") continue;
+    // The first line names the deck unless it is a heading, so a name that starts with a number ("3 Hunters of Rohan") is no card line.
+    if (name === null) {
+      name = sectionOf(line) ? "" : line.replace(/^deck:\s*/i, "");
+      if (name !== "") continue;
+    }
     const card = CARD_LINE.exec(line);
     if (card?.[1] && card[2]) {
       const { name: written, pack } = splitPack(card[2]);
@@ -188,13 +191,14 @@ function readText(fileName: string, text: string, index: Index): DeckFileResult 
       section = heading;
       continue;
     }
-    // The first line that is no card, no heading and no Packs or total line is the deck's name.
-    if (name === null && !/^(packs|total cards)\b/i.test(line)) name = line.replace(/^deck:\s*/i, "");
   }
-  return collected.deck(name ?? nameOfFile(fileName));
+  // A text with not one card line is not a deck file (a photo, a PDF read as text): say so, not "no cards".
+  if (collected.lines === 0) return { refusal: "not-a-deck" };
+  return collected.deck(name || nameOfFile(fileName));
 }
 
-function readJson(text: string): DeckFileResult {
+// RingsDB's answer names no card, so the catalog does, for the toast's dropped cards.
+function readJson(text: string, byCode: ReadonlyMap<string, FileCard>): DeckFileResult {
   let payload: unknown;
   try {
     payload = JSON.parse(text) as unknown;
@@ -204,19 +208,20 @@ function readJson(text: string): DeckFileResult {
   const body = readDecklistBody(payload);
   if (!body) return { refusal: "not-a-deck" };
   if (Object.keys(body.heroes).length === 0 && Object.keys(body.slots).length === 0) return { refusal: "empty" };
-  return { deck: { body, names: new Map(), unknown: [] } };
+  const codes = [...Object.keys(body.heroes), ...Object.keys(body.slots), ...Object.keys(body.side ?? {})];
+  const names = new Map(codes.flatMap((code) => byCode.get(code) ?? []).map((card) => [card.code, card.name]));
+  return { deck: { body, names, unknown: [] } };
 }
 
 /** The deck a file holds: JSON when it starts with a brace, an OCTGN deck when it holds a `<deck>`, else a text deck. `bytes` is the file's size. */
 export function readDeckFile(fileName: string, text: string, bytes: number, cards: readonly FileCard[]): DeckFileResult {
   if (bytes > DECK_FILE_MAX_BYTES) return { refusal: "too-large" };
   const body = text.replace(/^\uFEFF/, "");
-  if (/^\s*\{/.test(body)) return readJson(body);
+  const byCode = new Map(cards.map((card) => [card.code, card]));
+  if (/^\s*\{/.test(body)) return readJson(body, byCode);
   const index = indexOf(cards);
-  if (/<deck\b/i.test(body)) return readOctgn(fileName, body, index, new Map(cards.map((card) => [card.code, card])));
-  const read = readText(fileName, body, index);
-  // A text with not one card line is not a deck file (a photo, a PDF read as text): say so, not "no cards".
-  return "refusal" in read && read.refusal === "empty" ? { refusal: "not-a-deck" } : read;
+  if (/<deck\b/i.test(body)) return readOctgn(fileName, body, index, byCode);
+  return readText(fileName, body, index);
 }
 
 /** What the screen says when a file gives no deck. */

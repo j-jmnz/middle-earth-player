@@ -13,6 +13,11 @@ export function motkAllyCode(code: string): string | null {
   return MOTK_HERO.exec(code)?.[1] ?? null;
 }
 
+/** The MotKA hero's code that stands for an ally's code: 99 and the ally's code. */
+export function motkHeroCode(allyCode: string): string {
+  return `99${allyCode}`;
+}
+
 /** A printing's name without its leading tag ("(MotK) Faramir" is "Faramir"), to sort and to say (the pool sorts by it too). */
 export function untagged(name: string): string {
   return name.replace(/^\([^)]*\)\s*/, "");

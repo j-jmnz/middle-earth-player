@@ -628,13 +628,13 @@ Filters on the pool screen: name, sphere, type, pack or cycle, trait, cost, uniq
 
 ### Deck import from a file
 
-Import also reads a deck file the player downloaded from RingsDB on another device, with no network (user request, 2026-12-17): the player picks the file on the Import screen's Import from file, and the deck is saved, reported and dropped as a fetched one is (`src/screens/deck/import-file.ts`). The reader takes three kinds:
+Import also reads a deck file the player downloaded from RingsDB on another device, with no network (user request, 2026-12-17): the player picks the file on the Import screen's Import from file, and the deck is saved, and its dropped cards reported, as a fetched deck is (`src/screens/deck/import-file.ts`). The reader takes three kinds:
 
-- **The OCTGN file** (`.o8d`, RingsDB's Download, OCTGN file): each `<card>` by its `id`, RingsDB's OCTGN id, which `data/decks/octgn.json` maps to a card code (`pnpm data build` writes it from RingsDB's raw cards: the card's id and each printing's). An id the map lacks falls back to the card's name and its section's type. The file names no deck, so the file name does.
-- **The text file** (RingsDB's Download, Text file, and the app's own Copy text): the name on the first line (after `Deck: ` when the app wrote it), then `3x Name (Pack)` lines under type headings and a Sideboard heading. A name is found with accents, case and quotes set aside; two cards of one name are told apart by the pack, then by the heading's type, then by the lower code.
+- **The OCTGN file** (`.o8d`, RingsDB's Download, OCTGN file): each `<card>` by its `id`, RingsDB's OCTGN id, which `data/decks/octgn.json` maps to a card code (`pnpm data build` writes it from RingsDB's raw cards: the card's id and each printing's). A Messenger of the King hero shares its ally's id, so the map names the ally and the file's `(MotK) ` name tag picks the hero. An id the map lacks falls back to the card's name and its section's type. RingsDB's OCTGN file leaves out ALeP's player objectives. The file names no deck, so the file name does.
+- **The text file** (RingsDB's Download, Text file, and the app's own Copy text): the name on the first line unless it is a heading (after `Deck: ` when the app wrote it), then `3x Name (Pack)` lines under type headings and a Sideboard heading. A name is found with accents, case and quotes set aside; two cards of one name are told apart by the pack, then by the heading's type, then by the lower code.
 - **RingsDB's JSON** (the public API's answer, saved as a file): read as the online import reads it.
 
-A line that names no card the app has is named in the toast with the cards dropped for being outside the pool. A file over 1 MB, a file that is none of the three, a deck with no cards and a deck none of whose cards the app has are refused with a sentence under the button. The file is read on the device and kept nowhere.
+A line that names no card the app has is named in the toast with the cards dropped for being outside the pool, as many as the online import names, the rest counted. A file too large to be a deck file (`DECK_FILE_MAX_BYTES`), a file that is none of the three, a deck with no cards and a deck with no card the app has outside its side deck are refused with a sentence under the button. The file is read on the device and kept nowhere.
 
 ## Effects
 

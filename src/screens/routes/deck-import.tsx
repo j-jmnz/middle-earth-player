@@ -9,8 +9,8 @@ import { placeNewDeck } from "../deck/deck-lists-store";
 import { startNewDeck } from "../deck/draft";
 import { savedDeckName } from "../deck/status";
 import { listDecks, readDeck, writeDeck } from "../deck/store";
-import { buildDecklist, cardUrl, deckRefusal, droppedLabel, droppedLookups, droppedSentence, REQUEST_TIMEOUT_MS, fetchFailureMessage, parseDecklistRef, prebuiltBody, prebuiltList, prebuiltNotApplied, withNotApplied, prebuiltDetail, readDecklistBody, ringsDbUrl, type BuiltDecklist, type FetchFailure, type PrebuiltRow } from "../deck/import";
-import { deckFileRefusal, readDeckFile, type PickedDeckFile } from "../deck/import-file";
+import { buildDecklist, cardUrl, DROPPED_LOOKUPS_MAX, deckRefusal, droppedLabel, droppedLookups, droppedSentence, REQUEST_TIMEOUT_MS, fetchFailureMessage, parseDecklistRef, prebuiltBody, prebuiltList, prebuiltNotApplied, withNotApplied, prebuiltDetail, readDecklistBody, ringsDbUrl, type BuiltDecklist, type FetchFailure, type PrebuiltRow } from "../deck/import";
+import { deckFileRefusal, readDeckFile, type DeckFileResult, type FileCard, type PickedDeckFile } from "../deck/import-file";
 import { deckFileCards } from "../deck/import-file-cards";
 import { pickDeckFile } from "../deck/pick-deck-file";
 import { useDatabases } from "../data/databases";
@@ -82,6 +82,15 @@ async function fetchJson(url: string): Promise<{ payload: unknown } | { failure:
 async function pickedFile(): Promise<PickedDeckFile | null | "failed"> {
   try {
     return await pickDeckFile();
+  } catch {
+    return "failed";
+  }
+}
+
+// The deck a picked file holds, or "failed" when reading it throws (the catalog query, or a file the reader did not foresee).
+function readPicked(picked: PickedDeckFile, cards: () => readonly FileCard[]): DeckFileResult | "failed" {
+  try {
+    return readDeckFile(picked.name, picked.text, picked.bytes, cards());
   } catch {
     return "failed";
   }
@@ -167,14 +176,21 @@ export default function DeckImportScreen() {
         setFileMessage("That file could not be read.");
         return;
       }
-      const read = readDeckFile(picked.name, picked.text, picked.bytes, deckFileCards(catalog));
+      const read = readPicked(picked, () => deckFileCards(catalog));
+      if (read === "failed") {
+        setFileMessage("That file could not be read.");
+        return;
+      }
       if ("refusal" in read) {
         setFileMessage(deckFileRefusal(read.refusal));
         return;
       }
       const built = buildDecklist(read.deck.body, pool);
       const dropped = [...new Set(built.droppedCodes)].map((code) => droppedLabel(code, read.deck.names.get(code)));
-      save(built, [...read.deck.unknown, ...dropped], 0, setFileMessage);
+      // Named up to the online import's limit, the rest counted.
+      const labels = [...read.deck.unknown, ...dropped];
+      const named = labels.slice(0, DROPPED_LOOKUPS_MAX);
+      save(built, named, labels.length - named.length, setFileMessage);
     });
   }
 
