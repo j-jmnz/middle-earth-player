@@ -23,7 +23,7 @@ const record = (id: string, files: SourceFile[]): SourceRecord => ({ id, site: "
 function dirs(): CacheDirs {
   const root = mkdtempSync(path.join(tmpdir(), "mirror-"));
   roots.push(root);
-  const made = { scans: path.join(root, "scans"), pictures: path.join(root, "pictures"), pdf: path.join(root, "pdf"), sounds: path.join(root, "sounds"), music: path.join(root, "music") };
+  const made = { scans: path.join(root, "scans"), pictures: path.join(root, "pictures"), pdf: path.join(root, "pdf"), sounds: path.join(root, "sounds"), music: path.join(root, "music"), "pictures-spanish": path.join(root, "pictures-spanish"), "pictures-german": path.join(root, "pictures-german") };
   for (const dir of Object.values(made)) mkdirSync(dir);
   return made;
 }
@@ -49,6 +49,18 @@ const SOURCES = {
 };
 
 describe("asset mirror commands", () => {
+  it("pushes the Spanish and German originals when they are named, each from its own cache folder", async () => {
+    const at = dirs();
+    const sources = { ...SOURCES, spanish: record("spanish", [file("raw/spanish/files.json", "rows"), file("pictures-spanish/01001.png", "es one")]), german: record("german", [file("pictures-german/01001.jpg", "de one")]) };
+    expect(cachedPins(sources, ["spanish", "german"], at).map((pin) => pin.cached)).toEqual([path.join(at["pictures-spanish"], "01001.png"), path.join(at["pictures-german"], "01001.jpg")]);
+    writeFileSync(path.join(at["pictures-spanish"], "01001.png"), "es one");
+    writeFileSync(path.join(at["pictures-german"], "01001.jpg"), "de one");
+    const mirror = memoryMirror();
+    const pushed = await pushPins(mirror, cachedPins(sources, ["spanish", "german"], at), log, { waits: [] });
+    expect(pushed.pushed).toBe(2);
+    expect(mirror.objects.get(sha256(bytesOf("es one")))).toEqual(bytesOf("es one"));
+  });
+
   it("takes the cached pins of the named sources, each in its .cache folder, and refuses an unknown source", () => {
     const at = dirs();
     expect(cachedPins(SOURCES, [], at).map((pin) => pin.cached)).toEqual([

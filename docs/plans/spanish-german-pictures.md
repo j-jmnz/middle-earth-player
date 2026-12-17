@@ -14,7 +14,7 @@ A player can download Spanish or German card pictures and see them in place of t
 
 Researched 2026-12-17.
 
-- **Spanish: Susurros del Bosque Viejo** (`https://susurrosdelbosqueviejo.com`, contact susurrosdelbosqueviejo@gmail.com). The file rule is `/images/cartas/<code>.png`, and `<code>` is the RingsDB code, so no map is needed. It has the player cards only (about 955; an encounter code answers 404). The official cards are scans of the Spanish printing at 336 × 480, about 390 KB each, smaller than the English pictures.
+- **Spanish: Susurros del Bosque Viejo** (`https://susurrosdelbosqueviejo.com`, contact address on the site). The file rule is `/images/cartas/<code>.png`, and `<code>` is the RingsDB code, so no map is needed. It has the player cards only (about 955; an encounter code answers 404). The official cards are scans of the Spanish printing at 336 × 480, about 390 KB each, smaller than the English pictures.
 - **German: HdR-LCG Wiki on Fandom** (`https://hdr-lcg.fandom.com/de/`). About 260 player card pages and 280 encounter card pages, mostly the Core Set and the first cycles (2011 to 2013). Each card page's `Infobox_Karte` names the product (`enthalten_in`), the number (`karten-nummer`) and the German file (the gallery line labelled "Deutsche Karte"). The files are photos of the printed card, about 2188 × 3097, served as WebP under a `.jpg` name, so the adapter sniffs the bytes. The web pages answer automated requests with a Cloudflare check; the MediaWiki API (`/de/api.php`: `parse` for the wikitext, `imageinfo` for the file address) answers. The wiki's text is CC-BY-SA; the scans are FFG's art, which that licence does not cover.
 
 ## 1. The sync

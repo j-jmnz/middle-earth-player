@@ -1,0 +1,5184 @@
+{
+  "files": [
+    {
+      "code": "01001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/30/Aragorn_%28F%C3%BChrung%29-Karte.jpg/revision/latest?cb=20200929101712&path-prefix=de",
+      "sha256": "31196adcb65c4668eff6100799a58a852b521e6033e2114c7b40ac80c048fca6",
+      "size": 2466112,
+      "width": 2188,
+      "height": 3097,
+      "type": "webp"
+    },
+    {
+      "code": "01002",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a9/Th%C3%A9odred-Karte.jpg/revision/latest?cb=20200929104201&path-prefix=de",
+      "sha256": "e867e4d9a0fccdcbab5658a40478cd2783e0fcdad64b6c4d208023803166e130",
+      "size": 2208946,
+      "width": 2135,
+      "height": 3025,
+      "type": "webp"
+    },
+    {
+      "code": "01003",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/17/Gl%C3%B3in-Karte.jpg/revision/latest?cb=20200929102224&path-prefix=de",
+      "sha256": "8404eeea69e43dc224183b16868593733c13d88753cea0f8c0b4520ce6cc0d4b",
+      "size": 2542762,
+      "width": 2238,
+      "height": 3166,
+      "type": "webp"
+    },
+    {
+      "code": "01004",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6f/Gimli_%28Taktik%29-Karte.jpg/revision/latest?cb=20200929102140&path-prefix=de",
+      "sha256": "5b28bcdc9f32c31194d1641ee6a0b21fe02f95bf602a863b2315380f9116621a",
+      "size": 2212834,
+      "width": 2129,
+      "height": 3008,
+      "type": "webp"
+    },
+    {
+      "code": "01005",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/69/Legolas_Taktik-Karte.jpg/revision/latest?cb=20210308182701&path-prefix=de",
+      "sha256": "cf57c923b25a37627ca84b67ed6d6ae4f2385c2c4de7599228e04506b0a425c7",
+      "size": 638992,
+      "width": 944,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "01006",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8e/Thalin-Karte.jpg/revision/latest?cb=20200929104038&path-prefix=de",
+      "sha256": "7d6b3f33fb91e2a8759bc8c742710bc4d2438dfebbf6c5a0a37100ab89d75e45",
+      "size": 2408724,
+      "width": 2094,
+      "height": 2975,
+      "type": "webp"
+    },
+    {
+      "code": "01007",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/31/%C3%89owyn_%28Geist%291-Karte.jpg/revision/latest?cb=20200831183007&path-prefix=de",
+      "sha256": "db98a6e19eca2e7b194a230c36570241db17f9a947938144e08651e41ebe65dd",
+      "size": 1126268,
+      "width": 1865,
+      "height": 2633,
+      "type": "webp"
+    },
+    {
+      "code": "01008",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a1/Eleanor-Karte.jpg/revision/latest?cb=20200929101949&path-prefix=de",
+      "sha256": "c7d260f1cc7053e527049ea4d98b15afd1989684f30ed19dd1750d8d060f6196",
+      "size": 2375708,
+      "width": 2202,
+      "height": 3117,
+      "type": "webp"
+    },
+    {
+      "code": "01010",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/55/Denethor_%28Wissen%29-Karte.jpg/revision/latest?cb=20200929101812&path-prefix=de",
+      "sha256": "bc1ca1978542bcf291b1c0d0095256492f8d7c61c0c961b3b13c04a703642339",
+      "size": 2401696,
+      "width": 2184,
+      "height": 3096,
+      "type": "webp"
+    },
+    {
+      "code": "01011",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4e/Glorfindel_%28Wissen%29-Karte.jpg/revision/latest?cb=20200929102446&path-prefix=de",
+      "sha256": "6fde41b0941cc2597bd2783c77c50c26d0b5af131f6f5fec357a6d5856d7d898",
+      "size": 2478418,
+      "width": 2164,
+      "height": 3052,
+      "type": "webp"
+    },
+    {
+      "code": "01012",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/ba/Beravor1-Karte.jpg/revision/latest?cb=20210104145128&path-prefix=de",
+      "sha256": "678550138976d74ebf682e1e5b8fd97d2bd506bb8161dc5663eb81e0639e1dec",
+      "size": 656908,
+      "width": 968,
+      "height": 1373,
+      "type": "webp"
+    },
+    {
+      "code": "01013",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9b/W%C3%A4chter_der_Veste-Karte.jpg/revision/latest?cb=20200904110005&path-prefix=de",
+      "sha256": "5817b647be75a22b06afd64d34f18b890d88f74a02fdfc9bd9910a7df4f32bdb",
+      "size": 1776736,
+      "width": 1865,
+      "height": 2633,
+      "type": "webp"
+    },
+    {
+      "code": "01014",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/82/Faramir_%28Verb%C3%BCndeter%2C_F%C3%BChrung%29-Karte.jpg/revision/latest?cb=20200904110003&path-prefix=de",
+      "sha256": "114945a66c2b9aa28e0d2f8e649597fe42d7fd3618968dcfb85df6775066f256",
+      "size": 1265502,
+      "width": 1864,
+      "height": 2635,
+      "type": "webp"
+    },
+    {
+      "code": "01015",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8b/Sohn_Arnors-Karte.jpg/revision/latest?cb=20200906083139&path-prefix=de",
+      "sha256": "7f3c66f42cb43cb658aeaee5e5a02733e880317e02d7805b4e097be2b8c3fecc",
+      "size": 847352,
+      "width": 1222,
+      "height": 1734,
+      "type": "webp"
+    },
+    {
+      "code": "01016",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c9/Schneeborn-Sp%C3%A4her-Karte.jpg/revision/latest?cb=20200906083138&path-prefix=de",
+      "sha256": "3bc12b04cf83c4ff27ef18cb99b3a2e2de5ae6d9e64ad1468ed5a561fd4fd5cc",
+      "size": 444812,
+      "width": 1085,
+      "height": 1531,
+      "type": "webp"
+    },
+    {
+      "code": "01017",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/38/Silberlauf-Bogensch%C3%BCtze-Karte.jpg/revision/latest?cb=20200906083138&path-prefix=de",
+      "sha256": "0776b0b4d5aca4e536c81d84f54729107d36445dec36c9fe070bc064ef4c16c6",
+      "size": 464768,
+      "width": 988,
+      "height": 1405,
+      "type": "webp"
+    },
+    {
+      "code": "01018",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f4/Langbart-Orkschl%C3%A4chter-Karte.jpg/revision/latest?cb=20200906083138&path-prefix=de",
+      "sha256": "1ec9c49736badddf429e15325505a5b9aa2bec6e31de43b4f182360a4180d84e",
+      "size": 534362,
+      "width": 1167,
+      "height": 1662,
+      "type": "webp"
+    },
+    {
+      "code": "01019",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2e/Brok_Eisenfaust-Karte.jpg/revision/latest?cb=20200906083135&path-prefix=de",
+      "sha256": "6ead489cb4b2e71f8fae08f3db36efad6e9063d9d0a0e64354e74f1e6d0ae5c6",
+      "size": 686632,
+      "width": 1180,
+      "height": 1674,
+      "type": "webp"
+    },
+    {
+      "code": "01020",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/46/Immer_wachsam-Karte.jpg/revision/latest?cb=20200912133744&path-prefix=de",
+      "sha256": "444ae37a082671cf0cec35a5f0905293f99447acf1c9313b1a43aee9a61e15db",
+      "size": 2323180,
+      "width": 2148,
+      "height": 3020,
+      "type": "webp"
+    },
+    {
+      "code": "01021",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/df/Gemeinsame_Sache_%28Grundspiel%29-Karte.jpg/revision/latest?cb=20200912133740&path-prefix=de",
+      "sha256": "56da04e4ef1565aa9dc328f573fc519fe27e5d075db11ccee1233fedefac013e",
+      "size": 1949100,
+      "width": 1980,
+      "height": 2801,
+      "type": "webp"
+    },
+    {
+      "code": "01022",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/93/F%C3%BCr_Gondor%21-Karte.jpg/revision/latest?cb=20200912133740&path-prefix=de",
+      "sha256": "78c53ffcad3c1d998103394c820e8f899b0c8c8852767847dd41ef9e1ba7a64a",
+      "size": 2214302,
+      "width": 2041,
+      "height": 2886,
+      "type": "webp"
+    },
+    {
+      "code": "01023",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a6/Schleichangriff-Karte.jpg/revision/latest?cb=20200912133747&path-prefix=de",
+      "sha256": "18d9fe7c49c1720133d573a5b650b0ee202375d131cb1a053506cc5b38aa961a",
+      "size": 2201446,
+      "width": 2066,
+      "height": 2926,
+      "type": "webp"
+    },
+    {
+      "code": "01024",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/e6/Heldenhaftes_Opfer-Karte.jpg/revision/latest?cb=20200912133742&path-prefix=de",
+      "sha256": "4bf8c42dadbcc824a293b32c23dc426e4a22e3ab599a1603ceaee4d3939591a9",
+      "size": 2201312,
+      "width": 2003,
+      "height": 2834,
+      "type": "webp"
+    },
+    {
+      "code": "01025",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9b/Grimmige_Entschlossenheit-Karte.jpg/revision/latest?cb=20200912133741&path-prefix=de",
+      "sha256": "3c4e385021568d44c0f84c112a27121770bb3d23180e34b97739bda7a62b5d06",
+      "size": 2300594,
+      "width": 2104,
+      "height": 2980,
+      "type": "webp"
+    },
+    {
+      "code": "01026",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/13/Truchsess_von_Gondor-Karte.jpg/revision/latest?cb=20200912133753&path-prefix=de",
+      "sha256": "0a32e87040e2937a78afe623e179df9cdc32a6fbd1bec42aefa761ce700471ab",
+      "size": 2662546,
+      "width": 2215,
+      "height": 3128,
+      "type": "webp"
+    },
+    {
+      "code": "01027",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7d/Celebr%C3%ADans_Stein-Karte.jpg/revision/latest?cb=20200912133739&path-prefix=de",
+      "sha256": "9384a19acce8c1a39d454b8232220d29162b3a0a5176fe87fad6f1bfbc685e78",
+      "size": 2073822,
+      "width": 2046,
+      "height": 2904,
+      "type": "webp"
+    },
+    {
+      "code": "01028",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5a/Veteranenaxtkrieger-Karte.jpg/revision/latest?cb=20200912133755&path-prefix=de",
+      "sha256": "a8ec5d05e3f53d9f90f6be17c7fdfbf06e874eaf40f5ccf034e77e8418e4bfff",
+      "size": 2415558,
+      "width": 2105,
+      "height": 2974,
+      "type": "webp"
+    },
+    {
+      "code": "01029",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c4/Speertr%C3%A4ger_Gondors-Karte.jpg/revision/latest?cb=20200912133752&path-prefix=de",
+      "sha256": "a6d0827f31912fde1acabf01fc7fb1007c5ef47513aa4dff1a7e09837acbe3f3",
+      "size": 2502304,
+      "width": 2188,
+      "height": 3100,
+      "type": "webp"
+    },
+    {
+      "code": "01030",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/68/Berittener_Bogensch%C3%BCtze-Karte.jpg/revision/latest?cb=20200912133738&path-prefix=de",
+      "sha256": "fae4b1c3a9c731eb6aab7290efbe14d44f679bd73bebaacf39c1370305954634",
+      "size": 2305776,
+      "width": 2092,
+      "height": 2963,
+      "type": "webp"
+    },
+    {
+      "code": "01031",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9a/Beorn_%28Verb%C3%BCndeter%29-Karte.jpg/revision/latest?cb=20200912134640&path-prefix=de",
+      "sha256": "4fe4f3ac74056208828886952bdcff5c4163c8d34c2853114abd7958976907c2",
+      "size": 2217954,
+      "width": 2072,
+      "height": 2935,
+      "type": "webp"
+    },
+    {
+      "code": "01032",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a7/Schwertbeherrschung-Karte.jpg/revision/latest?cb=20200912133750&path-prefix=de",
+      "sha256": "9b3284177299b1903e7fbaf4880a67226251528e48b620b7b24cde92dcab5727",
+      "size": 2412676,
+      "width": 2162,
+      "height": 3077,
+      "type": "webp"
+    },
+    {
+      "code": "01033",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/90/Pfeilregen-Karte.jpg/revision/latest?cb=20200912133746&path-prefix=de",
+      "sha256": "4a6f9f9f378ee56df5ad658687c9161365ae0aec3bc53077c38975507914cf15",
+      "size": 2508016,
+      "width": 2167,
+      "height": 3063,
+      "type": "webp"
+    },
+    {
+      "code": "01034",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/27/Finte-Karte.jpg/revision/latest?cb=20200912133739&path-prefix=de",
+      "sha256": "8997b7cb089e5f6c07402c60d9cfec6c33813c374c4f451acc4aa2005f6b0415",
+      "size": 2306782,
+      "width": 2146,
+      "height": 3018,
+      "type": "webp"
+    },
+    {
+      "code": "01035",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7a/Schneller_Schlag-Karte.jpg/revision/latest?cb=20200912133749&path-prefix=de",
+      "sha256": "9c66edf5ae6e4c2a62cf30b6bc4a76484ca089eb647fb0ff6094db73892ad108",
+      "size": 2434290,
+      "width": 2126,
+      "height": 3006,
+      "type": "webp"
+    },
+    {
+      "code": "01036",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/38/Wald_von_Speeren-Karte.jpg/revision/latest?cb=20200912133756&path-prefix=de",
+      "sha256": "d57686a09caaa7fd6b65408b51f42ec050a57c9a791206e5891e8bc3681be8ae",
+      "size": 2380834,
+      "width": 2128,
+      "height": 3009,
+      "type": "webp"
+    },
+    {
+      "code": "01037",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/79/Flinker_Hieb-Karte.jpg/revision/latest?cb=20200912133739&path-prefix=de",
+      "sha256": "22256c55f562bec5c4dd36e07fb343d531f67956dd327914725ee2a642ac8dc5",
+      "size": 2104700,
+      "width": 2095,
+      "height": 2971,
+      "type": "webp"
+    },
+    {
+      "code": "01038",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/26/Bleibt_zusammen%21-Karte.jpg/revision/latest?cb=20200912133739&path-prefix=de",
+      "sha256": "d1ba238c5f966eae62923e84842a5044802d7913e27c0bbb39c3065816bba1ea",
+      "size": 1946876,
+      "width": 2026,
+      "height": 2871,
+      "type": "webp"
+    },
+    {
+      "code": "01039",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/20/Klinge_aus_Gondolin-Karte.jpg/revision/latest?cb=20200912133744&path-prefix=de",
+      "sha256": "b9ec2d4cd7d928e28b2c1105f4fcf0473d2be8473e4eb15bd9795a3aadf13869",
+      "size": 2302996,
+      "width": 2063,
+      "height": 2922,
+      "type": "webp"
+    },
+    {
+      "code": "01040",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/87/Plattenr%C3%BCstung_der_Veste-Karte.jpg/revision/latest?cb=20200912133746&path-prefix=de",
+      "sha256": "30c3da19837f8717db9634f16d20fec5dfbb6ff360bd04b90c48ab125b482c97",
+      "size": 2076734,
+      "width": 1996,
+      "height": 2824,
+      "type": "webp"
+    },
+    {
+      "code": "01041",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2a/Zwergenaxt-Karte.jpg/revision/latest?cb=20200912133758&path-prefix=de",
+      "sha256": "e00b3e418cc16cc5cea673fedd4798c3573a0e3121552a3115ed83813cf0b1be",
+      "size": 2658272,
+      "width": 2129,
+      "height": 3056,
+      "type": "webp"
+    },
+    {
+      "code": "01042",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/77/Horn_von_Gondor-Karte.jpg/revision/latest?cb=20200912133743&path-prefix=de",
+      "sha256": "cd3a20f602fa373a505b443d294afc36207fb2ed1ec59fc38ec7be6a49e40909",
+      "size": 2387896,
+      "width": 2178,
+      "height": 3081,
+      "type": "webp"
+    },
+    {
+      "code": "01043",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/89/Tuk_auf_Wanderschaft-Karte.jpg/revision/latest?cb=20200912180821&path-prefix=de",
+      "sha256": "663f084ec6c64cd2cbfe5edbda9f842a2440e800b1741287fd9b19ca6de86dfb",
+      "size": 1210126,
+      "width": 2100,
+      "height": 2967,
+      "type": "webp"
+    },
+    {
+      "code": "01044",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b4/F%C3%BChrer_durch_L%C3%B3rien-Karte.jpg/revision/latest?cb=20200912180817&path-prefix=de",
+      "sha256": "bf5b825ba17e199a670bfb9a0eb9bb9c5854128326e4c1d95a12f71772904066",
+      "size": 1163368,
+      "width": 1921,
+      "height": 2718,
+      "type": "webp"
+    },
+    {
+      "code": "01045",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6b/F%C3%A4hrtenleser_des_Nordens-Karte.jpg/revision/latest?cb=20200912180817&path-prefix=de",
+      "sha256": "fef735d6858f19c8f802108d1e32a7574eced7441f831ab5fc8a634584ffb8d7",
+      "size": 1549050,
+      "width": 2044,
+      "height": 2885,
+      "type": "webp"
+    },
+    {
+      "code": "01046",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/84/Begr%C3%BC%C3%9Fung_der_Galadhrim-Karte.jpg/revision/latest?cb=20200912180812&path-prefix=de",
+      "sha256": "c11315761839c4a83c7433b4fa05bc08fae4a5caee321984a1068a3728d1b131",
+      "size": 1221010,
+      "width": 1860,
+      "height": 2642,
+      "type": "webp"
+    },
+    {
+      "code": "01047",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/74/Ein_starker_Wille-Karte.jpg/revision/latest?cb=20200912180815&path-prefix=de",
+      "sha256": "021e04db2c2a3bc42af88c1f0002189544c338c17f5a4d6ca66b8405560389b3",
+      "size": 1393388,
+      "width": 2211,
+      "height": 3108,
+      "type": "webp"
+    },
+    {
+      "code": "01048",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/48/Hastiger_Hieb-Karte.jpg/revision/latest?cb=20200912180820&path-prefix=de",
+      "sha256": "67567fd193259f5fd0695cf00e40857aa5427a5bdfc80bbc9ce7c63fdbcb5e6e",
+      "size": 1241362,
+      "width": 1950,
+      "height": 2764,
+      "type": "webp"
+    },
+    {
+      "code": "01049",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4e/Wille_des_Westens_Erratum-Karte.jpg/revision/latest?cb=20201005155612&path-prefix=de",
+      "sha256": "0ea9103f4c9ba5ca027190e9e47d1cfdb7b0927c652e98dd048bb487d1191ed2",
+      "size": 1835990,
+      "width": 2147,
+      "height": 3035,
+      "type": "webp"
+    },
+    {
+      "code": "01050",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a7/Eine_Pr%C3%BCfung_des_Willens-Karte.jpg/revision/latest?cb=20200912180816&path-prefix=de",
+      "sha256": "9e40f9bb96cc055e33ba5bd0799ee8d0511b1c15241bbb31f5bd36ca3c2df05c",
+      "size": 1569124,
+      "width": 2097,
+      "height": 2963,
+      "type": "webp"
+    },
+    {
+      "code": "01051",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/36/Haltet_stand%21-Karte.jpg/revision/latest?cb=20200912180819&path-prefix=de",
+      "sha256": "bac9fb5101a93b3f14bf54c8e71e022634d89da0ce16ad583e32aec247eb63fe",
+      "size": 1325682,
+      "width": 2074,
+      "height": 2920,
+      "type": "webp"
+    },
+    {
+      "code": "01052",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/54/Ein_Licht_im_Dunkel-Karte.jpg/revision/latest?cb=20200912180815&path-prefix=de",
+      "sha256": "e647329dfb4239d34bc5f9dd080d616fe24c85656210a84ac940730e9aef5b43",
+      "size": 1477338,
+      "width": 2087,
+      "height": 2941,
+      "type": "webp"
+    },
+    {
+      "code": "01053",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8a/Zwergengrab-Karte.jpg/revision/latest?cb=20200912180823&path-prefix=de",
+      "sha256": "3d993afaa4cecda5d3fc199f68393bdc3f0b6f64a1ee8c3e570f47d603085d6d",
+      "size": 1056524,
+      "width": 1902,
+      "height": 2705,
+      "type": "webp"
+    },
+    {
+      "code": "01054",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/81/Gl%C3%BCck_oder_Schicksal-Karte.jpg/revision/latest?cb=20200912180818&path-prefix=de",
+      "sha256": "6877f67efc9cfedd045f36a80b2ad2c28fe4fab8af5b27bece7790a0e319d2e5",
+      "size": 1163756,
+      "width": 2036,
+      "height": 2877,
+      "type": "webp"
+    },
+    {
+      "code": "01055",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/ae/Die_Gunst_der_Herrin-Karte.jpg/revision/latest?cb=20200912180814&path-prefix=de",
+      "sha256": "04940b5e97d574ac0c26634929f973907ad29294a7481f1e9e434413c60ddd67",
+      "size": 1353882,
+      "width": 1998,
+      "height": 2805,
+      "type": "webp"
+    },
+    {
+      "code": "01056",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bb/Macht_in_der_Erde-Karte.jpg/revision/latest?cb=20200912180820&path-prefix=de",
+      "sha256": "db33259b895d1f82d5f4f8d1c9bf9d30e00183d4544a88613585bbe106e704ce",
+      "size": 1184724,
+      "width": 2120,
+      "height": 3016,
+      "type": "webp"
+    },
+    {
+      "code": "01057",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/aa/Unerwarteter_Mut-Karte.jpg/revision/latest?cb=20210206171422&path-prefix=de",
+      "sha256": "3c11916af11b224eea49b20afb4d7c0ae0df2c7d787ff5b33a3f34c390181e0b",
+      "size": 657310,
+      "width": 985,
+      "height": 1398,
+      "type": "webp"
+    },
+    {
+      "code": "01058",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/85/Tochter_des_Nimrodel-Karte.jpg/revision/latest?cb=20200925085253&path-prefix=de",
+      "sha256": "034e189640cd90b4687f333035430028a540b708a738446b14b298af432c62bb",
+      "size": 2041370,
+      "width": 2202,
+      "height": 3120,
+      "type": "webp"
+    },
+    {
+      "code": "01059",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/dc/Hammerschmied_von_Erebor-Karte.jpg/revision/latest?cb=20200925091128&path-prefix=de",
+      "sha256": "90193cb9377d89ccfaf89203fa0792f0e5217ac826bd95e40ef026899b7b7f27",
+      "size": 1464032,
+      "width": 1995,
+      "height": 2817,
+      "type": "webp"
+    },
+    {
+      "code": "01060",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f8/Henamarth_Flusslied-Karte.jpg/revision/latest?cb=20200925085251&path-prefix=de",
+      "sha256": "ae8aac9ef1f86744b72d223038e51f5cd238515d8a3393c891479f3e33f8652a",
+      "size": 2191830,
+      "width": 2073,
+      "height": 2933,
+      "type": "webp"
+    },
+    {
+      "code": "01061",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/00/Bergarbeiter_der_Eisenberge-Karte.jpg/revision/latest?cb=20200925085247&path-prefix=de",
+      "sha256": "d7b1f8dfa6e3355a08ae7bbe5ea6d09f57e2ab5db4e6bb0e5715d99f563af806",
+      "size": 2474346,
+      "width": 2087,
+      "height": 2963,
+      "type": "webp"
+    },
+    {
+      "code": "01062",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/dc/Gl%C3%A9owine-Karte.jpg/revision/latest?cb=20200925085249&path-prefix=de",
+      "sha256": "5fb71f312ff4eb0396bd5f620ed6c2349ac485b42cb8016b4c37eb69e3367a3e",
+      "size": 2440250,
+      "width": 2058,
+      "height": 2910,
+      "type": "webp"
+    },
+    {
+      "code": "01063",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d3/Das_Wissen_von_Imladris-Karte.jpg/revision/latest?cb=20200925085249&path-prefix=de",
+      "sha256": "e0907226a77d8a33772c893281e2213f7b584fc9f63d1d0909003f10a6c8376d",
+      "size": 1959202,
+      "width": 2092,
+      "height": 2953,
+      "type": "webp"
+    },
+    {
+      "code": "01064",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/ac/L%C3%B3riens_Reichtum-Karte.jpg/revision/latest?cb=20200925085253&path-prefix=de",
+      "sha256": "7980f19e0d05c6d0b1dbbb595ed7c7f49c7a8e5b84aafc575fd8c126b526cb56",
+      "size": 1268986,
+      "width": 2225,
+      "height": 3153,
+      "type": "webp"
+    },
+    {
+      "code": "01065",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2f/Radagasts_Schl%C3%A4ue-Karte.jpg/revision/latest?cb=20200925091126&path-prefix=de",
+      "sha256": "54f4e70de4f63dc739a1bb533c527d410b890260ac1e723c3a0af4b6abfb3ec7",
+      "size": 1419692,
+      "width": 2152,
+      "height": 3034,
+      "type": "webp"
+    },
+    {
+      "code": "01066",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ed/Geheime_Pfade-Karte.jpg/revision/latest?cb=20200925085251&path-prefix=de",
+      "sha256": "470ddadc26c6074103ee789e7eff082e366b64051e1c5050309511d17ef2580d",
+      "size": 1371142,
+      "width": 2145,
+      "height": 3027,
+      "type": "webp"
+    },
+    {
+      "code": "01067",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3e/Gandalfs_Suche-Karte.jpg/revision/latest?cb=20200925085248&path-prefix=de",
+      "sha256": "8fdea8b17cebe9e553062ee01db10bd2fffae34dc1f01036dc60edaa20420492",
+      "size": 1461502,
+      "width": 2084,
+      "height": 2936,
+      "type": "webp"
+    },
+    {
+      "code": "01068",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/69/Beorns_Gastfreundschaft-Karte.jpg/revision/latest?cb=20200925085244&path-prefix=de",
+      "sha256": "9440de6b612fece2fede8fd7029eb5041e02284a3d38bc8383c2dc06b1b79f5d",
+      "size": 1335762,
+      "width": 2092,
+      "height": 2958,
+      "type": "webp"
+    },
+    {
+      "code": "01069",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/e5/Falle_im_Wald-Karte.jpg/revision/latest?cb=20200925091124&path-prefix=de",
+      "sha256": "2e8f75ade65d75345edc2d7b538c3d6a7b2e847bcb435038bcde93f1e8f386be",
+      "size": 1400806,
+      "width": 2026,
+      "height": 2870,
+      "type": "webp"
+    },
+    {
+      "code": "01070",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/59/Besch%C3%BCtzer_L%C3%B3riens-Karte.jpg/revision/latest?cb=20200925091121&path-prefix=de",
+      "sha256": "66104cdcab2ff37feb493b591dd436b4a34f993e7fbd396fd038d6d471beea3c",
+      "size": 1099696,
+      "width": 1928,
+      "height": 2723,
+      "type": "webp"
+    },
+    {
+      "code": "01071",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/53/Dunkles_Wissen-Karte.jpg/revision/latest?cb=20200925091123&path-prefix=de",
+      "sha256": "e1a4791c2007296573d0cebd4d42adabdc2af4cb513145c72aa4069487e297a1",
+      "size": 1063960,
+      "width": 2027,
+      "height": 2877,
+      "type": "webp"
+    },
+    {
+      "code": "01072",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/47/Selbsterhaltungstrieb-Karte.jpg/revision/latest?cb=20200925091126&path-prefix=de",
+      "sha256": "3127bd7d657c254403db59a6c8658a5c706a091cac5da38af78840a93a25ce96",
+      "size": 1081380,
+      "width": 2050,
+      "height": 2882,
+      "type": "webp"
+    },
+    {
+      "code": "01073",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f6/Gandalf_%28Verb%C3%BCndeter%2C_Grundspiel%29-Karte.jpg/revision/latest?cb=20200928104746&path-prefix=de",
+      "sha256": "4b8b61a6c6281364f55c7e0c004e5333b0bae1fa80ce78f4aabc7dbae20f5b6f",
+      "size": 2521662,
+      "width": 2135,
+      "height": 3030,
+      "type": "webp"
+    },
+    {
+      "code": "01074",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/dd/Gro%C3%9Fe_Spinne-Karte.jpg/revision/latest?cb=20201218152130&path-prefix=de",
+      "sha256": "f4c28d15a872f782100e2a1a9b59b6d5e7d229ded3dd013a9a84eb97fd1b1124",
+      "size": 500034,
+      "width": 744,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "01075",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/91/Brummh%C3%B6rner-Karte.jpg/revision/latest?cb=20201218152129&path-prefix=de",
+      "sha256": "eac2e600dd5c3e9562db860d9ad1cc1845676fcef70701f29ee963ed92114136",
+      "size": 492618,
+      "width": 712,
+      "height": 1016,
+      "type": "webp"
+    },
+    {
+      "code": "01076",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/72/Ungoliants_Brut-Karte.jpg/revision/latest?cb=20201218152135&path-prefix=de",
+      "sha256": "c7c828fdb2b81f6c343ec46a832c31fb2362eff303b14746ad481aa926f99784",
+      "size": 490348,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01077",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/16/Gro%C3%9Fes_Waldspinnennetz-Karte.jpg/revision/latest?cb=20201218152131&path-prefix=de",
+      "sha256": "063dc9d70af30739fbf453af4dff4119ba0fe972407eb455ee11c8039cb377dd",
+      "size": 521030,
+      "width": 748,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "01078",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9b/Berge_des_D%C3%BCsterwalds-Karte.jpg/revision/latest?cb=20201218152128&path-prefix=de",
+      "sha256": "6fe9517ff54149a8e87fb0f989fdb57582811877f4c44e30752f5481c97110d6",
+      "size": 357944,
+      "width": 720,
+      "height": 1040,
+      "type": "webp"
+    },
+    {
+      "code": "01079",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f7/Augen_des_Waldes-Karte.jpg/revision/latest?cb=20201218152127&path-prefix=de",
+      "sha256": "736b966db1395ff242cdba4add5bb15a8d2aa01ae1642b4c332cfb8e2099ff66",
+      "size": 490580,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01080",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d3/In_einem_Netz_gefangen-Karte.jpg/revision/latest?cb=20201218152133&path-prefix=de",
+      "sha256": "3d61a7b90b7ef1d7d60a042181e5d8404dadd4550d1e905deef1ac60681060d1",
+      "size": 508842,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01081",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/e2/Wolfsreiter-Karte.jpg/revision/latest?cb=20201218152138&path-prefix=de",
+      "sha256": "dd104556d188ddede3675d099458657210713fc9bee550dcb146a80d82e2a773",
+      "size": 496570,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01082",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a9/H%C3%BCgeltroll-Karte.jpg/revision/latest?cb=20201218152131&path-prefix=de",
+      "sha256": "6e9ad3bbd2d7e264b691e4e6d3fadea01443230f8f58556af59af89e5e002d2f",
+      "size": 484356,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01083",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/20/Bilwiss-Scharfsch%C3%BCtze-Karte.jpg/revision/latest?cb=20201218152128&path-prefix=de",
+      "sha256": "9c91e1d7fa98f614900e3391b96eeb7e770beac213b8e00179c996daec729a30",
+      "size": 508148,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01084",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ea/Sumpfnatter-Karte.jpg/revision/latest?cb=20201218152134&path-prefix=de",
+      "sha256": "44536adae1b981b45699a8db443dd0c97ed9f67e5272415cadea3f08e933b1fb",
+      "size": 486852,
+      "width": 712,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01085",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8b/Warge-Karte.jpg/revision/latest?cb=20201218152137&path-prefix=de",
+      "sha256": "b6f0243b82b7113429b491fae764c8538fcbd46a9a817f9b7662daafeda224c2",
+      "size": 354704,
+      "width": 716,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "01086",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/38/Verzweiflung-Karte.jpg/revision/latest?cb=20201218152136&path-prefix=de",
+      "sha256": "0dcab539ef7912fc4fc22e07bb6b3153b947aae7f391f58feb0aa6dc391d0feb",
+      "size": 496402,
+      "width": 716,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "01087",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6d/Die_Braunen_Lande-Karte.jpg/revision/latest?cb=20201218152129&path-prefix=de",
+      "sha256": "6af7d295575846b10af804dbca2ff98f091ad7e94bf2d23debc022a1bc9a68e7",
+      "size": 512108,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01088",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/50/Die_Ost-Bucht-Karte.jpg/revision/latest?cb=20201218152129&path-prefix=de",
+      "sha256": "372d3efa3064dbfa2b0ccbe57f3ebd9b92aa3b759041307a24677083c94f4c37",
+      "size": 506946,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01089",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ea/Dol-Guldur-Orks-Karte.jpg/revision/latest?cb=20201218152129&path-prefix=de",
+      "sha256": "eddd0cc13a3bc8eaee9ccc33be14350f3d74518368a1cbd18b39a086e3327c91",
+      "size": 463128,
+      "width": 716,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "01090",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/99/H%C3%A4uptling_Ufthak-Karte.jpg/revision/latest?cb=20201218152131&path-prefix=de",
+      "sha256": "4756a36a0cd2ebd5a026d54e76adab5eb7d9441c4077aef79f47ddab391e87d7",
+      "size": 486880,
+      "width": 716,
+      "height": 1024,
+      "type": "webp"
+    },
+    {
+      "code": "01091",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/31/Bestienmeister_Dol_Guldurs-Karte.jpg/revision/latest?cb=20201218152128&path-prefix=de",
+      "sha256": "51f08b41fe70ee5418d0083bc2d08fc7bc88a730e11cfeb9389aca54098fea73",
+      "size": 483556,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01092",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5b/Von_Schatten_getrieben-Karte.jpg/revision/latest?cb=20201218152136&path-prefix=de",
+      "sha256": "c24df65ed7d5ebd71926231f87aceb8c1496e053707ec2e2bad854fd9af1e2a9",
+      "size": 385464,
+      "width": 716,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "01093",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/28/Einfluss_des_Geisterbeschw%C3%B6rers-Karte.jpg/revision/latest?cb=20201218152130&path-prefix=de",
+      "sha256": "70d7f0c365b5401b2f0d4e4df1a5739765b6da5df5e25e4b39670fb721a1d78c",
+      "size": 498942,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01094",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/cc/Pass_des_Geisterbeschw%C3%B6rers-Karte.jpg/revision/latest?cb=20201218152133&path-prefix=de",
+      "sha256": "76ad53063ad39a38f8e96db849b42e94aa26b4c0f1746ab5674dcc0307062ece",
+      "size": 517410,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01095",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f0/Verzauberter_Fluss-Karte.jpg/revision/latest?cb=20201218152136&path-prefix=de",
+      "sha256": "49962ea598d5b6ef239566aecb66f0538513fb4d50ea6e8475a48d62a128c922",
+      "size": 516058,
+      "width": 716,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "01096",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4f/Waldspinne-Karte.jpg/revision/latest?cb=20201218152137&path-prefix=de",
+      "sha256": "c709d6bf4bdedff46db1e491cdb9c93d6bae2e359d9d6552066253880f91634b",
+      "size": 359394,
+      "width": 720,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "01098",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5e/Schwarze_Waldflederm%C3%A4use-Karte.jpg/revision/latest?cb=20201218152134&path-prefix=de",
+      "sha256": "e9fcb638f8d9ec4e2ea2c66885d70911e021f23434542849c0d1798512b0278d",
+      "size": 358666,
+      "width": 716,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "01099",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b8/Alte_Waldstra%C3%9Fe-Karte.jpg/revision/latest?cb=20201218152127&path-prefix=de",
+      "sha256": "1170bd82e00e98bebb28cdb148d3498b2e36baff30a914d258796ff613f039ff",
+      "size": 378940,
+      "width": 716,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "01100",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1a/Waldtor-Karte.jpg/revision/latest?cb=20201218152137&path-prefix=de",
+      "sha256": "6f39697e96dc1f5bdea0457c84451b402521666bab85ff81529dfa5f86aca624",
+      "size": 399716,
+      "width": 720,
+      "height": 1048,
+      "type": "webp"
+    },
+    {
+      "code": "01101",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7b/Kerkermeister-Karte.jpg/revision/latest?cb=20201218152132&path-prefix=de",
+      "sha256": "582c14a609da61bdc52c5bef8e65090ad29844031104c3d127b41e1d01ff10f7",
+      "size": 497370,
+      "width": 712,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01102",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f5/Nazg%C3%BBl_von_Dol_Guldur-Karte.jpg/revision/latest?cb=20201218152132&path-prefix=de",
+      "sha256": "76e8b579fd35cd3966b80b03ef3e7f212c49faf9a1e5437d6e157a6a9be04814",
+      "size": 501778,
+      "width": 712,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01103",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/87/H%C3%B6hlenw%C3%A4chter-Karte.jpg/revision/latest?cb=20201218152131&path-prefix=de",
+      "sha256": "85af74a3c84e7b232f2ccf5b54268e80b9d0528a8a7b28a059430c573a2f32f9",
+      "size": 482378,
+      "width": 712,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01104",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0b/Unter_dem_Schatten-Karte.jpg/revision/latest?cb=20201218152135&path-prefix=de",
+      "sha256": "8a6a8b062515b04477dd3272916bac9e2f2881c730a4df745dcb068a0d73c645",
+      "size": 511940,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01105",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ec/Eisenfesseln-Karte.jpg/revision/latest?cb=20201218152130&path-prefix=de",
+      "sha256": "09bb935a972bc17b3f29943a3c834643c19c6091cfd34ddc3396ce55addedfa0",
+      "size": 483652,
+      "width": 716,
+      "height": 1016,
+      "type": "webp"
+    },
+    {
+      "code": "01106",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8f/Endlose_H%C3%B6hlen-Karte.jpg/revision/latest?cb=20201218152130&path-prefix=de",
+      "sha256": "9ead9718fa58df92ba3ecd3c16c39b3f04764e2ca7d79fd767db7e992f4a45a0",
+      "size": 487666,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01107",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/17/Turmtor-Karte.jpg/revision/latest?cb=20201218152135&path-prefix=de",
+      "sha256": "5d8438e3589ae0d808e9cc262c56e12827dc8ea7ac9fcdbcc0c40eef0b84f9a4",
+      "size": 516164,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01108",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/50/Gandalfs_Karte-Karte.jpg/revision/latest?cb=20201218152130&path-prefix=de",
+      "sha256": "75eb765f9cd5089639f95e41fd830c2548a41ca30d0c6b59fc98330d82caf228",
+      "size": 510034,
+      "width": 712,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01109",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/51/Kerkerfackel-Karte.jpg/revision/latest?cb=20201218152131&path-prefix=de",
+      "sha256": "8f01903b51c6ee84f5737f77d1cbd240fb82b54918006d5d18e2ccf7832a5452",
+      "size": 512176,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01110",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/03/Schattenschl%C3%BCssel-Karte.jpg/revision/latest?cb=20201218152133&path-prefix=de",
+      "sha256": "f967f2ca3afc0335096593239b42dd7bf818e8cbacfef0c9e891a79b2ecfb168",
+      "size": 509576,
+      "width": 716,
+      "height": 1016,
+      "type": "webp"
+    },
+    {
+      "code": "01111",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bd/Nebelgebirgsbilwisse-Karte.jpg/revision/latest?cb=20201218152133&path-prefix=de",
+      "sha256": "26cf87dd0b0a0b0cbee5fe4fd536e10cb5d10419724abc8d01fc0c0578d61655",
+      "size": 486610,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01112",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/27/Ansturm_in_der_Nacht-Karte.jpg/revision/latest?cb=20201218152127&path-prefix=de",
+      "sha256": "b7b0dd399bd6fd3cf317ea9b9e3a8e4c5b3f959e20151f40c3e2a2c41a96efa0",
+      "size": 504978,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01113",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4f/Ufer_des_Anduin-Karte.jpg/revision/latest?cb=20201218152135&path-prefix=de",
+      "sha256": "6d0df637e2c60c267c53fbfea47bc846b9df179e8a941e04e5aa6d4bf2cee6bb",
+      "size": 513680,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01114",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a3/Schwertelfelder-Karte.jpg/revision/latest?cb=20201218152134&path-prefix=de",
+      "sha256": "5cfeaf28f11880bdbcc7d1f02750019e1c96df3352bab4fe4b2901949c212e50",
+      "size": 510952,
+      "width": 716,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "01115",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/30/Kr%C3%A4hen_des_Ostens-Karte.jpg/revision/latest?cb=20201218152132&path-prefix=de",
+      "sha256": "22a2fe76d8596d6508475c3b1996f38cc19a7479a8e1e8731fefb07aa2fa3e87",
+      "size": 508804,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01116",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4a/B%C3%B6sartiger_Sturm-Karte.jpg/revision/latest?cb=20201218152128&path-prefix=de",
+      "sha256": "9efef08c617d17b4536376ccea082068ebb91ca0aa4c3d2ce8bb1e414da383b4",
+      "size": 496476,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01117",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/82/Von_Schatten_verfolgt-Karte.jpg/revision/latest?cb=20201218152137&path-prefix=de",
+      "sha256": "c23533d37d40908ece1e09e5b8702ad1ede47aa33c8e4a378e91e348eb3971e9",
+      "size": 499484,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01118",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/79/T%C3%BCckischer_Nebel-Karte.jpg/revision/latest?cb=20201218152134&path-prefix=de",
+      "sha256": "0e02988c1a9da147d6fd0f06500a31c1734ce49e06cc5f6390ec65b1bc1950da",
+      "size": 501062,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "01132",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9d/Mendors_Unterst%C3%BCtzung.JPG/revision/latest?cb=20230915192946&path-prefix=de",
+      "sha256": "e39dc8a5b4445111b4ce6ab558551473d868df54c0173b064a7921331835810c",
+      "size": 63430,
+      "width": 395,
+      "height": 575,
+      "type": "webp"
+    },
+    {
+      "code": "01133",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7c/Tapferkeit.JPG/revision/latest?cb=20230916201827&path-prefix=de",
+      "sha256": "5c7675d7872beb962172618b43692929f6122d393688afdc27edd2f234f80a26",
+      "size": 74492,
+      "width": 400,
+      "height": 574,
+      "type": "webp"
+    },
+    {
+      "code": "01134",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/48/Vom_Schicksal_bestimmt.JPG/revision/latest?cb=20230916203211&path-prefix=de",
+      "sha256": "6f66e8cfb4643f87c12143c7adb3115dfff61e5187cd546ee77c1e82593d4882",
+      "size": 148866,
+      "width": 529,
+      "height": 766,
+      "type": "webp"
+    },
+    {
+      "code": "01136",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1e/Ungoliants_Schwarm.JPG/revision/latest?cb=20230920192106&path-prefix=de",
+      "sha256": "055c6a51a1b48bf1759e5e559d155b41ee465816b560879941b67c232e59412b",
+      "size": 92018,
+      "width": 402,
+      "height": 573,
+      "type": "webp"
+    },
+    {
+      "code": "01137",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5d/Schleichendes_Gift.JPG/revision/latest?cb=20230920192106&path-prefix=de",
+      "sha256": "8360c2ee2a80b66681672b7e11c1cb6682da7c595f113bbf1060b877d47fc21f",
+      "size": 87714,
+      "width": 397,
+      "height": 573,
+      "type": "webp"
+    },
+    {
+      "code": "02001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bb/Bilbo_Beutlin_%28Wissen%29-Karte.jpg/revision/latest?cb=20200928104743&path-prefix=de",
+      "sha256": "719a9080641f0be9db5918deed18f04d5bff336bf106c0d9f2c33f69994590fb",
+      "size": 1450552,
+      "width": 1968,
+      "height": 2798,
+      "type": "webp"
+    },
+    {
+      "code": "02014",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/48/Gollums_Spur.jpg/revision/latest?cb=20210104151619&path-prefix=de",
+      "sha256": "d47bdfc1db9bbbd020d5c1c496f5d1057f39d20b2893ff51dd29d4ccbeb48dfb",
+      "size": 696102,
+      "width": 949,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02015",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/39/Die_Alte_Furt.jpg/revision/latest?cb=20210104151614&path-prefix=de",
+      "sha256": "336e564bccfd440955c29e6ecf90488f6c568622286dea945e5d94718c364622",
+      "size": 685450,
+      "width": 965,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02016",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/ff/Der_Rand_des_D%C3%BCsterwalds.jpg/revision/latest?cb=20210104151614&path-prefix=de",
+      "sha256": "c5f381f8eb1bba9c2d596a97b963584489050f95d9f1218b6a8db43cab16223e",
+      "size": 625196,
+      "width": 949,
+      "height": 1354,
+      "type": "webp"
+    },
+    {
+      "code": "02017",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/07/Der_Ninglor.jpg/revision/latest?cb=20210104151614&path-prefix=de",
+      "sha256": "5acb764f97915032ffc5f3e659ac597edb765a466b7d08250fc117ed2bbf1f94",
+      "size": 658048,
+      "width": 944,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02018",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1d/Das_Ostufer.jpg/revision/latest?cb=20210104151614&path-prefix=de",
+      "sha256": "a84e478b015a3465ba9f3305bd5bc8981b94320debbe556b6c8b5a45124514dc",
+      "size": 682230,
+      "width": 949,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02019",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f9/Das_Westufer.jpg/revision/latest?cb=20210104151614&path-prefix=de",
+      "sha256": "8110bb5312caa0a4ce3c8474ad58d3886b4d90852b804be02c0845f8cec8057c",
+      "size": 601934,
+      "width": 954,
+      "height": 1365,
+      "type": "webp"
+    },
+    {
+      "code": "02020",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/dd/Pl%C3%BCnderer_aus_Bilwissstadt.jpg/revision/latest?cb=20210104151626&path-prefix=de",
+      "sha256": "d3f3615ce21f611759da0d20decd03e0ce4c321e2c4896aa86a540eaadfc1553",
+      "size": 661502,
+      "width": 973,
+      "height": 1381,
+      "type": "webp"
+    },
+    {
+      "code": "02021",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/21/J%C3%A4ger_aus_Mordor.jpg/revision/latest?cb=20210104151622&path-prefix=de",
+      "sha256": "181ce35f6fa9f9541c6bfc6dc0d9a259d0f9fd34049b6cdeee16892d059ad765",
+      "size": 671592,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02022",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/24/Falsche_Spur.jpg/revision/latest?cb=20210104151616&path-prefix=de",
+      "sha256": "f466507a39f41819aaf035371cf631dd8c1369e853cb625a8edab68a8e148bf7",
+      "size": 669586,
+      "width": 954,
+      "height": 1349,
+      "type": "webp"
+    },
+    {
+      "code": "02023",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bd/Hochwasser.jpg/revision/latest?cb=20210104151622&path-prefix=de",
+      "sha256": "6fd2df1f9eacdc115bce500088cd1cc254ab7edb52583c1c6e69a9a2691ce249",
+      "size": 678522,
+      "width": 954,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02024",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/51/Ammenm%C3%A4rchen.jpg/revision/latest?cb=20210104151612&path-prefix=de",
+      "sha256": "5f96adc37d55570c97bb3f6dfc0a558083a937d4b2ee374bbae0177769e3549e",
+      "size": 585974,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02025",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d3/Frodo_Beutlin_%28Geist%29.jpg/revision/latest?cb=20210307195929&path-prefix=de",
+      "sha256": "91b973c012f5ff40e2a6e5682a9fb2233a6e3d26f6675159e7c3124fd4969e2f",
+      "size": 655186,
+      "width": 949,
+      "height": 1365,
+      "type": "webp"
+    },
+    {
+      "code": "02026",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0c/Warnung_der_D%C3%BAnedain-Karte.jpg/revision/latest?cb=20200928104755&path-prefix=de",
+      "sha256": "15984e224f4fd747a3a5e834498b3f55b2eae0ccfdb5082f49db285ba01e43fc",
+      "size": 2258620,
+      "width": 2084,
+      "height": 2934,
+      "type": "webp"
+    },
+    {
+      "code": "02027",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4e/Zweites_Fr%C3%BChst%C3%BCck-Karte.jpg/revision/latest?cb=20200928104757&path-prefix=de",
+      "sha256": "e23f21b6abc25acfa8866e45b9f4e7ba9f16a966b832c3d3b171740c36c24abb",
+      "size": 2129856,
+      "width": 2126,
+      "height": 2994,
+      "type": "webp"
+    },
+    {
+      "code": "02028",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b8/Beorninger_Bienenz%C3%BCchter-Karte.jpg/revision/latest?cb=20200928104743&path-prefix=de",
+      "sha256": "3095faa1c75eb9c731a4b8c38bd254aa853193fec24291d652cf6c2cd94e067f",
+      "size": 2822528,
+      "width": 2136,
+      "height": 3018,
+      "type": "webp"
+    },
+    {
+      "code": "02029",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/61/In_die_L%C3%BCfte_erheben-Karte.jpg/revision/latest?cb=20200928104748&path-prefix=de",
+      "sha256": "c2ff2cbf4a67cca9dca95879b6999545d81db2cb32a6a2ece0014972c0b736ca",
+      "size": 2380484,
+      "width": 2105,
+      "height": 2966,
+      "type": "webp"
+    },
+    {
+      "code": "02030",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/92/%C3%89omund-Karte.jpg/revision/latest?cb=20200928104745&path-prefix=de",
+      "sha256": "8d26a53b0124f0e137d89fb45e3947991c7a1047d34f708c5590e46c6506c2e7",
+      "size": 2633022,
+      "width": 2203,
+      "height": 3090,
+      "type": "webp"
+    },
+    {
+      "code": "02031",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/91/Auch_bin_ich_kein_Fremder-Karte.jpg/revision/latest?cb=20200928104740&path-prefix=de",
+      "sha256": "50daf4b5a13ac37d7f65fa79dc0ccd33182074276929017726e3573d4b959620",
+      "size": 2388054,
+      "width": 2104,
+      "height": 2962,
+      "type": "webp"
+    },
+    {
+      "code": "02032",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c7/Langbart-Kartenmacher-Karte.jpg/revision/latest?cb=20200928104750&path-prefix=de",
+      "sha256": "030922cccec89ecd6b3c2fbb074ac9b97dfcaa836ce9ffbb6358691e01332ee5",
+      "size": 2531438,
+      "width": 2183,
+      "height": 3097,
+      "type": "webp"
+    },
+    {
+      "code": "02033",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6a/Eine_brennende_Fackel-Karte.jpg/revision/latest?cb=20200928104745&path-prefix=de",
+      "sha256": "2d9d84a6cba59e22da78e94115563d47c04d729ac2718a4c5a70abb4d9356084",
+      "size": 2530686,
+      "width": 2154,
+      "height": 3041,
+      "type": "webp"
+    },
+    {
+      "code": "02034",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1a/Lied_der_Weisheit-Karte.jpg/revision/latest?cb=20200928104752&path-prefix=de",
+      "sha256": "4d23da4f5c11b773d85d9a5465bf798b184d26bddb386757f7b14842fd4a8f7b",
+      "size": 2534180,
+      "width": 2159,
+      "height": 3048,
+      "type": "webp"
+    },
+    {
+      "code": "02038",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/80/Louis.jpg/revision/latest?cb=20210104151625&path-prefix=de",
+      "sha256": "a10c6e1ffa492bf6d7ab9842ed2bbb25cd0c1612fb1fb5cc41cd7502c4cfe8ea",
+      "size": 596676,
+      "width": 965,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02039",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/76/Morris.jpg/revision/latest?cb=20210104151625&path-prefix=de",
+      "sha256": "aad800176762f3d38808fbe69c0c2f4b05972e33a6c564c8f948058854cd54cc",
+      "size": 617060,
+      "width": 981,
+      "height": 1386,
+      "type": "webp"
+    },
+    {
+      "code": "02040",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6f/Stuart.jpg/revision/latest?cb=20210104151630&path-prefix=de",
+      "sha256": "5b9a9a7ce28f9e16f4a8cafd4f2b597d335a14b2525077b01e063e0d9d4eba15",
+      "size": 673824,
+      "width": 960,
+      "height": 1381,
+      "type": "webp"
+    },
+    {
+      "code": "02041",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/ce/Rupert.jpg/revision/latest?cb=20210104151627&path-prefix=de",
+      "sha256": "69e39f1d2594ff175581bc11837c0459f518026fbbeebf1390a051c823e33cfb",
+      "size": 629356,
+      "width": 981,
+      "height": 1392,
+      "type": "webp"
+    },
+    {
+      "code": "02042",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c5/Schlammnatter.jpg/revision/latest?cb=20210104151628&path-prefix=de",
+      "sha256": "24ec80b4598fb072a40659f92a838cb4e74b9c3127db84502403d9b83a1b7739",
+      "size": 669718,
+      "width": 960,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02043",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/39/Der_Carrock.jpg/revision/latest?cb=20210104151614&path-prefix=de",
+      "sha256": "027cb28cb14b6ef8757d9547f22caf87784a5832d4da00a684a217561f44eb1c",
+      "size": 682650,
+      "width": 954,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02044",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2f/Langfluss.jpg/revision/latest?cb=20210104151623&path-prefix=de",
+      "sha256": "baf19953b0f0413af5140f72383e504b911f63d7bc208150a0b02ccf3912fa2f",
+      "size": 667642,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02045",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/42/Bienenweiden.jpg/revision/latest?cb=20210104151613&path-prefix=de",
+      "sha256": "e241159291768e79115495dd96f5d196693543a2cf4162d0d6a4a525e627a349",
+      "size": 692284,
+      "width": 960,
+      "height": 1381,
+      "type": "webp"
+    },
+    {
+      "code": "02046",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f0/Eichenwald.jpg/revision/latest?cb=20210104151615&path-prefix=de",
+      "sha256": "dfe25511853e9b987af96e566994b690ad9c93a80c59669c28bce1961033157b",
+      "size": 637856,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02047",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/01/Ein_ver%C3%A4ngstigtes_Tier.jpg/revision/latest?cb=20210104151616&path-prefix=de",
+      "sha256": "a7c5a6fa553ef69a6df3d33f30daa44189945b9a39046406dc77dc0800efe183",
+      "size": 671426,
+      "width": 954,
+      "height": 1381,
+      "type": "webp"
+    },
+    {
+      "code": "02048",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d6/Gefangen%21.jpg/revision/latest?cb=20210104151617&path-prefix=de",
+      "sha256": "13b242452ecf91f5cf88d0314c05ec184a3282a86f6d50eaaa817e31adc99e06",
+      "size": 658380,
+      "width": 944,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02049",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/cd/Langsam_ger%C3%B6stet.jpg/revision/latest?cb=20210104151624&path-prefix=de",
+      "sha256": "5cd4ff2f5fbc8789c9e79b8bbb82d53d2cb8dbbd110a811157cdcf09c55c48d8",
+      "size": 656306,
+      "width": 944,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02050",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bd/Prinz_Imrahil_%28F%C3%BChrung%29.jpg/revision/latest?cb=20210307195936&path-prefix=de",
+      "sha256": "8be16ae93a352a43429409fd2f558118d08e8fc36bdf697bc91053a4951bfc26",
+      "size": 648068,
+      "width": 944,
+      "height": 1386,
+      "type": "webp"
+    },
+    {
+      "code": "02051",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4a/Abenteuer_der_D%C3%BAnedain-Karte.jpg/revision/latest?cb=20201108140517&path-prefix=de",
+      "sha256": "d360009ce0ff11fb764769afd5cf02fac109cd088aa87c52a171ee9a4b54e447",
+      "size": 2393716,
+      "width": 1982,
+      "height": 2808,
+      "type": "webp"
+    },
+    {
+      "code": "02052",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8a/Abschiedsgeschenke-Karte.jpg/revision/latest?cb=20201108140519&path-prefix=de",
+      "sha256": "62b56caeb87ca6aa8511b61fda460160da9ded09da08c7984e2fd17b05d69400",
+      "size": 2012008,
+      "width": 2052,
+      "height": 2882,
+      "type": "webp"
+    },
+    {
+      "code": "02053",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0f/Landroval-Karte.jpg/revision/latest?cb=20201108140525&path-prefix=de",
+      "sha256": "782957e2d209cfae7f9e2be5a85dbd3f667cb8ee396f05e091fc4523e9b23253",
+      "size": 1491306,
+      "width": 1775,
+      "height": 2502,
+      "type": "webp"
+    },
+    {
+      "code": "02054",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ed/Zum_Nest-Karte.jpg/revision/latest?cb=20201108140533&path-prefix=de",
+      "sha256": "8adcfea39b8f0e37e36d33b2457f5c2c5ec8640d9d7c35a5df96fd83c51bcffb",
+      "size": 2272814,
+      "width": 2116,
+      "height": 3013,
+      "type": "webp"
+    },
+    {
+      "code": "02055",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/64/Eskorte_aus_Edoras-Karte.jpg/revision/latest?cb=20201108140522&path-prefix=de",
+      "sha256": "ceb87813567007646178ad962069b9496ed850faaef76bbfba9507884f8825b2",
+      "size": 1808618,
+      "width": 2027,
+      "height": 2849,
+      "type": "webp"
+    },
+    {
+      "code": "02056",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a7/Uralter_Mathom-Karte.jpg/revision/latest?cb=20201108140532&path-prefix=de",
+      "sha256": "0b64a643e6741c07eae34a5211331ae671e4217de16febad6ae3bfaa33e92630",
+      "size": 2198482,
+      "width": 2097,
+      "height": 2954,
+      "type": "webp"
+    },
+    {
+      "code": "02057",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/33/Haldir_aus_L%C3%B3rien_%28Verb%C3%BCndeter%29-Karte.jpg/revision/latest?cb=20201108140523&path-prefix=de",
+      "sha256": "b325f31d47e0dd33a6f14b68172614627e1232df5cad51593233aec47dc9db0f",
+      "size": 2228260,
+      "width": 2116,
+      "height": 3007,
+      "type": "webp"
+    },
+    {
+      "code": "02058",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f8/Streit_untereinander-Karte.jpg/revision/latest?cb=20201108140530&path-prefix=de",
+      "sha256": "bc222fb8108186a21d0184423a802526d2f5fcd79f73d45ceb133757ab6f66d9",
+      "size": 1743164,
+      "width": 1912,
+      "height": 2710,
+      "type": "webp"
+    },
+    {
+      "code": "02059",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b5/Radagast_%28Verb%C3%BCndeter%29-Karte.jpg/revision/latest?cb=20201217122404&path-prefix=de",
+      "sha256": "74f56f21b94363b57a47793c6b672e6cb0164b6ae94224ef8175198eac557787",
+      "size": 391114,
+      "width": 716,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "02063",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/49/Athelas_%28Ziel%29.jpg/revision/latest?cb=20210307170728&path-prefix=de",
+      "sha256": "056891bf9c69d50dd29a5263a6cbf1b8517b13ad2170dfb454ed36e20f5f9073",
+      "size": 605078,
+      "width": 960,
+      "height": 1333,
+      "type": "webp"
+    },
+    {
+      "code": "02065",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b5/Rhosgobel.jpg/revision/latest?cb=20210307170816&path-prefix=de",
+      "sha256": "6677b3d0b197dd40d81c6170fe2585a8ac2a755a9e8d0ab064c6b44788a160b7",
+      "size": 678056,
+      "width": 954,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02066",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d5/Hain.jpg/revision/latest?cb=20210307170812&path-prefix=de",
+      "sha256": "82efac8ce0ba34330fbe87bb85208cdec88ec856a4f592847d14506c43fe6dd0",
+      "size": 665944,
+      "width": 965,
+      "height": 1354,
+      "type": "webp"
+    },
+    {
+      "code": "02067",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2c/Ersch%C3%B6pfung.jpg/revision/latest?cb=20210307170811&path-prefix=de",
+      "sha256": "8af3e06683ac5e549e25511a6fcb7e96ca760953aa40386d1d7f3a16a9e70ea4",
+      "size": 646546,
+      "width": 954,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02068",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a5/Schw%C3%A4rmende_Insekten.jpg/revision/latest?cb=20210307170817&path-prefix=de",
+      "sha256": "32e81106b99e0a851be67a10970643b3430342138e08ae28b8a0a90c52985191",
+      "size": 679568,
+      "width": 954,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02069",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/99/Eiternde_Wunden.jpg/revision/latest?cb=20210307170810&path-prefix=de",
+      "sha256": "e137fa59e2122b8055d9308bd788646dfd892cb31a52176cf31da6f83fb0c6bd",
+      "size": 674638,
+      "width": 960,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02070",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/92/D%C3%BCsterwald-Schwarm.jpg/revision/latest?cb=20210307170810&path-prefix=de",
+      "sha256": "c3b2cbca87add0205660e866a42e20c5159f7eb7f57087dd9f9e147bc251a421",
+      "size": 600646,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02071",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/fd/Schwarze_Waldflederm%C3%A4use_%28Reise_nach_Rhosgobel%29.jpg/revision/latest?cb=20210307170818&path-prefix=de",
+      "sha256": "9113c81d21c210e8ec69de956a7c3d68c543ae359fbfc7d23b2b1ab8e8149d29",
+      "size": 561924,
+      "width": 954,
+      "height": 1285,
+      "type": "webp"
+    },
+    {
+      "code": "02072",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/01/Brand%2C_Sohn_von_Bain_%28Taktik%29-Karte.jpg/revision/latest?cb=20201217122057&path-prefix=de",
+      "sha256": "442a8cd4ffac90246e2fde7804b1af0db71be030bbba060687fbaba4c8392118",
+      "size": 481086,
+      "width": 716,
+      "height": 1036,
+      "type": "webp"
+    },
+    {
+      "code": "02073",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2f/Scharf%C3%A4ugiger_Tuk-Karte.jpg/revision/latest?cb=20201217122105&path-prefix=de",
+      "sha256": "144773a1b3b0457a8b8ab33dfc94e19eaa3b9336f9e8204896799d0f6d2346c0",
+      "size": 501070,
+      "width": 716,
+      "height": 1016,
+      "type": "webp"
+    },
+    {
+      "code": "02074",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/dd/Nachhut-Karte.jpg/revision/latest?cb=20201217122101&path-prefix=de",
+      "sha256": "b362eba5219719a67b2345d0243a729ab75727a52803eded43f4f4619d6c716d",
+      "size": 485918,
+      "width": 708,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "02075",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/37/Nachkomme_Thorondors-Karte.jpg/revision/latest?cb=20201217122101&path-prefix=de",
+      "sha256": "fdb190e1cef8524bcdf21d6c83d80ef81bba45b3b82911f890b6f22d34860f18",
+      "size": 364462,
+      "width": 716,
+      "height": 1040,
+      "type": "webp"
+    },
+    {
+      "code": "02076",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2c/Meneldors_Flug-Karte.jpg/revision/latest?cb=20201217122100&path-prefix=de",
+      "sha256": "92c626fccf71e13e407e4c25ff50942bede60048dd31a1b58492386fb8934245",
+      "size": 498296,
+      "width": 708,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "02077",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/89/Der_Stolz_der_Riddermark-Karte.jpg/revision/latest?cb=20201217122059&path-prefix=de",
+      "sha256": "3c4a92cd228f30d13a93b36d25f9519c54d35646e3aa7ec7a0f063dca7f57b76",
+      "size": 487438,
+      "width": 704,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "02078",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4d/Reitet_zur_Vernichtung-Karte.jpg/revision/latest?cb=20201217122102&path-prefix=de",
+      "sha256": "15b27c73ba551cb9b841f90ff366b3b7498a39b7990ad7709429df81bb7d56a4",
+      "size": 380770,
+      "width": 716,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "02079",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3c/Gildor_Inglorion_%28Verb%C3%BCndeter%2C_Wissen%29-Karte.jpg/revision/latest?cb=20201217122059&path-prefix=de",
+      "sha256": "0257872b8930f9377c3903225efbab17e52341f6daf394a9bc738aa548067ba5",
+      "size": 472730,
+      "width": 708,
+      "height": 1031,
+      "type": "webp"
+    },
+    {
+      "code": "02080",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3a/Gildors_Rat-Karte.jpg/revision/latest?cb=20201217122100&path-prefix=de",
+      "sha256": "302ae1457cedb279292e679a7397abe6913ae82997c02a93b1d614d769fcad63",
+      "size": 365478,
+      "width": 716,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "02081",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ea/Lied_vom_Reisen-Karte.jpg/revision/latest?cb=20210120221630&path-prefix=de",
+      "sha256": "18f9e0b22e28c63ced36546ec37640cd940d242722eb688efbefc0352c475859",
+      "size": 379396,
+      "width": 716,
+      "height": 1024,
+      "type": "webp"
+    },
+    {
+      "code": "02083",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/48/Amon_Hen.jpg/revision/latest?cb=20210307170726&path-prefix=de",
+      "sha256": "0dcd59567146c6ebbc3a25787c8ba47c5e386c8f1dcda809bd3ba2d72eb766c3",
+      "size": 667562,
+      "width": 944,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02084",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a7/Amon_Lhaw.jpg/revision/latest?cb=20210307170728&path-prefix=de",
+      "sha256": "ac1de56749e90eddc4e33ee6411b34014311e840ca785404662ca78a4e3cfe69",
+      "size": 655098,
+      "width": 938,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02085",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9d/Die_Ostmauer_von_Rohan.jpg/revision/latest?cb=20210307170810&path-prefix=de",
+      "sha256": "ad90be051b1035ad27b55e6f5bc90de150ab510d348b7b7039eb3228e9429cbc",
+      "size": 666250,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02086",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f1/Die_Nordsteige.jpg/revision/latest?cb=20210307170809&path-prefix=de",
+      "sha256": "b9262fea9f239805d6055afb659a0b4e79b4c40e81da9227f4fff3c97d9073f9",
+      "size": 666256,
+      "width": 944,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02087",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/40/Rauros-F%C3%A4lle.jpg/revision/latest?cb=20210307170814&path-prefix=de",
+      "sha256": "6e68d9371ef410a6e0684336d3e882f3a36f572dc97e7840c48c860e28b0d8aa",
+      "size": 644358,
+      "width": 954,
+      "height": 1354,
+      "type": "webp"
+    },
+    {
+      "code": "02088",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2a/Die_Ufer_des_Nen_Hithoel.jpg/revision/latest?cb=20210307170810&path-prefix=de",
+      "sha256": "7058a43508c7c69936f77a616ffdfb0975c0115876d965aab81d7e8d81524692",
+      "size": 631502,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02089",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/22/Der_%C3%A4u%C3%9Fere_Kamm.jpg/revision/latest?cb=20210307170730&path-prefix=de",
+      "sha256": "57d29e11dfd92233f9d9b3ff073150511962d6c5ced37e143cbe87ae8f656232",
+      "size": 605878,
+      "width": 933,
+      "height": 1349,
+      "type": "webp"
+    },
+    {
+      "code": "02090",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a8/Die_Hochlande.jpg/revision/latest?cb=20210307170735&path-prefix=de",
+      "sha256": "18d7b26e48fa133ef76a4b79a599989af2bb1eab7c247a43e50e88747c8239fc",
+      "size": 653926,
+      "width": 938,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02091",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/64/Un%C3%BCberwindbarer_Abgrund.jpg/revision/latest?cb=20210406102316&path-prefix=de",
+      "sha256": "3ece184a3306d89435a3aed74f498e9807ac2aec0e2542c735bad55fe0fc8695",
+      "size": 665902,
+      "width": 944,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02092",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/83/Bergsturz.jpg/revision/latest?cb=20210307170729&path-prefix=de",
+      "sha256": "c52c2cffbe3999b27ef1229a758772f7a62af2b4fb0027f49bda3738da691bc5",
+      "size": 621950,
+      "width": 954,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02093",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1c/Glitschiger_Untergrund.jpg/revision/latest?cb=20210307170811&path-prefix=de",
+      "sha256": "db6dcfa2414baefac724cc4cf73a8731fb6951bca2f42e6158d9859e3854c95f",
+      "size": 657318,
+      "width": 938,
+      "height": 1381,
+      "type": "webp"
+    },
+    {
+      "code": "02094",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3c/Orkische_Pferdediebe.jpg/revision/latest?cb=20210307170813&path-prefix=de",
+      "sha256": "8e07b3e3aa812d7d1788af6080006a9b1e56719248ec4f2049d50bf782bfbfc7",
+      "size": 616302,
+      "width": 954,
+      "height": 1365,
+      "type": "webp"
+    },
+    {
+      "code": "02095",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7e/Boromir_%28Held%2C_Taktik%29.jpg/revision/latest?cb=20210104151613&path-prefix=de",
+      "sha256": "17dbc2d316b539ee0771c9bc3a22ab0525c86800edbba0767edc4741da56a759",
+      "size": 611618,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02096",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/cb/Beobachter_der_D%C3%BAnedain.jpg/revision/latest?cb=20210104151613&path-prefix=de",
+      "sha256": "f5bde82e8c62ae285158c09c1ddf9d52d8f2e6f64dca2fe789fcb8be607e3f92",
+      "size": 667816,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02097",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d2/Versteck_der_D%C3%BAnedain.jpg/revision/latest?cb=20210104151633&path-prefix=de",
+      "sha256": "08f2cc5efabaa0f71d9296522443dcfabf7a74e9d1c36e5147ad91136361c474",
+      "size": 639744,
+      "width": 960,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02098",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b2/Vasall_des_Windherren.jpg/revision/latest?cb=20210104151632&path-prefix=de",
+      "sha256": "9419641d28c61e5d1b99378c6582cafdc677b2678cf2b197028fb237df4cfae3",
+      "size": 671360,
+      "width": 944,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02099",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/53/Spottlied.jpg/revision/latest?cb=20210104151628&path-prefix=de",
+      "sha256": "c4aef8e278b6d4c69f505999d30cb5939f183a6855255eba5d2f1ab59d7cb82b",
+      "size": 701474,
+      "width": 938,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02100",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1c/Elfhelm_%28Geist%29.jpg/revision/latest?cb=20230909201241&path-prefix=de",
+      "sha256": "03fdbedaf4d2b9420ef7ba39b8e740a686adba0d83eb82b97068976eb0af948e",
+      "size": 625468,
+      "width": 954,
+      "height": 1354,
+      "type": "webp"
+    },
+    {
+      "code": "02101",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/99/Wir_schlafen_nicht.jpg/revision/latest?cb=20210104151634&path-prefix=de",
+      "sha256": "a6e0b79f22b3e09f7548d2ce3402438aca7e79e827622375126d50927a7124be",
+      "size": 664246,
+      "width": 954,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02102",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/93/Spurenleser-der-Waldelben-Karte.jpg/revision/latest?cb=20200829094523&path-prefix=de",
+      "sha256": "097bf28a894c37ac5bb34fba3b9defe043c807d0524e1b636ed8471ab755a6c2",
+      "size": 583860,
+      "width": 1349,
+      "height": 1896,
+      "type": "webp"
+    },
+    {
+      "code": "02103",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7d/Fester_Knoten.jpg/revision/latest?cb=20210104151617&path-prefix=de",
+      "sha256": "cb7cd84900c8fb8b1379a6a4920a0ff6df11e7dcf531eaa6f7c5737e23e179cb",
+      "size": 680206,
+      "width": 949,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02104",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/06/Lied_der_Schlacht.jpg/revision/latest?cb=20210104151624&path-prefix=de",
+      "sha256": "79214738eaa629bda3628c7f43ac1fe7b48b330bfe63f58b3e6c26ccf2f2f3f9",
+      "size": 699652,
+      "width": 944,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02107",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ef/Gollum_%28Die_Totens%C3%BCmpfe%29.jpg/revision/latest?cb=20210307170811&path-prefix=de",
+      "sha256": "7194c46f4253e44c51fdf5579fa48f408a3466073d126601dcd0af153b11e8cc",
+      "size": 686548,
+      "width": 954,
+      "height": 1354,
+      "type": "webp"
+    },
+    {
+      "code": "02108",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/eb/Der_Hauch_eines_blassen_Scheins.jpg/revision/latest?cb=20210307195925&path-prefix=de",
+      "sha256": "39f94194d82fff36b0cd8299e23766b9b5a4f2a4140030e4b1ed7af6241b9f85",
+      "size": 669214,
+      "width": 954,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02109",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bb/Abendd%C3%A4mmerung.jpg/revision/latest?cb=20210307195919&path-prefix=de",
+      "sha256": "5a2e3ffab47851a0a220abf25792709fb88b2cc2fa2a9907ba1048f2cc589bef",
+      "size": 664070,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02110",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/57/Durch_den_Nebel.jpg/revision/latest?cb=20210307170810&path-prefix=de",
+      "sha256": "413ea6587ca56a69c7d572fe2191e4f5267652ebb0e8c62e79f25f0dac01009f",
+      "size": 613828,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02111",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/00/Die_Lichter_der_Toten.jpg/revision/latest?cb=20210307170809&path-prefix=de",
+      "sha256": "7b7f7af2dcb626ddf671ef982cf5c07a5dc663941c23d3b3b592d6078dad4915",
+      "size": 638210,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02112",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6d/Riesensumpfwurm.jpg/revision/latest?cb=20210307195937&path-prefix=de",
+      "sha256": "c3a8471ce944c58493bdf49870f2a4912f125002f43a0c6b38d51dce10c9afa3",
+      "size": 664920,
+      "width": 944,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02113",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/77/Unpassierbarer_Sumpf.jpg/revision/latest?cb=20210307170818&path-prefix=de",
+      "sha256": "91a0cf303c56e3c5a48530d4771b9f96fd231d651a77e113b3bda0dce5a99a6a",
+      "size": 662144,
+      "width": 954,
+      "height": 1349,
+      "type": "webp"
+    },
+    {
+      "code": "02114",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7a/Im_Herzen_des_Sumpfes.jpg/revision/latest?cb=20210307170812&path-prefix=de",
+      "sha256": "b5cb0b661dbb842f46f1388ebb098c094f01ca79189be70c5bbf4052b832c821",
+      "size": 595360,
+      "width": 949,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02115",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/35/Sumpf_und_Moor.jpg/revision/latest?cb=20210307170818&path-prefix=de",
+      "sha256": "68cf3f9fb0fc8f7b6729af2b2edf3f960d319eac96c21e850f383e1ba47642b8",
+      "size": 606296,
+      "width": 954,
+      "height": 1397,
+      "type": "webp"
+    },
+    {
+      "code": "02117",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/66/Zeichen_der_D%C3%BAnedain.jpg/revision/latest?cb=20210104151636&path-prefix=de",
+      "sha256": "0360dff04f40ff57e92c72c1565189a8bae0b4f2ec0dc7677d62d7e55a3715e5",
+      "size": 595582,
+      "width": 954,
+      "height": 1381,
+      "type": "webp"
+    },
+    {
+      "code": "02118",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3d/Die_D%C3%A4mmerung_holt_euch_alle.jpg/revision/latest?cb=20210104151614&path-prefix=de",
+      "sha256": "486ffdeded63dd80725a45cd51e83ec6f233b64a5dacba86a65e66bcf62ddd9e",
+      "size": 618970,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02119",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5a/Adler_des_Nebelgebirges.jpg/revision/latest?cb=20210104151610&path-prefix=de",
+      "sha256": "5bce93e9395efb6491eaa99879f4cdec695072733bf60ce1b348176672605df1",
+      "size": 590544,
+      "width": 965,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02120",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3e/Unterst%C3%BCtzung_der_Adler.jpg/revision/latest?cb=20210104151631&path-prefix=de",
+      "sha256": "401c832995e7fc30053ed515d6c3bc1301f569bb4427a70d8659df66b3685fa9",
+      "size": 676188,
+      "width": 954,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02121",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b7/Reisender_der_Weststra%C3%9Fe.jpg/revision/latest?cb=20210104151626&path-prefix=de",
+      "sha256": "f464d29a992adfb6a17d9091e6895fc5827ed8048774250d2b0d0365391c84c4",
+      "size": 664188,
+      "width": 944,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02122",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c4/Erstaunliche_Schnelligkeit.jpg/revision/latest?cb=20210104151616&path-prefix=de",
+      "sha256": "54c0af9179f25596f7c42bbaef9ade115de15d06560f37556d01a4daf967336a",
+      "size": 620200,
+      "width": 944,
+      "height": 1386,
+      "type": "webp"
+    },
+    {
+      "code": "02123",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/21/Grenzl%C3%A4ufer_des_D%C3%BCsterwalds.jpg/revision/latest?cb=20210104151620&path-prefix=de",
+      "sha256": "d848fac077ac279a864031e691aebccaadeba9cf40fa8f3bfca8a50950197ef1",
+      "size": 623900,
+      "width": 965,
+      "height": 1354,
+      "type": "webp"
+    },
+    {
+      "code": "02124",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7e/Botschaft_der_Erde.jpg/revision/latest?cb=20210104151613&path-prefix=de",
+      "sha256": "b9490dbfeebc01582966963b6e9d4afb02e537aa88be4cdbd0ee6064bab31ed0",
+      "size": 632184,
+      "width": 954,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02125",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d4/Schatten_der_Vergangenheit.jpg/revision/latest?cb=20210104151627&path-prefix=de",
+      "sha256": "ce2f120fad5d4823928a058573e444684a85a3b29331069809eeba5f41666969",
+      "size": 647026,
+      "width": 949,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02130",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c3/Gollum_%28Die_R%C3%BCckkehr_zum_D%C3%BCsterwald%29.jpg/revision/latest?cb=20210307195930&path-prefix=de",
+      "sha256": "d553dfb49e9ea72d430097d79aa86e2f271f21fe641739c629f51aa1ec99c81d",
+      "size": 711040,
+      "width": 954,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02131",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/91/Der_Spinnenkreis.jpg/revision/latest?cb=20210307195925&path-prefix=de",
+      "sha256": "e28c94f1fa2ebec9e95669a35b177f8c16d225a9f8eb4f9cbd796a7aa49531ed",
+      "size": 652332,
+      "width": 954,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02132",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/12/Ausgetrockneter_Bachlauf.jpg/revision/latest?cb=20210307195922&path-prefix=de",
+      "sha256": "4d93647b085ab334cfc7580f798d4aaf7adfb11048b8b0785048639d59368647",
+      "size": 663652,
+      "width": 954,
+      "height": 1381,
+      "type": "webp"
+    },
+    {
+      "code": "02133",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7f/Waldlichtung_des_J%C3%A4gers.jpg/revision/latest?cb=20210307195944&path-prefix=de",
+      "sha256": "641909c6388b6a377abe2e76f49b640d33ed4ab7ee6858fa19fc4b3ed951a8a6",
+      "size": 639904,
+      "width": 949,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02134",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/52/Waldelbenpfad.jpg/revision/latest?cb=20210307195944&path-prefix=de",
+      "sha256": "77d3413b8d8ea5be3a474bda4384187189b50d2f8137f0260acdfe6575a31455",
+      "size": 569178,
+      "width": 965,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02135",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bc/Gollums_Pein.jpg/revision/latest?cb=20210307195931&path-prefix=de",
+      "sha256": "aeff13c430f62a48a52a2094f8644573f5fe243c3c6cd492c9daa4340f77b9b5",
+      "size": 632658,
+      "width": 954,
+      "height": 1349,
+      "type": "webp"
+    },
+    {
+      "code": "02136",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c4/Gollums_Biss.jpg/revision/latest?cb=20210307195930&path-prefix=de",
+      "sha256": "57e8754006248013f71f4d9605f31e2b3287a5867cef4c6835cb121990c6fd2f",
+      "size": 623308,
+      "width": 970,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "02137",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/dc/Vergeudeter_Proviant.jpg/revision/latest?cb=20210307195943&path-prefix=de",
+      "sha256": "8dbf0b682b7a5f11bb2b4e152c5673d84698070ff9d6dd0a87ae83d23030d604",
+      "size": 663324,
+      "width": 954,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "02138",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a2/Flederm%C3%A4use_des_D%C3%BCsterwalds.jpg/revision/latest?cb=20210307195928&path-prefix=de",
+      "sha256": "c146761a65f779f1e944b31a371f17e2d3317f57df3b2f582c3c262b54ad7515",
+      "size": 629522,
+      "width": 949,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "02139",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6f/Atterkopp%2C_Atterkopp.jpg/revision/latest?cb=20210307195922&path-prefix=de",
+      "sha256": "320b6757cc8f9f680895b52e1f89180e40145ee87b180c94c9315dc102e613ff",
+      "size": 655194,
+      "width": 944,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "03001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1c/Dwalin.jpg/revision/latest?cb=20240923184804&path-prefix=de",
+      "sha256": "1f565c09918abc47be10d36c012e4c0a66af8d593efc7ad059cefb7b1c566e7a",
+      "size": 424316,
+      "width": 732,
+      "height": 1043,
+      "type": "webp"
+    },
+    {
+      "code": "03002",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b5/Bifur.jpg/revision/latest?cb=20210307195923&path-prefix=de",
+      "sha256": "e3296acc4b97d872c78d62103a586b989ecca8b6c12f2ae858889423b44052d6",
+      "size": 640276,
+      "width": 954,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "03003",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9b/Narvis_G%C3%BCrtel.jpg/revision/latest?cb=20210429144548&path-prefix=de",
+      "sha256": "be461a8e1f0004310dd0acd44bd5eac7f5c7a1e4bb791a2ea59c400c7273a6a0",
+      "size": 685950,
+      "width": 944,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "03004",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3e/Durins_Lied.jpg/revision/latest?cb=20210429144452&path-prefix=de",
+      "sha256": "26a8676203e4ea0d10062e39b52d046d4d2b5c05e7a92e33fe95c26c5e000741",
+      "size": 642066,
+      "width": 954,
+      "height": 1354,
+      "type": "webp"
+    },
+    {
+      "code": "03005",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/66/Immer_vorw%C3%A4rts.jpg/revision/latest?cb=20210429144527&path-prefix=de",
+      "sha256": "35ca89e9a74e6984412aebd200c6044541e019739dafb6385d85be288f291cca",
+      "size": 640488,
+      "width": 949,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "03006",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/81/Veteran_von_Nanduhirion.jpg/revision/latest?cb=20210429144630&path-prefix=de",
+      "sha256": "2e95bca8f5c5eb1b4a8ebe5976c6c43db54dcaafc4e2151790305bb12615b0a1",
+      "size": 661358,
+      "width": 938,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "03007",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/52/Axt_der_Zwergenbinge.jpg/revision/latest?cb=20210429144152&path-prefix=de",
+      "sha256": "44040ee53228a491c207fa5862c9ecc0c616c8a8f941aaf1b742953a0a169da1",
+      "size": 671016,
+      "width": 954,
+      "height": 1354,
+      "type": "webp"
+    },
+    {
+      "code": "03008",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/cc/Khaz%C3%A2d%21_Khaz%C3%A2d%21.jpg/revision/latest?cb=20220121202218&path-prefix=de",
+      "sha256": "9c5be67e39b4e37137054f502494d7790c6c28c06e2723b82e37983c82571b05",
+      "size": 389762,
+      "width": 726,
+      "height": 1035,
+      "type": "webp"
+    },
+    {
+      "code": "03009",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b1/Zigil-Bergmann.jpg/revision/latest?cb=20210429144702&path-prefix=de",
+      "sha256": "d57659dcc31b42adc38d84e2e48d650e7a39e16b0cedf490f73112eb3d74c560",
+      "size": 635072,
+      "width": 944,
+      "height": 1386,
+      "type": "webp"
+    },
+    {
+      "code": "03010",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2e/An_Dunkelheit_gew%C3%B6hnt.jpg/revision/latest?cb=20210429144137&path-prefix=de",
+      "sha256": "f4bbc044e0721f57236edce5b75b10e01c088703cddda51036a04f6f8dcb989d",
+      "size": 608554,
+      "width": 944,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "03011",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9d/Erebor-Archivar.jpg/revision/latest?cb=20210429144507&path-prefix=de",
+      "sha256": "62a4b39da58fb656c9ea869790001c49d93b754d86dff6ae5bce2db29a9c051a",
+      "size": 626304,
+      "width": 944,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "03012",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/40/Wissen_der_Vorfahren.jpg/revision/latest?cb=20210429144644&path-prefix=de",
+      "sha256": "6e49cd7e37fc1ec6bf434ab84dda88887aeb877c884a3b1950f8d8e74d44b3c3",
+      "size": 650432,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "03013",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d0/Stiefel_von_Erebor.jpg/revision/latest?cb=20210429144605&path-prefix=de",
+      "sha256": "b03a02418f68ba72f842023afae476d4d29fb96d4a5738367b14b67473bb186a",
+      "size": 625020,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "03014",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b9/Patrouillenf%C3%BChrer.jpg/revision/latest?cb=20211229140426&path-prefix=de",
+      "sha256": "7ad4e5f5ad9dbeba8a65acefe91cc93b3daa8c315fa9e652e2f91c9845687243",
+      "size": 283156,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03015",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/18/Spuren_eines_Kampfes.jpg/revision/latest?cb=20211229140427&path-prefix=de",
+      "sha256": "b446ab44d6967c00d2fcb30aa5e8c43da55b11a6c93b9240a29443c2c018fbee",
+      "size": 343736,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03017",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/60/Die_erste_Halle.jpg/revision/latest?cb=20211229140427&path-prefix=de",
+      "sha256": "b9f221775e8cc120b1f3b991596c751a83c73068eb27ddd5a7a0c5c6ffb7b5f4",
+      "size": 340740,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03018",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3e/Die_Br%C3%BCcke_von_Khazad-Dum.jpg/revision/latest?cb=20211229140427&path-prefix=de",
+      "sha256": "49f9e0e5d536ce4958948217c0b0b2aa6356b0fb1da71778882ee68c017a0400",
+      "size": 337680,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03019",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c3/Nains_Treppe.jpg/revision/latest?cb=20211229140427&path-prefix=de",
+      "sha256": "ea79a65eac34a936b420ff13175de2cd1576fcc2b320bfeecdb7e454247fd12e",
+      "size": 328168,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03020",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/57/H%C3%B6hlentroll.jpg/revision/latest?cb=20211229140427&path-prefix=de",
+      "sha256": "5a5782788f2aaab039f444b17d391b2fbb178e8000b32dd90d67df868708ce72",
+      "size": 317378,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03021",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/86/Ork-Hornbl%C3%A4ser.jpg/revision/latest?cb=20211229140427&path-prefix=de",
+      "sha256": "e1ff819fb81d3650159afa9edb2f89dc306d7e2f1539bef792b1d433845b94b5",
+      "size": 283204,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03023",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ec/Obere_Halle.jpg/revision/latest?cb=20211229140427&path-prefix=de",
+      "sha256": "507bea54d130cd6ad8210f1c3192f6cf05dd5297c7d6d5aa8cd122eef8edd91b",
+      "size": 323908,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03026",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8a/Eine_Neue_Teufelei.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "a5265efbd116454263e67610171942d3990402379a3e354f326fa51e82104393",
+      "size": 334246,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03027",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f0/Schatten_der_Furcht.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "b1bfe918761e8129bfa79f5f9e6c85672a990afe5ffdedc0a1e74c84a8bfd9fc",
+      "size": 358946,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03028",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/36/Ein_%C3%BCberm%C3%A4chtiger_Gegner.jpg/revision/latest?cb=20211229200329&path-prefix=de",
+      "sha256": "025631eae2de7c5e460be2ea3c6701e83e16154bfdfbbb1c548480c0f85ede66",
+      "size": 367620,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03029",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d7/Zur%C3%BCckgelassene_Werkzeuge.jpg/revision/latest?cb=20211229200329&path-prefix=de",
+      "sha256": "61a2ca0298b328527b40b242ae064764171473d8da55ff2fb4cd7b7a27e8c74d",
+      "size": 368770,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03030",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d9/H%C3%A4uptling_der_Grube.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "e7ec49067939358a5f9613c9d9f9e666cd52d104239d6b2fc69f8468fdc94934",
+      "size": 347428,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03031",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7c/Bilwiss-Speertr%C3%A4ger.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "e60fdeb0073dee273915439fb7bfcd97b9a3eb9f52ff0d67c05c18b5f5bb0b75",
+      "size": 255862,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03032",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/aa/Bilwiss-Bogensch%C3%BCtze.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "10347383c8528e70ea61c343c2ac520c7e39b37f4bf66b5aa8f550b9b104ef83",
+      "size": 361680,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03034",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0d/Gepl%C3%BCnderte_R%C3%BCstkammer.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "ea97a38804d6b40d1caa9890f308598595fd66c4add734040dff4d3181d77a19",
+      "size": 329410,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03035",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/63/Bilwiss-Verfolger.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "94af2a7e18a921996cddf80b4f100ffc114190580e7ace2a96f87a3c45537bb2",
+      "size": 268258,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03036",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/54/Abzweigende_Pfade.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "190b9568f2fe84900e2939c9d07b51f34e3790ea43af144631608a556e085416",
+      "size": 344118,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03037",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/76/Lichtloser_Gang.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "208e90d01d5cc6ab42fd22ac3746dc99ec267eb4b3cb3f343d156097a0c6549f",
+      "size": 311420,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03038",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/df/Zigil-Minenschacht.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "ff3e6112071fd7b71cade347115ff4ecd1cc3335c0212e27d6b1ca5674cb1385",
+      "size": 298978,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "03039",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2f/Viele_Wege.jpg/revision/latest?cb=20211229200328&path-prefix=de",
+      "sha256": "058c89174252811df4bd47307a795baa5d0010a2ba3af010b5571f1ba70a1e5c",
+      "size": 336668,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5c/Elrohir.jpg/revision/latest?cb=20230508210356&path-prefix=de",
+      "sha256": "2c55d3e4fdec52e3eaaf2fdcdb03882d1b59ae7c3aa7cbbe824c1568b265df25",
+      "size": 327122,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04002",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/41/Die_Initiative_ergreifen.jpg/revision/latest?cb=20221230174736&path-prefix=de",
+      "sha256": "2f85ad17899fc235d1d88d1acede3bdd436795ec778d60bf8b0b558f1a965d58",
+      "size": 308520,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04003",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b6/Rechtzeitige_Hilfe.jpg/revision/latest?cb=20221230174407&path-prefix=de",
+      "sha256": "180396ee800d1171169041b59737adafa3b7097a86c4435c2f358ef386a3951e",
+      "size": 314598,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04004",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/88/Unerwarteter_Hieb.jpg/revision/latest?cb=20221230174407&path-prefix=de",
+      "sha256": "b8d1f4279b5886e779fa3c4888492ee44bb15f58206e7f70e72dc612e5cd4fa8",
+      "size": 283164,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04005",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4b/Mitz%C3%A4hlen.jpg/revision/latest?cb=20221230174407&path-prefix=de",
+      "sha256": "b4718ce7d8795603b719076292f4503009e86833fc0ff9e1ca940c407b546f35",
+      "size": 370662,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04006",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/02/Bofur_%28Geist%29.jpg/revision/latest?cb=20221230174405&path-prefix=de",
+      "sha256": "deb2e77f0fe5b89814262edbfc055a46f2ef7f626fe459ffbda582788065f9d6",
+      "size": 305668,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04007",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1d/Erneuerte_Freundschaft.jpg/revision/latest?cb=20221230174406&path-prefix=de",
+      "sha256": "25623c0094a57068a19e67a9c6f076b6d4268409d39f9ddc4e7c143c6bb4e9fb",
+      "size": 319050,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "040076",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f5/Umschlungen%21.jpg/revision/latest?cb=20230502110040&path-prefix=de",
+      "sha256": "d32a04f7d345228a8d6c07155431d9efba22aee9de91eea12f6f29841cfb9303",
+      "size": 370920,
+      "width": 716,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "04008",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d6/Rabenberg-Sp%C3%A4her.jpg/revision/latest?cb=20221230174407&path-prefix=de",
+      "sha256": "9ce44f54b3551776bc6fe5ebe850ea275e773ead0ff7d048567bcd1439d465e4",
+      "size": 318172,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04009",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/63/N%C3%B6tiges_Wissen.jpg/revision/latest?cb=20221230174407&path-prefix=de",
+      "sha256": "0a57a41ad8e13ba241cde5e3e86508f945260d16045b0ade10022add3654c8a4",
+      "size": 298496,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04010",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bb/Eine_gute_Mahlzeit.jpg/revision/latest?cb=20221230174406&path-prefix=de",
+      "sha256": "0d8f771dc22c1996ffc936aead25d5d0a33b2717732378cdd6059e2157a92ee5",
+      "size": 345170,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04015",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7a/Caradhras.jpg/revision/latest?cb=20221230174406&path-prefix=de",
+      "sha256": "542a7db2cc76e5d182236ec7cfd565f2771101b9f1f2b2d985ffb12cdf5c51e1",
+      "size": 332106,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04016",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/27/Fanuidhol.jpg/revision/latest?cb=20221230174406&path-prefix=de",
+      "sha256": "58b48443d18a1b84a9724cfb410b16589f33078697b0c684c453599cd762eebb",
+      "size": 320692,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04017",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/35/Celebdil.jpg/revision/latest?cb=20221230174406&path-prefix=de",
+      "sha256": "4761e75c45c9be9344959f7ac071f2c299a982bd6ceaa312baaa805858701975",
+      "size": 311480,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04018",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b3/Der_Schattenbachsteig.jpg/revision/latest?cb=20221230174406&path-prefix=de",
+      "sha256": "272f6637bcc27c582a978588418bedadc48e616f1235166729692bf46d6cf407",
+      "size": 314200,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04019",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c1/Felsklippen.jpg/revision/latest?cb=20221230174406&path-prefix=de",
+      "sha256": "2ca6279a6fed72fd7fa2246a63c7f2e696b4e3538f2ab3dd4aaf7b4dc0ccaabb",
+      "size": 309040,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04020",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/ac/Grausame_Stimmen.jpg/revision/latest?cb=20221230174406&path-prefix=de",
+      "sha256": "63b3828e403f0dcbe3127c4e4123569db182a95fb1eb9e236a1d3180192124e3",
+      "size": 333214,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04021",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/10/Herabgest%C3%BCrzte_Felsen.jpg/revision/latest?cb=20221230174407&path-prefix=de",
+      "sha256": "84543e281194e01aa3993ca02223bf0f445d1113a60e3987caf8f385b530f01d",
+      "size": 365886,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04022",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/fc/Schneesturm.jpg/revision/latest?cb=20221230174407&path-prefix=de",
+      "sha256": "0275c6762e2007970c881fafe45037ebf3736e435970946cdb5d7e9ebe25a407",
+      "size": 343640,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04023",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/e8/Eisige_K%C3%A4lte.jpg/revision/latest?cb=20221230174406&path-prefix=de",
+      "sha256": "0fa57c29f76013fd8c24dd66dbe87d558deb6c8e558abf0baa5eebfbef19b793",
+      "size": 339794,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04024",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6e/Lawine%21.jpg/revision/latest?cb=20221230174407&path-prefix=de",
+      "sha256": "1dce6c748e1b72b9b02f05ad751a3a3e945810210dbceadceae899d869fb1541",
+      "size": 333304,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04025",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a7/Bergbilwiss.jpg/revision/latest?cb=20221230174405&path-prefix=de",
+      "sha256": "b15fd6a47017035db7c0937ebb5757f6e17669650e60bbd3cf3fc0e881633516",
+      "size": 315874,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04026",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/e3/Bergtroll.jpg/revision/latest?cb=20221230174405&path-prefix=de",
+      "sha256": "795baf8df8a7f5179983d6ecb9cf07baef281b2163bd7943d320434d9bcf27ba",
+      "size": 317324,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04027",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b3/Schneewarg.jpg/revision/latest?cb=20221230174407&path-prefix=de",
+      "sha256": "b202e0d08a14d5883c8733dba061b2ddeccbfcc82a0a7ee3d2be78a4872fc7e2",
+      "size": 329004,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04028",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0e/Elladan.jpg/revision/latest?cb=20210307195926&path-prefix=de",
+      "sha256": "3d0830ebdfae51f0b261b1f24addc4515d9a8429996295931e23d1d1d8779c77",
+      "size": 567850,
+      "width": 960,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "04029",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/25/Waldl%C3%A4ufer_der_D%C3%BAnedain.jpg/revision/latest?cb=20230531202925&path-prefix=de",
+      "sha256": "7ae3cc8f7dd17e2d67d276ba910d618d519867916ee6cb36a51d6c02d1d63417",
+      "size": 355586,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04030",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/29/Die_Verlockungen_Morias.jpg/revision/latest?cb=20230531202830&path-prefix=de",
+      "sha256": "68f0ef2db20de4349924ff538078553140b01ae7093ab50111120bb9a741770a",
+      "size": 349268,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04031",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b8/Klinge_aus_Bruchtal.jpg/revision/latest?cb=20230531202926&path-prefix=de",
+      "sha256": "aedb1c5645e4ae8e230d5ad8e74d06432d10f6b850b4ce3fa7e185e94b4f1d98",
+      "size": 395814,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04032",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/23/Steinhagel.jpg/revision/latest?cb=20230531202925&path-prefix=de",
+      "sha256": "8716aed8598036726e0f636cecd3f2c53e44f2623d9987852c250b9b80695af9",
+      "size": 370090,
+      "width": 732,
+      "height": 1036,
+      "type": "webp"
+    },
+    {
+      "code": "04033",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/69/Reiter_der_Mark.jpg/revision/latest?cb=20230531202926&path-prefix=de",
+      "sha256": "d4ad131c669c9928d6146ca4a6063a17e4339d3981be7d20116712f2e439dcd8",
+      "size": 328664,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04034",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/56/Lied_%C3%BCber_Earendil.jpg/revision/latest?cb=20230531202925&path-prefix=de",
+      "sha256": "ab36528ae4a8863bc74151f80fed937e585d2cf4f22a36a552d9fdce540df857",
+      "size": 368938,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04035",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bf/Bombur_%28Verb%C3%BCndeter%29.jpg/revision/latest?cb=20230531203337&path-prefix=de",
+      "sha256": "e1091f0ee48459496db45704385a016d5bf75ff0b09d97afddb01b976c077e5e",
+      "size": 335320,
+      "width": 731,
+      "height": 1045,
+      "type": "webp"
+    },
+    {
+      "code": "04036",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/12/Aus_der_Wildnis.jpg/revision/latest?cb=20230531202828&path-prefix=de",
+      "sha256": "f4d00424af218914189da9073bdd6bcabf9c3461a36d503074dd200c66c920cb",
+      "size": 321494,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04037",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ed/Das_Ende_kommt.jpg/revision/latest?cb=20230531202830&path-prefix=de",
+      "sha256": "a06ebd20f43a3f5425eecffdd2b6dfac94aa0c0e77d30e849264c5b4af60cfd4",
+      "size": 334666,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04042",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c5/Verfallener_Weg.jpg/revision/latest?cb=20230513194338&path-prefix=de",
+      "sha256": "341a2f0f517492c2ca9aca030345545f852549afa6be39b916558a41836de7be",
+      "size": 370374,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04043",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/26/Bilwiss-Tor.jpg/revision/latest?cb=20230513194337&path-prefix=de",
+      "sha256": "75657eb17a2c500e18885dcf8218367218578f69b95c6cc9e95782721fcb4637",
+      "size": 344854,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04044",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b5/Wegloses_Gel%C3%A4nde.jpg/revision/latest?cb=20230513194338&path-prefix=de",
+      "sha256": "e58c6e35a0b1a78ae0b99673bb42341800dfde2dc2d006fb84e9ba856ae4b922",
+      "size": 326374,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04045",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/ff/Kahle_Berge.jpg/revision/latest?cb=20230513194337&path-prefix=de",
+      "sha256": "881b1b599ddfb49a0c3b523253a742a3a441227bd0a0883b73bfda8c0cb8da82",
+      "size": 342230,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04046",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d7/Schlafende_Wache.jpg/revision/latest?cb=20230513194338&path-prefix=de",
+      "sha256": "f170dafe34714526d26a2cdfe3d6e6e92cc1b398fee12511eb5ec1b453f33df4",
+      "size": 314510,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04047",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7c/Verfolgt_bei_Nacht.jpg/revision/latest?cb=20230513194338&path-prefix=de",
+      "sha256": "a8bf081e785d6f64402d6dae74a02dc26818fb556e77e8f6978964a4037a2a0b",
+      "size": 372994,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04048",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/42/Orkhinterhalt.jpg/revision/latest?cb=20230513194337&path-prefix=de",
+      "sha256": "336f80467bc0999adc2c61d58774156d6d1f2c0fb35c803decf628b9535f49ab",
+      "size": 351052,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04049",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a5/Bilwiss-Aufseher.jpg/revision/latest?cb=20230513194336&path-prefix=de",
+      "sha256": "323b6af6bac554693d79bfd057d2085bdd8f57ee9265acb91ed1fcde4471cc14",
+      "size": 327090,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04050",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bd/Ork-Pl%C3%BCnderer.jpg/revision/latest?cb=20230513194337&path-prefix=de",
+      "sha256": "4ea37b568e937bf78263186731a61379284f3e179aa786cdde228f6c145f81cb",
+      "size": 354976,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04051",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3a/Crebain.jpg/revision/latest?cb=20230513194337&path-prefix=de",
+      "sha256": "873b36af4180ae7c26ddaa1a8fb3015526627d16167f50a6a34e90568caa6948",
+      "size": 361950,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04052",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/81/Wilder_B%C3%A4r.jpg/revision/latest?cb=20230513194338&path-prefix=de",
+      "sha256": "8bb28254bd119fa0e3d429783447994e55796ec0cd817f55e42b823215e59d60",
+      "size": 343514,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04053",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1d/Aragorn_%28Wissen%29.jpg/revision/latest?cb=20210307195922&path-prefix=de",
+      "sha256": "76ab4a86f188faf3a5068900adcf09247625a72dfc2b14d39dafd6477b0dbdb4",
+      "size": 623906,
+      "width": 960,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "04054",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9c/Steingrab.jpg/revision/latest?cb=20230502112439&path-prefix=de",
+      "sha256": "7adc623ce58cf8d11ddf793817e77b04d0f31aff8900da9453163a844fda003d",
+      "size": 299736,
+      "width": 712,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04055",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/49/Das_geborstene_Schwert.jpg/revision/latest?cb=20230502112438&path-prefix=de",
+      "sha256": "ddff052a28717db636bd6381290f0f92be2418bd3d4ad22cd313e81b1df5e779",
+      "size": 358660,
+      "width": 716,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04056",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/be/W%C3%A4chter_des_Bruinen.jpg/revision/latest?cb=20230502112439&path-prefix=de",
+      "sha256": "d6d2faa68382cc0695bf6ac1772472ef1a365309df5a543cac4dd18837ed7898",
+      "size": 495510,
+      "width": 716,
+      "height": 1016,
+      "type": "webp"
+    },
+    {
+      "code": "04057",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/ac/Bogen_aus_Bruchtal.jpg/revision/latest?cb=20230819144842&path-prefix=de",
+      "sha256": "1b2bdb3bfe584125894b47b6b974fc3defab2945660b2d6a04fb6d5a87ef9328",
+      "size": 384232,
+      "width": 732,
+      "height": 1046,
+      "type": "webp"
+    },
+    {
+      "code": "04058",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/35/Arwen_Und%C3%B3miel_%28Verb%C3%BCndeter%29.jpg/revision/latest?cb=20230502112438&path-prefix=de",
+      "sha256": "44c84732251c280f3fa9aac88969e17660ebe834e35ec3a6501950fbff1e3167",
+      "size": 476230,
+      "width": 716,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "04059",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8e/Elronds_Rat.jpg/revision/latest?cb=20230502112439&path-prefix=de",
+      "sha256": "e8c70ad56c4a43e684485431dc0d70cca6f0ebe15de6de417dbbcb121c850f81",
+      "size": 429406,
+      "width": 704,
+      "height": 1036,
+      "type": "webp"
+    },
+    {
+      "code": "04060",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/dd/Abk%C3%BCrzung.jpg/revision/latest?cb=20230502112437&path-prefix=de",
+      "sha256": "da1b4463b81d42afe08d238cd874e1d1cf8a8006797b1b25585e3b691afaaee1",
+      "size": 345150,
+      "width": 716,
+      "height": 988,
+      "type": "webp"
+    },
+    {
+      "code": "04061",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2e/Das_Erbe_Durins_%28Zwergenbinge%29.jpg/revision/latest?cb=20230502112438&path-prefix=de",
+      "sha256": "7df34bdbfcd028fa70f48c6bad4944886d1ff772052068b9fb2f11b3f0f32aba",
+      "size": 349794,
+      "width": 692,
+      "height": 988,
+      "type": "webp"
+    },
+    {
+      "code": "04062",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/45/Einfallsreich.jpg/revision/latest?cb=20230502112439&path-prefix=de",
+      "sha256": "ba13278c4538b6261aa9d36efb2785d545fcde62ce111f46b8d64e0c5adc12b0",
+      "size": 342080,
+      "width": 716,
+      "height": 984,
+      "type": "webp"
+    },
+    {
+      "code": "04065",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/16/Durins_T%C3%BCren.jpg/revision/latest?cb=20230502110039&path-prefix=de",
+      "sha256": "1021ec94a468c0e22d4c90e8f39904699248f87f69b7d8dd986d3373364c3c29",
+      "size": 334312,
+      "width": 660,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04066",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/48/Stufenfall.jpg/revision/latest?cb=20230502110039&path-prefix=de",
+      "sha256": "a7db11b50a3320dca9b6569854205c0163580ed03c5a44d9c1cb266aa2a53cb6",
+      "size": 433118,
+      "width": 716,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04067",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c8/Gef%C3%A4hrlicher_Sumpf.jpg/revision/latest?cb=20230811205152&path-prefix=de",
+      "sha256": "099bec31d1a328a8ed803ecb92d1174d945f9f38edff729e93baadd61da31dd7",
+      "size": 351928,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "04068",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ed/Behelfsm%C3%A4%C3%9Figer_Pfad.jpg/revision/latest?cb=20230502110038&path-prefix=de",
+      "sha256": "e26b237da5c8eaf3aa1ecea4bdc07aec8edbb9fc1bf5fd9a7007c901bd691b1a",
+      "size": 477320,
+      "width": 664,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04069",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/92/Toter_Wasserarm.jpg/revision/latest?cb=20230502110039&path-prefix=de",
+      "sha256": "9b44bfe29e5d1ded5becf4ff9c123d3020b7a5455b47d5816c557c2603416ab1",
+      "size": 367282,
+      "width": 720,
+      "height": 1040,
+      "type": "webp"
+    },
+    {
+      "code": "04070",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/70/%C3%9Cble_Aussichten.jpg/revision/latest?cb=20230502110039&path-prefix=de",
+      "sha256": "45f743c5a76d9411e99335f36bb50203ed948358a79160df2726d825c10f23e1",
+      "size": 368766,
+      "width": 712,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04071",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3b/Aufger%C3%BChrtes_Wasser.jpg/revision/latest?cb=20230502110037&path-prefix=de",
+      "sha256": "a7a82f47c5920211a5cf542a4ef9bdc6cac3a5bc6ee0cf84e53cb505e053ddfd",
+      "size": 329268,
+      "width": 656,
+      "height": 1024,
+      "type": "webp"
+    },
+    {
+      "code": "04072",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5d/Der_W%C3%A4chter_im_Wasser.jpg/revision/latest?cb=20230502110039&path-prefix=de",
+      "sha256": "44675f233c102392a5a0348b8ba68710a75ab8deb876131323c1afe5e403b28c",
+      "size": 356292,
+      "width": 720,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04073",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/21/Zugreifender_Fangarm.jpg/revision/latest?cb=20230502110040&path-prefix=de",
+      "sha256": "f253832555ea0e57cb38eefc8b3f0de6c0febdbb648a77dfceda9416c23da49d",
+      "size": 320338,
+      "width": 720,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04074",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/33/Herumpeitschender_Fangarm.jpg/revision/latest?cb=20230502110039&path-prefix=de",
+      "sha256": "aa1c4bd87a4da2043a5474ad53fceaaeb3c4d5e8727a57c189c081eebc2c0356",
+      "size": 458890,
+      "width": 660,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "04075",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4e/Zuschlagender_Fangarm.jpg/revision/latest?cb=20230502110040&path-prefix=de",
+      "sha256": "0cdbf7113bb9820d21ea917a8442481b007acd1ac59c2d0a3f7d0f54ca701ffd",
+      "size": 495346,
+      "width": 712,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04076",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1d/H%C3%A1ma.jpg/revision/latest?cb=20210307195932&path-prefix=de",
+      "sha256": "f5fe0751bccca094a9a291dcddfa8ed91870c6b69c525e9f4d0bd651aafcfffa",
+      "size": 638282,
+      "width": 949,
+      "height": 1365,
+      "type": "webp"
+    },
+    {
+      "code": "04077",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0a/Erestor_%28Verb%C3%BCndeter%29.png/revision/latest?cb=20230924154259&path-prefix=de",
+      "sha256": "663d2e2372b65a22f728ad27d9dc84ef69c2d86f46350d6aeea677baaca42958",
+      "size": 553528,
+      "width": 660,
+      "height": 1016,
+      "type": "webp"
+    },
+    {
+      "code": "04078",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2b/Frische_Spuren.png/revision/latest?cb=20230924154302&path-prefix=de",
+      "sha256": "783a70ef5309ae8903f66cdafe898b4d5b4c0bc7c669995ea6051cc773a8d142",
+      "size": 614612,
+      "width": 720,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "04079",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/82/Erebor-Meisterkrieger.png/revision/latest?cb=20230924154300&path-prefix=de",
+      "sha256": "1652e3614dc06f06b16adc56778ed592ff0827926848cabf3845a29b72bcb838",
+      "size": 627992,
+      "width": 720,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04080",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4f/Kettenhemd.png/revision/latest?cb=20230924154302&path-prefix=de",
+      "sha256": "16979443120d4feb8c20a0eed0c5930ff1a3ec9a144279abd401ddd2f5933baf",
+      "size": 619178,
+      "width": 720,
+      "height": 1016,
+      "type": "webp"
+    },
+    {
+      "code": "04081",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0d/Gut_versteckt.png/revision/latest?cb=20230924154302&path-prefix=de",
+      "sha256": "001981e809d8a39d76624e9a3365fbfc3d3d6b9e9eb0bbcf18d90a6821e22d52",
+      "size": 427856,
+      "width": 716,
+      "height": 1040,
+      "type": "webp"
+    },
+    {
+      "code": "04082",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9f/Immer_geht_mir_das_Herz_auf.png/revision/latest?cb=20230924154302&path-prefix=de",
+      "sha256": "81d6d9741e2ea032f295dbfc2adb0fb1b8572203909f849af5217017f0e42e7e",
+      "size": 554534,
+      "width": 660,
+      "height": 1044,
+      "type": "webp"
+    },
+    {
+      "code": "04083",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3b/Vorsteher_der_Heiler.png/revision/latest?cb=20230924154308&path-prefix=de",
+      "sha256": "f7949bcfd00672c75d64e6b4af68612064a8747f907780aac8e17bf25ffd9bbf",
+      "size": 441062,
+      "width": 720,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "04084",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/29/Befehlendes_Wort.png/revision/latest?cb=20230924154254&path-prefix=de",
+      "sha256": "37b6eb1dbb9808168781d4a425e3938a976b59bf04758fa0951a4356b8cd0a6e",
+      "size": 563172,
+      "width": 664,
+      "height": 1016,
+      "type": "webp"
+    },
+    {
+      "code": "04085",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/fb/Eine_Liebe_f%C3%BCr_Geschichten.png/revision/latest?cb=20230924154300&path-prefix=de",
+      "sha256": "8834fe67a0c59ce7d21e8eb79d385dff87537d3a15404f799d9b86c70bcac483",
+      "size": 639054,
+      "width": 756,
+      "height": 1024,
+      "type": "webp"
+    },
+    {
+      "code": "04088",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/78/Durins_Beinschienen.png/revision/latest?cb=20230924154259&path-prefix=de",
+      "sha256": "35fb520081309b0c639a60b33b07033ccfb1380f08774f494d177d5bbde0105f",
+      "size": 639574,
+      "width": 784,
+      "height": 1024,
+      "type": "webp"
+    },
+    {
+      "code": "04089",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/2e/Verlassene_Mine.png/revision/latest?cb=20230924154308&path-prefix=de",
+      "sha256": "5c7d806a98aa68ae3e0b163ab560879ed4b9b244b79287d82597c50d56d58a76",
+      "size": 477388,
+      "width": 700,
+      "height": 1048,
+      "type": "webp"
+    },
+    {
+      "code": "04090",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d0/Zergenschmiede.png/revision/latest?cb=20230924154308&path-prefix=de",
+      "sha256": "c60d48046522fd6192847ca1ccf9ce7dc91e968ea21863067fadc650ce9f73aa",
+      "size": 589806,
+      "width": 720,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "04091",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f9/Stille_H%C3%B6hlen.png/revision/latest?cb=20230924154305&path-prefix=de",
+      "sha256": "cdd398062f789537748f0f4997eb7a881e23d81f96bb62741a7f764eec8481f4",
+      "size": 481088,
+      "width": 720,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "04092",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/30/Gewundener_Gang.png/revision/latest?cb=20230924154302&path-prefix=de",
+      "sha256": "48e3f00cc2011143262ddaae76f59f014c44d95debd949909e805f9a58de4d57",
+      "size": 578846,
+      "width": 672,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "04093",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7d/Ersch%C3%B6pfung_%28Die_lange_Dunkelheit%29.png/revision/latest?cb=20230924154259&path-prefix=de",
+      "sha256": "40d6d717d3f9066567c6d8b96de91c4f6185df5d203a1b316c9f068a2ac83d8a",
+      "size": 569804,
+      "width": 720,
+      "height": 1016,
+      "type": "webp"
+    },
+    {
+      "code": "04094",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/cc/Verpestete_Luft.png/revision/latest?cb=20230924154309&path-prefix=de",
+      "sha256": "abc308afa4c765c729a6cafc563484b2af85171fb32c81e1e93023070cc5f128",
+      "size": 571074,
+      "width": 720,
+      "height": 1012,
+      "type": "webp"
+    },
+    {
+      "code": "04095",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6c/Sammelpunkt.png/revision/latest?cb=20230924154306&path-prefix=de",
+      "sha256": "3227d5e7ef8ad77cd75be5c54a81fab9a0312d2f2ab47e471d5759407915f026",
+      "size": 635282,
+      "width": 720,
+      "height": 1028,
+      "type": "webp"
+    },
+    {
+      "code": "04096",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/16/Riesig_und_verzweigt.png/revision/latest?cb=20230924154305&path-prefix=de",
+      "sha256": "2d8f5f7b9bffc3a2898f54964d6cdc08234531e800dff5c51ca685b9acf2a55d",
+      "size": 546756,
+      "width": 660,
+      "height": 1036,
+      "type": "webp"
+    },
+    {
+      "code": "04097",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7b/H%C3%B6hlenspinne.png/revision/latest?cb=20230924154302&path-prefix=de",
+      "sha256": "b346de2806515b0937941abd75327010a5f993f30d9fe149cb5e90bf918d08b4",
+      "size": 487478,
+      "width": 724,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "04098",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0e/Bilwiss-Schleicher.png/revision/latest?cb=20230924154256&path-prefix=de",
+      "sha256": "0dd61c1f2a1628e45e47a54033f84a1e98a4d6ddbd47e34962cd7af36fde5175",
+      "size": 578812,
+      "width": 720,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "04099",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7f/Bilwiss-Kriegsherr.png/revision/latest?cb=20230924154256&path-prefix=de",
+      "sha256": "d28defc343161f7639a9a834a86efa918a42f1a8a85694d9968ac9bebbb2161d",
+      "size": 482904,
+      "width": 720,
+      "height": 1020,
+      "type": "webp"
+    },
+    {
+      "code": "04100",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/00/Felsennatter.png/revision/latest?cb=20230924154259&path-prefix=de",
+      "sha256": "3dbc4a40bfca70a860d099bdbba372233cc17b58b47fceebdb75d49d2c7906bc",
+      "size": 479700,
+      "width": 720,
+      "height": 1032,
+      "type": "webp"
+    },
+    {
+      "code": "04101",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8a/Glorfindel_%28Geist%29-Karte.jpg/revision/latest?cb=20210308182819&path-prefix=de",
+      "sha256": "db2f4aac706137f985e9c21553804477045602238af2651d0f7b95882e143c68",
+      "size": 558876,
+      "width": 960,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "04128",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/80/Elrond-Karte.jpg/revision/latest?cb=20210308182753&path-prefix=de",
+      "sha256": "08d48853ed458e22b462dcbccd3fc037ad8df967d48526723b7a2ba887403b1c",
+      "size": 553194,
+      "width": 949,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "04137",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3d/Vilya.jpg/revision/latest?cb=20250109193301&path-prefix=de",
+      "sha256": "a3ab2b3f2bf361785e4cf34bdd05a98ce3548c61235970198f41abba201353fa",
+      "size": 303488,
+      "width": 731,
+      "height": 1024,
+      "type": "webp"
+    },
+    {
+      "code": "05001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1d/Beregond_%28Taktik%29.jpg/revision/latest?cb=20210308182902&path-prefix=de",
+      "sha256": "7da66b5a8d468379a16af57eb95d5efdec6ac286b87a8416a09bcbe929363017",
+      "size": 572422,
+      "width": 970,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "05002",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c6/Boromir_%28F%C3%BChrung%29.jpg/revision/latest?cb=20210307195923&path-prefix=de",
+      "sha256": "e0597047bf11707a8eadc9ab2788640a0906d4617bef340e05efe8901f1ed7a1",
+      "size": 543522,
+      "width": 965,
+      "height": 1376,
+      "type": "webp"
+    },
+    {
+      "code": "11001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4f/C%C3%ADrdan%2C_der_Schiffbauer.jpg/revision/latest?cb=20210307195924&path-prefix=de",
+      "sha256": "f987d105bbd5faf2f8f004464eea19669e7e9c62be41dbb8719b96595d254dc9",
+      "size": 663680,
+      "width": 954,
+      "height": 1349,
+      "type": "webp"
+    },
+    {
+      "code": "11002",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3b/Galdor_von_den_Anfurten.jpg/revision/latest?cb=20210307195930&path-prefix=de",
+      "sha256": "f1d6cbe39d611505690689a11dd4ce749a9fe7b825ece5214b61cacee44a7e9c",
+      "size": 613486,
+      "width": 944,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "12001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7b/Denethor_%28F%C3%BChrung%29.jpg/revision/latest?cb=20210307195925&path-prefix=de",
+      "sha256": "9670bed562aa8fb813011a868261eaa2d99c49a6c61523320a6acfcb7333d787",
+      "size": 589312,
+      "width": 960,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "12030",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/62/Lanwyn.jpg/revision/latest?cb=20210307195933&path-prefix=de",
+      "sha256": "ae1f7ed6cf6f880612c636e2c7a909ba70314c1907a9fe92b9e4da7af26cc5ec",
+      "size": 594684,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "12057",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/59/Elfhelm.jpg/revision/latest?cb=20230909200659&path-prefix=de",
+      "sha256": "3aa266fe644d66a995d2769a8903435cb210f056b134e94bb966f67f81a44cdf",
+      "size": 337254,
+      "width": 725,
+      "height": 1034,
+      "type": "webp"
+    },
+    {
+      "code": "12082",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/e9/Argalad.jpg/revision/latest?cb=20210307195922&path-prefix=de",
+      "sha256": "d769cc04eaf1698de30005b71964a7dd96e588ce638b361d08e5b23202ca0155",
+      "size": 596558,
+      "width": 954,
+      "height": 1381,
+      "type": "webp"
+    },
+    {
+      "code": "12109",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/ca/Na%E2%80%99asiyah.jpg/revision/latest?cb=20210307195934&path-prefix=de",
+      "sha256": "8f6b63eb927b3e8b23c13b6f875daace142f361abd1d70b16393bcb2f6f634a4",
+      "size": 589226,
+      "width": 954,
+      "height": 1370,
+      "type": "webp"
+    },
+    {
+      "code": "12138",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/43/Prinz_Imrahil_%28Taktik%29.jpg/revision/latest?cb=20210307195937&path-prefix=de",
+      "sha256": "0b811a7dfa7cbb2db5eab4a6cab0c3859d42cb588da2814960f1ff99cc406211",
+      "size": 676768,
+      "width": 949,
+      "height": 1360,
+      "type": "webp"
+    },
+    {
+      "code": "131001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/05/Bilbo_Beutlin_Held_Hobbit_I.jpg/revision/latest?cb=20210501200047&path-prefix=de",
+      "sha256": "c69f1cdd047991889aba233b219c6fd2192165b67dc7ff1c1228553661d83ea2",
+      "size": 288532,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131002",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/86/Thorin_Eichenschild.jpg/revision/latest?cb=20210307195941&path-prefix=de",
+      "sha256": "8e98a71b1edc7c27d2d4e703bfca94d14a98d595e250dfe6ac7c16bb3878d57b",
+      "size": 619462,
+      "width": 960,
+      "height": 1365,
+      "type": "webp"
+    },
+    {
+      "code": "131003",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/be/Nori.jpg/revision/latest?cb=20210307195934&path-prefix=de",
+      "sha256": "11dd6dfd1439a2f18e9e6986cf65ab8d01e1a9b4244556973c47294f55f7886b",
+      "size": 580956,
+      "width": 944,
+      "height": 1386,
+      "type": "webp"
+    },
+    {
+      "code": "131004",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c7/Ori.jpg/revision/latest?cb=20210307195935&path-prefix=de",
+      "sha256": "ed85e28842c4574f9aad40e4ffa6d859edc75ab4b7511ca18b176ee328a4cad4",
+      "size": 583802,
+      "width": 960,
+      "height": 1354,
+      "type": "webp"
+    },
+    {
+      "code": "131005",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5b/Beorn.jpg/revision/latest?cb=20210307195923&path-prefix=de",
+      "sha256": "446b8d07898a048b2ec06bbd480dda6e841b5d02e1377178425c350603070f77",
+      "size": 585554,
+      "width": 954,
+      "height": 1386,
+      "type": "webp"
+    },
+    {
+      "code": "131006",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/95/Fili.jpg/revision/latest?cb=20240511224408&path-prefix=de",
+      "sha256": "cf9185eeccbc76cecea1122db387abcb37951bc3fc41699365656affda159653",
+      "size": 327288,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131007",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/49/Kili.jpg/revision/latest?cb=20240511224412&path-prefix=de",
+      "sha256": "3c6fe1c2bf1c1bb4a322e6fd51ba6cfe90bc02792fe08a829b1574e60e836a4a",
+      "size": 312166,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131008",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c2/Bofur_%28Taktik%29.jpg/revision/latest?cb=20240511224411&path-prefix=de",
+      "sha256": "f280ad0751ce3a105087bea0cf41c9b35caff86c8a7dc97505626b1dfa001fe4",
+      "size": 331548,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131009",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/fb/Dori_%28Verb%C3%BCndeter%29.jpg/revision/latest?cb=20240511224620&path-prefix=de",
+      "sha256": "0205301055722b5abf3ccc6b7ad4fc3929876f627f17ef9561515799556a0828",
+      "size": 281382,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131010",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/53/Gandalf_Hobbit1_Verb%C3%BCndeter.jpg/revision/latest?cb=20210124103720&path-prefix=de",
+      "sha256": "a6d2bddb67fb01574619659333bd06645d019ae26da02968b9f8235199ca8a54",
+      "size": 143556,
+      "width": 495,
+      "height": 700,
+      "type": "webp"
+    },
+    {
+      "code": "131011",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6a/Cram.jpg/revision/latest?cb=20240511224411&path-prefix=de",
+      "sha256": "38425faaaa515c1ad20b5c8e82c39eb2dc881e7d800661ca9063dfae7298bc60",
+      "size": 350770,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131012",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/db/%C3%9Cberz%C3%A4hliger_Kapuzenmantel.jpg/revision/latest?cb=20240511224410&path-prefix=de",
+      "sha256": "3d3414f204566c46c560b4e342456c0c8dfdf9f32e65bed5b58d4d2fe1cd5d78",
+      "size": 334474,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131013",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/fb/Thrors_Karte.jpg/revision/latest?cb=20240511224410&path-prefix=de",
+      "sha256": "795002b45dddde5d9b8e381cb354690e6ce814bd5f01333692819841a5db6398",
+      "size": 359914,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131014",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3e/Eine_ausgezeichnete_Geschichte.jpg/revision/latest?cb=20240511224407&path-prefix=de",
+      "sha256": "b66b4f3e8d319c7d4701e32d075360f2a8b0973937b1e1c763b581b163449c0e",
+      "size": 317696,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131015",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4b/Feindhammer.jpg/revision/latest?cb=20240511224410&path-prefix=de",
+      "sha256": "32b9b84449f15658ad160b19647f7079027158662d22bd5ad9fe09736fe4ddf8",
+      "size": 326296,
+      "width": 732,
+      "height": 1049,
+      "type": "webp"
+    },
+    {
+      "code": "131016",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bc/Orkspalter.jpg/revision/latest?cb=20240511224411&path-prefix=de",
+      "sha256": "d0e088c9ea6a31d027e4a827a79f35bdbbbb68206df50706b3f10480789bc88a",
+      "size": 311912,
+      "width": 732,
+      "height": 1049,
+      "type": "webp"
+    },
+    {
+      "code": "131017",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b7/Ein_versp%C3%A4teter_Abenteurer.jpg/revision/latest?cb=20240511224408&path-prefix=de",
+      "sha256": "a39f7b34ee996b240c3013dd3f1b0d893b897b2eedc4816dd81ab7e5fb37ab88",
+      "size": 317364,
+      "width": 732,
+      "height": 1044,
+      "type": "webp"
+    },
+    {
+      "code": "131018",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d1/Ein_vorausgeahntes_Ungl%C3%BCck.jpg/revision/latest?cb=20240511224405&path-prefix=de",
+      "sha256": "36c35f0350c94d875d1f5818a2bc269336db3c097823a56e6b262b074450c677",
+      "size": 286210,
+      "width": 732,
+      "height": 1044,
+      "type": "webp"
+    },
+    {
+      "code": "131019",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a1/Meisterdieb_Beutlin.jpg/revision/latest?cb=20210424194229&path-prefix=de",
+      "sha256": "b01f97fb7ff6ec5871edd811e76b8210928a38f16ed471d45ee5b772168fee07",
+      "size": 390886,
+      "width": 738,
+      "height": 1045,
+      "type": "webp"
+    },
+    {
+      "code": "131020",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d4/Stich.jpg/revision/latest?cb=20210424194227&path-prefix=de",
+      "sha256": "48fec5c35627988e92791aa714592a8d7f6bf5e0ba4f7b74f7ea5504884f6723",
+      "size": 402224,
+      "width": 738,
+      "height": 1045,
+      "type": "webp"
+    },
+    {
+      "code": "131022",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/89/Glamdring_%28Schatz%29.jpg/revision/latest?cb=20230928185841&path-prefix=de",
+      "sha256": "6ae8daf472cb497875f2fd875b655097fb7d3cc6c778a103d8be74332bc164ab",
+      "size": 445638,
+      "width": 738,
+      "height": 1045,
+      "type": "webp"
+    },
+    {
+      "code": "131032",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6e/Bill.jpg/revision/latest?cb=20241019204141&path-prefix=de",
+      "sha256": "b45e78cd81d64ad2062ffaab6b137807953d8f0fb01956a7a6bd825a88df5568",
+      "size": 398248,
+      "width": 744,
+      "height": 1041,
+      "type": "webp"
+    },
+    {
+      "code": "131034",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/65/Eine_verd%C3%A4chtige_Kr%C3%A4he.jpg/revision/latest?cb=20241019204139&path-prefix=de",
+      "sha256": "029fb21e66ab44d85243242bb0abd8bb9439e717b45de6ee3d5e76c94e80514a",
+      "size": 375536,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131036",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/81/Trolllager.jpg/revision/latest?cb=20241019204140&path-prefix=de",
+      "sha256": "4731d6bf68161e02cc4dda5b46395084dcb1d0043a42610b24f4c1a4b6ae5821",
+      "size": 388248,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131037",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b2/Trollh%C3%B6hle.jpg/revision/latest?cb=20241019204140&path-prefix=de",
+      "sha256": "e08f7f1eaad21b8b43862af679dab0ae9eb4a84d7b5be2275641fb85416b794b",
+      "size": 364764,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131038",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/cf/Hobbitlande.jpg/revision/latest?cb=20241019204140&path-prefix=de",
+      "sha256": "aad1f683c846c54ef90163c21961fb25e16d7cd4e9dcb0aa2e14a7d125c2335b",
+      "size": 390968,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131039",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/47/Trostlose_H%C3%BCgel.jpg/revision/latest?cb=20241019204139&path-prefix=de",
+      "sha256": "47dec2b9a09a46d3c5e455b2f6204d2bb6f0186ed0d14c4a88dfba5d08d20e0c",
+      "size": 370848,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131040",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f1/Leere_Lande.jpg/revision/latest?cb=20241019204139&path-prefix=de",
+      "sha256": "5c2d99b5c6cc5574f3bf23c3ab9e6ae52314fa2b7277c15521045ce8685ebb25",
+      "size": 400078,
+      "width": 740,
+      "height": 1048,
+      "type": "webp"
+    },
+    {
+      "code": "131041",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/40/H%C3%B6hleneingang.jpg/revision/latest?cb=20241019204139&path-prefix=de",
+      "sha256": "f47b3cf5b07e4acbc41fb2ce3da0f812ac20f6196beada66e37c3fc0e2e73100",
+      "size": 374860,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131042",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/11/Trollb%C3%B6rse.jpg/revision/latest?cb=20241019204141&path-prefix=de",
+      "sha256": "6939db571f8654fd46885d139d289c2cd7ee60d8de29a10933b9de80a2d68bef",
+      "size": 395448,
+      "width": 735,
+      "height": 1039,
+      "type": "webp"
+    },
+    {
+      "code": "131043",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/93/Trollschl%C3%BCssel.jpg/revision/latest?cb=20241019204140&path-prefix=de",
+      "sha256": "ab8d8e5c9e328f6e3b92992a6dfffcee142f8c5ea876aac6ac92938ab092360f",
+      "size": 422046,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131044",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/92/Ein_stinkender_Sack.jpg/revision/latest?cb=20241019204141&path-prefix=de",
+      "sha256": "5e7120c7aefeec45bb0d8f4a3c03a136f9fcf2535842debe662f52095dc20ec5",
+      "size": 267366,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131045",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/de/Ein_stabiler_Sack.jpg/revision/latest?cb=20241019204141&path-prefix=de",
+      "sha256": "b8d757d3b5993c2191d1deeba9e2ea8216d63032addcc76679dca09de797de0d",
+      "size": 410384,
+      "width": 735,
+      "height": 1041,
+      "type": "webp"
+    },
+    {
+      "code": "131046",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/59/Ein_robuster_Sack.jpg/revision/latest?cb=20241019204141&path-prefix=de",
+      "sha256": "62979703574d6797716f648c8ce1a8d2942012a40e469c484488e994441e0cff",
+      "size": 396762,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131047",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a2/Ein_gro%C3%9Fer_Sack.jpg/revision/latest?cb=20241019204141&path-prefix=de",
+      "sha256": "3e43bd654e6eea5292dd60e44a736df696352c898d8bbf6bb5f0b8e44d98e90d",
+      "size": 414982,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131048",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6b/Ein_tiefer_Sack.jpg/revision/latest?cb=20241019204141&path-prefix=de",
+      "sha256": "6cea7c45c98d2a3fbab0075f9df6af0635988c9f145ee400bdd87624eacaaf8a",
+      "size": 404826,
+      "width": 744,
+      "height": 1043,
+      "type": "webp"
+    },
+    {
+      "code": "131049",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0d/Ein_schmutziger_Sack.jpg/revision/latest?cb=20241019204141&path-prefix=de",
+      "sha256": "e1d56671b2d19b6c43d8baac849518853a519a143c0a81f80eedc905570647c2",
+      "size": 405250,
+      "width": 737,
+      "height": 1045,
+      "type": "webp"
+    },
+    {
+      "code": "131050",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5c/Ein_abgenutzter_Sack.jpg/revision/latest?cb=20241019204141&path-prefix=de",
+      "sha256": "4570d773594c6099ee3cc7e98d4a6b7a8f2ffa72b7cc23a828f132f09e8ebc7b",
+      "size": 424602,
+      "width": 744,
+      "height": 1039,
+      "type": "webp"
+    },
+    {
+      "code": "131051",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d9/Massenweise_oder_nicht_ein_Einziger.jpg/revision/latest?cb=20241019204140&path-prefix=de",
+      "sha256": "9ebfd2d8331ea6c6fb422e8788ba1326ecbbc79804ed1d724a25b07ede63756a",
+      "size": 389246,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "131052",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/ce/Ganz_h%C3%BCbsch_in_der_Falle.jpg/revision/latest?cb=20241019204139&path-prefix=de",
+      "sha256": "2c0b834fa2a528901edca5fbd53e21e249b13ff71a9383a2c9db448f502d9529",
+      "size": 363128,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132035",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7f/Verborgener_Pfad.jpg/revision/latest?cb=20210424193848&path-prefix=de",
+      "sha256": "552c6c5ad6bd73b68c7c0b59fc865defed4056ca5f5f8b42ff8fdc1c16fb8857",
+      "size": 360128,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132036",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6d/Dunkle_Flederm%C3%A4use.jpg/revision/latest?cb=20210424193848&path-prefix=de",
+      "sha256": "b760f377b203e611c78d00c2c7c9ef92aa32a2f1e1d092dc0f476a9f5f423ac1",
+      "size": 333918,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132037",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9d/Streit_unter_Freunden.jpg/revision/latest?cb=20210424193848&path-prefix=de",
+      "sha256": "7fd7072ca9aa1c9a528e3d16818cf6e02c2bb2bf282ceda4bb4d079e32528173",
+      "size": 352416,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132038",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c5/Schwere_Last.jpg/revision/latest?cb=20210424193848&path-prefix=de",
+      "sha256": "cea50aab3105f06aef2026d726ade300a80957b10533e6fed61799ef833885c2",
+      "size": 347356,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132052",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4a/Nebelgebirgsadler.jpg/revision/latest?cb=20210501194932&path-prefix=de",
+      "sha256": "e1a2823c5bc45a6181fd4d1932173610c6ea46703c0affc704afac486b38a860",
+      "size": 250304,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132053",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/14/Bolg.jpg/revision/latest?cb=20210501200048&path-prefix=de",
+      "sha256": "dafbc5bc54ea9f6b22c5ae4d04bf10572463fe5309bdba30826a9beff0b5c90e",
+      "size": 228972,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132054",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/05/Bolgs_Leibwache.jpg/revision/latest?cb=20210501200048&path-prefix=de",
+      "sha256": "13f7e8687406b9f9725ad4411ee338961c440165588369817b5a86486c6c5781",
+      "size": 211386,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132055",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/29/Gundabad-Wolfreiter.jpg/revision/latest?cb=20210501200048&path-prefix=de",
+      "sha256": "2bc3b7541a2a9a8388222a20f625b2e0e3e01bf1a62a67a6b5b41bec469b20a2",
+      "size": 206994,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132056",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/17/Gundabad-Kletterer.jpg/revision/latest?cb=20210501200048&path-prefix=de",
+      "sha256": "34b149513e71fdacb33c1678710e9044dd06c6e7aa5ccf86d2280cfaf5a5f7de",
+      "size": 258892,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132057",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3a/Bolgs_Vorhut.jpg/revision/latest?cb=20210501200049&path-prefix=de",
+      "sha256": "a04d9519230ea8e451352a8a11810dbd5017688abfd442154be2ba42ae32eec2",
+      "size": 302452,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132058",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/38/Gundabad-Bogensch%C3%BCtze.jpg/revision/latest?cb=20210501200049&path-prefix=de",
+      "sha256": "893722f5ff2a4cf77ef3582fbb88e8af48d29e47597df862ab213151a262ecc6",
+      "size": 300436,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132059",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9c/R%C3%A4uberischer_Warg.jpg/revision/latest?cb=20210501200050&path-prefix=de",
+      "sha256": "a987314d6afd4782986085bb07268e2d6a9d806f75813f2f4ecb82410691f932",
+      "size": 267126,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132060",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/40/N%C3%B6rdliche_H%C3%A4nge.jpg/revision/latest?cb=20210501200051&path-prefix=de",
+      "sha256": "2e49d878c9a0242dc93dfe094d65935b2744f5a15f643d0d21bd218fdbab63c7",
+      "size": 324416,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132061",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b7/Ruinen_von_Dal.jpg/revision/latest?cb=20210501200051&path-prefix=de",
+      "sha256": "ff8031e98358680e0aa2f53f4ac3f6483e60da79bcd54f498611c7ae5f06dc3f",
+      "size": 247034,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132062",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/44/Rabenberg.jpg/revision/latest?cb=20210501200052&path-prefix=de",
+      "sha256": "8cbe1cb00a8e621ef3fe85995e1d2e4b60e0ba9988773ff3b892991d0c341fd6",
+      "size": 225870,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132063",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/54/Das_Haupttor.jpg/revision/latest?cb=20210501200052&path-prefix=de",
+      "sha256": "90291f41ad0e52d0852e7bc2f609a82180db5f13edb664a62456872def84b335",
+      "size": 339708,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132064",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/03/Wiederaufflammender_Hass.jpg/revision/latest?cb=20210501200053&path-prefix=de",
+      "sha256": "b95f79d7b8b1710639eb798507b99027ce288516ca15b15711f8a1bba3c431a5",
+      "size": 318734,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132065",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/66/Billwisse_fallen_%C3%BCber_euch_her.jpg/revision/latest?cb=20210501200054&path-prefix=de",
+      "sha256": "8c3c4b96f709c654d1c34cad4171cbb4e8c6173e2382c05cdc56a096399e6590",
+      "size": 354742,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "132066",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bc/Alle_Schlachtordnung_missachtend.jpg/revision/latest?cb=20210501200054&path-prefix=de",
+      "sha256": "cacafb7111feeec0715a028512f93c54feb63502302957b77005e2c8acb7e290",
+      "size": 372142,
+      "width": 738,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7b/Frodo_Beutlin_%28Die_Schwarzen_Reiter%29.jpg/revision/latest?cb=20230927180528&path-prefix=de",
+      "sha256": "0d532dc6c7056f4d4b683e74d2f54caa7c53b8133ab105a88d453d9dfe08e211",
+      "size": 380904,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141002",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bc/Sam_Gamdschie_%28F%C3%BChrung%29.jpg/revision/latest?cb=20230927181243&path-prefix=de",
+      "sha256": "8104c4ba860b6af8d3f39df101fbb98e506d5c951eaa087937f885dadcfab562",
+      "size": 380150,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141003",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5f/Merry_%28Taktik%29.jpg/revision/latest?cb=20230927181808&path-prefix=de",
+      "sha256": "c623678863b1eaa75476d683e1102ae16c13e87e6d32118ac9976c0d1e7b0cc4",
+      "size": 365472,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141004",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8a/Pippin_%28Wissen%29.jpg/revision/latest?cb=20230927182047&path-prefix=de",
+      "sha256": "162fd5fcfd220c8c6c033de0565058b834995cfc5f94cd01ba172a62c75f4e7d",
+      "size": 343090,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141005",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/0c/Dick_Bolger.jpg/revision/latest?cb=20230927182339&path-prefix=de",
+      "sha256": "c768357192601f679690f01284b36cabe268c82b154a76fae55deed1e463f3e6",
+      "size": 366126,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141006",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d7/Lutz%2C_das_Pony.jpg/revision/latest?cb=20230927182854&path-prefix=de",
+      "sha256": "032140293d4cd12336d81f44d97ef97c7db11679e4c872a43668f1f009b6a709",
+      "size": 403798,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141007",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4d/Gerstenmann_Butterblume.jpg/revision/latest?cb=20230927182941&path-prefix=de",
+      "sha256": "d167b436e72c4707d7ef3cca98581362a7d3b7490b0051fe68d4baf5e048e170",
+      "size": 355116,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141008",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/19/Bauer_Maggot.jpg/revision/latest?cb=20230927183114&path-prefix=de",
+      "sha256": "1a8f8dbfc586470f358116b6eab63847c1653c46cc5684375c35f3ab3ea3c254",
+      "size": 387862,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141009",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c7/Halbling-Entschlossenheit.jpg/revision/latest?cb=20230927183212&path-prefix=de",
+      "sha256": "0593ae3dbeee651cc66759e9a3f2ee45bdb36ea3802b4f5f143ce73ea2e9e70c",
+      "size": 349912,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141010",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4a/Rauchringe.jpg/revision/latest?cb=20230927183325&path-prefix=de",
+      "sha256": "7874a8f67e4406be9a5cdfc2dbb82dbd0c2a23acdedaae38cb6fdbee953c8fc8",
+      "size": 367230,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141011",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/ca/Unbemerkt_bleiben.jpg/revision/latest?cb=20230927183450&path-prefix=de",
+      "sha256": "c9131fc462ae16bad08daec22f391e7a2b833a33c3264847873a23100889f3f2",
+      "size": 347478,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141012",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a5/Frodos_Intuition.jpg/revision/latest?cb=20230927183557&path-prefix=de",
+      "sha256": "1c47e55b3078c888188bd0eb35dd45cd6113ae8f10b2460e876db7ab0d8ca993",
+      "size": 363292,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141013",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/ce/Hobbitmantel.jpg/revision/latest?cb=20230927183811&path-prefix=de",
+      "sha256": "341f51653d96b1a6f2fed264ec8f1da1471d808a6611bc187ecd61c42b3d9f37",
+      "size": 393404,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141014",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/22/Dolch_aus_Westernis.jpg/revision/latest?cb=20230927183935&path-prefix=de",
+      "sha256": "10f49abc957e3d95e1d2c3faf11709f6f01800c94aa4fe7c050307668b63f23d",
+      "size": 407910,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141015",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/38/Hobbitpfeife.jpg/revision/latest?cb=20230927184043&path-prefix=de",
+      "sha256": "a74226e80ffc000db409bd6714e71a5f30ef9b833b29565c5c891e3750e87b43",
+      "size": 422496,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141016",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/63/Elbenstein.jpg/revision/latest?cb=20230927184125&path-prefix=de",
+      "sha256": "110199800f7609144b3600c7676846ad460b7ab3a2d1f8a9cde0079b9ef82f1e",
+      "size": 409446,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141017",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/98/Herr_Unterberg.jpg/revision/latest?cb=20230927184206&path-prefix=de",
+      "sha256": "ee20d1689ff013b9a3193e444409a3b214f2695457adf59338eb90c3bde92ea9",
+      "size": 371930,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141018",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/fa/Unerm%C3%BCdlicher_Waldl%C3%A4ufer.jpg/revision/latest?cb=20230927184302&path-prefix=de",
+      "sha256": "30dec716c4a9568eae647cfaff94a1edb9af9ec3bb5c281ecc337e3125cc13dd",
+      "size": 391900,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141019",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/77/Begabter_Heiler.jpg/revision/latest?cb=20230927184418&path-prefix=de",
+      "sha256": "f011d1043cda6d100ad4767dbbeeab38508449df7806c6d9cb9af79c0f9ed515",
+      "size": 387260,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141020",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7c/Tapferer_Krieger.jpg/revision/latest?cb=20230927184511&path-prefix=de",
+      "sha256": "9bceca32f8ec7240dc77bf63a6a3eefdb8618d3479fe409d8ca5baf17bf8d879",
+      "size": 399202,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141021",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/71/Adliger_Held.jpg/revision/latest?cb=20230927184544&path-prefix=de",
+      "sha256": "1a153b5fefe5856d73cd77f972f887096a4e2296115aadf8a8dcf595fd0ec00d",
+      "size": 368710,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141031",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/4b/Beutelsend.jpg/revision/latest?cb=20230927185842&path-prefix=de",
+      "sha256": "07d462774fbe6ef95013e91d35e77cc76d03684e6a4226af553daf0b47adb0e2",
+      "size": 403478,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141032",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/87/Waldende.jpg/revision/latest?cb=20230927190017&path-prefix=de",
+      "sha256": "87d23f183ba6c1d15778c8c4a8870e46dfebc7934ac55245790557ccdff31d0c",
+      "size": 367432,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141033",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/45/Stockbach.jpg/revision/latest?cb=20230927190057&path-prefix=de",
+      "sha256": "8c904da6fa959af82f1c99280ac11d05fe795e32d91165de233a962b99ee9272",
+      "size": 367820,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141034",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/27/Bonmeilen.jpg/revision/latest?cb=20230927190140&path-prefix=de",
+      "sha256": "0845dde5c56d77e70b73e0b3aa91e2cc8be2c2f2125d7804b9d9378dd1d838d2",
+      "size": 383276,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141035",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d0/Bockenburger_F%C3%A4hre.jpg/revision/latest?cb=20230927190217&path-prefix=de",
+      "sha256": "44938327e662c8b5ad841dc1910f197677e5b7d83ea409dbb78549e05279ec4d",
+      "size": 374910,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141036",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5b/Gr%C3%BCnbergland.jpg/revision/latest?cb=20230927190333&path-prefix=de",
+      "sha256": "6f0824887fda4d74f6bf7c8069d9f51f9aab1a44294bb61b58cf006186426aba",
+      "size": 393874,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141037",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8e/Stockstrasse.jpg/revision/latest?cb=20230927190429&path-prefix=de",
+      "sha256": "84cb88d9456c2e80eeaac5bb5c895143178800ccde908d079ae6392b7e98d548",
+      "size": 376086,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141038",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1d/Der_Bruch.jpg/revision/latest?cb=20230927190509&path-prefix=de",
+      "sha256": "49056bb351a5b956c4a3a32f97d88b8ec88f33695439aefc935e5f7758e954f4",
+      "size": 399808,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141039",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1b/Schwarzer_Reiter.jpg/revision/latest?cb=20230927190551&path-prefix=de",
+      "sha256": "550d34e0525260fd94dafafd3d84233310ff2948a7d442c8972b05bc156a8e71",
+      "size": 366108,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141040",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a3/B%C3%B6se_Kr%C3%A4he.jpg/revision/latest?cb=20230927190632&path-prefix=de",
+      "sha256": "1d44d400eaf723dd1092387f1040ffe00c26bcb274d0a29067ae5d14456abe09",
+      "size": 372922,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141041",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/53/Er_kriecht_auf_ihn_zu.jpg/revision/latest?cb=20230927190715&path-prefix=de",
+      "sha256": "714921949e21e69768eece19db5260280a15913102ff8ce10073404a7b35d43f",
+      "size": 342104,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141042",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/b2/Auf_der_Suche_nach_dem_Ring.jpg/revision/latest?cb=20230927190802&path-prefix=de",
+      "sha256": "4072b7e837a0d5c860c8dd33a502d217da7dff1fa530adfbaf096bd41620ed00",
+      "size": 381526,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141043",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a3/Habt_Ihr_Beutlin_gesehen%3F.jpg/revision/latest?cb=20230927190858&path-prefix=de",
+      "sha256": "bf1adbcb0b9a818e68b5a8e2ead7722eec6f9cff54fe058e061021f8d050d91d",
+      "size": 389844,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141045",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3a/Zum_T%C3%A4nzelnden_Pony.jpg/revision/latest?cb=20240530203435&path-prefix=de",
+      "sha256": "ea4ddc57ff59abcc588246c8de1153dda0dc8485ccfcdb20713bec9c68408a75",
+      "size": 395690,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141046",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c1/Wetterspitze.jpg/revision/latest?cb=20240530203431&path-prefix=de",
+      "sha256": "5b96107224107cb2bfade0bc0891c4dcc9d544835837437d68e2c7a5a16b65a3",
+      "size": 402296,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141047",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/51/Chetwald.jpg/revision/latest?cb=20240530203435&path-prefix=de",
+      "sha256": "3b6c00de1cd710d068de0a28e8b1a1340be87a145d5e533415fe05e3d4c8ba34",
+      "size": 377002,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141048",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/be/M%C3%BCckenwasser.jpg/revision/latest?cb=20240530203436&path-prefix=de",
+      "sha256": "df6a636bbae2d3a784d759d19366840ca4258135d782e065c54bc6c2e7e540bf",
+      "size": 385394,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141049",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/93/Wetterberge.jpg/revision/latest?cb=20240530203433&path-prefix=de",
+      "sha256": "caa08dcb452fea445a79033283228bc95e37ffc1db6bc38c7456590d034d5321",
+      "size": 375552,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141050",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/79/Reiter_von_Mordor.jpg/revision/latest?cb=20240530203435&path-prefix=de",
+      "sha256": "2e28ce06cdc80c0e92d03d7b2c09b53fa440fa543c3d487ee0e0072f32fa10ce",
+      "size": 352482,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141051",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c2/Lutz_Farning.jpg/revision/latest?cb=20240530203432&path-prefix=de",
+      "sha256": "5cbce9f6a3099848b3e2a69301a392d1b2d7d62eb42cd647b1b7131f8eb59d4e",
+      "size": 360280,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141052",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/bf/Zwielichtiger_Breel%C3%A4nder.jpg/revision/latest?cb=20240530203435&path-prefix=de",
+      "sha256": "fc605fe1bf51ed0449dc420125f89bcfee7fbf60b98c5485998561251cb58b01",
+      "size": 360150,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141053",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/e0/Schielender_S%C3%BCdl%C3%A4nder.jpg/revision/latest?cb=20240530203430&path-prefix=de",
+      "sha256": "73daac76a1a839cbec4876755126bd6764c7ae68113e25cadfaf6498135f47d1",
+      "size": 382708,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141054",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f9/Unerw%C3%BCnschte_Aufmerksamkeit.jpg/revision/latest?cb=20240530203435&path-prefix=de",
+      "sha256": "365e175cea25a06306219ad82bef4dbeea4797457754e21f6e3d00ab4cda7915",
+      "size": 380284,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141055",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/12/Schwarzer_Atem.jpg/revision/latest?cb=20240530203427&path-prefix=de",
+      "sha256": "6026de8460b81dde61d2dd83e12ad36e279c2754b17d1badb80c530cbd60e0ea",
+      "size": 386758,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141057",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/71/Eine_B%C3%B6se_Wunde.jpg/revision/latest?cb=20240530204254&path-prefix=de",
+      "sha256": "f24b79863454fc9b68efee61f650b5b51360a325062a24f654143185e80d16e4",
+      "size": 394978,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141058",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/45/Die_letzte_Br%C3%BCcke.jpg/revision/latest?cb=20240531184446&path-prefix=de",
+      "sha256": "f10506b60b8d5ba5828d21e553d2f6ebac8ca9a80d7524c2e3ff4102b1fad56d",
+      "size": 368448,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141059",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/20/Bruinenfurt.jpg/revision/latest?cb=20240531184415&path-prefix=de",
+      "sha256": "9a91040d1104b95d6f8a33e101d5b02b45a80390fb9640f05bba3906a5e464f0",
+      "size": 382848,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141060",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/3e/Das_Lager_der_Trolle.jpg/revision/latest?cb=20240531184315&path-prefix=de",
+      "sha256": "0d025901be209dc1d22a9ee7d25e194c0bfaba5a3ee6ceda7ff15cc6666c9804",
+      "size": 365354,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141061",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/da/Etten%C3%B6den.jpg/revision/latest?cb=20240531184240&path-prefix=de",
+      "sha256": "106f43e0bf79c71b1aed75e258950f275254c3351a594bcf2d44f7149c3a4a07",
+      "size": 396826,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141062",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c0/Die_Alte_Stra%C3%9Fe.jpg/revision/latest?cb=20240531184200&path-prefix=de",
+      "sha256": "2aa355512bc5d232eab872b8e518ceb5b515fb12ccf04f4ba128c21280ff83da",
+      "size": 389696,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141063",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/91/Grausamer_Reiter.jpg/revision/latest?cb=20240531184105&path-prefix=de",
+      "sha256": "2b6e8a338b9329ab4cfbd888cc63a5c33c7572eac497f5fed61a6e63ba72f98d",
+      "size": 384178,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141064",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a7/Starr_vor_Angst.jpg/revision/latest?cb=20240531184021&path-prefix=de",
+      "sha256": "2f33982b459fe2c19e5082f615bb92016b0ed3fa18be6ecdd3618a296ab038d5",
+      "size": 384176,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141065",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/78/Der_Feind_ist_uns_auf_den_Fersen.jpg/revision/latest?cb=20240531183941&path-prefix=de",
+      "sha256": "70bc986df31bc9f362c260ef209e69f663e47c2b5c92d64795aa3b8f460cde18",
+      "size": 416110,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141066",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/8/8f/Schmerzen_befallen_ihn.jpg/revision/latest?cb=20240531183843&path-prefix=de",
+      "sha256": "706d43ec21c2f50dd5d6eea33f5e9ec4170755e26fb121aec97b617c13e93675",
+      "size": 406360,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141067",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/c7/Die_Neun_sind_unterwegs.jpg/revision/latest?cb=20240531183801&path-prefix=de",
+      "sha256": "4dd0e9d804bc7f7a357035d299a3da64b9eaa3dfd76900868b86fba8f85f0965",
+      "size": 408126,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141068",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/67/Der_Hexenk%C3%B6nig.jpg/revision/latest?cb=20240531183700&path-prefix=de",
+      "sha256": "518ed4cd39a42249f218f65e2c0ff520df8b883a1bbafef611f7a230b7303cd0",
+      "size": 365950,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141069",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/df/Ringgeist.jpg/revision/latest?cb=20240531183603&path-prefix=de",
+      "sha256": "44a34d65038e4b97c9971a11d61e44e98b1c1c506ee42f4e8119869ebec16c1d",
+      "size": 353756,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141070",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/a/a5/Bleiche_Klinge.jpg/revision/latest?cb=20240531183520&path-prefix=de",
+      "sha256": "4a999ec84368d0225959dafe6769bf8059b672821d5a6cf0615014bcfed08ae7",
+      "size": 423782,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141071",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/dd/Ihre_Macht_beruht_auf_Schrecken.jpg/revision/latest?cb=20240531183414&path-prefix=de",
+      "sha256": "dd0643b60706c06109005f1af644788ca40b1d8ea8a9bd42922d5f737673bc34",
+      "size": 387558,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141072",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/78/Wegloses_Land.jpg/revision/latest?cb=20230927191625&path-prefix=de",
+      "sha256": "c44564b01399ae4dcc7da6fe718bc8e987e2aa3ffa98eeb5d0240700714d2578",
+      "size": 371460,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141073",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/e2/Durchdringender_Schrei.jpg/revision/latest?cb=20230927191724&path-prefix=de",
+      "sha256": "9222bc3747295a9749766c168ea87771db74108d520f380e10559241fdb0dbd0",
+      "size": 385600,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141074",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/74/Schwarzes_Ross.jpg/revision/latest?cb=20230927191816&path-prefix=de",
+      "sha256": "847adc375407c533ecead0dfee37231b72ea33fc501afa406536967f03f39acb",
+      "size": 379904,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141075",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1d/Sie_ritten_wie_ein_Sturmwind.jpg/revision/latest?cb=20230927191913&path-prefix=de",
+      "sha256": "e3dff506c1810a1af464ec8fc5aca9e05075e737f8ebe937e17c19aeb1fc8b5a",
+      "size": 345244,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141076",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6f/Das_Locken_des_Rings.jpg/revision/latest?cb=20230927192010&path-prefix=de",
+      "sha256": "3a216c4228126faefb633b2b98b2571ba6e5ab32f47160eefc826267e5672851",
+      "size": 378884,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141077",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/1/1e/Gildor_Inglorion_%28Ziel%29.jpg/revision/latest?cb=20230927192114&path-prefix=de",
+      "sha256": "17949aebdcb7524c7b1dabfb53c96031827a26a46a1ed0885439452a9d1ccd2a",
+      "size": 367122,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141078",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/3/39/Gandalfs_Versp%C3%A4tung.jpg/revision/latest?cb=20230927192207&path-prefix=de",
+      "sha256": "b8cbf332b830d9464c573e5dddb468e8bc4c466a1faf3f5a7e97e55f6b20b522",
+      "size": 377694,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141079",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/96/Der_Ring_zieht_sie_an.jpg/revision/latest?cb=20230927192320&path-prefix=de",
+      "sha256": "bf11c27114275824d3c0ea9d8b5c49469939b9cadd4680ff58a9957bbf071b46",
+      "size": 339634,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141080",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/92/Die_Last_des_Rings.jpg/revision/latest?cb=20240531183316&path-prefix=de",
+      "sha256": "4c99d31dff74fe71ecc17671d0fb592c0df04f2c95c2f1edc06abf7bb2952a8c",
+      "size": 355432,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141081",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7f/Furcht_vor_Entdeckung.jpg/revision/latest?cb=20240531183135&path-prefix=de",
+      "sha256": "d92561c1f20ae36fa7f540208736cae793232e9d3a0126198571ee69a66c3f8f",
+      "size": 362504,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141082",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/60/Bei_lebendigem_Leib_gefressen%21.jpg/revision/latest?cb=20240531183045&path-prefix=de",
+      "sha256": "0937b9c0c45fbe0367d97db1397d917a9d31dde3d6652a36f67b0470987e2c98",
+      "size": 349478,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141083",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/c/cf/In_Panik_versetzt.jpg/revision/latest?cb=20240531183002&path-prefix=de",
+      "sha256": "863ccdf8beac40cc0f3bb13f3217108f163529c5ad32fe61932a67c3f3f85cb9",
+      "size": 397688,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "141084",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/d5/Von_Schrecken_%C3%BCberw%C3%A4ltigt.jpg/revision/latest?cb=20240531182846&path-prefix=de",
+      "sha256": "8a772041c8b33cca49b8844f24c91482dff4b8fa5a12d140c2595b57a2e25d48",
+      "size": 356090,
+      "width": 732,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142001",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/9e/Frodo_Beutlin_%28Wenn_die_Stra%C3%9Fe_dunkel_wird%29.jpg/revision/latest?cb=20210307195929&path-prefix=de",
+      "sha256": "4d15c0cca69fcd14d439951cbb4c5f45f3af0fa7a9ebfdf6701a9619ca6ee6d8",
+      "size": 673142,
+      "width": 954,
+      "height": 1381,
+      "type": "webp"
+    },
+    {
+      "code": "142002",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/2/26/Gandalf-Karte.jpg/revision/latest?cb=20210308182929&path-prefix=de",
+      "sha256": "938e3b7cc941876e8e8c15b069d63bea808e272c3db7618921fad67ea891cefa",
+      "size": 654198,
+      "width": 954,
+      "height": 1392,
+      "type": "webp"
+    },
+    {
+      "code": "142003",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/b/ba/Galadriel_%28Verb%C3%BCndeter%29.jpg/revision/latest?cb=20250617201952&path-prefix=de",
+      "sha256": "5cc2f2b7ac6ad0b9a8e8b79138ebf64f7576f1ed9dca34d670de95f49e6a4f92",
+      "size": 432250,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142004",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/ea/Boromir_%28Verb%C3%BCndeter%29.jpg/revision/latest?cb=20250617201951&path-prefix=de",
+      "sha256": "5f0d8ada64fb0706458af74468792c8ae03eb4c9ab104383f4fef7237ed6c991",
+      "size": 446762,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142005",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/6c/Elrond_%28Verb%C3%BCndeter%29.jpg/revision/latest?cb=20250617201951&path-prefix=de",
+      "sha256": "3494ed0b7df9a6f0a3f855e521653207e39f58ff3caeb6efbbaf9298e912dbff",
+      "size": 425900,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142006",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/e/eb/Bilbo_Beutlin_%28Verb%C3%BCndeter%29.jpg/revision/latest?cb=20250617201950&path-prefix=de",
+      "sha256": "04ae3816b82411fa835a3359db88eb5727b4c716d9ec26284d5d648e650f6b3e",
+      "size": 430620,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142007",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/d/de/Flamme_von_Anor.jpg/revision/latest?cb=20250617201950&path-prefix=de",
+      "sha256": "21a42242d2aa0def596c41ebbb769659027a2f30473e5ba7d65f26a67adcef0b",
+      "size": 426628,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142008",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/61/Gandalfs_Stab.jpg/revision/latest?cb=20250617201950&path-prefix=de",
+      "sha256": "785d572a13047209063daf382dbc549d55c1cefeba118ff3e34a0220b330403b",
+      "size": 434644,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142009",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/6/63/Die_Pfeife_des_Zauberers.jpg/revision/latest?cb=20250617201950&path-prefix=de",
+      "sha256": "fcd199596f8b66e4be2e4b4a4d89447284135936e3f6e3a24def961e31ef37dc",
+      "size": 431068,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142011",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/f/f4/Stich_%28Gunst%29.jpg/revision/latest?cb=20250617201951&path-prefix=de",
+      "sha256": "8d817c4fe79bded1e9db43c3989bf30d9bc34c21c058929336c2bc9be43b8166",
+      "size": 436750,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142012",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/91/Kettenhemd_aus_Mithril_%28Gunst%29.jpg/revision/latest?cb=20250617202209&path-prefix=de",
+      "sha256": "31a0610c1d9c3fddeb79f832f61eec0d4129333982854cfe34bd81daf5a3d134",
+      "size": 426456,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142013",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/0/08/Glamdring_%28Gunst%29.jpg/revision/latest?cb=20250617201949&path-prefix=de",
+      "sha256": "99cb8b33aceac74a7ce69c6264f6a8b4d3e3dce0cf8460a143ea8e8c1c9a5f6b",
+      "size": 441388,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142014",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/5/5a/And%C3%BAril_%28Gunst%29.jpg/revision/latest?cb=20250617201949&path-prefix=de",
+      "sha256": "7a7f6e4080a67d7d284299d68249371efc7770be174341bb45cd77bd7cd895d6",
+      "size": 445172,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142015",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/91/Galadriels_Phiole.jpg/revision/latest?cb=20250617201949&path-prefix=de",
+      "sha256": "1f7d162d2dd6ad8fe7449cebafae033f9adb627acdb8bc68f656ae7945a135e2",
+      "size": 431136,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142016",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/7/7d/Drei_Goldene_Haare.jpg/revision/latest?cb=20250617201949&path-prefix=de",
+      "sha256": "68bbeab03f66631df198ab6a43a4e331ff3bad3ecc48808697bc9c3b66078e8d",
+      "size": 428550,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142017",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/4/47/Seil_aus_L%C3%B3rien.jpg/revision/latest?cb=20250617201949&path-prefix=de",
+      "sha256": "c534bfa01444c704134a955dffb6e04e245d04bbc1596c4914d85311888d53eb",
+      "size": 440844,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    },
+    {
+      "code": "142018",
+      "side": "A",
+      "url": "https://static.wikia.nocookie.net/hdr-lcg/images/9/92/In_B%C3%A4tter_gewickeltes_Lembas.jpg/revision/latest?cb=20250617201948&path-prefix=de",
+      "sha256": "5c11f651a9cae505eab4cf1141321b19e003d51dce9d178e10684b63e82ea046",
+      "size": 442000,
+      "width": 744,
+      "height": 1050,
+      "type": "webp"
+    }
+  ]
+}

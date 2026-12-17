@@ -8,6 +8,7 @@ import { SYNC_USAGE, syncArguments } from "./sync-args.ts";
 import { syncAlep } from "./sources/alep.ts";
 import { syncDragnCards } from "./sources/dragncards.ts";
 import { recordChanges, type SourceRecord } from "./sources/fetch.ts";
+import { syncGerman } from "./sources/german.ts";
 import { syncItalian } from "./sources/italian.ts";
 import { syncHallOfBeorn } from "./sources/hallofbeorn.ts";
 import { syncIcons } from "./sources/icons.ts";
@@ -18,9 +19,10 @@ import { syncRules } from "./sources/rules.ts";
 import { syncRulings } from "./sources/rulings.ts";
 import { declaredOrigin } from "./sources/origins.ts";
 import { syncScans } from "./sources/scans.ts";
+import { syncSpanish } from "./sources/spanish.ts";
 
 // The only network command. Refreshes data/raw and .cache/pdf, then records every pin in data/sources.json.
-// Usage: pnpm data sync [ringsdb|hallofbeorn|dragncards|rules|scans|pictures|nightmare|alep|italian|icons|rulings]... [--verbose]
+// Usage: pnpm data sync [ringsdb|hallofbeorn|dragncards|rules|scans|pictures|nightmare|alep|italian|spanish|german|icons|rulings]... [--verbose]
 // `scans --pack <id>` and `--codes <code,...>` pin only that pack's or those player cards (sources/scans.ts). --verbose logs every request with its status, size and time.
 type Run = { previous: SourceRecord | undefined; branch: string | null };
 const ADAPTERS: Record<string, (log: Log, run: Run) => Promise<SourceRecord>> = {
@@ -33,6 +35,8 @@ const ADAPTERS: Record<string, (log: Log, run: Run) => Promise<SourceRecord>> = 
   nightmare: syncNightmare,
   alep: syncAlep,
   italian: syncItalian,
+  spanish: syncSpanish,
+  german: syncGerman,
   icons: syncIcons,
   rulings: syncRulings,
 };
@@ -57,10 +61,10 @@ void runScript("data:sync", async (log) => {
   const unknown = wanted.filter((id) => !ADAPTERS[id]);
   if (unknown.length > 0) throw new Error(`Unknown source ${unknown.join(", ")}. Sources: ${Object.keys(ADAPTERS).join(", ")}`);
   const ids = wanted.length > 0 ? wanted : Object.keys(ADAPTERS);
-  // scans, pictures and nightmare read data/cards, so they run after a build; alep downloads the publisher's whole English picture set; italian reads data/cards and asks the Italian bucket for each picture. A bare `data sync` leaves them to the explicit command.
+  // scans, pictures and nightmare read data/cards, so they run after a build; alep downloads the publisher's whole English picture set; italian reads data/cards and asks the Italian bucket for each picture; spanish and german do the same on their sites and keep each file in .cache/pictures-<language>. A bare `data sync` leaves them to the explicit command.
   if (wanted.length === 0) {
-    for (const id of ["scans", "pictures", "nightmare", "alep", "italian", "rulings"]) ids.splice(ids.indexOf(id), 1);
-    log.info("scans, pictures, nightmare, alep, italian and rulings are skipped without naming them (scans, pictures, nightmare, italian and rulings read data/cards: run pnpm data build, then pnpm data sync scans pictures nightmare italian rulings)");
+    for (const id of ["scans", "pictures", "nightmare", "alep", "italian", "spanish", "german", "rulings"]) ids.splice(ids.indexOf(id), 1);
+    log.info("scans, pictures, nightmare, alep, italian, spanish, german and rulings are skipped without naming them (scans, pictures, nightmare, italian, spanish, german and rulings read data/cards: run pnpm data build, then pnpm data sync scans pictures nightmare italian spanish german rulings)");
   }
   log.info(`sources: ${ids.join(", ")}`);
   const file = path.join(DATA_DIR, "sources.json");

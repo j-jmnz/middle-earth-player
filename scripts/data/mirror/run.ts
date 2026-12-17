@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { bytes, describeError, isDirectRun, runScript, type Log } from "../../log.ts";
 import { DATA_DIR, PDF_CACHE_DIR, PICTURE_CACHE_DIR, MUSIC_CACHE_DIR, SCAN_CACHE_DIR, SOUND_CACHE_DIR } from "../paths.ts";
+import { languageCacheDir } from "../sources/language-pictures.ts";
 import { fetchBytesRetrying, RETRY_WAITS_MS, sha256, type SourceFile, type SourceRecord } from "../sources/fetch.ts";
 import { MIRROR_ENV, mirrorFromEnv, type Mirror } from "./client.ts";
 
@@ -10,14 +11,14 @@ import { MIRROR_ENV, mirrorFromEnv, type Mirror } from "./client.ts";
 // .cache the bucket does not hold (--fetch downloads one .cache misses from its URL first, --strict fails when a file is still not there); pull fills .cache with every pinned file it lacks. Only the cached sources take part: data/raw
 // is committed.
 
-export type CacheDirs = { scans: string; pictures: string; pdf: string; sounds: string; music: string };
+export type CacheDirs = { scans: string; pictures: string; pdf: string; sounds: string; music: string; "pictures-spanish": string; "pictures-german": string };
 
-const HERE: CacheDirs = { scans: SCAN_CACHE_DIR, pictures: PICTURE_CACHE_DIR, pdf: PDF_CACHE_DIR, sounds: SOUND_CACHE_DIR, music: MUSIC_CACHE_DIR };
+const HERE: CacheDirs = { scans: SCAN_CACHE_DIR, pictures: PICTURE_CACHE_DIR, pdf: PDF_CACHE_DIR, sounds: SOUND_CACHE_DIR, music: MUSIC_CACHE_DIR, "pictures-spanish": languageCacheDir("spanish"), "pictures-german": languageCacheDir("german") };
 const CONCURRENCY = 8;
 
-/** Where a pin is cached: `.cache/<scans|pictures|pdf>/<name>` `.cache/audio/sfx/<name>` for a sound or `.cache/audio/music/<name>` for a music loop, or null for a file under data/raw. */
+/** Where a pin is cached: `.cache/<scans|pictures|pictures-spanish|pictures-german|pdf>/<name>` `.cache/audio/sfx/<name>` for a sound or `.cache/audio/music/<name>` for a music loop, or null for a file under data/raw. */
 export function cachePathOf(file: SourceFile, dirs: CacheDirs): string | null {
-  const folder = /^(scans|pictures|pdf|sounds|music)\//.exec(file.path)?.[1] as keyof CacheDirs | undefined;
+  const folder = /^(scans|pictures|pictures-spanish|pictures-german|pdf|sounds|music)\//.exec(file.path)?.[1] as keyof CacheDirs | undefined;
   return folder ? path.join(dirs[folder], path.basename(file.path)) : null;
 }
 
