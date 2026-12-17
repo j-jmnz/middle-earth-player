@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { modifiedStat } from "../../rules/core/keywords.ts";
-import { legalIntents } from "../../rules/engine/reduce.ts";
+import { legalIntents, legalTargets } from "../../rules/engine/reduce.ts";
 import { deckTopFaceUp } from "../../rules/player/deck-play.ts";
 import { updateCard, withMode } from "../../rules/core/state.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
@@ -26,12 +26,14 @@ const PIPE = "142009";
 const FLAME = "142007";
 const WEAK = "weak";
 const HALBARAD = "145006";
+// War Axe: a Tactics attachment for a Tactics character.
+const AXE = "22032";
 
 let base: Awaited<ReturnType<typeof starterBase>>;
 
 beforeAll(async () => {
   base = await starterBase();
-  for (const [code, printed] of await loadPrinted([HALBARAD])) base.cards.set(code, printed);
+  for (const [code, printed] of await loadPrinted([HALBARAD, AXE])) base.cards.set(code, printed);
   base.cards.set(WEAK, definePrinted({ code: WEAK, name: "Weak", type: "enemy", threat: 1, engagementCost: 2, attack: 1, defense: 0, health: 1 }));
 });
 
@@ -190,6 +192,19 @@ describe("Gandalf, the hero (142002:A:1)", () => {
     expect(refusal(run.state, { type: "PlayCard", cardId: next, payments: [] }, tab.ctx)).toBe("The top card of the deck was already played from this phase");
     // A card under the top is out of the hand as ever.
     expect(refusal(run.state, { type: "PlayCard", cardId: run.state.seats[0]?.deck[1] ?? "", payments: [] }, tab.ctx)).toBe("That card is not in hand");
+  });
+
+  // He has the Tactics icon until the card is fully played (alep.faq 3.215), so War Axe ("Attach to a Tactics character") played from the top
+  // of the deck may go on him; the same card in the hand may not.
+  it("takes a Tactics attachment played from the top of the deck", () => {
+    const tab = scene({ playerDeck: [{ code: AXE, seat: 0 }, { code: BOROMIR, seat: 0 }], hand: [{ code: AXE, seat: 0 }] });
+    const gandalf = idsOf(tab, GANDALF_HERO);
+    const top = tab.state.seats[0]?.deck[0] ?? "";
+    const intent = { type: "PlayCard" as const, cardId: top, hostId: gandalf, payments: [{ heroId: gandalf, amount: 1 }] };
+    expect(refusal(tab.state, intent, tab.ctx)).toBeNull();
+    expect(send(begin(tab.state), intent, tab.ctx).state.cards[top]?.host).toBe(gandalf);
+    const inHand = tab.state.seats[0]?.hand[0] ?? "";
+    expect(legalTargets(tab.state, { type: "PlayCard", cardId: inHand }, tab.ctx)).not.toContain(gandalf);
   });
 
   it("keeps the top card of the deck faceup while he is in play, whether or not it can be played", () => {

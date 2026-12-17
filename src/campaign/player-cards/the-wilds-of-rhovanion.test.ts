@@ -33,6 +33,10 @@ const MAP = "18010";
 // Warrior Sword: a Tactics Weapon of cost 1 for a Tactics or Warrior character.
 const SWORD = "19089";
 const NECKLACE = "18011";
+// War Axe: a Tactics Item for a Tactics character (issue #617).
+const AXE = "22032";
+// Mighty Prowess: a Tactics Skill (no Item) for a Tactics hero.
+const PROWESS = "06035";
 // Spyglass: an Item that prints no "Attach to" line.
 const SPYGLASS = "11180";
 const GREEN_HILL = "141036";
@@ -45,7 +49,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const codes = [ARAGORN, GIMLI, DENETHOR, SPEARMAN, STEWARD, PLATE, BRAND, BARD, SENTRY, LOOKOUT, WARRIOR, TRADER, HAUBERK, BOW, MAP, SWORD, NECKLACE, GREEN_HILL, SPYGLASS];
+  const codes = [ARAGORN, GIMLI, DENETHOR, SPEARMAN, STEWARD, PLATE, BRAND, BARD, SENTRY, LOOKOUT, WARRIOR, TRADER, HAUBERK, BOW, MAP, SWORD, NECKLACE, GREEN_HILL, SPYGLASS, AXE, PROWESS];
   base = { ...starter, cards: new Map([...starter.cards, ...(await loadPrinted(codes))]) };
 });
 
@@ -87,6 +91,22 @@ describe("Bard son of Brand (18002:A:1)", () => {
     expect(run.state.cards[idsOf(tab, HAUBERK)]?.host).toBe(bard);
     expect(refusal(tab.state, play(STEWARD, 2, bard), tab.ctx)).toBe("No hero matches that card's sphere");
     expect(refusal(tab.state, play(ALLY, 1), tab.ctx)).toBe("No hero matches that card's sphere");
+  });
+
+  // He has the Tactics icon while the Item is played, so a Tactics Item for a Tactics character may go on him (issue #617; alep.faq 3.215: the
+  // icons last until the card is fully played): War Axe ("Attach to a Tactics character") and Warrior Sword ("Attach to a Tactics or Warrior
+  // character"). Mighty Prowess is no Item, so he is no Tactics hero for it.
+  lineSpec("18002:A:1", "Bard son of Brand: a Tactics Item attachment may go on him", (effects) => {
+    const tab = table(effects, { heroes: [{ code: BARD, seat: 0 }], hand: [{ code: AXE, seat: 0 }, { code: SWORD, seat: 0 }, { code: PROWESS, seat: 0 }] });
+    const bard = idsOf(tab, BARD);
+    const play = (code: string): PlayerIntent => ({ type: "PlayCard", cardId: idsOf(tab, code), hostId: bard, payments: [{ heroId: bard, amount: 1 }] });
+    const hosts = (code: string): readonly string[] => legalTargets(tab.state, { type: "PlayCard", cardId: idsOf(tab, code) }, tab.ctx);
+    for (const code of [AXE, SWORD]) expect(hosts(code)).toContain(bard);
+    expect(refusal(tab.state, play(AXE), tab.ctx)).toBeNull();
+    expect(refusal(tab.state, play(SWORD), tab.ctx)).toBeNull();
+    const run = sendUnledgered(begin(tab.state), play(AXE), tab.ctx);
+    expect(run.state.cards[idsOf(tab, AXE)]?.host).toBe(bard);
+    expect(hosts(PROWESS)).not.toContain(bard);
   });
 });
 

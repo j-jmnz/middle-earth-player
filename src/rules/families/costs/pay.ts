@@ -97,12 +97,24 @@ export function payingIcons(state: ScenarioState, heroId: string, cardId: string
   const hero = state.cards[heroId];
   if (!hero || hero.controller == null) return [];
   const seat = hero.controller;
-  const icons: Sphere[] = [];
-  for (const rule of ownRules(state, heroId, "PaysAsIcons", ctx)) if (fits(state, cardId, rule.pick, seat, ctx)) icons.push(...rule.icons);
+  const icons: Sphere[] = playingIcons(state, heroId, cardId, ctx);
   for (const rule of cardRules(state, cardId, "PaidByIcons", ctx)) {
     if (matchesPick(state, heroId, rule.heroes, { seat, sourceId: cardId, counting: true }, ctx)) icons.push(...rule.icons);
   }
   return icons;
+}
+
+// The printed icons a hero is considered to have while its controller plays this card, by its own PaysAsIcons ("While playing an Item attachment,
+// Bard son of Brand is considered to have the printed Leadership, Lore, and Tactics icons", 18002:A:1), for its payment and for an "Attach to a
+// <sphere> character" line (player/attach.ts, hostSpheres). A lost icon stays lost (iconLost).
+export function playingIcons(state: ScenarioState, heroId: string, cardId: string, ctx: ReduceContext): Sphere[] {
+  const hero = state.cards[heroId];
+  if (!hero || hero.controller == null) return [];
+  const seat = hero.controller;
+  return ownRules(state, heroId, "PaysAsIcons", ctx)
+    .filter((rule) => fits(state, cardId, rule.pick, seat, ctx))
+    .flatMap((rule) => rule.icons)
+    .filter((sphere) => !iconLost(state, heroId, sphere));
 }
 
 // How many different pools must pay for the card (PayDistinctHeroes: "from 3 different heroes' pools", "from a single hero's

@@ -1,5 +1,5 @@
 // Rules: rr.restricted, rr.resource-match, trg.secrecy, rr.attachment-cards, rr.ownership-and-control (data/rules/entries.json).
-import type { Instruction } from "../../catalog/boundary.ts";
+import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
 
 import { resolveAmount } from "../interpret/amounts.ts";
 import { effectsOf } from "../windows/listen.ts";
@@ -19,13 +19,14 @@ import { fixedX, grantedSecrecy } from "../families/misc/cost.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { playerCardEffectCanChoose } from "../core/keywords.ts";
-import { isCharacterType, printedOf, scenarioOwned } from "../core/printed.ts";
+import { isCharacterType, printedOf, scenarioOwned, type Sphere } from "../core/printed.ts";
 import { attachBlocked, restrictedLoad } from "../interpret/restrictions.ts";
 import type { ScenarioState } from "../core/state.ts";
 import { flagged, heldAmount, livingSeats, updateCard } from "../core/state.ts";
 import { attachTo, moveCard } from "../core/zones.ts";
 import { matchesPick, pickCandidates } from "../interpret/pick.ts";
-import { spheresOf } from "../families/costs/pay.ts";
+import { iconLost, playingIcons, spheresOf } from "../families/costs/pay.ts";
+import { deckPlayIcons } from "./deck-play.ts";
 
 type AttachRule = Extract<Instruction, { verb: "AttachesTo" }>;
 // `cardId`: the card in hand being played, so a Trait word of its "Attach to" line that The Last Alliance widened is read widened (families/alliance/widen.ts).
@@ -68,7 +69,11 @@ function hostsPassing(state: ScenarioState, seat: number, code: string, ctx: Red
   const candidates: string[] = [];
   if (rule?.hosts) {
     // Any of the filters, from the playing seat's side; a filter that says `control: "you"` keeps the seat's own cards.
-    for (const filter of rule.hosts) candidates.push(...pickCandidates(state, widenSpec(state, relax ? withoutTraitsAndIcons(filter) : filter, options.cardId), seat, [], null, ctx).filter((id) => !candidates.includes(id)));
+    for (const filter of rule.hosts) {
+      const spec = widenSpec(state, relax ? withoutTraitsAndIcons(filter) : filter, options.cardId);
+      const found = [...pickCandidates(state, spec, seat, [], null, ctx), ...(relax ? [] : playIconHosts(state, seat, spec, ctx, options))];
+      candidates.push(...found.filter((id) => !candidates.includes(id)));
+    }
   } else if (!rule) {
     // A character of any seat may take the card: "A player has the option to play attachments by attaching them to another player's character" (rr.attachment-cards). `options.anySeat` false is an effect whose own filter keeps the host with the actor (`control: "you"`).
     for (const index of options.anySeat === false ? [seat] : livingSeats(state)) candidates.push(...characters(state, index, ctx.cards));
@@ -97,9 +102,31 @@ function hostsPassing(state: ScenarioState, seat: number, code: string, ctx: Red
     if (!relax && named.kind === "ringBearer" && !hasTrait(state, id, "Ring-bearer", ctx)) return false;
     if (!relax && named.trait && !hasTrait(state, id, widenedWord(state, named.trait, options.cardId), ctx)) return false;
     if (named.name && printedOf(ctx.cards, host.code).name !== named.name) return false;
-    if (!relax && named.sphere && !spheresOf(state, id, printedOf(ctx.cards, host.code).sphere, ctx).includes(named.sphere)) return false;
+    if (!relax && named.sphere && !hostSpheres(state, id, ctx, options).includes(named.sphere)) return false;
     return true;
   });
+}
+
+// The printed icons a host is considered to have while the card in hand is played onto it: Bard son of Brand has them while an Item attachment is
+// played (18002:A:1), Gandalf while a card is played from the top of the deck (142002:A:1). They last until the card is fully played (alep.faq 3.215:
+// "Gandalf's added icons disappear after you have fully resolved playing the top card of your deck"), so an "Attach to a <sphere> character" line
+// reads them. An effect that attaches a card plays none.
+function playIcons(state: ScenarioState, id: string, ctx: ReduceContext, options: HostOptions): Sphere[] {
+  if (options.byEffect === true || options.cardId == null) return [];
+  return [...playingIcons(state, id, options.cardId, ctx), ...deckPlayIcons(state, id, options.cardId, ctx).filter((sphere) => !iconLost(state, id, sphere))];
+}
+
+// The spheres a host counts as for an "Attach to a <sphere> character" line: its own and those it has for this play.
+function hostSpheres(state: ScenarioState, id: string, ctx: ReduceContext, options: HostOptions): Sphere[] {
+  return [...spheresOf(state, id, printedOf(ctx.cards, state.cards[id]?.code ?? "").sphere, ctx), ...playIcons(state, id, ctx, options)];
+}
+
+// The cards a host filter with a sphere misses that match it with the icons they have for this play ("Attach to a Tactics or Warrior character").
+function playIconHosts(state: ScenarioState, seat: number, spec: PickSpec, ctx: ReduceContext, options: HostOptions): string[] {
+  const wanted = spec.spheres ?? (spec.sphere ? [spec.sphere] : []);
+  if (wanted.length === 0 || options.byEffect === true || options.cardId == null) return [];
+  const { sphere: _sphere, spheres: _spheres, ...rest } = spec;
+  return pickCandidates(state, rest, seat, [], null, ctx).filter((id) => playIcons(state, id, ctx, options).some((icon) => wanted.includes(icon)));
 }
 
 // "When an attachment enters play attached to a character under another player's control, that player gains control of the
