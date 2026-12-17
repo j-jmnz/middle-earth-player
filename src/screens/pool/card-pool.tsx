@@ -378,7 +378,7 @@ function pileWord(pile: DraftPile): (typeof PILE_WORDS)[number] {
 // The pool on its own route: the Cards tab, or the pool the deck editor pushes on a phone. `header` is the screen's top: the tab's
 // title, or the editor's NavBar naming the deck. Adding, a bar shows the deck's count against 50 (or the side deck's count) beside Deck
 // list and Done, and every change is said in a toast with Undo. Deck list opens the deck's cards under the pool, so the deck stays in
-// view while the player adds (issue #632).
+// view while the player adds.
 export function CardPool({
   adding,
   header,
@@ -435,7 +435,7 @@ export function CardPool({
               </View>
               <SecondaryButton
                 testID="pool-deck-list-toggle"
-                label={listOpen ? "Hide list" : "Deck list"}
+                label="Deck list"
                 expanded={listOpen}
                 onPress={() => setListOpen((open) => !open)}
               />

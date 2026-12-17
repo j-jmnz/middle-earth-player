@@ -5,10 +5,10 @@ import { memo } from "react";
 import { Pressable, View } from "react-native";
 
 import { FanMadeMark, TextButton, ToggleChip } from "../kit/chrome";
-import { sideRefusedType } from "../../catalog/deck-save";
 import { CountStepper } from "../kit/count-stepper";
 import { MARK_HEIGHT, MoveMark } from "./move-mark";
-import { announceDraftChange, changeDraftCount, draftAddRefused, draftMoveRefused, targetPicks, type DraftAdd, type DraftPicks, type DraftPile, type TitleLookup } from "./draft";
+import { announceDraftChange, changeDraftCount, type TitleLookup } from "./draft";
+import { draftAddOf, hasMoveMark, sortedSide, type EditorCard } from "./editor-cards";
 import type { DeckSectionRow } from "./status";
 import { NOT_OWNED } from "../collection/view";
 import { FAN_MADE, SET_OFF } from "../data/fan-made";
@@ -23,22 +23,6 @@ import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { Text } from "../../ui/text";
-
-export type EditorCard = {
-  code: string;
-  count: number;
-  cost: string | null;
-  name: string;
-  typeCode: string | null;
-  imagesrc: string | null;
-  deckLimit: number | null;
-  sphereCode: string | null;
-  sphereName: string | null;
-  // The pile the card is in: the deck, or its side deck. Its stepper changes that pile.
-  pile: DraftPile;
-  // A card of a fan-made set, where the app offers fan-made content: its cell wears the Fan-made mark.
-  fanMade?: boolean;
-};
 
 // The editor's list: Heroes first (its heading, then the hero cards and empty slots), then the card subsections, their cards laid
 // out as rows of a grid (`cols` to a row), then the side deck (its heading, a line on what it is for, its cards).
@@ -80,54 +64,12 @@ export function gridRows(rows: readonly DeckSectionRow<EditorCard>[], cols: numb
  * empty row. An empty side deck no contract asks for (`asked` false) is its heading alone, with its Add: most decks never use one.
  */
 export function sideRows(cards: readonly EditorCard[], cols: number, note: string, asked: boolean): EditorRow[] {
-  const sorted = [...cards].sort((left, right) => left.name.localeCompare(right.name) || left.code.localeCompare(right.code));
-  const count = sorted.reduce((sum, card) => sum + card.count, 0);
+  const { sorted, count } = sortedSide(cards);
   const heading: EditorRow = { kind: "type", key: "type-side", type: "side", title: "Side deck", count };
   if (sorted.length === 0 && !asked) return [heading];
   const head: EditorRow[] = [heading, { kind: "note", key: "note-side", text: note }];
   if (sorted.length === 0) return [...head, { kind: "empty", key: "empty-side", type: "side", title: "Side deck" }];
   return [...head, ...gridRows(sorted.map((card) => ({ kind: "card" as const, key: `side-${card.code}`, card })), cols)];
-}
-
-// What the draft's functions take of an editor card.
-function draftAddOf(card: EditorCard): DraftAdd {
-  return { code: card.code, name: card.name, typeCode: card.typeCode ?? "", deckLimit: card.deckLimit };
-}
-
-/**
- * The cards among `deckCards` whose + would be refused: the title (any printing) is at its copy limit in the card's pile. Worked out
- * once per change of the deck, keyed `pile:code`.
- */
-export function refusedCodes(picks: DraftPicks, deckCards: readonly EditorCard[], lookup: TitleLookup): ReadonlySet<string> {
-  const out = new Set<string>();
-  for (const card of deckCards) {
-    const held = targetPicks(picks, card.pile);
-    if (draftAddRefused(held, draftAddOf(card), lookup, card.pile)) out.add(refusedKey(card));
-  }
-  return out;
-}
-
-/** A card's key in refusedCodes: its pile and code, so a card in both piles is asked about in each. */
-export function refusedKey(card: Pick<EditorCard, "pile" | "code">): string {
-  return `${card.pile}:${card.code}`;
-}
-
-/**
- * The cards among `deckCards` whose move mark would be refused: the other pile holds the title's copy limit. Keyed like refusedCodes.
- * A hero or a contract has no mark (`hasMoveMark`), so it is not asked.
- */
-export function moveRefusedCodes(picks: DraftPicks, deckCards: readonly EditorCard[], lookup: TitleLookup): ReadonlySet<string> {
-  const out = new Set<string>();
-  for (const card of deckCards) {
-    if (!hasMoveMark(card)) continue;
-    if (draftMoveRefused(picks, draftAddOf(card), card.pile, lookup)) out.add(refusedKey(card));
-  }
-  return out;
-}
-
-/** Whether a card has a move mark: a side deck holds no hero, contract or player objective, so those in the deck have none. */
-export function hasMoveMark(card: Pick<EditorCard, "pile" | "typeCode">): boolean {
-  return card.pile === "side" || !sideRefusedType(card.typeCode);
 }
 
 type DeckCardCellProps = {

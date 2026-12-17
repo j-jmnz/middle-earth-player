@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { cardListRows, editorCardsOf, type CardListHero } from "./card-list-rows.ts";
+import { cardListRows, type CardListHero } from "./card-list-rows.ts";
+import { editorCardsOf } from "./editor-cards.ts";
 import type { DeckFace } from "./status.ts";
 
 function face(code: string, name: string, typeCode: string, cost: string): DeckFace {

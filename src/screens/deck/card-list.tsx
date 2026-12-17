@@ -1,26 +1,25 @@
 // The deck's card list (docs/design-system.md, Deck builder): the deck as short rows of names, shown beside the pool while the player adds
-// cards, so the deck stays in view (issue #632). Each row has the card's cost (a hero's threat), its sphere, its name and − count +; a
+// cards, so the deck stays in view. Each row has the card's cost (a hero's threat), its sphere, its name and − count +; a
 // hero has its ✕. A tap shows the card large; with a mouse, a hover shows its picture where `HoveredCard` stands. It reads the one draft
 // store, so a + in the pool shows here at once.
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
 import { SphereMark, markedSphere } from "../kit/chrome";
 import { CountStepper } from "../kit/count-stepper";
 import { usePalette } from "../kit/palette-hook";
 import { CardThumb, useCardPreview } from "../images/picture";
-import { useDatabases } from "../data/databases";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { SectionHeading } from "../../ui/section-heading";
 import { withAlphaHex } from "../../ui/tokens";
 import { useUiScale } from "../../ui/ui-scale";
 import { Text } from "../../ui/text";
-import { announceDraftChange, changeDraftCount, draftHeroLimit, removeDraftHero, useDeckDraft, type TitleLookup } from "./draft";
-import { cardListRows, editorCardsOf, type CardListHero, type CardListRow } from "./card-list-rows";
-import { refusedCodes, refusedKey, type EditorCard } from "./grid";
+import { announceDraftChange, changeDraftCount, draftHeroLimit, removeDraftHero, type TitleLookup } from "./draft";
+import { cardListRows, type CardListHero, type CardListRow } from "./card-list-rows";
+import { useDraftCards } from "./draft-cards";
+import { refusedKey, type EditorCard } from "./editor-cards";
 import { deckMinimum, useCasualDecks } from "./minimum";
 import { deckCountLine, startingThreat } from "./status";
-import { deckFaces } from "./store";
 
 type Preview = (code: string, name: string, source: PictureSource | null) => void;
 
@@ -61,7 +60,7 @@ function Lead({ value }: { value: string }) {
 }
 
 // The pressable part of a row: the lead, the sphere and the name. A tap shows the card large; a hover shows its picture.
-function RowName({ code, name, imagesrc, sphere, lead, label, onPreview }: { code: string; name: string; imagesrc: string | null; sphere: string | null; lead: string; label: string; onPreview: Preview }) {
+function RowName({ code, name, imagesrc, sphere, lead, label, hover, onPreview }: { code: string; name: string; imagesrc: string | null; sphere: string | null; lead: string; label: string; hover: boolean; onPreview: Preview }) {
   const palette = usePalette();
   const s = useUiScale();
   const picture = useCardPreview(code, imagesrc);
@@ -77,10 +76,12 @@ function RowName({ code, name, imagesrc, sphere, lead, label, onPreview }: { cod
       accessibilityHint="Shows the card large"
       onPress={() => onPreview(code, name, picture)}
       onHoverIn={() => {
+        if (!hover) return;
         setOver(true);
         setHovered({ code, imagesrc });
       }}
       onHoverOut={() => {
+        if (!hover) return;
         setOver(false);
         setHovered(null);
       }}
@@ -99,7 +100,7 @@ function RowName({ code, name, imagesrc, sphere, lead, label, onPreview }: { cod
   );
 }
 
-function CardRow({ card, full, lookup, onPreview }: { card: EditorCard; full: boolean; lookup: TitleLookup; onPreview: Preview }) {
+function CardRow({ card, full, lookup, hover, onPreview }: { card: EditorCard; full: boolean; lookup: TitleLookup; hover: boolean; onPreview: Preview }) {
   const side = card.pile === "side";
   return (
     <View testID={`deck-list-${card.pile}-${card.code}`} className="flex-row items-center gap-1">
@@ -110,6 +111,7 @@ function CardRow({ card, full, lookup, onPreview }: { card: EditorCard; full: bo
         sphere={card.sphereCode}
         lead={card.cost ?? ""}
         label={`${card.name}, ${card.count} in the ${side ? "side deck" : "deck"}`}
+        hover={hover}
         onPreview={onPreview}
       />
       <CountStepper
@@ -125,11 +127,11 @@ function CardRow({ card, full, lookup, onPreview }: { card: EditorCard; full: bo
   );
 }
 
-function HeroRow({ hero, onPreview }: { hero: CardListHero; onPreview: Preview }) {
+function HeroRow({ hero, hover, onPreview }: { hero: CardListHero; hover: boolean; onPreview: Preview }) {
   const palette = usePalette();
   return (
     <View testID={`deck-list-hero-${hero.code}`} className="flex-row items-center gap-1">
-      <RowName code={hero.code} name={hero.name} imagesrc={hero.imagesrc} sphere={hero.sphereCode} lead={hero.threat == null ? "" : String(hero.threat)} label={`${hero.name}, hero`} onPreview={onPreview} />
+      <RowName code={hero.code} name={hero.name} imagesrc={hero.imagesrc} sphere={hero.sphereCode} lead={hero.threat == null ? "" : String(hero.threat)} label={`${hero.name}, hero`} hover={hover} onPreview={onPreview} />
       <Pressable
         testID={`deck-list-remove-${hero.code}`}
         collapsable={false}
@@ -149,29 +151,22 @@ function HeroRow({ hero, onPreview }: { hero: CardListHero; onPreview: Preview }
 }
 
 /**
- * The deck's cards as a list, scrolling on its own. `padding` is the list's side padding and `top` the room over its first line (the
- * floating Back in the deck editor's pane).
+ * The deck's cards as a list, scrolling on its own. `padding` is the list's side padding and `top` the room over its first line.
+ * `count` heads it with the deck's count line beside the threat (the pool's bar already says the count, so there it is the threat
+ * alone). `hover` shows the row's picture where `HoveredCard` stands, in the deck editor, which draws one.
  */
-export function DeckCardList({ onPreview, padding, top = 0 }: { onPreview: Preview; padding: number; top?: number }) {
+export function DeckCardList({ onPreview, padding, top = 0, count = false, hover = false }: { onPreview: Preview; padding: number; top?: number; count?: boolean; hover?: boolean }) {
   const s = useUiScale();
-  const heroes = useDeckDraft((current) => current.heroes);
-  const cards = useDeckDraft((current) => current.cards);
-  const side = useDeckDraft((current) => current.side);
-  const { catalog } = useDatabases();
-  const codeKey = [...heroes, ...cards.map((card) => card.code), ...side.map((card) => card.code)].join("\0");
-  const faces = useMemo(() => deckFaces(catalog, codeKey.length === 0 ? [] : codeKey.split("\0")), [catalog, codeKey]);
-  const lookup = useCallback<TitleLookup>((code) => faces.get(code), [faces]);
-  const deckCards = useMemo(() => editorCardsOf(cards, faces, "deck"), [cards, faces]);
-  const sideCards = useMemo(() => editorCardsOf(side, faces, "side"), [side, faces]);
-  const refused = useMemo(() => refusedCodes({ heroes, cards, side }, [...deckCards, ...sideCards], lookup), [heroes, cards, side, deckCards, sideCards, lookup]);
+  const { heroes, cards, faces, lookup, editorCards, sideCards, refused } = useDraftCards();
   const heroRows: CardListHero[] = heroes.map((code) => {
     const face = faces.get(code);
     return { code, name: face?.name ?? code, threat: face?.threat ?? null, sphereCode: face?.sphereCode ?? null, imagesrc: face?.imagesrc ?? null };
   });
-  const rows = cardListRows(heroRows, deckCards, sideCards, draftHeroLimit(cards));
+  const rows = cardListRows(heroRows, editorCards, sideCards, draftHeroLimit(cards));
   const minimum = deckMinimum({ heroes, cards }, useCasualDecks());
   const threat = startingThreat(heroes, faces);
-  const summary = [deckCountLine({ heroes, cards }, faces, minimum), threat == null ? null : `Threat ${threat}`].filter((part) => part != null).join(" · ");
+  const countLine = count ? deckCountLine({ heroes, cards }, faces, minimum) : null;
+  const summary = [countLine, threat == null ? null : `Threat ${threat}`].filter((part) => part != null).join(" · ");
   // A row the pointer leaves as the list goes away (Done) leaves no picture behind.
   useEffect(() => () => setHovered(null), []);
 
@@ -197,15 +192,17 @@ export function DeckCardList({ onPreview, padding, top = 0 }: { onPreview: Previ
         </Text>
       );
     }
-    if (row.kind === "hero") return <HeroRow key={row.key} hero={row.hero} onPreview={onPreview} />;
-    return <CardRow key={row.key} card={row.card} full={refused.has(refusedKey(row.card))} lookup={lookup} onPreview={onPreview} />;
+    if (row.kind === "hero") return <HeroRow key={row.key} hero={row.hero} hover={hover} onPreview={onPreview} />;
+    return <CardRow key={row.key} card={row.card} full={refused.has(refusedKey(row.card))} lookup={lookup} hover={hover} onPreview={onPreview} />;
   }
 
   return (
     <ScrollView testID="deck-card-list" className="min-h-0 flex-1" contentContainerStyle={{ paddingHorizontal: padding, paddingTop: top, paddingBottom: 16 * s }} keyboardShouldPersistTaps="handled">
-      <Text testID="deck-list-summary" className="text-label text-muted" numberOfLines={2}>
-        {summary}
-      </Text>
+      {summary.length > 0 ? (
+        <Text testID="deck-list-summary" className="text-label text-muted" numberOfLines={2}>
+          {summary}
+        </Text>
+      ) : null}
       {rows.map(renderRow)}
     </ScrollView>
   );

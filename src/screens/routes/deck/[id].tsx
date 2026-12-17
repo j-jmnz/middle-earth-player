@@ -1,20 +1,21 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useLocalSearchParams, usePreventRemove, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionBar, Chip, FloatingBarShade, NavBar, PaperSheet, PrimaryButton, Screen, SecondaryButton, TextButton, TwoPane } from "../../kit/chrome";
 import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
-import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, moveRefusedCodes, refusedCodes, refusedKey, sideRows, TYPE_NOUN, type EditorCard, type EditorRow, type Jump } from "../../deck/grid";
-import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft, type TitleLookup } from "../../deck/draft";
+import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, sideRows, TYPE_NOUN, type EditorRow, type Jump } from "../../deck/grid";
+import { refusedKey, type EditorCard } from "../../deck/editor-cards";
+import { useDraftCards } from "../../deck/draft-cards";
+import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft } from "../../deck/draft";
 import { CasualLink } from "../../deck/casual-hint";
-import { editorCardsOf } from "../../deck/card-list-rows";
 import { DeckCardList, HoveredCard } from "../../deck/card-list";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../../deck/minimum";
 import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat } from "../../deck/status";
-import { deckFaces, isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
+import { isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
 import { notAppliedWords } from "../../../play/cards/not-applied";
 import { STARTER_NOTE } from "../../deck/starter-decks";
 import { deckExportText, exportFaces } from "../../deck/export-text";
@@ -25,6 +26,7 @@ import { useListPreview } from "../../pool/list-preview";
 import { routeCode } from "../../nav/route-code";
 import { EmptyHeroSlot, HeroTile, heroFace, Readiness, type HeroFace } from "../../art/hero-tile";
 import { SheetModal } from "../../kit/sheet-modal";
+import { usePalette } from "../../kit/palette-hook";
 import { showToast } from "../../kit/toast";
 import { ToastView } from "../../kit/toast-view";
 import { goBack } from "../../nav/go-back";
@@ -44,6 +46,8 @@ import { poolOf } from "../../pool/cache";
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
 // The deck's head in an expanded window, in Medium's points (docs/design-system.md, Deck builder); its cards take the rest.
 const DECK_SIDE_RANGE = { min: 360, max: 420 };
+// The room the floating Back takes at the top of the deck's pane, under the top inset, in points.
+const BACK_ROOM = 56 + 8;
 // The picture a hover on the deck list shows over the pool, in points.
 const HOVER_CARD_WIDTH = 240;
 
@@ -70,6 +74,7 @@ export default function DeckEditor() {
   const list = useRef<FlashListRef<EditorRow>>(null);
   const { catalog, user } = useDatabases();
   const preview = useListPreview();
+  const palette = usePalette();
   // The navigation Back, a swipe or Save as asked to finish while the deck has unsaved changes.
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
   // Past the fan, a dark band shows behind Back so it never sits on a card.
@@ -89,9 +94,8 @@ export default function DeckEditor() {
     else startNewDeck();
   }, [id, user]);
 
-  const codeKey = [...draft.heroes, ...draft.cards.map((card) => card.code), ...draft.side.map((card) => card.code)].join("\0");
-  const faces = useMemo(() => deckFaces(catalog, codeKey.length === 0 ? [] : codeKey.split("\0")), [catalog, codeKey]);
-  const lookup = useCallback<TitleLookup>((code) => faces.get(code), [faces]);
+  // The draft's faces, its cards of each pile and which + and move marks are refused, shared with the deck's card list beside the pool.
+  const { codeKey, faces, lookup, editorCards, sideCards, refused, moveRefused } = useDraftCards();
   // The deck's cards outside the player's collection: named in the head, "Not owned" on each. A note only: the deck stays ready.
   // Read against the deck's collection: its list's, or the active one (docs/brief.md, Deckbuilding).
   const collection = useDeckCollection(draft.id);
@@ -113,19 +117,8 @@ export default function DeckEditor() {
     [codeKey, unowned, faces, collectionName],
   );
 
-  // The deck's and the side deck's cards with what the catalog says of each, rebuilt only when the cards or the faces change (not for
-  // each key of the name).
-  const editorCards = useMemo(() => editorCardsOf(draft.cards, faces, "deck"), [draft.cards, faces]);
-  const sideCards = useMemo(() => editorCardsOf(draft.side, faces, "side"), [draft.side, faces]);
   // A fan-made card stays in its type's section (the headings count it) and wears the Fan-made mark.
   const sections = deckSections<EditorCard>(editorCards);
-  // Which cards' + and move mark are refused, once per change of the heroes or the cards (the move mark when the other pile holds the
-  // title's copy limit): the grid's cells are not asked one by one on each render.
-  const { refused, moveRefused } = useMemo(() => {
-    const held = { heroes: draft.heroes, cards: draft.cards, side: draft.side };
-    const all = [...editorCards, ...sideCards];
-    return { refused: refusedCodes(held, all, lookup), moveRefused: moveRefusedCodes(held, all, lookup) };
-  }, [draft.heroes, draft.cards, draft.side, editorCards, sideCards, lookup]);
   // The loot deck the deck's contract takes from the side deck (The Burglar's Turn), read once per change of the cards.
   const loot = useMemo(() => deckLootRule(draft.cards), [draft.cards]);
   // Three, or the contract's limit: the heroes heading counts against it, and the empty hero slots fill up to it.
@@ -244,7 +237,7 @@ export default function DeckEditor() {
   const side = expanded ? { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s } : { paddingLeft: base.paddingLeft + gutter, paddingRight: base.paddingRight + gutter };
   // FlashList v2 adds viewOffset to the row's offset (FlatList subtracts it): a negative one leaves the heading below the top inset
   // and the floating Back.
-  const jumpTo = (jump: Jump) => list.current?.scrollToIndex({ index: jump.index, animated: true, viewOffset: -(top + (56 + 8) * s) });
+  const jumpTo = (jump: Jump) => list.current?.scrollToIndex({ index: jump.index, animated: true, viewOffset: -(top + BACK_ROOM * s) });
 
   const header = (
     <DeckGlance
@@ -390,24 +383,52 @@ export default function DeckEditor() {
 
   return (
     <Screen testID="deck-editor" scene="calm" bleed>
-      {expanded ? (
+      {expanded && adding ? (
+        // Adding (docs/design-system.md, Deck builder): the pool at the left, the deck's card list at the right with Done and Save, so
+        // the deck stays in view while the player adds.
+        <TwoPane
+          kind="list-detail"
+          range={DECK_SIDE_RANGE}
+          side="end"
+          start={
+            <>
+              <View className="min-h-0 flex-1" style={{ paddingTop: top + BACK_ROOM * s, paddingLeft: 24 * s + insets.left, paddingBottom: insets.bottom }}>
+                <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={preview.open} />
+              </View>
+              {/* With a mouse, the picture of the deck list's row under the pointer, at the pool's right edge beside the list. */}
+              <View pointerEvents="none" className="absolute right-0" style={{ top: top + BACK_ROOM * s }}>
+                <HoveredCard width={HOVER_CARD_WIDTH * s} />
+              </View>
+              {navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 0 })}
+            </>
+          }
+          end={
+            <View testID="deck-list-pane" className="min-h-0 flex-1" style={{ paddingTop: top + 12 * s, paddingRight: insets.right, borderLeftWidth: 1, borderLeftColor: palette.hairline }}>
+              <View className="flex-row items-center" style={{ gap: 8 * s, paddingHorizontal: 24 * s }}>
+                <Text accessibilityRole="header" className="min-w-0 flex-1 font-display text-title text-bone" numberOfLines={1}>
+                  {draft.name.trim() || "New deck"}
+                </Text>
+                <SecondaryButton testID="deck-add" label="Done" onPress={() => setAdding(false)} />
+              </View>
+              <DeckCardList onPreview={preview.open} padding={24 * s} top={8 * s} count hover />
+              <View style={{ paddingHorizontal: 24 * s }}>
+                <ToastView />
+                {actionBar("fill")}
+              </View>
+            </View>
+          }
+        />
+      ) : expanded ? (
         // Two panes (docs/design-system.md, Deck builder): the deck's head and Save at the left; its cards at the right, under the
-        // jump chips and + Add cards, which turns the pane into the pool on the same draft until Done.
+        // jump chips and + Add cards, which swaps the panes for the pool and the deck's card list until Done.
         <TwoPane
           kind="list-detail"
           range={DECK_SIDE_RANGE}
           start={
             <>
-              {adding ? (
-                // While the pool fills the cards pane, the deck stays in view here as a list of its cards (issue #632).
-                <View className="min-h-0 flex-1" style={{ paddingLeft: insets.left }}>
-                  <DeckCardList onPreview={preview.open} padding={24 * s} top={top + (56 + 8) * s} />
-                </View>
-              ) : (
-                <ScrollView className="min-h-0 flex-1" contentContainerStyle={{ paddingLeft: 24 * s + insets.left, paddingRight: 8 * s, paddingBottom: 16 * s }} showsVerticalScrollIndicator={false}>
-                  {header}
-                </ScrollView>
-              )}
+              <ScrollView className="min-h-0 flex-1" contentContainerStyle={{ paddingLeft: 24 * s + insets.left, paddingRight: 8 * s, paddingBottom: 16 * s }} showsVerticalScrollIndicator={false}>
+                {header}
+              </ScrollView>
               <View style={{ paddingHorizontal: 24 * s }}>
                 <View style={{ paddingLeft: insets.left }}>
                   <ToastView />
@@ -421,9 +442,9 @@ export default function DeckEditor() {
             <View className="min-h-0 flex-1" style={{ paddingTop: top + 12 * s, paddingRight: 24 * s + insets.right, paddingBottom: insets.bottom, overflow: "hidden" }}>
               <View className="flex-row items-center" style={{ gap: 8 * s }}>
                 <View className="min-w-0 flex-1 flex-row flex-wrap" style={{ columnGap: 6 * s }}>
-                  {adding ? null : <JumpChips jumps={jumps} onJump={jumpTo} />}
+                  <JumpChips jumps={jumps} onJump={jumpTo} />
                 </View>
-                <SecondaryButton testID="deck-add" label={adding ? "Done" : "+ Add cards"} onPress={() => (adding ? setAdding(false) : addOfType(null))} />
+                <SecondaryButton testID="deck-add" label="+ Add cards" onPress={() => addOfType(null)} />
               </View>
               <View
                 className="mt-2 min-h-0 flex-1"
@@ -432,14 +453,8 @@ export default function DeckEditor() {
                   setGridWidth((current) => measuredWidth(current, next));
                 }}
               >
-                {adding ? <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={preview.open} /> : gridWidth > 0 ? deckList(false, { paddingLeft: 0, paddingRight: 0 }) : null}
+                {gridWidth > 0 ? deckList(false, { paddingLeft: 0, paddingRight: 0 }) : null}
               </View>
-              {/* With a mouse, the picture of the deck list's row under the pointer, over the pool's top left. */}
-              {adding ? (
-                <View pointerEvents="none" className="absolute" style={{ left: 0, top: top + 12 * s }}>
-                  <HoveredCard width={HOVER_CARD_WIDTH * s} />
-                </View>
-              ) : null}
             </View>
           }
         />
