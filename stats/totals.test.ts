@@ -119,7 +119,7 @@ describe("GET /totals", () => {
     expect(totals.verified.scenarios[0]?.games).toBe(10);
     expect(Object.keys(totals).sort()).toEqual(["all", "devices", "floor", "madeAt", "verified", "version"]);
     // Today's signal counts in the month and ever; the days list only whole days, so not today.
-    expect(totals.devices).toEqual({ ever: 1, byClient: [{ client: "web", ever: 1 }], byMonth: [{ month: dayOf(Date.now()).slice(0, 7), devices: 1 }], byDay: [] });
+    expect(totals.devices).toEqual({ ever: 1, byClient: [{ client: "web", ever: 1 }], byMonth: [{ month: dayOf(Date.now()).slice(0, 7), devices: 1, byClient: [{ client: "web", devices: 1 }] }], byDay: [] });
     expect(JSON.stringify(totals)).not.toMatch(/account|version":"/i);
   });
 
@@ -217,7 +217,7 @@ describe("GET /totals", () => {
     expect(totals.all.scenarios[0]?.minutes).toEqual({ games: 25, ...spreadOf(played, FLOOR) });
   });
 
-  it("lists the devices of each month and of the last whole days", async () => {
+  it("lists the devices of each month and of the last whole days, in all and by kind of app", async () => {
     const kit = makeKit();
     const now = Date.now();
     const day = (back: number) => dayOf(now - back * 86_400_000);
@@ -227,13 +227,14 @@ describe("GET /totals", () => {
     count("day", day(1), "phone", 2);
     count("day", day(DEVICE_DAYS + 1), "web", 9);
     count("month", "2026-11", "web", 7);
+    count("month", "2026-11", "desktop", 1);
     count("ever", "ever", "web", 8);
     count("ever", "ever", "phone", 5);
     const devices = (await totalsOf(kit)).devices;
     expect(devices?.ever).toBe(13);
     expect(devices?.byClient).toEqual([{ client: "phone", ever: 5 }, { client: "web", ever: 8 }]);
-    expect(devices?.byMonth).toEqual([{ month: "2026-11", devices: 7 }]);
-    expect(devices?.byDay).toEqual([{ day: day(1), devices: 5 }]);
+    expect(devices?.byMonth).toEqual([{ month: "2026-11", devices: 8, byClient: [{ client: "desktop", devices: 1 }, { client: "web", devices: 7 }] }]);
+    expect(devices?.byDay).toEqual([{ day: day(1), devices: 5, byClient: [{ client: "phone", devices: 2 }, { client: "web", devices: 3 }] }]);
   });
 
   it("may be reused for an hour, and answers 304 to a request that names its ETag", async () => {
