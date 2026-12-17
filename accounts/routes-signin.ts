@@ -8,6 +8,7 @@ import { APP_SCHEME, type Env } from "./env.ts";
 import { randomId, seal, shortCode } from "./encode.ts";
 import { readCapped, redirect } from "./http.ts";
 import { codePage, confirmPage, errorPage, PAGE_LINES } from "./pages.ts";
+import { isOwnerState, ownerCallback } from "./routes-owner.ts";
 import { authorizeUrl, credentialsOf, exchange, type Provider } from "./providers.ts";
 import { placeRoute, readPlace, type Place } from "./return-place.ts";
 import { takeLink } from "./store-accounts.ts";
@@ -44,10 +45,13 @@ export async function signIn({ env, url, now }: Call, provider: Provider): Promi
   return redirect(authorizeUrl(provider, credentials.id, `${url.origin}/callback/${provider}`, state));
 }
 
-export async function callback({ env, url, now }: Call, provider: Provider): Promise<Response> {
+export async function callback(call: Call, provider: Provider): Promise<Response> {
+  const { env, url, now } = call;
   const credentials = credentialsOf(env, provider);
   const state = url.searchParams.get("state");
   if (!credentials || !env.GRANT_KEY) return errorPage(503, PAGE_LINES.unavailable);
+  // The owner's statistics page signs in through this same Discord callback with a state of its own kind (routes-owner.ts).
+  if (provider === "discord" && state && (await isOwnerState(env, state, now))) return ownerCallback(call, state);
   const pending = state ? await openState(env.GRANT_KEY, state, now) : null;
   if (!state || !pending || pending.provider !== provider) return errorPage(400, PAGE_LINES.expired);
   // The state is spent before anything is asked of the provider, in one insert that only one callback wins: a state gives at most one exchange of a code, however many callbacks name it.

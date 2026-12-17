@@ -22,6 +22,7 @@ import { moderate } from "./routes-moderate.ts";
 import { askTicket, getRooms, resolveShortCode } from "./routes-rooms.ts";
 import { getFacts, getFile, getPrevious, putFile } from "./routes-save.ts";
 import { createFromGrant, makeLink, signOut, whoAmI } from "./routes-session.ts";
+import { ownerStart } from "./routes-owner.ts";
 import { callback, proceed, signIn } from "./routes-signin.ts";
 import { purgeChat } from "./store-chat.ts";
 import { purgePending } from "./store-pending.ts";
@@ -61,8 +62,9 @@ const API: Record<string, Partial<Record<string, Handler>>> = {
   "/rooms/resolve": { POST: resolveShortCode },
 };
 
-// The routes a browser is sent to, not called from a page: a top-level navigation has no CORS origin to check. `/continue` is the confirm page's own form, which posts from this origin.
-const BROWSER = /^\/(sign-in|callback)\/([a-z]+)$|^\/continue$/;
+// The routes a browser is sent to, not called from a page: a top-level navigation has no CORS origin to check. `/continue` is the confirm page's own form, which posts from this origin. `/owner/stats` is the
+// owner's statistics page (routes-owner.ts).
+const BROWSER = /^\/(sign-in|callback)\/([a-z]+)$|^\/continue$|^\/owner\/stats$/;
 // The fonts the pages load from this server (fonts.ts). Public files, so they read no origin and carry no CORS headers.
 const FONT = /^\/fonts\/([a-z0-9-]+\.ttf)$/;
 
@@ -76,6 +78,7 @@ async function route(call: Call): Promise<Response> {
   const { request, url } = call;
   const browser = BROWSER.exec(url.pathname);
   if (url.pathname === "/continue") return request.method === "POST" ? proceed(call) : notAllowed(["POST"]);
+  if (url.pathname === "/owner/stats") return request.method === "GET" ? ownerStart(call) : notAllowed(["GET"]);
   if (browser) {
     const provider = browser[2] ?? "";
     if (!isProvider(provider)) return fail(404, "not_found", "No such provider");
