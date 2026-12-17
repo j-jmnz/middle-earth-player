@@ -36,6 +36,15 @@ function installBurnFallback(): void {
   Object.assign(Skia.RuntimeEffect, { Make: () => null });
 }
 
+// `Skia.Surface.MakeOffscreen` makes a GPU surface on a new OffscreenCanvas with a WebGL context of its own, which nothing releases until the
+// canvas is collected. A page holds about 16 live contexts, and past that the browser drops the one used least recently: the spotlight's canvas,
+// idle between attacks (play/spotlight/held-layer.tsx), so the attacks stopped showing. The phone's files bake small images through it once and read
+// them back (ui/fog/fog.native.tsx, play/canvas/avatars/avatar-tints.native.ts), so here it is a raster surface, which takes no context.
+function installRasterOffscreen(): void {
+  const surfaces = Skia.Surface;
+  Object.assign(surfaces, { MakeOffscreen: (width: number, height: number) => surfaces.Make(width, height) });
+}
+
 function installImageFree(): void {
   const waiting = new WeakSet<object>();
   JsiSkImage.prototype.dispose = function dispose(this: JsiSkImage) {
@@ -49,4 +58,5 @@ export function installWebShims(): void {
   installSystemFont();
   installBurnFallback();
   installImageFree();
+  installRasterOffscreen();
 }
