@@ -26,7 +26,7 @@ msgstr "Nur die Aktionen, die du jetzt nutzen kannst, sind aufgelistet."
 
 #. js-lingui-explicit-id
 msgid "chMustCommit"
-msgstr "Muss fürs Abenteuer eingesetzt werden: {who}"
+msgstr "{count, plural, one {Muss} other {Müssen}} fürs Abenteuer eingesetzt werden: {who}"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitTap"
@@ -334,7 +334,7 @@ msgstr "Zeigt die Karte"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitBy"
-msgstr "Muss fürs Abenteuer eingesetzt werden: {who} ({by})"
+msgstr "{count, plural, one {Muss} other {Müssen}} fürs Abenteuer eingesetzt werden: {who} ({by})"
 
 #. js-lingui-explicit-id
 msgid "listOr"

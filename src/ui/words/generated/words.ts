@@ -419,7 +419,7 @@ export function makeWords(i18n: I18n) {
     },
     chActions: text("chActions"),
     chActionsNote: text("chActionsNote"),
-    chMustCommit: (values: { who: string }): string => i18n._("chMustCommit", values),
+    chMustCommit: (values: { who: string; count: number }): string => i18n._("chMustCommit", values),
     chMustCommitTap: (values: { owed: string }): string => i18n._("chMustCommitTap", values),
     chCommitMore: text("chCommitMore"),
     chDoneEnds: (values: { done: string }): string => i18n._("chDoneEnds", values),
@@ -502,7 +502,7 @@ export function makeWords(i18n: I18n) {
     dockHint: (values: { text: string }): string => i18n._("dockHint", values),
     logRule: text("logRule"),
     trayShowsCard: text("trayShowsCard"),
-    chMustCommitBy: (values: { who: string; by: string }): string => i18n._("chMustCommitBy", values),
+    chMustCommitBy: (values: { who: string; by: string; count: number }): string => i18n._("chMustCommitBy", values),
     listOr: text("listOr"),
     // collection
     coTitle: text("coTitle"),

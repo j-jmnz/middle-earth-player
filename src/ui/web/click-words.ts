@@ -36,12 +36,12 @@ const ITALIAN: Swap = [
   [/\btocchi\b/g, "clicchi"],
 ];
 
-// The Spanish table (src/ui/words/messages/es): Toca is Haz clic en (Haz clic alone before "de nuevo", "para" and "dos veces"), the tapping forms are hacer clic, a hold on a
+// The Spanish table (src/ui/words/messages/es): Toca is Haz clic en (Haz clic alone before "para", "dos veces" and a "de nuevo" that ends the clause or leads to "para"; "Toca de nuevo la carta" stays Haz clic en), the tapping forms are hacer clic, a hold on a
 // card is a right click, and "Un toque" (the One tap setting) is "Un clic". A hold on anything else (a message, an address) stays.
 const SPANISH: Swap = [
   [/\bToca una carta resplandeciente para jugarla, o arrástrala\./g, "Haz clic o arrastra una carta resplandeciente."],
   [/\bMantén pulsada una carta para leerla\b/g, "Haz clic derecho en una carta para leerla"],
-  [/\b([Tt])oca (?=de nuevo|para |dos veces)/g, (_match: string, t: string) => `${t === "T" ? "H" : "h"}az clic `],
+  [/\b([Tt])oca (?=de nuevo(?=[:.,]|$| para)|para |dos veces)/g, (_match: string, t: string) => `${t === "T" ? "H" : "h"}az clic `],
   [/\b([Tt])oca\b/g, (_match: string, t: string) => `${t === "T" ? "H" : "h"}az clic en`],
   [/\btoques\b(?= [A-ZÁÉÍÓÚ«])/g, "hagas clic en"],
   [/\b(al|debe|puedes) tocar\b/g, "$1 hacer clic en"],
@@ -55,8 +55,9 @@ const SPANISH: Swap = [
 const GERMAN: Swap = [
   [/\bTippe auf eine leuchtende Karte, um sie zu spielen, oder ziehe sie\./g, "Klicke oder ziehe eine leuchtende Karte."],
   [/\bHalte eine Karte gedrückt, um sie zu lesen\b/g, "Rechtsklicke eine Karte, um sie zu lesen"],
+  [/\bgetippt\b/g, "geklickt"],
   [/\b([Tt])ipp(e|en|st|t)\b/g, (_match: string, t: string, end: string) => `${t === "T" ? "K" : "k"}lick${end}`],
-  [/\b(Ein|Auf|zweiten|einen zweiten) Tipp\b/g, "$1 Klick"],
+  [/\b(Ein|Auf|zweiten) Tipp\b/g, "$1 Klick"],
 ];
 
 const SWAPS: Readonly<Record<Language, Swap>> = { en: ENGLISH, it: ITALIAN, es: SPANISH, de: GERMAN };
@@ -67,6 +68,7 @@ const HINT: Readonly<Record<Language, RegExp>> = { en: /ap|Hold/, it: /occ|Tieni
 /** A sentence with the phone's tap worded for a mouse, by the language of the sentence. */
 export function clickWords(text: string, language: Language = "en"): string {
   let said = text;
+  // The two branches call `replace` with a string and with a function: its overloads take one or the other, not their union.
   for (const [from, to] of SWAPS[language]) said = typeof to === "string" ? said.replace(from, to) : said.replace(from, to);
   return said;
 }

@@ -30,7 +30,7 @@ msgstr "Actions"
 msgid "chActionsNote"
 msgstr "Only the Actions you can use now are listed."
 
-#. values: who: string
+#. values: who: string, count: number
 #. js-lingui-explicit-id
 msgid "chMustCommit"
 msgstr "{who} must commit to the quest"
@@ -367,7 +367,7 @@ msgstr "Rule: "
 msgid "trayShowsCard"
 msgstr "Shows the card"
 
-#. values: who: string, by: string
+#. values: who: string, by: string, count: number
 #. js-lingui-explicit-id
 msgid "chMustCommitBy"
 msgstr "{who} must commit to the quest ({by})"

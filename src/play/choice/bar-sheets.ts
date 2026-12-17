@@ -93,7 +93,7 @@ export function mustCommitWords(game: ScenarioState, names: SheetNames, commit: 
   if (owed.length === 0) return null;
   const sources = [...new Set(game.modifiers.filter((modifier) => modifier.stat === "mustCommit" && owed.some((item) => item.id === modifier.instanceId)).map((modifier) => names.card(modifier.sourceId)))];
   const who = listWords(owed.map((item) => names.card(item.id)), "and", w);
-  return sources.length > 0 ? w.chMustCommitBy({ who, by: sources.join(", ") }) : w.chMustCommit({ who });
+  return sources.length > 0 ? w.chMustCommitBy({ who, by: sources.join(", "), count: owed.length }) : w.chMustCommit({ who, count: owed.length });
 }
 
 /**

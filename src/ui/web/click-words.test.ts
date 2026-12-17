@@ -64,6 +64,9 @@ describe("clickWords in Spanish and German", () => {
     expect(clickWords("Mantén pulsada una carta para leerla.", "es")).toBe("Haz clic derecho en una carta para leerla.");
     expect(clickWords("Esperar un toque", "es")).toBe("Esperar un clic");
     expect(clickWords("piden un segundo toque", "es")).toBe("piden un segundo clic");
+    expect(clickWords("Toca la carta de nuevo para usar su otra habilidad.", "es")).toBe("Haz clic en la carta de nuevo para usar su otra habilidad.");
+    expect(clickWords("Toca de nuevo la carta.", "es")).toBe("Haz clic en de nuevo la carta.");
+    expect(clickWords("Toca de nuevo para saltar", "es")).toBe("Haz clic de nuevo para saltar");
   });
 
   it("words the German instructions for a mouse: Tippe is Klicke, a hold on a card is a right click, one tap is one click", () => {
@@ -74,9 +77,11 @@ describe("clickWords in Spanish and German", () => {
     expect(clickWords("Halte eine Karte gedrückt, um sie zu lesen.", "de")).toBe("Rechtsklicke eine Karte, um sie zu lesen.");
     expect(clickWords("Auf Tipp warten", "de")).toBe("Auf Klick warten");
     expect(clickWords("verlangen einen zweiten Tipp", "de")).toBe("verlangen einen zweiten Klick");
+    expect(clickWords("bis es getippt wird", "de")).toBe("bis es geklickt wird");
   });
 
   it("leaves a hint, a hold on other things and the touch settings alone", () => {
+    expect(clickWords("Einstellungen zum Sehen, Berühren und zur Bewegung.", "de")).toBe("Einstellungen zum Sehen, Berühren und zur Bewegung.");
     expect(clickWords("Tipp: Spiele zuerst Verbündete", "de")).toBe("Tipp: Spiele zuerst Verbündete");
     expect(clickWords("Halte die Adresse gedrückt, um sie zu kopieren.", "de")).toBe("Halte die Adresse gedrückt, um sie zu kopieren.");
     expect(clickWords("Mantén pulsado un mensaje para denunciarlo.", "es")).toBe("Mantén pulsado un mensaje para denunciarlo.");

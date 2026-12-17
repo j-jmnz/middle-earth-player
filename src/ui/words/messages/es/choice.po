@@ -26,7 +26,7 @@ msgstr "Solo aparecen las Acciones que puedes usar ahora."
 
 #. js-lingui-explicit-id
 msgid "chMustCommit"
-msgstr "{who} debe asignar personajes a la misión"
+msgstr "{who} {count, plural, one {debe} other {deben}} asignar personajes a la misión"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitTap"
@@ -146,7 +146,7 @@ msgstr "No cuesta nada."
 
 #. js-lingui-explicit-id
 msgid "chOtherAbility"
-msgstr "Toca de nuevo la carta para usar su otra habilidad."
+msgstr "Toca la carta de nuevo para usar su otra habilidad."
 
 #. js-lingui-explicit-id
 msgid "chPayPrevent"
@@ -334,7 +334,7 @@ msgstr "Muestra la carta"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitBy"
-msgstr "{who} debe asignar personajes a la misión ({by})"
+msgstr "{who} {count, plural, one {debe} other {deben}} asignar personajes a la misión ({by})"
 
 #. js-lingui-explicit-id
 msgid "listOr"

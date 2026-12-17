@@ -134,7 +134,7 @@ msgstr "installieren home-bildschirm"
 
 #. js-lingui-explicit-id
 msgid "accessibilityNote"
-msgstr "Einstellungen zum Sehen, Tippen und zur Bewegung. Einige erscheinen auch in anderen Kategorien."
+msgstr "Einstellungen zum Sehen, Berühren und zur Bewegung. Einige erscheinen auch in anderen Kategorien."
 
 #. js-lingui-explicit-id
 msgid "panelPace"

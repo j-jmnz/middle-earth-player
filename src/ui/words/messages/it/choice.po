@@ -26,7 +26,7 @@ msgstr "Sono elencate solo le Azioni che puoi usare ora."
 
 #. js-lingui-explicit-id
 msgid "chMustCommit"
-msgstr "{who} deve impegnarsi nella missione"
+msgstr "{who} {count, plural, one {deve} other {devono}} impegnarsi nella missione"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitTap"
@@ -334,7 +334,7 @@ msgstr "Mostra la carta"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitBy"
-msgstr "{who} deve impegnarsi nella missione ({by})"
+msgstr "{who} {count, plural, one {deve} other {devono}} impegnarsi nella missione ({by})"
 
 #. js-lingui-explicit-id
 msgid "listOr"
