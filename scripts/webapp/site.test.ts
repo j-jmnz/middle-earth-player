@@ -48,7 +48,7 @@ describe("what the web app adds to the export for Cloudflare", () => {
       { path: "canvaskit.wasm", size: ASSET_FILE_LIMIT },
     ];
     expect(oversize(files).map((file) => file.path)).toEqual(["assets/book.pdf"]);
-    expect(assetsIgnore(files)).toBe(".inputs-stamp\n/assets/book.pdf\n");
+    expect(assetsIgnore(files)).toBe(".inputs-stamp\n.language-files.json\n/assets/book.pdf\n");
   });
 
   it("adds the Home Screen tags to a page once", () => {

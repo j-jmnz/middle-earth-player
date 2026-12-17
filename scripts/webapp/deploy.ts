@@ -20,8 +20,9 @@ import { bytes, runScript, type Log } from "../log.ts";
 import { exportScripts, pageScripts, waitForBuild } from "./deployed.ts";
 import { filesIn } from "./export-files.ts";
 import { standInFilesIn } from "./stand-in-audio.ts";
+import { LANGUAGE_FILES_FILE } from "../../webapp/sw/kinds.ts";
 import { BIG_FILES_PATH, bigKey, parseBigFileList } from "../../webapp/big-files.ts";
-import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS } from "./deploy-config.ts";
+import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS, languageHashes, languageMissing, languageSpotKeys, LANGUAGE_BUCKETS } from "./deploy-config.ts";
 import { bucketOf, deployArgs, deployedUrl, putArgs } from "./wrangler.ts";
 import { objectExists, wrangler } from "./wrangler-run.ts";
 
@@ -75,9 +76,18 @@ async function main(log: Log): Promise<void> {
     log.notice(`the build lists ${hashes.length} fan-made pictures: binding ${FAN_MADE_BUCKETS[target]}`);
     if (!dryRun && !objectExists(FAN_MADE_BUCKETS[target], first, env)) throw new Error(fanMadeMissing(target, first));
   }
-  const config = first === undefined ? undefined : DEPLOY_CONFIG;
+  // Likewise for the language pictures: the build writes the lists it holds beside the export (build.ts), and the bucket is bound only when one is listed.
+  const languageFile = path.join(dir, LANGUAGE_FILES_FILE);
+  const language = languageHashes(existsSync(languageFile) ? JSON.parse(readFileSync(languageFile, "utf8")) : null);
+  const spotKeys = languageSpotKeys(language);
+  if (spotKeys.length > 0) {
+    log.notice(`the build lists ${language.es.length} Spanish and ${language.de.length} German pictures: binding ${LANGUAGE_BUCKETS[target]}`);
+    const lacking = spotKeys.find((key) => !dryRun && !objectExists(LANGUAGE_BUCKETS[target], key, env));
+    if (lacking !== undefined) throw new Error(languageMissing(target, lacking));
+  }
+  const config = first === undefined && spotKeys.length === 0 ? undefined : DEPLOY_CONFIG;
   const configPath = path.join(WEBAPP, DEPLOY_CONFIG);
-  if (config) writeFileSync(configPath, deployConfig(readFileSync(path.join(WEBAPP, "wrangler.toml"), "utf8"), target, hashes));
+  if (config) writeFileSync(configPath, deployConfig(readFileSync(path.join(WEBAPP, "wrangler.toml"), "utf8"), target, hashes, spotKeys.length > 0));
   const output = mkdtempSync(path.join(tmpdir(), "wrangler-output-"));
   try {
     const outputFile = path.join(output, "events.ndjson");

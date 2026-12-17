@@ -143,6 +143,19 @@ describe("the web app's Worker", () => {
     expect(await head.text()).toBe("");
   });
 
+  it("answers a language picture from its own bucket, and every other path under /pictures/ with a 404", async () => {
+    const reads: string[] = [];
+    const env = { ...assets(), LANGUAGE_PICTURES: { get: async (key: string) => (reads.push(key), key === `es/${PICTURE}` ? { body: new Response("JPEG").body as ReadableStream } : null) } };
+    const hit = await worker.fetch(new Request(`https://app.example/pictures/es/${PICTURE}`), env);
+    expect(hit.status).toBe(200);
+    expect(hit.headers.get("content-type")).toBe("image/jpeg");
+    expect(await hit.text()).toBe("JPEG");
+    for (const path of ["/pictures/", `/pictures/it/${PICTURE}`, `/pictures/de/${PICTURE}`]) expect((await worker.fetch(new Request(`https://app.example${path}`), env)).status, path).toBe(404);
+    expect(reads).toEqual([`es/${PICTURE}`, `de/${PICTURE}`]);
+    const { LANGUAGE_PICTURES: _unbound, ...unbound } = env;
+    expect((await worker.fetch(new Request(`https://app.example/pictures/es/${PICTURE}`), unbound)).status).toBe(404);
+  });
+
   it("refuses a method that changes something", async () => {
     const response = await worker.fetch(new Request("https://app.example/table/abc", { method: "POST" }), assets());
     expect(response.status).toBe(405);

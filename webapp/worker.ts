@@ -2,6 +2,7 @@
 // headers of `_headers`, and never runs this code. It runs for the rest: a route with a parameter gets its page, and any other path the app's not-found page.
 // A Worker module exports its handlers and nothing else, so the path is in routes.ts. A file over the asset limit is no asset: its path comes here too, and big-files.ts answers it from R2.
 import { BIG_FILES_PATH, bigFileResponse, findBigFile, parseBigFileList, type BigBucket, type BigFileList } from "./big-files.ts";
+import { languageResponse } from "./language.ts";
 import { fanMadeHash, fanMadeResponse, type FanBucket } from "./fan-made.ts";
 import { assetPath, matchRoute, PAGE_CACHE, ROUTES_PATH } from "./routes.ts";
 
@@ -11,6 +12,8 @@ export interface Env {
   BIG_FILES: BigBucket;
   /** The R2 bucket of the fan-made pictures, by SHA-256 (webapp/fan-made.ts). Its name is FAN_MADE_BINDING (webapp/fan-made.ts). Absent from a deploy whose build lists no fan-made picture (scripts/webapp/deploy-config.ts): the route then answers 404. */
   FAN_MADE?: FanBucket;
+  /** The private R2 bucket of the Spanish and German pictures, as `<code>/<sha256>` (webapp/language.ts). Absent from a deploy whose build lists none (scripts/webapp/deploy-config.ts): the route then answers 404. */
+  LANGUAGE_PICTURES?: FanBucket;
 }
 
 // One read of each list for each isolate (a deploy starts new isolates, so a list is never older than the assets beside it), kept for the assets binding it was read through. A read
@@ -57,6 +60,9 @@ export default {
     // A fan-made picture is asked at `/fan-made/<sha256>` and answered from its bucket with the same headers (fan-made.ts). The request is not logged and its answer holds no cookie.
     const picture = fanMadeHash(url.pathname);
     if (picture !== null) return fanMadeResponse(request, picture, bigList.headers, env.FAN_MADE);
+    // A Spanish or German picture is asked at `/pictures/<es|de>/<sha256>` and answered the same way from its own bucket; any other path under `/pictures/` is a 404 (language.ts).
+    const language = await languageResponse(request, url.pathname, bigList.headers, env.LANGUAGE_PICTURES);
+    if (language) return language;
     const list = await once(env, "pages", () => loadPages(env, url.origin));
     const page = matchRoute(url.pathname, list);
     // A route's page is answered as the asset server answers it, headers and status: the isolation pair and the CSP of `_headers`, and a 304 when the browser

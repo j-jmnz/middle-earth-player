@@ -9,6 +9,7 @@ import path from "node:path";
 
 import sharp from "sharp";
 
+import type { LanguageCode } from "../../webapp/language.ts";
 import type { PreparedFile } from "../../src/screens/images/language/files.ts";
 import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { ROOT } from "../data/paths.ts";
@@ -27,10 +28,10 @@ export const PREPARED_DIR = path.join(ROOT, ".cache", "language-prepared");
 
 const AT_ONCE = 4;
 
-export type Language = { language: LanguageSource; exportName: string; file: string };
+export type Language = { language: LanguageSource; code: LanguageCode; exportName: string; file: string };
 export const LANGUAGES: readonly Language[] = [
-  { language: "spanish", exportName: "SPANISH_FILES", file: "es.ts" },
-  { language: "german", exportName: "GERMAN_FILES", file: "de.ts" },
+  { language: "spanish", code: "es", exportName: "SPANISH_FILES", file: "es.ts" },
+  { language: "german", code: "de", exportName: "GERMAN_FILES", file: "de.ts" },
 ];
 
 /** The key a picture has in the list and the image store: `<code>` for side A, `<code>.B` for side B. */

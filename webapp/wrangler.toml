@@ -22,6 +22,8 @@ bucket_name = "ringsplayer-files-test"
 # The fan-made pictures have a FAN_MADE binding too, which is not here: Cloudflare refuses a deploy bound to a bucket that does not exist, so `pnpm webapp deploy` adds it (scripts/webapp/deploy-config.ts,
 # the bucket names `ringsplayer-fan-made-test` and `ringsplayer-fan-made`) only when the build's list of files names a fan-made picture. worker.ts answers them at /fan-made/<sha256> and with no
 # binding answers 404; `pnpm webapp fan-made push --target test|production` fills the bucket from the pinned files, after the buckets are created.
+# The Spanish and German pictures have a LANGUAGE_PICTURES binding the same way (buckets `ringsplayer-language-test` and `ringsplayer-language`, answered at /pictures/<es|de>/<sha256> by webapp/language.ts), added
+# only when the build lists a language picture; `pnpm webapp language push --target test|production` fills it from the files `pnpm assets language` prepared.
 
 # No request logs: PRIVACY.md says the project keeps no record of who asked for what, and Workers Logs would hold each request's address and headers. `wrangler tail` still shows a live request.
 [observability]

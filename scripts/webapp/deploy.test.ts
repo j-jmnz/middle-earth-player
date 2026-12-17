@@ -7,7 +7,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { standIn } from "./stand-in-audio.ts";
-import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS } from "./deploy-config.ts";
+import { deployConfig, fanMadeHashes, fanMadeMissing, FAN_MADE_BUCKETS, languageHashes, languageMissing, languageSpotKeys, LANGUAGE_BUCKETS } from "./deploy-config.ts";
 import { bucketOf, deployArgs, deployedUrl, existsArgs, putArgs, wranglerCommand } from "./wrangler.ts";
 
 const TOML = readFileSync(path.join(import.meta.dirname, "..", "..", "webapp", "wrangler.toml"), "utf8");
@@ -102,6 +102,44 @@ describe("the fan-made bucket's binding", () => {
 
   it("says what to do when the bucket lacks a picture the build lists", () => {
     expect(fanMadeMissing("test", "h1")).toMatch(/ringsplayer-fan-made-test has no object h1.*create the bucket.*pnpm webapp fan-made push --target test/);
+  });
+});
+
+describe("the language bucket's binding", () => {
+  it("names a bucket for each target, apart from the fan-made and big files' ones", () => {
+    expect(LANGUAGE_BUCKETS).toEqual({ test: "ringsplayer-language-test", production: "ringsplayer-language" });
+    for (const target of ["test", "production"] as const) {
+      expect(bucketOf(TOML, target, "LANGUAGE_PICTURES")).toBeNull();
+      expect([FAN_MADE_BUCKETS[target], bucketOf(TOML, target)]).not.toContain(LANGUAGE_BUCKETS[target]);
+    }
+  });
+
+  it("reads the files a build lists for each language, and nothing from anything else", () => {
+    expect(languageHashes({ es: ["a", "b"], de: [] })).toEqual({ es: ["a", "b"], de: [] });
+    expect(languageHashes({ es: ["a", 1], de: "x" })).toEqual({ es: ["a"], de: [] });
+    for (const bad of [null, [], "x", {}]) expect(languageHashes(bad)).toEqual({ es: [], de: [] });
+    expect(languageSpotKeys({ es: [], de: [] })).toEqual([]);
+    expect(languageSpotKeys({ es: ["a", "b"], de: ["c"] })).toEqual(["es/a", "de/c"]);
+    expect(languageSpotKeys({ es: [], de: ["c"] })).toEqual(["de/c"]);
+  });
+
+  it("adds the binding only while the build lists a language picture, and leaves the fan-made one as it was", () => {
+    for (const target of ["test", "production"] as const) {
+      expect(deployConfig(TOML, target, [], false)).toBe(TOML);
+      expect(deployConfig(TOML, target, ["h1"])).toBe(deployConfig(TOML, target, ["h1"], false));
+    }
+    const production = deployConfig(TOML, "production", [], true);
+    expect(bucketOf(production, "production", "LANGUAGE_PICTURES")).toBe("ringsplayer-language");
+    expect(bucketOf(production, "test", "LANGUAGE_PICTURES")).toBeNull();
+    expect(bucketOf(production, "production", "FAN_MADE")).toBeNull();
+    const both = deployConfig(TOML, "test", ["h1"], true);
+    expect(bucketOf(both, "test", "FAN_MADE")).toBe("ringsplayer-fan-made-test");
+    expect(bucketOf(both, "test", "LANGUAGE_PICTURES")).toBe("ringsplayer-language-test");
+    for (const config of [production, both]) for (const target of ["test", "production"] as const) expect(bucketOf(config, target)).toBe(bucketOf(TOML, target));
+  });
+
+  it("says what to do when the bucket lacks a picture the build lists", () => {
+    expect(languageMissing("production", "es/h1")).toMatch(/ringsplayer-language has no object es\/h1.*create the bucket.*pnpm webapp language push --target production/);
   });
 });
 

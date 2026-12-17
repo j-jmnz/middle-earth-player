@@ -6,7 +6,7 @@ import { ITALIAN_BUCKET } from "../../src/screens/images/language/files.ts";
 import { palette } from "../../src/screens/kit/palette.js";
 import { OFFLINE_LIST_FILE, WORKER_FILE } from "../../src/ui/web/offline-cache.ts";
 import { PAGE_CACHE } from "../../webapp/routes.ts";
-import { ASSET_LINKS_FILE } from "../../webapp/sw/kinds.ts";
+import { ASSET_LINKS_FILE, LANGUAGE_FILES_FILE } from "../../webapp/sw/kinds.ts";
 import { inviteCard } from "../../src/screens/online/invite/words.ts";
 
 /** The room server (rooms/, docs/architecture.md, Room server): the web app's WebSocket to an online table. The address is the desktop policy's (one definition), re-exported here for the web build's policy and its test. */
@@ -97,7 +97,7 @@ export function oversize(files: readonly SiteFile[]): SiteFile[] {
 
 /** The `.assetsignore` file: the oversize files and the browser scripts' stamp, one path for each line, rooted at the export. */
 export function assetsIgnore(files: readonly SiteFile[]): string {
-  return `${[".inputs-stamp", ...oversize(files).map((file) => `/${file.path}`)].join("\n")}\n`;
+  return `${[".inputs-stamp", LANGUAGE_FILES_FILE, ...oversize(files).map((file) => `/${file.path}`)].join("\n")}\n`;
 }
 
 /** The icon iOS puts on the Home Screen, at the export's root. */
