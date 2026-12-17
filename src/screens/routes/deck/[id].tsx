@@ -395,9 +395,9 @@ export default function DeckEditor() {
               <View className="min-h-0 flex-1" style={{ paddingTop: top + BACK_ROOM * s, paddingLeft: 24 * s + insets.left, paddingBottom: insets.bottom }}>
                 <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={preview.open} />
               </View>
-              {/* With a mouse, the picture of the deck list's row under the pointer, at the pool's right edge beside the list. */}
-              <View pointerEvents="none" className="absolute right-0" style={{ top: top + BACK_ROOM * s }}>
-                <HoveredCard width={HOVER_CARD_WIDTH * s} />
+              {/* With a mouse, the picture of the deck list's row under the pointer, at the pool's right edge, level with the row. */}
+              <View pointerEvents="none" className="absolute bottom-0 right-0 top-0" style={{ width: HOVER_CARD_WIDTH * s }}>
+                <HoveredCard width={HOVER_CARD_WIDTH * s} top={top + BACK_ROOM * s} />
               </View>
               {navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 0 })}
             </>
@@ -405,7 +405,7 @@ export default function DeckEditor() {
           end={
             <View testID="deck-list-pane" className="min-h-0 flex-1" style={{ paddingTop: top + 12 * s, paddingRight: insets.right, borderLeftWidth: 1, borderLeftColor: palette.hairline }}>
               <View className="flex-row items-center" style={{ gap: 8 * s, paddingHorizontal: 24 * s }}>
-                <Text accessibilityRole="header" className="min-w-0 flex-1 font-display text-title text-bone" numberOfLines={1}>
+                <Text accessibilityRole="header" className="min-w-0 flex-1 font-display text-title text-bone" numberOfLines={2}>
                   {draft.name.trim() || "New deck"}
                 </Text>
                 <SecondaryButton testID="deck-add" label="Done" onPress={() => setAdding(false)} />

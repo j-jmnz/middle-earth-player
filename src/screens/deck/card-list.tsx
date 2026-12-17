@@ -3,10 +3,11 @@
 // hero has its ✕. A tap shows the card large; with a mouse, a hover shows its picture where `HoveredCard` stands. It reads the one draft
 // store, so a + in the pool shows here at once.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
 import { SphereMark, markedSphere } from "../kit/chrome";
 import { CountStepper } from "../kit/count-stepper";
+import { StatMark } from "../pool/sheet-parts";
 import { usePalette } from "../kit/palette-hook";
 import { CardThumb, useCardPreview } from "../images/picture";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
@@ -24,7 +25,8 @@ import { deckCountLine, startingThreat } from "./status";
 type Preview = (code: string, name: string, source: PictureSource | null) => void;
 
 // The card the pointer is over, for the picture beside the list. A small store of its own, so a hover draws only the picture.
-type Hovered = { code: string; imagesrc: string | null } | null;
+// `y` is the pointer's height in the window, so the picture stands level with the row.
+type Hovered = { code: string; imagesrc: string | null; y: number } | null;
 let hovered: Hovered = null;
 const hoverListeners = new Set<() => void>();
 function setHovered(next: Hovered): void {
@@ -38,29 +40,38 @@ function subscribeHovered(listener: () => void): () => void {
 }
 const hoveredNow = () => hovered;
 
-/** The picture of the row the pointer is over, at `width`; nothing while no row is. It takes no touch. */
-export function HoveredCard({ width }: { width: number }) {
+/**
+ * The picture of the row the pointer is over, at `width`, level with the row and kept between `top` and the window's foot; nothing
+ * while no row is. It takes no touch. Its parent fills the height it may use, from the window's top.
+ */
+export function HoveredCard({ width, top }: { width: number; top: number }) {
   const card = useSyncExternalStore(subscribeHovered, hoveredNow, hoveredNow);
+  const { height: windowHeight } = useWindowDimensions();
   if (!card) return null;
+  const height = Math.round(width * 1.4);
+  const at = Math.max(top, Math.min(card.y - height / 2, windowHeight - height - 16));
   return (
-    <View testID="deck-list-hovered" pointerEvents="none">
-      <CardThumb code={card.code} imagesrc={card.imagesrc} width={width} height={Math.round(width * 1.4)} />
+    <View testID="deck-list-hovered" pointerEvents="none" style={{ position: "absolute", right: 0, top: at }}>
+      <CardThumb code={card.code} imagesrc={card.imagesrc} width={width} height={height} />
     </View>
   );
 }
 
-// The row's first column: a card's cost or a hero's threat, in the display face.
-function Lead({ value }: { value: string }) {
+// The row's first column: a card's cost or a hero's threat in the display face, with the stat's printed icon so the two are told apart.
+function Lead({ value, stat }: { value: string; stat: "cost" | "threat" }) {
   const s = useUiScale();
   return (
-    <Text className="text-center font-display text-body text-bone" style={{ width: 22 * s }} numberOfLines={1}>
-      {value}
-    </Text>
+    <View className="flex-row items-center justify-end" style={{ width: 34 * s, gap: 2 * s }}>
+      <Text className="font-display text-body text-bone" numberOfLines={1}>
+        {value}
+      </Text>
+      {value.length > 0 ? <StatMark stat={stat} size={11} tint="bone" /> : null}
+    </View>
   );
 }
 
 // The pressable part of a row: the lead, the sphere and the name. A tap shows the card large; a hover shows its picture.
-function RowName({ code, name, imagesrc, sphere, lead, label, hover, onPreview }: { code: string; name: string; imagesrc: string | null; sphere: string | null; lead: string; label: string; hover: boolean; onPreview: Preview }) {
+function RowName({ code, name, imagesrc, sphere, lead, stat, label, hover, onPreview }: { code: string; name: string; imagesrc: string | null; sphere: string | null; lead: string; stat: "cost" | "threat"; label: string; hover: boolean; onPreview: Preview }) {
   const palette = usePalette();
   const s = useUiScale();
   const picture = useCardPreview(code, imagesrc);
@@ -75,10 +86,10 @@ function RowName({ code, name, imagesrc, sphere, lead, label, hover, onPreview }
       accessibilityLabel={label}
       accessibilityHint="Shows the card large"
       onPress={() => onPreview(code, name, picture)}
-      onHoverIn={() => {
+      onHoverIn={(event) => {
         if (!hover) return;
         setOver(true);
-        setHovered({ code, imagesrc });
+        setHovered({ code, imagesrc, y: event.nativeEvent.pageY });
       }}
       onHoverOut={() => {
         if (!hover) return;
@@ -89,7 +100,7 @@ function RowName({ code, name, imagesrc, sphere, lead, label, hover, onPreview }
     >
       {({ pressed }) => (
         <View className="min-h-touch flex-row items-center rounded-control" style={{ gap: 6 * s, backgroundColor: pressed || over ? withAlphaHex(palette.raised, 0.9) : undefined }}>
-          <Lead value={lead} />
+          <Lead value={lead} stat={stat} />
           <View style={{ width: 14 * s }}>{mark ? <SphereMark sphere={mark} size={12} /> : null}</View>
           <Text className="min-w-0 flex-1 text-label text-bone" numberOfLines={1}>
             {name}
@@ -98,6 +109,11 @@ function RowName({ code, name, imagesrc, sphere, lead, label, hover, onPreview }
       )}
     </Pressable>
   );
+}
+
+// What a screen reader hears for a card's row: what the row shows ("Faramir, Leadership, cost 4"); the stepper says the count.
+function cardLabel(card: EditorCard): string {
+  return [card.name, card.sphereName, card.cost == null ? null : `cost ${card.cost}`].filter((part) => part != null).join(", ");
 }
 
 function CardRow({ card, full, lookup, hover, onPreview }: { card: EditorCard; full: boolean; lookup: TitleLookup; hover: boolean; onPreview: Preview }) {
@@ -110,7 +126,8 @@ function CardRow({ card, full, lookup, hover, onPreview }: { card: EditorCard; f
         imagesrc={card.imagesrc}
         sphere={card.sphereCode}
         lead={card.cost ?? ""}
-        label={`${card.name}, ${card.count} in the ${side ? "side deck" : "deck"}`}
+        stat="cost"
+        label={cardLabel(card)}
         hover={hover}
         onPreview={onPreview}
       />
@@ -131,7 +148,7 @@ function HeroRow({ hero, hover, onPreview }: { hero: CardListHero; hover: boolea
   const palette = usePalette();
   return (
     <View testID={`deck-list-hero-${hero.code}`} className="flex-row items-center gap-1">
-      <RowName code={hero.code} name={hero.name} imagesrc={hero.imagesrc} sphere={hero.sphereCode} lead={hero.threat == null ? "" : String(hero.threat)} label={`${hero.name}, hero`} hover={hover} onPreview={onPreview} />
+      <RowName code={hero.code} name={hero.name} imagesrc={hero.imagesrc} sphere={hero.sphereCode} lead={hero.threat == null ? "" : String(hero.threat)} stat="threat" label={[hero.name, "hero", hero.threat == null ? null : `threat ${hero.threat}`].filter((part) => part != null).join(", ")} hover={hover} onPreview={onPreview} />
       <Pressable
         testID={`deck-list-remove-${hero.code}`}
         collapsable={false}
