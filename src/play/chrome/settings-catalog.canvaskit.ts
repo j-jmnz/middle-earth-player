@@ -5,8 +5,7 @@
 import { fullScreenSearched } from "../../ui/web/full-screen.ts";
 import { releaseChecksOffered } from "../../ui/web/release-checks.ts";
 import { wakeLockOffered } from "../../ui/web/wake-lock.ts";
-
-import { wordsNow, type Words, TABLES } from "../../ui/words/index.ts";
+import { TABLES, wordsNow, type Words } from "../../ui/words/index.ts";
 import { panelGroupsFor as phonePanelGroupsFor, searchSettings as phoneSearchSettings, shown as phoneShown, type PanelGroup, type SearchHit, type SettingId, type SettingsPlatform } from "./settings-catalog";
 
 export {

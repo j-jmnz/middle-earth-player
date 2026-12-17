@@ -178,9 +178,16 @@ export function renderWords(areas: readonly { area: string; entries: readonly En
   ].join("\n");
 }
 
-/** What is wrong with a translation catalogue against the English one of the same area: a key it lacks, a key English lacks, a value it names that English does not declare, or a message that does not parse. */
+/** What is wrong with a translation catalogue against the English one of the same area: a key written twice (in either file), a key it lacks, a key English lacks, a value it names that English does not declare, or a message that does not parse. */
 export function compareCatalogue(area: string, locale: string, english: readonly Entry[], other: readonly Entry[]): string[] {
   const problems: string[] = [];
+  for (const [name, entries] of [["en", english], [locale, other]] as const) {
+    const seen = new Set<string>();
+    for (const entry of entries) {
+      if (seen.has(entry.id)) problems.push(`${name}/${area}: ${entry.id} is written twice`);
+      seen.add(entry.id);
+    }
+  }
   const byId = new Map(english.map((entry) => [entry.id, entry]));
   const ids = new Set(other.map((entry) => entry.id));
   for (const entry of english) if (!ids.has(entry.id)) problems.push(`${locale}/${area}: ${entry.id} is missing`);

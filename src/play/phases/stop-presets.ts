@@ -2,8 +2,7 @@
 // each one is a value of `stopsOn` and `stops` (src/ui/table-settings.ts), so no field of its own is stored; a pair that matches none is Custom.
 // Used by the Pauses panel (play/chrome/pauses-panel.tsx), the top bar's Pauses button and the web's first-game question (play/chrome/web/stops-ask.tsx).
 import { DEFAULT_STOPS, STOP_POINTS, toggleStop, type TableSettings } from "../../ui/table-settings.ts";
-
-import { wordsNow, type Words, TABLES } from "../../ui/words/index.ts";
+import { TABLES, wordsNow, type Words } from "../../ui/words/index.ts";
 
 export const STOP_PRESETS = ["every", "key", "combat", "planning"] as const;
 export type StopPreset = (typeof STOP_PRESETS)[number];

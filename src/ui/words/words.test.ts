@@ -43,7 +43,7 @@ describe("the catalogues", () => {
         const word = (TABLES[language] as Record<string, unknown>)[key];
         const base = (TABLES.en as Record<string, unknown>)[key];
         expect(typeof word, `${language} ${key}`).toBe(typeof base);
-        if (typeof word === "string" && language !== "en" && !/^(pausesNameExtra|decimalSeparator)$/.test(key)) expect(word.trim(), `${language} ${key}`).not.toBe("");
+        if (typeof word === "string" && language !== "en") expect(word.trim(), `${language} ${key}`).not.toBe("");
       }
     }
   });

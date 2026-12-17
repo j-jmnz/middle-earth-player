@@ -1,6 +1,7 @@
 // The words of the browser screens and the backup line (words.ts).
 import { describe, expect, it } from "vitest";
 
+import { ROOT } from "../../../scripts/checks/tracked.ts";
 import { catalogue } from "../../../scripts/words/build.ts";
 import { TABLES } from "../../ui/words";
 import * as words from "./words";
@@ -105,7 +106,7 @@ describe("the Android notice", () => {
 
 describe("the words a player reads", () => {
   it("never say move for a game (user instruction, 2026-12-02)", () => {
-    const lines: string[] = ["sheets", "browser"].flatMap((area) => catalogue(process.cwd(), "en", area).filter((entry) => entry.values === null && !entry.message.includes("{")).map((entry) => entry.message));
+    const lines: string[] = ["sheets", "browser"].flatMap((area) => catalogue(ROOT, "en", area).filter((entry) => entry.values === null && !entry.message.includes("{")).map((entry) => entry.message));
     lines.push(words.installWarning(true), words.installWarning(false), words.installRowSteps(true), words.installRowSteps(false), words.androidDownloading(true), words.androidDownloading(false), words.installRowTitle(true), words.installRowTitle(false));
     for (const system of ["ios", "android", "other"] as const) lines.push(words.inAppTitle(system), ...words.inAppSteps(system));
     expect(lines.length).toBeGreaterThan(20);

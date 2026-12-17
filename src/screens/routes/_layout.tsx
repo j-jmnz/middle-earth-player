@@ -26,6 +26,7 @@ import { palettes, themeVars } from "../kit/palette.js";
 import { tableSettings, type ThemeOption } from "../../ui/table-settings";
 import { ThemeContext, useResolvedTheme, type ThemeName } from "../../ui/theme";
 import { REM_BASE, UiScaleContext, uiFactor } from "../../ui/ui-scale";
+import { useDocumentLanguage } from "../../ui/words/use-document-language";
 import { useIsTablet } from "../../ui/use-size-class";
 import { PicturesReady } from "../../ui/showcase/pictures-ready";
 import { SplashGlow } from "../kit/splash-glow";
@@ -121,7 +122,6 @@ export default function RootLayout() {
   const resolved = useResolvedTheme();
   const palette = palettes[resolved];
   const scaleSetting = useStore(tableSettings, (state) => state.settings.uiScale);
-  const languageSetting = useStore(tableSettings, (state) => state.settings.language);
   const scale = uiFactor(scaleSetting);
   const themeStyle = useMemo(() => vars(themeVars(resolved)), [resolved]);
   const tablet = useIsTablet();
@@ -149,11 +149,8 @@ export default function RootLayout() {
     root.style.colorScheme = schemeOf(resolved);
   }, [resolved]);
 
-  // Web only: <html lang> follows the Language setting, so a screen reader reads in that language's voice and the browser hyphenates by its rules.
-  useEffect(() => {
-    if (Platform.OS !== "web" || typeof document === "undefined") return;
-    document.documentElement.lang = languageSetting;
-  }, [languageSetting]);
+  // Web only (a no-op on the phone): <html lang> follows the Language setting.
+  useDocumentLanguage();
 
   useEffect(() => {
     let cancelled = false;

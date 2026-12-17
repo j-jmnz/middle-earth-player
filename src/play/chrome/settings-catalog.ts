@@ -4,9 +4,8 @@
 import { contrastLine, markColorWords, qualityWords, reduceMotionWords, scaleWords, speedWords, strongOutlinesWords, tableListLine, tableListWords, tableLookWords, themeWords } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
-
 import { LANGUAGE_NAMES } from "../../ui/words/languages.ts";
-import { wordsNow, type Words, TABLES } from "../../ui/words/index.ts";
+import { TABLES, wordsNow, type Words } from "../../ui/words/index.ts";
 
 export type SettingId =
   | "language"

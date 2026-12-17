@@ -132,6 +132,11 @@ describe("a translation checked against English", () => {
     expect(problems.join("\n")).toMatch(/b does not parse/);
     expect(compareCatalogue("demo", "it", english, [entry("a", "x")]).join("\n")).toMatch(/b is missing/);
   });
+  it("names a key written twice, in a translation or in English", () => {
+    const twice = [entry("a", "Ciao {name}"), entry("b", "x {n}"), entry("c", "{labelLower} {label}"), entry("a", "Salve {name}")];
+    expect(compareCatalogue("demo", "it", english, twice)).toContain("it/demo: a is written twice");
+    expect(compareCatalogue("demo", "it", [...english, entry("a", "Hello again {name}")], twice.slice(0, 3))).toContain("en/demo: a is written twice");
+  });
 });
 
 describe("plural forms of the six menu languages", () => {
