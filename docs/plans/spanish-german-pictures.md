@@ -6,7 +6,7 @@ A player can download Spanish or German card pictures and see them in place of t
 
 - **Our own copy** (user instruction, 2026-12-17). Each picture is pinned by SHA-256 like any other source file, held in the asset mirror, and served from a bucket of the project's. A device asks only `ringsplayer.app`, never the community site, so a site that goes offline or changes a file does not break a download.
 - **Opt-in**, as for Italian. No build bundles a Spanish or German picture, no first-launch question offers one, and only Download on Settings, Storage, Card pictures by language starts a request.
-- **Permission before anything is served.** The sources are community sites that state no licence. The adapters, the list and the app are built and tested on a stand-in. No Spanish or German picture is pushed to a served bucket until the site owner's written permission is recorded in `docs/brief.md` (Card images), as the Italian owner's statement is. Each source has a credit line in the app.
+- **No permission gate** (user instruction, 2026-12-17). The work and the push to the served bucket do not wait for the site owners' answer. Each source has a credit line in the app.
 - **Official cards only.** Fan-made cards (ALeP) keep the fan-made pictures, as they do for Italian.
 - **A missing card keeps its English picture.** Every scene (`<code>.scene`) stays English.
 
@@ -54,6 +54,6 @@ Researched 2026-12-17.
 
 ## Open for the user
 
-- **Permission.** A written yes from Susurros del Bosque Viejo, and from the HdR-LCG Wiki's admins for the German scans, and the credit line each one wants.
+- **Credit lines.** The wording each site owner wants, if they answer.
 - **The Spanish picture size.** 336 × 480 looks soft beside the English pictures on a large screen. Ask Susurros for larger files, or accept them.
 - **German coverage.** The wiki covers mostly the first cycles. A German player sees English pictures for most later cards.
