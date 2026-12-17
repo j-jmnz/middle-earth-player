@@ -23,6 +23,7 @@ describe("the stats Worker's RPC", () => {
     expectTypeOf<Ingest["ingest"]>().parameter(0).toEqualTypeOf<unknown[]>();
     expectTypeOf<Ingest["ingest"]>().returns.resolves.toEqualTypeOf<StatsOutcome>();
     expectTypeOf<StatsService["ingest"]>().returns.resolves.toEqualTypeOf<IngestOutcome>();
+    expectTypeOf<StatsService["ownerStats"]>().returns.resolves.toEqualTypeOf<Awaited<ReturnType<Ingest["ownerStats"]>>>();
   });
 
   it("is bound by both account targets, each to the stats Worker of its own target and its Ingest class", () => {

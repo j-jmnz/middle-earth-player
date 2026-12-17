@@ -6,6 +6,8 @@ import path from "node:path";
 
 import { vi } from "vitest";
 
+import type { OwnerStats } from "../stats/owner-types.ts";
+
 import { base64url, sha256url } from "./encode.ts";
 import type { BotChatReport, BotEditOutcome, BotSpectateEdit, BotTableEdit, BotTellOpen, BotTellOpenOutcome, BotChatReportOutcome, BotMessage, BotPostOutcome, BotRemind, BotRemindOutcome, BotRemoveOutcome, BotReportOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome, BotTable, BotTableOutcome, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";
 import worker from "./worker.ts";
@@ -234,6 +236,14 @@ export class FakeStats implements StatsService {
     if (this.down) throw new Error("the stats Worker is down");
     this.calls.push(rows);
     return { stored: rows.length, replaced: 0, ignored: 0, rejected: 0 };
+  }
+
+  /** The owner's statistics: `owner` as set, a read with nothing in it otherwise. */
+  owner: OwnerStats = { readAt: 0, counters: [], days: [], totals: null };
+
+  async ownerStats(): Promise<OwnerStats> {
+    if (this.down) throw new Error("the stats Worker is down");
+    return this.owner;
   }
 
   /** Every row handed over, in order. */
