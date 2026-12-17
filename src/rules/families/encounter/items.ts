@@ -166,7 +166,7 @@ export function canPlayFree(state: ScenarioState, id: string, seat: number, ctx:
   const printed = printedOf(ctx.cards, card.code);
   if ((printed.type === "ally" || printed.type === "attachment") && uniqueBlocked(state, printed, ctx.cards)) return false;
   if (printed.type === "ally") return true;
-  if (printed.type === "attachment") return playPlaces(state, seat, card.code, ctx).length > 0;
+  if (printed.type === "attachment") return playPlaces(state, seat, card.code, ctx, { cardId: card.id }).length > 0;
   return printed.type === "event" && playableActions(state, id, seat, ctx).length > 0;
 }
 
@@ -188,7 +188,7 @@ function playRevealedFree(state: ScenarioState, item: QueueItem, ctx: ReduceCont
   }
   if (printed.type === "attachment") {
     // A host card, or the place of a card played onto no card: a threat dial, a play area, the staging area (playPlaces).
-    const hosts = playPlaces(state, seat, card.code, ctx);
+    const hosts = playPlaces(state, seat, card.code, ctx, { cardId: card.id });
     if (!item.chosen && hosts.length > 1 && effectData(state)) return askTarget(state, { ...item, seat }, hosts);
     const host = item.chosen && hosts.includes(item.chosen) ? item.chosen : hosts[0];
     if (!host) return bottom;

@@ -134,6 +134,45 @@ msgstr "The game moves on once both players pass."
 msgid "chPassMoves"
 msgstr "{pass} moves the game on."
 
+#. Another player's planning turn (src/play/phases/planning-turn.ts); the planner is the seat's label.
+#. values: planner: string
+#. js-lingui-explicit-id
+msgid "chOffTurnTitle"
+msgstr "Actions in {planner}'s planning turn"
+
+#. values: planner: string
+#. js-lingui-explicit-id
+msgid "chOffTurnLead"
+msgstr "{planner} has passed. Only {planner} plays allies and attachments now; you can play events and use Actions."
+
+#. values: planner: string
+#. js-lingui-explicit-id
+msgid "chOffTurnOut"
+msgstr "{planner} is out of the game. You can play events and use Actions."
+
+#. js-lingui-explicit-id
+msgid "chAllPass"
+msgstr "The window closes once all players pass."
+
+#. values: pass: string
+#. js-lingui-explicit-id
+msgid "chPassEndsPlanning"
+msgstr "{pass} ends the planning phase."
+
+#. values: pass: string, turn: string
+#. js-lingui-explicit-id
+msgid "chPassStarts"
+msgstr "{pass} starts {turn}."
+
+#. js-lingui-explicit-id
+msgid "chYourPlanningTurn"
+msgstr "your planning turn"
+
+#. values: seat: string
+#. js-lingui-explicit-id
+msgid "chSeatPlanningTurn"
+msgstr "{seat}'s planning turn"
+
 #. Playing and paying for one card.
 #. values: name: string
 #. js-lingui-explicit-id

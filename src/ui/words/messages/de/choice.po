@@ -121,6 +121,38 @@ msgid "chPassMoves"
 msgstr "„{pass}“ bringt das Spiel weiter."
 
 #. js-lingui-explicit-id
+msgid "chOffTurnTitle"
+msgstr "Aktionen im Planungszug von {planner}"
+
+#. js-lingui-explicit-id
+msgid "chOffTurnLead"
+msgstr "{planner} hat gepasst. Jetzt spielt nur {planner} Verbündete und Verstärkungen; du kannst Ereignisse spielen und Aktionen nutzen."
+
+#. js-lingui-explicit-id
+msgid "chOffTurnOut"
+msgstr "{planner} ist aus dem Spiel. Du kannst Ereignisse spielen und Aktionen nutzen."
+
+#. js-lingui-explicit-id
+msgid "chAllPass"
+msgstr "Das Fenster schließt sich, sobald alle Spieler passen."
+
+#. js-lingui-explicit-id
+msgid "chPassEndsPlanning"
+msgstr "„{pass}“ beendet die Planungsphase."
+
+#. js-lingui-explicit-id
+msgid "chPassStarts"
+msgstr "„{pass}“ beginnt {turn}."
+
+#. js-lingui-explicit-id
+msgid "chYourPlanningTurn"
+msgstr "deinen Planungszug"
+
+#. js-lingui-explicit-id
+msgid "chSeatPlanningTurn"
+msgstr "den Planungszug von {seat}"
+
+#. js-lingui-explicit-id
 msgid "chPlay"
 msgstr "{name} spielen"
 

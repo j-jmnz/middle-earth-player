@@ -121,6 +121,38 @@ msgid "chPassMoves"
 msgstr "{pass} hace avanzar la partida."
 
 #. js-lingui-explicit-id
+msgid "chOffTurnTitle"
+msgstr "Acciones en el turno de planificación del {planner}"
+
+#. js-lingui-explicit-id
+msgid "chOffTurnLead"
+msgstr "El {planner} ha pasado. Ahora solo el {planner} juega Aliados y Vinculadas; tú puedes jugar Eventos y usar Acciones."
+
+#. js-lingui-explicit-id
+msgid "chOffTurnOut"
+msgstr "El {planner} está fuera de la partida. Puedes jugar Eventos y usar Acciones."
+
+#. js-lingui-explicit-id
+msgid "chAllPass"
+msgstr "La ventana se cierra cuando todos los jugadores pasan."
+
+#. js-lingui-explicit-id
+msgid "chPassEndsPlanning"
+msgstr "{pass} termina la fase de planificación."
+
+#. js-lingui-explicit-id
+msgid "chPassStarts"
+msgstr "{pass} inicia {turn}."
+
+#. js-lingui-explicit-id
+msgid "chYourPlanningTurn"
+msgstr "tu turno de planificación"
+
+#. js-lingui-explicit-id
+msgid "chSeatPlanningTurn"
+msgstr "el turno de planificación del {seat}"
+
+#. js-lingui-explicit-id
 msgid "chPlay"
 msgstr "Jugar {name}"
 
