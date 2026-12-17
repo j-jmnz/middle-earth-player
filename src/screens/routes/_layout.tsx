@@ -121,6 +121,7 @@ export default function RootLayout() {
   const resolved = useResolvedTheme();
   const palette = palettes[resolved];
   const scaleSetting = useStore(tableSettings, (state) => state.settings.uiScale);
+  const languageSetting = useStore(tableSettings, (state) => state.settings.language);
   const scale = uiFactor(scaleSetting);
   const themeStyle = useMemo(() => vars(themeVars(resolved)), [resolved]);
   const tablet = useIsTablet();
@@ -147,6 +148,12 @@ export default function RootLayout() {
     for (const [name, value] of Object.entries(themeVars(resolved))) root.style.setProperty(name, value);
     root.style.colorScheme = schemeOf(resolved);
   }, [resolved]);
+
+  // Web only: <html lang> follows the Language setting, so a screen reader reads in that language's voice and the browser hyphenates by its rules.
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    document.documentElement.lang = languageSetting;
+  }, [languageSetting]);
 
   useEffect(() => {
     let cancelled = false;
