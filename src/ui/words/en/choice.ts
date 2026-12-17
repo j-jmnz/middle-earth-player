@@ -34,6 +34,15 @@ export const choice = {
   chTapUse: "Tap a glowing card to use it.",
   chBothPass: "The game moves on once both players pass.",
   chPassMoves: (pass: string) => `${pass} moves the game on.`,
+  // Another player's planning turn (src/play/phases/planning-turn.ts); the planner is the seat's label.
+  chOffTurnTitle: (planner: string) => `Actions in ${planner}'s planning turn`,
+  chOffTurnLead: (planner: string) => `${planner} has passed. Only ${planner} plays allies and attachments now; you can play events and use Actions.`,
+  chOffTurnOut: (planner: string) => `${planner} is out of the game. You can play events and use Actions.`,
+  chAllPass: "The window closes once all players pass.",
+  chPassEndsPlanning: (pass: string) => `${pass} ends the planning phase.`,
+  chPassStarts: (pass: string, turn: string) => `${pass} starts ${turn}.`,
+  chYourPlanningTurn: "your planning turn",
+  chSeatPlanningTurn: (seat: string) => `${seat}'s planning turn`,
 
   // Playing and paying for one card.
   chPlay: (name: string) => `Play ${name}`,

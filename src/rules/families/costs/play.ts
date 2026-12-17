@@ -179,7 +179,7 @@ function playableNow(state: ScenarioState, seat: number, cardId: string, terms: 
   if (printed.type !== "ally" && printed.type !== "event" && printed.type !== "attachment") return false;
   if (printed.type === "event" && eventPlayReason(state, cardId, seat, ctx, terms.free)) return false;
   // A card played onto no card (a threat dial, a play area, the staging area) has its place in playPlaces.
-  if (printed.type === "attachment" && !terms.onSelf && playPlaces(state, seat, card.code, ctx).length === 0) return false;
+  if (printed.type === "attachment" && !terms.onSelf && playPlaces(state, seat, card.code, ctx, { cardId }).length === 0) return false;
   if (printed.cost == null || uniqueBlocked(state, printed, ctx.cards) || playBlocked(state, cardId, seat, ctx)) return false;
   const scope = { actor: seat, sourceId: cardId, returned: 0 };
   if (cardRules(state, cardId, "PlayOnlyIf", ctx).some((rule) => !holds(state, rule.condition, scope, ctx))) return false;
@@ -188,7 +188,7 @@ function playableNow(state: ScenarioState, seat: number, cardId: string, terms: 
   // for, a 0-cost one included; docs/brief.md, Core round). An event's other play checks still hold above.
   if (!terms.noMatch && !terms.free && !hasResourceMatch(state, seat, printed.sphere, ctx, cardId)) return false;
   const hostId = terms.onSelf ? sourceId : null;
-  if (terms.onSelf && (!sourceId || !attachmentHostIds(state, seat, card.code, ctx).includes(sourceId))) return false;
+  if (terms.onSelf && (!sourceId || !attachmentHostIds(state, seat, card.code, ctx, { cardId }).includes(sourceId))) return false;
   const cost = termsCost(state, cardId, seat, terms, hostId, ctx);
   return cost != null && poolTotal(state, openPools(state, seat, cardId, terms, [], ctx), []) >= cost;
 }
@@ -247,7 +247,7 @@ export function payToPlay(state: ScenarioState, instruction: PayToPlay, seat: nu
   let answer = chosen;
   if (card.zone === "hand" && printedOf(ctx.cards, card.code).type === "attachment" && !terms.onSelf) {
     // The host comes first: the only one, or the one the player names (the answer to the question this asked).
-    const hosts = playPlaces(state, owner, card.code, ctx);
+    const hosts = playPlaces(state, owner, card.code, ctx, { cardId });
     if (instruction.host === "" && chosen) {
       hostId = chosen;
       answer = undefined;

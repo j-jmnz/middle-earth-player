@@ -26,6 +26,7 @@ import { questStatNow, type QuestStat } from "../phases/quest-stat.ts";
 import { triggerOptions } from "./sheets.ts";
 import { currentSideQuest } from "../../rules/families/wilderland/night-quest.ts";
 import { wordsNow, type Words } from "../../ui/words/index.ts";
+import { offTurnPlanning } from "../phases/planning-turn.ts";
 
 // The Response keyword, as printed on the cards (it stays English in every language).
 const RESPONSE = "Response";
@@ -132,12 +133,28 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   // A screen reader hears what its buttons say in place of a glow or a drag (card-speech.ts: "Can be played", "Can use its Action").
   const readerPlays = plays.length > 0 ? w.chReaderPlays : null;
   const readerUses = triggers.length > 0 ? w.chReaderUses : null;
+  const readerUsable = [readerPlays, readerUses].filter((part) => part != null).join(" ") || null;
+  const tapToUse = usable ? w.chTapUse : null;
+  // Another player's planning turn: this seat is asked for its actions only (planning-turn.ts).
+  const offTurn = offTurnPlanning(game, w);
+  if (offTurn) {
+    return {
+      ...base,
+      title: offTurn.title,
+      note: [offTurn.lead, tapToUse, pileNote].filter((part) => part != null).join(" "),
+      readerNote: [offTurn.lead, readerUsable, pileNote].filter((part) => part != null).join(" "),
+      pass: offTurn.pass,
+      passNote: offTurn.passNote,
+      armed: offTurn.armed,
+      ...(offTurn.endsPhase ? { passReach: "phase" as const } : {}),
+    };
+  }
   if (game.mode === "planning") {
     return {
       ...base,
       title: w.chPlanTitle,
       note: [usable ? w.chPlanTapGlow : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
-      readerNote: [usable ? [readerPlays, readerUses].filter((part) => part != null).join(" ") : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
+      readerNote: [usable ? (readerUsable ?? "") : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
       // Its word says it ends the phase, and the dock draws it in gold: a Pass from the window before must not end planning by habit.
       pass: w.chEndPlanning,
       passNote: w.chEndPlanningNote(w.chEndPlanning),
@@ -150,8 +167,8 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   return {
     ...base,
     title: point?.title ?? w.chActionWindow,
-    note: [travelActionsNote(game, triggers), point?.note, noFight, usable ? w.chTapUse : null, pileNote].filter((part) => part != null).join(" ") || null,
-    readerNote: [travelActionsNote(game, triggers), point?.note, noFight, [readerPlays, readerUses].filter((part) => part != null).join(" ") || null, pileNote].filter((part) => part != null).join(" ") || null,
+    note: [travelActionsNote(game, triggers), point?.note, noFight, tapToUse, pileNote].filter((part) => part != null).join(" ") || null,
+    readerNote: [travelActionsNote(game, triggers), point?.note, noFight, readerUsable, pileNote].filter((part) => part != null).join(" ") || null,
     pass: w.dockPass,
     passNote: game.seatCount > 1 ? w.chBothPass : w.chPassMoves(w.dockPass),
     armed: w.dockPassArmed,
