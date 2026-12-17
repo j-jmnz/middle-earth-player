@@ -29,8 +29,9 @@ import { iconLost, playingIcons, spheresOf } from "../families/costs/pay.ts";
 import { deckPlayIcons } from "./deck-play.ts";
 
 type AttachRule = Extract<Instruction, { verb: "AttachesTo" }>;
-// `cardId`: the card in hand being played, so a Trait word of its "Attach to" line that The Last Alliance widened is read widened (families/alliance/widen.ts).
-type HostOptions = { byEffect?: boolean; anySeat?: boolean; cardId?: string };
+// `cardId`: the card in hand being played, so a Trait word of its "Attach to" line that The Last Alliance widened is read widened (families/alliance/widen.ts),
+// and a host counts the icons it has for that play (playIcons). `deckPlay`: the card is played from the top of the deck by Gandalf's permission (deck-play.ts).
+type HostOptions = { byEffect?: boolean; anySeat?: boolean; cardId?: string; deckPlay?: boolean };
 
 // The "Attach to ..." line of an attachment, as its constant record. A card with no record may go on any character.
 export function attachRule(ctx: ReduceContext, code: string): AttachRule | undefined {
@@ -102,29 +103,30 @@ function hostsPassing(state: ScenarioState, seat: number, code: string, ctx: Red
     if (!relax && named.kind === "ringBearer" && !hasTrait(state, id, "Ring-bearer", ctx)) return false;
     if (!relax && named.trait && !hasTrait(state, id, widenedWord(state, named.trait, options.cardId), ctx)) return false;
     if (named.name && printedOf(ctx.cards, host.code).name !== named.name) return false;
-    if (!relax && named.sphere && !hostSpheres(state, id, ctx, options).includes(named.sphere)) return false;
+    if (!relax && named.sphere && !hostSpheres(state, id, printedOf(ctx.cards, host.code).sphere, ctx, options).includes(named.sphere)) return false;
     return true;
   });
 }
 
 // The printed icons a host is considered to have while the card in hand is played onto it: Bard son of Brand has them while an Item attachment is
-// played (18002:A:1), Gandalf while a card is played from the top of the deck (142002:A:1). They last until the card is fully played (alep.faq 3.215:
-// "Gandalf's added icons disappear after you have fully resolved playing the top card of your deck"), so an "Attach to a <sphere> character" line
-// reads them. An effect that attaches a card plays none.
+// played (18002:A:1), Gandalf while a card is played this way from the top of the deck (142002:A:1), not by another effect that plays from the deck.
+// They last until the card is fully played (ruling 3.215, part 1: "Gandalf's added icons disappear after you have fully resolved playing the top card
+// of your deck"), so an "Attach to a <sphere> character" line reads them. An effect that attaches a card plays none. A lost icon stays lost (iconLost).
 function playIcons(state: ScenarioState, id: string, ctx: ReduceContext, options: HostOptions): Sphere[] {
   if (options.byEffect === true || options.cardId == null) return [];
-  return [...playingIcons(state, id, options.cardId, ctx), ...deckPlayIcons(state, id, options.cardId, ctx).filter((sphere) => !iconLost(state, id, sphere))];
+  const deck = options.deckPlay === true ? deckPlayIcons(state, id, options.cardId, ctx) : [];
+  return [...playingIcons(state, id, options.cardId, ctx), ...deck].filter((sphere) => !iconLost(state, id, sphere));
 }
 
 // The spheres a host counts as for an "Attach to a <sphere> character" line: its own and those it has for this play.
-function hostSpheres(state: ScenarioState, id: string, ctx: ReduceContext, options: HostOptions): Sphere[] {
-  return [...spheresOf(state, id, printedOf(ctx.cards, state.cards[id]?.code ?? "").sphere, ctx), ...playIcons(state, id, ctx, options)];
+function hostSpheres(state: ScenarioState, id: string, printed: Sphere | null, ctx: ReduceContext, options: HostOptions): Sphere[] {
+  return [...spheresOf(state, id, printed, ctx), ...playIcons(state, id, ctx, options)];
 }
 
 // The cards a host filter with a sphere misses that match it with the icons they have for this play ("Attach to a Tactics or Warrior character").
 function playIconHosts(state: ScenarioState, seat: number, spec: PickSpec, ctx: ReduceContext, options: HostOptions): string[] {
   const wanted = spec.spheres ?? (spec.sphere ? [spec.sphere] : []);
-  if (wanted.length === 0 || options.byEffect === true || options.cardId == null) return [];
+  if (wanted.length === 0) return [];
   const { sphere: _sphere, spheres: _spheres, ...rest } = spec;
   return pickCandidates(state, rest, seat, [], null, ctx).filter((id) => playIcons(state, id, ctx, options).some((icon) => wanted.includes(icon)));
 }

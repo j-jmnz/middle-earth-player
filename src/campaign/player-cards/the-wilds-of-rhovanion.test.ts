@@ -93,7 +93,7 @@ describe("Bard son of Brand (18002:A:1)", () => {
     expect(refusal(tab.state, play(ALLY, 1), tab.ctx)).toBe("No hero matches that card's sphere");
   });
 
-  // He has the Tactics icon while the Item is played, so a Tactics Item for a Tactics character may go on him (issue #617; alep.faq 3.215: the
+  // He has the Tactics icon while the Item is played, so a Tactics Item for a Tactics character may go on him (issue #617; ruling 3.215, part 1: the
   // icons last until the card is fully played): War Axe ("Attach to a Tactics character") and Warrior Sword ("Attach to a Tactics or Warrior
   // character"). Mighty Prowess is no Item, so he is no Tactics hero for it.
   lineSpec("18002:A:1", "Bard son of Brand: a Tactics Item attachment may go on him", (effects) => {
