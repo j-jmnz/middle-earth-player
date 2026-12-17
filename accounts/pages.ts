@@ -35,14 +35,19 @@ const STYLE =
   "button:active{filter:brightness(.92);transform:translateY(1px)}button:focus-visible{outline:2px solid var(--moon);outline-offset:3px}" +
   '.code{margin:1.25rem 0;text-align:center;font:400 2.5rem/1.2 "Marcellus SC",serif;letter-spacing:.15em;color:var(--bone)}';
 
+/** The owner's statistics page is wider and holds tables (routes-owner.ts). */
+const WIDE_STYLE =
+  "main.wide{max-width:60rem}h2{margin:1.5rem 0 .5rem;font:400 1.25rem \"Marcellus SC\",serif}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}" +
+  "th,td{padding:.25rem .5rem;text-align:left;border-bottom:1px solid rgba(143,168,148,.25)}th{color:var(--moon);font-weight:700}td.n{text-align:right}";
+
 /** A page: the overline over one panel that holds `body`. */
-function page(body: string, status = 200, overline = "Middle-earth Player"): Response {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Middle-earth Player</title><style>${STYLE}</style></head><body><main><p class="eyebrow">${overline}</p><section>${body}</section></main></body></html>`;
+function page(body: string, status = 200, overline = "Middle-earth Player", wide = false): Response {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="robots" content="noindex"><title>Middle-earth Player</title><style>${STYLE}${wide ? WIDE_STYLE : ""}</style></head><body><main${wide ? ' class="wide"' : ""}><p class="eyebrow">${overline}</p><section>${body}</section></main></body></html>`;
   return new Response(html, { status, headers: { ...BASE, "content-type": "text/html; charset=utf-8", "content-security-policy": CSP, "x-frame-options": "DENY" } });
 }
 
 /** A browser route that cannot go on: the person reads one fixed line that says what to do, not a JSON error. */
-export function errorPage(status: 400 | 409 | 503, line: string): Response {
+export function errorPage(status: 400 | 403 | 409 | 503, line: string): Response {
   return page(`<p class="lead">${line}</p>`, status);
 }
 
@@ -52,6 +57,8 @@ export const PAGE_LINES = {
   finished: "A sign-in for this app has finished already. Go back to Middle-earth Player and start the sign-in again.",
   invalid: "This sign-in link is not valid. Go back to Middle-earth Player and start the sign-in again.",
   unavailable: "Signing in is not available now. Go back to Middle-earth Player and try again later.",
+  ownerOnly: "This page is for the project's owner only.",
+  ownerUnavailable: "The owner's statistics are not available now. Try again later.",
 };
 
 const NAMES: Record<Provider, string> = { google: "Google", discord: "Discord" };
@@ -88,4 +95,14 @@ export function confirmPage({ value, kind, provider, link }: Confirm): Response 
 /** The page of the desktop app's sign-in: the short claim code in two groups, to type on the Saves page. A refused sign-in (no code) says to start again. The code is from a fixed alphabet, so it needs no escaping. */
 export function codePage(claim: string | null): Response {
   return page(claim ? `<p class="lead">Type this code on the Saves page of Middle-earth Player on your own computer.</p><p class="code">${claim.slice(0, 4)} ${claim.slice(4)}</p><p>Never give this code to another person.</p>` : '<p class="lead">The sign-in did not finish. Go back to Middle-earth Player and start it again.</p>');
+}
+
+/** The owner's statistics page (routes-owner.ts): `body` is HTML built from escaped values only. */
+export function ownerPage(body: string): Response {
+  return page(body, 200, "Owner statistics", true);
+}
+
+/** Text put in a page: the five characters HTML reads escaped. */
+export function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }

@@ -1,5 +1,6 @@
 // The Worker's bindings, the secrets set with `wrangler secret put` and the variables in wrangler.toml (docs/development.md, The account server on Cloudflare), and the
 // part of D1 and R2 the Worker uses. The types are written here because no Workers types package is a dependency; a fake in test-kit.ts answers the same calls.
+import type { OwnerStats } from "../stats/owner-types.ts";
 import type { RemindAt } from "./remind-at.ts";
 
 export interface D1Statement {
@@ -143,6 +144,8 @@ export interface StatsOutcome {
 /** The stats Worker's RPC entrypoint (stats/ingest.ts, `Ingest`), bound by name in wrangler.toml. It checks every row and stores it verified under the hash of its run's random report key. */
 export interface StatsService {
   ingest(rows: Record<string, unknown>[]): Promise<StatsOutcome>;
+  /** The owner's statistics (stats/owner-read.ts), read for `/owner/stats` after the owner's Discord sign-in (routes-owner.ts). */
+  ownerStats(): Promise<OwnerStats>;
 }
 
 export interface Env {
@@ -169,6 +172,8 @@ export interface Env {
   MODERATION_KEY?: string;
   /** A long random string that keys the hash of a banned identity (accounts/store-chat.ts). Unset, no ban can be made or found. Changing it frees every banned identity. */
   BAN_KEY?: string;
+  /** The Discord user id of the project's owner: the one Discord account `/owner/stats` shows the statistics to (routes-owner.ts). Unset, that page answers 503. */
+  OWNER_DISCORD_ID?: string;
 }
 
 /** The part of the Worker's execution context the Worker uses. */

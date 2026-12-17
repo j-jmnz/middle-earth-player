@@ -250,6 +250,10 @@ Steps only the owner can do, once for each target:
 
 The limits (the floor of a shown cell, the batch cap, the bounds of a row) are constants in `stats/limits.ts`. The totals appear after the daily job's first run; until then `GET /totals` answers 503 `not_ready`.
 
+### The owner's statistics page
+
+`https://account.ringsplayer.app/owner/stats` shows the owner the stats in full: the devices by kind of app and version, by day, week and month, the games of each day with no floor, and the totals (`docs/architecture.md`, Statistics). It signs in with Discord and shows the page only to the Discord account whose user id is the account server's secret `OWNER_DISCORD_ID`. To turn it on, copy your Discord user id (Discord, Settings, Advanced, Developer Mode on, then right-click your name, Copy User ID) and run `wrangler secret put OWNER_DISCORD_ID --env production` from `accounts/`. Unset, the page answers 503. It uses the sign-in's own callback (`/callback/discord`), so the Discord application needs no new redirect, and it needs the `STATS` binding, so it works once both Workers are deployed.
+
 ## Asset mirror
 
 The asset mirror is a private Cloudflare R2 bucket that holds every file `data/sources.json` pins in `.cache/` (the card scans, the pictures, the PDFs, the sound effects and the music loops), each at `sha256/<hash>` (`scripts/data/mirror/client.ts`). It is a cache in front of the sources, not a source: the pins keep the original URLs, and `data sync` still reads the sources. The sound effects and the music loops are the exception (user decision, 2026-11-21): cut from the player's own files, they have no URL, so the mirror is their only copy online, and `pnpm assets sounds` and `pnpm assets music` read them only from `.cache/audio` and the mirror.

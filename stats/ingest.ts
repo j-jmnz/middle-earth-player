@@ -1,11 +1,13 @@
 // `Ingest`: the RPC entrypoint the account server (and, later, the multiplayer server) calls through a service binding, as `BOT` is bound in accounts/wrangler.toml. It takes rows and stores them
-// verified. No public route reaches it: a Worker's fetch handler is a separate surface, and a service binding to this class calls these methods only. The work is `ingestRows`, so a test calls it with no
+// verified, and gives the owner's statistics page its read (owner-read.ts). No public route reaches it: a Worker's fetch handler is a separate surface, and a service binding to this class calls these methods only. The work is `ingestRows`, so a test calls it with no
 // Workers runtime.
 // The module is declared by discord/workers.d.ts, a project-wide declaration (the bot is the other Worker with an RPC class).
 import { WorkerEntrypoint } from "cloudflare:workers";
 
 import type { Env } from "./env.ts";
 import { MAX_BATCH } from "./limits.ts";
+import { ownerStats } from "./owner-read.ts";
+import type { OwnerStats } from "./owner-types.ts";
 import { readRow } from "./report-schema.ts";
 import { storeRow } from "./store.ts";
 
@@ -39,5 +41,10 @@ export class Ingest extends WorkerEntrypoint<Env> {
   /** Stores each row as verified: a row read from an online save, or one the multiplayer server finished. */
   ingest(rows: unknown[]): Promise<IngestOutcome> {
     return ingestRows(this.env, rows, true, Date.now());
+  }
+
+  /** The owner's statistics (owner-read.ts): only the account server calls it, after it checked the owner's Discord sign-in (accounts/routes-owner.ts). */
+  ownerStats(): Promise<OwnerStats> {
+    return ownerStats(this.env.DB, Date.now());
   }
 }

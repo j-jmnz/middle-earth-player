@@ -1,5 +1,6 @@
 // What the account server's tests share: D1 over node:sqlite (the real migration runs on it), an R2 bucket in memory, the two providers answered by a stub, and a driver for a whole
 // sign-in. Not part of the Worker.
+import type { OwnerStats } from "../stats/owner-types.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
@@ -234,6 +235,14 @@ export class FakeStats implements StatsService {
     if (this.down) throw new Error("the stats Worker is down");
     this.calls.push(rows);
     return { stored: rows.length, replaced: 0, ignored: 0, rejected: 0 };
+  }
+
+  /** The owner's statistics: `owner` as set, a read with nothing in it otherwise. */
+  owner: OwnerStats = { readAt: 0, counters: [], days: [], totals: null };
+
+  async ownerStats(): Promise<OwnerStats> {
+    if (this.down) throw new Error("the stats Worker is down");
+    return this.owner;
   }
 
   /** Every row handed over, in order. */

@@ -208,7 +208,7 @@ describe("the rows of an uploaded save", () => {
     const file = buildUserDb({ runs: [run("again", { play }), run("again-2", { result: "lost", lossCause: "Player 1's threat reached 50." })], feats: [{ id: FEAT, runId: "again" }] }) as Uint8Array<ArrayBuffer>;
     const recorded: unknown[][] = [];
     const real = kit.env.STATS;
-    kit.env.STATS = { ingest: async (rows) => (recorded.push(rows.map((row) => row["run"])), real.ingest(rows)) };
+    kit.env.STATS = { ingest: async (rows) => (recorded.push(rows.map((row) => row["run"])), real.ingest(rows)), ownerStats: () => real.ownerStats() };
     const firstReply = await upload(kit.env, token, file);
     const base = String(firstReply.at("save.revision"));
     await upload(kit.env, token, file, { base });
@@ -265,7 +265,7 @@ describe("what the read leaves alone", () => {
 
   it("keeps the answer first: the read waits for the next turn of the event loop and never reaches the answer", async () => {
     const order: string[] = [];
-    kit.env.STATS = { ingest: async (rows) => (order.push("read"), kit.stats.ingest(rows)) };
+    kit.env.STATS = { ingest: async (rows) => (order.push("read"), kit.stats.ingest(rows)), ownerStats: () => kit.stats.ownerStats() };
     const work = shareGames(kit.env, buildUserDb({ runs: [run("a")] }));
     order.push("answered");
     await work;
