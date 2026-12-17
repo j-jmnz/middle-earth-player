@@ -16,14 +16,14 @@ export const groupRemove = (w: Words, id: "official" | "fan-made"): string => (i
 export const actionWords = (w: Words): Record<"Download" | "Pause" | "Resume", string> => ({ Download: w.actionDownload, Pause: w.actionPause, Resume: w.actionResume });
 
 /** A group's heading says what it holds on this device. */
-export const groupSizeLine = (bytes: number, w: Words = wordsNow()): string => (bytes === 0 ? w.groupNone : w.groupSize(sizeWords(bytes, w)));
+export const groupSizeLine = (bytes: number, w: Words = wordsNow()): string => (bytes === 0 ? w.groupNone : w.groupSize({ size: sizeWords(bytes, w) }));
 
 /** What a Remove takes away, as its question and its buttons name it. */
 export type Removed = { kind: "campaign"; name: string } | { kind: "group"; name: "official" | "fan-made" | "Italian" } | { kind: "decks" | "music" | "booklets" | "all" };
 
 // The thing removed, and the noun the last sentence downloads again.
 function removedWords(what: Removed, w: Words): [thing: string, again: string] {
-  if (what.kind === "campaign") return [w.removeThingCampaign(what.name), w.againPictures];
+  if (what.kind === "campaign") return [w.removeThingCampaign({ name: what.name }), w.againPictures];
   if (what.kind === "group") return [what.name === "official" ? w.removeThingOfficial : what.name === "fan-made" ? w.removeThingFanMade : w.removeThingItalian, w.againPictures];
   if (what.kind === "decks") return [w.removeThingDecks, w.againPictures];
   if (what.kind === "music") return [w.removeThingMusic, w.againMusic];
@@ -34,7 +34,7 @@ function removedWords(what: Removed, w: Words): [thing: string, again: string] {
 /** What a screen reader hears for a row's main button: the button's word alone does not say what it downloads. */
 export function actionLabel(label: "Download" | "Pause" | "Resume", what: Removed, w: Words = wordsNow()): string {
   const [thing] = removedWords(what, w);
-  return label === "Download" ? w.a11yDownloadThing(thing) : label === "Pause" ? w.a11yPauseThing(thing) : w.a11yResumeThing(thing);
+  return label === "Download" ? w.a11yDownloadThing({ thing }) : label === "Pause" ? w.a11yPauseThing({ thing }) : w.a11yResumeThing({ thing });
 }
 
 /** What a Remove frees: the bytes of the files it deletes, and whether the device holds files of the group at all (then a Remove that frees nothing leaves them for the downloads that share them). */
@@ -44,7 +44,7 @@ export type Freed = { bytes: number; held: boolean };
 // requestFromScreens), unless the mode is Only when I ask, where a card without a picture shows as text.
 function againWords(what: Removed, again: string, w: Words): string {
   if (what.kind === "decks") return w.removeAgainDecks;
-  return w.removeAgainDownload(again);
+  return w.removeAgainDownload({ again });
 }
 
 /**
@@ -55,9 +55,9 @@ export function removeAsk(what: Removed, freed: Freed, stops: boolean, w: Words 
   const [thing, again] = removedWords(what, w);
   const stay = what.kind === "all" ? w.removeStayAll : w.removeStayGames;
   let said: string;
-  if (freed.bytes > 0) said = w.removeQuestionFreed(thing, freedWords(freed.bytes, w), stay, againWords(what, again, w));
-  else if (freed.held) said = w.removeQuestionShared(thing, stay);
-  else said = w.removeQuestionNone(thing, stay);
+  if (freed.bytes > 0) said = w.removeQuestionFreed({ thing, size: freedWords(freed.bytes, w), stay, again: againWords(what, again, w) });
+  else if (freed.held) said = w.removeQuestionShared({ thing, stay });
+  else said = w.removeQuestionNone({ thing, stay });
   return stops ? `${said} ${w.removeStopsEverything}` : said;
 }
 
@@ -70,5 +70,5 @@ function freedWords(bytes: number, w: Words): string {
 /** What a screen reader hears for the question's two buttons. */
 export function removeLabels(what: Removed, w: Words = wordsNow()): { confirm: string; keep: string } {
   const [thing] = removedWords(what, w);
-  return { confirm: w.a11yRemoveThing(thing), keep: w.a11yKeepThing(thing) };
+  return { confirm: w.a11yRemoveThing({ thing }), keep: w.a11yKeepThing({ thing }) };
 }

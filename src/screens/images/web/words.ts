@@ -14,7 +14,7 @@ export const modeShort = (w: Words): Record<Mode, string> => ({ play: w.modeShor
 /** A mode's note under Storage's What to download and the first-launch sheet; `bytes` is what everything weighs, null while it is not known. A render passes the table it reads (`w`). */
 export function modeNote(mode: Mode, bytes: number | null, w: Words = wordsNow()): string {
   if (mode === "play") return w.modeNotePlay;
-  if (mode === "everything") return w.modeNoteEverything(bytes ? sizeWords(bytes, w) : "");
+  if (mode === "everything") return w.modeNoteEverything({ size: bytes ? sizeWords(bytes, w) : null });
   return w.modeNoteAsk;
 }
 
@@ -25,7 +25,7 @@ export const whichShort = (w: Words): Record<Which, string> => ({ official: w.wh
 /** The note under the three answers, which changes with the pick (the sheet and Storage say it alike). `names` are the publishers the build lists pictures of and `bytes` what their pictures weigh (0 while the sizes are not loaded). */
 export function whichNote(which: Which, names: readonly string[], bytes: number, w: Words = wordsNow()): string {
   if (which === "official") return w.whichNoteOfficial;
-  if (which === "both") return w.whichNoteBoth(namesWords(names, w.listAnd), bytes > 0 ? sizeWords(bytes, w) : "");
+  if (which === "both") return w.whichNoteBoth({ names: namesWords(names, w.listAnd), more: bytes > 0 ? sizeWords(bytes, w) : null });
   return w.whichNoteFanMade;
 }
 
@@ -36,5 +36,5 @@ export function noDownloadLine(origin: string | null, which: Which, w: Words = w
 
 // --- Storage (settings/web/storage-page.tsx) ---
 export function removeAllLine(bytes: number, w: Words = wordsNow()): string {
-  return w.storageRemoveAllLine(bytes === 0 ? "" : sizeWords(bytes, w));
+  return w.storageRemoveAllLine({ size: bytes === 0 ? null : sizeWords(bytes, w) });
 }

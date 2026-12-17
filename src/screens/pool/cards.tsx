@@ -190,7 +190,7 @@ export const PoolCardCell = memo(function PoolCardCell({
         testID={`card-${item.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name}, ${poolDetail(item, w)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${statLabel(statKey, w)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${item.origin != null ? `, ${w.groupFanMade.toLowerCase()}` : ""}${unowned ? `, ${unownedLabel(item.origin != null, w).toLowerCase()}` : ""}${adding && count > 0 ? `, ${w.a11yStepCount(count, side === true)}` : ""}`}
+        accessibilityLabel={`${item.name}, ${poolDetail(item, w)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${statLabel(statKey, w)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${item.origin != null ? `, ${w.groupFanMade.toLowerCase()}` : ""}${unowned ? `, ${unownedLabel(item.origin != null, w).toLowerCase()}` : ""}${adding && count > 0 ? `, ${w.a11yStepCount({ count, side: side === true })}` : ""}`}
         {...longPressA11y(w.a11yShowCard, () => onPreview(item.code, item.name, picture), w)}
         accessibilityHint={w.a11yOpensCardHold}
         onPress={() => onOpen(item.code)}

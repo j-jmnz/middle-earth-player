@@ -4,17 +4,17 @@ import type { Words } from "../../ui/words";
 
 export function xpSay(w: Words): XpWords {
   return {
-    level: w.xpLevel,
+    level: (level) => w.xpLevel({ level }),
     upgraded: w.xpUpgraded,
-    ofBoxes: w.xpOfBoxes,
-    after: w.xpAfter,
+    ofBoxes: (marked, boxes) => w.xpOfBoxes({ marked, boxes }),
+    after: (scenario) => w.xpAfter({ scenario }),
     noUpgraded: w.xpNoUpgraded,
-    pending: w.xpPending,
-    boxesOf: w.xpBoxesOf,
+    pending: (picked) => w.xpPending({ picked }),
+    boxesOf: (boxes) => w.xpBoxesOf({ boxes }),
     noneLeft: w.xpNoneLeft,
-    toSpend: w.xpToSpend,
-    picked: w.xpPicked,
-    markedLabel: w.xpMarkedLabel,
-    gained: w.xpGainedLine,
+    toSpend: (left) => w.xpToSpend({ left }),
+    picked: (picked, left) => w.xpPicked({ picked, left }),
+    markedLabel: (name, marked, boxes) => w.xpMarkedLabel({ name, marked, boxes }),
+    gained: (gained, unspent) => w.xpGainedLine({ gained, unspent }),
   };
 }

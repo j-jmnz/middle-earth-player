@@ -51,7 +51,7 @@ type Made = { seat: number; option: string; label: string };
 // What a scenario the app cannot deal yet says in place of its briefing.
 function comingSoonLine(scenarioId: string, w: Words): string {
   const scenario = scenarioOf(scenarioId);
-  return w.briefingSoon(scenario ? printedScenarioName(scenario.name) : w.briefingThisScenario);
+  return w.briefingSoon({ name: scenario ? printedScenarioName(scenario.name) : w.briefingThisScenario });
 }
 
 export default function Briefing() {
@@ -216,12 +216,12 @@ export default function Briefing() {
       {...frame}
       campaignCard={world.scenario.campaignCard}
       stages={world.scenario.stages}
-      banner={<ScenarioBanner facts={facts} eyebrow={w.briefingEyebrow(facts.number, campaign.name)} scenarioId={scenario.id} />}
+      banner={<ScenarioBanner facts={facts} eyebrow={w.briefingEyebrow({ number: facts.number, campaign: campaign.name })} scenarioId={scenario.id} />}
       bar={
         <DealBar problems={result.problems} dealError={dealError} dropsOpen={save.loadout != null} dealable={result.dealable} waiting={asked?.waiting ?? null} onDeal={onDeal}>
           {result.penaltyAdded > 0 && !accepted ? (
             <View className="items-start">
-              <TextButton label={w.briefingAcceptPenalty(result.penaltyAdded)} testID="accept-penalty" tone="accent" onPress={() => setAcceptedFor(swapKey)} />
+              <TextButton label={w.briefingAcceptPenalty({ threat: result.penaltyAdded })} testID="accept-penalty" tone="accent" onPress={() => setAcceptedFor(swapKey)} />
             </View>
           ) : null}
         </DealBar>
@@ -257,7 +257,7 @@ export default function Briefing() {
       {/* Dream-chaser: XP is spent only before or after a scenario (dcce.scalable-upgradable), so the reminder comes before the deal. */}
       {campaign.xp && xpUnspentOf(save.log) > 0 ? (
         <BodyText className="mt-3" testID="briefing-xp-unspent">
-          {w.briefingXpUnspent(xpUnspentOf(save.log))}
+          {w.briefingXpUnspent({ xp: xpUnspentOf(save.log) })}
         </BodyText>
       ) : null}
 
@@ -296,17 +296,17 @@ export default function Briefing() {
       {made.map((answer, index) => (
         <View key={`${index}-${answer.option}`} testID={`briefing-chosen-${index}`} className="mt-4 flex-row items-center gap-3">
           <View className="min-w-0 flex-1">
-            <Section title={w.briefingSeatChose(answer.seat + 1)} />
+            <Section title={w.briefingSeatChose({ seat: answer.seat + 1 })} />
             <BodyText>{answer.label}</BodyText>
           </View>
           {/* Changing an answer asks again from it: a later seat's options can depend on it (a boon one seat took is not offered to the next). */}
-          <TextButton label={w.briefingChange} testID={`choice-change-${index}`} tone="accent" accessibilityLabel={w.a11yChangeChoice(answer.seat + 1, answer.label)} onPress={() => setMade((current) => current.slice(0, index))} />
+          <TextButton label={w.briefingChange} testID={`choice-change-${index}`} tone="accent" accessibilityLabel={w.a11yChangeChoice({ seat: answer.seat + 1, label: answer.label })} onPress={() => setMade((current) => current.slice(0, index))} />
         </View>
       ))}
 
       {result.needs ? (
         <View testID="briefing-choice" className="mt-5">
-          <Section title={w.briefingSeatChooses(result.needs.seat + 1)} />
+          <Section title={w.briefingSeatChooses({ seat: result.needs.seat + 1 })} />
           {intro ? (
             <Label tone="muted" testID="briefing-choice-intro" className="mb-2">
               {intro}

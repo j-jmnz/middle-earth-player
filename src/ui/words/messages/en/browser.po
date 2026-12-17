@@ -1,0 +1,139 @@
+# The words of the screens that replace the web app (docs/design-system.md, Browser screens) in English: a browser inside another app, a browser that
+# cannot run the app, a second tab, and the database failure. No "tap" or "click" in the steps: they are read on a phone and on a computer alike.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "browserYours"
+msgstr "your browser"
+
+#. js-lingui-explicit-id
+msgid "inAppTitleOther"
+msgstr "Open in your browser"
+
+#. values: browser: string
+#. js-lingui-explicit-id
+msgid "inAppTitleIn"
+msgstr "Open in {browser}"
+
+#. js-lingui-explicit-id
+msgid "inAppWhereAnother"
+msgstr "inside another app"
+
+#. values: app: string
+#. js-lingui-explicit-id
+msgid "inAppWhere"
+msgstr "inside {app}"
+
+#. values: where: string
+#. js-lingui-explicit-id
+msgid "inAppSentence"
+msgstr "This page is open {where}. In-app browsers can lose your games, so the app won't start here."
+
+#. js-lingui-explicit-id
+msgid "inAppIosMenu"
+msgstr "Open this page's Share button or ••• menu."
+
+#. js-lingui-explicit-id
+msgid "inAppIosChoose"
+msgstr "Choose Open in Safari."
+
+#. js-lingui-explicit-id
+msgid "inAppIosCopy"
+msgstr "If it's not there, copy the address below into Safari."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidMenu"
+msgstr "Open this page's ⋮ or ••• menu."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidChoose"
+msgstr "Choose Open in Chrome, or Open in browser."
+
+#. js-lingui-explicit-id
+msgid "inAppAndroidCopy"
+msgstr "If it's not there, copy the address below into Chrome."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherMenu"
+msgstr "Open this page's menu."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherChoose"
+msgstr "Choose Open in browser."
+
+#. js-lingui-explicit-id
+msgid "inAppOtherCopy"
+msgstr "If it's not there, copy the address below into your browser."
+
+#. js-lingui-explicit-id
+msgid "cannotRunTitle"
+msgstr "This browser cannot run the app"
+
+#. js-lingui-explicit-id
+msgid "cannotRunSentence"
+msgstr "Open this address in Safari or Chrome."
+
+#. js-lingui-explicit-id
+msgid "cannotRunPrivate"
+msgstr "Open this address in a normal window, not a private one."
+
+#. js-lingui-explicit-id
+msgid "cannotRunUpdateIos"
+msgstr "Update your iPhone or iPad, then open this address in Safari."
+
+#. values: list: string
+#. js-lingui-explicit-id
+msgid "cannotRunMissing"
+msgstr "Missing here: {list}."
+
+#. js-lingui-explicit-id
+msgid "copyAddress"
+msgstr "Copy address"
+
+#. js-lingui-explicit-id
+msgid "copyDone"
+msgstr "Address copied"
+
+#. js-lingui-explicit-id
+msgid "copyFailed"
+msgstr "Couldn't copy. Press and hold the address to copy it."
+
+#. The second tab, and the database failure screens.
+#. js-lingui-explicit-id
+msgid "otherTabTitle"
+msgstr "The app is open in another tab"
+
+#. js-lingui-explicit-id
+msgid "otherTabOnlyOne"
+msgstr "Only one tab or window can use your games at a time."
+
+#. js-lingui-explicit-id
+msgid "otherTabClose"
+msgstr "Close this one and switch back. If you already closed the other, this page opens the app in a moment."
+
+#. js-lingui-explicit-id
+msgid "otherTabRetry"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+msgid "databaseTitlePhone"
+msgstr "Database"
+
+#. js-lingui-explicit-id
+msgid "databaseTitle"
+msgstr "Your saves"
+
+#. js-lingui-explicit-id
+msgid "databaseCouldNot"
+msgstr "Your saves couldn't be read just now."
+
+#. js-lingui-explicit-id
+msgid "databaseNothingChanged"
+msgstr "Nothing was changed. Try again in a moment."
+
+#. js-lingui-explicit-id
+msgid "databaseRetry"
+msgstr "Retry"

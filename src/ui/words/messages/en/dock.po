@@ -1,0 +1,142 @@
+# The dock's fixed buttons in English (docs/design-system-table.md, Two taps and Pauses and Always use): the quiet buttons under the answers, the Pass
+# and Cancel the dock adds, and the combat spotlight's fixed words. The sentences a moment builds are the game's own (src/play/words).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dockUndo"
+msgstr "Undo"
+
+#. js-lingui-explicit-id
+msgid "dockRead"
+msgstr "Read"
+
+#. js-lingui-explicit-id
+msgid "dockList"
+msgstr "List"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "dockActions"
+msgstr "Actions ({count})"
+
+#. js-lingui-explicit-id
+msgid "dockChoose"
+msgstr "Choose"
+
+#. js-lingui-explicit-id
+msgid "dockMore"
+msgstr "More"
+
+#. js-lingui-explicit-id
+msgid "dockPass"
+msgstr "Pass"
+
+#. js-lingui-explicit-id
+msgid "dockPassArmed"
+msgstr "Tap again to pass"
+
+#. values: word: string
+#. js-lingui-explicit-id
+msgid "dockSkipTo"
+msgstr "Skip to {word}"
+
+#. js-lingui-explicit-id
+msgid "dockSkipNext"
+msgstr "Skip to the next pause"
+
+#. js-lingui-explicit-id
+msgid "dockCancel"
+msgstr "Cancel"
+
+#. js-lingui-explicit-id
+msgid "dockDone"
+msgstr "Done"
+
+#. js-lingui-explicit-id
+msgid "dockConfirm"
+msgstr "Confirm"
+
+#. js-lingui-explicit-id
+msgid "notAppliedEyebrow"
+msgstr "Not applied"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbility"
+msgstr "Ability not applied"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlay"
+msgstr "Cannot be played"
+
+#. js-lingui-explicit-id
+msgid "notAppliedText"
+msgstr "Text not applied"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbilitySaid"
+msgstr "The app plays this card with its printed numbers and keywords. These lines do nothing yet:"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlaySaid"
+msgstr "The app cannot apply this event yet, so it cannot be played. Its text:"
+
+#. js-lingui-explicit-id
+msgid "notAppliedTextSaid"
+msgstr "The app attaches this card, but its text does nothing yet. Paying for it gains nothing beyond its keywords:"
+
+#. js-lingui-explicit-id
+msgid "advanceBegin"
+msgstr "Begin"
+
+#. js-lingui-explicit-id
+msgid "advanceContinue"
+msgstr "Continue"
+
+#. js-lingui-explicit-id
+msgid "advanceProgress"
+msgstr "Progress"
+
+#. js-lingui-explicit-id
+msgid "advanceTurn"
+msgstr "Turn to side B"
+
+#. js-lingui-explicit-id
+msgid "sideA"
+msgstr "Side A"
+
+#. js-lingui-explicit-id
+msgid "sideB"
+msgstr "Side B"
+
+#. js-lingui-explicit-id
+msgid "spotlightSkip"
+msgstr "Tap to skip"
+
+#. js-lingui-explicit-id
+msgid "spotlightBlocked"
+msgstr "Blocked"
+
+#. js-lingui-explicit-id
+msgid "spotlightDestroyed"
+msgstr "Destroyed"
+
+#. values: cost: number
+#. js-lingui-explicit-id
+msgid "notAppliedPayWords"
+msgstr "Its text is not applied: you pay {cost} for no effect"
+
+#. values: cost: number
+#. js-lingui-explicit-id
+msgid "notAppliedPayArmed"
+msgstr "Tap again: pay {cost} for no effect"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectWords"
+msgstr "Its text is not applied: it has no effect"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectArmed"
+msgstr "Tap again: play it for no effect"

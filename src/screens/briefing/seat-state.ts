@@ -41,7 +41,7 @@ export function seatState(input: SeatStateInput, w: Words = wordsNow()): SeatSta
 
 /** What a seat or a deck in its list says while a hero it would play fell: "Háma fell: choose a new hero". */
 export function fallenWords(names: readonly string[], w: Words = wordsNow()): string {
-  return w.seatFellChoose(names.join(", "), names.length);
+  return w.seatFellChoose({ names: names.join(", "), count: names.length });
 }
 
 /** Whether the seat's body shows: a seat that needs the player opens whatever it was folded to. */

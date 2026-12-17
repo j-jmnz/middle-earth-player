@@ -1,0 +1,316 @@
+# The onlineChat area's English words (docs/architecture.md, Menu words).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onChChatTitle"
+msgstr "Table chat"
+
+#. js-lingui-explicit-id
+msgid "onChChatPill"
+msgstr "Chat"
+
+#. js-lingui-explicit-id
+msgid "onChChatPillMuted"
+msgstr "Muted"
+
+#. values: unread: number, muted?: boolean
+#. js-lingui-explicit-id
+msgid "onChChatPillHint"
+msgstr "{muted, select, true {Chat, muted} other {{unread, plural, =0 {Chat} other {Chat, # new {unread, plural, one {message} other {messages}}}}}}"
+
+#. js-lingui-explicit-id
+msgid "onChChatClose"
+msgstr "Close chat"
+
+#. js-lingui-explicit-id
+msgid "onChChatPlaceholder"
+msgstr "Message"
+
+#. js-lingui-explicit-id
+msgid "onChChatSend"
+msgstr "Send"
+
+#. js-lingui-explicit-id
+msgid "onChChatNote"
+msgstr "Text only. Hold a message to report it."
+
+#. js-lingui-explicit-id
+msgid "onChChatYou"
+msgstr "You"
+
+#. js-lingui-explicit-id
+msgid "onChChatEmpty"
+msgstr "No messages yet. Say hello to the other player."
+
+#. js-lingui-explicit-id
+msgid "onChChatDown"
+msgstr "The table is not connected. Your message did not go."
+
+#. js-lingui-explicit-id
+msgid "onChChatOff"
+msgstr "Chat is off on this device. You can turn it on in Settings, under Online play."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onChMessageHint"
+msgstr "Message from {name}. Long press to report it."
+
+#. js-lingui-explicit-id
+msgid "onChReportAction"
+msgstr "Report this message"
+
+#. values: time: string
+#. js-lingui-explicit-id
+msgid "onChSentAt"
+msgstr "Sent at {time}."
+
+#. values: unread: number
+#. js-lingui-explicit-id
+msgid "onChUnreadWords"
+msgstr "{unread, plural, one {1 new message} other {# new messages}}"
+
+#. js-lingui-explicit-id
+msgid "onChRulesTitle"
+msgstr "Before your first message"
+
+#. js-lingui-explicit-id
+msgid "onChRulesAccept"
+msgstr "I accept"
+
+#. js-lingui-explicit-id
+msgid "onChRulesLater"
+msgstr "Cancel"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onChReportTitle"
+msgstr "Report {name}"
+
+#. js-lingui-explicit-id
+msgid "onChReportBody"
+msgstr "Pick the messages that the moderators must read."
+
+#. js-lingui-explicit-id
+msgid "onChReportNoMessages"
+msgstr "No messages from this player are kept for this table. The report sends the name."
+
+#. js-lingui-explicit-id
+msgid "onChReportReason"
+msgstr "Reason"
+
+#. js-lingui-explicit-id
+msgid "onChReportNote"
+msgstr "Your report sends the picked messages, the two names and this table's code to the moderators. One person reads reports, so an answer can take days. Block works at once."
+
+#. js-lingui-explicit-id
+msgid "onChReportSend"
+msgstr "Send report"
+
+#. js-lingui-explicit-id
+msgid "onChReportSending"
+msgstr "Sending"
+
+#. js-lingui-explicit-id
+msgid "onChReportCancel"
+msgstr "Cancel"
+
+#. js-lingui-explicit-id
+msgid "onChReportClose"
+msgstr "Close"
+
+#. values: picked: number, most: number
+#. js-lingui-explicit-id
+msgid "onChReportPicked"
+msgstr "{picked} of {most} picked"
+
+#. js-lingui-explicit-id
+msgid "onChReportFailed"
+msgstr "The report did not go. Check the connection, then try again."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onChNameSheetReport"
+msgstr "Report {name}"
+
+#. js-lingui-explicit-id
+msgid "onChNameSheetReportNote"
+msgstr "A report goes to the moderators with this name and the table's messages that you pick."
+
+#. js-lingui-explicit-id
+msgid "onChPhrasesGroup"
+msgstr "Phrases"
+
+#. values: name: string, words: string
+#. js-lingui-explicit-id
+msgid "onChPhraseHint"
+msgstr "{name} said: {words}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onChPhrasesOlder"
+msgstr "{name}'s app is out of date, so it cannot show phrases."
+
+#. js-lingui-explicit-id
+msgid "onChFreeText"
+msgstr "Free text at this table"
+
+#. js-lingui-explicit-id
+msgid "onChFreeOff"
+msgstr "Free text is off at a public table until both players turn it on."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onChFreeWaiting"
+msgstr "You turned free text on. It opens when {name} turns it on."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onChFreeAsked"
+msgstr "{name} turned free text on. Turn it on to write."
+
+#. js-lingui-explicit-id
+msgid "onChFreeOn"
+msgstr "Free text is on. Either player can turn it off at once."
+
+#. js-lingui-explicit-id
+msgid "onChMute"
+msgstr "Mute"
+
+#. js-lingui-explicit-id
+msgid "onChUnmute"
+msgstr "Unmute"
+
+#. js-lingui-explicit-id
+msgid "onChMuteTable"
+msgstr "Mute chat at this table"
+
+#. js-lingui-explicit-id
+msgid "onChUnmuteTable"
+msgstr "Unmute chat at this table"
+
+#. js-lingui-explicit-id
+msgid "onChBannedTitle"
+msgstr "You cannot play online now"
+
+#. js-lingui-explicit-id
+msgid "onChRulesLine1"
+msgstr "Chat is for the game. Be decent to the other player."
+
+#. js-lingui-explicit-id
+msgid "onChRulesLine2"
+msgstr "No insults, threats or hate. No private data of other people. No adverts."
+
+#. js-lingui-explicit-id
+msgid "onChRulesLine3"
+msgstr "The server stores a table's messages while the table exists. A player can report a message, and a moderator can then read it. A moderator can ban an account."
+
+#. js-lingui-explicit-id
+msgid "onChReasonAbuse"
+msgstr "Insults"
+
+#. js-lingui-explicit-id
+msgid "onChReasonHate"
+msgstr "Hate"
+
+#. js-lingui-explicit-id
+msgid "onChReasonThreat"
+msgstr "Threats"
+
+#. js-lingui-explicit-id
+msgid "onChReasonPrivacy"
+msgstr "Private data"
+
+#. js-lingui-explicit-id
+msgid "onChReasonSpam"
+msgstr "Adverts"
+
+#. js-lingui-explicit-id
+msgid "onChReasonMinor"
+msgstr "A child"
+
+#. js-lingui-explicit-id
+msgid "onChReasonOther"
+msgstr "Other"
+
+#. values: contact: string
+#. js-lingui-explicit-id
+msgid "onChReportDone"
+msgstr "Report sent. The moderators will read it. To write to them, use {contact}."
+
+#. js-lingui-explicit-id
+msgid "onChPhraseGoodPlan"
+msgstr "Good plan"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseWait"
+msgstr "Wait"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseKeepOneToDefend"
+msgstr "I keep one to defend"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseYourCall"
+msgstr "Your call"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseWellPlayed"
+msgstr "Well played"
+
+#. js-lingui-explicit-id
+msgid "onChPhraseThanks"
+msgstr "Thanks"
+
+#. js-lingui-explicit-id
+msgid "onChBanAbuse"
+msgstr "insults"
+
+#. js-lingui-explicit-id
+msgid "onChBanHate"
+msgstr "hateful speech"
+
+#. js-lingui-explicit-id
+msgid "onChBanThreat"
+msgstr "threats"
+
+#. js-lingui-explicit-id
+msgid "onChBanPrivacy"
+msgstr "private data of another person"
+
+#. js-lingui-explicit-id
+msgid "onChBanSpam"
+msgstr "adverts"
+
+#. js-lingui-explicit-id
+msgid "onChBanMinor"
+msgstr "a child at risk"
+
+#. js-lingui-explicit-id
+msgid "onChBanOther"
+msgstr "a breach of the chat rules"
+
+#. js-lingui-explicit-id
+msgid "onChBanScopePlay"
+msgstr "your online play"
+
+#. js-lingui-explicit-id
+msgid "onChBanScopeChat"
+msgstr "your chat"
+
+#. values: date: string
+#. js-lingui-explicit-id
+msgid "onChBanUntil"
+msgstr " until {date} (UTC)"
+
+#. values: text: string
+#. js-lingui-explicit-id
+msgid "onChBanNote"
+msgstr " Their note: \"{text}\""
+
+#. values: what: string, reason: string, until: string, note: string, contact: string
+#. js-lingui-explicit-id
+msgid "onChBanSentence"
+msgstr "A moderator closed {what} for {reason}{until}.{note} A person made this decision. To ask for a review, write to {contact}."

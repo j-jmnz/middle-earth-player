@@ -292,7 +292,7 @@ export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: Scenario
   return (
     <>
       <BannerWords eyebrow={eyebrow} name={facts.name} titleTestID="briefing-title" />
-      <View testID="briefing-stages" accessible accessibilityLabel={w.briefingStages(facts.stages.join(", "))} className="mt-3 flex-row flex-wrap items-center gap-x-1.5 gap-y-1.5">
+      <View testID="briefing-stages" accessible accessibilityLabel={w.briefingStages({ stages: facts.stages.join(", ") })} className="mt-3 flex-row flex-wrap items-center gap-x-1.5 gap-y-1.5">
         {facts.stages.map((stage, index) => (
           <View key={`${stage}:${index}`} className="flex-row items-center gap-1.5">
             {/* The chevron trails its chip, so a wrapped line never opens on one. */}
@@ -330,7 +330,7 @@ export function DifficultyPicker({
   const options = nightmare ? DIFFICULTIES : DIFFICULTIES.filter((option) => option !== "Nightmare");
   return (
     <>
-      <Section title={w.difficultyTitle} className="mt-4" right={<Chip label={w.difficultyEncounterCards(facts.deckSize)} />} />
+      <Section title={w.difficultyTitle} className="mt-4" right={<Chip label={w.difficultyEncounterCards({ count: facts.deckSize })} />} />
       <Segmented options={options} value={difficulty} onChange={onDifficulty} testIDPrefix="difficulty" stretch icons={DIFFICULTY_ICONS} words={difficultyWords(w)} accessibilityLabel={w.difficultyTitle} />
       {/* What the difficulty changes, for a first game (ltp.easy-mode, easy-mode.easy-mode). */}
       <Label testID="briefing-difficulty-note" tone="muted" className="mt-2">
@@ -366,7 +366,7 @@ export function EncounterDetails({ facts, codes }: { facts: ScenarioFacts; codes
       <Section title={w.briefingEncounterCards} className="mt-5" />
       <View testID="briefing-sets">
         {facts.sets.map((set) =>
-          current?.get(set.name) === null ? null : <ListRow key={set.name} testID={`briefing-set-${set.name}`} label={set.name} detail={w.briefingCardCount(set.count)} onPress={() => openSet(set.name)} />,
+          current?.get(set.name) === null ? null : <ListRow key={set.name} testID={`briefing-set-${set.name}`} label={set.name} detail={w.briefingCardCount({ count: set.count })} onPress={() => openSet(set.name)} />,
         )}
       </View>
       {facts.rules.length > 0 ? (

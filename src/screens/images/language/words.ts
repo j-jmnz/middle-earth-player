@@ -14,4 +14,4 @@ export function failureLine(failure: Failure, w: Words = wordsNow()): string {
 export const doneLine = (w: Words = wordsNow()): string => w.spokenDoneItalian;
 
 /** What a screen reader hears once when a run ends with some pictures passed over: the rest are here. */
-export const passedLine = (count: number, w: Words = wordsNow()): string => w.spokenPassedItalian(count);
+export const passedLine = (count: number, w: Words = wordsNow()): string => w.spokenPassedItalian({ count });

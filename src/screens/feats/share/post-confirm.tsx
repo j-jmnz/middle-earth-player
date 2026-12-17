@@ -88,7 +88,7 @@ function Preview({ name, preview, drawn }: { name: string; preview: PostPreview;
           <Text testID="share-discord-name" className="text-body font-semibold text-bone">
             {name}
           </Text>
-          <Text className="text-label text-faint">{w.ftInChannel(CHANNEL)}</Text>
+          <Text className="text-label text-faint">{w.ftInChannel({ channel: CHANNEL })}</Text>
         </View>
         <View className="mt-2">
           <Picture drawn={drawn} />
@@ -109,12 +109,12 @@ export function PostConfirm({ name, preview, onPost, onCancel, maxHeight }: { na
   const night = useTheme() !== "light";
   return (
     <PaperSheet
-      title={w.ftConfirmTitle(CHANNEL)}
+      title={w.ftConfirmTitle({ channel: CHANNEL })}
       night={night}
       maxHeight={maxHeight}
       footer={
         <View className="mt-3">
-          <PrimaryButton testID="share-discord-confirm-post" label={w.ftConfirmPost(CHANNEL)} surface={night ? "night" : "paper"} onPress={onPost} />
+          <PrimaryButton testID="share-discord-confirm-post" label={w.ftConfirmPost({ channel: CHANNEL })} surface={night ? "night" : "paper"} onPress={onPost} />
           <View className="mt-1 items-center">
             <TextButton testID="share-discord-confirm-cancel" label={w.dockCancel} tone={night ? "accent" : "ink"} onPress={onCancel} />
           </View>
@@ -123,7 +123,7 @@ export function PostConfirm({ name, preview, onPost, onCancel, maxHeight }: { na
     >
       {preview.drawn ? <Preview name={name} preview={preview} drawn={preview.drawn} /> : <DrawnPreview name={name} preview={preview} />}
       <Text testID="share-discord-line" className={`mt-3 text-body ${night ? "text-muted" : "text-inkMuted"}`}>
-        {w.ftConfirmLine(SERVER_NAME)}
+        {w.ftConfirmLine({ server: SERVER_NAME })}
       </Text>
     </PaperSheet>
   );

@@ -84,7 +84,7 @@ export function ProfileView() {
       rate={quest.rate}
       rateWords={rateWords(quest.rate)}
       line={questLine(quest.games, quest.averageRounds, w)}
-      said={w.pfSaid(scenarioName(quest.scenarioId), rateWords(quest.rate), questLine(quest.games, quest.averageRounds, w))}
+      said={w.pfSaid({ title: scenarioName(quest.scenarioId), rate: rateWords(quest.rate), line: questLine(quest.games, quest.averageRounds, w) })}
       {...(everyone ? { all: questFigure(everyone, quest.scenarioId), allTestID: `profile-all-${quest.scenarioId}` } : {})}
     />
   ));
@@ -101,7 +101,7 @@ export function ProfileView() {
         rate={hero.rate}
         rateWords={rateWords(hero.rate)}
         line={line}
-        said={w.pfSaid(name, rateWords(hero.rate), line)}
+        said={w.pfSaid({ title: name, rate: rateWords(hero.rate), line })}
         {...(everyone ? { all: heroFigure(everyone, hero.code), allTestID: `profile-all-${hero.code}` } : {})}
         leading={<Portrait code={hero.code} imagesrc={face?.imagesrc ?? null} tint={sphere ? (SPHERE_TINT[sphere] ?? "faint") : "faint"} />}
       />
@@ -158,7 +158,7 @@ export function ProfileView() {
                 <PairsSection pairs={shown.profile.pairs} nameOf={(code) => shown.faces.get(code)?.name ?? code} wide={wide} />
                 {shown.feats > 0 ? (
                   <View className="mt-2">
-                    <ListRow testID="profile-feats" label={w.pfFeats} detail={w.pfFeatsEarned(shown.feats)} onPress={() => router.push("/feats")} />
+                    <ListRow testID="profile-feats" label={w.pfFeats} detail={w.pfFeatsEarned({ count: shown.feats })} onPress={() => router.push("/feats")} />
                   </View>
                 ) : null}
               </>

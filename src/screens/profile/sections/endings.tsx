@@ -36,7 +36,7 @@ export function EndingsSections({ endings, wide }: { endings: Endings; wide: boo
               ...escapes.map((escape) => {
                 const name = scenarioName(escape.scenarioId);
                 const line = escapeLine(escape.rounds, escape.endedAt, w);
-                return <FactRow key={escape.runId} testID={`profile-threat-escape-${escape.runId}`} title={w.pfCloseCall(name)} figure={w.pfThreatFigure(escape.threat)} line={line} said={w.pfCloseCallSaid(name, escape.threat, line)} />;
+                return <FactRow key={escape.runId} testID={`profile-threat-escape-${escape.runId}`} title={w.pfCloseCall({ name })} figure={w.pfThreatFigure({ threat: escape.threat })} line={line} said={w.pfCloseCallSaid({ name, threat: escape.threat, line })} />;
               }),
             ]}
           </Columns>

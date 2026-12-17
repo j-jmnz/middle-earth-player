@@ -47,7 +47,7 @@ async function storeBooklet<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: st
       partial.delete();
       // The native reason (the exception, the size, the first bytes) is kept so a report says why.
       const detail = error instanceof Error ? ` ${error.message}` : "";
-      return { ok: false, reason: "notPdf", message: wordsNow().rdPhoneCannot(detail) };
+      return { ok: false, reason: "notPdf", message: wordsNow().rdPhoneCannot({ detail }) };
     }
 
     // The stored book stays where it is until the new file has its digest and the row is written. The old book moves

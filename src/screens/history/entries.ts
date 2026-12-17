@@ -38,7 +38,7 @@ export function gameDestination(game: ListedStandalone, hasRun: boolean, w: Word
 
 /** What Delete asks of a game. */
 export function deleteGameSentence(described: string, w: Words = wordsNow()): string {
-  return w.histDeleteGame(described);
+  return w.histDeleteGame({ described });
 }
 
 export type CardWords = { title: string; lines: CardLine[]; chip: CardChip | null; fanMade: boolean; spoken: string; firstSeat: readonly string[] };
@@ -76,7 +76,7 @@ function runLines(run: RunRecord | null, nameOf: NameOf, w: Words): CardLine[] {
 function runsSpoken(runs: readonly RunRecord[], nameOf: NameOf, w: Words): string {
   const [latest] = runs;
   if (!latest) return w.histNoRuns;
-  return w.spokenLatest(w.spokenRuns(runs.length), runLabel(latest, scenarioName(latest.scenarioId), nameOf, w));
+  return w.spokenLatest({ runs: w.spokenRuns({ count: runs.length }), latest: runLabel(latest, scenarioName(latest.scenarioId), nameOf, w) });
 }
 
 // What is next is the accent's only while the playthrough or game is not put away.

@@ -31,7 +31,7 @@ export function SearchResults(props: ComponentProps<typeof PhoneSearchResults>) 
   return (
     <View>
       <View testID="app-settings-found-full-screen" style={{ paddingTop: 8 * s }}>
-        <Label>{w.settingsInCategory(categoryOf("look", w).title)}</Label>
+        <Label>{w.settingsInCategory({ category: categoryOf("look", w).title })}</Label>
         <FullScreenRow />
       </View>
       <PhoneSearchResults {...props} />

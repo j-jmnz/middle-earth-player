@@ -143,14 +143,14 @@ export function DeckAnalytics({
   return (
     <View className="flex-row items-center" style={{ gap: 14 * s }}>
       <View className="items-center" style={{ gap: 4 * s }}>
-        <View accessible accessibilityLabel={t.a11ySpheres(countLine, split.map((entry) => `${sphereLabel(entry.name, t)} ${entry.count}`).join(", "))}>
+        <View accessible accessibilityLabel={t.a11ySpheres({ line: countLine, list: split.map((entry) => `${sphereLabel(entry.name, t)} ${entry.count}`).join(", ") || null })}>
           <ArcRing size={68 * s} parts={parts} track={withAlphaHex(palette.bone, 0.08)}>
             <Text testID="deck-card-count" className="font-display" style={{ fontSize: 22 * s, lineHeight: 24 * s, color: ready ? palette.ok : palette.bone }}>
               {String(cardCount)}
             </Text>
             {/* "cards" under the number; "of 50" instead while the deck is short of its minimum. */}
             <Text testID="deck-card-count-word" className="text-micro text-muted" style={{ lineHeight: 12 * s }}>
-              {cardCount < minimum ? t.dkRingOf(minimum) : t.dkRingCards}
+              {cardCount < minimum ? t.dkRingOf({ minimum }) : t.dkRingCards}
             </Text>
           </ArcRing>
         </View>
@@ -174,7 +174,7 @@ export function DeckAnalytics({
           className="flex-row items-end"
           style={{ height: 44 * s, gap: 5 * s }}
           accessible
-          accessibilityLabel={t.a11yCostCurve(CURVE_LABELS.map((label, at) => t.a11yAtCost(curve.counts[at] ?? 0, label)).join(", "), curve.average ?? null)}
+          accessibilityLabel={t.a11yCostCurve({ list: CURVE_LABELS.map((label, at) => t.a11yAtCost({ count: curve.counts[at] ?? 0, cost: label })).join(", "), average: curve.average ?? null })}
         >
           {CURVE_LABELS.map((label, at) => (
             <View key={label} className="flex-1 items-center justify-end" style={{ height: "100%", gap: 3 * s }}>
@@ -288,7 +288,7 @@ export function DeckGlance({
         />
         {threat == null ? null : (
           <Text className="mt-1 text-center text-label text-muted">
-            {t.dkThreat(threat)}
+            {t.dkThreat({ threat })}
           </Text>
         )}
         {/* The deck as RingsDB's text: shared through the system sheet, or copied, for RingsDB's Import or a post. A deck with no
@@ -310,7 +310,7 @@ export function DeckGlance({
         </View>
         {notApplied ? (
           <Label testID="deck-not-applied" tone="muted" className="mt-1">
-            {t.dkNotAppliedNote(notApplied)}
+            {t.dkNotAppliedNote({ line: notApplied })}
           </Label>
         ) : null}
         {droppedNote ? (

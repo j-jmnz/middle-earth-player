@@ -37,7 +37,7 @@ export function ScenarioCards({ campaignCard, stages, onOpen }: { campaignCard?:
             <ListRow
               testID="briefing-quest-all"
               label={w.cardsAllQuest}
-              detail={w.cardsStagesSpoilers(stages.length)}
+              detail={w.cardsStagesSpoilers({ count: stages.length })}
               onPress={() => setWarning(true)}
             />
           ) : null}

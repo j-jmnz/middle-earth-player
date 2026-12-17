@@ -23,7 +23,7 @@ export type DockLines = {
  */
 export function dockLines(a: { guide: string | null; note: string | null; unavailable: readonly Unavailable[]; chars?: number }, w: Words = wordsNow()): DockLines {
   const lines: DockLine[] = [
-    ...(a.guide ? [{ testID: "dock-guide", text: w.dockHint(a.guide), kind: "guide" as const }] : []),
+    ...(a.guide ? [{ testID: "dock-guide", text: w.dockHint({ text: a.guide }), kind: "guide" as const }] : []),
     ...(a.note ? [{ testID: "sheet-note", text: a.note, kind: "note" as const }] : []),
     ...a.unavailable.map((item) => ({ testID: `sheet-unavailable-${item.id}`, text: `${item.label}: ${item.reason}`, kind: "unavailable" as const })),
   ];

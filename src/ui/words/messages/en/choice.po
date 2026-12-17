@@ -1,0 +1,376 @@
+# The choice sheets' menu words in English (docs/design-system-table.md, Command column and Two taps): the sheets the bar opens (commit, Actions, play,
+# pay), the dock's answers and armed lines, its undo hints and the Hint and Rule prefixes. A button's name inside a note is the button's own key, passed
+# in. The sentences the engine's windows build stay in src/play/choice.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. The commit and Actions sheets.
+#. js-lingui-explicit-id
+msgid "chCommitTo"
+msgstr "Commit to the quest"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "chCommitToSide"
+msgstr "Commit to {name} (current quest until the end of the phase)"
+
+#. values: stat: string
+#. js-lingui-explicit-id
+msgid "chCommitNote"
+msgstr "Committed characters exhaust and add their {stat} against the threat in staging."
+
+#. js-lingui-explicit-id
+msgid "chActions"
+msgstr "Actions"
+
+#. js-lingui-explicit-id
+msgid "chActionsNote"
+msgstr "Only the Actions you can use now are listed."
+
+#. values: who: string
+#. js-lingui-explicit-id
+msgid "chMustCommit"
+msgstr "{who} must commit to the quest"
+
+#. values: owed: string
+#. js-lingui-explicit-id
+msgid "chMustCommitTap"
+msgstr "{owed}. Tap a character to commit."
+
+#. js-lingui-explicit-id
+msgid "chCommitMore"
+msgstr "Tap more characters to quest, or end the commit."
+
+#. values: done: string
+#. js-lingui-explicit-id
+msgid "chDoneEnds"
+msgstr "{done} ends the commit."
+
+#. js-lingui-explicit-id
+msgid "chNoElseQuests"
+msgstr "Tap again: no one else quests"
+
+#. js-lingui-explicit-id
+msgid "chTapToQuest"
+msgstr "Tap characters to quest. They exhaust, so they cannot defend or attack this round."
+
+#. js-lingui-explicit-id
+msgid "dockCommitNone"
+msgstr "Commit no one"
+
+#. values: pass: string
+#. js-lingui-explicit-id
+msgid "chPassSendsNone"
+msgstr "{pass} sends no one."
+
+#. js-lingui-explicit-id
+msgid "chNoOneQuests"
+msgstr "Tap again: no one quests"
+
+#. values: threat: number
+#. js-lingui-explicit-id
+msgid "chNoOneQuestsThreat"
+msgstr "Tap again: no one quests (threat {threat}+)"
+
+#. js-lingui-explicit-id
+msgid "chPlanTitle"
+msgstr "Play allies and attachments"
+
+#. js-lingui-explicit-id
+msgid "chPlanTapGlow"
+msgstr "Tap a glowing card to play it, or drag it."
+
+#. js-lingui-explicit-id
+msgid "chPlanNothing"
+msgstr "Nothing in your hand can be played now."
+
+#. values: names: string
+#. js-lingui-explicit-id
+msgid "chPileNote"
+msgstr "Tap your discard pile to play {names} from it."
+
+#. js-lingui-explicit-id
+msgid "chNoFight"
+msgstr "No enemy can be attacked this phase."
+
+#. js-lingui-explicit-id
+msgid "chReaderPlays"
+msgstr "Cards that say 'can be played' can be played now."
+
+#. js-lingui-explicit-id
+msgid "chReaderUses"
+msgstr "Cards that say 'can use' can be used now."
+
+#. js-lingui-explicit-id
+msgid "chEndPlanning"
+msgstr "End planning"
+
+#. values: end: string
+#. js-lingui-explicit-id
+msgid "chEndPlanningNote"
+msgstr "{end} once you've played what you want."
+
+#. js-lingui-explicit-id
+msgid "chPlanningEnds"
+msgstr "Tap again: planning ends"
+
+#. js-lingui-explicit-id
+msgid "chActionWindow"
+msgstr "Action window"
+
+#. js-lingui-explicit-id
+msgid "chTapUse"
+msgstr "Tap a glowing card to use it."
+
+#. js-lingui-explicit-id
+msgid "chBothPass"
+msgstr "The game moves on once both players pass."
+
+#. values: pass: string
+#. js-lingui-explicit-id
+msgid "chPassMoves"
+msgstr "{pass} moves the game on."
+
+#. Playing and paying for one card.
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "chPlay"
+msgstr "Play {name}"
+
+#. js-lingui-explicit-id
+msgid "chAttachTo"
+msgstr "Attach to"
+
+#. js-lingui-explicit-id
+msgid "chNoHost"
+msgstr "No card can take it now."
+
+#. js-lingui-explicit-id
+msgid "chTapHost"
+msgstr "Tap the card to attach it to."
+
+#. js-lingui-explicit-id
+msgid "chChooseHost"
+msgstr "Choose where to play it."
+
+#. js-lingui-explicit-id
+msgid "chCostsNothing"
+msgstr "It costs nothing."
+
+#. js-lingui-explicit-id
+msgid "chOtherAbility"
+msgstr "Tap the card again for its other ability."
+
+#. values: total: number, source: string
+#. js-lingui-explicit-id
+msgid "chPayPrevent"
+msgstr "Pay {total} to prevent {source}'s effect"
+
+#. values: total: number, source: string
+#. js-lingui-explicit-id
+msgid "chPayFor"
+msgstr "Pay {total} for {source}"
+
+#. values: source: string
+#. js-lingui-explicit-id
+msgid "chPayForX"
+msgstr "Pay for {source}"
+
+#. js-lingui-explicit-id
+msgid "chPayX"
+msgstr "X is what you pay."
+
+#. js-lingui-explicit-id
+msgid "chPayTap"
+msgstr "Tap a hero to take one resource from its pool."
+
+#. js-lingui-explicit-id
+msgid "chPayOne"
+msgstr "Pay from a single hero."
+
+#. values: min: number, max: number
+#. js-lingui-explicit-id
+msgid "chPayBetween"
+msgstr "Pay from {min} to {max} different heroes."
+
+#. values: min: number
+#. js-lingui-explicit-id
+msgid "chPayAtLeast"
+msgstr "Pay from {min} different heroes."
+
+#. values: max: number
+#. js-lingui-explicit-id
+msgid "chPayAtMost"
+msgstr "Pay from at most {max} heroes."
+
+#. The dock's answers and armed lines.
+#. js-lingui-explicit-id
+msgid "dockCloseSheet"
+msgstr "Cancel"
+
+#. js-lingui-explicit-id
+msgid "dockCommit"
+msgstr "Commit"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "dockCommitN"
+msgstr "Commit {count}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "dockAttackN"
+msgstr "Attack {count}"
+
+#. js-lingui-explicit-id
+msgid "dockAttackNone"
+msgstr "Attack no one"
+
+#. js-lingui-explicit-id
+msgid "dockAssign"
+msgstr "Assign"
+
+#. js-lingui-explicit-id
+msgid "dockPlay"
+msgstr "Play"
+
+#. js-lingui-explicit-id
+msgid "dockPay"
+msgstr "Pay"
+
+#. js-lingui-explicit-id
+msgid "dockUse"
+msgstr "Use"
+
+#. js-lingui-explicit-id
+msgid "dockPayPrevent"
+msgstr "Pay to prevent"
+
+#. js-lingui-explicit-id
+msgid "dockClear"
+msgstr "Clear"
+
+#. js-lingui-explicit-id
+msgid "dockAlwaysUse"
+msgstr "Always use"
+
+#. js-lingui-explicit-id
+msgid "dockAlwaysArmed"
+msgstr "Tap again: use it now and every time"
+
+#. js-lingui-explicit-id
+msgid "dockNothingUsed"
+msgstr "Tap again: nothing is used"
+
+#. js-lingui-explicit-id
+msgid "dockNobodyCommitted"
+msgstr "Tap again: nobody is committed"
+
+#. values: pass: string
+#. derived: passLower = pass.toLowerCase()
+#. js-lingui-explicit-id
+msgid "dockPassWithout"
+msgstr "Tap again: {passLower} without it"
+
+#. js-lingui-explicit-id
+msgid "dockArmedClose"
+msgstr "Tap again to close it"
+
+#. values: label: string
+#. derived: labelLower = label.toLowerCase()
+#. js-lingui-explicit-id
+msgid "dockArmedDefault"
+msgstr "Tap again to {labelLower}"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "dockArmedLabel"
+msgstr "Tap again: {label}"
+
+#. js-lingui-explicit-id
+msgid "dockTapAgainLead"
+msgstr "Tap again: "
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "dockTapNamedLead"
+msgstr "Tap {label} again: "
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "dockTapNamed"
+msgstr "Tap {label} again"
+
+#. values: end: string
+#. js-lingui-explicit-id
+msgid "dockSkipArmed"
+msgstr "Tap again: skip to {end}"
+
+#. js-lingui-explicit-id
+msgid "dockPickAbove"
+msgstr "Choose one above."
+
+#. js-lingui-explicit-id
+msgid "dockPickGlow"
+msgstr "Tap a glowing card."
+
+#. js-lingui-explicit-id
+msgid "dockPickGlowOne"
+msgstr "Tap a glowing card to choose it."
+
+#. js-lingui-explicit-id
+msgid "dockPickRow"
+msgstr "Pick one of the choices."
+
+#. js-lingui-explicit-id
+msgid "dockNoCharacter"
+msgstr "No character can be chosen."
+
+#. js-lingui-explicit-id
+msgid "dockPickAboveMany"
+msgstr "Choose at least one above."
+
+#. js-lingui-explicit-id
+msgid "dockPickGlowMany"
+msgstr "Tap at least one glowing card."
+
+#. js-lingui-explicit-id
+msgid "dockNothingPays"
+msgstr "Nothing can pay this."
+
+#. values: total: number
+#. js-lingui-explicit-id
+msgid "dockAssignAll"
+msgstr "Assign all {total} first."
+
+#. js-lingui-explicit-id
+msgid "dockUndoPickHint"
+msgstr "Puts back this pick"
+
+#. js-lingui-explicit-id
+msgid "dockUndoLastHint"
+msgstr "Takes back your last choice"
+
+#. values: text: string
+#. js-lingui-explicit-id
+msgid "dockHint"
+msgstr "Hint: {text}"
+
+#. js-lingui-explicit-id
+msgid "logRule"
+msgstr "Rule: "
+
+#. js-lingui-explicit-id
+msgid "trayShowsCard"
+msgstr "Shows the card"
+
+#. values: who: string, by: string
+#. js-lingui-explicit-id
+msgid "chMustCommitBy"
+msgstr "{who} must commit to the quest ({by})"
+
+#. js-lingui-explicit-id
+msgid "listOr"
+msgstr "or"

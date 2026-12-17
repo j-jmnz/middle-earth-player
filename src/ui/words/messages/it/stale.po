@@ -1,0 +1,97 @@
+# The words of the stale-table sheet and of the closed table in Italian.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "staleStep"
+msgstr "Serve una scelta"
+
+#. js-lingui-explicit-id
+msgid "staleSentence"
+msgstr "Un aggiornamento ha cambiato le regole o le carte con cui è stata distribuita questa partita."
+
+#. js-lingui-explicit-id
+msgid "staleChanges"
+msgstr "Cosa è cambiato in questo aggiornamento:"
+
+#. js-lingui-explicit-id
+msgid "staleMoreChanges"
+msgstr "{count, plural, one {e un'altra modifica.} other {e altre # modifiche.}}"
+
+#. js-lingui-explicit-id
+msgid "staleContinueNote"
+msgstr "Continua rigioca le tue mosse con le nuove regole, finché funzionano ancora. Il tavolo potrebbe non essere come l'avevi lasciato."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointNote"
+msgstr "Continua riparte da quando hai lasciato il tavolo l'ultima volta o da quando è iniziata la fase, poi rigioca le mosse successive con le nuove regole. Non potrai annullare oltre quel punto."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointLoss"
+msgstr "Alcune mosse successive potrebbero essere annullate."
+
+#. js-lingui-explicit-id
+msgid "staleTakenBack"
+msgstr "{count, plural, one {Con le nuove regole, 1 mossa viene annullata.} other {Con le nuove regole, # mosse vengono annullate.}}"
+
+#. js-lingui-explicit-id
+msgid "staleKept"
+msgstr "{standalone, select, true {I tuoi mazzi vengono conservati.} other {Il diario e i mazzi vengono conservati.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNote"
+msgstr "Ricomincia distribuisce di nuovo lo scenario con gli stessi mazzi e un nuovo mescolamento. {standalone, select, true {I tuoi mazzi vengono conservati.} other {Il diario e i mazzi vengono conservati.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNone"
+msgstr "Ricomincia distribuisce di nuovo questa partita."
+
+#. js-lingui-explicit-id
+msgid "staleRestartMoves"
+msgstr "Ricomincia butta via {moves, plural, one {la mossa} other {le # mosse}} di questa partita e la distribuisce di nuovo."
+
+#. js-lingui-explicit-id
+msgid "staleContinue"
+msgstr "Continua"
+
+#. js-lingui-explicit-id
+msgid "staleRestart"
+msgstr "Ricomincia"
+
+#. js-lingui-explicit-id
+msgid "staleNotNow"
+msgstr "Non ora"
+
+#. js-lingui-explicit-id
+msgid "staleClosed"
+msgstr "Questa partita richiede una scelta prima di potersi aprire."
+
+#. js-lingui-explicit-id
+msgid "staleCannotContinue"
+msgstr "Questa partita non si può rigiocare con le nuove regole. Puoi ricominciarla."
+
+#. js-lingui-explicit-id
+msgid "staleCannotRestart"
+msgstr "Non è stato possibile distribuire di nuovo questa partita."
+
+#. js-lingui-explicit-id
+msgid "staleMissingGame"
+msgstr "Questa partita non è più su questo dispositivo."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedSave"
+msgstr "Lo scenario in corso non si poteva leggere ed è stato scartato. Il diario e i mazzi sono conservati."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedGame"
+msgstr "La partita in corso non si poteva leggere ed è stata scartata. I tuoi mazzi sono conservati. Distribuiscila di nuovo da Scenari."
+
+#. js-lingui-explicit-id
+msgid "tableNoScenario"
+msgstr "Nessuno scenario è aperto."
+
+#. js-lingui-explicit-id
+msgid "tableNoGame"
+msgstr "Questa partita non è aperta."

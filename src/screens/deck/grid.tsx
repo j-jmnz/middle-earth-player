@@ -207,7 +207,7 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
         testID={side ? `deck-side-card-${card.code}` : `deck-card-${card.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${w.a11yCardLine(card.name, card.count, side)}${loss ? `, ${loss}` : ""}${unowned ? `, ${(card.fanMade ? w.coSetOff : w.coNotOwned).toLowerCase()}` : ""}${card.fanMade ? `, ${w.groupFanMade.toLowerCase()}` : ""}`}
+        accessibilityLabel={`${w.a11yCardLine({ name: card.name, count: card.count, side })}${loss ? `, ${loss}` : ""}${unowned ? `, ${(card.fanMade ? w.coSetOff : w.coNotOwned).toLowerCase()}` : ""}${card.fanMade ? `, ${w.groupFanMade.toLowerCase()}` : ""}`}
         {...longPressA11y(w.a11yShowCard, () => onPreview(card.code, card.name, picture), w)}
         accessibilityHint={w.a11yOpensCardHold}
         onPress={() => router.push({ pathname: "/card/[code]", params: { code: card.code } })}
@@ -262,11 +262,11 @@ export function DeckSectionHeader({ type, title, count, heroLimit, onAdd }: { ty
       right={
         <>
           <Text testID={`deck-section-count-${type}`} className="text-label text-faint">
-            {heroSection ? w.dkOfLimit(count, heroLimit ?? 3) : String(count)}
+            {heroSection ? w.dkOfLimit({ count, most: heroLimit ?? 3 }) : String(count)}
           </Text>
           {!heroSection && typeNoun(type, w) ? (
             <View className="-mr-3">
-              <TextButton testID={`deck-add-${type}`} label={w.dkAdd} tone="accent" accessibilityLabel={w.a11yAddNoun(typeNoun(type, w) ?? "")} onPress={() => onAdd(type)} />
+              <TextButton testID={`deck-add-${type}`} label={w.dkAdd} tone="accent" accessibilityLabel={w.a11yAddNoun({ noun: typeNoun(type, w) ?? "" })} onPress={() => onAdd(type)} />
             </View>
           ) : null}
         </>
@@ -281,7 +281,7 @@ export function JumpChips({ jumps, onJump }: { jumps: readonly Jump[]; onJump: (
   return (
     <>
       {jumps.map((jump) => (
-        <ToggleChip key={jump.key} testID={`deck-jump-${jump.key}`} label={`${jump.title} ${jump.count}`} accessibilityLabel={w.a11yGoTo(jump.title, jump.count)} onPress={() => onJump(jump)} />
+        <ToggleChip key={jump.key} testID={`deck-jump-${jump.key}`} label={`${jump.title} ${jump.count}`} accessibilityLabel={w.a11yGoTo({ title: jump.title, count: jump.count })} onPress={() => onJump(jump)} />
       ))}
     </>
   );

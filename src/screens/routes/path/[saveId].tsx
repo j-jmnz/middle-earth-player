@@ -48,7 +48,7 @@ function StageChips({ names }: { names: readonly string[] }) {
   const w = useWords();
   if (names.length === 0) return null;
   return (
-    <View className="flex-row flex-wrap gap-1.5" accessible accessibilityLabel={w.pathStages(names.join(", "))}>
+    <View className="flex-row flex-wrap gap-1.5" accessible accessibilityLabel={w.pathStages({ names: names.join(", ") })}>
       {names.map((stage, index) => (
         <Chip key={`${stage}:${index}`} label={`${index + 1} ${stage}`} />
       ))}
@@ -71,9 +71,9 @@ function WonRow({ node, rounds, rewards, onReplay }: { node: PathNode; rounds: n
         <Text className="font-display text-heading text-bone" numberOfLines={1}>
           {node.name}
         </Text>
-        <Label>{[rounds != null ? w.pathRounds(rounds) : null, node.score != null ? w.pathScore(node.score) : null, node.xp != null ? `${node.xp} XP` : null, rewards.length > 0 ? rewards.join(", ") : null].filter(Boolean).join(" · ")}</Label>
+        <Label>{[rounds != null ? w.pathRounds({ rounds }) : null, node.score != null ? w.pathScore({ score: node.score }) : null, node.xp != null ? `${node.xp} XP` : null, rewards.length > 0 ? rewards.join(", ") : null].filter(Boolean).join(" · ")}</Label>
       </View>
-      <TextButton label={w.pathReplay} testID={`replay-${node.id}`} tone="accent" accessibilityLabel={w.pathReplayLabel(node.name)} onPress={onReplay} />
+      <TextButton label={w.pathReplay} testID={`replay-${node.id}`} tone="accent" accessibilityLabel={w.pathReplayLabel({ name: node.name })} onPress={onReplay} />
     </View>
   );
 }
@@ -146,7 +146,7 @@ export default function CampaignPath() {
       backTestID="path-back"
       backLabel={w.tabCampaigns}
       title={campaign.name}
-      subtitle={w.pathSubtitle(seatLabel(save.seatCount, w), done, nodes.length)}
+      subtitle={w.pathSubtitle({ seats: seatLabel(save.seatCount, w), done, total: nodes.length })}
       right={<IconButton icon="lore" label={w.a11yOpenBooklet} testID="booklet-open" onPress={() => router.push({ pathname: "/booklet/[id]", params: bookletParams(save.campaignId, nodes[currentIndex]?.id ?? soon?.id) })} />}
     />
   );
@@ -229,7 +229,7 @@ export default function CampaignPath() {
     if (soon) {
       return (
         <Label testID="path-soon" className="text-center">
-          {`${w.nextSoonSummary(soon.name)}.`}
+          {`${w.nextSoonSummary({ name: soon.name })}.`}
         </Label>
       );
     }
@@ -237,11 +237,11 @@ export default function CampaignPath() {
       return (
         <View>
           <Label testID="path-complete" tone={end?.tone === "danger" ? "danger" : "muted"} className="mb-2.5 text-center">
-            {end?.won ?? w.pathWon(campaign.name)}
+            {end?.won ?? w.pathWon({ name: campaign.name })}
           </Label>
           {waiting ? (
             <Text testID="path-carry" className="mb-2.5 text-center text-label text-bone">
-              {w.carryWaits(`${waiting.charAt(0).toUpperCase()}${waiting.slice(1)}`, carryVerb(kept) !== "is")}
+              {w.carryWaits({ names: `${waiting.charAt(0).toUpperCase()}${waiting.slice(1)}`, many: carryVerb(kept) !== "is" })}
             </Text>
           ) : null}
           <PrimaryButton label={w.pathNewCampaign} testID="path-new-campaign" onPress={() => router.navigate({ pathname: "/", params: { start: "1" } })} />
@@ -283,7 +283,7 @@ export default function CampaignPath() {
                 <Panel padded={false}>
                   <SceneArt scenarioId={goNode.id} height={200 * s} fade={0.45} fadeTo={palette.dusk} />
                   <View className="px-4 pb-4" style={{ marginTop: -44 * s, gap: 10 * s }}>
-                    <Eyebrow>{w.pathScenarioEyebrow(goNode.number, open ? (asksChoice ? staleStep(w) : w.nextWordOnTable) : w.nextWordNext)}</Eyebrow>
+                    <Eyebrow>{w.pathScenarioEyebrow({ number: goNode.number, word: open ? (asksChoice ? staleStep(w) : w.nextWordOnTable) : w.nextWordNext })}</Eyebrow>
                     <Text className="font-display text-bone" style={{ fontSize: 26 * s, lineHeight: 30 * s }}>
                       {goNode.name}
                     </Text>

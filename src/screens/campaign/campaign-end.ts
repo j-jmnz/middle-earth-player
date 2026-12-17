@@ -29,7 +29,7 @@ function winLine(campaignCard: string | null): string | null {
  * Resolution decided how the campaign ends (a card whose back offers the choice prints one line for each option, so no printed line stands for it); it words the end instead of the card.
  */
 export function campaignEnd(campaign: { name: string; scenarios: readonly string[] }, campaignCard: string | null, ended: Ended | null = null, w: Words = wordsNow()): CampaignEnd {
-  if (ended === "lost") return { won: w.endLostWithLine(campaign.name, campaignEndLine("lost")), line: campaignEndLine("lost"), summary: null, tone: "danger" };
+  if (ended === "lost") return { won: w.endLostWithLine({ name: campaign.name, line: campaignEndLine("lost") }), line: campaignEndLine("lost"), summary: null, tone: "danger" };
   const line = ended === "won" ? campaignEndLine("won") : winLine(campaignCard);
-  return { won: line ? w.endWonWithLine(campaign.name, line) : w.endWon(campaign.name), line, summary: w.endComplete(campaign.name, campaign.scenarios.length), tone: "default" };
+  return { won: line ? w.endWonWithLine({ name: campaign.name, line }) : w.endWon({ name: campaign.name }), line, summary: w.endComplete({ name: campaign.name, scenarios: campaign.scenarios.length }), tone: "default" };
 }

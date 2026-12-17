@@ -163,7 +163,7 @@ export default function Decks() {
     const { start, end } = groupBounds(groups, at);
     writeDeckOrder(user, moveItem(ids, at, to).slice(start, end));
     refresh();
-    announce(w.a11yMovedDeck(deck.name, to + 1, ids.length));
+    announce(w.a11yMovedDeck({ name: deck.name, place: to + 1, total: ids.length }));
   }
 
   // The star: a favourite leads the list; an unstarred deck goes back to its place among the others.
@@ -171,7 +171,7 @@ export default function Decks() {
     setDeckFavourite(user, deck.id, !deck.favourite);
     follow.current = deck.id;
     refresh();
-    announce(deck.favourite ? w.a11yRemovedFavourite(deck.name) : w.a11yAddedFavourite(deck.name));
+    announce(deck.favourite ? w.a11yRemovedFavourite({ name: deck.name }) : w.a11yAddedFavourite({ name: deck.name }));
   }
 
   function facesFor(deck: SavedDeck): HeroFace[] {
@@ -195,7 +195,7 @@ export default function Decks() {
     if (!copy) return;
     // The copy goes into the source's deck list.
     placeNewDeck(copy.id, listOfDeck(deckListsStore.getState(), deck.id)?.id ?? null);
-    showToast(w.dkMade(copy.name), {
+    showToast(w.dkMade({ name: copy.name }), {
       undo: () => {
         deckListsStore.getState().move(copy.id, null);
         deleteDeck(user, copy.id);
@@ -214,13 +214,13 @@ export default function Decks() {
     deckListsStore.getState().move(deck.id, null);
     deleteDeck(user, deck.id);
     refresh();
-    showToast(w.dkDeleted(deck.name));
+    showToast(w.dkDeleted({ name: deck.name }));
   }
 
   function reset(deck: SavedDeck): void {
     resetStarterDeck(user, deck.id);
     refresh();
-    showToast(w.dkBackToPrinted(deck.name));
+    showToast(w.dkBackToPrinted({ name: deck.name }));
   }
 
   function ask(id: string, action: "delete" | "reset"): void {

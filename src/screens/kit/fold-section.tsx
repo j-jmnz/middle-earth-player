@@ -130,7 +130,7 @@ export function FoldHeader({ id, title, folded, onFold, count, unit, summary, le
         onPress={() => {
           playSound(folded ? "ui.unfold" : "ui.fold");
           onFold(!folded);
-          announce(w.foldToggled(said, !folded));
+          announce(w.foldToggled({ title: said, nowFolded: !folded }));
         }}
         className="flex-1"
       >

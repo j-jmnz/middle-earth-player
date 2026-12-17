@@ -191,8 +191,8 @@ function RunShare({ run, named, onShare }: { run: RunRecord; named: boolean; onS
   return (
     <TextButton
       testID={`run-share-${run.id}`}
-      label={named ? w.ftShareNamed(scenario) : w.ftShare}
-      accessibilityLabel={w.a11yShareRun(scenario, run.result === "won")}
+      label={named ? w.ftShareNamed({ name: scenario }) : w.ftShare}
+      accessibilityLabel={w.a11yShareRun({ scenario, won: run.result === "won" })}
       tone={night ? "accent" : "ink"}
       onPress={() => onShare(run)}
     />
@@ -212,7 +212,7 @@ function RunParty({ heroes, faces, nameOf, testID }: { heroes: readonly (readonl
     <View testID={testID} pointerEvents="none" className="mt-2.5 gap-2">
       {seats.map((seat, at) => (
         <View key={at}>
-          {seats.length > 1 ? <Label tone="faint">{w.histPlayer(at + 1)}</Label> : null}
+          {seats.length > 1 ? <Label tone="faint">{w.histPlayer({ seat: at + 1 })}</Label> : null}
           <View className="mt-1 flex-row gap-2">
             {seat.map((code) => (
               <HeroTile key={code} hero={heroFace(faces, code, nameOf(code))} height={PARTY_TILE_HEIGHT * s} dense />
@@ -256,16 +256,16 @@ export function CardActions({
         testID={`delete-confirm-${id}`}
         className="pt-2.5"
         sentence={sentence}
-        confirm={{ label: w.histDeleteForGood, testID: `delete-yes-${id}`, accessibilityLabel: w.a11yDeleteForGoodNamed(described), onPress: onDelete }}
-        keep={{ testID: `delete-no-${id}`, accessibilityLabel: w.a11yKeepNamed(described), onPress: onKeep }}
+        confirm={{ label: w.histDeleteForGood, testID: `delete-yes-${id}`, accessibilityLabel: w.a11yDeleteForGoodNamed({ name: described }), onPress: onDelete }}
+        keep={{ testID: `delete-no-${id}`, accessibilityLabel: w.a11yKeepNamed({ name: described }), onPress: onKeep }}
       />
     );
   }
   const keep = archived ? "Restore" : "Archive";
   return (
     <View className="-mx-3 flex-row">
-      <TextButton label={archived ? w.histRestore : w.histArchive} testID={`${keep.toLowerCase()}-${id}`} tone="accent" accessibilityLabel={archived ? w.a11yRestoreNamed(described) : w.a11yArchiveNamed(described)} onPress={onArchive} />
-      <TextButton label={w.histDelete} testID={`delete-${id}`} tone="danger" accessibilityLabel={w.a11yDeleteNamed(described)} onPress={onAsk} />
+      <TextButton label={archived ? w.histRestore : w.histArchive} testID={`${keep.toLowerCase()}-${id}`} tone="accent" accessibilityLabel={archived ? w.a11yRestoreNamed({ name: described }) : w.a11yArchiveNamed({ name: described })} onPress={onArchive} />
+      <TextButton label={w.histDelete} testID={`delete-${id}`} tone="danger" accessibilityLabel={w.a11yDeleteNamed({ name: described })} onPress={onAsk} />
     </View>
   );
 }

@@ -17,7 +17,7 @@ export function playFacts(play: PlayFigures, w: Words = wordsNow()): PlayFact[] 
     ...(play.largestPush == null ? [] : [{ id: "push", title: w.pfMostCharacters, figure: String(play.largestPush), line: w.pfCommittedSucceeded }]),
     { id: "heroes", title: w.pfHeroesLost, figure: String(play.heroesDestroyed) },
     { id: "allies", title: w.pfAlliesLost, figure: String(play.alliesDestroyed) },
-    ...play.deadliest.map((quest) => ({ id: `deadly-${quest.scenarioId}`, title: scenarioName(quest.scenarioId), figure: perGameWords(quest.perGame), line: w.pfHeroesLostAGame(w.pfGames(quest.games)) })),
+    ...play.deadliest.map((quest) => ({ id: `deadly-${quest.scenarioId}`, title: scenarioName(quest.scenarioId), figure: perGameWords(quest.perGame), line: w.pfHeroesLostAGame({ games: w.pfGames({ n: quest.games }) }) })),
   ];
   return facts;
 }

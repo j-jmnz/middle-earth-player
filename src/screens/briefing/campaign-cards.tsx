@@ -40,14 +40,14 @@ export function CampaignSetupCards({ campaign, onOpen }: { campaign: CampaignSet
   const openScenario = (id: string) => router.push({ pathname: "/card-group/[kind]/[id]", params: { kind: "scenario", id, from: "setup" } });
   return (
     <View testID="setup-campaign-cards" className="mt-5">
-      <Section title={w.setupCardsFirst(name)} />
+      <Section title={w.setupCardsFirst({ name })} />
       {cardCode && card ? (
         <ListRow
           testID="setup-campaign-first"
           label={w.cardsCampaignCard}
           detail={w.setupCardsSetupSide}
           leading={<CardThumb code={cardCode} imagesrc={card.imagesrc} />}
-          onPress={() => onOpen([{ code: cardCode, side: "A", label: w.setupCardsSetupOf(name) }])}
+          onPress={() => onOpen([{ code: cardCode, side: "A", label: w.setupCardsSetupOf({ name }) }])}
         />
       ) : null}
       <ListRow testID="setup-quest-cards" label={w.cardsQuestCards} detail={`${stagesWords(first.stages.length, w)}${spoilers}`} onPress={() => (shown ? openQuest() : setAsking(true))} />
@@ -71,8 +71,8 @@ export function CampaignSetupCards({ campaign, onOpen }: { campaign: CampaignSet
           <Section title={w.setupCardsLater} className="mt-4" />
           <ListRow
             testID="setup-later-scenarios"
-            label={later === 1 ? w.setupCardsSecond : w.setupCardsRange(later + 1)}
-            detail={`${w.setupCardsLaterCount(later)}${spoilers}`}
+            label={later === 1 ? w.setupCardsSecond : w.setupCardsRange({ last: later + 1 })}
+            detail={`${w.setupCardsLaterCount({ count: later })}${spoilers}`}
             onPress={() => router.push({ pathname: "/campaign-cards/[campaignId]", params: { campaignId: campaign.id, after: "1" } })}
           />
         </>

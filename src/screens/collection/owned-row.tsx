@@ -35,7 +35,7 @@ function PackRow({ pack, owned, onSwitch }: { pack: CollectionPack; owned: boole
     <Pressable
       testID={`pack-${pack.code}-owned`}
       accessibilityRole="switch"
-      accessibilityLabel={w.a11yOwn(pack.name, w.cardsCount(pack.cards))}
+      accessibilityLabel={w.a11yOwn({ label: pack.name, detail: w.cardsCount({ count: pack.cards }) })}
       accessibilityState={{ checked: owned }}
       aria-checked={owned}
       onPress={() => onSwitch(!owned)}
@@ -91,7 +91,7 @@ export function OwnedRow({
       <Pressable
         testID={`${testID}-owned`}
         accessibilityRole="switch"
-        accessibilityLabel={w.a11yOwn(label, detail)}
+        accessibilityLabel={w.a11yOwn({ label, detail })}
         accessibilityState={{ checked }}
         aria-checked={checked}
         onPress={() => onSwitch(!on)}
@@ -129,7 +129,7 @@ export function OwnedRow({
           testID={`${testID}-owned`}
           accessibilityRole="switch"
           // A switch has no mixed state on the web, so the line ("3 of 7 packs") is heard with the name.
-          accessibilityLabel={w.a11yOwn(label, detail)}
+          accessibilityLabel={w.a11yOwn({ label, detail })}
           accessibilityState={{ checked }}
           aria-checked={checked}
           onPress={() => onSwitch(!on)}

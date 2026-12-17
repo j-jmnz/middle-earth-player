@@ -25,7 +25,7 @@ export function FanMadeNote({ scenarioId }: { scenarioId: string }) {
       <Text className="text-label text-bone" style={titleShadow}>
         {releaseLine(publisher, releaseOf(catalog, publisher))}
       </Text>
-      <TextButton label={w.briefRulesSheet} tone="accent" small testID="briefing-rules-sheet" accessibilityLabel={w.a11yRulesSheet(name)} onPress={open(rulesUrl)} />
+      <TextButton label={w.briefRulesSheet} tone="accent" small testID="briefing-rules-sheet" accessibilityLabel={w.a11yRulesSheet({ name })} onPress={open(rulesUrl)} />
     </View>
   );
 }

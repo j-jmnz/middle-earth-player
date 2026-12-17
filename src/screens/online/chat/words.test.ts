@@ -49,9 +49,9 @@ describe("a ban at the ticket", () => {
 
 describe("the unread count", () => {
   it("counts up to 9 on the badge, then shows 9+", () => {
-    expect(unreadBadge(1, wordsNow())).toBe("1");
-    expect(unreadBadge(9, wordsNow())).toBe("9");
-    expect(unreadBadge(10, wordsNow())).toBe("9+");
+    expect(unreadBadge(1)).toBe("1");
+    expect(unreadBadge(9)).toBe("9");
+    expect(unreadBadge(10)).toBe("9+");
   });
 
   it("names one message and many", () => {

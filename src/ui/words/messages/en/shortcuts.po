@@ -1,0 +1,114 @@
+# The table's keyboard shortcuts in English (docs/design-system-table.md, Pointer and keys): each key's name and what it does, by the id
+# src/ui/web/table-shortcuts.ts gives it, and the lines under the list.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.space"
+msgstr "Space"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.digits"
+msgstr "1 to 9"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.arrows"
+msgstr "Left / Right"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.enter"
+msgstr "Enter"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.up"
+msgstr "Up arrow"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.down"
+msgstr "Down arrow"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.alt"
+msgstr "Hold Alt (Option on a Mac)"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.z"
+msgstr "Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.ctrlZ"
+msgstr "Ctrl+Z or Cmd+Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.escape"
+msgstr "Escape"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.pauses"
+msgstr "S"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.help"
+msgstr "?"
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.space"
+msgstr "Presses the dock's main button: confirm, pass or the next step. Press again if it asks twice."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.digits"
+msgstr "Presses the dock's other buttons, counting from the left, such as Skip to the next pause or Cancel."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.arrows"
+msgstr "Raises the hand and moves along its cards."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.enter"
+msgstr "With the hand raised by the arrows, opens the raised card as a click does. Press Enter again to play it."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.up"
+msgstr "Shows the raised card large, even if the mouse raised it. Closes a card that is already large."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.down"
+msgstr "Lowers the hand, as Escape does. Closes a card that is shown large."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.alt"
+msgstr "Shows the card under the pointer large. Let go to put it back."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.z"
+msgstr "Undoes the last move."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.ctrlZ"
+msgstr "Undoes the last move."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.escape"
+msgstr "Closes the top panel, menu or card."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.pauses"
+msgstr "Opens the Pauses panel, to pick where the table pauses."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.help"
+msgstr "Shows this list."
+
+#. js-lingui-explicit-id
+msgid "shortcutsNote"
+msgstr "A button you Tab to keeps Enter and Space for itself. Space, the numbers and the arrows do nothing during an attack replay or while a menu, panel or card is open. On the quest advance screen, and while a revealed card waits, Space is Continue."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOffNote"
+msgstr "Keyboard shortcuts are off. Only Escape and Ctrl+Z or Cmd+Z work."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOnWhere"
+msgstr "Turn them on in Settings, Gameplay."

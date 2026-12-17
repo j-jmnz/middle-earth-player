@@ -92,5 +92,5 @@ export function heldBytes(): number {
 
 /** The line under Storage on Settings' first page: what the downloads weigh on this device. */
 export function storageLine(bytes: number, w: Words = wordsNow()): string {
-  return bytes === 0 ? w.storageLineNone : w.groupSize(sizeWords(bytes, w));
+  return bytes === 0 ? w.storageLineNone : w.groupSize({ size: sizeWords(bytes, w) });
 }

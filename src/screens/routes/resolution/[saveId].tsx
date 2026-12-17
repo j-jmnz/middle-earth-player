@@ -213,7 +213,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
         {/* Two-handed, the choices the seats before this one confirmed. */}
         {view.answered.map((answer) => (
           <BodyText key={answer.seat} tone="muted" className="text-center" testID={`resolution-answered-${answer.seat}`}>
-            {w.resAnswered(answer.seat + 1, answer.words)}
+            {w.resAnswered({ seat: answer.seat + 1, words: answer.words })}
           </BodyText>
         ))}
         <View className="mt-4 flex-row flex-wrap gap-3">

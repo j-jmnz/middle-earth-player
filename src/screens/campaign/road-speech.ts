@@ -6,7 +6,7 @@ import { wordsNow, type Words } from "../../ui/words";
 /** The stop's standing in words: "Won, score 42", "Next", "Locked" or "Coming soon"; "Ended" for the stop of a scenario that ends when its last player falls (`ended`). */
 export function stopStanding(status: PathNode["status"], score: string | null | undefined, ended?: boolean, w: Words = wordsNow()): string {
   const done = ended === true ? w.histEnded : w.statusWon;
-  if (status === "completed") return score ? w.a11yStopScore(done, score) : done;
+  if (status === "completed") return score ? w.a11yStopScore({ done, score }) : done;
   return status === "current" ? w.nextWordNext : status === "locked" ? w.roadLocked : w.comingSoon;
 }
 

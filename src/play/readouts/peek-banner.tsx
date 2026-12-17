@@ -39,7 +39,7 @@ export function PeekBanner({ words, top, left, width, onBack }: { words: PeekWor
   const fade = useMemo(() => ({ enter: layoutAnim(FadeIn, MOTION.bannerIn, scale), leave: layoutAnim(FadeOut, MOTION.bannerOut, scale) }), [scale]);
   // Android reads a live region on a view that has just mounted unreliably: announce on both platforms.
   useEffect(() => {
-    announce(w.a11yPeekReturn(words.text, words.back));
+    announce(w.a11yPeekReturn({ text: words.text, back: words.back }));
   }, [words.text, words.back, w]);
   return (
     <Animated.View testID="peek-layer" entering={fade.enter} exiting={fade.leave} pointerEvents="box-none" style={{ position: "absolute", top, left, width, alignItems: "center", paddingHorizontal: 8 * s }}>

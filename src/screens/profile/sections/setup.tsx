@@ -9,7 +9,7 @@ export function SetupSection({ setup, wide }: { setup: SetupFigures; wide: boole
   const w = useWords();
   const rows = [
     ...setup.byDifficulty.map((one) => ({ id: `difficulty-${one.difficulty}`, title: one.difficulty, ...one })),
-    ...setup.byModeCard.map((one) => ({ id: `mode-${one.modeCard}`, title: w.pfModeTitle(one.modeCard), ...one })),
+    ...setup.byModeCard.map((one) => ({ id: `mode-${one.modeCard}`, title: w.pfModeTitle({ card: one.modeCard }), ...one })),
     ...setup.byDeck.map((one) => ({ id: one.prebuilt ? "deck-prebuilt" : "deck-own", title: one.prebuilt ? w.pfPrebuiltDecks : w.pfOwnDecks, ...one })),
   ];
   if (rows.length === 0) return null;
@@ -17,7 +17,7 @@ export function SetupSection({ setup, wide }: { setup: SetupFigures; wide: boole
     <Block id="setup" title={w.pfDifficultyAndDecks}>
       <Columns wide={wide}>
         {rows.map((row) => (
-          <RateRow key={row.id} testID={`profile-setup-${row.id}`} title={row.title} rate={row.rate} rateWords={rateWords(row.rate)} line={gamesLine(row.games, w)} said={w.pfSaid(row.title, rateWords(row.rate), gamesLine(row.games, w))} />
+          <RateRow key={row.id} testID={`profile-setup-${row.id}`} title={row.title} rate={row.rate} rateWords={rateWords(row.rate)} line={gamesLine(row.games, w)} said={w.pfSaid({ title: row.title, rate: rateWords(row.rate), line: gamesLine(row.games, w) })} />
         ))}
       </Columns>
     </Block>

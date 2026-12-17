@@ -24,7 +24,7 @@ export default function Rule() {
         <View className="pt-2">
           <ScreenTitle size="title">{w.ruRule}</ScreenTitle>
         </View>
-        <BodyText tone="muted" className="mt-4">{id ? w.ruMissingId(id) : w.ruMissing}</BodyText>
+        <BodyText tone="muted" className="mt-4">{id ? w.ruMissingId({ id }) : w.ruMissing}</BodyText>
       </Screen>
     );
   }

@@ -46,30 +46,30 @@ export function DeckActions({
       <AskInPlace
         testID={`deck-confirm-${deck.id}`}
         className="px-3 py-2"
-        sentence={reset ? w.dkAskReset(deck.name) : w.dkAskDelete(deck.name)}
+        sentence={reset ? w.dkAskReset({ name: deck.name }) : w.dkAskDelete({ name: deck.name })}
         confirm={{
           label: reset ? w.dkReset : w.dkDeleteForGood,
           testID: `deck-confirm-yes-${deck.id}`,
-          accessibilityLabel: reset ? w.a11yResetPrinted(deck.name) : w.a11yDeleteForGoodNamed(deck.name),
+          accessibilityLabel: reset ? w.a11yResetPrinted({ name: deck.name }) : w.a11yDeleteForGoodNamed({ name: deck.name }),
           onPress: reset ? onReset : onDelete,
         }}
-        keep={{ testID: `deck-confirm-no-${deck.id}`, accessibilityLabel: w.a11yKeepNamed(deck.name), onPress: onCancel }}
+        keep={{ testID: `deck-confirm-no-${deck.id}`, accessibilityLabel: w.a11yKeepNamed({ name: deck.name }), onPress: onCancel }}
       />
     );
   }
   return (
     <View className="flex-row flex-wrap">
-      <TextButton label={w.dkDuplicate} testID={`deck-duplicate-${deck.id}`} tone="accent" accessibilityLabel={w.a11yDuplicate(deck.name)} onPress={onDuplicate} />
-      <TextButton label={w.dkCopyText} testID={`deck-copy-${deck.id}`} tone="accent" accessibilityLabel={w.a11yCopyAsText(deck.name)} onPress={onCopy} />
-      <TextButton label={w.dkMoveToList} testID={`deck-list-move-${deck.id}`} tone="accent" accessibilityLabel={w.a11yMoveToList(deck.name)} onPress={onList} />
+      <TextButton label={w.dkDuplicate} testID={`deck-duplicate-${deck.id}`} tone="accent" accessibilityLabel={w.a11yDuplicate({ name: deck.name })} onPress={onDuplicate} />
+      <TextButton label={w.dkCopyText} testID={`deck-copy-${deck.id}`} tone="accent" accessibilityLabel={w.a11yCopyAsText({ name: deck.name })} onPress={onCopy} />
+      <TextButton label={w.dkMoveToList} testID={`deck-list-move-${deck.id}`} tone="accent" accessibilityLabel={w.a11yMoveToList({ name: deck.name })} onPress={onList} />
       {starter ? (
-        <TextButton label={w.dkReset} testID={`deck-reset-${deck.id}`} accessibilityLabel={w.a11yResetPrinted(deck.name)} onPress={() => onAsk("reset")} />
+        <TextButton label={w.dkReset} testID={`deck-reset-${deck.id}`} accessibilityLabel={w.a11yResetPrinted({ name: deck.name })} onPress={() => onAsk("reset")} />
       ) : (
-        <TextButton label={w.dkDelete} testID={`deck-delete-${deck.id}`} tone="danger" accessibilityLabel={w.a11yDeleteNamed(deck.name)} onPress={() => onAsk("delete")} />
+        <TextButton label={w.dkDelete} testID={`deck-delete-${deck.id}`} tone="danger" accessibilityLabel={w.a11yDeleteNamed({ name: deck.name })} onPress={() => onAsk("delete")} />
       )}
       {/* Fixed slots: the first deck's Move up and the last deck's Move down are drawn disabled, so a repeat tap never lands on the other move. */}
-      {onMove && canMove ? <TextButton label={w.dkMoveUp} testID={`deck-move-up-${deck.id}`} accessibilityLabel={w.a11yMoveDeckUp(deck.name)} disabled={!canMove.up} onPress={() => onMove("up")} /> : null}
-      {onMove && canMove ? <TextButton label={w.dkMoveDown} testID={`deck-move-down-${deck.id}`} accessibilityLabel={w.a11yMoveDeckDown(deck.name)} disabled={!canMove.down} onPress={() => onMove("down")} /> : null}
+      {onMove && canMove ? <TextButton label={w.dkMoveUp} testID={`deck-move-up-${deck.id}`} accessibilityLabel={w.a11yMoveDeckUp({ name: deck.name })} disabled={!canMove.up} onPress={() => onMove("up")} /> : null}
+      {onMove && canMove ? <TextButton label={w.dkMoveDown} testID={`deck-move-down-${deck.id}`} accessibilityLabel={w.a11yMoveDeckDown({ name: deck.name })} disabled={!canMove.down} onPress={() => onMove("down")} /> : null}
     </View>
   );
 }

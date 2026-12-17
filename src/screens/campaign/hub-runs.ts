@@ -18,8 +18,8 @@ export type ComingScenario = { id: string; name: string; caption: string; find: 
 /** The scenarios no box can deal yet, in box and book order; a cycle's scenarios not built yet (`later`) follow its built ones. */
 export function comingScenarios(boxes: readonly Box[], isPlayable: (scenarioId: string) => boolean, nameOf: (scenarioId: string) => string, w: Words = wordsNow()): ComingScenario[] {
   return boxes.flatMap((box) => {
-    const built = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [] : [{ id, name: nameOf(id), caption: w.comingCaption(box.name, index + 1), find: box.name }]));
-    const unbuilt = (box.later ?? []).map((name, index) => ({ id: `${box.id}:${name}`, name, caption: w.comingCaption(box.name, box.scenarios.length + index + 1), find: box.name }));
+    const built = box.scenarios.flatMap((id, index) => (isPlayable(id) ? [] : [{ id, name: nameOf(id), caption: w.comingCaption({ box: box.name, place: index + 1 }), find: box.name }]));
+    const unbuilt = (box.later ?? []).map((name, index) => ({ id: `${box.id}:${name}`, name, caption: w.comingCaption({ box: box.name, place: box.scenarios.length + index + 1 }), find: box.name }));
     return [...built, ...unbuilt];
   });
 }
@@ -46,6 +46,6 @@ export function comingLater(boxes: readonly Box[], rows: readonly CampaignRow[],
 /** The eyebrow over a hero's next stop: "Next · Scenario 3 of 6", "On the table · Scenario 3 of 6" for the open scenario ("Needs a choice · Scenario 3 of 6" when it asks to be continued or restarted), or "Coming soon · Scenario 7 of 9" for one the app cannot deal yet. */
 export function nextLabel(next: NextStep, path: readonly PathNode[], w: Words = wordsNow()): string {
   if (next.kind === "finished") return w.campaignWon;
-  if (next.kind === "soon") return w.nextSoonEyebrow(next.node.number, path.length);
-  return w.nextEyebrow(nextWord(next, w), next.node.number, path.length);
+  if (next.kind === "soon") return w.nextSoonEyebrow({ number: next.node.number, total: path.length });
+  return w.nextEyebrow({ word: nextWord(next, w), number: next.node.number, total: path.length });
 }

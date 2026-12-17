@@ -272,7 +272,7 @@ export function CardPreview({
     <SecondaryButton
       label={w.cpDetails}
       testID="card-preview-details"
-      accessibilityLabel={w.cpOpen(shown.name)}
+      accessibilityLabel={w.cpOpen({ name: shown.name })}
       onPress={() => {
         onClose();
         onDetails(shown.code);
@@ -290,7 +290,7 @@ export function CardPreview({
     };
   };
   const useShown = !wide || all.length < 2 ? actionOf(shown) : undefined;
-  const useButton = useShown ? <SecondaryButton label={w.dockUse} testID="card-preview-use" accessibilityLabel={w.tblUseNamed(shown.name)} accessibilityHint={w.tblUseHint} lit onPress={useShown} /> : null;
+  const useButton = useShown ? <SecondaryButton label={w.dockUse} testID="card-preview-use" accessibilityLabel={w.tblUseNamed({ name: shown.name })} accessibilityHint={w.tblUseHint} lit onPress={useShown} /> : null;
   const buttons = details || useButton ? (
     <>
       {details}
@@ -332,7 +332,7 @@ export function CardPreview({
             <Text className="font-display text-eyebrow uppercase text-accent">{w.cpFourSteps}</Text>
             {(shown.steps ?? []).map((row) => (
               <Text key={row.text} accessibilityState={{ selected: row.current }} className={`mt-1 text-label ${row.current ? "text-accent" : "text-bone"}`}>
-                {row.current ? w.cpNow(row.text) : row.text}
+                {row.current ? w.cpNow({ text: row.text }) : row.text}
               </Text>
             ))}
           </View>

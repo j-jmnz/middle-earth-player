@@ -34,7 +34,7 @@ export function rowPercent(row: RowCount): number {
 /** A row's state in words. A render passes the table it reads (`w`), so a language change reaches it. */
 export function stateLabel(state: RowState, percent: number, w: Words = wordsNow()): string {
   if (state === "ready") return w.stateReady;
-  if (state === "downloading") return w.stateDownloading(percent);
+  if (state === "downloading") return w.stateDownloading({ percent });
   if (state === "paused") return w.statePaused;
   return state === "partly" ? w.statePartly : w.stateNone;
 }
@@ -44,8 +44,8 @@ const MB = 1024 * 1024;
 /** A part of a whole as a player reads it, the unit said once: "61 of 156 MB", "0.4 of 1.2 GB". */
 export function partWords(part: number, whole: number, w: Words = wordsNow()): string {
   if (whole / MB < 1) return sizeWords(whole, w);
-  if (whole / MB < 1000) return w.sizePartMb(Math.round(part / MB), Math.round(whole / MB));
-  return w.sizePartGb((part / (1024 * MB)).toFixed(1), (whole / (1024 * MB)).toFixed(1));
+  if (whole / MB < 1000) return w.sizePartMb({ part: Math.round(part / MB), whole: Math.round(whole / MB) });
+  return w.sizePartGb({ part: (part / (1024 * MB)).toFixed(1).replace(".", w.decimalSeparator), whole: (whole / (1024 * MB)).toFixed(1).replace(".", w.decimalSeparator) });
 }
 
 /**
@@ -55,7 +55,7 @@ export function partWords(part: number, whole: number, w: Words = wordsNow()): s
 export function sizeLine(row: RowCount, state: RowState, why?: string | null, w: Words = wordsNow()): string {
   if (row.totalBytes === 0) return "";
   if (state === "ready") return sizeWords(row.totalBytes, w);
-  if (row.held === 0) return why ?? w.sizeToDownload(sizeWords(row.totalBytes, w));
+  if (row.held === 0) return why ?? w.sizeToDownload({ size: sizeWords(row.totalBytes, w) });
   const part = partWords(row.heldBytes, row.totalBytes, w);
   return why ? `${part} · ${why}` : part;
 }

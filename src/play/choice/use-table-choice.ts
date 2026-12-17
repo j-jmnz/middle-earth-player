@@ -195,7 +195,7 @@ export function useTableChoice({
   const choice = useMemo(() => choiceFor(sheet, held, only), [sheet, held, only]);
   // The pass to the next pause, on a step window the table could pass, named by the pause it runs to (stops.ts). It is offered while stops are on, naming where the run ends at the latest (a choice on the way ends it sooner).
   const run = useMemo(() => runWords(game, settings, pointTitle, w), [game, settings, w]);
-  const stopPass = run.button != null && !live && !single && passableWindow(game, sheet, legal) ? w.dockSkipArmed(run.end) : null;
+  const stopPass = run.button != null && !live && !single && passableWindow(game, sheet, legal) ? w.dockSkipArmed({ end: run.end }) : null;
   const stopWord = run.button;
   // The top bar's Next (pause-trail.ts) while the game is at a window.
   useEffect(() => {

@@ -73,7 +73,7 @@ export function sideDeckNote(loot: LootRule | null, side: DeckContent["cards"], 
   const name = faces.get(loot.cardCode)?.name ?? w.dkTheContract;
   const found = lootCodes(loot, side, faces).length;
   const extra = found - loot.size;
-  return w.dkLootNote(name, lootWords(loot), found, extra > 0 ? extra : 0);
+  return w.dkLootNote({ name, loot: lootWords(loot), found, extra: extra > 0 ? extra : 0 });
 }
 
 // A ready deck has no words (nothing on the deck screens says it is ready): `text` is what a deck that is not ready still needs.
@@ -87,7 +87,7 @@ export type DeckReadiness = { ready: true; text: string } | { ready: false; text
 export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>, saga = true, minimum: number = DECK_MINIMUM, w: Words = wordsNow()): DeckReadiness {
   if (!saga) {
     const fellowship = deck.heroes.map((code) => faces.get(code)).find((face) => face?.sphereCode === "fellowship");
-    if (fellowship) return { ready: false, text: w.dkFellowshipOnly(fellowship.name) };
+    if (fellowship) return { ready: false, text: w.dkFellowshipOnly({ name: fellowship.name }) };
   }
   const refusal = deckRefusal(deck, faces, minimum);
   if (!refusal) return { ready: true, text: "" };
@@ -95,7 +95,7 @@ export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, Deck
   const short = /^At least (\d+) cards\.$/.exec(refusal.rule);
   if (short) {
     const missing = Number(short[1]) - deckCardCount(deck.cards, faces);
-    return { ready: false, text: w.dkNeedsMore(missing) };
+    return { ready: false, text: w.dkNeedsMore({ missing }) };
   }
   if (refusal.rule === "At least one hero.") return { ready: false, text: w.dkNeedsHero };
   return { ready: false, text: formatDeckRefusal(refusal) };
@@ -104,22 +104,22 @@ export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, Deck
 /** "3 heroes · 47 of 50 cards"; "3 heroes · 47 cards, As printed" for a deck with a size mark (deckSizeMark), so the spoken count says it too. */
 export function deckCountLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM, w: Words = wordsNow()): string {
   const total = deckCardCount(deck.cards, faces);
-  const cards = total < minimum ? w.dkCountOf(total, minimum) : w.cardsCount(total);
+  const cards = total < minimum ? w.dkCountOf({ total, minimum }) : w.cardsCount({ count: total });
   const mark = total >= minimum && total < DECK_MINIMUM ? `, ${minimum === 0 ? w.dkAsPrinted : w.dkCasualSize}` : "";
-  return `${w.dkHeroes(deck.heroes.length)} · ${cards}${mark}`;
+  return `${w.dkHeroes({ count: deck.heroes.length })} · ${cards}${mark}`;
 }
 
 /** "48 of 50 cards" while the deck is short of its minimum, else null. */
 export function deckShortLine(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number = DECK_MINIMUM, w: Words = wordsNow()): string | null {
   const total = deckCardCount(deck.cards, faces);
-  return total < minimum ? w.dkCountOf(total, minimum) : null;
+  return total < minimum ? w.dkCountOf({ total, minimum }) : null;
 }
 
 /** "47 cards · As printed" or "42 cards · Casual size" for a deck under 50 that is not short of its own minimum (a printed list has none), else null. */
 export function deckSizeMark(deck: Pick<DeckContent, "cards">, faces: CountFaces, minimum: number, w: Words = wordsNow()): string | null {
   const total = deckCardCount(deck.cards, faces);
   if (total < minimum || total >= DECK_MINIMUM) return null;
-  return `${w.cardsCount(total)} · ${minimum === 0 ? w.dkAsPrinted : w.dkCasualSize}`;
+  return `${w.cardsCount({ count: total })} · ${minimum === 0 ? w.dkAsPrinted : w.dkCasualSize}`;
 }
 
 /** The count line a cover or row shows under a deck: its short line, or its size mark. */
@@ -130,12 +130,12 @@ export function deckSizeLine(deck: Pick<DeckContent, "cards">, faces: CountFaces
 /** The count line a cover or row shows: "47 of 50 cards" says what "Needs 3 more cards" says, so a deck that shows the latter shows one of the two. */
 export function shortToShow(short: string | null | undefined, status: { ready: boolean; text: string }, w: Words = wordsNow()): string | null {
   const missing = /\d+/.exec(status.text);
-  return short && !(!status.ready && missing && status.text === w.dkNeedsMore(Number(missing[0]))) ? short : null;
+  return short && !(!status.ready && missing && status.text === w.dkNeedsMore({ missing: Number(missing[0]) })) ? short : null;
 }
 
 /** "2 heroes and 4 cards": what a deck holds, for a sentence. */
 export function deckContentsPhrase(deck: Pick<DeckContent, "heroes" | "cards">, w: Words = wordsNow()): string {
-  return w.dkContents(deck.heroes.length, cardCopies(deck.cards));
+  return w.dkContents({ heroes: deck.heroes.length, cards: cardCopies(deck.cards) });
 }
 
 /** The heroes' printed threat added up: the starting threat before any campaign penalty (rr.initial-threat-level). */
@@ -228,7 +228,7 @@ export function newDeckName(taken: Iterable<string>, w: Words = wordsNow()): str
 
 /** "Stealth and Steadfastness copy", numbered when that is taken too. */
 export function copyDeckName(name: string, taken: Iterable<string>, w: Words = wordsNow()): string {
-  return unusedName(w.dkDeckCopy(name.trim()), taken);
+  return unusedName(w.dkDeckCopy({ name: name.trim() }), taken);
 }
 
 /** The name a deck is saved under: what was typed, or a fresh New deck name when the field was left empty. */
@@ -252,7 +252,7 @@ export function notAppliedCards(deck: Pick<DeckContent, "heroes" | "cards">, ina
  */
 export function notAppliedLine(deck: Pick<DeckContent, "heroes" | "cards">, inactive: ReadonlySet<string>, w: Words = wordsNow()): string | null {
   const copies = notAppliedCards(deck, inactive).reduce((sum, card) => sum + card.copies, 0);
-  return copies === 0 ? null : w.dkNotAppliedCount(copies);
+  return copies === 0 ? null : w.dkNotAppliedCount({ copies });
 }
 
 /** The copies of fan-made cards (heroes included) a deck holds, from the faces' origin. */
@@ -265,7 +265,7 @@ export function fanMadeLine(deck: Pick<DeckContent, "heroes" | "cards">, faces: 
   const copies = fanMadeCopies(deck, faces);
   if (copies === 0) return null;
   const publishers = [...new Set([...deck.heroes, ...deck.cards.map((card) => card.code)].flatMap((code) => faces.get(code)?.origin ?? []))];
-  return w.dkFanMadeFrom(copies, namesWords(publishers.map(publisherName), w.listAnd));
+  return w.dkFanMadeFrom({ copies, names: namesWords(publishers.map(publisherName), w.listAnd) });
 }
 
 /** The note under a deck in a list: its fan-made cards (where the app offers them, fanMadeShown) and its cards with text not applied, or null. */

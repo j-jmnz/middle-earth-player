@@ -1,0 +1,417 @@
+# The Online save and Account sections' words in Italian. A `place` is "questo dispositivo" or "questo computer".
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "acctTitle"
+msgstr "Salvataggio online"
+
+#. js-lingui-explicit-id
+msgid "acctSignedOutLine"
+msgstr "Accedi per tenere online una copia dei tuoi salvataggi e portarla su un altro dispositivo."
+
+#. js-lingui-explicit-id
+msgid "acctPrivacyLine"
+msgstr "Il server conserva quella copia e l'id che gli dà Google o Discord. Non conserva email, nome né immagine."
+
+#. js-lingui-explicit-id
+msgid "acctEndedLine"
+msgstr "La sessione è terminata. Accedi di nuovo per usare il salvataggio online."
+
+#. js-lingui-explicit-id
+msgid "acctSignInWith"
+msgstr "Accedi con {provider}"
+
+#. js-lingui-explicit-id
+msgid "acctAddProvider"
+msgstr "Aggiungi {provider}"
+
+#. js-lingui-explicit-id
+msgid "acctSignOut"
+msgstr "Esci"
+
+#. js-lingui-explicit-id
+msgid "acctSignOutDetail"
+msgstr "I tuoi salvataggi restano su {place}"
+
+#. js-lingui-explicit-id
+msgid "acctAccountTitle"
+msgstr "Account"
+
+#. js-lingui-explicit-id
+msgid "acctDelete"
+msgstr "Elimina account e salvataggio online"
+
+#. js-lingui-explicit-id
+msgid "acctDeleteAsk"
+msgstr "Così elimini il tuo account e il salvataggio online. I salvataggi su {place} restano. Non puoi annullare."
+
+#. js-lingui-explicit-id
+msgid "acctDeleteConfirm"
+msgstr "Elimina tutto online"
+
+#. js-lingui-explicit-id
+msgid "acctAutoLabel"
+msgstr "Carica automaticamente"
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpWeb"
+msgstr "Quando si apre l'app o questa pagina. Non modifica mai i salvataggi su {place}."
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpApp"
+msgstr "Quando esci dall'app. Non modifica mai i salvataggi su {place}."
+
+#. js-lingui-explicit-id
+msgid "acctCancel"
+msgstr "Annulla"
+
+#. js-lingui-explicit-id
+msgid "acctSigningIn"
+msgstr "Accesso con {provider} in corso. Completalo nel browser."
+
+#. js-lingui-explicit-id
+msgid "acctAdding"
+msgstr "Aggiunta di {provider} in corso. Completala nel browser."
+
+#. js-lingui-explicit-id
+msgid "acctCodeLabel"
+msgstr "Codice dalla pagina"
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingSignIn"
+msgstr "Accedi con {provider} nel browser, poi scrivi il codice che mostra."
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingAdd"
+msgstr "Aggiungi {provider} nel browser, poi scrivi il codice che mostra."
+
+#. js-lingui-explicit-id
+msgid "acctCodeButton"
+msgstr "Completa l'accesso"
+
+#. js-lingui-explicit-id
+msgid "acctCodePlaceholder"
+msgstr "Codice"
+
+#. js-lingui-explicit-id
+msgid "acctFromPhone"
+msgstr "dall'app per telefono"
+
+#. js-lingui-explicit-id
+msgid "acctFromWeb"
+msgstr "dall'app web"
+
+#. js-lingui-explicit-id
+msgid "acctFromDesktop"
+msgstr "dall'app per computer"
+
+#. js-lingui-explicit-id
+msgid "acctFromOther"
+msgstr "da un altro dispositivo"
+
+#. js-lingui-explicit-id
+msgid "acctNoChanges"
+msgstr "Nessuna modifica"
+
+#. js-lingui-explicit-id
+msgid "acctDeviceLine"
+msgstr "{place}: {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineLine"
+msgstr "Online: {time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineNothing"
+msgstr "Online: ancora nulla"
+
+#. js-lingui-explicit-id
+msgid "acctUploadedLine"
+msgstr "Ultimo caricamento da {place}: {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineName"
+msgstr "Online"
+
+#. js-lingui-explicit-id
+msgid "acctNothingYet"
+msgstr "Ancora nulla"
+
+#. js-lingui-explicit-id
+msgid "acctToday"
+msgstr "Oggi"
+
+#. js-lingui-explicit-id
+msgid "acctLatest"
+msgstr "Più recente"
+
+#. js-lingui-explicit-id
+msgid "acctChecking"
+msgstr "Controllo il salvataggio online."
+
+#. js-lingui-explicit-id
+msgid "acctCheckAgain"
+msgstr "Controlla di nuovo"
+
+#. js-lingui-explicit-id
+msgid "acctReplace"
+msgstr "Sostituisci"
+
+#. js-lingui-explicit-id
+msgid "acctWhenFrom"
+msgstr "{time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctUploadLabel"
+msgstr "Carica i salvataggi di {place}"
+
+#. js-lingui-explicit-id
+msgid "acctGetLabel"
+msgstr "Scarica il salvataggio online"
+
+#. js-lingui-explicit-id
+msgid "acctGetAsk"
+msgstr "Così sostituisci tutto su {place}, impostazioni comprese, con il salvataggio online."
+
+#. js-lingui-explicit-id
+msgid "acctGetAskLater"
+msgstr "Così sostituisci tutto su {place}, impostazioni comprese, con il salvataggio online. {placeCap} è stato modificato più di recente."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAsk"
+msgstr "Così sostituisci il salvataggio online con i salvataggi su {place}."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAskLater"
+msgstr "Così sostituisci il salvataggio online con i salvataggi su {place}. Il salvataggio online è stato modificato più di recente."
+
+#. js-lingui-explicit-id
+msgid "acctOtherProvider"
+msgstr "Se hai già usato {provider}, tocca {add}. Unisce i due account."
+
+#. js-lingui-explicit-id
+msgid "acctNoSavesToUpload"
+msgstr "Su {place} non ci sono salvataggi da caricare. Prima gioca una partita."
+
+#. js-lingui-explicit-id
+msgid "acctStateSame"
+msgstr "Sono uguali."
+
+#. js-lingui-explicit-id
+msgid "acctStateDevice"
+msgstr "{placeCap} è cambiato dall'ultima sincronizzazione."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnlineEmpty"
+msgstr "Su {place} non ci sono salvataggi. Scarica il salvataggio online per giocarlo qui."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnline"
+msgstr "Il salvataggio online è cambiato dall'ultima sincronizzazione di {place}."
+
+#. js-lingui-explicit-id
+msgid "acctStateNoneHasSaves"
+msgstr "Carica per mettere online una copia dei tuoi salvataggi."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothDevice"
+msgstr "Sono cambiati entrambi dall'ultima sincronizzazione. {placeCap} è stato modificato più di recente."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothOnline"
+msgstr "Sono cambiati entrambi dall'ultima sincronizzazione. Il salvataggio online è stato modificato più di recente."
+
+#. js-lingui-explicit-id
+msgid "acctJoinTitle"
+msgstr "Questo accesso ha già un salvataggio online"
+
+#. js-lingui-explicit-id
+msgid "acctJoinLine"
+msgstr "Questo accesso con {provider} ha già un suo account. Scegli quale salvataggio online tenere. L'altro viene eliminato."
+
+#. js-lingui-explicit-id
+msgid "acctJoinSide"
+msgstr "Il tuo account {names}: {what}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinNothing"
+msgstr "nulla online"
+
+#. js-lingui-explicit-id
+msgid "acctJoinName"
+msgstr "Il tuo account {names}"
+
+#. js-lingui-explicit-id
+msgid "acctKeepSave"
+msgstr "Tieni il salvataggio {names}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskDeletes"
+msgstr "Così elimini il salvataggio online del tuo account {names}. Non puoi annullare."
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskJoins"
+msgstr "Così unisci il tuo account {names} a questo. Non ha un salvataggio online. Non puoi annullare."
+
+#. js-lingui-explicit-id
+msgid "acctJoinConfirm"
+msgstr "Elimina e unisci"
+
+#. js-lingui-explicit-id
+msgid "acctSignedIn"
+msgstr "Hai effettuato l'accesso."
+
+#. js-lingui-explicit-id
+msgid "acctSignedOut"
+msgstr "Hai effettuato la disconnessione. I tuoi salvataggi e il salvataggio online sono come prima."
+
+#. js-lingui-explicit-id
+msgid "acctDeleted"
+msgstr "L'account e il salvataggio online sono stati eliminati."
+
+#. js-lingui-explicit-id
+msgid "acctProviderAdded"
+msgstr "{provider} è stato aggiunto al tuo account."
+
+#. js-lingui-explicit-id
+msgid "acctProviderTaken"
+msgstr "Il tuo account ha già un accesso {provider} diverso. Un account ha un solo accesso per tipo."
+
+#. js-lingui-explicit-id
+msgid "acctJoined"
+msgstr "Gli account sono stati uniti."
+
+#. js-lingui-explicit-id
+msgid "acctUploaded"
+msgstr "I tuoi salvataggi sono online."
+
+#. js-lingui-explicit-id
+msgid "acctRestored"
+msgstr "Ripristinato dal salvataggio online. L'app si sta riavviando."
+
+#. js-lingui-explicit-id
+msgid "acctNoSignInWaiting"
+msgstr "Nessun accesso in attesa. Avvialo di nuovo."
+
+#. js-lingui-explicit-id
+msgid "acctWrongCode"
+msgstr "Quel codice non ha funzionato. Controllalo e riprova, oppure avvia di nuovo l'accesso."
+
+#. js-lingui-explicit-id
+msgid "acctSignInCancelled"
+msgstr "L'accesso è stato annullato."
+
+#. js-lingui-explicit-id
+msgid "acctConflict"
+msgstr "Il salvataggio online è cambiato dall'ultima sincronizzazione. Scegli quale tenere."
+
+#. js-lingui-explicit-id
+msgid "acctReadFailed"
+msgstr "L'app non ha potuto controllare il salvataggio online. {reason}"
+
+#. js-lingui-explicit-id
+msgid "acctChangedAgain"
+msgstr "Il salvataggio online è cambiato di nuovo mentre decidevi. Non è stato modificato nulla. La pagina ora lo mostra. Scegli di nuovo."
+
+#. js-lingui-explicit-id
+msgid "acctAsksNext"
+msgstr "Il salvataggio online chiederà conferma prima della prossima sincronizzazione."
+
+#. js-lingui-explicit-id
+msgid "acctNotAsked"
+msgstr "L'app non ti ha chiesto conferma, quindi non è stato modificato nulla."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseOffline"
+msgstr "Il server degli account non è raggiungibile. Controlla la connessione e riprova."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTimeout"
+msgstr "Il server degli account ha impiegato troppo a rispondere. Riprova."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimitedMin"
+msgstr "Hai fatto troppe richieste. Riprova tra {minutes} min."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimited"
+msgstr "Hai fatto troppe richieste. Riprova più tardi."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTooLarge"
+msgstr "I tuoi salvataggi sono troppo grandi per il salvataggio online."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotABackup"
+msgstr "Il server ha rifiutato il file perché non è un backup."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotFound"
+msgstr "Il server degli account non ha quello che cerchi. Accedi di nuovo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseUnavailable"
+msgstr "Il server degli account ora non può farlo. Riprova più tardi."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseForbidden"
+msgstr "Il server degli account non permette a questa app di contattarlo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadRequest"
+msgstr "Il server degli account non ha accettato la richiesta. Aggiorna l'app e riprova."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadAnswer"
+msgstr "Il server degli account ha inviato una risposta che l'app non riesce a leggere. Riprova più tardi."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoName"
+msgstr "Scegli prima un nome da mostrare."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTableFull"
+msgstr "Questo tavolo è pieno."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoSpectators"
+msgstr "Questo tavolo non accetta spettatori."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTaken"
+msgstr "Un altro giocatore ha questo nome, o uno simile. Scegline un altro."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTooSoon"
+msgstr "Hai cambiato nome da poco. Riprova più tardi."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRoomLimit"
+msgstr "Hai troppi tavoli aperti. Chiudine uno prima."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoDiscord"
+msgstr "Questo giocatore non ha effettuato l'accesso con Discord."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseCannotRemind"
+msgstr "Questo giocatore non può ricevere promemoria."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRemindTooSoon"
+msgstr "Hai ricordato a questo giocatore da poco."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseDmsClosed"
+msgstr "Il bot non può inviare un messaggio a questo giocatore."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBanned"
+msgstr "Non puoi giocare online con questo account. Questa decisione è stata presa da una persona. Per chiedere una revisione, scrivi a {contact}."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseFailed"
+msgstr "Il server degli account ha avuto un errore. Riprova."

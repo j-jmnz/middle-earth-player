@@ -25,7 +25,7 @@ export async function backUp(user: ExpoSQLiteDatabase, now: Date): Promise<Say> 
     const name = backupFileName(now);
     downloadBytes(await exportBackup(user), name);
     const w = wordsNow();
-    return { text: w.backupReadyToSave(name, placeWords(w)), failed: false };
+    return { text: w.backupReadyToSave({ name, place: placeWords(w) }), failed: false };
   } catch (error: unknown) {
     console.warn(`The backup was not made: ${error instanceof Error ? error.message : "unknown error"}`);
     return { text: wordsNow().backupFailed, failed: true };
@@ -64,5 +64,5 @@ export async function restore(user: ExpoSQLiteDatabase, { bytes, name }: Picked,
   rememberRestored(name);
   reload();
   const w = wordsNow();
-  return { text: more ? w.backupRestoredReloadMore(more) : w.backupRestoredReload, failed: false };
+  return { text: more ? w.backupRestoredReloadMore({ more }) : w.backupRestoredReload, failed: false };
 }

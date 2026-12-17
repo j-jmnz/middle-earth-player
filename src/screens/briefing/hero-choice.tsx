@@ -95,12 +95,12 @@ export function HeroChoice({
     const reason = bar ?? (replaced ? null : w.heroPickTradeFirst);
     return (
       <View className="px-6 pb-2" style={pad}>
-        <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={reason} spoken={w.a11yChooseHero(hero.name, detailOf(hero.code))} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
+        <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={reason} spoken={w.a11yChooseHero({ name: hero.name, pack: detailOf(hero.code) })} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
       </View>
     );
   }
 
-  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={w.partyChooseHero} subtitle={w.seatTitleSeat(seat + 1)} onBack={back} />;
+  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={w.partyChooseHero} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
   if (loaded && !save) {
     return (
       <Screen scene="calm">
@@ -114,9 +114,9 @@ export function HeroChoice({
 
   const head = (
     <View className="px-6 pb-2" style={pad}>
-      <ScreenTitle>{out ? w.heroInPlaceOf(nameOf(out)) : w.partyTrade}</ScreenTitle>
+      <ScreenTitle>{out ? w.heroInPlaceOf({ name: nameOf(out) }) : w.partyTrade}</ScreenTitle>
       <BodyText tone="muted" className="mt-1">
-        {`${out ? w.heroWordsFell(nameOf(out)) : w.heroWordsTrade} ${w.heroWordsPenalty}`}
+        {`${out ? w.heroWordsFell({ name: nameOf(out) }) : w.heroWordsTrade} ${w.heroWordsPenalty}`}
       </BodyText>
       {out ? null : (
         <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.heroToTrade}>

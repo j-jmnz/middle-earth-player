@@ -24,7 +24,7 @@ export default function CampaignCardsScreen() {
   const back = () => goBack(router, "/");
   const open = (id: string) => router.push({ pathname: "/card-group/[kind]/[id]", params: { kind: "scenario", id, from: "campaign" } });
   const last = data?.scenarios.length ?? 0;
-  const subtitle = after === 0 ? w.ccEvery : after + 1 === last ? w.scnNumber(last) : w.ccScenarioFrom(after + 1, last);
+  const subtitle = after === 0 ? w.ccEvery : after + 1 === last ? w.scnNumber({ number: last }) : w.ccScenarioFrom({ from: after + 1, to: last });
   return (
     <Screen scene="calm" testID="campaign-cards">
       <NavBar backLabel={w.plBack} backTestID="campaign-cards-back" onBack={back} title={data?.name} subtitle={data ? subtitle : undefined} wrap />

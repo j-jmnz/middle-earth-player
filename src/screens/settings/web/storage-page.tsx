@@ -151,7 +151,7 @@ export function StoragePage() {
       </SettingChoice>
       {on ? (
         <View testID="pictures-everything" className="gap-1" style={{ paddingVertical: 6 * s }}>
-          <Label>{downloading ? w.storageEverythingBusy(percent, sizeWords(everything.bytes, w)) : w.storageEverythingDone(sizeWords(everything.bytes, w))}</Label>
+          <Label>{downloading ? w.storageEverythingBusy({ percent, size: sizeWords(everything.bytes, w) }) : w.storageEverythingDone({ size: sizeWords(everything.bytes, w) })}</Label>
           <ProgressBar value={sized ? total : progress.held} max={sized ? everything.bytes : progress.total} />
         </View>
       ) : null}

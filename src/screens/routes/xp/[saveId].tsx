@@ -95,7 +95,7 @@ function CardRow({
   return (
     <View className="mb-1.5 flex-row items-center">
       {row.full && row.picked === 0 ? (
-        <View testID={`xp-row-${row.code}`} accessible accessibilityLabel={w.xpRowFull(row.label)} className="flex-1">
+        <View testID={`xp-row-${row.code}`} accessible accessibilityLabel={w.xpRowFull({ label: row.label })} className="flex-1">
           {face(false)}
         </View>
       ) : (
@@ -103,7 +103,7 @@ function CardRow({
           testID={`xp-row-${row.code}`}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={live ? w.xpRowMark(row.label) : row.label}
+          accessibilityLabel={live ? w.xpRowMark({ label: row.label }) : row.label}
           accessibilityHint={live ? undefined : (reason ?? undefined)}
           accessibilityState={{ disabled: !live }}
           onPress={live ? onPick : () => onRefuse(reason ?? w.xpCannotPick)}
@@ -113,9 +113,9 @@ function CardRow({
         </Pressable>
       )}
       <View style={{ width: UNDO_SLOT * s }} className="items-center">
-        {row.picked > 0 ? <TextButton label={w.xpUndo} testID={`xp-unpick-${row.code}`} tone="accent" accessibilityLabel={w.xpTakeBack(row.name)} onPress={onUnpick} /> : null}
+        {row.picked > 0 ? <TextButton label={w.xpUndo} testID={`xp-unpick-${row.code}`} tone="accent" accessibilityLabel={w.xpTakeBack({ name: row.name })} onPress={onUnpick} /> : null}
       </View>
-      <IconButton glyph="i" label={w.xpInspect(row.name)} testID={`xp-info-${row.code}`} tone="bone" onPress={onInspect} />
+      <IconButton glyph="i" label={w.xpInspect({ name: row.name })} testID={`xp-info-${row.code}`} tone="bone" onPress={onInspect} />
     </View>
   );
 }
@@ -223,7 +223,7 @@ export default function SpendXp() {
           <View className="flex-row items-center gap-2">
             {view.picked > 0 ? <TextButton label={w.xpClear} testID="xp-clear" tone="muted" onPress={clear} /> : null}
             <View className="min-w-0 flex-1">
-              <PrimaryButton compact label={view.picked === 0 ? w.xpMarkNone : w.xpMark(view.picked)} testID="xp-commit" disabled={view.picked === 0 || open} onPress={mark} />
+              <PrimaryButton compact label={view.picked === 0 ? w.xpMarkNone : w.xpMark({ picked: view.picked })} testID="xp-commit" disabled={view.picked === 0 || open} onPress={mark} />
             </View>
           </View>
         </View>

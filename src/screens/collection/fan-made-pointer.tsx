@@ -29,7 +29,7 @@ function Pointer({ queue, onOpen, pad }: { queue: FanMade; onOpen: () => void; p
   return (
     <View className="px-6 pt-2" style={pad}>
       <View className="-ml-3 flex-row">
-        <TextButton label={label} tone="accent" testID="collection-download-pictures" accessibilityLabel={w.a11yOpensStorage(label)} onPress={onOpen} />
+        <TextButton label={label} tone="accent" testID="collection-download-pictures" accessibilityLabel={w.a11yOpensStorage({ label })} onPress={onOpen} />
       </View>
     </View>
   );

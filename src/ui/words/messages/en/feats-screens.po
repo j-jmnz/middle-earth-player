@@ -1,0 +1,331 @@
+# The words of the Feats screens (docs/design-system-feats.md): the family words and subtitles, the Show and View choices, the counts, the progress
+# units, the sheet's rows and the achievement lists. A feat's own name and description are in feats-texts.ts. What a screen reader hears (labels, hints,
+# announcements) stays English for now (words.ts).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ftTitle"
+msgstr "Feats"
+
+#. js-lingui-explicit-id
+msgid "ftPartFeats"
+msgstr "Feats"
+
+#. js-lingui-explicit-id
+msgid "ftPartLists"
+msgstr "Achievements"
+
+#. js-lingui-explicit-id
+msgid "ftSearchFeats"
+msgstr "Search feats"
+
+#. js-lingui-explicit-id
+msgid "ftSearchLists"
+msgstr "Search achievements"
+
+#. js-lingui-explicit-id
+msgid "ftTierStone"
+msgstr "Stone"
+
+#. js-lingui-explicit-id
+msgid "ftTierSilver"
+msgstr "Silver"
+
+#. js-lingui-explicit-id
+msgid "ftTierGold"
+msgstr "Gold"
+
+#. js-lingui-explicit-id
+msgid "ftTierNightmare"
+msgstr "Nightmare"
+
+#. js-lingui-explicit-id
+msgid "ftTierSlayer"
+msgstr "Slayer"
+
+#. js-lingui-explicit-id
+msgid "ftTierKindred"
+msgstr "Kindred"
+
+#. js-lingui-explicit-id
+msgid "ftTierMithril"
+msgstr "Mithril"
+
+#. js-lingui-explicit-id
+msgid "ftSectionStone"
+msgstr "The road begins"
+
+#. js-lingui-explicit-id
+msgid "ftSectionSilver"
+msgstr "Many paths"
+
+#. js-lingui-explicit-id
+msgid "ftSectionGold"
+msgstr "Songs of renown"
+
+#. js-lingui-explicit-id
+msgid "ftSectionNightmare"
+msgstr "Shadows deepen"
+
+#. js-lingui-explicit-id
+msgid "ftSectionSlayer"
+msgstr "Bane of the Enemy"
+
+#. js-lingui-explicit-id
+msgid "ftSectionKindred"
+msgstr "Fellowship of kin"
+
+#. js-lingui-explicit-id
+msgid "ftSectionMithril"
+msgstr "Beyond all price"
+
+#. js-lingui-explicit-id
+msgid "ftRareOverline"
+msgstr "Rare among all players"
+
+#. js-lingui-explicit-id
+msgid "ftEarnedInFew"
+msgstr "Earned in fewer than 1% of shared games"
+
+#. values: pct: number
+#. js-lingui-explicit-id
+msgid "ftEarnedInShare"
+msgstr "Earned in {pct}% of shared games"
+
+#. js-lingui-explicit-id
+msgid "ftNotEarned"
+msgstr "Not earned"
+
+#. js-lingui-explicit-id
+msgid "ftEarned"
+msgstr "Earned"
+
+#. js-lingui-explicit-id
+msgid "ftShowAll"
+msgstr "All"
+
+#. js-lingui-explicit-id
+msgid "ftShowEarned"
+msgstr "Earned"
+
+#. js-lingui-explicit-id
+msgid "ftViewGrid"
+msgstr "Grid"
+
+#. js-lingui-explicit-id
+msgid "ftViewList"
+msgstr "List"
+
+#. js-lingui-explicit-id
+msgid "ftLatest"
+msgstr "Latest"
+
+#. js-lingui-explicit-id
+msgid "ftEarnedHead"
+msgstr "Feats earned"
+
+#. values: earned: number, total: number
+#. js-lingui-explicit-id
+msgid "ftEarnedCount"
+msgstr "{earned} of {total} earned"
+
+#. values: earned: number, total: number
+#. js-lingui-explicit-id
+msgid "ftCount"
+msgstr "{earned} of {total}"
+
+#. js-lingui-explicit-id
+msgid "ftEmptyEarned"
+msgstr "No feat of this family is earned yet."
+
+#. js-lingui-explicit-id
+msgid "ftEmptyAhead"
+msgstr "Every feat of this family is earned."
+
+#. values: query: string
+#. js-lingui-explicit-id
+msgid "ftNoMatch"
+msgstr "No feat matches “{query}”."
+
+#. values: query: string
+#. js-lingui-explicit-id
+msgid "ftNoListMatch"
+msgstr "No achievement matches “{query}”."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "ftFound"
+msgstr "{count} {count, plural, one {feat} other {feats}} found"
+
+#. values: name: string, have: number, unit: string
+#. js-lingui-explicit-id
+msgid "ftMoved"
+msgstr "{name}: {have} {unit}"
+
+#. values: have: number, need: number, unit: string
+#. js-lingui-explicit-id
+msgid "ftProgress"
+msgstr "{have} of {need} {unit}"
+
+#. What a counted feat counts, for a count of `count`.
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "ftUnitWins"
+msgstr "{count, plural, one {win} other {wins}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "ftUnitScenarios"
+msgstr "{count, plural, one {scenario won} other {scenarios won}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "ftUnitNightmareScenarios"
+msgstr "{count, plural, one {Nightmare scenario won} other {Nightmare scenarios won}}"
+
+#. values: trait: string, count: number
+#. js-lingui-explicit-id
+msgid "ftUnitEnemies"
+msgstr "{count, plural, one {{trait} enemy destroyed} other {{trait} enemies destroyed}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "ftUnitCampaigns"
+msgstr "{count, plural, one {campaign} other {campaigns}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "ftUnitFeats"
+msgstr "{count, plural, one {feat earned} other {feats earned}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "ftUnitHeroes"
+msgstr "{count, plural, one {hero} other {heroes}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "ftUnitDecks"
+msgstr "{count, plural, one {deck} other {decks}}"
+
+#. js-lingui-explicit-id
+msgid "ftNounHero"
+msgstr "hero"
+
+#. js-lingui-explicit-id
+msgid "ftNounDeck"
+msgstr "deck"
+
+#. js-lingui-explicit-id
+msgid "ftNounScenario"
+msgstr "scenario"
+
+#. js-lingui-explicit-id
+msgid "ftHowRun"
+msgstr "One game that meets the line above."
+
+#. js-lingui-explicit-id
+msgid "ftHowEarlier"
+msgstr "A win compared with your earlier games of the same scenario."
+
+#. js-lingui-explicit-id
+msgid "ftHowRuns"
+msgstr "Each win, in any game, with no time limit."
+
+#. values: noun: string, nightmare: boolean
+#. js-lingui-explicit-id
+msgid "ftHowCount"
+msgstr "Each different {noun} you win with{nightmare, select, true { in Nightmare} other {}}, once."
+
+#. values: trait: string
+#. js-lingui-explicit-id
+msgid "ftHowDestroy"
+msgstr "Each {trait} enemy you destroy, in any game, with no time limit."
+
+#. js-lingui-explicit-id
+msgid "ftHowCoverNightmare"
+msgstr "Each Nightmare scenario of the group that you win, once."
+
+#. js-lingui-explicit-id
+msgid "ftHowCover"
+msgstr "Each scenario of the group that you win, once."
+
+#. js-lingui-explicit-id
+msgid "ftHowLog"
+msgstr "A campaign, as its log records it."
+
+#. js-lingui-explicit-id
+msgid "ftHowPrintedList"
+msgstr "The achievements of a printed list."
+
+#. js-lingui-explicit-id
+msgid "ftHowAllSet"
+msgstr "Each other feat of the first set."
+
+#. js-lingui-explicit-id
+msgid "ftHowAllFamily"
+msgstr "Each other feat of the family."
+
+#. js-lingui-explicit-id
+msgid "ftRowScenario"
+msgstr "Scenario"
+
+#. js-lingui-explicit-id
+msgid "ftRowDecks"
+msgstr "Decks"
+
+#. js-lingui-explicit-id
+msgid "ftRowGame"
+msgstr "Game"
+
+#. js-lingui-explicit-id
+msgid "ftRowHow"
+msgstr "How to earn it"
+
+#. js-lingui-explicit-id
+msgid "ftRowFrom"
+msgstr "From your games"
+
+#. js-lingui-explicit-id
+msgid "ftRowTime"
+msgstr "Time limit"
+
+#. js-lingui-explicit-id
+msgid "ftRowUnlock"
+msgstr "Does it unlock anything"
+
+#. js-lingui-explicit-id
+msgid "ftNoneYet"
+msgstr "None yet"
+
+#. js-lingui-explicit-id
+msgid "ftTimeValue"
+msgstr "None. It never expires."
+
+#. js-lingui-explicit-id
+msgid "ftUnlockValue"
+msgstr "No. It is a record only."
+
+#. js-lingui-explicit-id
+msgid "ftHistoryLink"
+msgstr "See this game in History"
+
+#. js-lingui-explicit-id
+msgid "ftListEyebrow"
+msgstr "Achievement list"
+
+#. js-lingui-explicit-id
+msgid "ftCampaignOnly"
+msgstr "Campaign-only Achievements"
+
+#. js-lingui-explicit-id
+msgid "ftByHand"
+msgstr "You tick this one by hand"
+
+#. values: done: number
+#. js-lingui-explicit-id
+msgid "ftDoneLine"
+msgstr "As printed in the campaign booklet · {done} done"

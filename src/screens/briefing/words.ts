@@ -22,7 +22,7 @@ export function problemWords(problem: Problem, w: Words = wordsNow()): string {
   const fell = problem.rule === FALLEN ? FALLEN_NAME.exec(problem.message) : null;
   if (fell?.[1]) return `${fallenWords([fell[1]], w)}.`;
   const noDeck = problem.rule === NO_DECK ? NO_DECK_SEAT.exec(problem.message) : null;
-  if (noDeck?.[1]) return w.dealNeedsDeck(Number(noDeck[1]));
+  if (noDeck?.[1]) return w.dealNeedsDeck({ seat: Number(noDeck[1]) });
   // A collector code goes; a rule span id ("mec109.the-fellowship-sphere") becomes the book and page a player can open.
   return problem.message.replace(/ \(\d{5,6}[A-Za-z]?\)/g, "").replace(/\(([a-z0-9-]+\.[a-z0-9-]+)\)/g, (whole, id: string) => {
     const source = ruleSource(id);
@@ -54,14 +54,14 @@ export function needWords(seat: number, options: readonly string[], traitsOf: (c
   // One card for a hero of the seat: a pool card whose Setup attaches it to a hero (pool-cards/boon-choices.ts), its sentence the checklist's note.
   const [only] = codes;
   if (only != null && codes.every((code) => code === only) && options.every((option) => option.includes(">"))) {
-    return { intro: null, waiting: w.needHeroFor(nameOf ? nameOf(only) : w.needTheCard, seat + 1), cardWord: w.needCardHeading };
+    return { intro: null, waiting: w.needHeroFor({ card: nameOf ? nameOf(only) : w.needTheCard, seat: seat + 1 }), cardWord: w.needCardHeading };
   }
   const adaptation = codes.length > 0 && codes.every((code) => traitsOf(code).includes("Adaptation"));
   // Raid on the Grey Havens (11182:A:2): each player may take one Galdor's Counsel into hand; it joins the Campaign Pool only if the scenario is won.
   const counsel = codes.length > 0 && nameOf != null && codes.every((code) => nameOf(code) === COUNSEL);
   return {
-    intro: adaptation ? w.needAdaptationIntro : counsel ? w.needCounselIntro(COUNSEL) : null,
-    waiting: adaptation ? w.needWaitingAdaptation(seat + 1) : counsel ? w.needWaitingCounsel(COUNSEL, seat + 1) : w.needWaitingCard(seat + 1),
+    intro: adaptation ? w.needAdaptationIntro : counsel ? w.needCounselIntro({ card: COUNSEL }) : null,
+    waiting: adaptation ? w.needWaitingAdaptation({ seat: seat + 1 }) : counsel ? w.needWaitingCounsel({ card: COUNSEL, seat: seat + 1 }) : w.needWaitingCard({ seat: seat + 1 }),
     // The heading over the cards when the choice is of a card for a hero.
     cardWord: adaptation ? w.needBoonHeading : w.needCardHeading,
   };

@@ -24,7 +24,7 @@ export type LockedTile = { id: string; name: string; caption: string; /** Words 
 
 // "6 scenarios", "1 scenario": what a campaign's or a cycle's tile says under its name.
 export function scenarioWords(count: number, w: Words = wordsNow()): string {
-  return w.unitScenario(count);
+  return w.unitScenario({ count });
 }
 
 // The Campaigns tab's New playthrough tiles: the campaigns the catalog marks playable. A cycle (Shadows of Mirkwood) has no Campaign Mode and is played from the

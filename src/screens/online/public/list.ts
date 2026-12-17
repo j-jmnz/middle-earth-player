@@ -49,7 +49,7 @@ export function chipsOf(filters: Filters, scenarioName: (id: string) => string, 
   const chips: FilterChip[] = [];
   if (filters.scenario !== null) chips.push({ id: "scenario", label: scenarioName(filters.scenario), cleared: { ...filters, scenario: null } });
   for (const level of filters.difficulties) chips.push({ id: `difficulty-${level}`, label: level, cleared: { ...filters, difficulties: filters.difficulties.filter((each) => each !== level) } });
-  if (filters.openHands !== "any") chips.push({ id: "open-hands", label: w.onPubChipOpenHands(filters.openHands), cleared: { ...filters, openHands: "any" } });
+  if (filters.openHands !== "any") chips.push({ id: "open-hands", label: w.onPubChipOpenHands({ value: filters.openHands }), cleared: { ...filters, openHands: "any" } });
   if (filters.fitsMyDeck) chips.push({ id: "fits", label: w.onPubChipFits, cleared: { ...filters, fitsMyDeck: false } });
   if (filters.hideNeedsUpdate) chips.push({ id: "update", label: w.onPubChipNoUpdate, cleared: { ...filters, hideNeedsUpdate: false } });
   return chips;

@@ -13,16 +13,16 @@ export const nameWords = (name: string | null, w: Words = wordsNow()): string =>
 
 /** What a screen reader hears for the preview: the name and the channel, then the card ("the light post card of …"), or the box's words while it draws or when it could not be drawn. */
 export function previewWords(name: string, card: string, status: "drawing" | "ready" | "error", w: Words = wordsNow()): string {
-  const head = w.a11yPreview(name, w.ftInChannel(CHANNEL));
+  const head = w.a11yPreview({ name, channel: w.ftInChannel({ channel: CHANNEL }) });
   if (status === "drawing") return `${head}. ${w.ftDrawing}.`;
   if (status === "error") return `${head}. ${w.ftPreviewFailed}`;
-  return w.a11yPreviewCard(head, card);
+  return w.a11yPreviewCard({ head, card });
 }
 
 /** "Try again in 12 minutes." from the seconds a rate limit asks for. */
 export function waitWords(seconds: number | undefined, w: Words = wordsNow()): string {
   if (seconds === undefined) return w.ftTryLater;
-  return w.ftTryMinutes(Math.max(1, Math.ceil(seconds / 60)));
+  return w.ftTryMinutes({ minutes: Math.max(1, Math.ceil(seconds / 60)) });
 }
 
 const whyWords = (why: Exclude<PostWhy, "rate-limited">, w: Words): string => {
@@ -40,16 +40,16 @@ const whyWords = (why: Exclude<PostWhy, "rate-limited">, w: Words): string => {
 
 /** The status line for what a post or a remove did. */
 export function postedSaid(outcome: PostOutcome, w: Words = wordsNow()): string {
-  if (outcome.kind === "posted") return outcome.replaced ? w.ftPostedReplaced(CHANNEL) : w.ftPosted(CHANNEL);
+  if (outcome.kind === "posted") return outcome.replaced ? w.ftPostedReplaced({ channel: CHANNEL }) : w.ftPosted({ channel: CHANNEL });
   if (outcome.kind === "removed") return w.ftPostRemoved;
-  if (outcome.why === "rate-limited") return w.ftRateLimited(waitWords(outcome.retryAfter, w));
+  if (outcome.why === "rate-limited") return w.ftRateLimited({ wait: waitWords(outcome.retryAfter, w) });
   return whyWords(outcome.why, w);
 }
 
 /** The status line for a remove that did not go: the post is still there, so the line says so. */
 export function removeSaid(outcome: PostOutcome, w: Words = wordsNow()): string {
   if (outcome.kind === "removed") return w.ftPostRemoved;
-  if (outcome.kind === "refused" && outcome.why === "rate-limited") return w.ftRemoveRateLimited(waitWords(outcome.retryAfter, w));
+  if (outcome.kind === "refused" && outcome.why === "rate-limited") return w.ftRemoveRateLimited({ wait: waitWords(outcome.retryAfter, w) });
   if (outcome.kind === "refused" && outcome.why === "offline") return w.ftRemoveOffline;
   return w.ftRemoveFailed;
 }

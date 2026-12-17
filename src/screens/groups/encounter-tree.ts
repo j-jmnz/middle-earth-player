@@ -39,7 +39,7 @@ export function productTitle(entry: Pick<CollectionEntry, "title" | "heading" | 
 }
 
 function titleIn(entry: Pick<CollectionEntry, "title" | "heading" | "packs">, w: Words): string {
-  return entry.heading === "Cycles" && entry.packs.length > 1 ? w.plCycleOf(entry.title) : entry.title;
+  return entry.heading === "Cycles" && entry.packs.length > 1 ? w.plCycleOf({ title: entry.title }) : entry.title;
 }
 
 // The collection entry that prints most of a campaign's cards; the first listed wins a tie.
@@ -58,7 +58,7 @@ function homeOf(campaign: CampaignNode, collection: readonly CollectionLike[]): 
 
 function summaryOf(sets: number, campaign: boolean, w: Words): string {
   if (sets === 0) return w.plCampaign;
-  return campaign ? w.plSetsAndCampaign(sets) : w.plSets(sets);
+  return campaign ? w.plSetsAndCampaign({ count: sets }) : w.plSets({ count: sets });
 }
 
 function campaignItems(campaigns: readonly CampaignNode[], productTitle: string, w: Words): EncounterItem[] {

@@ -150,11 +150,11 @@ export function advanceWords(
   const points = stage ? stagePoints(view, stage, ctx) : null;
   const hold = advanceHold(view, ctx, line);
   const objective = points == null ? questObjective(view, ctx, line) : null;
-  const won = points != null ? w.qaPointsToComplete(points) : (amonDinWin(view) ?? valeWin(view, ctx) ?? (objective ? `To win: ${objective}` : stage ? stageAdvanceWords(view, stage) : null));
+  const won = points != null ? w.qaPointsToComplete({ points }) : (amonDinWin(view) ?? valeWin(view, ctx) ?? (objective ? `To win: ${objective}` : stage ? stageAdvanceWords(view, stage) : null));
   // A stage with Defense says where questing's progress goes, one whose filling loses the game says so (mec112.defense, 143075:B:3).
   const detail = (stage ? stageDetail(view, ctx, stage.code, points, hold, won) : [hold ?? won].filter((text) => text != null)).join(". ") || null;
   const who = seat != null && game.seatCount > 1 ? `Player ${seat + 1}` : null;
-  const placeWords = place ? (back ? w.qaBackTo(place.at, place.of) : w.qaStageOf(place.at, place.of)) : null;
+  const placeWords = place ? (back ? w.qaBackTo({ at: place.at, of: place.of }) : w.qaStageOf({ at: place.at, of: place.of })) : null;
   // A stage 4A a Great Barrow trapped a player at (Fog on the Barrow-downs) is no step toward the last stage: the overline says trapped and the detail says who stays at stage 3B and when he comes back.
   const trap = trapAdvance(game, ctx, stageId);
   // A stage the quest went back to (a reset of the quest deck) says so over its name and first under it.

@@ -8,7 +8,7 @@ const KEY = "middle-earth-player.restored";
 /** What the Saves group says after a restore has reloaded the page: the backup's file name. */
 export function restoredLine(name: string): string {
   const w = wordsNow();
-  return w.backupRestoredLine(name, placeWords(w));
+  return w.backupRestoredLine({ name, place: placeWords(w) });
 }
 
 /** Leave the restored file's name for the page that opens after the reload. */

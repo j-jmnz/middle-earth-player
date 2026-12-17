@@ -1,0 +1,803 @@
+# The online area's English words (docs/architecture.md, Menu words).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onOnlineWord"
+msgstr "Online"
+
+#. js-lingui-explicit-id
+msgid "onBetaOnline"
+msgstr "Online beta"
+
+#. js-lingui-explicit-id
+msgid "onTableTitle"
+msgstr "Table"
+
+#. js-lingui-explicit-id
+msgid "onPrivateLine"
+msgstr "A private table. Only a player who has the link can join."
+
+#. js-lingui-explicit-id
+msgid "onPrivateWord"
+msgstr "Private"
+
+#. js-lingui-explicit-id
+msgid "onPublicWord"
+msgstr "Public"
+
+#. js-lingui-explicit-id
+msgid "onPublicLine"
+msgstr "A public table shows in the list of public tables. Any signed-in player can join."
+
+#. js-lingui-explicit-id
+msgid "onPublicSeenLine"
+msgstr "Signed-in players see your display name, your heroes and the scenario."
+
+#. js-lingui-explicit-id
+msgid "onAnnounceLabel"
+msgstr "Announce on Discord"
+
+#. js-lingui-explicit-id
+msgid "onAnnounceHelp"
+msgstr "The bot posts this table, with your display name, in #tables until it fills. With Spectators on, it also posts the game for watchers, with both display names."
+
+#. js-lingui-explicit-id
+msgid "onOpenPublicNote"
+msgstr "The table shows in the list when you open it."
+
+#. js-lingui-explicit-id
+msgid "onOpenHandsLabel"
+msgstr "Open hands"
+
+#. js-lingui-explicit-id
+msgid "onOpenHandsHelp"
+msgstr "Each player can read the other's deck and hand."
+
+#. js-lingui-explicit-id
+msgid "onSpectatorsLabel"
+msgstr "Spectators"
+
+#. js-lingui-explicit-id
+msgid "onSpectatorsHelp"
+msgstr "Signed-in players with the link can watch."
+
+#. js-lingui-explicit-id
+msgid "onOpenTable"
+msgstr "Open table"
+
+#. js-lingui-explicit-id
+msgid "onNoDeckRule"
+msgstr "Choose a deck"
+
+#. js-lingui-explicit-id
+msgid "onChooseDeck"
+msgstr "Choose a saved deck."
+
+#. js-lingui-explicit-id
+msgid "onOpenNote"
+msgstr "You get a link to send to the other player, who picks a deck in the waiting room."
+
+#. js-lingui-explicit-id
+msgid "onOpeningLine"
+msgstr "Opening the table."
+
+#. js-lingui-explicit-id
+msgid "onCancelOpen"
+msgstr "Cancel"
+
+#. js-lingui-explicit-id
+msgid "onTableNotOpened"
+msgstr "The table did not open. Check the connection, then try again."
+
+#. js-lingui-explicit-id
+msgid "onSignInTitle"
+msgstr "Sign in to play online"
+
+#. js-lingui-explicit-id
+msgid "onSignInBody"
+msgstr "An online table needs an account, so the table knows who sits where. The choices you made stay as they are."
+
+#. js-lingui-explicit-id
+msgid "onSignInPrivacy"
+msgstr "The server keeps the id that Google or Discord gives it and your display name. It keeps no email and no picture."
+
+#. js-lingui-explicit-id
+msgid "onSignInInviteBody"
+msgstr "An online table needs an account, so the table knows who sits where. You come back to this table."
+
+#. js-lingui-explicit-id
+msgid "onSignInLobbyBody"
+msgstr "Public tables need an account, so the table knows who sits where. You come back to this list."
+
+#. js-lingui-explicit-id
+msgid "onSignInClose"
+msgstr "Cancel"
+
+#. js-lingui-explicit-id
+msgid "onSignInButton"
+msgstr "Sign in"
+
+#. js-lingui-explicit-id
+msgid "onNameTitle"
+msgstr "Pick a display name"
+
+#. js-lingui-explicit-id
+msgid "onNameBody"
+msgstr "The other player sees this name at the table. You can change it once in 7 days."
+
+#. js-lingui-explicit-id
+msgid "onNameLabel"
+msgstr "Display name"
+
+#. js-lingui-explicit-id
+msgid "onNamePlaceholder"
+msgstr "Name"
+
+#. js-lingui-explicit-id
+msgid "onNameSave"
+msgstr "Save name"
+
+#. js-lingui-explicit-id
+msgid "onNameRules"
+msgstr "3 to 20 characters: letters, digits, one space, hyphens and apostrophes."
+
+#. js-lingui-explicit-id
+msgid "onNameFromDiscord"
+msgstr "Filled in from your Discord name."
+
+#. js-lingui-explicit-id
+msgid "onNameSaving"
+msgstr "Saving the name."
+
+#. js-lingui-explicit-id
+msgid "onConnectingLine"
+msgstr "Connecting to the table."
+
+#. js-lingui-explicit-id
+msgid "onDroppedLine"
+msgstr "The connection dropped. The app is trying again."
+
+#. js-lingui-explicit-id
+msgid "onNoOther"
+msgstr "Waiting for the other player."
+
+#. js-lingui-explicit-id
+msgid "onYouMark"
+msgstr "You"
+
+#. js-lingui-explicit-id
+msgid "onHostMark"
+msgstr "Host"
+
+#. js-lingui-explicit-id
+msgid "onAwayMark"
+msgstr "Away"
+
+#. js-lingui-explicit-id
+msgid "onReadyMark"
+msgstr "Ready"
+
+#. js-lingui-explicit-id
+msgid "onNotReadyMark"
+msgstr "Not ready yet"
+
+#. js-lingui-explicit-id
+msgid "onNoDeckMark"
+msgstr "No deck yet"
+
+#. js-lingui-explicit-id
+msgid "onDeckTitle"
+msgstr "Your deck"
+
+#. js-lingui-explicit-id
+msgid "onReadyButton"
+msgstr "I'm ready"
+
+#. js-lingui-explicit-id
+msgid "onUnreadyButton"
+msgstr "Wait, not ready"
+
+#. js-lingui-explicit-id
+msgid "onReadyNote"
+msgstr "A new deck clears both Ready marks."
+
+#. js-lingui-explicit-id
+msgid "onLeaveButton"
+msgstr "Leave table"
+
+#. js-lingui-explicit-id
+msgid "onCloseButton"
+msgstr "Close table"
+
+#. js-lingui-explicit-id
+msgid "onCloseTitle"
+msgstr "Close this table?"
+
+#. js-lingui-explicit-id
+msgid "onCloseBody"
+msgstr "The table is deleted and the other player is sent out. You cannot undo it."
+
+#. js-lingui-explicit-id
+msgid "onCloseKeep"
+msgstr "Keep it open"
+
+#. js-lingui-explicit-id
+msgid "onCloseConfirm"
+msgstr "Close table"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onRemoveLabel"
+msgstr "Remove {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onRemoveAskTitle"
+msgstr "Remove {name}?"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onRemoveAskBody"
+msgstr "{name} leaves the table and must use the link again."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onRemoveAskKeep"
+msgstr "Keep {name} at the table"
+
+#. js-lingui-explicit-id
+msgid "onLinkCopied"
+msgstr "Link copied."
+
+#. js-lingui-explicit-id
+msgid "onLinkNotCopied"
+msgstr "The app could not copy the link. Select the link and copy it."
+
+#. js-lingui-explicit-id
+msgid "onTableStarting"
+msgstr "Loading the table."
+
+#. values: threat: number | null
+#. js-lingui-explicit-id
+msgid "onThreatLine"
+msgstr "{threat, select, null {} other {Threat {threat}}}"
+
+#. js-lingui-explicit-id
+msgid "onPlayerSheetLine"
+msgstr "A player at an online table."
+
+#. js-lingui-explicit-id
+msgid "onPlayerSheetClose"
+msgstr "Close"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onBlockButton"
+msgstr "Block {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onBlockArmed"
+msgstr "Tap again to block {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onBlockNote"
+msgstr "You do not see {name}'s public tables or messages, and {name} cannot join your tables. {name} is not told."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onBlockedDone"
+msgstr "{name} is blocked. You can unblock {name} in Settings."
+
+#. js-lingui-explicit-id
+msgid "onBlockFailed"
+msgstr "The block did not go through. Check the connection, then try again."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onPlayerNameHint"
+msgstr "Open the sheet of {name}"
+
+#. js-lingui-explicit-id
+msgid "onTableBack"
+msgstr "Scenarios"
+
+#. js-lingui-explicit-id
+msgid "onStatusSyncing"
+msgstr "Waiting for the table."
+
+#. js-lingui-explicit-id
+msgid "onStatusRepairing"
+msgstr "Repairing the table. Please wait."
+
+#. values: name: string | null
+#. js-lingui-explicit-id
+msgid "onStatusMismatch"
+msgstr "Your app plays this game differently. Continue shows {name, select, null {the other player} other {{name}}}''s game in place of yours."
+
+#. js-lingui-explicit-id
+msgid "onStatusContinue"
+msgstr "Continue"
+
+#. js-lingui-explicit-id
+msgid "onStatusStopped"
+msgstr "The table stopped. The two games no longer agree."
+
+#. js-lingui-explicit-id
+msgid "onStatusStoppedWorld"
+msgstr "The table stopped. The two devices have different card data."
+
+#. js-lingui-explicit-id
+msgid "onUpdateButton"
+msgstr "Update"
+
+#. js-lingui-explicit-id
+msgid "onReportButton"
+msgstr "Send a fault report"
+
+#. js-lingui-explicit-id
+msgid "onReportSent"
+msgstr "Fault report sent."
+
+#. js-lingui-explicit-id
+msgid "onReportTooLarge"
+msgstr "This table's report is too large to send."
+
+#. js-lingui-explicit-id
+msgid "onResignOpen"
+msgstr "Ask to resign"
+
+#. js-lingui-explicit-id
+msgid "onResignWithdraw"
+msgstr "Withdraw"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onResignAsked"
+msgstr "{name} asks to resign. If you agree, the game ends as a loss."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onResignWaiting"
+msgstr "Waiting for {name} to answer your request to resign."
+
+#. js-lingui-explicit-id
+msgid "onResignAgree"
+msgstr "Agree"
+
+#. js-lingui-explicit-id
+msgid "onResignKeep"
+msgstr "Keep playing"
+
+#. js-lingui-explicit-id
+msgid "onOpenHandsLobbyLine"
+msgstr "Open hands is on at this table. Each player can read the other's deck and hand."
+
+#. js-lingui-explicit-id
+msgid "onSpectatePostLobbyLine"
+msgstr "This game is posted on Discord for watchers, with both display names."
+
+#. js-lingui-explicit-id
+msgid "onShowDeck"
+msgstr "Show deck"
+
+#. js-lingui-explicit-id
+msgid "onShowDeckClose"
+msgstr "Close"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onDeckSheetTitle"
+msgstr "{name}'s deck"
+
+#. js-lingui-explicit-id
+msgid "onOpenHandsSheetLine"
+msgstr "Open hands is on at this table. Each player can read the other's deck."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "onHeroesTitle"
+msgstr "Heroes · {count}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "onDeckTitleCount"
+msgstr "Deck · {count} {count, plural, one {card} other {cards}}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onShowDeckHint"
+msgstr "Shows the deck of {name}"
+
+#. js-lingui-explicit-id
+msgid "onHandsOpenMark"
+msgstr "Open hands"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onHandsAsked"
+msgstr "{name} asks to turn on Open hands."
+
+#. js-lingui-explicit-id
+msgid "onHandsAskedNote"
+msgstr "You would each see the other's hand."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onHandsWaiting"
+msgstr "Waiting for {name} to agree to Open hands."
+
+#. js-lingui-explicit-id
+msgid "onHandsAgree"
+msgstr "Agree"
+
+#. js-lingui-explicit-id
+msgid "onHandsKeep"
+msgstr "Keep hands closed"
+
+#. js-lingui-explicit-id
+msgid "onHandsWithdraw"
+msgstr "Withdraw"
+
+#. values: name: string | null
+#. js-lingui-explicit-id
+msgid "onWaitingUpdateLine"
+msgstr "{name, select, null {Waiting for the other player to update.} other {Waiting for {name} to update.}}"
+
+#. values: web: boolean
+#. js-lingui-explicit-id
+msgid "onUpdateTableLine"
+msgstr "{web, select, true {This table needs a newer version of this page.} other {This table needs a newer version of the app.}}"
+
+#. js-lingui-explicit-id
+msgid "onYourTurn"
+msgstr "Your turn"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onWaitingFor"
+msgstr "Waiting for {name}"
+
+#. js-lingui-explicit-id
+msgid "onWaitingRoomState"
+msgstr "Waiting room"
+
+#. js-lingui-explicit-id
+msgid "onTableOver"
+msgstr "Finished"
+
+#. js-lingui-explicit-id
+msgid "onTableStopped"
+msgstr "Stopped"
+
+#. js-lingui-explicit-id
+msgid "onNoTables"
+msgstr "No online tables yet."
+
+#. js-lingui-explicit-id
+msgid "onListFailed"
+msgstr "The list did not load. Check the connection, then try again."
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "onOpenTableHint"
+msgstr "Open the table for {scenario}"
+
+#. js-lingui-explicit-id
+msgid "onResultBack"
+msgstr "Scenarios"
+
+#. js-lingui-explicit-id
+msgid "onResultDone"
+msgstr "Done"
+
+#. js-lingui-explicit-id
+msgid "onPlayAgain"
+msgstr "Play again"
+
+#. js-lingui-explicit-id
+msgid "onAgainOpening"
+msgstr "Opening a new table."
+
+#. js-lingui-explicit-id
+msgid "onAgainFailed"
+msgstr "The new table did not open. Check the connection, then try again."
+
+#. js-lingui-explicit-id
+msgid "onResultClosed"
+msgstr "This game's result was closed."
+
+#. js-lingui-explicit-id
+msgid "onResultNotOver"
+msgstr "The game is not over yet."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onAgainOffered"
+msgstr "{name} opened a new table."
+
+#. js-lingui-explicit-id
+msgid "onJoinAgain"
+msgstr "Join the new table"
+
+#. js-lingui-explicit-id
+msgid "onInvitePageEyebrow"
+msgstr "Invite · Private table"
+
+#. js-lingui-explicit-id
+msgid "onInvitePageEyebrowRead"
+msgstr "Invite"
+
+#. js-lingui-explicit-id
+msgid "onInvitePageTitle"
+msgstr "Join a table"
+
+#. js-lingui-explicit-id
+msgid "onInvitePageLine"
+msgstr "You are invited to this table."
+
+#. js-lingui-explicit-id
+msgid "onInvitePageRow"
+msgstr "Private table"
+
+#. values: host: string
+#. js-lingui-explicit-id
+msgid "onInvitePageLineHost"
+msgstr "{host} invites you to this table."
+
+#. js-lingui-explicit-id
+msgid "onInvitePageRowNote"
+msgstr "The scenario and the host show when you join."
+
+#. js-lingui-explicit-id
+msgid "onInvitePageNote"
+msgstr "Have the app on this phone? Open the table there. Your saved decks are in the app."
+
+#. js-lingui-explicit-id
+msgid "onOpenInApp"
+msgstr "Open in the app"
+
+#. js-lingui-explicit-id
+msgid "onPlayInBrowser"
+msgstr "Play in the browser"
+
+#. js-lingui-explicit-id
+msgid "onAppNotOpened"
+msgstr "Nothing opened? The app is not on this phone. Play in the browser, or install the app first."
+
+#. js-lingui-explicit-id
+msgid "onCannotJoinTitle"
+msgstr "You cannot join this table"
+
+#. js-lingui-explicit-id
+msgid "onScenariosButton"
+msgstr "Scenarios"
+
+#. values: date: string
+#. js-lingui-explicit-id
+msgid "onNameTooSoon"
+msgstr "You changed your name a short time ago. You can change it again on {date}."
+
+#. js-lingui-explicit-id
+msgid "onNameTooShort"
+msgstr "That name is too short. Use at least 3 characters."
+
+#. js-lingui-explicit-id
+msgid "onNameTooLong"
+msgstr "That name is too long. Use at most 20 characters."
+
+#. js-lingui-explicit-id
+msgid "onNameCharacters"
+msgstr "That name holds a character a name cannot have. Use letters, digits, a space, a hyphen or an apostrophe."
+
+#. js-lingui-explicit-id
+msgid "onNameSpaces"
+msgstr "That name has more than one space. Use one at most."
+
+#. js-lingui-explicit-id
+msgid "onLeaveAskBody"
+msgstr "Your seat is given up. You need the link to sit again."
+
+#. js-lingui-explicit-id
+msgid "onEndedRemoved"
+msgstr "The host removed you from this table."
+
+#. js-lingui-explicit-id
+msgid "onEndedLeft"
+msgstr "You left this table."
+
+#. js-lingui-explicit-id
+msgid "onEndedClosed"
+msgstr "The host closed this table."
+
+#. js-lingui-explicit-id
+msgid "onEndedExpired"
+msgstr "This table is closed."
+
+#. js-lingui-explicit-id
+msgid "onEndedFull"
+msgstr "This table is full."
+
+#. js-lingui-explicit-id
+msgid "onEndedNoRoom"
+msgstr "That table does not exist, or it is closed."
+
+#. js-lingui-explicit-id
+msgid "onEndedGave"
+msgstr "You gave your seat to the other player."
+
+#. js-lingui-explicit-id
+msgid "onEndedTaken"
+msgstr "The game went on at one device, so this table is closed."
+
+#. js-lingui-explicit-id
+msgid "onEndedEnded"
+msgstr "The game was ended, so this table is closed."
+
+#. js-lingui-explicit-id
+msgid "onEndedUnwatched"
+msgstr "A player at this table removed you from the spectators. You cannot watch this table again."
+
+#. js-lingui-explicit-id
+msgid "onEndedSpectatorsOff"
+msgstr "The players turned off Spectators, so you cannot watch this table now."
+
+#. js-lingui-explicit-id
+msgid "onResignTitle"
+msgstr "Ask to resign?"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "onResignBody"
+msgstr "The game ends as a loss if {name} agrees."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "onCopies"
+msgstr "{count} copies"
+
+#. js-lingui-explicit-id
+msgid "onHostWord"
+msgstr "Host"
+
+#. values: threat: number
+#. js-lingui-explicit-id
+msgid "onThreatWord"
+msgstr "Threat {threat}"
+
+#. js-lingui-explicit-id
+msgid "onShowsCardLarge"
+msgstr "Shows the card large"
+
+#. js-lingui-explicit-id
+msgid "onLowerScoreBetter"
+msgstr "Lower score is better."
+
+#. js-lingui-explicit-id
+msgid "onPubLoadingOpen"
+msgstr "Loading the open tables"
+
+#. values: value: string
+#. js-lingui-explicit-id
+msgid "onPubChipOpenHands"
+msgstr "Open hands {value}"
+
+#. js-lingui-explicit-id
+msgid "onPubChipFits"
+msgstr "Fits my deck"
+
+#. js-lingui-explicit-id
+msgid "onPubChipNoUpdate"
+msgstr "Needs no update"
+
+#. js-lingui-explicit-id
+msgid "onCloseCardMenu"
+msgstr "Close the card menu"
+
+#. js-lingui-explicit-id
+msgid "onResignArmed"
+msgstr "Tap again: the game ends as a loss"
+
+#. js-lingui-explicit-id
+msgid "onFrFrontTitle"
+msgstr "Play online"
+
+#. js-lingui-explicit-id
+msgid "onFrGoToTable"
+msgstr "Go to the table"
+
+#. js-lingui-explicit-id
+msgid "onFrOpenTable"
+msgstr "Open a table"
+
+#. js-lingui-explicit-id
+msgid "onFrOpenTableHint"
+msgstr "Picks a scenario, then opens its briefing with Online chosen."
+
+#. js-lingui-explicit-id
+msgid "onFrJoinHint"
+msgstr "Asks for a table code or an invite link."
+
+#. js-lingui-explicit-id
+msgid "onFrFrontEmpty"
+msgstr "No online tables yet. Open one, or join with a code."
+
+#. js-lingui-explicit-id
+msgid "onFrFrontNoneWaits"
+msgstr "No table waits for your decision."
+
+#. values: scenario: string, other: string | null
+#. js-lingui-explicit-id
+msgid "onFrDecisionLine"
+msgstr "{other, select, null {Your decision at {scenario}.} other {Your decision at {scenario}, with {other}.}}"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "onFrGoHint"
+msgstr "Opens the table for {scenario}"
+
+#. values: tables: number
+#. js-lingui-explicit-id
+msgid "onFrAllTablesLabel"
+msgstr "All tables · {tables}"
+
+#. values: tables: number
+#. js-lingui-explicit-id
+msgid "onFrAllTablesSpoken"
+msgstr "All tables, {tables} {tables, plural, one {table} other {tables}}"
+
+#. js-lingui-explicit-id
+msgid "onFrAllTablesHint"
+msgstr "Opens the list of your online tables."
+
+#. values: waiting: number
+#. js-lingui-explicit-id
+msgid "onFrTabLabel"
+msgstr "{waiting, plural, =0 {Scenarios} other {Scenarios, {waiting, plural, one {1 table waits} other {# tables wait}} for your decision}}"
+
+#. js-lingui-explicit-id
+msgid "onFrAllTablesTitle"
+msgstr "All tables"
+
+#. js-lingui-explicit-id
+msgid "onFrAllTablesBack"
+msgstr "Scenarios"
+
+#. js-lingui-explicit-id
+msgid "onFrPickTitle"
+msgstr "Open a table"
+
+#. js-lingui-explicit-id
+msgid "onFrPickBody"
+msgstr "Pick a scenario. Its briefing opens with Online chosen."
+
+#. js-lingui-explicit-id
+msgid "onFrPickSearch"
+msgstr "Search scenario or box"
+
+#. js-lingui-explicit-id
+msgid "onFrPickNone"
+msgstr "No scenario matches."
+
+#. js-lingui-explicit-id
+msgid "onFrPickClose"
+msgstr "Close"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "onFrPickHint"
+msgstr "Opens the briefing for {scenario} with Online chosen"
+
+#. values: number: number
+#. js-lingui-explicit-id
+msgid "onFrPickNumber"
+msgstr "Scenario {number}"
+
+#. values: scenario: string, number: number
+#. js-lingui-explicit-id
+msgid "onFrPickSpoken"
+msgstr "{scenario}, scenario {number}"

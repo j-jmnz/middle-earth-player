@@ -6,7 +6,7 @@ import { wordsNow, type Words } from "../../../ui/words";
 /** The banner's last sentence: when the app tries again (whole seconds, null when it does not know), or that it is trying now. */
 export function retryWords(seconds: number | null, w: Words = wordsNow()): string {
   if (seconds === null || seconds <= 0) return w.onCoRetryNow;
-  return w.onCoRetryIn(seconds);
+  return w.onCoRetryIn({ seconds });
 }
 
 /** The banner's line. */
@@ -34,11 +34,11 @@ export function awayShort(span: AwaySpan, now: number, w: Words = wordsNow()): s
     case "now":
       return w.onCoAwayShortNow;
     case "min":
-      return w.onCoAwayShortMin(span.n);
+      return w.onCoAwayShortMin({ n: span.n });
     case "hour":
-      return w.onCoAwayShortHour(span.n);
+      return w.onCoAwayShortHour({ n: span.n });
     case "day":
-      return w.onCoAwayShortDay(dayLabel(span.at, now, false, w));
+      return w.onCoAwayShortDay({ date: dayLabel(span.at, now, false, w) });
   }
 }
 
@@ -46,18 +46,18 @@ export function awayShort(span: AwaySpan, now: number, w: Words = wordsNow()): s
 export function awayLong(name: string, span: AwaySpan, now: number, w: Words = wordsNow()): string {
   switch (span.unit) {
     case "now":
-      return w.onCoAwayLongNow(name);
+      return w.onCoAwayLongNow({ name });
     case "min":
-      return w.onCoAwayLongMin(name, span.n);
+      return w.onCoAwayLongMin({ name, n: span.n });
     case "hour":
-      return w.onCoAwayLongHour(name, span.n);
+      return w.onCoAwayLongHour({ name, n: span.n });
     case "day":
-      return w.onCoAwayLongDay(name, dayLabel(span.at, now, false, w));
+      return w.onCoAwayLongDay({ name, date: dayLabel(span.at, now, false, w) });
   }
 }
 
 /** The dock's note while the player waits for a player who is away: the seat stays and the game goes on. */
-export const awayNote = (name: string, w: Words = wordsNow()): string => w.onCoAwayNote(name);
+export const awayNote = (name: string, w: Words = wordsNow()): string => w.onCoAwayNote({ name });
 
 /** What a screen reader hears of the other player's segment of the turn mark when the player is away. */
-export const turnOtherAwayLabel = (other: string, lit: boolean, short: string, w: Words = wordsNow()): string => w.onCoTurnOtherAwayLabel(other, lit, short);
+export const turnOtherAwayLabel = (other: string, lit: boolean, short: string, w: Words = wordsNow()): string => w.onCoTurnOtherAwayLabel({ other, lit, short });

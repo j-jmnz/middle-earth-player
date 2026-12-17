@@ -3,7 +3,8 @@
 // of a saga box, Hard Mode, the side quests a campaign card adds). A campaign card is tied to its campaign by the pack it is printed in
 // (`campaignId`); the Hobbit treasures, in packs no campaign owns, are filed under the collection's saga entry that holds their pack, a section for
 // each box. A boon or a burden says the scenario that gives it where `data/` says (a scenario's `campaignPlaced`, a burden's set). Pure.
-import { en } from "../../ui/words/en/index.ts";
+
+import { TABLES } from "../../ui/words/index.ts";
 import { MOTK_PACK } from "./motk";
 import { PLAYER_TYPES, SCENARIO_TYPES, copiesOf, typeGroups, type GroupRow, type TypeGroup } from "./group-types";
 import { isScenarioRow } from "./scenario-tree";
@@ -47,7 +48,7 @@ export function isCampaignRow(row: GroupRow): boolean {
 }
 
 // The data titles (the search and the tests read them); the screens say them in the table's language (group-words.ts, sectionTitle).
-const SECTION_TITLES = { "campaign-cards": en.pathCards, boons: "Boons", burdens: "Burdens", treasures: "Treasures", other: en.dkTypeOther } as const;
+const SECTION_TITLES = { "campaign-cards": TABLES.en.pathCards, boons: "Boons", burdens: "Burdens", treasures: "Treasures", other: TABLES.en.dkTypeOther } as const;
 
 function sectionKind(row: GroupRow): CampaignSection["kind"] {
   if (row.typeCode === "campaign") return "campaign-cards";

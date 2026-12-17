@@ -31,7 +31,7 @@ export function isGroupKind(value: string | null | undefined): value is GroupKin
 
 /** "14 cards", "1 card". */
 export function cardsWord(count: number, w: Words = wordsNow()): string {
-  return w.cardsCount(count);
+  return w.cardsCount({ count });
 }
 
 export function cardGroupOf(source: GroupSource, kind: GroupKind, id: string, w: Words = wordsNow()): CardGroup | null {

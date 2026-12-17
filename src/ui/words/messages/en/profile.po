@@ -1,0 +1,303 @@
+# The profile area's English words (docs/architecture.md, Menu words).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "pfProfileEmpty"
+msgstr "No game yet. Finish a scenario and your figures start here."
+
+#. values: games: number
+#. js-lingui-explicit-id
+msgid "pfWinWords"
+msgstr "{games} {games, plural, one {win} other {wins}}"
+
+#. values: games: number
+#. js-lingui-explicit-id
+msgid "pfLossWords"
+msgstr "{games} {games, plural, one {loss} other {losses}}"
+
+#. values: won: number, total: number
+#. js-lingui-explicit-id
+msgid "pfProgressWords"
+msgstr "{won} of {total}"
+
+#. values: a: string, b: string
+#. js-lingui-explicit-id
+msgid "pfPairWords"
+msgstr "{a} and {b}"
+
+#. js-lingui-explicit-id
+msgid "pfCompareButton"
+msgstr "Compare with all players"
+
+#. js-lingui-explicit-id
+msgid "pfCompareNote"
+msgstr "Gets the community totals. Nothing about you is sent."
+
+#. js-lingui-explicit-id
+msgid "pfCompareHide"
+msgstr "Hide"
+
+#. js-lingui-explicit-id
+msgid "pfCompareFailed"
+msgstr "Could not load the totals."
+
+#. js-lingui-explicit-id
+msgid "pfCompareRetry"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+msgid "pfCompareLoading"
+msgstr "Loading the totals"
+
+#. js-lingui-explicit-id
+msgid "pfTooFew"
+msgstr "Too few shared games"
+
+#. values: percent: number
+#. js-lingui-explicit-id
+msgid "pfAllPlayersWords"
+msgstr "All players {percent}%"
+
+#. values: n: number
+#. js-lingui-explicit-id
+msgid "pfPlayedMin"
+msgstr "{n} min"
+
+#. values: min: string
+#. js-lingui-explicit-id
+msgid "pfPlayedHourMin"
+msgstr "1 h {min} min"
+
+#. values: n: number
+#. js-lingui-explicit-id
+msgid "pfPlayedHours"
+msgstr "{n} h"
+
+#. values: n: number
+#. js-lingui-explicit-id
+msgid "pfGames"
+msgstr "{n, plural, one {1 game} other {# games}}"
+
+#. values: n: number
+#. js-lingui-explicit-id
+msgid "pfRounds"
+msgstr "{n, plural, one {1 round} other {# rounds}}"
+
+#. values: rate: string
+#. js-lingui-explicit-id
+msgid "pfWon"
+msgstr "{rate} won"
+
+#. values: time: string
+#. js-lingui-explicit-id
+msgid "pfPlayed"
+msgstr "{time} played"
+
+#. values: n: number
+#. js-lingui-explicit-id
+msgid "pfRoundsAverage"
+msgstr "{n} {n, plural, one {round} other {rounds}} on average"
+
+#. values: list: string, more: number
+#. js-lingui-explicit-id
+msgid "pfAndMore"
+msgstr "{list} and {more} more"
+
+#. values: games: string
+#. js-lingui-explicit-id
+msgid "pfThreatAverage"
+msgstr "Highest seat's threat, averaged over {games}"
+
+#. values: games: number, of: number
+#. js-lingui-explicit-id
+msgid "pfFromGames"
+msgstr "From {games} of {of} games"
+
+#. js-lingui-explicit-id
+msgid "pfEveryQuestWon"
+msgstr "Every quest won"
+
+#. values: list: string
+#. js-lingui-explicit-id
+msgid "pfNotWonYet"
+msgstr "Not won yet: {list}"
+
+#. values: games: string, one: boolean, day: string
+#. js-lingui-explicit-id
+msgid "pfCompareMark"
+msgstr "The mark on each bar shows all players: {games} shared {one, select, true {game} other {games}}, as of {day}."
+
+#. js-lingui-explicit-id
+msgid "pfTileGames"
+msgstr "Games"
+
+#. js-lingui-explicit-id
+msgid "pfTileWon"
+msgstr "Won"
+
+#. js-lingui-explicit-id
+msgid "pfTileWinRate"
+msgstr "Win rate"
+
+#. js-lingui-explicit-id
+msgid "pfTilePlayed"
+msgstr "Played"
+
+#. js-lingui-explicit-id
+msgid "pfQuests"
+msgstr "Quests"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesMost"
+msgstr "Heroes you play most"
+
+#. js-lingui-explicit-id
+msgid "pfProfile"
+msgstr "Profile"
+
+#. js-lingui-explicit-id
+msgid "pfFeats"
+msgstr "Feats"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "pfFeatsEarned"
+msgstr "{count} {count, plural, one {feat} other {feats}} earned"
+
+#. values: title: string, rate: string | null, line: string
+#. js-lingui-explicit-id
+msgid "pfSaid"
+msgstr "{title}, {rate, select, null {no} other {{rate}}} won, {line}"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesDestroyed"
+msgstr "Enemies destroyed"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByPhase"
+msgstr "Enemies by phase"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByTrait"
+msgstr "Enemies by trait"
+
+#. js-lingui-explicit-id
+msgid "pfBiggestAttack"
+msgstr "Biggest attack"
+
+#. js-lingui-explicit-id
+msgid "pfLocationsExplored"
+msgstr "Locations explored"
+
+#. js-lingui-explicit-id
+msgid "pfMostCharacters"
+msgstr "Most characters on one quest"
+
+#. js-lingui-explicit-id
+msgid "pfCommittedSucceeded"
+msgstr "Committed to a quest that succeeded"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesLost"
+msgstr "Heroes lost"
+
+#. js-lingui-explicit-id
+msgid "pfAlliesLost"
+msgstr "Allies lost"
+
+#. values: games: string
+#. js-lingui-explicit-id
+msgid "pfHeroesLostAGame"
+msgstr "Heroes lost a game · {games}"
+
+#. js-lingui-explicit-id
+msgid "pfInPlay"
+msgstr "In play"
+
+#. js-lingui-explicit-id
+msgid "pfLongestWin"
+msgstr "Longest winning streak"
+
+#. js-lingui-explicit-id
+msgid "pfLongestLoss"
+msgstr "Longest losing streak"
+
+#. js-lingui-explicit-id
+msgid "pfCurrentStreak"
+msgstr "Current streak"
+
+#. js-lingui-explicit-id
+msgid "pfGamesAWeek"
+msgstr "Games a week"
+
+#. js-lingui-explicit-id
+msgid "pfWeeklyLine"
+msgstr "On average, from your first game to your last"
+
+#. js-lingui-explicit-id
+msgid "pfLongestGame"
+msgstr "Longest game"
+
+#. js-lingui-explicit-id
+msgid "pfStreaksAndPace"
+msgstr "Streaks and pace"
+
+#. values: card: string
+#. js-lingui-explicit-id
+msgid "pfModeTitle"
+msgstr "{card} mode"
+
+#. js-lingui-explicit-id
+msgid "pfPrebuiltDecks"
+msgstr "Pre-built decks"
+
+#. js-lingui-explicit-id
+msgid "pfOwnDecks"
+msgstr "Your own decks"
+
+#. js-lingui-explicit-id
+msgid "pfDifficultyAndDecks"
+msgstr "Difficulty and decks"
+
+#. js-lingui-explicit-id
+msgid "pfDefeats"
+msgstr "Defeats"
+
+#. js-lingui-explicit-id
+msgid "pfThreat"
+msgstr "Threat"
+
+#. js-lingui-explicit-id
+msgid "pfThreatAtEnd"
+msgstr "Threat at the end"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "pfCloseCall"
+msgstr "Close call: {name}"
+
+#. values: threat: number
+#. js-lingui-explicit-id
+msgid "pfThreatFigure"
+msgstr "Threat {threat}"
+
+#. values: name: string, threat: number, line: string | null
+#. js-lingui-explicit-id
+msgid "pfCloseCallSaid"
+msgstr "Close call, {name}, won at threat {threat}{line, select, null {} other {, {line}}}"
+
+#. js-lingui-explicit-id
+msgid "pfCampaignProgress"
+msgstr "Campaign progress"
+
+#. js-lingui-explicit-id
+msgid "pfHeroPairs"
+msgstr "Hero pairs"
+
+#. values: name: string, figure: string, line: string
+#. js-lingui-explicit-id
+msgid "pfProgressSaid"
+msgstr "{name}, {figure} quests won. {line}"

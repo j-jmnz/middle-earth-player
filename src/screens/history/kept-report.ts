@@ -13,13 +13,13 @@ export function keptReport(result: StandaloneResult, run: RunRecord | null, name
   if (!run) return null;
   const rounds = result.outcome === "won" ? result.score.rounds : result.rounds;
   return {
-    ended: w.histKeptEnded(result.outcome === "won", rounds),
+    ended: w.histKeptEnded({ won: result.outcome === "won", rounds }),
     stage: null,
     seats: run.heroes.map((heroes, index) => {
       const threat = run.threats?.[index];
       return {
-        label: run.seatCount > 1 ? w.histPlayer(index + 1) : w.histYourHeroes,
-        threat: threat == null ? "" : w.histThreatFinal(threat),
+        label: run.seatCount > 1 ? w.histPlayer({ seat: index + 1 }) : w.histYourHeroes,
+        threat: threat == null ? "" : w.histThreatFinal({ threat }),
         heroes: heroes.map((code) => ({ name: nameOf(code), words: "", destroyed: false })),
       };
     }),

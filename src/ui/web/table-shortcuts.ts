@@ -4,7 +4,7 @@
 // guessed), Up shows it large, and Down or Escape lowers the hand. The Enter after the one that opened a Play sheet is its confirm: it presses the dock's primary, so
 // Enter, Enter plays the card, a pick and a confirm as docs/brief.md (Screens, Table) asks, never one key that sends. Keyboard shortcuts off (key-prefs.ts) turns every one of them off but Escape and Ctrl+Z or Cmd+Z: WCAG 2.1.4 (Character Key Shortcuts) asks it of the single
 // character keys, and the arrows go with them so the setting means one thing.
-import { wordsNow, type Words } from "../words/index.ts";
+import { groupWord, wordsNow, type Words } from "../words/index.ts";
 import { keyAction, type KeyInput } from "../key-shortcuts.ts";
 
 // What a key does to the drawn hand (play/canvas/web/hand-keys.ts runs it).
@@ -85,5 +85,5 @@ export const SHORTCUTS: readonly Shortcut[] = [
 
 /** The list in the words table's language. */
 export function shortcutRows(w: Words = wordsNow()): readonly ShortcutRow[] {
-  return SHORTCUTS.map((row) => ({ keys: w.shortcutKeys(row.id), does: w.shortcutDoes(row.id), switchable: row.switchable }));
+  return SHORTCUTS.map((row) => ({ keys: groupWord(w.shortcutKeys, row.id), does: groupWord(w.shortcutDoes, row.id), switchable: row.switchable }));
 }

@@ -35,7 +35,7 @@ export function Offer({ words, asking, later, place, busy, gap, ask, stop, onUpl
       stop();
       onGet({ asked: true, seen });
     };
-    const confirm = { label: w.acctReplace, testID: "app-settings-online-confirm", accessibilityLabel: w.a11yReplaceHere(place), onPress: replaceHere };
+    const confirm = { label: w.acctReplace, testID: "app-settings-online-confirm", accessibilityLabel: w.a11yReplaceHere({ place }), onPress: replaceHere };
     return <AskInPlace testID="app-settings-online-ask" sentence={sentence} confirm={confirm} keep={keep(`Keep what is on ${place}`)} />;
   }
   if (asking?.what === "device") {
@@ -44,13 +44,13 @@ export function Offer({ words, asking, later, place, busy, gap, ask, stop, onUpl
       stop();
       onUpload({ asked: true, seen });
     };
-    const confirm = { label: w.acctReplace, testID: "app-settings-online-confirm", accessibilityLabel: w.a11yReplaceOnline(place), onPress: replaceOnline };
+    const confirm = { label: w.acctReplace, testID: "app-settings-online-confirm", accessibilityLabel: w.a11yReplaceOnline({ place }), onPress: replaceOnline };
     return <AskInPlace testID="app-settings-online-ask" sentence={choiceAsk("device", later ?? "device", place, w)} confirm={confirm} keep={keep("Keep the online save")} />;
   }
   if (words?.button) {
     const { label, ask: question } = words.button;
     const upload = question === null;
-    return <PrimaryButton label={label} testID={upload ? "app-settings-online-upload" : "app-settings-online-get"} accessibilityHint={upload ? w.a11yPutsSavesOnline(place) : w.a11yAsksBeforeReplaceSaves(place)} disabled={busy} onPress={upload ? () => onUpload() : () => ask("get")} />;
+    return <PrimaryButton label={label} testID={upload ? "app-settings-online-upload" : "app-settings-online-get"} accessibilityHint={upload ? w.a11yPutsSavesOnline({ place }) : w.a11yAsksBeforeReplaceSaves({ place })} disabled={busy} onPress={upload ? () => onUpload() : () => ask("get")} />;
   }
   if (words?.choices) {
     // The later side's answer is the lit one, as its tile is the lighter one; the other is the secondary button. Latest is the tile's word, so the buttons carry none.

@@ -1,0 +1,113 @@
+# The table's keyboard shortcuts in Italian. The keys keep the letters the keyboard has (S, Z).
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.space"
+msgstr "Spazio"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.digits"
+msgstr "Da 1 a 9"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.arrows"
+msgstr "Sinistra / Destra"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.enter"
+msgstr "Invio"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.up"
+msgstr "Freccia su"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.down"
+msgstr "Freccia giù"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.alt"
+msgstr "Tieni premuto Alt (Opzione su Mac)"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.z"
+msgstr "Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.ctrlZ"
+msgstr "Ctrl+Z o Cmd+Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.escape"
+msgstr "Esc"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.pauses"
+msgstr "S"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.help"
+msgstr "?"
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.space"
+msgstr "Preme il pulsante principale della barra: conferma, passa o il passo successivo. Premi di nuovo se chiede due volte."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.digits"
+msgstr "Preme gli altri pulsanti della barra, contando da sinistra, come Salta alla prossima pausa o Annulla."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.arrows"
+msgstr "Alza la mano e scorre le sue carte."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.enter"
+msgstr "Con la mano alzata con le frecce, apre la carta alzata come un clic. Premi di nuovo Invio per giocarla."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.up"
+msgstr "Mostra grande la carta alzata, anche se l'ha alzata il mouse. Chiude una carta già grande."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.down"
+msgstr "Abbassa la mano, come Esc. Chiude una carta mostrata grande."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.alt"
+msgstr "Mostra grande la carta sotto il puntatore. Rilascia per rimetterla a posto."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.z"
+msgstr "Annulla l'ultima mossa."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.ctrlZ"
+msgstr "Annulla l'ultima mossa."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.escape"
+msgstr "Chiude il pannello, il menu o la carta in cima."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.pauses"
+msgstr "Apre il pannello Pause, per scegliere dove si ferma il tavolo."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.help"
+msgstr "Mostra questo elenco."
+
+#. js-lingui-explicit-id
+msgid "shortcutsNote"
+msgstr "Un pulsante raggiunto con Tab tiene Invio e Spazio per sé. Spazio, i numeri e le frecce non fanno nulla durante la replica di un attacco o con un menu, un pannello o una carta aperti. Nella schermata di avanzamento della missione, e mentre una carta rivelata aspetta, Spazio è Continua."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOffNote"
+msgstr "Le scorciatoie da tastiera sono disattivate. Funzionano solo Esc e Ctrl+Z o Cmd+Z."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOnWhere"
+msgstr "Attivale in Impostazioni, Gioco."

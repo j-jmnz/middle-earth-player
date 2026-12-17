@@ -18,7 +18,7 @@ export function RemindRow({ row, name, io }: { row: TableListRow; name: string; 
   const router = useRouter();
   const { state, send } = useRemind(row.code, io, row.at);
   const now = useMinute();
-  const view = remindView(state, name, now);
+  const view = remindView(state, name, now, w);
   const extra = view.why ?? view.problem;
   return (
     <ListRow

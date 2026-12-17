@@ -84,7 +84,7 @@ async function storePicked<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, id: str
   const sha256 = await digestOf(bytes);
   // pdf.js takes over the buffer it is given, so it reads a copy.
   const opened = await openPdfBytes(bytes.slice());
-  if (!opened.ok) return { ok: false, reason: "notPdf", message: wordsNow().rdReaderCannot(opened.message) };
+  if (!opened.ok) return { ok: false, reason: "notPdf", message: wordsNow().rdReaderCannot({ detail: opened.message }) };
   const pageCount = opened.doc.numPages;
   await opened.doc.loadingTask.destroy();
   await writeOpfsFile(bookletPath(id), file);

@@ -98,7 +98,7 @@ export function SeatPicker({
   // The folded header says the short line only: a ready deck under 50 cards reads Ready there (seat-state.ts).
   const short = pickedDeck && pickedMinimum != null ? deckShortLine(pickedDeck, faces, pickedMinimum, w) : null;
   // One word or a short "Seat 2": the folded header keeps the whole title and shrinks the deck name instead (FoldHeader's `lead`).
-  const title = seatCount === 1 ? (saga ? w.seatTitleFellowship : w.seatTitleHeroes) : w.seatTitleSeat(index + 1);
+  const title = seatCount === 1 ? (saga ? w.seatTitleFellowship : w.seatTitleHeroes) : w.seatTitleSeat({ seat: index + 1 });
   // The seat folds to its header line; the body is hidden, not unmounted, so the list's `changing` state and scroll stay. The fold is
   // stored per seat index in `sections`, like every FoldSection (fold-section.tsx); a seat that needs the player opens anyway (seat-state.ts).
   const folds = useFolds();
@@ -153,7 +153,7 @@ export function SeatPicker({
       <View testID={`seat-body-${index}`} style={folded ? { display: "none" } : undefined} accessibilityElementsHidden={folded} importantForAccessibility={folded ? "no-hide-descendants" : "auto"}>
         {pickedDeck && changing ? (
           <View className="items-end">
-            <TextButton label={w.doneButton} testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={w.a11yKeepNamed(pickedDeck.name)} onPress={keep} />
+            <TextButton label={w.doneButton} testID={`deck-choose-done-${index}`} tone="muted" accessibilityLabel={w.a11yKeepNamed({ name: pickedDeck.name })} onPress={keep} />
           </View>
         ) : null}
         {seeded === "pending" ? (
@@ -171,7 +171,7 @@ export function SeatPicker({
           </View>
         ) : choosing ? (
           // The list folds on its own, so a long one never keeps the player from what is under it: the seat itself stays open while it needs a deck.
-          <FoldSection id={decksFoldId} title={w.tabDecks} folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit={w.unitDeck}>
+          <FoldSection id={decksFoldId} title={w.tabDecks} folded={decksFolded} onFold={(next) => folds.setFolded(decksFoldId, next)} count={listed.length} unit={(count) => w.unitDeck({ count })}>
             {pickedDeck ? <Label>{w.seatPickAnother}</Label> : null}
 
             <DeckListChips saved={savedIds} testIDPrefix={`briefing-decks-${index}`} />
@@ -207,7 +207,7 @@ export function SeatPicker({
                         label={w.seatOpenInDecks}
                         testID={`deck-open-${index}-${deck.id}`}
                         tone="accent"
-                        accessibilityLabel={w.a11yOpenInDecks(deck.name)}
+                        accessibilityLabel={w.a11yOpenInDecks({ name: deck.name })}
                         onPress={() => {
                           editSavedDeck(deck);
                           router.push({ pathname: "/deck/[id]", params: { id: deck.id } });
@@ -259,7 +259,7 @@ export function SeatPicker({
               <Text accessibilityLabel={`${pickedDeck.name}, ${deckCountLine(pickedDeck, faces, pickedMinimum ?? undefined, w)}`} className="min-w-0 flex-1 font-display text-title text-bone">
                 {pickedDeck.name}
               </Text>
-              <TextButton label={w.briefingChange} testID={`deck-change-${index}`} tone="accent" accessibilityLabel={w.a11yChangeDeck(title, pickedDeck.name)} onPress={() => setChanging(true)} />
+              <TextButton label={w.briefingChange} testID={`deck-change-${index}`} tone="accent" accessibilityLabel={w.a11yChangeDeck({ title, name: pickedDeck.name })} onPress={() => setChanging(true)} />
             </View>
             {short ? <Label>{short}</Label> : null}
             <PartyHeroes
@@ -300,7 +300,7 @@ export function SeatPicker({
                   testID={`ringbearer-${candidate.code}`}
                   detail={candidate.packName}
                   reason={null}
-                  spoken={w.a11yChooseHero(candidate.name, candidate.packName ? candidate.packName : null)}
+                  spoken={w.a11yChooseHero({ name: candidate.name, pack: candidate.packName ? candidate.packName : null })}
                   onPress={() => onRingBearer(candidate.code)}
                   onShow={() => openCard(candidate.code)}
                 />

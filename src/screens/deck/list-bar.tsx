@@ -103,7 +103,7 @@ export function DeckListBar({
           : null}
       </ScrollView>
       <DeckFilterSheet open={open} filter={filter} threats={threats} traits={traits} onFilter={onFilter} onDismiss={() => setOpen(false)} testIDPrefix={testIDPrefix} />
-      {deckListFiltered(filter) ? <Text testID={`${testIDPrefix}-count`} className="mt-2 text-label text-muted">{w.dlShownOf(shown, total)}</Text> : null}
+      {deckListFiltered(filter) ? <Text testID={`${testIDPrefix}-count`} className="mt-2 text-label text-muted">{w.dlShownOf({ shown, total })}</Text> : null}
     </View>
   );
 }

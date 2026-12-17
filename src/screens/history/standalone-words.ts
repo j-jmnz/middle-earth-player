@@ -19,7 +19,7 @@ export function statusWord(game: ListedStandalone, w: Words = wordsNow()): strin
     case "needsChoice":
       return w.needsChoice;
     case "won":
-      return game.result?.outcome === "won" ? w.statusWonScore(game.result.score.score) : w.statusWon;
+      return game.result?.outcome === "won" ? w.statusWonScore({ score: game.result.score.score }) : w.statusWon;
     case "lost":
       return w.statusLost;
     case "dropped":
@@ -31,8 +31,8 @@ export function statusWord(game: ListedStandalone, w: Words = wordsNow()): strin
 export function outcomeLines(result: StandaloneResult, reason?: string | null, w: Words = wordsNow()): string[] {
   if (result.outcome === "lost") {
     const why = causeWords(reason ?? result.reason);
-    return [...(why ? [why.endsWith(".") ? why : `${why}.`] : []), w.outcomeLostRounds(result.rounds)];
+    return [...(why ? [why.endsWith(".") ? why : `${why}.`] : []), w.outcomeLostRounds({ count: result.rounds })];
   }
   const { score, rounds, victoryPoints } = result.score;
-  return [w.outcomeScoreLine(score), w.outcomeWonLine(rounds, victoryPoints)];
+  return [w.outcomeScoreLine({ score }), w.outcomeWonLine({ rounds, points: victoryPoints })];
 }

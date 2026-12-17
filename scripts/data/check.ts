@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { runScript } from "../log.ts";
+import { checkWords } from "../words/build.ts";
 import { build } from "./build.ts";
 import { DATA_DIR, ROOT } from "./paths.ts";
 
@@ -51,6 +52,7 @@ void runScript("data:check", (log) => {
     ...compare("stats", path.join(ROOT, "stats"), path.join(scratch, "share", "stats"), (name) => name === "ids.generated.ts"),
     ...compare("assets/icons", path.join(ROOT, "assets", "icons"), path.join(scratch, "icons")),
     ...compare("src/ui/icons", path.join(ROOT, "src", "ui", "icons"), path.join(scratch, "icon-modules")),
+    ...log.step("the menu words", () => checkWords(log.child("words"))),
   ]);
   if (problems.length > 0) {
     log.error(`${problems.length} difference(s). Run pnpm data build and commit the result.\n  ${problems.join("\n  ")}`);

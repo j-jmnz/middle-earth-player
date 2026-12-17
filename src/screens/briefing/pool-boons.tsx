@@ -17,8 +17,8 @@ export function PoolBoons({ boons, leftOut, seatCount, nameOf, onToggle }: { boo
       </Label>
       <View className="flex-row flex-wrap gap-2">
         {boons.map((boon) => {
-          const label = seatCount > 1 ? w.boonsSeatLabel(boon.seat + 1, nameOf(boon.code)) : nameOf(boon.code);
-          return <ToggleChip key={boon.key} testID={`briefing-boon-${boon.key}`} label={label} selected={!leftOut.includes(boon.key)} asSwitch accessibilityLabel={w.a11yInDeck(label)} onPress={() => onToggle(boon.key)} />;
+          const label = seatCount > 1 ? w.boonsSeatLabel({ seat: boon.seat + 1, name: nameOf(boon.code) }) : nameOf(boon.code);
+          return <ToggleChip key={boon.key} testID={`briefing-boon-${boon.key}`} label={label} selected={!leftOut.includes(boon.key)} asSwitch accessibilityLabel={w.a11yInDeck({ label })} onPress={() => onToggle(boon.key)} />;
         })}
       </View>
     </View>

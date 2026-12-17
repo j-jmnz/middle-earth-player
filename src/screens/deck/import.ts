@@ -95,7 +95,7 @@ export type FetchFailure = { kind: "no-answer" } | { kind: "status"; status: num
 export function fetchFailureMessage(ref: RingsDbRef, failure: FetchFailure, w: Words = wordsNow()): string {
   if (failure.kind === "no-answer") return w.dlNoAnswer;
   const refused = failure.status === 401 || failure.status === 403 || failure.status === 404;
-  if (!refused) return w.dlCouldntSend(ref.kind, failure.status);
+  if (!refused) return w.dlCouldntSend({ kind: ref.kind, status: failure.status });
   if (ref.kind === "decklist") return w.dlNoDecklist;
   return w.dlWontSend;
 }
@@ -228,9 +228,9 @@ export function buildDecklist(
 
 /** "Dropped A, B and 3 more cards.": the dropped cards by name, then how many more were dropped without one (`more`, none when absent). */
 export function droppedSentence(names: readonly string[], more: number = 0, w: Words = wordsNow()): string | null {
-  if (names.length === 0) return more > 0 ? w.dlDroppedCount(more) : null;
+  if (names.length === 0) return more > 0 ? w.dlDroppedCount({ count: more }) : null;
   const list = names.join(", ");
-  return more > 0 ? w.dlDroppedNamedMore(list, more) : w.dlDroppedNamed(list);
+  return more > 0 ? w.dlDroppedNamedMore({ list, more }) : w.dlDroppedNamed({ list });
 }
 
 let decks: readonly PrebuiltDeck[] | null = null;
@@ -287,7 +287,7 @@ export function prebuiltRows(decks: readonly PrebuiltDeck[]): PrebuiltRow[] {
 export function prebuiltNotApplied(deck: PrebuiltDeck, inactive: ReadonlySet<string>, w: Words = wordsNow()): string | null {
   const total = deck.heroes.length + deck.cards.reduce((sum, card) => sum + card.count, 0);
   const off = notAppliedCards(deck, inactive).reduce((sum, card) => sum + card.copies, 0);
-  return off === 0 ? null : w.dlNotAppliedOf(off, total);
+  return off === 0 ? null : w.dlNotAppliedOf({ off, total });
 }
 
 /** A row's detail with the not-applied count after it. */

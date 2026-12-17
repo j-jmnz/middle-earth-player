@@ -54,7 +54,7 @@ export function SettingsPanel({
         </Text>
         {/* The word lines up with the title's left edge when it wraps under it: a text button pads its own target, and its right pad keeps the word clear of the ✕. */}
         <View className="-ml-3">
-          <TextButton tone="accent" label={w.panelAllSettings} accessibilityLabel={w.a11yOpensSettingsLeaves(w.panelAllSettings)} testID="settings-all" onPress={onAllSettings} />
+          <TextButton tone="accent" label={w.panelAllSettings} accessibilityLabel={w.a11yOpensSettingsLeaves({ label: w.panelAllSettings })} testID="settings-all" onPress={onAllSettings} />
         </View>
       </View>
       <PanelClose testID="settings-close" onPress={onClose} paper={false} />

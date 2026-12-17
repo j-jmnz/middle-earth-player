@@ -32,7 +32,7 @@ export function StorageTotal({ shares }: { shares: Shares }) {
     <View testID="storage-total" style={{ gap: 6 * s, paddingVertical: 6 * s }}>
       <View className="flex-row flex-wrap items-end" style={{ columnGap: 8 * s }}>
         <Text testID="storage-total-size" className="font-display text-title text-bone">
-          {total === 0 ? w.sizeMb(0) : sizeWords(total, w)}
+          {total === 0 ? w.sizeMb({ megabytes: 0 }) : sizeWords(total, w)}
         </Text>
         <Label>{w.storageOnDevice}</Label>
       </View>
@@ -44,7 +44,7 @@ export function StorageTotal({ shares }: { shares: Shares }) {
         {KINDS.map((kind) => (
           <View key={kind} className="flex-row items-center" style={{ gap: 6 * s }}>
             <View className="rounded-control" style={{ width: 8, height: 8, backgroundColor: tone[kind] }} />
-            <Label testID={`storage-total-${kind}`}>{`${kindName(w, kind)} ${shares[kind] === 0 ? w.sizeMb(0) : sizeWords(shares[kind], w)}`}</Label>
+            <Label testID={`storage-total-${kind}`}>{`${kindName(w, kind)} ${shares[kind] === 0 ? w.sizeMb({ megabytes: 0 }) : sizeWords(shares[kind], w)}`}</Label>
           </View>
         ))}
       </View>

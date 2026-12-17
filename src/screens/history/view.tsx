@@ -62,7 +62,7 @@ function sectionTitle(section: OpenSection | FoldedSection, w: Words): string {
 type Item = LibraryItem<LibrarySave, ListedStandalone>;
 
 // What a fold counts: playthroughs or games.
-const foldUnit = (kind: RunKind, w: Words): ((count: number) => string) => (kind === "campaign" ? w.histCountPlaythroughs : w.histCountGames);
+const foldUnit = (kind: RunKind, w: Words): ((count: number) => string) => (kind === "campaign" ? (count) => w.histCountPlaythroughs({ count }) : (count) => w.histCountGames({ count }));
 
 /** The card of the game a feat's sheet opened History on: a still outline for a moment (no motion, so reduced motion needs nothing). The net size is the card's own. */
 function Marked({ on, children }: { on: boolean; children: ReactNode }) {
@@ -148,7 +148,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
     setMarked(reveal);
     const item = items[revealAt];
     const name = item?.type === "game" ? scenarioName(item.game.scenarioId) : item?.type === "save" ? describe(item.save.line, w) : "";
-    announce(name ? wordsNow().a11yShowingNamed(name) : wordsNow().a11yShowingGame);
+    announce(name ? wordsNow().a11yShowingNamed({ name }) : wordsNow().a11yShowingGame);
   });
   useEffect(() => afterPaint(showReveal), [library, reveal]);
   useEffect(() => {
@@ -173,13 +173,13 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
   function putAway(entry: Managed, archived: boolean): void {
     // The Archived fold opens, so the card is seen landing there and Restore is in reach.
     if (!archived) folds.setFolded(foldId("archived"), false, true);
-    if (archived) actWithUndo(w.histToastRestored(entry.name), entry.restore, entry.archive, refresh);
-    else actWithUndo(w.histToastArchived(entry.name), entry.archive, entry.restore, refresh);
+    if (archived) actWithUndo(w.histToastRestored({ name: entry.name }), entry.restore, entry.archive, refresh);
+    else actWithUndo(w.histToastArchived({ name: entry.name }), entry.archive, entry.restore, refresh);
   }
   function remove(entry: Managed): void {
     entry.remove();
     refresh();
-    showToast(w.histToastDeleted(entry.name));
+    showToast(w.histToastDeleted({ name: entry.name }));
   }
 
   const managedSave = (ref: LibrarySave): Managed => ({
@@ -255,7 +255,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
         onArchive={() => putAway(entry, archived)}
         onAsk={() => {
           setAsking(entry.id);
-          announce(wordsNow().a11yTapDeleteForGood(entry.sentence));
+          announce(wordsNow().a11yTapDeleteForGood({ sentence: entry.sentence }));
         }}
         onDelete={() => remove(entry)}
         onKeep={() => setAsking(null)}

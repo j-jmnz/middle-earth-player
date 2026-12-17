@@ -14,5 +14,5 @@ export function rulesOnPage(rows: readonly GlossaryEntry[], bookId: BookletId, p
 
 /** What the button says: the page and how many rules it holds. */
 export function pageRulesLabel(page: number, count: number, w: Words = wordsNow()): string {
-  return w.rdRulesHereLabel(page, count);
+  return w.rdRulesHereLabel({ page, count });
 }

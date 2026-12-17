@@ -3,7 +3,7 @@
 // panel shows locked. Each step has a one-word label under its mark; its full title is the rail's (rail.ts) and is what a screen reader hears.
 import { STOP_POINTS } from "../../ui/table-settings.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
-import { wordsNow, type Words } from "../../ui/words/index.ts";
+import { wordsNow, type Words, groupWord } from "../../ui/words/index.ts";
 import { pointTitle, windowPoint } from "./rail.ts";
 
 export type PauseStep = { id: string; short: string; title: string; locked: boolean };
@@ -55,7 +55,7 @@ export const PAUSE_ROWS: readonly PauseRow[] = ROWS.map((row) => ({
 
 /** What a screen reader hears for a step: its phase, its title, and that it always asks when it is locked. Two steps share the title "Before damage", so the phase and the label tell them apart. */
 export function stepSaid(row: PauseRow, step: PauseStep, w: Words = wordsNow()): string {
-  return step.locked ? w.a11yPauseLockedSaid(w.phaseName(row.phase), step.title) : w.a11yPauseStepSaid(w.phaseName(row.phase), w.pauseShort(step.id), step.title);
+  return step.locked ? w.a11yPauseLockedSaid({ phase: groupWord(w.phaseName, row.phase), title: step.title }) : w.a11yPauseStepSaid({ phase: groupWord(w.phaseName, row.phase), short: groupWord(w.pauseShort, step.id), title: step.title });
 }
 
 /** The step the game is at, as the panel marks it: a window point of STOP_POINTS, planning, the quest commit, or null. */
@@ -69,5 +69,5 @@ export function stepNow(game: ScenarioState): string | null {
 /** A pause in a few words, for the top bar and the dock: the step's label ("Shadow"), with its phase where the label alone is not clear ("Combat start"), or "Planning" for null. The words are the table's (words/en/pauses.ts). */
 export function pauseWord(point: string | null, w: Words = wordsNow()): string {
   const known = PAUSE_ROWS.some((row) => row.steps.some((step) => step.id === point));
-  return w.pauseWord(known ? point : null);
+  return known && point !== null ? groupWord(w.pauseWord, point) : w.pausePlanning;
 }

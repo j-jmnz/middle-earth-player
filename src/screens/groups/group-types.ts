@@ -1,7 +1,7 @@
 // The shapes the Cards tab's Encounter cards view and the card-group route share (docs/design-system.md, Card groups): one card as a
 // grid cell shows it, and the cards of a group sorted under their type's heading. Pure.
-import { wordsNow, type Words } from "../../ui/words";
-import { en } from "../../ui/words/en/index.ts";
+import { TABLES, wordsNow, type Words } from "../../ui/words";
+
 
 /** The catalog columns the group rows read (groups/cache.ts): the non-player kinds and the Messenger of the King heroes. */
 export type GroupRow = {
@@ -90,14 +90,14 @@ export function groupCard(row: GroupRow, decorate: Decorate = {}): GroupCard {
 /** The badge on a card: "×3", "×3 · Easy ×1", "×2 · Not in Easy"; null for a single copy that Easy keeps. */
 export function copyBadge(card: Pick<GroupCard, "copies" | "easy">, w: Words = wordsNow()): string | null {
   const copies = card.copies > 1 ? `×${card.copies}` : null;
-  const easy = card.easy == null ? null : card.easy === 0 ? w.grNotInEasy : w.grEasyCopies(card.easy);
+  const easy = card.easy == null ? null : card.easy === 0 ? w.grNotInEasy : w.grEasyCopies({ count: card.easy });
   return [copies, easy].filter((part) => part != null).join(" · ") || null;
 }
 
 /** What a screen reader hears for the badge: "3 copies, 1 in Easy Mode". */
 export function copyWords(card: Pick<GroupCard, "copies" | "easy">, w: Words = wordsNow()): string | null {
-  const copies = card.copies > 1 ? w.grCopiesSaid(card.copies) : null;
-  const easy = card.easy == null ? null : card.easy === 0 ? w.grNotInEasySaid : w.grEasySaid(card.easy);
+  const copies = card.copies > 1 ? w.grCopiesSaid({ count: card.copies }) : null;
+  const easy = card.easy == null ? null : card.easy === 0 ? w.grNotInEasySaid : w.grEasySaid({ count: card.easy });
   return [copies, easy].filter((part) => part != null).join(", ") || null;
 }
 
@@ -105,23 +105,23 @@ export type TypeSpec = { id: string; title: string; types: readonly string[] };
 
 /** The scenario's headings in the order a set reads: its quest cards first, then what the encounter deck holds. */
 export const SCENARIO_TYPES: readonly TypeSpec[] = [
-  { id: "quest", title: en.grQuestCards, types: ["quest"] },
-  { id: "enemy", title: en.grEnemies, types: ["enemy"] },
-  { id: "location", title: en.grLocations, types: ["location"] },
-  { id: "treachery", title: en.grTreacheries, types: ["treachery"] },
-  { id: "objective", title: en.grObjectives, types: ["objective"] },
-  { id: "side-quest", title: en.grSideQuests, types: ["encounter-side-quest"] },
-  { id: "ship", title: en.grShipCards, types: ["ship-enemy", "ship-objective"] },
-  { id: "nightmare", title: en.grNightmareSetup, types: ["nightmare"] },
+  { id: "quest", title: TABLES.en.grQuestCards, types: ["quest"] },
+  { id: "enemy", title: TABLES.en.grEnemies, types: ["enemy"] },
+  { id: "location", title: TABLES.en.grLocations, types: ["location"] },
+  { id: "treachery", title: TABLES.en.grTreacheries, types: ["treachery"] },
+  { id: "objective", title: TABLES.en.grObjectives, types: ["objective"] },
+  { id: "side-quest", title: TABLES.en.grSideQuests, types: ["encounter-side-quest"] },
+  { id: "ship", title: TABLES.en.grShipCards, types: ["ship-enemy", "ship-objective"] },
+  { id: "nightmare", title: TABLES.en.grNightmareSetup, types: ["nightmare"] },
 ];
 
 /** The player-card headings of a campaign's boons and burdens. */
 export const PLAYER_TYPES: readonly TypeSpec[] = [
-  { id: "hero", title: en.grHeroes, types: ["hero"] },
-  { id: "ally", title: en.grAllies, types: ["ally"] },
-  { id: "attachment", title: en.grAttachments, types: ["attachment"] },
-  { id: "event", title: en.grEvents, types: ["event"] },
-  { id: "objective", title: en.grObjectives, types: ["objective"] },
+  { id: "hero", title: TABLES.en.grHeroes, types: ["hero"] },
+  { id: "ally", title: TABLES.en.grAllies, types: ["ally"] },
+  { id: "attachment", title: TABLES.en.grAttachments, types: ["attachment"] },
+  { id: "event", title: TABLES.en.grEvents, types: ["event"] },
+  { id: "objective", title: TABLES.en.grObjectives, types: ["objective"] },
 ];
 
 // Cards of a type no spec names follow the named ones, one heading per type under the type's own name.

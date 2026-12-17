@@ -2,16 +2,19 @@
 import { describe, expect, it } from "vitest";
 
 import { FEAT } from "../../../campaign/feats/share/samples.ts";
-import { en } from "../../../ui/words/en/index.ts";
-import { it as italian } from "../../../ui/words/it/index.ts";
+import { TABLES } from "../../../ui/words/index.ts";
+
 import { CHANNEL, SERVER_NAME, nameWords, postedSaid, previewWords, removeSaid, waitWords } from "./discord-words";
 import { cardWords } from "./share-words";
 
+const en = TABLES.en;
+const italian = TABLES.it;
+
 describe("the first post's question", () => {
   it("asks about the channel, and names who sees the post", () => {
-    expect(en.ftConfirmTitle(CHANNEL)).toBe("Post to #feats?");
-    expect(en.ftConfirmPost(CHANNEL)).toBe("Post to #feats");
-    expect(en.ftConfirmLine(SERVER_NAME)).toBe("Everyone on the Middle-Earth Player server can see it. You can remove it later.");
+    expect(en.ftConfirmTitle({ channel: CHANNEL })).toBe("Post to #feats?");
+    expect(en.ftConfirmPost({ channel: CHANNEL })).toBe("Post to #feats");
+    expect(en.ftConfirmLine({ server: SERVER_NAME })).toBe("Everyone on the Middle-Earth Player server can see it. You can remove it later.");
   });
 
   it("names the linked Discord name when the session is Discord's, and the member's own name otherwise", () => {

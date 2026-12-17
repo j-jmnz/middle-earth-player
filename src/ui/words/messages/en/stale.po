@@ -1,0 +1,103 @@
+# The words of the sheet a table opens with when its game was dealt on other rules or other card data, and of the lines a closed table says
+# (docs/brief.md, Persistence and shipping).
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "staleStep"
+msgstr "Needs a choice"
+
+#. js-lingui-explicit-id
+msgid "staleSentence"
+msgstr "An update changed the rules or cards this game was dealt on."
+
+#. js-lingui-explicit-id
+msgid "staleChanges"
+msgstr "What changed in this update:"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "staleMoreChanges"
+msgstr "{count, plural, one {and 1 more change.} other {and # more changes.}}"
+
+#. js-lingui-explicit-id
+msgid "staleContinueNote"
+msgstr "Continue replays your moves on the new rules, as far as they still work. The table may not look the way you left it."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointNote"
+msgstr "Continue picks up from when you last left the table or began a phase, then replays later moves on the new rules. You can't undo past that point."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointLoss"
+msgstr "Some moves since then may be taken back."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "staleTakenBack"
+msgstr "{count, plural, one {On the new rules, 1 move is taken back.} other {On the new rules, # moves are taken back.}}"
+
+#. values: standalone: boolean
+#. js-lingui-explicit-id
+msgid "staleKept"
+msgstr "{standalone, select, true {Your decks are kept.} other {Your log and decks are kept.}}"
+
+#. values: standalone: boolean
+#. js-lingui-explicit-id
+msgid "staleRestartNote"
+msgstr "Restart deals the scenario again with the same decks and a new shuffle. {standalone, select, true {Your decks are kept.} other {Your log and decks are kept.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNone"
+msgstr "Restart deals this game again."
+
+#. values: moves: number
+#. js-lingui-explicit-id
+msgid "staleRestartMoves"
+msgstr "Restart throws away {moves, plural, one {the 1 move} other {the # moves}} of this game and deals it again."
+
+#. js-lingui-explicit-id
+msgid "staleContinue"
+msgstr "Continue"
+
+#. js-lingui-explicit-id
+msgid "staleRestart"
+msgstr "Restart"
+
+#. js-lingui-explicit-id
+msgid "staleNotNow"
+msgstr "Not now"
+
+#. js-lingui-explicit-id
+msgid "staleClosed"
+msgstr "This game needs a choice before it can open."
+
+#. js-lingui-explicit-id
+msgid "staleCannotContinue"
+msgstr "This game can't be replayed on the new rules. You can restart it."
+
+#. js-lingui-explicit-id
+msgid "staleCannotRestart"
+msgstr "This game could not be dealt again."
+
+#. js-lingui-explicit-id
+msgid "staleMissingGame"
+msgstr "This game is no longer on this phone."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedSave"
+msgstr "The scenario in progress couldn't be read and was dropped. Your log and decks are kept."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedGame"
+msgstr "The game in progress couldn't be read and was dropped. Your decks are kept. Deal it again from Scenarios."
+
+#. js-lingui-explicit-id
+msgid "tableNoScenario"
+msgstr "No scenario is open."
+
+#. js-lingui-explicit-id
+msgid "tableNoGame"
+msgstr "This game is not open."

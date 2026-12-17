@@ -55,6 +55,6 @@ export function optionLabel(option: string, nameOf: (code: string) => string, pr
   if (plain) return plain;
   if (option === SKIP) return w.needSkip;
   const { card, host } = split(option);
-  if (host) return w.needOptionOn(nameOf(card), nameOf(host));
+  if (host) return w.needOptionOn({ card: nameOf(card), hero: nameOf(host) });
   return `${nameOf(card)}${sphereTell(nameOf(card), printedText[card])}`;
 }

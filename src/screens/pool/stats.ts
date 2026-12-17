@@ -88,9 +88,9 @@ export function rangeCount(ranges: StatRanges): number {
 export function rangeWords(range: StatRange | undefined, w: Words = wordsNow()): string {
   if (!bounded(range)) return w.dlAny;
   const { min, max } = range;
-  if (min != null && max != null) return min === max ? String(min) : w.plRangeTo(min, max);
-  if (min != null) return w.plRangeMore(min);
-  return w.plRangeLess(max ?? 0);
+  if (min != null && max != null) return min === max ? String(min) : w.plRangeTo({ min, max });
+  if (min != null) return w.plRangeMore({ min });
+  return w.plRangeLess({ max: max ?? 0 });
 }
 
 /** Picks a bound: a pick that would cross the other bound moves that bound with it, so the range is never empty. */
@@ -131,7 +131,7 @@ export function sortBy(key: PoolSortKey): PoolSort {
 /** What a screen reader hears on the Sort button: "Sort, by attack, high first", or "Sort, by name". */
 export function sortWords(sort: PoolSort, w: Words = wordsNow()): string {
   if (sort.key === "name") return w.a11ySortByName;
-  return w.a11ySortByStat(statLabel(sort.key, w), sort.desc);
+  return w.a11ySortByStat({ stat: statLabel(sort.key, w), desc: sort.desc });
 }
 
 /**

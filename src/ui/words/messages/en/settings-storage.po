@@ -1,0 +1,447 @@
+# The Storage pages' words in English (docs/design-system.md, Pictures on this device), on every platform: sizes and states, what a Remove asks, the web
+# app's What to download and Which pictures, and the notes and failure lines of the official, fan-made and Italian downloads. The first-launch sheets'
+# words (area of the sheets) stay in images/*/words.ts.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. Sizes: megabytes under a gigabyte, else gigabytes with one decimal; a part of a whole says its unit once.
+#. js-lingui-explicit-id
+msgid "sizeUnder"
+msgstr "Under 1 MB"
+
+#. js-lingui-explicit-id
+msgid "sizeUnderInline"
+msgstr "under 1 MB"
+
+#. values: megabytes: number
+#. js-lingui-explicit-id
+msgid "sizeMb"
+msgstr "{megabytes} MB"
+
+#. values: gigabytes: string
+#. js-lingui-explicit-id
+msgid "sizeGb"
+msgstr "{gigabytes} GB"
+
+#. values: part: number, whole: number
+#. js-lingui-explicit-id
+msgid "sizePartMb"
+msgstr "{part} of {whole} MB"
+
+#. values: part: string, whole: string
+#. js-lingui-explicit-id
+msgid "sizePartGb"
+msgstr "{part} of {whole} GB"
+
+#. values: size: string
+#. js-lingui-explicit-id
+msgid "sizeToDownload"
+msgstr "{size} to download"
+
+#. js-lingui-explicit-id
+msgid "listAnd"
+msgstr "and"
+
+#. A row's state, its main button and its Remove.
+#. js-lingui-explicit-id
+msgid "stateReady"
+msgstr "Ready offline"
+
+#. values: percent: number
+#. js-lingui-explicit-id
+msgid "stateDownloading"
+msgstr "Downloading {percent}%"
+
+#. js-lingui-explicit-id
+msgid "statePaused"
+msgstr "Paused"
+
+#. js-lingui-explicit-id
+msgid "statePartly"
+msgstr "Partly downloaded"
+
+#. js-lingui-explicit-id
+msgid "stateNone"
+msgstr "Not downloaded"
+
+#. js-lingui-explicit-id
+msgid "stateStopped"
+msgstr "Download stopped"
+
+#. js-lingui-explicit-id
+msgid "stateDownloadingShort"
+msgstr "Downloading"
+
+#. js-lingui-explicit-id
+msgid "actionDownload"
+msgstr "Download"
+
+#. js-lingui-explicit-id
+msgid "actionPause"
+msgstr "Pause"
+
+#. js-lingui-explicit-id
+msgid "actionResume"
+msgstr "Resume"
+
+#. js-lingui-explicit-id
+msgid "actionRemove"
+msgstr "Remove"
+
+#. js-lingui-explicit-id
+msgid "actionOpenCollection"
+msgstr "Open Collection"
+
+#. The groups: their names, their size line and the button of each.
+#. js-lingui-explicit-id
+msgid "groupOfficial"
+msgstr "Official"
+
+#. js-lingui-explicit-id
+msgid "groupFanMade"
+msgstr "Fan-made"
+
+#. js-lingui-explicit-id
+msgid "groupRemoveOfficial"
+msgstr "Remove official"
+
+#. js-lingui-explicit-id
+msgid "groupRemoveFanMade"
+msgstr "Remove fan-made"
+
+#. js-lingui-explicit-id
+msgid "groupNone"
+msgstr "Not downloaded"
+
+#. values: size: string
+#. js-lingui-explicit-id
+msgid "groupSize"
+msgstr "{size} on this device"
+
+#. js-lingui-explicit-id
+msgid "noRoomLine"
+msgstr "Not enough space on this device for these pictures. Remove some downloads or free up space, then try again."
+
+#. What a Remove takes away, as its question names it, and the noun the last sentence downloads again.
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "removeThingCampaign"
+msgstr "the pictures of {name}"
+
+#. js-lingui-explicit-id
+msgid "removeThingOfficial"
+msgstr "the official pictures"
+
+#. js-lingui-explicit-id
+msgid "removeThingFanMade"
+msgstr "the fan-made pictures"
+
+#. js-lingui-explicit-id
+msgid "removeThingItalian"
+msgstr "the Italian pictures"
+
+#. js-lingui-explicit-id
+msgid "removeThingDecks"
+msgstr "the pictures of your deck cards"
+
+#. js-lingui-explicit-id
+msgid "removeThingMusic"
+msgstr "the music"
+
+#. js-lingui-explicit-id
+msgid "removeThingBooklets"
+msgstr "the rules booklets"
+
+#. js-lingui-explicit-id
+msgid "removeThingAll"
+msgstr "all downloads"
+
+#. js-lingui-explicit-id
+msgid "againPictures"
+msgstr "the pictures"
+
+#. js-lingui-explicit-id
+msgid "againMusic"
+msgstr "the music"
+
+#. js-lingui-explicit-id
+msgid "againBooklets"
+msgstr "the booklets"
+
+#. js-lingui-explicit-id
+msgid "againAll"
+msgstr "them"
+
+#. js-lingui-explicit-id
+msgid "removeStayGames"
+msgstr "Your games and decks stay."
+
+#. js-lingui-explicit-id
+msgid "removeStayAll"
+msgstr "Your games, decks and settings stay."
+
+#. values: again: string
+#. js-lingui-explicit-id
+msgid "removeAgainDownload"
+msgstr "You can download {again} again."
+
+#. js-lingui-explicit-id
+msgid "removeAgainDecks"
+msgstr "They come back when you open or save a deck, unless you chose Only when I ask."
+
+#. values: thing: string, size: string, stay: string, again: string
+#. js-lingui-explicit-id
+msgid "removeQuestionFreed"
+msgstr "Remove {thing}? This frees {size}. {stay} {again}"
+
+#. values: thing: string, stay: string
+#. js-lingui-explicit-id
+msgid "removeQuestionShared"
+msgstr "Remove {thing}? Other downloads share these files, so they stay and nothing is freed. This only stops the download. {stay}"
+
+#. values: thing: string, stay: string
+#. js-lingui-explicit-id
+msgid "removeQuestionNone"
+msgstr "Remove {thing}? None of these files are on this device, so nothing is freed. This only stops the download. {stay}"
+
+#. js-lingui-explicit-id
+msgid "removeStopsEverything"
+msgstr "This also stops Download everything."
+
+#. The web app's Storage page.
+#. js-lingui-explicit-id
+msgid "storageDownloads"
+msgstr "Downloads"
+
+#. js-lingui-explicit-id
+msgid "storageCampaigns"
+msgstr "Campaigns"
+
+#. js-lingui-explicit-id
+msgid "storageOther"
+msgstr "Other downloads"
+
+#. js-lingui-explicit-id
+msgid "storageOnDevice"
+msgstr "on this device"
+
+#. js-lingui-explicit-id
+msgid "storageKindPictures"
+msgstr "Card pictures"
+
+#. values: none: boolean
+#. js-lingui-explicit-id
+msgid "storagePicturesMissing"
+msgstr "{none, select, true {These pictures are not on this device, so the cards show as text.} other {Some of these pictures are not on this device, so those cards show as text.}} Tap Download to get them. No set needs to be on in the Collection."
+
+#. js-lingui-explicit-id
+msgid "storageKindMusic"
+msgstr "Music"
+
+#. js-lingui-explicit-id
+msgid "storageKindBooklets"
+msgstr "Booklets"
+
+#. js-lingui-explicit-id
+msgid "storageNotHere"
+msgstr "Nothing on this page touches your games or decks. To back them up, go to Saves."
+
+#. js-lingui-explicit-id
+msgid "storageDecksName"
+msgstr "Deck cards"
+
+#. js-lingui-explicit-id
+msgid "storageDecksNote"
+msgstr "Pictures of the cards in your decks"
+
+#. js-lingui-explicit-id
+msgid "storageMusicName"
+msgstr "Music"
+
+#. js-lingui-explicit-id
+msgid "storageBookletsName"
+msgstr "Rules booklets"
+
+#. js-lingui-explicit-id
+msgid "storageRemoveAll"
+msgstr "Remove all downloads"
+
+#. values: size: string | null
+#. js-lingui-explicit-id
+msgid "storageRemoveAllLine"
+msgstr "{size, select, null {Nothing is downloaded on this device.} other {Frees {size}. Your games, decks and settings stay.}}"
+
+#. values: percent: number, size: string
+#. js-lingui-explicit-id
+msgid "storageEverythingBusy"
+msgstr "Downloading everything: {percent}%, {size} in all"
+
+#. values: size: string
+#. js-lingui-explicit-id
+msgid "storageEverythingDone"
+msgstr "Everything is on this device: {size}"
+
+#. The line under Storage on the first page of Settings.
+#. js-lingui-explicit-id
+msgid "storageLineNone"
+msgstr "Nothing downloaded"
+
+#. js-lingui-explicit-id
+msgid "modeTitle"
+msgstr "What to download"
+
+#. js-lingui-explicit-id
+msgid "modeLine"
+msgstr "Files are stored on this device, so you can play offline."
+
+#. js-lingui-explicit-id
+msgid "modeShortPlay"
+msgstr "As I play"
+
+#. js-lingui-explicit-id
+msgid "modeShortEverything"
+msgstr "Everything now"
+
+#. js-lingui-explicit-id
+msgid "modeShortAsk"
+msgstr "Only when I ask"
+
+#. js-lingui-explicit-id
+msgid "modeNotePlay"
+msgstr "Recommended. A scenario's pictures download when you open it."
+
+#. `size` is empty while the size is not known.
+#. values: size: string | null
+#. js-lingui-explicit-id
+msgid "modeNoteEverything"
+msgstr "All pictures, booklets and music{size, select, null {} other {: {size}}}. Uses a lot of data."
+
+#. js-lingui-explicit-id
+msgid "modeNoteAsk"
+msgstr "Uses the least data. A card without a picture shows as text."
+
+#. js-lingui-explicit-id
+msgid "whichTitle"
+msgstr "Which pictures"
+
+#. js-lingui-explicit-id
+msgid "whichShortOfficial"
+msgstr "Official"
+
+#. js-lingui-explicit-id
+msgid "whichShortBoth"
+msgstr "Both"
+
+#. js-lingui-explicit-id
+msgid "whichShortFanMade"
+msgstr "Fan-made"
+
+#. js-lingui-explicit-id
+msgid "whichNoteOfficial"
+msgstr "Official campaigns, cycles and player cards. Fan-made pictures download only when you tap their Download."
+
+#. `more` is empty while the sizes are not loaded.
+#. values: names: string, more: string | null
+#. js-lingui-explicit-id
+msgid "whichNoteBoth"
+msgstr "Official pictures and those of {names}{more, select, null {} other {: {more} more}}."
+
+#. js-lingui-explicit-id
+msgid "whichNoteFanMade"
+msgstr "Fan-made pictures, plus the official cards a fan-made scenario or your deck uses."
+
+#. js-lingui-explicit-id
+msgid "noDownloadDeck"
+msgstr "Only the cards a fan-made scenario or your deck uses."
+
+#. The phone's and the desktop's Storage page.
+#. js-lingui-explicit-id
+msgid "storageReading"
+msgstr "Checking what's on this device."
+
+#. js-lingui-explicit-id
+msgid "fanMadeTitle"
+msgstr "Fan-made pictures"
+
+#. js-lingui-explicit-id
+msgid "officialNote"
+msgstr "Official pictures come with the app. Fan-made ones download from ringsplayer.app only when you tap Download."
+
+#. js-lingui-explicit-id
+msgid "officialTitle"
+msgstr "Card pictures"
+
+#. js-lingui-explicit-id
+msgid "officialRowName"
+msgstr "Official pictures"
+
+#. js-lingui-explicit-id
+msgid "officialDownloadsNote"
+msgstr "Card pictures come from ringsplayer.app and stay on this device across updates. A card without one shows as text."
+
+#. js-lingui-explicit-id
+msgid "officialRemoveAlso"
+msgstr "The download stops, and no pictures download again until you tap Download."
+
+#. js-lingui-explicit-id
+msgid "languageGroupTitle"
+msgstr "Card pictures by language"
+
+#. js-lingui-explicit-id
+msgid "languageNote"
+msgstr "Italian pictures download from the community's own server only when you tap Download. A card the server lacks keeps its English picture."
+
+#. js-lingui-explicit-id
+msgid "languageEnglishName"
+msgstr "English"
+
+#. js-lingui-explicit-id
+msgid "languageEnglishState"
+msgstr "Included"
+
+#. js-lingui-explicit-id
+msgid "languageItalianName"
+msgstr "Italiano"
+
+#. js-lingui-explicit-id
+msgid "languageRemoveAlso"
+msgstr "Those cards show their English pictures again."
+
+#. The line a stopped download leaves: what happened and what the player can do.
+#. js-lingui-explicit-id
+msgid "failureOfflineSite"
+msgstr "Can't reach the site. Try again when you're online."
+
+#. js-lingui-explicit-id
+msgid "failureOfflineServer"
+msgstr "Can't reach the server. Try again when you're online."
+
+#. js-lingui-explicit-id
+msgid "failureMissingFanMade"
+msgstr "The site does not have these pictures yet. Try again later."
+
+#. js-lingui-explicit-id
+msgid "failureMissingOfficial"
+msgstr "Some pictures for this version are gone from the site, so those cards show as text. Update the app to get them."
+
+#. js-lingui-explicit-id
+msgid "failureMissingLanguage"
+msgstr "The server does not have some pictures yet, or has changed them. Those cards keep their English picture."
+
+#. js-lingui-explicit-id
+msgid "failureDamaged"
+msgstr "A picture failed its check and wasn't kept. Try again later."
+
+#. js-lingui-explicit-id
+msgid "failureFailed"
+msgstr "The download stopped. Try again."
+
+#. js-lingui-explicit-id
+msgid "failurePartial"
+msgstr "The pictures that finished are kept."
+
+#. js-lingui-explicit-id
+msgid "decimalSeparator"
+msgstr "."

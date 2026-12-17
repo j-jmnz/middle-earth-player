@@ -57,7 +57,7 @@ export function playCaution(code: string, type: string, text: string | null, cos
   const lines = unappliedLines(code, text, against);
   if ((type === "attachment" || type === "treasure") && !against.recorded.has(code) && lines.length > 0) {
     return cost > 0
-      ? { words: w.notAppliedPayWords(cost), armed: w.notAppliedPayArmed(cost) }
+      ? { words: w.notAppliedPayWords({ cost }), armed: w.notAppliedPayArmed({ cost }) }
       : { words: w.notAppliedNoEffectWords, armed: w.notAppliedNoEffectArmed };
   }
   // An ally with no text, or only keywords the engine reads (Ranged), loses nothing.

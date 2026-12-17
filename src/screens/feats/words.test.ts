@@ -2,9 +2,7 @@
 // lines, the sheet's rows, and that every feat has a tier word, a unit when it counts and a "How to earn it" line.
 import { describe, expect, it } from "vitest";
 
-import { en } from "../../ui/words/en/index.ts";
-import { it as italian } from "../../ui/words/it/index.ts";
-import { FEAT_NAMES_IT, FEAT_TEXTS_IT } from "../../ui/words/it/feats-texts.ts";
+import { TABLES } from "../../ui/words/index.ts";
 
 import { FEAT_BY_ID, FEATS, TIERS } from "../../campaign/feats/catalogue";
 import { runOf } from "../../../test/harness/feats/runs";
@@ -45,6 +43,9 @@ import {
   unitOf,
   howToEarn,
 } from "./words";
+
+const en = TABLES.en;
+const italian = TABLES.it;
 
 const feat = (id: string) => {
   const found = FEAT_BY_ID.get(id);
@@ -210,8 +211,14 @@ describe("the list view", () => {
 
 describe("the words in Italian", () => {
   it("holds a name and a description in Italian for every feat, and none for a feat that is gone", () => {
-    expect(Object.keys(FEAT_NAMES_IT).sort()).toEqual(FEATS.map((one) => one.id).sort());
-    expect(Object.keys(FEAT_TEXTS_IT).sort()).toEqual(FEATS.map((one) => one.id).sort());
+    for (const words of [en, italian]) {
+      expect(Object.keys(words.ftName).sort()).toEqual(FEATS.map((one) => one.id).sort());
+      expect(Object.keys(words.ftText).sort()).toEqual(FEATS.map((one) => one.id).sort());
+    }
+    for (const one of FEATS) {
+      expect(en.ftName[one.id], one.id).toBe(one.name);
+      expect(en.ftText[one.id], one.id).toBe(one.description);
+    }
     for (const one of FEATS) {
       expect(featName(one, italian), one.id).not.toBe("");
       expect(featText(one, italian), one.id).not.toBe(one.description);

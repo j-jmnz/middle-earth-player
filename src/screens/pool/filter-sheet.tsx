@@ -300,7 +300,7 @@ function StatChooser({
             <Text accessibilityRole="header" className="mb-2 text-label text-inkLabel">
               {title}
             </Text>
-            <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.a11yRangeOf(label, title)}>
+            <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.a11yRangeOf({ label, bound: title })}>
               {[null, ...values].map((value) => (
                 <PaperChip
                   key={value ?? "any"}

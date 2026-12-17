@@ -1,0 +1,277 @@
+# The profile area's words in Italian.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "pfProfileEmpty"
+msgstr "Ancora nessuna partita. Finisci uno scenario e le tue cifre cominciano qui."
+
+#. js-lingui-explicit-id
+msgid "pfWinWords"
+msgstr "{games} {games, plural, one {vittoria} other {vittorie}}"
+
+#. js-lingui-explicit-id
+msgid "pfLossWords"
+msgstr "{games} {games, plural, one {sconfitta} other {sconfitte}}"
+
+#. js-lingui-explicit-id
+msgid "pfProgressWords"
+msgstr "{won} su {total}"
+
+#. js-lingui-explicit-id
+msgid "pfPairWords"
+msgstr "{a} e {b}"
+
+#. js-lingui-explicit-id
+msgid "pfCompareButton"
+msgstr "Confronta con tutti i giocatori"
+
+#. js-lingui-explicit-id
+msgid "pfCompareNote"
+msgstr "Prende i totali della comunità. Non viene inviato nulla su di te."
+
+#. js-lingui-explicit-id
+msgid "pfCompareHide"
+msgstr "Nascondi"
+
+#. js-lingui-explicit-id
+msgid "pfCompareFailed"
+msgstr "Non è stato possibile caricare i totali."
+
+#. js-lingui-explicit-id
+msgid "pfCompareRetry"
+msgstr "Riprova"
+
+#. js-lingui-explicit-id
+msgid "pfCompareLoading"
+msgstr "Carico i totali"
+
+#. js-lingui-explicit-id
+msgid "pfTooFew"
+msgstr "Troppe poche partite condivise"
+
+#. js-lingui-explicit-id
+msgid "pfAllPlayersWords"
+msgstr "Tutti i giocatori {percent}%"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedMin"
+msgstr "{n} min"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedHourMin"
+msgstr "1 h {min} min"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedHours"
+msgstr "{n} h"
+
+#. js-lingui-explicit-id
+msgid "pfGames"
+msgstr "{n, plural, one {1 partita} other {# partite}}"
+
+#. js-lingui-explicit-id
+msgid "pfRounds"
+msgstr "{n, plural, one {1 round} other {# round}}"
+
+#. js-lingui-explicit-id
+msgid "pfWon"
+msgstr "{rate} vinte"
+
+#. js-lingui-explicit-id
+msgid "pfPlayed"
+msgstr "{time} giocate"
+
+#. js-lingui-explicit-id
+msgid "pfRoundsAverage"
+msgstr "{n} round in media"
+
+#. js-lingui-explicit-id
+msgid "pfAndMore"
+msgstr "{list} e altri {more}"
+
+#. js-lingui-explicit-id
+msgid "pfThreatAverage"
+msgstr "Minaccia del giocatore più alto, in media su {games}"
+
+#. js-lingui-explicit-id
+msgid "pfFromGames"
+msgstr "Da {games} partite su {of}"
+
+#. js-lingui-explicit-id
+msgid "pfEveryQuestWon"
+msgstr "Tutte le missioni vinte"
+
+#. js-lingui-explicit-id
+msgid "pfNotWonYet"
+msgstr "Non ancora vinte: {list}"
+
+#. js-lingui-explicit-id
+msgid "pfCompareMark"
+msgstr "Il segno su ogni barra mostra tutti i giocatori: {games} {one, select, true {partita condivisa} other {partite condivise}}, al {day}."
+
+#. js-lingui-explicit-id
+msgid "pfTileGames"
+msgstr "Partite"
+
+#. js-lingui-explicit-id
+msgid "pfTileWon"
+msgstr "Vinte"
+
+#. js-lingui-explicit-id
+msgid "pfTileWinRate"
+msgstr "Percentuale di vittorie"
+
+#. js-lingui-explicit-id
+msgid "pfTilePlayed"
+msgstr "Giocate"
+
+#. js-lingui-explicit-id
+msgid "pfQuests"
+msgstr "Missioni"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesMost"
+msgstr "Gli eroi che giochi di più"
+
+#. js-lingui-explicit-id
+msgid "pfProfile"
+msgstr "Profilo"
+
+#. js-lingui-explicit-id
+msgid "pfFeats"
+msgstr "Imprese"
+
+#. js-lingui-explicit-id
+msgid "pfFeatsEarned"
+msgstr "{count} {count, plural, one {impresa ottenuta} other {imprese ottenute}}"
+
+#. js-lingui-explicit-id
+msgid "pfSaid"
+msgstr "{title}, {rate, select, null {nessuna} other {{rate}}} vinta, {line}"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesDestroyed"
+msgstr "Nemici distrutti"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByPhase"
+msgstr "Nemici per fase"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByTrait"
+msgstr "Nemici per tratto"
+
+#. js-lingui-explicit-id
+msgid "pfBiggestAttack"
+msgstr "Attacco più forte"
+
+#. js-lingui-explicit-id
+msgid "pfLocationsExplored"
+msgstr "Luoghi esplorati"
+
+#. js-lingui-explicit-id
+msgid "pfMostCharacters"
+msgstr "Più personaggi in una missione"
+
+#. js-lingui-explicit-id
+msgid "pfCommittedSucceeded"
+msgstr "Impegnati in una missione riuscita"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesLost"
+msgstr "Eroi persi"
+
+#. js-lingui-explicit-id
+msgid "pfAlliesLost"
+msgstr "Alleati persi"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesLostAGame"
+msgstr "Eroi persi a partita · {games}"
+
+#. js-lingui-explicit-id
+msgid "pfInPlay"
+msgstr "In gioco"
+
+#. js-lingui-explicit-id
+msgid "pfLongestWin"
+msgstr "Serie di vittorie più lunga"
+
+#. js-lingui-explicit-id
+msgid "pfLongestLoss"
+msgstr "Serie di sconfitte più lunga"
+
+#. js-lingui-explicit-id
+msgid "pfCurrentStreak"
+msgstr "Serie in corso"
+
+#. js-lingui-explicit-id
+msgid "pfGamesAWeek"
+msgstr "Partite a settimana"
+
+#. js-lingui-explicit-id
+msgid "pfWeeklyLine"
+msgstr "In media, dalla tua prima partita all'ultima"
+
+#. js-lingui-explicit-id
+msgid "pfLongestGame"
+msgstr "Partita più lunga"
+
+#. js-lingui-explicit-id
+msgid "pfStreaksAndPace"
+msgstr "Serie e ritmo"
+
+#. js-lingui-explicit-id
+msgid "pfModeTitle"
+msgstr "Modalità {card}"
+
+#. js-lingui-explicit-id
+msgid "pfPrebuiltDecks"
+msgstr "Mazzi precostruiti"
+
+#. js-lingui-explicit-id
+msgid "pfOwnDecks"
+msgstr "I tuoi mazzi"
+
+#. js-lingui-explicit-id
+msgid "pfDifficultyAndDecks"
+msgstr "Difficoltà e mazzi"
+
+#. js-lingui-explicit-id
+msgid "pfDefeats"
+msgstr "Sconfitte"
+
+#. js-lingui-explicit-id
+msgid "pfThreat"
+msgstr "Minaccia"
+
+#. js-lingui-explicit-id
+msgid "pfThreatAtEnd"
+msgstr "Minaccia alla fine"
+
+#. js-lingui-explicit-id
+msgid "pfCloseCall"
+msgstr "Scampato per poco: {name}"
+
+#. js-lingui-explicit-id
+msgid "pfThreatFigure"
+msgstr "Minaccia {threat}"
+
+#. js-lingui-explicit-id
+msgid "pfCloseCallSaid"
+msgstr "Scampato per poco, {name}, vinta con minaccia {threat}{line, select, null {} other {, {line}}}"
+
+#. js-lingui-explicit-id
+msgid "pfCampaignProgress"
+msgstr "Progressi della campagna"
+
+#. js-lingui-explicit-id
+msgid "pfHeroPairs"
+msgstr "Coppie di eroi"
+
+#. js-lingui-explicit-id
+msgid "pfProgressSaid"
+msgstr "{name}, {figure} missioni vinte. {line}"

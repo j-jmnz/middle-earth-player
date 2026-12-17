@@ -2,8 +2,8 @@
 // each one is a value of `stopsOn` and `stops` (src/ui/table-settings.ts), so no field of its own is stored; a pair that matches none is Custom.
 // Used by the Pauses panel (play/chrome/pauses-panel.tsx), the top bar's Pauses button and the web's first-game question (play/chrome/web/stops-ask.tsx).
 import { DEFAULT_STOPS, STOP_POINTS, toggleStop, type TableSettings } from "../../ui/table-settings.ts";
-import { en } from "../../ui/words/en/index.ts";
-import { wordsNow, type Words } from "../../ui/words/index.ts";
+
+import { wordsNow, type Words, TABLES } from "../../ui/words/index.ts";
 
 export const STOP_PRESETS = ["every", "key", "combat", "planning"] as const;
 export type StopPreset = (typeof STOP_PRESETS)[number];
@@ -23,8 +23,8 @@ export const presetNotes = (w: Words): Readonly<Record<StopPreset, string>> => (
 export const presetWords = (w: Words): Readonly<Record<StopPreset, string>> => ({ every: w.presetEvery, key: w.presetKey, combat: w.presetCombat, planning: w.presetFewest });
 
 // The English of both, for what a screen reader hears of a preset (its word, then its one-line result), which the accessibility pass words.
-export const PRESET_NOTES: Readonly<Record<StopPreset, string>> = presetNotes(en);
-export const PRESET_WORDS: Readonly<Record<StopPreset, string>> = presetWords(en);
+export const PRESET_NOTES: Readonly<Record<StopPreset, string>> = presetNotes(TABLES.en);
+export const PRESET_WORDS: Readonly<Record<StopPreset, string>> = presetWords(TABLES.en);
 
 /** The stops a preset sets, in round order (the list `toggleStop` keeps). */
 export function presetStops(preset: Exclude<StopPreset, "every">): readonly string[] {

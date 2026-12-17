@@ -1,24 +1,25 @@
 // The words of the Feats screens (docs/design-system-feats.md): the tier words, the families' subtitles, the counts, the progress lines, the sheet's rows and what a screen reader hears for a tile, a cell and
 // a sheet. Pure, so a test reads them. A word the screen shows takes a trailing `w` (the words table, English when none is passed); a screen reader hears the same table's words. Nothing here reads the clock: a date is shown from the row's stored time and read by nothing (docs/brief.md, Feats).
+import { TABLES } from "../../ui/words/index.ts";
 import type { Feat, Tier } from "../../campaign/feats/catalogue";
 import type { Progress } from "../../campaign/feats/judge";
 import type { RunRecord } from "../../campaign/runs";
 import { wordsNow, type Words } from "../../ui/words";
-import { en } from "../../ui/words/en/index.ts";
+
 import { seatLabel } from "../data/seats";
 
 /** The tier words in English, which the share card and the Discord bot print and what a screen reader hears says; the screens show `tierWord`. */
-export const TIER_WORDS: Readonly<Record<Tier, string>> = { stone: en.ftTierStone, silver: en.ftTierSilver, gold: en.ftTierGold, nightmare: en.ftTierNightmare, slayer: en.ftTierSlayer, kindred: en.ftTierKindred, mithril: en.ftTierMithril };
+export const TIER_WORDS: Readonly<Record<Tier, string>> = { stone: TABLES.en.ftTierStone, silver: TABLES.en.ftTierSilver, gold: TABLES.en.ftTierGold, nightmare: TABLES.en.ftTierNightmare, slayer: TABLES.en.ftTierSlayer, kindred: TABLES.en.ftTierKindred, mithril: TABLES.en.ftTierMithril };
 
 /** The subtitle of each family in English, under its tier word (user instruction, 2026-12-10). */
 export const TIER_SECTIONS: Readonly<Record<Tier, string>> = {
-  stone: en.ftSectionStone,
-  silver: en.ftSectionSilver,
-  gold: en.ftSectionGold,
-  nightmare: en.ftSectionNightmare,
-  slayer: en.ftSectionSlayer,
-  kindred: en.ftSectionKindred,
-  mithril: en.ftSectionMithril,
+  stone: TABLES.en.ftSectionStone,
+  silver: TABLES.en.ftSectionSilver,
+  gold: TABLES.en.ftSectionGold,
+  nightmare: TABLES.en.ftSectionNightmare,
+  slayer: TABLES.en.ftSectionSlayer,
+  kindred: TABLES.en.ftSectionKindred,
+  mithril: TABLES.en.ftSectionMithril,
 };
 
 /** The tier word as the player's language says it. */
@@ -34,10 +35,10 @@ export function tierSection(tier: Tier, w: Words = wordsNow()): string {
 }
 
 /** A feat's name and its condition in the player's language (the catalogue's English when the language has none). */
-export const featName = (feat: Feat, w: Words = wordsNow()): string => w.ftName(feat.id, feat.name);
-export const featText = (feat: Feat, w: Words = wordsNow()): string => w.ftText(feat.id, feat.description);
+export const featName = (feat: Feat, w: Words = wordsNow()): string => w.ftName[feat.id] ?? feat.name;
+export const featText = (feat: Feat, w: Words = wordsNow()): string => w.ftText[feat.id] ?? feat.description;
 
-export const NOT_EARNED = en.ftNotEarned;
+export const NOT_EARNED = TABLES.en.ftNotEarned;
 export const SHOW_OPTIONS = ["all", "earned", "ahead"] as const;
 export type ShowOption = (typeof SHOW_OPTIONS)[number];
 export const showWords = (w: Words = wordsNow()): Readonly<Record<ShowOption, string>> => ({ all: w.ftShowAll, earned: w.ftShowEarned, ahead: w.ftNotEarned });
@@ -48,10 +49,10 @@ export type ViewOption = (typeof VIEW_OPTIONS)[number];
 export const viewWords = (w: Words = wordsNow()): Readonly<Record<ViewOption, string>> => ({ grid: w.ftViewGrid, list: w.ftViewList });
 
 /** A family's count, "7 of 18": its own feats only, never a total across the families and never a percentage (docs/brief.md, Feats). */
-export const countWords = (earned: number, total: number, w: Words = wordsNow()): string => w.ftCount(earned, total);
+export const countWords = (earned: number, total: number, w: Words = wordsNow()): string => w.ftCount({ earned, total });
 
 /** The meter's text for a screen reader, "7 of 18 earned". */
-export const meterText = (earned: number, total: number, w: Words = wordsNow()): string => w.a11yMeter(countWords(earned, total, w));
+export const meterText = (earned: number, total: number, w: Words = wordsNow()): string => w.a11yMeter({ count: countWords(earned, total, w) });
 
 /** The meter's reading for a screen reader: a progress bar from 0 to the family's size, "7 of 18 earned". */
 export const meterAccess = (earned: number, total: number, w: Words = wordsNow()) => ({ accessibilityRole: "progressbar" as const, accessibilityValue: { min: 0, max: total, now: earned, text: meterText(earned, total, w) } });
@@ -77,18 +78,18 @@ export function unitOf(feat: Feat, count = 2, w: Words = wordsNow()): string {
   const condition = feat.condition;
   switch (condition.form) {
     case "count": {
-      if (condition.of === "runs") return w.ftUnitWins(count);
-      if (condition.of === "scenarios") return condition.checks.some((check) => check.check === "difficulty") ? w.ftUnitNightmareScenarios(count) : w.ftUnitScenarios(count);
-      return condition.of === "heroes" ? w.ftUnitHeroes(count) : w.ftUnitDecks(count);
+      if (condition.of === "runs") return w.ftUnitWins({ count });
+      if (condition.of === "scenarios") return condition.checks.some((check) => check.check === "difficulty") ? w.ftUnitNightmareScenarios({ count }) : w.ftUnitScenarios({ count });
+      return condition.of === "heroes" ? w.ftUnitHeroes({ count }) : w.ftUnitDecks({ count });
     }
     case "destroy":
-      return w.ftUnitEnemies(condition.trait, count);
+      return w.ftUnitEnemies({ trait: condition.trait, count });
     case "cover":
-      return condition.nightmare ? w.ftUnitNightmareScenarios(count) : w.ftUnitScenarios(count);
+      return condition.nightmare ? w.ftUnitNightmareScenarios({ count }) : w.ftUnitScenarios({ count });
     case "log":
-      return w.ftUnitCampaigns(count);
+      return w.ftUnitCampaigns({ count });
     case "all":
-      return w.ftUnitFeats(count);
+      return w.ftUnitFeats({ count });
     default:
       return "";
   }
@@ -101,21 +102,21 @@ export const unitFor = (feat: Feat, count: number, w: Words = wordsNow()): strin
 export const isCounted = (progress: Progress | undefined): progress is Progress => progress != null && progress.need > 1;
 
 /** "14 of 100 wins". */
-export const progressWords = (feat: Feat, progress: Progress, w: Words = wordsNow()): string => w.ftProgress(progress.have, progress.need, unitOf(feat, progress.need, w));
+export const progressWords = (feat: Feat, progress: Progress, w: Words = wordsNow()): string => w.ftProgress({ have: progress.have, need: progress.need, unit: unitOf(feat, progress.need, w) });
 
-const tierPhrase = (feat: Feat, w: Words): string => w.a11yFeatPhrase(tierWord(feat.tier, w));
+const tierPhrase = (feat: Feat, w: Words): string => w.a11yFeatPhrase({ tier: tierWord(feat.tier, w) });
 
 /** A Feats earned row: "The Three Hunters, silver feat, earned". */
 export const cellLabel = (feat: Feat, w: Words = wordsNow()): string => `${featName(feat, w)}, ${tierPhrase(feat, w)}, ${w.a11yEarned}`;
 
 /** A badge cell of a family's page, of Latest or of a search result: "The Three Hunters, silver feat, earned 2 December 2026", or "..., not earned". */
-export const badgeLabel = (feat: Feat, at: number | null, w: Words = wordsNow()): string => `${featName(feat, w)}, ${tierPhrase(feat, w)}, ${at == null ? w.a11yNotEarned : w.a11yEarnedOn(dayWords(at, w))}`;
+export const badgeLabel = (feat: Feat, at: number | null, w: Words = wordsNow()): string => `${featName(feat, w)}, ${tierPhrase(feat, w)}, ${at == null ? w.a11yNotEarned : w.a11yEarnedOn({ day: dayWords(at, w) })}`;
 
 /** A cell of a family's page or a search result to a screen reader: the badge's sentence and, for a counted feat not earned, its progress, as the cell shows it: "Troll Slayer, slayer feat, not earned. 12 of 25 Troll enemies destroyed". */
 export const cellSpoken = (feat: Feat, at: number | null, progress: Progress | undefined, w: Words = wordsNow()): string => `${badgeLabel(feat, at, w)}${at == null && isCounted(progress) ? `. ${progressWords(feat, progress, w)}` : ""}`;
 
 /** The heading of the search results in the right pane of an expanded window: "12 feats found", "1 feat found". */
-export const foundWords = (count: number, w: Words = wordsNow()): string => w.ftFound(count);
+export const foundWords = (count: number, w: Words = wordsNow()): string => w.ftFound({ count });
 
 /** A row of the list view to a screen reader: the badge's sentence, then the whole condition and, for a counted feat not earned, its progress: "A Hundred Victories, gold feat, not earned. Win ... . 14 of 100 wins". */
 export const rowLabel = (feat: Feat, at: number | null, progress: Progress | undefined, w: Words = wordsNow()): string =>
@@ -137,10 +138,10 @@ export function cellLine(at: number | null, progress: Progress | undefined, w: W
 }
 
 /** What the polite live region says when the Feats earned group is added. */
-export const groupAnnouncement = (names: readonly string[], w: Words = wordsNow()): string => w.a11yFeatsEarned(names.join(", "));
+export const groupAnnouncement = (names: readonly string[], w: Words = wordsNow()): string => w.a11yFeatsEarned({ names: names.join(", ") });
 
 /** The one line under the group with Progress on: "A Hundred Victories: 14 wins". */
-export const movedLine = (feat: Feat, progress: Progress, w: Words = wordsNow()): string => w.ftMoved(featName(feat, w), progress.have, unitFor(feat, progress.have, w));
+export const movedLine = (feat: Feat, progress: Progress, w: Words = wordsNow()): string => w.ftMoved({ name: featName(feat, w), have: progress.have, unit: unitFor(feat, progress.have, w) });
 
 /** What counts toward a feat, for its sheet's How to earn it row. */
 export function howToEarn(feat: Feat, w: Words = wordsNow()): string {
@@ -153,10 +154,10 @@ export function howToEarn(feat: Feat, w: Words = wordsNow()): string {
     case "count": {
       if (condition.of === "runs") return w.ftHowRuns;
       const nightmare = condition.checks.some((check) => check.check === "difficulty");
-      return w.ftHowCount(condition.of === "heroes" ? w.ftNounHero : condition.of === "decks" ? w.ftNounDeck : w.ftNounScenario, nightmare);
+      return w.ftHowCount({ noun: condition.of === "heroes" ? w.ftNounHero : condition.of === "decks" ? w.ftNounDeck : w.ftNounScenario, nightmare });
     }
     case "destroy":
-      return w.ftHowDestroy(condition.trait);
+      return w.ftHowDestroy({ trait: condition.trait });
     case "cover":
       return condition.nightmare ? w.ftHowCoverNightmare : w.ftHowCover;
     case "log":
@@ -175,7 +176,7 @@ export const fromYourGames = (feat: Feat, progress: Progress | undefined, w: Wor
 export function gameWords(run: RunRecord, w: Words = wordsNow()): string {
   const difficulty = run.setup?.difficulty;
   const named = difficulty === "Easy" ? w.difficultyEasy : difficulty === "Normal" ? w.difficultyNormal : difficulty === "Nightmare" ? w.difficultyNightmare : difficulty;
-  return [seatLabel(run.seatCount, w), named, run.rounds != null ? w.histRounds(run.rounds) : null].filter((part): part is string => part != null).join(" · ");
+  return [seatLabel(run.seatCount, w), named, run.rounds != null ? w.histRounds({ count: run.rounds }) : null].filter((part): part is string => part != null).join(" · ");
 }
 
 /** The heroes of each seat of a run, by name: "Aragorn, Legolas, Gimli", seats told apart by a slash. */
@@ -224,5 +225,5 @@ export type Rarity = { line: string; rare: boolean };
 export function rarityOf(games: number, total: number, w: Words = wordsNow()): Rarity | null {
   if (games <= 0 || total <= 0) return null;
   const share = Math.min(1, games / total);
-  return { line: share < 0.01 ? w.ftEarnedInFew : w.ftEarnedInShare(Math.round(share * 100)), rare: share < RARE_BELOW };
+  return { line: share < 0.01 ? w.ftEarnedInFew : w.ftEarnedInShare({ pct: Math.round(share * 100) }), rare: share < RARE_BELOW };
 }

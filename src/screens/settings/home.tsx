@@ -60,10 +60,10 @@ function SetupRow({ setup, settings, onChange }: { setup: QuickSetup; settings: 
           label={w.presetUse}
           tone="accent"
           testID={`app-settings-setup-${setup.id}-use`}
-          accessibilityLabel={w.a11yUseSetup(setup.title)}
+          accessibilityLabel={w.a11yUseSetup({ title: setup.title })}
           onPress={() => {
             onChange(setup.change);
-            announce(w.a11ySetupInUse(setup.title));
+            announce(w.a11ySetupInUse({ title: setup.title }));
           }}
         />
       )}
@@ -93,7 +93,7 @@ export function SearchResults({ query, settings, always, onChange, onOpen }: { q
   if (hits.length === 0) {
     return (
       <BodyText testID="app-settings-no-match" tone="muted" className="mt-4">
-        {w.settingsNoMatch(query.trim())}
+        {w.settingsNoMatch({ query: query.trim() })}
       </BodyText>
     );
   }
@@ -102,11 +102,11 @@ export function SearchResults({ query, settings, always, onChange, onOpen }: { q
       {hits.map((hit) =>
         hit.kind === "setting" ? (
           <View key={hit.id}>
-            <Label>{w.settingsInCategory(categoryOf(hit.home, w).title)}</Label>
+            <Label>{w.settingsInCategory({ category: categoryOf(hit.home, w).title })}</Label>
             <SettingRow id={hit.id} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />
           </View>
         ) : (
-          <ListRow key={`category-${hit.id}`} testID={`app-settings-found-${hit.id}`} label={w.settingsOpenCategory(categoryOf(hit.id, w).title)} onPress={() => onOpen(hit.id)} />
+          <ListRow key={`category-${hit.id}`} testID={`app-settings-found-${hit.id}`} label={w.settingsOpenCategory({ category: categoryOf(hit.id, w).title })} onPress={() => onOpen(hit.id)} />
         ),
       )}
     </View>

@@ -4,14 +4,14 @@ import { ACHIEVEMENTS, PRINTED_LISTS, type Achievement, type PrintedList } from 
 import { isShown } from "../../campaign/achievements/late";
 import { READINGS } from "../../campaign/achievements/readings";
 import type { IconName } from "../../ui/icon-map";
-import { wordsNow, type Words } from "../../ui/words";
-import { en } from "../../ui/words/en/index.ts";
+import { TABLES, wordsNow, type Words } from "../../ui/words";
+
 
 // The English of the by-hand word, which the tests read; the screen reader hears the table's (`ftByHand`, `dockDone`).
-export const BY_HAND_WORDS = en.ftByHand;
+export const BY_HAND_WORDS = TABLES.en.ftByHand;
 
 /** The line under a list's name: how many of its lines are done, with no total. */
-export const doneLine = (done: number, w: Words = wordsNow()): string => w.ftDoneLine(done);
+export const doneLine = (done: number, w: Words = wordsNow()): string => w.ftDoneLine({ done });
 
 /** One line of a sheet: the printed name and text, whether the device holds it, and whether the player ticks it. */
 export type PrintedRow = { id: string; name: string; text: string; done: boolean; byHand: boolean };
@@ -33,7 +33,7 @@ export const printedSheets = (held: ReadonlySet<string>, reached: ReadonlySet<st
 export const rowLabel = (row: PrintedRow, w: Words = wordsNow()): string => `${row.name}. ${spokenText(row.text, w)} ${row.done ? w.dockDone : w.a11yNotDone}.${row.byHand ? ` ${w.ftByHand}.` : ""}`;
 
 /** What a screen reader hears for a list's row and the sheet's head. */
-export const listLabel = (list: PrintedList, done: number, w: Words = wordsNow()): string => w.a11yListLabel(list.name, doneLine(done, w));
+export const listLabel = (list: PrintedList, done: number, w: Words = wordsNow()): string => w.a11yListLabel({ name: list.name, done: doneLine(done, w) });
 
 // The icons the booklet's text prints as private-use glyphs (the MEC111 icon font: the Sailing success symbol and the Heading's rain step).
 const GLYPH_ICONS: Readonly<Record<number, IconName>> = { 0xf2090: "sailingSuccess", 0xf2093: "headingRain" };

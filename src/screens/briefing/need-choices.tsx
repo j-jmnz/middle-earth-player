@@ -106,7 +106,7 @@ function PreviewThumb({ code, name, imagesrc, onOpen }: { code: string; name: st
   const w = useWords();
   const slop = touchSlop(s, 32 * s);
   return (
-    <Pressable testID={`choice-show-${code}`} accessibilityRole="button" accessibilityLabel={w.a11yShowNamed(name)} hitSlop={{ left: slop, right: slop }} onPress={() => onOpen(code)}>
+    <Pressable testID={`choice-show-${code}`} accessibilityRole="button" accessibilityLabel={w.a11yShowNamed({ name })} hitSlop={{ left: slop, right: slop }} onPress={() => onOpen(code)}>
       <CardThumb code={code} imagesrc={imagesrc} />
     </Pressable>
   );

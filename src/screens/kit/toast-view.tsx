@@ -57,7 +57,7 @@ export function ToastView() {
               testID="toast-undo"
               label={w.toastUndo}
               tone="accent"
-              accessibilityLabel={w.a11yUndoToast(toast.text)}
+              accessibilityLabel={w.a11yUndoToast({ text: toast.text })}
               onPress={() => {
                 undo();
                 dismissToast(toast.id);

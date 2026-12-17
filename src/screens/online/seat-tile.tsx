@@ -29,7 +29,7 @@ export function SeatTile({ line, index, heroes, onShowDeck }: { line: SeatLine |
       </View>
     );
   }
-  const marks = joinMarks([line.you ? w.onYouMark : null, index === 0 ? w.onHostMark : null].filter((mark): mark is string => mark !== null), w);
+  const marks = joinMarks([line.you ? w.onYouMark : null, index === 0 ? w.onHostMark : null].filter((mark): mark is string => mark !== null));
   return (
     <View testID={`online-seat-${index}`} className="min-h-[64px] flex-1 gap-2 rounded-item px-3 py-3" style={rowSurface(false, t)}>
       <HeroTrio heroes={heroes} placeholder />

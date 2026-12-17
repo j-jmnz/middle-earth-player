@@ -28,7 +28,7 @@ export function YourTables({ io }: { io: AccountIo }) {
       current = false;
     };
   }, [io]);
-  const rows = useMemo(() => tableRows(rooms, listOnlineGames(user)), [rooms, user]);
+  const rows = useMemo(() => tableRows(rooms, listOnlineGames(user), w), [rooms, user, w]);
   if (rows.length === 0) return <Label tone="muted">{w.onNoTables}</Label>;
   return (
     <View testID="public-your-tables">

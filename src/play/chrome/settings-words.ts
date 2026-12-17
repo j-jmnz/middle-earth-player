@@ -41,18 +41,18 @@ export const tableListLine = (w: Words): string => Platform.select({ ios: w.setL
  */
 export function fogLine(w: Words, theme: ThemeName, reduced: boolean, battery = true): string {
   if (reduced) return w.setLineFogReduced;
-  if (theme === "mordor") return w.setLineFogMordor(battery);
-  return theme === "light" ? w.setLineFogLight(battery) : w.setLineFogDark(battery);
+  if (theme === "mordor") return w.setLineFogMordor({ battery });
+  return theme === "light" ? w.setLineFogLight({ battery }) : w.setLineFogDark({ battery });
 }
 
 // The fan-made credit names the publisher from FAN_MADE_PUBLISHERS (src/catalog/publishers.ts), which also holds the two links the About page opens.
 const ALEP = FAN_MADE_PUBLISHERS.alep;
-export const fanMadeCredits = (w: Words): string => w.fanMadeCredits(ALEP.name, ALEP.shortName);
-export const fanMadeSupportLabel = (w: Words): string => w.fanMadeSupportLabel(ALEP.shortName);
-export const fanMadeSiteLabel = (w: Words): string => w.fanMadeSiteLabel(ALEP.shortName);
+export const fanMadeCredits = (w: Words): string => w.fanMadeCredits({ name: ALEP.name, short: ALEP.shortName });
+export const fanMadeSupportLabel = (w: Words): string => w.fanMadeSupportLabel({ short: ALEP.shortName });
+export const fanMadeSiteLabel = (w: Words): string => w.fanMadeSiteLabel({ short: ALEP.shortName });
 // What a screen reader hears for the fan-made links.
-export const fanMadeSiteHint = (w: Words): string => w.setPublisherSiteHint(ALEP.shortName);
-export const fanMadeSupportHint = (w: Words): string => w.setPublisherSupportHint(ALEP.shortName);
+export const fanMadeSiteHint = (w: Words): string => w.setPublisherSiteHint({ name: ALEP.shortName });
+export const fanMadeSupportHint = (w: Words): string => w.setPublisherSupportHint({ name: ALEP.shortName });
 
 export type AlwaysRow = { effectId: string; label: string };
 

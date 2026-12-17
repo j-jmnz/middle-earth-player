@@ -186,7 +186,7 @@ export function NavBar({
   return (
     // box-none: floating over a scrolling page, the bar takes only its buttons' touches, so the rows under its empty middle stay live.
     <View pointerEvents="box-none" className="min-h-14 flex-row items-center justify-between gap-3 py-1">
-      <IconButton chevron testID={backTestID} label={backLabel == null || backLabel === w.plBack ? w.plBack : w.a11yBackTo(backLabel)} onPress={onBack} />
+      <IconButton chevron testID={backTestID} label={backLabel == null || backLabel === w.plBack ? w.plBack : w.a11yBackTo({ name: backLabel })} onPress={onBack} />
       {title ? (
         <View className="flex-1 items-center">
           <Text accessibilityRole="header" numberOfLines={wrap ? 2 : 1} className={wrap ? "text-center font-display text-title text-bone" : "font-display text-title text-bone"}>

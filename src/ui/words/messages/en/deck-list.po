@@ -1,0 +1,161 @@
+# The deck list's and the RingsDB import's words in English (docs/design-system.md, Decks): the list bar, the filter sheet and the lines the import
+# says.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. The list bar and the list's headings.
+#. js-lingui-explicit-id
+msgid "dlSearch"
+msgstr "Search"
+
+#. js-lingui-explicit-id
+msgid "dlStatusAll"
+msgstr "All"
+
+#. js-lingui-explicit-id
+msgid "dlStatusReady"
+msgstr "Ready"
+
+#. js-lingui-explicit-id
+msgid "dlStatusNotReady"
+msgstr "Not ready"
+
+#. js-lingui-explicit-id
+msgid "dlOfficialOnly"
+msgstr "Official only"
+
+#. js-lingui-explicit-id
+msgid "dlWithFanMade"
+msgstr "With fan-made"
+
+#. js-lingui-explicit-id
+msgid "dlViewCards"
+msgstr "Cards"
+
+#. js-lingui-explicit-id
+msgid "dlViewList"
+msgstr "List"
+
+#. js-lingui-explicit-id
+msgid "dlFavourites"
+msgstr "Favourites"
+
+#. js-lingui-explicit-id
+msgid "dlOtherDecks"
+msgstr "Other decks"
+
+#. values: shown: number, total: number
+#. js-lingui-explicit-id
+msgid "dlShownOf"
+msgstr "{shown} of {total} decks"
+
+#. The filter sheet.
+#. js-lingui-explicit-id
+msgid "dlFilterDecks"
+msgstr "Filter decks"
+
+#. js-lingui-explicit-id
+msgid "dlCloseFilter"
+msgstr "Close filter"
+
+#. js-lingui-explicit-id
+msgid "dlThreatAtLeast"
+msgstr "Starting threat, at least"
+
+#. js-lingui-explicit-id
+msgid "dlThreatAtMost"
+msgstr "Starting threat, at most"
+
+#. js-lingui-explicit-id
+msgid "dlHeroTrait"
+msgstr "Hero trait"
+
+#. js-lingui-explicit-id
+msgid "dlAny"
+msgstr "Any"
+
+#. js-lingui-explicit-id
+msgid "dlAppliedOnly"
+msgstr "Applied only"
+
+#. js-lingui-explicit-id
+msgid "dlAppliedOnlyDetail"
+msgstr "Only decks where the app applies every card"
+
+#. The RingsDB import.
+#. js-lingui-explicit-id
+msgid "dlRingsDbField"
+msgstr "RingsDB URL or decklist ID"
+
+#. js-lingui-explicit-id
+msgid "dlImporting"
+msgstr "Importing from RingsDB…"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "dlImported"
+msgstr "Imported {name}"
+
+#. values: name: string, dropped: string
+#. js-lingui-explicit-id
+msgid "dlImportedDropped"
+msgstr "Imported {name}. {dropped}"
+
+#. js-lingui-explicit-id
+msgid "dlNotRingsDb"
+msgstr "That is not a RingsDB deck or decklist."
+
+#. js-lingui-explicit-id
+msgid "dlUnreadable"
+msgstr "That decklist could not be read."
+
+#. js-lingui-explicit-id
+msgid "dlPrivateDeck"
+msgstr "That deck isn't shared. Its owner needs to turn on Share my decks in their RingsDB account settings."
+
+#. js-lingui-explicit-id
+msgid "dlMissingDeck"
+msgstr "RingsDB has no deck with that number."
+
+#. js-lingui-explicit-id
+msgid "dlDeckLimitOne"
+msgstr "Deck limit is 1."
+
+#. js-lingui-explicit-id
+msgid "dlNoAnswer"
+msgstr "RingsDB didn't answer. Check your connection and try again."
+
+#. values: kind: "deck" | "decklist", status: number
+#. js-lingui-explicit-id
+msgid "dlCouldntSend"
+msgstr "RingsDB couldn''t send that {kind} (error {status}). Try again later."
+
+#. js-lingui-explicit-id
+msgid "dlNoDecklist"
+msgstr "RingsDB has no published decklist with that number."
+
+#. js-lingui-explicit-id
+msgid "dlWontSend"
+msgstr "RingsDB won't send that deck. Check the link goes to your own deck, and that Share my decks is on and saved in your RingsDB account settings."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "dlDroppedCount"
+msgstr "Dropped {count} {count, plural, one {card} other {cards}}."
+
+#. values: list: string
+#. js-lingui-explicit-id
+msgid "dlDroppedNamed"
+msgstr "Dropped {list}."
+
+#. values: list: string, more: number
+#. js-lingui-explicit-id
+msgid "dlDroppedNamedMore"
+msgstr "Dropped {list} and {more} more {more, plural, one {card} other {cards}}."
+
+#. values: off: number, total: number
+#. js-lingui-explicit-id
+msgid "dlNotAppliedOf"
+msgstr "{off} of {total} cards with text not applied"

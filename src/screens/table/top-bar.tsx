@@ -257,7 +257,7 @@ export function TableTopBar({ threats, seatNames, mySeat = null, acting, viewed,
             ) : null}
             {life != null ? <ThreatRing threat={{ seat: 0, threat: life, eliminated: false }} label="Life" testID="life" icon={null} elimination={false} compact /> : null}
             {pursuit != null ? <ThreatRing threat={{ seat: 0, threat: pursuit.value, eliminated: false }} label="Pursuit" accessibilityName={w.tbPursuitValue} testID="pursuit" icon={null} limit={pursuit.limit} compact /> : null}
-            {defense != null ? <ThreatRing threat={{ seat: 0, threat: defense.value, eliminated: false }} label={w.tbTokens} accessibilityName={w.tbResourceTokens(defense.name)} testID="defense-tokens" icon={null} limit={defense.limit} limitWords={defenseLimitWords(defense.value, defense.limit, defense.stage)} goal compact /> : null}
+            {defense != null ? <ThreatRing threat={{ seat: 0, threat: defense.value, eliminated: false }} label={w.tbTokens} accessibilityName={w.tbResourceTokens({ name: defense.name })} testID="defense-tokens" icon={null} limit={defense.limit} limitWords={defenseLimitWords(defense.value, defense.limit, defense.stage)} goal compact /> : null}
             {scenario.map((dial) => {
               const tap = dialTap(dial);
               const press = tap === "panel" && onDialReading ? () => onDialReading(dial.id) : tap === "card" && onDial ? () => onDial(dial.cardId ?? "", dial.extra) : tap === "pile" && onDialPile ? () => onDialPile(dial.pile ?? "") : undefined;
@@ -266,7 +266,7 @@ export function TableTopBar({ threats, seatNames, mySeat = null, acting, viewed,
               const box = dialBoxOf(dial);
               return <View key={box.key} onLayout={box.measured ? (event) => onBox(dial.id, event) : undefined}>{ring}</View>;
             })}
-            {tokens != null ? <ThreatRing threat={{ seat: 0, threat: tokens.tokens, eliminated: false }} label={w.tbTokens} accessibilityName={w.tbResourceTokens(tokens.name)} testID="campaign-tokens" icon="resource" elimination={false} hint={w.tbShowsTokensCard} onPress={onDial ? () => onDial(tokens.cardId) : undefined} compact /> : null}
+            {tokens != null ? <ThreatRing threat={{ seat: 0, threat: tokens.tokens, eliminated: false }} label={w.tbTokens} accessibilityName={w.tbResourceTokens({ name: tokens.name })} testID="campaign-tokens" icon="resource" elimination={false} hint={w.tbShowsTokensCard} onPress={onDial ? () => onDial(tokens.cardId) : undefined} compact /> : null}
             {burdenDeck != null ? <ThreatRing threat={{ seat: 0, threat: burdenDeck, eliminated: false }} label="Burden" accessibilityName={w.tbBurdenDeck} testID="burden-deck" icon={null} elimination={false} compact /> : null}
             {onNightmare ? (
               // Laid out as Life, Tokens and Burden are (the mark, then its word), with the dials' pressed fill. The word stays at every

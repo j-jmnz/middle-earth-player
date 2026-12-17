@@ -22,7 +22,7 @@ const isStage = (role: string | undefined) => role === EARLIER_STAGE || role ===
 
 /** What the adjustable card announces as its value after a step: the title or name, its detail, then its place among the cards. */
 export function previewValue(card: Said, at: number, count: number, w: Words = wordsNow()): string {
-  return [card.title ?? card.name, ...(card.detail ? [card.detail] : []), w.cpPosition(at + 1, count)].join(", ");
+  return [card.title ?? card.name, ...(card.detail ? [card.detail] : []), w.cpPosition({ at: at + 1, count })].join(", ");
 }
 
 /** An earlier stage as a row of the wide list reads it: "Stage 1B · Three is Company"; any other card reads its name. */

@@ -7,7 +7,7 @@ import { thankedYou } from "./after/words";
 import { parseRecap, recapLine } from "./recap";
 import type { RemindAt } from "./remind/at";
 import { waitingFor } from "./words";
-import { wordsNow } from "../../ui/words";
+import { wordsNow, type Words } from "../../ui/words";
 
 export type TableListRow = {
   code: string;
@@ -33,12 +33,12 @@ export type TableListRow = {
 
 const detailOf = (line: string, other: string | null): string => (other === null || line.includes(other) ? line : `${line} · ${other}`);
 
-function lineOf(state: "lobby" | "playing" | "over" | "stopped", turn: OnlineGameRow["turn"], other: string | null): { line: string; mine: boolean; waiting: boolean } {
-  if (state === "lobby") return { line: other === null ? wordsNow().onNoOther : wordsNow().onWaitingRoomState, mine: false, waiting: false };
-  if (state === "over") return { line: wordsNow().onTableOver, mine: false, waiting: false };
-  if (state === "stopped") return { line: wordsNow().onTableStopped, mine: false, waiting: false };
-  if (turn === "mine") return { line: wordsNow().onYourTurn, mine: true, waiting: false };
-  return { line: other === null ? wordsNow().onNoOther : waitingFor(other, wordsNow()), mine: false, waiting: other !== null && turn === "theirs" };
+function lineOf(state: "lobby" | "playing" | "over" | "stopped", turn: OnlineGameRow["turn"], other: string | null, w: Words): { line: string; mine: boolean; waiting: boolean } {
+  if (state === "lobby") return { line: other === null ? w.onNoOther : w.onWaitingRoomState, mine: false, waiting: false };
+  if (state === "over") return { line: w.onTableOver, mine: false, waiting: false };
+  if (state === "stopped") return { line: w.onTableStopped, mine: false, waiting: false };
+  if (turn === "mine") return { line: w.onYourTurn, mine: true, waiting: false };
+  return { line: other === null ? w.onNoOther : waitingFor(other, w), mine: false, waiting: other !== null && turn === "theirs" };
 }
 
 const thanksLine = (state: "lobby" | "playing" | "over" | "stopped", other: string | null, thanked: string | null): string | null => {
@@ -46,8 +46,8 @@ const thanksLine = (state: "lobby" | "playing" | "over" | "stopped", other: stri
   return state === "over" && other !== null && say.success ? thankedYou(other, say.data) : null;
 };
 
-const rowLine = (state: "lobby" | "playing" | "over" | "stopped", turn: OnlineGameRow["turn"], other: string | null, recap: string | null, thanked: string | null): { line: string; detail: string; mine: boolean; waiting: boolean; recap: string | null; thanks: string | null; at: RemindAt | null } => {
-  const made = lineOf(state, turn, other);
+const rowLine = (state: "lobby" | "playing" | "over" | "stopped", turn: OnlineGameRow["turn"], other: string | null, recap: string | null, thanked: string | null, w: Words): { line: string; detail: string; mine: boolean; waiting: boolean; recap: string | null; thanks: string | null; at: RemindAt | null } => {
+  const made = lineOf(state, turn, other, w);
   const facts = state === "playing" ? parseRecap(recap) : null;
   return { ...made, detail: detailOf(made.line, other), recap: recapLine(other, facts), thanks: thanksLine(state, other, thanked), at: facts?.at ?? null };
 };
@@ -56,7 +56,7 @@ const rowLine = (state: "lobby" | "playing" | "over" | "stopped", turn: OnlineGa
 export const rowDetail = (row: Pick<TableListRow, "detail" | "recap" | "thanks">, note: string | null = null): string => [note === null ? row.detail : `${row.detail} \u00B7 ${note}`, row.recap, row.thanks].filter((line): line is string => line !== null).join("\n");
 
 /** The list, the player's own turns first and then the newest. A table the server lists is shown by its state; a game only this device holds (a finished one not yet left) by its own row. */
-export function tableRows(rooms: readonly TableRow[], games: readonly OnlineGameRow[]): TableListRow[] {
+export function tableRows(rooms: readonly TableRow[], games: readonly OnlineGameRow[], w: Words = wordsNow()): TableListRow[] {
   const held = new Map(games.map((game) => [game.roomCode, game]));
   const rows: TableListRow[] = rooms.map((room) => {
     const game = held.get(room.code);
@@ -64,12 +64,12 @@ export function tableRows(rooms: readonly TableRow[], games: readonly OnlineGame
     // The room stays playing until a resign is agreed, so a game this device saw end (or stop) is listed by its own row.
     const ended = game?.state === "over" || game?.state === "stopped" ? game.state : null;
     const state = room.state === "playing" ? (ended ?? "playing") : room.state === "closed" ? (game?.state ?? "over") : "lobby";
-    return { code: room.code, scenarioId: room.scenarioId, other, ...rowLine(state, game?.turn ?? null, other, game?.recap ?? null, game?.thanked ?? null), updatedAt: room.updatedAt };
+    return { code: room.code, scenarioId: room.scenarioId, other, ...rowLine(state, game?.turn ?? null, other, game?.recap ?? null, game?.thanked ?? null, w), updatedAt: room.updatedAt };
   });
   const listed = new Set(rooms.map((room) => room.code));
   for (const game of games) {
     if (listed.has(game.roomCode) || game.state === "lobby") continue;
-    rows.push({ code: game.roomCode, scenarioId: game.scenarioId, other: game.other?.displayName ?? null, ...rowLine(game.state, game.turn, game.other?.displayName ?? null, game.recap, game.thanked), updatedAt: game.updatedAt });
+    rows.push({ code: game.roomCode, scenarioId: game.scenarioId, other: game.other?.displayName ?? null, ...rowLine(game.state, game.turn, game.other?.displayName ?? null, game.recap, game.thanked, w), updatedAt: game.updatedAt });
   }
   return rows.sort((a, b) => Number(b.mine) - Number(a.mine) || b.updatedAt - a.updatedAt);
 }

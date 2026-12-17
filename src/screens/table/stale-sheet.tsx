@@ -53,7 +53,7 @@ export function StaleSheet({
   }, [error]);
   const ask = () => {
     setAsking(true);
-    announce(w.a11yTapRestart(sentence));
+    announce(w.a11yTapRestart({ sentence }));
   };
   const continueButton = <PrimaryButton testID="stale-continue" label={w.staleContinue} surface="paper" onPress={onContinue} />;
   const footer = asking ? (

@@ -225,7 +225,7 @@ export default function DeckImportScreen() {
     opening.current = true;
     // Back on the deck list, which reads the new deck on focus; the toast names what was dropped.
     const dropped = droppedSentence(names, unnamed, w);
-    showToast(dropped ? w.dlImportedDropped(name, dropped) : w.dlImported(name), { carry: true });
+    showToast(dropped ? w.dlImportedDropped({ name, dropped }) : w.dlImported({ name }), { carry: true });
     goBack(router, "/decks");
   }
 

@@ -24,8 +24,8 @@ function modeOfOption(option: string): ModeCard | null {
 }
 
 function modeNote(mode: ModeCard | null, setup: boolean, w: Words = wordsNow()): string {
-  if (mode == null) return w.modeNoteNone(setup);
-  return w.modeNoteCard(MODE_CARD_NAME[mode], modeXp(EFFECTS, mode), setup);
+  if (mode == null) return w.modeNoteNone({ setup });
+  return w.modeNoteCard({ name: MODE_CARD_NAME[mode], xp: modeXp(EFFECTS, mode), setup });
 }
 
 /**
@@ -38,7 +38,7 @@ export function ModePicker({ mode, onMode, testIDPrefix, campaignName, setup }: 
   return (
     <>
       <Section title={w.modeCardTitle} className="mt-4" />
-      <Segmented options={MODE_OPTIONS} value={option} onChange={(next) => onMode(modeOfOption(next))} testIDPrefix={testIDPrefix} stretch words={noneWords(w)} accessibilityLabel={w.modeLabel(campaignName)} />
+      <Segmented options={MODE_OPTIONS} value={option} onChange={(next) => onMode(modeOfOption(next))} testIDPrefix={testIDPrefix} stretch words={noneWords(w)} accessibilityLabel={w.modeLabel({ campaign: campaignName })} />
       <Label testID={`${testIDPrefix}-note`} tone="muted" className="mt-2">
         {modeNote(mode, setup === true, w)}
       </Label>

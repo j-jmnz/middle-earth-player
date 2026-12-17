@@ -30,7 +30,7 @@ export function PublisherPanel({ publisher, testID }: { publisher: string; testI
   const t = useTableTokens();
   const w = useWords();
   return (
-    <View testID={testID} accessible accessibilityLabel={w.publisherPanelLabel(publisherName(publisher), w.groupFanMade, w.notOfficialLine)} className="rounded-container" style={{ padding: 14 * s, gap: 6 * s, ...rowSurface(false, t) }}>
+    <View testID={testID} accessible accessibilityLabel={w.publisherPanelLabel({ name: publisherName(publisher), mark: w.groupFanMade, line: w.notOfficialLine })} className="rounded-container" style={{ padding: 14 * s, gap: 6 * s, ...rowSurface(false, t) }}>
       <View className="flex-row items-center" style={{ gap: 8 * s }}>
         <FanMadeMark />
       </View>

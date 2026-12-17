@@ -169,7 +169,7 @@ export function draftCopyCount(current: Pick<DraftPicks, "heroes" | "cards">, co
 function ruleWords(rule: string, w: Words): string {
   if (rule === "At most three copies.") return w.dkRuleThreeCopies;
   const limit = /^Deck limit is (\d+)\.$/.exec(rule);
-  return limit ? w.dkRuleDeckLimit(Number(limit[1])) : rule;
+  return limit ? w.dkRuleDeckLimit({ limit: Number(limit[1]) }) : rule;
 }
 
 // "Gandalf: At most three copies."
@@ -216,7 +216,7 @@ export function draftHeroLimit(cards: readonly DraftCard[]): number {
 
 // "At most three heroes.", in the words the deck's readiness check uses (src/catalog/deck-save.ts).
 function heroLimitRule(limit: number): string {
-  return wordsNow().dkAtMostHeroes(limit);
+  return wordsNow().dkAtMostHeroes({ limit });
 }
 
 /**
@@ -233,14 +233,14 @@ export function draftAddRefused(current: Pick<DraftPicks, "heroes" | "cards">, c
 // "2 of 3": the copies of the title now in the deck against the most the card allows.
 function copiesLine(count: number, deckLimit: number | null): string {
   const most = deckLimit != null && deckLimit < 3 ? deckLimit : 3;
-  return wordsNow().dkOfLimit(count, most);
+  return wordsNow().dkOfLimit({ count, most });
 }
 
 export function removeDraftHero(code: string, name: string = code): DraftChange {
   if (!draft.heroes.includes(code)) return refused(name, wordsNow().dkNotAHero);
   const before = picks(draft);
   update({ ...draft, heroes: draft.heroes.filter((hero) => hero !== code) });
-  return { ok: true, text: wordsNow().dkRemoved(name), before };
+  return { ok: true, text: wordsNow().dkRemoved({ name }), before };
 }
 
 // "Not in the side deck." / "Not in this deck.": the card is not in the pile a change takes a copy from.
@@ -278,13 +278,13 @@ export function changeDraftCount(code: string, name: string, deckLimit: number |
     const next = withOneFewer(held, code);
     update(pile === "side" ? { ...draft, side: next } : { ...draft, cards: next });
     const left = title.count - 1;
-    return { ok: true, text: left === 0 ? (pile === "side" ? w.dkRemovedSide(name) : w.dkRemoved(name)) : (pile === "side" ? w.dkRemovedCopySide : w.dkRemovedCopy)(name, copiesLine(left, title.deckLimit)), before };
+    return { ok: true, text: left === 0 ? (pile === "side" ? w.dkRemovedSide({ name }) : w.dkRemoved({ name })) : (pile === "side" ? w.dkRemovedCopySide : w.dkRemovedCopy)({ name, line: copiesLine(left, title.deckLimit) }), before };
   }
   const rule = copyCapRule(title.count + 1, title.deckLimit);
   if (rule) return refused(name, ruleWords(rule, w));
   const next = withOneMore(held, code);
   update(pile === "side" ? { ...draft, side: next } : { ...draft, cards: next });
-  return { ok: true, text: (pile === "side" ? w.dkAddedSide : w.dkAdded)(name, copiesLine(title.count + 1, title.deckLimit)), before };
+  return { ok: true, text: (pile === "side" ? w.dkAddedSide : w.dkAdded)({ name, line: copiesLine(title.count + 1, title.deckLimit) }), before };
 }
 
 /**
@@ -302,7 +302,7 @@ export function addDraftCard(card: DraftAdd, lookup?: TitleLookup): DraftChange 
     if (draft.heroes.length >= limit) return refused(card.name, heroLimitRule(limit));
     const before = picks(draft);
     update({ ...draft, heroes: [...draft.heroes, card.code] });
-    return { ok: true, text: wordsNow().dkAddedHero(card.name, draft.heroes.length, limit), before };
+    return { ok: true, text: wordsNow().dkAddedHero({ name: card.name, count: draft.heroes.length, limit }), before };
   }
   return changeDraftCount(card.code, card.name, card.deckLimit, 1, lookup);
 }
@@ -316,7 +316,7 @@ function moveRefusal(current: Pick<DraftPicks, "cards" | "side">, card: DraftAdd
   const cap = copyCapRule(title.count + 1, title.deckLimit);
   // "At most three copies." names the pile that is full: "At most three copies in the deck."
   const w = wordsNow();
-  return cap && w.dkRuleInPile(ruleWords(cap, w), from === "side");
+  return cap && w.dkRuleInPile({ rule: ruleWords(cap, w), inDeck: from === "side" });
 }
 
 /** Whether moving one copy of this card out of `from` would be refused (moveDraftCard says why). */
@@ -339,7 +339,7 @@ export function moveDraftCard(card: DraftAdd, from: DraftPile, lookup?: TitleLoo
   const nextTarget = withOneMore(target, card.code);
   update(from === "deck" ? { ...draft, cards: nextSource, side: nextTarget } : { ...draft, cards: nextTarget, side: nextSource });
   const left = titleCopies({ cards: source }, card, lookup).count - 1;
-  return { ok: true, text: wordsNow().dkMoved(card.name, from === "deck", left), before };
+  return { ok: true, text: wordsNow().dkMoved({ name: card.name, toSide: from === "deck", left }), before };
 }
 
 /** Says what a tap did at the foot of the screen, with Undo for a change. A refusal is a danger sentence. */

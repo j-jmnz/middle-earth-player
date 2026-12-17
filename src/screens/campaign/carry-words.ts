@@ -11,21 +11,21 @@ export function carryTable(w: Words = wordsNow()): CarryWords {
     and: w.carryAnd,
     perPlayerBefore: w.carryPerPlayerBefore,
     perPlayerAfter: w.carryPerPlayerAfter,
-    copiesBefore: w.carryCopiesBefore,
-    heroes: w.carryHeroes,
-    fallenHeroes: w.carryFallenHeroes,
-    captives: w.carryCaptives,
-    poolCards: w.carryPoolCards,
-    enemies: w.carryEnemies,
-    penalty: w.carryPenalty,
-    penalties: w.carryPenalties,
+    copiesBefore: (count) => w.carryCopiesBefore({ count }),
+    heroes: (count) => w.carryHeroes({ count }),
+    fallenHeroes: (count) => w.carryFallenHeroes({ count }),
+    captives: (count) => w.carryCaptives({ count }),
+    poolCards: (count) => w.carryPoolCards({ count }),
+    enemies: (count) => w.carryEnemies({ count }),
+    penalty: (signed) => w.carryPenalty({ signed }),
+    penalties: (words) => w.carryPenalties({ words }),
     emptyLog: w.carryEmptyLog,
-    threat: { none: w.logNone, seat: w.logPlayerPrefix },
+    threat: { none: w.logNone, seat: (seat) => w.logPlayerPrefix({ seat }) },
   };
 }
 
 /** "Two-handed · finished 24 Oct · score 41": what tells two finished playthroughs of one campaign apart. */
 export function carrySource(seats: string, finishedAt: number | null, score: number, w: Words = wordsNow()): string {
   const date = finishedAt == null ? null : new Date(finishedAt).toLocaleDateString(w.dateLocale, { day: "numeric", month: "short" });
-  return [seats, date ? w.carryFinished(date) : null, w.carryScore(score)].filter((part) => part != null).join(" · ");
+  return [seats, date ? w.carryFinished({ date }) : null, w.carryScore({ score })].filter((part) => part != null).join(" · ");
 }

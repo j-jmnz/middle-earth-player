@@ -148,7 +148,7 @@ export function PileList({
   const ordered = [...cards.filter((card) => plays.includes(card.id)), ...cards.filter((card) => !plays.includes(card.id))];
   return (
     <View testID="pile-list" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={w.pileCount(cards.length)} title={title} />
+      <ListHead count={w.pileCount({ count: cards.length })} title={title} />
       <PanelClose testID="pile-list-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
         {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.pileEmpty}</Text> : null}
@@ -172,7 +172,7 @@ export function RowList({ title, cards, onRead, onClose }: { title: string; card
   const w = useWords();
   return (
     <View testID="row-list" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={w.rowMore(cards.length)} title={title} />
+      <ListHead count={w.rowMore({ count: cards.length })} title={title} />
       <PanelClose testID="row-list-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
         {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.rowEmpty}</Text> : null}
@@ -238,7 +238,7 @@ export function ThreatSourceList({ title, total, cards, adjust, onRead, onClose 
   const w = useWords();
   return (
     <View testID="threat-sources" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={w.threatCount(total)} title={title} />
+      <ListHead count={w.threatCount({ total })} title={title} />
       <PanelClose testID="threat-sources-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
         {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.threatNoCards}</Text> : null}
@@ -320,7 +320,7 @@ export function LogPanel({ round, lines, latest = false, onClose }: { round: num
   return (
     <View testID="log-sheet" collapsable={false} style={{ flexShrink: 1 }}>
       <View className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s }}>
-        <Text ref={lines.length === 0 ? focus : undefined} accessibilityRole="header" accessibilityLabel={w.a11yLogRound(round)} className="font-display text-title text-ink">
+        <Text ref={lines.length === 0 ? focus : undefined} accessibilityRole="header" accessibilityLabel={w.a11yLogRound({ round })} className="font-display text-title text-ink">
           {w.tableLogTitle}
         </Text>
       </View>
@@ -373,14 +373,14 @@ export function ThreatPanel({
   const w = useWords();
   return (
     <View testID="threat-panel" collapsable={false} style={{ flexShrink: 1 }}>
-      <View ref={focus} accessible accessibilityRole="header" accessibilityLabel={`${seatLabel ? `${seatLabel}, ` : ""}${w.a11yThreatOf(threat, of)}`} className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s }}>
+      <View ref={focus} accessible accessibilityRole="header" accessibilityLabel={`${seatLabel ? `${seatLabel}, ` : ""}${w.a11yThreatOf({ threat, of })}`} className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s }}>
         {seatLabel ? <Text className="font-display text-eyebrow uppercase text-inkLabel">{seatLabel}</Text> : null}
         <Text className="mt-1 font-display text-title text-ink">{w.threatTitle}</Text>
-        <Text className="font-display text-heading text-inkMuted">{w.threatOf(threat, of)}</Text>
+        <Text className="font-display text-heading text-inkMuted">{w.threatOf({ threat, limit: of })}</Text>
       </View>
       <PanelClose testID="threat-panel-close" onPress={onClose} />
       <ScrollView className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
-        <Text className="text-body text-inkMuted">{w.threatRule(of)}</Text>
+        <Text className="text-body text-inkMuted">{w.threatRule({ limit: of })}</Text>
         {(held ?? []).map((words) => (
           <Text key={words} testID="threat-held" className="mt-2 text-body text-ink">{`${words}.`}</Text>
         ))}
@@ -395,7 +395,7 @@ export function ThreatPanel({
             key={row.id}
             testID={`threat-row-${row.id}`}
             accessible
-            accessibilityLabel={w.tbEngagementRow(row.name, row.cost, row.verdict.word)}
+            accessibilityLabel={w.tbEngagementRow({ name: row.name, cost: row.cost, verdict: row.verdict.word })}
             className="flex-row items-center justify-between py-2"
           >
             <Text className="shrink text-body text-ink">{row.name}</Text>

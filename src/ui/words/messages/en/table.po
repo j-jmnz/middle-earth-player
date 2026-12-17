@@ -1,0 +1,205 @@
+# The table chrome's words in English (docs/design-system-table.md, Table menu and Reading panels): the menu's rows, the settings panel's title, the
+# reading panels' headings and empty lines, and the labels the table's layers write. The game's own sentences (src/play/words) are not here.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "menuLog"
+msgstr "Log"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "menuSetAside"
+msgstr "Set aside ({count})"
+
+#. js-lingui-explicit-id
+msgid "menuRules"
+msgstr "Rules"
+
+#. js-lingui-explicit-id
+msgid "menuBooklet"
+msgstr "Booklet"
+
+#. js-lingui-explicit-id
+msgid "menuSetup"
+msgstr "Setup card"
+
+#. js-lingui-explicit-id
+msgid "menuPauses"
+msgstr "Pauses"
+
+#. values: preset: string
+#. js-lingui-explicit-id
+msgid "menuPausesWith"
+msgstr "Pauses · {preset}"
+
+#. js-lingui-explicit-id
+msgid "menuSettings"
+msgstr "Table settings"
+
+#. js-lingui-explicit-id
+msgid "menuDebug"
+msgstr "Copy game state"
+
+#. js-lingui-explicit-id
+msgid "menuResign"
+msgstr "Resign"
+
+#. js-lingui-explicit-id
+msgid "menuLeave"
+msgstr "Leave the table"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOff"
+msgstr "Turn off Open hands"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOn"
+msgstr "Turn on Open hands"
+
+#. js-lingui-explicit-id
+msgid "menuAskResign"
+msgstr "Ask to resign"
+
+#. js-lingui-explicit-id
+msgid "menuStopWatching"
+msgstr "Stop watching"
+
+#. js-lingui-explicit-id
+msgid "menuKeys"
+msgstr "Keyboard shortcuts"
+
+#. js-lingui-explicit-id
+msgid "panelAllSettings"
+msgstr "All settings"
+
+#. js-lingui-explicit-id
+msgid "setAsideTitle"
+msgstr "Set aside"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "setAsideHead"
+msgstr "{count} {count, plural, one {card} other {cards}} · out of play"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "setAsideFacedown"
+msgstr "{count, plural, one {1 card is facedown} other {# cards are facedown}}"
+
+#. js-lingui-explicit-id
+msgid "setAsideEmpty"
+msgstr "No card is set aside."
+
+#. js-lingui-explicit-id
+msgid "setAsideOther"
+msgstr "Other cards"
+
+#. js-lingui-explicit-id
+msgid "facedownCard"
+msgstr "Facedown card"
+
+#. js-lingui-explicit-id
+msgid "pileDiscard"
+msgstr "Discard pile"
+
+#. js-lingui-explicit-id
+msgid "pileEncounterDiscard"
+msgstr "Encounter discard pile"
+
+#. js-lingui-explicit-id
+msgid "pileVictory"
+msgstr "Victory display"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "pileCount"
+msgstr "{count} {count, plural, one {card} other {cards}}"
+
+#. js-lingui-explicit-id
+msgid "pileEmpty"
+msgstr "The pile is empty."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "rowMore"
+msgstr "{count} more {count, plural, one {card} other {cards}}"
+
+#. js-lingui-explicit-id
+msgid "rowEmpty"
+msgstr "Nothing is folded away."
+
+#. js-lingui-explicit-id
+msgid "playableNow"
+msgstr "Playable now · tap to play"
+
+#. values: total: number
+#. js-lingui-explicit-id
+msgid "threatCount"
+msgstr "{total} Threat"
+
+#. js-lingui-explicit-id
+msgid "threatNoCards"
+msgstr "No card adds Threat."
+
+#. js-lingui-explicit-id
+msgid "threatSourcesTitle"
+msgstr "Staging threat"
+
+#. values: player: number
+#. js-lingui-explicit-id
+msgid "threatSourcesSeat"
+msgstr "Player {player}'s staging threat"
+
+#. values: player: number
+#. js-lingui-explicit-id
+msgid "seatLabel"
+msgstr "Player {player}"
+
+#. js-lingui-explicit-id
+msgid "dialNone"
+msgstr "None"
+
+#. js-lingui-explicit-id
+msgid "dialKey"
+msgstr "Key"
+
+#. js-lingui-explicit-id
+msgid "dialShowCard"
+msgstr "Show the card"
+
+#. js-lingui-explicit-id
+msgid "tableLogTitle"
+msgstr "Log"
+
+#. js-lingui-explicit-id
+msgid "logEmpty"
+msgstr "Nothing has happened this round yet."
+
+#. js-lingui-explicit-id
+msgid "threatTitle"
+msgstr "Threat"
+
+#. values: threat: number, limit: number
+#. js-lingui-explicit-id
+msgid "threatOf"
+msgstr "{threat} of {limit}"
+
+#. values: limit: number
+#. js-lingui-explicit-id
+msgid "threatRule"
+msgstr "At the engagement checks, each enemy in staging whose engagement cost is at or below your threat engages you. At {limit} you are eliminated."
+
+#. js-lingui-explicit-id
+msgid "threatNoEnemy"
+msgstr "No enemy is in staging."
+
+#. js-lingui-explicit-id
+msgid "threatRefresh"
+msgstr "The refresh phase raises your threat by 1 at the end of the round; a failed quest raises it by what it falls short."
+
+#. js-lingui-explicit-id
+msgid "choiceWaiting"
+msgstr "Choice waiting"

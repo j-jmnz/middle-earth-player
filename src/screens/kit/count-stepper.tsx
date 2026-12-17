@@ -50,7 +50,7 @@ export function CountStepper({
           testID={ids.dec}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={count <= 1 ? w.a11yStepRemove(name, side) : w.a11yStepRemoveCopy(name, side)}
+          accessibilityLabel={count <= 1 ? w.a11yStepRemove({ name, side }) : w.a11yStepRemoveCopy({ name, side })}
           onPress={() => onChange(-1)}
         >
           {/* The pressed fill is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
@@ -64,7 +64,7 @@ export function CountStepper({
       {count > 0 || minus ? (
         <Text
           testID={ids.count}
-          accessibilityLabel={w.a11yStepCount(count, side)}
+          accessibilityLabel={w.a11yStepCount({ count, side })}
           className={`min-w-6 text-center font-display text-body ${count > 0 ? "text-accentHigh" : "text-faint"}`}
         >
           {String(count)}
@@ -74,7 +74,7 @@ export function CountStepper({
         testID={ids.inc}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={w.a11yStepAdd(name, side, count > 0)}
+        accessibilityLabel={w.a11yStepAdd({ name, side, hasCopy: count > 0 })}
         accessibilityState={{ disabled: full }}
         onPress={() => onChange(1)}
       >

@@ -30,7 +30,7 @@ export const neededAction = (phase: InstallState["phase"], w: Words = wordsNow()
 /** "today", "yesterday" or "N days ago": how long since the source answered. */
 export function checkedWhen(at: number, now: number, w: Words = wordsNow()): string {
   const days = Math.floor(Math.max(0, now - at) / 86_400_000);
-  return w.updCheckedWhen(days);
+  return w.updCheckedWhen({ days });
 }
 
 /** The line under the version in Settings. */
@@ -47,6 +47,6 @@ export function installLine(state: Pick<InstallState, "phase" | "inApp" | "answe
       return w.updServerSilent;
     case "none":
     case "idle":
-      return state.answeredAt === null ? w.updNotChecked : w.updUpToDate(checkedWhen(state.answeredAt, now, w));
+      return state.answeredAt === null ? w.updNotChecked : w.updUpToDate({ when: checkedWhen(state.answeredAt, now, w) });
   }
 }

@@ -1,0 +1,521 @@
+# The deck editor's words in Italian. Card and deck names stay as the data gives them; the catalog's own refusal lines stay English.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dkNewDeck"
+msgstr "Nuovo mazzo"
+
+#. js-lingui-explicit-id
+msgid "dkImport"
+msgstr "Importa"
+
+#. js-lingui-explicit-id
+msgid "dkReset"
+msgstr "Ripristina"
+
+#. js-lingui-explicit-id
+msgid "dkDeleteForGood"
+msgstr "Elimina definitivamente"
+
+#. js-lingui-explicit-id
+msgid "dkDuplicate"
+msgstr "Duplica"
+
+#. js-lingui-explicit-id
+msgid "dkCopyText"
+msgstr "Copia testo"
+
+#. js-lingui-explicit-id
+msgid "dkDelete"
+msgstr "Elimina"
+
+#. js-lingui-explicit-id
+msgid "dkMoveToList"
+msgstr "Sposta in elenco"
+
+#. js-lingui-explicit-id
+msgid "dkMoveUp"
+msgstr "Sposta su"
+
+#. js-lingui-explicit-id
+msgid "dkMoveDown"
+msgstr "Sposta giù"
+
+#. js-lingui-explicit-id
+msgid "dkAskReset"
+msgstr "Ripristinare {name} alla lista stampata? Perderai le tue modifiche."
+
+#. js-lingui-explicit-id
+msgid "dkAskDelete"
+msgstr "Eliminare {name} definitivamente? Le partite che lo hanno usato conservano le loro carte."
+
+#. js-lingui-explicit-id
+msgid "dkMade"
+msgstr "Creato {name}"
+
+#. js-lingui-explicit-id
+msgid "dkDeleted"
+msgstr "Eliminato {name}"
+
+#. js-lingui-explicit-id
+msgid "dkBackToPrinted"
+msgstr "{name} è tornato alla lista stampata"
+
+#. js-lingui-explicit-id
+msgid "dkEmpty"
+msgstr "Ancora nessun mazzo. Tocca + per crearne uno, oppure importane uno da RingsDB o da una lista pronta."
+
+#. js-lingui-explicit-id
+msgid "dkNoFavourites"
+msgstr "Ancora nessun mazzo preferito. Tocca ☆ su un mazzo per aggiungerlo."
+
+#. js-lingui-explicit-id
+msgid "dkNoMatch"
+msgstr "Nessun mazzo corrisponde."
+
+#. js-lingui-explicit-id
+msgid "dkStarterMissing"
+msgstr "I mazzi iniziali non ci sono."
+
+#. js-lingui-explicit-id
+msgid "dkDeckCopy"
+msgstr "{name} copia"
+
+#. js-lingui-explicit-id
+msgid "cardsCount"
+msgstr "{count} {count, plural, one {carta} other {carte}}"
+
+#. js-lingui-explicit-id
+msgid "dkHeroes"
+msgstr "{count} {count, plural, one {eroe} other {eroi}}"
+
+#. js-lingui-explicit-id
+msgid "dkCountOf"
+msgstr "{total} di {minimum} carte"
+
+#. js-lingui-explicit-id
+msgid "dkContents"
+msgstr "{heroes} {heroes, plural, one {eroe} other {eroi}} e {cards} {cards, plural, one {carta} other {carte}}"
+
+#. js-lingui-explicit-id
+msgid "dkAsPrinted"
+msgstr "Come stampato"
+
+#. js-lingui-explicit-id
+msgid "dkCasualSize"
+msgstr "Formato libero"
+
+#. js-lingui-explicit-id
+msgid "dkNeedsMore"
+msgstr "Mancano {missing} {missing, plural, one {carta} other {carte}}"
+
+#. js-lingui-explicit-id
+msgid "dkNeedsHero"
+msgstr "Serve un eroe"
+
+#. js-lingui-explicit-id
+msgid "dkFellowshipOnly"
+msgstr "{name}: in una saga solo eroi Compagnia"
+
+#. js-lingui-explicit-id
+msgid "dkNotAppliedCount"
+msgstr "{copies} {copies, plural, one {carta} other {carte}} con testo non applicato"
+
+#. js-lingui-explicit-id
+msgid "dkFanMadeFrom"
+msgstr "{copies} {copies, plural, one {carta fan-made} other {carte fan-made}} di {names}"
+
+#. js-lingui-explicit-id
+msgid "dkOfLimit"
+msgstr "{count} di {most}"
+
+#. js-lingui-explicit-id
+msgid "dkThreat"
+msgstr "Minaccia {threat}"
+
+#. js-lingui-explicit-id
+msgid "dkRingOf"
+msgstr "di {minimum}"
+
+#. js-lingui-explicit-id
+msgid "dkRingCards"
+msgstr "carte"
+
+#. js-lingui-explicit-id
+msgid "dkHeroesHead"
+msgstr "Eroi"
+
+#. js-lingui-explicit-id
+msgid "dkTypeAllies"
+msgstr "Alleati"
+
+#. js-lingui-explicit-id
+msgid "dkTypeAttachments"
+msgstr "Aggiunte"
+
+#. js-lingui-explicit-id
+msgid "dkTypeEvents"
+msgstr "Eventi"
+
+#. js-lingui-explicit-id
+msgid "dkTypeContracts"
+msgstr "Contratti"
+
+#. js-lingui-explicit-id
+msgid "dkTypeObjectives"
+msgstr "Obiettivi del giocatore"
+
+#. js-lingui-explicit-id
+msgid "dkTypeSideQuests"
+msgstr "Missioni secondarie"
+
+#. js-lingui-explicit-id
+msgid "dkTypeTreasures"
+msgstr "Tesori"
+
+#. js-lingui-explicit-id
+msgid "dkTypeOther"
+msgstr "Altre carte"
+
+#. js-lingui-explicit-id
+msgid "dkNounHeroes"
+msgstr "eroi"
+
+#. js-lingui-explicit-id
+msgid "dkNounAllies"
+msgstr "alleati"
+
+#. js-lingui-explicit-id
+msgid "dkNounAttachments"
+msgstr "aggiunte"
+
+#. js-lingui-explicit-id
+msgid "dkNounEvents"
+msgstr "eventi"
+
+#. js-lingui-explicit-id
+msgid "dkNounSide"
+msgstr "carte di scorta"
+
+#. js-lingui-explicit-id
+msgid "dkNoneYet"
+msgstr "Ancora nessuna carta qui."
+
+#. js-lingui-explicit-id
+msgid "dkAdd"
+msgstr "Aggiungi"
+
+#. js-lingui-explicit-id
+msgid "dkAddHero"
+msgstr "Aggiungi eroe"
+
+#. js-lingui-explicit-id
+msgid "dkAddCards"
+msgstr "Aggiungi carte"
+
+#. js-lingui-explicit-id
+msgid "dkPlusAddCards"
+msgstr "+ Aggiungi carte"
+
+#. js-lingui-explicit-id
+msgid "dkSideDeck"
+msgstr "Mazzo di scorta"
+
+#. js-lingui-explicit-id
+msgid "dkMarkDeck"
+msgstr "Mazzo"
+
+#. js-lingui-explicit-id
+msgid "dkMarkSide"
+msgstr "Scorta"
+
+#. js-lingui-explicit-id
+msgid "dkSideNote"
+msgstr "Carte tenute con il mazzo ma non al suo interno. I contratti che richiedono carte esterne al mazzo le prendono da qui."
+
+#. js-lingui-explicit-id
+msgid "dkTheContract"
+msgstr "Il contratto"
+
+#. js-lingui-explicit-id
+msgid "dkLootNote"
+msgstr "{name} prende da qui il suo mazzo bottino: {loot}, finora {found}{extra, plural, =0 {} other {: ne lasci fuori # all'allestimento}}."
+
+#. js-lingui-explicit-id
+msgid "dkNamePlaceholder"
+msgstr "Dai un nome al mazzo"
+
+#. js-lingui-explicit-id
+msgid "dkShareText"
+msgstr "Condividi come testo"
+
+#. js-lingui-explicit-id
+msgid "dkTextLayoutNote"
+msgstr "Formato testo di RingsDB. Incollalo in Importa su RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dkNotAppliedNote"
+msgstr "{line}. Ogni carta indica cosa l'app non applica."
+
+#. js-lingui-explicit-id
+msgid "dkEditCollection"
+msgstr "Modifica collezione"
+
+#. js-lingui-explicit-id
+msgid "dkCopiedText"
+msgstr "{name} copiato come testo. Incollalo in Importa su RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dkCopyFailed"
+msgstr "Impossibile copiare il mazzo. L'app non può scrivere negli appunti di questo dispositivo."
+
+#. js-lingui-explicit-id
+msgid "dkStarterNote"
+msgstr "Se usi insieme i due mazzi, sostituisci le tre copie di Gandalf in Stealth and Steadfastness con tre copie di Elrond."
+
+#. js-lingui-explicit-id
+msgid "dkCasualLink"
+msgstr "Formato libero del mazzo"
+
+#. js-lingui-explicit-id
+msgid "dkCasualHint"
+msgstr "Attiva il formato libero del mazzo nelle Impostazioni per giocare con un mazzo di 30 carte o più."
+
+#. js-lingui-explicit-id
+msgid "dkCasualAction"
+msgstr "Apri le impostazioni di gioco"
+
+#. js-lingui-explicit-id
+msgid "dkSaveDeck"
+msgstr "Salva mazzo"
+
+#. js-lingui-explicit-id
+msgid "dkSave"
+msgstr "Salva"
+
+#. js-lingui-explicit-id
+msgid "dkSaved"
+msgstr "Salvato {name}"
+
+#. js-lingui-explicit-id
+msgid "dkUnsaved"
+msgstr "Modifiche non salvate"
+
+#. js-lingui-explicit-id
+msgid "dkNotSavedYet"
+msgstr "Non ancora salvato"
+
+#. js-lingui-explicit-id
+msgid "dkKeepEditing"
+msgstr "Continua a modificare"
+
+#. js-lingui-explicit-id
+msgid "dkDiscardChanges"
+msgstr "Scarta le modifiche"
+
+#. js-lingui-explicit-id
+msgid "dkDiscardDeck"
+msgstr "Scarta il mazzo"
+
+#. js-lingui-explicit-id
+msgid "dkLeaveSaved"
+msgstr "Salvare le modifiche prima di uscire?"
+
+#. js-lingui-explicit-id
+msgid "dkLeaveNew"
+msgstr "Questo mazzo non è ancora salvato. Se lo scarti, perdi {contents}."
+
+#. js-lingui-explicit-id
+msgid "dkLeaveNotReady"
+msgstr "Non è ancora pronto per giocare ({reason}), ma puoi salvarlo e finirlo più tardi."
+
+#. js-lingui-explicit-id
+msgid "dkRemoved"
+msgstr "Rimosso {name}"
+
+#. js-lingui-explicit-id
+msgid "dkRemovedSide"
+msgstr "Rimosso {name} dal mazzo di scorta"
+
+#. js-lingui-explicit-id
+msgid "dkRemovedCopy"
+msgstr "Rimossa una copia di {name} · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkRemovedCopySide"
+msgstr "Rimossa una copia di {name} nel mazzo di scorta · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkAdded"
+msgstr "Aggiunto {name} · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkAddedSide"
+msgstr "Aggiunto {name} al mazzo di scorta · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkAddedHero"
+msgstr "Aggiunto {name} · eroe {count} di {limit}"
+
+#. js-lingui-explicit-id
+msgid "dkMoved"
+msgstr "Spostato {name} {toSide, select, true {nel mazzo di scorta} other {nel mazzo}} · {left, plural, =0 {nessuna} other {#}} {left, plural, one {rimasta} other {rimaste}} {toSide, select, true {nel mazzo} other {nel mazzo di scorta}}"
+
+#. js-lingui-explicit-id
+msgid "dkNotAHero"
+msgstr "Non è un eroe di questo mazzo."
+
+#. js-lingui-explicit-id
+msgid "dkNotInSide"
+msgstr "Non è nel mazzo di scorta."
+
+#. js-lingui-explicit-id
+msgid "dkNotInDeck"
+msgstr "Non è in questo mazzo."
+
+#. js-lingui-explicit-id
+msgid "dkHeroOnce"
+msgstr "Un eroe compare una sola volta."
+
+#. js-lingui-explicit-id
+msgid "dkSideNotHero"
+msgstr "Un eroe non è una carta di scorta."
+
+#. js-lingui-explicit-id
+msgid "dkSideNotContract"
+msgstr "Un contratto non è una carta di scorta."
+
+#. js-lingui-explicit-id
+msgid "dkSideNotObjective"
+msgstr "Un obiettivo del giocatore non è una carta di scorta."
+
+#. js-lingui-explicit-id
+msgid "dkAtMostHeroes"
+msgstr "Al massimo {limit, plural, =3 {tre eroi} =1 {un eroe} other {# eroi}}."
+
+#. js-lingui-explicit-id
+msgid "dkRuleThreeCopies"
+msgstr "Al massimo tre copie."
+
+#. js-lingui-explicit-id
+msgid "dkRuleDeckLimit"
+msgstr "Il limite del mazzo è {limit}."
+
+#. js-lingui-explicit-id
+msgid "dkRuleInPile"
+msgstr "{ruleBare} {inDeck, select, true {nel mazzo} other {nel mazzo di scorta}}."
+
+#. js-lingui-explicit-id
+msgid "dlsName"
+msgstr "Nome"
+
+#. js-lingui-explicit-id
+msgid "dlsRename"
+msgstr "Rinomina"
+
+#. js-lingui-explicit-id
+msgid "dlsCardsFrom"
+msgstr "Carte da"
+
+#. js-lingui-explicit-id
+msgid "dlsCollectionOf"
+msgstr "Collezione di {name}"
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteForGood"
+msgstr "Elimina definitivamente (i mazzi restano)"
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteList"
+msgstr "Elimina elenco"
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteNameForGood"
+msgstr "Elimina {name} definitivamente. I suoi mazzi restano."
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteName"
+msgstr "Elimina {name}"
+
+#. js-lingui-explicit-id
+msgid "dlsClose"
+msgstr "Chiudi gli elenchi di mazzi"
+
+#. js-lingui-explicit-id
+msgid "dlsTitle"
+msgstr "Elenchi di mazzi"
+
+#. js-lingui-explicit-id
+msgid "dlsIntroMany"
+msgstr "Tieni i mazzi separati, come in cartelle. Un elenco può prendere le sue carte da una delle tue collezioni."
+
+#. js-lingui-explicit-id
+msgid "dlsIntroOne"
+msgstr "Tieni i mazzi separati, come in cartelle. Crea altre collezioni nella schermata Collezione per dare a un elenco le sue carte."
+
+#. js-lingui-explicit-id
+msgid "dlsNewList"
+msgstr "Nuovo elenco"
+
+#. js-lingui-explicit-id
+msgid "dlsAdd"
+msgstr "Aggiungi"
+
+#. js-lingui-explicit-id
+msgid "dlsDone"
+msgstr "Fatto"
+
+#. js-lingui-explicit-id
+msgid "dlsMoved"
+msgstr "{deck} spostato in {list}"
+
+#. js-lingui-explicit-id
+msgid "dlsInNoList"
+msgstr "{deck} non è in nessun elenco"
+
+#. js-lingui-explicit-id
+msgid "dlsMoveClose"
+msgstr "Chiudi"
+
+#. js-lingui-explicit-id
+msgid "dlsMoveName"
+msgstr "Sposta {deck}"
+
+#. js-lingui-explicit-id
+msgid "dlsMove"
+msgstr "Sposta"
+
+#. js-lingui-explicit-id
+msgid "dlsDeckList"
+msgstr "Elenco di mazzi"
+
+#. js-lingui-explicit-id
+msgid "dlsNoList"
+msgstr "Nessun elenco"
+
+#. js-lingui-explicit-id
+msgid "dlsChipNew"
+msgstr "+ Nuovo elenco"
+
+#. js-lingui-explicit-id
+msgid "dlsChipLists"
+msgstr "Elenchi"
+
+#. js-lingui-explicit-id
+msgid "dlsChipNewLabel"
+msgstr "Nuovo elenco: crea un elenco di mazzi"
+
+#. js-lingui-explicit-id
+msgid "dlsChipListsLabel"
+msgstr "Elenchi: modifica gli elenchi di mazzi"
+
+#. js-lingui-explicit-id
+msgid "dlsAllDecks"
+msgstr "Tutti i mazzi"
+
+#. js-lingui-explicit-id
+msgid "dlsDeckCount"
+msgstr "{count, plural, one {1 mazzo} other {# mazzi}}"

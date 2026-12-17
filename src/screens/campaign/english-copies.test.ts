@@ -3,8 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { ENGLISH_CARRY } from "../../campaign/carry-words";
 import { ENGLISH_XP } from "../../campaign/xp-view";
-import { en } from "../../ui/words/en";
-import type { Words } from "../../ui/words";
+import { TABLES, type Words } from "../../ui/words";
 import { xpSay } from "../data/xp-say";
 import { carryTable } from "./carry-words";
 
@@ -27,6 +26,6 @@ function sameWords(copy: Record<string, unknown>, table: Record<string, unknown>
 }
 
 describe("the campaign layer's English words", () => {
-  it("say what the carry-over keys of the words table say", () => sameWords(ENGLISH_CARRY, carryTable(en as Words)));
-  it("say what the Spend XP keys of the words table say", () => sameWords(ENGLISH_XP, xpSay(en as Words)));
+  it("say what the carry-over keys of the words table say", () => sameWords(ENGLISH_CARRY, carryTable(TABLES.en as Words)));
+  it("say what the Spend XP keys of the words table say", () => sameWords(ENGLISH_XP, xpSay(TABLES.en as Words)));
 });

@@ -34,7 +34,7 @@ function ListEditor({ list, deleting, onDelete }: { list: DeckList; deleting: bo
       {collections.length > 1 ? (
         <View className="mb-1">
           <Text className="mb-2 text-label text-inkLabel">{w.dlsCardsFrom}</Text>
-          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.dlsCollectionOf(list.name)}>
+          <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.dlsCollectionOf({ name: list.name })}>
             <PaperChip testID={`deck-list-${list.id}-collection-active`} label={w.ccActive} selected={named == null} onPress={() => deckListsStore.getState().setCollection(list.id, null)} />
             {collections.map((item) => (
               <PaperChip key={item.id} testID={`deck-list-${list.id}-collection-${item.id}`} label={item.name} selected={named === item.id} onPress={() => deckListsStore.getState().setCollection(list.id, item.id)} />
@@ -47,7 +47,7 @@ function ListEditor({ list, deleting, onDelete }: { list: DeckList; deleting: bo
           testID={`deck-list-delete-${list.id}`}
           label={deleting ? w.dlsDeleteForGood : w.dlsDeleteList}
           tone="danger"
-          accessibilityLabel={deleting ? w.dlsDeleteNameForGood(list.name) : w.dlsDeleteName(list.name)}
+          accessibilityLabel={deleting ? w.dlsDeleteNameForGood({ name: list.name }) : w.dlsDeleteName({ name: list.name })}
           onPress={onDelete}
         />
       </View>

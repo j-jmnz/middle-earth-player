@@ -218,7 +218,7 @@ export function WebBookletPdf({ uri, page: startPage, onPageChange, style, testI
     };
   }, []);
 
-  const label = renderer ? w.rdPage(shown, pageCount) : w.rdOpening;
+  const label = renderer ? w.rdPage({ shown, count: pageCount }) : w.rdOpening;
   const problem = failure ?? drawError;
 
   return (
@@ -248,7 +248,7 @@ export function WebBookletPdf({ uri, page: startPage, onPageChange, style, testI
           <canvas ref={canvas} role="img" aria-label={label} data-testid="booklet-page" style={{ display: renderer ? "block" : "none", margin: "auto", flex: "none" }} />
           {renderer ? null : (
             <div style={{ margin: "auto", textAlign: "center" }}>
-              {problem ? <BodyText tone="danger">{w.rdCouldNot(problem)}</BodyText> : <BodyText tone="muted">{w.rdOpening}</BodyText>}
+              {problem ? <BodyText tone="danger">{w.rdCouldNot({ problem })}</BodyText> : <BodyText tone="muted">{w.rdOpening}</BodyText>}
             </div>
           )}
         </div>

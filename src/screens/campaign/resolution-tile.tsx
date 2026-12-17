@@ -62,7 +62,7 @@ export function ResolutionChoiceTile({ tile, selected, imagesrc, onPress, onPrev
           </View>
         )}
       </Pressable>
-      {onPreview ? <PreviewMark label={w.a11yShowNamed(label)} testID={`resolution-preview-${tile.optionId}`} onPress={onPreview} /> : null}
+      {onPreview ? <PreviewMark label={w.a11yShowNamed({ name: label })} testID={`resolution-preview-${tile.optionId}`} onPress={onPreview} /> : null}
     </View>
   );
 }

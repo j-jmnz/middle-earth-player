@@ -23,10 +23,10 @@ export function updatesLine(input: UpdatesInputs, w: Words = wordsNow()): string
   // What the installer is doing, or has found, comes first: the player is waiting on it.
   if (install.inApp && (install.phase === "checking" || install.phase === "downloading" || install.phase === "ready" || install.phase === "failed")) return installLine(install, now, w);
   if (manual === "checking") return w.updAskingServer;
-  if (offer !== null) return w.updVersionAvailable(offer);
+  if (offer !== null) return w.updVersionAvailable({ version: offer });
   if (manual === "failed" && !install.inApp) return w.updServerDidNotAnswer;
   const at = install.answeredAt ?? checkedAt;
-  if (at !== null) return w.updUpToDate(checkedWhen(at, now, w));
+  if (at !== null) return w.updUpToDate({ when: checkedWhen(at, now, w) });
   if (!checks && !install.inApp) return w.updUpdatesDev;
   return install.inApp ? installLine(install, now, w) : manual === "answered" ? w.updUpToDateToday : w.updUpdatesNoInstall;
 }

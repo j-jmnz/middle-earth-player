@@ -24,7 +24,7 @@ export function MoveToListSheet({ deck, onDismiss }: { deck: { id: string; name:
     if (!deck) return;
     deckListsStore.getState().move(deck.id, list);
     onDismiss();
-    showToast(name ? w.dlsMoved(deck.name, name) : w.dlsInNoList(deck.name));
+    showToast(name ? w.dlsMoved({ deck: deck.name, list: name }) : w.dlsInNoList({ deck: deck.name }));
   }
   function add(name: string): void {
     if (!deck) return;
@@ -35,7 +35,7 @@ export function MoveToListSheet({ deck, onDismiss }: { deck: { id: string; name:
   }
   return (
     <SheetModal visible={deck != null} animationType={filterSheetAnimation(reduceMotion)} onRequestClose={onDismiss} scrimLabel={w.dlsMoveClose}>
-      <PaperSheet title={deck ? w.dlsMoveName(deck.name) : w.dlsMove}>
+      <PaperSheet title={deck ? w.dlsMoveName({ deck: deck.name }) : w.dlsMove}>
         <ScrollView style={{ maxHeight: height * 0.62 }} keyboardShouldPersistTaps="handled">
           <View className="flex-row flex-wrap" accessibilityRole="radiogroup" accessibilityLabel={w.dlsDeckList}>
             <PaperChip testID="move-to-list-none" label={w.dlsNoList} selected={current == null} onPress={() => move(null, null)} />

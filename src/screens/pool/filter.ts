@@ -224,10 +224,10 @@ export function packDetail(filter: PoolFilter, groups: readonly PackGroup[], w: 
 
 /** The count over the pool: "642 cards in your collection", "1,048 cards · 406 you don't own", or "852 cards" while all are owned. */
 export function poolCountLine(shown: number, owned: boolean, collectionSet: boolean, unownedShown: number, w: Words = wordsNow()): string {
-  const cards = w.coCards(shown.toLocaleString(w.coLocale), shown);
+  const cards = w.coCards({ formatted: shown.toLocaleString(w.coLocale), count: shown });
   if (!collectionSet) return cards;
-  if (owned) return w.plInCollection(cards);
-  return unownedShown > 0 ? w.plNotOwnedCount(cards, unownedShown.toLocaleString(w.coLocale)) : cards;
+  if (owned) return w.plInCollection({ cards });
+  return unownedShown > 0 ? w.plNotOwnedCount({ cards, count: unownedShown.toLocaleString(w.coLocale) }) : cards;
 }
 
 export type TraitChooserRow = {

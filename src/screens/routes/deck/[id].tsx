@@ -189,7 +189,7 @@ export default function DeckEditor() {
     // A new deck goes into the list the deck list has open, whose collection the editor already read.
     if (current.id === NEW_DECK_ID) placeNewDeck(savedId);
     markDraftSaved(savedId, name);
-    showToast(w.dkSaved(name), { carry: true });
+    showToast(w.dkSaved({ name }), { carry: true });
   }
 
   // The deck as it stands, saved or not, as RingsDB's text export: through the share sheet, or onto the clipboard.
@@ -311,7 +311,7 @@ export default function DeckEditor() {
     if (item.kind === "empty") {
       return (
         <Text testID={`deck-empty-${item.type}`} className="pb-3 text-label text-faint">
-          {w.dkNoneYet(typeNoun(item.type, w) ?? item.title.toLowerCase())}
+          {w.dkNoneYet({ noun: typeNoun(item.type, w) ?? item.title.toLowerCase() })}
         </Text>
       );
     }
@@ -466,8 +466,8 @@ export default function DeckEditor() {
             {[
               draft.saved
                 ? w.dkLeaveSaved
-                : w.dkLeaveNew(deckContentsPhrase(draft, w)),
-              readiness.ready ? null : w.dkLeaveNotReady(readiness.text.replace(/\.$/, "")),
+                : w.dkLeaveNew({ contents: deckContentsPhrase(draft, w) }),
+              readiness.ready ? null : w.dkLeaveNotReady({ reason: readiness.text.replace(/\.$/, "") }),
             ]
               .filter((line) => line)
               .join(" ")}

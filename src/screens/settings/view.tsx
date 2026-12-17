@@ -44,7 +44,7 @@ export function SettingsView({ fromTable = false, category, saves }: { fromTable
   const [picked, setPicked] = useState<CategoryId>(category ?? "look");
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offer = useShownOffer();
-  const aboutLine = offer ? offerTitle(offer, w) : w.settingsVersion(APP_VERSION);
+  const aboutLine = offer ? offerTitle(offer, w) : w.settingsVersion({ version: APP_VERSION });
   const query = search.trim();
   const expanded = size === "expanded";
   const back = category ? w.a11yBackToSettings : fromTable ? w.a11yBackToTable : w.plBack;

@@ -1,52 +1,78 @@
-// The menu words table (docs/design-system.md, Settings): every key has an Italian entry, a function takes the same parameters in both
-// languages, a key is unique across the areas, and a key no file outside the table uses is stale.
+// The menu words (docs/architecture.md, Menu words): every language of the Language setting has a complete catalogue, a catalogue never names a value English does not pass, a key is in one
+// area only, and a key no file outside the table uses is stale.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { areasIn, catalogue, catalogueProblems, localesOf } from "../../../scripts/words/build.ts";
 import { ROOT, tracked } from "../../../scripts/checks/tracked.ts";
 import { DEFAULT_SETTINGS, parseSettings, tableSettings } from "../table-settings.ts";
-import { AREAS as EN_AREAS, en } from "./en/index.ts";
-import { AREAS as IT_AREAS, it as italian } from "./it/index.ts";
-import { plural, TABLES, wordsNow, type WordKey } from "./index.ts";
-
-const keys = Object.keys(en) as WordKey[];
+import { groupWord, LANGUAGE_NAMES, LANGUAGE_OPTIONS, listWords, TABLES, wordsNow } from "./index.ts";
 
 afterEach(() => tableSettings.getState().hydrate(DEFAULT_SETTINGS));
 
-describe("the words tables", () => {
-  it("holds a non-empty Italian entry for every key, of the same kind and parameter count", () => {
-    expect(Object.keys(italian).sort()).toEqual([...keys].sort());
-    for (const key of keys) {
-      const english = en[key] as string | ((...args: never[]) => string);
-      const word = italian[key] as string | ((...args: never[]) => string);
-      expect(typeof word, key).toBe(typeof english);
-      if (typeof word === "string") expect(word.trim(), key).not.toBe("");
-      if (typeof word === "function" && typeof english === "function") expect(word.length, key).toBe(english.length);
+const english = areasIn(ROOT).flatMap((area) => catalogue(ROOT, "en", area).map((entry) => ({ area, ...entry })));
+/** The key a file outside the table would name: a group's key is its first part. */
+const names = [...new Set(english.map((entry) => entry.id.split(".")[0] ?? entry.id))];
+
+describe("the catalogues", () => {
+  it("match English in every locale: no key missing, none extra, no value English does not pass, every message parses", () => {
+    expect(catalogueProblems(ROOT)).toEqual([]);
+  });
+
+  it("name a key in one area only", () => {
+    const ids = english.map((entry) => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("give every language of the Language setting a catalogue of every area, and name each in itself", () => {
+    const locales = localesOf(ROOT);
+    for (const language of LANGUAGE_OPTIONS) {
+      expect(locales, language).toContain(language);
+      expect(areasIn(ROOT, language), language).toEqual(areasIn(ROOT));
+      expect(LANGUAGE_NAMES[language].trim(), language).not.toBe("");
     }
   });
 
-  it("names a key in one area only, and the same areas in both languages", () => {
-    expect(Object.keys(IT_AREAS)).toEqual(Object.keys(EN_AREAS));
-    const all = Object.values(EN_AREAS).flatMap((area) => Object.keys(area));
-    expect(new Set(all).size).toBe(all.length);
-    expect(all.sort()).toEqual([...keys].sort());
+  it("make a table per language with the same keys and the same kind of word", () => {
+    const keys = Object.keys(TABLES.en).sort();
+    for (const language of LANGUAGE_OPTIONS) {
+      expect(Object.keys(TABLES[language]).sort(), language).toEqual(keys);
+      for (const key of keys) {
+        const word = (TABLES[language] as Record<string, unknown>)[key];
+        const base = (TABLES.en as Record<string, unknown>)[key];
+        expect(typeof word, `${language} ${key}`).toBe(typeof base);
+        if (typeof word === "string" && language !== "en" && !/^(pausesNameExtra|decimalSeparator)$/.test(key)) expect(word.trim(), `${language} ${key}`).not.toBe("");
+      }
+    }
   });
 
-  it("has no key that a file outside the table leaves unused", () => {
-    const files = tracked(["src"]).filter((file) => /\.(ts|tsx)$/.test(file) && !file.startsWith("src/ui/words/") && !/\.test\.tsx?$/.test(file));
+  it("have no key that a file outside the table leaves unused", () => {
+    const files = tracked(["src"]).filter((file) => /\.(ts|tsx)$/.test(file) && (!file.startsWith("src/ui/words/") || file === "src/ui/words/list.ts") && !/\.test\.tsx?$/.test(file));
     const source = files.map((file) => readFileSync(path.join(ROOT, file), "utf8")).join("\n");
-    const stale = keys.filter((key) => !new RegExp(`\\b${key}\\b`).test(source));
+    const stale = names.filter((key) => !new RegExp(`\\b${key}\\b`).test(source));
     expect(stale).toEqual([]);
   }, 30_000);
 });
 
-describe("plural", () => {
-  it("is the one form for exactly one and the other for any other count", () => {
-    expect(plural(1, "card", "cards")).toBe("card");
-    expect(plural(0, "card", "cards")).toBe("cards");
-    expect(plural(2, "carta", "carte")).toBe("carte");
+describe("the helpers a table call site uses", () => {
+  it("joins a list with the table's word for and or or", () => {
+    expect(listWords(["A", "B", "C"], "and", TABLES.en)).toBe("A and B and C");
+    expect(listWords(["A", "B"], "or", TABLES.it)).toBe("A o B");
+    expect(listWords(["A"], "and", TABLES.en)).toBe("A");
+  });
+
+  it("reads a group's word by id, or the id when the group has none", () => {
+    expect(groupWord(TABLES.en.phaseName, "Combat")).toBe("Combat");
+    expect(groupWord(TABLES.en.phaseName, "Odd")).toBe("Odd");
+    expect(groupWord(TABLES.it.pauseShort, "plan")).toBe(TABLES.it.pauseShort.plan);
+  });
+
+  it("picks the plural form of the language", () => {
+    expect(TABLES.en.unitScenario({ count: 1 })).toBe("1 scenario");
+    expect(TABLES.en.unitScenario({ count: 0 })).toBe("0 scenarios");
+    expect(TABLES.it.unitScenario({ count: 2 })).toBe("2 scenari");
   });
 });
 
@@ -54,7 +80,7 @@ describe("the Language setting", () => {
   it("defaults to English, and a row saved without it or with an unknown one loads as English", () => {
     expect(DEFAULT_SETTINGS.language).toBe("en");
     expect(parseSettings({ theme: "light" }).language).toBe("en");
-    expect(parseSettings({ language: "fr" }).language).toBe("en");
+    expect(parseSettings({ language: "xx" }).language).toBe("en");
     expect(parseSettings({ language: "it" }).language).toBe("it");
   });
 

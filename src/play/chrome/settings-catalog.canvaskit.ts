@@ -5,8 +5,8 @@
 import { fullScreenSearched } from "../../ui/web/full-screen.ts";
 import { releaseChecksOffered } from "../../ui/web/release-checks.ts";
 import { wakeLockOffered } from "../../ui/web/wake-lock.ts";
-import { en } from "../../ui/words/en/index.ts";
-import { wordsNow, type Words } from "../../ui/words/index.ts";
+
+import { wordsNow, type Words, TABLES } from "../../ui/words/index.ts";
 import { panelGroupsFor as phonePanelGroupsFor, searchSettings as phoneSearchSettings, shown as phoneShown, type PanelGroup, type SearchHit, type SettingId, type SettingsPlatform } from "./settings-catalog";
 
 export {
@@ -44,7 +44,7 @@ export function searchSettings(query: string, platform: SettingsPlatform, w: Wor
   const hits = phoneSearchSettings(query, platform, w).filter((hit) => !(hit.kind === "setting" && hit.id === "stopOtherAudio"));
   const withChecks = releaseChecksOffered() ? hits : hits.filter((hit) => !(hit.kind === "setting" && hit.id === "checkUpdates"));
   const found = wakeLockOffered() ? withChecks : withChecks.filter((hit) => !(hit.kind === "setting" && hit.id === "awake"));
-  const withSaves = process.env.EXPO_PUBLIC_WEBAPP === "1" ? withPageWords(query, found, "saves", `${w.catWordsSavesWeb} ${en.catWordsSavesWeb}`) : found;
+  const withSaves = process.env.EXPO_PUBLIC_WEBAPP === "1" ? withPageWords(query, found, "saves", `${w.catWordsSavesWeb} ${TABLES.en.catWordsSavesWeb}`) : found;
   return fullScreenSearched(query) ? withPage(withSaves, "look") : withSaves;
 }
 

@@ -89,7 +89,7 @@ export function collectionRows(sets: readonly CollectionSet[], rows: readonly Pr
 
 /** "75 cards". Every card the Collection counts is a deck-legal player card. */
 function cardWords(count: number, w: Words): string {
-  return w.coCards(count.toLocaleString(w.coLocale), count);
+  return w.coCards({ formatted: count.toLocaleString(w.coLocale), count });
 }
 
 function lowerFirst(words: string): string {
@@ -103,9 +103,9 @@ function lowerFirst(words: string): string {
 export function entryLine(entry: CollectionEntry, ownership: SetOwnership, notOwned: ReadonlySet<string>, w: Words = wordsNow()): string {
   const parts: string[] = [];
   if (ownership === "some") {
-    parts.push(w.coSomePacks(entry.codes.filter((code) => !notOwned.has(code)).length, entry.codes.length));
+    parts.push(w.coSomePacks({ owned: entry.codes.filter((code) => !notOwned.has(code)).length, total: entry.codes.length }));
   } else if (entry.codes.length > 1) {
-    parts.push(entry.detail ? w.coPacksDetail(entry.codes.length, lowerFirst(entry.detail)) : w.coPacks(entry.codes.length));
+    parts.push(entry.detail ? w.coPacksDetail({ count: entry.codes.length, detail: lowerFirst(entry.detail) }) : w.coPacks({ count: entry.codes.length }));
   } else if (entry.detail) {
     parts.push(entry.detail);
   }
@@ -115,8 +115,8 @@ export function entryLine(entry: CollectionEntry, ownership: SetOwnership, notOw
 
 /** The line over the list: "653 of 853 cards", or "Everything owned · 853 cards". */
 export function collectionTally(ownedCards: number, cards: number, w: Words = wordsNow()): string {
-  if (ownedCards >= cards) return w.coEverythingOwned(cardWords(cards, w));
-  return w.coOfCards(ownedCards.toLocaleString(w.coLocale), cardWords(cards, w));
+  if (ownedCards >= cards) return w.coEverythingOwned({ cards: cardWords(cards, w) });
+  return w.coOfCards({ owned: ownedCards.toLocaleString(w.coLocale), cards: cardWords(cards, w) });
 }
 
 /**
@@ -126,10 +126,10 @@ export function collectionTally(ownedCards: number, cards: number, w: Words = wo
 export function notOwnedNote(names: readonly string[], collection: string | null = null, w: Words = wordsNow()): string | null {
   const titles = [...new Set(names)];
   if (titles.length === 0) return null;
-  const shown = titles.length > 5 ? [...titles.slice(0, 5), w.coMoreTitles(titles.length - 5)] : titles;
+  const shown = titles.length > 5 ? [...titles.slice(0, 5), w.coMoreTitles({ count: titles.length - 5 })] : titles;
   const list = shown.length === 1 ? shown[0] : `${shown.slice(0, -1).join(", ")} ${w.listAnd} ${shown.at(-1)}`;
   // `collection`: the name of the collection the deck reads, while the player keeps several; "your collection" while there is one.
-  return w.coNotOwnedNote(titles.length, list, collection);
+  return w.coNotOwnedNote({ count: titles.length, list, collection });
 }
 
 /** A fan-made pack with its publisher, and a deck-legal card printed in one (the rows the Collection counts a set's cards from). */
@@ -156,7 +156,7 @@ export function fanMadeRows(
       const cards = perPack.get(pack.code) ?? 0;
       if (pack.publisher !== publisher || cards === 0) return [];
       const version = rows.find((row) => printedIn(row).includes(pack.code))?.originVersion ?? null;
-      const detail = [pack.box ? w.coPlayerCardsOf(pack.box) : w.coPlayerCards, version ? w.coVersion(version) : null].filter((part) => part != null).join(" · ");
+      const detail = [pack.box ? w.coPlayerCardsOf({ box: pack.box }) : w.coPlayerCards, version ? w.coVersion({ version }) : null].filter((part) => part != null).join(" · ");
       return [{ id: `fan-made-${pack.code}`, label: setName(pack.name), detail, packs: [{ code: pack.code, name: setName(pack.name), cards }], codes: [pack.code], cards }];
     });
     if (entries.length === 0) continue;
@@ -170,5 +170,5 @@ export function fanMadeRows(
 export function fanMadeTally(on: number, sets: number, w: Words = wordsNow()): string {
   if (on === 0) return w.coNoneOn;
   if (on >= sets) return sets === 1 ? w.coTheSetOn : w.coEverySetOn;
-  return w.coSetsOn(on, sets);
+  return w.coSetsOn({ on, sets });
 }

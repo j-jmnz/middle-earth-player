@@ -56,7 +56,7 @@ function BookCovers({ cover, books }: { cover: string; books: readonly Booklet[]
           testID={BOOK_TEST_IDS[book.id] ?? `booklet-open-${book.id}`}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={book.publisher === undefined ? w.a11yOpenBook(book.name) : w.a11yOpenBookFanMade(book.name, publisherName(book.publisher))}
+          accessibilityLabel={book.publisher === undefined ? w.a11yOpenBook({ name: book.name }) : w.a11yOpenBookFanMade({ name: book.name, publisher: publisherName(book.publisher) })}
           onPress={() => router.push({ pathname: "/booklet/[id]", params: { id: book.id } })}
           className={cover}
         >

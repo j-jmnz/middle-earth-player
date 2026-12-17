@@ -287,8 +287,8 @@ const PASS = (label: string, testID: string, armed: string): DockButton => ({ la
 
 // A multi sheet's button: the verb the sheet names and the number picked, in the table's language (the verbs are Commit and Attack).
 function multiLabel(verb: string, count: number, none: boolean, w: Words): string {
-  if (verb === "Commit") return none ? w.dockCommitNone : w.dockCommitN(count);
-  if (verb === "Attack") return none ? w.dockAttackNone : w.dockAttackN(count);
+  if (verb === "Commit") return none ? w.dockCommitNone : w.dockCommitN({ count });
+  if (verb === "Attack") return none ? w.dockAttackNone : w.dockAttackN({ count });
   return `${verb} ${count}`;
 }
 
@@ -329,7 +329,7 @@ export function dockFor(
   switch (sheet.kind) {
     case "pick": {
       if (sheet.primary) {
-        const armed = sheet.caution ?? (sheet.primary.intent.type === "Pass" ? w.dockArmedClose : w.dockArmedDefault(sheet.primary.label));
+        const armed = sheet.caution ?? (sheet.primary.intent.type === "Pass" ? w.dockArmedClose : w.dockArmedDefault({ label: sheet.primary.label }));
         primary = { label: sheet.primary.label, action: { kind: "intent", intent: sheet.primary.intent }, arm: !sheet.selectionMade || sheet.caution != null, armed, testID: "sheet-primary", ...(sheet.caution == null ? { plain: true as const } : {}) };
       } else if (sheet.options.length > 0) {
         const item = sheet.options.find((option) => option.id === choice.ids[0]) ?? null;
@@ -364,7 +364,7 @@ export function dockFor(
       const label = purpose.kind === "archery" ? w.dockAssign : purpose.kind === "play" ? w.dockPlay : paid ? w.dockPay : w.dockUse;
       const action: DockAction = { kind: "intent", intent: distributeIntent(sheet, choice.shares) };
       primary = sheet.caution ? { label, action, arm: true, armed: sheet.caution, testID: "sheet-primary" } : { label, action, arm: false, testID: "sheet-primary" };
-      if (!sharesReady(choice.shares, sheet.total, sheet.exact)) why = sheet.options.length === 0 ? w.dockNothingPays : w.dockAssignAll(sheet.total);
+      if (!sharesReady(choice.shares, sheet.total, sheet.exact)) why = sheet.options.length === 0 ? w.dockNothingPays : w.dockAssignAll({ total: sheet.total });
       if (choice.shares.length > 0) secondary.push({ label: w.dockClear, action: { kind: "clear" }, arm: false, testID: "sheet-clear" });
       break;
     }
@@ -377,7 +377,7 @@ export function dockFor(
         // An ability that can lose the game asks twice, with the loss named (item.caution). A paid cancel says what the tap does ("prevent", pay.ts).
         const use = item.cancels ? w.dockPayPrevent : w.dockUse;
         primary = item.caution ? { label: use, action, arm: true, armed: item.caution, testID: "sheet-primary" } : { label: use, action, arm: false, testID: "sheet-primary" };
-        if (sheet.pass) secondary.push(PASS(sheet.pass, "sheet-pass", sheet.passCaution ?? w.dockPassWithout(sheet.pass)));
+        if (sheet.pass) secondary.push(PASS(sheet.pass, "sheet-pass", sheet.passCaution ?? w.dockPassWithout({ pass: sheet.pass })));
         // A free Response may be set to Always: the table then uses it whenever it is offered (a standing answer).
         if (!item.pay && !item.caution && options.free?.has(item.effectId)) secondary.push({ label: w.dockAlwaysUse, action: { kind: "alwaysUse", effectId: item.effectId, intent }, arm: true, armed: w.dockAlwaysArmed, testID: "sheet-always" });
       } else if (sheet.pass) {
@@ -392,7 +392,7 @@ export function dockFor(
     case "window": {
       const count = choice.ids.length;
       if (sheet.commit && count > 0) {
-        primary = { label: w.dockCommitN(count), action: { kind: "intent", intent: { type: "Commit", cardIds: [...choice.ids] } }, arm: false, testID: "table-commit" };
+        primary = { label: w.dockCommitN({ count }), action: { kind: "intent", intent: { type: "Commit", cardIds: [...choice.ids] } }, arm: false, testID: "table-commit" };
       } else if (sheet.mustCommit != null) {
         // A hero must commit (A Fell Dread): Pass is not legal, so the primary waits for a pick and says who.
         primary = { label: w.dockCommit, action: { kind: "clear" }, arm: false, testID: "table-commit" };
@@ -403,7 +403,7 @@ export function dockFor(
         const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), plain: true };
         primary = sheet.passReach ? { ...pass, reach: sheet.passReach } : pass;
       }
-      if (options.stopPass && count === 0) secondary.push({ label: options.stopWord ? w.dockSkipTo(options.stopWord) : w.dockSkipNext, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
+      if (options.stopPass && count === 0) secondary.push({ label: options.stopWord ? w.dockSkipTo({ word: options.stopWord }) : w.dockSkipNext, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
       break;
     }
     case "outcome":

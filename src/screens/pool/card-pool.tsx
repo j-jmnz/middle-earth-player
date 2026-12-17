@@ -269,7 +269,7 @@ export function CardPoolBody({
         request={typeRequest}
       />
       <View className="mt-1 flex-row items-center justify-between">
-        <Text testID="pool-shown" className="text-label text-muted">{motkOn ? w.plBrowseOnly(cardsWord(visible.length, w)) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}</Text>
+        <Text testID="pool-shown" className="text-label text-muted">{motkOn ? w.plBrowseOnly({ cards: cardsWord(visible.length, w) }) : poolCountLine(visible.length, applied.owned && !held, collectionSet, unownedShown, w)}</Text>
         <Segmented options={["Grid", "List"] as const} value={view} onChange={viewSetting.set} testIDPrefix="pool-view" compact accessibilityLabel={w.a11yCardView} words={{ Grid: w.plViewGrid, List: w.dlViewList }} />
       </View>
     </>
@@ -352,9 +352,9 @@ export function CardPoolBody({
 // The bar's count of the side deck: "12 cards", or "9 of 14 loot" while the deck's contract builds a loot deck from it ("16 loot, 14
 // kept" past the size: the player leaves the rest out at Setup).
 function sideDeckLine(count: number, loot: { found: number; size: number } | null, w: Words): string {
-  if (loot && loot.found > loot.size) return w.plLootKept(loot.found, loot.size);
-  if (loot) return w.plLootOf(loot.found, loot.size);
-  return w.cardsCount(count);
+  if (loot && loot.found > loot.size) return w.plLootKept({ found: loot.found, size: loot.size });
+  if (loot) return w.plLootOf({ found: loot.found, size: loot.size });
+  return w.cardsCount({ count });
 }
 
 // The two piles the pool adds to while adding, by name.
@@ -364,7 +364,7 @@ const PILE_WORDS = ["Deck", "Side deck"] as const;
 function emptyWords(held: ReadonlySet<string> | null, target: DraftPile, w: Words): string {
   const side = target === "side";
   if (!held) return w.plNoCards;
-  return held.size === 0 ? w.plPileEmpty(side) : w.plPileNoMatch(side);
+  return held.size === 0 ? w.plPileEmpty({ side }) : w.plPileNoMatch({ side });
 }
 
 function pileWord(pile: DraftPile): (typeof PILE_WORDS)[number] {

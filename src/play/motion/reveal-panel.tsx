@@ -32,7 +32,7 @@ export type WaitingWords = { name: string; text: string | null; result: string }
  * it is, and what the tap does.
  */
 export function continueLabel(wait: RevealWait, line: string, w: Words = wordsNow()): string {
-  return w.revRevealed(line, wait.index + 1, wait.count, wait.index + 1 >= wait.count);
+  return w.revRevealed({ line: line === "" ? null : line, at: wait.index + 1, of: wait.count, last: wait.index + 1 >= wait.count });
 }
 
 // The room between the panel's parts, in Medium's points.

@@ -1,0 +1,237 @@
+# The share sheet's words in Italian. Size and Look are two-word choices; the Discord control is one capsule, so its labels are short.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ftShare"
+msgstr "Condividi"
+
+#. js-lingui-explicit-id
+msgid "ftShareNamed"
+msgstr "Condividi {name}"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitleFeat"
+msgstr "Condividi questa impresa"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitlePrinted"
+msgstr "Condividi questo traguardo"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitleGame"
+msgstr "Condividi questa partita"
+
+#. js-lingui-explicit-id
+msgid "ftShareTitleFamily"
+msgstr "Condividi questa famiglia"
+
+#. js-lingui-explicit-id
+msgid "ftSizePost"
+msgstr "Post"
+
+#. js-lingui-explicit-id
+msgid "ftSizeStory"
+msgstr "Story"
+
+#. js-lingui-explicit-id
+msgid "ftLookLight"
+msgstr "Chiaro"
+
+#. js-lingui-explicit-id
+msgid "ftLookDark"
+msgstr "Scuro"
+
+#. js-lingui-explicit-id
+msgid "ftSizeHead"
+msgstr "Formato"
+
+#. js-lingui-explicit-id
+msgid "ftLookHead"
+msgstr "Aspetto"
+
+#. js-lingui-explicit-id
+msgid "ftRowsLabel"
+msgstr "Mostra la partita"
+
+#. js-lingui-explicit-id
+msgid "ftRowsDetail"
+msgstr "Lo scenario, gli eroi e la partita"
+
+#. js-lingui-explicit-id
+msgid "ftSharePicture"
+msgstr "Condividi immagine"
+
+#. js-lingui-explicit-id
+msgid "ftCopyText"
+msgstr "Copia testo"
+
+#. js-lingui-explicit-id
+msgid "ftDrawing"
+msgstr "Disegno la carta"
+
+#. js-lingui-explicit-id
+msgid "ftDrawFailed"
+msgstr "Non è stato possibile disegnare la carta. Copia testo funziona ancora. Chiudi e riprova."
+
+#. js-lingui-explicit-id
+msgid "ftOutCopied"
+msgstr "Immagine copiata."
+
+#. js-lingui-explicit-id
+msgid "ftOutSaved"
+msgstr "Immagine inviata ai tuoi download."
+
+#. js-lingui-explicit-id
+msgid "ftOutText"
+msgstr "Testo copiato."
+
+#. js-lingui-explicit-id
+msgid "ftOutFailed"
+msgstr "Non è stato possibile copiare o salvare l'immagine."
+
+#. js-lingui-explicit-id
+msgid "ftOutTextFailed"
+msgstr "Non è stato possibile copiare il testo."
+
+#. js-lingui-explicit-id
+msgid "ftPostLabel"
+msgstr "Pubblica su Discord"
+
+#. js-lingui-explicit-id
+msgid "ftReplaceLabel"
+msgstr "Sostituisci il post"
+
+#. js-lingui-explicit-id
+msgid "ftPostingLabel"
+msgstr "Pubblico"
+
+#. js-lingui-explicit-id
+msgid "ftSignInLabel"
+msgstr "Accedi per pubblicare"
+
+#. js-lingui-explicit-id
+msgid "ftLinkLabel"
+msgstr "Collega Discord"
+
+#. js-lingui-explicit-id
+msgid "ftRemoveLabel"
+msgstr "Rimuovi post"
+
+#. js-lingui-explicit-id
+msgid "ftRemovingLabel"
+msgstr "Rimuovo"
+
+#. js-lingui-explicit-id
+msgid "ftInviteLabel"
+msgstr "Ottieni l'invito"
+
+#. js-lingui-explicit-id
+msgid "ftOpenPostLabel"
+msgstr "Vedi il post"
+
+#. js-lingui-explicit-id
+msgid "ftConfirmTitle"
+msgstr "Pubblicare su {channel}?"
+
+#. js-lingui-explicit-id
+msgid "ftConfirmPost"
+msgstr "Pubblica su {channel}"
+
+#. js-lingui-explicit-id
+msgid "ftConfirmLine"
+msgstr "Tutti sul server {server} possono vederlo. Puoi rimuoverlo dopo."
+
+#. js-lingui-explicit-id
+msgid "ftInChannel"
+msgstr "in {channel}"
+
+#. js-lingui-explicit-id
+msgid "ftWithoutGame"
+msgstr "Senza la partita"
+
+#. js-lingui-explicit-id
+msgid "ftNickname"
+msgstr "Il tuo nickname sul server"
+
+#. js-lingui-explicit-id
+msgid "ftCardOf"
+msgstr "carta {look}, formato {size}, di {subject}"
+
+#. js-lingui-explicit-id
+msgid "ftCardThe"
+msgstr "La {card}"
+
+#. js-lingui-explicit-id
+msgid "ftSubjectFamily"
+msgstr "Imprese {label}"
+
+#. js-lingui-explicit-id
+msgid "ftPreviewFailed"
+msgstr "Non è stato possibile disegnare la carta qui. Il post parte lo stesso."
+
+#. js-lingui-explicit-id
+msgid "ftTryLater"
+msgstr "Riprova più tardi."
+
+#. js-lingui-explicit-id
+msgid "ftTryMinutes"
+msgstr "Riprova tra {minutes} {minutes, plural, one {minuto} other {minuti}}."
+
+#. js-lingui-explicit-id
+msgid "ftWhyNotSignedIn"
+msgstr "Non hai fatto l'accesso. Accedi in Impostazioni, Salvataggi."
+
+#. js-lingui-explicit-id
+msgid "ftWhyNoDiscord"
+msgstr "Nessun accesso Discord collegato. Aggiungi Discord in Impostazioni, Salvataggi."
+
+#. js-lingui-explicit-id
+msgid "ftWhyNotMember"
+msgstr "Il tuo account Discord non è ancora nel server. Entra, poi riprova."
+
+#. js-lingui-explicit-id
+msgid "ftWhyUnavailable"
+msgstr "Il post non è partito. Riprova."
+
+#. js-lingui-explicit-id
+msgid "ftWhyOffline"
+msgstr "Nessuna connessione. Riprova."
+
+#. js-lingui-explicit-id
+msgid "ftWhyChannelUnset"
+msgstr "Il server non ha ancora un canale delle imprese. Riprova più tardi."
+
+#. js-lingui-explicit-id
+msgid "ftWhyOutdated"
+msgstr "Il server non conosce ancora questa impresa. Aggiorna l'app, poi riprova."
+
+#. js-lingui-explicit-id
+msgid "ftPosted"
+msgstr "Pubblicato su {channel}."
+
+#. js-lingui-explicit-id
+msgid "ftPostedReplaced"
+msgstr "Pubblicato su {channel}. Sostituisce il tuo post precedente."
+
+#. js-lingui-explicit-id
+msgid "ftPostRemoved"
+msgstr "Post rimosso."
+
+#. js-lingui-explicit-id
+msgid "ftRateLimited"
+msgstr "Hai pubblicato molto nell'ultima ora. {wait}"
+
+#. js-lingui-explicit-id
+msgid "ftRemoveRateLimited"
+msgstr "Troppe richieste. {wait}"
+
+#. js-lingui-explicit-id
+msgid "ftRemoveOffline"
+msgstr "Nessuna connessione. Il post c'è ancora. Riprova."
+
+#. js-lingui-explicit-id
+msgid "ftRemoveFailed"
+msgstr "Non è stato possibile rimuovere il post. C'è ancora. Riprova."

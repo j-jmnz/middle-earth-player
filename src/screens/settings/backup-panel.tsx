@@ -29,9 +29,9 @@ export function BackupPanel({ place, makeHint, timeLine, busy, picked, said, onB
       {picked ? (
         <AskInPlace
           testID="app-settings-backup-ask"
-          sentence={w.backupReplaceAsk(place, picked.name)}
-          confirm={{ label: w.backupReplace, testID: "app-settings-backup-confirm", accessibilityLabel: w.a11yReplaceEverything(place, picked.name), onPress: onRestore }}
-          keep={{ testID: "app-settings-backup-keep", accessibilityLabel: w.a11yKeepOnPlace(place), onPress: onKeep }}
+          sentence={w.backupReplaceAsk({ place, name: picked.name })}
+          confirm={{ label: w.backupReplace, testID: "app-settings-backup-confirm", accessibilityLabel: w.a11yReplaceEverything({ place, name: picked.name }), onPress: onRestore }}
+          keep={{ testID: "app-settings-backup-keep", accessibilityLabel: w.a11yKeepOnPlace({ place }), onPress: onKeep }}
         />
       ) : (
         <ButtonPair>
@@ -39,7 +39,7 @@ export function BackupPanel({ place, makeHint, timeLine, busy, picked, said, onB
           <SecondaryButton label={w.backupRestore} tone="bone" testID="app-settings-backup-choose" accessibilityHint={w.a11yOpensFilePicker} disabled={busy} onPress={onPick} />
         </ButtonPair>
       )}
-      <Label>{w.backupNote(place)}</Label>
+      <Label>{w.backupNote({ place })}</Label>
       {timeLine ? <Label testID="app-settings-backup-time">{timeLine}</Label> : null}
       {said ? (
         <Label testID="app-settings-backup-said" tone={said.failed ? "danger" : "muted"}>

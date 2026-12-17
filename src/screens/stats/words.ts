@@ -17,6 +17,6 @@ export const gamesList = (w: Words = wordsNow()): readonly string[] => [
 /** The line under the Community category in Settings' list. */
 export function statsSummary(record: Pick<StatsRecord, "signal" | "reports">, signedIn: boolean, w: Words = wordsNow()): string {
   const signal = record.signal ? w.stSignalOn : w.stSignalOff;
-  if (signedIn) return w.stSummarySignedIn(signal);
-  return w.stSummary(signal, record.reports ? w.stGamesShared : w.stGamesNotShared);
+  if (signedIn) return w.stSummarySignedIn({ signal });
+  return w.stSummary({ signal, games: record.reports ? w.stGamesShared : w.stGamesNotShared });
 }

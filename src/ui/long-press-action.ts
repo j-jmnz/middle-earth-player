@@ -17,7 +17,7 @@ export type A11yActions = {
 
 /** The hint that names a long press: "Hold to show card large". */
 export function longPressHint(label: string, w: Words = wordsNow()): string {
-  return w.a11yHoldTo(label);
+  return w.a11yHoldTo({ action: label });
 }
 
 /** The actions, the handler and the hint for a control whose long press does `label`. */

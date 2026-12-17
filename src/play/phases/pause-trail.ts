@@ -35,7 +35,7 @@ export const pauseTrail = createStore<Trail>()((set, get) => ({
 
 /** The button's words: a pause just turned off, or what was passed and then the next pause; null when there is none of them, and the button shows the preset's name. */
 export function trailWords(passed: number, next: string | null, off: string | null = null, w: Words = wordsNow()): string | null {
-  if (off) return w.trailOff(off);
-  const parts = [passed > 0 ? w.trailPassed(passed) : null, next ? w.trailNext(next) : null].filter((part) => part != null);
+  if (off) return w.trailOff({ word: off });
+  const parts = [passed > 0 ? w.trailPassed({ count: passed }) : null, next ? w.trailNext({ word: next }) : null].filter((part) => part != null);
   return parts.length > 0 ? parts.join(" \u00B7 ") : null;
 }

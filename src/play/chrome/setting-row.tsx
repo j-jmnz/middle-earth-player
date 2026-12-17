@@ -139,7 +139,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "soundVolume":
       return <VolumeSlider label={title} value={settings.soundVolume} dim={!settings.sounds} onChange={(soundVolume) => setVolume(onChange, soundVolume)} testID={tid("sound-volume")} />;
     case "music": {
-      const music = w.setLineMusic(PLATFORM_CLAUSES.audio);
+      const music = w.setLineMusic({ audio: PLATFORM_CLAUSES.audio });
       return <SettingSwitch roomy label={title} detail={line(music)} hint={music} value={settings.music} onChange={(music) => onChange({ music })} testID={tid("music")} />;
     }
     case "musicVolume":
@@ -162,7 +162,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "timingTips":
       return <SettingSwitch roomy label={title} detail={line(w.setLineTimingTips)} hint={w.setLineTimingTips} value={settings.timingTips} onChange={(timingTips) => onChange({ timingTips })} testID={tid("timing-tips")} />;
     case "awake": {
-      const awake = w.setLineAwake(PLATFORM_CLAUSES.battery);
+      const awake = w.setLineAwake({ battery: PLATFORM_CLAUSES.battery });
       return <SettingSwitch roomy label={title} detail={line(awake)} hint={awake} value={settings.keepAwake} onChange={(keepAwake) => onChange({ keepAwake })} testID={tid("awake")} />;
     }
     case "casualDecks":
@@ -201,7 +201,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
           ) : null}
           <View className="-mx-3 items-start">
             {always.map((row) => (
-              <TextButton tone="accent" key={row.effectId} label={row.label} accessibilityLabel={w.a11yAskAgain(row.label)} testID={tid(`always-${row.effectId}`)} onPress={() => onChange({ alwaysUse: settings.alwaysUse.filter((effectId) => effectId !== row.effectId) })} />
+              <TextButton tone="accent" key={row.effectId} label={row.label} accessibilityLabel={w.a11yAskAgain({ label: row.label })} testID={tid(`always-${row.effectId}`)} onPress={() => onChange({ alwaysUse: settings.alwaysUse.filter((effectId) => effectId !== row.effectId) })} />
             ))}
           </View>
         </SettingChoice>

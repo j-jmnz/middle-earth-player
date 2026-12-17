@@ -148,7 +148,7 @@ export default function StandaloneBriefing() {
       {...frame}
       campaignCard={world.scenario.campaignCard}
       stages={world.scenario.stages}
-      banner={<ScenarioBanner facts={facts} eyebrow={w.briefingEyebrowStandalone(facts.number)} scenarioId={world.scenario.id} />}
+      banner={<ScenarioBanner facts={facts} eyebrow={w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
       bar={
         online && seats[0] ? (
           <OnlineBar scenarioId={world.scenario.id} world={ready} difficulty={difficulty} seat={seats[0]} ringBearer={ringBearer} options={tableOptions} problems={result.problems} dealable={result.dealable} />

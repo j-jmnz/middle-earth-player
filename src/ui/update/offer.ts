@@ -92,18 +92,18 @@ export function ribbonShows(offer: string | null, dismissed: string | null): boo
 }
 
 /** The words the ribbon, the table menu and Settings say. A render passes the table it reads (`w`); code that speaks at event time leaves it out and gets the table of the moment. */
-export const offerTitle = (version: string, w: Words = wordsNow()) => w.updateOfferTitle(version);
-export const offerDetail = (current: string, w: Words = wordsNow()) => w.updateOfferDetail(current);
+export const offerTitle = (version: string, w: Words = wordsNow()) => w.updateOfferTitle({ version });
+export const offerDetail = (current: string, w: Words = wordsNow()) => w.updateOfferDetail({ current });
 export const offerLinkHint = (w: Words = wordsNow()) => w.updateLinkHint;
 /** What a screen reader hears for Download, and for the table menu's row. */
-export const offerLinkLabel = (version: string, w: Words = wordsNow()) => w.updateLinkLabel(version);
+export const offerLinkLabel = (version: string, w: Words = wordsNow()) => w.updateLinkLabel({ version });
 
 /** The release date as Settings says it ("Released 15 November 2026"), or null without one. */
 export function releasedLine(publishedAt: string | null, w: Words = wordsNow()): string | null {
   if (!publishedAt) return null;
   const date = new Date(publishedAt);
   if (Number.isNaN(date.getTime())) return null;
-  return w.updateReleased(date.getUTCDate(), w.updateMonth(date.getUTCMonth()), date.getUTCFullYear());
+  return w.updateReleased({ day: date.getUTCDate(), month: w.updateMonth[String(date.getUTCMonth())] ?? "", year: date.getUTCFullYear() });
 }
 
 /** Where Settings' Check now stands: not pressed, asking, answered (the stored row says what was found) or no usable answer. Not saved. */

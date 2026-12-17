@@ -89,7 +89,7 @@ export default function Scenarios() {
   const { hero, others } = splitRuns(games, (game) => isOpenStatus(standaloneStatus(game)));
   const seatsOf = (game: ListedStandalone) => game.loadout?.seats.map((seat) => seat.heroes) ?? [];
   const faces = deckFaces(catalog, [hero, ...others].flatMap((game) => (game ? seatsOf(game).flat() : [])));
-  const spoken = (game: ListedStandalone) => w.scnSpoken(scenarioName(game.scenarioId), gameCaption(game, w));
+  const spoken = (game: ListedStandalone) => w.scnSpoken({ name: scenarioName(game.scenarioId), caption: gameCaption(game, w) });
 
   const heroBlock = hero ? (
     <RunHero
@@ -102,7 +102,7 @@ export default function Scenarios() {
   // Under its words the hero holds the screen's one primary, Resume.
   const heroAction = hero ? (
     <PrimaryPlate>
-      <PrimaryButton label={w.actionResume} testID={`resume-${hero.id}`} accessibilityLabel={w.scnResumeLabel(spoken(hero))} onPress={() => resume(hero)} />
+      <PrimaryButton label={w.actionResume} testID={`resume-${hero.id}`} accessibilityLabel={w.scnResumeLabel({ spoken: spoken(hero) })} onPress={() => resume(hero)} />
     </PrimaryPlate>
   ) : null;
 
@@ -116,9 +116,9 @@ export default function Scenarios() {
             title={scenarioName(game.scenarioId)}
             line={[seatLabel(game.seatCount, w), game.loadout?.difficulty, standaloneStatus(game) === "needsChoice" ? w.needsChoice : w.nextWordOnTable].filter((part) => part != null).join(" · ")}
             heroes={(seatsOf(game)[0] ?? []).map((code) => heroFace(faces, code))}
-            accessibilityLabel={w.scnResumeLabel(spoken(game))}
+            accessibilityLabel={w.scnResumeLabel({ spoken: spoken(game) })}
             more={{
-              label: w.runMoreFor(spoken(game)),
+              label: w.runMoreFor({ name: spoken(game) }),
               expanded: menu.open?.id === game.id,
               onOpen: (anchor) =>
                 menu.show({
@@ -141,7 +141,7 @@ export default function Scenarios() {
     if (state === "playing") return { line: w.statusPlaying, tone: palette.accentHigh };
     if (state === "needsChoice") return { line: w.needsChoice, tone: palette.accentHigh };
     const stages = scenarioOf(id)?.stages.length ?? 0;
-    return { line: stages > 0 ? w.scnQuestStages(stages) : "", tone: palette.faint };
+    return { line: stages > 0 ? w.scnQuestStages({ stages }) : "", tone: palette.faint };
   };
   // A tablet shows each box as poster tiles: six across in landscape, four in portrait. A phone lists them as 64 pt rows.
   const posters = size === "expanded" ? 6 : size === "medium" ? 4 : 0;
@@ -172,7 +172,7 @@ export default function Scenarios() {
   const sayFound = useEffectEvent(() => {
     if (!found.searching) return;
     const kept = found.boxes.reduce((sum, { playable }) => sum + playable.length, 0);
-    const parts = [kept > 0 ? w.scnFoundScenarios(kept) : null, found.waiting.length > 0 ? w.scnFoundComing(found.waiting.length) : null].filter((part) => part != null);
+    const parts = [kept > 0 ? w.scnFoundScenarios({ count: kept }) : null, found.waiting.length > 0 ? w.scnFoundComing({ count: found.waiting.length }) : null].filter((part) => part != null);
     announce(parts.length > 0 ? parts.join(", ") : w.scnFoundNone);
   });
   useEffect(() => sayFound(), [query]);
@@ -202,7 +202,7 @@ export default function Scenarios() {
   const tile = ({ id, number }: HubEntry) => {
     const { line, tone } = standing(id);
     return (
-      <CatalogTile key={id} testID={`standalone-${id}`} sceneId={id} number={number} name={scenarioName(id)} line={line} tone={tone} accessibilityLabel={[w.scnNumber(number), scenarioName(id), line].filter(Boolean).join(", ")} accessibilityHint={w.hubOpensBriefing} posters={posters} listed onPress={() => brief(id)} />
+      <CatalogTile key={id} testID={`standalone-${id}`} sceneId={id} number={number} name={scenarioName(id)} line={line} tone={tone} accessibilityLabel={[w.scnNumber({ number }), scenarioName(id), line].filter(Boolean).join(", ")} accessibilityHint={w.hubOpensBriefing} posters={posters} listed onPress={() => brief(id)} />
     );
   };
   // Each item's space above it: 18 between sections, 8 between a phone's rows and 12 between posters. The search is the list's first
@@ -229,7 +229,7 @@ export default function Scenarios() {
         return (
           // A source's fold, in the title size over the box titles inside it.
           <View testID={item.id} style={section}>
-            <FoldHeader id={item.id} title={publisherShortName(item.publisher)} count={item.count} unit={w.unitScenario} major spokenTitle={publisherName(item.publisher)} {...listFold(item.id, item.defaultFolded)} />
+            <FoldHeader id={item.id} title={publisherShortName(item.publisher)} count={item.count} unit={(count) => w.unitScenario({ count })} major spokenTitle={publisherName(item.publisher)} {...listFold(item.id, item.defaultFolded)} />
           </View>
         );
       case "notice":
@@ -272,7 +272,7 @@ export default function Scenarios() {
       case "box":
         return (
           <View testID={item.id} style={section}>
-            <FoldHeader id={item.id} title={item.name} count={item.count} unit={w.unitScenario} {...(item.plain ? { folded: false } : listFold(item.id))} />
+            <FoldHeader id={item.id} title={item.name} count={item.count} unit={(count) => w.unitScenario({ count })} {...(item.plain ? { folded: false } : listFold(item.id))} />
           </View>
         );
       case "tiles": {
@@ -324,7 +324,7 @@ export default function Scenarios() {
 // "Revised Core Set · Scenario 2 · Normal": the hero's box, the scenario's place in its book and the difficulty it was dealt on.
 function detailOf(game: ListedStandalone, w: Words): string {
   const box = boxOf(game.scenarioId);
-  const parts = [standaloneStatus(game) === "needsChoice" ? w.needsChoice : undefined, box?.name, box ? w.scnNumber(box.scenarios.indexOf(game.scenarioId) + 1) : undefined, game.loadout?.difficulty];
+  const parts = [standaloneStatus(game) === "needsChoice" ? w.needsChoice : undefined, box?.name, box ? w.scnNumber({ number: box.scenarios.indexOf(game.scenarioId) + 1 }) : undefined, game.loadout?.difficulty];
   return parts.filter((part): part is string => part != null).join(" · ");
 }
 

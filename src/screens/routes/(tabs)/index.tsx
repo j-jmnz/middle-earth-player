@@ -124,7 +124,7 @@ export default function CampaignList() {
               accessibilityLabel={describe(line, w)}
               accessibilityHint={w.hubOpensCampaign}
               more={{
-                label: w.runMoreFor(describe(line, w)),
+                label: w.runMoreFor({ name: describe(line, w) }),
                 expanded: menu.open?.id === save.id,
                 onOpen: (anchor) =>
                   menu.show({
@@ -162,7 +162,7 @@ export default function CampaignList() {
       <View testID="new-playthrough-tiles">
         {sourceBlock}
         {startable.length > 0 ? (
-          <FoldSection id="new-playthrough" title={w.hubNewPlaythrough} count={startable.length} unit={w.unitCampaign} folded={folds.folded("new-playthrough", false)} onFold={(next) => folds.setFolded("new-playthrough", next, false)}>
+          <FoldSection id="new-playthrough" title={w.hubNewPlaythrough} count={startable.length} unit={(count) => w.unitCampaign({ count })} folded={folds.folded("new-playthrough", false)} onFold={(next) => folds.setFolded("new-playthrough", next, false)}>
             <CatalogGrid posters={posters}>
               {startable.map(({ id, name, data }) => {
                 const words = scenarioWords(data.scenarios.length, w);
@@ -174,7 +174,7 @@ export default function CampaignList() {
                     name={name}
                     line={words}
                     tone={palette.muted}
-                    accessibilityLabel={w.hubNewPlaythroughOf(name, words)}
+                    accessibilityLabel={w.hubNewPlaythroughOf({ name, scenarios: words })}
                     posters={posters}
                     onPress={() => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: id } })}
                   />
@@ -188,7 +188,7 @@ export default function CampaignList() {
 
   const coming =
     locked.length > 0 ? (
-      <FoldSection id="coming" title={w.hubComingLater} count={locked.length} unit={w.unitCampaign} folded={folds.folded("coming", false)} onFold={(next) => folds.setFolded("coming", next, false)}>
+      <FoldSection id="coming" title={w.hubComingLater} count={locked.length} unit={(count) => w.unitCampaign({ count })} folded={folds.folded("coming", false)} onFold={(next) => folds.setFolded("coming", next, false)}>
         <LockedTiles tiles={locked} testID="locked-campaigns" />
       </FoldSection>
     ) : null;

@@ -1,0 +1,133 @@
+# The booklet reader's words in Italian. The booklet's pages stay in English as printed.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "rdPrevious"
+msgstr "Indietro"
+
+#. js-lingui-explicit-id
+msgid "rdNext"
+msgstr "Avanti"
+
+#. js-lingui-explicit-id
+msgid "rdPreviousPage"
+msgstr "Pagina precedente"
+
+#. js-lingui-explicit-id
+msgid "rdNextPage"
+msgstr "Pagina successiva"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOut"
+msgstr "Zoom −"
+
+#. js-lingui-explicit-id
+msgid "rdZoomIn"
+msgstr "Zoom +"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOutLabel"
+msgstr "Riduci lo zoom"
+
+#. js-lingui-explicit-id
+msgid "rdZoomInLabel"
+msgstr "Aumenta lo zoom"
+
+#. js-lingui-explicit-id
+msgid "rdPage"
+msgstr "Pagina {shown} di {count}"
+
+#. js-lingui-explicit-id
+msgid "rdOpening"
+msgstr "Apertura del libretto"
+
+#. js-lingui-explicit-id
+msgid "rdOpeningName"
+msgstr "Apertura di {name}"
+
+#. js-lingui-explicit-id
+msgid "rdCouldNot"
+msgstr "Non è stato possibile aprire questo libretto. {problem}"
+
+#. js-lingui-explicit-id
+msgid "rdNotDrawn"
+msgstr "Non è stato possibile disegnare la pagina."
+
+#. js-lingui-explicit-id
+msgid "rdCloseLabel"
+msgstr "Chiudi il libretto"
+
+#. js-lingui-explicit-id
+msgid "rdUnknown"
+msgstr "Questo libretto non è tra quelli che l'app conosce."
+
+#. js-lingui-explicit-id
+msgid "rdNoPdfs"
+msgstr "Questa versione non può mostrare i PDF. {reason}"
+
+#. js-lingui-explicit-id
+msgid "rdMissing"
+msgstr "Questo libretto non è su questo dispositivo.{notCarried, select, true { Questa versione non lo include. Aggiungilo dai tuoi file.} other {}} Gli scenari si giocano bene anche senza."
+
+#. js-lingui-explicit-id
+msgid "rdAdd"
+msgstr "Aggiungi il libretto"
+
+#. js-lingui-explicit-id
+msgid "rdAdding"
+msgstr "Aggiunta"
+
+#. js-lingui-explicit-id
+msgid "rdAddLabel"
+msgstr "Aggiungi il libretto dai tuoi file"
+
+#. js-lingui-explicit-id
+msgid "rdAddingLabel"
+msgstr "Aggiunta del libretto"
+
+#. js-lingui-explicit-id
+msgid "rdRulesHere"
+msgstr "Regole in questa pagina"
+
+#. js-lingui-explicit-id
+msgid "rdRulesHereLabel"
+msgstr "{count, plural, =0 {Regole in questa pagina, pagina {page}: nessuna} other {Regole in questa pagina, pagina {page}: # {count, plural, one {regola} other {regole}}}}"
+
+#. js-lingui-explicit-id
+msgid "rdNotIncluded"
+msgstr "Questa versione non include quel libretto."
+
+#. js-lingui-explicit-id
+msgid "rdNotPdf"
+msgstr "Quel file non è un PDF."
+
+#. js-lingui-explicit-id
+msgid "rdReaderCannot"
+msgstr "Quel file non è un PDF che questo lettore può aprire. {detail}"
+
+#. js-lingui-explicit-id
+msgid "rdPhoneCannot"
+msgstr "Quel file non è un PDF che questo dispositivo può aprire.{detail}"
+
+#. js-lingui-explicit-id
+msgid "rdNoBrowserSave"
+msgstr "Questo browser non può salvare file per l'app."
+
+#. js-lingui-explicit-id
+msgid "rdNoFile"
+msgstr "Nessun file scelto."
+
+#. js-lingui-explicit-id
+msgid "rdNotStored"
+msgstr "Non è stato possibile salvare il libretto."
+
+#. js-lingui-explicit-id
+msgid "rdBundledUnread"
+msgstr "Non è stato possibile leggere il libretto incluso."
+
+#. js-lingui-explicit-id
+msgid "rdBundledNotStored"
+msgstr "Non è stato possibile salvare il libretto incluso."

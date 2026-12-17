@@ -135,7 +135,7 @@ function SetAsideReading({ store, ctx, names, picture, onRead, onClose }: { stor
     const made = listCard(row.id, row.code, row.picture, names, picture, ctx.cards, setAsideWords(kindWords(ctx.cards.get(row.code)), keptWords(row.kept)), w);
     return { ...made, label: copiesLabel(made.label, row.count), spoken: copiesSaid(made.label, row.count), ...(list.grouped === true ? { group: row.set === "" ? w.setAsideOther : row.set } : {}) };
   });
-  return <SetAsideList title={w.setAsideTitle} head={w.setAsideHead(list.total)} cards={cards} facedown={list.facedown === 0 ? null : list.deck ? facedownSplitWords(list.facedown, list.deck) : w.setAsideFacedown(list.facedown)} onRead={onRead} onClose={onClose} />;
+  return <SetAsideList title={w.setAsideTitle} head={w.setAsideHead({ count: list.total })} cards={cards} facedown={list.facedown === 0 ? null : list.deck ? facedownSplitWords(list.facedown, list.deck) : w.setAsideFacedown({ count: list.facedown })} onRead={onRead} onClose={onClose} />;
 }
 
 // The cards that make up the staging threat the quest meter draws (threat-sources.ts), each with the Threat it adds. A card the table hides
@@ -149,7 +149,7 @@ function ThreatSourceReading({ store, ctx, names, picture, onRead, onClose }: { 
     const made = listCard(source.id, card?.code ?? "", card && !hidesFace(card) ? pictureKey(card) : "", names, picture, ctx.cards, null, w);
     return { ...made, detail: threatSourceWords(made.detail ?? null, source.threat, source.from, source.area), said: threatSourceSaid(made.detail ?? null, source.threat, source.from, source.area) };
   });
-  const title = read.seat == null ? w.threatSourcesTitle : w.threatSourcesSeat(read.seat + 1);
+  const title = read.seat == null ? w.threatSourcesTitle : w.threatSourcesSeat({ player: read.seat + 1 });
   return <ThreatSourceList title={title} total={read.total} cards={cards} adjust={adjustWords(read.adjust)} onRead={onRead} onClose={onClose} />;
 }
 
@@ -185,7 +185,7 @@ function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore
   const game = useStore(store, (state) => state.game);
   return (
     <ThreatPanel
-      seatLabel={game.seatCount > 1 ? w.seatLabel(seat + 1) : null}
+      seatLabel={game.seatCount > 1 ? w.seatLabel({ player: seat + 1 }) : null}
       threat={game.seats[seat]?.threat ?? 0}
       limit={seatDialLimit(game, seat)}
       rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat) }))}

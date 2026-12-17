@@ -121,7 +121,7 @@ export function DockButtons({
       tickArmed();
       playSound("ui.select");
       // A screen reader hears what the second tap does, the loss a caution names included.
-      announce(button.armed ?? wordsNow().a11yTapAgain(button.label));
+      announce(button.armed ?? wordsNow().a11yTapAgain({ label: button.label }));
       return;
     }
     setArmed(null);
@@ -142,7 +142,7 @@ export function DockButtons({
   };
   const bar = useAnimatedStyle(() => ({ width: `${Math.round(left.get() * 100)}%` }));
   const primary = dock.primary;
-  const hints = [picked ? w.dockPickedHint(picked) : null, primary?.arm ? w.dockTapTwice : dock.single ? w.dockSendsAtOnce : null].filter(Boolean).join(". ");
+  const hints = [picked ? w.dockPickedHint({ picked }) : null, primary?.arm ? w.dockTapTwice : dock.single ? w.dockSendsAtOnce : null].filter(Boolean).join(". ");
   const primaryHint = cardWaits ? w.dockAfterReveal : hints === "" ? undefined : hints;
   const ready = primaryReady(dock) && !cardWaits;
   const armedButton = [primary, ...dock.secondary].find((button) => button?.testID === armed) ?? null;
@@ -166,7 +166,7 @@ export function DockButtons({
           small
           tight={dense}
           tone="muted"
-          accessibilityHint={w.a11yListsItems(more.map((item) => item.accessibilityLabel ?? item.label).join(", "))}
+          accessibilityHint={w.a11yListsItems({ items: more.map((item) => item.accessibilityLabel ?? item.label).join(", ") })}
           onPress={pressMore}
         />
       </View>
@@ -179,7 +179,7 @@ export function DockButtons({
         {/* A fixed slot: the armed line keeps the lines this moment's longest caution takes (numberOfLines {lines}), each as tall as the phone's text size makes it. */}
         <View style={{ height: lines * LINE_PX * s * text, justifyContent: "flex-end" }}>
           {line ? (
-            <Text testID={cardWaits ? "dock-after-reveal" : armedButton ? `${armedButton.testID}-armed` : dock.why ? "sheet-why" : "dock-only"} numberOfLines={lines} accessibilityLabel={armedButton ? (armedButton.armed ?? w.a11yTapAgain(armedButton.label)) : undefined} className={`text-center text-label ${armedButton ? "text-accent" : "text-muted"}`} style={armedGold ? { color: armedColor } : undefined}>
+            <Text testID={cardWaits ? "dock-after-reveal" : armedButton ? `${armedButton.testID}-armed` : dock.why ? "sheet-why" : "dock-only"} numberOfLines={lines} accessibilityLabel={armedButton ? (armedButton.armed ?? w.a11yTapAgain({ label: armedButton.label })) : undefined} className={`text-center text-label ${armedButton ? "text-accent" : "text-muted"}`} style={armedGold ? { color: armedColor } : undefined}>
               {line}
             </Text>
           ) : null}
@@ -192,7 +192,7 @@ export function DockButtons({
       </View>
       {primary ? (
         <View style={runArmed ? { opacity: STEPPED_BACK_OPACITY } : undefined}>
-          <KeyHint label={ready ? w.shortcutKeys("space") : null} here={keysHere} word={primary.label}>
+          <KeyHint label={ready ? (w.shortcutKeys.space ?? null) : null} here={keysHere} word={primary.label}>
             <PrimaryButton
               label={primary.label}
               testID={primary.testID}

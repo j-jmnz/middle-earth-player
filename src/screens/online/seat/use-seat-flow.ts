@@ -14,7 +14,7 @@ import type { OnlineRequest } from "../../table/view";
 import { askSeat, handOver, retractSeat } from "../hand-over";
 import { finishTable } from "../table";
 import { remindRequest, remindSecondary, REMIND_TEST_ID, type RemindState } from "../remind/view";
-import { GIVEN_CONTINUE, GIVEN_END, STOPPED_CONTINUE, STOPPED_LEAVE, STOPPED_REPORT, TAKE_CONFIRM, givenRequest, stoppedRequest, takeConfirmRequest, takeRequest } from "../table-request";
+import { REQUEST_IDS, givenRequest, stoppedRequest, takeConfirmRequest, takeRequest } from "../table-request";
 import { canHandOverOf, canSendSeatOf, noticeOf, presenceOfSnapshot, reportableOf, roomOf, seatOfSnapshot, statusOfSnapshot, useStoreValue } from "../use-store-value";
 import { useWords } from "../../../ui/words";
 
@@ -97,12 +97,12 @@ export function useSeatFlow(store: OnlineStore, line: string | null, other: stri
   const offer = seatOffer(room, seat, now);
 
   const pressGiven = (button: DockButton) => {
-    if (button.testID === GIVEN_CONTINUE.testID) askSeat(user, store);
-    else if (button.testID === GIVEN_END.testID) store.dispatch({ type: "endTable" });
+    if (button.testID === REQUEST_IDS.givenContinue) askSeat(user, store);
+    else if (button.testID === REQUEST_IDS.givenEnd) store.dispatch({ type: "endTable" });
   };
-  const extra = remind ? remindSecondary(remind.state, other, now) : null;
+  const extra = remind ? remindSecondary(remind.state, other, now, w) : null;
   const pressTake = (button: DockButton) => {
-    if (button.testID === TAKE_CONFIRM.testID) return askSeat(user, store);
+    if (button.testID === REQUEST_IDS.takeConfirm) return askSeat(user, store);
     if (button.testID === REMIND_TEST_ID) {
       if (extra?.live) remind?.send();
       return;
@@ -110,17 +110,17 @@ export function useSeatFlow(store: OnlineStore, line: string | null, other: stri
     setConfirming(true);
   };
   const pressConfirm = (button: DockButton) => {
-    if (button.testID === TAKE_CONFIRM.testID) askSeat(user, store);
+    if (button.testID === REQUEST_IDS.takeConfirm) askSeat(user, store);
     setConfirming(false);
   };
   const pressStopped = (button: DockButton) => {
-    if (button.testID === STOPPED_CONTINUE.testID) {
+    if (button.testID === REQUEST_IDS.stoppedContinue) {
       // Only a table that hears it goes on alone here: the room is told first, so it never keeps a table whose game left.
       if (!store.getSnapshot().canSendSeat) return;
       store.dispatch({ type: "continueAlone" });
       toStandalone();
-    } else if (button.testID === STOPPED_LEAVE.testID) leaveRoom();
-    else if (button.testID === STOPPED_REPORT.testID) {
+    } else if (button.testID === REQUEST_IDS.stoppedLeave) leaveRoom();
+    else if (button.testID === REQUEST_IDS.stoppedReport) {
       if (store.reportTooLarge()) return setReport("large");
       store.dispatch({ type: "report" });
       setReport("sent");
@@ -128,14 +128,14 @@ export function useSeatFlow(store: OnlineStore, line: string | null, other: stri
   };
 
   let request: OnlineRequest | null = null;
-  if (status.kind === "given") request = givenRequest(status.by ?? other, canHandOver && canSend, pressGiven);
+  if (status.kind === "given") request = givenRequest(status.by ?? other, canHandOver && canSend, pressGiven, w);
   else if (status.kind === "stopped") {
-    const built = stoppedRequest({ world: status.reason === "world", canContinue: canHandOver && canSend, canReport: reportable && report === "idle", press: pressStopped });
+    const built = stoppedRequest({ world: status.reason === "world", canContinue: canHandOver && canSend, canReport: reportable && report === "idle", press: pressStopped }, w);
     request = report === "idle" ? built : { ...built, note: report === "sent" ? w.onReportSent : w.onReportTooLarge };
   } else if (offer?.kind === "absent" && line !== null && canHandOver) {
     const name = away?.displayName ?? other;
-    request = confirming ? takeConfirmRequest(line, name, pressConfirm) : takeRequest(line, name, offer.days, pressTake, extra ?? undefined);
-  } else if (remind && line !== null && status.kind === "live" && room?.phase === "playing") request = remindRequest(line, other, remind.state, now, remind.send, away?.connected === false);
+    request = confirming ? takeConfirmRequest(line, name, pressConfirm, w) : takeRequest(line, name, offer.days, pressTake, extra ?? undefined, w);
+  } else if (remind && line !== null && status.kind === "live" && room?.phase === "playing") request = remindRequest(line, other, remind.state, now, remind.send, away?.connected === false, w);
 
   const leave = () => (holds ? setSheetOpen(true) : goBack(router, "/scenarios"));
   return {

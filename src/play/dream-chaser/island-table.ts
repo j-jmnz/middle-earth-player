@@ -59,8 +59,8 @@ function nameOf(game: ScenarioState, id: string, cards: ReadonlyMap<string, Prin
   return printed.name;
 }
 
-const place = (row: number, col: number, w: Words): string => w.imPlace(row + 1, col + 1);
-const progressWords = (progress: number, points: number | null, w: Words): string => (points == null ? (progress > 0 ? w.imProgress(progress) : "") : w.imProgressOf(progress, points));
+const place = (row: number, col: number, w: Words): string => w.imPlace({ row: row + 1, col: col + 1 });
+const progressWords = (progress: number, points: number | null, w: Words): string => (points == null ? (progress > 0 ? w.imProgress({ progress }) : "") : w.imProgressOf({ progress, points }));
 
 /** What a screen reader says of a cell, in the table's language (read when the cell is drawn, so a readout built once speaks the language it is read in). */
 export function cellWords(cell: IslandCell, w: Words = wordsNow()): string {
@@ -101,8 +101,8 @@ export function islandReadout(game: ScenarioState, cards: ReadonlyMap<string, Pr
 /** What the chip says: "Island Map, active: row 2, column 1, Cursed Temple, 3 locations in staging, 2 of 15 explored, the players may not travel yet". */
 export function chipWords(readout: IslandReadout, w: Words = wordsNow()): string {
   const active = readout.active;
-  const where = active ? w.imActiveAt(place(active.row, active.col, w), active.name) : w.imNoActive;
-  return `${w.imTitle}, ${where}, ${w.imInStaging(readout.staging)}, ${w.imExplored(readout.explored, readout.cells.length)}, ${readout.mayTravel ? w.imMayTravel : w.imMayNotTravel}`;
+  const where = active ? w.imActiveAt({ place: place(active.row, active.col, w), name: active.name }) : w.imNoActive;
+  return `${w.imTitle}, ${where}, ${w.imInStaging({ count: readout.staging })}, ${w.imExplored({ explored: readout.explored, total: readout.cells.length })}, ${readout.mayTravel ? w.imMayTravel : w.imMayNotTravel}`;
 }
 
 /** The one or two lines a tile shows (the second is smaller): a covered one "?", the active one the marker over its progress, an explored one its progress or a check over its quest points, a revealed one its progress. */
@@ -118,10 +118,10 @@ export function tileMarks(cell: Pick<IslandCell, "state" | "progress" | "points"
 export function standingWords(readout: IslandReadout, w: Words = wordsNow()): string {
   const active = readout.active;
   if (!active) return w.imNoneActive;
-  const need = active.points == null ? "" : active.progress >= active.points ? w.imFull : w.imNeeds(active.points - active.progress);
+  const need = active.points == null ? "" : active.progress >= active.points ? w.imFull : w.imNeeds({ more: active.points - active.progress });
   const columns = readout.cols - 1 - active.col;
-  const temple = columns > 0 ? w.imTempleRight(columns) : w.imMarkerTemple;
-  return `${w.imMarkerOn(active.name, place(active.row, active.col, w))}${need}${temple}`;
+  const temple = columns > 0 ? w.imTempleRight({ columns }) : w.imMarkerTemple;
+  return `${w.imMarkerOn({ name: active.name, place: place(active.row, active.col, w) })}${need}${temple}`;
 }
 
 /** What the legend explains, in the order of the grid's states; the Temple column's label and the secret mark follow it in the panel. */

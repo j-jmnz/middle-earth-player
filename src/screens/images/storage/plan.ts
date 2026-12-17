@@ -99,9 +99,9 @@ export type Keep = "none" | "kept" | "stopped";
 export function statusWords(progress: Progress, running: boolean, noRoom: boolean, keep: Keep, w: Words = wordsNow()): string {
   if (progress.total > 0 && progress.held === progress.total) return w.stateReady;
   if (noRoom) return w.tileNoRoom;
-  if (running) return w.tilePictures(progress.percent);
+  if (running) return w.tilePictures({ percent: progress.percent });
   if (keep === "none" || progress.held === 0) return "";
-  return keep === "stopped" ? w.tilePicturesStopped(progress.percent) : w.tilePictures(progress.percent);
+  return keep === "stopped" ? w.tilePicturesStopped({ percent: progress.percent }) : w.tilePictures({ percent: progress.percent });
 }
 
 /**
@@ -113,10 +113,10 @@ export function setupWords(progress: Progress, askedReady: boolean, running: boo
   if (progress.total > 0 && progress.held === progress.total) return w.stateReady;
   if (askedReady) return w.setupPicturesFirstReady;
   if (keep === "none" && progress.held === 0) return w.setupPicturesNotYet;
-  const share = w.setupPicturesShare(progress.percent);
+  const share = w.setupPicturesShare({ percent: progress.percent });
   const wanted = running || keep === "kept";
-  if (wanted && !online) return w.setupPicturesWaits(share);
-  return keep === "stopped" ? w.setupPicturesShareStopped(progress.percent) : share;
+  if (wanted && !online) return w.setupPicturesWaits({ share });
+  return keep === "stopped" ? w.setupPicturesShareStopped({ percent: progress.percent }) : share;
 }
 
 /** The briefing's line when there is no network: how many of the scenario's cards have a picture that is not on the device, so that many are drawn as their text. Empty when all are here. */
@@ -133,6 +133,6 @@ export function offlineBriefingLine(codes: readonly string[], has: (key: string)
 export function sizeWords(bytes: number, w: Words = wordsNow()): string {
   const mb = bytes / (1024 * 1024);
   if (mb < 1) return w.sizeUnder;
-  if (mb < 1000) return w.sizeMb(Math.round(mb));
-  return w.sizeGb((mb / 1024).toFixed(1));
+  if (mb < 1000) return w.sizeMb({ megabytes: Math.round(mb) });
+  return w.sizeGb({ gigabytes: (mb / 1024).toFixed(1).replace(".", w.decimalSeparator) });
 }

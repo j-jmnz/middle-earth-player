@@ -54,7 +54,7 @@ export function UpdatesPage({ settings, onChange }: { settings: TableSettings; o
       ) : null}
       {offer ? (
         <View testID="app-settings-update" className="mt-2">
-          <BodyText>{w.updVersionAvailableNoStop(offer)}</BodyText>
+          <BodyText>{w.updVersionAvailableNoStop({ version: offer })}</BodyText>
           <View className="-mx-3 items-start">
             <TextButton label={w.updDownload} tone="accent" testID="app-settings-update-get" accessibilityLabel={offerLinkLabel(offer, w)} accessibilityHint={offerLinkHint(w)} onPress={() => openReleasePage(offer)} />
           </View>
@@ -63,7 +63,7 @@ export function UpdatesPage({ settings, onChange }: { settings: TableSettings; o
       <Panel testID="app-settings-version-card" className="mt-2 flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1">
           <BodyText testID="app-settings-updates-version" className="font-display">
-            {w.updUpdatesVersion(APP_VERSION)}
+            {w.updUpdatesVersion({ version: APP_VERSION })}
           </BodyText>
           <Label testID="app-settings-check-line">{failed ?? line}</Label>
         </View>

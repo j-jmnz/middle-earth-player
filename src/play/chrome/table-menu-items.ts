@@ -61,13 +61,13 @@ export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?
     // The spectators of an online table, for a seat: who watches, with Remove, and the option's switch (docs/design-system.md, Online play).
     ...(nav.spectators === undefined ? [] : [{ id: "spectators" as const, testID: "spectators-open", label: nav.spectators, accessibilityLabel: nav.spectators.replace(" \u00B7 ", ": "), accessibilityHint: w.a11ySpectatorsHint, icon: null }]),
     // The set-aside cards the players may read, and how many lie facedown (reading-panels.tsx, SetAsideList). The count is the list's, so a hidden card adds one and no name.
-    { id: "setAside", testID: "set-aside-open", label: w.menuSetAside(setAside), accessibilityLabel: w.a11ySetAside(setAside), accessibilityHint: w.a11ySetAsideHint, icon: null },
+    { id: "setAside", testID: "set-aside-open", label: w.menuSetAside({ count: setAside }), accessibilityLabel: w.a11ySetAside({ count: setAside }), accessibilityHint: w.a11ySetAsideHint, icon: null },
     { id: "rules", testID: "rules-open", label: w.menuRules, accessibilityLabel: w.a11yLookUpRule, icon: null },
     { id: "booklet", testID: "booklet-open", label: w.menuBooklet, accessibilityLabel: w.a11yOpenBooklet, icon: null },
     // The scenario's campaign card, its Setup side, shown large (user request, 2026-11-01).
     { id: "setup", testID: "setup-card-open", label: w.menuSetup, accessibilityLabel: w.a11ySetupCard, icon: null },
     // The Pauses panel (pauses-panel.tsx): where the table pauses for the player in a round.
-    { id: "stops", testID: "stops-open", label: pauses ? w.menuPausesWith(pauses) : w.menuPauses, accessibilityLabel: pauses ? w.a11yPausesNamed(pauses) : w.menuPauses, accessibilityHint: w.a11yPausesHint, icon: null },
+    { id: "stops", testID: "stops-open", label: pauses ? w.menuPausesWith({ preset: pauses }) : w.menuPauses, accessibilityLabel: pauses ? w.a11yPausesNamed({ name: pauses }) : w.menuPauses, accessibilityHint: w.a11yPausesHint, icon: null },
     { id: "settings", testID: "settings-open", label: w.menuSettings, accessibilityLabel: w.menuSettings, accessibilityHint: w.a11yOpensTableSettings, icon: null },
     // Bug report tools (docs/design-system.md, Settings): the whole game as JSON on the clipboard, for a bug report. The table leaves the row out while the setting is off.
     { id: "debug", testID: "debug-copy", label: w.menuDebug, accessibilityLabel: w.a11yCopyState, accessibilityHint: w.a11yCopyStateHint, icon: null },

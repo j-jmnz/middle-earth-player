@@ -1,0 +1,355 @@
+# The Home words in English (docs/design-system.md, Navigation, Campaigns (campaign list) and Scenarios): the dock's tabs, the hubs' heads and rows, the
+# fold counts, the Source control and the lines a playthrough or a game is worded with. Names of campaigns, scenarios and boxes stay as the data gives
+# them.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. The dock and the rail: the tabs' names and the heads of the hubs.
+#. js-lingui-explicit-id
+msgid "tabCampaigns"
+msgstr "Campaigns"
+
+#. js-lingui-explicit-id
+msgid "tabScenarios"
+msgstr "Scenarios"
+
+#. js-lingui-explicit-id
+msgid "tabDecks"
+msgstr "Decks"
+
+#. js-lingui-explicit-id
+msgid "tabCards"
+msgstr "Cards"
+
+#. js-lingui-explicit-id
+msgid "tabRules"
+msgstr "Rules"
+
+#. js-lingui-explicit-id
+msgid "clearSearch"
+msgstr "Clear search"
+
+#. The pills on a hub's head.
+#. js-lingui-explicit-id
+msgid "hubHistory"
+msgstr "History"
+
+#. js-lingui-explicit-id
+msgid "hubHistoryCampaigns"
+msgstr "History: playthroughs in progress, finished and archived"
+
+#. js-lingui-explicit-id
+msgid "hubHistoryGames"
+msgstr "History: games in progress, finished and archived"
+
+#. js-lingui-explicit-id
+msgid "hubFeats"
+msgstr "Feats"
+
+#. js-lingui-explicit-id
+msgid "hubFeatsLabel"
+msgstr "Feats: the feats you have earned and the achievements"
+
+#. The hubs' headings and what their folds hold.
+#. js-lingui-explicit-id
+msgid "hubOtherJourneys"
+msgstr "Other journeys"
+
+#. js-lingui-explicit-id
+msgid "hubOtherGames"
+msgstr "Other games"
+
+#. js-lingui-explicit-id
+msgid "hubNewPlaythrough"
+msgstr "New playthrough"
+
+#. js-lingui-explicit-id
+msgid "hubComingLater"
+msgstr "Coming later"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "runMoreFor"
+msgstr "More for {name}"
+
+#. js-lingui-explicit-id
+msgid "runMenuHint"
+msgstr "Opens a menu with Archive"
+
+#. js-lingui-explicit-id
+msgid "runMenuClose"
+msgstr "Close the menu"
+
+#. js-lingui-explicit-id
+msgid "runArchiveHint"
+msgstr "Moves it to History. Restore brings it back."
+
+#. js-lingui-explicit-id
+msgid "runOpenCampaign"
+msgstr "Open campaign"
+
+#. js-lingui-explicit-id
+msgid "runArchiveJourney"
+msgstr "Archive journey"
+
+#. js-lingui-explicit-id
+msgid "runResume"
+msgstr "Resume"
+
+#. js-lingui-explicit-id
+msgid "runArchiveGame"
+msgstr "Archive game"
+
+#. js-lingui-explicit-id
+msgid "hubOpensCampaign"
+msgstr "Opens the campaign"
+
+#. js-lingui-explicit-id
+msgid "hubOpensBriefing"
+msgstr "Opens its briefing"
+
+#. values: name: string, scenarios: string
+#. js-lingui-explicit-id
+msgid "hubNewPlaythroughOf"
+msgstr "New playthrough of {name}, {scenarios}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "unitScenario"
+msgstr "{count} {count, plural, one {scenario} other {scenarios}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "unitCampaign"
+msgstr "{count} {count, plural, one {campaign} other {campaigns}}"
+
+#. js-lingui-explicit-id
+msgid "foldedWord"
+msgstr "folded"
+
+#. js-lingui-explicit-id
+msgid "foldCollapseAll"
+msgstr "Collapse all"
+
+#. js-lingui-explicit-id
+msgid "foldExpandAll"
+msgstr "Expand all"
+
+#. values: title: string, nowFolded: boolean
+#. js-lingui-explicit-id
+msgid "foldToggled"
+msgstr "{title} {nowFolded, select, true {folded} other {unfolded}}"
+
+#. A hero's words.
+#. values: spoken: string
+#. js-lingui-explicit-id
+msgid "hubFellowship"
+msgstr "Fellowship: {spoken}"
+
+#. values: seat: number, names: string
+#. js-lingui-explicit-id
+msgid "hubPlayerNames"
+msgstr "Player {seat}: {names}"
+
+#. values: name: string, described: string
+#. js-lingui-explicit-id
+msgid "hubResumeLabel"
+msgstr "Resume {name}, {described}"
+
+#. js-lingui-explicit-id
+msgid "hubFullPath"
+msgstr "Full path"
+
+#. js-lingui-explicit-id
+msgid "hubCampaignLog"
+msgstr "Campaign log"
+
+#. values: described: string
+#. js-lingui-explicit-id
+msgid "hubFullPathLabel"
+msgstr "Full path, {described}"
+
+#. values: described: string
+#. js-lingui-explicit-id
+msgid "hubCampaignLogLabel"
+msgstr "Campaign log, {described}"
+
+#. How a playthrough is worded in the lists.
+#. js-lingui-explicit-id
+msgid "seatSolo"
+msgstr "True solo"
+
+#. js-lingui-explicit-id
+msgid "seatTwo"
+msgstr "Two-handed"
+
+#. values: name: string, seats: string, done: number, total: number
+#. js-lingui-explicit-id
+msgid "describeSave"
+msgstr "{name}, {seats}, {done} of {total} completed"
+
+#. js-lingui-explicit-id
+msgid "nextWordNext"
+msgstr "Next"
+
+#. js-lingui-explicit-id
+msgid "nextWordOnTable"
+msgstr "On the table"
+
+#. js-lingui-explicit-id
+msgid "needsChoice"
+msgstr "Needs a choice"
+
+#. values: word: string, name: string
+#. js-lingui-explicit-id
+msgid "nextSummaryLine"
+msgstr "{word}: {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "nextSoonSummary"
+msgstr "{name} is coming soon"
+
+#. js-lingui-explicit-id
+msgid "campaignWon"
+msgstr "Campaign won"
+
+#. values: word: string, number: number, total: number
+#. js-lingui-explicit-id
+msgid "nextEyebrow"
+msgstr "{word} · Scenario {number} of {total}"
+
+#. values: number: number, total: number
+#. js-lingui-explicit-id
+msgid "nextSoonEyebrow"
+msgstr "Coming soon · Scenario {number} of {total}"
+
+#. A locked tile's caption and what a game's status says.
+#. js-lingui-explicit-id
+msgid "comingSoon"
+msgstr "Coming soon"
+
+#. js-lingui-explicit-id
+msgid "cycleTag"
+msgstr "Cycle"
+
+#. values: box: string, place: number
+#. js-lingui-explicit-id
+msgid "comingCaption"
+msgstr "Coming soon · {box} · {place}"
+
+#. js-lingui-explicit-id
+msgid "statusPlaying"
+msgstr "In progress"
+
+#. js-lingui-explicit-id
+msgid "statusWon"
+msgstr "Won"
+
+#. values: score: number
+#. js-lingui-explicit-id
+msgid "statusWonScore"
+msgstr "Won · score {score}"
+
+#. js-lingui-explicit-id
+msgid "statusLost"
+msgstr "Lost"
+
+#. js-lingui-explicit-id
+msgid "statusDropped"
+msgstr "Dropped"
+
+#. The Scenarios tab.
+#. js-lingui-explicit-id
+msgid "scnGroupCycles"
+msgstr "Cycles"
+
+#. js-lingui-explicit-id
+msgid "scnGroupSagas"
+msgstr "Sagas"
+
+#. js-lingui-explicit-id
+msgid "scnGroupStandalone"
+msgstr "Standalone"
+
+#. values: number: number
+#. js-lingui-explicit-id
+msgid "scnNumber"
+msgstr "Scenario {number}"
+
+#. values: stages: number
+#. js-lingui-explicit-id
+msgid "scnQuestStages"
+msgstr "{stages} quest {stages, plural, one {stage} other {stages}}"
+
+#. js-lingui-explicit-id
+msgid "scnSearchFans"
+msgstr "Search scenario, box or source"
+
+#. js-lingui-explicit-id
+msgid "scnSearch"
+msgstr "Search scenario or box"
+
+#. js-lingui-explicit-id
+msgid "scnSearchLabel"
+msgstr "Search scenarios"
+
+#. js-lingui-explicit-id
+msgid "scnSearchHintFans"
+msgstr "Searches scenario, box and source names"
+
+#. js-lingui-explicit-id
+msgid "scnSearchHint"
+msgstr "Searches scenario and box names"
+
+#. js-lingui-explicit-id
+msgid "scnEmpty"
+msgstr "No scenario matches."
+
+#. js-lingui-explicit-id
+msgid "scnFoldAllHintFold"
+msgstr "Folds every box and Coming later"
+
+#. js-lingui-explicit-id
+msgid "scnFoldAllHintOpen"
+msgstr "Opens every box and Coming later"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "scnFoundScenarios"
+msgstr "{count} {count, plural, one {scenario} other {scenarios}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "scnFoundComing"
+msgstr "{count} coming later"
+
+#. js-lingui-explicit-id
+msgid "scnFoundNone"
+msgstr "No scenario matches"
+
+#. values: spoken: string
+#. js-lingui-explicit-id
+msgid "scnResumeLabel"
+msgstr "Resume {spoken}"
+
+#. values: name: string, caption: string
+#. js-lingui-explicit-id
+msgid "scnSpoken"
+msgstr "{name}, {caption}"
+
+#. The Source control and a publisher's panel.
+#. js-lingui-explicit-id
+msgid "sourceLabel"
+msgstr "Source"
+
+#. js-lingui-explicit-id
+msgid "notOfficialLine"
+msgstr "Made by fans. Not an official product."
+
+#. values: name: string, mark: string, line: string
+#. js-lingui-explicit-id
+msgid "publisherPanelLabel"
+msgstr "{name}. {mark}. {line}"

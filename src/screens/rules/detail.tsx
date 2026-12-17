@@ -33,10 +33,10 @@ export function RuleBody({ entry, onSeeAlso, reading = false }: { entry: Glossar
   const openBook = book ? (
     <View className="mt-2 flex-row">
       <SecondaryButton
-        label={w.ruOpenInBook(book.page)}
+        label={w.ruOpenInBook({ page: book.page })}
         icon="lore"
         testID="rule-open-book"
-        accessibilityLabel={w.a11yOpenBookAtPage(book.name, book.page)}
+        accessibilityLabel={w.a11yOpenBookAtPage({ name: book.name, page: book.page })}
         onPress={() => router.push({ pathname: "/booklet/[id]", params: { id: book.id, page: String(book.page) } })}
       />
     </View>

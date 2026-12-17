@@ -12,13 +12,13 @@ import { scenarioName } from "../../data/campaign-data";
 import { Sheet, useNight } from "../sheets";
 import type { AgainChoice } from "./choices";
 import { againChoiceLine, againSheetTitle, playChoiceHarder, playChoiceNext, playChoiceSame } from "./words";
-import { useWords, wordsNow } from "../../../ui/words";
+import { useWords, type Words } from "../../../ui/words";
 
-const TITLES: Readonly<Record<AgainChoice["id"], string>> = { next: wordsNow().onAfAgainNext, same: wordsNow().onAfAgainSame, harder: wordsNow().onAfAgainHarder };
+const titlesOf = (w: Words): Readonly<Record<AgainChoice["id"], string>> => ({ next: w.onAfAgainNext, same: w.onAfAgainSame, harder: w.onAfAgainHarder });
 
-const buttonOf = (choice: AgainChoice): string => {
+const buttonOf = (choice: AgainChoice, w: Words): string => {
   const name = scenarioName(choice.scenarioId);
-  return choice.id === "next" ? playChoiceNext(name, wordsNow()) : choice.id === "same" ? playChoiceSame(name, wordsNow()) : playChoiceHarder(name, choice.difficulty, wordsNow());
+  return choice.id === "next" ? playChoiceNext(name, w) : choice.id === "same" ? playChoiceSame(name, w) : playChoiceHarder(name, choice.difficulty, w);
 };
 
 export type AgainPick = { scenarioId: string; difficulty: Difficulty; keep: boolean };
@@ -28,6 +28,7 @@ export function PlayAgainSheet({ open, name, choices, busy, lost, onClose, onPla
   const w = useWords();
   const night = useNight();
   const s = useUiScale();
+  const titles = titlesOf(w);
   const [picked, setPicked] = useState<AgainChoice["id"] | null>(null);
   const [keep, setKeep] = useState(true);
   // One choice stands until the player taps another: after a defeat the same scenario; else the next scenario when it is offered, and the same one if not.
@@ -35,7 +36,7 @@ export function PlayAgainSheet({ open, name, choices, busy, lost, onClose, onPla
   if (!chosen) return null;
   const footer = (
     <View className="gap-2">
-      <PrimaryButton testID="online-again-play" label={buttonOf(chosen)} surface={night ? "night" : "paper"} disabled={busy} onPress={() => onPlay({ scenarioId: chosen.scenarioId, difficulty: chosen.difficulty, keep })} />
+      <PrimaryButton testID="online-again-play" label={buttonOf(chosen, w)} surface={night ? "night" : "paper"} disabled={busy} onPress={() => onPlay({ scenarioId: chosen.scenarioId, difficulty: chosen.difficulty, keep })} />
       <View className="items-center">
         <TextButton testID="online-again-cancel" label={w.onAfAgainNotNow} tone={night ? "accent" : "ink"} onPress={onClose} />
       </View>
@@ -52,13 +53,13 @@ export function PlayAgainSheet({ open, name, choices, busy, lost, onClose, onPla
               testID={`online-again-choice-${choice.id}`}
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={`${TITLES[choice.id]}, ${againChoiceLine(scenarioName(choice.scenarioId), choice.difficulty, w)}`}
+              accessibilityLabel={`${titles[choice.id]}, ${againChoiceLine(scenarioName(choice.scenarioId), choice.difficulty, w)}`}
               onPress={() => setPicked(choice.id)}
               className={`flex-row items-center justify-between rounded-item border px-3 ${on ? (night ? "border-accent" : "border-ink") : night ? "border-hairline" : "border-inkMuted"}`}
               style={{ minHeight: touch(s, 56), paddingVertical: 8 * s }}
             >
               <View className="min-w-0 flex-1 pr-3">
-                <Text className={`font-display text-title ${night ? "text-bone" : "text-ink"}`}>{TITLES[choice.id]}</Text>
+                <Text className={`font-display text-title ${night ? "text-bone" : "text-ink"}`}>{titles[choice.id]}</Text>
                 <Text className={`text-label ${night ? "text-muted" : "text-inkMuted"}`}>{againChoiceLine(scenarioName(choice.scenarioId), choice.difficulty, w)}</Text>
               </View>
               <View className={`rounded-full border ${on ? (night ? "border-accent bg-accent" : "border-ink bg-ink") : night ? "border-hairline" : "border-inkMuted"}`} style={{ width: 18 * s, height: 18 * s }} />

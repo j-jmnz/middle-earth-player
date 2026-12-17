@@ -35,6 +35,6 @@ export async function copyDeckText(text: string): Promise<SendOutcome> {
 
 /** The toast after a Copy text or a Share as text: a copy names where to paste, a failure says so, a share or a closed sheet says nothing. */
 export function sayOutcome(name: string, outcome: SendOutcome): void {
-  if (outcome === "copied") showToast(wordsNow().dkCopiedText(name));
+  if (outcome === "copied") showToast(wordsNow().dkCopiedText({ name }));
   else if (outcome === "failed") showToast(wordsNow().dkCopyFailed, { tone: "danger" });
 }

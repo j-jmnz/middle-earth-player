@@ -104,7 +104,7 @@ export function useDiscordPost({ fields, rows, look, size, drawn, say, onLeave, 
   );
   const extras = (
     <>
-      {link !== null && posting.live ? <TextButton testID="share-discord-open" label={w.ftOpenPostLabel} accessibilityLabel={w.a11ySeePost(CHANNEL)} tone={night ? "accent" : "ink"} onPress={() => openLink(link)} /> : null}
+      {link !== null && posting.live ? <TextButton testID="share-discord-open" label={w.ftOpenPostLabel} accessibilityLabel={w.a11ySeePost({ channel: CHANNEL })} tone={night ? "accent" : "ink"} onPress={() => openLink(link)} /> : null}
       {posting.live ? <TextButton testID="share-remove-post" label={busy === "removing" ? w.ftRemovingLabel : w.ftRemoveLabel} tone={night ? "accent" : "ink"} disabled={busy !== null} onPress={remove} /> : null}
       {refused === "not-member" ? <TextButton testID="share-discord-invite" label={w.ftInviteLabel} tone={night ? "accent" : "ink"} onPress={openInvite} /> : null}
     </>

@@ -33,9 +33,9 @@ export function IslandPanel({ readout, fit, onRead, onClose }: { readout: Island
   }, []);
   return (
     <View testID="island-map" collapsable={false} style={{ flexShrink: 1 }}>
-      <View ref={focus} accessible accessibilityRole="header" accessibilityLabel={w.imHeadLabel(readout.explored, readout.cells.length)} className="flex-row flex-wrap items-end justify-center" style={{ paddingHorizontal: CLOSE_CLEAR * s, columnGap: 8 * s }}>
+      <View ref={focus} accessible accessibilityRole="header" accessibilityLabel={w.imHeadLabel({ explored: readout.explored, total: readout.cells.length })} className="flex-row flex-wrap items-end justify-center" style={{ paddingHorizontal: CLOSE_CLEAR * s, columnGap: 8 * s }}>
         <Text className="font-display text-title text-ink">{w.imTitle}</Text>
-        <Text className="font-display text-eyebrow uppercase text-inkLabel">{w.imExplored(readout.explored, readout.cells.length)}</Text>
+        <Text className="font-display text-eyebrow uppercase text-inkLabel">{w.imExplored({ explored: readout.explored, total: readout.cells.length })}</Text>
       </View>
       <View style={{ position: "absolute", top: -6 * s, right: -6 * s }}>
         <CloseButton testID="island-map-close" onPress={onClose} paper />

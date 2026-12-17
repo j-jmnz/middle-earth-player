@@ -1,0 +1,566 @@
+# A feat's own name and description, by the feat's id (ftName.<id> and ftText.<id>). English is the catalogue's own text
+# (src/campaign/feats/catalogue.ts), which a test holds equal. The names of cards, scenarios, campaigns and traits inside a description stay English.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-road-goes-ever-on"
+msgstr "The Road Goes Ever On"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-light-in-dark-places"
+msgstr "A Light in Dark Places"
+
+#. js-lingui-explicit-id
+msgid "ftName.gathering-of-the-company"
+msgstr "Gathering of the Company"
+
+#. js-lingui-explicit-id
+msgid "ftName.lone-wanderer"
+msgstr "Lone Wanderer"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-tale-begins"
+msgstr "The Tale Begins"
+
+#. js-lingui-explicit-id
+msgid "ftName.onward"
+msgstr "Onward"
+
+#. js-lingui-explicit-id
+msgid "ftName.together-we-strike"
+msgstr "Together We Strike"
+
+#. js-lingui-explicit-id
+msgid "ftName.swift-arrows"
+msgstr "Swift Arrows"
+
+#. js-lingui-explicit-id
+msgid "ftName.shield-wall"
+msgstr "Shield-wall"
+
+#. js-lingui-explicit-id
+msgid "ftName.not-all-who-wander"
+msgstr "Not All Who Wander"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-blade-reforged"
+msgstr "The Blade Reforged"
+
+#. js-lingui-explicit-id
+msgid "ftName.banner-of-leadership"
+msgstr "Banner of Leadership"
+
+#. js-lingui-explicit-id
+msgid "ftName.edge-of-tactics"
+msgstr "Edge of Tactics"
+
+#. js-lingui-explicit-id
+msgid "ftName.flame-of-spirit"
+msgstr "Flame of Spirit"
+
+#. js-lingui-explicit-id
+msgid "ftName.leaf-of-lore"
+msgstr "Leaf of Lore"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-three-hunters"
+msgstr "The Three Hunters"
+
+#. js-lingui-explicit-id
+msgid "ftName.kin-and-company"
+msgstr "Kin and Company"
+
+#. js-lingui-explicit-id
+msgid "ftName.unseen-by-the-eye"
+msgstr "Unseen by the Eye"
+
+#. js-lingui-explicit-id
+msgid "ftName.edge-of-a-knife"
+msgstr "On the Edge of a Knife"
+
+#. js-lingui-explicit-id
+msgid "ftName.none-shall-fall"
+msgstr "None Shall Fall"
+
+#. js-lingui-explicit-id
+msgid "ftName.last-one-standing"
+msgstr "Last One Standing"
+
+#. js-lingui-explicit-id
+msgid "ftName.swift-as-the-wind"
+msgstr "Swift as the Wind"
+
+#. js-lingui-explicit-id
+msgid "ftName.stand-together"
+msgstr "Stand Together"
+
+#. js-lingui-explicit-id
+msgid "ftName.mighty-blow"
+msgstr "Mighty Blow"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-better-road"
+msgstr "A Better Road"
+
+#. js-lingui-explicit-id
+msgid "ftName.back-again"
+msgstr "Back Again"
+
+#. js-lingui-explicit-id
+msgid "ftName.many-paths"
+msgstr "Many Paths"
+
+#. js-lingui-explicit-id
+msgid "ftName.journeys-end"
+msgstr "Journey's End"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-cycle-complete"
+msgstr "A Cycle Complete"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-hundred-victories"
+msgstr "A Hundred Victories"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-victory-in-every-land"
+msgstr "A Victory in Every Land"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-free-peoples"
+msgstr "The Free Peoples"
+
+#. js-lingui-explicit-id
+msgid "ftName.no-one-left-behind"
+msgstr "No One Left Behind"
+
+#. js-lingui-explicit-id
+msgid "ftName.faithful-company"
+msgstr "Faithful Company"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-saga-entire"
+msgstr "The Saga Entire"
+
+#. js-lingui-explicit-id
+msgid "ftName.keeper-of-the-lists"
+msgstr "Keeper of the Lists"
+
+#. js-lingui-explicit-id
+msgid "ftName.keeper-of-the-red-book"
+msgstr "Keeper of the Red Book"
+
+#. js-lingui-explicit-id
+msgid "ftName.captain-of-the-west"
+msgstr "Captain of the West"
+
+#. js-lingui-explicit-id
+msgid "ftName.into-the-dark"
+msgstr "Into the Dark"
+
+#. js-lingui-explicit-id
+msgid "ftName.alone-in-the-night"
+msgstr "Alone in the Night"
+
+#. js-lingui-explicit-id
+msgid "ftName.not-one-lost"
+msgstr "Not One Lost"
+
+#. js-lingui-explicit-id
+msgid "ftName.before-the-dawn"
+msgstr "Before the Dawn"
+
+#. js-lingui-explicit-id
+msgid "ftName.under-the-eye"
+msgstr "Under the Eye"
+
+#. js-lingui-explicit-id
+msgid "ftName.one-banner-in-the-night"
+msgstr "One Banner in the Night"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-same-company"
+msgstr "The Same Company"
+
+#. js-lingui-explicit-id
+msgid "ftName.a-cycle-of-nights"
+msgstr "A Cycle of Nights"
+
+#. js-lingui-explicit-id
+msgid "ftName.through-shadow"
+msgstr "Through Shadow"
+
+#. js-lingui-explicit-id
+msgid "ftName.unbroken-by-shadow"
+msgstr "Unbroken by Shadow"
+
+#. js-lingui-explicit-id
+msgid "ftName.orc-slayer"
+msgstr "Orc Slayer"
+
+#. js-lingui-explicit-id
+msgid "ftName.goblin-slayer"
+msgstr "Goblin Slayer"
+
+#. js-lingui-explicit-id
+msgid "ftName.spider-slayer"
+msgstr "Spider Slayer"
+
+#. js-lingui-explicit-id
+msgid "ftName.warg-slayer"
+msgstr "Warg Slayer"
+
+#. js-lingui-explicit-id
+msgid "ftName.troll-slayer"
+msgstr "Troll Slayer"
+
+#. js-lingui-explicit-id
+msgid "ftName.barrow-bane"
+msgstr "Barrow-bane"
+
+#. js-lingui-explicit-id
+msgid "ftName.scourge-of-the-corsairs"
+msgstr "Scourge of the Corsairs"
+
+#. js-lingui-explicit-id
+msgid "ftName.ringwraith-slayer"
+msgstr "Ringwraith Slayer"
+
+#. js-lingui-explicit-id
+msgid "ftName.dragon-slayer"
+msgstr "Dragon Slayer"
+
+#. js-lingui-explicit-id
+msgid "ftName.flame-of-udun"
+msgstr "Flame of Udûn"
+
+#. js-lingui-explicit-id
+msgid "ftName.foe-hammer"
+msgstr "Foe-hammer"
+
+#. js-lingui-explicit-id
+msgid "ftName.durins-folk"
+msgstr "Durin's Folk"
+
+#. js-lingui-explicit-id
+msgid "ftName.riders-of-the-mark"
+msgstr "Riders of the Mark"
+
+#. js-lingui-explicit-id
+msgid "ftName.men-of-gondor"
+msgstr "Men of Gondor"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-firstborn"
+msgstr "The Firstborn"
+
+#. js-lingui-explicit-id
+msgid "ftName.under-leaf-and-bough"
+msgstr "Under Leaf and Bough"
+
+#. js-lingui-explicit-id
+msgid "ftName.stout-hearts"
+msgstr "Stout Hearts"
+
+#. js-lingui-explicit-id
+msgid "ftName.rangers-of-the-north"
+msgstr "Rangers of the North"
+
+#. js-lingui-explicit-id
+msgid "ftName.men-of-dale"
+msgstr "Men of Dale"
+
+#. js-lingui-explicit-id
+msgid "ftName.shepherds-of-the-trees"
+msgstr "Shepherds of the Trees"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-last-alliance"
+msgstr "The Last Alliance"
+
+#. js-lingui-explicit-id
+msgid "ftName.true-silver"
+msgstr "True-silver"
+
+#. js-lingui-explicit-id
+msgid "ftText.the-road-goes-ever-on"
+msgstr "Finish a game, won or lost."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-light-in-dark-places"
+msgstr "Win a scenario."
+
+#. js-lingui-explicit-id
+msgid "ftText.gathering-of-the-company"
+msgstr "Win with a deck you built, imported or changed."
+
+#. js-lingui-explicit-id
+msgid "ftText.lone-wanderer"
+msgstr "Quest successfully with one character committed."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-tale-begins"
+msgstr "Win the first scenario of a campaign."
+
+#. js-lingui-explicit-id
+msgid "ftText.onward"
+msgstr "Quest successfully by 20 or more."
+
+#. js-lingui-explicit-id
+msgid "ftText.together-we-strike"
+msgstr "Destroy an enemy with one attack by three or more characters."
+
+#. js-lingui-explicit-id
+msgid "ftText.swift-arrows"
+msgstr "Destroy two enemies in one combat phase."
+
+#. js-lingui-explicit-id
+msgid "ftText.shield-wall"
+msgstr "Defend three attacks in one round with no damage to a defender."
+
+#. js-lingui-explicit-id
+msgid "ftText.not-all-who-wander"
+msgstr "Explore four locations in one game."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-blade-reforged"
+msgstr "Win a scenario that you lost before."
+
+#. js-lingui-explicit-id
+msgid "ftText.banner-of-leadership"
+msgstr "Win with only Leadership heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.edge-of-tactics"
+msgstr "Win with only Tactics heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.flame-of-spirit"
+msgstr "Win with only Spirit heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.leaf-of-lore"
+msgstr "Win with only Lore heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-three-hunters"
+msgstr "Win with Aragorn, Legolas and Gimli among your heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.kin-and-company"
+msgstr "Win with three or more heroes who all share a trait."
+
+#. js-lingui-explicit-id
+msgid "ftText.unseen-by-the-eye"
+msgstr "Win with each player's threat at 30 or lower."
+
+#. js-lingui-explicit-id
+msgid "ftText.edge-of-a-knife"
+msgstr "Win with a player's threat at 45 or higher."
+
+#. js-lingui-explicit-id
+msgid "ftText.none-shall-fall"
+msgstr "Win with no character of yours destroyed."
+
+#. js-lingui-explicit-id
+msgid "ftText.last-one-standing"
+msgstr "Win with one hero left in play."
+
+#. js-lingui-explicit-id
+msgid "ftText.swift-as-the-wind"
+msgstr "Win in five rounds or fewer."
+
+#. js-lingui-explicit-id
+msgid "ftText.stand-together"
+msgstr "Defend an attack against each player with the same character in one combat phase."
+
+#. js-lingui-explicit-id
+msgid "ftText.mighty-blow"
+msgstr "Destroy an enemy with one attack of 12 or more."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-better-road"
+msgstr "Win a scenario again with a better score than your best."
+
+#. js-lingui-explicit-id
+msgid "ftText.back-again"
+msgstr "Win a scenario again with no hero of your earlier win."
+
+#. js-lingui-explicit-id
+msgid "ftText.many-paths"
+msgstr "Win with five different decks."
+
+#. js-lingui-explicit-id
+msgid "ftText.journeys-end"
+msgstr "Complete a campaign."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-cycle-complete"
+msgstr "Win every scenario of one cycle."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-hundred-victories"
+msgstr "Win 100 games."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-victory-in-every-land"
+msgstr "Win one scenario of each cycle and campaign of the set."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-free-peoples"
+msgstr "Win with 40 different heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.no-one-left-behind"
+msgstr "Complete a campaign with no fallen hero."
+
+#. js-lingui-explicit-id
+msgid "ftText.faithful-company"
+msgstr "Complete a campaign with the heroes you began it with."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-saga-entire"
+msgstr "Complete the three campaigns of The Lord of the Rings saga."
+
+#. js-lingui-explicit-id
+msgid "ftText.keeper-of-the-lists"
+msgstr "Complete every achievement of one printed list."
+
+#. js-lingui-explicit-id
+msgid "ftText.keeper-of-the-red-book"
+msgstr "Complete every campaign of the set."
+
+#. js-lingui-explicit-id
+msgid "ftText.captain-of-the-west"
+msgstr "Win every scenario of the set."
+
+#. js-lingui-explicit-id
+msgid "ftText.into-the-dark"
+msgstr "Win a Nightmare game."
+
+#. js-lingui-explicit-id
+msgid "ftText.alone-in-the-night"
+msgstr "Win a Nightmare game with one hero left in play."
+
+#. js-lingui-explicit-id
+msgid "ftText.not-one-lost"
+msgstr "Win a Nightmare game with no hero destroyed."
+
+#. js-lingui-explicit-id
+msgid "ftText.before-the-dawn"
+msgstr "Win a Nightmare game in six rounds or fewer."
+
+#. js-lingui-explicit-id
+msgid "ftText.under-the-eye"
+msgstr "Win a Nightmare game with each player's threat at 35 or lower."
+
+#. js-lingui-explicit-id
+msgid "ftText.one-banner-in-the-night"
+msgstr "Win a Nightmare game with heroes of one sphere only."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-same-company"
+msgstr "Win a scenario in Normal and in Nightmare with the same heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.a-cycle-of-nights"
+msgstr "Win every Nightmare scenario of one cycle or campaign."
+
+#. js-lingui-explicit-id
+msgid "ftText.through-shadow"
+msgstr "Win 10 different Nightmare scenarios."
+
+#. js-lingui-explicit-id
+msgid "ftText.unbroken-by-shadow"
+msgstr "Win every Nightmare scenario of the set."
+
+#. js-lingui-explicit-id
+msgid "ftText.orc-slayer"
+msgstr "Destroy 100 Orc enemies."
+
+#. js-lingui-explicit-id
+msgid "ftText.goblin-slayer"
+msgstr "Destroy 80 Goblin enemies."
+
+#. js-lingui-explicit-id
+msgid "ftText.spider-slayer"
+msgstr "Destroy 50 Spider enemies."
+
+#. js-lingui-explicit-id
+msgid "ftText.warg-slayer"
+msgstr "Destroy 45 Warg enemies."
+
+#. js-lingui-explicit-id
+msgid "ftText.troll-slayer"
+msgstr "Destroy 25 Troll enemies."
+
+#. js-lingui-explicit-id
+msgid "ftText.barrow-bane"
+msgstr "Destroy 100 Undead enemies."
+
+#. js-lingui-explicit-id
+msgid "ftText.scourge-of-the-corsairs"
+msgstr "Destroy 130 Corsair enemies."
+
+#. js-lingui-explicit-id
+msgid "ftText.ringwraith-slayer"
+msgstr "Destroy 25 Nazgûl enemies."
+
+#. js-lingui-explicit-id
+msgid "ftText.dragon-slayer"
+msgstr "Destroy a Dragon enemy."
+
+#. js-lingui-explicit-id
+msgid "ftText.flame-of-udun"
+msgstr "Win a game with a Balrog enemy in play at the end."
+
+#. js-lingui-explicit-id
+msgid "ftText.foe-hammer"
+msgstr "Earn every other Slayer feat."
+
+#. js-lingui-explicit-id
+msgid "ftText.durins-folk"
+msgstr "Win with only Dwarf heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.riders-of-the-mark"
+msgstr "Win with only Rohan heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.men-of-gondor"
+msgstr "Win with only Gondor heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-firstborn"
+msgstr "Win with only Noldor heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.under-leaf-and-bough"
+msgstr "Win with only Silvan heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.stout-hearts"
+msgstr "Win with only Hobbit heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.rangers-of-the-north"
+msgstr "Win with only Dúnedain heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.men-of-dale"
+msgstr "Win with only Dale heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.shepherds-of-the-trees"
+msgstr "Win with only Ent heroes."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-last-alliance"
+msgstr "Earn every other Kindred feat."
+
+#. js-lingui-explicit-id
+msgid "ftText.true-silver"
+msgstr "Earn every other feat of the first set, the Nightmare, Slayer and Kindred families included."

@@ -32,13 +32,13 @@ import { usePublicList } from "./use-list";
 import { YourTables } from "./your-tables";
 import { filtersButton, inPlayHead, matchLine, noMatchBody, removeFilterHint } from "./words";
 import { RingLoader } from "../../kit/ring-loader";
-import { useWords, wordsNow } from "../../../ui/words";
+import { useWords, type Words } from "../../../ui/words";
 
 const KEY = "online-lobby-filters";
-const TABS: readonly { id: StateTab; label: string }[] = [
-  { id: "join", label: wordsNow().onPubTabJoin },
-  { id: "all", label: wordsNow().onPubTabAll },
-  { id: "play", label: wordsNow().onPubTabPlay },
+const tabsOf = (w: Words): readonly { id: StateTab; label: string }[] => [
+  { id: "join", label: w.onPubTabJoin },
+  { id: "all", label: w.onPubTabAll },
+  { id: "play", label: w.onPubTabPlay },
 ];
 
 const numberOf = (scenarioId: string): number | null => {
@@ -111,7 +111,7 @@ export function PublicTablesScreen() {
         {wide && !emptyList ? <SecondaryButton testID="public-open" label={w.onPubOpenPublic} onPress={() => open(false)} /> : null}
       </View>
       <View className="mt-4 flex-row flex-wrap gap-2">
-        {TABS.map((tab) => (
+        {tabsOf(w).map((tab) => (
           <ToggleChip key={tab.id} testID={`public-tab-${tab.id}`} label={tab.label} selected={filters.tab === tab.id} onPress={() => change({ ...filters, tab: tab.id })} />
         ))}
       </View>

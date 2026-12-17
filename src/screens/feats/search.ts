@@ -34,8 +34,8 @@ export function searchSheets(sheets: readonly PrintedSheet[], query: string): Pr
 export const lineCount = (sheets: readonly PrintedSheet[]): number => sheets.reduce((sum, sheet) => sum + sheet.rows.length + sheet.campaignRows.length, 0);
 
 /** The line under a search that finds nothing. */
-export const noFeatMatch = (query: string, w: Words = wordsNow()): string => w.ftNoMatch(query.trim());
-export const noAchievementMatch = (query: string, w: Words = wordsNow()): string => w.ftNoListMatch(query.trim());
+export const noFeatMatch = (query: string, w: Words = wordsNow()): string => w.ftNoMatch({ query: query.trim() });
+export const noAchievementMatch = (query: string, w: Words = wordsNow()): string => w.ftNoListMatch({ query: query.trim() });
 
 /** What the polite live region says after the player stops typing: "3 feats match", "1 feat matches", "No feat matches". */
-export const resultAnnouncement = (kind: "feat" | "achievement", count: number, w: Words = wordsNow()): string => (kind === "feat" ? w.a11yFeatsFound(count) : w.a11yListsFound(count));
+export const resultAnnouncement = (kind: "feat" | "achievement", count: number, w: Words = wordsNow()): string => (kind === "feat" ? w.a11yFeatsFound({ count }) : w.a11yListsFound({ count }));

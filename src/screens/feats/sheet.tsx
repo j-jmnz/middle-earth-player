@@ -157,7 +157,7 @@ export function FeatSheet({ model, onClose, onHistory }: { model: SheetModel; on
             ) : null}
             {model.earned && model.share ? (
               <View className="mt-1 items-center">
-                <ShareButton testID="feat-share" label={w.ftShareNamed(feat.name)} night={night} onPress={() => setSharing(true)} />
+                <ShareButton testID="feat-share" label={w.ftShareNamed({ name: feat.name })} night={night} onPress={() => setSharing(true)} />
               </View>
             ) : null}
             {model.earned && model.share ? <RemovePost id={model.share.post.id} night={night} /> : null}

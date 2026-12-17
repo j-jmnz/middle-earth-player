@@ -118,10 +118,10 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
     ...(spectating ? { watching: true as const, leave: stopWatching } : { hands: openHands, spectators: spectatorsRow(spectatorCount, spectatorsOn, w), leave: flow.leave }),
   };
   const room = useStoreValue(store, roomOf);
-  const asked = requestOf(room?.proposal ?? null, seat, other, (reply) => store.dispatch({ type: "reply", ok: reply }));
+  const asked = requestOf(room?.proposal ?? null, seat, other, (reply) => store.dispatch({ type: "reply", ok: reply }), w);
   // A spectator's dock: the note, the look at the other seat's area and Stop watching. The other seat is the one not shown now.
   const away = viewed === 1 ? 0 : 1;
-  const baseRequest = spectating ? watchRequest({ title: line, over: game.lost || game.stageCleared, viewName: seatNames[away] ?? null, view: () => peekTo(table, viewed === 1 ? null : 1), stop: stopWatching }) : (asked ?? flow.request);
+  const baseRequest = spectating ? watchRequest({ title: line, over: game.lost || game.stageCleared, viewName: seatNames[away] ?? null, view: () => peekTo(table, viewed === 1 ? null : 1), stop: stopWatching }, w) : (asked ?? flow.request);
   // The prepared answer: held while the other player decides, sent when its question comes (signals/prepared.ts). A long press on a card opens the card menu.
   const prepared = usePrepared(store, table, opened.ctx, spectating ? null : seat);
   const [menu, setMenu] = useState<string | null>(null);

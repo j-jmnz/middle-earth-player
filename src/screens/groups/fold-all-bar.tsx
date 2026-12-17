@@ -12,7 +12,7 @@ export function FoldAllBar({ folds, ids, noun }: { folds: ReturnType<typeof useF
   const offer = foldAllOffer(ids.map(({ id, defaultFolded }) => folds.folded(id, defaultFolded)), w);
   return (
     <View className="-mx-3 flex-row justify-end">
-      <TextButton label={offer.label} tone="accent" small testID="cards-fold-all" accessibilityHint={offer.folds ? w.a11yFoldsEvery(noun) : w.a11yOpensEvery(noun)} onPress={() => folds.setAll(ids, offer.folds)} />
+      <TextButton label={offer.label} tone="accent" small testID="cards-fold-all" accessibilityHint={offer.folds ? w.a11yFoldsEvery({ noun }) : w.a11yOpensEvery({ noun })} onPress={() => folds.setAll(ids, offer.folds)} />
     </View>
   );
 }

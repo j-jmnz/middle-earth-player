@@ -20,10 +20,10 @@ export function runDate(run: RunRecord, w: Words = wordsNow()): string | null {
 
 /** "Won", or "Lost" and the cause the engine gave. */
 export function resultWords(run: RunRecord, w: Words = wordsNow()): string {
-  if (runEnded(run)) return w.histEndedWith(causeWords(run.lossCause) ?? "");
+  if (runEnded(run)) return w.histEndedWith({ cause: causeWords(run.lossCause) ?? "" });
   if (run.result === "won") return w.statusWon;
   const cause = causeWords(run.lossCause);
-  return cause ? w.histLostWith(cause) : w.statusLost;
+  return cause ? w.histLostWith({ cause }) : w.statusLost;
 }
 
 /** "Aragorn, Théodred" or, two-handed, "Aragorn, Théodred / Gimli"; null with no hero known. */
@@ -39,7 +39,7 @@ export function seatsWords(run: RunRecord, nameOf: (code: string) => string, w: 
 
 /** "4 rounds · threat 31" or "4 rounds · threat 28 / 33"; each part left out when the store did not know it. */
 export function courseWords(run: RunRecord, w: Words = wordsNow()): string | null {
-  const parts = [run.rounds == null ? null : w.histRounds(run.rounds), run.threats && run.threats.length > 0 ? w.histThreat(run.threats.join(" / ")) : null].filter((part) => part != null);
+  const parts = [run.rounds == null ? null : w.histRounds({ count: run.rounds }), run.threats && run.threats.length > 0 ? w.histThreat({ threats: run.threats.join(" / ") }) : null].filter((part) => part != null);
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
@@ -47,9 +47,9 @@ export function courseWords(run: RunRecord, w: Words = wordsNow()): string | nul
 export function scoreWords(run: RunRecord, nameOf: (code: string) => string, w: Words = wordsNow()): string | null {
   if (run.result !== "won") return null;
   const parts = [
-    run.score == null ? null : w.histScore(run.score),
-    run.victoryPoints == null ? null : w.histVictoryPoints(run.victoryPoints),
-    run.reward && run.reward.length > 0 ? w.histReward(run.reward.map(nameOf).join(", ")) : null,
+    run.score == null ? null : w.histScore({ score: run.score }),
+    run.victoryPoints == null ? null : w.histVictoryPoints({ count: run.victoryPoints }),
+    run.reward && run.reward.length > 0 ? w.histReward({ names: run.reward.map(nameOf).join(", ") }) : null,
   ].filter((part) => part != null);
   return parts.length > 0 ? parts.join(" · ") : null;
 }
@@ -58,33 +58,33 @@ export function scoreWords(run: RunRecord, nameOf: (code: string) => string, w: 
 export function durationWords(ms: number, w: Words = wordsNow()): string {
   const minutes = Math.floor(Math.max(0, ms) / 60000);
   if (minutes < 1) return w.histLessThanMinute;
-  if (minutes < 60) return w.histMinutes(minutes);
+  if (minutes < 60) return w.histMinutes({ minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return w.histHoursMinutes(hours, String(minutes % 60).padStart(2, "0"));
-  return w.histDaysHours(Math.floor(hours / 24), hours % 24);
+  if (hours < 24) return w.histHoursMinutes({ hours, minutes: String(minutes % 60).padStart(2, "0") });
+  return w.histDaysHours({ days: Math.floor(hours / 24), hours: hours % 24 });
 }
 
 /** The same length in words a screen reader says: "less than a minute", "42 minutes", "1 hour 5 minutes", "3 days 2 hours". */
 export function durationSpoken(ms: number, w: Words = wordsNow()): string {
   const minutes = Math.floor(Math.max(0, ms) / 60000);
   if (minutes < 1) return w.spokenLessThanMinute;
-  if (minutes < 60) return w.spokenMinutes(minutes);
+  if (minutes < 60) return w.spokenMinutes({ count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return minutes % 60 === 0 ? w.spokenHours(hours) : `${w.spokenHours(hours)} ${w.spokenMinutes(minutes % 60)}`;
+  if (hours < 24) return minutes % 60 === 0 ? w.spokenHours({ count: hours }) : `${w.spokenHours({ count: hours })} ${w.spokenMinutes({ count: minutes % 60 })}`;
   const days = Math.floor(hours / 24);
-  return hours % 24 === 0 ? w.spokenDays(days) : `${w.spokenDays(days)} ${w.spokenHours(hours % 24)}`;
+  return hours % 24 === 0 ? w.spokenDays({ count: days }) : `${w.spokenDays({ count: days })} ${w.spokenHours({ count: hours % 24 })}`;
 }
 
 // The playtime of a run in a given wording: the counted time and the time away, or only the whole span when the table did not count.
 function playtime(run: RunRecord, length: (ms: number) => string, joiner: string, w: Words): string | null {
   const wall = run.startedAt != null && run.endedAt != null ? Math.max(0, run.endedAt - run.startedAt) : null;
   if (run.activeMs != null) {
-    const played = w.histPlayed(length(run.activeMs));
+    const played = w.histPlayed({ length: length(run.activeMs) });
     if (wall == null) return played;
     const away = Math.max(0, wall - run.activeMs);
-    return away >= 60000 ? `${played}${joiner}${w.histAway(length(away))}` : played;
+    return away >= 60000 ? `${played}${joiner}${w.histAway({ length: length(away) })}` : played;
   }
-  return wall == null ? null : w.histInAll(length(wall));
+  return wall == null ? null : w.histInAll({ length: length(wall) });
 }
 
 /**
@@ -127,5 +127,5 @@ export function emptyWords(kind: RunRecord["kind"], w: Words = wordsNow()): stri
  */
 export function playthroughWords(seats: string, startedAt: number | null, progress: { done: number; total: number } | null, w: Words = wordsNow()): string {
   const date = startedAt == null ? null : new Date(startedAt).toLocaleDateString(w.dateLocale, { day: "numeric", month: "short" });
-  return [seats, date ? w.histStarted(date) : null, progress && progress.total > 0 ? w.histProgress(progress.done, progress.total) : null].filter((part) => part != null).join(" · ");
+  return [seats, date ? w.histStarted({ date }) : null, progress && progress.total > 0 ? w.histProgress({ done: progress.done, total: progress.total }) : null].filter((part) => part != null).join(" · ");
 }

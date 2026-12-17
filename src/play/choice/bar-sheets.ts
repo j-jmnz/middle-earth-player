@@ -25,7 +25,7 @@ import { option, statOf, step } from "./sheet-parts.ts";
 import { questStatNow, type QuestStat } from "../phases/quest-stat.ts";
 import { triggerOptions } from "./sheets.ts";
 import { currentSideQuest } from "../../rules/families/wilderland/night-quest.ts";
-import { wordsNow, type Words } from "../../ui/words/index.ts";
+import { listWords, wordsNow, type Words } from "../../ui/words/index.ts";
 
 // The Response keyword, as printed on the cards (it stays English in every language).
 const RESPONSE = "Response";
@@ -33,7 +33,7 @@ const RESPONSE = "Response";
 // The commit names the quest it is to: the side quest a player made the current quest until the end of the phase (emce.side-quests-in-play), else the main quest.
 function commitTitle(game: ScenarioState, names: SheetNames, w: Words): string {
   const current = currentSideQuest(game);
-  return current ? w.chCommitToSide(names.card(current)) : w.chCommitTo;
+  return current ? w.chCommitToSide({ name: names.card(current) }) : w.chCommitTo;
 }
 
 // The stat's word in the table's language, lowercase inside a sentence.
@@ -52,7 +52,7 @@ export function commitSheet(game: ScenarioState, ctx: ReduceContext, names: Shee
     key: `commit:${game.round}`,
     step: "Quest",
     title: commitTitle(game, names, w),
-    note: [w.chCommitNote(statLower(questStatNow(game, ctx), w)), commitDiscardWords(game)].filter((part) => part !== "").join(" "),
+    note: [w.chCommitNote({ stat: statLower(questStatNow(game, ctx), w) }), commitDiscardWords(game)].filter((part) => part !== "").join(" "),
     verb: "Commit",
     options: legalTargets(game, { type: "Commit" }, ctx).map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, questStatOf(game, id, ctx.cards)) })),
     build: { kind: "Commit" },
@@ -80,7 +80,7 @@ export function actionsSheet(game: ScenarioState, ctx: ReduceContext, legal: rea
 
 // The armed line of Commit no one: the quest still resolves, against the threat in staging and what the reveal adds.
 export function noOneQuests(threat: number, w: Words = wordsNow()): string {
-  return threat > 0 ? w.chNoOneQuestsThreat(threat) : w.chNoOneQuests;
+  return threat > 0 ? w.chNoOneQuestsThreat({ threat }) : w.chNoOneQuests;
 }
 
 /**
@@ -92,7 +92,8 @@ export function mustCommitWords(game: ScenarioState, names: SheetNames, commit: 
   const owed = commit.options.filter((item) => flagged(game, item.id, "mustCommit"));
   if (owed.length === 0) return null;
   const sources = [...new Set(game.modifiers.filter((modifier) => modifier.stat === "mustCommit" && owed.some((item) => item.id === modifier.instanceId)).map((modifier) => names.card(modifier.sourceId)))];
-  return w.chMustCommit(owed.map((item) => names.card(item.id)), sources);
+  const who = listWords(owed.map((item) => names.card(item.id)), "and", w);
+  return sources.length > 0 ? w.chMustCommitBy({ who, by: sources.join(", ") }) : w.chMustCommit({ who });
 }
 
 /**
@@ -108,7 +109,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   const fromPile = plays.filter((id) => game.cards[id]?.zone === "discard");
   // In combat with no enemy any of the seat's characters could attack (none engaged: Éowyn's +9 would buy nothing), the window says so.
   const noFight = game.phase === "Combat" && !canFight(game, ctx) ? w.chNoFight : null;
-  const pileNote = fromPile.length > 0 ? w.chPileNote([...new Set(fromPile.map((id) => names.card(id)))]) : null;
+  const pileNote = fromPile.length > 0 ? w.chPileNote({ names: listWords([...new Set(fromPile.map((id) => names.card(id)))], "or", w) }) : null;
   // The eyebrow is the phase; the title says what the window is for.
   const base = { kind: "window" as const, key: `window:${game.round}:${game.mode}:${game.activeSeat}:${game.stepWindows.length}`, step: game.phase, commit, plays, triggers };
   if (commit) {
@@ -116,15 +117,15 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
     const some = Object.values(game.cards).some((card) => card.committed && card.controller === game.activeSeat);
     // A hero that must commit has not: passing is not legal, so the window offers Commit only (the dock's primary waits for a pick).
     const owed = mustCommitWords(game, names, commit, legal, w);
-    if (owed != null) return { ...base, title: commitTitle(game, names, w), note: w.chMustCommitTap(owed), mustCommit: owed, pass: null, passNote: null, armed: null };
+    if (owed != null) return { ...base, title: commitTitle(game, names, w), note: w.chMustCommitTap({ owed }), mustCommit: owed, pass: null, passNote: null, armed: null };
     return some
-      ? { ...base, title: commitTitle(game, names, w), note: w.chCommitMore, pass: w.dockDone, passNote: w.chDoneEnds(w.dockDone), armed: w.chNoElseQuests }
+      ? { ...base, title: commitTitle(game, names, w), note: w.chCommitMore, pass: w.dockDone, passNote: w.chDoneEnds({ done: w.dockDone }), armed: w.chNoElseQuests }
       : {
           ...base,
           title: commitTitle(game, names, w),
           note: w.chTapToQuest,
           pass: w.dockCommitNone,
-          passNote: w.chPassSendsNone(w.dockPass),
+          passNote: w.chPassSendsNone({ pass: w.dockPass }),
           // The quest is never skipped (rr.step-3-3): staging still reveals and its threat still counts against no willpower.
           armed: noOneQuests(stagingThreat(game, ctx.cards, questSeat(game)), w),
         };
@@ -140,7 +141,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
       readerNote: [usable ? [readerPlays, readerUses].filter((part) => part != null).join(" ") : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
       // Its word says it ends the phase, and the dock draws it in gold: a Pass from the window before must not end planning by habit.
       pass: w.chEndPlanning,
-      passNote: w.chEndPlanningNote(w.chEndPlanning),
+      passNote: w.chEndPlanningNote({ end: w.chEndPlanning }),
       armed: w.chPlanningEnds,
       passReach: "phase",
     };
@@ -153,7 +154,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
     note: [travelActionsNote(game, triggers), point?.note, noFight, usable ? w.chTapUse : null, pileNote].filter((part) => part != null).join(" ") || null,
     readerNote: [travelActionsNote(game, triggers), point?.note, noFight, [readerPlays, readerUses].filter((part) => part != null).join(" ") || null, pileNote].filter((part) => part != null).join(" ") || null,
     pass: w.dockPass,
-    passNote: game.seatCount > 1 ? w.chBothPass : w.chPassMoves(w.dockPass),
+    passNote: game.seatCount > 1 ? w.chBothPass : w.chPassMoves({ pass: w.dockPass }),
     armed: w.dockPassArmed,
   };
 }
@@ -195,7 +196,7 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
       kind: "pick",
       key: `play:${cardId}`,
       step: step(game),
-      title: w.chPlay(name),
+      title: w.chPlay({ name }),
       note: said(hosts.length === 0 ? w.chNoHost : hosts.every((id) => game.cards[id] != null) ? w.chTapHost : w.chChooseHost),
       verb: w.chAttachTo,
       options: hosts.map((id) => ({ ...option(game, names, id), ...onto(id) })),
@@ -210,11 +211,11 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
     kind: "pick",
     key: `play:${cardId}:${hostId ?? ""}`,
     step: step(game),
-    title: hostId ? playWords(name, hostName(names.card, hostId), hostId, playIntoRule(ctx, instance.code)?.into, game.seatCount, false) : w.chPlay(name),
+    title: hostId ? playWords(name, hostName(names.card, hostId), hostId, playIntoRule(ctx, instance.code)?.into, game.seatCount, false) : w.chPlay({ name }),
     note: said(w.chCostsNothing),
     verb: "",
     options: [],
-    primary: { label: w.chPlay(name), intent: at(hostId) },
+    primary: { label: w.chPlay({ name }), intent: at(hostId) },
     alternative: null,
     selectionMade: true,
     about: [cardId],
@@ -263,9 +264,9 @@ export function multiIntent(sheet: MultiSheet, ids: readonly string[]): PlayerIn
 function distinctWords(distinct: PayRequest["distinct"], w: Words): string {
   if (!distinct) return "";
   if (distinct.max === 1) return ` ${w.chPayOne}`;
-  if (distinct.min != null && distinct.max != null) return ` ${w.chPayBetween(distinct.min, distinct.max)}`;
-  if (distinct.min != null) return ` ${w.chPayAtLeast(distinct.min)}`;
-  return distinct.max != null ? ` ${w.chPayAtMost(distinct.max)}` : "";
+  if (distinct.min != null && distinct.max != null) return ` ${w.chPayBetween({ min: distinct.min, max: distinct.max })}`;
+  if (distinct.min != null) return ` ${w.chPayAtLeast({ min: distinct.min })}`;
+  return distinct.max != null ? ` ${w.chPayAtMost({ max: distinct.max })}` : "";
 }
 
 /** The pay sheet for a card or an effect whose cost takes resources. */
@@ -276,7 +277,7 @@ export function paySheet(game: ScenarioState, names: SheetNames, request: PayReq
     key: `pay:${request.cardId}:${purpose.kind}`,
     step: STEP_WORDS[game.mode],
     // A paid cancel says what the payment buys (cancelSheet, pay.ts).
-    title: purpose.kind === "trigger" && purpose.cancels ? w.chPayPrevent(request.total, source) : request.exact ? w.chPayFor(request.total, source) : w.chPayForX(source),
+    title: purpose.kind === "trigger" && purpose.cancels ? w.chPayPrevent({ total: request.total, source }) : request.exact ? w.chPayFor({ total: request.total, source }) : w.chPayForX({ source }),
     note: `${request.exact ? "" : `${w.chPayX} `}${w.chPayTap}${distinctWords(request.distinct, w)}`,
     total: request.total,
     exact: request.exact,

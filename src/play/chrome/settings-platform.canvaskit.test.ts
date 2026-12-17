@@ -11,13 +11,13 @@ const { TABLES } = await import("../../ui/words/index.ts");
 describe("the web's settings lines", () => {
   it("drops the Music line's pause for other audio", () => {
     expect(PLATFORM_CLAUSES.audio).toBe(false);
-    expect(TABLES.en.setLineMusic(PLATFORM_CLAUSES.audio)).toBe("Music for the menus and each scenario.");
+    expect(TABLES.en.setLineMusic({ audio: PLATFORM_CLAUSES.audio })).toBe("Music for the menus and each scenario.");
   });
 
   it("drops a battery clause on a computer and leaves other lines as they are", () => {
     expect(PLATFORM_CLAUSES.battery).toBe(false);
-    expect(TABLES.en.setLineAwake(PLATFORM_CLAUSES.battery)).toBe("Keeps the screen on during a game.");
-    expect(TABLES.en.setLineFogDark(PLATFORM_CLAUSES.battery)).toBe("Drifting fog in the background.");
+    expect(TABLES.en.setLineAwake({ battery: PLATFORM_CLAUSES.battery })).toBe("Keeps the screen on during a game.");
+    expect(TABLES.en.setLineFogDark({ battery: PLATFORM_CLAUSES.battery })).toBe("Drifting fog in the background.");
     expect(TABLES.en.setLineSounds).toBe("Short sounds when something important happens.");
   });
 

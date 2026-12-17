@@ -34,7 +34,7 @@ function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: re
   function add(name: string): void {
     collectionStore.getState().add(newId("collection"), name, start === "nothing" ? every : []);
     setDeleting(false);
-    showToast(w.ccMade(name));
+    showToast(w.ccMade({ name }));
   }
   function remove(): void {
     if (!deleting) {
@@ -44,7 +44,7 @@ function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: re
     deckListsStore.getState().forgetCollection(active.id);
     collectionStore.getState().remove(active.id);
     setDeleting(false);
-    showToast(w.ccDeleted(active.name));
+    showToast(w.ccDeleted({ name: active.name }));
   }
   function close(): void {
     setDeleting(false);
@@ -72,21 +72,21 @@ function CollectionsSheet({ open, every, onDismiss }: { open: boolean; every: re
           </View>
           {/* Keyed on the collection, so the field opens on the name of the one just picked. */}
           <View className="mt-2">
-            <NameField key={active.id} label={w.ccNameOf(active.name)} start={active.name} button={w.ccRename} testID="collection-rename" onName={(name) => collectionStore.getState().rename(active.id, name)} />
+            <NameField key={active.id} label={w.ccNameOf({ name: active.name })} start={active.name} button={w.ccRename} testID="collection-rename" onName={(name) => collectionStore.getState().rename(active.id, name)} />
           </View>
           {collections.length > 1 ? (
             <View className="mb-2">
               {deleting && readers.length > 0 ? (
                 <Text testID="collection-delete-lists" className="text-body text-inkMuted">
-                  {w.ccReadersMove(readers.map((list) => list.name).join(", "), readers.length === 1)}
+                  {w.ccReadersMove({ names: readers.map((list) => list.name).join(", "), one: readers.length === 1 })}
                 </Text>
               ) : null}
               <View className="-mx-3 flex-row">
               <TextButton
                 testID="collection-delete"
-                label={deleting ? w.ccDeleteForGood : w.ccDelete(active.name)}
+                label={deleting ? w.ccDeleteForGood : w.ccDelete({ name: active.name })}
                 tone="danger"
-                accessibilityLabel={deleting ? w.ccDeleteNameForGood(active.name) : w.ccDelete(active.name)}
+                accessibilityLabel={deleting ? w.ccDeleteNameForGood({ name: active.name }) : w.ccDelete({ name: active.name })}
                 onPress={remove}
               />
               </View>
@@ -118,12 +118,12 @@ export function CollectionChooser({ every }: { every: readonly string[] }) {
   return (
     <View className="mt-3 min-h-touch flex-row items-center rounded-control pl-4" style={sunkSurface(t)}>
       <View className="min-w-0 flex-1 py-2">
-        <Text className="text-label text-muted">{collections.length > 1 ? w.ccPlace(place, collections.length) : w.ccCollection}</Text>
+        <Text className="text-label text-muted">{collections.length > 1 ? w.ccPlace({ place, of: collections.length }) : w.ccCollection}</Text>
         <Text testID="collection-name" className="text-body font-semibold text-bone" numberOfLines={1}>
           {active.name}
         </Text>
       </View>
-      <TextButton testID="collection-change" label={w.ccChange} tone="accent" accessibilityLabel={w.ccChangeLabel(active.name)} onPress={() => setOpen(true)} />
+      <TextButton testID="collection-change" label={w.ccChange} tone="accent" accessibilityLabel={w.ccChangeLabel({ name: active.name })} onPress={() => setOpen(true)} />
       <CollectionsSheet open={open} every={every} onDismiss={() => setOpen(false)} />
     </View>
   );

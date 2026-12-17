@@ -11,11 +11,11 @@ export const cueLine = (other: string, move: string | null, w: Words = wordsNow(
 export const tabTitle = (scenario: string, w: Words = wordsNow()): string => `${w.onDeCueTitle} · ${scenario}`;
 
 /** The body of the system notification. */
-export const noticeBody = (other: string, move: string | null, w: Words = wordsNow()): string => w.onDeNoticeBody(other, move);
+export const noticeBody = (other: string, move: string | null, w: Words = wordsNow()): string => w.onDeNoticeBody({ other, move });
 
 /** What a screen reader hears of the player's own segment of the turn mark, and of the other player's: the name, and that the table waits for them. */
 export const turnYouLabel = (lit: boolean, w: Words = wordsNow()): string => (lit ? w.onDeTurnYouLit : w.onDeTurnYou);
-export const turnOtherLabel = (other: string, lit: boolean, w: Words = wordsNow()): string => w.onDeTurnOtherLabel(other, lit);
+export const turnOtherLabel = (other: string, lit: boolean, w: Words = wordsNow()): string => w.onDeTurnOtherLabel({ other, lit });
 
 /** The other player's move in the table's own words (the banner's after an Undo), or null for an intent the table has no words for. `before` is the table the move was made on. */
 export function moveWordsOf(intent: PlayerIntent, card: (cardId: string) => string, before?: ScenarioState): string | null {

@@ -116,7 +116,7 @@ export default function Booklet() {
         <View testID="booklet-installing" className="flex-1 items-center justify-center gap-4 px-2" style={column}>
           <RingMark size={28} state="current" />
           <BodyText tone="muted" className="text-center">
-            {w.rdOpeningName(bookletName(id))}
+            {w.rdOpeningName({ name: bookletName(id) })}
           </BodyText>
         </View>
         <CloseBar onClose={close} />
@@ -126,7 +126,7 @@ export default function Booklet() {
 
   const reason = bookletPdfAvailable() ? null : bookletPdfUnavailableReason();
   // A build packed without the books (Metro started before `pnpm assets booklets`) says so, so it is not taken for a lost file.
-  const missing = reason ? w.rdNoPdfs(reason) : w.rdMissing(!hasBundledBooklet(id));
+  const missing = reason ? w.rdNoPdfs({ reason }) : w.rdMissing({ notCarried: !hasBundledBooklet(id) });
 
   async function add(): Promise<void> {
     if (!id || busy) return;

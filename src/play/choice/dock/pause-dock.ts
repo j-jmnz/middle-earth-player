@@ -29,10 +29,10 @@ export function runWords(game: ScenarioState, settings: StopSettings, titleOf: (
   const end = nextStopTitle(game, settings, titleOf);
   if (!settings.stopsOn || here == null) return { button: null, top: null, end };
   const seat = nextSeatHere(game, settings);
-  if (seat != null) return { button: null, top: w.seatLabel(seat + 1), end };
+  if (seat != null) return { button: null, top: w.seatLabel({ player: seat + 1 }), end };
   const point = nextStopPoint(game, settings);
   const word = pauseWord(point, w);
-  return { button: point === here ? w.pauseNext(word) : word, top: word, end };
+  return { button: point === here ? w.pauseNext({ word }) : word, top: word, end };
 }
 
 /** The reason as the dock draws it: its control is a button that sends on one tap. */

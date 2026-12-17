@@ -26,21 +26,21 @@ export const otherProvider = (provider: Provider): Provider => (provider === "go
 
 // --- The group's rows ---
 // The rows' own words are the table's (`w.acctTitle`, `w.acctSignedOutLine`, ...); the functions below are the sentences that hold a value.
-export const signInLabel = (provider: Provider, w: Words = wordsNow()): string => w.acctSignInWith(PROVIDER_NAME[provider]);
-export const addLabel = (provider: Provider, w: Words = wordsNow()): string => w.acctAddProvider(PROVIDER_NAME[provider]);
+export const signInLabel = (provider: Provider, w: Words = wordsNow()): string => w.acctSignInWith({ provider: PROVIDER_NAME[provider] });
+export const addLabel = (provider: Provider, w: Words = wordsNow()): string => w.acctAddProvider({ provider: PROVIDER_NAME[provider] });
 /** What Sign out leaves, under its name in the Account panel. */
-export const signOutDetail = (place: Place, w: Words = wordsNow()): string => w.acctSignOutDetail(placeIn(place, w));
+export const signOutDetail = (place: Place, w: Words = wordsNow()): string => w.acctSignOutDetail({ place: placeIn(place, w) });
 /** The account's provider and label, at the right of the Account panel's title. */
 export const accountNote = (provider: Provider, label: string): string => `${PROVIDER_NAME[provider]} \u00B7 ${label}`;
-export const deleteAsk = (place: Place, w: Words = wordsNow()): string => w.acctDeleteAsk(placeIn(place, w));
+export const deleteAsk = (place: Place, w: Words = wordsNow()): string => w.acctDeleteAsk({ place: placeIn(place, w) });
 /** What Upload automatically does, in the words of the client: the phone and the desktop upload when the app is left, the web app (no reliable leave event) when the app or the page opens. */
-export const autoHelp = (place: Place, webApp: boolean, w: Words = wordsNow()): string => (webApp ? w.acctAutoHelpWeb(placeIn(place, w)) : w.acctAutoHelpApp(placeIn(place, w)));
+export const autoHelp = (place: Place, webApp: boolean, w: Words = wordsNow()): string => (webApp ? w.acctAutoHelpWeb({ place: placeIn(place, w) }) : w.acctAutoHelpApp({ place: placeIn(place, w) }));
 
-export const signingInLine = (provider: Provider, adding: boolean, w: Words = wordsNow()): string => (adding ? w.acctAdding(PROVIDER_NAME[provider]) : w.acctSigningIn(PROVIDER_NAME[provider]));
+export const signingInLine = (provider: Provider, adding: boolean, w: Words = wordsNow()): string => (adding ? w.acctAdding({ provider: PROVIDER_NAME[provider] }) : w.acctSigningIn({ provider: PROVIDER_NAME[provider] }));
 
 // --- The code the desktop app's player types ---
 /** The line of a desktop sign-in that waits: the browser's page shows the code. */
-export const codeWaitingLine = (provider: Provider, adding: boolean, w: Words = wordsNow()): string => (adding ? w.acctCodeWaitingAdd(PROVIDER_NAME[provider]) : w.acctCodeWaitingSignIn(PROVIDER_NAME[provider]));
+export const codeWaitingLine = (provider: Provider, adding: boolean, w: Words = wordsNow()): string => (adding ? w.acctCodeWaitingAdd({ provider: PROVIDER_NAME[provider] }) : w.acctCodeWaitingSignIn({ provider: PROVIDER_NAME[provider] }));
 
 // --- Times ---
 const sameDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -61,11 +61,11 @@ export function clientName(client: string, w: Words = wordsNow()): string {
 }
 
 /** `This device: 14:05`. */
-export const deviceLine = (changedAt: number | null, now: number, place: Place, w: Words = wordsNow()): string => w.acctDeviceLine(cap(placeIn(place, w)), changedAt === null ? w.acctNoChanges : whenText(changedAt, now));
+export const deviceLine = (changedAt: number | null, now: number, place: Place, w: Words = wordsNow()): string => w.acctDeviceLine({ place: cap(placeIn(place, w)), time: changedAt === null ? w.acctNoChanges : whenText(changedAt, now) });
 /** `Online: 14:05, from the web app`, or `Online: nothing yet`. */
-export const onlineLine = (online: SaveFacts | null, now: number, w: Words = wordsNow()): string => (online ? w.acctOnlineLine(whenText(online.changedAt, now), clientName(online.client, w)) : w.acctOnlineNothing);
+export const onlineLine = (online: SaveFacts | null, now: number, w: Words = wordsNow()): string => (online ? w.acctOnlineLine({ time: whenText(online.changedAt, now), from: clientName(online.client, w) }) : w.acctOnlineNothing);
 /** `Last upload from this device: 14:05`, the time of the last upload that worked. */
-export const uploadedLine = (uploadedAt: number, now: number, place: Place, w: Words = wordsNow()): string => w.acctUploadedLine(placeIn(place, w), whenText(uploadedAt, now));
+export const uploadedLine = (uploadedAt: number, now: number, place: Place, w: Words = wordsNow()): string => w.acctUploadedLine({ place: placeIn(place, w), time: whenText(uploadedAt, now) });
 /** What a side tile of the Saves page says: its name, its time in large type (the day too when it is not today) and a line under it (where the save came from); null for no line. */
 export type SideWords = { name: string; time: string; source: string | null };
 
@@ -101,14 +101,14 @@ export type StateWords = {
 };
 
 /** The question before the online save replaces everything on the device. `deviceLater` says the device changed after the online save. */
-export const getAsk = (place: Place, deviceLater: boolean, w: Words = wordsNow()): string => (deviceLater ? w.acctGetAskLater(placeIn(place, w), cap(placeIn(place, w))) : w.acctGetAsk(placeIn(place, w)));
+export const getAsk = (place: Place, deviceLater: boolean, w: Words = wordsNow()): string => (deviceLater ? w.acctGetAskLater({ place: placeIn(place, w), placeCap: cap(placeIn(place, w)) }) : w.acctGetAsk({ place: placeIn(place, w) }));
 /** The question before the device's saves replace the online save. `onlineLater` says the online save changed after the device. */
-export const uploadAsk = (place: Place, onlineLater: boolean, w: Words = wordsNow()): string => (onlineLater ? w.acctUploadAskLater(placeIn(place, w)) : w.acctUploadAsk(placeIn(place, w)));
+export const uploadAsk = (place: Place, onlineLater: boolean, w: Words = wordsNow()): string => (onlineLater ? w.acctUploadAskLater({ place: placeIn(place, w) }) : w.acctUploadAsk({ place: placeIn(place, w) }));
 
 // The line that helps a player who made two accounts find the first one: only while the account has one provider.
 const otherProviderExtra = (providers: readonly Provider[], w: Words): string | null => (providers.length === 1 && providers[0] ? otherProviderLine(otherProvider(providers[0]), w) : null);
 
-export const noSavesToUpload = (place: Place, w: Words = wordsNow()): string => w.acctNoSavesToUpload(placeIn(place, w));
+export const noSavesToUpload = (place: Place, w: Words = wordsNow()): string => w.acctNoSavesToUpload({ place: placeIn(place, w) });
 
 /** The line and the button of a state; `providers` lets the nothing-online state name the other provider while the account has one. The line says why the state is the state; Online and the device's line carry the times. */
 export function stateWords(latest: Latest, providers: readonly Provider[], place: Place, w: Words = wordsNow()): StateWords & { extra: string | null } {
@@ -118,22 +118,22 @@ export function stateWords(latest: Latest, providers: readonly Provider[], place
     case "same":
       return { line: w.acctStateSame, button: null, ...none };
     case "device":
-      return { line: w.acctStateDevice(cap(where)), button: { label: w.acctUploadLabel(where), ask: null }, ...none };
+      return { line: w.acctStateDevice({ placeCap: cap(where) }), button: { label: w.acctUploadLabel({ place: where }), ask: null }, ...none };
     case "online":
-      return { line: latest.empty ? w.acctStateOnlineEmpty(where) : w.acctStateOnline(where), button: { label: w.acctGetLabel, ask: getAsk(place, false, w) }, ...none };
+      return { line: latest.empty ? w.acctStateOnlineEmpty({ place: where }) : w.acctStateOnline({ place: where }), button: { label: w.acctGetLabel, ask: getAsk(place, false, w) }, ...none };
     case "none-online":
       return {
         line: latest.hasSaves ? w.acctStateNoneHasSaves : noSavesToUpload(place, w),
-        button: latest.hasSaves ? { label: w.acctUploadLabel(where), ask: null } : null,
+        button: latest.hasSaves ? { label: w.acctUploadLabel({ place: where }), ask: null } : null,
         choices: null,
         extra: otherProviderExtra(providers, w),
       };
     case "both": {
       const sides: ("device" | "online")[] = latest.later === "device" ? ["device", "online"] : ["online", "device"];
       return {
-        line: latest.later === "device" ? w.acctStateBothDevice(cap(where)) : w.acctStateBothOnline,
+        line: latest.later === "device" ? w.acctStateBothDevice({ placeCap: cap(where) }) : w.acctStateBothOnline,
         button: null,
-        choices: sides.map((side) => ({ side, label: side === "device" ? w.acctUploadLabel(where) : w.acctGetLabel, latest: side === latest.later })),
+        choices: sides.map((side) => ({ side, label: side === "device" ? w.acctUploadLabel({ place: where }) : w.acctGetLabel, latest: side === latest.later })),
         extra: null,
       };
     }
@@ -144,26 +144,26 @@ export function stateWords(latest: Latest, providers: readonly Provider[], place
 export const choiceAsk = (side: "device" | "online", later: "device" | "online", place: Place, w: Words = wordsNow()): string => (side === "device" ? uploadAsk(place, later === "online", w) : getAsk(place, later === "device", w));
 
 /** The line that helps a player who made two accounts find the first one. */
-export const otherProviderLine = (provider: Provider, w: Words = wordsNow()): string => w.acctOtherProvider(PROVIDER_NAME[provider], addLabel(provider, w));
+export const otherProviderLine = (provider: Provider, w: Words = wordsNow()): string => w.acctOtherProvider({ provider: PROVIDER_NAME[provider], add: addLabel(provider, w) });
 
 // --- Two accounts met ---
-export const joinLine = (provider: Provider, w: Words = wordsNow()): string => w.acctJoinLine(PROVIDER_NAME[provider]);
+export const joinLine = (provider: Provider, w: Words = wordsNow()): string => w.acctJoinLine({ provider: PROVIDER_NAME[provider] });
 const names = (providers: readonly Provider[], w: Words): string => providers.map((provider) => PROVIDER_NAME[provider]).join(` ${w.listAnd} `);
 /** One side of the join, named by its provider: `Your Google account: 14:05, from the web app`. */
 export const joinSide = (providers: readonly Provider[], facts: SaveFacts | null, now: number, w: Words = wordsNow()): string =>
-  w.acctJoinSide(names(providers, w), facts ? w.acctWhenFrom(whenText(facts.changedAt, now), clientName(facts.client, w)) : w.acctJoinNothing);
+  w.acctJoinSide({ names: names(providers, w), what: facts ? w.acctWhenFrom({ time: whenText(facts.changedAt, now), from: clientName(facts.client, w) }) : w.acctJoinNothing });
 /** One side of the join as a tile: `Your Google account`, the time and where the save came from, as the online tile says them. */
-export const joinTile = (providers: readonly Provider[], facts: SaveFacts | null, now: number, w: Words = wordsNow()): SideWords => ({ ...onlineSide(facts, now, w), name: w.acctJoinName(names(providers, w)) });
+export const joinTile = (providers: readonly Provider[], facts: SaveFacts | null, now: number, w: Words = wordsNow()): SideWords => ({ ...onlineSide(facts, now, w), name: w.acctJoinName({ names: names(providers, w) }) });
 /** The button under a side of the join, named by the account's provider so it is not taken for the other side's. */
-export const keepSave = (providers: readonly Provider[], w: Words = wordsNow()): string => w.acctKeepSave(names(providers, w));
+export const keepSave = (providers: readonly Provider[], w: Words = wordsNow()): string => w.acctKeepSave({ names: names(providers, w) });
 /** The question after a side is chosen: the other side's online save is deleted. */
-export const joinAsk = (deleted: readonly Provider[], facts: SaveFacts | null, w: Words = wordsNow()): string => (facts ? w.acctJoinAskDeletes(names(deleted, w)) : w.acctJoinAskJoins(names(deleted, w)));
+export const joinAsk = (deleted: readonly Provider[], facts: SaveFacts | null, w: Words = wordsNow()): string => (facts ? w.acctJoinAskDeletes({ names: names(deleted, w) }) : w.acctJoinAskJoins({ names: names(deleted, w) }));
 
 // --- Sentences after a call ---
-export const providerAdded = (provider: Provider, w: Words = wordsNow()): string => w.acctProviderAdded(PROVIDER_NAME[provider]);
-export const providerTaken = (provider: Provider, w: Words = wordsNow()): string => w.acctProviderTaken(PROVIDER_NAME[provider]);
+export const providerAdded = (provider: Provider, w: Words = wordsNow()): string => w.acctProviderAdded({ provider: PROVIDER_NAME[provider] });
+export const providerTaken = (provider: Provider, w: Words = wordsNow()): string => w.acctProviderTaken({ provider: PROVIDER_NAME[provider] });
 /** A read on opening the page that failed: what failed comes first, then the refusal's reason. */
-export const readFailed = (reason: string, w: Words = wordsNow()): string => w.acctReadFailed(reason);
+export const readFailed = (reason: string, w: Words = wordsNow()): string => w.acctReadFailed({ reason });
 
 /** What a refused call says. */
 export function refusalText(reason: Reason, retryAfter?: number, w: Words = wordsNow()): string {
@@ -177,7 +177,7 @@ export function refusalText(reason: Reason, retryAfter?: number, w: Words = word
     case "not_ready":
       return w.acctWrongCode;
     case "rate_limited":
-      return retryAfter ? w.acctRefuseRateLimitedMin(Math.ceil(retryAfter / 60)) : w.acctRefuseRateLimited;
+      return retryAfter ? w.acctRefuseRateLimitedMin({ minutes: Math.ceil(retryAfter / 60) }) : w.acctRefuseRateLimited;
     case "too_large":
       return w.acctRefuseTooLarge;
     case "not_a_backup":
@@ -215,7 +215,7 @@ export function refusalText(reason: Reason, retryAfter?: number, w: Words = word
     case "dms_closed":
       return w.acctRefuseDmsClosed;
     case "banned":
-      return w.acctRefuseBanned(CONTACT_ADDRESS);
+      return w.acctRefuseBanned({ contact: CONTACT_ADDRESS });
     case "failed":
       return w.acctRefuseFailed;
   }

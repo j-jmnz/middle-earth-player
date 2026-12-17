@@ -10,7 +10,7 @@ import { wordsNow, type Words } from "../../ui/words";
 export const installSteps = (w: Words): readonly string[] => [w.installStepShare, w.installStepScroll, w.installStepAdd];
 /** What the steps' sheet says about the tab: Safari, or "This browser" for any other browser on iOS (which deletes the games the same way). */
 export function installWarning(safari: boolean, w: Words = wordsNow()): string {
-  return w.installWarning(safari ? "Safari" : w.browserThis);
+  return w.installWarning({ browser: safari ? "Safari" : w.browserThis });
 }
 
 // --- Settings, Saves: where the steps and the Install button are found again ---
@@ -19,7 +19,7 @@ export function installRowTitle(android: boolean, w: Words = wordsNow()): string
   return android ? w.installRowTitleAndroid : w.installRowTitle;
 }
 export function installRowSteps(safari: boolean, w: Words = wordsNow()): string {
-  return w.installRowSteps(safari ? "Safari" : w.browserThisLower);
+  return w.installRowSteps({ browser: safari ? "Safari" : w.browserThisLower });
 }
 
 // --- The Android app notice (Android, any browser that runs the app) ---
@@ -37,7 +37,7 @@ export const androidRowDetail = (w: Words): string => `${w.androidSentence} ${w.
  * (`w`, the Settings words), so a language change reaches the line.
  */
 export function backupLine(at: number | null, format: (at: number) => string, w: Words = wordsNow()): string {
-  return at === null ? w.backupNone : w.backupLast(format(at));
+  return at === null ? w.backupNone : w.backupLast({ time: format(at) });
 }
 
 /** The day and the time as this browser's own locale writes them. */
@@ -59,11 +59,11 @@ export function browserName(system: System, w: Words = wordsNow()): string {
 }
 
 export function inAppTitle(system: System, w: Words = wordsNow()): string {
-  return system === "other" ? w.inAppTitleOther : w.inAppTitleIn(browserName(system, w));
+  return system === "other" ? w.inAppTitleOther : w.inAppTitleIn({ browser: browserName(system, w) });
 }
 
 export function inAppSentence(app: string, w: Words = wordsNow()): string {
-  return w.inAppSentence(app === "another app" ? w.inAppWhereAnother : w.inAppWhere(app));
+  return w.inAppSentence({ where: app === "another app" ? w.inAppWhereAnother : w.inAppWhere({ app }) });
 }
 
 /** The steps to leave an app's browser, by system. Every app puts its menu in a different place, so the last step is the address. */

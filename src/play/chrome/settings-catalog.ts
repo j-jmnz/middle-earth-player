@@ -4,9 +4,9 @@
 import { contrastLine, markColorWords, qualityWords, reduceMotionWords, scaleWords, speedWords, strongOutlinesWords, tableListLine, tableListWords, tableLookWords, themeWords } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
-import { en } from "../../ui/words/en/index.ts";
+
 import { LANGUAGE_NAMES } from "../../ui/words/languages.ts";
-import { wordsNow, type Words } from "../../ui/words/index.ts";
+import { wordsNow, type Words, TABLES } from "../../ui/words/index.ts";
 
 export type SettingId =
   | "language"
@@ -125,7 +125,7 @@ function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
     tableLook: w.setLineTableLook,
     portraitSize: w.setLinePortraitSize,
     fullCard: w.setLineFullCard,
-    fog: w.setLineFogDark(true),
+    fog: w.setLineFogDark({ battery: true }),
     speed: w.setLineSpeed,
     revealSpeed: w.setLineRevealSpeed,
     revealWait: w.setLineRevealWait,
@@ -134,7 +134,7 @@ function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
     haptics: w.setLineHaptics,
     sounds: w.setLineSounds,
     soundVolume: "",
-    music: w.setLineMusic(true),
+    music: w.setLineMusic({ audio: true }),
     musicVolume: "",
     menuShuffle: w.setLineMenuShuffle,
     stopOtherAudio: w.setLineStopOtherAudio,
@@ -143,7 +143,7 @@ function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
     tableList: tableListLine(w),
     confirmTime: w.setLineConfirmTime,
     timingTips: w.setLineTimingTips,
-    awake: w.setLineAwake(true),
+    awake: w.setLineAwake({ battery: true }),
     casualDecks: w.setLineCasualDecks,
     always: w.setLineAlwaysEmpty,
     checkUpdates: w.setLineCheckUpdates,
@@ -211,9 +211,9 @@ function keywordsOf(w: Words): Readonly<Record<SettingId, string>> {
 
 /** The words a player may type for each setting: the language's own and the English ones, so a search in Italian still finds a setting by what an English guide calls it. */
 export function settingKeywords(w: Words = wordsNow()): Readonly<Record<SettingId, string>> {
-  if (w === en) return keywordsOf(en);
+  if (w === TABLES.en) return keywordsOf(TABLES.en);
   const own = keywordsOf(w);
-  const english = keywordsOf(en);
+  const english = keywordsOf(TABLES.en);
   const all = Object.keys(own) as SettingId[];
   return Object.fromEntries(all.map((id) => [id, `${own[id]} ${english[id]}`])) as Record<SettingId, string>;
 }
@@ -371,38 +371,38 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
   switch (id) {
     case "look":
       // The language only when it is not English, the one every other line is written in.
-      return w.summaryLook(settings.language === "en" ? "" : LANGUAGE_NAMES[settings.language], themeWords(w)[settings.theme], scaleWords(w)[settings.uiScale], settings.titleFace === "carved", tableLookWords(w)[settings.tableLook]);
+      return w.summaryLook({ language: settings.language === "en" ? null : LANGUAGE_NAMES[settings.language], theme: themeWords(w)[settings.theme], scale: scaleWords(w)[settings.uiScale], carved: settings.titleFace === "carved", tableLook: tableLookWords(w)[settings.tableLook] });
     case "motion": {
       // The reveals' own speed only when it is not the Animation speed, and whether they wait for a tap.
       const speeds = speedWords(w);
-      const parts = [w.summarySpeed(speeds[settings.animationSpeed])];
-      if (settings.revealSpeed !== settings.animationSpeed) parts.push(w.summaryReveals(speeds[settings.revealSpeed]));
+      const parts = [w.summarySpeed({ speed: speeds[settings.animationSpeed] })];
+      if (settings.revealSpeed !== settings.animationSpeed) parts.push(w.summaryReveals({ speed: speeds[settings.revealSpeed] }));
       if (settings.revealWait === "tap") parts.push(w.summaryRevealsWait);
-      parts.push(w.summaryReplays(settings.spotlight));
-      if (platform.haptics) parts.push(w.summaryVibration(settings.haptics));
+      parts.push(w.summaryReplays({ on: settings.spotlight }));
+      if (platform.haptics) parts.push(w.summaryVibration({ on: settings.haptics }));
       return parts.join(" · ");
     }
     case "sound": {
       const parts: string[] = [];
-      if (platform.sounds) parts.push(settings.sounds ? w.summaryEffects(volumeWords(settings.soundVolume)) : w.summaryEffectsOff);
-      if (platform.music) parts.push(settings.music ? w.summaryMusic(volumeWords(settings.musicVolume)) : w.summaryMusicOff);
+      if (platform.sounds) parts.push(settings.sounds ? w.summaryEffects({ volume: volumeWords(settings.soundVolume) }) : w.summaryEffectsOff);
+      if (platform.music) parts.push(settings.music ? w.summaryMusic({ volume: volumeWords(settings.musicVolume) }) : w.summaryMusicOff);
       return parts.join(" · ");
     }
     case "playing":
-      return w.summaryPlaying(settings.guide, settings.stopsOn, settings.timingTips);
+      return w.summaryPlaying({ hints: settings.guide, pauses: settings.stopsOn, keywordHelp: settings.timingTips });
     case "accessibility": {
-      const parts = platform.tableList ? [w.summaryList(tableListWords(w)[settings.tableAsList])] : [w.summaryReduceMotion(reduceMotionWords(w)[settings.reduceMotion])];
-      parts.push(w.summaryOutlines(strongOutlinesWords(w)[settings.highContrast]));
+      const parts = platform.tableList ? [w.summaryList({ mode: tableListWords(w)[settings.tableAsList] })] : [w.summaryReduceMotion({ mode: reduceMotionWords(w)[settings.reduceMotion] })];
+      parts.push(w.summaryOutlines({ mode: strongOutlinesWords(w)[settings.highContrast] }));
       return parts.join(" · ");
     }
     case "performance":
-      return w.summaryPerformance(qualityWords(w)[settings.cardQuality], settings.fogDrift);
+      return w.summaryPerformance({ quality: qualityWords(w)[settings.cardQuality], background: settings.fogDrift });
     case "saves":
       return w.summarySaves;
     case "storage":
       return platform.storageSummary === undefined ? w.summaryStorage : platform.storageSummary === "official" ? w.officialTitle : w.fanMadeTitle;
     case "online":
-      return w.summaryOnline(!settings.chatOff, settings.marksShown ? markColorWords(w)[settings.markColor] : null);
+      return w.summaryOnline({ chat: !settings.chatOff, marks: settings.marksShown ? markColorWords(w)[settings.markColor] : null });
     case "community":
       return w.summaryCommunity;
     case "updates":
@@ -433,7 +433,7 @@ export function searchSettings(query: string, platform: SettingsPlatform, w: Wor
   const details = settingDetails(w);
   const keywords = settingKeywords(w);
   // The English names are searched too, whatever the language, as the English keywords are.
-  const english = w === en ? null : { titles: settingTitles(en), categories: categoryWords(en) };
+  const english = w === TABLES.en ? null : { titles: settingTitles(TABLES.en), categories: categoryWords(TABLES.en) };
   const seen = new Set<SettingId>();
   const named: SearchHit[] = [];
   const described: SearchHit[] = [];
@@ -451,7 +451,7 @@ export function searchSettings(query: string, platform: SettingsPlatform, w: Wor
   const categories: SearchHit[] = categoriesFor(platform, w)
     .filter((category) => {
       const more = english ? ` ${english.categories[category.id].title} ${english.categories[category.id].words}` : "";
-      return matches(`${category.title} ${category.words}${more}${category.id === "saves" && platform.accounts === true ? ` ${w.catWordsAccount} ${en.catWordsAccount}` : ""}`);
+      return matches(`${category.title} ${category.words}${more}${category.id === "saves" && platform.accounts === true ? ` ${w.catWordsAccount} ${TABLES.en.catWordsAccount}` : ""}`);
     })
     .map((category) => ({ kind: "category", id: category.id }));
   return [...named, ...described, ...categories];

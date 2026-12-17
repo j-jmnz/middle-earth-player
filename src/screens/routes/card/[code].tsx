@@ -136,7 +136,7 @@ export default function CardScreen() {
   ) : (
     <View className="items-center">
       <ScreenTitle>{w.plCard}</ScreenTitle>
-      <BodyText className="mt-6 text-center">{w.plNotInCatalog(code)}</BodyText>
+      <BodyText className="mt-6 text-center">{w.plNotInCatalog({ code })}</BodyText>
     </View>
   );
 

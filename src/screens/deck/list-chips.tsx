@@ -21,7 +21,7 @@ export function DeckListChips({ saved, onEdit, testIDPrefix }: { saved: Readonly
       {lists.map((list) => {
         // The spoken name holds the chip's words (WCAG 2.5.3) and says what the number counts. A deck the list names that is gone (deleted, or on another device's save) is not counted.
         const count = list.decks.filter((deck) => saved.has(deck)).length;
-        return <ToggleChip key={list.id} testID={`${testIDPrefix}-list-${list.id}`} label={`${list.name} · ${count}`} accessibilityLabel={`${list.name} · ${w.dlsDeckCount(count)}`} selected={open === list.id} onPress={() => choose(list.id)} />;
+        return <ToggleChip key={list.id} testID={`${testIDPrefix}-list-${list.id}`} label={`${list.name} · ${count}`} accessibilityLabel={`${list.name} · ${w.dlsDeckCount({ count })}`} selected={open === list.id} onPress={() => choose(list.id)} />;
       })}
     </ScrollView>
   );

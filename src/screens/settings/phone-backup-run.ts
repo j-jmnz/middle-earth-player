@@ -30,7 +30,7 @@ export async function backUp(user: ExpoSQLiteDatabase, now: Date, io: PhoneIo): 
     const handed = await io.hand(await exportBackup(user), name);
     if (handed === "cancelled") return null;
     const w = wordsNow();
-    return { text: handed === "saved" ? w.backupSaved(name) : w.backupReady(name), failed: false };
+    return { text: handed === "saved" ? w.backupSaved({ name }) : w.backupReady({ name }), failed: false };
   } catch (error: unknown) {
     console.warn(`The backup was not made: ${error instanceof Error ? error.message : "unknown error"}`);
     return { text: wordsNow().backupFailed, failed: true };
@@ -59,5 +59,5 @@ export async function restore(user: ExpoSQLiteDatabase, { bytes }: Picked, io: P
   if (!result.ok) return { text: REFUSALS[result.reason], failed: true };
   io.reload();
   const w = wordsNow();
-  return { text: more ? w.backupRestoredRestartMore(more) : w.backupRestoredRestart, failed: false };
+  return { text: more ? w.backupRestoredRestartMore({ more }) : w.backupRestoredRestart, failed: false };
 }

@@ -136,7 +136,7 @@ function earlierStage(game: ScenarioState, ctx: ReduceContext, id: string, descr
   const removed = game.cards[id]?.removedStage === true;
   const place = heldStage(game, ctx, code);
   const described = describe(code, pictureKey({ code, face: "B" }));
-  return { code, ...described, ...(place ? { title: w.qaStageSide(place.at, removed ? "" : "B"), detail: described.name } : {}), effects: [], role: removed ? REMOVED_STAGE : EARLIER_STAGE };
+  return { code, ...described, ...(place ? { title: w.qaStageSide({ at: place.at, side: removed ? "" : "B" }), detail: described.name } : {}), effects: [], role: removed ? REMOVED_STAGE : EARLIER_STAGE };
 }
 
 /**
@@ -154,7 +154,7 @@ export function earlierStageSides(game: ScenarioState, ctx: ReduceContext, stage
       const front = describe(code);
       const text = side(code, "A") ?? front.text;
       const role = removed ? REMOVED_STAGE : EARLIER_STAGE;
-      const a: PreviewCard = { code, ...front, text, ...(place ? { title: w.qaStageSide(place.at, removed ? "" : "A"), detail: front.name } : {}), effects: [], role };
+      const a: PreviewCard = { code, ...front, text, ...(place ? { title: w.qaStageSide({ at: place.at, side: removed ? "" : "A" }), detail: front.name } : {}), effects: [], role };
       return removed ? [a] : [a, { ...earlierStage(game, ctx, id, describe, w), text: side(code, "B") }];
     });
 }

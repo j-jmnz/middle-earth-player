@@ -48,12 +48,12 @@ export function setName(packName: string): string {
 
 /** "Children of Eorl · version 2026-12-06": the set a fan-made card is printed in and the version of the publisher's release it was read from. */
 export function setLine(packName: string, version: string | null | undefined, w: Words = wordsNow()): string {
-  return version ? `${setName(packName)} · ${w.plVersion(version)}` : setName(packName);
+  return version ? `${setName(packName)} · ${w.plVersion({ version })}` : setName(packName);
 }
 
 /** The publisher and the version, for a briefing: "A Long-extended Party · version 2026-12-06". */
 export function releaseLine(publisher: string, version: string | null | undefined, w: Words = wordsNow()): string {
-  return version ? `${publisherName(publisher)} · ${w.plVersion(version)}` : publisherName(publisher);
+  return version ? `${publisherName(publisher)} · ${w.plVersion({ version })}` : publisherName(publisher);
 }
 
 /** A list of names as a sentence reads it: "A", "A and B", "A, B and C". */

@@ -43,7 +43,7 @@ export function MoveMark({ add, pile, count, full, lookup }: { add: DraftAdd; pi
       testID={side ? `deck-move-side-${add.code}` : `deck-move-${add.code}`}
       collapsable={false}
       accessibilityRole="button"
-      accessibilityLabel={w.a11yMoveCopy(count === 1, add.name, !side)}
+      accessibilityLabel={w.a11yMoveCopy({ last: count === 1, name: add.name, toSide: !side })}
       accessibilityState={{ disabled: full }}
       hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
       onPress={() => announceDraftChange(moveDraftCard(add, pile, lookup))}

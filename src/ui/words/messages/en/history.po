@@ -1,0 +1,247 @@
+# History's words in English (docs/design-system.md, History): the library's kinds, sections and cards, the words each run is told with, and the asks of
+# Manage. Scenario, campaign, hero and card names, the loss causes the engine gives and the share card's words stay as the data and the engine give
+# them.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "histKindCampaign"
+msgstr "Campaign"
+
+#. js-lingui-explicit-id
+msgid "histProfile"
+msgstr "Profile"
+
+#. js-lingui-explicit-id
+msgid "histProfileHint"
+msgstr "Opens your profile"
+
+#. js-lingui-explicit-id
+msgid "histRevealMissing"
+msgstr "That game is not in the list. It may be archived or deleted."
+
+#. js-lingui-explicit-id
+msgid "histShow"
+msgstr "Show"
+
+#. js-lingui-explicit-id
+msgid "histFinished"
+msgstr "Finished"
+
+#. js-lingui-explicit-id
+msgid "histArchived"
+msgstr "Archived"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "histCountPlaythroughs"
+msgstr "{count} {count, plural, one {playthrough} other {playthroughs}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "histCountGames"
+msgstr "{count} {count, plural, one {game} other {games}}"
+
+#. js-lingui-explicit-id
+msgid "histManage"
+msgstr "Manage"
+
+#. js-lingui-explicit-id
+msgid "histArchive"
+msgstr "Archive"
+
+#. js-lingui-explicit-id
+msgid "histRestore"
+msgstr "Restore"
+
+#. js-lingui-explicit-id
+msgid "histDelete"
+msgstr "Delete"
+
+#. js-lingui-explicit-id
+msgid "histDeleteForGood"
+msgstr "Delete for good"
+
+#. js-lingui-explicit-id
+msgid "histKeep"
+msgstr "Keep"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "histToastArchived"
+msgstr "Archived {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "histToastRestored"
+msgstr "Restored {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "histToastDeleted"
+msgstr "Deleted {name}"
+
+#. js-lingui-explicit-id
+msgid "histEmptyCampaign"
+msgstr "No playthrough yet. Start one from Campaigns."
+
+#. js-lingui-explicit-id
+msgid "histEmptyGame"
+msgstr "No game yet. Pick a scenario on Scenarios to deal one."
+
+#. values: described: string
+#. js-lingui-explicit-id
+msgid "histDeleteSave"
+msgstr "Delete {described}? Its log, pool and any open scenario are gone for good. Your decks stay."
+
+#. values: described: string
+#. js-lingui-explicit-id
+msgid "histDeleteGame"
+msgstr "Delete {described}? It is gone for good. Your decks stay."
+
+#. values: seat: number
+#. js-lingui-explicit-id
+msgid "histPlayer"
+msgstr "Player {seat}"
+
+#. js-lingui-explicit-id
+msgid "histNoRuns"
+msgstr "No runs yet"
+
+#. A game reopened from History whose details were not kept with its result: what its run kept.
+#. values: won: boolean, rounds: number
+#. js-lingui-explicit-id
+msgid "histKeptEnded"
+msgstr "{won, select, true {Won} other {Lost}} after {rounds} completed {rounds, plural, one {round} other {rounds}}."
+
+#. js-lingui-explicit-id
+msgid "histYourHeroes"
+msgstr "Your heroes"
+
+#. values: threat: number
+#. js-lingui-explicit-id
+msgid "histThreatFinal"
+msgstr "Threat {threat}"
+
+#. Where a game's card leads: the line on the card and the verb a screen reader leads with.
+#. js-lingui-explicit-id
+msgid "histSeeOutcome"
+msgstr "See the outcome"
+
+#. js-lingui-explicit-id
+msgid "histOutcomeOf"
+msgstr "Outcome of"
+
+#. js-lingui-explicit-id
+msgid "histResume"
+msgstr "Resume"
+
+#. js-lingui-explicit-id
+msgid "histPlayAgain"
+msgstr "Play again"
+
+#. How a run went.
+#. js-lingui-explicit-id
+msgid "histEnded"
+msgstr "Ended"
+
+#. values: cause: string
+#. js-lingui-explicit-id
+msgid "histEndedWith"
+msgstr "Ended · {cause}"
+
+#. values: cause: string
+#. js-lingui-explicit-id
+msgid "histLostWith"
+msgstr "Lost · {cause}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "histRounds"
+msgstr "{count} {count, plural, one {round} other {rounds}}"
+
+#. values: threats: string
+#. js-lingui-explicit-id
+msgid "histThreat"
+msgstr "threat {threats}"
+
+#. values: score: number
+#. js-lingui-explicit-id
+msgid "histScore"
+msgstr "Score {score}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "histVictoryPoints"
+msgstr "{count} {count, plural, one {victory point} other {victory points}}"
+
+#. values: names: string
+#. js-lingui-explicit-id
+msgid "histReward"
+msgstr "Reward: {names}"
+
+#. js-lingui-explicit-id
+msgid "histLessThanMinute"
+msgstr "<1 min"
+
+#. values: minutes: number
+#. js-lingui-explicit-id
+msgid "histMinutes"
+msgstr "{minutes} min"
+
+#. values: hours: number, minutes: string
+#. js-lingui-explicit-id
+msgid "histHoursMinutes"
+msgstr "{hours} h {minutes} min"
+
+#. values: days: number, hours: number
+#. js-lingui-explicit-id
+msgid "histDaysHours"
+msgstr "{days} d {hours} h"
+
+#. values: length: string
+#. js-lingui-explicit-id
+msgid "histPlayed"
+msgstr "played {length}"
+
+#. values: length: string
+#. js-lingui-explicit-id
+msgid "histAway"
+msgstr "away {length}"
+
+#. values: length: string
+#. js-lingui-explicit-id
+msgid "histInAll"
+msgstr "{length} in all"
+
+#. js-lingui-explicit-id
+msgid "histRebased"
+msgstr "continued after an update"
+
+#. values: date: string
+#. js-lingui-explicit-id
+msgid "histStarted"
+msgstr "started {date}"
+
+#. values: done: number, total: number
+#. js-lingui-explicit-id
+msgid "histProgress"
+msgstr "{done} of {total} completed"
+
+#. js-lingui-explicit-id
+msgid "histHintOpens"
+msgstr "Opens the campaign"
+
+#. js-lingui-explicit-id
+msgid "histDoneManaging"
+msgstr "Done managing"
+
+#. js-lingui-explicit-id
+msgid "histManagePlaythroughs"
+msgstr "Manage playthroughs"
+
+#. js-lingui-explicit-id
+msgid "histManageGames"
+msgstr "Manage games"

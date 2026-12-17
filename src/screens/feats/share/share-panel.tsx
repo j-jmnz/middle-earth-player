@@ -37,7 +37,7 @@ async function copyShareText(text: string): Promise<Outcome> {
 function previewLabel(fields: ShareCard, look: Look, size: SizeName, drawn: Drawn, w: Words): string {
   if (drawn.status === "drawing") return w.ftDrawing;
   if (drawn.status === "error") return w.ftDrawFailed;
-  return w.ftCardThe(cardWords(fields, look, size, w));
+  return w.ftCardThe({ card: cardWords(fields, look, size, w) });
 }
 
 /** The card drawn small, in its own proportions; a quiet box of the same shape stands in while it draws, and says so when it could not. */

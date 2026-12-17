@@ -75,7 +75,7 @@ export function dockExtras(a: {
   // A Sailing test's look: the cards listed with their marks, read-only (sea-sheets.ts); also the path a screen reader takes.
   if (!a.panel && sheet.kind === "pick" && sheet.look != null && sheet.look.length > 0) extras.push({ label: w.dockList, testID: "sheet-list", onPress: a.onList });
   if (sheet.kind === "window" && sheet.commit) extras.push({ label: w.dockList, testID: "sheet-list", onPress: a.onCommit });
-  if (sheet.kind === "window" && sheet.triggers.length > 0) extras.push({ label: w.dockActions(sheet.triggers.length), testID: "table-actions", onPress: a.onActions });
+  if (sheet.kind === "window" && sheet.triggers.length > 0) extras.push({ label: w.dockActions({ count: sheet.triggers.length }), testID: "table-actions", onPress: a.onActions });
   if (a.panel && !a.panelOpen) extras.push({ label: w.dockChoose, testID: "sheet-expand", onPress: a.onChoose });
   return extras;
 }

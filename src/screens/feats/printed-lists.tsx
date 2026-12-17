@@ -95,7 +95,7 @@ function Line({ row, first, canShare, onTick, onShare }: { row: PrintedRow; firs
   return (
     <View style={frame}>
       {body}
-      {row.done && canShare ? <ShareButton testID={`printed-share-${row.id}`} label={w.ftShareNamed(row.name)} onPress={() => onShare(row)} /> : null}
+      {row.done && canShare ? <ShareButton testID={`printed-share-${row.id}`} label={w.ftShareNamed({ name: row.name })} onPress={() => onShare(row)} /> : null}
     </View>
   );
 }
@@ -143,7 +143,7 @@ function Sheet({ sheet, onClose, onTick, onShare, canShare }: { sheet: PrintedSh
   return (
     <View testID={`printed-sheet-${list.id}`} className="rounded-container" style={{ padding: 14 * s, ...parchmentSurface(t) }}>
       {onClose ? (
-        <Pressable testID={`printed-close-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={w.a11yCloseList(listLabel(list, sheet.done, w))} accessibilityState={{ expanded: true }} onPress={onClose} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
+        <Pressable testID={`printed-close-${list.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={w.a11yCloseList({ label: listLabel(list, sheet.done, w) })} accessibilityState={{ expanded: true }} onPress={onClose} className="flex-row items-center" style={{ gap: 12 * s, minHeight: 44 * s }}>
           <SheetHead sheet={sheet} />
           <Chevron direction="down" color={palette.inkLabel} size={9} />
         </Pressable>

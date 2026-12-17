@@ -33,7 +33,7 @@ import { onFill, RoundMark, spaceTaps } from "./pause-mark.tsx";
 import { CLOSE_CLEAR, PanelClose } from "./reading-panels.tsx";
 import { RevealWaitRow } from "./reveal-wait-row.tsx";
 import { usePanelFocus } from "./use-panel-focus.ts";
-import { useWords, type Words } from "../../ui/words/index.ts";
+import { groupWord, useWords, type Words } from "../../ui/words/index.ts";
 
 // Where the frame is short the panel is this wide at most (table-layers.tsx), so the phases flow three lines deep.
 export const PAUSES_FLOW_MAX = 800;
@@ -78,7 +78,7 @@ function Step({ row, step, pauses, now }: { row: PauseRow; step: PauseStep; paus
         </Pressable>
       )}
       <Text importantForAccessibility="no" aria-hidden className={now ? "text-label font-semibold underline" : "text-label"} numberOfLines={1} style={{ color: on || now ? t.bone : t.muted }}>
-        {w.pauseShort(step.id)}
+        {groupWord(w.pauseShort, step.id)}
       </Text>
     </View>
   );
@@ -120,7 +120,7 @@ function PhaseSteps({ store, ctx, phase }: { store: TableStore; ctx: ReduceConte
   const w = useWords();
   // The same list for the same game (phaseWords keeps it), so a change elsewhere in the store draws nothing here.
   const steps = useStore(store, (state) => phaseWords(state.game, ctx, phase, ruleTitle));
-  const marks = (PAUSE_ROWS.find((row) => row.phase === phase)?.steps ?? []).map((step) => `${w.pauseShort(step.id)}: ${step.title.charAt(0).toLowerCase()}${step.title.slice(1)}`).join(" \u00B7 ");
+  const marks = (PAUSE_ROWS.find((row) => row.phase === phase)?.steps ?? []).map((step) => `${groupWord(w.pauseShort, step.id)}: ${step.title.charAt(0).toLowerCase()}${step.title.slice(1)}`).join(" \u00B7 ");
   return (
     <View testID={`stops-steps-${phase.toLowerCase()}`} style={{ paddingHorizontal: 10 * s, paddingBottom: 8 * s, gap: 6 * s }}>
       {steps.map((step) => (
@@ -156,16 +156,16 @@ function Phase({ row, now, here, open, flow, onOpen, children }: { row: PauseRow
           {...ring.props}
           testID={`stops-phase-${row.phase.toLowerCase()}`}
           accessibilityRole="button"
-          accessibilityLabel={w.phaseName(row.phase)}
+          accessibilityLabel={groupWord(w.phaseName, row.phase)}
           accessibilityHint={w.a11yShowsPhase}
           accessibilityState={{ expanded: open }}
           aria-expanded={open}
           onPress={onOpen}
           className="flex-row items-center"
-          style={{ width: Number(w.pausesNameColumn(NAME)) * s, minHeight: touch(s, 44), gap: 6 * s, ...ring.style }}
+          style={{ width: (NAME + Number(w.pausesNameExtra)) * s, minHeight: touch(s, 44), gap: 6 * s, ...ring.style }}
         >
           <Text className="text-body font-semibold" numberOfLines={1} style={{ color: here || open ? t.bone : t.muted }}>
-            {w.phaseName(row.phase)}
+            {groupWord(w.phaseName, row.phase)}
           </Text>
           <Chevron open={open} color={t.muted} />
         </Pressable>
@@ -220,7 +220,7 @@ export function PausesPanel({ store, ctx, flow, height, onClose }: { store: Tabl
       <PanelClose testID="stops-close" onPress={onClose} paper={false} />
       <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} showsVerticalScrollIndicator persistentScrollbar>
         {flow ? null : presets}
-        {flow ? null : <SectionHeading title={w.pausesRound(round)} testID="stops-round" />}
+        {flow ? null : <SectionHeading title={w.pausesRound({ round })} testID="stops-round" />}
         <View className="flex-row flex-wrap" style={{ gap: 4 * s }}>
           {/* Where the phases flow, an opened phase stands alone with its steps in words, so they have the room; a tap on its name brings the seven back. */}
           {PAUSE_ROWS.filter((row) => !flow || opened == null || row.phase === opened).map((row) => (

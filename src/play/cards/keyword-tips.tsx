@@ -33,8 +33,8 @@ export function focusChip(chip: RefObject<PressableRef | null>): void {
 }
 
 function labelOf(chip: PreviewKeyword, w: Words): string {
-  if (chip.timing) return w.ktTiming(chip.word);
-  return chip.lost ? w.ktKeywordLost(chip.word) : w.ktKeyword(chip.word);
+  if (chip.timing) return w.ktTiming({ word: chip.word });
+  return chip.lost ? w.ktKeywordLost({ word: chip.word }) : w.ktKeyword({ word: chip.word });
 }
 
 function Chip({ chip, onPick }: { chip: PreviewKeyword; onPick: PickChip }) {

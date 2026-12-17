@@ -46,7 +46,7 @@ export function RunHero({ title, detail, seats, testID }: { title: string; detai
   const tile = (size === "compact" ? (two ? (tight ? 80 : 92) : tight ? 112 : 140) : two ? 130 : 180) * s;
   const slots = Math.max(3, ...rows.map((row) => row.length));
   const names = (row: readonly HeroFace[]) => row.map((hero) => hero.name).join(", ");
-  const spoken = two ? rows.map((row, seat) => w.hubPlayerNames(seat + 1, names(row))).join("; ") : names(rows[0] ?? []);
+  const spoken = two ? rows.map((row, seat) => w.hubPlayerNames({ seat: seat + 1, names: names(row) })).join("; ") : names(rows[0] ?? []);
   return (
     <View>
       <View>
@@ -67,7 +67,7 @@ export function RunHero({ title, detail, seats, testID }: { title: string; detai
         ) : null}
       </View>
       {rows.length > 0 ? (
-        <View className="mt-4" style={{ gap: 14 * s }} accessible accessibilityLabel={w.hubFellowship(spoken)}>
+        <View className="mt-4" style={{ gap: 14 * s }} accessible accessibilityLabel={w.hubFellowship({ spoken })}>
           {rows.map((row, index) => (
             <View key={index} className="flex-row">
               {/* Each painting laps a little over the right edge of the one before it, so no hero's name (on its left) is covered, and

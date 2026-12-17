@@ -135,11 +135,11 @@ export default function Log() {
   const seats = Array.from({ length: save.seatCount }, (_, index) => index);
   // Each seat's heroes on a line ("Player 1: " in two-handed play); no lines when no seat has any.
   const bySeat = (lists: readonly (readonly string[])[]): Line[] =>
-    lists.every((list) => list.length === 0) ? [] : seats.map((seat) => [{ text: save.seatCount > 1 ? w.logPlayerPrefix(seat + 1) : "" }, ...((lists[seat] ?? []).length > 0 ? namesLine(lists[seat] ?? [], nameOf) : [{ text: w.logNone }])]);
+    lists.every((list) => list.length === 0) ? [] : seats.map((seat) => [{ text: save.seatCount > 1 ? w.logPlayerPrefix({ seat: seat + 1 }) : "" }, ...((lists[seat] ?? []).length > 0 ? namesLine(lists[seat] ?? [], nameOf) : [{ text: w.logNone }])]);
   const pool = (kind: "boon" | "burden"): Line[] => {
     const picked = log.campaignPool.filter((card) => printed.get(card.code)?.campaignKind === kind);
     // A boon stuck to a hero names that hero, and in two-handed play the seat that took it (141044:B:1).
-    const seatOf = (card: (typeof picked)[number]) => (save.seatCount > 1 && card.attachedTo && card.seat != null ? w.logPlayerPrefix(card.seat + 1) : "");
+    const seatOf = (card: (typeof picked)[number]) => (save.seatCount > 1 && card.attachedTo && card.seat != null ? w.logPlayerPrefix({ seat: card.seat + 1 }) : "");
     return picked.map((card) => [{ text: seatOf(card) }, ...poolCardLine(card, log.usedOnce, nameOf, w)]);
   };
   // The Dream-chaser's marked cards, each with its boxes.
@@ -193,7 +193,7 @@ export default function Log() {
           {wilderland ? <Row label="Encounter cards in the Campaign Pool" lines={wilderland.encounter.map((entry): Line => [cardSegment(entry.code, nameOf), { text: copiesMark(entry.copies) }])} onCard={card} speech={encounterSpeech(wilderland.encounter, nameOf)} testID="log-pool-encounter" /> : null}
           <Row
             label={w.logCaptives}
-            lines={log.captives.map((captive) => [cardSegment(captive.hero, nameOf), { text: save.seatCount > 1 ? w.logCaptiveSeat(captive.seat + 1) : "" }])}
+            lines={log.captives.map((captive) => [cardSegment(captive.hero, nameOf), { text: save.seatCount > 1 ? w.logCaptiveSeat({ seat: captive.seat + 1 }) : "" }])}
             onCard={card}
             testID="log-captives"
           />
@@ -214,7 +214,7 @@ export default function Log() {
                     <Text className={score ? "shrink text-body text-ink" : "shrink text-body text-inkMuted"}>{names[id] ?? id}</Text>
                     {/* Dotted leaders to the score, as a printed log ruled by hand. */}
                     <View className="min-w-3 flex-1" style={{ borderBottomWidth: 1.5, borderStyle: "dotted", borderColor: withAlphaHex(palette.inkLine, 0.4), marginBottom: 4 * s }} />
-                    <Text className={score ? "font-display text-label text-ink" : "text-label text-inkMuted"}>{score ? w.logRoundsScore(score.rounds, score.score) : w.logNotCompleted}</Text>
+                    <Text className={score ? "font-display text-label text-ink" : "text-label text-inkMuted"}>{score ? w.logRoundsScore({ rounds: score.rounds, score: score.score }) : w.logNotCompleted}</Text>
                   </View>
                   {score && extras ? <Text testID={`log-extras-${id}`} className="text-label text-inkMuted">{extras}</Text> : null}
                 </View>

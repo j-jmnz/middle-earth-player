@@ -78,7 +78,7 @@ function CannotRun({ lacks, system }: { lacks: readonly string[]; system: "ios" 
       </View>
       <BodyText className="mt-6">{cannotRunSentence(lacks, system, w)}</BodyText>
       <Address />
-      <Label testID="browser-lacks" tone="muted" className="mt-6">{w.cannotRunMissing(lacks.join(", "))}</Label>
+      <Label testID="browser-lacks" tone="muted" className="mt-6">{w.cannotRunMissing({ list: lacks.join(", ") })}</Label>
     </Screen>
   );
 }

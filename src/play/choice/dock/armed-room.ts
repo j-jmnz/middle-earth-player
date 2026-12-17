@@ -58,14 +58,14 @@ export function nameArmed(dock: Dock, w: Words = wordsNow()): Dock {
   const named = (button: DockButton): DockButton => {
     if (!button.arm) return button;
     const said = button.armed;
-    return { ...button, armed: said?.startsWith(w.dockTapAgainLead) ? `${w.dockTapNamedLead(button.label)}${said.slice(w.dockTapAgainLead.length)}` : (said ?? w.dockTapNamed(button.label)) };
+    return { ...button, armed: said?.startsWith(w.dockTapAgainLead) ? `${w.dockTapNamedLead({ label: button.label })}${said.slice(w.dockTapAgainLead.length)}` : (said ?? w.dockTapNamed({ label: button.label })) };
   };
   return { ...dock, secondary: dock.secondary.map(named) };
 }
 
 /** What an armed button's line says: its caution or "Tap again: <label>", the lead-in dropped on a dense dock when that saves a line. */
 export function armedSaid(button: DockButton, dense: boolean, chars: number = CHARS_PER_LINE, w: Words = wordsNow()): string {
-  return armedWords(button.armed ?? w.dockArmedLabel(button.label), dense, chars, w);
+  return armedWords(button.armed ?? w.dockArmedLabel({ label: button.label }), dense, chars, w);
 }
 
 /** The lines the dock's armed room holds for this moment: the longest thing its buttons can say when armed, the why line or the only-choice line. */

@@ -12,7 +12,7 @@ export const CHANGE_LINES = 3;
 export function changeLines(changes: readonly string[] | undefined, w: Words = wordsNow()): string[] {
   const all = changes ?? [];
   if (all.length <= CHANGE_LINES) return [...all];
-  return [...all.slice(0, CHANGE_LINES), w.staleMoreChanges(all.length - CHANGE_LINES)];
+  return [...all.slice(0, CHANGE_LINES), w.staleMoreChanges({ count: all.length - CHANGE_LINES })];
 }
 export const continueNote = (w: Words = wordsNow()) => w.staleContinueNote;
 /** What Continue does when the game has a checkpoint that passes the check: the table as it was at the start of the phase or when it was last left, and the moves since played on the new rules. */
@@ -21,15 +21,15 @@ export const checkpointNote = (w: Words = wordsNow()) => w.staleCheckpointNote;
 export const checkpointLoss = (w: Words = wordsNow()) => w.staleCheckpointLoss;
 /** What a checked replay found: the move the new rules first play differently, so Continue takes back that move and every move after it. */
 export function takenBackNote(count: number, w: Words = wordsNow()): string {
-  return w.staleTakenBack(count);
+  return w.staleTakenBack({ count });
 }
 export function restartNote(standalone: boolean, w: Words = wordsNow()): string {
-  return w.staleRestartNote(standalone);
+  return w.staleRestartNote({ standalone });
 }
 /** The danger sentence Restart asks before it throws the game's moves away. */
 export function restartAsk(moves: number, standalone: boolean, w: Words = wordsNow()): string {
-  const lost = moves === 0 ? w.staleRestartNone : w.staleRestartMoves(moves);
-  return `${lost} ${w.staleKept(standalone)}`;
+  const lost = moves === 0 ? w.staleRestartNone : w.staleRestartMoves({ moves });
+  return `${lost} ${w.staleKept({ standalone })}`;
 }
 export const staleClosed = (w: Words = wordsNow()) => w.staleClosed;
 export const cannotContinue = (w: Words = wordsNow()) => w.staleCannotContinue;

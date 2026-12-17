@@ -32,7 +32,7 @@ export function SetupPictures({ campaignId, name }: { campaignId: string; name: 
             label={running ? w.setupPicturesStop : w.actionDownload}
             tone="accent"
             testID={running ? "setup-pictures-stop" : "setup-pictures-start"}
-            accessibilityLabel={running ? w.setupPicturesStopLabel(name) : w.setupPicturesDownloadLabel(name)}
+            accessibilityLabel={running ? w.setupPicturesStopLabel({ name }) : w.setupPicturesDownloadLabel({ name })}
             onPress={() => (running ? stopGroup(group) : startGroup(group))}
           />
         </View>

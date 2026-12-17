@@ -57,7 +57,7 @@ export default function CampaignSetup() {
   const hasXp = data.xp === true;
   const name = row.name;
   const count = data.scenarios.length;
-  const words = w.unitScenario(count);
+  const words = w.unitScenario({ count });
   const taken = carry.find((choice) => choice.saveId === taking) ?? null;
   const continued = continues.find((choice) => choice.saveId === continuing) ?? null;
   // A continued save takes the finished save's seat count: its log is per seat, and the count is chosen once.
@@ -78,13 +78,13 @@ export default function CampaignSetup() {
       {...frame}
       scenarioId={data.scenarios[0] ?? null}
       campaignSetup={{ id, scenarios: data.scenarios, campaignCards: data.campaignCards }}
-      banner={<CampaignBanner eyebrow={w.setupEyebrow(words)} name={name} />}
+      banner={<CampaignBanner eyebrow={w.setupEyebrow({ scenarios: words })} name={name} />}
       bar={
         <View className="gap-2">
           <Label tone="muted" className="text-center">
             {w.setupLock}
           </Label>
-          <PrimaryButton label={w.setupStart} accessibilityLabel={w.setupStartLabel(name, words, seatLabel(seatsNow, w))} testID={fellowship ? "start-fellowship" : `start-${id}`} onPress={start} />
+          <PrimaryButton label={w.setupStart} accessibilityLabel={w.setupStartLabel({ name, scenarios: words, seats: seatLabel(seatsNow, w) })} testID={fellowship ? "start-fellowship" : `start-${id}`} onPress={start} />
         </View>
       }
     >
@@ -92,8 +92,8 @@ export default function CampaignSetup() {
         <View className="gap-2" testID="continue-saga">
           <Section title={w.setupContinueTitle} className="mt-4" />
           <Text className="text-label text-muted">{id === RETURN_OF_THE_KING_CAMPAIGN ? w.setupContinueRotk : w.setupContinueNote}</Text>
-          <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.setupContinueGroup(name)}>
-            <RadioTile selected={continuing == null} testID="continue-none" label={w.setupContinueNewLabel(name)} onPress={() => setContinuing(null)} className="min-h-touch justify-center rounded-item px-4 py-2">
+          <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.setupContinueGroup({ name })}>
+            <RadioTile selected={continuing == null} testID="continue-none" label={w.setupContinueNewLabel({ name })} onPress={() => setContinuing(null)} className="min-h-touch justify-center rounded-item px-4 py-2">
               <Text className={continuing == null ? "text-body font-semibold text-bone" : "text-body text-muted"}>{w.setupContinueNew}</Text>
               <Text className="text-label text-muted">{w.setupContinueNewNote}</Text>
             </RadioTile>
@@ -104,7 +104,7 @@ export default function CampaignSetup() {
                   key={choice.saveId}
                   selected={selected}
                   testID={`continue-${choice.saveId}`}
-                  label={w.setupChoiceLabel(choice.label, choice.source, choice.words)}
+                  label={w.setupChoiceLabel({ label: choice.label, source: choice.source, words: choice.words })}
                   onPress={() => setContinuing(choice.saveId)}
                   className="min-h-touch justify-center rounded-item px-4 py-2"
                 >
@@ -119,7 +119,7 @@ export default function CampaignSetup() {
       ) : null}
       <Section title={w.setupPlayers} className="mt-4" />
       {continued ? (
-        <Text testID="continue-seats" className="text-body text-muted">{w.setupContinueSeats(seatLabel(continued.seatCount, w))}</Text>
+        <Text testID="continue-seats" className="text-body text-muted">{w.setupContinueSeats({ seats: seatLabel(continued.seatCount, w) })}</Text>
       ) : (
         <Segmented
           options={SEAT_WORDS}
@@ -128,8 +128,8 @@ export default function CampaignSetup() {
           testIDPrefix="seats"
           testIDs={{ "True solo": seatId(1), "Two-handed": seatId(2) }}
           words={{ "True solo": w.seatSolo, "Two-handed": w.seatTwo }}
-          labels={{ "True solo": w.setupSeatLabel(w.seatSolo, name), "Two-handed": w.setupSeatLabel(w.seatTwo, name) }}
-          accessibilityLabel={w.setupPlayersLabel(name)}
+          labels={{ "True solo": w.setupSeatLabel({ seats: w.seatSolo, name }), "Two-handed": w.setupSeatLabel({ seats: w.seatTwo, name }) }}
+          accessibilityLabel={w.setupPlayersLabel({ name })}
           stretch
         />
       )}
@@ -138,8 +138,8 @@ export default function CampaignSetup() {
         <View className="gap-2" testID="carry-over">
           <Section title={w.setupCarryTitle} className="mt-4" />
           <Text className="text-label text-muted">{w.setupCarryNote}</Text>
-          <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.setupCarryGroup(name)}>
-            <RadioTile selected={taking == null} testID="carry-none" label={w.setupCarryNoneLabel(name)} onPress={() => setTaking(null)} className="min-h-touch justify-center rounded-item px-4 py-2">
+          <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.setupCarryGroup({ name })}>
+            <RadioTile selected={taking == null} testID="carry-none" label={w.setupCarryNoneLabel({ name })} onPress={() => setTaking(null)} className="min-h-touch justify-center rounded-item px-4 py-2">
               <Text className={taking == null ? "text-body font-semibold text-bone" : "text-body text-muted"}>{w.setupCarryNone}</Text>
             </RadioTile>
             {carry.map((choice) => {
@@ -149,7 +149,7 @@ export default function CampaignSetup() {
                   key={choice.saveId}
                   selected={selected}
                   testID={`carry-${choice.saveId}`}
-                  label={w.setupChoiceLabel(choice.label, choice.source, choice.words)}
+                  label={w.setupChoiceLabel({ label: choice.label, source: choice.source, words: choice.words })}
                   onPress={() => setTaking(choice.saveId)}
                   className="min-h-touch justify-center rounded-item px-4 py-2"
                 >

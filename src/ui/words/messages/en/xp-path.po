@@ -1,0 +1,241 @@
+# The words of the Spend XP screen, the campaign path and the campaign's cards in English (docs/design-system.md, Spend XP, Campaign path): the
+# headings, the buttons, the rows and the lines the screens say about a won scenario. Scenario, campaign and card names, the sheet's own headings (Pool,
+# XP, Treasures, Beldis) and the campaign layer's refusal reasons stay as the data gives them.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. Spend XP.
+#. js-lingui-explicit-id
+msgid "xpTitle"
+msgstr "Spend XP"
+
+#. js-lingui-explicit-id
+msgid "xpNone"
+msgstr "This playthrough has no XP to spend."
+
+#. js-lingui-explicit-id
+msgid "xpGained"
+msgstr "Gained"
+
+#. js-lingui-explicit-id
+msgid "xpSpent"
+msgstr "Spent"
+
+#. js-lingui-explicit-id
+msgid "xpUnspent"
+msgstr "Unspent"
+
+#. js-lingui-explicit-id
+msgid "xpIntro"
+msgstr "One XP marks one box beside a card. A scalable card is as strong as its marked boxes; an upgradable card upgrades when every box is marked. XP is spent only before or after a scenario."
+
+#. js-lingui-explicit-id
+msgid "xpScenarioOpen"
+msgstr "A scenario is open. Finish it, or leave it, before spending XP."
+
+#. js-lingui-explicit-id
+msgid "xpScalable"
+msgstr "Scalable cards"
+
+#. js-lingui-explicit-id
+msgid "xpUpgradable"
+msgstr "Upgradable cards"
+
+#. js-lingui-explicit-id
+msgid "xpClear"
+msgstr "Clear picks"
+
+#. js-lingui-explicit-id
+msgid "xpMarkNone"
+msgstr "Mark boxes"
+
+#. values: picked: number
+#. js-lingui-explicit-id
+msgid "xpMark"
+msgstr "Mark {picked} {picked, plural, one {box} other {boxes}}"
+
+#. js-lingui-explicit-id
+msgid "xpUndo"
+msgstr "Undo"
+
+#. js-lingui-explicit-id
+msgid "xpOnlyBetween"
+msgstr "XP is spent only before or after a scenario"
+
+#. js-lingui-explicit-id
+msgid "xpCannotPick"
+msgstr "That card cannot take another box"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "xpRowFull"
+msgstr "{label}, every box marked"
+
+#. values: label: string
+#. js-lingui-explicit-id
+msgid "xpRowMark"
+msgstr "Mark a box beside {label}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "xpTakeBack"
+msgstr "Take back the box picked beside {name}"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "xpInspect"
+msgstr "Inspect {name}"
+
+#. What the rows and the line over the button say, read by xp-view.ts through a small words type of its own.
+#. values: level: number
+#. js-lingui-explicit-id
+msgid "xpLevel"
+msgstr "Level {level}"
+
+#. js-lingui-explicit-id
+msgid "xpUpgraded"
+msgstr "Upgraded"
+
+#. values: marked: number, boxes: number
+#. js-lingui-explicit-id
+msgid "xpOfBoxes"
+msgstr "{marked} of {boxes}"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "xpAfter"
+msgstr "After {scenario}"
+
+#. js-lingui-explicit-id
+msgid "xpNoUpgraded"
+msgstr "Upgraded side not in the sources"
+
+#. values: picked: number
+#. js-lingui-explicit-id
+msgid "xpPending"
+msgstr ", {picked} to mark"
+
+#. values: boxes: number
+#. js-lingui-explicit-id
+msgid "xpBoxesOf"
+msgstr "{boxes} boxes"
+
+#. js-lingui-explicit-id
+msgid "xpNoneLeft"
+msgstr "No XP is left to spend."
+
+#. values: left: number
+#. js-lingui-explicit-id
+msgid "xpToSpend"
+msgstr "{left} XP to spend. Pick a card to mark a box beside it."
+
+#. values: picked: number, left: number
+#. js-lingui-explicit-id
+msgid "xpPicked"
+msgstr "{picked, plural, one {1 box} other {# boxes}} picked, {left} XP left. Marked boxes can't be taken back."
+
+#. values: name: string, marked: number, boxes: number
+#. js-lingui-explicit-id
+msgid "xpMarkedLabel"
+msgstr "{name}, {marked} of {boxes} boxes marked"
+
+#. values: gained: number, unspent: number
+#. js-lingui-explicit-id
+msgid "xpGainedLine"
+msgstr "{gained} gained, {unspent} unspent"
+
+#. The campaign path.
+#. values: seats: string, done: number, total: number
+#. js-lingui-explicit-id
+msgid "pathSubtitle"
+msgstr "{seats} · {done} of {total} completed"
+
+#. values: names: string
+#. js-lingui-explicit-id
+msgid "pathStages"
+msgstr "Stages: {names}"
+
+#. values: rounds: number
+#. js-lingui-explicit-id
+msgid "pathRounds"
+msgstr "{rounds} rounds"
+
+#. values: score: number
+#. js-lingui-explicit-id
+msgid "pathScore"
+msgstr "score {score}"
+
+#. js-lingui-explicit-id
+msgid "pathReplay"
+msgstr "Replay"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "pathReplayLabel"
+msgstr "Replay {name}"
+
+#. js-lingui-explicit-id
+msgid "pathNothingEarned"
+msgstr "Nothing earned yet."
+
+#. js-lingui-explicit-id
+msgid "pathNone"
+msgstr "None."
+
+#. js-lingui-explicit-id
+msgid "pathNoneDiscovered"
+msgstr "None discovered."
+
+#. js-lingui-explicit-id
+msgid "pathSpendAfter"
+msgstr "Spend after this scenario."
+
+#. js-lingui-explicit-id
+msgid "pathSpendXp"
+msgstr "Spend XP"
+
+#. js-lingui-explicit-id
+msgid "pathCards"
+msgstr "Campaign cards"
+
+#. js-lingui-explicit-id
+msgid "pathNewCampaign"
+msgstr "Start a new campaign"
+
+#. js-lingui-explicit-id
+msgid "pathCompleted"
+msgstr "Completed"
+
+#. values: number: number, word: string
+#. js-lingui-explicit-id
+msgid "pathScenarioEyebrow"
+msgstr "Scenario {number} · {word}"
+
+#. js-lingui-explicit-id
+msgid "pathResumes"
+msgstr "Resumes the game on the table"
+
+#. js-lingui-explicit-id
+msgid "pathOpensBriefing"
+msgstr "Opens the briefing to begin"
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "pathWon"
+msgstr "{name} won."
+
+#. A campaign's cards.
+#. js-lingui-explicit-id
+msgid "ccEvery"
+msgstr "Every card of the campaign"
+
+#. values: from: number, to: number
+#. js-lingui-explicit-id
+msgid "ccScenarioFrom"
+msgstr "Scenarios {from} to {to}"
+
+#. js-lingui-explicit-id
+msgid "ccMissing"
+msgstr "That campaign is not in the app."

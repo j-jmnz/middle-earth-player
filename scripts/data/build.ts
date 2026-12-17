@@ -3,6 +3,7 @@ import path from "node:path";
 
 import type { Card } from "../../src/catalog/card-facts.ts";
 import { createLog, runScript, verbose, type Log } from "../log.ts";
+import { buildWords } from "../words/build.ts";
 import { DATA_DIR, ROOT } from "./paths.ts";
 import { buildIcons } from "./icons.ts";
 import { buildCards, parseOverrides } from "./normalize/cards.ts";
@@ -194,4 +195,7 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   log.info(`unknown keyword tokens: ${unknown.length === 0 ? "none" : unknown.map(([k, n]) => `${k} x${n}`).join(", ")}`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) void runScript("data:build", (log) => build(undefined, log));
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) void runScript("data:build", (log) => {
+    build(undefined, log);
+    buildWords(ROOT, log.child("words"));
+  });

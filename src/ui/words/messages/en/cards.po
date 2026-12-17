@@ -1,0 +1,444 @@
+# The card pool's, the Cards screen's and the card detail's fixed words in English (docs/design-system.md, Decks and Cards): the pool's filter and sort
+# sheets, its counts and empty lines, the stat names and the encounter list's headings. Card text, names, traits and type names stay as the data gives
+# them.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. The pool's screen.
+#. js-lingui-explicit-id
+msgid "plSearchCards"
+msgstr "Search cards"
+
+#. js-lingui-explicit-id
+msgid "plViewGrid"
+msgstr "Grid"
+
+#. js-lingui-explicit-id
+msgid "plPileDeck"
+msgstr "Deck"
+
+#. js-lingui-explicit-id
+msgid "plPileSide"
+msgstr "Side deck"
+
+#. js-lingui-explicit-id
+msgid "plInDeck"
+msgstr "In deck"
+
+#. js-lingui-explicit-id
+msgid "plAddingSide"
+msgstr "Adding to the side deck"
+
+#. js-lingui-explicit-id
+msgid "plAddingCards"
+msgstr "Adding cards"
+
+#. values: cards: string
+#. js-lingui-explicit-id
+msgid "plBrowseOnly"
+msgstr "{cards} · Browse only"
+
+#. values: cards: string
+#. js-lingui-explicit-id
+msgid "plInCollection"
+msgstr "{cards} in your collection"
+
+#. values: cards: string, count: string
+#. js-lingui-explicit-id
+msgid "plNotOwnedCount"
+msgstr "{cards} · {count} you don't own"
+
+#. values: found: number, size: number
+#. js-lingui-explicit-id
+msgid "plLootKept"
+msgstr "{found} loot, {size} kept"
+
+#. values: found: number, size: number
+#. js-lingui-explicit-id
+msgid "plLootOf"
+msgstr "{found} of {size} loot"
+
+#. js-lingui-explicit-id
+msgid "plNoCards"
+msgstr "No cards match."
+
+#. js-lingui-explicit-id
+msgid "plNoSetOn"
+msgstr "No fan-made set is on in the Collection."
+
+#. values: side: boolean
+#. js-lingui-explicit-id
+msgid "plPileEmpty"
+msgstr "The {side, select, true {side deck} other {deck}} holds no cards yet."
+
+#. values: side: boolean
+#. js-lingui-explicit-id
+msgid "plPileNoMatch"
+msgstr "None of the {side, select, true {side deck} other {deck}}'s cards match."
+
+#. js-lingui-explicit-id
+msgid "plNotSideCard"
+msgstr "Not a side deck card"
+
+#. values: code: string
+#. js-lingui-explicit-id
+msgid "plNotInCatalog"
+msgstr "Card {code} is not in the catalog."
+
+#. js-lingui-explicit-id
+msgid "plCard"
+msgstr "Card"
+
+#. js-lingui-explicit-id
+msgid "plBack"
+msgstr "Back"
+
+#. The filter sheet.
+#. js-lingui-explicit-id
+msgid "plFilter"
+msgstr "Filter"
+
+#. js-lingui-explicit-id
+msgid "plClose"
+msgstr "Close"
+
+#. js-lingui-explicit-id
+msgid "plApply"
+msgstr "Apply"
+
+#. js-lingui-explicit-id
+msgid "plPackOrCycle"
+msgstr "Pack or cycle"
+
+#. js-lingui-explicit-id
+msgid "plTrait"
+msgstr "Trait"
+
+#. js-lingui-explicit-id
+msgid "plSourceBoth"
+msgstr "Both"
+
+#. js-lingui-explicit-id
+msgid "plSphere"
+msgstr "Sphere"
+
+#. js-lingui-explicit-id
+msgid "plUnique"
+msgstr "Unique"
+
+#. js-lingui-explicit-id
+msgid "plAppliedOnlyDetail"
+msgstr "Only cards whose text the app applies"
+
+#. js-lingui-explicit-id
+msgid "plMyCollection"
+msgstr "My collection"
+
+#. js-lingui-explicit-id
+msgid "plMyCollectionDetail"
+msgstr "Only the cards you own"
+
+#. js-lingui-explicit-id
+msgid "plAtLeast"
+msgstr "At least"
+
+#. js-lingui-explicit-id
+msgid "plAtMost"
+msgstr "At most"
+
+#. js-lingui-explicit-id
+msgid "plCycle"
+msgstr "Cycle"
+
+#. js-lingui-explicit-id
+msgid "plPack"
+msgstr "Pack"
+
+#. values: min: number, max: number
+#. js-lingui-explicit-id
+msgid "plRangeTo"
+msgstr "{min} to {max}"
+
+#. values: min: number
+#. js-lingui-explicit-id
+msgid "plRangeMore"
+msgstr "{min} or more"
+
+#. values: max: number
+#. js-lingui-explicit-id
+msgid "plRangeLess"
+msgstr "{max} or less"
+
+#. The sort sheet.
+#. js-lingui-explicit-id
+msgid "plSort"
+msgstr "Sort"
+
+#. js-lingui-explicit-id
+msgid "plCloseSort"
+msgstr "Close sort"
+
+#. js-lingui-explicit-id
+msgid "plLowFirst"
+msgstr "Low first"
+
+#. js-lingui-explicit-id
+msgid "plHighFirst"
+msgstr "High first"
+
+#. js-lingui-explicit-id
+msgid "plSortName"
+msgstr "Name"
+
+#. Stats, spheres and types, as the app writes them.
+#. js-lingui-explicit-id
+msgid "plStatCost"
+msgstr "Cost"
+
+#. js-lingui-explicit-id
+msgid "plStatThreat"
+msgstr "Threat"
+
+#. js-lingui-explicit-id
+msgid "plStatWillpower"
+msgstr "Willpower"
+
+#. js-lingui-explicit-id
+msgid "plStatAttack"
+msgstr "Attack"
+
+#. js-lingui-explicit-id
+msgid "plStatDefense"
+msgstr "Defense"
+
+#. js-lingui-explicit-id
+msgid "plStatHitPoints"
+msgstr "Hit points"
+
+#. js-lingui-explicit-id
+msgid "plStatEngagement"
+msgstr "Engagement"
+
+#. js-lingui-explicit-id
+msgid "plStatQuestPoints"
+msgstr "Quest points"
+
+#. js-lingui-explicit-id
+msgid "plSphereLeadership"
+msgstr "Leadership"
+
+#. js-lingui-explicit-id
+msgid "plSphereTactics"
+msgstr "Tactics"
+
+#. js-lingui-explicit-id
+msgid "plSphereSpirit"
+msgstr "Spirit"
+
+#. js-lingui-explicit-id
+msgid "plSphereLore"
+msgstr "Lore"
+
+#. js-lingui-explicit-id
+msgid "plSphereNeutral"
+msgstr "Neutral"
+
+#. js-lingui-explicit-id
+msgid "plSphereFellowship"
+msgstr "Fellowship"
+
+#. js-lingui-explicit-id
+msgid "plTypeHero"
+msgstr "Hero"
+
+#. js-lingui-explicit-id
+msgid "plTypeAlly"
+msgstr "Ally"
+
+#. js-lingui-explicit-id
+msgid "plTypeAttachment"
+msgstr "Attachment"
+
+#. js-lingui-explicit-id
+msgid "plTypeEvent"
+msgstr "Event"
+
+#. js-lingui-explicit-id
+msgid "plTypeContract"
+msgstr "Contract"
+
+#. js-lingui-explicit-id
+msgid "plTypeObjective"
+msgstr "Player objective"
+
+#. js-lingui-explicit-id
+msgid "plTypeSideQuest"
+msgstr "Player side quest"
+
+#. js-lingui-explicit-id
+msgid "plMotkHeroes"
+msgstr "MotK heroes"
+
+#. The card detail.
+#. js-lingui-explicit-id
+msgid "plSideA"
+msgstr "Side A"
+
+#. js-lingui-explicit-id
+msgid "plSideB"
+msgstr "Side B"
+
+#. js-lingui-explicit-id
+msgid "plMotkNote"
+msgstr "Browse only · played with the Messenger of the King contract"
+
+#. js-lingui-explicit-id
+msgid "plRulings"
+msgstr "Rulings come from the publisher's own errata and FAQ."
+
+#. js-lingui-explicit-id
+msgid "plErrata"
+msgstr "Errata"
+
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "plVersion"
+msgstr "version {version}"
+
+#. values: count: number, names: string
+#. js-lingui-explicit-id
+msgid "plInDecks"
+msgstr "In {count} {count, plural, one {deck} other {decks}} · {names}"
+
+#. The Cards screen and the encounter list.
+#. js-lingui-explicit-id
+msgid "plViewPlayer"
+msgstr "Player cards"
+
+#. js-lingui-explicit-id
+msgid "plViewEncounter"
+msgstr "Encounter cards"
+
+#. js-lingui-explicit-id
+msgid "plSearchEncounter"
+msgstr "Search scenario, set or campaign"
+
+#. js-lingui-explicit-id
+msgid "plPickSet"
+msgstr "Pick a set or a campaign section to see its cards here."
+
+#. js-lingui-explicit-id
+msgid "plTapCard"
+msgstr "Tap a card to read it here."
+
+#. js-lingui-explicit-id
+msgid "plNothingMatches"
+msgstr "Nothing matches."
+
+#. js-lingui-explicit-id
+msgid "plCampaign"
+msgstr "Campaign"
+
+#. js-lingui-explicit-id
+msgid "plTreasures"
+msgstr "Treasures"
+
+#. values: title: string
+#. js-lingui-explicit-id
+msgid "plCycleOf"
+msgstr "{title} Cycle"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "plSets"
+msgstr "{count} {count, plural, one {set} other {sets}}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "plSetsAndCampaign"
+msgstr "{count} {count, plural, one {set} other {sets}} + campaign"
+
+#. js-lingui-explicit-id
+msgid "grQuestCards"
+msgstr "Quest cards"
+
+#. js-lingui-explicit-id
+msgid "grEnemies"
+msgstr "Enemies"
+
+#. js-lingui-explicit-id
+msgid "grLocations"
+msgstr "Locations"
+
+#. js-lingui-explicit-id
+msgid "grTreacheries"
+msgstr "Treacheries"
+
+#. js-lingui-explicit-id
+msgid "grObjectives"
+msgstr "Objectives"
+
+#. js-lingui-explicit-id
+msgid "grSideQuests"
+msgstr "Side quests"
+
+#. js-lingui-explicit-id
+msgid "grShipCards"
+msgstr "Ship cards"
+
+#. js-lingui-explicit-id
+msgid "grNightmareSetup"
+msgstr "Nightmare setup"
+
+#. js-lingui-explicit-id
+msgid "grNightmareCards"
+msgstr "Nightmare cards"
+
+#. js-lingui-explicit-id
+msgid "grNightmareDecks"
+msgstr "Nightmare decks"
+
+#. js-lingui-explicit-id
+msgid "grCampaignCard"
+msgstr "Campaign card"
+
+#. js-lingui-explicit-id
+msgid "grHeroes"
+msgstr "Heroes"
+
+#. js-lingui-explicit-id
+msgid "grAllies"
+msgstr "Allies"
+
+#. js-lingui-explicit-id
+msgid "grAttachments"
+msgstr "Attachments"
+
+#. js-lingui-explicit-id
+msgid "grEvents"
+msgstr "Events"
+
+#. js-lingui-explicit-id
+msgid "grNotInEasy"
+msgstr "Not in Easy"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "grEasyCopies"
+msgstr "Easy ×{count}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "grCopiesSaid"
+msgstr "{count} copies"
+
+#. js-lingui-explicit-id
+msgid "grNotInEasySaid"
+msgstr "not in Easy Mode"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "grEasySaid"
+msgstr "{count} in Easy Mode"

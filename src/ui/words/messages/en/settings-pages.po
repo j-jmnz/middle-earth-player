@@ -1,0 +1,560 @@
+# The Settings pages' words in English (docs/design-system.md, Settings): the first page, the categories and their summaries, the search, the quick
+# presets, About and its credits, Saves and the web and desktop pages' own rows. The rows' words are settings.ts and the Storage words
+# settings-storage.ts.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. The first page and the search.
+#. js-lingui-explicit-id
+msgid "settingsTitle"
+msgstr "Settings"
+
+#. js-lingui-explicit-id
+msgid "settingsFound"
+msgstr "Found"
+
+#. js-lingui-explicit-id
+msgid "settingsSearch"
+msgstr "Search settings"
+
+#. values: query: string
+#. js-lingui-explicit-id
+msgid "settingsNoMatch"
+msgstr "No setting matches “{query}”."
+
+#. values: category: string
+#. js-lingui-explicit-id
+msgid "settingsInCategory"
+msgstr "In {category}"
+
+#. values: category: string
+#. js-lingui-explicit-id
+msgid "settingsOpenCategory"
+msgstr "Open {category}"
+
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "settingsVersion"
+msgstr "Version {version}"
+
+#. The categories, the words a search for each matches, and the line under a page's title.
+#. js-lingui-explicit-id
+msgid "catTitleLook"
+msgstr "Appearance"
+
+#. js-lingui-explicit-id
+msgid "catTitleMotion"
+msgstr "Animation and feedback"
+
+#. js-lingui-explicit-id
+msgid "catTitleSound"
+msgstr "Sound"
+
+#. js-lingui-explicit-id
+msgid "catTitlePlaying"
+msgstr "Gameplay"
+
+#. js-lingui-explicit-id
+msgid "catTitleAccessibility"
+msgstr "Accessibility"
+
+#. js-lingui-explicit-id
+msgid "catTitlePerformance"
+msgstr "Performance"
+
+#. js-lingui-explicit-id
+msgid "catTitleSaves"
+msgstr "Saves"
+
+#. js-lingui-explicit-id
+msgid "catTitleStorage"
+msgstr "Storage"
+
+#. js-lingui-explicit-id
+msgid "catTitleOnline"
+msgstr "Online play"
+
+#. js-lingui-explicit-id
+msgid "catTitleCommunity"
+msgstr "Community"
+
+#. js-lingui-explicit-id
+msgid "catTitleUpdates"
+msgstr "Updates"
+
+#. js-lingui-explicit-id
+msgid "catTitleAbout"
+msgstr "About"
+
+#. js-lingui-explicit-id
+msgid "catWordsLook"
+msgstr "look display"
+
+#. js-lingui-explicit-id
+msgid "catWordsMotion"
+msgstr "motion feel"
+
+#. js-lingui-explicit-id
+msgid "catWordsSound"
+msgstr "audio volume"
+
+#. js-lingui-explicit-id
+msgid "catWordsPlaying"
+msgstr "playing game table play"
+
+#. js-lingui-explicit-id
+msgid "catWordsAccessibility"
+msgstr "a11y access"
+
+#. js-lingui-explicit-id
+msgid "catWordsPerformance"
+msgstr "battery speed slow lag stutter hot"
+
+#. js-lingui-explicit-id
+msgid "catWordsSaves"
+msgstr "backup back up restore export import file"
+
+#. js-lingui-explicit-id
+msgid "catWordsStorage"
+msgstr "pictures download offline storage music booklets space"
+
+#. js-lingui-explicit-id
+msgid "catWordsOnline"
+msgstr "online play table name display block blocked players unblock account chat marks"
+
+#. js-lingui-explicit-id
+msgid "catWordsCommunity"
+msgstr "community statistics privacy analytics count share players games signal community"
+
+#. js-lingui-explicit-id
+msgid "catWordsUpdates"
+msgstr "version update updates new release check now restart download"
+
+#. js-lingui-explicit-id
+msgid "catWordsAbout"
+msgstr "version privacy support credits licence license restore defaults reset"
+
+#. What a search for Saves also matches in the web app, besides the backup words.
+#. js-lingui-explicit-id
+msgid "catWordsSavesWeb"
+msgstr "install home screen"
+
+#. js-lingui-explicit-id
+msgid "accessibilityNote"
+msgstr "Settings for seeing, tapping and motion. Some also appear in other categories."
+
+#. The table's settings panel groups.
+#. js-lingui-explicit-id
+msgid "panelPace"
+msgstr "Pace"
+
+#. js-lingui-explicit-id
+msgid "panelSoundAndFeedback"
+msgstr "Sound and feedback"
+
+#. js-lingui-explicit-id
+msgid "panelSound"
+msgstr "Sound"
+
+#. js-lingui-explicit-id
+msgid "panelFeedback"
+msgstr "Feedback"
+
+#. js-lingui-explicit-id
+msgid "panelHelp"
+msgstr "Help"
+
+#. js-lingui-explicit-id
+msgid "panelDisplay"
+msgstr "Display"
+
+#. js-lingui-explicit-id
+msgid "panelPerformance"
+msgstr "Performance"
+
+#. js-lingui-explicit-id
+msgid "panelOnline"
+msgstr "Online table"
+
+#. The line under each category in the list: what it is set to now.
+#. values: language: string | null, theme: string, scale: string, carved: boolean, tableLook: string
+#. derived: scaleLower = scale.toLowerCase()
+#. js-lingui-explicit-id
+msgid "summaryLook"
+msgstr "{language, select, null {} other {{language} · }}{theme} · {scale} text · {carved, select, true {Carved} other {Plain}} titles · {tableLook}"
+
+#. values: speed: string
+#. derived: speedLower = speed.toLowerCase()
+#. js-lingui-explicit-id
+msgid "summarySpeed"
+msgstr "{speed} speed"
+
+#. values: speed: string
+#. derived: speedLower = speed.toLowerCase()
+#. js-lingui-explicit-id
+msgid "summaryReveals"
+msgstr "{speed} reveals"
+
+#. js-lingui-explicit-id
+msgid "summaryRevealsWait"
+msgstr "Reveals wait"
+
+#. values: on: boolean
+#. js-lingui-explicit-id
+msgid "summaryReplays"
+msgstr "Replays {on, select, true {on} other {off}}"
+
+#. values: on: boolean
+#. js-lingui-explicit-id
+msgid "summaryVibration"
+msgstr "Vibration {on, select, true {on} other {off}}"
+
+#. values: volume: string
+#. js-lingui-explicit-id
+msgid "summaryEffects"
+msgstr "Effects {volume}"
+
+#. js-lingui-explicit-id
+msgid "summaryEffectsOff"
+msgstr "Effects off"
+
+#. values: volume: string
+#. js-lingui-explicit-id
+msgid "summaryMusic"
+msgstr "Music {volume}"
+
+#. js-lingui-explicit-id
+msgid "summaryMusicOff"
+msgstr "Music off"
+
+#. values: hints: boolean, pauses: boolean, keywordHelp: boolean
+#. js-lingui-explicit-id
+msgid "summaryPlaying"
+msgstr "Hints {hints, select, true {on} other {off}} · Pauses {pauses, select, true {on} other {off}} · Keyword help {keywordHelp, select, true {on} other {off}}"
+
+#. values: mode: string
+#. js-lingui-explicit-id
+msgid "summaryList"
+msgstr "List: {mode}"
+
+#. values: mode: string
+#. js-lingui-explicit-id
+msgid "summaryReduceMotion"
+msgstr "Reduce motion: {mode}"
+
+#. values: mode: string
+#. js-lingui-explicit-id
+msgid "summaryOutlines"
+msgstr "Outlines: {mode}"
+
+#. values: quality: string, background: boolean
+#. derived: qualityLower = quality.toLowerCase()
+#. js-lingui-explicit-id
+msgid "summaryPerformance"
+msgstr "{quality} quality · Background {background, select, true {on} other {off}}"
+
+#. js-lingui-explicit-id
+msgid "summarySaves"
+msgstr "Back up and restore"
+
+#. js-lingui-explicit-id
+msgid "summaryStorage"
+msgstr "Card pictures, music and booklets"
+
+#. values: chat: boolean, marks: string | null
+#. js-lingui-explicit-id
+msgid "summaryOnline"
+msgstr "Chat {chat, select, true {on} other {off}} · Marks {marks, select, null {off} other {{marks}}} · Name, reminders, blocked players"
+
+#. js-lingui-explicit-id
+msgid "summaryCommunity"
+msgstr "Player count and shared games"
+
+#. js-lingui-explicit-id
+msgid "summaryUpdates"
+msgstr "Version, Check now"
+
+#. js-lingui-explicit-id
+msgid "summaryAbout"
+msgstr "Credits, privacy, support"
+
+#. The quick presets.
+#. js-lingui-explicit-id
+msgid "presetsTitle"
+msgstr "Quick presets"
+
+#. js-lingui-explicit-id
+msgid "presetsLine"
+msgstr "Each one changes a few settings at once. You can still change any of them."
+
+#. js-lingui-explicit-id
+msgid "presetInUse"
+msgstr "In use"
+
+#. js-lingui-explicit-id
+msgid "presetUse"
+msgstr "Use"
+
+#. js-lingui-explicit-id
+msgid "presetReadTitle"
+msgstr "Easier to read"
+
+#. js-lingui-explicit-id
+msgid "presetReadLine"
+msgstr "Large text, plain titles and stronger outlines."
+
+#. js-lingui-explicit-id
+msgid "presetCalmTitle"
+msgstr "Calm table"
+
+#. js-lingui-explicit-id
+msgid "presetCalmLine"
+msgstr "Less animation, no attack replays and more time to confirm."
+
+#. js-lingui-explicit-id
+msgid "presetSmootherTitle"
+msgstr "Run smoother"
+
+#. js-lingui-explicit-id
+msgid "presetSmootherLine"
+msgstr "Lower picture quality and no moving background, for a slow computer."
+
+#. js-lingui-explicit-id
+msgid "presetBatteryTitle"
+msgstr "Save battery"
+
+#. js-lingui-explicit-id
+msgid "presetBatteryLine"
+msgstr "Lower picture quality, no moving background, and the screen can turn off."
+
+#. About, and its credits.
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "aboutAppVersion"
+msgstr "App version {version}"
+
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "aboutCatalogVersion"
+msgstr "Card data version {version}"
+
+#. js-lingui-explicit-id
+msgid "aboutPrivacy"
+msgstr "Privacy policy"
+
+#. js-lingui-explicit-id
+msgid "aboutResetTitle"
+msgstr "Reset"
+
+#. js-lingui-explicit-id
+msgid "aboutResetAsk"
+msgstr "Reset every setting? Your games, decks and collection are kept."
+
+#. js-lingui-explicit-id
+msgid "aboutResetConfirm"
+msgstr "Reset"
+
+#. js-lingui-explicit-id
+msgid "aboutResetButton"
+msgstr "Reset all settings"
+
+#. js-lingui-explicit-id
+msgid "officialCreditsTitle"
+msgstr "Cards, data and type"
+
+#. js-lingui-explicit-id
+msgid "officialCredits"
+msgstr "Card data comes from RingsDB, Hall of Beorn and DragnCards. The type is Marcellus SC and Barlow Semi Condensed, under the SIL Open Font License."
+
+#. The owner's credit for the Italian pictures a player may download (Settings, Storage; guide/attribution.md). The exact wording is the owner's to give.
+#. js-lingui-explicit-id
+msgid "italianCredits"
+msgstr "Italian card pictures: scans by the Italian LOTR LCG community, served from their own server."
+
+#. js-lingui-explicit-id
+msgid "featsCredits"
+msgstr "The pictures for feats and achievements were made by a machine with Higgsfield (GPT Image 2.6)."
+
+#. js-lingui-explicit-id
+msgid "thisAppTitle"
+msgstr "This app"
+
+#. js-lingui-explicit-id
+msgid "unofficialNotice"
+msgstr "This is a fan-made, unofficial app, not made, endorsed or sponsored by Fantasy Flight Games or Asmodee."
+
+#. js-lingui-explicit-id
+msgid "supportAppLabel"
+msgstr "Support this app"
+
+#. js-lingui-explicit-id
+msgid "fanMadeCreditsTitle"
+msgstr "Fan-made content"
+
+#. values: short: string
+#. js-lingui-explicit-id
+msgid "fanMadeSupportLabel"
+msgstr "Support {short}"
+
+#. values: name: string, short: string
+#. js-lingui-explicit-id
+msgid "fanMadeCredits"
+msgstr "Fan-made scenarios and cards come from {name} ({short}), used with their permission. Money given to this app does not reach {short}: to support them, tap Support {short}."
+
+#. values: short: string
+#. js-lingui-explicit-id
+msgid "fanMadeSiteLabel"
+msgstr "{short} website"
+
+#. Saves: the backup file, on every client.
+#. js-lingui-explicit-id
+msgid "backupTitle"
+msgstr "Backup file"
+
+#. js-lingui-explicit-id
+msgid "backupMake"
+msgstr "Make a backup"
+
+#. js-lingui-explicit-id
+msgid "backupRestore"
+msgstr "Restore"
+
+#. values: place: string
+#. js-lingui-explicit-id
+msgid "backupNote"
+msgstr "One file with your campaigns, games, decks and runs. Restore replaces everything on {place}."
+
+#. values: place: string, name: string
+#. js-lingui-explicit-id
+msgid "backupReplaceAsk"
+msgstr "Replace everything on {place} with {name}?"
+
+#. js-lingui-explicit-id
+msgid "backupReplace"
+msgstr "Replace"
+
+#. values: time: string
+#. js-lingui-explicit-id
+msgid "backupLast"
+msgstr "Last backup: {time}"
+
+#. js-lingui-explicit-id
+msgid "backupNone"
+msgstr "No backup yet"
+
+#. js-lingui-explicit-id
+msgid "placeComputer"
+msgstr "this computer"
+
+#. js-lingui-explicit-id
+msgid "placeDevice"
+msgstr "this device"
+
+#. values: name: string, place: string
+#. js-lingui-explicit-id
+msgid "backupReadyToSave"
+msgstr "{name} is ready to save. It holds every campaign, game, deck and run on {place}."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "backupSaved"
+msgstr "{name} is saved. It holds every campaign, game, deck and run on this device."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "backupReady"
+msgstr "{name} is ready. It holds every campaign, game, deck and run on this device."
+
+#. js-lingui-explicit-id
+msgid "backupFailed"
+msgstr "The backup could not be made."
+
+#. js-lingui-explicit-id
+msgid "backupRestoredReload"
+msgstr "Restored. The app is reloading."
+
+#. values: more: string
+#. js-lingui-explicit-id
+msgid "backupRestoredReloadMore"
+msgstr "Restored. The app is reloading. {more}"
+
+#. js-lingui-explicit-id
+msgid "backupRestoredRestart"
+msgstr "Restored. The app is starting again."
+
+#. values: more: string
+#. js-lingui-explicit-id
+msgid "backupRestoredRestartMore"
+msgstr "Restored. The app is starting again. {more}"
+
+#. values: name: string, place: string
+#. js-lingui-explicit-id
+msgid "backupRestoredLine"
+msgstr "Restored {name}. Everything on {place} now comes from that backup."
+
+#. js-lingui-explicit-id
+msgid "refusalNotDatabase"
+msgstr "That file is not a Middle-earth Player backup."
+
+#. js-lingui-explicit-id
+msgid "refusalNoSaves"
+msgstr "That file has no saves in it, so it is not a Middle-earth Player backup."
+
+#. js-lingui-explicit-id
+msgid "refusalNewer"
+msgstr "That backup comes from a newer version of the app. Update, then restore it."
+
+#. js-lingui-explicit-id
+msgid "refusalDamaged"
+msgstr "That backup is damaged and cannot be read."
+
+#. js-lingui-explicit-id
+msgid "refusalUnreadable"
+msgstr "Part of that backup cannot be read, so nothing changed."
+
+#. js-lingui-explicit-id
+msgid "refusalFailed"
+msgstr "The restore did not finish, so nothing changed."
+
+#. The rows the web and the desktop pages add.
+#. js-lingui-explicit-id
+msgid "keyboardTitle"
+msgstr "Keyboard"
+
+#. js-lingui-explicit-id
+msgid "shortcutsTitle"
+msgstr "Keyboard shortcuts"
+
+#. js-lingui-explicit-id
+msgid "shortcutsLine"
+msgstr "Space presses the main button, 1 to 9 the others. The arrows and Enter play from the hand, Z undoes and ? shows the list. Off leaves only Escape and Ctrl+Z or Cmd+Z."
+
+#. js-lingui-explicit-id
+msgid "keyLabelsTitle"
+msgstr "Key labels"
+
+#. js-lingui-explicit-id
+msgid "keyLabelsLine"
+msgstr "Shows each dock button's key on the button."
+
+#. js-lingui-explicit-id
+msgid "fitTitle"
+msgstr "Fit the table to the window"
+
+#. js-lingui-explicit-id
+msgid "fitLine"
+msgstr "Draws the table larger in a big window, as one block in the middle. Off spreads it across the whole window at the Text and button size."
+
+#. js-lingui-explicit-id
+msgid "fullScreenTitle"
+msgstr "Full screen"
+
+#. js-lingui-explicit-id
+msgid "fullScreenLine"
+msgstr "Shows the app on the whole screen, with no menu bar. Turn it off here or press F11."
+
+#. js-lingui-explicit-id
+msgid "catWordsAccount"
+msgstr "account sign in online cloud google discord sync"

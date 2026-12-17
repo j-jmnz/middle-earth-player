@@ -26,7 +26,7 @@ export function NextStop({ id, line, onNext, onPath, onLog }: { id: string; line
   const soon = next.kind === "soon";
   // The eyebrow says what a tap does where it is not the plain "next": a scenario coming soon, or an open one that asks to be continued or restarted.
   const eyebrow = soon || (next.kind === "resume" && next.needsChoice === true);
-  const go = soon ? null : <PrimaryButton label={w.actionResume} testID="continue" accessibilityLabel={w.hubResumeLabel(next.node.name, describe(line, w))} onPress={onNext} />;
+  const go = soon ? null : <PrimaryButton label={w.actionResume} testID="continue" accessibilityLabel={w.hubResumeLabel({ name: next.node.name, described: describe(line, w) })} onPress={onNext} />;
   return (
     <View testID={`save-${id}`} style={{ gap: 14 * s }}>
       <View testID="continue-next" accessible accessibilityRole="header" accessibilityLabel={nextSummary(next, w)}>
@@ -37,8 +37,8 @@ export function NextStop({ id, line, onNext, onPath, onLog }: { id: string; line
       </View>
       {go ? <PrimaryPlate>{go}</PrimaryPlate> : null}
       <View className="flex-row flex-wrap" style={{ gap: 8 * s }}>
-        <TextButton label={w.hubFullPath} icon="oneRing" tone="accent" testID="continue-path" accessibilityLabel={w.hubFullPathLabel(describe(line, w))} onPress={onPath} />
-        <TextButton label={w.hubCampaignLog} icon="contract" tone="accent" testID="continue-log" accessibilityLabel={w.hubCampaignLogLabel(describe(line, w))} onPress={onLog} />
+        <TextButton label={w.hubFullPath} icon="oneRing" tone="accent" testID="continue-path" accessibilityLabel={w.hubFullPathLabel({ described: describe(line, w) })} onPress={onPath} />
+        <TextButton label={w.hubCampaignLog} icon="contract" tone="accent" testID="continue-log" accessibilityLabel={w.hubCampaignLogLabel({ described: describe(line, w) })} onPress={onLog} />
       </View>
     </View>
   );

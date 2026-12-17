@@ -31,8 +31,8 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
   return (
     <View testID="app-settings-about" style={{ gap: 4 * s }}>
       <View style={{ paddingVertical: 6 * s }}>
-        <BodyText testID="app-settings-version">{w.aboutAppVersion(APP_VERSION)}</BodyText>
-        <Label testID="app-settings-catalog">{w.aboutCatalogVersion(String(CATALOG_VERSION))}</Label>
+        <BodyText testID="app-settings-version">{w.aboutAppVersion({ version: APP_VERSION })}</BodyText>
+        <Label testID="app-settings-catalog">{w.aboutCatalogVersion({ version: String(CATALOG_VERSION) })}</Label>
       </View>
       <SettingRow id="debugTools" settings={settings} onChange={onChange} always={[]} testPrefix="app-settings" />
       <Section title={w.officialCreditsTitle} testID="app-settings-credits-official-title" className="pt-3" />

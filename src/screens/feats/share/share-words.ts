@@ -1,16 +1,16 @@
 // The words and the small pure helpers of the share sheet (docs/design-system-feats.md, The share sheet). The card's own words are in src/campaign/feats/share/fields.ts.
 import type { Look, ShareCard, SizeName } from "../../../campaign/feats/share/layout.ts";
 
-import { wordsNow, type Words } from "../../../ui/words";
-import { en } from "../../../ui/words/en/index.ts";
+import { TABLES, wordsNow, type Words } from "../../../ui/words";
+
 
 /** The sheet's title by what is shared. */
 export const shareTitle = (fields: ShareCard, w: Words = wordsNow()): string => ({ feat: w.ftShareTitleFeat, printed: w.ftShareTitlePrinted, game: w.ftShareTitleGame, family: w.ftShareTitleFamily })[fields.kind];
 /** The words of the two choices, in the player's language; the options keep their English words (Post, Story, Light, Dark), which are the controls' keys and test ids. */
 export const sizeWords = (w: Words = wordsNow()): Readonly<Record<SizeName, string>> => ({ post: w.ftSizePost, story: w.ftSizeStory });
 export const lookWords = (w: Words = wordsNow()): Readonly<Record<Look, string>> => ({ light: w.ftLookLight, dark: w.ftLookDark });
-export const SIZE_WORDS: Readonly<Record<SizeName, string>> = sizeWords(en);
-export const LOOK_WORDS: Readonly<Record<Look, string>> = lookWords(en);
+export const SIZE_WORDS: Readonly<Record<SizeName, string>> = sizeWords(TABLES.en);
+export const LOOK_WORDS: Readonly<Record<Look, string>> = lookWords(TABLES.en);
 export const SIZE_OPTIONS: readonly string[] = Object.values(SIZE_WORDS);
 export const LOOK_OPTIONS: readonly string[] = Object.values(LOOK_WORDS);
 // The longest reason the preview's box shows.
@@ -35,14 +35,14 @@ export const sizeOf = (word: string): SizeName => (word === SIZE_WORDS.story ? "
 export const lookOf = (word: string): Look => (word === LOOK_WORDS.dark ? "dark" : "light");
 
 /** What a card is of, in words: a feat's or an achievement's name, a game's scenario, a family's word and "feats". */
-export function cardSubject(card: ShareCard, w: Words = en): string {
+export function cardSubject(card: ShareCard, w: Words = TABLES.en): string {
   if (card.kind === "game") return card.game.scenario.name;
-  if (card.kind === "family") return w.ftSubjectFamily(card.label);
+  if (card.kind === "family") return w.ftSubjectFamily({ label: card.label });
   return card.name;
 }
 
 /** The card in spoken words, after "the": "light post card of The Three Hunters". */
-export const cardWords = (card: ShareCard, look: Look, size: SizeName, w: Words = wordsNow()): string => w.ftCardOf(lookWords(w)[look].toLowerCase(), sizeWords(w)[size].toLowerCase(), cardSubject(card, w));
+export const cardWords = (card: ShareCard, look: Look, size: SizeName, w: Words = wordsNow()): string => w.ftCardOf({ look: lookWords(w)[look].toLowerCase(), size: sizeWords(w)[size].toLowerCase(), subject: cardSubject(card, w) });
 
 /** The words a picture's file name is made from: the subject, and for a game its result. */
 const pictureWords = (card: ShareCard): string => (card.kind === "game" ? `${cardSubject(card)} ${card.outcome}` : cardSubject(card));

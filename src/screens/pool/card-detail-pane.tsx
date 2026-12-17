@@ -14,7 +14,7 @@ export function CardDetailPane({ code, width }: { code: string; width: number })
   const { twoSided, side, setSide, shown, picture } = useCardSide(row, "A");
   const s = useUiScale();
   const w = useWords();
-  if (!row || !shown) return <Text className="text-body text-muted">{w.plNotInCatalog(code)}</Text>;
+  if (!row || !shown) return <Text className="text-body text-muted">{w.plNotInCatalog({ code })}</Text>;
   return (
     <View testID="card-detail-pane">
       {picture.preview && picture.intrinsic ? <CardPicture row={shown} preview={picture.preview} intrinsic={picture.intrinsic} width={Math.min(width - 32 * s, 260 * s)} /> : null}

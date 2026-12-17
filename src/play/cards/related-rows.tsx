@@ -79,7 +79,7 @@ export function RelatedRow({ item, index, selected, onPress, onUse }: Props & { 
           </View>
         )}
       </Pressable>
-      {onUse ? <SecondaryButton label={w.dockUse} testID={`card-preview-use-${index}`} accessibilityLabel={w.tblUseNamed(item.name)} accessibilityHint={w.tblUseHint} edged tight onPress={onUse} /> : null}
+      {onUse ? <SecondaryButton label={w.dockUse} testID={`card-preview-use-${index}`} accessibilityLabel={w.tblUseNamed({ name: item.name })} accessibilityHint={w.tblUseHint} edged tight onPress={onUse} /> : null}
     </View>
   );
 }

@@ -15,13 +15,12 @@ import { useWords } from "../../../ui/words";
 
 /** The count of new messages on the blue, ringed in the night so it reads over the table and the glass: the Chat pill's corner and the waiting room's Chat button. */
 export function UnreadBadge({ unread, testID }: { unread: number; testID: string }) {
-  const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
   return (
     <View testID={testID} style={{ minWidth: 20 * s, height: 20 * s, borderRadius: 10 * s, paddingHorizontal: 5 * s, alignItems: "center", justifyContent: "center", backgroundColor: t.spiritInk, borderWidth: 2 * s, borderColor: t.night }}>
       <Text testID={`${testID}-count`} className="font-semibold" style={{ color: t.night, fontSize: 12 * s, lineHeight: 14 * s }}>
-        {unreadBadge(unread, w)}
+        {unreadBadge(unread)}
       </Text>
     </View>
   );
