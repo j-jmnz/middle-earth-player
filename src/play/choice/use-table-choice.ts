@@ -48,7 +48,6 @@ import type { FanOpen, ReaderSeed, TableHighlight } from "../canvas/table-canvas
 import type { DockExtra } from "./dock/buttons.tsx";
 import { cavesLead } from "../words/scenarios/glittering-caves/lead.ts";
 import { usePreviewUse, type PreviewUse } from "./preview/use-preview-use.ts";
-import { offersUse } from "./preview/preview-use.ts";
 import { commitLimitWords, dropOnto, keptAside, openedChoice } from "./commit-limit.ts";
 import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
 
@@ -138,8 +137,6 @@ export function useTableChoice({
   const legal = useStore(store, (state) => state.legal);
   const moment = useStore(store, (state) => state.moment);
   const canUndo = useStore(store, (state) => state.history.length > 0);
-  // The preview's Use: kept through a peek, never on a device that only watches (preview-use.ts).
-  const previewWatching = useStore(store, (state) => !offersUse(state));
   // The heroes the table saw destroyed: the Defeat note tells a seat's last hero was destroyed from them.
   const destroyed = useStore(store, (state) => state.destroyedHeroes);
   // The phone's screen reader (not the web list): it hears a sheet's readerNote and gets the words of each card (reader-table.tsx).
@@ -417,7 +414,7 @@ export function useTableChoice({
     [pick, touchReader],
   );
   const tapOnTable = useStable(onTap);
-  const previewUse = usePreviewUse({ sheet, watching: previewWatching, game, names, open, pick });
+  const previewUse = usePreviewUse({ store, sheet, game, names, open, pick });
   const fanHost = avatarAttached && fanned?.key === sheet.key ? fanned.host : null;
   // The row's first disc is the host itself when the moment asks about it too.
   const fanSelf = fanHost != null && tappable(sheet).has(fanHost);
