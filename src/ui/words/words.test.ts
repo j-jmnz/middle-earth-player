@@ -50,10 +50,11 @@ describe("the catalogues", () => {
 
   it("have no key that a file outside the table leaves unused", () => {
     const files = tracked(["src"]).filter((file) => /\.(ts|tsx)$/.test(file) && (!file.startsWith("src/ui/words/") || file === "src/ui/words/list.ts") && !/\.test\.tsx?$/.test(file));
-    const source = files.map((file) => readFileSync(path.join(ROOT, file), "utf8")).join("\n");
-    const stale = names.filter((key) => !new RegExp(`\\b${key}\\b`).test(source));
+    // Every identifier in the sources, read once: one set lookup per key, where a regex per key over the whole source took over 30 s on a busy runner.
+    const words = new Set(files.flatMap((file) => readFileSync(path.join(ROOT, file), "utf8").match(/[A-Za-z_$][\w$]*/g) ?? []));
+    const stale = names.filter((key) => !words.has(key));
     expect(stale).toEqual([]);
-  }, 30_000);
+  });
 });
 
 describe("the helpers a table call site uses", () => {
