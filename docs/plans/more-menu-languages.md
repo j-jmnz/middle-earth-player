@@ -2,18 +2,18 @@
 
 The menus, settings, sheets and spoken labels gain four languages beside English and Italian: Deutsch, Español, Français and Português (user instruction, 2026-12-15). Card names, card text, card pictures, the engine's rule windows and game sentences stay English, as they do in Italian (`docs/architecture.md`, Menu words).
 
-Part A (sections 1 to 3) moves the words table from TypeScript functions to Lingui and ICU messages in `.po` catalogues, with no change a player sees. Part B (sections 4 to 8) writes the four languages. Part C (section 9) is the guards and docs. `orchestrator` runs them in order. This plan needs the Italian menus on `main` first.
+Part A (sections 1 to 3) moves the words table from TypeScript functions to Lingui and ICU messages in `.po` catalogues, with no change a player sees. Part B (sections 4 to 8) writes the four languages. Part C (section 9) is the guards and docs. `orchestrator` runs them in order. Spanish and German come first, with English and Italian; French and Portuguese follow (user instruction, 2026-12-17). The work is on top of the Italian menus (#557). It settles #588.
 
 ## Decisions
 
 - **Menus only** (user instruction, 2026-12-15). No card pictures and no card text in the new languages.
 - **The agent translates** (user instruction, 2026-12-15). No outside translator or translation service. Each language's game terms come from that language's printed edition, researched online as `.claude/rules/authority.md` (Open points) says, never from memory.
-- **The editions**: German (Heidelberger Spieleverlag), Spanish (Edge Entertainment, Spain), French (Edge Entertainment, France) and Portuguese as printed in Brazil (Galápagos Jogos), so the language is `pt-BR`. Section 4 confirms each publisher from its sources before the glossary is written.
+- **The editions**: Spanish as localised by Edge Studio and distributed by Asmodee Spain; German by Heidelberger Spieleverlag and, for the revised core set, Asmodee Germany (both confirmed from their rulebooks); French and Portuguese as printed in Brazil, so the language is `pt-BR` (to confirm in section 4).
 - **Lingui, with ICU messages compiled at build time** (user instruction, 2026-12-15). Each word is an ICU MessageFormat string (`{n, plural, one {# card} other {# cards}}`) in a `.po` catalogue. `lingui compile` turns the catalogues into JavaScript at build time, so the app ships `@lingui/core` and no message parser. Translation tools (Crowdin, Weblate) read `.po` directly, if they are ever used.
 - **Explicit ids, not extraction.** The message id is today's key (`deckCards`). English is the source catalogue, written by hand, not extracted from source by `lingui extract`, because the menu words already live in one table and not beside each component.
 - **A typed table in front of Lingui.** Call sites stay as they are: `useWords()` in a render, `wordsNow()` at event time, and `w.key({ n })`. A generated file (`src/ui/words/generated/words.ts`) gives each id its type from the English message: a string, or a function of its named values. Each function calls `i18n._(id, values)` on the language's own `I18n` instance. Lingui does not check that a translation uses the same values as English, so a test does (section 9).
 - **Named values.** A message names its values (`{seat}`, `{name}`), so a translator can put them in any order. Call sites move once from `w.key(a, b)` to `w.key({ a, b })`.
-- **The default stays English**, and the app does not guess the language from the device, as the Italian plan decided. Open for the user.
+- **The default stays English** (user instruction, 2026-12-17), and the app does not guess the language from the device.
 
 ## 1. Lingui and the typed table
 
@@ -44,15 +44,15 @@ Part A (sections 1 to 3) moves the words table from TypeScript functions to Ling
 
 For each language, before its words: research the printed edition's terms online (the publisher's rules PDF, the card types, spheres, phases, keywords, stats and zone names) and write `src/ui/words/messages/<lang>/GLOSSARY.md`. It covers every term in the Italian glossary, with the source URL of each, and the house choices (the register, quotation marks, the French spaces before `: ; ? !`). A term the edition does not print is marked `recommended` with its reason. The menu-glyphs test gains each language's letters: German ä ö ü ß „ “; French é è ê ë à â î ï ô û ù ç œ « » and the narrow no-break space; Spanish á é í ó ú ñ ü ¿ ¡; Portuguese á â ã à é ê í ó ô õ ú ç. A missing glyph is fixed in the font subset or reported to the user, never drawn from a fallback font without notice.
 
-## 5. German
+## 5. Spanish
 
-The whole catalogue in one task, area by area as Italian was moved, with one commit for each group of areas. Then `pnpm browser shot` of every screen at 320 px with Extra large text and at 768 px, and of the table at 667 × 375, read for cut and wrapped labels. German is the longest of the six. A label that does not fit gets a shorter word from the glossary first, and a layout change only through `designer`. Then `ux` reviews the shots.
+The whole catalogue in one task, area by area as Italian was moved, with one commit for each group of areas. Then `pnpm browser shot` of every screen at 320 px with Extra large text and at 768 px, and of the table at 667 × 375, read for cut and wrapped labels. German (section 6) is the longest of the six. A label that does not fit gets a shorter word from the glossary first, and a layout change only through `designer`. Then `ux` reviews the shots.
 
-## 6. French
+## 6. German
 
 As section 5.
 
-## 7. Spanish
+## 7. French
 
 As section 5.
 
@@ -74,5 +74,4 @@ As section 5.
 
 ## Open for the user
 
-- **The default language.** It stays English. The app could pick the device's language on first launch when it is one of the six.
 - **A native reader for each language**, if you have one. The agent's translation ships without one, but a reader before a release would find a phrase that is correct but unnatural.
