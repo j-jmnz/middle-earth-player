@@ -3,6 +3,7 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { staleChanges } from "../../campaign/changes";
+import { gameReport } from "../../campaign/report";
 import { isContinued, needsChoiceBeforeOpen } from "../../campaign/replay";
 import { continueStandalone, finishStandalone, restartStandalone, resumeStandalone, type StandaloneGame } from "../../campaign/standalone";
 import { dealtCodes, loadWorld, type World } from "../../campaign/world";
@@ -116,13 +117,20 @@ function takenBack<TRun>(user: Db<TRun>, game: StandaloneGame): void {
   writeStandaloneUndone(user, game);
 }
 
+/** The finished game with its details (campaign/report.ts) in its result, read from the final state while it is at hand: the written result keeps them, so History shows the game as its outcome did. */
+function reportedFinish(session: Opened): StandaloneGame {
+  const finished = finishStandalone(session.stored, session.world, session.game);
+  if (finished.result == null) return finished;
+  return { ...finished, result: { ...finished.result, report: gameReport(session.game, session.world.cards, session.destroyedHeroes) } };
+}
+
 /**
  * Leaving the outcome of a finished game makes it final (Done, Play again, Back, or any other way off the screen): the game's result is written (the open game goes) and its one run (History). The run ends
  * when the move that ended the game was accepted (`active.ended`), not when the player leaves. A game still on writes nothing and returns null. A second call writes nothing more: the row holds the same result
  * and the run's id is fixed.
  */
 export function settleStandalone<TRun>(user: Db<TRun>, session: Opened, now: number = Date.now()): StandaloneGame | null {
-  const finished = finishStandalone(session.stored, session.world, session.game);
+  const finished = reportedFinish(session);
   if (finished.result == null) return null;
   writeStandalone(user, finished);
   recordUnsettledRun(user, session, finished, now);

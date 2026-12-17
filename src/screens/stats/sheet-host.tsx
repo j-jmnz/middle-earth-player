@@ -5,7 +5,6 @@ import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 
-import { checksFor } from "../../ui/update/offer";
 import { NoticeSheet } from "../kit/notice-sheet";
 import { openSheets } from "../kit/sheet-count";
 import { countOf } from "../images/fan-made/plan";
@@ -15,7 +14,7 @@ import { officialPrefs } from "../images/official/prefs";
 import { OFFICIAL_QUEUE_FILES, officialQueue } from "../images/official/session";
 import { isTableRoute } from "../update/ribbon-place";
 import { APP_VERSION } from "../update/offer";
-import { statsLive } from "./host";
+import { releasedBuild, statsLive } from "./host";
 import { changeRecord, statsStore } from "./record";
 import { sheetKind, type SheetKind } from "./sheet-gate";
 import { signInStore } from "./signed-in";
@@ -77,6 +76,6 @@ function WithPictures({ queue }: { queue: FanMade }) {
 }
 
 export function StatsAsk() {
-  if (!statsLive() || !checksFor(APP_VERSION)) return null;
+  if (!statsLive() || !releasedBuild(APP_VERSION)) return null;
   return officialQueue ? <WithPictures queue={officialQueue} /> : <Sheet picturesAsking={false} />;
 }

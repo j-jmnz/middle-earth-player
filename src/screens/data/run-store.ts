@@ -56,7 +56,18 @@ export function listRunRows<TRun>(user: UserDb<TRun>): RunRecord[] {
     .from(runs)
     .orderBy(asc(sql`rowid`))
     .all()
-    .map(({ reportKey: _key, ...row }) => ({ ...row, seatCount: parseSeatCount(row.seatCount), setup: readRunSetup(row.setup), play: readPlayFacts(row.play) }));
+    .map(runOfRow);
+}
+
+function runOfRow({ reportKey: _key, ...row }: typeof runs.$inferSelect): RunRecord {
+  return { ...row, seatCount: parseSeatCount(row.seatCount), setup: readRunSetup(row.setup), play: readPlayFacts(row.play) };
+}
+
+/** One run by its id (the queued ones flushed first), or null: a reopened game's outcome reads its own. */
+export function readRun<TRun>(user: UserDb<TRun>, id: string): RunRecord | null {
+  flushRuns();
+  const row = user.select().from(runs).where(eq(runs.id, id)).get();
+  return row ? runOfRow(row) : null;
 }
 
 export function knownSaves<TRun>(user: UserDb<TRun>): KnownSave[] {

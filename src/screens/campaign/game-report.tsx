@@ -9,7 +9,7 @@ import { useWords } from "../../ui/words";
 
 function Row({ label, value, tone = "bone", testID }: { label: string; value: string; tone?: "bone" | "muted" | "danger"; testID?: string }) {
   return (
-    <View testID={testID} accessible accessibilityLabel={`${label}, ${value}`} className="min-h-7 flex-row items-center justify-between gap-3">
+    <View testID={testID} accessible accessibilityLabel={value ? `${label}, ${value}` : label} className="min-h-7 flex-row items-center justify-between gap-3">
       <Text className="shrink text-body text-bone">{label}</Text>
       <Text className={`text-body ${tone === "danger" ? "text-danger" : tone === "muted" ? "text-muted" : "text-bone"}`}>{value}</Text>
     </View>
@@ -44,7 +44,7 @@ export function GameReportView({ report, tiles = false, testID = "game-report" }
       ) : null}
       {report.seats.map((seat, at) => (
         <View key={seat.label}>
-          <Section title={seat.label} right={<Label>{seat.threat}</Label>} />
+          <Section title={seat.label} right={seat.threat ? <Label>{seat.threat}</Label> : undefined} />
           <View>
             {seat.heroes.map((hero) => (
               <Row key={`${at}:${hero.name}`} label={hero.name} value={hero.words} tone={hero.destroyed ? "danger" : "muted"} testID={`${testID}-hero-${at}-${hero.name}`} />

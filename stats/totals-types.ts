@@ -57,14 +57,19 @@ export interface Slice extends Rate {
  * The devices that sent the count signal (`POST /signal`): each counts once a day, once a week, once a month and once ever. A device with the signal off is not counted, and a device whose app's storage was
  * cleared counts again as new, so `ever` is the closest figure to the devices that ever opened the app, not an exact one.
  */
+/** The devices of one kind of app (phone, web or desktop) in a month or a day. */
+export interface ClientCount {
+  client: string;
+  devices: number;
+}
 export interface Devices {
   ever: number;
   /** `ever` by kind of app: phone, web or desktop. */
   byClient: { client: string; ever: number }[];
-  /** The devices in use each month (the current month so far). */
-  byMonth: { month: string; devices: number }[];
-  /** The devices in use each day, for the last DEVICE_DAYS whole days. */
-  byDay: { day: string; devices: number }[];
+  /** The devices in use each month (the current month so far), in all and by kind of app. */
+  byMonth: { month: string; devices: number; byClient: ClientCount[] }[];
+  /** The devices in use each day, for the last DEVICE_DAYS whole days, in all and by kind of app. */
+  byDay: { day: string; devices: number; byClient: ClientCount[] }[];
 }
 export interface Totals {
   version: 1;

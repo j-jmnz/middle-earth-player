@@ -27,6 +27,9 @@ export const history: WordsOf<typeof english> = {
   histDeleteGame: (described: string) => `Eliminare ${described}? Va persa per sempre. I tuoi mazzi restano.`,
   histPlayer: (seat: number) => `Giocatore ${seat}`,
   histNoRuns: "Ancora nessuna partita giocata",
+  histKeptEnded: (won: boolean, rounds: number) => `${won ? "Vinta" : "Persa"} dopo ${rounds} ${rounds === 1 ? "round completato" : "round completati"}.`,
+  histYourHeroes: "I tuoi eroi",
+  histThreatFinal: (threat: number) => `Minaccia ${threat}`,
 
   histSeeOutcome: "Vedi l'esito",
   histOutcomeOf: "Esito di",

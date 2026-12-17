@@ -2,7 +2,8 @@
 // Lost: Defeat and the reason. Under either, the game's details (game-report.tsx): the stage reached, the heroes, the score's parts. The result asks for nothing, but it is final only when the player leaves it:
 // leaving the screen any way (Done, Play again, Back, the phone's back gesture) writes it (the game's result and its run, settleStandalone), so a relaunch before that opens the same result again. Undo takes back
 // the move that ended the game and returns to the table, with nothing written. Done returns to the scenarios, and Play again opens a new briefing with the same
-// seats, decks and difficulty. A game already finished shows its stored result.
+// seats, decks and difficulty. A game already finished (opened from History) shows its stored result and the same details, written with it (history/kept-report.ts),
+// with when it was played, its Share button and the feats its run earned.
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { View } from "react-native";
@@ -20,7 +21,10 @@ import { FeatsEarned } from "../../../feats/earned-group";
 import { GameShare } from "../../../feats/share/game-share";
 import { scenarioName } from "../../../data/campaign-data";
 import { useDatabases } from "../../../data/databases";
-import { heroOfWorld } from "../../../data/feat-store";
+import { featsOfRun, heroOfWorld } from "../../../data/feat-store";
+import { readRun } from "../../../data/run-store";
+import { deckFaces } from "../../../deck/store";
+import { keptReport, playedLine } from "../../../history/kept-report";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
 import { comparisonLossNote } from "../../../../play/readouts/against-the-shadow/amon-din";
@@ -38,7 +42,7 @@ export default function StandaloneOutcome() {
   const { size, short } = useSizeClass();
   const params = useLocalSearchParams<{ gameId: string }>();
   const gameId = routeCode(params.gameId);
-  const { user } = useDatabases();
+  const { catalog, user } = useDatabases();
   const session = useStandaloneSession(gameId);
   const finished = useMemo(() => (session?.ok ? finishStandalone(session.stored, session.world, session.game) : (session?.stored ?? null)), [session]);
   const ended = session?.ok === true && finished?.result != null;
@@ -52,9 +56,17 @@ export default function StandaloneOutcome() {
     // The game is written when the player leaves: the feats it earns are told from the run this screen will write (feat-store.ts, previewFeats).
     return session?.ok && active ? { runId: standaloneRunId(session.stored.id), job: () => factsJobOf(active, startOfStandalone(session.stored, session.world), contextOf(session.world)), hero: heroOfWorld(session.world), preview: pendingRun } : null;
   });
-  const runId = session?.ok ? standaloneRunId(session.stored.id) : null;
-  // The details of the game, while its final state is at hand (a game reopened from the list keeps only its result).
-  const report = useMemo(() => (session?.ok && finished?.result ? gameReport(session.game, session.world.cards, session.destroyedHeroes) : null), [session, finished]);
+  // A game reopened from History (its result written, its open game gone): its run and the feats the run earned, read once.
+  const kept = useMemo(() => {
+    if (ended || !finished?.result) return null;
+    const run = readRun(user, standaloneRunId(finished.id));
+    const faces = deckFaces(catalog, run?.heroes.flat() ?? []);
+    return { run, feats: run ? featsOfRun(user, run.id) : [], report: keptReport(finished.result, run, (code) => faces.get(code)?.name ?? code, w) };
+  }, [ended, finished, user, catalog, w]);
+  // The details of the game: read from its final state while it is at hand, else the ones kept with its result.
+  const report = useMemo(() => (session?.ok && finished?.result ? gameReport(session.game, session.world.cards, session.destroyedHeroes) : (kept?.report ?? null)), [session, finished, kept]);
+  const played = kept?.run ? playedLine(kept.run, w) : null;
+  const runId = session?.ok ? standaloneRunId(session.stored.id) : (kept?.run?.id ?? null);
   // The store of the game that just ended, for Undo only: it takes the last move back and writes the shorter game, as the table's Undo does.
   const opened = useMemo(() => (session?.ok ? standaloneStore(session, user) : null), [session, user]);
   // Leaving the result makes it final: the game's result and its one run (History) are written, the run dated to the move that ended the game. A reopened outcome writes nothing more (its run exists, and a second write changes nothing).
@@ -113,7 +125,16 @@ export default function StandaloneOutcome() {
     router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: finished.scenarioId, from: finished.id } });
   };
 
-  const titleBlock = <OutcomeTitle won={won} scenario={scenarioName(finished.scenarioId)} testID="outcome-title" />;
+  const titleBlock = (
+    <>
+      <OutcomeTitle won={won} scenario={scenarioName(finished.scenarioId)} testID="outcome-title" />
+      {played ? (
+        <Label className="mt-1 text-center" testID="outcome-played">
+          {played}
+        </Label>
+      ) : null}
+    </>
+  );
   const linesBlock =
     result.outcome === "won" ? (
       // The score as the numbers the player watches: score, completed rounds, victory points (ltp.scoring).
@@ -155,12 +176,13 @@ export default function StandaloneOutcome() {
     </>
   );
   const twoPane = size === "expanded" && report != null;
-  const feats = ended ? (
-    <>
-      <GameShare runId={runId} pending={pendingRun} />
-      <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />
-    </>
-  ) : null;
+  const feats =
+    ended || kept?.run ? (
+      <>
+        <GameShare runId={runId} pending={pendingRun} />
+        <FeatsEarned runId={runId} pending={pendingRun} kept={kept?.feats ?? null} onOpenHistory={(history) => router.push({ pathname: "/history", params: { kind: history.kind, game: history.refId } })} />
+      </>
+    ) : null;
 
   return (
     <Screen testID="standalone-outcome" scene={won ? "victory" : "ember"}>

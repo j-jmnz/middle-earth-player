@@ -3,10 +3,11 @@
 // stays mounted, transparent and idle between spotlights, and once the table has settled it draws a warm plan through it (warm-spotlight.tsx), so
 // even the first spotlight finds them built. It stays only while a spotlight can play (not with Attack replays off, reduced motion or a
 // screen reader on). The canvas ignores touches, clicks and hover and is invisible while nothing plays. The phone's file is not edited for the web: change the two
-// together where they share a line (what the layer holds, and the dark tokens).
+// together where they share a line (what the layer holds, and the dark tokens). A canvas whose graphics context the browser dropped draws nothing
+// again, so the layer makes it anew (lost-context.ts).
 import { Canvas } from "@shopify/react-native-skia";
-import { StyleSheet } from "react-native";
-import { memo, useCallback, useEffect, useMemo } from "react";
+import { StyleSheet, View } from "react-native";
+import { memo, useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useStore } from "zustand";
 
 import { sphereIcon } from "../../ui/icon-map.ts";
@@ -28,6 +29,7 @@ import { useUiScale } from "../../ui/ui-scale.ts";
 import { useSpotlightImages } from "./use-spotlight-images.native.ts";
 import { useSpotlightScale } from "./use-spotlight.ts";
 import { WarmSpotlight } from "./warm-spotlight.tsx";
+import { watchLostContext } from "./lost-context.ts";
 
 // What the canvas is while a spotlight plays, and while none does (invisible). The Skia canvas on the web ignores the `pointerEvents` prop, so the style says it
 // too: without it the full-screen canvas would take every touch, click and hover meant for the table beneath it.
@@ -60,13 +62,20 @@ export const HeldSpotlightLayer = memo(function HeldSpotlightLayer({ handoff, pi
   useEffect(() => {
     if (canPlay && !usesEmbers(theme)) warmFog(EDGE_FOG);
   }, [canPlay, theme]);
+  // Each lost context gives the canvas a new key, so React mounts a new element with a context of its own. The host's id finds the element.
+  const hostId = useId();
+  const [generation, setGeneration] = useState(0);
+  useEffect(() => watchLostContext(hostId, () => setGeneration((n) => n + 1)), [hostId]);
   const live = playing && plan != null && progress != null;
   if (!live && !canPlay) return null;
   const t = stageTokensFor(theme);
   return (
-    <Canvas style={live ? LIVE : HIDDEN} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {live ? <Spotlight plan={plan} progress={progress} images={images} damage={damage} backs={backs} fonts={fonts} spotFonts={spotFonts} texture={texture} burn={burn} t={t} theme={theme} drift={drift} s={s} nameOf={nameOf} sphereOf={iconOf} k={k} /> : null}
-      <WarmSpotlight enabled={canPlay} busy={live} card={player ?? encounter} damage={damage} backs={backs} fonts={fonts} spotFonts={spotFonts} texture={texture} burn={burn} t={t} theme={theme} drift={drift} s={s} />
-    </Canvas>
+    <View nativeID={hostId} style={LIVE} pointerEvents="none">
+      <Canvas key={generation} style={live ? LIVE : HIDDEN} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {live ? <Spotlight plan={plan} progress={progress} images={images} damage={damage} backs={backs} fonts={fonts} spotFonts={spotFonts} texture={texture} burn={burn} t={t} theme={theme} drift={drift} s={s} nameOf={nameOf} sphereOf={iconOf} k={k} /> : null}
+        <WarmSpotlight enabled={canPlay} busy={live} card={player ?? encounter} damage={damage} backs={backs} fonts={fonts} spotFonts={spotFonts} texture={texture} burn={burn} t={t} theme={theme} drift={drift} s={s} />
+      </Canvas>
+    </View>
   );
 });
+

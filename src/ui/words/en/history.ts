@@ -27,6 +27,10 @@ export const history = {
   histDeleteGame: (described: string) => `Delete ${described}? It is gone for good. Your decks stay.`,
   histPlayer: (seat: number) => `Player ${seat}`,
   histNoRuns: "No runs yet",
+  // A game reopened from History whose details were not kept with its result: what its run kept.
+  histKeptEnded: (won: boolean, rounds: number) => `${won ? "Won" : "Lost"} after ${rounds} completed ${rounds === 1 ? "round" : "rounds"}.`,
+  histYourHeroes: "Your heroes",
+  histThreatFinal: (threat: number) => `Threat ${threat}`,
 
   // Where a game's card leads: the line on the card and the verb a screen reader leads with.
   histSeeOutcome: "See the outcome",

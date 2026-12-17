@@ -20,6 +20,7 @@ import type { LoadoutSeat } from "./loadout.ts";
 import type { Checkpoint } from "./checkpoint.ts";
 import { beginActive, type ActiveScenario, type ReplayObserver } from "./replay.ts";
 import { dealtLoadoutSchema, parseActive } from "./save.ts";
+import type { GameReport } from "./report.ts";
 import { completedRounds, scoreOf, type ScenarioScore } from "./score.ts";
 import { continueFrom, resumeFrom, type Continued, type Resumed } from "./session.ts";
 import { buildStart } from "./start.ts";
@@ -29,12 +30,24 @@ import { dealtCodes, worldHash, type World } from "./world.ts";
 // later does not move a game in progress) and the Ring-bearer slot. Play again picks the same decks by id, as they are now.
 export type StandaloneLoadout = z.infer<typeof dealtLoadoutSchema>;
 
-// How a finished game ended. A win carries its score (lower is better); a loss carries the engine's reason.
-export type StandaloneResult = { outcome: "won"; score: ScenarioScore } | { outcome: "lost"; reason: string | null; rounds: number };
+// How a finished game ended. A win carries its score (lower is better); a loss carries the engine's reason. `report` is the game's
+// details (report.ts), written when the outcome is left: the open game is dropped then, so History reopens the game with them. A game
+// finished before they were kept has none.
+export type StandaloneResult = ({ outcome: "won"; score: ScenarioScore } | { outcome: "lost"; reason: string | null; rounds: number }) & { report?: GameReport };
+
+const lineSchema = z.strictObject({ label: z.string(), value: z.string() });
+const reportSchema = z.strictObject({
+  ended: z.string(),
+  stage: z.strictObject({ title: z.string(), detail: z.string().nullable() }).nullable(),
+  seats: z.array(z.strictObject({ label: z.string(), threat: z.string(), heroes: z.array(z.strictObject({ name: z.string(), words: z.string(), destroyed: z.boolean() })) })),
+  victory: z.array(z.string()),
+  score: z.array(lineSchema).nullable(),
+  lossReason: z.string().nullable(),
+});
 
 const resultSchema = z.discriminatedUnion("outcome", [
-  z.strictObject({ outcome: z.literal("won"), score: z.strictObject({ rounds: z.number().int(), victoryPoints: z.number().int(), score: z.number().int() }) }),
-  z.strictObject({ outcome: z.literal("lost"), reason: z.string().nullable(), rounds: z.number().int() }),
+  z.strictObject({ outcome: z.literal("won"), score: z.strictObject({ rounds: z.number().int(), victoryPoints: z.number().int(), score: z.number().int() }), report: reportSchema.optional() }),
+  z.strictObject({ outcome: z.literal("lost"), reason: z.string().nullable(), rounds: z.number().int(), report: reportSchema.optional() }),
 ]);
 
 // One standalone game: one deal of one scenario. `active` is the open game (the seed and the intents, never the table);
@@ -77,10 +90,15 @@ export function parseStandaloneLoadout(value: unknown): StandaloneLoadout | null
   return parsed.success ? parsed.data : null;
 }
 
+// A stored result whose report no longer reads keeps its outcome: the report is only shown, never played from.
 export function parseStandaloneResult(value: unknown): StandaloneResult | null {
   if (value == null) return null;
   const parsed = resultSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+  if (parsed.success) return parsed.data;
+  if (typeof value !== "object" || !("report" in value)) return null;
+  const { report: _dropped, ...rest } = value;
+  const bare = resultSchema.safeParse(rest);
+  return bare.success ? bare.data : null;
 }
 
 // The open game as stored, or null when it does not read: it is only a cache of the intents.
