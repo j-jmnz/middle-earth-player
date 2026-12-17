@@ -3,7 +3,7 @@
 // profile. Each check prints ok, FAIL with its message, warned, or skipped; the run fails if any failed. The booklet check only warns (on GitHub
 // Actions as a run annotation): it timed out on runners where the same build rendered elsewhere, and booklets are an extra, so it does not hold a release
 // (user instruction, 2026-12-11). The checks:
-//   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag, the window's full screen and the two picture folders (fan-made, and official in a build that downloads them);
+//   - the page is cross-origin isolated (expo-sqlite's synchronous calls need SharedArrayBuffer), and the preload exposes only the accessibility flag, the window's full screen and the three picture folders (fan-made, official in a build that downloads them, and the Italian pictures);
 //   - /e2e/duo seeds a save and /table/save-e2e-duo draws the table on a canvas (a pixel read of a screenshot, not the reader table);
 //   - a card picture loads from the bundle, and a booklet page renders (skipped when the export carries no pictures or no booklets: the release job packs them; the picture is also skipped for a build that downloads its official pictures);
 //   - a Blob download (the Settings backup) is offered through a save dialog with its name;
@@ -121,7 +121,7 @@ async function isolation(session: Session): Promise<string> {
   assert(await page.evaluate(() => crossOriginIsolated), "crossOriginIsolated is false: expo-sqlite's synchronous calls would not work");
   assert(await page.evaluate(() => isSecureContext), "the page is not a secure context (crypto.subtle and OPFS need one)");
   const api = await page.evaluate((name) => Object.keys((window as unknown as Record<string, object>)[name] ?? {}).sort(), DESKTOP_API);
-  assert(api.join() === "accessibilitySupportEnabled,fanMade,fullScreen,onAccessibilitySupportChanged,onFullScreenChanged,pictures,setFullScreen,updates", `the preload exposes ${api.join() || "nothing"}`);
+  assert(api.join() === "accessibilitySupportEnabled,fanMade,fullScreen,languagePictures,onAccessibilitySupportChanged,onFullScreenChanged,pictures,setFullScreen,updates", `the preload exposes ${api.join() || "nothing"}`);
   // The bundle defines a `process` of its own (process.env), so the sign of Node is its version and `require`.
   const node = await page.evaluate(() => [typeof require, typeof module, String((globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node)].join());
   assert(node === "undefined,undefined,undefined", `Node is visible to the page (${node})`);
