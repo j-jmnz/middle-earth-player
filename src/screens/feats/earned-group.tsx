@@ -41,11 +41,13 @@ const landedOf = (runId: string | null): boolean => runId != null && getFeatNews
  * The group for the game of `runId`. `pending` builds the run the screen will write when the game is a win that is not written yet (feat-store.ts, `previewFeats`); it is read when a row is pressed and when the
  * facts have landed, never in a render. Two rows never share a place: the group is one block of rows and, under them, the progress line.
  */
-export function FeatsEarned({ runId, pending, onOpenHistory }: { runId: string | null; pending: () => PendingRun | null; onOpenHistory: (history: { refId: string; kind: RunRecord["kind"] }) => void }) {
+// `kept`: a game reopened from History passes the feats its run earned (feat-store.ts, featsOfRun). They are shown as they are, with no haptic, no announcement and no progress line: the game is not new.
+export function FeatsEarned({ runId, pending, onOpenHistory, kept = null }: { runId: string | null; pending: () => PendingRun | null; onOpenHistory: (history: { refId: string; kind: RunRecord["kind"] }) => void; kept?: readonly string[] | null }) {
   const { catalog, user } = useDatabases();
   const setting = useStore(tableSettings, (state) => state.settings.feats);
   const progressOn = useStore(tableSettings, (state) => state.settings.featsProgress);
-  const ids = useNewFeats(runId);
+  const fresh = useNewFeats(runId);
+  const ids = kept ?? fresh;
   const landed = useSyncExternalStore(
     subscribeFeatNews,
     () => landedOf(runId),
@@ -60,14 +62,14 @@ export function FeatsEarned({ runId, pending, onOpenHistory }: { runId: string |
   // The one haptic and the one announcement, the first time the group is shown for the game: not again on a re-render, a return to the screen (Activity runs the effect again) or a change of setting.
   const names = feats.map((feat) => feat.name).join("\u0000");
   useEffect(() => {
-    if (!shown || runId == null || names === "") return;
+    if (!shown || runId == null || names === "" || kept != null) return;
     if (!firstTelling(runId)) return;
     tickSent();
     announce(groupAnnouncement(names.split("\u0000")));
-  }, [shown, runId, names]);
+  }, [shown, runId, names, kept]);
 
   // What the game moved, once its facts have landed and while Progress is on. The judge runs after a paint, not in the frame that shows the group.
-  const wanted = shown && progressOn && landed && runId != null;
+  const wanted = shown && progressOn && landed && runId != null && kept == null;
   useEffect(() => {
     if (!wanted || runId == null) return undefined;
     return afterPaint(() => setMoved(readMoved(catalog, user, runId, pendingRun())));

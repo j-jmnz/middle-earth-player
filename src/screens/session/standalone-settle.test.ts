@@ -8,7 +8,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import migrations from "../../../drizzle/migrations";
 import { temporaryCatalog } from "../../../test/harness/temp-catalog.ts";
 import { fixtureStandalone } from "../../campaign/fixtures.ts";
-import { unsettledOutcome } from "../../campaign/standalone.ts";
+import { gameReport } from "../../campaign/report.ts";
+import { parseStandaloneResult, unsettledOutcome } from "../../campaign/standalone.ts";
 import { CATALOG_VERSION } from "../../catalog/version.ts";
 import { listRuns } from "../data/run-store.ts";
 import { listStandalone, readStandalone, writeStandalone } from "../data/standalone-store.ts";
@@ -63,6 +64,17 @@ describe("the outcome of a standalone game that is over", () => {
     expect(settleStandalone(user, session, 12_000)).not.toBeNull();
     expect(listRuns(user)).toEqual([run]);
     expect(readStandalone(user, "g1")!.game).toEqual(before);
+  });
+
+  it("keeps the game's details with its result, for History to show; a list row leaves them out", () => {
+    const { user, session } = opened("deadmarshes-won");
+    const report = gameReport(session.game, session.world.cards, session.destroyedHeroes);
+    settleStandalone(user, session, 7);
+    expect(readStandalone(user, "g1")!.game.result).toMatchObject({ outcome: "won", report });
+    expect(report.score).not.toBeNull();
+    expect(listStandalone(user)[0]!.result).not.toHaveProperty("report");
+    // A report that no longer reads leaves the outcome.
+    expect(parseStandaloneResult({ outcome: "lost", reason: null, rounds: 2, report: { ended: 3 } })).toEqual({ outcome: "lost", reason: null, rounds: 2 });
   });
 
   it("settles a win with its score, and a game still on writes nothing", () => {

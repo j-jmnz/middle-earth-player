@@ -35,7 +35,8 @@ const listed = {
   scenarioId: standaloneGames.scenarioId,
   seatCount: standaloneGames.seatCount,
   loadout: standaloneGames.loadout,
-  result: standaloneGames.result,
+  // A list row never shows the game's details: they are left in the row.
+  result: sql<unknown>`json_remove(${standaloneGames.result}, '$.report')`.mapWith(standaloneGames.result),
   engineVersion: sql<number | null>`json_extract(${standaloneGames.activeScenario}, '$.engineVersion')`,
   dataHash: sql<number | null>`json_extract(${standaloneGames.activeScenario}, '$.dataHash')`,
   world: sql<number | null>`json_extract(${standaloneGames.activeScenario}, '$.world')`,
