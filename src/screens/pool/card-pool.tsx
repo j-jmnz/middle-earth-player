@@ -3,9 +3,10 @@ import { useRouter } from "expo-router";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
-import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, Segmented, TextButton, ToggleChip } from "../kit/chrome";
+import { ActionBar, BodyText, PrimaryButton, ProgressBar, Screen, SearchField, SecondaryButton, Segmented, TextButton, ToggleChip } from "../kit/chrome";
 import { draftAddRefused, draftCopyCount, setDraftTarget, targetPicks, useDeckDraft, type DraftPile, type TitleLookup } from "../deck/draft";
 import { deckMinimum, useCasualDecks } from "../deck/minimum";
+import { DeckCardList } from "../deck/card-list";
 import { cardCopies, deckCardCount, deckCountLine, deckLootRule } from "../deck/status";
 import { sideRefusedType } from "../../catalog/deck-save";
 import { lootCodes } from "../../catalog/loot";
@@ -33,6 +34,7 @@ import { FilterButton } from "./sheet-parts";
 import { nameSort, sortCards, sortedStat, type PoolSort } from "./stats";
 import { FilterFold, useFilterFold } from "./filter-fold";
 import { ToastView } from "../kit/toast-view";
+import { usePalette } from "../kit/palette-hook";
 import { gutter, measuredWidth } from "../../ui/size-class";
 import type { PictureSource } from "../../play/canvas/table-canvas-types";
 import { useUiScale } from "../../ui/ui-scale";
@@ -356,6 +358,9 @@ function sideDeckLine(count: number, loot: { found: number; size: number } | nul
   return `${count} ${count === 1 ? "card" : "cards"}`;
 }
 
+// The share of the window's height the deck list takes under the pool while it is open.
+const DECK_LIST_SHARE = 0.35;
+
 // The two piles the pool adds to while adding, by name.
 const PILE_WORDS = ["Deck", "Side deck"] as const;
 
@@ -371,8 +376,9 @@ function pileWord(pile: DraftPile): (typeof PILE_WORDS)[number] {
 }
 
 // The pool on its own route: the Cards tab, or the pool the deck editor pushes on a phone. `header` is the screen's top: the tab's
-// title, or the editor's NavBar naming the deck. Adding, a bar shows the deck's count against 50 (or the side deck's count) beside Done,
-// and every change is said in a toast with Undo.
+// title, or the editor's NavBar naming the deck. Adding, a bar shows the deck's count against 50 (or the side deck's count) beside Deck
+// list and Done, and every change is said in a toast with Undo. Deck list opens the deck's cards under the pool, so the deck stays in
+// view while the player adds (issue #632).
 export function CardPool({
   adding,
   header,
@@ -396,11 +402,20 @@ export function CardPool({
   const { everyByCode: byCode } = poolOf(catalog);
   const lootFound = loot ? lootCodes(loot, sideCards, byCode).length : 0;
   const sideCount = cardCopies(sideCards);
+  const [listOpen, setListOpen] = useState(false);
+  const palette = usePalette();
+  const { height: windowHeight } = useSizeClass();
+  const scale = useUiScale();
   return (
     <Screen scene="calm">
       <View className="min-h-0 flex-1">
         {header}
         <CardPoolBody adding={adding} startType={startType} onPreview={preview.open} />
+        {adding && listOpen ? (
+          <View testID="pool-deck-list" style={{ height: Math.round(windowHeight * DECK_LIST_SHARE), borderTopWidth: 1, borderTopColor: palette.hairline }}>
+            <DeckCardList onPreview={preview.open} padding={16 * scale} top={8 * scale} />
+          </View>
+        ) : null}
         <ToastView />
         {adding ? (
           <ActionBar testID="pool-deck-bar">
@@ -418,6 +433,12 @@ export function CardPool({
                   </View>
                 )}
               </View>
+              <SecondaryButton
+                testID="pool-deck-list-toggle"
+                label={listOpen ? "Hide list" : "Deck list"}
+                expanded={listOpen}
+                onPress={() => setListOpen((open) => !open)}
+              />
               <PrimaryButton testID="pool-done" label="Done" onPress={() => onDone?.()} />
             </View>
           </ActionBar>

@@ -8,10 +8,12 @@ import { ActionBar, Chip, FloatingBarShade, NavBar, PaperSheet, PrimaryButton, S
 import { CardPoolBody, type PoolTypeRequest } from "../../pool/card-pool";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, moveRefusedCodes, refusedCodes, refusedKey, sideRows, TYPE_NOUN, type EditorCard, type EditorRow, type Jump } from "../../deck/grid";
-import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft, type DraftCard, type DraftPile, type TitleLookup } from "../../deck/draft";
+import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft, type TitleLookup } from "../../deck/draft";
 import { CasualLink } from "../../deck/casual-hint";
+import { editorCardsOf } from "../../deck/card-list-rows";
+import { DeckCardList, HoveredCard } from "../../deck/card-list";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../../deck/minimum";
-import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat, type DeckFace } from "../../deck/status";
+import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat } from "../../deck/status";
 import { deckFaces, isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
 import { notAppliedWords } from "../../../play/cards/not-applied";
 import { STARTER_NOTE } from "../../deck/starter-decks";
@@ -42,26 +44,8 @@ import { poolOf } from "../../pool/cache";
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
 // The deck's head in an expanded window, in Medium's points (docs/design-system.md, Deck builder); its cards take the rest.
 const DECK_SIDE_RANGE = { min: 360, max: 420 };
-
-// The deck's or the side deck's cards with what the catalog says of each.
-function editorCardsOf(cards: readonly DraftCard[], faces: ReadonlyMap<string, DeckFace>, pile: DraftPile): EditorCard[] {
-  return cards.map((card) => {
-    const face = faces.get(card.code);
-    return {
-      code: card.code,
-      count: card.count,
-      cost: face?.cost ?? null,
-      name: face?.name ?? card.code,
-      typeCode: face?.typeCode ?? null,
-      imagesrc: face?.imagesrc ?? null,
-      deckLimit: face?.deckLimit ?? null,
-      sphereCode: face?.sphereCode ?? null,
-      sphereName: face?.sphereName ?? null,
-      pile,
-      fanMade: face?.origin != null && fanMadeShown(),
-    };
-  });
-}
+// The picture a hover on the deck list shows over the pool, in points.
+const HOVER_CARD_WIDTH = 240;
 
 function onViewableItemsChanged({ viewableItems }: { viewableItems: { item: EditorRow | null }[] }): void {
   const jobs = [];
@@ -414,9 +398,16 @@ export default function DeckEditor() {
           range={DECK_SIDE_RANGE}
           start={
             <>
-              <ScrollView className="min-h-0 flex-1" contentContainerStyle={{ paddingLeft: 24 * s + insets.left, paddingRight: 8 * s, paddingBottom: 16 * s }} showsVerticalScrollIndicator={false}>
-                {header}
-              </ScrollView>
+              {adding ? (
+                // While the pool fills the cards pane, the deck stays in view here as a list of its cards (issue #632).
+                <View className="min-h-0 flex-1" style={{ paddingLeft: insets.left }}>
+                  <DeckCardList onPreview={preview.open} padding={24 * s} top={top + (56 + 8) * s} />
+                </View>
+              ) : (
+                <ScrollView className="min-h-0 flex-1" contentContainerStyle={{ paddingLeft: 24 * s + insets.left, paddingRight: 8 * s, paddingBottom: 16 * s }} showsVerticalScrollIndicator={false}>
+                  {header}
+                </ScrollView>
+              )}
               <View style={{ paddingHorizontal: 24 * s }}>
                 <View style={{ paddingLeft: insets.left }}>
                   <ToastView />
@@ -443,6 +434,12 @@ export default function DeckEditor() {
               >
                 {adding ? <CardPoolBody adding startType={typeRequest?.type ?? null} typeRequest={typeRequest} onPreview={preview.open} /> : gridWidth > 0 ? deckList(false, { paddingLeft: 0, paddingRight: 0 }) : null}
               </View>
+              {/* With a mouse, the picture of the deck list's row under the pointer, over the pool's top left. */}
+              {adding ? (
+                <View pointerEvents="none" className="absolute" style={{ left: 0, top: top + 12 * s }}>
+                  <HoveredCard width={HOVER_CARD_WIDTH * s} />
+                </View>
+              ) : null}
             </View>
           }
         />
