@@ -39,6 +39,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     pdfjs: { steps: [pdfjs], about: "copies pdf.js's worker and data to public/pdfjs for the web booklet reader" },
     booklets: { steps: [booklets], about: "packs the booklet PDFs into assets/booklets" },
     scans: { steps: [scans], about: "packs every card picture into assets/scans" },
+    language: { steps: [{ script: "build/pack-language.ts" }], about: "prepares the Spanish and German pictures into .cache/language-prepared and writes their lists (src/screens/images/language/es.ts, de.ts); a release's scans pack does the same with PACK_LANGUAGE=1" },
     portraits: { steps: [{ script: "build/pack-portraits.ts" }], about: "writes contact sheets of the cropped avatar portraits of a scenario, pack or card codes to .agent/portraits (--out <folder>); read them for a text box, a border or a cut face" },
     thin: { steps: [{ script: "build/thin-map.ts" }], about: "applies the download list and the smaller scan map a pack wrote with PACK_DOWNLOADS=1: the build bundles only the pictures the site lacks and the app downloads the rest" },
     sounds: { steps: [sounds], about: "packs the cut sound effects into assets/sounds (--from <folder> cuts them first from unpacked Darkest Dungeon II banks; --check reads when each packed file is heard)" },
