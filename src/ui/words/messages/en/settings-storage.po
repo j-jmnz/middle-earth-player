@@ -143,6 +143,14 @@ msgid "removeThingItalian"
 msgstr "the Italian pictures"
 
 #. js-lingui-explicit-id
+msgid "removeThingSpanish"
+msgstr "the Spanish pictures"
+
+#. js-lingui-explicit-id
+msgid "removeThingGerman"
+msgstr "the German pictures"
+
+#. js-lingui-explicit-id
 msgid "removeThingDecks"
 msgstr "the pictures of your deck cards"
 
@@ -404,6 +412,18 @@ msgstr "Included"
 #. js-lingui-explicit-id
 msgid "languageItalianName"
 msgstr "Italiano"
+
+#. js-lingui-explicit-id
+msgid "languageSpanishName"
+msgstr "Español"
+
+#. js-lingui-explicit-id
+msgid "languageGermanName"
+msgstr "Deutsch"
+
+#. js-lingui-explicit-id
+msgid "languageSiteNote"
+msgstr "Spanish and German pictures download from ringsplayer.app only when you tap Download. A card without one keeps its English picture."
 
 #. js-lingui-explicit-id
 msgid "languageRemoveAlso"

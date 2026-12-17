@@ -41,7 +41,7 @@ export type FanMadeDeps = {
   /** A picture arrived or was found: the screens draw it from `uri`. */
   show: (file: FanMadeFile, uri: string) => void;
   /** A picture left the device. */
-  hide: (key: string) => void;
+  hide: (key: string, publisher: string) => void;
   /** A run ended by itself: with the failure that stopped it, or with null when its last file came. Not called for Pause or Remove. The screens say it aloud. */
   ended?: (publisher: string, failure: Failure | null, passed: number) => void;
   /**
@@ -87,7 +87,7 @@ export function createFanMade(deps: FanMadeDeps): FanMade {
   };
   const dropFile = async (sha256: string): Promise<void> => {
     await deps.backend.remove(sha256);
-    for (const file of rowsOf(sha256)) deps.hide(file.key);
+    for (const file of rowsOf(sha256)) deps.hide(file.key, file.publisher);
     setHeld((held) => held.delete(sha256));
   };
 

@@ -5,13 +5,13 @@ import path from "node:path";
 import { app, BrowserWindow, ipcMain, net, screen, session, shell, type IpcMainEvent, type IpcMainInvokeEvent } from "electron";
 
 import { registerAppScheme, serveApp } from "./app-protocol.ts";
-import { createFanMadeStore, languageAddress, LANGUAGE_ABSENT, officialAddress, type FetchLike } from "./fan-made.ts";
-import { APP_NAME, APP_URL, CHANNEL_UPDATE_APPLY, CHANNEL_UPDATE_CHANGED, CHANNEL_UPDATE_CHECK, CHANNEL_UPDATE_STATE, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
+import { createFanMadeStore, languageAddress, LANGUAGE_ABSENT, officialAddress, siteAddress, SITE_ABSENT, type FanMadeStore, type FetchLike } from "./fan-made.ts";
+import { APP_NAME, APP_URL, CHANNEL_UPDATE_APPLY, CHANNEL_UPDATE_CHANGED, CHANNEL_UPDATE_CHECK, CHANNEL_UPDATE_STATE, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, CHANNEL_SITE_FETCH, CHANNEL_SITE_FREE, CHANNEL_SITE_HELD, CHANNEL_SITE_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
 import { installMenu } from "./menu.ts";
 import { FULL_PICTURES } from "./pictures.ts";
 import { activeRoot, createUpdater } from "./updates.ts";
 import { UPDATE_PUBLIC_KEY } from "./update-key.ts";
-import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, isSha256 } from "./policy.ts";
+import { allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, isSha256, isSiteLanguage, type SiteLanguage } from "./policy.ts";
 import { loadWindowState, saveWindowState } from "./window-state.ts";
 
 const dev = !app.isPackaged && process.env["MIDDLE_EARTH_PLAYER_DEV"] === "1";
@@ -56,6 +56,11 @@ const fanMade = createFanMadeStore(path.join(app.getPath("userData"), "fan-made"
 const official = createFanMadeStore(path.join(app.getPath("userData"), "pictures"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>, undefined, officialAddress);
 // The Italian pictures: the same store over a folder of its own, asked at a path on the owner's bucket (fan-made.ts, `languageAddress`). The bucket answers 403 for a picture it lacks.
 const language = createFanMadeStore(path.join(app.getPath("userData"), "pictures-it"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>, undefined, languageAddress, LANGUAGE_ABSENT);
+// The Spanish and German pictures: the same store over a folder for each language, asked at the site's `/pictures/<language>/<sha256>` (fan-made.ts, `siteAddress`). The site answers 404 for a picture it lacks.
+const site: Record<SiteLanguage, FanMadeStore> = {
+  es: createFanMadeStore(path.join(app.getPath("userData"), "pictures-es"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>, undefined, siteAddress("es"), SITE_ABSENT),
+  de: createFanMadeStore(path.join(app.getPath("userData"), "pictures-de"), (url, init) => net.fetch(url, init) as ReturnType<FetchLike>, undefined, siteAddress("de"), SITE_ABSENT),
+};
 
 function createWindow(): BrowserWindow {
   const userData = app.getPath("userData");
@@ -177,6 +182,16 @@ function wireLanguage(): void {
   ipcMain.handle(CHANNEL_LANGUAGE_FREE, (event) => (fromAppPage(event) ? language.free() : null));
 }
 
+// The Spanish and German pictures: the same four calls, each with the language first. A language that is neither `es` nor `de` is refused before any folder is touched.
+function wireSite(): void {
+  ipcMain.handle(CHANNEL_SITE_HELD, (event, language: unknown) => (fromAppPage(event) && isSiteLanguage(language) ? site[language].held() : {}));
+  ipcMain.handle(CHANNEL_SITE_FETCH, (event, language: unknown, sha256: unknown) => (fromAppPage(event) && isSiteLanguage(language) && typeof sha256 === "string" && isSha256(sha256) ? site[language].fetch(sha256) : "failed"));
+  ipcMain.handle(CHANNEL_SITE_REMOVE, async (event, language: unknown, sha256: unknown) => {
+    if (fromAppPage(event) && isSiteLanguage(language) && typeof sha256 === "string") await site[language].remove(sha256);
+  });
+  ipcMain.handle(CHANNEL_SITE_FREE, (event) => (fromAppPage(event) ? site.es.free() : null));
+}
+
 // The update's three calls answer the app's own page only.
 function wireUpdates(): void {
   ipcMain.handle(CHANNEL_UPDATE_STATE, (event) => (fromAppPage(event) ? updater.state() : null));
@@ -194,13 +209,14 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on("window-all-closed", () => app.quit());
   void app.whenReady().then(() => {
-    if (!dev) serveApp(() => webRoot, fanMade, official, language);
+    if (!dev) serveApp(() => webRoot, fanMade, official, language, site);
     applySessionPolicy();
     wireAccessibility();
     wireFullScreen();
     wireFanMade();
     wireOfficial();
     wireLanguage();
+    wireSite();
     wireUpdates();
     installMenu(process.platform, app.getVersion(), () => window);
     window = createWindow();

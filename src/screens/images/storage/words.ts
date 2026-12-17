@@ -19,12 +19,12 @@ export const actionWords = (w: Words): Record<"Download" | "Pause" | "Resume", s
 export const groupSizeLine = (bytes: number, w: Words = wordsNow()): string => (bytes === 0 ? w.groupNone : w.groupSize({ size: sizeWords(bytes, w) }));
 
 /** What a Remove takes away, as its question and its buttons name it. */
-export type Removed = { kind: "campaign"; name: string } | { kind: "group"; name: "official" | "fan-made" | "Italian" } | { kind: "decks" | "music" | "booklets" | "all" };
+export type Removed = { kind: "campaign"; name: string } | { kind: "group"; name: "official" | "fan-made" | "Italian" | "Spanish" | "German" } | { kind: "decks" | "music" | "booklets" | "all" };
 
 // The thing removed, and the noun the last sentence downloads again.
 function removedWords(what: Removed, w: Words): [thing: string, again: string] {
   if (what.kind === "campaign") return [w.removeThingCampaign({ name: what.name }), w.againPictures];
-  if (what.kind === "group") return [what.name === "official" ? w.removeThingOfficial : what.name === "fan-made" ? w.removeThingFanMade : w.removeThingItalian, w.againPictures];
+  if (what.kind === "group") return [what.name === "official" ? w.removeThingOfficial : what.name === "fan-made" ? w.removeThingFanMade : what.name === "Spanish" ? w.removeThingSpanish : what.name === "German" ? w.removeThingGerman : w.removeThingItalian, w.againPictures];
   if (what.kind === "decks") return [w.removeThingDecks, w.againPictures];
   if (what.kind === "music") return [w.removeThingMusic, w.againMusic];
   if (what.kind === "booklets") return [w.removeThingBooklets, w.againBooklets];

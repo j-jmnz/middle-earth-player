@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { pictureAt } from "../table/card-lookups";
 import { hasSideB } from "../pool/card-back";
-import { hasPictureHere, italianPicture, pictureFor } from "./lookup";
+import { hasPictureHere, languagePicture, pictureFor } from "./lookup";
 import { shownCardImage } from "./policy";
 import { scanAssets } from "./scan-map";
 import { publishCachedImage, withdrawCachedImage } from "./store";
@@ -12,7 +12,7 @@ const english = { uri: "file:///en/01001.jpg", width: 1200, height: 1700 };
 const italian = { uri: "file:///it/01001.jpg", width: 550, height: 780 };
 const italianB = { uri: "file:///it/01119B.jpg", width: 550, height: 780 };
 
-const KEYS = ["01001", "01119", "it:01119", "01119.B", "01001.scene", "it:01001", "it:01119.B", "it:01001.scene"];
+const KEYS = ["es:01001", "de:01001", "es:01119", "01001", "01119", "it:01119", "01119.B", "01001.scene", "it:01001", "it:01119.B", "it:01001.scene"];
 afterEach(() => {
   for (const key of KEYS) {
     withdrawCachedImage(key);
@@ -24,7 +24,7 @@ describe("pictureFor", () => {
   it("gives the English file when no Italian picture is held", () => {
     publishCachedImage("01001", english);
     expect(pictureFor("01001")).toEqual({ cached: english, bundled: null });
-    expect(italianPicture("01001")).toBeNull();
+    expect(languagePicture("01001")).toBeNull();
   });
 
   it("puts a held Italian picture before the bundled scan and the English file", () => {
@@ -63,8 +63,23 @@ describe("pictureFor", () => {
   it("never takes an Italian picture for a scene", () => {
     publishCachedImage("01001.scene", english);
     publishCachedImage("it:01001.scene", italian);
-    expect(italianPicture("01001.scene")).toBeNull();
+    expect(languagePicture("01001.scene")).toBeNull();
     expect(pictureFor("01001.scene")).toEqual({ cached: english, bundled: null });
+  });
+
+  it("draws a held Spanish or German picture the same way, and Italian before Spanish before German", () => {
+    const spanish = { uri: "file:///es/01001.jpg", width: 336, height: 480 };
+    const german = { uri: "file:///de/01001.jpg", width: 550, height: 780 };
+    publishCachedImage("de:01001", german);
+    expect(pictureFor("01001")).toEqual({ cached: german, bundled: null });
+    publishCachedImage("es:01001", spanish);
+    expect(pictureFor("01001").cached).toBe(spanish);
+    publishCachedImage("it:01001", italian);
+    expect(pictureFor("01001").cached).toBe(italian);
+    withdrawCachedImage("it:01001");
+    withdrawCachedImage("es:01001");
+    expect(pictureFor("01001").cached).toBe(german);
+    expect(pictureFor("01001", true)).toEqual({ cached: null, bundled: null });
   });
 
   it("skips the Italian picture when asked for the English one", () => {

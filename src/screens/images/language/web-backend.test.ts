@@ -108,3 +108,49 @@ describe("the web app's Italian backend", () => {
     expect(hashOf(`${ORIGIN}/pictures-it/${A.sha256}.jpg`, ORIGIN)).toBeNull();
   });
 });
+
+describe("the web app's Spanish backend", () => {
+  const spanish = (text: string): ItalianFile => ({ key: "01001", path: `es/${sha(text)}`, sha256: sha(text), size: text.length, width: 336, height: 480 });
+  const E = spanish("hola");
+  const deps = (asked: string[], status = 200, cache = new Cache()): WebDeps => ({
+    language: "es",
+    cache: async () => cache,
+    fetch: async (url) => {
+      asked.push(url);
+      return new Response(status === 200 ? "hola" : "no", { status });
+    },
+    digest: async (data) => createHash("sha256").update(Buffer.from(data)).digest("hex"),
+    origin: ORIGIN,
+    free: async () => null,
+  });
+
+  it("asks the page's own origin at /pictures/es/<sha256> and keeps the file under /pictures-es/<sha256>", async () => {
+    const asked: string[] = [];
+    const cache = new Cache();
+    const backend = webBackend([E], deps(asked, 200, cache));
+    expect(await backend.fetch(E.sha256, E.size)).toBeNull();
+    expect(asked).toEqual([`${ORIGIN}/pictures/es/${E.sha256}`]);
+    expect(await cache.entries.get(`${ORIGIN}/pictures-es/${E.sha256}`)?.text()).toBe("hola");
+    expect(backend.uri(E.sha256)).toBe(`${ORIGIN}/pictures-es/${E.sha256}`);
+    expect([...(await backend.held()).keys()]).toEqual([E.sha256]);
+  });
+
+  it("reads only its own folder and takes a 404 for a missing picture but not a 403", async () => {
+    const cache = new Cache();
+    await cache.put(`${ORIGIN}/pictures-it/${"1".repeat(64)}`, new Response("it"));
+    await cache.put(`${ORIGIN}/pictures-es/not-a-hash`, new Response("x"));
+    const backend = webBackend([E], deps([], 404, cache));
+    expect([...(await backend.held()).keys()]).toEqual([]);
+    expect([...cache.entries.keys()]).toEqual([`${ORIGIN}/pictures-it/${"1".repeat(64)}`]);
+    expect(await backend.fetch(E.sha256, E.size)).toBe("missing");
+    expect(await webBackend([E], deps([], 403, cache)).fetch(E.sha256, E.size)).toBe("failed");
+  });
+
+  it("never asks for a path of the wrong language or form", async () => {
+    const asked: string[] = [];
+    const wrong: ItalianFile = { ...E, path: `de/${E.sha256}` };
+    expect(await webBackend([wrong], deps(asked)).fetch(E.sha256, E.size)).toBe("failed");
+    expect(await webBackend([{ ...E, path: "01/01001.jpg" }], deps(asked)).fetch(E.sha256, E.size)).toBe("failed");
+    expect(asked).toEqual([]);
+  });
+});

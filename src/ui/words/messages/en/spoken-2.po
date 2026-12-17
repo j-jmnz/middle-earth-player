@@ -182,6 +182,24 @@ msgid "spokenPassedItalian"
 msgstr "Italian card pictures downloaded. {count, plural, one {One picture was} other {# pictures were}} not available, so {count, plural, one {its card keeps} other {those cards keep}} the English picture."
 
 #. js-lingui-explicit-id
+msgid "spokenDoneSpanish"
+msgstr "Spanish card pictures downloaded and ready offline."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenPassedSpanish"
+msgstr "Spanish card pictures downloaded. {count, plural, one {One picture was} other {# pictures were}} not available, so {count, plural, one {its card keeps} other {those cards keep}} the English picture."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneGerman"
+msgstr "German card pictures downloaded and ready offline."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenPassedGerman"
+msgstr "German card pictures downloaded. {count, plural, one {One picture was} other {# pictures were}} not available, so {count, plural, one {its card keeps} other {those cards keep}} the English picture."
+
+#. js-lingui-explicit-id
 msgid "a11yChooseAsIPlay"
 msgstr "Choose Download as I play"
 

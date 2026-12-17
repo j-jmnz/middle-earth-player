@@ -189,6 +189,14 @@ describe("activate", () => {
     expect([...files.entries.keys()]).toEqual([`${ORIGIN}/${kept}`]);
   });
 
+  it("keeps a Spanish and a German picture too", async () => {
+    const files = await caches.open("mep-files");
+    const kept = [`pictures-es/${"c".repeat(64)}`, `pictures-de/${"d".repeat(64)}`];
+    for (const key of [...kept, "pictures-es/not-a-hash"]) await files.put(`${ORIGIN}/${key}`, stored(new Blob(["x"]), "x"));
+    await dropStaleFiles(config(), deps());
+    expect([...files.entries.keys()].sort()).toEqual(kept.map((key) => `${ORIGIN}/${key}`).sort());
+  });
+
   it("names what is stale", () => {
     expect(staleShellCaches(["mep-shell-a", "mep-shell-b", "mep-files", "x"], "mep-shell-", "mep-shell-b")).toEqual(["mep-shell-a"]);
     expect(staleFiles([`${ORIGIN}/a`, `${ORIGIN}/b`, "https://other/c"], new Set(["a"]), ORIGIN)).toEqual([`${ORIGIN}/b`]);

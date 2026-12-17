@@ -4,7 +4,8 @@ import { Readable } from "node:stream";
 
 import { protocol } from "electron";
 
-import { fanMadeHash, languageHash, officialHash, pictureAnswer, type FanMadeStore } from "./fan-made.ts";
+import { fanMadeHash, languageHash, officialHash, pictureAnswer, siteHash, type FanMadeStore } from "./fan-made.ts";
+import type { SiteLanguage } from "./policy.ts";
 import { APP_HOST, APP_SCHEME } from "./identity.ts";
 import { answerFor, parseRange, responseHeaders } from "./serve.ts";
 
@@ -20,7 +21,7 @@ function plain(status: number, text: string): Response {
   return new Response(text, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 }
 
-// A kept fan-made picture, at `/fan-made/<sha256>`, a kept official one, at `/pictures/<sha256>`, or a kept Italian one, at `/pictures-it/<sha256>` (fan-made.ts): the same origin as the page, with the page's headers and the type read from the file's own bytes.
+// A kept fan-made picture, at `/fan-made/<sha256>`, a kept official one, at `/pictures/<sha256>`, a kept Italian one, at `/pictures-it/<sha256>`, or a kept Spanish or German one, at `/pictures-es/<sha256>` or `/pictures-de/<sha256>` (fan-made.ts): the same origin as the page, with the page's headers and the type read from the file's own bytes.
 async function keptPicture(request: Request, store: FanMadeStore, sha256: string): Promise<Response> {
   const picture = await pictureAnswer(store, sha256);
   if (!picture) return plain(404, "Not found");
@@ -28,8 +29,8 @@ async function keptPicture(request: Request, store: FanMadeStore, sha256: string
   return new Response(request.method === "HEAD" ? null : (Readable.toWeb(createReadStream(picture.file)) as ReadableStream), { status: 200, headers });
 }
 
-/** Answers every app:// request from the export `root()` names (the installer's, or the downloaded update's, desktop/updates.ts), and a fan-made, downloaded official or downloaded Italian picture from its folder in the profile; any other host of the scheme is refused. */
-export function serveApp(root: () => string, fanMade: FanMadeStore, official: FanMadeStore, language: FanMadeStore): void {
+/** Answers every app:// request from the export `root()` names (the installer's, or the downloaded update's, desktop/updates.ts), and a fan-made, downloaded official, Italian, Spanish or German picture from its folder in the profile; any other host of the scheme is refused. */
+export function serveApp(root: () => string, fanMade: FanMadeStore, official: FanMadeStore, language: FanMadeStore, site: Readonly<Record<SiteLanguage, FanMadeStore>>): void {
   protocol.handle(APP_SCHEME, async (request) => {
     const url = new URL(request.url);
     if (url.hostname !== APP_HOST) return plain(404, "Not found");
@@ -45,6 +46,8 @@ export function serveApp(root: () => string, fanMade: FanMadeStore, official: Fa
     if (own !== null) return keptPicture(request, official, own);
     const italian = languageHash(pathname);
     if (italian !== null) return keptPicture(request, language, italian);
+    const kept = siteHash(pathname);
+    if (kept !== null) return keptPicture(request, site[kept.language], kept.sha256);
     const { file, status } = answerFor(root(), pathname);
     const size = statSync(file).size;
     const range = parseRange(request.headers.get("range"), size);

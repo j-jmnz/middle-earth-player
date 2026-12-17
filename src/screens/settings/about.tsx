@@ -38,6 +38,8 @@ export function AboutPage({ settings, onChange, scrollRef }: { settings: TableSe
       <Section title={w.officialCreditsTitle} testID="app-settings-credits-official-title" className="pt-3" />
       <Label testID="app-settings-credits">{w.officialCredits}</Label>
       <Label testID="app-settings-credits-italian">{w.italianCredits}</Label>
+      <Label testID="app-settings-credits-spanish">{w.spanishCredits}</Label>
+      <Label testID="app-settings-credits-german">{w.germanCredits}</Label>
       <Label className="pb-2" testID="app-settings-credits-feats">
         {w.featsCredits}
       </Label>

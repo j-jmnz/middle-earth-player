@@ -9,9 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FAILURES as PAGE_FAILURES } from "../src/screens/images/fan-made/keep.ts";
 import { fanMadeUrl as pageUrl, FAN_MADE_PATH as PAGE_PATH, isSha256 as pageIsSha256 } from "../src/screens/images/fan-made/files.ts";
-import { createFanMadeStore, FAILURES, failureOf, fanMadeHash, languageAddress, languageHash, LANGUAGE_ABSENT, mediaTypeOf, MAX_BYTES, officialAddress, officialHash, type FetchLike } from "./fan-made.ts";
-import { fanMadeUrl, isSha256, languageUrl, officialUrl } from "./policy.ts";
-import { ITALIAN_ABSENT as PAGE_ABSENT, LANGUAGE_PICTURES_PATH as PAGE_LANGUAGE_PATH } from "../src/screens/images/language/files.ts";
+import { createFanMadeStore, FAILURES, failureOf, fanMadeHash, languageAddress, languageHash, LANGUAGE_ABSENT, mediaTypeOf, MAX_BYTES, officialAddress, officialHash, siteAddress, SITE_ABSENT, siteHash, type FetchLike } from "./fan-made.ts";
+import { fanMadeUrl, isSha256, languageUrl, officialUrl, siteLanguageUrl } from "./policy.ts";
+import { ITALIAN_ABSENT as PAGE_ABSENT, LANGUAGE_PICTURES_PATH as PAGE_LANGUAGE_PATH, picturesPathOf, SITE_ABSENT as PAGE_SITE_ABSENT } from "../src/screens/images/language/files.ts";
 
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const hashOf = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
@@ -266,5 +266,46 @@ describe("the desktop's Italian store", () => {
     for (const path of [`/pictures/${sha}`, `/fan-made/${sha}`, `/pictures-it/${sha}/x`, "/pictures-it/", `/pictures-it/${sha.toUpperCase()}`, `/x/pictures-it/${sha}`]) expect(languageHash(path), path).toBeNull();
     expect(officialHash(`/pictures-it/${sha}`)).toBeNull();
     expect(fanMadeHash(`/pictures-it/${sha}`)).toBeNull();
+  });
+});
+
+// The Spanish and German pictures: the same store over a folder for each language, asked at the site, which answers 404 for a picture it lacks.
+describe("the desktop's Spanish and German stores", () => {
+  it("asks a picture at /pictures/<language>/<sha256> of the site and keeps it under the hash", async () => {
+    const sha = hashOf(PNG_BYTES);
+    for (const language of ["es", "de"] as const) {
+      const asked: string[] = [];
+      const store = createFanMadeStore(dir, (url, init) => (asked.push(`${init.redirect} ${url}`), answer(200, PNG_BYTES)), undefined, siteAddress(language), SITE_ABSENT);
+      expect(await store.fetch(sha), language).toBeNull();
+      expect(asked).toEqual([`error ${siteLanguageUrl(language, sha)}`]);
+      expect(readdirSync(dir)).toEqual([sha]);
+      expect(await store.fetch("f".repeat(64))).toBe("damaged");
+      await store.remove(sha);
+    }
+  });
+
+  it("reads 404 as a picture the site lacks, 403 as a failure, and holds the page's own status list", async () => {
+    const sha = hashOf(PNG_BYTES);
+    for (const status of [404, 410]) expect(await createFanMadeStore(dir, () => answer(status), undefined, siteAddress("es"), SITE_ABSENT).fetch(sha), String(status)).toBe("missing");
+    for (const status of [301, 403, 500]) expect(await createFanMadeStore(dir, () => answer(status), undefined, siteAddress("es"), SITE_ABSENT).fetch(sha), String(status)).toBe("failed");
+    expect([...SITE_ABSENT]).toEqual([...PAGE_SITE_ABSENT]);
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it("asks nothing for a name that is no hash", async () => {
+    const doFetch = vi.fn<FetchLike>(() => answer(200, PNG_BYTES));
+    const store = createFanMadeStore(dir, doFetch, undefined, siteAddress("de"), SITE_ABSENT);
+    for (const name of ["", "x", "../a", "A".repeat(64), "a".repeat(63)]) expect(await store.fetch(name), name).toBe("failed");
+    expect(doFetch).not.toHaveBeenCalled();
+  });
+
+  it("names a kept picture's path /pictures-<language>/<sha256> and nothing else, equal to the page's", () => {
+    const sha = "a".repeat(64);
+    expect(siteHash(`/pictures-es/${sha}`)).toEqual({ language: "es", sha256: sha });
+    expect(siteHash(`/pictures-de/${sha}`)).toEqual({ language: "de", sha256: sha });
+    expect(picturesPathOf("es")).toBe("/pictures-es/");
+    for (const path of [`/pictures-it/${sha}`, `/pictures-fr/${sha}`, `/pictures/es/${sha}`, `/pictures-es/${sha}/x`, "/pictures-es/", `/pictures-es/${sha.toUpperCase()}`, `/x/pictures-es/${sha}`]) expect(siteHash(path), path).toBeNull();
+    expect(languageHash(`/pictures-es/${sha}`)).toBeNull();
+    expect(officialHash(`/pictures-es/${sha}`)).toBeNull();
   });
 });

@@ -165,6 +165,24 @@ msgid "spokenPassedItalian"
 msgstr "Italienische Kartenbilder heruntergeladen. {count, plural, one {Ein Bild war} other {# Bilder waren}} nicht verfügbar, daher {count, plural, one {behält seine Karte} other {behalten diese Karten}} das englische Bild."
 
 #. js-lingui-explicit-id
+msgid "spokenDoneSpanish"
+msgstr "Spanische Kartenbilder heruntergeladen und offline bereit."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenPassedSpanish"
+msgstr "Spanische Kartenbilder heruntergeladen. {count, plural, one {Ein Bild war} other {# Bilder waren}} nicht verfügbar, daher {count, plural, one {behält seine Karte} other {behalten diese Karten}} das englische Bild."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneGerman"
+msgstr "Deutsche Kartenbilder heruntergeladen und offline bereit."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenPassedGerman"
+msgstr "Deutsche Kartenbilder heruntergeladen. {count, plural, one {Ein Bild war} other {# Bilder waren}} nicht verfügbar, daher {count, plural, one {behält seine Karte} other {behalten diese Karten}} das englische Bild."
+
+#. js-lingui-explicit-id
 msgid "a11yChooseAsIPlay"
 msgstr "„Beim Spielen herunterladen“ wählen"
 

@@ -1,5 +1,5 @@
 // The Storage page of Settings in the web app (docs/design-system.md, Pictures on this device): what the downloads weigh on this device by kind, how card pictures download, and a row for
-// every campaign, the deck cards, the music and the rules booklets, with Remove, and the Italian card pictures (language-storage.tsx). Settings only manages: no player has to come here to get pictures. Remove deletes the files no other kept
+// every campaign, the deck cards, the music and the rules booklets, with Remove, and the language card pictures (language-storage.tsx). Settings only manages: no player has to come here to get pictures. Remove deletes the files no other kept
 // group uses and never a save or a deck (images/web/remove.ts); the backup is Saves' (backup-group.tsx).
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
@@ -168,7 +168,7 @@ export function StoragePage() {
       ) : null}
       {split ? groupRows : campaignRows.length > 0 ? <Section title={w.storageCampaigns} className="mt-4" /> : null}
       {split ? null : campaignRows}
-      {/* Card pictures by language: English is included; the Italian pictures come from the community's own server and only when the player taps Download (no mode starts them, Download everything included). */}
+      {/* Card pictures by language: English is included; the Italian pictures come from the community's own server, the Spanish and German ones from this site, and only when the player taps Download (no mode starts them, Download everything included). */}
       {languageQueue ? <LanguageStorage queue={languageQueue} /> : null}
       {otherRows.length > 0 ? <Section title={w.storageOther} className="mt-4" /> : null}
       {otherRows}

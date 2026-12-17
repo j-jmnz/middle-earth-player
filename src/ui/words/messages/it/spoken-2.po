@@ -164,6 +164,24 @@ msgid "spokenPassedItalian"
 msgstr "Immagini delle carte in italiano scaricate. {count, plural, one {Un'immagine non era disponibile, quindi la sua carta tiene} other {# immagini non erano disponibili, quindi quelle carte tengono}} l'immagine inglese."
 
 #. js-lingui-explicit-id
+msgid "spokenDoneSpanish"
+msgstr "Immagini delle carte in spagnolo scaricate e pronte offline."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenPassedSpanish"
+msgstr "Immagini delle carte in spagnolo scaricate. {count, plural, one {Un'immagine non era disponibile, quindi la sua carta tiene} other {# immagini non erano disponibili, quindi quelle carte tengono}} l'immagine inglese."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneGerman"
+msgstr "Immagini delle carte in tedesco scaricate e pronte offline."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "spokenPassedGerman"
+msgstr "Immagini delle carte in tedesco scaricate. {count, plural, one {Un'immagine non era disponibile, quindi la sua carta tiene} other {# immagini non erano disponibili, quindi quelle carte tengono}} l'immagine inglese."
+
+#. js-lingui-explicit-id
 msgid "a11yChooseAsIPlay"
 msgstr "Scegli Scarica mentre gioco"
 

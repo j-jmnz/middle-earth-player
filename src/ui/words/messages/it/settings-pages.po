@@ -341,6 +341,14 @@ msgid "italianCredits"
 msgstr "Immagini delle carte in italiano: scansioni della community italiana di LOTR LCG, servite dal loro server."
 
 #. js-lingui-explicit-id
+msgid "spanishCredits"
+msgstr "Immagini delle carte in spagnolo: scansioni di Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), servite da ringsplayer.app."
+
+#. js-lingui-explicit-id
+msgid "germanCredits"
+msgstr "Immagini delle carte in tedesco: foto del HdR-LCG Wiki (hdr-lcg.fandom.com/de), servite da ringsplayer.app."
+
+#. js-lingui-explicit-id
 msgid "featsCredits"
 msgstr "Le immagini di imprese e traguardi sono state create da una macchina con Higgsfield (GPT Image 2.6)."
 

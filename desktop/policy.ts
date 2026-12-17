@@ -145,6 +145,32 @@ export function isLanguageUrl(url: URL): boolean {
 /** Where the page reads a kept Italian picture, on its own origin (src/screens/images/language/files.ts, `LANGUAGE_PICTURES_PATH`, which policy.test.ts holds equal). */
 export const LANGUAGE_PICTURES_PATH = "/pictures-it/";
 
+/**
+ * The Spanish and German pictures' address (src/screens/images/language/files.ts, `siteUrl`, `SITE_PICTURES_PATH` and `picturesPathOf`, which policy.test.ts holds equal): the site's permanent origin and
+ * `/pictures/<language>/<sha256>`, the language `es` or `de` and a lower-case 64-digit hash. The main process asks it for a listed picture when the player taps Download under Español or Deutsch
+ * (desktop/fan-made.ts, `siteAddress`); the page reads a kept one at `/pictures-<language>/<sha256>`.
+ */
+export const SITE_LANGUAGES = ["es", "de"] as const;
+export type SiteLanguage = (typeof SITE_LANGUAGES)[number];
+export const SITE_PICTURES_PATH = "/pictures/";
+
+/** Whether a value is one of the two site languages. */
+export const isSiteLanguage = (value: unknown): value is SiteLanguage => SITE_LANGUAGES.some((language) => language === value);
+
+/** The address of one Spanish or German picture. */
+export const siteLanguageUrl = (language: SiteLanguage, sha256: string): string => `${FAN_MADE_SITE}${SITE_PICTURES_PATH}${language}/${sha256}`;
+
+/** Whether `url` is exactly the address of a Spanish or German picture: https on the site's host, no port, credentials, query or fragment, one language and a SHA-256. */
+export function isSiteLanguageUrl(url: URL): boolean {
+  if (url.protocol !== "https:" || url.hostname !== new URL(FAN_MADE_SITE).hostname || url.port !== "" || url.username !== "" || url.password !== "" || url.search !== "" || url.hash !== "") return false;
+  if (!url.pathname.startsWith(SITE_PICTURES_PATH)) return false;
+  const [language, hash, ...rest] = url.pathname.slice(SITE_PICTURES_PATH.length).split("/");
+  return rest.length === 0 && isSiteLanguage(language) && hash !== undefined && isSha256(hash);
+}
+
+/** Where the page reads a kept Spanish or German picture, on its own origin. */
+export const sitePicturesPath = (language: SiteLanguage): string => `/pictures-${language}/`;
+
 /** The development server `pnpm desktop dev` loads; allowed only then. */
 export const DEV_ORIGIN = "http://localhost:8081";
 
@@ -173,7 +199,7 @@ function isApp(url: URL): boolean {
   return url.protocol === `${APP_SCHEME}:` && url.host === APP_HOST && url.username === "" && url.password === "";
 }
 
-/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made, official or Italian picture's address, a call of the account server's API, one socket of the room server, one of the stats server's three, and in development the Metro server. */
+/** Whether a request may go out: the bundle, a data or blob URL (no network), a RingsDB deck endpoint, the update check, one fan-made, official, Italian, Spanish or German picture's address, a call of the account server's API, one socket of the room server, one of the stats server's three, and in development the Metro server. */
 export function allowRequest(url: string, dev: boolean): boolean {
   const parsed = parse(url);
   if (parsed === null) return false;
@@ -182,7 +208,7 @@ export function allowRequest(url: string, dev: boolean): boolean {
   if (dev && (parsed.origin === DEV_ORIGIN || parsed.origin === DEV_ORIGIN.replace("http:", "ws:"))) return true;
   if (isRoomSocketUrl(parsed)) return true;
   if (parsed.protocol !== "https:" || parsed.username !== "" || parsed.password !== "") return false;
-  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed) || isOfficialUrl(parsed) || isLanguageUrl(parsed) || isUpdateUrl(parsed) || isAccountApiUrl(parsed) || isStatsApiUrl(parsed);
+  return parsed.href === LATEST_RELEASE_URL || RINGSDB_PATHS.some((prefix) => parsed.href.startsWith(prefix)) || isFanMadeUrl(parsed) || isOfficialUrl(parsed) || isLanguageUrl(parsed) || isSiteLanguageUrl(parsed) || isUpdateUrl(parsed) || isAccountApiUrl(parsed) || isStatsApiUrl(parsed);
 }
 
 /** Whether the window may navigate to a URL: only within the app's origin (and the dev server in development). */

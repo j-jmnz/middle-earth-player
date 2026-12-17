@@ -1,11 +1,11 @@
-// The web app's side of the Italian downloads (docs/architecture.md, Web app): a backend over the large-file cache (`mep-files`). A picture is fetched from the owner's bucket in CORS mode (the site's `require-corp`
-// admits a CORS answer, and its CSP names the bucket in `connect-src`), checked against the row's size and SHA-256, and kept under the site's own path `/pictures-it/<sha256>`, which the service worker answers from
-// the cache and never from the network (webapp/sw/kinds.ts). So every screen draws a picture of its own origin, offline too. Only that folder of the cache is read, written or deleted: the file cache holds the
+// The web app's side of the language downloads (docs/architecture.md, Web app): a backend over the large-file cache (`mep-files`), one for each language. An Italian picture is fetched from the owner's bucket in CORS mode
+// (the site's `require-corp` admits a CORS answer, and its CSP names the bucket in `connect-src`); a Spanish or German one from the page's own origin at `/pictures/<language>/<sha256>`. It is checked against the row's
+// size and SHA-256, and kept under the site's own path `/pictures-<language>/<sha256>`, which the service worker answers from the cache and never from the network (webapp/sw/kinds.ts). So every screen draws a picture of its own origin, offline too. Only that folder of the cache is read, written or deleted: the file cache holds the
 // pictures, the music and the booklets as well. Pure over its deps, so web-backend.test.ts runs it with a fake cache and network.
 import { isQuotaError } from "../web/runner";
 import type { Failure } from "../fan-made/keep";
 import type { Backend } from "../fan-made/run";
-import { ITALIAN_ABSENT, isHash, languageUrl, LANGUAGE_PICTURES_PATH, pathsOf, type ItalianFile } from "./files";
+import { absentOf, addressOf as askedAddress, isHash, picturesPathOf, pathsOf, type LanguageCode, type LanguageFile } from "./files";
 
 export type CacheLike = { keys(): Promise<readonly { url: string }[]>; put(url: string, response: Response): Promise<void>; delete(url: string): Promise<boolean> };
 
@@ -19,12 +19,15 @@ export type WebDeps = {
   origin: string;
   /** Bytes the browser lets this origin still keep, or null when it does not say. */
   free: () => Promise<number | null>;
+  /** The language this backend keeps; Italian when not given. */
+  language?: LanguageCode;
 };
 
-/** The hash a cache entry's address names, or null when the address is not one of the Italian pictures'. */
-export function hashOf(url: string, origin: string): string | null {
-  if (!url.startsWith(`${origin}${LANGUAGE_PICTURES_PATH}`)) return null;
-  const name = url.slice(origin.length + LANGUAGE_PICTURES_PATH.length);
+/** The hash a cache entry's address names, or null when the address is not one of the language's pictures'. */
+export function hashOf(url: string, origin: string, language: LanguageCode = "it"): string | null {
+  const folder = picturesPathOf(language);
+  if (!url.startsWith(`${origin}${folder}`)) return null;
+  const name = url.slice(origin.length + folder.length);
   return isHash(name) ? name : null;
 }
 
@@ -37,10 +40,13 @@ async function answerOf(deps: WebDeps, url: string): Promise<Response | Failure>
   }
 }
 
-export function webBackend(files: readonly ItalianFile[], deps: WebDeps): Backend {
+export function webBackend(files: readonly LanguageFile[], deps: WebDeps): Backend {
+  const language = deps.language ?? "it";
+  const folder = `${deps.origin}${picturesPathOf(language)}`;
   const paths = pathsOf(files);
   const sizes = new Map(files.map((file) => [file.sha256, file.size]));
-  const addressOf = (sha256: string): string => `${deps.origin}${LANGUAGE_PICTURES_PATH}${sha256}`;
+  const absent = absentOf(language);
+  const addressOf = (sha256: string): string => `${folder}${sha256}`;
 
   return {
     // Every picture of the folder with its listed size; an entry under the folder that is no hash of the list is returned too, so the scan drops it.
@@ -49,20 +55,20 @@ export function webBackend(files: readonly ItalianFile[], deps: WebDeps): Backen
       const cache = await deps.cache();
       if (!cache) return held;
       for (const request of await cache.keys()) {
-        const sha256 = hashOf(request.url, deps.origin);
+        const sha256 = hashOf(request.url, deps.origin, language);
         if (sha256 !== null) held.set(sha256, sizes.get(sha256) ?? 0);
-        else if (request.url.startsWith(`${deps.origin}${LANGUAGE_PICTURES_PATH}`)) await cache.delete(request.url);
+        else if (request.url.startsWith(folder)) await cache.delete(request.url);
       }
       return held;
     },
     fetch: async (sha256, size) => {
       const path = paths.get(sha256);
-      const url = isHash(sha256) && path !== undefined ? languageUrl(path) : null;
+      const url = isHash(sha256) && path !== undefined ? askedAddress(language, path, deps.origin) : null;
       const cache = await deps.cache();
       if (url === null || !cache) return "failed";
       const answer = await answerOf(deps, url);
       if (typeof answer === "string") return answer;
-      if (ITALIAN_ABSENT.includes(answer.status)) {
+      if (absent.includes(answer.status)) {
         void answer.body?.cancel();
         return "missing";
       }

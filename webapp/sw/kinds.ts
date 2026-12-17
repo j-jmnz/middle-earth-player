@@ -11,13 +11,14 @@ export const FAN_MADE_FOLDER = "fan-made/";
 export const isFanMadeKey = (key: string): boolean => /^fan-made\/[0-9a-f]{64}$/.test(key);
 
 /**
- * The folder of the Italian card pictures: `pictures-it/<sha256>`. The page fetches one from its owner's bucket and keeps it here under the site's own path; the worker answers this folder from the cache only and
- * never from the network (fetch-handler.ts, `fromKeptOnly`). The build's list names none of them, so the worker keeps one by its path alone.
+ * The folders of the language card pictures: `pictures-it/<sha256>`, `pictures-es/<sha256>`, `pictures-de/<sha256>`. The page fetches a picture from its server (the Italian community's bucket, or the site's own
+ * `/pictures/<language>/<sha256>`) and keeps it here under the site's own path; the worker answers these folders from the cache only and never from the network (fetch-handler.ts, `fromKeptOnly`). The build's list
+ * names none of them, so the worker keeps one by its path alone.
  */
-export const LANGUAGE_FOLDER = "pictures-it/";
+export const LANGUAGE_FOLDERS: readonly string[] = ["pictures-it/", "pictures-es/", "pictures-de/"];
 
-/** Whether `key` (keyOf's spelling) names an Italian picture: the folder and a SHA-256 in lower-case hex. */
-export const isLanguageKey = (key: string): boolean => /^pictures-it\/[0-9a-f]{64}$/.test(key);
+/** Whether `key` (keyOf's spelling) names a language picture: one of the folders and a SHA-256 in lower-case hex. */
+export const isLanguageKey = (key: string): boolean => /^pictures-(?:it|es|de)\/[0-9a-f]{64}$/.test(key);
 
 /** The folders of the large files. A file is large when its path starts with one of these. */
 export const FILES_FOLDERS: readonly string[] = [
@@ -29,7 +30,7 @@ export const FILES_FOLDERS: readonly string[] = [
   "pdfjs/standard_fonts/",
   "pdfjs/wasm/",
   FAN_MADE_FOLDER,
-  LANGUAGE_FOLDER,
+  ...LANGUAGE_FOLDERS,
 ];
 
 /** The file Android reads to verify the app's link to this origin (scripts/webapp/site.ts, assetLinks). The browser and the verifier ask the site for it; the worker never holds it. */

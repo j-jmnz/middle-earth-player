@@ -4,13 +4,14 @@
 // The official pictures of a build that downloads them are kept by the same store in a folder of their own (`pictures`), asked at their own address (`officialAddress`) and served at `/pictures/<sha256>`
 // (docs/architecture.md, Official pictures on the phone and the desktop).
 // The Italian pictures are kept by the same store in a folder of their own (`pictures-it`), asked at a path on the owner's bucket (`languageAddress`) and served at `/pictures-it/<sha256>`; the main process
-// applies no CORS, so the bucket's answer for the page's origin is not needed (docs/architecture.md, Italian pictures on every platform).
+// applies no CORS, so the bucket's answer for the page's origin is not needed. The Spanish and German pictures have a folder each (`pictures-es`, `pictures-de`), asked at the site (`siteAddress`) and served at
+// `/pictures-<language>/<sha256>` (docs/architecture.md, Language pictures on every platform).
 // Node-only over an injected `fetch`, so fan-made.test.ts runs it in a temporary folder.
 import { createHash } from "node:crypto";
 import { mkdir, open, readdir, rename, rm, stat, statfs, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { fanMadeUrl, FAN_MADE_PATH, isFanMadeUrl, isLanguageUrl, isOfficialUrl, isPictureName, isSha256, languageUrl, LANGUAGE_PICTURES_PATH, officialUrl, PICTURES_PATH } from "./policy.ts";
+import { fanMadeUrl, FAN_MADE_PATH, isFanMadeUrl, isLanguageUrl, isOfficialUrl, isPictureName, isSha256, isSiteLanguageUrl, languageUrl, LANGUAGE_PICTURES_PATH, officialUrl, PICTURES_PATH, SITE_LANGUAGES, siteLanguageUrl, sitePicturesPath, type SiteLanguage } from "./policy.ts";
 
 /** Why a picture was not kept; the page words each (src/screens/images/fan-made/words.ts). */
 export const FAILURES = ["offline", "missing", "damaged", "no-room", "failed"] as const;
@@ -74,6 +75,26 @@ export const languageAddress: Address = (_sha256, path) => {
 
 /** The statuses that mean the server does not have the picture: the Italian bucket answers 403 for an object it lacks. */
 export const LANGUAGE_ABSENT: readonly number[] = [403, 404, 410];
+
+/** The statuses that mean the site does not have a Spanish or German picture: the Worker answers 404. */
+export const SITE_ABSENT: readonly number[] = [404, 410];
+
+/** A Spanish or German picture's address is built from its language and its hash alone, so it is always the permitted form; the check guards the one place that makes the request. */
+export const siteAddress =
+  (language: SiteLanguage): Address =>
+  (sha256) => {
+    const url = siteLanguageUrl(language, sha256);
+    return isSiteLanguageUrl(new URL(url)) ? url : null;
+  };
+
+/** The language and hash a Spanish or German picture's request path names (`/pictures-es/<sha256>`, `/pictures-de/<sha256>`), or null for any other path. */
+export function siteHash(pathname: string): { language: SiteLanguage; sha256: string } | null {
+  for (const language of SITE_LANGUAGES) {
+    const sha256 = hashAt(pathname, sitePicturesPath(language));
+    if (sha256 !== null) return { language, sha256 };
+  }
+  return null;
+}
 
 /** The failure a write error means: a full disk or a quota is no room, anything else is a failure. */
 export function failureOf(error: unknown): Failure {

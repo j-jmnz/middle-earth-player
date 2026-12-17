@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Failure } from "../fan-made/keep";
 import type { Backend } from "../fan-made/run";
-import type { ItalianFile } from "./files";
+import type { ItalianFile, PreparedFile } from "./files";
 
 const said = vi.hoisted(() => [] as string[]);
 vi.mock("../../../ui/announce", () => ({ announce: (line: string) => said.push(line) }));
@@ -15,7 +15,7 @@ const ROWS = [row("01001", "a"), row("01119.B", "b"), row("01003", "c")];
 afterEach(() => {
   said.length = 0;
   vi.resetModules();
-  for (const mocked of ["./it", "./backend"]) vi.doUnmock(mocked);
+  for (const mocked of ["./it", "./es", "./de", "./backend"]) vi.doUnmock(mocked);
   vi.unstubAllEnvs();
 });
 
@@ -37,10 +37,12 @@ function backend(answers: Record<string, Failure | null> = {}, held: [string, nu
   };
 }
 
-async function load(options: { rows?: ItalianFile[]; backend: Backend | null; webApp?: boolean }) {
+async function load(options: { rows?: ItalianFile[]; backend: Backend | null; webApp?: boolean; spanish?: Backend; german?: Backend; spanishRows?: PreparedFile[]; germanRows?: PreparedFile[] }) {
   vi.resetModules();
   vi.doMock("./it", () => ({ ITALIAN_FILES: options.rows ?? ROWS }));
-  vi.doMock("./backend", () => ({ languageBackend: options.backend }));
+  vi.doMock("./es", () => ({ SPANISH_FILES: options.spanishRows ?? [] }));
+  vi.doMock("./de", () => ({ GERMAN_FILES: options.germanRows ?? [] }));
+  vi.doMock("./backend", () => ({ languageBackends: options.backend ? { it: options.backend, es: options.spanish ?? options.backend, de: options.german ?? options.backend } : {} }));
   if (options.webApp) vi.stubEnv("EXPO_PUBLIC_WEBAPP", "1");
   const available = await import("./available");
   const session = await import("./session");
@@ -89,7 +91,7 @@ describe("the Italian session", () => {
     loaded.startLanguage();
     await loaded.languageQueue?.scan();
     expect(files.fetches).toEqual([]);
-    loaded.downloadItalian();
+    loaded.downloadLanguage("it");
     await vi.waitFor(() => expect(said).toHaveLength(1));
     expect(files.fetches.sort()).toEqual(["a".repeat(64), "b".repeat(64), "c".repeat(64)]);
     for (const key of ["01001", "01119.B", "01003"]) expect(loaded.cachedImage(`it:${key}`)?.uri).toContain("file:///pictures-it/");
@@ -102,7 +104,7 @@ describe("the Italian session", () => {
     const loaded = await load({ backend: files });
     loaded.startLanguage();
     await loaded.languageQueue?.scan();
-    loaded.downloadItalian();
+    loaded.downloadLanguage("it");
     await vi.waitFor(() => expect(said).toHaveLength(1));
     expect(files.fetches.sort()).toEqual(["a".repeat(64), "b".repeat(64), "c".repeat(64)]);
     expect(loaded.cachedImage("it:01119.B")).not.toBeNull();
@@ -116,7 +118,7 @@ describe("the Italian session", () => {
     const loaded = await load({ backend: backend({ ["a".repeat(64)]: "offline", ["b".repeat(64)]: "offline", ["c".repeat(64)]: "offline" }) });
     loaded.startLanguage();
     await loaded.languageQueue?.scan();
-    loaded.downloadItalian();
+    loaded.downloadLanguage("it");
     await vi.waitFor(() => expect(said).toHaveLength(1));
     expect(loaded.languageQueue?.store.getState().runs["language:it"]?.failure).toBe("offline");
   });
@@ -126,11 +128,71 @@ describe("the Italian session", () => {
     loaded.publishCachedImage("01001", { uri: "english", width: 1, height: 1 });
     loaded.startLanguage();
     await loaded.languageQueue?.scan();
-    loaded.downloadItalian();
+    loaded.downloadLanguage("it");
     await vi.waitFor(() => expect(said).toHaveLength(1));
     expect(loaded.cachedImage("it:01001")).not.toBeNull();
-    loaded.removeItalian();
+    loaded.removeLanguage("it");
     await vi.waitFor(() => expect(loaded.cachedImage("it:01001")).toBeNull());
     expect(loaded.cachedImage("01001")?.uri).toBe("english");
+  });
+});
+
+// A Spanish and a German list beside the Italian one: each language is a group of the one queue, with its own folder and its own entries in the image store.
+const prepared = (key: string, letter: string): PreparedFile => ({ key, sha256: letter.repeat(64), size: 1000, width: 336, height: 480 });
+
+describe("the Spanish and German sessions", () => {
+  const SPANISH = [prepared("01001", "d"), prepared("01001.B", "e")];
+  const GERMAN = [prepared("01001", "f")];
+
+  it("offers a language only when its list has a row and a backend is there", async () => {
+    const none = await load({ backend: backend() });
+    expect(none.offeredLanguages()).toEqual(["it"]);
+    const some = await load({ backend: backend(), spanishRows: SPANISH });
+    expect(some.offeredLanguages()).toEqual(["it", "es"]);
+    const spanishOnly = await load({ rows: [], backend: backend(), spanishRows: SPANISH, germanRows: GERMAN });
+    expect(spanishOnly.offeredLanguages()).toEqual(["es", "de"]);
+    expect((await load({ rows: [], backend: null, spanishRows: SPANISH })).languagePictures()).toBe(false);
+  });
+
+  it("downloads each language by itself under es:<key> and de:<key>, and Remove takes only that language's entries", async () => {
+    const italian = backend();
+    const spanish = backend();
+    const german = backend();
+    const loaded = await load({ backend: italian, spanish, german, spanishRows: SPANISH, germanRows: GERMAN });
+    loaded.startLanguage();
+    await loaded.languageQueue?.scan();
+    loaded.downloadLanguage("es");
+    await vi.waitFor(() => expect(said).toHaveLength(1));
+    expect(said[0]).toBe("Spanish card pictures downloaded and ready offline.");
+    // The one hash of each list goes to its own language's backend: the queue is over the three lists.
+    expect(spanish.fetches.sort()).toEqual(["d".repeat(64), "e".repeat(64)]);
+    expect(italian.fetches).toEqual([]);
+    expect(german.fetches).toEqual([]);
+    expect(loaded.cachedImage("es:01001")).not.toBeNull();
+    expect(loaded.cachedImage("es:01001.B")).not.toBeNull();
+    expect(loaded.cachedImage("it:01001")).toBeNull();
+    expect(loaded.cachedImage("de:01001")).toBeNull();
+    loaded.downloadLanguage("de");
+    await vi.waitFor(() => expect(said).toHaveLength(2));
+    expect(said[1]).toBe("German card pictures downloaded and ready offline.");
+    expect(loaded.cachedImage("de:01001")).not.toBeNull();
+    await loaded.removeLanguage("es");
+    expect(loaded.cachedImage("es:01001")).toBeNull();
+    expect(loaded.cachedImage("de:01001")).not.toBeNull();
+    expect(loaded.languageHeldBytes()).toBe(1000);
+    await loaded.removeLanguages();
+    expect(loaded.cachedImage("de:01001")).toBeNull();
+    expect(loaded.languageHeldBytes()).toBe(0);
+  });
+
+  it("passes over a Spanish picture the site lacks and says so in Spanish's own line", async () => {
+    const loaded = await load({ rows: [], backend: backend(), spanish: backend({ ["d".repeat(64)]: "missing" }), spanishRows: SPANISH });
+    loaded.startLanguage();
+    await loaded.languageQueue?.scan();
+    loaded.downloadLanguage("es");
+    await vi.waitFor(() => expect(said).toHaveLength(1));
+    expect(said[0]).toContain("Spanish card pictures downloaded. One picture was not available");
+    expect(loaded.cachedImage("es:01001.B")).not.toBeNull();
+    expect(loaded.cachedImage("es:01001")).toBeNull();
   });
 });

@@ -38,6 +38,11 @@ export const CHANNEL_LANGUAGE_HELD = "desktop:language-pictures-held";
 export const CHANNEL_LANGUAGE_FETCH = "desktop:language-pictures-fetch";
 export const CHANNEL_LANGUAGE_REMOVE = "desktop:language-pictures-remove";
 export const CHANNEL_LANGUAGE_FREE = "desktop:language-pictures-free";
+// The Spanish and German pictures' four calls (desktop/preload.ts, `sitePictures`): each names the language.
+export const CHANNEL_SITE_HELD = "desktop:site-pictures-held";
+export const CHANNEL_SITE_FETCH = "desktop:site-pictures-fetch";
+export const CHANNEL_SITE_REMOVE = "desktop:site-pictures-remove";
+export const CHANNEL_SITE_FREE = "desktop:site-pictures-free";
 /** The channels of the desktop's own update (desktop/updates.ts): the state, a check, the player's apply, and the state pushed to the page when it changes. */
 export const CHANNEL_UPDATE_STATE = "desktop:update-state";
 export const CHANNEL_UPDATE_CHECK = "desktop:update-check";

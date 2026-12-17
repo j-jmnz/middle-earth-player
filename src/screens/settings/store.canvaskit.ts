@@ -11,8 +11,8 @@ import { bindTableSettings as bindPhoneSettings, readTableSettings as readPhoneS
 import { parseSettings, tableSettings, type TableSettings, type UiScaleOption } from "../../ui/table-settings";
 import { settings } from "../data/user-schema";
 import { startFanMade } from "../images/fan-made/session";
-import { italianHeldBytes, removeItalian, startLanguage, subscribeItalian } from "../images/language/session";
-import { bindItalian } from "../images/web/italian";
+import { languageHeldBytes, removeLanguages, startLanguage, subscribeLanguage } from "../images/language/session";
+import { bindLanguages } from "../images/web/language";
 import { startOfficial } from "../images/official/session";
 import { startPictures } from "../images/web/controller";
 import { desktopBuild } from "../nav/desktop";
@@ -55,7 +55,7 @@ export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) 
   // The web app's picture settings are read and its queue starts here: the root layout starts no downloads on the web (it does so for the phone's own queue only).
   if (webAppBuild()) {
     startPictures(user);
-    bindItalian({ bytes: italianHeldBytes, subscribe: subscribeItalian, remove: removeItalian });
+    bindLanguages({ bytes: languageHeldBytes, subscribe: subscribeLanguage, remove: removeLanguages });
   }
   // The desktop app reads its fan-made pictures here and makes no request (images/fan-made/session.ts); the phone does so from the root layout.
   else {
@@ -63,7 +63,7 @@ export function bindTableSettings<TRun>(user: Db<TRun>, warn: (message: string) 
     // The desktop app's official pictures, where the build downloads them: the folder is read, and the missing ones are fetched only when the stored answer is Download (images/official/session.ts).
     startOfficial(user);
   }
-  // The Italian pictures on the device (the desktop's folder, the web app's file cache) are read here and published; no request (images/language/session.ts).
+  // The language pictures on the device (the desktop's folder, the web app's file cache) are read here and published; no request (images/language/session.ts).
   startLanguage();
   // The web app's own settings (the install steps' answer, `installNotNow`, the Android notice's answer, `androidNotNow`, and the time of the last backup: browser/prefs.ts).
   const unbindWeb = webAppBuild() ? bindWebPrefs(user, warn) : null;

@@ -11,8 +11,8 @@ import { PICTURES_PATH as APP_PICTURES_PATH } from "../src/screens/images/offici
 import { isPictureName as appIsPictureName, OFFICIAL_PATH as APP_OFFICIAL_PATH, OFFICIAL_SITE as APP_OFFICIAL_SITE, officialUrl as appOfficialUrl } from "../src/screens/images/official/files.ts";
 import { postLink } from "../src/campaign/feats/share/post.ts";
 import { INVITE_URL } from "../src/screens/feats/share/discord-words.ts";
-import { ITALIAN_BUCKET as APP_BUCKET, languageUrl as appLanguageUrl, LANGUAGE_PICTURES_PATH as APP_LANGUAGE_PICTURES_PATH } from "../src/screens/images/language/files.ts";
-import { UPDATE_MANIFEST_URL, UPDATE_SIGNATURE_URL, UPDATES_SITE, updateFileUrl, ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, DISCORD_INVITE, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isLanguagePath, isPictureName, LANGUAGE_BUCKET, LANGUAGE_PICTURES_PATH, languageUrl, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS, ROOMS_SITE, STATS_API_PATHS, STATS_SITE } from "./policy.ts";
+import { ITALIAN_BUCKET as APP_BUCKET, languageUrl as appLanguageUrl, LANGUAGE_PICTURES_PATH as APP_LANGUAGE_PICTURES_PATH, picturesPathOf, SITE as APP_SITE, SITE_PICTURES_PATH as APP_SITE_PICTURES_PATH, siteUrl as appSiteUrl } from "../src/screens/images/language/files.ts";
+import { UPDATE_MANIFEST_URL, UPDATE_SIGNATURE_URL, UPDATES_SITE, updateFileUrl, ACCOUNT_API_PATHS, ACCOUNT_SITE, allowExternal, allowNavigation, allowPermission, allowRequest, DEV_ORIGIN, DISCORD_INVITE, fanMadeUrl, FAN_MADE_PATH, FAN_MADE_SITE, isLanguagePath, isPictureName, LANGUAGE_BUCKET, LANGUAGE_PICTURES_PATH, languageUrl, LATEST_RELEASE_URL, OFFICIAL_PATH, officialUrl, PICTURES_PATH, PUBLISHER_PAGES, RINGSDB_PATHS, ROOMS_SITE, SITE_LANGUAGES, SITE_PICTURES_PATH, siteLanguageUrl, sitePicturesPath, STATS_API_PATHS, STATS_SITE } from "./policy.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const APP = "app://middle-earth-player";
@@ -251,6 +251,37 @@ describe("allowExternal", () => {
       `${LANGUAGE_BUCKET.replace("amazonaws.com", "amazonaws.com:8443")}/01/01001.jpg`,
       "https://other-bucket.s3.eu-north-1.amazonaws.com/01/01001.jpg",
       "https://s3.eu-north-1.amazonaws.com/il-signore-degli-anelli-lcg/01/01001.jpg",
+    ]) {
+      expect(allowRequest(url, false), url).toBe(false);
+    }
+  });
+
+  // The Spanish and German pictures' one address (docs/architecture.md, Language pictures on every platform): the site and /pictures/<language>/<sha256>, equal to the one the phone asks.
+  it("lets one Spanish or German picture's address through and nothing wider on the site", () => {
+    const sha = "0123456789abcdef".repeat(4);
+    expect([FAN_MADE_SITE, SITE_PICTURES_PATH]).toEqual([APP_SITE, APP_SITE_PICTURES_PATH]);
+    for (const language of SITE_LANGUAGES) {
+      expect(siteLanguageUrl(language, sha)).toBe(appSiteUrl(`${language}/${sha}`));
+      expect(sitePicturesPath(language)).toBe(picturesPathOf(language));
+      expect(allowRequest(siteLanguageUrl(language, sha), false), language).toBe(true);
+    }
+    for (const url of [
+      `${FAN_MADE_SITE}/pictures/it/${sha}`,
+      `${FAN_MADE_SITE}/pictures/fr/${sha}`,
+      `${FAN_MADE_SITE}/pictures/es/`,
+      `${FAN_MADE_SITE}/pictures/es`,
+      `${FAN_MADE_SITE}/pictures/${sha}`,
+      `${FAN_MADE_SITE}/pictures/es/${sha}/x`,
+      `${FAN_MADE_SITE}/pictures/es/${sha}.jpg`,
+      `${FAN_MADE_SITE}/pictures/es/${sha}?x=1`,
+      `${FAN_MADE_SITE}/pictures/es/${sha}#x`,
+      `${FAN_MADE_SITE}/pictures/es/${sha.toUpperCase()}`,
+      `${FAN_MADE_SITE}/pictures/es/${sha.slice(1)}`,
+      `${FAN_MADE_SITE}/pictures/es/%2e%2e/${sha}`,
+      `${FAN_MADE_SITE.replace("https:", "http:")}/pictures/es/${sha}`,
+      `${FAN_MADE_SITE.replace("https://", "https://user:pw@")}/pictures/es/${sha}`,
+      `${FAN_MADE_SITE}:8443/pictures/es/${sha}`,
+      `https://other.example/pictures/es/${sha}`,
     ]) {
       expect(allowRequest(url, false), url).toBe(false);
     }

@@ -233,6 +233,21 @@ describe("the large files", () => {
     expect((await (await caches.open(FILES)).keys()).length).toBe(0);
   });
 
+  it("answers a Spanish or German picture from the cache only, and a /pictures/<language>/<sha256> request is the network's", async () => {
+    for (const folder of ["pictures-es", "pictures-de"]) {
+      const path = `${folder}/${"f".repeat(64)}`;
+      await (await caches.open(FILES)).put(`${ORIGIN}/${path}`, stored(new Blob(["SPANISH-BYTES"]), "image/jpeg"));
+      net.offline = true;
+      expect(await (await ask(`/${path}`))?.text()).toBe("SPANISH-BYTES");
+      expect(net.requests).toEqual([]);
+      net.offline = false;
+      const gone = await ask(`/${folder}/${"0".repeat(64)}`);
+      expect(gone?.status).toBe(404);
+      expect(net.requests).toEqual([]);
+    }
+    expect(ask(`/pictures/es/${"f".repeat(64)}`)).toBeNull();
+  });
+
   it("leaves a path under the Italian folder that is no SHA-256 to the network", () => {
     expect(ask("/pictures-it/not-a-hash")).toBeNull();
     expect(ask(`/pictures-it/${"e".repeat(63)}`)).toBeNull();

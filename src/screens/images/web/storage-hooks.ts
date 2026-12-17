@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 import { useWords } from "../../../ui/words";
-import { subscribeItalian } from "./italian";
+import { subscribeLanguages } from "./language";
 import { counted, heldBytes, storageLine } from "./count";
 import { subscribeVersion } from "./here";
 import { usePicturePrefs } from "./hooks";
@@ -11,15 +11,15 @@ import { decodeCounted, NOTHING_COUNTED, type Counted } from "../storage/rows";
 import { picturesStore } from "./state";
 
 // The counts read the file list (session.files), which is replaced once, when the build's list of sizes loads: the store's `listed` says so. The held keys announce only a file that arrives
-// or leaves, which a device that holds nothing never does, and the Italian pictures are held by their own queue (images/language/session.ts), so the hooks listen to all three; a store change that moves no count gives the same snapshot and renders nothing.
+// or leaves, which a device that holds nothing never does, and the language pictures are held by their own queue (images/language/session.ts), so the hooks listen to all three; a store change that moves no count gives the same snapshot and renders nothing.
 function subscribeCounts(listener: () => void): () => void {
   const offVersion = subscribeVersion(listener);
   const offStore = picturesStore.subscribe(listener);
-  const offItalian = subscribeItalian(listener);
+  const offLanguages = subscribeLanguages(listener);
   return () => {
     offVersion();
     offStore();
-    offItalian();
+    offLanguages();
   };
 }
 
