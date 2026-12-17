@@ -107,7 +107,7 @@ export const DROPPED_LOOKUPS_MAX = 20;
 // The bounds of what a decklist may hold: more copies or more entries than any deck has is not a deck.
 const COUNT_MAX = 99;
 const ENTRIES_MAX = 500;
-const NAME_MAX = 200;
+export const NAME_MAX = 200;
 /** How long one RingsDB request may take before the import gives up on it. */
 export const REQUEST_TIMEOUT_MS = 15_000;
 

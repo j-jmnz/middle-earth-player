@@ -4,12 +4,15 @@ import { FlashList } from "@shopify/flash-list";
 import { View } from "react-native";
 
 import { formatDeckRefusal } from "../../catalog/deck-save";
-import { BodyText, ListRow, NavBar, PrimaryButton, Screen, ScreenTitle, SearchField, Section, SphereMark, markedSphere, type MarkedSphere } from "../kit/chrome";
+import { BodyText, ListRow, NavBar, PrimaryButton, Screen, ScreenTitle, SearchField, SecondaryButton, Section, SphereMark, markedSphere, type MarkedSphere } from "../kit/chrome";
 import { placeNewDeck } from "../deck/deck-lists-store";
 import { startNewDeck } from "../deck/draft";
 import { savedDeckName } from "../deck/status";
 import { listDecks, readDeck, writeDeck } from "../deck/store";
 import { buildDecklist, cardUrl, deckRefusal, droppedLabel, droppedLookups, droppedSentence, REQUEST_TIMEOUT_MS, fetchFailureMessage, parseDecklistRef, prebuiltBody, prebuiltList, prebuiltNotApplied, withNotApplied, prebuiltDetail, readDecklistBody, ringsDbUrl, type BuiltDecklist, type FetchFailure, type PrebuiltRow } from "../deck/import";
+import { deckFileRefusal, readDeckFile, type PickedDeckFile } from "../deck/import-file";
+import { deckFileCards } from "../deck/import-file-cards";
+import { pickDeckFile } from "../deck/pick-deck-file";
 import { useDatabases } from "../data/databases";
 import { poolOf } from "../pool/cache";
 import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
@@ -75,6 +78,15 @@ async function fetchJson(url: string): Promise<{ payload: unknown } | { failure:
   }
 }
 
+// The picked deck file, null when the player closed the chooser, or "failed" when it could not be read.
+async function pickedFile(): Promise<PickedDeckFile | null | "failed"> {
+  try {
+    return await pickDeckFile();
+  } catch {
+    return "failed";
+  }
+}
+
 // Runs `run` with the busy flag up, and down again however it ends.
 async function whileBusy(setBusy: (busy: boolean) => void, run: () => Promise<void>): Promise<void> {
   setBusy(true);
@@ -99,6 +111,7 @@ export default function DeckImportScreen() {
   const { rows: prebuiltRows, sticky } = prebuiltList();
   const [value, setValue] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const [fileMessage, setFileMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // One editor per tap: a second tap before the editor is on screen does nothing. Coming back here clears it.
   const opening = useRef(false);
@@ -141,6 +154,30 @@ export default function DeckImportScreen() {
     });
   }
 
+  // A deck file RingsDB lets the player download, read with no network (deck/import-file.ts): saved like a fetched deck, the cards the app
+  // does not have named in the toast by the file's own names.
+  async function onImportFile(): Promise<void> {
+    if (busy || opening.current) return;
+    setMessage(null);
+    setFileMessage(null);
+    await whileBusy(setBusy, async () => {
+      const picked = await pickedFile();
+      if (picked === null) return;
+      if (picked === "failed") {
+        setFileMessage("That file could not be read.");
+        return;
+      }
+      const read = readDeckFile(picked.name, picked.text, picked.bytes, deckFileCards(catalog));
+      if ("refusal" in read) {
+        setFileMessage(deckFileRefusal(read.refusal));
+        return;
+      }
+      const built = buildDecklist(read.deck.body, pool);
+      const dropped = [...new Set(built.droppedCodes)].map((code) => droppedLabel(code, read.deck.names.get(code)));
+      save(built, [...read.deck.unknown, ...dropped], 0, setFileMessage);
+    });
+  }
+
   // A pre-built deck is local data. It opens in the editor, where Save is the one action: nothing is saved by the tap,
   // and the 47-card core decks show what they lack. A code the bundled catalog lacks is named by its code.
   function onPrebuilt(deck: PrebuiltDeck): void {
@@ -160,9 +197,9 @@ export default function DeckImportScreen() {
 
   // Saves an imported deck, ready to play or not, and goes back to the deck list. A hero listed twice is refused: the list
   // itself is wrong.
-  function save(built: BuiltDecklist, names: readonly string[], unnamed: number): void {
+  function save(built: BuiltDecklist, names: readonly string[], unnamed: number, refuse?: (message: string) => void): void {
     if (built.heroLimit) {
-      setMessage(formatDeckRefusal({ cardName: built.heroLimit.cardName, rule: "Deck limit is 1." }));
+      (refuse ?? setMessage)(formatDeckRefusal({ cardName: built.heroLimit.cardName, rule: "Deck limit is 1." }));
       return;
     }
     const name = savedDeckName(built.name, listDecks(user).map((deck) => deck.name));
@@ -202,9 +239,19 @@ export default function DeckImportScreen() {
       </View>
       {busy ? (
         <BodyText testID="deck-import-busy" tone="muted" className="mt-4">
-          Importing from RingsDB…
+          Importing…
         </BodyText>
       ) : null}
+      <Section title="From a file" className="mt-8" />
+      <BodyText tone="muted">With no network: a deck file you downloaded from RingsDB, the OCTGN file, the text file or the JSON.</BodyText>
+      {fileMessage ? (
+        <BodyText testID="deck-import-file-message" tone="danger" className="mt-4">
+          {fileMessage}
+        </BodyText>
+      ) : null}
+      <View className="mt-4">
+        <SecondaryButton testID="deck-import-file" label="Import from file" disabled={busy} onPress={() => void onImportFile()} />
+      </View>
     </View>
   );
 

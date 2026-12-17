@@ -18,7 +18,7 @@ import { publisherProblems, stampCardOrigins, unpublishedPackProblems } from "./
 import { ALEP_PACKS } from "./sources/ringsdb.ts";
 import { CAMPAIGNS } from "./campaign-defs.ts";
 import { buildScenarios } from "./normalize/scenarios.ts";
-import { loadPrebuiltDecks } from "./prebuilt-decks.ts";
+import { loadPrebuiltDecks, octgnCodes } from "./prebuilt-decks.ts";
 import { loadTestDecks } from "./test-decks.ts";
 import { loadStarterDecks } from "./starter-decks.ts";
 import { loadLedger, verifyScans } from "./printed/ledger.ts";
@@ -137,6 +137,12 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   writeFileSync(path.join(outDir, "decks", "prebuilt.json"), `${JSON.stringify(prebuilt, null, 2)}\n`);
   log.info(`pre-built decks: ${prebuilt.length}`);
   log.debug(`  ${prebuilt.map((deck) => deck.id).join(", ")}`);
+  // The OCTGN id of every player card (RingsDB's `octgnid`, the card's and each printing's) to its code, which the deck file import reads in an OCTGN deck file
+  // (src/screens/deck/import-file.ts; docs/brief.md, Deck import from a file). Sorted, so the file changes only when an id does.
+  const playerCodes = new Set(cards.filter((card) => card.backType === "player").map((card) => card.code));
+  const octgn = Object.fromEntries([...octgnCodes(raw)].filter(([, code]) => playerCodes.has(code)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  writeFileSync(path.join(outDir, "decks", "octgn.json"), `${JSON.stringify(octgn)}\n`);
+  log.info(`OCTGN ids: ${Object.keys(octgn).length}`);
   // The RingsDB decklists the fixture games play (data/decks/test-decks.json), kept apart from the pre-built decks.
   const testDecks = log.step("test decks", () => loadTestDecks(cards));
   writeFileSync(path.join(outDir, "decks", "test-decks.json"), `${JSON.stringify(testDecks, null, 2)}\n`);

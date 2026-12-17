@@ -634,7 +634,7 @@ On a tablet the title and the tally sit with the rows in a `useListGutter` inset
 
 ### Deck import
 
-`deck-import.tsx`, scene `calm`, opened from Decks. Rows with thumb and collector code detail under pinned group headings, which keep their full-width band and pad their text to the column. A successful import goes back to Decks with the toast "Imported Road to Rivendell", which goes on ". Dropped Steward of Gondor." when cards were dropped. On a tablet the titles and the empty sentences sit in a 640 `Column`, and the rows in a `useListGutter` inset.
+`deck-import.tsx`, scene `calm`, opened from Decks. Rows with thumb and collector code detail under pinned group headings, which keep their full-width band and pad their text to the column. A successful import goes back to Decks with the toast "Imported Road to Rivendell", which goes on ". Dropped Steward of Gondor." when cards were dropped. Under the RingsDB field, a From a file heading, a muted line and the secondary button Import from file open the system's file chooser (docs/brief.md, Deck import from a file); a file that gives no deck says why in a danger line above the button. On a tablet the titles and the empty sentences sit in a 640 `Column`, and the rows in a `useListGutter` inset.
 
 ### Updates for installed apps
 

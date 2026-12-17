@@ -113,7 +113,8 @@ function productRows(raw: RawData, product: string): ProductRow[] {
   );
 }
 
-function octgnCodes(raw: RawData): Map<string, string> {
+/** Every RingsDB OCTGN id (a card's and each of its printings') to the RingsDB code it names. */
+export function octgnCodes(raw: RawData): Map<string, string> {
   const out = new Map<string, string>();
   for (const cards of raw.ringsdb.values()) {
     for (const card of cards) {
