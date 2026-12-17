@@ -1,7 +1,7 @@
 // The periods of a count signal (stats/routes-signal.ts): the server counts a first of each day, ISO week, month and "ever" by its own UTC clock, and the app works out which flags to send from the last day it sent one
 // with the same week rule (src/screens/stats/signal.ts). This file imports no Worker module: `src/` may import it.
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** `YYYY-MM-DD` of the UTC day of `ms`: the one place the app and the server cut a time into days. */
 export const dayOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);

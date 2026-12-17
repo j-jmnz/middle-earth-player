@@ -146,6 +146,29 @@ describe("GET /totals", () => {
     expect(totals.verified.games).toBe(24);
   });
 
+  it("leaves a verified day, kind or minutes figure out when the unverified games of the same cell are fewer than the floor", async () => {
+    const kit = makeKit();
+    // 12 verified campaign games on one day; 2 unverified campaign games on the same day and 10 unverified standalone games on another, so the month, the scenario and the slice have enough unverified games.
+    const mine = await Promise.all(Array.from({ length: 12 }, (_, at) => gameRow(`v-${at}`, { day: "2026-11-02", kind: "campaign" })));
+    const loose = await Promise.all([
+      ...Array.from({ length: 2 }, (_, at) => gameRow(`u-${at}`, { day: "2026-11-02", kind: "campaign" })),
+      ...Array.from({ length: 10 }, (_, at) => gameRow(`w-${at}`, { day: "2026-11-03", kind: "standalone", minutes: null })),
+    ]);
+    await new Ingest({}, kit.env).ingest(mine);
+    await send(kit.env, "POST", "/report", { json: { rows: loose } });
+    const totals = await totalsOf(kit);
+    expect(totals.all.byDay).toEqual([{ day: "2026-11-02", games: 14 }, { day: "2026-11-03", games: 10 }]);
+    expect(totals.all.kinds?.map((one) => [one.kind, one.games])).toEqual([["campaign", 14], ["standalone", 10]]);
+    // Of 24 games, the 14 campaign games kept their minutes (the 10 others are enough to leave out): 12 verified and 2 not.
+    expect(totals.all.scenarios[0]?.minutes?.games).toBe(14);
+    expect(totals.verified.games).toBe(12);
+    // 14 games of the day, of the kind and with minutes against 12 verified: the 2 others would show, so the verified figures leave them out.
+    expect(totals.verified.byDay).toEqual([]);
+    expect(totals.verified.kinds).toEqual([]);
+    expect(totals.verified.scenarios[0]?.games).toBe(12);
+    expect(totals.verified.scenarios[0]?.minutes).toBeUndefined();
+  });
+
   it("leaves more children out until the games left out are none or at least the floor", async () => {
     const kit = makeKit();
     // 12 Normal, 11 Easy and 3 on another difficulty: the 3 are under the floor, so the scenario's 26 games less the shown 23 would name them; the smaller shown difficulty goes too.
@@ -221,6 +244,8 @@ describe("GET /totals", () => {
     expect(reply.headers.get("etag")).toBe(`"${made.madeAt}"`);
     expect((await send(kit.env, "GET", "/totals", { headers: { "if-none-match": `"${made.madeAt}"` } })).status).toBe(304);
     expect((await send(kit.env, "GET", "/totals", { headers: { "if-none-match": '"1"' } })).status).toBe(200);
+    // The weak form a compressing proxy sends back, a list and `*` name it too.
+    for (const header of [`W/"${made.madeAt}"`, `"1", "${made.madeAt}"`, "*"]) expect((await send(kit.env, "GET", "/totals", { headers: { "if-none-match": header } })).status, header).toBe(304);
   });
 
   it("replaces the document each run", async () => {

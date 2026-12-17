@@ -5,11 +5,18 @@ import { BASE_HEADERS, fail } from "./http.ts";
 import { TOTALS_MAX_AGE } from "./limits.ts";
 import { readTotals } from "./store.ts";
 
+/** Whether `If-None-Match` names `etag`: `*`, or one tag of its list, compared weakly (RFC 9110), since Cloudflare makes an ETag weak when it compresses the answer. */
+export function namesTag(header: string | null, etag: string): boolean {
+  if (header === null) return false;
+  const tags = header.split(",").map((tag) => tag.trim().replace(/^W\//, ""));
+  return tags.includes("*") || tags.includes(etag);
+}
+
 export async function getTotals(env: Env, request: Request): Promise<Response> {
   const held = await readTotals(env.DB);
   if (held === null) return fail(503, "not_ready", "The totals are not made yet");
   const etag = `"${held.madeAt}"`;
   const headers = { ...BASE_HEADERS, "cache-control": `public, max-age=${TOTALS_MAX_AGE}`, etag };
-  if (request.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers });
+  if (namesTag(request.headers.get("if-none-match"), etag)) return new Response(null, { status: 304, headers });
   return new Response(held.body, { status: 200, headers: { ...headers, "content-type": "application/json" } });
 }

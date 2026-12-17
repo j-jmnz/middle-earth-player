@@ -1,4 +1,5 @@
-// Answers: JSON with a stable error shape. Every answer is `no-store`. No header of a request is read for anything but its origin and length, and none is stored.
+// Answers: JSON with a stable error shape. Every answer is `no-store` but a ready `GET /totals`, which may be reused for an hour (routes-totals.ts). No header of a request is read for anything but its origin, its
+// length and, on `/totals`, `If-None-Match`; none is stored.
 export const BASE_HEADERS = { "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" };
 
 export function json(body: unknown, status = 200): Response {
