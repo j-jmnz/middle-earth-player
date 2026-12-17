@@ -5,13 +5,12 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { AppState, Platform } from "react-native";
 
-import { checksFor } from "../../ui/update/offer";
 import { flushRuns } from "../data/pending-runs";
 import { dropWaiting, queueHeldRuns, wantReports } from "../data/run-reports";
 import { webAppBuild } from "../nav/webapp";
 import { APP_VERSION } from "../update/offer";
 import { devicePlace } from "./device-record";
-import { statsLive } from "./host";
+import { releasedBuild, statsLive } from "./host";
 import { sha256 } from "./hash";
 import { flushDue, flushReports } from "./queue";
 import { bindRecord, changeRecord, statsStore, type RecordPlace, type StatsRecord } from "./record";
@@ -47,7 +46,7 @@ const clientKind = (): "phone" | "web" | "desktop" => (Platform.OS !== "web" ? "
 /** Starts the module; returns the stop. Safe to start again. */
 export function startStats<TRun>(user: UserDb<TRun>, options: StatsMountOptions = {}): () => void {
   const version = options.version ?? APP_VERSION;
-  if (!statsLive(options.live) || !checksFor(version)) return () => undefined;
+  if (!statsLive(options.live) || !releasedBuild(version)) return () => undefined;
   const now = options.now ?? Date.now;
   const signedIn = options.signedIn ?? (() => readSignedIn(now()));
   let stopped = false;
