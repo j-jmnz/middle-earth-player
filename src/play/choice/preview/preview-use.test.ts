@@ -1,5 +1,5 @@
 // The card preview offers Use for the cards with an Action now: those of the open action window or the open Actions list, the other
-// seat's cards the acting seat may use included, which a peek shows (preview-use.ts; user request, 2026-12-16).
+// seat's cards the acting seat may use included, which a peek shows, and none on a device that only watches (preview-use.ts; user request, 2026-12-16).
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTable, sceneCards } from "../../../../test/harness/scene.ts";
@@ -7,7 +7,7 @@ import { idOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import { expectOk } from "../../../rules/core/test-fixture.ts";
 import { legalIntents, reduce } from "../../../rules/engine/reduce.ts";
 import { windowSheet } from "../bar-sheets.ts";
-import { actionSheetOf, usableIds } from "./preview-use.ts";
+import { actionSheetOf, offersUse, usableIds } from "./preview-use.ts";
 import type { Sheet, TriggerOption } from "../sheet-types.ts";
 
 const option = (cardId: string) => ({ id: `${cardId}:action:1`, label: cardId, effectId: `${cardId}:action:1`, cardId, timing: "Action", text: null, pay: null }) as unknown as TriggerOption;
@@ -16,12 +16,19 @@ const actions = { kind: "trigger", key: "a", step: "Planning", title: "Actions",
 
 describe("the cards the preview offers Use for", () => {
   it("are the window's Actions, not the cards it can play", () => {
-    expect([...usableIds(window)]).toEqual(["steward"]);
+    expect([...usableIds(window, false)]).toEqual(["steward"]);
   });
 
   it("are the rows of the Actions list while it is open, and none of a Response window", () => {
-    expect([...usableIds(actions)]).toEqual(["courage"]);
-    expect(usableIds({ ...actions, timing: "Response" } as Sheet).size).toBe(0);
+    expect([...usableIds(actions, false)]).toEqual(["courage"]);
+    expect(usableIds({ ...actions, timing: "Response" } as Sheet, false).size).toBe(0);
+  });
+
+  it("are offered through a peek at the other seat, and never on a device that only watches", () => {
+    expect(offersUse({ viewedSeat: 1, watching: false })).toBe(true);
+    expect(offersUse({ viewedSeat: null, watching: true })).toBe(false);
+    expect(offersUse({ viewedSeat: 0, watching: true })).toBe(false);
+    expect(usableIds(window, true).size).toBe(0);
   });
 
   // Issue #623. Éowyn's Action "may be triggered by each player once each round" (01007:A:1): Player 2 uses it on Player 1's Éowyn.
@@ -33,7 +40,7 @@ describe("the cards the preview offers Use for", () => {
     expect(passed.activeSeat).toBe(1);
     const names = { card: (id: string) => id, line: () => null };
     const sheet = windowSheet(passed, made.ctx, legalIntents(passed, made.ctx), names);
-    expect(usableIds(sheet).has(eowyn)).toBe(true);
+    expect(usableIds(sheet, false).has(eowyn)).toBe(true);
     const opened = actionSheetOf(sheet, passed, names, eowyn);
     expect(opened?.kind === "trigger" ? opened.options.map((item) => item.effectId) : []).toEqual(["01007:action:1"]);
   });

@@ -8,8 +8,8 @@ import type { Sheet, SheetNames } from "../sheet-types.ts";
 export type { PreviewUse };
 
 /** The table's Use for the preview, from the open sheet and the hook's own open and pick (use-table-choice.ts). */
-export function usePreviewUse(a: { sheet: Sheet; game: ScenarioState; names: SheetNames; open: (next: Sheet) => void; pick: (cardId: string) => boolean }): PreviewUse {
-  const { sheet, game, names, open, pick } = a;
+export function usePreviewUse(a: { sheet: Sheet; watching: boolean; game: ScenarioState; names: SheetNames; open: (next: Sheet) => void; pick: (cardId: string) => boolean }): PreviewUse {
+  const { sheet, watching, game, names, open, pick } = a;
   const onUse = (cardId: string) => {
     const opened = actionSheetOf(sheet, game, names, cardId);
     if (opened == null) {
@@ -19,5 +19,5 @@ export function usePreviewUse(a: { sheet: Sheet; game: ScenarioState; names: She
     playSound("ui.pick");
     open(opened);
   };
-  return { usable: usableIds(sheet), onUse };
+  return { usable: usableIds(sheet, watching), onUse };
 }
