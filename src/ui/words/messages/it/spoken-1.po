@@ -457,11 +457,11 @@ msgstr "Chiede prima di sostituire i salvataggi su {place}"
 
 #. js-lingui-explicit-id
 msgid "a11yFoldsEvery"
-msgstr "Chiude ogni {noun}"
+msgstr "Chiude ogni prodotto"
 
 #. js-lingui-explicit-id
 msgid "a11yOpensEvery"
-msgstr "Apre ogni {noun}"
+msgstr "Apre ogni prodotto"
 
 #. js-lingui-explicit-id
 msgid "a11yFilterOn"

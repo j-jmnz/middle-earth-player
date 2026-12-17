@@ -518,15 +518,13 @@ msgstr "Puts the saves on {place} online"
 msgid "a11yAsksBeforeReplaceSaves"
 msgstr "Asks before it replaces the saves on {place}"
 
-#. values: noun: string
 #. js-lingui-explicit-id
 msgid "a11yFoldsEvery"
-msgstr "Folds every {noun}"
+msgstr "Folds every product"
 
-#. values: noun: string
 #. js-lingui-explicit-id
 msgid "a11yOpensEvery"
-msgstr "Opens every {noun}"
+msgstr "Opens every product"
 
 #. values: count: number
 #. js-lingui-explicit-id

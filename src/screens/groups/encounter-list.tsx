@@ -51,7 +51,7 @@ export function EncounterList({
   const ids = useMemo(() => products.map((product) => ({ id: productFoldId(product.id), defaultFolded: true })), [products]);
   return (
     <ScreenScroll testID="cards-encounter" top={4}>
-      {searching ? null : <FoldAllBar folds={folds} ids={ids} noun="product" />}
+      {searching ? null : <FoldAllBar folds={folds} ids={ids} />}
       {shown.length === 0 ? (
         <BodyText testID="cards-encounter-empty" tone="muted" className="mt-6">
           {w.plNothingMatches}

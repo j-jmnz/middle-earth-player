@@ -2403,8 +2403,8 @@ export function makeWords(i18n: I18n) {
     a11yPeekReturn: (values: { text: string; back: string }): string => i18n._("a11yPeekReturn", values),
     a11yPutsSavesOnline: (values: { place: string }): string => i18n._("a11yPutsSavesOnline", values),
     a11yAsksBeforeReplaceSaves: (values: { place: string }): string => i18n._("a11yAsksBeforeReplaceSaves", values),
-    a11yFoldsEvery: (values: { noun: string }): string => i18n._("a11yFoldsEvery", values),
-    a11yOpensEvery: (values: { noun: string }): string => i18n._("a11yOpensEvery", values),
+    a11yFoldsEvery: text("a11yFoldsEvery"),
+    a11yOpensEvery: text("a11yOpensEvery"),
     a11yFilterOn: (values: { count: number }): string => i18n._("a11yFilterOn", values),
     // spoken-2
     a11ySearchEncounterHint: text("a11ySearchEncounterHint"),
