@@ -18,6 +18,14 @@ export function planningTurn(state: ScenarioState): number {
   return state.planningSeat ?? livingSeats(state)[0] ?? state.firstPlayer;
 }
 
+/** The seat whose planning window opens once the current one closes (rr.step-2-3), or undefined when every player has had theirs. Player order
+ * counts from the first player, and a seat eliminated in its own window still holds its place in it. */
+export function nextPlanningSeat(state: ScenarioState): number | undefined {
+  const place = (seat: number) => (seat - state.firstPlayer + state.seatCount) % state.seatCount;
+  const turn = place(planningTurn(state));
+  return livingSeats(state).find((seat) => place(seat) > turn);
+}
+
 export function openFrameActions(state: ScenarioState): ScenarioState {
   const seats = actingSeats({ ...state, window: { kind: "frameAction" } });
   const first = seats[0];
@@ -44,12 +52,9 @@ export function applyPass(state: ScenarioState): ScenarioState {
   if (nextSeat != null) return { ...state, passed, activeSeat: nextSeat };
   // A frame's action window closes in place. The frame continues, and the phase does not move.
   if (state.window?.kind === "frameAction") return { ...state, passed: [], window: null };
-  // The planning window closes for this active player; the next player in player order takes theirs (rr.step-2-3). Player order
-  // counts from the first player, and a seat eliminated in its own window still holds its place in it.
+  // The planning window closes for this active player; the next player in player order takes theirs (rr.step-2-3).
   if (state.mode === "planning") {
-    const place = (seat: number) => (seat - state.firstPlayer + state.seatCount) % state.seatCount;
-    const turn = place(planningTurn(state));
-    const following = livingSeats(state).find((seat) => place(seat) > turn);
+    const following = nextPlanningSeat(state);
     if (following != null) return { ...state, planningSeat: following, passed: [], activeSeat: following };
   }
   return { ...withMode({ ...state, planningSeat: null }, skipQuestPhase(state, modeAfterPass(state.mode))), window: null };

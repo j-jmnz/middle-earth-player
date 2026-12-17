@@ -7,6 +7,7 @@
 import steps from "../../../data/rules/steps.json";
 
 import { flagged, type ModeName, type ScenarioState } from "../../rules/core/state.ts";
+import { offTurnPlanner } from "../choice/planning-turn.ts";
 
 import { UNDEFENDED_VILLAGERS_GUIDE } from "../words/scenarios/against-the-shadow/amon-din.ts";
 import { UNDEFENDED_GUIDE as OSGILIATH_GUIDE } from "../words/scenarios/against-the-shadow/osgiliath.ts";
@@ -131,14 +132,18 @@ export function stepOf(game: ScenarioState): string | null {
 // cancel or a pick that comes up inside it (Frodo's Response at staging is not the staging step's decision).
 const ASKS: Readonly<Record<string, string>> = { "2.P": "pass", "3.2": "pass", "4.2": "travel", "5.2": "optionalEngage", "6.E": "defense", "6.P": "playerAttack" };
 
+const WINDOW_GUIDE = "An action window: play an event or use an Action, or pass to move on.";
+
 /**
  * The first-game guide's line for the moment (table-settings.ts, guide): the step's decision the first two times it comes up,
  * and what an action window is for (`caveActions`: the cave Actions a Glittering Caves Travel window offers). Null when the moment has no line. `key` counts how often it was shown.
  */
 export function guideLine(game: ScenarioState, window: boolean, stat?: QuestStat, caveActions = 0): { key: string; text: string } | null {
   // The Glittering Caves' Travel window names the cave moves and searches that wait behind Actions, with their count.
-  if (window) return { key: "window", text: caveActions > 0 ? travelActionsGuide(caveActions) : "An action window: play an event or use an Action, or pass to move on." };
+  if (window) return { key: "window", text: caveActions > 0 ? travelActionsGuide(caveActions) : WINDOW_GUIDE };
   const step = stepOf(game);
+  // In another player's planning turn the seat is asked for its actions only (rr.step-2-2): the line is the action window's, not planning's.
+  if (offTurnPlanner(game) != null) return { key: "window", text: WINDOW_GUIDE };
   const decision = step ? decisionOf(step, stat, game) : undefined;
   if (!step || !decision || game.window?.kind == null || ASKS[step] !== game.window.kind) return null;
   return { key: step, text: decision };

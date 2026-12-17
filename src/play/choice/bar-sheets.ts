@@ -25,6 +25,7 @@ import { option, statOf, step } from "./sheet-parts.ts";
 import { questStatNow, questStatWord } from "../phases/quest-stat.ts";
 import { triggerOptions } from "./sheets.ts";
 import { currentSideQuest } from "../../rules/families/wilderland/night-quest.ts";
+import { offTurnPlanning } from "./planning-turn.ts";
 
 // The commit names the quest it is to: the side quest a player made the current quest until the end of the phase (emce.side-quests-in-play), else the main quest.
 function commitTitle(game: ScenarioState, names: SheetNames): string {
@@ -123,12 +124,28 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   // A screen reader hears what its buttons say in place of a glow or a drag (card-speech.ts: "Can be played", "Can use its Action").
   const readerPlays = plays.length > 0 ? "Cards that say 'can be played' can be played now." : null;
   const readerUses = triggers.length > 0 ? "Cards that say 'can use' can be used now." : null;
+  const readerUsable = [readerPlays, readerUses].filter((part) => part != null).join(" ") || null;
+  const tapToUse = usable ? "Tap a glowing card to use it." : null;
+  // Another player's planning turn: this seat is asked for its actions only (planning-turn.ts).
+  const offTurn = offTurnPlanning(game);
+  if (offTurn) {
+    return {
+      ...base,
+      title: offTurn.title,
+      note: [offTurn.lead, tapToUse, pileNote].filter((part) => part != null).join(" "),
+      readerNote: [offTurn.lead, readerUsable, pileNote].filter((part) => part != null).join(" "),
+      pass: offTurn.pass,
+      passNote: offTurn.passNote,
+      armed: offTurn.armed,
+      ...(offTurn.endsPhase ? { passReach: "phase" as const } : {}),
+    };
+  }
   if (game.mode === "planning") {
     return {
       ...base,
       title: "Play allies and attachments",
       note: [usable ? "Tap a glowing card to play it, or drag it." : "Nothing in your hand can be played now.", pileNote].filter((part) => part != null).join(" "),
-      readerNote: [usable ? [readerPlays, readerUses].filter((part) => part != null).join(" ") : "Nothing in your hand can be played now.", pileNote].filter((part) => part != null).join(" "),
+      readerNote: [usable ? (readerUsable ?? "") : "Nothing in your hand can be played now.", pileNote].filter((part) => part != null).join(" "),
       // Its word says it ends the phase, and the dock draws it in gold: a Pass from the window before must not end planning by habit.
       pass: "End planning",
       passNote: "End planning once you've played what you want.",
@@ -141,8 +158,8 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   return {
     ...base,
     title: point?.title ?? "Action window",
-    note: [travelActionsNote(game, triggers), point?.note, noFight, usable ? "Tap a glowing card to use it." : null, pileNote].filter((part) => part != null).join(" ") || null,
-    readerNote: [travelActionsNote(game, triggers), point?.note, noFight, [readerPlays, readerUses].filter((part) => part != null).join(" ") || null, pileNote].filter((part) => part != null).join(" ") || null,
+    note: [travelActionsNote(game, triggers), point?.note, noFight, tapToUse, pileNote].filter((part) => part != null).join(" ") || null,
+    readerNote: [travelActionsNote(game, triggers), point?.note, noFight, readerUsable, pileNote].filter((part) => part != null).join(" ") || null,
     pass: "Pass",
     passNote: game.seatCount > 1 ? "The game moves on once both players pass." : "Pass moves the game on.",
     armed: "Tap again to pass",
