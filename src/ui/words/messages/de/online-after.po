@@ -1,0 +1,241 @@
+# The onlineAfter area's words in German: play again, thanks, blocked players and connection lines of online play.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainNext"
+msgstr "Das nächste Szenario"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainSame"
+msgstr "Dasselbe Szenario"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainHarder"
+msgstr "Dasselbe Szenario, schwerer"
+
+#. js-lingui-explicit-id
+msgid "onAfKeepDecks"
+msgstr "Dieselben Decks behalten"
+
+#. js-lingui-explicit-id
+msgid "onAfKeepDecksHint"
+msgstr "Das Deck jedes Spielers kommt an den neuen Tisch. Jeder Spieler tippt weiterhin auf „Bereit“."
+
+#. js-lingui-explicit-id
+msgid "onAfAgainNotNow"
+msgstr "Nicht jetzt"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainSheetClose"
+msgstr "„Noch einmal spielen“ schließen"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainSheetTitle"
+msgstr "Noch einmal mit {name} spielen"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainChoiceLine"
+msgstr "{scenario} · {difficulty}"
+
+#. js-lingui-explicit-id
+msgid "onAfPlayChoiceNext"
+msgstr "{scenario} spielen"
+
+#. js-lingui-explicit-id
+msgid "onAfPlayChoiceSame"
+msgstr "{scenario} noch einmal spielen"
+
+#. js-lingui-explicit-id
+msgid "onAfPlayChoiceHarder"
+msgstr "{scenario} auf {difficulty} spielen"
+
+#. js-lingui-explicit-id
+msgid "onAfAgainChosen"
+msgstr "{scenario} · {difficulty}{keep, select, true { · Dieselben Decks} other {}}"
+
+#. js-lingui-explicit-id
+msgid "onAfThankTitle"
+msgstr "{name} danken"
+
+#. js-lingui-explicit-id
+msgid "onAfThankNote"
+msgstr "Nur {name} sieht deinen Dank."
+
+#. js-lingui-explicit-id
+msgid "onAfThanksGroup"
+msgstr "Dank"
+
+#. js-lingui-explicit-id
+msgid "onBlDisplayNameRow"
+msgstr "Anzeigename"
+
+#. js-lingui-explicit-id
+msgid "onBlNameChange"
+msgstr "Ändern"
+
+#. js-lingui-explicit-id
+msgid "onBlNoNameYet"
+msgstr "Noch kein Name"
+
+#. js-lingui-explicit-id
+msgid "onBlBlockedTitle"
+msgstr "Blockierte Spieler"
+
+#. js-lingui-explicit-id
+msgid "onBlUnblock"
+msgstr "Entsperren"
+
+#. js-lingui-explicit-id
+msgid "onBlUnblockHint"
+msgstr "{name} entsperren"
+
+#. js-lingui-explicit-id
+msgid "onBlNoBlocks"
+msgstr "Du hast niemanden blockiert. Blockiere einen Spieler über seinen Namen an einem Tisch."
+
+#. js-lingui-explicit-id
+msgid "onBlNameNotLoaded"
+msgstr "Der Name wurde nicht geladen."
+
+#. js-lingui-explicit-id
+msgid "onBlBlocksFailed"
+msgstr "Die Liste der blockierten Spieler wurde nicht geladen. Prüfe die Verbindung und versuche es dann noch einmal."
+
+#. js-lingui-explicit-id
+msgid "onBlUnblockFailed"
+msgstr "Das Entsperren hat nicht geklappt. Prüfe die Verbindung und versuche es dann noch einmal."
+
+#. js-lingui-explicit-id
+msgid "onBlRemindNotLoaded"
+msgstr "Die Erinnerungseinstellung wurde nicht geladen. Prüfe die Verbindung und versuche es dann noch einmal."
+
+#. js-lingui-explicit-id
+msgid "onBlSettingsRetry"
+msgstr "Erneut versuchen"
+
+#. js-lingui-explicit-id
+msgid "onBlSettingsSignInButton"
+msgstr "Anmelden"
+
+#. js-lingui-explicit-id
+msgid "onBlSettingsSignIn"
+msgstr "Melde dich auf der Seite „Spielstände“ an, um Online-Spiele zu nutzen."
+
+#. js-lingui-explicit-id
+msgid "onBlBlockedOn"
+msgstr "Blockiert {when}"
+
+#. js-lingui-explicit-id
+msgid "onCoBannerLost"
+msgstr "Keine Verbindung zum Tisch."
+
+#. js-lingui-explicit-id
+msgid "onCoBannerSaved"
+msgstr "Dein Spiel ist gespeichert."
+
+#. js-lingui-explicit-id
+msgid "onCoTryNow"
+msgstr "Jetzt versuchen"
+
+#. js-lingui-explicit-id
+msgid "onCoBackLine"
+msgstr "Die Verbindung ist wieder da."
+
+#. js-lingui-explicit-id
+msgid "onCoNotSent"
+msgstr "Wird ohne Verbindung nicht gesendet."
+
+#. js-lingui-explicit-id
+msgid "onCoAwayNote"
+msgstr "{name} ist weg. Der Platz bleibt reserviert, und das Spiel geht weiter, wenn {name} zurückkommt."
+
+#. js-lingui-explicit-id
+msgid "onCoTurnOtherAwayLabel"
+msgstr "{lit, select, true {{other}, entscheidet, {short}} other {{other}, {short}}}"
+
+#. js-lingui-explicit-id
+msgid "onDeCueTitle"
+msgstr "Deine Entscheidung"
+
+#. js-lingui-explicit-id
+msgid "onDeTurnYou"
+msgstr "Du"
+
+#. js-lingui-explicit-id
+msgid "onDeOtherPlayer"
+msgstr "Der andere Spieler"
+
+#. js-lingui-explicit-id
+msgid "onDeNoticeBody"
+msgstr "{move, select, null {{other} hat gezogen. Der Tisch wartet auf dich.} other {{other}: {move}}}"
+
+#. js-lingui-explicit-id
+msgid "onDeTurnOtherLabel"
+msgstr "{lit, select, true {{other}, entscheidet} other {{other}}}"
+
+#. js-lingui-explicit-id
+msgid "onAfThanksGoodPartner"
+msgstr "Guter Partner"
+
+#. js-lingui-explicit-id
+msgid "onAfThanksGoodPlans"
+msgstr "Gute Pläne"
+
+#. js-lingui-explicit-id
+msgid "onAfThanksPatientTeacher"
+msgstr "Geduldiger Lehrer"
+
+#. js-lingui-explicit-id
+msgid "onAfThankSent"
+msgstr "Du hast {name} gedankt: {say}."
+
+#. js-lingui-explicit-id
+msgid "onAfThankedYou"
+msgstr "{name} dankt dir: {say}."
+
+#. js-lingui-explicit-id
+msgid "onDeTurnYouLit"
+msgstr "Du, deine Entscheidung"
+
+#. js-lingui-explicit-id
+msgid "onCoRetryNow"
+msgstr "Die App versucht es erneut."
+
+#. js-lingui-explicit-id
+msgid "onCoRetryIn"
+msgstr "Die App versucht es in {seconds} {seconds, plural, one {Sekunde} other {Sekunden}} erneut."
+
+#. js-lingui-explicit-id
+msgid "onCoAwayShortNow"
+msgstr "weg"
+
+#. js-lingui-explicit-id
+msgid "onCoAwayShortMin"
+msgstr "seit {n} Min. weg"
+
+#. js-lingui-explicit-id
+msgid "onCoAwayShortHour"
+msgstr "seit {n} Std. weg"
+
+#. js-lingui-explicit-id
+msgid "onCoAwayShortDay"
+msgstr "weg seit {date}"
+
+#. js-lingui-explicit-id
+msgid "onCoAwayLongNow"
+msgstr "{name} ist weg."
+
+#. js-lingui-explicit-id
+msgid "onCoAwayLongMin"
+msgstr "{name} ist seit {n} Min. weg."
+
+#. js-lingui-explicit-id
+msgid "onCoAwayLongHour"
+msgstr "{name} ist seit {n} Std. weg."
+
+#. js-lingui-explicit-id
+msgid "onCoAwayLongDay"
+msgstr "{name} ist seit {date} weg."

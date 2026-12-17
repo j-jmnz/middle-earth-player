@@ -1,0 +1,521 @@
+# The Deck editor words in German. Card and deck names stay English.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dkNewDeck"
+msgstr "Neues Deck"
+
+#. js-lingui-explicit-id
+msgid "dkImport"
+msgstr "Importieren"
+
+#. js-lingui-explicit-id
+msgid "dkReset"
+msgstr "Zurücksetzen"
+
+#. js-lingui-explicit-id
+msgid "dkDeleteForGood"
+msgstr "Endgültig löschen"
+
+#. js-lingui-explicit-id
+msgid "dkDuplicate"
+msgstr "Duplizieren"
+
+#. js-lingui-explicit-id
+msgid "dkCopyText"
+msgstr "Text kopieren"
+
+#. js-lingui-explicit-id
+msgid "dkDelete"
+msgstr "Löschen"
+
+#. js-lingui-explicit-id
+msgid "dkMoveToList"
+msgstr "In Liste verschieben"
+
+#. js-lingui-explicit-id
+msgid "dkMoveUp"
+msgstr "Nach oben"
+
+#. js-lingui-explicit-id
+msgid "dkMoveDown"
+msgstr "Nach unten"
+
+#. js-lingui-explicit-id
+msgid "dkAskReset"
+msgstr "{name} auf die gedruckte Liste zurücksetzen? Deine Änderungen gehen verloren."
+
+#. js-lingui-explicit-id
+msgid "dkAskDelete"
+msgstr "{name} endgültig löschen? Laufende Kampagnen, die es verwendet haben, behalten ihre Karten."
+
+#. js-lingui-explicit-id
+msgid "dkMade"
+msgstr "{name} erstellt"
+
+#. js-lingui-explicit-id
+msgid "dkDeleted"
+msgstr "{name} gelöscht"
+
+#. js-lingui-explicit-id
+msgid "dkBackToPrinted"
+msgstr "{name} ist wieder die gedruckte Liste"
+
+#. js-lingui-explicit-id
+msgid "dkEmpty"
+msgstr "Noch keine Decks. Tippe auf +, um eines zu bauen, oder importiere eines aus RingsDB oder eine vorgefertigte Liste."
+
+#. js-lingui-explicit-id
+msgid "dkNoFavourites"
+msgstr "Noch keine Favoriten-Decks. Tippe bei einem Deck auf ☆, um es hinzuzufügen."
+
+#. js-lingui-explicit-id
+msgid "dkNoMatch"
+msgstr "Keine Decks passen."
+
+#. js-lingui-explicit-id
+msgid "dkStarterMissing"
+msgstr "Die Starterdecks fehlen."
+
+#. js-lingui-explicit-id
+msgid "dkDeckCopy"
+msgstr "{name} Kopie"
+
+#. js-lingui-explicit-id
+msgid "cardsCount"
+msgstr "{count, plural, one {# Karte} other {# Karten}}"
+
+#. js-lingui-explicit-id
+msgid "dkHeroes"
+msgstr "{count, plural, one {# Held} other {# Helden}}"
+
+#. js-lingui-explicit-id
+msgid "dkCountOf"
+msgstr "{total} von {minimum} Karten"
+
+#. js-lingui-explicit-id
+msgid "dkContents"
+msgstr "{heroes, plural, one {# Held} other {# Helden}} und {cards, plural, one {# Karte} other {# Karten}}"
+
+#. js-lingui-explicit-id
+msgid "dkAsPrinted"
+msgstr "Wie gedruckt"
+
+#. js-lingui-explicit-id
+msgid "dkCasualSize"
+msgstr "Casual-Größe"
+
+#. js-lingui-explicit-id
+msgid "dkNeedsMore"
+msgstr "Es {missing, plural, one {fehlt # Karte} other {fehlen # Karten}}"
+
+#. js-lingui-explicit-id
+msgid "dkNeedsHero"
+msgstr "Es fehlt ein Held"
+
+#. js-lingui-explicit-id
+msgid "dkFellowshipOnly"
+msgstr "{name}: In einer Saga nur Helden der Gefährten"
+
+#. js-lingui-explicit-id
+msgid "dkNotAppliedCount"
+msgstr "{copies, plural, one {# Karte} other {# Karten}} mit nicht angewandtem Text"
+
+#. js-lingui-explicit-id
+msgid "dkFanMadeFrom"
+msgstr "{copies, plural, one {# Fan-made-Karte} other {# Fan-made-Karten}} aus {names}"
+
+#. js-lingui-explicit-id
+msgid "dkOfLimit"
+msgstr "{count} von {most}"
+
+#. js-lingui-explicit-id
+msgid "dkThreat"
+msgstr "Bedrohung {threat}"
+
+#. js-lingui-explicit-id
+msgid "dkRingOf"
+msgstr "von {minimum}"
+
+#. js-lingui-explicit-id
+msgid "dkRingCards"
+msgstr "Karten"
+
+#. js-lingui-explicit-id
+msgid "dkHeroesHead"
+msgstr "Helden"
+
+#. js-lingui-explicit-id
+msgid "dkTypeAllies"
+msgstr "Verbündete"
+
+#. js-lingui-explicit-id
+msgid "dkTypeAttachments"
+msgstr "Verstärkungen"
+
+#. js-lingui-explicit-id
+msgid "dkTypeEvents"
+msgstr "Ereignisse"
+
+#. js-lingui-explicit-id
+msgid "dkTypeContracts"
+msgstr "Verträge"
+
+#. js-lingui-explicit-id
+msgid "dkTypeObjectives"
+msgstr "Spielerziele"
+
+#. js-lingui-explicit-id
+msgid "dkTypeSideQuests"
+msgstr "Nebenabenteuer"
+
+#. js-lingui-explicit-id
+msgid "dkTypeTreasures"
+msgstr "Schätze"
+
+#. js-lingui-explicit-id
+msgid "dkTypeOther"
+msgstr "Andere Karten"
+
+#. js-lingui-explicit-id
+msgid "dkNounHeroes"
+msgstr "Helden"
+
+#. js-lingui-explicit-id
+msgid "dkNounAllies"
+msgstr "Verbündete"
+
+#. js-lingui-explicit-id
+msgid "dkNounAttachments"
+msgstr "Verstärkungen"
+
+#. js-lingui-explicit-id
+msgid "dkNounEvents"
+msgstr "Ereignisse"
+
+#. js-lingui-explicit-id
+msgid "dkNounSide"
+msgstr "Karten im Nebendeck"
+
+#. js-lingui-explicit-id
+msgid "dkNoneYet"
+msgstr "Noch keine {noun}."
+
+#. js-lingui-explicit-id
+msgid "dkAdd"
+msgstr "Hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "dkAddHero"
+msgstr "Held hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "dkAddCards"
+msgstr "Karten hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "dkPlusAddCards"
+msgstr "+ Karten hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "dkSideDeck"
+msgstr "Nebendeck"
+
+#. js-lingui-explicit-id
+msgid "dkMarkDeck"
+msgstr "Deck"
+
+#. js-lingui-explicit-id
+msgid "dkMarkSide"
+msgstr "Neben"
+
+#. js-lingui-explicit-id
+msgid "dkSideNote"
+msgstr "Karten, die beim Deck liegen, aber nicht darin sind. Verträge, die Karten von außerhalb des Decks brauchen, nehmen sie von hier."
+
+#. js-lingui-explicit-id
+msgid "dkTheContract"
+msgstr "Der Vertrag"
+
+#. js-lingui-explicit-id
+msgid "dkLootNote"
+msgstr "{name} nimmt sein Beutedeck von hier: {loot}, bisher {found}{extra, plural, =0 {} other {: Bei der Vorbereitung lässt du # weg}}."
+
+#. js-lingui-explicit-id
+msgid "dkNamePlaceholder"
+msgstr "Gib diesem Deck einen Namen"
+
+#. js-lingui-explicit-id
+msgid "dkShareText"
+msgstr "Als Text teilen"
+
+#. js-lingui-explicit-id
+msgid "dkTextLayoutNote"
+msgstr "Das Textformat von RingsDB. Füge es in den Import von RingsDB ein."
+
+#. js-lingui-explicit-id
+msgid "dkNotAppliedNote"
+msgstr "{line}. Jede Karte sagt, was die App weglässt."
+
+#. js-lingui-explicit-id
+msgid "dkEditCollection"
+msgstr "Sammlung bearbeiten"
+
+#. js-lingui-explicit-id
+msgid "dkCopiedText"
+msgstr "{name} als Text kopiert. Füge es in den Import von RingsDB ein."
+
+#. js-lingui-explicit-id
+msgid "dkCopyFailed"
+msgstr "Das Deck ließ sich nicht kopieren. Die App kann nicht in die Zwischenablage dieses Geräts schreiben."
+
+#. js-lingui-explicit-id
+msgid "dkStarterNote"
+msgstr "Wenn beide Decks zusammen verwendet werden, ersetze die drei Kopien von Gandalf in Stealth and Steadfastness durch drei Kopien von Elrond."
+
+#. js-lingui-explicit-id
+msgid "dkCasualLink"
+msgstr "Casual-Deckgröße"
+
+#. js-lingui-explicit-id
+msgid "dkCasualHint"
+msgstr "Schalte „Casual-Deckgröße“ in den Einstellungen ein, um ein Deck mit 30 oder mehr Karten zu spielen."
+
+#. js-lingui-explicit-id
+msgid "dkCasualAction"
+msgstr "Einstellungen „Spielablauf“ öffnen"
+
+#. js-lingui-explicit-id
+msgid "dkSaveDeck"
+msgstr "Deck speichern"
+
+#. js-lingui-explicit-id
+msgid "dkSave"
+msgstr "Speichern"
+
+#. js-lingui-explicit-id
+msgid "dkSaved"
+msgstr "{name} gespeichert"
+
+#. js-lingui-explicit-id
+msgid "dkUnsaved"
+msgstr "Nicht gespeicherte Änderungen"
+
+#. js-lingui-explicit-id
+msgid "dkNotSavedYet"
+msgstr "Noch nicht gespeichert"
+
+#. js-lingui-explicit-id
+msgid "dkKeepEditing"
+msgstr "Weiter bearbeiten"
+
+#. js-lingui-explicit-id
+msgid "dkDiscardChanges"
+msgstr "Änderungen verwerfen"
+
+#. js-lingui-explicit-id
+msgid "dkDiscardDeck"
+msgstr "Deck verwerfen"
+
+#. js-lingui-explicit-id
+msgid "dkLeaveSaved"
+msgstr "Änderungen speichern, bevor du gehst?"
+
+#. js-lingui-explicit-id
+msgid "dkLeaveNew"
+msgstr "Dieses Deck ist noch nicht gespeichert. „Verwerfen“ wirft {contents} weg."
+
+#. js-lingui-explicit-id
+msgid "dkLeaveNotReady"
+msgstr "Es ist noch nicht spielbereit ({reason}), aber du kannst es speichern und später fertigstellen."
+
+#. js-lingui-explicit-id
+msgid "dkRemoved"
+msgstr "{name} entfernt"
+
+#. js-lingui-explicit-id
+msgid "dkRemovedSide"
+msgstr "{name} aus dem Nebendeck entfernt"
+
+#. js-lingui-explicit-id
+msgid "dkRemovedCopy"
+msgstr "Eine Kopie von {name} entfernt · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkRemovedCopySide"
+msgstr "Eine Kopie von {name} im Nebendeck entfernt · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkAdded"
+msgstr "{name} hinzugefügt · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkAddedSide"
+msgstr "{name} zum Nebendeck hinzugefügt · {line}"
+
+#. js-lingui-explicit-id
+msgid "dkAddedHero"
+msgstr "{name} hinzugefügt · Held {count} von {limit}"
+
+#. js-lingui-explicit-id
+msgid "dkMoved"
+msgstr "{name} {toSide, select, true {ins Nebendeck} other {ins Deck}} verschoben · {left, plural, =0 {keine} other {#}} übrig {toSide, select, true {im Deck} other {im Nebendeck}}"
+
+#. js-lingui-explicit-id
+msgid "dkNotAHero"
+msgstr "In diesem Deck kein Held."
+
+#. js-lingui-explicit-id
+msgid "dkNotInSide"
+msgstr "Nicht im Nebendeck."
+
+#. js-lingui-explicit-id
+msgid "dkNotInDeck"
+msgstr "Nicht in diesem Deck."
+
+#. js-lingui-explicit-id
+msgid "dkHeroOnce"
+msgstr "Ein Held kommt nur einmal vor."
+
+#. js-lingui-explicit-id
+msgid "dkSideNotHero"
+msgstr "Ein Held ist keine Karte des Nebendecks."
+
+#. js-lingui-explicit-id
+msgid "dkSideNotContract"
+msgstr "Ein Vertrag ist keine Karte des Nebendecks."
+
+#. js-lingui-explicit-id
+msgid "dkSideNotObjective"
+msgstr "Ein Spielerziel ist keine Karte des Nebendecks."
+
+#. js-lingui-explicit-id
+msgid "dkAtMostHeroes"
+msgstr "Höchstens {limit, plural, =3 {drei Helden} =1 {ein Held} other {# Helden}}."
+
+#. js-lingui-explicit-id
+msgid "dkRuleThreeCopies"
+msgstr "Höchstens drei Kopien."
+
+#. js-lingui-explicit-id
+msgid "dkRuleDeckLimit"
+msgstr "Das Deck-Limit ist {limit}."
+
+#. js-lingui-explicit-id
+msgid "dkRuleInPile"
+msgstr "{inDeck, select, true {Im Deck} other {Im Nebendeck}}: {ruleBare}."
+
+#. js-lingui-explicit-id
+msgid "dlsName"
+msgstr "Name"
+
+#. js-lingui-explicit-id
+msgid "dlsRename"
+msgstr "Umbenennen"
+
+#. js-lingui-explicit-id
+msgid "dlsCardsFrom"
+msgstr "Karten aus"
+
+#. js-lingui-explicit-id
+msgid "dlsCollectionOf"
+msgstr "Sammlung von {name}"
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteForGood"
+msgstr "Endgültig löschen (Decks bleiben)"
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteList"
+msgstr "Liste löschen"
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteNameForGood"
+msgstr "{name} endgültig löschen. Die Decks bleiben."
+
+#. js-lingui-explicit-id
+msgid "dlsDeleteName"
+msgstr "{name} löschen"
+
+#. js-lingui-explicit-id
+msgid "dlsClose"
+msgstr "Decklisten schließen"
+
+#. js-lingui-explicit-id
+msgid "dlsTitle"
+msgstr "Decklisten"
+
+#. js-lingui-explicit-id
+msgid "dlsIntroMany"
+msgstr "Halte Decks getrennt, wie in Ordnern. Eine Liste kann ihre Karten aus einer deiner Sammlungen nehmen."
+
+#. js-lingui-explicit-id
+msgid "dlsIntroOne"
+msgstr "Halte Decks getrennt, wie in Ordnern. Lege auf dem Bildschirm „Sammlung“ weitere Sammlungen an, um einer Liste eigene Karten zu geben."
+
+#. js-lingui-explicit-id
+msgid "dlsNewList"
+msgstr "Neue Liste"
+
+#. js-lingui-explicit-id
+msgid "dlsAdd"
+msgstr "Hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "dlsDone"
+msgstr "Fertig"
+
+#. js-lingui-explicit-id
+msgid "dlsMoved"
+msgstr "{deck} nach {list} verschoben"
+
+#. js-lingui-explicit-id
+msgid "dlsInNoList"
+msgstr "{deck} ist in keiner Liste"
+
+#. js-lingui-explicit-id
+msgid "dlsMoveClose"
+msgstr "Schließen"
+
+#. js-lingui-explicit-id
+msgid "dlsMoveName"
+msgstr "{deck} verschieben"
+
+#. js-lingui-explicit-id
+msgid "dlsMove"
+msgstr "Verschieben"
+
+#. js-lingui-explicit-id
+msgid "dlsDeckList"
+msgstr "Deckliste"
+
+#. js-lingui-explicit-id
+msgid "dlsNoList"
+msgstr "Keine Liste"
+
+#. js-lingui-explicit-id
+msgid "dlsChipNew"
+msgstr "+ Neue Liste"
+
+#. js-lingui-explicit-id
+msgid "dlsChipLists"
+msgstr "Listen"
+
+#. js-lingui-explicit-id
+msgid "dlsChipNewLabel"
+msgstr "Neue Liste: eine Deckliste anlegen"
+
+#. js-lingui-explicit-id
+msgid "dlsChipListsLabel"
+msgstr "Listen: die Decklisten ändern"
+
+#. js-lingui-explicit-id
+msgid "dlsAllDecks"
+msgstr "Alle Decks"
+
+#. js-lingui-explicit-id
+msgid "dlsDeckCount"
+msgstr "{count, plural, one {1 Deck} other {# Decks}}"

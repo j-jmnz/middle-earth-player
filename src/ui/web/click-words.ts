@@ -9,7 +9,7 @@ import { tapWordsStay } from "./main-pointer";
 
 // The sentences whose gesture has no mouse twin by a plain swap come first: a double tap is a click (a mouse has no use for two), a hold is a right click, and a swipe has no click at all.
 // The dock's note for a hand with plays is the one line the folded dock holds at the smallest window (844 x 390), where the phone's words reach "or dr…": a mouse says it in 37 characters.
-type Swap = readonly (readonly [RegExp, string])[];
+type Swap = readonly (readonly [RegExp, string | ((match: string, ...groups: string[]) => string)])[];
 
 const ENGLISH: Swap = [
   [/\bTap a glowing card to play it, or drag it\./g, "Click or drag a glowing card to play."],
@@ -36,15 +36,38 @@ const ITALIAN: Swap = [
   [/\btocchi\b/g, "clicchi"],
 ];
 
-const SWAPS: Readonly<Record<Language, Swap>> = { en: ENGLISH, it: ITALIAN };
+// The Spanish table (src/ui/words/messages/es): Toca is Haz clic en (Haz clic alone before "de nuevo", "para" and "dos veces"), the tapping forms are hacer clic, a hold on a
+// card is a right click, and "Un toque" (the One tap setting) is "Un clic". A hold on anything else (a message, an address) stays.
+const SPANISH: Swap = [
+  [/\bToca una carta resplandeciente para jugarla, o arrástrala\./g, "Haz clic o arrastra una carta resplandeciente."],
+  [/\bMantén pulsada una carta para leerla\b/g, "Haz clic derecho en una carta para leerla"],
+  [/\b([Tt])oca (?=de nuevo|para |dos veces)/g, (_match: string, t: string) => `${t === "T" ? "H" : "h"}az clic `],
+  [/\b([Tt])oca\b/g, (_match: string, t: string) => `${t === "T" ? "H" : "h"}az clic en`],
+  [/\btoques\b(?= [A-ZÁÉÍÓÚ«])/g, "hagas clic en"],
+  [/\b(al|debe|puedes) tocar\b/g, "$1 hacer clic en"],
+  [/\bHas tocado\b/g, "Has hecho clic en"],
+  [/\b([Uu])n toque\b/g, "$1n clic"],
+  [/\bsegundo toque\b/g, "segundo clic"],
+];
+
+// The German table (src/ui/words/messages/de): Tippe is Klicke, tippen is klicken, a hold on a card is a right click, and "Ein Tipp" (the One tap setting) is "Ein Klick".
+// "Tipp:" alone is a hint, not a tap, and stays; so does a hold on anything else.
+const GERMAN: Swap = [
+  [/\bTippe auf eine leuchtende Karte, um sie zu spielen, oder ziehe sie\./g, "Klicke oder ziehe eine leuchtende Karte."],
+  [/\bHalte eine Karte gedrückt, um sie zu lesen\b/g, "Rechtsklicke eine Karte, um sie zu lesen"],
+  [/\b([Tt])ipp(e|en|st|t)\b/g, (_match: string, t: string, end: string) => `${t === "T" ? "K" : "k"}lick${end}`],
+  [/\b(Ein|Auf|zweiten|einen zweiten) Tipp\b/g, "$1 Klick"],
+];
+
+const SWAPS: Readonly<Record<Language, Swap>> = { en: ENGLISH, it: ITALIAN, es: SPANISH, de: GERMAN };
 
 // A string with none of these letters has nothing to swap, so it is returned as it was.
-const HINT: Readonly<Record<Language, RegExp>> = { en: /ap|Hold/, it: /occ|Tieni/ };
+const HINT: Readonly<Record<Language, RegExp>> = { en: /ap|Hold/, it: /occ|Tieni/, es: /oca|oque|Mantén/, de: /ipp|Halte/ };
 
 /** A sentence with the phone's tap worded for a mouse, by the language of the sentence. */
 export function clickWords(text: string, language: Language = "en"): string {
   let said = text;
-  for (const [from, to] of SWAPS[language]) said = said.replace(from, to);
+  for (const [from, to] of SWAPS[language]) said = typeof to === "string" ? said.replace(from, to) : said.replace(from, to);
   return said;
 }
 

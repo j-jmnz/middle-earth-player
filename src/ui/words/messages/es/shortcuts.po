@@ -1,0 +1,113 @@
+# The table's keyboard shortcuts in Spanish. The keys keep the letters the keyboard has (S, Z).
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.space"
+msgstr "Espacio"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.digits"
+msgstr "1 a 9"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.arrows"
+msgstr "Izquierda / Derecha"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.enter"
+msgstr "Intro"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.up"
+msgstr "Flecha arriba"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.down"
+msgstr "Flecha abajo"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.alt"
+msgstr "Mantén pulsada Alt (Opción en un Mac)"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.z"
+msgstr "Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.ctrlZ"
+msgstr "Ctrl+Z o Cmd+Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.escape"
+msgstr "Esc"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.pauses"
+msgstr "S"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.help"
+msgstr "?"
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.space"
+msgstr "Pulsa el botón principal de la barra: confirmar, pasar o el paso siguiente. Púlsalo de nuevo si lo pide dos veces."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.digits"
+msgstr "Pulsa los demás botones de la barra, contando desde la izquierda, como Saltar a la próxima pausa o Cancelar."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.arrows"
+msgstr "Levanta la mano y recorre sus cartas."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.enter"
+msgstr "Con la mano levantada con las flechas, abre la carta levantada como un clic. Pulsa Intro de nuevo para jugarla."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.up"
+msgstr "Muestra grande la carta levantada, aunque la haya levantado el ratón. Cierra una carta que ya está grande."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.down"
+msgstr "Baja la mano, como hace Esc. Cierra una carta que se muestra grande."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.alt"
+msgstr "Muestra grande la carta que hay bajo el puntero. Suéltala para volver a dejarla."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.z"
+msgstr "Deshace la última jugada."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.ctrlZ"
+msgstr "Deshace la última jugada."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.escape"
+msgstr "Cierra el panel, el menú o la carta de arriba."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.pauses"
+msgstr "Abre el panel de Pausas, para elegir dónde se detiene la mesa."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.help"
+msgstr "Muestra esta lista."
+
+#. js-lingui-explicit-id
+msgid "shortcutsNote"
+msgstr "Un botón al que llegas con Tab se queda con Intro y Espacio. Espacio, los números y las flechas no hacen nada durante la repetición de un ataque ni con un menú, un panel o una carta abiertos. En la pantalla de avance de misión, y mientras espera una carta revelada, Espacio es Continuar."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOffNote"
+msgstr "Los atajos de teclado están desactivados. Solo funcionan Esc y Ctrl+Z o Cmd+Z."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOnWhere"
+msgstr "Actívalos en Ajustes, Juego."

@@ -1,0 +1,441 @@
+# The Table (more) words in German. Card, scenario and location names and the printed Pursuit dial stay English.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "cpDetails"
+msgstr "Details"
+
+#. js-lingui-explicit-id
+msgid "cpOpen"
+msgstr "{name} öffnen"
+
+#. js-lingui-explicit-id
+msgid "cpClose"
+msgstr "Vorschau schließen"
+
+#. js-lingui-explicit-id
+msgid "cpLarge"
+msgstr "Karte groß angezeigt"
+
+#. js-lingui-explicit-id
+msgid "cpAdjust"
+msgstr "Anpassen, um die anderen Karten dazu zu zeigen"
+
+#. js-lingui-explicit-id
+msgid "cpNotPlayable"
+msgstr "Jetzt nicht spielbar"
+
+#. js-lingui-explicit-id
+msgid "cpFourSteps"
+msgstr "Die vier Schritte"
+
+#. js-lingui-explicit-id
+msgid "cpNow"
+msgstr "Jetzt · {text}"
+
+#. js-lingui-explicit-id
+msgid "cpEffects"
+msgstr "Effekte darauf"
+
+#. js-lingui-explicit-id
+msgid "cpPosition"
+msgstr "{at} von {count}"
+
+#. js-lingui-explicit-id
+msgid "cpEarlierStages"
+msgstr "Frühere Abschnitte"
+
+#. js-lingui-explicit-id
+msgid "cpThisAndBefore"
+msgstr "Dieser Abschnitt und davor"
+
+#. js-lingui-explicit-id
+msgid "cpWithIt"
+msgstr "Mit ihr"
+
+#. js-lingui-explicit-id
+msgid "cpCardAndWith"
+msgstr "Die Karte und was bei ihr liegt"
+
+#. js-lingui-explicit-id
+msgid "cpReady"
+msgstr "Spielbereit"
+
+#. js-lingui-explicit-id
+msgid "cpExhausted"
+msgstr "Erschöpft"
+
+#. js-lingui-explicit-id
+msgid "ktShowsRule"
+msgstr "Zeigt die Regel"
+
+#. js-lingui-explicit-id
+msgid "ktCloseRule"
+msgstr "Regel schließen"
+
+#. js-lingui-explicit-id
+msgid "ktOpenRules"
+msgstr "In Regeln öffnen"
+
+#. js-lingui-explicit-id
+msgid "ktTiming"
+msgstr "{word}, Zeitwort"
+
+#. js-lingui-explicit-id
+msgid "ktKeyword"
+msgstr "{word}, Schlüsselwort"
+
+#. js-lingui-explicit-id
+msgid "ktKeywordLost"
+msgstr "{word}, Schlüsselwort, vorerst verloren"
+
+#. js-lingui-explicit-id
+msgid "imMap"
+msgstr "Karte"
+
+#. js-lingui-explicit-id
+msgid "imTitle"
+msgstr "Inselkarte"
+
+#. js-lingui-explicit-id
+msgid "imOpens"
+msgstr "Öffnet die Inselkarte"
+
+#. js-lingui-explicit-id
+msgid "imExplored"
+msgstr "{explored} von {total} erkundet"
+
+#. js-lingui-explicit-id
+msgid "imHeadLabel"
+msgstr "Inselkarte, {explored} von {total} Orten erkundet"
+
+#. js-lingui-explicit-id
+msgid "imSecret"
+msgstr "Geheimnis"
+
+#. js-lingui-explicit-id
+msgid "imPlace"
+msgstr "Reihe {row}, Spalte {col}"
+
+#. js-lingui-explicit-id
+msgid "imProgress"
+msgstr "{progress} Fortschritt"
+
+#. js-lingui-explicit-id
+msgid "imProgressOf"
+msgstr "{progress} von {points} Fortschritt"
+
+#. js-lingui-explicit-id
+msgid "imStateActive"
+msgstr "aktiver Ort, der Marker ist hier"
+
+#. js-lingui-explicit-id
+msgid "imStateCovered"
+msgstr "nicht erkundet"
+
+#. js-lingui-explicit-id
+msgid "imStateRevealed"
+msgstr "aufgedeckt, nicht erkundet"
+
+#. js-lingui-explicit-id
+msgid "imStateExplored"
+msgstr "erkundet"
+
+#. js-lingui-explicit-id
+msgid "imNext"
+msgstr "neben dem aktiven Ort"
+
+#. js-lingui-explicit-id
+msgid "imSecretUnder"
+msgstr "darunter liegt ein Geheimnis"
+
+#. js-lingui-explicit-id
+msgid "imActiveAt"
+msgstr "aktiv: {place}, {name}"
+
+#. js-lingui-explicit-id
+msgid "imNoActive"
+msgstr "kein aktiver Ort"
+
+#. js-lingui-explicit-id
+msgid "imInStaging"
+msgstr "{count, plural, one {# Ort} other {# Orte}} in der Aufmarschzone"
+
+#. js-lingui-explicit-id
+msgid "imMayTravel"
+msgstr "die Spieler dürfen reisen"
+
+#. js-lingui-explicit-id
+msgid "imMayNotTravel"
+msgstr "die Spieler dürfen noch nicht reisen"
+
+#. js-lingui-explicit-id
+msgid "imNoneActive"
+msgstr "Noch kein Ort ist aktiv."
+
+#. js-lingui-explicit-id
+msgid "imFull"
+msgstr " Er ist voll: Die Spieler dürfen von hier reisen."
+
+#. js-lingui-explicit-id
+msgid "imNeeds"
+msgstr " Er braucht noch {more} Fortschritt, bevor die Spieler von hier reisen dürfen."
+
+#. js-lingui-explicit-id
+msgid "imTempleRight"
+msgstr " Der Tempel ist {columns, plural, one {# Spalte} other {# Spalten}} weiter rechts."
+
+#. js-lingui-explicit-id
+msgid "imMarkerTemple"
+msgstr " Der Marker ist in der Tempelspalte."
+
+#. js-lingui-explicit-id
+msgid "imMarkerOn"
+msgstr "Der Marker ist auf {name} ({place})."
+
+#. js-lingui-explicit-id
+msgid "imLegendActive"
+msgstr "Aktiv"
+
+#. js-lingui-explicit-id
+msgid "imLegendStaging"
+msgstr "In der Aufmarschzone"
+
+#. js-lingui-explicit-id
+msgid "imLegendExplored"
+msgstr "Erkundet"
+
+#. js-lingui-explicit-id
+msgid "imLegendRevealed"
+msgstr "Aufgedeckt"
+
+#. js-lingui-explicit-id
+msgid "imLegendCovered"
+msgstr "Nicht erkundet"
+
+#. js-lingui-explicit-id
+msgid "tbTokens"
+msgstr "Marker"
+
+#. js-lingui-explicit-id
+msgid "tbResourceTokens"
+msgstr "Ressourcenmarker auf {name}"
+
+#. js-lingui-explicit-id
+msgid "tbPursuitValue"
+msgstr "Pursuit-Wert"
+
+#. js-lingui-explicit-id
+msgid "tbShowsTokensCard"
+msgstr "Zeigt die Karte, auf der die Marker liegen"
+
+#. js-lingui-explicit-id
+msgid "tbBurdenDeck"
+msgstr "Burden-Deck"
+
+#. js-lingui-explicit-id
+msgid "tbOut"
+msgstr "Aus"
+
+#. js-lingui-explicit-id
+msgid "tbPointAtDial"
+msgstr "Auf diese Anzeige zeigen"
+
+#. js-lingui-explicit-id
+msgid "tbEngagementHint"
+msgstr "Zeigt die Kampfbereitschaft jedes Gegners im Vergleich zu deiner Bedrohung"
+
+#. js-lingui-explicit-id
+msgid "tbMeterHint"
+msgstr "Zeigt die Karten, aus denen sich die Bedrohung zusammensetzt"
+
+#. js-lingui-explicit-id
+msgid "tbEngagementRow"
+msgstr "{name}, Kampfbereitschaft {cost}, {verdict}"
+
+#. js-lingui-explicit-id
+msgid "tbPlayableSaid"
+msgstr "Jetzt spielbar"
+
+#. js-lingui-explicit-id
+msgid "tbPortrait"
+msgstr "Mach dieses Fenster breiter oder drehe den Bildschirm ins Querformat, um zu spielen. Das Spiel ist gespeichert."
+
+#. js-lingui-explicit-id
+msgid "dockTapTwice"
+msgstr "Zweimal tippen zum Bestätigen"
+
+#. js-lingui-explicit-id
+msgid "dockPickedHint"
+msgstr "Gewählt: {picked}"
+
+#. js-lingui-explicit-id
+msgid "dockSendsAtOnce"
+msgstr "Wird sofort gesendet"
+
+#. js-lingui-explicit-id
+msgid "dockOnlyChoice"
+msgstr "Die einzige Wahl jetzt: Ein Tipp sendet sie"
+
+#. js-lingui-explicit-id
+msgid "dockAfterReveal"
+msgstr "Nach der aufgedeckten Karte"
+
+#. js-lingui-explicit-id
+msgid "qaTurnHint"
+msgstr "Zeigt Seite B, die Seite, auf der der Abschnitt gespielt wird"
+
+#. js-lingui-explicit-id
+msgid "qaReadHint"
+msgstr "Tippe auf eine Karte, um sie zu wählen und groß zu sehen. Halte eine Karte gedrückt, um sie zu lesen."
+
+#. js-lingui-explicit-id
+msgid "qaEarlierHint"
+msgstr "Zeigt die Abschnitte vor diesem, Seite A und Seite B"
+
+#. js-lingui-explicit-id
+msgid "heroSagaOnly"
+msgstr "Nur Saga"
+
+#. js-lingui-explicit-id
+msgid "heroNoneYet"
+msgstr "Noch keine Helden"
+
+#. js-lingui-explicit-id
+msgid "toastUndo"
+msgstr "Rückgängig"
+
+#. js-lingui-explicit-id
+msgid "toastOk"
+msgstr "OK"
+
+#. js-lingui-explicit-id
+msgid "coDownloadPictures"
+msgstr "Bilder herunterladen ({size})"
+
+#. js-lingui-explicit-id
+msgid "groupMissing"
+msgstr "Diese Gruppe ist nicht im Katalog."
+
+#. js-lingui-explicit-id
+msgid "ftSearchHintLists"
+msgstr "Findet eine Errungenschaft über ihren gedruckten Namen oder Text"
+
+#. js-lingui-explicit-id
+msgid "ftSearchHintFeats"
+msgstr "Findet eine Tat über ihren Namen oder das, was sie verlangt"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensChoice"
+msgstr "Öffnet eine Auswahl"
+
+#. js-lingui-explicit-id
+msgid "setPrivacyHint"
+msgstr "Öffnet die Datenschutzerklärung dieser App in deinem Browser"
+
+#. js-lingui-explicit-id
+msgid "setSupportAppHint"
+msgstr "Öffnet die Seite zur Unterstützung dieser App in deinem Browser"
+
+#. js-lingui-explicit-id
+msgid "setPublisherSiteHint"
+msgstr "Öffnet die Website von {name} in deinem Browser"
+
+#. js-lingui-explicit-id
+msgid "setPublisherSupportHint"
+msgstr "Öffnet die Support-Seite von {name} in deinem Browser"
+
+#. js-lingui-explicit-id
+msgid "qaStageOf"
+msgstr "Abschnitt {at} von {of}"
+
+#. js-lingui-explicit-id
+msgid "qaBackTo"
+msgstr "Zurück zu Abschnitt {at} von {of}"
+
+#. js-lingui-explicit-id
+msgid "qaPointsToComplete"
+msgstr "{points, plural, one {# Abenteuerpunkt} other {# Abenteuerpunkte}} bis zum Abschluss"
+
+#. js-lingui-explicit-id
+msgid "qaStageSide"
+msgstr "Abschnitt {at}{side}"
+
+#. js-lingui-explicit-id
+msgid "revHoldEachHint"
+msgstr "Jede aufgedeckte Begegnungskarte wartet dann auf „Weiter“"
+
+#. js-lingui-explicit-id
+msgid "revHoldEachSwitchHint"
+msgstr "Jede aufgedeckte Begegnungskarte wartet auf „Weiter“"
+
+#. js-lingui-explicit-id
+msgid "revEachCardWaits"
+msgstr "Jede Karte wartet"
+
+#. js-lingui-explicit-id
+msgid "revStopHolding"
+msgstr "Nicht mehr anhalten"
+
+#. js-lingui-explicit-id
+msgid "revStopHoldingLabel"
+msgstr "Nicht mehr anhalten. Die übrigen Begegnungskarten laufen von selbst weiter"
+
+#. js-lingui-explicit-id
+msgid "revContinue"
+msgstr "Weiter"
+
+#. js-lingui-explicit-id
+msgid "revRevealed"
+msgstr "{line, select, null {} other {{line}. }}Aufgedeckte Karte {at} von {of}. {last, select, true {Weiter.} other {Weiter zur nächsten Karte.}}"
+
+#. js-lingui-explicit-id
+msgid "tblOpening"
+msgstr "Der Tisch wird geöffnet"
+
+#. js-lingui-explicit-id
+msgid "tblResignTitle"
+msgstr "Dieses Szenario aufgeben?"
+
+#. js-lingui-explicit-id
+msgid "tblResignBody"
+msgstr "Das Spiel endet als Niederlage."
+
+#. js-lingui-explicit-id
+msgid "tblUseNamed"
+msgstr "{name} verwenden"
+
+#. js-lingui-explicit-id
+msgid "tblUseHint"
+msgstr "Schließt die Vorschau und verwendet ihre Action"
+
+#. js-lingui-explicit-id
+msgid "dimFromFile"
+msgstr "Aus einer Datei"
+
+#. js-lingui-explicit-id
+msgid "dimFromFileHint"
+msgstr "Ohne Netzwerk: eine Deckdatei, die du von RingsDB heruntergeladen hast, die OCTGN-Datei, die Textdatei oder das JSON."
+
+#. js-lingui-explicit-id
+msgid "dimImportFile"
+msgstr "Aus Datei importieren"
+
+#. js-lingui-explicit-id
+msgid "stSheetShareHint"
+msgstr "Sendet deine beendeten Spiele an das Projekt, ohne Verbindung zu dir"
+
+#. js-lingui-explicit-id
+msgid "stSheetLaterHint"
+msgstr "Sendet keines deiner Spiele. Du kannst das unter Einstellungen, Community ändern"
+
+#. js-lingui-explicit-id
+msgid "dlsNoDecksHere"
+msgstr "Keine Decks in dieser Liste."
+
+#. js-lingui-explicit-id
+msgid "dlsShowAllDecks"
+msgstr "Alle Decks zeigen"

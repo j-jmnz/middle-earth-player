@@ -52,6 +52,38 @@ describe("clickWords in Italian", () => {
   });
 });
 
+describe("clickWords in Spanish and German", () => {
+  it("words the Spanish instructions for a mouse: Toca is Haz clic en, a hold on a card is a right click, one tap is one click", () => {
+    expect(clickWords("Toca de nuevo: termina la planificación", "es")).toBe("Haz clic de nuevo: termina la planificación");
+    expect(clickWords("Toca un Héroe para tomar un recurso de su reserva.", "es")).toBe("Haz clic en un Héroe para tomar un recurso de su reserva.");
+    expect(clickWords("Toca para saltar", "es")).toBe("Haz clic para saltar");
+    expect(clickWords("Si ya usaste Google antes, toca Añadir.", "es")).toBe("Si ya usaste Google antes, haz clic en Añadir.");
+    expect(clickWords("Toca una carta resplandeciente para jugarla, o arrástrala.", "es")).toBe("Haz clic o arrastra una carta resplandeciente.");
+    expect(clickWords("hasta que toques Descargar", "es")).toBe("hasta que hagas clic en Descargar");
+    expect(clickWords("solo al tocar Descargar", "es")).toBe("solo al hacer clic en Descargar");
+    expect(clickWords("Mantén pulsada una carta para leerla.", "es")).toBe("Haz clic derecho en una carta para leerla.");
+    expect(clickWords("Esperar un toque", "es")).toBe("Esperar un clic");
+    expect(clickWords("piden un segundo toque", "es")).toBe("piden un segundo clic");
+  });
+
+  it("words the German instructions for a mouse: Tippe is Klicke, a hold on a card is a right click, one tap is one click", () => {
+    expect(clickWords("Noch einmal tippen: Planung endet", "de")).toBe("Noch einmal klicken: Planung endet");
+    expect(clickWords("Tippe auf einen Helden, um einen Ressourcenmarker zu nehmen.", "de")).toBe("Klicke auf einen Helden, um einen Ressourcenmarker zu nehmen.");
+    expect(clickWords("bis du auf „Herunterladen“ tippst", "de")).toBe("bis du auf „Herunterladen“ klickst");
+    expect(clickWords("Tippe auf eine leuchtende Karte, um sie zu spielen, oder ziehe sie.", "de")).toBe("Klicke oder ziehe eine leuchtende Karte.");
+    expect(clickWords("Halte eine Karte gedrückt, um sie zu lesen.", "de")).toBe("Rechtsklicke eine Karte, um sie zu lesen.");
+    expect(clickWords("Auf Tipp warten", "de")).toBe("Auf Klick warten");
+    expect(clickWords("verlangen einen zweiten Tipp", "de")).toBe("verlangen einen zweiten Klick");
+  });
+
+  it("leaves a hint, a hold on other things and the touch settings alone", () => {
+    expect(clickWords("Tipp: Spiele zuerst Verbündete", "de")).toBe("Tipp: Spiele zuerst Verbündete");
+    expect(clickWords("Halte die Adresse gedrückt, um sie zu kopieren.", "de")).toBe("Halte die Adresse gedrückt, um sie zu kopieren.");
+    expect(clickWords("Mantén pulsado un mensaje para denunciarlo.", "es")).toBe("Mantén pulsado un mensaje para denunciarlo.");
+    expect(clickWords("Ajustes para ver, tocar y el movimiento.", "es")).toBe("Ajustes para ver, tocar y el movimiento.");
+  });
+});
+
 describe("clickChildren", () => {
   it("words each string of a list of children and returns the same list when nothing changed", () => {
     expect(clickChildren(["Tap ", "Aragorn"])).toEqual(["Click ", "Aragorn"]);

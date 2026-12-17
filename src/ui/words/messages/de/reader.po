@@ -1,0 +1,133 @@
+# The Reader words in German.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "rdPrevious"
+msgstr "Zurück"
+
+#. js-lingui-explicit-id
+msgid "rdNext"
+msgstr "Weiter"
+
+#. js-lingui-explicit-id
+msgid "rdPreviousPage"
+msgstr "Vorherige Seite"
+
+#. js-lingui-explicit-id
+msgid "rdNextPage"
+msgstr "Nächste Seite"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOut"
+msgstr "Verkleinern"
+
+#. js-lingui-explicit-id
+msgid "rdZoomIn"
+msgstr "Vergrößern"
+
+#. js-lingui-explicit-id
+msgid "rdZoomOutLabel"
+msgstr "Verkleinern"
+
+#. js-lingui-explicit-id
+msgid "rdZoomInLabel"
+msgstr "Vergrößern"
+
+#. js-lingui-explicit-id
+msgid "rdPage"
+msgstr "Seite {shown} von {count}"
+
+#. js-lingui-explicit-id
+msgid "rdOpening"
+msgstr "Regelheft wird geöffnet"
+
+#. js-lingui-explicit-id
+msgid "rdOpeningName"
+msgstr "{name} wird geöffnet"
+
+#. js-lingui-explicit-id
+msgid "rdCouldNot"
+msgstr "Dieses Regelheft ließ sich nicht öffnen. {problem}"
+
+#. js-lingui-explicit-id
+msgid "rdNotDrawn"
+msgstr "Die Seite konnte nicht dargestellt werden."
+
+#. js-lingui-explicit-id
+msgid "rdCloseLabel"
+msgstr "Regelheft schließen"
+
+#. js-lingui-explicit-id
+msgid "rdUnknown"
+msgstr "Dieses Regelheft kennt die App nicht."
+
+#. js-lingui-explicit-id
+msgid "rdNoPdfs"
+msgstr "Diese Version kann keine PDFs anzeigen. {reason}"
+
+#. js-lingui-explicit-id
+msgid "rdMissing"
+msgstr "Dieses Regelheft ist nicht auf diesem Gerät.{notCarried, select, true { Diese Version enthält es nicht. Füge es aus deinen Dateien hinzu.} other {}} Szenarien lassen sich auch ohne es spielen."
+
+#. js-lingui-explicit-id
+msgid "rdAdd"
+msgstr "Regelheft hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "rdAdding"
+msgstr "Wird hinzugefügt"
+
+#. js-lingui-explicit-id
+msgid "rdAddLabel"
+msgstr "Regelheft aus deinen Dateien hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "rdAddingLabel"
+msgstr "Regelheft wird hinzugefügt"
+
+#. js-lingui-explicit-id
+msgid "rdRulesHere"
+msgstr "Regeln auf dieser Seite"
+
+#. js-lingui-explicit-id
+msgid "rdRulesHereLabel"
+msgstr "{count, plural, =0 {Regeln auf dieser Seite, Seite {page}: keine} other {Regeln auf dieser Seite, Seite {page}: # {count, plural, one {Regel} other {Regeln}}}}"
+
+#. js-lingui-explicit-id
+msgid "rdNotIncluded"
+msgstr "Diese Version enthält dieses Regelheft nicht."
+
+#. js-lingui-explicit-id
+msgid "rdNotPdf"
+msgstr "Diese Datei ist kein PDF."
+
+#. js-lingui-explicit-id
+msgid "rdReaderCannot"
+msgstr "Diese Datei ist kein PDF, das dieser Reader öffnen kann. {detail}"
+
+#. js-lingui-explicit-id
+msgid "rdPhoneCannot"
+msgstr "Diese Datei ist kein PDF, das dieses Gerät öffnen kann.{detail}"
+
+#. js-lingui-explicit-id
+msgid "rdNoBrowserSave"
+msgstr "Dieser Browser kann keine Dateien für die App speichern."
+
+#. js-lingui-explicit-id
+msgid "rdNoFile"
+msgstr "Es wurde keine Datei gewählt."
+
+#. js-lingui-explicit-id
+msgid "rdNotStored"
+msgstr "Das Regelheft konnte nicht gespeichert werden."
+
+#. js-lingui-explicit-id
+msgid "rdBundledUnread"
+msgstr "Das mitgelieferte Regelheft konnte nicht gelesen werden."
+
+#. js-lingui-explicit-id
+msgid "rdBundledNotStored"
+msgstr "Das mitgelieferte Regelheft konnte nicht gespeichert werden."

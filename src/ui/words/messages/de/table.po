@@ -1,0 +1,193 @@
+# The Table words in German.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "menuLog"
+msgstr "Protokoll"
+
+#. js-lingui-explicit-id
+msgid "menuSetAside"
+msgstr "Beiseitegelegt ({count})"
+
+#. js-lingui-explicit-id
+msgid "menuRules"
+msgstr "Regeln"
+
+#. js-lingui-explicit-id
+msgid "menuBooklet"
+msgstr "Regelheft"
+
+#. js-lingui-explicit-id
+msgid "menuSetup"
+msgstr "Vorbereitungskarte"
+
+#. js-lingui-explicit-id
+msgid "menuPauses"
+msgstr "Pausen"
+
+#. js-lingui-explicit-id
+msgid "menuPausesWith"
+msgstr "Pausen · {preset}"
+
+#. js-lingui-explicit-id
+msgid "menuSettings"
+msgstr "Tisch-Einstellungen"
+
+#. js-lingui-explicit-id
+msgid "menuDebug"
+msgstr "Spielstatus kopieren"
+
+#. js-lingui-explicit-id
+msgid "menuResign"
+msgstr "Aufgeben"
+
+#. js-lingui-explicit-id
+msgid "menuLeave"
+msgstr "Tisch verlassen"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOff"
+msgstr "Offene Hände ausschalten"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOn"
+msgstr "Offene Hände einschalten"
+
+#. js-lingui-explicit-id
+msgid "menuAskResign"
+msgstr "Aufgabe vorschlagen"
+
+#. js-lingui-explicit-id
+msgid "menuStopWatching"
+msgstr "Zuschauen beenden"
+
+#. js-lingui-explicit-id
+msgid "menuKeys"
+msgstr "Tastenkürzel"
+
+#. js-lingui-explicit-id
+msgid "panelAllSettings"
+msgstr "Alle Einstellungen"
+
+#. js-lingui-explicit-id
+msgid "setAsideTitle"
+msgstr "Beiseitegelegt"
+
+#. js-lingui-explicit-id
+msgid "setAsideHead"
+msgstr "{count} {count, plural, one {Karte} other {Karten}} · nicht im Spiel"
+
+#. js-lingui-explicit-id
+msgid "setAsideFacedown"
+msgstr "{count, plural, one {1 Karte liegt verdeckt} other {# Karten liegen verdeckt}}"
+
+#. js-lingui-explicit-id
+msgid "setAsideEmpty"
+msgstr "Keine Karte ist beiseitegelegt."
+
+#. js-lingui-explicit-id
+msgid "setAsideOther"
+msgstr "Andere Karten"
+
+#. js-lingui-explicit-id
+msgid "facedownCard"
+msgstr "Verdeckte Karte"
+
+#. js-lingui-explicit-id
+msgid "pileDiscard"
+msgstr "Ablagestapel"
+
+#. js-lingui-explicit-id
+msgid "pileEncounterDiscard"
+msgstr "Begegnungs-Ablagestapel"
+
+#. js-lingui-explicit-id
+msgid "pileVictory"
+msgstr "Siegpunktstapel"
+
+#. js-lingui-explicit-id
+msgid "pileCount"
+msgstr "{count} {count, plural, one {Karte} other {Karten}}"
+
+#. js-lingui-explicit-id
+msgid "pileEmpty"
+msgstr "Der Stapel ist leer."
+
+#. js-lingui-explicit-id
+msgid "rowMore"
+msgstr "{count} weitere {count, plural, one {Karte} other {Karten}}"
+
+#. js-lingui-explicit-id
+msgid "rowEmpty"
+msgstr "Nichts ist eingeklappt."
+
+#. js-lingui-explicit-id
+msgid "playableNow"
+msgstr "Jetzt spielbar · zum Spielen tippen"
+
+#. js-lingui-explicit-id
+msgid "threatCount"
+msgstr "{total} Widerstand"
+
+#. js-lingui-explicit-id
+msgid "threatNoCards"
+msgstr "Keine Karte erhöht den Widerstand."
+
+#. js-lingui-explicit-id
+msgid "threatSourcesTitle"
+msgstr "Widerstand der Aufmarschzone"
+
+#. js-lingui-explicit-id
+msgid "threatSourcesSeat"
+msgstr "Widerstand der Aufmarschzone von Spieler {player}"
+
+#. js-lingui-explicit-id
+msgid "seatLabel"
+msgstr "Spieler {player}"
+
+#. js-lingui-explicit-id
+msgid "dialNone"
+msgstr "Keine"
+
+#. js-lingui-explicit-id
+msgid "dialKey"
+msgstr "Legende"
+
+#. js-lingui-explicit-id
+msgid "dialShowCard"
+msgstr "Karte anzeigen"
+
+#. js-lingui-explicit-id
+msgid "tableLogTitle"
+msgstr "Protokoll"
+
+#. js-lingui-explicit-id
+msgid "logEmpty"
+msgstr "In dieser Runde ist noch nichts geschehen."
+
+#. js-lingui-explicit-id
+msgid "threatTitle"
+msgstr "Bedrohung"
+
+#. js-lingui-explicit-id
+msgid "threatOf"
+msgstr "{threat} von {limit}"
+
+#. js-lingui-explicit-id
+msgid "threatRule"
+msgstr "In den Kampfproben verwickelt jeder Gegner in der Aufmarschzone, dessen Kampfbereitschaft deinem Bedrohungsgrad entspricht oder darunter liegt, dich in einen Kampf. Bei {limit} bist du ausgeschieden."
+
+#. js-lingui-explicit-id
+msgid "threatNoEnemy"
+msgstr "Kein Gegner ist in der Aufmarschzone."
+
+#. js-lingui-explicit-id
+msgid "threatRefresh"
+msgstr "Die Auffrischungsphase erhöht deinen Bedrohungsgrad am Ende der Runde um 1; ein gescheitertes Abenteuer erhöht ihn um den fehlenden Betrag."
+
+#. js-lingui-explicit-id
+msgid "choiceWaiting"
+msgstr "Wahl ausstehend"

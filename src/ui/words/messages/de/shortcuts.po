@@ -1,0 +1,113 @@
+# The table's keyboard shortcuts in German. The keys keep the letters the keyboard has (S, Z).
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.space"
+msgstr "Leertaste"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.digits"
+msgstr "1 bis 9"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.arrows"
+msgstr "Links / Rechts"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.enter"
+msgstr "Eingabetaste"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.up"
+msgstr "Pfeil nach oben"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.down"
+msgstr "Pfeil nach unten"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.alt"
+msgstr "Alt gedrückt halten (Option am Mac)"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.z"
+msgstr "Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.ctrlZ"
+msgstr "Strg+Z oder Cmd+Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.escape"
+msgstr "Esc"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.pauses"
+msgstr "S"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.help"
+msgstr "?"
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.space"
+msgstr "Drückt den Hauptknopf der Leiste: bestätigen, passen oder der nächste Schritt. Noch einmal drücken, wenn er zweimal nachfragt."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.digits"
+msgstr "Drückt die anderen Knöpfe der Leiste, von links gezählt, zum Beispiel „Springen zu“ der nächsten Pause oder „Abbrechen“."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.arrows"
+msgstr "Hebt die Hand an und bewegt sich an ihren Karten entlang."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.enter"
+msgstr "Öffnet bei angehobener Hand (per Pfeiltasten) die angehobene Karte wie ein Klick. Noch einmal Eingabe drücken, um sie zu spielen."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.up"
+msgstr "Zeigt die angehobene Karte groß, auch wenn die Maus sie angehoben hat. Schließt eine Karte, die schon groß ist."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.down"
+msgstr "Senkt die Hand, wie Esc es tut. Schließt eine Karte, die groß angezeigt wird."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.alt"
+msgstr "Zeigt die Karte unter dem Zeiger groß. Loslassen legt sie zurück."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.z"
+msgstr "Macht den letzten Zug rückgängig."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.ctrlZ"
+msgstr "Macht den letzten Zug rückgängig."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.escape"
+msgstr "Schließt das oberste Fenster, Menü oder die oberste Karte."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.pauses"
+msgstr "Öffnet das Fenster „Pausen“, um zu wählen, wo der Tisch pausiert."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.help"
+msgstr "Zeigt diese Liste."
+
+#. js-lingui-explicit-id
+msgid "shortcutsNote"
+msgstr "Ein Knopf, den du mit der Tabulatortaste erreichst, behält Eingabe und Leertaste für sich. Leertaste, Zahlen und Pfeile tun nichts während einer Angriffswiederholung oder solange ein Menü, Fenster oder eine Karte offen ist. Auf dem Bildschirm zum Abenteuer-Abschnitt und solange eine aufgedeckte Karte wartet, ist die Leertaste „Weiter“."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOffNote"
+msgstr "Tastenkürzel sind aus. Nur Esc und Strg+Z oder Cmd+Z funktionieren."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOnWhere"
+msgstr "Schalte sie in den Einstellungen unter „Spielablauf“ ein."

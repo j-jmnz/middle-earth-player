@@ -1,0 +1,277 @@
+# The Profile words in German.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "pfProfileEmpty"
+msgstr "Noch kein Spiel. Beende ein Szenario, dann beginnen hier deine Zahlen."
+
+#. js-lingui-explicit-id
+msgid "pfWinWords"
+msgstr "{games} {games, plural, one {Sieg} other {Siege}}"
+
+#. js-lingui-explicit-id
+msgid "pfLossWords"
+msgstr "{games} {games, plural, one {Niederlage} other {Niederlagen}}"
+
+#. js-lingui-explicit-id
+msgid "pfProgressWords"
+msgstr "{won} von {total}"
+
+#. js-lingui-explicit-id
+msgid "pfPairWords"
+msgstr "{a} und {b}"
+
+#. js-lingui-explicit-id
+msgid "pfCompareButton"
+msgstr "Mit allen Spielern vergleichen"
+
+#. js-lingui-explicit-id
+msgid "pfCompareNote"
+msgstr "Lädt die Gesamtwerte der Community. Nichts über dich wird gesendet."
+
+#. js-lingui-explicit-id
+msgid "pfCompareHide"
+msgstr "Ausblenden"
+
+#. js-lingui-explicit-id
+msgid "pfCompareFailed"
+msgstr "Die Gesamtwerte konnten nicht geladen werden."
+
+#. js-lingui-explicit-id
+msgid "pfCompareRetry"
+msgstr "Erneut versuchen"
+
+#. js-lingui-explicit-id
+msgid "pfCompareLoading"
+msgstr "Gesamtwerte werden geladen"
+
+#. js-lingui-explicit-id
+msgid "pfTooFew"
+msgstr "Zu wenige geteilte Spiele"
+
+#. js-lingui-explicit-id
+msgid "pfAllPlayersWords"
+msgstr "Alle Spieler {percent} %"
+
+#. js-lingui-explicit-id
+msgid "pfPlayedMin"
+msgstr "{n} Min."
+
+#. js-lingui-explicit-id
+msgid "pfPlayedHourMin"
+msgstr "1 Std. {min} Min."
+
+#. js-lingui-explicit-id
+msgid "pfPlayedHours"
+msgstr "{n} Std."
+
+#. js-lingui-explicit-id
+msgid "pfGames"
+msgstr "{n, plural, one {1 Spiel} other {# Spiele}}"
+
+#. js-lingui-explicit-id
+msgid "pfRounds"
+msgstr "{n, plural, one {1 Runde} other {# Runden}}"
+
+#. js-lingui-explicit-id
+msgid "pfWon"
+msgstr "{rate} gewonnen"
+
+#. js-lingui-explicit-id
+msgid "pfPlayed"
+msgstr "{time} gespielt"
+
+#. js-lingui-explicit-id
+msgid "pfRoundsAverage"
+msgstr "im Schnitt {n} {n, plural, one {Runde} other {Runden}}"
+
+#. js-lingui-explicit-id
+msgid "pfAndMore"
+msgstr "{list} und {more} weitere"
+
+#. js-lingui-explicit-id
+msgid "pfThreatAverage"
+msgstr "Bedrohung des höchsten Spielers, gemittelt über {games}"
+
+#. js-lingui-explicit-id
+msgid "pfFromGames"
+msgstr "Aus {games} von {of} Spielen"
+
+#. js-lingui-explicit-id
+msgid "pfEveryQuestWon"
+msgstr "Jedes Abenteuer gewonnen"
+
+#. js-lingui-explicit-id
+msgid "pfNotWonYet"
+msgstr "Noch nicht gewonnen: {list}"
+
+#. js-lingui-explicit-id
+msgid "pfCompareMark"
+msgstr "Die Markierung auf jedem Balken zeigt alle Spieler: {games} {one, select, true {geteiltes Spiel} other {geteilte Spiele}}, Stand {day}."
+
+#. js-lingui-explicit-id
+msgid "pfTileGames"
+msgstr "Spiele"
+
+#. js-lingui-explicit-id
+msgid "pfTileWon"
+msgstr "Gewonnen"
+
+#. js-lingui-explicit-id
+msgid "pfTileWinRate"
+msgstr "Siegquote"
+
+#. js-lingui-explicit-id
+msgid "pfTilePlayed"
+msgstr "Gespielt"
+
+#. js-lingui-explicit-id
+msgid "pfQuests"
+msgstr "Abenteuer"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesMost"
+msgstr "Deine meistgespielten Helden"
+
+#. js-lingui-explicit-id
+msgid "pfProfile"
+msgstr "Profil"
+
+#. js-lingui-explicit-id
+msgid "pfFeats"
+msgstr "Taten"
+
+#. js-lingui-explicit-id
+msgid "pfFeatsEarned"
+msgstr "{count} {count, plural, one {Tat} other {Taten}} erreicht"
+
+#. js-lingui-explicit-id
+msgid "pfSaid"
+msgstr "{title}, {rate, select, null {keine} other {{rate}}} gewonnen, {line}"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesDestroyed"
+msgstr "Besiegte Gegner"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByPhase"
+msgstr "Gegner nach Phase"
+
+#. js-lingui-explicit-id
+msgid "pfEnemiesByTrait"
+msgstr "Gegner nach Merkmal"
+
+#. js-lingui-explicit-id
+msgid "pfBiggestAttack"
+msgstr "Stärkster Angriff"
+
+#. js-lingui-explicit-id
+msgid "pfLocationsExplored"
+msgstr "Erkundete Orte"
+
+#. js-lingui-explicit-id
+msgid "pfMostCharacters"
+msgstr "Meiste Charaktere bei einem Abenteuer"
+
+#. js-lingui-explicit-id
+msgid "pfCommittedSucceeded"
+msgstr "Einem erfolgreichen Abenteuer zugeteilt"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesLost"
+msgstr "Verlorene Helden"
+
+#. js-lingui-explicit-id
+msgid "pfAlliesLost"
+msgstr "Verlorene Verbündete"
+
+#. js-lingui-explicit-id
+msgid "pfHeroesLostAGame"
+msgstr "Helden, die ein Spiel verloren haben · {games}"
+
+#. js-lingui-explicit-id
+msgid "pfInPlay"
+msgstr "Im Spiel"
+
+#. js-lingui-explicit-id
+msgid "pfLongestWin"
+msgstr "Längste Siegesserie"
+
+#. js-lingui-explicit-id
+msgid "pfLongestLoss"
+msgstr "Längste Niederlagenserie"
+
+#. js-lingui-explicit-id
+msgid "pfCurrentStreak"
+msgstr "Aktuelle Serie"
+
+#. js-lingui-explicit-id
+msgid "pfGamesAWeek"
+msgstr "Spiele pro Woche"
+
+#. js-lingui-explicit-id
+msgid "pfWeeklyLine"
+msgstr "Im Schnitt, vom ersten bis zum letzten Spiel"
+
+#. js-lingui-explicit-id
+msgid "pfLongestGame"
+msgstr "Längstes Spiel"
+
+#. js-lingui-explicit-id
+msgid "pfStreaksAndPace"
+msgstr "Serien und Tempo"
+
+#. js-lingui-explicit-id
+msgid "pfModeTitle"
+msgstr "Modus: {card}"
+
+#. js-lingui-explicit-id
+msgid "pfPrebuiltDecks"
+msgstr "Fertige Decks"
+
+#. js-lingui-explicit-id
+msgid "pfOwnDecks"
+msgstr "Eigene Decks"
+
+#. js-lingui-explicit-id
+msgid "pfDifficultyAndDecks"
+msgstr "Schwierigkeit und Decks"
+
+#. js-lingui-explicit-id
+msgid "pfDefeats"
+msgstr "Niederlagen"
+
+#. js-lingui-explicit-id
+msgid "pfThreat"
+msgstr "Bedrohung"
+
+#. js-lingui-explicit-id
+msgid "pfThreatAtEnd"
+msgstr "Bedrohung am Ende"
+
+#. js-lingui-explicit-id
+msgid "pfCloseCall"
+msgstr "Knapp gewonnen: {name}"
+
+#. js-lingui-explicit-id
+msgid "pfThreatFigure"
+msgstr "Bedrohung {threat}"
+
+#. js-lingui-explicit-id
+msgid "pfCloseCallSaid"
+msgstr "Knapper Sieg, {name}, gewonnen bei Bedrohung {threat}{line, select, null {} other {, {line}}}"
+
+#. js-lingui-explicit-id
+msgid "pfCampaignProgress"
+msgstr "Kampagnenfortschritt"
+
+#. js-lingui-explicit-id
+msgid "pfHeroPairs"
+msgstr "Heldenpaare"
+
+#. js-lingui-explicit-id
+msgid "pfProgressSaid"
+msgstr "{name}, {figure} Abenteuer gewonnen. {line}"

@@ -1,0 +1,477 @@
+# The Spoken words (part 2) in German: labels, hints and announcements a screen reader says.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchEncounterHint"
+msgstr "Durchsucht Namen von Sets, Packs, Produkten und Kampagnen"
+
+#. js-lingui-explicit-id
+msgid "a11yCardsParts"
+msgstr "Karten"
+
+#. js-lingui-explicit-id
+msgid "a11yDuplicate"
+msgstr "{name} duplizieren"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyAsText"
+msgstr "{name} als Text für RingsDB kopieren"
+
+#. js-lingui-explicit-id
+msgid "a11yResetPrinted"
+msgstr "{name} auf die gedruckte Liste zurücksetzen"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveToList"
+msgstr "{name} in eine Deckliste verschieben"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveDeckUp"
+msgstr "{name} nach oben verschieben"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveDeckDown"
+msgstr "{name} nach unten verschieben"
+
+#. js-lingui-explicit-id
+msgid "a11yMovedDeck"
+msgstr "{name} auf Platz {place} von {total} verschoben"
+
+#. js-lingui-explicit-id
+msgid "a11yRemovedFavourite"
+msgstr "{name} aus den Favoriten entfernt"
+
+#. js-lingui-explicit-id
+msgid "a11yAddedFavourite"
+msgstr "{name} zu den Favoriten hinzugefügt"
+
+#. js-lingui-explicit-id
+msgid "a11yAskDeleteDeck"
+msgstr "Dieses Deck löschen? Tippe zur Bestätigung auf „Endgültig löschen“."
+
+#. js-lingui-explicit-id
+msgid "a11yAskResetDeck"
+msgstr "Dieses Deck zurücksetzen? Tippe zur Bestätigung auf „Zurücksetzen“."
+
+#. js-lingui-explicit-id
+msgid "a11yImportDeck"
+msgstr "Ein Deck importieren"
+
+#. js-lingui-explicit-id
+msgid "a11yRingsDbField"
+msgstr "Link zu einem RingsDB-Deck oder einer Decklist oder Nummer einer Decklist"
+
+#. js-lingui-explicit-id
+msgid "a11yDownloadThing"
+msgstr "{thing} herunterladen"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseThing"
+msgstr "Download von {thing} pausieren"
+
+#. js-lingui-explicit-id
+msgid "a11yResumeThing"
+msgstr "Download von {thing} fortsetzen"
+
+#. js-lingui-explicit-id
+msgid "a11yRemoveThing"
+msgstr "{thing} von diesem Gerät entfernen"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepThing"
+msgstr "{thing} behalten"
+
+#. js-lingui-explicit-id
+msgid "a11yUseSetup"
+msgstr "{title} verwenden"
+
+#. js-lingui-explicit-id
+msgid "a11ySetupInUse"
+msgstr "{title} ist aktiv. Du kannst trotzdem jede Einstellung ändern."
+
+#. js-lingui-explicit-id
+msgid "a11ySettingsSearchHint"
+msgstr "Findet eine Einstellung über ihren Namen oder ihre Wirkung"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFilePicker"
+msgstr "Öffnet die Dateiauswahl"
+
+#. js-lingui-explicit-id
+msgid "a11yBackupDownloadHint"
+msgstr "Lädt eine Backup-Datei herunter"
+
+#. js-lingui-explicit-id
+msgid "a11yBackupMakeHint"
+msgstr "Erstellt eine Backup-Datei und fragt, wo sie abgelegt werden soll"
+
+#. js-lingui-explicit-id
+msgid "a11ySignInHint"
+msgstr "Öffnet die Anmeldung in deinem Browser"
+
+#. js-lingui-explicit-id
+msgid "a11ySignOutHint"
+msgstr "Meldet dich ab. Deine Spielstände und der Online-Spielstand bleiben erhalten"
+
+#. js-lingui-explicit-id
+msgid "a11yDeleteAccount"
+msgstr "Dein Konto und den Online-Spielstand löschen"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepAccount"
+msgstr "Dein Konto und den Online-Spielstand behalten"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeDelete"
+msgstr "Fragt nach, bevor etwas gelöscht wird"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksAccountServer"
+msgstr "Fragt den Kontoserver noch einmal"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepsBothAccounts"
+msgstr "Behält beide Konten, wie sie sind"
+
+#. js-lingui-explicit-id
+msgid "a11yTypeCode"
+msgstr "Gib den Code ein, den der Browser zeigt"
+
+#. js-lingui-explicit-id
+msgid "a11yFinishSignIn"
+msgstr "Schließt die Anmeldung mit dem Code ab"
+
+#. js-lingui-explicit-id
+msgid "a11yStopsSignIn"
+msgstr "Bricht die Anmeldung ab"
+
+#. js-lingui-explicit-id
+msgid "spokenDoneOfficial"
+msgstr "Kartenbilder heruntergeladen und offline bereit."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneFanMade"
+msgstr "Fan-made-Bilder heruntergeladen und offline bereit."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneItalian"
+msgstr "Italienische Kartenbilder heruntergeladen und offline bereit."
+
+#. js-lingui-explicit-id
+msgid "spokenPassedItalian"
+msgstr "Italienische Kartenbilder heruntergeladen. {count, plural, one {Ein Bild war} other {# Bilder waren}} nicht verfügbar, daher {count, plural, one {behält seine Karte} other {behalten diese Karten}} das englische Bild."
+
+#. js-lingui-explicit-id
+msgid "a11yChooseAsIPlay"
+msgstr "„Beim Spielen herunterladen“ wählen"
+
+#. js-lingui-explicit-id
+msgid "a11yReplaceEverything"
+msgstr "Alles, was {place} gespeichert hat, durch {name} ersetzen"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepOnPlace"
+msgstr "Behalten, was {place} gespeichert hat"
+
+#. js-lingui-explicit-id
+msgid "a11yResetSettings"
+msgstr "Alle Einstellungen auf ihre Standardwerte zurücksetzen"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepSettings"
+msgstr "Meine Einstellungen behalten"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeReplace"
+msgstr "Fragt nach, bevor etwas ersetzt wird"
+
+#. js-lingui-explicit-id
+msgid "a11yJoinDelete"
+msgstr "Den anderen Online-Spielstand löschen und die Konten verbinden"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeDeleteOther"
+msgstr "Fragt nach, bevor der andere Online-Spielstand gelöscht wird"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBookAtPage"
+msgstr "{name} auf Seite {page} öffnen"
+
+#. js-lingui-explicit-id
+msgid "a11yTapRestart"
+msgstr "{sentence} Tippe zur Bestätigung auf „Neu starten“."
+
+#. js-lingui-explicit-id
+msgid "a11yRestartDiscard"
+msgstr "Neu starten und die Züge dieses Spiels verwerfen"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepGame"
+msgstr "Dieses Spiel und seine Züge behalten"
+
+#. js-lingui-explicit-id
+msgid "a11yLeaveWithout"
+msgstr "Verlassen, ohne zu wählen"
+
+#. js-lingui-explicit-id
+msgid "a11yNightmareCard"
+msgstr "Albtraum-Vorbereitungskarte"
+
+#. js-lingui-explicit-id
+msgid "a11yNightmareCardHint"
+msgstr "Zeigt die Albtraum-Vorbereitungskarte"
+
+#. js-lingui-explicit-id
+msgid "a11yFellChoose"
+msgstr "{name} ist gefallen. Wähle einen neuen Helden"
+
+#. js-lingui-explicit-id
+msgid "a11yReplaceHere"
+msgstr "Alles, was {place} gespeichert hat, durch den Online-Spielstand ersetzen"
+
+#. js-lingui-explicit-id
+msgid "a11yReplaceOnline"
+msgstr "Den Online-Spielstand durch das ersetzen, was {place} gespeichert hat"
+
+#. js-lingui-explicit-id
+msgid "a11yInstallSteps"
+msgstr "Öffnet die Schritte, um die App zum Home-Bildschirm hinzuzufügen"
+
+#. js-lingui-explicit-id
+msgid "a11yInstallNow"
+msgstr "Bittet den Browser, die App zu installieren"
+
+#. js-lingui-explicit-id
+msgid "roadLocked"
+msgstr "Gesperrt"
+
+#. js-lingui-explicit-id
+msgid "a11yStopScore"
+msgstr "{done}, Punkte {score}"
+
+#. js-lingui-explicit-id
+msgid "a11yRoundLog"
+msgstr "Protokoll dieser Runde"
+
+#. js-lingui-explicit-id
+msgid "a11ySetAside"
+msgstr "Beiseitegelegte Karten, {count}"
+
+#. js-lingui-explicit-id
+msgid "a11ySetAsideHint"
+msgstr "Listet die beiseitegelegten Karten auf"
+
+#. js-lingui-explicit-id
+msgid "a11yLookUpRule"
+msgstr "Eine Regel nachschlagen"
+
+#. js-lingui-explicit-id
+msgid "a11ySetupCard"
+msgstr "Die Vorbereitungskarte des Szenarios anzeigen"
+
+#. js-lingui-explicit-id
+msgid "a11yPausesNamed"
+msgstr "Pausen: {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yPausesHint"
+msgstr "Öffnet das Fenster, um zu wählen, wo der Tisch pausiert"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensTableSettings"
+msgstr "Öffnet die Tisch-Einstellungen"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyState"
+msgstr "Den Spielstatus kopieren"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyStateHint"
+msgstr "Kopiert das ganze Spiel als Text, auch verdeckte Karten"
+
+#. js-lingui-explicit-id
+msgid "a11yResign"
+msgstr "Das Szenario aufgeben"
+
+#. js-lingui-explicit-id
+msgid "a11yResignHint"
+msgstr "Beendet das Szenario als verloren, nachdem du bestätigt hast"
+
+#. js-lingui-explicit-id
+msgid "a11yGameSaved"
+msgstr "Das Spiel ist gespeichert"
+
+#. js-lingui-explicit-id
+msgid "a11yKeysHint"
+msgstr "Zeigt die Liste der Tasten des Tisches"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseMenu"
+msgstr "Das Menü schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yClosePanel"
+msgstr "Das Fenster schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaysIt"
+msgstr "Spielt sie"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsDialCard"
+msgstr "Zeigt die Karte der Anzeige groß"
+
+#. js-lingui-explicit-id
+msgid "a11yLogRound"
+msgstr "Protokoll, Runde {round}"
+
+#. js-lingui-explicit-id
+msgid "a11yThreatOf"
+msgstr "Bedrohung {threat} von {of}"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensSettingsLeaves"
+msgstr "{label}. Öffnet die Einstellungen und verlässt den Tisch"
+
+#. js-lingui-explicit-id
+msgid "a11yAskAgain"
+msgstr "Noch einmal fragen: {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseQuestion"
+msgstr "Die Frage schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseShortcuts"
+msgstr "Die Tastenkürzel schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseMoreList"
+msgstr "Die Liste schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseNotes"
+msgstr "Die Notizen schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yReadCard"
+msgstr "Die Karte lesen"
+
+#. js-lingui-explicit-id
+msgid "a11yMoreMoment"
+msgstr "Mehr zu diesem Moment"
+
+#. js-lingui-explicit-id
+msgid "a11yTapAgain"
+msgstr "Noch einmal tippen: {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yListsItems"
+msgstr "Listet {items} auf"
+
+#. js-lingui-explicit-id
+msgid "a11yHowOften"
+msgstr "Wie oft der Tisch pausiert"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsPhase"
+msgstr "Zeigt, was in dieser Phase geschieht"
+
+#. js-lingui-explicit-id
+msgid "a11yNowMark"
+msgstr "Jetzt"
+
+#. js-lingui-explicit-id
+msgid "a11yPausingAgain"
+msgstr "Pausiert wieder bei diesem Schritt"
+
+#. js-lingui-explicit-id
+msgid "a11yYourPause"
+msgstr "Deine Pause. Nicht mehr in jeder Runde bei diesem Schritt pausieren"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseOff"
+msgstr "Pause aus. Wieder bei diesem Schritt pausieren"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensPauses"
+msgstr "Öffnet die Pausen: die Phasen der Runde und wo der Tisch pausiert"
+
+#. js-lingui-explicit-id
+msgid "a11yAdditional"
+msgstr "{head}, zusätzlich"
+
+#. js-lingui-explicit-id
+msgid "a11yRoundNumber"
+msgstr "Runde {round}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseAhead"
+msgstr "Eine Pause kommt"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseStepSaid"
+msgstr "{phase}, {short}. {title}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseLockedSaid"
+msgstr "{phase}. {title}. Der Tisch fragt hier immer nach"
+
+#. js-lingui-explicit-id
+msgid "a11yActionMoveUp"
+msgstr "Nach oben"
+
+#. js-lingui-explicit-id
+msgid "a11yActionMoveDown"
+msgstr "Nach unten"
+
+#. js-lingui-explicit-id
+msgid "a11yDoneManaging"
+msgstr "Decks verwalten beenden"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensGame"
+msgstr "Öffnet das Spiel"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensLog"
+msgstr "Öffnet das Protokoll"
+
+#. js-lingui-explicit-id
+msgid "a11yBeginsGame"
+msgstr "Beginnt das Spiel am Tisch"
+
+#. js-lingui-explicit-id
+msgid "a11yHandsOffHint"
+msgstr "Schließt beide Hände auf einmal"
+
+#. js-lingui-explicit-id
+msgid "a11yHandsOnHint"
+msgstr "Fragt den anderen Spieler. Die Hände öffnen sich nur, wenn er zustimmt"
+
+#. js-lingui-explicit-id
+msgid "a11ySpectatorsHint"
+msgstr "Listet auf, wer dem Tisch zuschaut, und bittet darum, Zuschauer ein- oder auszuschalten"
+
+#. js-lingui-explicit-id
+msgid "a11yAskResign"
+msgstr "Den anderen Spieler bitten aufzugeben"
+
+#. js-lingui-explicit-id
+msgid "a11yAskResignHint"
+msgstr "Das Spiel endet nur dann als verloren, wenn der andere Spieler zustimmt"
+
+#. js-lingui-explicit-id
+msgid "a11yStopWatching"
+msgstr "Das Zuschauen an diesem Tisch beenden"
+
+#. js-lingui-explicit-id
+msgid "a11yLeavesTable"
+msgstr "Verlässt den Tisch"
+
+#. js-lingui-explicit-id
+msgid "a11yTableStaysOpen"
+msgstr "Der Tisch bleibt offen, und du kannst zurückkehren"

@@ -1,0 +1,477 @@
+# The Spoken lines (part 2) in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchEncounterHint"
+msgstr "Busca por nombres de conjunto, expansión, producto y campaña"
+
+#. js-lingui-explicit-id
+msgid "a11yCardsParts"
+msgstr "Cartas"
+
+#. js-lingui-explicit-id
+msgid "a11yDuplicate"
+msgstr "Duplicar {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyAsText"
+msgstr "Copiar {name} como texto para RingsDB"
+
+#. js-lingui-explicit-id
+msgid "a11yResetPrinted"
+msgstr "Restablecer {name} a la lista impresa"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveToList"
+msgstr "Mover {name} a una lista del mazo"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveDeckUp"
+msgstr "Subir {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveDeckDown"
+msgstr "Bajar {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yMovedDeck"
+msgstr "{name} movido al puesto {place} de {total}"
+
+#. js-lingui-explicit-id
+msgid "a11yRemovedFavourite"
+msgstr "{name} quitado de favoritos"
+
+#. js-lingui-explicit-id
+msgid "a11yAddedFavourite"
+msgstr "{name} añadido a favoritos"
+
+#. js-lingui-explicit-id
+msgid "a11yAskDeleteDeck"
+msgstr "¿Eliminar este mazo? Toca Eliminar para siempre para confirmar."
+
+#. js-lingui-explicit-id
+msgid "a11yAskResetDeck"
+msgstr "¿Restablecer este mazo? Toca Restablecer para confirmar."
+
+#. js-lingui-explicit-id
+msgid "a11yImportDeck"
+msgstr "Importar un mazo"
+
+#. js-lingui-explicit-id
+msgid "a11yRingsDbField"
+msgstr "Mazo de RingsDB, enlace de lista de mazo o número de lista de mazo"
+
+#. js-lingui-explicit-id
+msgid "a11yDownloadThing"
+msgstr "Descargar {thing}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseThing"
+msgstr "Pausar la descarga de {thing}"
+
+#. js-lingui-explicit-id
+msgid "a11yResumeThing"
+msgstr "Reanudar la descarga de {thing}"
+
+#. js-lingui-explicit-id
+msgid "a11yRemoveThing"
+msgstr "Quitar {thing} de este dispositivo"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepThing"
+msgstr "Conservar {thing}"
+
+#. js-lingui-explicit-id
+msgid "a11yUseSetup"
+msgstr "Usar {title}"
+
+#. js-lingui-explicit-id
+msgid "a11ySetupInUse"
+msgstr "{title} está en uso. Aún puedes cambiar cada ajuste."
+
+#. js-lingui-explicit-id
+msgid "a11ySettingsSearchHint"
+msgstr "Encuentra un ajuste por su nombre o por lo que hace"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFilePicker"
+msgstr "Abre tu selector de archivos"
+
+#. js-lingui-explicit-id
+msgid "a11yBackupDownloadHint"
+msgstr "Descarga un archivo de copia de seguridad"
+
+#. js-lingui-explicit-id
+msgid "a11yBackupMakeHint"
+msgstr "Hace un archivo de copia de seguridad y pregunta dónde guardarlo"
+
+#. js-lingui-explicit-id
+msgid "a11ySignInHint"
+msgstr "Abre el inicio de sesión en tu navegador"
+
+#. js-lingui-explicit-id
+msgid "a11ySignOutHint"
+msgstr "Cierra la sesión. Tus partidas guardadas y el guardado en la nube se conservan"
+
+#. js-lingui-explicit-id
+msgid "a11yDeleteAccount"
+msgstr "Eliminar tu cuenta y el guardado en la nube"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepAccount"
+msgstr "Conservar tu cuenta y el guardado en la nube"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeDelete"
+msgstr "Pregunta antes de eliminar nada"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksAccountServer"
+msgstr "Vuelve a preguntar al servidor de cuentas"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepsBothAccounts"
+msgstr "Conserva las dos cuentas como están"
+
+#. js-lingui-explicit-id
+msgid "a11yTypeCode"
+msgstr "Escribe el código que muestra el navegador"
+
+#. js-lingui-explicit-id
+msgid "a11yFinishSignIn"
+msgstr "Termina el inicio de sesión con el código"
+
+#. js-lingui-explicit-id
+msgid "a11yStopsSignIn"
+msgstr "Detiene el inicio de sesión"
+
+#. js-lingui-explicit-id
+msgid "spokenDoneOfficial"
+msgstr "Imágenes de cartas descargadas y listas para usar sin conexión."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneFanMade"
+msgstr "Imágenes fan-made descargadas y listas para usar sin conexión."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneItalian"
+msgstr "Imágenes de cartas en italiano descargadas y listas para usar sin conexión."
+
+#. js-lingui-explicit-id
+msgid "spokenPassedItalian"
+msgstr "Imágenes de cartas en italiano descargadas. {count, plural, one {Una imagen no estaba disponible, así que su carta conserva} other {# imágenes no estaban disponibles, así que esas cartas conservan}} la imagen en inglés."
+
+#. js-lingui-explicit-id
+msgid "a11yChooseAsIPlay"
+msgstr "Elegir Descargar mientras juego"
+
+#. js-lingui-explicit-id
+msgid "a11yReplaceEverything"
+msgstr "Reemplazar todo lo que hay en {place} por {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepOnPlace"
+msgstr "Conservar lo que hay en {place}"
+
+#. js-lingui-explicit-id
+msgid "a11yResetSettings"
+msgstr "Restablecer todos los ajustes a sus valores predeterminados"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepSettings"
+msgstr "Conservar mis ajustes"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeReplace"
+msgstr "Pregunta antes de reemplazar nada"
+
+#. js-lingui-explicit-id
+msgid "a11yJoinDelete"
+msgstr "Eliminar el otro guardado en la nube y unir las cuentas"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeDeleteOther"
+msgstr "Pregunta antes de eliminar el otro guardado en la nube"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBookAtPage"
+msgstr "Abrir {name} en la página {page}"
+
+#. js-lingui-explicit-id
+msgid "a11yTapRestart"
+msgstr "{sentence} Toca Reiniciar para confirmar."
+
+#. js-lingui-explicit-id
+msgid "a11yRestartDiscard"
+msgstr "Reiniciar, descartando las jugadas de esta partida"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepGame"
+msgstr "Conservar esta partida y sus jugadas"
+
+#. js-lingui-explicit-id
+msgid "a11yLeaveWithout"
+msgstr "Salir sin elegir"
+
+#. js-lingui-explicit-id
+msgid "a11yNightmareCard"
+msgstr "Carta de preparación de Pesadilla"
+
+#. js-lingui-explicit-id
+msgid "a11yNightmareCardHint"
+msgstr "Muestra la carta de preparación de Pesadilla"
+
+#. js-lingui-explicit-id
+msgid "a11yFellChoose"
+msgstr "{name} ha caído. Elige un nuevo Héroe"
+
+#. js-lingui-explicit-id
+msgid "a11yReplaceHere"
+msgstr "Reemplazar todo lo que hay en {place} por el guardado en la nube"
+
+#. js-lingui-explicit-id
+msgid "a11yReplaceOnline"
+msgstr "Reemplazar el guardado en la nube por las partidas guardadas en {place}"
+
+#. js-lingui-explicit-id
+msgid "a11yInstallSteps"
+msgstr "Abre los pasos para añadir la app a tu pantalla de inicio"
+
+#. js-lingui-explicit-id
+msgid "a11yInstallNow"
+msgstr "Pide al navegador que instale la app"
+
+#. js-lingui-explicit-id
+msgid "roadLocked"
+msgstr "Bloqueado"
+
+#. js-lingui-explicit-id
+msgid "a11yStopScore"
+msgstr "{done}, puntos {score}"
+
+#. js-lingui-explicit-id
+msgid "a11yRoundLog"
+msgstr "Registro de esta ronda"
+
+#. js-lingui-explicit-id
+msgid "a11ySetAside"
+msgstr "Cartas puestas aparte, {count}"
+
+#. js-lingui-explicit-id
+msgid "a11ySetAsideHint"
+msgstr "Muestra la lista de las cartas puestas aparte"
+
+#. js-lingui-explicit-id
+msgid "a11yLookUpRule"
+msgstr "Consultar una regla"
+
+#. js-lingui-explicit-id
+msgid "a11ySetupCard"
+msgstr "Mostrar la carta de Preparación del escenario"
+
+#. js-lingui-explicit-id
+msgid "a11yPausesNamed"
+msgstr "Pausas: {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yPausesHint"
+msgstr "Abre el panel para elegir dónde pausa la mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensTableSettings"
+msgstr "Abre los ajustes de la mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyState"
+msgstr "Copiar el estado de la partida"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyStateHint"
+msgstr "Copia la partida entera como texto, con las cartas ocultas incluidas"
+
+#. js-lingui-explicit-id
+msgid "a11yResign"
+msgstr "Rendirse en el escenario"
+
+#. js-lingui-explicit-id
+msgid "a11yResignHint"
+msgstr "Termina el escenario como perdido, tras tu confirmación"
+
+#. js-lingui-explicit-id
+msgid "a11yGameSaved"
+msgstr "La partida está guardada"
+
+#. js-lingui-explicit-id
+msgid "a11yKeysHint"
+msgstr "Muestra la lista de teclas de la mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseMenu"
+msgstr "Cerrar el menú"
+
+#. js-lingui-explicit-id
+msgid "a11yClosePanel"
+msgstr "Cerrar el panel"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaysIt"
+msgstr "La juega"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsDialCard"
+msgstr "Muestra la carta del dial en grande"
+
+#. js-lingui-explicit-id
+msgid "a11yLogRound"
+msgstr "Registro, ronda {round}"
+
+#. js-lingui-explicit-id
+msgid "a11yThreatOf"
+msgstr "Amenaza {threat} de {of}"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensSettingsLeaves"
+msgstr "{label}. Abre Ajustes y sale de la mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yAskAgain"
+msgstr "Preguntar de nuevo: {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseQuestion"
+msgstr "Cerrar la pregunta"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseShortcuts"
+msgstr "Cerrar los atajos de teclado"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseMoreList"
+msgstr "Cerrar la lista"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseNotes"
+msgstr "Cerrar las notas"
+
+#. js-lingui-explicit-id
+msgid "a11yReadCard"
+msgstr "Leer la carta"
+
+#. js-lingui-explicit-id
+msgid "a11yMoreMoment"
+msgstr "Más sobre este momento"
+
+#. js-lingui-explicit-id
+msgid "a11yTapAgain"
+msgstr "Toca de nuevo: {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yListsItems"
+msgstr "Enumera {items}"
+
+#. js-lingui-explicit-id
+msgid "a11yHowOften"
+msgstr "Cada cuánto pausa la mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsPhase"
+msgstr "Muestra lo que ocurre en esta fase"
+
+#. js-lingui-explicit-id
+msgid "a11yNowMark"
+msgstr "Ahora"
+
+#. js-lingui-explicit-id
+msgid "a11yPausingAgain"
+msgstr "Se vuelve a pausar en este paso"
+
+#. js-lingui-explicit-id
+msgid "a11yYourPause"
+msgstr "Tu pausa. Deja de pausar en este paso cada ronda"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseOff"
+msgstr "Pausa desactivada. Vuelve a pausar en este paso"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensPauses"
+msgstr "Abre Pausas: las fases de la ronda y dónde pausa la mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yAdditional"
+msgstr "{head}, adicional"
+
+#. js-lingui-explicit-id
+msgid "a11yRoundNumber"
+msgstr "ronda {round}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseAhead"
+msgstr "Hay una pausa más adelante"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseStepSaid"
+msgstr "{phase}, {short}. {title}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseLockedSaid"
+msgstr "{phase}. {title}. La mesa siempre pregunta aquí"
+
+#. js-lingui-explicit-id
+msgid "a11yActionMoveUp"
+msgstr "Subir"
+
+#. js-lingui-explicit-id
+msgid "a11yActionMoveDown"
+msgstr "Bajar"
+
+#. js-lingui-explicit-id
+msgid "a11yDoneManaging"
+msgstr "Terminar de gestionar los mazos"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensGame"
+msgstr "Abre la partida"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensLog"
+msgstr "Abre el registro"
+
+#. js-lingui-explicit-id
+msgid "a11yBeginsGame"
+msgstr "Empieza la partida en la mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yHandsOffHint"
+msgstr "Cierra las dos manos a la vez"
+
+#. js-lingui-explicit-id
+msgid "a11yHandsOnHint"
+msgstr "Pregunta al otro jugador. Las manos se abren solo si acepta"
+
+#. js-lingui-explicit-id
+msgid "a11ySpectatorsHint"
+msgstr "Enumera quién mira la mesa y pide activar o desactivar los Espectadores"
+
+#. js-lingui-explicit-id
+msgid "a11yAskResign"
+msgstr "Pedir al otro jugador que se rinda"
+
+#. js-lingui-explicit-id
+msgid "a11yAskResignHint"
+msgstr "La partida termina como perdida solo si el otro jugador acepta"
+
+#. js-lingui-explicit-id
+msgid "a11yStopWatching"
+msgstr "Dejar de mirar esta mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yLeavesTable"
+msgstr "Sale de la mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yTableStaysOpen"
+msgstr "La mesa sigue abierta y puedes volver"

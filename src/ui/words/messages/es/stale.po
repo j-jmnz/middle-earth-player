@@ -1,0 +1,97 @@
+# The words of the stale-table sheet and of the closed table in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "staleStep"
+msgstr "Hay que elegir"
+
+#. js-lingui-explicit-id
+msgid "staleSentence"
+msgstr "Una actualización ha cambiado las reglas o las cartas con las que se repartió esta partida."
+
+#. js-lingui-explicit-id
+msgid "staleChanges"
+msgstr "Qué ha cambiado en esta actualización:"
+
+#. js-lingui-explicit-id
+msgid "staleMoreChanges"
+msgstr "{count, plural, one {y 1 cambio más.} other {y # cambios más.}}"
+
+#. js-lingui-explicit-id
+msgid "staleContinueNote"
+msgstr "Continuar repite tus jugadas con las reglas nuevas, hasta donde sigan valiendo. Puede que la mesa no quede como la dejaste."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointNote"
+msgstr "Continuar retoma la partida desde la última vez que saliste de la mesa o empezaste una fase, y luego repite las jugadas posteriores con las reglas nuevas. No podrás deshacer más atrás de ese punto."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointLoss"
+msgstr "Es posible que se anulen algunas jugadas desde entonces."
+
+#. js-lingui-explicit-id
+msgid "staleTakenBack"
+msgstr "{count, plural, one {Con las reglas nuevas, se anula 1 jugada.} other {Con las reglas nuevas, se anulan # jugadas.}}"
+
+#. js-lingui-explicit-id
+msgid "staleKept"
+msgstr "{standalone, select, true {Tus mazos se conservan.} other {Tu diario y tus mazos se conservan.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNote"
+msgstr "Reiniciar reparte el escenario de nuevo con los mismos mazos y un barajado nuevo. {standalone, select, true {Tus mazos se conservan.} other {Tu diario y tus mazos se conservan.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNone"
+msgstr "Reiniciar reparte esta partida de nuevo."
+
+#. js-lingui-explicit-id
+msgid "staleRestartMoves"
+msgstr "Reiniciar descarta {moves, plural, one {la 1 jugada} other {las # jugadas}} de esta partida y la reparte de nuevo."
+
+#. js-lingui-explicit-id
+msgid "staleContinue"
+msgstr "Continuar"
+
+#. js-lingui-explicit-id
+msgid "staleRestart"
+msgstr "Reiniciar"
+
+#. js-lingui-explicit-id
+msgid "staleNotNow"
+msgstr "Ahora no"
+
+#. js-lingui-explicit-id
+msgid "staleClosed"
+msgstr "Esta partida necesita una elección antes de abrirse."
+
+#. js-lingui-explicit-id
+msgid "staleCannotContinue"
+msgstr "Esta partida no se puede repetir con las reglas nuevas. Puedes reiniciarla."
+
+#. js-lingui-explicit-id
+msgid "staleCannotRestart"
+msgstr "No se ha podido repartir esta partida de nuevo."
+
+#. js-lingui-explicit-id
+msgid "staleMissingGame"
+msgstr "Esta partida ya no está en este móvil."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedSave"
+msgstr "No se pudo leer el escenario en curso y se descartó. Tu diario y tus mazos se conservan."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedGame"
+msgstr "No se pudo leer la partida en curso y se descartó. Tus mazos se conservan. Vuelve a repartirla desde Escenarios."
+
+#. js-lingui-explicit-id
+msgid "tableNoScenario"
+msgstr "No hay ningún escenario abierto."
+
+#. js-lingui-explicit-id
+msgid "tableNoGame"
+msgstr "Esta partida no está abierta."

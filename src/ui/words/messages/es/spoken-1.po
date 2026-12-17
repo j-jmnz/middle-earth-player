@@ -1,0 +1,469 @@
+# The words a screen reader says in Spanish, part 1: labels, hints and announcements. Discord and RingsDB stay as they are.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "a11yShowCard"
+msgstr "Mostrar la carta"
+
+#. js-lingui-explicit-id
+msgid "a11yHoldTo"
+msgstr "Mantén pulsado para {actionLower}"
+
+#. js-lingui-explicit-id
+msgid "a11yBackTo"
+msgstr "Volver a {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yDismiss"
+msgstr "Cerrar"
+
+#. js-lingui-explicit-id
+msgid "a11yUndoToast"
+msgstr "Deshacer: {text}"
+
+#. js-lingui-explicit-id
+msgid "a11yMenu"
+msgstr "Menú"
+
+#. js-lingui-explicit-id
+msgid "a11yStepRemove"
+msgstr "Quitar {name}{side, select, true { del mazo auxiliar} other {}}"
+
+#. js-lingui-explicit-id
+msgid "a11yStepRemoveCopy"
+msgstr "Quitar una copia de {name}{side, select, true { del mazo auxiliar} other {}}"
+
+#. js-lingui-explicit-id
+msgid "a11yStepCount"
+msgstr "{count} en el {side, select, true {mazo auxiliar} other {mazo}}"
+
+#. js-lingui-explicit-id
+msgid "a11yStepAdd"
+msgstr "Añadir {hasCopy, select, true {una copia de } other {}}{name}{side, select, true { al mazo auxiliar} other {}}"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToPath"
+msgstr "Volver al recorrido"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToScenarios"
+msgstr "Volver a los escenarios"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToTable"
+msgstr "Volver a la mesa"
+
+#. js-lingui-explicit-id
+msgid "a11yBackToSettings"
+msgstr "Volver a Ajustes"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBooklet"
+msgstr "Abrir el cuaderno"
+
+#. js-lingui-explicit-id
+msgid "a11yShowNamed"
+msgstr "Mostrar {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsCard"
+msgstr "Muestra la carta"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensCardHold"
+msgstr "Abre la carta. Mantén pulsado para mostrarla en grande"
+
+#. js-lingui-explicit-id
+msgid "a11yOwn"
+msgstr "Tener {label}, {detail}"
+
+#. js-lingui-explicit-id
+msgid "a11yHidesPacks"
+msgstr "Oculta sus expansiones"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsPacks"
+msgstr "Muestra sus expansiones"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensStorage"
+msgstr "{label}. Abre Ajustes, Almacenamiento."
+
+#. js-lingui-explicit-id
+msgid "a11yShareRun"
+msgstr "Compartir {scenario}, {won, select, true {ganado} other {perdido}}"
+
+#. js-lingui-explicit-id
+msgid "a11yStartManaging"
+msgstr "Empezar a gestionar"
+
+#. js-lingui-explicit-id
+msgid "a11yRestoreNamed"
+msgstr "Restaurar {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yArchiveNamed"
+msgstr "Archivar {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yDeleteNamed"
+msgstr "Eliminar {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yDeleteForGoodNamed"
+msgstr "Eliminar {name} definitivamente"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepNamed"
+msgstr "Conservar {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yShowingNamed"
+msgstr "Mostrando {name}."
+
+#. js-lingui-explicit-id
+msgid "a11yShowingGame"
+msgstr "Mostrando la partida."
+
+#. js-lingui-explicit-id
+msgid "a11yTapDeleteForGood"
+msgstr "{sentence} Toca Eliminar definitivamente para confirmar."
+
+#. js-lingui-explicit-id
+msgid "spokenLessThanMinute"
+msgstr "menos de un minuto"
+
+#. js-lingui-explicit-id
+msgid "spokenMinutes"
+msgstr "{count} {count, plural, one {minuto} other {minutos}}"
+
+#. js-lingui-explicit-id
+msgid "spokenHours"
+msgstr "{count} {count, plural, one {hora} other {horas}}"
+
+#. js-lingui-explicit-id
+msgid "spokenDays"
+msgstr "{count} {count, plural, one {día} other {días}}"
+
+#. js-lingui-explicit-id
+msgid "spokenRuns"
+msgstr "{count} {count, plural, one {partida} other {partidas}}"
+
+#. js-lingui-explicit-id
+msgid "spokenLatest"
+msgstr "{runs}, última: {latest}"
+
+#. js-lingui-explicit-id
+msgid "unitDeck"
+msgstr "{count} {count, plural, one {mazo} other {mazos}}"
+
+#. js-lingui-explicit-id
+msgid "a11yMeter"
+msgstr "{count} conseguidas"
+
+#. js-lingui-explicit-id
+msgid "a11yFeatPhrase"
+msgstr "hazaña de {tierLower}"
+
+#. js-lingui-explicit-id
+msgid "a11yEarned"
+msgstr "conseguida"
+
+#. js-lingui-explicit-id
+msgid "a11yNotEarned"
+msgstr "sin conseguir"
+
+#. js-lingui-explicit-id
+msgid "a11yEarnedOn"
+msgstr "conseguida {day}"
+
+#. js-lingui-explicit-id
+msgid "a11yFeatsEarned"
+msgstr "Hazañas conseguidas: {names}"
+
+#. js-lingui-explicit-id
+msgid "a11yEnlargeBadge"
+msgstr "Ampliar la insignia"
+
+#. js-lingui-explicit-id
+msgid "a11yEnlargeHint"
+msgstr "Muestra la insignia en grande"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseEnlarged"
+msgstr "Cerrar la insignia grande"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFeat"
+msgstr "Abre la hazaña"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFamily"
+msgstr "Abre la familia"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsFamily"
+msgstr "Muestra la familia"
+
+#. js-lingui-explicit-id
+msgid "a11yFeatsFound"
+msgstr "{count, plural, =0 {Ninguna hazaña coincide} one {1 hazaña coincide} other {# hazañas coinciden}}"
+
+#. js-lingui-explicit-id
+msgid "a11yListsFound"
+msgstr "{count, plural, =0 {Ningún logro coincide} one {1 logro coincide} other {# logros coinciden}}"
+
+#. js-lingui-explicit-id
+msgid "a11yNotDone"
+msgstr "Sin hacer"
+
+#. js-lingui-explicit-id
+msgid "a11yListLabel"
+msgstr "{name}: lista de logros. {done}"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseList"
+msgstr "{label}. Cerrar la lista"
+
+#. js-lingui-explicit-id
+msgid "a11ySailingSuccess"
+msgstr "Símbolo de éxito de navegación"
+
+#. js-lingui-explicit-id
+msgid "a11yRainHeading"
+msgstr "Rumbo de la lluvia"
+
+#. js-lingui-explicit-id
+msgid "a11yPreview"
+msgstr "Vista previa: {name} {channel}"
+
+#. js-lingui-explicit-id
+msgid "a11yPreviewCard"
+msgstr "{head}, {card}"
+
+#. js-lingui-explicit-id
+msgid "a11ySeePost"
+msgstr "Ver la publicación en {channel} en Discord"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensSettingsSaves"
+msgstr "Abre Ajustes, Partidas guardadas"
+
+#. js-lingui-explicit-id
+msgid "a11yRemovePost"
+msgstr "Eliminar la publicación del servidor de Discord"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseShare"
+msgstr "Cerrar la hoja para compartir"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseFeat"
+msgstr "Cerrar la hazaña"
+
+#. js-lingui-explicit-id
+msgid "a11yShareFamily"
+msgstr "Compartir la familia {word}"
+
+#. js-lingui-explicit-id
+msgid "a11yShareGame"
+msgstr "Compartir esta partida"
+
+#. js-lingui-explicit-id
+msgid "a11yPart"
+msgstr "Parte"
+
+#. js-lingui-explicit-id
+msgid "a11yShow"
+msgstr "Mostrar"
+
+#. js-lingui-explicit-id
+msgid "a11yView"
+msgstr "Ver"
+
+#. js-lingui-explicit-id
+msgid "briefRulesSheet"
+msgstr "Hoja de reglas"
+
+#. js-lingui-explicit-id
+msgid "a11yRulesSheet"
+msgstr "{name}: hoja de reglas, se abre en el navegador"
+
+#. js-lingui-explicit-id
+msgid "a11yHeroSearchHint"
+msgstr "Nombre, rasgo o esfera"
+
+#. js-lingui-explicit-id
+msgid "a11yTradeHero"
+msgstr "Cambia un Héroe del jugador {seat} por uno nuevo, con una penalización permanente de +1 Amenaza"
+
+#. js-lingui-explicit-id
+msgid "a11yInDeck"
+msgstr "{label} en el mazo"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenInDecks"
+msgstr "Abre {name} en Mazos para terminarlo"
+
+#. js-lingui-explicit-id
+msgid "a11yChangeDeck"
+msgstr "Cambiar el mazo de {titleLower}, ahora {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yChooseHero"
+msgstr "Elegir a {name}{pack, select, null {} other {, {pack}}}"
+
+#. js-lingui-explicit-id
+msgid "a11yChangeChoice"
+msgstr "Cambiar la elección del jugador {seat}, ahora {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensCard"
+msgstr "Abre la carta"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensDeck"
+msgstr "Abre el mazo"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsCardLarge"
+msgstr "Muestra la carta en grande"
+
+#. js-lingui-explicit-id
+msgid "a11yManageDecks"
+msgstr "Gestionar mazos"
+
+#. js-lingui-explicit-id
+msgid "a11yCardLine"
+msgstr "{name}, {count} en el {side, select, true {mazo auxiliar} other {mazo}}"
+
+#. js-lingui-explicit-id
+msgid "a11yAddNoun"
+msgstr "Añadir {noun}"
+
+#. js-lingui-explicit-id
+msgid "a11yGoTo"
+msgstr "Ir a {title}, {count}"
+
+#. js-lingui-explicit-id
+msgid "a11ySpheres"
+msgstr "{line}. Esferas: {list, select, null {ninguna aún} other {{list}}}"
+
+#. js-lingui-explicit-id
+msgid "a11yCostCurve"
+msgstr "Curva de coste: {list}{average, select, null {} other {, media {average}}}"
+
+#. js-lingui-explicit-id
+msgid "a11yAtCost"
+msgstr "{count} con coste {cost}"
+
+#. js-lingui-explicit-id
+msgid "a11yDeckName"
+msgstr "Nombre del mazo"
+
+#. js-lingui-explicit-id
+msgid "a11yShareDeckHint"
+msgstr "Comparte el mazo con el formato de texto de RingsDB"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyDeckHint"
+msgstr "Copia el mazo con el formato de texto de RingsDB"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchDecks"
+msgstr "Buscar mazos o Héroes"
+
+#. js-lingui-explicit-id
+msgid "a11yDeckView"
+msgstr "Vista del mazo"
+
+#. js-lingui-explicit-id
+msgid "a11yFavourite"
+msgstr "Favorito, {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveCopy"
+msgstr "Mover {last, select, true {la última copia} other {una copia}} de {name} {toSide, select, true {al mazo auxiliar} other {al mazo}}"
+
+#. js-lingui-explicit-id
+msgid "a11yPoolSearchHint"
+msgstr "Busca por nombre de carta, rasgos, tipo, esfera y texto"
+
+#. js-lingui-explicit-id
+msgid "a11yCardView"
+msgstr "Vista de cartas"
+
+#. js-lingui-explicit-id
+msgid "a11yAddCardsTo"
+msgstr "Añadir cartas a"
+
+#. js-lingui-explicit-id
+msgid "a11yOnlyDeckCards"
+msgstr "Mostrar solo las cartas del mazo"
+
+#. js-lingui-explicit-id
+msgid "a11yOnlySideCards"
+msgstr "Mostrar solo las cartas del mazo auxiliar"
+
+#. js-lingui-explicit-id
+msgid "a11yCardSide"
+msgstr "Cara de la carta"
+
+#. js-lingui-explicit-id
+msgid "a11ySortBy"
+msgstr "Ordenar por"
+
+#. js-lingui-explicit-id
+msgid "a11yOrder"
+msgstr "Orden"
+
+#. js-lingui-explicit-id
+msgid "a11ySortByName"
+msgstr "Ordenar por nombre"
+
+#. js-lingui-explicit-id
+msgid "a11ySortByStat"
+msgstr "Ordenar por {statLower}, {desc, select, true {de mayor a menor} other {de menor a mayor}}"
+
+#. js-lingui-explicit-id
+msgid "a11yInDecks"
+msgstr "En {count} {count, plural, one {mazo} other {mazos}}: {names}"
+
+#. js-lingui-explicit-id
+msgid "a11yRangeOf"
+msgstr "{label}, {boundLower}"
+
+#. js-lingui-explicit-id
+msgid "a11yChooseCycles"
+msgstr "Elige los ciclos y expansiones que tienes"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchEncounter"
+msgstr "Buscar cartas de Encuentros"
+
+#. js-lingui-explicit-id
+msgid "a11yPeekReturn"
+msgstr "{text}. {back} es el botón para volver."
+
+#. js-lingui-explicit-id
+msgid "a11yPutsSavesOnline"
+msgstr "Sube a la nube las partidas guardadas en {place}"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeReplaceSaves"
+msgstr "Pregunta antes de reemplazar las partidas guardadas en {place}"
+
+#. js-lingui-explicit-id
+msgid "a11yFoldsEvery"
+msgstr "Contrae cada producto"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensEvery"
+msgstr "Expande cada producto"
+
+#. js-lingui-explicit-id
+msgid "a11yFilterOn"
+msgstr "Filtro, {count} activados"

@@ -1,0 +1,233 @@
+# The onlinePublic area's Spanish words.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "onPubPublicTitle"
+msgstr "Mesas públicas"
+
+#. js-lingui-explicit-id
+msgid "onPubPublicBeta"
+msgstr "Beta"
+
+#. js-lingui-explicit-id
+msgid "onPubPublicHint"
+msgstr "Abre la lista de mesas a las que puede unirse cualquier jugador con sesión iniciada."
+
+#. js-lingui-explicit-id
+msgid "onPubTabJoin"
+msgstr "Con plaza"
+
+#. js-lingui-explicit-id
+msgid "onPubTabAll"
+msgstr "Todas"
+
+#. js-lingui-explicit-id
+msgid "onPubTabPlay"
+msgstr "En juego"
+
+#. js-lingui-explicit-id
+msgid "onPubFiltersButton"
+msgstr "{active, plural, =0 {Filtros} other {Filtros · #}}"
+
+#. js-lingui-explicit-id
+msgid "onPubRemoveFilterHint"
+msgstr "Quitar el filtro {label}"
+
+#. js-lingui-explicit-id
+msgid "onPubMatchLine"
+msgstr "{shown} de {total} {total, plural, one {mesa coincide} other {mesas coinciden}}."
+
+#. js-lingui-explicit-id
+msgid "onPubOpenPublic"
+msgstr "Abrir una mesa pública"
+
+#. js-lingui-explicit-id
+msgid "onPubJoinRow"
+msgstr "Unirse"
+
+#. js-lingui-explicit-id
+msgid "onPubUpdateToJoin"
+msgstr "Actualiza para unirte"
+
+#. js-lingui-explicit-id
+msgid "onPubUpdateHint"
+msgstr "{scenario} necesita una versión más reciente de la aplicación. Abre la actualización."
+
+#. js-lingui-explicit-id
+msgid "onPubJustFilled"
+msgstr "Recién completa"
+
+#. js-lingui-explicit-id
+msgid "onPubNoLongerOpen"
+msgstr "Ya no está abierta"
+
+#. js-lingui-explicit-id
+msgid "onPubWithGuest"
+msgstr "con {name}"
+
+#. js-lingui-explicit-id
+msgid "onPubJoinHint"
+msgstr "Únete a la mesa de {host} para {scenario}"
+
+#. js-lingui-explicit-id
+msgid "onPubJoinThis"
+msgstr "Unirse a esta mesa"
+
+#. js-lingui-explicit-id
+msgid "onPubWatch"
+msgstr "Ver"
+
+#. js-lingui-explicit-id
+msgid "onPubStartingThreat"
+msgstr "Amenaza inicial {threat}"
+
+#. js-lingui-explicit-id
+msgid "onPubHandsMark"
+msgstr "Manos abiertas: {on, select, true {sí} other {no}}"
+
+#. js-lingui-explicit-id
+msgid "onPubSpectatorsMark"
+msgstr "Espectadores: {on, select, true {sí} other {no}}"
+
+#. js-lingui-explicit-id
+msgid "onPubSameVersion"
+msgstr "La misma versión que la tuya"
+
+#. js-lingui-explicit-id
+msgid "onPubNewerVersion"
+msgstr "Versión más reciente que la tuya"
+
+#. js-lingui-explicit-id
+msgid "onPubNeedsUpdateNote"
+msgstr "Esta mesa juega con una versión más reciente que la de esta aplicación. Actualiza para unirte."
+
+#. js-lingui-explicit-id
+msgid "onPubEmptyTitle"
+msgstr "Ninguna mesa espera a un jugador ahora"
+
+#. js-lingui-explicit-id
+msgid "onPubEmptyBody"
+msgstr "Abre una mesa pública. Aparece aquí y, si lo permites, en #tables de Discord."
+
+#. js-lingui-explicit-id
+msgid "onPubInPlayHead"
+msgstr "En juego · {count}"
+
+#. js-lingui-explicit-id
+msgid "onPubYourTables"
+msgstr "Tus mesas"
+
+#. js-lingui-explicit-id
+msgid "onPubEmptyNote"
+msgstr "Una mesa cuyo anfitrión está ausente no aparece. Una mesa que se completa se queda un momento en la lista, marcada como Recién completa, para que las filas no salten."
+
+#. js-lingui-explicit-id
+msgid "onPubNoMatchTitle"
+msgstr "Ninguna mesa coincide con tus filtros"
+
+#. js-lingui-explicit-id
+msgid "onPubNoMatchBody"
+msgstr "{waiting} {waiting, plural, one {mesa espera} other {mesas esperan}} a un jugador. Quita los filtros para {waiting, plural, one {verla} other {verlas}} o abre una mesa con estas opciones."
+
+#. js-lingui-explicit-id
+msgid "onPubClearAll"
+msgstr "Quitar todos los filtros"
+
+#. js-lingui-explicit-id
+msgid "onPubOpenLikeThis"
+msgstr "Abrir una mesa como esta"
+
+#. js-lingui-explicit-id
+msgid "onPubFiltersKept"
+msgstr "Los filtros se quedan hasta que los quites. La aplicación los guarda en este dispositivo."
+
+#. js-lingui-explicit-id
+msgid "onPubPublicFailed"
+msgstr "No se cargó la lista de mesas públicas. Comprueba la conexión y vuelve a intentarlo."
+
+#. js-lingui-explicit-id
+msgid "onPubPublicRetry"
+msgstr "Reintentar"
+
+#. js-lingui-explicit-id
+msgid "onPubSignInForPublic"
+msgstr "Inicia sesión para ver las mesas públicas y unirte a una."
+
+#. js-lingui-explicit-id
+msgid "onPubFiltersTitle"
+msgstr "Filtros"
+
+#. js-lingui-explicit-id
+msgid "onPubScenarioFilter"
+msgstr "Escenario"
+
+#. js-lingui-explicit-id
+msgid "onPubAnyScenario"
+msgstr "Cualquier escenario"
+
+#. js-lingui-explicit-id
+msgid "onPubDifficultyFilter"
+msgstr "Dificultad"
+
+#. js-lingui-explicit-id
+msgid "onPubAnyWord"
+msgstr "Cualquiera"
+
+#. js-lingui-explicit-id
+msgid "onPubOnWord"
+msgstr "Sí"
+
+#. js-lingui-explicit-id
+msgid "onPubOffWord"
+msgstr "No"
+
+#. js-lingui-explicit-id
+msgid "onPubFitsLabel"
+msgstr "Encaja con mi mazo"
+
+#. js-lingui-explicit-id
+msgid "onPubFitsHelp"
+msgstr "Solo mesas cuyo anfitrión no tiene ninguno de los Héroes de {deck}."
+
+#. js-lingui-explicit-id
+msgid "onPubFitsNoDeck"
+msgstr "Guarda un mazo para usar este filtro."
+
+#. js-lingui-explicit-id
+msgid "onPubHideUpdateLabel"
+msgstr "Ocultar las mesas que necesitan actualización"
+
+#. js-lingui-explicit-id
+msgid "onPubHideUpdateHelp"
+msgstr "Mesas que juegan con una versión más reciente que la de esta aplicación."
+
+#. js-lingui-explicit-id
+msgid "onPubOrderLabel"
+msgstr "Orden"
+
+#. js-lingui-explicit-id
+msgid "onPubOrderLongest"
+msgstr "Espera más tiempo"
+
+#. js-lingui-explicit-id
+msgid "onPubOrderNewest"
+msgstr "Más reciente"
+
+#. js-lingui-explicit-id
+msgid "onPubShowTables"
+msgstr "Ver {count} {count, plural, one {mesa} other {mesas}}"
+
+#. js-lingui-explicit-id
+msgid "onPubPickScenario"
+msgstr "Elige un escenario"
+
+#. js-lingui-explicit-id
+msgid "onPubScenarioNumber"
+msgstr "Escenario {number}"
+
+#. js-lingui-explicit-id
+msgid "onPubFitsNote"
+msgstr "Necesitas un mazo sin {heroes, plural, =1 {este Héroe} =0 {ningún Héroe} =2 {estos dos Héroes} =3 {estos tres Héroes} other {estos cuatro Héroes}}. Lo eliges en la sala de espera."

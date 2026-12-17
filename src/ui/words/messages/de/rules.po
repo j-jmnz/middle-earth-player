@@ -1,0 +1,61 @@
+# The Rules words in German. The rules text stays English.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "ruBooks"
+msgstr "Hefte"
+
+#. js-lingui-explicit-id
+msgid "ruBooksDetail"
+msgstr "Regelhefte und Kampagnenhefte"
+
+#. js-lingui-explicit-id
+msgid "ruFanMadeSheets"
+msgstr "Fan-made-Regelblätter"
+
+#. js-lingui-explicit-id
+msgid "ruGlossary"
+msgstr "Glossar"
+
+#. js-lingui-explicit-id
+msgid "ruSearch"
+msgstr "Regeln durchsuchen"
+
+#. js-lingui-explicit-id
+msgid "ruNoMatch"
+msgstr "Keine Regel passt."
+
+#. js-lingui-explicit-id
+msgid "ruChoose"
+msgstr "Wähle eine Regel, um sie hier zu lesen."
+
+#. js-lingui-explicit-id
+msgid "ruOpenInBook"
+msgstr "Im Heft öffnen · Seite {page}"
+
+#. js-lingui-explicit-id
+msgid "ruSeeAlso"
+msgstr "Siehe auch"
+
+#. js-lingui-explicit-id
+msgid "ruRule"
+msgstr "Regel"
+
+#. js-lingui-explicit-id
+msgid "ruMissingId"
+msgstr "Regel {id} steht nicht im Glossar."
+
+#. js-lingui-explicit-id
+msgid "ruMissing"
+msgstr "Diese Regel steht nicht im Glossar."
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBook"
+msgstr "{name} öffnen"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBookFanMade"
+msgstr "{name} öffnen, Fan-made von {publisher}"

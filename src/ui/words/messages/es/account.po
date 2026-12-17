@@ -1,0 +1,417 @@
+# The Account words in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "acctTitle"
+msgstr "Guardado en la nube"
+
+#. js-lingui-explicit-id
+msgid "acctSignedOutLine"
+msgstr "Inicia sesión para guardar una copia de tus partidas en la nube y llevarlas a otro dispositivo."
+
+#. js-lingui-explicit-id
+msgid "acctPrivacyLine"
+msgstr "El servidor guarda esa copia y el identificador que le da Google o Discord. No guarda correo, nombre ni foto."
+
+#. js-lingui-explicit-id
+msgid "acctEndedLine"
+msgstr "Tu sesión ha terminado. Inicia sesión de nuevo para usar el guardado en la nube."
+
+#. js-lingui-explicit-id
+msgid "acctSignInWith"
+msgstr "Iniciar sesión con {provider}"
+
+#. js-lingui-explicit-id
+msgid "acctAddProvider"
+msgstr "Añadir {provider}"
+
+#. js-lingui-explicit-id
+msgid "acctSignOut"
+msgstr "Cerrar sesión"
+
+#. js-lingui-explicit-id
+msgid "acctSignOutDetail"
+msgstr "Tus partidas guardadas siguen en {place}"
+
+#. js-lingui-explicit-id
+msgid "acctAccountTitle"
+msgstr "Cuenta"
+
+#. js-lingui-explicit-id
+msgid "acctDelete"
+msgstr "Eliminar cuenta y guardado en la nube"
+
+#. js-lingui-explicit-id
+msgid "acctDeleteAsk"
+msgstr "Esto elimina tu cuenta y el guardado en la nube. Las partidas guardadas en {place} se conservan. No se puede deshacer."
+
+#. js-lingui-explicit-id
+msgid "acctDeleteConfirm"
+msgstr "Eliminar todo lo que hay en la nube"
+
+#. js-lingui-explicit-id
+msgid "acctAutoLabel"
+msgstr "Subir automáticamente"
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpWeb"
+msgstr "Al abrir la app o esta página. Nunca cambia las partidas guardadas en {place}."
+
+#. js-lingui-explicit-id
+msgid "acctAutoHelpApp"
+msgstr "Al salir de la app. Nunca cambia las partidas guardadas en {place}."
+
+#. js-lingui-explicit-id
+msgid "acctCancel"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "acctSigningIn"
+msgstr "Iniciando sesión con {provider}. Termina en el navegador."
+
+#. js-lingui-explicit-id
+msgid "acctAdding"
+msgstr "Añadiendo {provider}. Termina en el navegador."
+
+#. js-lingui-explicit-id
+msgid "acctCodeLabel"
+msgstr "Código de la página"
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingSignIn"
+msgstr "Inicia sesión con {provider} en tu navegador y escribe el código que muestra."
+
+#. js-lingui-explicit-id
+msgid "acctCodeWaitingAdd"
+msgstr "Añade {provider} en tu navegador y escribe el código que muestra."
+
+#. js-lingui-explicit-id
+msgid "acctCodeButton"
+msgstr "Terminar de iniciar sesión"
+
+#. js-lingui-explicit-id
+msgid "acctCodePlaceholder"
+msgstr "Código"
+
+#. js-lingui-explicit-id
+msgid "acctFromPhone"
+msgstr "desde la app del móvil"
+
+#. js-lingui-explicit-id
+msgid "acctFromWeb"
+msgstr "desde la app web"
+
+#. js-lingui-explicit-id
+msgid "acctFromDesktop"
+msgstr "desde la app de escritorio"
+
+#. js-lingui-explicit-id
+msgid "acctFromOther"
+msgstr "desde otro dispositivo"
+
+#. js-lingui-explicit-id
+msgid "acctNoChanges"
+msgstr "Aún sin cambios"
+
+#. js-lingui-explicit-id
+msgid "acctDeviceLine"
+msgstr "{place}: {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineLine"
+msgstr "En la nube: {time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineNothing"
+msgstr "En la nube: aún nada"
+
+#. js-lingui-explicit-id
+msgid "acctUploadedLine"
+msgstr "Última subida desde {place}: {time}"
+
+#. js-lingui-explicit-id
+msgid "acctOnlineName"
+msgstr "En la nube"
+
+#. js-lingui-explicit-id
+msgid "acctNothingYet"
+msgstr "Aún nada"
+
+#. js-lingui-explicit-id
+msgid "acctToday"
+msgstr "Hoy"
+
+#. js-lingui-explicit-id
+msgid "acctLatest"
+msgstr "Más reciente"
+
+#. js-lingui-explicit-id
+msgid "acctChecking"
+msgstr "Comprobando el guardado en la nube."
+
+#. js-lingui-explicit-id
+msgid "acctCheckAgain"
+msgstr "Comprobar de nuevo"
+
+#. js-lingui-explicit-id
+msgid "acctReplace"
+msgstr "Reemplazar"
+
+#. js-lingui-explicit-id
+msgid "acctWhenFrom"
+msgstr "{time}, {from}"
+
+#. js-lingui-explicit-id
+msgid "acctUploadLabel"
+msgstr "Subir las partidas guardadas de {place}"
+
+#. js-lingui-explicit-id
+msgid "acctGetLabel"
+msgstr "Obtener el guardado en la nube"
+
+#. js-lingui-explicit-id
+msgid "acctGetAsk"
+msgstr "Esto reemplaza todo lo que hay en {place}, ajustes incluidos, por el guardado en la nube."
+
+#. js-lingui-explicit-id
+msgid "acctGetAskLater"
+msgstr "Esto reemplaza todo lo que hay en {place}, ajustes incluidos, por el guardado en la nube. {placeCap} cambió más tarde."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAsk"
+msgstr "Esto reemplaza el guardado en la nube por las partidas guardadas en {place}."
+
+#. js-lingui-explicit-id
+msgid "acctUploadAskLater"
+msgstr "Esto reemplaza el guardado en la nube por las partidas guardadas en {place}. El guardado en la nube cambió más tarde."
+
+#. js-lingui-explicit-id
+msgid "acctOtherProvider"
+msgstr "Si ya usaste {provider} antes, toca {add}. Une las dos cuentas."
+
+#. js-lingui-explicit-id
+msgid "acctNoSavesToUpload"
+msgstr "No hay partidas guardadas en {place} que subir. Juega una partida primero."
+
+#. js-lingui-explicit-id
+msgid "acctStateSame"
+msgstr "Ambos son iguales."
+
+#. js-lingui-explicit-id
+msgid "acctStateDevice"
+msgstr "{placeCap} ha cambiado desde la última sincronización."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnlineEmpty"
+msgstr "No hay partidas guardadas en {place}. Obtén el guardado en la nube para jugarlo aquí."
+
+#. js-lingui-explicit-id
+msgid "acctStateOnline"
+msgstr "El guardado en la nube ha cambiado desde la última sincronización de {place}."
+
+#. js-lingui-explicit-id
+msgid "acctStateNoneHasSaves"
+msgstr "Sube para poner una copia de tus partidas en la nube."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothDevice"
+msgstr "Ambos han cambiado desde la última sincronización. {placeCap} cambió más tarde."
+
+#. js-lingui-explicit-id
+msgid "acctStateBothOnline"
+msgstr "Ambos han cambiado desde la última sincronización. El guardado en la nube cambió más tarde."
+
+#. js-lingui-explicit-id
+msgid "acctJoinTitle"
+msgstr "Ese inicio de sesión ya tiene un guardado en la nube"
+
+#. js-lingui-explicit-id
+msgid "acctJoinLine"
+msgstr "Este inicio de sesión de {provider} ya tiene su propia cuenta. Elige qué guardado en la nube conservar. El otro se elimina."
+
+#. js-lingui-explicit-id
+msgid "acctJoinSide"
+msgstr "Tu cuenta de {names}: {what}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinNothing"
+msgstr "nada en la nube"
+
+#. js-lingui-explicit-id
+msgid "acctJoinName"
+msgstr "Tu cuenta de {names}"
+
+#. js-lingui-explicit-id
+msgid "acctKeepSave"
+msgstr "Conservar el guardado de {names}"
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskDeletes"
+msgstr "Esto elimina el guardado en la nube de tu cuenta de {names}. No se puede deshacer."
+
+#. js-lingui-explicit-id
+msgid "acctJoinAskJoins"
+msgstr "Esto une tu cuenta de {names} a esta. No tiene guardado en la nube. No se puede deshacer."
+
+#. js-lingui-explicit-id
+msgid "acctJoinConfirm"
+msgstr "Eliminar y unir"
+
+#. js-lingui-explicit-id
+msgid "acctSignedIn"
+msgstr "Has iniciado sesión."
+
+#. js-lingui-explicit-id
+msgid "acctSignedOut"
+msgstr "Has cerrado sesión. Tus partidas guardadas y el guardado en la nube siguen como estaban."
+
+#. js-lingui-explicit-id
+msgid "acctDeleted"
+msgstr "La cuenta y el guardado en la nube se han eliminado."
+
+#. js-lingui-explicit-id
+msgid "acctProviderAdded"
+msgstr "{provider} se ha añadido a tu cuenta."
+
+#. js-lingui-explicit-id
+msgid "acctProviderTaken"
+msgstr "Tu cuenta ya tiene otro inicio de sesión de {provider}. Una cuenta tiene un inicio de sesión de cada tipo."
+
+#. js-lingui-explicit-id
+msgid "acctJoined"
+msgstr "Las cuentas se han unido."
+
+#. js-lingui-explicit-id
+msgid "acctUploaded"
+msgstr "Tus partidas guardadas están en la nube."
+
+#. js-lingui-explicit-id
+msgid "acctRestored"
+msgstr "Restaurado desde el guardado en la nube. La app se está reiniciando."
+
+#. js-lingui-explicit-id
+msgid "acctNoSignInWaiting"
+msgstr "No hay ningún inicio de sesión en espera. Empieza de nuevo."
+
+#. js-lingui-explicit-id
+msgid "acctWrongCode"
+msgstr "Ese código no ha funcionado. Compruébalo e inténtalo de nuevo, o empieza otra vez el inicio de sesión."
+
+#. js-lingui-explicit-id
+msgid "acctSignInCancelled"
+msgstr "Se canceló el inicio de sesión."
+
+#. js-lingui-explicit-id
+msgid "acctConflict"
+msgstr "El guardado en la nube ha cambiado desde la última sincronización. Elige cuál conservar."
+
+#. js-lingui-explicit-id
+msgid "acctReadFailed"
+msgstr "La app no pudo comprobar el guardado en la nube. {reason}"
+
+#. js-lingui-explicit-id
+msgid "acctChangedAgain"
+msgstr "El guardado en la nube volvió a cambiar mientras decidías. No se cambió nada. La página lo muestra ahora. Elige de nuevo."
+
+#. js-lingui-explicit-id
+msgid "acctAsksNext"
+msgstr "El guardado en la nube preguntará antes de la próxima sincronización."
+
+#. js-lingui-explicit-id
+msgid "acctNotAsked"
+msgstr "La app no te preguntó antes, así que no se cambió nada."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseOffline"
+msgstr "No se puede conectar con el servidor de cuentas. Comprueba tu conexión e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTimeout"
+msgstr "El servidor de cuentas tardó demasiado en responder. Inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimitedMin"
+msgstr "Lo has hecho demasiadas veces. Inténtalo de nuevo en {minutes} min."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimited"
+msgstr "Lo has hecho demasiadas veces. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTooLarge"
+msgstr "Tus partidas guardadas son demasiado grandes para el guardado en la nube."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotABackup"
+msgstr "El servidor rechazó el archivo porque no es una copia de seguridad."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNotFound"
+msgstr "El servidor de cuentas no tiene eso. Inicia sesión de nuevo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseUnavailable"
+msgstr "El servidor de cuentas no puede hacerlo ahora. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseForbidden"
+msgstr "El servidor de cuentas no permite que esta app lo llame."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadRequest"
+msgstr "El servidor de cuentas no aceptó la solicitud. Actualiza la app e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBadAnswer"
+msgstr "El servidor de cuentas envió una respuesta que la app no puede leer. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoName"
+msgstr "Elige primero un nombre visible."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseTableFull"
+msgstr "Esta mesa está llena."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoSpectators"
+msgstr "Esta mesa no admite espectadores."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTaken"
+msgstr "Otro jugador tiene ese nombre, o uno parecido. Elige otro."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNameTooSoon"
+msgstr "Cambiaste tu nombre hace poco. Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRoomLimit"
+msgstr "Tienes demasiadas mesas abiertas. Cierra una primero."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseNoDiscord"
+msgstr "Este jugador no inició sesión con Discord."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseCannotRemind"
+msgstr "Este jugador no puede recibir recordatorios."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseRemindTooSoon"
+msgstr "Le recordaste algo a este jugador hace poco."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseDmsClosed"
+msgstr "El bot no puede enviar un mensaje a este jugador."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseBanned"
+msgstr "No puedes jugar en línea con esta cuenta. Una persona tomó esta decisión. Para pedir una revisión, escribe a {contact}."
+
+#. js-lingui-explicit-id
+msgid "acctRefuseFailed"
+msgstr "El servidor de cuentas ha fallado. Inténtalo de nuevo."

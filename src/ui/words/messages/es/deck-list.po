@@ -1,0 +1,149 @@
+# The deck list's and the RingsDB import's words in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dlSearch"
+msgstr "Buscar"
+
+#. js-lingui-explicit-id
+msgid "dlStatusAll"
+msgstr "Todos"
+
+#. js-lingui-explicit-id
+msgid "dlStatusReady"
+msgstr "Listos"
+
+#. js-lingui-explicit-id
+msgid "dlStatusNotReady"
+msgstr "No listos"
+
+#. js-lingui-explicit-id
+msgid "dlOfficialOnly"
+msgstr "Solo oficiales"
+
+#. js-lingui-explicit-id
+msgid "dlWithFanMade"
+msgstr "Con fan-made"
+
+#. js-lingui-explicit-id
+msgid "dlViewCards"
+msgstr "Cartas"
+
+#. js-lingui-explicit-id
+msgid "dlViewList"
+msgstr "Lista"
+
+#. js-lingui-explicit-id
+msgid "dlFavourites"
+msgstr "Favoritos"
+
+#. js-lingui-explicit-id
+msgid "dlOtherDecks"
+msgstr "Otros mazos"
+
+#. js-lingui-explicit-id
+msgid "dlShownOf"
+msgstr "{shown} de {total} mazos"
+
+#. js-lingui-explicit-id
+msgid "dlFilterDecks"
+msgstr "Filtrar mazos"
+
+#. js-lingui-explicit-id
+msgid "dlCloseFilter"
+msgstr "Cerrar filtro"
+
+#. js-lingui-explicit-id
+msgid "dlThreatAtLeast"
+msgstr "Amenaza inicial, como mínimo"
+
+#. js-lingui-explicit-id
+msgid "dlThreatAtMost"
+msgstr "Amenaza inicial, como máximo"
+
+#. js-lingui-explicit-id
+msgid "dlHeroTrait"
+msgstr "Rasgo de Héroe"
+
+#. js-lingui-explicit-id
+msgid "dlAny"
+msgstr "Cualquiera"
+
+#. js-lingui-explicit-id
+msgid "dlAppliedOnly"
+msgstr "Solo aplicados"
+
+#. js-lingui-explicit-id
+msgid "dlAppliedOnlyDetail"
+msgstr "Solo mazos donde la app aplica todas las cartas"
+
+#. js-lingui-explicit-id
+msgid "dlRingsDbField"
+msgstr "URL de RingsDB o ID de la lista de mazo"
+
+#. js-lingui-explicit-id
+msgid "dlImporting"
+msgstr "Importando desde RingsDB…"
+
+#. js-lingui-explicit-id
+msgid "dlImported"
+msgstr "Importado {name}"
+
+#. js-lingui-explicit-id
+msgid "dlImportedDropped"
+msgstr "Importado {name}. {dropped}"
+
+#. js-lingui-explicit-id
+msgid "dlNotRingsDb"
+msgstr "Eso no es un mazo ni una lista de mazo de RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dlUnreadable"
+msgstr "No se ha podido leer esa lista de mazo."
+
+#. js-lingui-explicit-id
+msgid "dlPrivateDeck"
+msgstr "Ese mazo no está compartido. Su dueño debe activar Compartir mis mazos en los ajustes de su cuenta de RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dlMissingDeck"
+msgstr "RingsDB no tiene ningún mazo con ese número."
+
+#. js-lingui-explicit-id
+msgid "dlDeckLimitOne"
+msgstr "El límite de mazo es 1."
+
+#. js-lingui-explicit-id
+msgid "dlNoAnswer"
+msgstr "RingsDB no ha respondido. Comprueba tu conexión e inténtalo de nuevo."
+
+#. js-lingui-explicit-id
+msgid "dlCouldntSend"
+msgstr "RingsDB no ha podido enviar {kind, select, decklist {esa lista de mazo} other {ese mazo}} (error {status}). Inténtalo de nuevo más tarde."
+
+#. js-lingui-explicit-id
+msgid "dlNoDecklist"
+msgstr "RingsDB no tiene ninguna lista de mazo publicada con ese número."
+
+#. js-lingui-explicit-id
+msgid "dlWontSend"
+msgstr "RingsDB no envía ese mazo. Comprueba que el enlace lleva a tu propio mazo y que Compartir mis mazos está activado y guardado en los ajustes de tu cuenta de RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dlDroppedCount"
+msgstr "Descartadas {count} {count, plural, one {carta} other {cartas}}."
+
+#. js-lingui-explicit-id
+msgid "dlDroppedNamed"
+msgstr "Descartadas: {list}."
+
+#. js-lingui-explicit-id
+msgid "dlDroppedNamedMore"
+msgstr "Descartadas: {list} y {more} {more, plural, one {carta} other {cartas}} más."
+
+#. js-lingui-explicit-id
+msgid "dlNotAppliedOf"
+msgstr "{off} de {total} cartas con texto sin aplicar"

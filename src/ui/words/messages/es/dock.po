@@ -1,0 +1,137 @@
+# The Dock words in Spanish.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dockUndo"
+msgstr "Deshacer"
+
+#. js-lingui-explicit-id
+msgid "dockRead"
+msgstr "Leer"
+
+#. js-lingui-explicit-id
+msgid "dockList"
+msgstr "Lista"
+
+#. js-lingui-explicit-id
+msgid "dockActions"
+msgstr "Acciones ({count})"
+
+#. js-lingui-explicit-id
+msgid "dockChoose"
+msgstr "Elegir"
+
+#. js-lingui-explicit-id
+msgid "dockMore"
+msgstr "Más"
+
+#. js-lingui-explicit-id
+msgid "dockPass"
+msgstr "Pasar"
+
+#. js-lingui-explicit-id
+msgid "dockPassArmed"
+msgstr "Toca de nuevo para pasar"
+
+#. js-lingui-explicit-id
+msgid "dockSkipTo"
+msgstr "Saltar a {word}"
+
+#. js-lingui-explicit-id
+msgid "dockSkipNext"
+msgstr "Saltar a la siguiente pausa"
+
+#. js-lingui-explicit-id
+msgid "dockCancel"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+msgid "dockDone"
+msgstr "Hecho"
+
+#. js-lingui-explicit-id
+msgid "dockConfirm"
+msgstr "Confirmar"
+
+#. js-lingui-explicit-id
+msgid "notAppliedEyebrow"
+msgstr "Sin aplicar"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbility"
+msgstr "Habilidad sin aplicar"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlay"
+msgstr "No se puede jugar"
+
+#. js-lingui-explicit-id
+msgid "notAppliedText"
+msgstr "Texto sin aplicar"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbilitySaid"
+msgstr "La app juega esta carta con sus números y palabras clave impresos. Estas líneas aún no hacen nada:"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlaySaid"
+msgstr "La app aún no puede aplicar este Evento, así que no se puede jugar. Su texto:"
+
+#. js-lingui-explicit-id
+msgid "notAppliedTextSaid"
+msgstr "La app vincula esta carta, pero su texto aún no hace nada. Pagarla no da nada más que sus palabras clave:"
+
+#. js-lingui-explicit-id
+msgid "advanceBegin"
+msgstr "Empezar"
+
+#. js-lingui-explicit-id
+msgid "advanceContinue"
+msgstr "Continuar"
+
+#. js-lingui-explicit-id
+msgid "advanceProgress"
+msgstr "Progreso"
+
+#. js-lingui-explicit-id
+msgid "advanceTurn"
+msgstr "Girar al lado B"
+
+#. js-lingui-explicit-id
+msgid "sideA"
+msgstr "Lado A"
+
+#. js-lingui-explicit-id
+msgid "sideB"
+msgstr "Lado B"
+
+#. js-lingui-explicit-id
+msgid "spotlightSkip"
+msgstr "Toca para saltar"
+
+#. js-lingui-explicit-id
+msgid "spotlightBlocked"
+msgstr "Bloqueado"
+
+#. js-lingui-explicit-id
+msgid "spotlightDestroyed"
+msgstr "Destruido"
+
+#. js-lingui-explicit-id
+msgid "notAppliedPayWords"
+msgstr "Su texto no se aplica: pagas {cost} sin ningún efecto"
+
+#. js-lingui-explicit-id
+msgid "notAppliedPayArmed"
+msgstr "Toca de nuevo: paga {cost} sin ningún efecto"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectWords"
+msgstr "Su texto no se aplica: no tiene efecto"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectArmed"
+msgstr "Toca de nuevo: jugarla sin efecto"

@@ -1,0 +1,229 @@
+# The Collection's words in German. Cycle, pack and publisher names stay as the data gives them.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "coTitle"
+msgstr "Sammlung"
+
+#. js-lingui-explicit-id
+msgid "coIntro"
+msgstr "Schalte ein, was du besitzt, und der Kartenvorrat und der Deckbauer zeigen nur diese Karten."
+
+#. js-lingui-explicit-id
+msgid "coIntroFan"
+msgstr "Schalte die Fan-made-Sets ein, die du spielst, um sie dem Deckbauer und den Bild-Downloads hinzuzufügen."
+
+#. js-lingui-explicit-id
+msgid "coAll"
+msgstr "Alle"
+
+#. js-lingui-explicit-id
+msgid "coNone"
+msgstr "Keine"
+
+#. js-lingui-explicit-id
+msgid "coLocale"
+msgstr "de-DE"
+
+#. js-lingui-explicit-id
+msgid "coCards"
+msgstr "{formatted} {count, plural, one {Karte} other {Karten}}"
+
+#. js-lingui-explicit-id
+msgid "coSomePacks"
+msgstr "{owned} von {total} Packs"
+
+#. js-lingui-explicit-id
+msgid "coPacksDetail"
+msgstr "{count} Packs, {detail}"
+
+#. js-lingui-explicit-id
+msgid "coPacks"
+msgstr "{count} Packs"
+
+#. js-lingui-explicit-id
+msgid "coEverythingOwned"
+msgstr "Alles vorhanden · {cards}"
+
+#. js-lingui-explicit-id
+msgid "coOfCards"
+msgstr "{owned} von {cards}"
+
+#. js-lingui-explicit-id
+msgid "coMoreTitles"
+msgstr "{count} weitere"
+
+#. js-lingui-explicit-id
+msgid "coNotOwnedNote"
+msgstr "{count, plural, one {1 Karte ist} other {# Karten sind}} {collection, select, null {nicht in deiner Sammlung} other {nicht in {collection}}}: {list}."
+
+#. js-lingui-explicit-id
+msgid "coSetOff"
+msgstr "Set aus"
+
+#. js-lingui-explicit-id
+msgid "coNotOwned"
+msgstr "Nicht vorhanden"
+
+#. js-lingui-explicit-id
+msgid "coPlayerCardsOf"
+msgstr "Spielerkarten von {box}"
+
+#. js-lingui-explicit-id
+msgid "coPlayerCards"
+msgstr "Spielerkarten"
+
+#. js-lingui-explicit-id
+msgid "coVersion"
+msgstr "Version {version}"
+
+#. js-lingui-explicit-id
+msgid "coNoneOn"
+msgstr "Kein Fan-made-Set ist an"
+
+#. js-lingui-explicit-id
+msgid "coTheSetOn"
+msgstr "Das Fan-made-Set ist an"
+
+#. js-lingui-explicit-id
+msgid "coEverySetOn"
+msgstr "Jedes Fan-made-Set ist an"
+
+#. js-lingui-explicit-id
+msgid "coSetsOn"
+msgstr "{on} von {sets} Sets an"
+
+#. js-lingui-explicit-id
+msgid "coAllSets"
+msgstr "Alle Fan-made-Sets einschalten"
+
+#. js-lingui-explicit-id
+msgid "coOwnAll"
+msgstr "Alles besitzen"
+
+#. js-lingui-explicit-id
+msgid "coNoSets"
+msgstr "Alle Fan-made-Sets ausschalten"
+
+#. js-lingui-explicit-id
+msgid "coOwnNone"
+msgstr "Nichts besitzen"
+
+#. js-lingui-explicit-id
+msgid "coHeadCore"
+msgstr "Grundspiel"
+
+#. js-lingui-explicit-id
+msgid "coHeadSaga"
+msgstr "Saga"
+
+#. js-lingui-explicit-id
+msgid "coHeadStarters"
+msgstr "Starter-Decks"
+
+#. js-lingui-explicit-id
+msgid "coHeadOther"
+msgstr "Sonstiges"
+
+#. js-lingui-explicit-id
+msgid "coDetailHero"
+msgstr "Oder die Helden-Erweiterung"
+
+#. js-lingui-explicit-id
+msgid "coDetailRevised"
+msgstr "Oder die drei überarbeiteten"
+
+#. js-lingui-explicit-id
+msgid "coDetailPod"
+msgstr "Szenario im Print-on-Demand"
+
+#. js-lingui-explicit-id
+msgid "ccMade"
+msgstr "{name} erstellt. Es ist jetzt die aktive Sammlung."
+
+#. js-lingui-explicit-id
+msgid "ccDeleted"
+msgstr "{name} gelöscht"
+
+#. js-lingui-explicit-id
+msgid "ccClose"
+msgstr "Sammlungen schließen"
+
+#. js-lingui-explicit-id
+msgid "ccTitle"
+msgstr "Sammlungen"
+
+#. js-lingui-explicit-id
+msgid "ccIntro"
+msgstr "Führe eine Sammlung für alles, was du besitzt, und weitere für einen Fortschrittslauf. Eine Deckliste kann ihre Karten aus jeder davon nehmen."
+
+#. js-lingui-explicit-id
+msgid "ccActive"
+msgstr "Aktive Sammlung"
+
+#. js-lingui-explicit-id
+msgid "ccNameOf"
+msgstr "Name von {name}"
+
+#. js-lingui-explicit-id
+msgid "ccRename"
+msgstr "Umbenennen"
+
+#. js-lingui-explicit-id
+msgid "ccReadersMove"
+msgstr "{names} {one, select, true {nimmt seine} other {nehmen ihre}} Karten aus der aktiven Sammlung."
+
+#. js-lingui-explicit-id
+msgid "ccDeleteForGood"
+msgstr "Endgültig löschen"
+
+#. js-lingui-explicit-id
+msgid "ccDelete"
+msgstr "{name} löschen"
+
+#. js-lingui-explicit-id
+msgid "ccDeleteNameForGood"
+msgstr "{name} endgültig löschen"
+
+#. js-lingui-explicit-id
+msgid "ccStartsWith"
+msgstr "Eine neue Sammlung beginnt mit"
+
+#. js-lingui-explicit-id
+msgid "ccNothingOwned"
+msgstr "Nichts vorhanden"
+
+#. js-lingui-explicit-id
+msgid "ccEverythingOwned"
+msgstr "Alles vorhanden"
+
+#. js-lingui-explicit-id
+msgid "ccNew"
+msgstr "Neue Sammlung"
+
+#. js-lingui-explicit-id
+msgid "ccAdd"
+msgstr "Hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "ccDone"
+msgstr "Fertig"
+
+#. js-lingui-explicit-id
+msgid "ccPlace"
+msgstr "Sammlung {place} von {of}"
+
+#. js-lingui-explicit-id
+msgid "ccCollection"
+msgstr "Sammlung"
+
+#. js-lingui-explicit-id
+msgid "ccChange"
+msgstr "Ändern"
+
+#. js-lingui-explicit-id
+msgid "ccChangeLabel"
+msgstr "Sammlung ändern. {name} ist aktiv"
