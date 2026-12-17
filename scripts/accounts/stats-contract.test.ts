@@ -8,10 +8,10 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type { StatsOutcome, StatsService } from "../../accounts/env.ts";
 import { causeGroup } from "../../src/campaign/profile/endings.ts";
 import { EVERY_PLAYER_ELIMINATED } from "../../src/rules/core/elimination-words.ts";
-import { NO_SEATS_REMAIN } from "../../src/rules/core/eliminate.ts";
+import { NO_SEATS_REMAIN, PLAYERS_RESIGNED } from "../../src/rules/core/eliminate.ts";
 import type { Ingest, IngestOutcome } from "../../stats/ingest.ts";
 import { LOSS_CAUSES } from "../../stats/ids.generated.ts";
-import { EVERY_PLAYER_WORDS, lossCauseOf, NO_SEATS_REMAIN_WORDS } from "../../stats/loss-cause.ts";
+import { EVERY_PLAYER_WORDS, lossCauseOf, NO_SEATS_REMAIN_WORDS, RESIGNED_WORDS } from "../../stats/loss-cause.ts";
 import { runHash } from "../../stats/run-hash.ts";
 import { targetPart } from "./config.ts";
 
@@ -45,6 +45,7 @@ describe("the loss words", () => {
   it("name the engine's and the screens' sentences", () => {
     expect(NO_SEATS_REMAIN_WORDS).toBe(NO_SEATS_REMAIN);
     expect(EVERY_PLAYER_WORDS).toBe(EVERY_PLAYER_ELIMINATED);
+    expect(RESIGNED_WORDS).toBe(PLAYERS_RESIGNED);
   });
 
   it("group a stored sentence the way the Profile does", () => {
@@ -55,12 +56,15 @@ describe("the loss words", () => {
       "Every player is eliminated",
       "Every player is eliminated. Player 1's threat reached 50. Player 2's last hero was destroyed.",
       "The heroes are lost in the dark.",
+      "The players resigned",
     ];
+    expect(lossCauseOf("The players resigned")).toBe("resigned");
     const groups = { threat: "Threat reached the elimination level", heroes: "Every hero destroyed", defeat: "Every player is eliminated" } as const;
     for (const sentence of sentences) {
       const word = lossCauseOf(sentence);
       expect(LOSS_CAUSES).toContain(word);
-      expect(causeGroup(sentence), sentence).toBe(word === "quest" ? sentence.replace(/\.$/, "") : groups[word]);
+      // A quest card's loss line and a resignation keep their own words on the Profile.
+      expect(causeGroup(sentence), sentence).toBe(word === "quest" || word === "resigned" ? sentence.replace(/\.$/, "") : groups[word]);
     }
   });
 });

@@ -41,7 +41,7 @@ import { familyRoundStart, runSettle } from "../interpret/family-hooks.ts";
 import { heldByLapsedStage } from "../families/grapple/values.ts";
 import { heldBySettingAside } from "../families/wilderland/heath.ts";
 import { damageHeld, destroyOverwhelmed } from "../core/keywords.ts";
-import { NO_SEATS_REMAIN, clearEliminated, eliminateHeroless } from "../core/eliminate.ts";
+import { NO_SEATS_REMAIN, PLAYERS_RESIGNED, clearEliminated, eliminateHeroless } from "../core/eliminate.ts";
 import { effectsOf } from "../windows/listen.ts";
 import { engagesAgain, optionallyEngaged } from "../families/quest/engage.ts";
 import { noteOptionalEngage } from "../families/pelargir/optional-engage.ts";
@@ -147,7 +147,7 @@ export function applyIntent(
     case "Mulligan":
       return finishMulliganChoice(mulliganSeat(state, state.activeSeat, steps, ctx), true);
     case "Resign":
-      return { ...state, lost: true, lossReason: "The players resigned", window: null, pendingAttack: null };
+      return { ...state, lost: true, lossReason: PLAYERS_RESIGNED, window: null, pendingAttack: null };
     case "Pass":
       // A Pass while the first player is asked what to commit to the Sailing test commits no one (dcce.sailing-tests).
       return askingToCommit(state) ? performSailing(state, [], ctx, steps) : applyPass(state);

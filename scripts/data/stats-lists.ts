@@ -9,9 +9,9 @@ import type { ShareLists } from "./share-lists.ts";
 
 /**
  * How a lost game ended, as a closed set: `threat` (a seat's threat reached the elimination level), `heroes` (the last hero was destroyed), `defeat` (every player was eliminated, or the scenario ends when
- * the last one falls), `quest` (the quest card's own loss line). The app maps its stored sentence to one (`causeGroup`, src/campaign/profile/endings.ts); a row never carries the sentence.
+ * the last one falls), `resigned` (the players resigned), `quest` (the quest card's own loss line). The app maps its stored sentence to one (`causeGroup`, src/campaign/profile/endings.ts); a row never carries the sentence.
  */
-export const LOSS_CAUSES = ["threat", "heroes", "defeat", "quest"] as const;
+export const LOSS_CAUSES = ["threat", "heroes", "defeat", "resigned", "quest"] as const;
 
 const HEAD = "// Written by pnpm data build (scripts/data/stats-lists.ts). Do not edit.\n";
 const q = JSON.stringify;

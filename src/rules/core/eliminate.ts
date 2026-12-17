@@ -20,6 +20,8 @@ import { inPlay, moveCard, type Destination } from "./zones.ts";
 
 // The loss reason when every seat is eliminated.
 export const NO_SEATS_REMAIN = "No seats remain";
+// The loss reason when the players resign (the Resign intent). The statistics count it apart from the quest's own loss lines (stats/loss-cause.ts).
+export const PLAYERS_RESIGNED = "The players resigned";
 
 /** The threat at which a player is eliminated (rr.player-elimination); a Dire quest raises it (`DIRE_ELIMINATION_LEVEL`). */
 export const ELIMINATION_LEVEL = 50;
