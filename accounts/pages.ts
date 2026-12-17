@@ -38,7 +38,7 @@ const STYLE =
 /** The owner's statistics page is wider and holds tables (routes-owner.ts). */
 const WIDE_STYLE =
   "main.wide{max-width:60rem}h2{margin:1.5rem 0 .5rem;font:400 1.25rem \"Marcellus SC\",serif}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}" +
-  "th,td{padding:.25rem .5rem;text-align:left;border-bottom:1px solid rgba(143,168,148,.25)}th{color:var(--moon);font-weight:700}td.n{text-align:right}";
+  "th,td{padding:.25rem .5rem;text-align:left;border-bottom:1px solid rgba(143,168,148,.25)}th{color:var(--moon);font-weight:700}th+th,td+td{text-align:right}";
 
 /** A page: the overline over one panel that holds `body`. */
 function page(body: string, status = 200, overline = "Middle-earth Player", wide = false): Response {
