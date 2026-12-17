@@ -1,6 +1,6 @@
 // The pages the account server shows a person in a browser, all plain HTML with a strict Content-Security-Policy (no script, nothing from another origin): the page that asks before a sign-in is
-// handed to an app, the page that shows the desktop app's short code, and the page a browser route answers with when a sign-in cannot go on (the API routes answer JSON). Every value put in a
-// page is from a fixed alphabet or a fixed list. They wear the app's Carved Stone look (docs/design-system.md, Browser screens): Dark or Light by the device's setting.
+// handed to an app, the page that shows the desktop app's short code, the page a browser route answers with when a sign-in cannot go on (the API routes answer JSON), and the owner's statistics page
+// (routes-owner.ts). Every value put in a sign-in page is from a fixed alphabet or a fixed list; the owner's page puts values from the stats database in, each through `escapeHtml`. They wear the app's Carved Stone look (docs/design-system.md, Browser screens): Dark or Light by the device's setting.
 import { FONT_FACES } from "./fonts.ts";
 import { BASE } from "./http.ts";
 import type { Provider } from "./providers.ts";

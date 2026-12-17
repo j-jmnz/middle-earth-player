@@ -1,11 +1,12 @@
 // What the account server's tests share: D1 over node:sqlite (the real migration runs on it), an R2 bucket in memory, the two providers answered by a stub, and a driver for a whole
 // sign-in. Not part of the Worker.
-import type { OwnerStats } from "../stats/owner-types.ts";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import path from "node:path";
 
 import { vi } from "vitest";
+
+import type { OwnerStats } from "../stats/owner-types.ts";
 
 import { base64url, sha256url } from "./encode.ts";
 import type { BotChatReport, BotEditOutcome, BotSpectateEdit, BotTableEdit, BotTellOpen, BotTellOpenOutcome, BotChatReportOutcome, BotMessage, BotPostOutcome, BotRemind, BotRemindOutcome, BotRemoveOutcome, BotReportOutcome, BotService, BotShare, BotSpectate, BotSpectateOutcome, BotTable, BotTableOutcome, D1Db, D1Statement, Env, R2Bucket, StatsOutcome, StatsService } from "./env.ts";

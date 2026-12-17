@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { OwnerStats } from "../stats/owner-types.ts";
 import { statsHtml } from "./routes-owner.ts";
-import { browse, makeKit, send, stubProviders, type Kit } from "./test-kit.ts";
+import { STATE_MS } from "./limits.ts";
+import { sealGo, sealState } from "./store-pending.ts";
+import { browse, makeKit, pkce, send, stubProviders, type Kit } from "./test-kit.ts";
 
 const OWNER = "discord-owner-id";
 
@@ -70,6 +72,38 @@ describe("GET /owner/stats", () => {
     const state = await start();
     await send(kit.env, "GET", `/callback/discord?state=${encodeURIComponent(state)}&code=owner-code`);
     expect((await send(kit.env, "GET", `/callback/discord?state=${encodeURIComponent(state)}&code=owner-code`)).status).toBe(400);
+  });
+
+  it("gives the page to no sign-in state or confirm value, and no sign-in to an owner state", async () => {
+    const key = kit.env.GRANT_KEY ?? "";
+    const signInState = await sealState(key, { provider: "discord", challenge: (await pkce()).challenge, returnKind: "app", linkAccountId: null, place: null }, Date.now());
+    const asSignIn = await send(kit.env, "GET", `/callback/discord?state=${encodeURIComponent(signInState)}&code=owner-code`);
+    expect(asSignIn.text).not.toContain("Devices");
+    const go = await sealGo(key, "app", "claim", null, Date.now());
+    expect((await send(kit.env, "GET", `/callback/discord?state=${encodeURIComponent(go)}&code=owner-code`)).status).toBe(400);
+    // An owner state is no confirm value and no Google state.
+    const owner = await start();
+    expect((await send(kit.env, "POST", "/continue", { body: `value=${encodeURIComponent(owner)}`, headers: { "content-type": "application/x-www-form-urlencoded" } })).status).toBe(400);
+    expect((await send(kit.env, "GET", `/callback/google?state=${encodeURIComponent(owner)}&code=owner-code`)).status).toBe(400);
+  });
+
+  it("refuses an expired owner state and a refusal at Discord, and spends the state", async () => {
+    vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] });
+    const old = await start();
+    vi.setSystemTime(Date.now() + STATE_MS + 1);
+    expect((await send(kit.env, "GET", `/callback/discord?state=${encodeURIComponent(old)}&code=owner-code`)).status).toBe(400);
+    vi.useRealTimers();
+    const state = await start();
+    expect((await send(kit.env, "GET", `/callback/discord?state=${encodeURIComponent(state)}&error=access_denied`)).status).toBe(403);
+    expect((await send(kit.env, "GET", `/callback/discord?state=${encodeURIComponent(state)}&code=owner-code`)).status).toBe(400);
+  });
+
+  it("shows no data when the stats Worker fails", async () => {
+    kit.stats.down = true;
+    const state = await start();
+    const page = await send(kit.env, "GET", `/callback/discord?state=${encodeURIComponent(state)}&code=owner-code`);
+    expect(page.status).toBe(503);
+    expect(page.text).not.toContain("Devices");
   });
 
   it("answers 503 while the owner's id is unset", async () => {

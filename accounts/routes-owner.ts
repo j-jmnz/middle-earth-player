@@ -1,7 +1,7 @@
 // The owner's statistics page (docs/architecture.md, Statistics): `GET /owner/stats` sends the browser to Discord with a sealed owner state, and the Discord callback (routes-signin.ts, `callback`) hands a
 // state of that kind here. The page shows the stats Worker's read (stats/owner-read.ts: the device counters by kind of app and version, the games by day with no floor, the totals) only when the Discord
-// account that signed in is `OWNER_DISCORD_ID`; any other account gets a 403 page that names no one. Nothing is stored but the spent state: no session, no cookie, so each visit signs in again (Discord
-// skips its consent page after the first). The callback address is the sign-in's own, so the Discord application needs no other redirect.
+// account that signed in is `OWNER_DISCORD_ID`; any other account gets a 403 page that names no one. Nothing is stored but the spent state: no session, no cookie, so each visit signs in with Discord
+// again. The callback address is the sign-in's own, so the Discord application needs no other redirect.
 import type { Call } from "./auth.ts";
 import { seal } from "./encode.ts";
 import type { Env } from "./env.ts";
@@ -14,14 +14,18 @@ import type { OwnerCounter, OwnerStats } from "../stats/owner-types.ts";
 
 const TAG = "owner";
 
-/** Whether every part the page needs is set: Discord's client, the sealing key, the owner's id and the stats binding. */
-const ready = (env: Env): boolean => credentialsOf(env, "discord") !== null && Boolean(env.GRANT_KEY) && Boolean(env.OWNER_DISCORD_ID) && env.STATS !== undefined;
+/** Every part the page needs (Discord's client, the sealing key, the owner's id and the stats binding), or null while one is unset. */
+function readyParts(env: Env): { credentials: NonNullable<ReturnType<typeof credentialsOf>>; grantKey: string; owner: string; stats: NonNullable<Env["STATS"]> } | null {
+  const credentials = credentialsOf(env, "discord");
+  if (!credentials || !env.GRANT_KEY || !env.OWNER_DISCORD_ID || !env.STATS) return null;
+  return { credentials, grantKey: env.GRANT_KEY, owner: env.OWNER_DISCORD_ID, stats: env.STATS };
+}
 
 export async function ownerStart({ env, url, now }: Call): Promise<Response> {
-  const credentials = credentialsOf(env, "discord");
-  if (!credentials || !env.GRANT_KEY || !ready(env)) return errorPage(503, PAGE_LINES.ownerUnavailable);
-  const state = await seal(env.GRANT_KEY, JSON.stringify({ t: TAG, e: now + STATE_MS }));
-  return redirect(authorizeUrl("discord", credentials.id, `${url.origin}/callback/discord`, state));
+  const parts = readyParts(env);
+  if (!parts) return errorPage(503, PAGE_LINES.ownerUnavailable);
+  const state = await seal(parts.grantKey, JSON.stringify({ t: TAG, e: now + STATE_MS }));
+  return redirect(authorizeUrl("discord", parts.credentials.id, `${url.origin}/callback/discord`, state));
 }
 
 /** Whether `state` is an owner state sealed here that has not expired. */
@@ -33,14 +37,14 @@ export async function isOwnerState(env: Env, state: string, now: number): Promis
 
 /** The Discord callback of an owner state: one exchange per state, then the page for the owner and a 403 page for anyone else. */
 export async function ownerCallback({ env, url, now }: Call, state: string): Promise<Response> {
-  const credentials = credentialsOf(env, "discord");
-  if (!credentials || !ready(env) || !env.STATS) return errorPage(503, PAGE_LINES.ownerUnavailable);
+  const parts = readyParts(env);
+  if (!parts) return errorPage(503, PAGE_LINES.ownerUnavailable);
   if (!(await spendState(env.DB, state, now))) return errorPage(400, PAGE_LINES.expired);
   const code = url.searchParams.get("code");
   if (url.searchParams.has("error") || !code) return errorPage(403, PAGE_LINES.ownerOnly);
-  const identity = await exchange("discord", credentials, code, `${url.origin}/callback/discord`, now);
-  if (!identity || identity.providerId !== env.OWNER_DISCORD_ID) return errorPage(403, PAGE_LINES.ownerOnly);
-  return ownerPage(statsHtml(await env.STATS.ownerStats()));
+  const identity = await exchange("discord", parts.credentials, code, `${url.origin}/callback/discord`, now);
+  if (!identity || identity.providerId !== parts.owner) return errorPage(403, PAGE_LINES.ownerOnly);
+  return ownerPage(statsHtml(await parts.stats.ownerStats()));
 }
 
 const n = (value: number): string => `<td class="n">${value}</td>`;
