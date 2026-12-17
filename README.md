@@ -99,6 +99,18 @@ The [install guide](guide/install.md#web-app) has the steps for each browser.
 > [!NOTE]
 > Browsers have their limits, so the phone, tablet and desktop apps give a better experience and better performance than the web app. If you can install one of them, use it.
 
+## Play with no network
+
+The usual installer does not hold the card pictures: at its first launch the app asks to download them, about 1.1 GB, one time. Until then each card shows as its text. For a phone, tablet or computer that never goes online, use a full build, which has every picture inside:
+
+1. On a computer, open the [Releases page](https://github.com/j-jmnz/middle-earth-player/releases) and find the newest pre-release named "with every picture". Not every release has one.
+2. Download the file for your device. Its name has `full` in it, for example `middle-earth-player-full.apk`, and it is much larger than the usual file.
+3. Copy the file to the device, for example with a USB cable, and install it. It installs over the usual app and keeps your campaigns. Don't install a full build older than the app you have.
+
+A full install does not update by itself. To update it, do the same steps with a newer full build.
+
+With no network, you can play every scenario and campaign, build decks and use the pre-built decks. The RingsDB deck import and online play need a network.
+
 ## What you can play
 
 <table>
