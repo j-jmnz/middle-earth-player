@@ -7,7 +7,7 @@
 import steps from "../../../data/rules/steps.json";
 
 import { flagged, type ModeName, type ScenarioState } from "../../rules/core/state.ts";
-import { offTurnPlanner } from "../choice/planning-turn.ts";
+import { offTurnPlanner } from "./planning-turn.ts";
 
 import { UNDEFENDED_VILLAGERS_GUIDE } from "../words/scenarios/against-the-shadow/amon-din.ts";
 import { UNDEFENDED_GUIDE as OSGILIATH_GUIDE } from "../words/scenarios/against-the-shadow/osgiliath.ts";

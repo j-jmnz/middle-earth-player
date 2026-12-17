@@ -4,10 +4,10 @@ import { expectOk } from "../../rules/core/test-fixture.ts";
 import { applyPass } from "../../rules/windows/pass.ts";
 import { legalIntents, reduce, type ScenarioState } from "../../rules/engine/reduce.ts";
 import { twoHanded } from "../store/seat-fixture.ts";
-import { guideLine } from "../phases/reference.ts";
-import { windowSheet } from "./bar-sheets.ts";
+import { guideLine } from "./reference.ts";
+import { windowSheet } from "../choice/bar-sheets.ts";
 import { offTurnPlanning } from "./planning-turn.ts";
-import type { SheetNames, WindowSheet } from "./sheet-types.ts";
+import type { SheetNames, WindowSheet } from "../choice/sheet-types.ts";
 
 // rr.step-2-2, rr.step-2-3: each player has a planning turn, and the other player is asked in it for actions only. That ask names
 // whose turn it is and what its pass leads to, so it does not read as a second "Play allies and attachments" window.

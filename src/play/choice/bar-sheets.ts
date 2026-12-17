@@ -25,7 +25,7 @@ import { option, statOf, step } from "./sheet-parts.ts";
 import { questStatNow, questStatWord } from "../phases/quest-stat.ts";
 import { triggerOptions } from "./sheets.ts";
 import { currentSideQuest } from "../../rules/families/wilderland/night-quest.ts";
-import { offTurnPlanning } from "./planning-turn.ts";
+import { offTurnPlanning } from "../phases/planning-turn.ts";
 
 // The commit names the quest it is to: the side quest a player made the current quest until the end of the phase (emce.side-quests-in-play), else the main quest.
 function commitTitle(game: ScenarioState, names: SheetNames): string {
