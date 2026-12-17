@@ -414,7 +414,7 @@ export function useTableChoice({
     [pick, touchReader],
   );
   const tapOnTable = useStable(onTap);
-  const previewUse = usePreviewUse({ sheet, peeking, game, names, open, pick });
+  const previewUse = usePreviewUse({ sheet, game, names, open, pick });
   const fanHost = avatarAttached && fanned?.key === sheet.key ? fanned.host : null;
   // The row's first disc is the host itself when the moment asks about it too.
   const fanSelf = fanHost != null && tappable(sheet).has(fanHost);
