@@ -1,10 +1,10 @@
 # Plan: French and Portuguese menus
 
-The menus, settings, sheets and spoken labels gain Français and Português (Brasil) beside English, Italiano, Español and Deutsch (user instruction, 2026-12-15). Card names, card text, card pictures, the engine's rule windows and game sentences stay English, as they do in the other languages. How the menu words are built, the catalogues, the typed table, the glossaries and the checks are in `docs/architecture.md` (Menu words). French and Portuguese follow Spanish and German (user instruction, 2026-12-17).
+The menus, settings, sheets and spoken labels gain Français and Português (Brasil) beside English, Italiano, Español and Deutsch (user instruction, 2026-12-15). Card names, card text, card pictures, the engine's rule windows and game sentences stay English, as card names and card text do in the other languages. How the menu words are built, the catalogues, the typed table, the glossaries and the checks are in `docs/architecture.md` (Menu words). French and Portuguese follow Spanish and German (user instruction, 2026-12-17).
 
 ## Decisions
 
-- **Menus only** (user instruction, 2026-12-15). No card pictures and no card text in the new languages.
+- **Menus only** (user instruction, 2026-12-15). No card pictures and no card text in French and Portuguese. Spanish and German pictures are a separate download (`docs/plans/spanish-german-pictures.md`).
 - **The agent translates** (user instruction, 2026-12-15). No outside translator or translation service. Each language's game terms come from that language's printed edition, researched online as `.claude/rules/authority.md` (Open points) says, never from memory.
 - **The editions**: French and Portuguese as printed in Brazil, so the language is `pt-BR` (to confirm in the glossary task).
 - **The default stays English** (user instruction, 2026-12-17), and the app does not guess the language from the device.
