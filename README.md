@@ -109,7 +109,7 @@ The usual installer does not hold the card pictures: at its first launch the app
 
 A full install does not update by itself. To update it, do the same steps with a newer full build.
 
-With no network, you can play every scenario and campaign, build decks and use the pre-built decks. The RingsDB deck import and online play need a network.
+With no network, you can play every scenario and campaign, build decks and use the pre-built decks. To bring in a RingsDB deck, download its file from RingsDB on a computer (the text file, the OCTGN file or the JSON), copy it to the device, and open it with Import from file on the Decks tab's Import screen. The RingsDB import by link and online play need a network.
 
 ## What you can play
 
