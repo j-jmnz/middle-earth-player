@@ -63,6 +63,21 @@ describe("release notes (docs/agents/release-standards.md, Release notes)", () =
     expect(notes).toContain("## Highlights\n\n- Every scenario now has its Nightmare version.\n\n## New\n\n- Add Nightmare scenarios (#372)\n");
   });
 
+  it("leaves a change with an Unlisted line out of every section, the count and the highlights, but keeps its warning", () => {
+    const unlisted = parseCommit(
+      "repo: Add an owner-only statistics page (#629)",
+      "Highlight: Not for players.\nBreaking: Still a warning.\n\nUnlisted: The page is for the owner,\nnot for players.",
+    );
+    const notes = renderNotes({ ...base, changes: [...base.changes, unlisted] });
+    expect(notes).not.toContain("statistics page");
+    expect(notes).not.toContain("Not for players");
+    expect(notes).toContain("- Still a warning.\n");
+    expect(notes).toContain("<summary>For contributors (2 changes)</summary>");
+    const only = renderNotes({ ...base, changes: [parseCommit("feat: Add a page (#1)", "Unlisted: Owner only.")] });
+    expect(only).toContain("This update changes nothing you see");
+    expect(only).not.toContain("## New");
+  });
+
   it("lists the fixes of issues players filed first", () => {
     const changes = [parseCommit("fix: Fix a thing we found (#10)", ""), parseCommit("fix: Fix a thing a player filed (#11)", "Settles #9")];
     expect(renderNotes({ ...base, changes })).toContain("## Fixes\n\n- Fix a thing a player filed · closes #9 (#11)\n- Fix a thing we found (#10)\n");

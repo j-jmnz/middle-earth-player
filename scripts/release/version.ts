@@ -14,7 +14,8 @@ export type CommitType = (typeof COMMIT_TYPES)[number];
  * `Breaking:` lines, and the issues its body names: `closes` from a `Settles` line, which the release closes (or a `Closes`,
  * `Fixes` or `Resolves` line from before that rule, which GitHub closed at the merge), `refs` from a `Refs` line (the docs/agents/issue-standards.md,
  * Finish). `notes` is the body's `Notes:` line, the change in a player's words, which the release notes show in place of the
- * summary, and `highlights` its `Highlight:` lines (docs/agents/release-standards.md, Release notes).
+ * summary, `highlights` its `Highlight:` lines, and `unlisted` its `Unlisted:` line, the reason the release notes leave the change
+ * out (docs/agents/release-standards.md, Release notes).
  */
 export type Change = {
   type: CommitType | undefined;
@@ -24,6 +25,7 @@ export type Change = {
   refs: number[];
   notes?: string;
   highlights?: string[];
+  unlisted?: string;
 };
 
 export const BUMP_REQUESTS: readonly BumpRequest[] = ["auto", "patch", "minor", "major"];
@@ -98,7 +100,8 @@ export function parseCommit(subject: string, body: string): Change {
   const issues = issuesOf(body);
   const notes = labelled(body, "Notes")[0];
   const highlights = labelled(body, "Highlight");
-  const words = { ...(notes ? { notes } : {}), ...(highlights.length > 0 ? { highlights } : {}) };
+  const unlisted = labelled(body, "Unlisted")[0];
+  const words = { ...(notes ? { notes } : {}), ...(highlights.length > 0 ? { highlights } : {}), ...(unlisted ? { unlisted } : {}) };
   if (!match) return { type: undefined, summary: subject.trim(), breaking, ...issues, ...words };
   return { type: match[1] as CommitType, summary: match[2], breaking, ...issues, ...words };
 }
