@@ -122,7 +122,7 @@ msgstr "Zerstört"
 
 #. js-lingui-explicit-id
 msgid "notAppliedPayWords"
-msgstr "Sein Text ist nicht umgesetzt: Du zahlst {cost} ohne Wirkung"
+msgstr "Der Kartentext ist nicht umgesetzt: Du zahlst {cost} ohne Wirkung"
 
 #. js-lingui-explicit-id
 msgid "notAppliedPayArmed"
@@ -130,7 +130,7 @@ msgstr "Noch einmal tippen: {cost} ohne Wirkung zahlen"
 
 #. js-lingui-explicit-id
 msgid "notAppliedNoEffectWords"
-msgstr "Sein Text ist nicht umgesetzt: Es hat keine Wirkung"
+msgstr "Der Kartentext ist nicht umgesetzt: Die Karte hat keine Wirkung"
 
 #. js-lingui-explicit-id
 msgid "notAppliedNoEffectArmed"

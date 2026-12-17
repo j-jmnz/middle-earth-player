@@ -82,7 +82,7 @@ msgstr "Zuschauen"
 
 #. js-lingui-explicit-id
 msgid "onPubStartingThreat"
-msgstr "Anfangsbedrohung {threat}"
+msgstr "Startbedrohung {threat}"
 
 #. js-lingui-explicit-id
 msgid "onPubHandsMark"
@@ -230,4 +230,4 @@ msgstr "Szenario {number}"
 
 #. js-lingui-explicit-id
 msgid "onPubFitsNote"
-msgstr "Du brauchst ein Deck ohne {heroes, plural, =1 {diesen Helden} =0 {Helden} =2 {diese zwei Helden} =3 {diese drei Helden} other {diese vier Helden}}. Du wählst es im Wartezimmer."
+msgstr "Du brauchst ein Deck ohne {heroes, plural, =1 {diesen Helden} =0 {Helden} =2 {diese zwei Helden} =3 {diese drei Helden} other {diese vier Helden}}. Du wählst es im Warteraum."

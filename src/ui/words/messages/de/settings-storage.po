@@ -266,7 +266,7 @@ msgstr "Nichts heruntergeladen"
 
 #. js-lingui-explicit-id
 msgid "modeTitle"
-msgstr "Was herunterladen"
+msgstr "Was heruntergeladen wird"
 
 #. js-lingui-explicit-id
 msgid "modeLine"
@@ -382,7 +382,7 @@ msgstr "Diese Karten zeigen wieder ihre englischen Bilder."
 
 #. js-lingui-explicit-id
 msgid "failureOfflineSite"
-msgstr "Die Seite ist nicht erreichbar. Versuche es noch einmal, wenn du online bist."
+msgstr "Die Website ist nicht erreichbar. Versuche es noch einmal, wenn du online bist."
 
 #. js-lingui-explicit-id
 msgid "failureOfflineServer"
@@ -390,11 +390,11 @@ msgstr "Der Server ist nicht erreichbar. Versuche es noch einmal, wenn du online
 
 #. js-lingui-explicit-id
 msgid "failureMissingFanMade"
-msgstr "Die Seite hat diese Bilder noch nicht. Versuche es später noch einmal."
+msgstr "Die Website hat diese Bilder noch nicht. Versuche es später noch einmal."
 
 #. js-lingui-explicit-id
 msgid "failureMissingOfficial"
-msgstr "Einige Bilder für diese Version sind nicht mehr auf der Seite, daher werden diese Karten als Text angezeigt. Aktualisiere die App, um sie zu bekommen."
+msgstr "Einige Bilder für diese Version sind nicht mehr auf der Website, daher werden diese Karten als Text angezeigt. Aktualisiere die App, um sie zu bekommen."
 
 #. js-lingui-explicit-id
 msgid "failureMissingLanguage"

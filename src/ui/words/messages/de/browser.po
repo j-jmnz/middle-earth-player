@@ -30,7 +30,7 @@ msgstr "Diese Seite ist {where} geöffnet. In-App-Browser können deine Spiele v
 
 #. js-lingui-explicit-id
 msgid "inAppIosMenu"
-msgstr "Öffne die Teilen-Taste oder das •••-Menü dieser Seite."
+msgstr "Öffne den Teilen-Button oder das •••-Menü dieser Seite."
 
 #. js-lingui-explicit-id
 msgid "inAppIosChoose"

@@ -206,7 +206,7 @@ msgstr "{placeCap} wurde seit der letzten Synchronisierung geändert."
 
 #. js-lingui-explicit-id
 msgid "acctStateOnlineEmpty"
-msgstr "Es gibt keine Spielstände, denn {place} hat keine. Hole den Online-Spielstand, um ihn hier zu spielen."
+msgstr "Derzeit hat {place} keine Spielstände. Hole den Online-Spielstand, um ihn hier zu spielen."
 
 #. js-lingui-explicit-id
 msgid "acctStateOnline"
@@ -314,7 +314,7 @@ msgstr "Die App konnte den Online-Spielstand nicht prüfen. {reason}"
 
 #. js-lingui-explicit-id
 msgid "acctChangedAgain"
-msgstr "Der Online-Spielstand hat sich geändert, während du dich entschieden hast. Nichts wurde geändert. Die Seite zeigt ihn jetzt. Wähle erneut."
+msgstr "Der Online-Spielstand hat sich erneut geändert, während du dich entschieden hast. Nichts wurde geändert. Die Seite zeigt ihn jetzt. Wähle erneut."
 
 #. js-lingui-explicit-id
 msgid "acctAsksNext"
@@ -414,4 +414,4 @@ msgstr "Du kannst mit diesem Konto nicht online spielen. Eine Person hat das ent
 
 #. js-lingui-explicit-id
 msgid "acctRefuseFailed"
-msgstr "Der Kontoserver ist fehlgeschlagen. Versuche es erneut."
+msgstr "Beim Kontoserver ist ein Fehler aufgetreten. Versuche es erneut."

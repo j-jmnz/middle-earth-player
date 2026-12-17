@@ -58,11 +58,11 @@ msgstr "Filter schließen"
 
 #. js-lingui-explicit-id
 msgid "dlThreatAtLeast"
-msgstr "Start-Bedrohung, mindestens"
+msgstr "Startbedrohung, mindestens"
 
 #. js-lingui-explicit-id
 msgid "dlThreatAtMost"
-msgstr "Start-Bedrohung, höchstens"
+msgstr "Startbedrohung, höchstens"
 
 #. js-lingui-explicit-id
 msgid "dlHeroTrait"
@@ -114,7 +114,7 @@ msgstr "RingsDB hat kein Deck mit dieser Nummer."
 
 #. js-lingui-explicit-id
 msgid "dlDeckLimitOne"
-msgstr "Deck-Limit ist 1."
+msgstr "Das Deck-Limit ist 1."
 
 #. js-lingui-explicit-id
 msgid "dlNoAnswer"

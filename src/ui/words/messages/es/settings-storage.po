@@ -38,7 +38,7 @@ msgstr "y"
 
 #. js-lingui-explicit-id
 msgid "stateReady"
-msgstr "Listo sin conexión"
+msgstr "Disponible sin conexión"
 
 #. js-lingui-explicit-id
 msgid "stateDownloading"
@@ -50,7 +50,7 @@ msgstr "En pausa"
 
 #. js-lingui-explicit-id
 msgid "statePartly"
-msgstr "Descargado en parte"
+msgstr "Descarga parcial"
 
 #. js-lingui-explicit-id
 msgid "stateNone"
@@ -294,7 +294,7 @@ msgstr "Todas las imágenes, cuadernos y música{size, select, null {} other {: 
 
 #. js-lingui-explicit-id
 msgid "modeNoteAsk"
-msgstr "Usa los mínimos datos. Una carta sin imagen se muestra como texto."
+msgstr "Es la opción que menos datos usa. Una carta sin imagen se muestra como texto."
 
 #. js-lingui-explicit-id
 msgid "whichTitle"

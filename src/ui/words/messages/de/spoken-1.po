@@ -150,7 +150,7 @@ msgstr "{count} {count, plural, one {Tag} other {Tage}}"
 
 #. js-lingui-explicit-id
 msgid "spokenRuns"
-msgstr "{count} {count, plural, one {Durchgang} other {Durchgänge}}"
+msgstr "{count} {count, plural, one {Durchlauf} other {Durchläufe}}"
 
 #. js-lingui-explicit-id
 msgid "spokenLatest"
@@ -178,7 +178,7 @@ msgstr "nicht erreicht"
 
 #. js-lingui-explicit-id
 msgid "a11yEarnedOn"
-msgstr "erreicht {day}"
+msgstr "erreicht am {day}"
 
 #. js-lingui-explicit-id
 msgid "a11yFeatsEarned"
@@ -434,7 +434,7 @@ msgstr "In {count} {count, plural, one {Deck} other {Decks}}: {names}"
 
 #. js-lingui-explicit-id
 msgid "a11yRangeOf"
-msgstr "{label}, {bound}"
+msgstr "{label}, {boundLower}"
 
 #. js-lingui-explicit-id
 msgid "a11yChooseCycles"
@@ -446,15 +446,15 @@ msgstr "Begegnungskarten suchen"
 
 #. js-lingui-explicit-id
 msgid "a11yPeekReturn"
-msgstr "{text}. {back} ist der Knopf zum Zurückkehren."
+msgstr "{text}. {back} ist der Button zum Zurückkehren."
 
 #. js-lingui-explicit-id
 msgid "a11yPutsSavesOnline"
-msgstr "Legt die Spielstände {place} online ab"
+msgstr "Legt online ab, was {place} gespeichert hat"
 
 #. js-lingui-explicit-id
 msgid "a11yAsksBeforeReplaceSaves"
-msgstr "Fragt nach, bevor es die Spielstände {place} ersetzt"
+msgstr "Fragt nach, bevor es ersetzt, was {place} gespeichert hat"
 
 #. js-lingui-explicit-id
 msgid "a11yFoldsEvery"

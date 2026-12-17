@@ -110,7 +110,7 @@ msgstr "{browser} elimina las partidas de esta pestaña tras una semana sin usar
 
 #. js-lingui-explicit-id
 msgid "installContinue"
-msgstr "Para llevártelas, usa Copia de seguridad en Ajustes, Partidas guardadas aquí, y luego Restaurar en la app."
+msgstr "Para llevártelas, usa Hacer una copia de seguridad en Ajustes, Partidas guardadas aquí, y luego Restaurar en la app."
 
 #. js-lingui-explicit-id
 msgid "installNotNow"

@@ -6,15 +6,15 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "chCommitTo"
-msgstr "Comprometer a la misión"
+msgstr "Asignar personajes a la misión"
 
 #. js-lingui-explicit-id
 msgid "chCommitToSide"
-msgstr "Comprometer a {name} (misión actual hasta el final de la fase)"
+msgstr "Asignar personajes a {name} (misión actual hasta el final de la fase)"
 
 #. js-lingui-explicit-id
 msgid "chCommitNote"
-msgstr "Los personajes comprometidos se agotan y suman su {stat} contra la Amenaza del área de preparación."
+msgstr "Los personajes asignados se agotan y suman su {statLower} contra la Amenaza del área de preparación."
 
 #. js-lingui-explicit-id
 msgid "chActions"
@@ -26,19 +26,19 @@ msgstr "Solo aparecen las Acciones que puedes usar ahora."
 
 #. js-lingui-explicit-id
 msgid "chMustCommit"
-msgstr "{who} debe comprometer a la misión"
+msgstr "{who} debe asignar personajes a la misión"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitTap"
-msgstr "{owed}. Toca un personaje para comprometerlo."
+msgstr "{owed}. Toca un personaje para asignarlo."
 
 #. js-lingui-explicit-id
 msgid "chCommitMore"
-msgstr "Toca más personajes para la misión, o termina el compromiso."
+msgstr "Toca más personajes para la misión, o termina la asignación."
 
 #. js-lingui-explicit-id
 msgid "chDoneEnds"
-msgstr "{done} termina el compromiso."
+msgstr "{done} termina la asignación."
 
 #. js-lingui-explicit-id
 msgid "chNoElseQuests"
@@ -50,7 +50,7 @@ msgstr "Toca los personajes que van a la misión. Se agotan, así que no podrán
 
 #. js-lingui-explicit-id
 msgid "dockCommitNone"
-msgstr "No comprometer a nadie"
+msgstr "No asignar a nadie"
 
 #. js-lingui-explicit-id
 msgid "chPassSendsNone"
@@ -190,11 +190,11 @@ msgstr "Cancelar"
 
 #. js-lingui-explicit-id
 msgid "dockCommit"
-msgstr "Comprometer"
+msgstr "Asignar"
 
 #. js-lingui-explicit-id
 msgid "dockCommitN"
-msgstr "Comprometer {count}"
+msgstr "Asignar {count}"
 
 #. js-lingui-explicit-id
 msgid "dockAttackN"
@@ -242,7 +242,7 @@ msgstr "Toca de nuevo: no se usa nada"
 
 #. js-lingui-explicit-id
 msgid "dockNobodyCommitted"
-msgstr "Toca de nuevo: no se compromete a nadie"
+msgstr "Toca de nuevo: no se asigna a nadie"
 
 #. js-lingui-explicit-id
 msgid "dockPassWithout"
@@ -334,7 +334,7 @@ msgstr "Muestra la carta"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitBy"
-msgstr "{who} debe comprometer a la misión ({by})"
+msgstr "{who} debe asignar personajes a la misión ({by})"
 
 #. js-lingui-explicit-id
 msgid "listOr"

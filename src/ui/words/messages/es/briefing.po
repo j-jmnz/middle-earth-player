@@ -142,7 +142,7 @@ msgstr "Repartir"
 
 #. js-lingui-explicit-id
 msgid "dealDropsOpen"
-msgstr "Ya hay un escenario abierto. Repartir de nuevo lo descarta."
+msgstr "Ya hay un escenario abierto. Si repartes de nuevo, se abandona."
 
 #. js-lingui-explicit-id
 msgid "dealNeedsRingBearer"
@@ -362,7 +362,7 @@ msgstr "Todas las cartas de Misión"
 
 #. js-lingui-explicit-id
 msgid "cardsStagesSpoilers"
-msgstr "Etapas de 1 a {count} · spoilers"
+msgstr "Etapas de la 1 a la {count} · spoilers"
 
 #. js-lingui-explicit-id
 msgid "cardsQuestSpoiler"
@@ -418,11 +418,11 @@ msgstr "Etapa 1"
 
 #. js-lingui-explicit-id
 msgid "setupCardsStages"
-msgstr "Etapas de 1 a {count}"
+msgstr "Etapas de la 1 a la {count}"
 
 #. js-lingui-explicit-id
 msgid "setupCardsSets"
-msgstr "{sets} {sets, plural, one {set} other {sets}} · {cards}"
+msgstr "{sets} {sets, plural, one {conjunto} other {conjuntos}} · {cards}"
 
 #. js-lingui-explicit-id
 msgid "setupCardsLater"

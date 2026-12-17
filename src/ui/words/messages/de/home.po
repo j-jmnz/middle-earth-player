@@ -62,7 +62,7 @@ msgstr "Neue Kampagne"
 
 #. js-lingui-explicit-id
 msgid "hubComingLater"
-msgstr "Später"
+msgstr "Später verfügbar"
 
 #. js-lingui-explicit-id
 msgid "runMoreFor"
@@ -102,7 +102,7 @@ msgstr "Öffnet die Kampagne"
 
 #. js-lingui-explicit-id
 msgid "hubOpensBriefing"
-msgstr "Öffnet ihr Briefing"
+msgstr "Öffnet das Briefing"
 
 #. js-lingui-explicit-id
 msgid "hubNewPlaythroughOf"
@@ -282,11 +282,11 @@ msgstr "Kein Szenario passt."
 
 #. js-lingui-explicit-id
 msgid "scnFoldAllHintFold"
-msgstr "Klappt jede Box und „Später“ ein"
+msgstr "Klappt jede Box und „Später verfügbar“ ein"
 
 #. js-lingui-explicit-id
 msgid "scnFoldAllHintOpen"
-msgstr "Klappt jede Box und „Später“ aus"
+msgstr "Klappt jede Box und „Später verfügbar“ aus"
 
 #. js-lingui-explicit-id
 msgid "scnFoundScenarios"
@@ -294,7 +294,7 @@ msgstr "{count, plural, one {# Szenario} other {# Szenarien}}"
 
 #. js-lingui-explicit-id
 msgid "scnFoundComing"
-msgstr "{count} später"
+msgstr "{count} später verfügbar"
 
 #. js-lingui-explicit-id
 msgid "scnFoundNone"

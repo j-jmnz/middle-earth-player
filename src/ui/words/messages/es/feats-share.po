@@ -206,7 +206,7 @@ msgstr "El servidor aún no tiene un canal de hazañas. Inténtalo de nuevo más
 
 #. js-lingui-explicit-id
 msgid "ftWhyOutdated"
-msgstr "El servidor aún no conoce esta hazaña. Actualiza la aplicación y vuelve a intentarlo."
+msgstr "El servidor aún no conoce esta hazaña. Actualiza la app y vuelve a intentarlo."
 
 #. js-lingui-explicit-id
 msgid "ftPosted"

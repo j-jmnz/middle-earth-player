@@ -78,7 +78,7 @@ msgstr "Dieses Spiel konnte nicht noch einmal ausgeteilt werden."
 
 #. js-lingui-explicit-id
 msgid "staleMissingGame"
-msgstr "Dieses Spiel ist nicht mehr auf diesem Telefon."
+msgstr "Dieses Spiel ist nicht mehr auf diesem Smartphone."
 
 #. js-lingui-explicit-id
 msgid "staleDroppedSave"

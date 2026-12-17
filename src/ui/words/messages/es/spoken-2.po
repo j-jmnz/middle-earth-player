@@ -26,7 +26,7 @@ msgstr "Restablecer {name} a la lista impresa"
 
 #. js-lingui-explicit-id
 msgid "a11yMoveToList"
-msgstr "Mover {name} a una lista del mazo"
+msgstr "Mover {name} a una lista de mazos"
 
 #. js-lingui-explicit-id
 msgid "a11yMoveDeckUp"
@@ -50,7 +50,7 @@ msgstr "{name} añadido a favoritos"
 
 #. js-lingui-explicit-id
 msgid "a11yAskDeleteDeck"
-msgstr "¿Eliminar este mazo? Toca Eliminar para siempre para confirmar."
+msgstr "¿Eliminar este mazo? Toca Eliminar definitivamente para confirmar."
 
 #. js-lingui-explicit-id
 msgid "a11yAskResetDeck"
@@ -62,7 +62,7 @@ msgstr "Importar un mazo"
 
 #. js-lingui-explicit-id
 msgid "a11yRingsDbField"
-msgstr "Mazo de RingsDB, enlace de lista de mazo o número de lista de mazo"
+msgstr "Enlace de mazo o de lista de mazo de RingsDB, o número de lista de mazo"
 
 #. js-lingui-explicit-id
 msgid "a11yDownloadThing"
@@ -218,11 +218,11 @@ msgstr "Salir sin elegir"
 
 #. js-lingui-explicit-id
 msgid "a11yNightmareCard"
-msgstr "Carta de preparación de Pesadilla"
+msgstr "Carta de Preparación de Pesadilla"
 
 #. js-lingui-explicit-id
 msgid "a11yNightmareCardHint"
-msgstr "Muestra la carta de preparación de Pesadilla"
+msgstr "Muestra la carta de Preparación de Pesadilla"
 
 #. js-lingui-explicit-id
 msgid "a11yFellChoose"
@@ -250,7 +250,7 @@ msgstr "Bloqueado"
 
 #. js-lingui-explicit-id
 msgid "a11yStopScore"
-msgstr "{done}, puntos {score}"
+msgstr "{done}, {score} puntos"
 
 #. js-lingui-explicit-id
 msgid "a11yRoundLog"
@@ -278,7 +278,7 @@ msgstr "Pausas: {name}"
 
 #. js-lingui-explicit-id
 msgid "a11yPausesHint"
-msgstr "Abre el panel para elegir dónde pausa la mesa"
+msgstr "Abre el panel para elegir dónde se detiene la mesa"
 
 #. js-lingui-explicit-id
 msgid "a11yOpensTableSettings"
@@ -374,7 +374,7 @@ msgstr "Enumera {items}"
 
 #. js-lingui-explicit-id
 msgid "a11yHowOften"
-msgstr "Cada cuánto pausa la mesa"
+msgstr "Cada cuánto se detiene la mesa"
 
 #. js-lingui-explicit-id
 msgid "a11yShowsPhase"
@@ -398,7 +398,7 @@ msgstr "Pausa desactivada. Vuelve a pausar en este paso"
 
 #. js-lingui-explicit-id
 msgid "a11yOpensPauses"
-msgstr "Abre Pausas: las fases de la ronda y dónde pausa la mesa"
+msgstr "Abre Pausas: las fases de la ronda y dónde se detiene la mesa"
 
 #. js-lingui-explicit-id
 msgid "a11yAdditional"
@@ -458,7 +458,7 @@ msgstr "Enumera quién mira la mesa y pide activar o desactivar los Espectadores
 
 #. js-lingui-explicit-id
 msgid "a11yAskResign"
-msgstr "Pedir al otro jugador que se rinda"
+msgstr "Pedir al otro jugador que acepte la rendición"
 
 #. js-lingui-explicit-id
 msgid "a11yAskResignHint"

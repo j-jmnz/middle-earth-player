@@ -46,7 +46,7 @@ msgstr "{count} expansiones"
 
 #. js-lingui-explicit-id
 msgid "coEverythingOwned"
-msgstr "Todo conseguido · {cards}"
+msgstr "Lo tienes todo · {cards}"
 
 #. js-lingui-explicit-id
 msgid "coOfCards"
@@ -194,11 +194,11 @@ msgstr "Una colección nueva empieza con"
 
 #. js-lingui-explicit-id
 msgid "ccNothingOwned"
-msgstr "Nada conseguido"
+msgstr "Ninguna carta"
 
 #. js-lingui-explicit-id
 msgid "ccEverythingOwned"
-msgstr "Todo conseguido"
+msgstr "Todas las cartas"
 
 #. js-lingui-explicit-id
 msgid "ccNew"

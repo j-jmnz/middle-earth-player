@@ -306,7 +306,7 @@ msgstr "Reparando la mesa. Espera, por favor."
 
 #. js-lingui-explicit-id
 msgid "onStatusMismatch"
-msgstr "Tu app juega esta partida de otra forma. Continuar muestra la partida de {name, select, null {el otro jugador} other {{name}}} en lugar de la tuya."
+msgstr "Tu app juega esta partida de otra forma. Continuar muestra {name, select, null {la partida del otro jugador} other {la partida de {name}}} en lugar de la tuya."
 
 #. js-lingui-explicit-id
 msgid "onStatusContinue"
@@ -574,7 +574,7 @@ msgstr "Ese nombre tiene más de un espacio. Usa uno como máximo."
 
 #. js-lingui-explicit-id
 msgid "onLeaveAskBody"
-msgstr "Cedes tu sitio. Necesitas el enlace para volver a sentarte."
+msgstr "Dejas tu plaza. Necesitas el enlace para volver a sentarte."
 
 #. js-lingui-explicit-id
 msgid "onEndedRemoved"
@@ -602,7 +602,7 @@ msgstr "Esa mesa no existe o está cerrada."
 
 #. js-lingui-explicit-id
 msgid "onEndedGave"
-msgstr "Has cedido tu sitio al otro jugador."
+msgstr "Has cedido tu plaza al otro jugador."
 
 #. js-lingui-explicit-id
 msgid "onEndedTaken"
@@ -646,7 +646,7 @@ msgstr "Muestra la carta en grande"
 
 #. js-lingui-explicit-id
 msgid "onLowerScoreBetter"
-msgstr "Menos puntos es mejor."
+msgstr "Cuanto menos, mejor."
 
 #. js-lingui-explicit-id
 msgid "onPubLoadingOpen"
@@ -686,7 +686,7 @@ msgstr "Abrir una mesa"
 
 #. js-lingui-explicit-id
 msgid "onFrOpenTableHint"
-msgstr "Elige un escenario y abre su presentación con Online seleccionado."
+msgstr "Elige un escenario y abre su briefing con Online seleccionado."
 
 #. js-lingui-explicit-id
 msgid "onFrJoinHint"
@@ -738,7 +738,7 @@ msgstr "Abrir una mesa"
 
 #. js-lingui-explicit-id
 msgid "onFrPickBody"
-msgstr "Elige un escenario. Su presentación se abre con Online seleccionado."
+msgstr "Elige un escenario. Su briefing se abre con Online seleccionado."
 
 #. js-lingui-explicit-id
 msgid "onFrPickSearch"
@@ -754,7 +754,7 @@ msgstr "Cerrar"
 
 #. js-lingui-explicit-id
 msgid "onFrPickHint"
-msgstr "Abre la presentación de {scenario} con Online seleccionado"
+msgstr "Abre el briefing de {scenario} con Online seleccionado"
 
 #. js-lingui-explicit-id
 msgid "onFrPickNumber"

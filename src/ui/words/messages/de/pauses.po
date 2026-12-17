@@ -194,7 +194,7 @@ msgstr "Kampf"
 
 #. js-lingui-explicit-id
 msgid "presetFewest"
-msgstr "Am wenigsten"
+msgstr "Minimal"
 
 #. js-lingui-explicit-id
 msgid "presetCustom"

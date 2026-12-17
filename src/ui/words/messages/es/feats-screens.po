@@ -278,7 +278,7 @@ msgstr "¿Desbloquea algo?"
 
 #. js-lingui-explicit-id
 msgid "ftNoneYet"
-msgstr "Ninguno todavía"
+msgstr "Ninguna todavía"
 
 #. js-lingui-explicit-id
 msgid "ftTimeValue"

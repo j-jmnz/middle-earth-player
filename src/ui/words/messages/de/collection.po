@@ -142,7 +142,7 @@ msgstr "Szenario im Print-on-Demand"
 
 #. js-lingui-explicit-id
 msgid "ccMade"
-msgstr "{name} erstellt. Es ist jetzt die aktive Sammlung."
+msgstr "{name} erstellt. Sie ist jetzt die aktive Sammlung."
 
 #. js-lingui-explicit-id
 msgid "ccDeleted"

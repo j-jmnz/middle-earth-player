@@ -54,11 +54,11 @@ msgstr "?"
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.space"
-msgstr "Drückt den Hauptknopf der Leiste: bestätigen, passen oder der nächste Schritt. Noch einmal drücken, wenn er zweimal nachfragt."
+msgstr "Drückt den Haupt-Button des Docks: bestätigen, passen oder der nächste Schritt. Noch einmal drücken, wenn er zweimal nachfragt."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.digits"
-msgstr "Drückt die anderen Knöpfe der Leiste, von links gezählt, zum Beispiel „Springen zu“ der nächsten Pause oder „Abbrechen“."
+msgstr "Drückt die anderen Buttons des Docks, von links gezählt, zum Beispiel „Zur nächsten Pause springen“ oder „Abbrechen“."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
@@ -102,7 +102,7 @@ msgstr "Zeigt diese Liste."
 
 #. js-lingui-explicit-id
 msgid "shortcutsNote"
-msgstr "Ein Knopf, den du mit der Tabulatortaste erreichst, behält Eingabe und Leertaste für sich. Leertaste, Zahlen und Pfeile tun nichts während einer Angriffswiederholung oder solange ein Menü, Fenster oder eine Karte offen ist. Auf dem Bildschirm zum Abenteuer-Abschnitt und solange eine aufgedeckte Karte wartet, ist die Leertaste „Weiter“."
+msgstr "Ein Button, den du mit der Tabulatortaste erreichst, behält Eingabetaste und Leertaste für sich. Leertaste, Zahlen und Pfeile tun nichts während einer Angriffswiederholung oder solange ein Menü, Fenster oder eine Karte offen ist. Auf dem Bildschirm zum Abschnittswechsel und solange eine aufgedeckte Karte wartet, ist die Leertaste „Weiter“."
 
 #. js-lingui-explicit-id
 msgid "shortcutsOffNote"

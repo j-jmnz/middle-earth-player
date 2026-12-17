@@ -194,7 +194,7 @@ msgstr "Música de menús aleatoria"
 
 #. js-lingui-explicit-id
 msgid "setTitleStopOtherAudio"
-msgstr "Pausar el audio de otras aplicaciones"
+msgstr "Pausar el audio de otras apps"
 
 #. js-lingui-explicit-id
 msgid "setTitleGuide"
@@ -250,7 +250,7 @@ msgstr "Ringwraith es oscuro, Rivendell es claro y Mordor es oscuro y rojo. Auto
 
 #. js-lingui-explicit-id
 msgid "setLineScale"
-msgstr "El tamaño del texto, los botones y las cartas en toda la aplicación."
+msgstr "El tamaño del texto, los botones y las cartas en toda la app."
 
 #. js-lingui-explicit-id
 msgid "setLineContrastIos"
@@ -322,11 +322,11 @@ msgstr "Sonidos cortos cuando pasa algo importante."
 
 #. js-lingui-explicit-id
 msgid "setLineMusic"
-msgstr "Música para los menús y cada escenario.{audio, select, true { Se pausa mientras otra aplicación reproduce audio.} other {}}"
+msgstr "Música para los menús y cada escenario.{audio, select, true { Se pausa mientras otra app reproduce audio.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineMenuShuffle"
-msgstr "Cada vez que se abre la aplicación, los menús reproducen un fragmento tranquilo de la banda sonora elegido al azar. Las partidas mantienen su propia música."
+msgstr "Cada vez que se abre la app, los menús reproducen un fragmento tranquilo de la banda sonora elegido al azar. Las partidas mantienen su propia música."
 
 #. js-lingui-explicit-id
 msgid "setLineMusicOff"
@@ -374,7 +374,7 @@ msgstr "Muestra las cartas y las elecciones como una lista de texto. Auto la act
 
 #. js-lingui-explicit-id
 msgid "setLineTableListWeb"
-msgstr "Muestra las cartas y las elecciones como una lista de texto en lugar de la mesa dibujada. Auto la activa solo en la aplicación de escritorio, cuando informa de un lector de pantalla. En un navegador, elige Sí para usar un lector de pantalla o jugar con el teclado."
+msgstr "Muestra las cartas y las elecciones como una lista de texto en lugar de la mesa dibujada. Auto la activa solo en la app de escritorio, cuando informa de un lector de pantalla. En un navegador, elige Sí para usar un lector de pantalla o jugar con el teclado."
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
@@ -390,7 +390,7 @@ msgstr "Sí: al final de una partida se ven las hazañas conseguidas. Discreto: 
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"
-msgstr "Una línea por cada hazaña de recuento que la partida ha movido."
+msgstr "Una línea por cada hazaña con contador que haya avanzado en la partida."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgressOff"
@@ -486,7 +486,7 @@ msgstr "audio banda sonora música canción aleatorio azar mezclar variedad dist
 
 #. js-lingui-explicit-id
 msgid "wordsStopOtherAudio"
-msgstr "parar otro audio música pódcast spotify aplicaciones segundo plano mezclar pausar interrumpir"
+msgstr "parar otro audio música pódcast spotify apps aplicaciones segundo plano mezclar pausar interrumpir"
 
 #. js-lingui-explicit-id
 msgid "wordsGuide"

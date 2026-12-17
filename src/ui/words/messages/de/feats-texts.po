@@ -198,7 +198,7 @@ msgstr "Vom Schatten ungebrochen"
 
 #. js-lingui-explicit-id
 msgid "ftName.orc-slayer"
-msgstr "Orc-Bezwinger"
+msgstr "Ork-Bezwinger"
 
 #. js-lingui-explicit-id
 msgid "ftName.goblin-slayer"
@@ -298,7 +298,7 @@ msgstr "Gewinne mit einem Deck, das du gebaut, importiert oder geändert hast."
 
 #. js-lingui-explicit-id
 msgid "ftText.lone-wanderer"
-msgstr "Schließe ein Abenteuer erfolgreich ab, mit nur einem eingesetzten Charakter."
+msgstr "Sei in einer Abenteuerphase mit nur einem eingesetzten Charakter erfolgreich."
 
 #. js-lingui-explicit-id
 msgid "ftText.the-tale-begins"
@@ -306,7 +306,7 @@ msgstr "Gewinne das erste Szenario einer Kampagne."
 
 #. js-lingui-explicit-id
 msgid "ftText.onward"
-msgstr "Schließe ein Abenteuer um 20 oder mehr erfolgreich ab."
+msgstr "Sei in einer Abenteuerphase um 20 oder mehr erfolgreich."
 
 #. js-lingui-explicit-id
 msgid "ftText.together-we-strike"
@@ -330,19 +330,19 @@ msgstr "Gewinne ein Szenario, das du zuvor verloren hast."
 
 #. js-lingui-explicit-id
 msgid "ftText.banner-of-leadership"
-msgstr "Gewinne nur mit Führung-Helden."
+msgstr "Gewinne nur mit Helden der Sphäre Führung."
 
 #. js-lingui-explicit-id
 msgid "ftText.edge-of-tactics"
-msgstr "Gewinne nur mit Taktik-Helden."
+msgstr "Gewinne nur mit Helden der Sphäre Taktik."
 
 #. js-lingui-explicit-id
 msgid "ftText.flame-of-spirit"
-msgstr "Gewinne nur mit Geist-Helden."
+msgstr "Gewinne nur mit Helden der Sphäre Geist."
 
 #. js-lingui-explicit-id
 msgid "ftText.leaf-of-lore"
-msgstr "Gewinne nur mit Wissen-Helden."
+msgstr "Gewinne nur mit Helden der Sphäre Wissen."
 
 #. js-lingui-explicit-id
 msgid "ftText.the-three-hunters"

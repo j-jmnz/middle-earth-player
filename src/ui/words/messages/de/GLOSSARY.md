@@ -21,7 +21,7 @@ sphere = Sphäre (Führung, Taktik, Geist, Wissen, Neutral); Fellowship (the sph
 staging area = Aufmarschzone; play area = Spielzone; victory display = Siegpunktstapel; Setup = Vorbereitung; Setup card = Vorbereitungskarte; first player = Startspieler; Seat (a player's place) = Spieler;
 exhaust / ready = erschöpfen / spielbereit machen; engage = in einen Kampf verwickeln; engagement check = Kampfprobe; discard = ablegen; draw = ziehen; hand = Hand; shadow card = Schattenkarte; set aside = beiseitegelegt; out of play = nicht im Spiel;
 keyword = Schlüsselwort; trait = Merkmal; unique = einzigartig; Easy mode = Einfacher Modus; Nightmare = Albtraum; campaign log = Kampagnenlogbuch; campaign card = Kampagnenkarte; boon / burden = Gunst / Bürde; fallen heroes = Gefallene Helden; Resolution = Auflösung.
-True solo = Solo; Two-handed = Zu zweit; Standalone (a game outside a campaign) = einzeln (Einzelabenteuer); playthrough (a started campaign) = laufende Kampagne; game (a played game) = Spiel; Deal (a scenario) = Austeilen; Path (the campaign path) = Weg; Table = Tisch.
+True solo = Solo; Two-handed = Zu zweit; Standalone (a game outside a campaign) = einzeln (Einzelabenteuer); playthrough (a started campaign) = laufende Kampagne (in a list that also holds finished ones: Kampagne); commit (to the quest) = einsetzen (für ... / fürs Abenteuer); starting threat = Startbedrohung; game (a played game) = Spiel; Deal (a scenario) = Austeilen; Path (the campaign path) = Weg; Table = Tisch.
 Rules booklet = Regelheft (pl. Regelhefte); Learn to Play = Spielregel; Rules Reference = Referenzhandbuch; pack = Abenteuer-Pack; cycle = Zyklus; side deck = Nebendeck (the mark on a card: Neben); pool = Vorrat; loot = Beute; Treasures = Schätze.
 The traits Adaptation and Ring-bearer, the words boon / burden as a card's trait, Campaign Pool and the sheet's own headings (Pool, XP, Treasures, Beldis, Burden, Life, Pursuit) stay English where the Italian menus keep them English.
 
@@ -33,7 +33,8 @@ Back = Zurück; Cancel = Abbrechen; Done = Fertig; Undo = Rückgängig; Confirm 
 Look (the card's) = Aussehen; Size = Größe; Post and Story (the card sizes) stay English; History = Verlauf; feats = Taten; achievement (a booklet's printed line) = Errungenschaft; Stone / Silver / Gold = Stein / Silber / Gold; Slayer = Bezwinger; Kindred = Völker;
 Earned / Not earned = Erreicht / Nicht erreicht; Victory / Defeat (the outcome title) = Sieg / Niederlage; The end = Ende; Score = Punkte; tab = Tab; Home Screen = Home-Bildschirm; this device / this computer = dieses Gerät / dieser Computer;
 a speed is schnell / normal / langsam; Auto stays Auto; on / off in a choice are Ja / Nein; Coming soon = Demnächst; Previous / Next = Zurück / Weiter; Zoom out / in = Verkleinern / Vergrößern; fold / unfold = einklappen / ausklappen;
-Source (Official / Fan-made) = Quelle (Offiziell / Fan-made); release = Version; fan-made = Fan-made.
+Source (Official / Fan-made) = Quelle (Offiziell / Fan-made); release = Version; fan-made = Fan-made;
+button = Button (Taste only for a keyboard key); phone = Smartphone; run = Durchlauf; briefing = Briefing; Coming later = Später verfügbar; outlines = Umrisse.
 Spoken lines (accessibility labels and hints): Back to X = Zurück zu X; Show card = Karte anzeigen; Hold to = Halten, um ... zu ...; Tap again = Noch einmal tippen; Opens ... = Öffnet ...; Closes ... = Schließt ....
 
 ## Sources

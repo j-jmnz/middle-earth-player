@@ -50,7 +50,7 @@ msgstr "Reiniciar reparte esta partida de nuevo."
 
 #. js-lingui-explicit-id
 msgid "staleRestartMoves"
-msgstr "Reiniciar descarta {moves, plural, one {la 1 jugada} other {las # jugadas}} de esta partida y la reparte de nuevo."
+msgstr "Reiniciar descarta {moves, plural, one {la única jugada} other {las # jugadas}} de esta partida y la reparte de nuevo."
 
 #. js-lingui-explicit-id
 msgid "staleContinue"
@@ -82,11 +82,11 @@ msgstr "Esta partida ya no está en este móvil."
 
 #. js-lingui-explicit-id
 msgid "staleDroppedSave"
-msgstr "No se pudo leer el escenario en curso y se descartó. Tu diario y tus mazos se conservan."
+msgstr "No se pudo leer el escenario en curso y se ha eliminado. Tu diario y tus mazos se conservan."
 
 #. js-lingui-explicit-id
 msgid "staleDroppedGame"
-msgstr "No se pudo leer la partida en curso y se descartó. Tus mazos se conservan. Vuelve a repartirla desde Escenarios."
+msgstr "No se pudo leer la partida en curso y se ha eliminado. Tus mazos se conservan. Vuelve a repartirla desde Escenarios."
 
 #. js-lingui-explicit-id
 msgid "tableNoScenario"

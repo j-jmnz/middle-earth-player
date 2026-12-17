@@ -198,7 +198,7 @@ msgstr "Indemne ante la sombra"
 
 #. js-lingui-explicit-id
 msgid "ftName.orc-slayer"
-msgstr "Cazador de Orcos"
+msgstr "Cazador de orcos"
 
 #. js-lingui-explicit-id
 msgid "ftName.goblin-slayer"
@@ -210,11 +210,11 @@ msgstr "Cazador de arañas"
 
 #. js-lingui-explicit-id
 msgid "ftName.warg-slayer"
-msgstr "Cazador de Wargos"
+msgstr "Cazador de wargos"
 
 #. js-lingui-explicit-id
 msgid "ftName.troll-slayer"
-msgstr "Cazador de Trolls"
+msgstr "Cazador de trolls"
 
 #. js-lingui-explicit-id
 msgid "ftName.barrow-bane"
@@ -298,7 +298,7 @@ msgstr "Gana con un mazo que hayas construido, importado o modificado."
 
 #. js-lingui-explicit-id
 msgid "ftText.lone-wanderer"
-msgstr "Supera la misión con éxito con un solo personaje comprometido."
+msgstr "Supera la misión con éxito con un solo personaje asignado."
 
 #. js-lingui-explicit-id
 msgid "ftText.the-tale-begins"
@@ -350,7 +350,7 @@ msgstr "Gana con Aragorn, Legolas y Gimli entre tus Héroes."
 
 #. js-lingui-explicit-id
 msgid "ftText.kin-and-company"
-msgstr "Gana con tres o más Héroes que comparten un rasgo."
+msgstr "Gana con tres o más Héroes que compartan todos un mismo rasgo."
 
 #. js-lingui-explicit-id
 msgid "ftText.unseen-by-the-eye"

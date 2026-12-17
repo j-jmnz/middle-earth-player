@@ -202,23 +202,23 @@ msgstr "Personalizadas"
 
 #. js-lingui-explicit-id
 msgid "presetNoteEvery"
-msgstr "Pausa en cada paso en el que puedes jugar una carta."
+msgstr "Se detiene en cada paso en el que puedes jugar una carta."
 
 #. js-lingui-explicit-id
 msgid "presetNoteKey"
-msgstr "Pausa solo en los pasos que usan la mayoría de los mazos."
+msgstr "Se detiene solo en los pasos que usan la mayoría de los mazos."
 
 #. js-lingui-explicit-id
 msgid "presetNoteCombat"
-msgstr "Pausa solo durante los ataques de los enemigos y los tuyos."
+msgstr "Se detiene solo durante los ataques de los Enemigos y los tuyos."
 
 #. js-lingui-explicit-id
 msgid "presetNoteFewest"
-msgstr "Pausa solo para la planificación, la asignación de misión, las Respuestas y las elecciones."
+msgstr "Se detiene solo para la planificación, la asignación a la misión, las Response y las elecciones."
 
 #. js-lingui-explicit-id
 msgid "pausesAskTitle"
-msgstr "¿Cada cuánto debe pausar la mesa?"
+msgstr "¿Cada cuánto debe detenerse la mesa?"
 
 #. js-lingui-explicit-id
 msgid "pausesAskWhere"

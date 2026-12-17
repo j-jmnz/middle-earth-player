@@ -30,7 +30,7 @@ msgstr "Nicht jetzt"
 
 #. js-lingui-explicit-id
 msgid "onAfAgainSheetClose"
-msgstr "„Noch einmal spielen“ schließen"
+msgstr "„Erneut spielen“ schließen"
 
 #. js-lingui-explicit-id
 msgid "onAfAgainSheetTitle"
@@ -126,7 +126,7 @@ msgstr "Melde dich auf der Seite „Spielstände“ an, um Online-Spiele zu nutz
 
 #. js-lingui-explicit-id
 msgid "onBlBlockedOn"
-msgstr "Blockiert {when}"
+msgstr "Blockiert am {when}"
 
 #. js-lingui-explicit-id
 msgid "onCoBannerLost"

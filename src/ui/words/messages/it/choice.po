@@ -14,7 +14,7 @@ msgstr "Impegna per {name} (missione corrente fino alla fine della fase)"
 
 #. js-lingui-explicit-id
 msgid "chCommitNote"
-msgstr "I personaggi impegnati si esauriscono e aggiungono la loro {stat} contro la minaccia nell'area di allestimento."
+msgstr "I personaggi impegnati si esauriscono e aggiungono la loro {statLower} contro la minaccia nell'area di allestimento."
 
 #. js-lingui-explicit-id
 msgid "chActions"

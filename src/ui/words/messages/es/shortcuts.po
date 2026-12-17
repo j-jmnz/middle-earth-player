@@ -58,7 +58,7 @@ msgstr "Pulsa el botón principal de la barra: confirmar, pasar o el paso siguie
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.digits"
-msgstr "Pulsa los demás botones de la barra, contando desde la izquierda, como Saltar a la próxima pausa o Cancelar."
+msgstr "Pulsa los demás botones de la barra, contando desde la izquierda, como Saltar a la siguiente pausa o Cancelar."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
@@ -78,7 +78,7 @@ msgstr "Baja la mano, como hace Esc. Cierra una carta que se muestra grande."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.alt"
-msgstr "Muestra grande la carta que hay bajo el puntero. Suéltala para volver a dejarla."
+msgstr "Muestra grande la carta que hay bajo el puntero. Suelta la tecla para devolverla a su sitio."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.z"

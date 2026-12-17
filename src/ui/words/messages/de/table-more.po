@@ -82,7 +82,7 @@ msgstr "In Regeln öffnen"
 
 #. js-lingui-explicit-id
 msgid "ktTiming"
-msgstr "{word}, Zeitwort"
+msgstr "{word}, Timing-Wort"
 
 #. js-lingui-explicit-id
 msgid "ktKeyword"

@@ -66,7 +66,7 @@ msgstr "Langsam"
 
 #. js-lingui-explicit-id
 msgid "revealMoveOn"
-msgstr "Weiter"
+msgstr "Automatisch"
 
 #. js-lingui-explicit-id
 msgid "revealWaitForTap"
@@ -130,7 +130,7 @@ msgstr "Design"
 
 #. js-lingui-explicit-id
 msgid "setTitleScale"
-msgstr "Größe von Text und Tasten"
+msgstr "Größe von Text und Buttons"
 
 #. js-lingui-explicit-id
 msgid "setTitleContrast"
@@ -202,7 +202,7 @@ msgstr "Hinweise für Einsteiger"
 
 #. js-lingui-explicit-id
 msgid "setTitleStops"
-msgstr "Pause zum Karten spielen"
+msgstr "Pausen zum Ausspielen von Karten"
 
 #. js-lingui-explicit-id
 msgid "setTitleTableList"
@@ -250,7 +250,7 @@ msgstr "Ringwraith ist dunkel, Rivendell ist hell, Mordor ist dunkel und rot. Au
 
 #. js-lingui-explicit-id
 msgid "setLineScale"
-msgstr "Die Größe von Text, Tasten und Karten in der ganzen App."
+msgstr "Die Größe von Text, Buttons und Karten in der ganzen App."
 
 #. js-lingui-explicit-id
 msgid "setLineContrastIos"
@@ -298,7 +298,7 @@ msgstr "Wie schnell sich eine aufgedeckte Begegnungskarte in die Mitte bewegt un
 
 #. js-lingui-explicit-id
 msgid "setLineRevealWait"
-msgstr "„Auf Tipp warten“ ist „Jede Karte anhalten“: Jede Begegnungskarte wartet, bis du auf „Weiter“ tippst. „Weiter“ zeigt die nächste Karte von selbst."
+msgstr "„Auf Tipp warten“ ist „Jede Karte anhalten“: Jede Begegnungskarte wartet, bis du auf „Weiter“ tippst. „Automatisch“ zeigt die nächste Karte von selbst."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealReduced"
@@ -338,7 +338,7 @@ msgstr "Bei „Ja“ stoppt deine Musik oder dein Podcast, wenn das Spiel starte
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Ein kurzer Hinweis bei den ersten beiden Malen, wenn du jeden Schritt einer Runde erreichst."
+msgstr "Ein kurzer Hinweis, wenn du einen Schritt der Runde zum ersten und zweiten Mal erreichst."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -346,7 +346,7 @@ msgstr "Das Spiel pausiert, wo du eine Karte spielen kannst. Wähle die Schritte
 
 #. js-lingui-explicit-id
 msgid "setLineStopsWeb"
-msgstr "Das Spiel pausiert, wo du eine Karte spielen kannst. Wähle die Schritte im Bereich „Pausen“ (drücke S am Tisch)."
+msgstr "Das Spiel pausiert, wo du eine Karte spielen kannst. Wähle die Schritte im Fenster „Pausen“ (drücke S am Tisch)."
 
 #. js-lingui-explicit-id
 msgid "setLineTimingTips"
@@ -370,7 +370,7 @@ msgstr "Zeigt Karten und Auswahlmöglichkeiten als Textliste. Auto schaltet sie 
 
 #. js-lingui-explicit-id
 msgid "setLineTableListOther"
-msgstr "Zeigt Karten und Auswahlmöglichkeiten als Textliste. Auto schaltet sie mit TalkBack ein. Wähle „Ja“ für Switch Access."
+msgstr "Zeigt Karten und Auswahlmöglichkeiten als Textliste. Auto schaltet sie mit TalkBack ein. Wähle „Ja“ für Schalterzugriff."
 
 #. js-lingui-explicit-id
 msgid "setLineTableListWeb"
@@ -378,7 +378,7 @@ msgstr "Zeigt Karten und Auswahlmöglichkeiten als Textliste statt des gezeichne
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "„Passen“, „Fertig“ und ähnliche Tasten verlangen einen zweiten Tipp. Wähle, wie lange sie warten. „Ein Tipp“ braucht keinen zweiten Tipp, außer bei einer Wahl, die etwas aufgibt."
+msgstr "„Passen“, „Fertig“ und ähnliche Buttons verlangen einen zweiten Tipp. Wähle, wie lange sie warten. „Ein Tipp“ braucht keinen zweiten Tipp, außer bei einer Wahl, die etwas aufgibt."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
@@ -402,7 +402,7 @@ msgstr "Noch keine"
 
 #. js-lingui-explicit-id
 msgid "setLineAlwaysEmpty"
-msgstr "Freie Responses, die du auf „Immer verwenden“ stellst, erscheinen hier und werden ohne Nachfrage gespielt."
+msgstr "Freie Responses, die du auf „Immer nutzen“ stellst, erscheinen hier und werden ohne Nachfrage gespielt."
 
 #. js-lingui-explicit-id
 msgid "setLineAlways"
@@ -554,7 +554,7 @@ msgstr "Volle Karte zeigen"
 
 #. js-lingui-explicit-id
 msgid "setTitleChat"
-msgstr "Tischchat"
+msgstr "Tisch-Chat"
 
 #. js-lingui-explicit-id
 msgid "setTitleChatPreview"
@@ -574,11 +574,11 @@ msgstr "Zurück zu deinem Bereich, wenn du dran bist"
 
 #. js-lingui-explicit-id
 msgid "setTitleDecisionSound"
-msgstr "Ton für meine Entscheidung"
+msgstr "Ton bei meiner Entscheidung"
 
 #. js-lingui-explicit-id
 msgid "setTitleDecisionHaptic"
-msgstr "Haptik für meine Entscheidung"
+msgstr "Vibration bei meiner Entscheidung"
 
 #. js-lingui-explicit-id
 msgid "setTitleDecisionNotify"

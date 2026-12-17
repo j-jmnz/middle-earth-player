@@ -54,7 +54,7 @@ msgstr "Actualiza para unirte"
 
 #. js-lingui-explicit-id
 msgid "onPubUpdateHint"
-msgstr "{scenario} necesita una versión más reciente de la aplicación. Abre la actualización."
+msgstr "{scenario} necesita una versión más reciente de la app. Abre la actualización."
 
 #. js-lingui-explicit-id
 msgid "onPubJustFilled"
@@ -78,7 +78,7 @@ msgstr "Unirse a esta mesa"
 
 #. js-lingui-explicit-id
 msgid "onPubWatch"
-msgstr "Ver"
+msgstr "Mirar"
 
 #. js-lingui-explicit-id
 msgid "onPubStartingThreat"
@@ -102,7 +102,7 @@ msgstr "Versión más reciente que la tuya"
 
 #. js-lingui-explicit-id
 msgid "onPubNeedsUpdateNote"
-msgstr "Esta mesa juega con una versión más reciente que la de esta aplicación. Actualiza para unirte."
+msgstr "Esta mesa juega con una versión más reciente que la de esta app. Actualiza para unirte."
 
 #. js-lingui-explicit-id
 msgid "onPubEmptyTitle"
@@ -142,7 +142,7 @@ msgstr "Abrir una mesa como esta"
 
 #. js-lingui-explicit-id
 msgid "onPubFiltersKept"
-msgstr "Los filtros se quedan hasta que los quites. La aplicación los guarda en este dispositivo."
+msgstr "Los filtros se quedan hasta que los quites. La app los guarda en este dispositivo."
 
 #. js-lingui-explicit-id
 msgid "onPubPublicFailed"
@@ -202,7 +202,7 @@ msgstr "Ocultar las mesas que necesitan actualización"
 
 #. js-lingui-explicit-id
 msgid "onPubHideUpdateHelp"
-msgstr "Mesas que juegan con una versión más reciente que la de esta aplicación."
+msgstr "Mesas que juegan con una versión más reciente que la de esta app."
 
 #. js-lingui-explicit-id
 msgid "onPubOrderLabel"
@@ -210,7 +210,7 @@ msgstr "Orden"
 
 #. js-lingui-explicit-id
 msgid "onPubOrderLongest"
-msgstr "Espera más tiempo"
+msgstr "Más tiempo esperando"
 
 #. js-lingui-explicit-id
 msgid "onPubOrderNewest"

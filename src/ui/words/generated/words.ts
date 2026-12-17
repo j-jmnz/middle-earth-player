@@ -413,7 +413,10 @@ export function makeWords(i18n: I18n) {
     // choice
     chCommitTo: text("chCommitTo"),
     chCommitToSide: (values: { name: string }): string => i18n._("chCommitToSide", values),
-    chCommitNote: (values: { stat: string }): string => i18n._("chCommitNote", values),
+    chCommitNote: (values: { stat: string }): string => {
+      const { stat } = values;
+      return i18n._("chCommitNote", { ...values, statLower: stat.toLowerCase() });
+    },
     chActions: text("chActions"),
     chActionsNote: text("chActionsNote"),
     chMustCommit: (values: { who: string }): string => i18n._("chMustCommit", values),

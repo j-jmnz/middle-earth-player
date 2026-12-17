@@ -22,7 +22,7 @@ msgstr "Lädt"
 
 #. js-lingui-explicit-id
 msgid "briefingNotHere"
-msgstr "Dieses Szenario ist nicht auf diesem Telefon."
+msgstr "Dieses Szenario ist nicht auf diesem Smartphone."
 
 #. js-lingui-explicit-id
 msgid "briefingSoon"
@@ -62,7 +62,7 @@ msgstr "+{threat} Bedrohung für die Kampagne akzeptieren"
 
 #. js-lingui-explicit-id
 msgid "briefingReplay"
-msgstr "Du hast dieses Szenario schon gewonnen. Erneut gespielt, gibt es seine Belohnung nicht noch einmal."
+msgstr "Du hast dieses Szenario schon gewonnen. Spielst du es erneut, bekommst du seine Belohnung nicht noch einmal."
 
 #. js-lingui-explicit-id
 msgid "briefingXpUnspent"
@@ -178,11 +178,11 @@ msgstr "Boon"
 
 #. js-lingui-explicit-id
 msgid "needAdaptationIntro"
-msgstr "Wähle 1 Adaptation-Boon und den Helden, der sie trägt. Sie kommt in deinen Campaign Pool."
+msgstr "Wähle 1 Adaptation-Boon und den Helden, der ihn trägt. Er kommt in deinen Campaign Pool."
 
 #. js-lingui-explicit-id
 msgid "needCounselIntro"
-msgstr "Wähle 1 {card}, die du deiner Hand hinzufügst, oder überspringe. Sie kommt in deinen Campaign Pool, wenn du das Szenario gewinnst."
+msgstr "Wähle 1 {card} für deine Hand oder überspringe. Die Karte kommt in deinen Campaign Pool, wenn du das Szenario gewinnst."
 
 #. js-lingui-explicit-id
 msgid "needWaitingAdaptation"
@@ -314,7 +314,7 @@ msgstr "Zwischen den Szenarien darf ein Spieler 1 Helden gegen einen mit anderem
 
 #. js-lingui-explicit-id
 msgid "heroWordsPenalty"
-msgstr "Jeder Spieler erhält dauerhaft eine Strafe von +1 auf die Start-Bedrohung, außer die Kampagnenkarte erlässt sie."
+msgstr "Jeder Spieler erhält dauerhaft eine Strafe von +1 auf die Startbedrohung, außer die Kampagnenkarte erlässt sie."
 
 #. js-lingui-explicit-id
 msgid "heroPickTradeFirst"

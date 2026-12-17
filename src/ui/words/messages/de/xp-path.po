@@ -194,7 +194,7 @@ msgstr "Setzt das Spiel am Tisch fort"
 
 #. js-lingui-explicit-id
 msgid "pathOpensBriefing"
-msgstr "Öffnet die Einweisung zum Beginnen"
+msgstr "Öffnet das Briefing, um zu beginnen"
 
 #. js-lingui-explicit-id
 msgid "pathWon"

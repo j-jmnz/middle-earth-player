@@ -154,7 +154,7 @@ msgstr "Ohne das Spiel"
 
 #. js-lingui-explicit-id
 msgid "ftNickname"
-msgstr "Dein Servername"
+msgstr "Dein Spitzname auf dem Server"
 
 #. js-lingui-explicit-id
 msgid "ftCardOf"

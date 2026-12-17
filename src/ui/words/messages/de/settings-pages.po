@@ -170,7 +170,7 @@ msgstr "Online-Tisch"
 
 #. js-lingui-explicit-id
 msgid "summaryLook"
-msgstr "{language, select, null {} other {{language} · }}{theme} · Text {scale} · {carved, select, true {Gravierte} other {Schlichte}} Titel · {tableLook}"
+msgstr "{language, select, null {} other {{language} · }}{theme} · Text {scale} · {carved, select, true {Geschnitzte} other {Schlichte}} Titel · {tableLook}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"
@@ -222,7 +222,7 @@ msgstr "Bewegung reduzieren: {mode}"
 
 #. js-lingui-explicit-id
 msgid "summaryOutlines"
-msgstr "Konturen: {mode}"
+msgstr "Umrisse: {mode}"
 
 #. js-lingui-explicit-id
 msgid "summaryPerformance"
@@ -274,7 +274,7 @@ msgstr "Leichter lesbar"
 
 #. js-lingui-explicit-id
 msgid "presetReadLine"
-msgstr "Große Schrift, schlichte Titel und stärkere Konturen."
+msgstr "Große Schrift, schlichte Titel und stärkere Umrisse."
 
 #. js-lingui-explicit-id
 msgid "presetCalmTitle"
@@ -482,7 +482,7 @@ msgstr "Tastenkürzel"
 
 #. js-lingui-explicit-id
 msgid "shortcutsLine"
-msgstr "Die Leertaste drückt die Haupttaste, 1 bis 9 die anderen. Die Pfeiltasten und Enter spielen aus der Hand, Z macht rückgängig und ? zeigt die Liste. Aus lässt nur Esc und Strg+Z oder Cmd+Z."
+msgstr "Die Leertaste drückt den Haupt-Button, 1 bis 9 die anderen. Die Pfeiltasten und die Eingabetaste spielen aus der Hand, Z macht rückgängig und ? zeigt die Liste. Aus lässt nur Esc und Strg+Z oder Cmd+Z."
 
 #. js-lingui-explicit-id
 msgid "keyLabelsTitle"
@@ -498,7 +498,7 @@ msgstr "Tisch an das Fenster anpassen"
 
 #. js-lingui-explicit-id
 msgid "fitLine"
-msgstr "Zeichnet den Tisch in einem großen Fenster größer, als einen Block in der Mitte. Aus verteilt ihn über das ganze Fenster in der Text- und Buttongröße."
+msgstr "Zeichnet den Tisch in einem großen Fenster größer, als einen Block in der Mitte. Aus verteilt ihn über das ganze Fenster, in der Größe aus „Größe von Text und Buttons“."
 
 #. js-lingui-explicit-id
 msgid "fullScreenTitle"

@@ -10,11 +10,11 @@ msgstr "Fürs Abenteuer einsetzen"
 
 #. js-lingui-explicit-id
 msgid "chCommitToSide"
-msgstr "{name} einsetzen (aktuelles Abenteuer bis zum Ende der Phase)"
+msgstr "Für {name} einsetzen (aktuelles Abenteuer bis zum Ende der Phase)"
 
 #. js-lingui-explicit-id
 msgid "chCommitNote"
-msgstr "Eingesetzte Charaktere erschöpfen und fügen ihre {stat} gegen die Bedrohung in der Aufmarschzone hinzu."
+msgstr "Eingesetzte Charaktere erschöpfen und setzen ihren Wert für {stat} gegen den Widerstand in der Aufmarschzone ein."
 
 #. js-lingui-explicit-id
 msgid "chActions"
@@ -26,7 +26,7 @@ msgstr "Nur die Aktionen, die du jetzt nutzen kannst, sind aufgelistet."
 
 #. js-lingui-explicit-id
 msgid "chMustCommit"
-msgstr "{who} muss fürs Abenteuer einsetzen"
+msgstr "Muss fürs Abenteuer eingesetzt werden: {who}"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitTap"
@@ -170,19 +170,19 @@ msgstr "Tippe auf einen Helden, um einen Ressourcenmarker aus seinem Vorrat zu n
 
 #. js-lingui-explicit-id
 msgid "chPayOne"
-msgstr "Zahle von einem einzigen Helden."
+msgstr "Zahle mit einem einzigen Helden."
 
 #. js-lingui-explicit-id
 msgid "chPayBetween"
-msgstr "Zahle von {min} bis {max} verschiedenen Helden."
+msgstr "Zahle mit {min} bis {max} verschiedenen Helden."
 
 #. js-lingui-explicit-id
 msgid "chPayAtLeast"
-msgstr "Zahle von mindestens {min} verschiedenen Helden."
+msgstr "Zahle mit mindestens {min} verschiedenen Helden."
 
 #. js-lingui-explicit-id
 msgid "chPayAtMost"
-msgstr "Zahle von höchstens {max} Helden."
+msgstr "Zahle mit höchstens {max} Helden."
 
 #. js-lingui-explicit-id
 msgid "dockCloseSheet"
@@ -334,7 +334,7 @@ msgstr "Zeigt die Karte"
 
 #. js-lingui-explicit-id
 msgid "chMustCommitBy"
-msgstr "{who} muss fürs Abenteuer einsetzen ({by})"
+msgstr "Muss fürs Abenteuer eingesetzt werden: {who} ({by})"
 
 #. js-lingui-explicit-id
 msgid "listOr"

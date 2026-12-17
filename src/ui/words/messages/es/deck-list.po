@@ -114,7 +114,7 @@ msgstr "RingsDB no tiene ningún mazo con ese número."
 
 #. js-lingui-explicit-id
 msgid "dlDeckLimitOne"
-msgstr "El límite de mazo es 1."
+msgstr "El límite del mazo es 1."
 
 #. js-lingui-explicit-id
 msgid "dlNoAnswer"
@@ -134,15 +134,15 @@ msgstr "RingsDB no envía ese mazo. Comprueba que el enlace lleva a tu propio ma
 
 #. js-lingui-explicit-id
 msgid "dlDroppedCount"
-msgstr "Descartadas {count} {count, plural, one {carta} other {cartas}}."
+msgstr "Se han omitido {count} {count, plural, one {carta} other {cartas}}."
 
 #. js-lingui-explicit-id
 msgid "dlDroppedNamed"
-msgstr "Descartadas: {list}."
+msgstr "Se han omitido: {list}."
 
 #. js-lingui-explicit-id
 msgid "dlDroppedNamedMore"
-msgstr "Descartadas: {list} y {more} {more, plural, one {carta} other {cartas}} más."
+msgstr "Se han omitido: {list} y {more} {more, plural, one {carta} other {cartas}} más."
 
 #. js-lingui-explicit-id
 msgid "dlNotAppliedOf"

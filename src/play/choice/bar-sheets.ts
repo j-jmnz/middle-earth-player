@@ -36,9 +36,9 @@ function commitTitle(game: ScenarioState, names: SheetNames, w: Words): string {
   return current ? w.chCommitToSide({ name: names.card(current) }) : w.chCommitTo;
 }
 
-// The stat's word in the table's language, lowercase inside a sentence.
-function statLower(stat: QuestStat, w: Words): string {
-  return (stat === "willpower" ? w.plStatWillpower : stat === "attack" ? w.plStatAttack : w.plStatDefense).toLowerCase();
+// The stat's word in the table's language, as written: a message that needs it lowercase derives that (chCommitNote's statLower), since German keeps the noun's capital.
+function statWord(stat: QuestStat, w: Words): string {
+  return stat === "willpower" ? w.plStatWillpower : stat === "attack" ? w.plStatAttack : w.plStatDefense;
 }
 
 // A table flag that makes a commit cost a card (`commitDiscardsRandom`, 08096:B:3) says so on the sheet, in the words the cycle keeps for the flag.
@@ -52,7 +52,7 @@ export function commitSheet(game: ScenarioState, ctx: ReduceContext, names: Shee
     key: `commit:${game.round}`,
     step: "Quest",
     title: commitTitle(game, names, w),
-    note: [w.chCommitNote({ stat: statLower(questStatNow(game, ctx), w) }), commitDiscardWords(game)].filter((part) => part !== "").join(" "),
+    note: [w.chCommitNote({ stat: statWord(questStatNow(game, ctx), w) }), commitDiscardWords(game)].filter((part) => part !== "").join(" "),
     verb: "Commit",
     options: legalTargets(game, { type: "Commit" }, ctx).map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, questStatOf(game, id, ctx.cards)) })),
     build: { kind: "Commit" },

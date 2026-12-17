@@ -50,7 +50,7 @@ msgstr "La mesa no está conectada. Tu mensaje no se envió."
 
 #. js-lingui-explicit-id
 msgid "onChChatOff"
-msgstr "El chat está desactivado en este dispositivo. Puedes activarlo en Ajustes, en Juego en línea."
+msgstr "El chat está desactivado en este dispositivo. Puedes activarlo en Ajustes, en Juego online."
 
 #. js-lingui-explicit-id
 msgid "onChMessageHint"
@@ -182,7 +182,7 @@ msgstr "Dejar de silenciar el chat de esta mesa"
 
 #. js-lingui-explicit-id
 msgid "onChBannedTitle"
-msgstr "Ahora no puedes jugar en línea"
+msgstr "Ahora no puedes jugar online"
 
 #. js-lingui-explicit-id
 msgid "onChRulesLine1"
@@ -282,7 +282,7 @@ msgstr "incumplir las normas del chat"
 
 #. js-lingui-explicit-id
 msgid "onChBanScopePlay"
-msgstr "tu juego en línea"
+msgstr "tu juego online"
 
 #. js-lingui-explicit-id
 msgid "onChBanScopeChat"

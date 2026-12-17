@@ -58,7 +58,7 @@ msgstr "Eliminar"
 
 #. js-lingui-explicit-id
 msgid "histDeleteForGood"
-msgstr "Eliminar para siempre"
+msgstr "Eliminar definitivamente"
 
 #. js-lingui-explicit-id
 msgid "histKeep"

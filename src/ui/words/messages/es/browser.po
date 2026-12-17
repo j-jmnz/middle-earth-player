@@ -18,7 +18,7 @@ msgstr "Abrir en {browser}"
 
 #. js-lingui-explicit-id
 msgid "inAppWhereAnother"
-msgstr "dentro de otra aplicación"
+msgstr "dentro de otra app"
 
 #. js-lingui-explicit-id
 msgid "inAppWhere"
@@ -26,7 +26,7 @@ msgstr "dentro de {app}"
 
 #. js-lingui-explicit-id
 msgid "inAppSentence"
-msgstr "Esta página está abierta {where}. Los navegadores integrados en las aplicaciones pueden hacerte perder las partidas, así que aquí la aplicación no arranca."
+msgstr "Esta página está abierta {where}. Los navegadores integrados en las apps pueden hacerte perder las partidas, así que aquí la app no arranca."
 
 #. js-lingui-explicit-id
 msgid "inAppIosMenu"
@@ -66,7 +66,7 @@ msgstr "Si no aparece, copia la dirección de abajo en tu navegador."
 
 #. js-lingui-explicit-id
 msgid "cannotRunTitle"
-msgstr "Este navegador no puede ejecutar la aplicación"
+msgstr "Este navegador no puede ejecutar la app"
 
 #. js-lingui-explicit-id
 msgid "cannotRunSentence"
@@ -98,7 +98,7 @@ msgstr "No se pudo copiar. Mantén pulsada la dirección para copiarla."
 
 #. js-lingui-explicit-id
 msgid "otherTabTitle"
-msgstr "La aplicación está abierta en otra pestaña"
+msgstr "La app está abierta en otra pestaña"
 
 #. js-lingui-explicit-id
 msgid "otherTabOnlyOne"
@@ -106,7 +106,7 @@ msgstr "Solo una pestaña o ventana puede usar tus partidas a la vez."
 
 #. js-lingui-explicit-id
 msgid "otherTabClose"
-msgstr "Cierra esta y vuelve a la otra. Si ya cerraste la otra, esta página abrirá la aplicación en un momento."
+msgstr "Cierra esta y vuelve a la otra. Si ya cerraste la otra, esta página abrirá la app en un momento."
 
 #. js-lingui-explicit-id
 msgid "otherTabRetry"

@@ -34,7 +34,7 @@ msgstr "Archiviert"
 
 #. js-lingui-explicit-id
 msgid "histCountPlaythroughs"
-msgstr "{count} {count, plural, one {laufende Kampagne} other {laufende Kampagnen}}"
+msgstr "{count} {count, plural, one {Kampagne} other {Kampagnen}}"
 
 #. js-lingui-explicit-id
 msgid "histCountGames"
@@ -86,7 +86,7 @@ msgstr "Noch kein Spiel. Wähle unter Szenarien ein Szenario, um eines auszuteil
 
 #. js-lingui-explicit-id
 msgid "histDeleteSave"
-msgstr "{described} löschen? Das Protokoll, der Vorrat und jedes offene Szenario sind dann endgültig weg. Deine Decks bleiben."
+msgstr "{described} löschen? Das Kampagnenlogbuch, der Vorrat und jedes offene Szenario sind dann endgültig weg. Deine Decks bleiben."
 
 #. js-lingui-explicit-id
 msgid "histDeleteGame"
@@ -126,7 +126,7 @@ msgstr "Fortsetzen"
 
 #. js-lingui-explicit-id
 msgid "histPlayAgain"
-msgstr "Nochmal spielen"
+msgstr "Erneut spielen"
 
 #. js-lingui-explicit-id
 msgid "histEnded"
@@ -178,11 +178,11 @@ msgstr "{days} T {hours} Std."
 
 #. js-lingui-explicit-id
 msgid "histPlayed"
-msgstr "gespielt {length}"
+msgstr "{length} gespielt"
 
 #. js-lingui-explicit-id
 msgid "histAway"
-msgstr "abwesend {length}"
+msgstr "{length} abwesend"
 
 #. js-lingui-explicit-id
 msgid "histInAll"
@@ -194,7 +194,7 @@ msgstr "nach einem Update fortgesetzt"
 
 #. js-lingui-explicit-id
 msgid "histStarted"
-msgstr "gestartet {date}"
+msgstr "gestartet am {date}"
 
 #. js-lingui-explicit-id
 msgid "histProgress"
@@ -210,7 +210,7 @@ msgstr "Verwalten beenden"
 
 #. js-lingui-explicit-id
 msgid "histManagePlaythroughs"
-msgstr "Laufende Kampagnen verwalten"
+msgstr "Kampagnen verwalten"
 
 #. js-lingui-explicit-id
 msgid "histManageGames"

@@ -94,7 +94,7 @@ msgstr "{list} und {more} weitere"
 
 #. js-lingui-explicit-id
 msgid "pfThreatAverage"
-msgstr "Bedrohung des höchsten Spielers, gemittelt über {games}"
+msgstr "Höchste Bedrohung eines Spielers, gemittelt über {games}"
 
 #. js-lingui-explicit-id
 msgid "pfFromGames"
@@ -154,7 +154,7 @@ msgstr "{title}, {rate, select, null {keine} other {{rate}}} gewonnen, {line}"
 
 #. js-lingui-explicit-id
 msgid "pfEnemiesDestroyed"
-msgstr "Besiegte Gegner"
+msgstr "Zerstörte Gegner"
 
 #. js-lingui-explicit-id
 msgid "pfEnemiesByPhase"
@@ -178,7 +178,7 @@ msgstr "Meiste Charaktere bei einem Abenteuer"
 
 #. js-lingui-explicit-id
 msgid "pfCommittedSucceeded"
-msgstr "Einem erfolgreichen Abenteuer zugeteilt"
+msgstr "Für ein erfolgreiches Abenteuer eingesetzt"
 
 #. js-lingui-explicit-id
 msgid "pfHeroesLost"

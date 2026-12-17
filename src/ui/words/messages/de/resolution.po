@@ -50,7 +50,7 @@ msgstr "Spieler {seat}: {words}"
 
 #. js-lingui-explicit-id
 msgid "resUndo"
-msgstr "Letzten Zug rückgängig"
+msgstr "Letzten Zug rückgängig machen"
 
 #. js-lingui-explicit-id
 msgid "resScore"

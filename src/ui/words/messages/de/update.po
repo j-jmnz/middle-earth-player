@@ -258,7 +258,7 @@ msgstr "Noch nicht geprüft."
 
 #. js-lingui-explicit-id
 msgid "updUpToDate"
-msgstr "Aktuell · geprüft {when}"
+msgstr "Aktuell · {when} geprüft"
 
 #. js-lingui-explicit-id
 msgid "updAskingServer"

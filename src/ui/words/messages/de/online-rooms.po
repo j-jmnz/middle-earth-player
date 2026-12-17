@@ -86,7 +86,7 @@ msgstr "Zum Warteraum"
 
 #. js-lingui-explicit-id
 msgid "onInSatNotNow"
-msgstr "Jetzt nicht"
+msgstr "Nicht jetzt"
 
 #. js-lingui-explicit-id
 msgid "onInJoinTitle"
@@ -162,7 +162,7 @@ msgstr "{name} hat sich nicht mit Discord angemeldet."
 
 #. js-lingui-explicit-id
 msgid "onReRemindClosed"
-msgstr "Der Discord-Account von {name} nimmt keine Nachricht vom Bot an."
+msgstr "Das Discord-Konto von {name} nimmt keine Nachrichten vom Bot an."
 
 #. js-lingui-explicit-id
 msgid "onReRemindTooSoon"
@@ -298,7 +298,7 @@ msgstr "{mine, select, true {Deine Entscheidung: {ask}} other {{ask}}}"
 
 #. js-lingui-explicit-id
 msgid "onTeTellSetting"
-msgstr "Auf Discord Bescheid sagen, wenn ein öffentlicher Tisch öffnet"
+msgstr "Mir auf Discord Bescheid sagen, wenn ein öffentlicher Tisch eröffnet wird"
 
 #. js-lingui-explicit-id
 msgid "onTeTellSettingDetail"
@@ -338,7 +338,7 @@ msgstr "Deine Gemeinschaft"
 
 #. js-lingui-explicit-id
 msgid "onWaThreatRow"
-msgstr "Anfangsbedrohung"
+msgstr "Startbedrohung"
 
 #. js-lingui-explicit-id
 msgid "onWaHeroesBothRow"
@@ -462,7 +462,7 @@ msgstr " und "
 
 #. js-lingui-explicit-id
 msgid "onWaUniqueSentence"
-msgstr "{list} {one, select, true {ist} other {sind}} in beiden Decks. Nur eine Kopie von jeder kann im Spiel sein."
+msgstr "{list} {one, select, true {ist} other {sind}} in beiden Decks. Von jeder Karte kann nur ein Exemplar im Spiel sein."
 
 #. js-lingui-explicit-id
 msgid "onWaCardCount"

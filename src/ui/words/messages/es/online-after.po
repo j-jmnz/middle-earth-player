@@ -22,7 +22,7 @@ msgstr "Mantener los mismos mazos"
 
 #. js-lingui-explicit-id
 msgid "onAfKeepDecksHint"
-msgstr "El mazo de cada jugador pasa a la mesa nueva. Cada jugador debe tocar Listo de nuevo."
+msgstr "El mazo de cada jugador pasa a la mesa nueva. Cada jugador debe volver a tocar Estoy listo."
 
 #. js-lingui-explicit-id
 msgid "onAfAgainNotNow"
@@ -150,7 +150,7 @@ msgstr "No se envía mientras no haya conexión."
 
 #. js-lingui-explicit-id
 msgid "onCoAwayNote"
-msgstr "{name} está ausente. Se conserva su sitio y la partida continúa cuando {name} vuelva."
+msgstr "{name} está ausente. Se conserva su plaza y la partida continúa cuando {name} vuelva."
 
 #. js-lingui-explicit-id
 msgid "onCoTurnOtherAwayLabel"

@@ -166,7 +166,7 @@ msgstr "El Discord de {name} no admite mensajes del bot."
 
 #. js-lingui-explicit-id
 msgid "onReRemindTooSoon"
-msgstr "Le recordaste algo a {name} hace poco. Podrás enviar el siguiente {when}."
+msgstr "Ya enviaste un recordatorio a {name} hace poco. Podrás enviar el siguiente {when}."
 
 #. js-lingui-explicit-id
 msgid "onReRemindSetting"
@@ -210,7 +210,7 @@ msgstr "{name} te ha cedido su plaza"
 
 #. js-lingui-explicit-id
 msgid "onSeGivenNote"
-msgstr "Juegas con los dos jugadores en este dispositivo. La partida sale de la mesa en línea y su registro es solo tuyo."
+msgstr "Juegas con los dos jugadores en este dispositivo. La partida sale de la mesa online y su registro es solo tuyo."
 
 #. js-lingui-explicit-id
 msgid "onSeGivenWaitNote"

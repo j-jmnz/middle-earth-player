@@ -142,7 +142,7 @@ msgstr "{rounds} rondas"
 
 #. js-lingui-explicit-id
 msgid "pathScore"
-msgstr "puntos {score}"
+msgstr "{score} puntos"
 
 #. js-lingui-explicit-id
 msgid "pathReplay"
@@ -194,11 +194,11 @@ msgstr "Reanuda la partida en la mesa"
 
 #. js-lingui-explicit-id
 msgid "pathOpensBriefing"
-msgstr "Abre la presentación para empezar"
+msgstr "Abre el briefing para empezar"
 
 #. js-lingui-explicit-id
 msgid "pathWon"
-msgstr "{name} ganado."
+msgstr "{name}: victoria."
 
 #. js-lingui-explicit-id
 msgid "ccEvery"
@@ -206,7 +206,7 @@ msgstr "Todas las cartas de la campaña"
 
 #. js-lingui-explicit-id
 msgid "ccScenarioFrom"
-msgstr "Escenarios {from} a {to}"
+msgstr "Escenarios del {from} al {to}"
 
 #. js-lingui-explicit-id
 msgid "ccMissing"

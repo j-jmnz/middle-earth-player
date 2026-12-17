@@ -226,7 +226,7 @@ msgstr "Ganada"
 
 #. js-lingui-explicit-id
 msgid "statusWonScore"
-msgstr "Ganada · puntos {score}"
+msgstr "Ganada · {score} puntos"
 
 #. js-lingui-explicit-id
 msgid "statusLost"

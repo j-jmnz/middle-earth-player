@@ -62,7 +62,7 @@ msgstr "{name} gelöscht"
 
 #. js-lingui-explicit-id
 msgid "dkBackToPrinted"
-msgstr "{name} ist wieder die gedruckte Liste"
+msgstr "{name} entspricht wieder der gedruckten Liste"
 
 #. js-lingui-explicit-id
 msgid "dkEmpty"
@@ -82,7 +82,7 @@ msgstr "Die Starterdecks fehlen."
 
 #. js-lingui-explicit-id
 msgid "dkDeckCopy"
-msgstr "{name} Kopie"
+msgstr "{name} (Kopie)"
 
 #. js-lingui-explicit-id
 msgid "cardsCount"
@@ -202,7 +202,7 @@ msgstr "Karten im Nebendeck"
 
 #. js-lingui-explicit-id
 msgid "dkNoneYet"
-msgstr "Noch keine {noun}."
+msgstr "{noun}: noch keine."
 
 #. js-lingui-explicit-id
 msgid "dkAdd"
@@ -326,7 +326,7 @@ msgstr "Änderungen speichern, bevor du gehst?"
 
 #. js-lingui-explicit-id
 msgid "dkLeaveNew"
-msgstr "Dieses Deck ist noch nicht gespeichert. „Verwerfen“ wirft {contents} weg."
+msgstr "Dieses Deck ist noch nicht gespeichert. „Deck verwerfen“ wirft {contents} weg."
 
 #. js-lingui-explicit-id
 msgid "dkLeaveNotReady"

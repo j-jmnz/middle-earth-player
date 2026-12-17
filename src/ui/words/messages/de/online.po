@@ -362,7 +362,7 @@ msgstr "Weiterspielen"
 
 #. js-lingui-explicit-id
 msgid "onOpenHandsLobbyLine"
-msgstr "Offene Hände sind an diesem Tisch eingeschaltet. Jeder Spieler kann das Deck und die Hand des anderen lesen."
+msgstr "„Offene Hände“ ist an diesem Tisch eingeschaltet. Jeder Spieler kann das Deck und die Hand des anderen lesen."
 
 #. js-lingui-explicit-id
 msgid "onSpectatePostLobbyLine"
@@ -382,7 +382,7 @@ msgstr "Deck von {name}"
 
 #. js-lingui-explicit-id
 msgid "onOpenHandsSheetLine"
-msgstr "Offene Hände sind an diesem Tisch eingeschaltet. Jeder Spieler kann das Deck des anderen lesen."
+msgstr "„Offene Hände“ ist an diesem Tisch eingeschaltet. Jeder Spieler kann das Deck des anderen lesen."
 
 #. js-lingui-explicit-id
 msgid "onHeroesTitle"
@@ -530,7 +530,7 @@ msgstr "Das Szenario und der Gastgeber werden beim Beitritt angezeigt."
 
 #. js-lingui-explicit-id
 msgid "onInvitePageNote"
-msgstr "Hast du die App auf diesem Handy? Öffne den Tisch dort. Deine gespeicherten Decks sind in der App."
+msgstr "Hast du die App auf diesem Smartphone? Öffne den Tisch dort. Deine gespeicherten Decks sind in der App."
 
 #. js-lingui-explicit-id
 msgid "onOpenInApp"
@@ -542,7 +542,7 @@ msgstr "Im Browser spielen"
 
 #. js-lingui-explicit-id
 msgid "onAppNotOpened"
-msgstr "Nichts hat sich geöffnet? Die App ist nicht auf diesem Handy. Spiele im Browser oder installiere zuerst die App."
+msgstr "Nichts hat sich geöffnet? Die App ist nicht auf diesem Smartphone. Spiele im Browser oder installiere zuerst die App."
 
 #. js-lingui-explicit-id
 msgid "onCannotJoinTitle"
@@ -654,7 +654,7 @@ msgstr "Die offenen Tische werden geladen"
 
 #. js-lingui-explicit-id
 msgid "onPubChipOpenHands"
-msgstr "Offene Hände {value}"
+msgstr "Offene Hände: {value}"
 
 #. js-lingui-explicit-id
 msgid "onPubChipFits"
@@ -686,11 +686,11 @@ msgstr "Tisch öffnen"
 
 #. js-lingui-explicit-id
 msgid "onFrOpenTableHint"
-msgstr "Wählt ein Szenario und öffnet dann dessen Briefing mit gewähltem Online."
+msgstr "Wählt ein Szenario und öffnet dann dessen Briefing mit der Option „Online“."
 
 #. js-lingui-explicit-id
 msgid "onFrJoinHint"
-msgstr "Fragt nach einem Tischcode oder einem Einladungslink."
+msgstr "Fragt nach einem Tisch-Code oder einem Einladungslink."
 
 #. js-lingui-explicit-id
 msgid "onFrFrontEmpty"
@@ -738,7 +738,7 @@ msgstr "Tisch öffnen"
 
 #. js-lingui-explicit-id
 msgid "onFrPickBody"
-msgstr "Wähle ein Szenario. Sein Briefing öffnet sich mit gewähltem Online."
+msgstr "Wähle ein Szenario. Sein Briefing öffnet sich mit der Option „Online“."
 
 #. js-lingui-explicit-id
 msgid "onFrPickSearch"
@@ -754,7 +754,7 @@ msgstr "Schließen"
 
 #. js-lingui-explicit-id
 msgid "onFrPickHint"
-msgstr "Öffnet das Briefing für {scenario} mit gewähltem Online"
+msgstr "Öffnet das Briefing für {scenario} mit der Option „Online“"
 
 #. js-lingui-explicit-id
 msgid "onFrPickNumber"

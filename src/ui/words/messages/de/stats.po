@@ -102,7 +102,7 @@ msgstr "Ob dies das erste Signal dieses Geräts heute, diese Woche, diesen Monat
 
 #. js-lingui-explicit-id
 msgid "stSignalList2"
-msgstr "Die Art der App (Handy, Web oder Desktop) und ihre Version."
+msgstr "Die Art der App (Smartphone, Web oder Desktop) und ihre Version."
 
 #. js-lingui-explicit-id
 msgid "stSignalList3"

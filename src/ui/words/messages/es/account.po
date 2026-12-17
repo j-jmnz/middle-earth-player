@@ -402,7 +402,7 @@ msgstr "Este jugador no puede recibir recordatorios."
 
 #. js-lingui-explicit-id
 msgid "acctRefuseRemindTooSoon"
-msgstr "Le recordaste algo a este jugador hace poco."
+msgstr "Ya enviaste un recordatorio a este jugador hace poco."
 
 #. js-lingui-explicit-id
 msgid "acctRefuseDmsClosed"
@@ -410,7 +410,7 @@ msgstr "El bot no puede enviar un mensaje a este jugador."
 
 #. js-lingui-explicit-id
 msgid "acctRefuseBanned"
-msgstr "No puedes jugar en línea con esta cuenta. Una persona tomó esta decisión. Para pedir una revisión, escribe a {contact}."
+msgstr "No puedes jugar online con esta cuenta. Una persona tomó esta decisión. Para pedir una revisión, escribe a {contact}."
 
 #. js-lingui-explicit-id
 msgid "acctRefuseFailed"

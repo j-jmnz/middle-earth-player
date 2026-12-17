@@ -334,11 +334,11 @@ msgstr "Abre una elección"
 
 #. js-lingui-explicit-id
 msgid "setPrivacyHint"
-msgstr "Abre la política de privacidad de esta aplicación en tu navegador"
+msgstr "Abre la política de privacidad de esta app en tu navegador"
 
 #. js-lingui-explicit-id
 msgid "setSupportAppHint"
-msgstr "Abre cómo apoyar esta aplicación en tu navegador"
+msgstr "Abre cómo apoyar esta app en tu navegador"
 
 #. js-lingui-explicit-id
 msgid "setPublisherSiteHint"
@@ -378,11 +378,11 @@ msgstr "Cada carta espera"
 
 #. js-lingui-explicit-id
 msgid "revStopHolding"
-msgstr "Dejar de esperar"
+msgstr "Dejar de retener"
 
 #. js-lingui-explicit-id
 msgid "revStopHoldingLabel"
-msgstr "Dejar de esperar. Las demás cartas de Encuentros avanzan solas"
+msgstr "Dejar de retener. Las demás cartas de Encuentros avanzan solas"
 
 #. js-lingui-explicit-id
 msgid "revContinue"

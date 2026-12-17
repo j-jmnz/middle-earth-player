@@ -98,7 +98,7 @@ msgstr "terminada el {date}"
 
 #. js-lingui-explicit-id
 msgid "carryScore"
-msgstr "puntos {score}"
+msgstr "{score} puntos"
 
 #. js-lingui-explicit-id
 msgid "dateLocale"

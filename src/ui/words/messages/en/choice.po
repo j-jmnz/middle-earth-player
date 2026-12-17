@@ -17,9 +17,10 @@ msgid "chCommitToSide"
 msgstr "Commit to {name} (current quest until the end of the phase)"
 
 #. values: stat: string
+#. derived: statLower = stat.toLowerCase()
 #. js-lingui-explicit-id
 msgid "chCommitNote"
-msgstr "Committed characters exhaust and add their {stat} against the threat in staging."
+msgstr "Committed characters exhaust and add their {statLower} against the threat in staging."
 
 #. js-lingui-explicit-id
 msgid "chActions"

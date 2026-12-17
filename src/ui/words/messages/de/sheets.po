@@ -14,7 +14,7 @@ msgstr "Kartenbilder werden auf diesem Gerät gespeichert, damit du offline spie
 
 #. js-lingui-explicit-id
 msgid "askQuestion"
-msgstr "Wie sollen sie kommen?"
+msgstr "Wie sollen sie heruntergeladen werden?"
 
 #. js-lingui-explicit-id
 msgid "modeLabelPlay"
@@ -110,7 +110,7 @@ msgstr "{browser} löscht die Spiele in diesem Tab nach einer Woche Abwesenheit.
 
 #. js-lingui-explicit-id
 msgid "installContinue"
-msgstr "Um sie zu übertragen, nutze „Backup“ unter Einstellungen, Spielstände hier und dann „Wiederherstellen“ in der App."
+msgstr "Um sie zu übertragen, nutze „Backup erstellen“ unter Einstellungen, Spielstände hier und dann „Wiederherstellen“ in der App."
 
 #. js-lingui-explicit-id
 msgid "installNotNow"
@@ -126,7 +126,7 @@ msgstr "Web-App zum Home-Bildschirm hinzufügen"
 
 #. js-lingui-explicit-id
 msgid "installRowSteps"
-msgstr "Nutze die Teilen-Taste von {browser}, um die App zu deinem Home-Bildschirm hinzuzufügen. Spiele in diesem Tab werden nach einer Woche Abwesenheit gelöscht."
+msgstr "Nutze den Teilen-Button von {browser}, um die App zu deinem Home-Bildschirm hinzuzufügen. Spiele in diesem Tab werden nach einer Woche Abwesenheit gelöscht."
 
 #. js-lingui-explicit-id
 msgid "installRowPrompt"

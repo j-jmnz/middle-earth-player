@@ -6,7 +6,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 msgid "logNotHere"
-msgstr "Dieser Spielstand ist nicht auf diesem Gerät."
+msgstr "Diese Kampagne ist nicht auf diesem Gerät."
 
 #. js-lingui-explicit-id
 msgid "logTitle"
@@ -54,7 +54,7 @@ msgstr "{rounds} Runden · {score}"
 
 #. js-lingui-explicit-id
 msgid "logTotal"
-msgstr "Kampagnengesamt"
+msgstr "Kampagnensumme"
 
 #. js-lingui-explicit-id
 msgid "logNotes"

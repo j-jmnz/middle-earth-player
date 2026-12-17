@@ -218,7 +218,7 @@ msgstr "Jeder Sieg, in jedem Spiel, ohne Zeitlimit."
 
 #. js-lingui-explicit-id
 msgid "ftHowCount"
-msgstr "Einmal für jeden anderen Eintrag ({noun}), mit dem du{nightmare, select, true { im Albtraum} other {}} gewinnst."
+msgstr "Alle verschiedenen {noun}, mit denen du{nightmare, select, true { im Albtraum} other {}} gewinnst, je einmal."
 
 #. js-lingui-explicit-id
 msgid "ftHowDestroy"
@@ -298,7 +298,7 @@ msgstr "Errungenschaftsliste"
 
 #. js-lingui-explicit-id
 msgid "ftCampaignOnly"
-msgstr "Nur-Kampagnen-Errungenschaften"
+msgstr "Errungenschaften nur für Kampagnen"
 
 #. js-lingui-explicit-id
 msgid "ftByHand"

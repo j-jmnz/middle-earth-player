@@ -66,7 +66,7 @@ msgstr "{name} vuelve a la lista impresa"
 
 #. js-lingui-explicit-id
 msgid "dkEmpty"
-msgstr "Aún no hay mazos. Toca + para crear uno, o importa uno de RingsDB o de una lista predefinida."
+msgstr "Aún no hay mazos. Toca + para crear uno, o importa uno de RingsDB o de una lista prediseñada."
 
 #. js-lingui-explicit-id
 msgid "dkNoFavourites"
@@ -258,7 +258,7 @@ msgstr "Formato de texto de RingsDB. Pégalo en Importar de RingsDB."
 
 #. js-lingui-explicit-id
 msgid "dkNotAppliedNote"
-msgstr "{line}. Cada carta dice qué deja fuera la aplicación."
+msgstr "{line}. Cada carta dice qué deja fuera la app."
 
 #. js-lingui-explicit-id
 msgid "dkEditCollection"
@@ -270,7 +270,7 @@ msgstr "{name} copiado como texto. Pégalo en Importar de RingsDB."
 
 #. js-lingui-explicit-id
 msgid "dkCopyFailed"
-msgstr "No se pudo copiar el mazo. La aplicación no puede escribir en el portapapeles de este dispositivo."
+msgstr "No se pudo copiar el mazo. La app no puede escribir en el portapapeles de este dispositivo."
 
 #. js-lingui-explicit-id
 msgid "dkStarterNote"

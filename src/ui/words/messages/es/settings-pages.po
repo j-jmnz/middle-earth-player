@@ -38,7 +38,7 @@ msgstr "Apariencia"
 
 #. js-lingui-explicit-id
 msgid "catTitleMotion"
-msgstr "Animación y respuesta háptica"
+msgstr "Animación y vibración"
 
 #. js-lingui-explicit-id
 msgid "catTitleSound"
@@ -66,7 +66,7 @@ msgstr "Almacenamiento"
 
 #. js-lingui-explicit-id
 msgid "catTitleOnline"
-msgstr "Juego en línea"
+msgstr "Juego online"
 
 #. js-lingui-explicit-id
 msgid "catTitleCommunity"
@@ -134,7 +134,7 @@ msgstr "instalar pantalla de inicio"
 
 #. js-lingui-explicit-id
 msgid "accessibilityNote"
-msgstr "Ajustes para ver, tocar y el movimiento. Algunos también aparecen en otras categorías."
+msgstr "Ajustes de visión, toque y movimiento. Algunos también aparecen en otras categorías."
 
 #. js-lingui-explicit-id
 msgid "panelPace"
@@ -142,7 +142,7 @@ msgstr "Ritmo"
 
 #. js-lingui-explicit-id
 msgid "panelSoundAndFeedback"
-msgstr "Sonido y respuesta"
+msgstr "Sonido y vibración"
 
 #. js-lingui-explicit-id
 msgid "panelSound"
@@ -150,7 +150,7 @@ msgstr "Sonido"
 
 #. js-lingui-explicit-id
 msgid "panelFeedback"
-msgstr "Respuesta"
+msgstr "Vibración"
 
 #. js-lingui-explicit-id
 msgid "panelHelp"
@@ -166,11 +166,11 @@ msgstr "Rendimiento"
 
 #. js-lingui-explicit-id
 msgid "panelOnline"
-msgstr "Mesa en línea"
+msgstr "Mesa online"
 
 #. js-lingui-explicit-id
 msgid "summaryLook"
-msgstr "{language, select, null {} other {{language} · }}{theme} · Texto {scaleLower} · Títulos {carved, select, true {tallados} other {lisos}} · {tableLook}"
+msgstr "{language, select, null {} other {{language} · }}{theme} · Texto {scaleLower} · Títulos {carved, select, true {tallados} other {sencillos}} · {tableLook}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"
@@ -210,7 +210,7 @@ msgstr "Música desactivada"
 
 #. js-lingui-explicit-id
 msgid "summaryPlaying"
-msgstr "Pistas: {hints, select, true {sí} other {no}} · Pausas: {pauses, select, true {sí} other {no}} · Ayuda de palabras clave: {keywordHelp, select, true {sí} other {no}}"
+msgstr "Consejos: {hints, select, true {sí} other {no}} · Pausas: {pauses, select, true {sí} other {no}} · Ayuda de palabras clave: {keywordHelp, select, true {sí} other {no}}"
 
 #. js-lingui-explicit-id
 msgid "summaryList"
@@ -274,7 +274,7 @@ msgstr "Más fácil de leer"
 
 #. js-lingui-explicit-id
 msgid "presetReadLine"
-msgstr "Texto grande, títulos lisos y contornos más marcados."
+msgstr "Texto grande, títulos sencillos y contornos más marcados."
 
 #. js-lingui-explicit-id
 msgid "presetCalmTitle"
@@ -350,7 +350,7 @@ msgstr "Esta app"
 
 #. js-lingui-explicit-id
 msgid "unofficialNotice"
-msgstr "Esta es una app fan-made no oficial, no creada, respaldada ni patrocinada por Fantasy Flight Games ni por Asmodee."
+msgstr "Esta es una app fan-made no oficial, que no ha sido creada, respaldada ni patrocinada por Fantasy Flight Games ni por Asmodee."
 
 #. js-lingui-explicit-id
 msgid "supportAppLabel"
@@ -366,7 +366,7 @@ msgstr "Apoyar a {short}"
 
 #. js-lingui-explicit-id
 msgid "fanMadeCredits"
-msgstr "Los escenarios y las cartas fan-made proceden de {name} ({short}) y se usan con su permiso. El dinero que se da a esta app no llega a {short}: para apoyarles, toca Apoyar a {short}."
+msgstr "Los escenarios y las cartas fan-made proceden de {name} ({short}) y se usan con su permiso. El dinero que se da a esta app no llega a {short}: para apoyarlos, toca Apoyar a {short}."
 
 #. js-lingui-explicit-id
 msgid "fanMadeSiteLabel"
@@ -482,7 +482,7 @@ msgstr "Atajos de teclado"
 
 #. js-lingui-explicit-id
 msgid "shortcutsLine"
-msgstr "Espacio pulsa el botón principal, de 1 a 9 los demás. Las flechas y Intro juegan desde la mano, Z deshace y ? muestra la lista. Desactivado deja solo Escape y Ctrl+Z o Cmd+Z."
+msgstr "Espacio pulsa el botón principal, de 1 a 9 los demás. Las flechas y Intro juegan desde la mano, Z deshace y ? muestra la lista. Con No, solo quedan Esc y Ctrl+Z o Cmd+Z."
 
 #. js-lingui-explicit-id
 msgid "keyLabelsTitle"
@@ -498,7 +498,7 @@ msgstr "Ajustar la mesa a la ventana"
 
 #. js-lingui-explicit-id
 msgid "fitLine"
-msgstr "Dibuja la mesa más grande en una ventana grande, como un solo bloque en el centro. Desactivado la extiende por toda la ventana con el tamaño de Texto y botones."
+msgstr "Dibuja la mesa más grande en una ventana grande, como un solo bloque en el centro. Con No, la extiende por toda la ventana con el Tamaño de texto y botones."
 
 #. js-lingui-explicit-id
 msgid "fullScreenTitle"

@@ -110,7 +110,7 @@ msgstr "Recargar"
 
 #. js-lingui-explicit-id
 msgid "updateWorkerHint"
-msgstr "Carga la versión nueva de la aplicación"
+msgstr "Carga la versión nueva de la app"
 
 #. js-lingui-explicit-id
 msgid "updNeededTitle"
@@ -118,7 +118,7 @@ msgstr "Esta mesa necesita una versión más reciente"
 
 #. js-lingui-explicit-id
 msgid "updNeededBody"
-msgstr "La mesa juega con reglas más recientes que las de esta aplicación. La actualización trae las reglas y las cartas nuevas. Tus partidas guardadas y tus mazos se conservan."
+msgstr "La mesa juega con reglas más recientes que las de esta app. La actualización trae las reglas y las cartas nuevas. Tus partidas guardadas y tus mazos se conservan."
 
 #. js-lingui-explicit-id
 msgid "updNeededBodyWeb"
@@ -142,7 +142,7 @@ msgstr "Buscando la actualización."
 
 #. js-lingui-explicit-id
 msgid "updNeededDownloading"
-msgstr "Descargando la actualización. Después la aplicación se abre de nuevo en esta mesa."
+msgstr "Descargando la actualización. Después la app se abre de nuevo en esta mesa."
 
 #. js-lingui-explicit-id
 msgid "updNeededDownloadingWeb"
@@ -150,7 +150,7 @@ msgstr "Descargando la actualización. Después la página se carga de nuevo en 
 
 #. js-lingui-explicit-id
 msgid "updNeededReady"
-msgstr "La actualización está lista. Después la aplicación se abre de nuevo en esta mesa."
+msgstr "La actualización está lista. Después la app se abre de nuevo en esta mesa."
 
 #. js-lingui-explicit-id
 msgid "updNeededReadyWeb"
@@ -174,11 +174,11 @@ msgstr "Esta mesa necesita una instalación nueva"
 
 #. js-lingui-explicit-id
 msgid "updInstallBody"
-msgstr "Esta versión de la aplicación no puede actualizarse sola a la versión de la mesa. Instala la versión más reciente y abre el enlace de nuevo."
+msgstr "Esta versión de la app no puede actualizarse sola a la versión de la mesa. Instala la versión más reciente y abre el enlace de nuevo."
 
 #. js-lingui-explicit-id
 msgid "updInstallNote"
-msgstr "Tus partidas guardadas y tus mazos se conservan al instalar sobre esta aplicación."
+msgstr "Tus partidas guardadas y tus mazos se conservan al instalar sobre esta app."
 
 #. js-lingui-explicit-id
 msgid "updInstallAction"
@@ -210,7 +210,7 @@ msgstr "Instalar y reiniciar"
 
 #. js-lingui-explicit-id
 msgid "updUpdatesInstallHint"
-msgstr "Guarda tus partidas, instala la actualización y abre la aplicación de nuevo"
+msgstr "Guarda tus partidas, instala la actualización y abre la app de nuevo"
 
 #. js-lingui-explicit-id
 msgid "updUpdatesReadyTitle"
@@ -218,7 +218,7 @@ msgstr "Hay una actualización lista"
 
 #. js-lingui-explicit-id
 msgid "updUpdatesReadyLine"
-msgstr "La aplicación guarda tus partidas y se abre de nuevo."
+msgstr "La app guarda tus partidas y se abre de nuevo."
 
 #. js-lingui-explicit-id
 msgid "updUpdatesReadyLineWeb"
@@ -226,7 +226,7 @@ msgstr "La página guarda tus partidas y se carga de nuevo."
 
 #. js-lingui-explicit-id
 msgid "updUpdatesNoInstall"
-msgstr "Las actualizaciones llegan con una instalación nueva de la aplicación."
+msgstr "Las actualizaciones llegan con una instalación nueva de la app."
 
 #. js-lingui-explicit-id
 msgid "updUpdatesDev"

@@ -94,7 +94,7 @@ msgstr "{list} y {more} más"
 
 #. js-lingui-explicit-id
 msgid "pfThreatAverage"
-msgstr "Amenaza del jugador más alto, de media en {games}"
+msgstr "Amenaza más alta entre los jugadores, de media en {games}"
 
 #. js-lingui-explicit-id
 msgid "pfFromGames"
@@ -122,7 +122,7 @@ msgstr "Ganadas"
 
 #. js-lingui-explicit-id
 msgid "pfTileWinRate"
-msgstr "Victorias"
+msgstr "% de victorias"
 
 #. js-lingui-explicit-id
 msgid "pfTilePlayed"
@@ -150,7 +150,7 @@ msgstr "{count} {count, plural, one {hazaña conseguida} other {hazañas consegu
 
 #. js-lingui-explicit-id
 msgid "pfSaid"
-msgstr "{title}, {rate, select, null {ninguna} other {{rate}}} ganada, {line}"
+msgstr "{title}, {rate, select, null {ninguna ganada} other {{rate} ganadas}}, {line}"
 
 #. js-lingui-explicit-id
 msgid "pfEnemiesDestroyed"

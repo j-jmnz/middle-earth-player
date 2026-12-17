@@ -286,7 +286,7 @@ msgstr "dein Online-Spiel"
 
 #. js-lingui-explicit-id
 msgid "onChBanScopeChat"
-msgstr "dein Chat"
+msgstr "deinen Chat"
 
 #. js-lingui-explicit-id
 msgid "onChBanUntil"
@@ -294,7 +294,7 @@ msgstr " bis {date} (UTC)"
 
 #. js-lingui-explicit-id
 msgid "onChBanNote"
-msgstr " Seine Notiz: „{text}“"
+msgstr " Notiz des Moderators: „{text}“"
 
 #. js-lingui-explicit-id
 msgid "onChBanSentence"
