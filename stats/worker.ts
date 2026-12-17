@@ -17,7 +17,7 @@ type Handler = (env: Env, request: Request, now: number) => Promise<Response>;
 const API: Record<string, Partial<Record<string, Handler>>> = {
   "/report": { POST: postReport },
   "/signal": { POST: postSignal },
-  "/totals": { GET: (env) => getTotals(env) },
+  "/totals": { GET: (env, request) => getTotals(env, request) },
 };
 
 async function route(env: Env, request: Request, url: URL, now: number): Promise<Response> {

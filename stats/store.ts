@@ -81,10 +81,10 @@ export function countStatement(db: D1Db, period: SignalPeriod, slot: string, app
   return db.prepare("INSERT INTO signals (period, slot, app, version, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT (period, slot, app, version) DO UPDATE SET n = n + 1").bind(period, slot, app, version);
 }
 
-/** The document the daily job last wrote, as text, or null before its first run. */
-export async function readTotals(db: D1Db): Promise<string | null> {
-  const row = await db.prepare("SELECT body FROM totals WHERE id = 1").first<{ body: string }>();
-  return row ? row.body : null;
+/** The document the daily job last wrote, as text with the time it was made, or null before its first run. */
+export async function readTotals(db: D1Db): Promise<{ body: string; madeAt: number } | null> {
+  const row = await db.prepare("SELECT body, made_at FROM totals WHERE id = 1").first<{ body: string; made_at: number }>();
+  return row ? { body: row.body, madeAt: Number(row.made_at) } : null;
 }
 
 export async function writeTotals(db: D1Db, madeAt: number, body: string): Promise<void> {

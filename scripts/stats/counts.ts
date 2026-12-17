@@ -1,5 +1,5 @@
 // `pnpm stats counts --target test|production`: the number of devices that sent the count signal, for the last days, weeks and months, by kind of app (docs/architecture.md, Statistics).
-// It reads the stats database with the owner's Wrangler login (CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, or `wrangler login`), as `pnpm stats deploy` does. `/totals` leaves these figures out: they are the project's own.
+// It reads the stats database with the owner's Wrangler login (CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, or `wrangler login`), as `pnpm stats deploy` does. `/totals` gives the same counts without the weeks (`devices`, stats/totals-devices.ts).
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 

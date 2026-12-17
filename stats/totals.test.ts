@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { Ingest } from "./ingest.ts";
 import { ENEMY_NAMES, FEAT_IDS, HERO_CODES, SCENARIO_IDS } from "./ids.generated.ts";
-import { FLOOR } from "./limits.ts";
+import { DEVICE_DAYS, FLOOR, TOTALS_MAX_AGE } from "./limits.ts";
+import { dayOf } from "./period.ts";
 import { percentile, spreadOf } from "./quartiles.ts";
 import { runTotals } from "./totals-job.ts";
 import type { Totals } from "./totals-types.ts";
@@ -89,7 +90,7 @@ describe("GET /totals", () => {
     expect(quest?.rounds.won).toBeUndefined();
   });
 
-  it("counts line-ups for each seat, and names the line-ups that win most in a scenario", async () => {
+  it("counts line-ups for each seat, and lists a scenario's line-ups played most, as the slice's list", async () => {
     const kit = makeKit();
     const rows = await Promise.all([
       ...Array.from({ length: 12 }, (_, at) => gameRow(`p-${at}`, { heroes: [[hero(0), hero(1)]], result: "won" })),
@@ -105,7 +106,7 @@ describe("GET /totals", () => {
     expect(totals.all.heroes.find((one) => one.code === hero(4))?.bySeats).toEqual([{ seats: 2, games: 10, wins: 10 }]);
   });
 
-  it("gives the verified games apart from all of them, and holds no device or account count", async () => {
+  it("gives the verified games apart from all of them, the device counts, and no account count", async () => {
     const kit = makeKit();
     const verified = await Promise.all(Array.from({ length: 10 }, (_, at) => gameRow(`v-${at}`)));
     const loose = await Promise.all(Array.from({ length: FLOOR }, (_, at) => gameRow(`u-${at}`)));
@@ -116,8 +117,10 @@ describe("GET /totals", () => {
     expect(totals.all.games).toBe(20);
     expect(totals.verified.games).toBe(10);
     expect(totals.verified.scenarios[0]?.games).toBe(10);
-    expect(Object.keys(totals).sort()).toEqual(["all", "floor", "madeAt", "verified", "version"]);
-    expect(JSON.stringify(totals)).not.toMatch(/device|account|signal|\"ever\"/i);
+    expect(Object.keys(totals).sort()).toEqual(["all", "devices", "floor", "madeAt", "verified", "version"]);
+    // Today's signal counts in the month and ever; the days list only whole days, so not today.
+    expect(totals.devices).toEqual({ ever: 1, byClient: [{ client: "web", ever: 1 }], byMonth: [{ month: dayOf(Date.now()).slice(0, 7), devices: 1 }], byDay: [] });
+    expect(JSON.stringify(totals)).not.toMatch(/account|version":"/i);
   });
 
   it("leaves the verified figures out when the unverified games they leave are fewer than the floor", async () => {
@@ -167,6 +170,57 @@ describe("GET /totals", () => {
     const found = (await totalsOf(kit)).all.heroes.find((entry) => entry.code === hero(0));
     expect(found?.games).toBe(15);
     expect(found?.bySeats).toEqual([]);
+  });
+
+  it("counts a resignation as its own loss cause", async () => {
+    const kit = makeKit();
+    const rows = await Promise.all(Array.from({ length: 30 }, (_, at) => gameRow(`r-${at}`, { result: "lost", lossCause: at < 20 ? "resigned" : "quest", rounds: at < 20 ? 0 : 4 })));
+    await new Ingest({}, kit.env).ingest(rows);
+    expect((await totalsOf(kit)).all.scenarios[0]?.lossCauses).toEqual([{ cause: "resigned", games: 20, share: 0.67 }, { cause: "quest", games: 10, share: 0.33 }]);
+  });
+
+  it("gives the games by day within each shown month, campaign against standalone games, and the minutes of play", async () => {
+    const kit = makeKit();
+    // 12 games on one day, 10 on another and 3 on a third: the 3 would show as the month less the two shown days, so the smaller shown day goes too.
+    const days = [...Array.from({ length: 12 }, () => "2026-11-02"), ...Array.from({ length: 10 }, () => "2026-11-03"), ...Array.from({ length: 3 }, () => "2026-11-04")];
+    const rows = await Promise.all(days.map((day, at) => gameRow(`d-${at}`, { day, kind: at < 15 ? "standalone" : "campaign", minutes: (at % 7) * 5 })));
+    await new Ingest({}, kit.env).ingest(rows);
+    const totals = await totalsOf(kit);
+    expect(totals.all.byMonth).toEqual([{ month: "2026-11", games: 25 }]);
+    expect(totals.all.byDay).toEqual([{ day: "2026-11-02", games: 12 }]);
+    expect(totals.all.kinds).toEqual([{ kind: "campaign", games: 10, wins: 10 }, { kind: "standalone", games: 15, wins: 15 }]);
+    const played = new Map<number, number>();
+    for (const row of rows) played.set(row.minutes ?? 0, (played.get(row.minutes ?? 0) ?? 0) + 1);
+    expect(totals.all.scenarios[0]?.minutes).toEqual({ games: 25, ...spreadOf(played, FLOOR) });
+  });
+
+  it("lists the devices of each month and of the last whole days", async () => {
+    const kit = makeKit();
+    const now = Date.now();
+    const day = (back: number) => dayOf(now - back * 86_400_000);
+    const count = (period: string, slot: string, app: string, n: number) => kit.db.sqlite.prepare("INSERT INTO signals (period, slot, app, version, n) VALUES (?, ?, ?, '1.0.0', ?)").run(period, slot, app, n);
+    count("day", day(0), "web", 4);
+    count("day", day(1), "web", 3);
+    count("day", day(1), "phone", 2);
+    count("day", day(DEVICE_DAYS + 1), "web", 9);
+    count("month", "2026-11", "web", 7);
+    count("ever", "ever", "web", 8);
+    count("ever", "ever", "phone", 5);
+    const devices = (await totalsOf(kit)).devices;
+    expect(devices?.ever).toBe(13);
+    expect(devices?.byClient).toEqual([{ client: "phone", ever: 5 }, { client: "web", ever: 8 }]);
+    expect(devices?.byMonth).toEqual([{ month: "2026-11", devices: 7 }]);
+    expect(devices?.byDay).toEqual([{ day: day(1), devices: 5 }]);
+  });
+
+  it("may be reused for an hour, and answers 304 to a request that names its ETag", async () => {
+    const kit = makeKit();
+    const made = await totalsOf(kit);
+    const reply = await send(kit.env, "GET", "/totals");
+    expect(reply.headers.get("cache-control")).toBe(`public, max-age=${TOTALS_MAX_AGE}`);
+    expect(reply.headers.get("etag")).toBe(`"${made.madeAt}"`);
+    expect((await send(kit.env, "GET", "/totals", { headers: { "if-none-match": `"${made.madeAt}"` } })).status).toBe(304);
+    expect((await send(kit.env, "GET", "/totals", { headers: { "if-none-match": '"1"' } })).status).toBe(200);
   });
 
   it("replaces the document each run", async () => {

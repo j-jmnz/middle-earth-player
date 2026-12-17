@@ -35,5 +35,10 @@ export const MAX_ENEMY_COUNT = 200;
 /** The most feats and printed achievements one game earns. */
 export const MAX_ROW_FEATS = 80;
 
-/** What `/totals` lists for a group: the line-ups played most, and for a scenario the line-ups that win most, the enemies destroyed most. */
+/** What `/totals` lists for a group: the line-ups played most, over all scenarios and for each one, and the enemies destroyed most. */
 export const TOP = { lineups: 20, scenarioLineups: 5, enemies: 5 } as const;
+
+/** The whole days of device counts `/totals` lists, the latest first excluded (today's count is not complete). */
+export const DEVICE_DAYS = 90;
+/** How long a browser or the app may reuse an answer of `GET /totals`, in seconds. The document changes once a day; an hour keeps a new one from waiting long. */
+export const TOTALS_MAX_AGE = 3600;

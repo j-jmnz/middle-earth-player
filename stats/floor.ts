@@ -33,8 +33,9 @@ function apart<T extends { games: number }>(mine: readonly T[], all: readonly T[
 }
 
 function scenarioApart(mine: ScenarioTotals, all: ScenarioTotals): ScenarioTotals {
-  const { heroesDestroyed, ...rest } = mine;
+  const { heroesDestroyed, minutes, ...rest } = mine;
   const kept = heroesDestroyed && all.heroesDestroyed && unnamed(all.heroesDestroyed.games - heroesDestroyed.games);
+  const timed = minutes && all.minutes && unnamed(all.minutes.games - minutes.games);
   return {
     ...rest,
     byDifficulty: apart(mine.byDifficulty, all.byDifficulty, (one) => one.difficulty),
@@ -42,6 +43,7 @@ function scenarioApart(mine: ScenarioTotals, all: ScenarioTotals): ScenarioTotal
     enemies: apart(mine.enemies, all.enemies, (one) => one.name),
     lineups: apart(mine.lineups, all.lineups, (one) => one.lineup),
     ...(kept && heroesDestroyed ? { heroesDestroyed } : {}),
+    ...(timed && minutes ? { minutes } : {}),
   };
 }
 
@@ -55,12 +57,14 @@ export function verifiedApart(all: Slice, verified: Slice, empty: Slice): Slice 
   return {
     ...verified,
     byMonth: apart(verified.byMonth, all.byMonth, (one) => one.month),
+    byDay: apart(verified.byDay ?? [], all.byDay ?? [], (one) => one.day),
     bySeats: apart(verified.bySeats, all.bySeats, (one) => String(one.seats)),
     scenarios,
     heroes: apart(verified.heroes, all.heroes, (one) => one.code).map((hero) => ({ ...hero, bySeats: apart(hero.bySeats, all.heroes.find((other) => other.code === hero.code)?.bySeats ?? [], (one) => String(one.seats)) })),
     lineups: apart(verified.lineups, all.lineups, (one) => one.lineup),
     difficulties: apart(verified.difficulties, all.difficulties, (one) => one.difficulty),
     modeCards: apart(verified.modeCards, all.modeCards, (one) => one.modeCard),
+    kinds: apart(verified.kinds ?? [], all.kinds ?? [], (one) => one.kind),
     decks: apart(verified.decks, all.decks, (one) => one.decks),
   };
 }
